@@ -1,0 +1,44 @@
+{
+  "report": "tasks",
+  "version": 1,
+  "generatedAt": "2026-12-03T10:05:00.000Z",
+  "since": null,
+  "repo": "0123456789ab",
+  "data": {
+    "tasks": [
+      {
+        "project": "dalbo",
+        "task": "lint",
+        "runs": 1,
+        "cached": 0,
+        "medianMs": 8000,
+        "p95Ms": 8000,
+        "lastMs": 8000,
+        "trend": {
+          "name": "real run time",
+          "unit": "ms",
+          "points": [
+            {
+              "x": "2026-12-03T09:59:10.000Z",
+              "y": 8000
+            }
+          ]
+        }
+      },
+      {
+        "project": "dalbo",
+        "task": "coverage",
+        "runs": 0,
+        "cached": 1,
+        "medianMs": null,
+        "p95Ms": null,
+        "lastMs": null,
+        "trend": {
+          "name": "real run time",
+          "unit": "ms",
+          "points": []
+        }
+      }
+    ]
+  }
+}

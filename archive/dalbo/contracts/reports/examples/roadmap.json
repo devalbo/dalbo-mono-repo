@@ -1,0 +1,34 @@
+{
+  "report": "roadmap",
+  "version": 1,
+  "generatedAt": "2026-12-03T10:05:00.000Z",
+  "since": null,
+  "repo": "0123456789ab",
+  "data": {
+    "next": null,
+    "counts": {
+      "open": 1,
+      "ready": 0,
+      "blocked": 1
+    },
+    "slices": [
+      {
+        "position": 1,
+        "placed": true,
+        "slice": "slice-283a",
+        "name": "coord facts",
+        "state": "building",
+        "owner": "clanker-c7",
+        "ready": false,
+        "blockedBy": [
+          "slice-082"
+        ],
+        "waitsOn": [
+          "slice-082"
+        ],
+        "children": [],
+        "affects": []
+      }
+    ]
+  }
+}

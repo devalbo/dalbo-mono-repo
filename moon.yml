@@ -1,0 +1,19 @@
+# The repo root as a project: repo-wide checks only, so it inherits none of the per-package ones.
+layer: "configuration"
+workspace:
+  inheritedTasks:
+    include: []
+tasks:
+  format:
+    command: "node"
+    args: ["$workspaceRoot/archive/dalbo/bin/dalbo.ts", "run", "format"]
+    inputs:
+      [
+        "/**/*.{ts,tsx,js,mjs,json,jsonc,md,css,yml,yaml}",
+        "/.oxfmtrc.json",
+        "/.oxfmtignore",
+        "/archive/dalbo/src/**/*",
+      ]
+    outputs: [".check/format.json"]
+    options:
+      allowFailure: true

@@ -1,0 +1,16 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "reportNeedlessDisables": true,
+  "reportInvalidScopeDisables": true,
+  "reportDescriptionlessDisables": true,
+  "rules": {
+    "declaration-property-value-no-unknown": true,
+    "media-feature-range-notation": "prefix"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.astro"],
+      "extends": ["stylelint-config-html/astro"]
+    }
+  ]
+}

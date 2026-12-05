@@ -1,0 +1,77 @@
+{
+  "report": "merges",
+  "version": 1,
+  "generatedAt": "2026-12-03T10:05:00.000Z",
+  "since": null,
+  "repo": "0123456789ab",
+  "data": {
+    "attempts": [
+      {
+        "id": "bbt4kkza6mCy2RVDlIEPHQ",
+        "at": "2026-12-03T09:50:00.000Z",
+        "by": "clanker-1",
+        "message": "merge feature",
+        "onto": "c0",
+        "tips": [
+          {
+            "branch": "c7/coord",
+            "tip": "abc1234"
+          }
+        ],
+        "attempt": 1,
+        "stages": [
+          {
+            "stage": "check",
+            "state": "passed",
+            "startedAt": "2026-12-03T09:50:01.000Z",
+            "endedAt": "2026-12-03T09:59:41.000Z",
+            "ms": 580000,
+            "run": "WePw02xwf00g3FNPhlEfCQ",
+            "detail": "1000 ms"
+          }
+        ],
+        "outcome": "passed",
+        "error": null,
+        "endedAt": "2026-12-03T09:59:45.000Z",
+        "ms": 585000,
+        "merge": "c8",
+        "record": "c9",
+        "landed": {
+          "at": "2026-12-03T10:00:30.000Z",
+          "main": "c9"
+        },
+        "handOffs": [
+          "0SmCOOEdmspG4Z2t0gW3JA"
+        ]
+      }
+    ],
+    "outcomes": [
+      {
+        "outcome": "passed",
+        "count": 1
+      }
+    ],
+    "series": [
+      {
+        "name": "attempt",
+        "unit": "ms",
+        "points": [
+          {
+            "x": "2026-12-03T09:50:00.000Z",
+            "y": 585000
+          }
+        ]
+      },
+      {
+        "name": "check",
+        "unit": "ms",
+        "points": [
+          {
+            "x": "2026-12-03T09:50:00.000Z",
+            "y": 580000
+          }
+        ]
+      }
+    ]
+  }
+}

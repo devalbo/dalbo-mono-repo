@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+  # The archive (2026-12-05): today's tree, promoted into packages/ slice by slice. A workspace
+  # member so its dependencies stay installed and the archived dalbo still runs; moon finds only
+  # packages/*, so nothing here is checked.
+  - archive/*
+minimumReleaseAgeExclude:
+  - stylelint@18.2.0

@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": [
+    "dist",
+    "coverage",
+    "legacy",
+    "docs",
+    "ideas",
+    "assets-src",
+    ".astro",
+    "tests",
+    "e2e",
+    "**/*.test.ts",
+    "**/*.spec.ts"
+  ],
+  "categories": {
+    "correctness": "off",
+    "suspicious": "off",
+    "pedantic": "off",
+    "style": "off",
+    "perf": "off",
+    "restriction": "off",
+    "nursery": "off"
+  },
+  "rules": {
+    "eslint/complexity": ["warn", { "max": 8 }],
+    "eslint/max-depth": ["warn", { "max": 3 }],
+    "eslint/max-lines": ["warn", { "max": 200, "skipBlankLines": true, "skipComments": true }],
+    "eslint/max-lines-per-function": [
+      "warn",
+      { "max": 30, "skipBlankLines": true, "skipComments": true }
+    ],
+    "eslint/max-nested-callbacks": ["warn", { "max": 3 }],
+    "eslint/max-params": ["warn", { "max": 3 }],
+    "eslint/max-statements": ["warn", { "max": 15 }]
+  }
+}

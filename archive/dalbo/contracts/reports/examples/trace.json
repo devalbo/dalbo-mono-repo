@@ -1,0 +1,510 @@
+{
+  "report": "trace",
+  "version": 1,
+  "generatedAt": "2026-12-03T10:05:00.000Z",
+  "since": null,
+  "repo": "0123456789ab",
+  "data": {
+    "agents": [
+      "clanker-1",
+      "clanker-c7",
+      "clanker-c8",
+      "repo"
+    ],
+    "events": [
+      {
+        "id": "gKpn_JTSK7R0ZhAxe-5SJg",
+        "at": "2026-12-03T09:00:00.000Z",
+        "kind": "belief",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "repo": "0123456789ab",
+          "key": "deps",
+          "section": "Current status",
+          "statement": "deps are installed",
+          "confidence": "assumed",
+          "checked": null,
+          "seen": null,
+          "depends": null,
+          "at": "2026-12-03T09:00:00.000Z"
+        }
+      },
+      {
+        "id": "bbt4kkza6mCy2RVDlIEPHQ",
+        "at": "2026-12-03T09:50:00.000Z",
+        "kind": "mergeAttempt",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "repo": "0123456789ab",
+          "branches": "feature",
+          "message": "merge feature",
+          "onto": "c0",
+          "tips": "c7/coord@abc1234",
+          "attempt": 1,
+          "at": "2026-12-03T09:50:00.000Z"
+        }
+      },
+      {
+        "id": "r7j9q_XQoYoB6Dgb31i7jQ",
+        "at": "2026-12-03T09:50:01.000Z",
+        "kind": "mergeStage",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "attempt": "bbt4kkza6mCy2RVDlIEPHQ",
+          "stage": "check",
+          "state": "started",
+          "run": null,
+          "detail": null,
+          "at": "2026-12-03T09:50:01.000Z"
+        }
+      },
+      {
+        "id": "WePw02xwf00g3FNPhlEfCQ",
+        "at": "2026-12-03T09:59:00.000Z",
+        "kind": "runStarted",
+        "author": "clanker-1",
+        "agent": "repo",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "repo": "0123456789ab",
+          "at": "2026-12-03T09:59:00.000Z",
+          "source": "local",
+          "machine": "box",
+          "worktree": "/repo",
+          "commit": "abc1234",
+          "pid": 4242,
+          "owner": "repo",
+          "targets": ":lint :format",
+          "force": false
+        }
+      },
+      {
+        "id": "ddO9-L_R9xe0dRAxKl3qsA",
+        "at": "2026-12-03T09:59:40.000Z",
+        "kind": "runEnded",
+        "author": "clanker-1",
+        "agent": "repo",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "run": "WePw02xwf00g3FNPhlEfCQ",
+          "at": "2026-12-03T09:59:40.000Z",
+          "outcome": "passed",
+          "error": null,
+          "tasks": 2,
+          "cached": 1,
+          "savedMs": 37542
+        }
+      },
+      {
+        "id": "Agk0Z9VTM3onnAReSalM4g",
+        "at": "2026-12-03T09:59:41.000Z",
+        "kind": "mergeStage",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "attempt": "bbt4kkza6mCy2RVDlIEPHQ",
+          "stage": "check",
+          "state": "passed",
+          "run": "WePw02xwf00g3FNPhlEfCQ",
+          "detail": "1000 ms",
+          "at": "2026-12-03T09:59:41.000Z"
+        }
+      },
+      {
+        "id": "m2zHKBb7hWyRtPC2CF_cWA",
+        "at": "2026-12-03T09:59:45.000Z",
+        "kind": "mergeEnded",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "attempt": "bbt4kkza6mCy2RVDlIEPHQ",
+          "outcome": "passed",
+          "error": null,
+          "merge": "c8",
+          "record": "c9",
+          "at": "2026-12-03T09:59:45.000Z"
+        }
+      },
+      {
+        "id": "_vKyxiFB5aKx6Za9SAzuHw",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "message",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": "clanker-c7",
+        "slice": "slice-283a",
+        "fact": {
+          "from": "clanker-1",
+          "to": "clanker-c7",
+          "slice": "slice-283a",
+          "replyTo": "m0",
+          "body": "slice-283a is yours",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "0SmCOOEdmspG4Z2t0gW3JA",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "handOff",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": "slice-283a",
+        "fact": {
+          "repo": "0123456789ab",
+          "branch": "c7/coord",
+          "head": "abc1234",
+          "risk": "low",
+          "slice": "slice-283a",
+          "note": "docs and tests",
+          "check": "docs-only",
+          "words": "the user, 2026-12-03: \"tests first\"",
+          "tests": "searched for handoff; ran the coord tests",
+          "mergeNote": "lands after slice-282",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "1NWq_lTnsgNiJPv0qiiTQg",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "roadmapPlaced",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": "slice-283a",
+        "fact": {
+          "repo": "0123456789ab",
+          "slice": "slice-283a",
+          "before": "slice-290",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "3a1mgYNEyaAB8WAVKy-xEA",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "renewal",
+        "author": "clanker-1",
+        "agent": "clanker-c7",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "claim": "c1",
+          "by": "clanker-c7",
+          "expires": "2026-12-03T12:00:00.000Z",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "Cz48e0ekboRfbO7OlFMt6g",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "waiting",
+        "author": "clanker-1",
+        "agent": "clanker-c8",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "resource": "run",
+          "holder": "clanker-c8",
+          "machine": "box",
+          "pid": 4343,
+          "expires": "2026-12-03T10:10:00.000Z",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "FvGHcIWr22JAq37ZtKGk8g",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "release",
+        "author": "clanker-1",
+        "agent": "clanker-c7",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "claim": "c1",
+          "by": "clanker-c7",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "KEJOAautW6xjnXAlrYwg1w",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "slice",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": "slice-283a",
+        "fact": {
+          "repo": "0123456789ab",
+          "slice": "slice-283a",
+          "name": "coord facts",
+          "parent": "slice-283",
+          "plan": "docs/plans/slice-283-coord.md",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "LhD28k5f6FQnhyrs_kSV5Q",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "ack",
+        "author": "clanker-1",
+        "agent": "clanker-c7",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "message": "m1",
+          "by": "clanker-c7",
+          "note": "on it",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "m-RWv2W9FPPXjzyaG40nnw",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "sliceLink",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": "slice-283a",
+        "fact": {
+          "repo": "0123456789ab",
+          "slice": "slice-283a",
+          "kind": "waits-on",
+          "target": "slice-082",
+          "action": "add",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "My881K7euEG5d5saI77KAQ",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "resource",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "resource": "run",
+          "slots": 2,
+          "note": "heavy runs",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "OjfKadTB-OMVR9H1iv1lsw",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "belief",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "repo": "0123456789ab",
+          "key": "dev-server",
+          "section": "Current status",
+          "statement": "the dev server is up on :4321",
+          "confidence": "verified",
+          "checked": "curl -sI localhost:4321 → 200",
+          "seen": "pid 4242",
+          "depends": "branch:feature@f1 slot:port:4321 belief:deps",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "SwbflO6Pi5AKJhJigzOmmw",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "sliceUpdate",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": "slice-283a",
+        "fact": {
+          "repo": "0123456789ab",
+          "slice": "slice-283a",
+          "state": "building",
+          "owner": "clanker-c7",
+          "note": "started",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "uqNey0sSok6TfLv2Rxh7ig",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "role",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": "clanker-1",
+        "slice": null,
+        "fact": {
+          "agent": "clanker-1",
+          "role": "coordinator",
+          "action": "grant",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "W_sEmbALsw6jJXhGzsjYmQ",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "claim",
+        "author": "clanker-1",
+        "agent": "clanker-c7",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "resource": "run",
+          "holder": "clanker-c7",
+          "machine": "box",
+          "pid": 4242,
+          "expires": "2026-12-03T11:00:00.000Z",
+          "waited": "w1",
+          "note": "e2e",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "XCbU4fWTFymD3X399Jhrsg",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "verdict",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "handOff": "h1",
+          "commit": "abc1234",
+          "verdict": "approved",
+          "note": "merge it",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "XGGamsuFTyA2NNTVNz84jw",
+        "at": "2026-12-03T10:00:00.000Z",
+        "kind": "agentState",
+        "author": "clanker-1",
+        "agent": "clanker-c7",
+        "to": null,
+        "slice": "slice-283a",
+        "fact": {
+          "repo": "0123456789ab",
+          "agent": "clanker-c7",
+          "state": "building",
+          "slice": "slice-283a",
+          "branch": "c7/coord",
+          "note": "tests first",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      },
+      {
+        "id": "lPOTg1dA10tRCOt_LCeDDA",
+        "at": "2026-12-03T10:00:30.000Z",
+        "kind": "mergeLanded",
+        "author": "clanker-1",
+        "agent": "clanker-1",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "repo": "0123456789ab",
+          "attempt": "bbt4kkza6mCy2RVDlIEPHQ",
+          "outcome": "landed",
+          "error": null,
+          "main": "c9",
+          "at": "2026-12-03T10:00:30.000Z"
+        }
+      },
+      {
+        "id": "p0nPicvhvDF1NkYpZ3Tq0w",
+        "at": "2026-12-03T10:01:00.000Z",
+        "kind": "runStarted",
+        "author": "clanker-1",
+        "agent": "repo",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "repo": "0123456789ab",
+          "at": "2026-12-03T10:01:00.000Z",
+          "source": "local",
+          "machine": "box",
+          "worktree": "/repo",
+          "commit": "abc1234",
+          "pid": 9,
+          "owner": "repo",
+          "targets": ":lint :format",
+          "force": false
+        }
+      },
+      {
+        "id": "1uUVZgLRzrsvbP08I3btbw",
+        "at": "2026-12-03T10:04:00.000Z",
+        "kind": "runStarted",
+        "author": "clanker-1",
+        "agent": "repo",
+        "to": null,
+        "slice": null,
+        "fact": {
+          "repo": "0123456789ab",
+          "at": "2026-12-03T10:04:00.000Z",
+          "source": "local",
+          "machine": "box",
+          "worktree": "/repo",
+          "commit": "abc1234",
+          "pid": 4242,
+          "owner": "repo",
+          "targets": ":lint :format",
+          "force": false
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "ddO9-L_R9xe0dRAxKl3qsA",
+        "to": "WePw02xwf00g3FNPhlEfCQ",
+        "kind": "ends"
+      },
+      {
+        "from": "bbt4kkza6mCy2RVDlIEPHQ",
+        "to": "0SmCOOEdmspG4Z2t0gW3JA",
+        "kind": "merges"
+      },
+      {
+        "from": "r7j9q_XQoYoB6Dgb31i7jQ",
+        "to": "bbt4kkza6mCy2RVDlIEPHQ",
+        "kind": "stage-of"
+      },
+      {
+        "from": "Agk0Z9VTM3onnAReSalM4g",
+        "to": "bbt4kkza6mCy2RVDlIEPHQ",
+        "kind": "stage-of"
+      },
+      {
+        "from": "Agk0Z9VTM3onnAReSalM4g",
+        "to": "WePw02xwf00g3FNPhlEfCQ",
+        "kind": "ran"
+      },
+      {
+        "from": "m2zHKBb7hWyRtPC2CF_cWA",
+        "to": "bbt4kkza6mCy2RVDlIEPHQ",
+        "kind": "ends"
+      },
+      {
+        "from": "lPOTg1dA10tRCOt_LCeDDA",
+        "to": "bbt4kkza6mCy2RVDlIEPHQ",
+        "kind": "lands"
+      }
+    ]
+  }
+}

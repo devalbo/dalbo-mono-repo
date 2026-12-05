@@ -1,0 +1,53 @@
+{
+  "report": "agents",
+  "version": 1,
+  "generatedAt": "2026-12-03T10:05:00.000Z",
+  "since": null,
+  "repo": "0123456789ab",
+  "data": {
+    "agents": [
+      {
+        "agent": "clanker-1",
+        "state": null,
+        "slice": null,
+        "branch": null,
+        "note": null,
+        "at": null,
+        "sinceMs": null,
+        "roles": [
+          "coordinator"
+        ],
+        "running": [],
+        "holding": [],
+        "handOffsOpen": 1,
+        "unacked": 0
+      },
+      {
+        "agent": "clanker-c7",
+        "state": "building",
+        "slice": "slice-283a",
+        "branch": "c7/coord",
+        "note": "tests first",
+        "at": "2026-12-03T10:00:00.000Z",
+        "sinceMs": 300000,
+        "roles": [],
+        "running": [],
+        "holding": [
+          "run"
+        ],
+        "handOffsOpen": 0,
+        "unacked": 1
+      }
+    ],
+    "byState": [
+      {
+        "state": "building",
+        "count": 1
+      },
+      {
+        "state": "unset",
+        "count": 1
+      }
+    ]
+  }
+}

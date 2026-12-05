@@ -1,0 +1,35 @@
+{
+  "report": "smells",
+  "version": 1,
+  "generatedAt": "2026-12-03T10:05:00.000Z",
+  "since": null,
+  "repo": "0123456789ab",
+  "data": {
+    "projects": [
+      {
+        "project": "dalbo",
+        "latest": 2,
+        "byRule": [
+          {
+            "rule": "eslint(complexity)",
+            "count": 1
+          },
+          {
+            "rule": "eslint(max-params)",
+            "count": 1
+          }
+        ],
+        "trend": {
+          "name": "smells",
+          "unit": "count",
+          "points": [
+            {
+              "x": "2026-12-03T09:59:10.000Z",
+              "y": 2
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

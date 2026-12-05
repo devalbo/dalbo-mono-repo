@@ -1,0 +1,94 @@
+{
+  "report": "status",
+  "version": 1,
+  "generatedAt": "2026-12-03T10:05:00.000Z",
+  "since": "2026-12-02T10:05:00.000Z",
+  "repo": "0123456789ab",
+  "data": {
+    "level": "bad",
+    "store": {
+      "folder": "/home/me/.local/share/dalbo/0123456789ab",
+      "repoId": "0123456789ab",
+      "kind": "sqlite"
+    },
+    "runs": {
+      "level": "bad",
+      "running": [
+        {
+          "id": "1uUVZgLRzrsvbP08I3btbw",
+          "owner": "repo",
+          "worktree": "/repo",
+          "at": "2026-12-03T10:04:00.000Z",
+          "elapsedMs": 60000
+        }
+      ],
+      "last": {
+        "id": "p0nPicvhvDF1NkYpZ3Tq0w",
+        "owner": "repo",
+        "state": "aborted",
+        "at": "2026-12-03T10:01:00.000Z",
+        "durationMs": null
+      },
+      "aborted": 1
+    },
+    "slots": {
+      "level": "warn",
+      "resources": [
+        {
+          "resource": "run",
+          "slots": 2,
+          "held": 1,
+          "waiting": 1,
+          "holders": [
+            "clanker-c7"
+          ]
+        }
+      ]
+    },
+    "handOffs": {
+      "level": "warn",
+      "waiting": 1,
+      "changesRequested": 0
+    },
+    "slices": {
+      "byState": [
+        {
+          "state": "building",
+          "count": 1
+        }
+      ]
+    },
+    "agents": [
+      {
+        "agent": "clanker-1",
+        "state": null,
+        "slice": null,
+        "at": null
+      },
+      {
+        "agent": "clanker-c7",
+        "state": "building",
+        "slice": "slice-283a",
+        "at": "2026-12-03T10:00:00.000Z"
+      }
+    ],
+    "unacked": [
+      {
+        "agent": "clanker-c7",
+        "count": 1
+      }
+    ],
+    "merges": {
+      "level": "ok",
+      "unfinished": 0,
+      "toLand": 0,
+      "last": "passed"
+    },
+    "beliefs": {
+      "level": "ok",
+      "count": 2,
+      "unsure": 1,
+      "moved": 0
+    }
+  }
+}

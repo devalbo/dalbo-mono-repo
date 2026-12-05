@@ -1,0 +1,9 @@
+# Projects: every package, plus the repo root (which runs only repo-wide checks).
+projects:
+  globs:
+    - "packages/*"
+  sources:
+    root: "."
+
+constraints:
+  enforceLayerRelationships: true

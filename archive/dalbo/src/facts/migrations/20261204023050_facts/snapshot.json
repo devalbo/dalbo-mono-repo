@@ -1,0 +1,3720 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "id": "b0ef582f-4531-431a-a8f7-d1c45a689748",
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
+  "ddl": [
+    {
+      "name": "run_ended",
+      "entityType": "tables"
+    },
+    {
+      "name": "run_started",
+      "entityType": "tables"
+    },
+    {
+      "name": "smell",
+      "entityType": "tables"
+    },
+    {
+      "name": "task_count",
+      "entityType": "tables"
+    },
+    {
+      "name": "task_run",
+      "entityType": "tables"
+    },
+    {
+      "name": "ack",
+      "entityType": "tables"
+    },
+    {
+      "name": "agent_state",
+      "entityType": "tables"
+    },
+    {
+      "name": "belief",
+      "entityType": "tables"
+    },
+    {
+      "name": "hand_off",
+      "entityType": "tables"
+    },
+    {
+      "name": "message",
+      "entityType": "tables"
+    },
+    {
+      "name": "roadmap_placed",
+      "entityType": "tables"
+    },
+    {
+      "name": "role",
+      "entityType": "tables"
+    },
+    {
+      "name": "slice",
+      "entityType": "tables"
+    },
+    {
+      "name": "slice_link",
+      "entityType": "tables"
+    },
+    {
+      "name": "slice_update",
+      "entityType": "tables"
+    },
+    {
+      "name": "verdict",
+      "entityType": "tables"
+    },
+    {
+      "name": "area",
+      "entityType": "tables"
+    },
+    {
+      "name": "profile",
+      "entityType": "tables"
+    },
+    {
+      "name": "claim",
+      "entityType": "tables"
+    },
+    {
+      "name": "release",
+      "entityType": "tables"
+    },
+    {
+      "name": "renewal",
+      "entityType": "tables"
+    },
+    {
+      "name": "resource",
+      "entityType": "tables"
+    },
+    {
+      "name": "waiting",
+      "entityType": "tables"
+    },
+    {
+      "name": "merge_attempt",
+      "entityType": "tables"
+    },
+    {
+      "name": "merge_ended",
+      "entityType": "tables"
+    },
+    {
+      "name": "merge_landed",
+      "entityType": "tables"
+    },
+    {
+      "name": "merge_stage",
+      "entityType": "tables"
+    },
+    {
+      "table": "run_ended",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "run",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "outcome",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "error",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "tasks",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "cached",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "savedMs",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "source",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "machine",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "worktree",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "pid",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "owner",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "targets",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "force",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "smell",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "smell",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "smell",
+      "name": "taskRun",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "smell",
+      "name": "file",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "smell",
+      "name": "rule",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "smell",
+      "name": "line",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "smell",
+      "name": "column",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "smell",
+      "name": "value",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "smell",
+      "name": "message",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_count",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_count",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_count",
+      "name": "taskRun",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_count",
+      "name": "counter",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_count",
+      "name": "value",
+      "type": "real",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "run",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "startedAt",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "project",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "task",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "cached",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "status",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "source",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "machine",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "worktree",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "checkStatus",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "exceptions",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "task_run",
+      "name": "realMs",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "ack",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "ack",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "ack",
+      "name": "message",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "ack",
+      "name": "by",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "ack",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "ack",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_state",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_state",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_state",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_state",
+      "name": "agent",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_state",
+      "name": "state",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_state",
+      "name": "slice",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_state",
+      "name": "branch",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_state",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_state",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "belief",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "belief",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "belief",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "belief",
+      "name": "key",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "belief",
+      "name": "section",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "belief",
+      "name": "statement",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "belief",
+      "name": "confidence",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "belief",
+      "name": "checked",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "belief",
+      "name": "seen",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "belief",
+      "name": "depends",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "belief",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "branch",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "head",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "risk",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "slice",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "check",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "words",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "tests",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "mergeNote",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "hand_off",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "message",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "message",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "message",
+      "name": "from",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "message",
+      "name": "to",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "message",
+      "name": "slice",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "message",
+      "name": "replyTo",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "message",
+      "name": "body",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "message",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "roadmap_placed",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "roadmap_placed",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "roadmap_placed",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "roadmap_placed",
+      "name": "slice",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "roadmap_placed",
+      "name": "before",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "roadmap_placed",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "role",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "role",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "role",
+      "name": "agent",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "role",
+      "name": "role",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "role",
+      "name": "action",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "role",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "slice",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "parent",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "plan",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_link",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_link",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_link",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_link",
+      "name": "slice",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_link",
+      "name": "kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_link",
+      "name": "target",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_link",
+      "name": "action",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_link",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "state",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "owner",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "verdict",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "verdict",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "verdict",
+      "name": "handOff",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "verdict",
+      "name": "commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "verdict",
+      "name": "verdict",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "verdict",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "verdict",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "area",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "area",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "area",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "area",
+      "name": "area",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "area",
+      "name": "projects",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "area",
+      "name": "paths",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "area",
+      "name": "principal",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "area",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "area",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "profile",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "profile",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "profile",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "profile",
+      "name": "agent",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "profile",
+      "name": "purpose",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "profile",
+      "name": "areas",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "profile",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "claim",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "claim",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "claim",
+      "name": "resource",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "claim",
+      "name": "holder",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "claim",
+      "name": "machine",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "claim",
+      "name": "pid",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "claim",
+      "name": "expires",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "claim",
+      "name": "waited",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "claim",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "claim",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "release",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "release",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "release",
+      "name": "claim",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "release",
+      "name": "by",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "release",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "renewal",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "renewal",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "renewal",
+      "name": "claim",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "renewal",
+      "name": "by",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "renewal",
+      "name": "expires",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "renewal",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "resource",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "resource",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "resource",
+      "name": "resource",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "resource",
+      "name": "slots",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "resource",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "resource",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "waiting",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "waiting",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "waiting",
+      "name": "resource",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "waiting",
+      "name": "holder",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "waiting",
+      "name": "machine",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "waiting",
+      "name": "pid",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "waiting",
+      "name": "expires",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "waiting",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "branches",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "message",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "onto",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "tips",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "attempt",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_ended",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_ended",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_ended",
+      "name": "attempt",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_ended",
+      "name": "outcome",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_ended",
+      "name": "error",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_ended",
+      "name": "merge",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_ended",
+      "name": "record",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_ended",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_landed",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_landed",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_landed",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_landed",
+      "name": "attempt",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_landed",
+      "name": "outcome",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_landed",
+      "name": "error",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_landed",
+      "name": "main",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_landed",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_stage",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_stage",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_stage",
+      "name": "attempt",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_stage",
+      "name": "stage",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_stage",
+      "name": "state",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_stage",
+      "name": "run",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_stage",
+      "name": "detail",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_stage",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_by_run",
+      "columns": [
+        {
+          "value": "run",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_by_repo",
+      "columns": [
+        {
+          "value": "repo",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "smell",
+      "name": "smell_by_task_run",
+      "columns": [
+        {
+          "value": "taskRun",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "task_count",
+      "name": "task_count_by_task_run",
+      "columns": [
+        {
+          "value": "taskRun",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_by_repo",
+      "columns": [
+        {
+          "value": "repo",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_by_run",
+      "columns": [
+        {
+          "value": "run",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "ack",
+      "name": "ack_by_message",
+      "columns": [
+        {
+          "value": "message",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "agent_state",
+      "name": "agent_state_by_agent",
+      "columns": [
+        {
+          "value": "agent",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "belief",
+      "name": "belief_by_repo",
+      "columns": [
+        {
+          "value": "repo",
+          "isExpression": false
+        },
+        {
+          "value": "key",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "message",
+      "name": "message_by_to",
+      "columns": [
+        {
+          "value": "to",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "slice",
+      "name": "slice_by_slice",
+      "columns": [
+        {
+          "value": "slice",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "slice_link",
+      "name": "slice_link_by_slice",
+      "columns": [
+        {
+          "value": "slice",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_by_slice",
+      "columns": [
+        {
+          "value": "slice",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "verdict",
+      "name": "verdict_by_hand_off",
+      "columns": [
+        {
+          "value": "handOff",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "area",
+      "name": "area_by_name",
+      "columns": [
+        {
+          "value": "repo",
+          "isExpression": false
+        },
+        {
+          "value": "area",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "profile",
+      "name": "profile_by_agent",
+      "columns": [
+        {
+          "value": "repo",
+          "isExpression": false
+        },
+        {
+          "value": "agent",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "claim",
+      "name": "claim_by_resource",
+      "columns": [
+        {
+          "value": "resource",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "release",
+      "name": "release_by_claim",
+      "columns": [
+        {
+          "value": "claim",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "renewal",
+      "name": "renewal_by_claim",
+      "columns": [
+        {
+          "value": "claim",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "waiting",
+      "name": "waiting_by_resource",
+      "columns": [
+        {
+          "value": "resource",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "merge_attempt_by_repo",
+      "columns": [
+        {
+          "value": "repo",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "merge_ended",
+      "name": "merge_ended_by_attempt",
+      "columns": [
+        {
+          "value": "attempt",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "merge_stage",
+      "name": "merge_stage_by_attempt",
+      "columns": [
+        {
+          "value": "attempt",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "smell",
+      "name": "smell_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "task_count",
+      "name": "task_count_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "ack",
+      "name": "ack_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "agent_state",
+      "name": "agent_state_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "belief",
+      "name": "belief_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "hand_off",
+      "name": "hand_off_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "message",
+      "name": "message_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "roadmap_placed",
+      "name": "roadmap_placed_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "role",
+      "name": "role_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slice_link",
+      "name": "slice_link_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "verdict",
+      "name": "verdict_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "area",
+      "name": "area_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "profile",
+      "name": "profile_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "claim",
+      "name": "claim_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "release",
+      "name": "release_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "renewal",
+      "name": "renewal_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "resource",
+      "name": "resource_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "waiting",
+      "name": "waiting_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "merge_attempt_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "merge_ended",
+      "name": "merge_ended_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "merge_landed",
+      "name": "merge_landed_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "merge_stage",
+      "name": "merge_stage_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"run\") = 'text' AND length(\"run\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_outcome",
+      "value": "\"outcome\" IN ('passed', 'failed', 'unable')",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_error",
+      "value": "\"error\" IS NULL OR (typeof(\"error\") = 'text' AND length(\"error\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_tasks",
+      "value": "typeof(\"tasks\") = 'integer' AND \"tasks\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_cached",
+      "value": "typeof(\"cached\") = 'integer' AND \"cached\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_saved_ms",
+      "value": "\"savedMs\" IS NULL OR (typeof(\"savedMs\") = 'integer' AND \"savedMs\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0 AND typeof(\"machine\") = 'text' AND length(\"machine\") > 0 AND typeof(\"worktree\") = 'text' AND length(\"worktree\") > 0 AND typeof(\"commit\") = 'text' AND length(\"commit\") > 0 AND typeof(\"owner\") = 'text' AND length(\"owner\") > 0 AND typeof(\"targets\") = 'text' AND length(\"targets\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_source",
+      "value": "\"source\" IN ('local', 'worktree', 'ci')",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_pid",
+      "value": "typeof(\"pid\") = 'integer' AND \"pid\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_force",
+      "value": "\"force\" IN (0, 1)",
+      "entityType": "checks"
+    },
+    {
+      "table": "smell",
+      "name": "smell_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"taskRun\") = 'text' AND length(\"taskRun\") > 0 AND typeof(\"file\") = 'text' AND length(\"file\") > 0 AND typeof(\"rule\") = 'text' AND length(\"rule\") > 0 AND typeof(\"message\") = 'text' AND length(\"message\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "smell",
+      "name": "smell_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "smell",
+      "name": "smell_line",
+      "value": "\"line\" IS NULL OR (typeof(\"line\") = 'integer' AND \"line\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "smell",
+      "name": "smell_column",
+      "value": "\"column\" IS NULL OR (typeof(\"column\") = 'integer' AND \"column\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "smell",
+      "name": "smell_value",
+      "value": "\"value\" IS NULL OR (typeof(\"value\") = 'integer' AND \"value\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_count",
+      "name": "task_count_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"taskRun\") = 'text' AND length(\"taskRun\") > 0 AND typeof(\"counter\") = 'text' AND length(\"counter\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_count",
+      "name": "task_count_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_count",
+      "name": "task_count_value",
+      "value": "typeof(\"value\") IN ('integer', 'real')",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0 AND typeof(\"project\") = 'text' AND length(\"project\") > 0 AND typeof(\"task\") = 'text' AND length(\"task\") > 0 AND typeof(\"status\") = 'text' AND length(\"status\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_where",
+      "value": "typeof(\"machine\") = 'text' AND length(\"machine\") > 0 AND typeof(\"worktree\") = 'text' AND length(\"worktree\") > 0 AND typeof(\"commit\") = 'text' AND length(\"commit\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_run",
+      "value": "\"run\" IS NULL OR (typeof(\"run\") = 'text' AND length(\"run\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_ms",
+      "value": "typeof(\"ms\") = 'integer' AND \"ms\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_cached",
+      "value": "\"cached\" IN (0, 1)",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_source",
+      "value": "\"source\" IN ('local', 'worktree', 'ci')",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_check_status",
+      "value": "\"checkStatus\" IS NULL OR (\"checkStatus\" IN ('pass', 'fail', 'skipped', 'missing'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_exceptions",
+      "value": "\"exceptions\" IS NULL OR (typeof(\"exceptions\") = 'integer' AND \"exceptions\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_real_ms",
+      "value": "\"realMs\" IS NULL OR (typeof(\"realMs\") = 'integer' AND \"realMs\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "task_run",
+      "name": "task_run_started_at",
+      "value": "\"startedAt\" IS NULL OR (typeof(\"startedAt\") = 'text' AND length(\"startedAt\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "ack",
+      "name": "ack_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"message\") = 'text' AND length(\"message\") > 0 AND typeof(\"by\") = 'text' AND length(\"by\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "ack",
+      "name": "ack_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "ack",
+      "name": "ack_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "agent_state",
+      "name": "agent_state_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"agent\") = 'text' AND length(\"agent\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "agent_state",
+      "name": "agent_state_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "agent_state",
+      "name": "agent_state_state",
+      "value": "\"state\" IN ('building', 'quick-running', 'handed-off', 'in-review', 'paused', 'idle')",
+      "entityType": "checks"
+    },
+    {
+      "table": "agent_state",
+      "name": "agent_state_slice",
+      "value": "\"slice\" IS NULL OR (typeof(\"slice\") = 'text' AND length(\"slice\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "agent_state",
+      "name": "agent_state_branch",
+      "value": "\"branch\" IS NULL OR (typeof(\"branch\") = 'text' AND length(\"branch\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "agent_state",
+      "name": "agent_state_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "belief",
+      "name": "belief_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"key\") = 'text' AND length(\"key\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "belief",
+      "name": "belief_checked",
+      "value": "\"checked\" IS NULL OR (typeof(\"checked\") = 'text' AND length(\"checked\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "belief",
+      "name": "belief_seen",
+      "value": "\"seen\" IS NULL OR (typeof(\"seen\") = 'text' AND length(\"seen\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "belief",
+      "name": "belief_depends",
+      "value": "\"depends\" IS NULL OR (typeof(\"depends\") = 'text' AND length(\"depends\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "belief",
+      "name": "belief_verified_checked",
+      "value": "\"confidence\" NOT IN ('verified', 'verified-negative') OR \"checked\" IS NOT NULL",
+      "entityType": "checks"
+    },
+    {
+      "table": "belief",
+      "name": "belief_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "belief",
+      "name": "belief_section",
+      "value": "\"section\" IS NULL OR (typeof(\"section\") = 'text' AND length(\"section\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "belief",
+      "name": "belief_statement",
+      "value": "\"statement\" IS NULL OR (typeof(\"statement\") = 'text' AND length(\"statement\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "belief",
+      "name": "belief_confidence",
+      "value": "\"confidence\" IS NULL OR (\"confidence\" IN ('verified', 'verified-negative', 'reported', 'assumed'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "belief",
+      "name": "belief_dropped",
+      "value": "(\"statement\" IS NULL) = (\"confidence\" IS NULL)",
+      "entityType": "checks"
+    },
+    {
+      "table": "hand_off",
+      "name": "hand_off_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"branch\") = 'text' AND length(\"branch\") > 0 AND typeof(\"head\") = 'text' AND length(\"head\") > 0 AND typeof(\"check\") = 'text' AND length(\"check\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "hand_off",
+      "name": "hand_off_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "hand_off",
+      "name": "hand_off_risk",
+      "value": "\"risk\" IN ('low', 'medium', 'high')",
+      "entityType": "checks"
+    },
+    {
+      "table": "hand_off",
+      "name": "hand_off_slice",
+      "value": "\"slice\" IS NULL OR (typeof(\"slice\") = 'text' AND length(\"slice\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "hand_off",
+      "name": "hand_off_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "hand_off",
+      "name": "hand_off_words",
+      "value": "\"words\" IS NULL OR (typeof(\"words\") = 'text' AND length(\"words\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "hand_off",
+      "name": "hand_off_tests",
+      "value": "\"tests\" IS NULL OR (typeof(\"tests\") = 'text' AND length(\"tests\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "hand_off",
+      "name": "hand_off_merge_note",
+      "value": "\"mergeNote\" IS NULL OR (typeof(\"mergeNote\") = 'text' AND length(\"mergeNote\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "message",
+      "name": "message_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"from\") = 'text' AND length(\"from\") > 0 AND typeof(\"to\") = 'text' AND length(\"to\") > 0 AND typeof(\"body\") = 'text' AND length(\"body\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "message",
+      "name": "message_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "message",
+      "name": "message_slice",
+      "value": "\"slice\" IS NULL OR (typeof(\"slice\") = 'text' AND length(\"slice\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "message",
+      "name": "message_reply_to",
+      "value": "\"replyTo\" IS NULL OR (typeof(\"replyTo\") = 'text' AND length(\"replyTo\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "roadmap_placed",
+      "name": "roadmap_placed_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"slice\") = 'text' AND length(\"slice\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "roadmap_placed",
+      "name": "roadmap_placed_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "roadmap_placed",
+      "name": "roadmap_placed_before",
+      "value": "\"before\" IS NULL OR (typeof(\"before\") = 'text' AND length(\"before\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "role",
+      "name": "role_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"agent\") = 'text' AND length(\"agent\") > 0 AND typeof(\"role\") = 'text' AND length(\"role\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "role",
+      "name": "role_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "role",
+      "name": "role_action",
+      "value": "\"action\" IN ('grant', 'revoke')",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"slice\") = 'text' AND length(\"slice\") > 0 AND typeof(\"name\") = 'text' AND length(\"name\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_parent",
+      "value": "\"parent\" IS NULL OR (typeof(\"parent\") = 'text' AND length(\"parent\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_plan",
+      "value": "\"plan\" IS NULL OR (typeof(\"plan\") = 'text' AND length(\"plan\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_link",
+      "name": "slice_link_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"slice\") = 'text' AND length(\"slice\") > 0 AND typeof(\"target\") = 'text' AND length(\"target\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_link",
+      "name": "slice_link_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_link",
+      "name": "slice_link_kind",
+      "value": "\"kind\" IN ('waits-on', 'affects')",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_link",
+      "name": "slice_link_action",
+      "value": "\"action\" IN ('add', 'remove')",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"slice\") = 'text' AND length(\"slice\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_state",
+      "value": "\"state\" IS NULL OR (\"state\" IN ('planned', 'backlog', 'building', 'handed-off', 'in-review', 'completed', 'dropped'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_owner",
+      "value": "\"owner\" IS NULL OR (typeof(\"owner\") = 'text' AND length(\"owner\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "verdict",
+      "name": "verdict_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"handOff\") = 'text' AND length(\"handOff\") > 0 AND typeof(\"commit\") = 'text' AND length(\"commit\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "verdict",
+      "name": "verdict_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "verdict",
+      "name": "verdict_verdict",
+      "value": "\"verdict\" IN ('approved', 'changes-requested', 'rejected')",
+      "entityType": "checks"
+    },
+    {
+      "table": "verdict",
+      "name": "verdict_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "area",
+      "name": "area_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"area\") = 'text' AND length(\"area\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "area",
+      "name": "area_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "area",
+      "name": "area_projects",
+      "value": "\"projects\" IS NULL OR (typeof(\"projects\") = 'text' AND length(\"projects\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "area",
+      "name": "area_paths",
+      "value": "\"paths\" IS NULL OR (typeof(\"paths\") = 'text' AND length(\"paths\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "area",
+      "name": "area_principal",
+      "value": "\"principal\" IS NULL OR (typeof(\"principal\") = 'text' AND length(\"principal\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "area",
+      "name": "area_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "profile",
+      "name": "profile_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"agent\") = 'text' AND length(\"agent\") > 0 AND typeof(\"purpose\") = 'text' AND length(\"purpose\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "profile",
+      "name": "profile_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "profile",
+      "name": "profile_areas",
+      "value": "\"areas\" IS NULL OR (typeof(\"areas\") = 'text' AND length(\"areas\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "claim",
+      "name": "claim_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"resource\") = 'text' AND length(\"resource\") > 0 AND typeof(\"holder\") = 'text' AND length(\"holder\") > 0 AND typeof(\"machine\") = 'text' AND length(\"machine\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "claim",
+      "name": "claim_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "claim",
+      "name": "claim_pid",
+      "value": "\"pid\" IS NULL OR (typeof(\"pid\") = 'integer' AND \"pid\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "claim",
+      "name": "claim_expires",
+      "value": "\"expires\" IS NULL OR (typeof(\"expires\") = 'text' AND length(\"expires\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "claim",
+      "name": "claim_waited",
+      "value": "\"waited\" IS NULL OR (typeof(\"waited\") = 'text' AND length(\"waited\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "claim",
+      "name": "claim_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "release",
+      "name": "release_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"claim\") = 'text' AND length(\"claim\") > 0 AND typeof(\"by\") = 'text' AND length(\"by\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "release",
+      "name": "release_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "renewal",
+      "name": "renewal_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"claim\") = 'text' AND length(\"claim\") > 0 AND typeof(\"by\") = 'text' AND length(\"by\") > 0 AND typeof(\"expires\") = 'text' AND length(\"expires\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "renewal",
+      "name": "renewal_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "resource",
+      "name": "resource_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"resource\") = 'text' AND length(\"resource\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "resource",
+      "name": "resource_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "resource",
+      "name": "resource_slots",
+      "value": "typeof(\"slots\") = 'integer' AND \"slots\" >= 1",
+      "entityType": "checks"
+    },
+    {
+      "table": "resource",
+      "name": "resource_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "waiting",
+      "name": "waiting_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"resource\") = 'text' AND length(\"resource\") > 0 AND typeof(\"holder\") = 'text' AND length(\"holder\") > 0 AND typeof(\"machine\") = 'text' AND length(\"machine\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "waiting",
+      "name": "waiting_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "waiting",
+      "name": "waiting_pid",
+      "value": "\"pid\" IS NULL OR (typeof(\"pid\") = 'integer' AND \"pid\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "waiting",
+      "name": "waiting_expires",
+      "value": "\"expires\" IS NULL OR (typeof(\"expires\") = 'text' AND length(\"expires\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "merge_attempt_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"branches\") = 'text' AND length(\"branches\") > 0 AND typeof(\"message\") = 'text' AND length(\"message\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "merge_attempt_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "merge_attempt_onto",
+      "value": "\"onto\" IS NULL OR (typeof(\"onto\") = 'text' AND length(\"onto\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "merge_attempt_tips",
+      "value": "\"tips\" IS NULL OR (typeof(\"tips\") = 'text' AND length(\"tips\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_attempt",
+      "name": "merge_attempt_attempt",
+      "value": "\"attempt\" IS NULL OR (typeof(\"attempt\") = 'integer' AND \"attempt\" >= 1)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_ended",
+      "name": "merge_ended_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"attempt\") = 'text' AND length(\"attempt\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_ended",
+      "name": "merge_ended_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_ended",
+      "name": "merge_ended_outcome",
+      "value": "\"outcome\" IN ('passed', 'failed')",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_ended",
+      "name": "merge_ended_error",
+      "value": "\"error\" IS NULL OR (typeof(\"error\") = 'text' AND length(\"error\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_ended",
+      "name": "merge_ended_merge",
+      "value": "\"merge\" IS NULL OR (typeof(\"merge\") = 'text' AND length(\"merge\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_ended",
+      "name": "merge_ended_record",
+      "value": "\"record\" IS NULL OR (typeof(\"record\") = 'text' AND length(\"record\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_landed",
+      "name": "merge_landed_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"repo\") = 'text' AND length(\"repo\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_landed",
+      "name": "merge_landed_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_landed",
+      "name": "merge_landed_attempt",
+      "value": "\"attempt\" IS NULL OR (typeof(\"attempt\") = 'text' AND length(\"attempt\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_landed",
+      "name": "merge_landed_outcome",
+      "value": "\"outcome\" IN ('landed', 'refused')",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_landed",
+      "name": "merge_landed_error",
+      "value": "\"error\" IS NULL OR (typeof(\"error\") = 'text' AND length(\"error\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_landed",
+      "name": "merge_landed_main",
+      "value": "\"main\" IS NULL OR (typeof(\"main\") = 'text' AND length(\"main\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_stage",
+      "name": "merge_stage_texts",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0 AND typeof(\"attempt\") = 'text' AND length(\"attempt\") > 0 AND typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_stage",
+      "name": "merge_stage_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_stage",
+      "name": "merge_stage_stage",
+      "value": "\"stage\" IN ('build', 'prepare', 'install', 'check', 'record')",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_stage",
+      "name": "merge_stage_state",
+      "value": "\"state\" IN ('started', 'passed', 'failed')",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_stage",
+      "name": "merge_stage_run",
+      "value": "\"run\" IS NULL OR (typeof(\"run\") = 'text' AND length(\"run\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_stage",
+      "name": "merge_stage_detail",
+      "value": "\"detail\" IS NULL OR (typeof(\"detail\") = 'text' AND length(\"detail\") > 0)",
+      "entityType": "checks"
+    }
+  ],
+  "renames": []
+}

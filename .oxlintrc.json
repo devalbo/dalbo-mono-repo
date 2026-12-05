@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": [
+    "archive",
+    "dist",
+    "coverage",
+    "legacy",
+    "docs",
+    "ideas",
+    "assets-src",
+    ".astro"
+  ],
+  "categories": { "correctness": "error", "suspicious": "error", "pedantic": "error" },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/prefer-readonly-parameter-types": "off",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }]
+  }
+}

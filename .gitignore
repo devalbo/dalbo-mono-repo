@@ -19,7 +19,9 @@ pids
 lib-cov
 
 # Coverage directory used by tools like istanbul
-coverage
+# anchored: an unanchored `coverage` would also ignore packages/dalbo/tests/fixtures/coverage/
+/coverage/
+/packages/*/coverage/
 *.lcov
 
 # nyc test coverage
@@ -155,3 +157,15 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# dalbo: check output and moon's cache
+.check
+.moon/cache
+
+# Agent beliefs live only in dalbo's store (pnpm dalbo beliefs); never kept as a file
+AGENT_BELIEFS.md
+
+# dalbo's fact store lives outside the repo (~/.local/share/dalbo/); never commit one that lands inside it
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

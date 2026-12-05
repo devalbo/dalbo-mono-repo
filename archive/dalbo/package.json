@@ -1,0 +1,36 @@
+{
+  "name": "dalbo",
+  "private": true,
+  "description": "dAlbo: one CLI for every check, per-package policy, timing history",
+  "bin": {
+    "dalbo": "./bin/dalbo.ts"
+  },
+  "type": "module",
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "contracts": "for name in status runs tasks smells agents beliefs trace merges roadmap areas; do node bin/dalbo.ts report schema $name > contracts/reports/$name.v1.schema.json; done"
+  },
+  "dependencies": {
+    "@evolu/common": "8.30.0",
+    "@evolu/nodejs": "4.6.1",
+    "@optique/core": "1.4.0",
+    "@optique/zod": "1.4.0",
+    "dalbo-brands": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "drizzle-kit": "1.0.0-rc.6"
+  },
+  "check": {
+    "except": [
+      {
+        "check": "lint",
+        "files": [
+          "tests/fixtures/**"
+        ],
+        "why": "fixtures are built to fail; dalbo's fixture tests run them"
+      }
+    ]
+  }
+}

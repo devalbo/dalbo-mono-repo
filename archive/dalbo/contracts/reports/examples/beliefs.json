@@ -1,0 +1,86 @@
+{
+  "report": "beliefs",
+  "version": 1,
+  "generatedAt": "2026-12-03T10:05:00.000Z",
+  "since": null,
+  "repo": "0123456789ab",
+  "data": {
+    "newest": "2026-12-03T10:00:00.000Z",
+    "byConfidence": [
+      {
+        "confidence": "assumed",
+        "count": 1
+      },
+      {
+        "confidence": "verified",
+        "count": 1
+      }
+    ],
+    "clankers": [
+      {
+        "clanker": "clanker-1",
+        "profile": {
+          "purpose": "coordinates the work and keeps the board",
+          "areas": [
+            "packages/dalbo",
+            "docs/"
+          ],
+          "roles": [
+            "coordinator"
+          ]
+        },
+        "sections": [
+          {
+            "section": "Current status",
+            "beliefs": [
+              {
+                "key": "deps",
+                "statement": "deps are installed",
+                "confidence": "assumed",
+                "at": "2026-12-03T09:00:00.000Z",
+                "ageMs": 3900000,
+                "checked": null,
+                "seen": null,
+                "depends": [],
+                "evidence": {
+                  "moved": [],
+                  "related": [
+                    "dev-server set at 2026-12-03T10:00:00.000Z"
+                  ],
+                  "runs": 3,
+                  "lastRun": "unfinished",
+                  "merges": 1,
+                  "handOffs": 1,
+                  "agentChanges": 1
+                }
+              },
+              {
+                "key": "dev-server",
+                "statement": "the dev server is up on :4321",
+                "confidence": "verified",
+                "at": "2026-12-03T10:00:00.000Z",
+                "ageMs": 300000,
+                "checked": "curl -sI localhost:4321 → 200",
+                "seen": "pid 4242",
+                "depends": [
+                  "branch:feature@f1",
+                  "slot:port:4321",
+                  "belief:deps"
+                ],
+                "evidence": {
+                  "moved": [],
+                  "related": [],
+                  "runs": 2,
+                  "lastRun": "unfinished",
+                  "merges": 1,
+                  "handOffs": 0,
+                  "agentChanges": 0
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+# moon provides these exact versions to every task (via proto), whatever the shell has.
+javascript:
+  packageManager: "pnpm"
+node:
+  version: "26.14.0"
+pnpm:
+  version: "12.25.1"

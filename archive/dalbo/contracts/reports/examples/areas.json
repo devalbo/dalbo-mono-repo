@@ -1,0 +1,34 @@
+{
+  "report": "areas",
+  "version": 1,
+  "generatedAt": "2026-12-03T10:05:00.000Z",
+  "since": null,
+  "repo": "0123456789ab",
+  "data": {
+    "areas": [
+      {
+        "area": "dalbo",
+        "principal": "clanker-1",
+        "concerned": [],
+        "projects": [
+          "dalbo"
+        ],
+        "paths": [
+          "docs/dalbo/"
+        ],
+        "note": "the checker and coordination tool",
+        "slices": [],
+        "taskRuns": 2,
+        "failed": 0,
+        "medianMs": 300,
+        "smells": 2
+      }
+    ],
+    "outside": {
+      "taskRuns": 0,
+      "failed": 0,
+      "medianMs": null,
+      "smells": 0
+    }
+  }
+}

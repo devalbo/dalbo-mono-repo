@@ -1,0 +1,114 @@
+{
+  "report": "runs",
+  "version": 1,
+  "generatedAt": "2026-12-03T10:05:00.000Z",
+  "since": null,
+  "repo": "0123456789ab",
+  "data": {
+    "runs": [
+      {
+        "id": "1uUVZgLRzrsvbP08I3btbw",
+        "at": "2026-12-03T10:04:00.000Z",
+        "owner": "repo",
+        "state": "running",
+        "durationMs": null,
+        "tasks": 0,
+        "cached": 0,
+        "savedMs": null,
+        "complete": false
+      },
+      {
+        "id": "p0nPicvhvDF1NkYpZ3Tq0w",
+        "at": "2026-12-03T10:01:00.000Z",
+        "owner": "repo",
+        "state": "aborted",
+        "durationMs": null,
+        "tasks": 0,
+        "cached": 0,
+        "savedMs": null,
+        "complete": false
+      },
+      {
+        "id": "WePw02xwf00g3FNPhlEfCQ",
+        "at": "2026-12-03T09:59:00.000Z",
+        "owner": "repo",
+        "state": "passed",
+        "durationMs": 40000,
+        "tasks": 2,
+        "cached": 1,
+        "savedMs": 37542,
+        "complete": true
+      }
+    ],
+    "outcomes": [
+      {
+        "state": "aborted",
+        "count": 1
+      },
+      {
+        "state": "passed",
+        "count": 1
+      },
+      {
+        "state": "running",
+        "count": 1
+      }
+    ],
+    "series": [
+      {
+        "name": "duration",
+        "unit": "ms",
+        "points": [
+          {
+            "x": "2026-12-03T09:59:00.000Z",
+            "y": 40000
+          },
+          {
+            "x": "2026-12-03T10:01:00.000Z",
+            "y": null
+          },
+          {
+            "x": "2026-12-03T10:04:00.000Z",
+            "y": null
+          }
+        ]
+      },
+      {
+        "name": "cache share",
+        "unit": "ratio",
+        "points": [
+          {
+            "x": "2026-12-03T09:59:00.000Z",
+            "y": 0.5
+          },
+          {
+            "x": "2026-12-03T10:01:00.000Z",
+            "y": null
+          },
+          {
+            "x": "2026-12-03T10:04:00.000Z",
+            "y": null
+          }
+        ]
+      },
+      {
+        "name": "saved by the cache",
+        "unit": "ms",
+        "points": [
+          {
+            "x": "2026-12-03T09:59:00.000Z",
+            "y": 37542
+          },
+          {
+            "x": "2026-12-03T10:01:00.000Z",
+            "y": null
+          },
+          {
+            "x": "2026-12-03T10:04:00.000Z",
+            "y": null
+          }
+        ]
+      }
+    ]
+  }
+}
