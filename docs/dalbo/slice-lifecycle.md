@@ -210,6 +210,10 @@ except where it says it's still open.
   (devalbo, 2026-12-06: "so really, plan should be finalized, that way child worktrees have doc, and they should theoretically rebase or merge their parent branch into themselves"). Approved and committed on the parent's branch first, so every part's branch, or a
   clanker's worktree of it, starts with the plan in it. A part takes the parent's later commits by
   merging the parent's branch in; rebasing is out for now (W1).
+- **A worktree per clanker, not per slice** (devalbo, 2026-12-06: "i think we should have worktree per clanker, not per slice"). Each clanker works in a worktree of its own,
+  named for it (`dalbo-mono-repo-vk7`), and switches it to whichever slice branch it's working on;
+  the main checkout is the coordinating clanker's. Git checks a branch out in one worktree at a
+  time, so two clankers can't be on the same branch.
 - **A subslice is `landed-on-parent` when its branch is merged into the parent's.** Its work then
   rides with the parent: if the parent merges into `main`, so does the subslice's work; if the
   parent is dropped, the subslice's work goes with it. Its state stays `landed-on-parent` either

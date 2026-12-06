@@ -292,4 +292,6 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-06:** devalbo: "i approve slice 2 plan", at `9f1404d`, with slice-002a's plan generated
   from it.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
-  to cl-vk7 and set `building`; its worktree made from this branch; clanker-d-albo-vk7 starts.
+  to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
+  one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
+  slices); clanker-d-albo-vk7 starts.
