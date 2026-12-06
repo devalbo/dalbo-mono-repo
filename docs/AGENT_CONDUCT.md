@@ -51,11 +51,15 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
   `git rev-parse` (the maintainer, 2026-12-01).
 - **Wanting a git write that isn't yours is the trigger to hand it over.** Tell the maintainer what
   to run, as a block they can copy and paste (the maintainer, 2026-12-03).
-- **Tests never run real git**, not even in a temporary repo: they use the Git port's fake.
+- **Tests never run real git**, not even in a temporary repo: they use the fake `Code` (where the
+  code is kept; `tests/helpers/fakeContext.ts`), and the git adapter is tested on processes
+  answering from a script.
 - Commit messages: **short, lowercase, single-line**, no body (the `commit-msg` hook refuses one), so
   no `Co-Authored-By` or other attribution. Start with the slice id (`slice-001 step 5: …`).
 - **Slice work happens only on the slice's branch** (`slice-NNN-<short>`). If the branch you need
-  doesn't exist, say so and give the maintainer the command to create it; don't work around it.
+  doesn't exist, say so and give the maintainer the command to start it (`pnpm dalbo slice start
+  <slice> --plan-from <draft> --author devalbo`, which prints the git commands that make it); don't
+  work around it.
   Work that isn't a slice's goes to the backlog ([requirements.md](requirements.md)) first.
 
 ## 4. Fail loudly; never suppress — `[HIGH]`

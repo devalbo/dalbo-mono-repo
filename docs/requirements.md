@@ -23,10 +23,10 @@ goes.
 
 ## Promoted
 
-| Slice     | Name                                      | Plan                                                                                                                     | Added                                             |
-| --------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| slice-001 | promote the minimum from the archive      | `docs/dalbo/plans/slice-001-promote-minimum.md`                                                                          | 2026-12-05, `M5TvvRJa`, after the store's restart |
-| slice-002 | slice start and plan approval, with roles | none yet; designed in slice-001's plan ("Interview: how a slice begins", "A plan from anywhere", "Add and start, apart") | 2026-12-05                                        |
+| Slice     | Name                                      | Plan                                                                    | Added                                             |
+| --------- | ----------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------- |
+| slice-001 | promote the minimum from the archive      | `docs/dalbo/plans/slice-001-promote-minimum.md`                         | 2026-12-05, `M5TvvRJa`, after the store's restart |
+| slice-002 | slice start and plan approval, with roles | `docs/dalbo/plans/slice-002-slice-start.md`, its parts' plans beside it | 2026-12-05                                        |
 
 ## Next, in the order suggested
 
@@ -116,6 +116,13 @@ goes.
 - **Hand-off and review as facts about commits**, not slice states. devalbo, 2026-12-05: "state of
   branch or commit... a branch/commit can always be traced up to a slice". Goes with "reviews
   asked, findings and their resolution" below.
+
+- **dalbo makes a slice's branch itself.** `slice start` (slice-002a) records the start and prints
+  the git commands for the maintainer (devalbo, 2026-12-06: "have me do the git commits for now,
+  and we can have dalbo take over as we progress"). Taken over, `Code`'s implementer writes the
+  branch and its one commit with git's plumbing (`hash-object`, `mktree`, `commit-tree`,
+  `update-ref`), without touching the checkout, `--switch` to move to it; the commit passes the
+  hooks' rules for messages. Then `slices` has nothing to say about a branch not made.
 
 - **Subslices prepped from their parent's plan.** devalbo, 2026-12-06: "i am ok if subslice plans get "auto-generated" after initial planning and subslices get auto prepped as well". Once a parent's plan is approved with its
   split, each part's plan is generated from it (the template, its title, the parent's design for

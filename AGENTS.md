@@ -50,7 +50,10 @@ wanted next is in [the backlog](docs/requirements.md).
   branch, any other merge, config, a commit on another branch) is the trigger to give the
   maintainer the command instead, in a block to copy and paste. Reading git is fine.
 - **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
-  the command to create it.
+  the command to start it: `pnpm dalbo slice start <slice> --plan-from <draft> --author devalbo`,
+  which records the start and prints the git commands that make the branch (`--onto <branch>` for
+  a subslice whose parent was started by hand). `pnpm dalbo slices` says when a started slice's
+  branch isn't made yet.
 - **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`). Give the exact command;
   read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id.
 - **A store that's gone wrong is restarted, never patched** with hand-made writes.

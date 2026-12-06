@@ -10,13 +10,14 @@ command takes over a step people and agents did by hand, or records it as it's d
 
 ## What it does now
 
-Slices: add them, assign them, move them through their states, list them. Every write goes to two
-stores, SQLite and Evolu, signed by its author; a read comes from one.
+Slices: add them, start them, assign them, move them through their states, list them. Every write
+goes to two stores, SQLite and Evolu, signed by its author; a read comes from one.
 
 ```text
 dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
 dalbo slice assign <slice> <agent> [--note "<text>"] <writes>
 dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
+dalbo slice start <slice> --plan-from <file> [--short <name>] [--onto <branch>] <writes>
 dalbo slices [--state <state>] [--owner <agent>] <reads>
 dalbo relay [--port 4398]
 dalbo help
@@ -31,6 +32,15 @@ From the repo's root: `pnpm dalbo <command>`.
 - **Ids come from dalbo.** `slice add` takes none: a slice gets the next number (`slice-002`), or
   with `--parent` its parent's next child, a letter under a number and a number under a letter
   (`slice-002a`, `slice-002a1`).
+- **A slice starts once, from a plan** (`slice start`, slice-002a). The plan is a file written from
+  [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in: its `##` headings the
+  template's, in order, each bare or ending in one note in brackets. dalbo fills its id and short
+  name in (the short name from `--short`, the plan's own, or its title's first three words),
+  hashes it, records `sliceStarted` (and `planned`, for a slice with no state), and prints the git
+  commands that make the branch `slice-NNN-<short>` with the plan as its first commit, on `main`,
+  or on the parent's recorded branch for a subslice (`--onto` when the parent was started by
+  hand). The maintainer runs them. `slices` says when a started slice's branch isn't made or holds
+  another plan, and prints the commands again.
 - **States move as the table allows** (`SLICE_MOVES` in `src/facts/sliceSchema.ts`, drawn in
   [the slice lifecycle](../../docs/dalbo/slice-lifecycle.md)). A move it doesn't hold is refused.
 - **The stores** are per machine, outside the repo, shared by every worktree:
@@ -48,7 +58,7 @@ From the repo's root: `pnpm dalbo <command>`.
 | `bin/dalbo.ts` | The binary: runs the command line and exits once its output is flushed |
 | `src/cli/` | The command line (Optique), its usage, and what it prints |
 | `src/commands/` | What each command does, through the ports, so tests run them on fakes |
-| `src/adapters/` | The ports (processes, files, git read-only, the stores) and their Node versions |
+| `src/adapters/` | The ports (processes, files, `Code`, the stores) and their Node versions; `Code` is where the code is kept, asked by intent, and `git.ts` resolves it in git, printing its one write (a slice's branch) for the maintainer |
 | `src/facts/` | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, the relay |
 | `tests/unit/`, `tests/integration/` | Unit tests on the fake context; the real binary on a store of its own |
 
