@@ -88,14 +88,14 @@ it).
 
 | #   | What                                                                                                               | Proposed                                                                                                       | Agree? |
 | --- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------ |
-| R12 | A handed-off head, pinned so it can't move                                                                         | G: a ref, `refs/dalbo/handoff/<slice>/<n>`                                                                     | [ ]    |
-| R13 | A review: who, the verdict, its findings, the head reviewed                                                        | G: a note on the reviewed commit (`refs/notes/dalbo-reviews`)                                                  | [ ]    |
-| R14 | A check run's result at a head                                                                                     | G: a note on the commit (`refs/notes/dalbo-checks`)                                                            | [ ]    |
-| R15 | A merge: the heads merged, where to, the merge commit, its run                                                     | B: a note on the merge commit, and the slice's closeout                                                        | [ ]    |
-| R16 | Where a slice or subslice started: the commit it was cut from                                                      | G: a note on the plan's first commit                                                                           | [ ]    |
+| R12 | A handed-off head, pinned so it can't move                                                                         | G: a ref, `refs/dalbo/handoff/<slice>/<n>`                                                                     | [x]    |
+| R13 | A review: who, the verdict, its findings, the head reviewed                                                        | G: a note on the reviewed commit (`refs/notes/dalbo-reviews`)                                                  | [x]    |
+| R14 | A check run's result at a head                                                                                     | G: a note on the commit (`refs/notes/dalbo-checks`)                                                            | [x]    |
+| R15 | A merge: the heads merged, where to, the merge commit, its run                                                     | B: a note on the merge commit, and the slice's closeout                                                        | [x]    |
+| R16 | Where a slice or subslice started: the commit it was cut from                                                      | G: a note on the plan's first commit                                                                           | []    |
 | R17 | A squash: the squash commit and the head it stands for                                                             | G: a note on the squash commit, and a ref keeping the original head alive                                      | [ ]    |
 | R18 | dalbo's refs and notes travel with the repo when it's pushed                                                       | Y: git doesn't push refs and notes by default, so the repo's push settings name them (the maintainer's to set) | [ ]    |
-| R19 | dalbo writes git for this: refs and notes only, never a branch or the checkout, and commits only for `slice start` | Y: the conduct doc's "dalbo never writes git" changes to say so                                                | [ ]    |
+| R19 | dalbo writes git for this: refs and notes only, never a branch or the checkout, and commits only for `slice start` | Y: the conduct doc's "dalbo never writes git" changes to say so                                                | [x]    |
 
 ## A. Which merged state a slice can take
 
