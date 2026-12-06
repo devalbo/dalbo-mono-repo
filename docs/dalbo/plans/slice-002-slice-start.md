@@ -113,6 +113,12 @@ start, apart") and the subslice scenarios, each answer devalbo's:
 
      A later interview, an amendment's question say, adds rows with its own date.
 
+   **Amended, 2026-12-06: a `## Review` section** (devalbo, 2026-12-06, asked whether the template gains a `## Review` and the reviewers' briefs are written now: "yes do both"), after `## Closeout` and before
+   `## The story so far`. It holds the two reviewers' reports, their answers, the last round and the
+   maintainer's answer to each finding, verbatim and dated (the lifecycle; `docs/dalbo/review-briefs.md`).
+   A slice not reviewed on its own says so there, and where its work was reviewed (with its parent,
+   say).
+
    **Amended again, 2026-12-06:** no "Decided before this plan" section. Answers carried from
    earlier plans are rows of the Interview table, dated when they were given (devalbo, asked
    whether to keep all answers, old and new, in the one dated table: "yes"). Proposed by
@@ -368,6 +374,15 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   the parent has none (Design §1).
 - **2026-12-06:** devalbo: "as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo updates) and review implementation and check for holes in verification and ALSO to agree/disagree/question the validity OF the plan". Drawn into the lifecycle's
   flow as the step after the closeout; how it's used for this slice's parts is asked.
+- **2026-12-06:** devalbo: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; then "in theory, they should be
+  involved whenever anything merges into main". So two fresh reviewers, plan and verification,
+  discussing in rounds devalbo relays, before any merge into `main` (the lifecycle). For slice-002,
+  that's once, before it lands; its parts land on its branch unreviewed. The template gains
+  `## Review` (asked).
+- **2026-12-06:** devalbo: "nothing should prevent reviewing for other merges (e.g. big subslices), btw". Required before `main`, allowed
+  before any merge (the lifecycle).
+- **2026-12-06:** devalbo, asked whether the template gains a `## Review` and the reviewers' briefs are written now: "yes do both". The template gains `## Review`
+  (amended, Interview 3); the briefs are `docs/dalbo/review-briefs.md`.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next

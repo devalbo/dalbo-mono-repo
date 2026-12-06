@@ -117,7 +117,11 @@ flowchart TD
   more -- "no" --> review["The docs review"]
   review --> validate["Validation, as the plan says"]
   validate --> closeout["The closeout, the branch's last commit"]
-  closeout --> fresh["A fresh clanker reviews it: the plan itself,<br/>the implementation, holes in verification"]
+  closeout --> toMain{"Into main?"}
+  toMain -- "no, into its parent's branch" --> asked{"Review asked for?"}
+  asked -- "yes, a big subslice say" --> fresh
+  asked -- "no" --> handed
+  toMain -- "yes" --> fresh["Two fresh clankers review it:<br/>the plan's validity, and the verification"]
   fresh --> answered{"Findings answered?"}
   answered -- "a fix, an amendment, a follow-up" --> building
   answered -- "yes" --> handed["The branch's head handed off and reviewed<br/>(by hand; facts about commits later)"]
@@ -128,14 +132,28 @@ flowchart TD
   building -. "stopped" .-> stopped["The closeout says why;<br/>slice set --state dropped"]
 ```
 
-**The last step is a fresh clanker's review** (devalbo, 2026-12-06: "as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo updates) and review implementation and check for holes in verification and ALSO to agree/disagree/question the validity OF the plan"). Once the closeout is written, with what dalbo
-held during the work (decisions, history) merged into the plan, a clanker that took no part in the
-slice, started fresh, reads the plan and the branch and reports three things: whether the
-implementation does what the plan says; where the verification record has holes (a claim with
-nothing run behind it, a case with no test); and whether the plan itself was right, agreeing,
-disagreeing or questioning it. Its report goes into the plan, the maintainer answers each finding,
-and an answer is a fix, an amendment, or a follow-up subslice. Not built: by hand, the maintainer
-starting the reviewer and passing its report on.
+**Before anything merges into `main`, two fresh clankers review it** (devalbo, 2026-12-06: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; and, on which slices: "in theory, they should be involved whenever anything merges into main"; before that:
+"as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo
+updates) and review implementation and check for holes in verification and ALSO to agree/disagree/
+question the validity OF the plan"). Neither took part in the slice; each starts fresh, once the
+closeout is written with what dalbo held during the work merged into the plan:
+
+- **The plan reviewer:** was this the right thing to build, in the right shape? It agrees,
+  disagrees or questions the plan, its amendments and its differences, point by point.
+- **The verification reviewer:** does the build do what the design says, and is every claim
+  backed by something run? It names the holes: a case with no test, a step verified by nothing, a
+  check that couldn't fail.
+
+They discuss in written rounds, passed between them by the maintainer (clankers talk only through
+the maintainer): each writes alone first, so neither anchors on the other; each answers the other's
+points (agree, disagree with why, or a question); one more round on what's still disputed, then it
+stops, and what's left goes to the maintainer with both sides. The maintainer answers each finding
+with a fix, an amendment, or a follow-up subslice. It all goes into the plan's `## Review`,
+verbatim and dated. The two briefs, the same every time, are in
+[the reviewers' briefs](review-briefs.md). A review is required before `main`, and allowed before any other merge:
+nothing stops one for a subslice landing on its parent's branch (devalbo, 2026-12-06: "nothing should prevent reviewing for other merges (e.g. big subslices), btw"), and a big one is worth it.
+Otherwise a subslice's work is reviewed when its parent goes to `main`, or when it goes there
+itself. Not built: by hand.
 
 ## Who does what
 
