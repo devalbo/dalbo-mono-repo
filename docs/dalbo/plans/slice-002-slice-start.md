@@ -283,5 +283,9 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   `cl-albo1`, from here; vk7 signs as `cl-vk7`, and its name is clanker-d-albo-vk7 (devalbo:
   "vk7 is clanker-d-albo-vk7"). slice-001's facts and plan keep
   clanker-d-albo-1, as history.
+- **2026-12-06:** Asked whether 002a gets a short plan of its own, holding its record and story,
+  with the design kept here: devalbo: "i am ok if subslice plans get "auto-generated" after initial planning and subslices get auto prepped as well". So once this plan
+  is approved, I write each part's plan from it and prep the part (added, branched from here,
+  assigned), with no interview of its own; and dalbo doing that is in the backlog.
 - **Next:** approval of slice-002a's design; then slice-002a is added (`slice add --parent
   slice-002`) and started.

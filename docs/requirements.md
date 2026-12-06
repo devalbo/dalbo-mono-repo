@@ -104,6 +104,13 @@ goes.
   branch or commit... a branch/commit can always be traced up to a slice". Goes with "reviews
   asked, findings and their resolution" below.
 
+- **Subslices prepped from their parent's plan.** devalbo, 2026-12-06: "i am ok if subslice plans get "auto-generated" after initial planning and subslices get auto prepped as well". Once a parent's plan is approved with its
+  split, each part's plan is generated from it (the template, its title, the parent's design for
+  it by reference, and its own record, story and closeout), and each part is added, started from
+  the parent's branch and assigned, with no interview of its own. By hand (the coordinating
+  clanker writes the plans, the maintainer runs the writes) until dalbo does it: a `slice split`,
+  after `slice start` (slice-002a).
+
 ## Bringing back what slice-001 left in the archive
 
 Each its own slice, roughly in this order: profiles and areas; agent state; `slice link`,
