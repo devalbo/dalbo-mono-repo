@@ -67,6 +67,10 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    002b and 002c start from slice-002's branch once 002a has landed on it, so `slice start` is
    there to start them.
 
+   **And the plan comes first** (devalbo, 2026-12-06: "so really, plan should be finalized, that way child worktrees have doc, and they should theoretically rebase or merge their parent branch into themselves"): this plan is approved and committed on slice-002's branch
+   before any part branches from it, so each part, and each clanker's worktree, has it. A part
+   takes slice-002's later commits by merging slice-002's branch in, never rebasing for now (W1).
+
 2. **Which slices `start` takes:** "yes": a slice with no state or `planned`, not started yet; it's
    left `planned` (that state written when it had none).
 3. **The template:** "how are plan from template and slice ID linked (but generally yes)".
@@ -268,5 +272,8 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-06:** Asked whether the parts start from `main`, since slice-002 held only a plan:
   devalbo: "in theory, they should all stay linked to parent slice, so let's try doing that once we have plan documented/committed". So they start from this branch and land on it
   (Interview 1). 002a's branch is made by hand, since `slice start` comes with it.
+- **2026-12-06:** devalbo: "so really, plan should be finalized, that way child worktrees have doc, and they should theoretically rebase or merge their parent branch into themselves". So this plan
+  is approved before 002a branches, and parts merge this branch in to keep up (Interview 1; the
+  lifecycle's subslice rules).
 - **Next:** approval of slice-002a's design; then slice-002a is added (`slice add --parent
   slice-002`) and started.

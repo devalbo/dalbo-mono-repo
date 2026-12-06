@@ -206,6 +206,10 @@ except where it says it's still open.
   (devalbo, 2026-12-05: "from parents branch, generally, assuming the plan is to merge the parent
   wholesale into main"). A subslice whose work should go to `main` on its own is the exception, and
   its plan says so.
+- **A parent's plan is finalized before its parts branch from it, and the parts keep up with it**
+  (devalbo, 2026-12-06: "so really, plan should be finalized, that way child worktrees have doc, and they should theoretically rebase or merge their parent branch into themselves"). Approved and committed on the parent's branch first, so every part's branch, or a
+  clanker's worktree of it, starts with the plan in it. A part takes the parent's later commits by
+  merging the parent's branch in; rebasing is out for now (W1).
 - **A subslice is `landed-on-parent` when its branch is merged into the parent's.** Its work then
   rides with the parent: if the parent merges into `main`, so does the subslice's work; if the
   parent is dropped, the subslice's work goes with it. Its state stays `landed-on-parent` either
