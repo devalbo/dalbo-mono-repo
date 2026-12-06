@@ -69,9 +69,8 @@ export const SLICE_STATES = [
   "planned",
   "backlog",
   "building",
-  "handed-off",
-  "in-review",
-  "merged",
+  "merged-to-parent",
+  "merged-to-main",
   "dropped",
 ] as const;
 export const sliceStateSchema = z.enum(SLICE_STATES);
@@ -80,21 +79,24 @@ export type SliceState = Inferred<typeof sliceStateSchema>;
 /**
  * The slice's state machine, as a type (devalbo, 2026-12-05: "state machine should map to types"):
  * the states each state can move to. Every state is a key, so one left out doesn't compile, and
- * every move is to a state that is one. `merged` and `dropped` are final. A slice has no state
- * until its first `slice set --state`, which may set any state. docs/dalbo/slice-lifecycle.md draws
- * this table, and a test holds the drawing to it.
+ * every move is to a state that is one. The merged states and `dropped` are final. A slice has no
+ * state until its first `slice set --state`, which may set any state it can hold (`holdsState`).
+ * docs/dalbo/slice-lifecycle.md draws this table, and a test holds the drawing to it.
  *
- * `merged`, not `completed` (devalbo, 2026-12-05: "merged can imply complete, but also denotes for
- * subslices that it's still at the mercy of a parent slice"): a slice's branch merged into `main`,
- * or a subslice's into its parent's branch, which is only as done as its parent.
+ * A slice ends merged, named for where its branch went (devalbo, 2026-12-05: "merged can imply
+ * complete, but also denotes for subslices that it's still at the mercy of a parent slice"; then
+ * "how about subslices say merged-to-parent and slices say merged-to-main?"): `merged-to-parent`
+ * for a subslice merged into its parent's branch, only as done as its parent; `merged-to-main` for
+ * a slice merged into `main`, a subslice included when its plan sends it there. Hand-off and review
+ * aren't states of a slice: they're a branch's or a commit's ("a slice might be in progress, which
+ * means that those states wouldn't pertain").
  */
 export const SLICE_MOVES = {
   planned: ["backlog", "building", "dropped"],
   backlog: ["planned", "building", "dropped"],
-  building: ["handed-off", "backlog", "dropped"],
-  "handed-off": ["in-review", "building", "dropped"],
-  "in-review": ["merged", "building", "dropped"],
-  merged: [],
+  building: ["merged-to-parent", "merged-to-main", "backlog", "dropped"],
+  "merged-to-parent": [],
+  "merged-to-main": [],
   dropped: [],
 } as const satisfies { readonly [S in SliceState]: readonly SliceState[] };
 
@@ -102,6 +104,13 @@ export const SLICE_MOVES = {
 export type SliceMove = {
   readonly [S in SliceState]: readonly [S, (typeof SLICE_MOVES)[S][number]];
 }[SliceState];
+
+/** States only a subslice can be in: a slice at the top has no parent to merge to. */
+export const SUBSLICE_STATES = ["merged-to-parent"] as const satisfies readonly SliceState[];
+
+/** Whether a slice, with a parent or not, can be in `state` at all. */
+export const holdsState = (state: SliceState, hasParent: boolean): boolean =>
+  hasParent || !SUBSLICE_STATES.some((only) => only === state);
 
 /** Whether a slice in state `from` (null: none yet) can move to `to`. */
 export const canMove = (from: SliceState | null, to: SliceState): boolean => {

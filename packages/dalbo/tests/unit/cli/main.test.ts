@@ -53,10 +53,10 @@ describe("dalbo's command line", () => {
         .printed,
     ).toEqual(["dalbo: SLICE_NOT_FOUND: no slice slice-999: add it before setting it"]);
     expect(
-      await cli(fake, "slice", "set", "slice-001", "--state", "merged", "--author", "devalbo"),
+      await cli(fake, "slice", "set", "slice-001", "--state", "planned", "--author", "devalbo"),
     ).toEqual({
       code: 2,
-      printed: ["dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to merged"],
+      printed: ["dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to planned"],
     });
   });
 });

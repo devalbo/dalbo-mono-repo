@@ -55,10 +55,15 @@ const aliasesOf = (lines: readonly string[]): ReadonlyMap<string, SliceState> =>
     }),
   );
 
+/** Reads a state in the diagram: by its alias, or by its own name. */
+const stateIn =
+  (lines: readonly string[]) =>
+  (id: string): SliceState =>
+    aliasesOf(lines).get(id) ?? sliceStateSchema.parse(id);
+
 /** The diagram's arrows from a state to a state; the start and the end (`[*]`) aren't states. */
 const movesOf = (lines: readonly string[]): readonly Move[] => {
-  const aliases = aliasesOf(lines);
-  const stateOf = (id: string): SliceState => aliases.get(id) ?? sliceStateSchema.parse(id);
+  const stateOf = stateIn(lines);
   return lines.flatMap((line): readonly Move[] => {
     const arrow = /^(?<from>[\w-]+) --> (?<to>[\w-]+)(?: : .*)?$/u.exec(line)?.groups;
     return arrow === undefined
@@ -76,9 +81,11 @@ describe("the slice lifecycle doc", () => {
   });
 
   it("ends the final states, and only those", () => {
-    const ended = markedDiagram().flatMap((line) => {
+    const lines = markedDiagram();
+    const stateOf = stateIn(lines);
+    const ended = lines.flatMap((line) => {
       const end = /^(?<from>[\w-]+) --> \[\*\]$/u.exec(line)?.groups;
-      return end === undefined ? [] : [sliceStateSchema.parse(group(end, "from"))];
+      return end === undefined ? [] : [stateOf(group(end, "from"))];
     });
     const final = SLICE_STATES.filter((state) => SLICE_MOVES[state].length === 0);
     expect(ended).toHaveLength(final.length);

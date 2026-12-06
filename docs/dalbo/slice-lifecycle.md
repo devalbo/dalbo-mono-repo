@@ -27,35 +27,41 @@ unless this diagram's arrows are exactly the table's.
 ```mermaid
 stateDiagram-v2
   %% SLICE_MOVES: every arrow here is a move slice set allows, and every move it allows is here
-  state "handed-off" as handed_off
-  state "in-review" as in_review
+  state "merged-to-parent" as merged_to_parent
+  state "merged-to-main" as merged_to_main
   planned --> backlog
   planned --> building
   planned --> dropped
   backlog --> planned
   backlog --> building
   backlog --> dropped
-  building --> handed_off
+  building --> merged_to_parent : a subslice, into its parent's branch
+  building --> merged_to_main : into main
   building --> backlog
   building --> dropped
-  handed_off --> in_review
-  handed_off --> building
-  handed_off --> dropped
-  in_review --> merged
-  in_review --> building : changes requested
-  in_review --> dropped
-  merged --> [*]
+  merged_to_parent --> [*]
+  merged_to_main --> [*]
   dropped --> [*]
 ```
 
 A slice just added has no state yet, so it isn't drawn: its first `slice set --state` may set any
-state. `merged` and `dropped` are final.
+state it can hold. The two merged states and `dropped` are final. Setting the state a slice is
+already in isn't a move, and is refused the same way.
 
-**`merged`, not `completed`** (devalbo, 2026-12-05: "merged can imply complete, but also denotes for
-subslices that it's still at the mercy of a parent slice"). A slice is merged when its branch is:
-into `main` for a slice at the top, into its parent's branch for a subslice. A merged subslice is
-only as done as its parent (see [Subslices](#subslices)). Setting the state a slice is already in isn't a move, and is
-refused the same way.
+**A slice ends merged, named for where its branch went** (devalbo, 2026-12-05: "merged can imply
+complete, but also denotes for subslices that it's still at the mercy of a parent slice"; then "how
+about subslices say merged-to-parent and slices say merged-to-main?"):
+
+- **`merged-to-parent`**: a subslice whose branch is merged into its parent's. It's only as done as
+  its parent (see [Subslices](#subslices)). A slice at the top has no parent, and is refused it.
+- **`merged-to-main`**: a slice whose branch is merged into `main`. A subslice can be too, when its
+  plan sends it there on its own.
+
+**Hand-off and review aren't a slice's states** (devalbo, 2026-12-05: "state of branch or
+commit... a branch/commit can always be traced up to a slice, but a slice might be in progress,
+which means that those states wouldn't pertain"). A hand-off is of a branch's head, a commit, and a
+review is of that commit; each traces up to its slice, which stays `building` meanwhile. They come
+back as facts about commits (the backlog: hand-offs, reviews and findings).
 
 ### With slice-002, not built yet
 
@@ -99,10 +105,11 @@ flowchart TD
   more -- "no" --> review["The docs review"]
   review --> validate["Validation, as the plan says"]
   validate --> closeout["The closeout, the branch's last commit"]
-  closeout --> handed["slice set --state handed-off, then in-review"]
+  closeout --> handed["The branch's head handed off and reviewed<br/>(by hand; facts about commits later)"]
   handed --> merge{"Merged?"}
   merge -- "changes requested" --> building
-  merge -- "yes" --> merged["main takes the branch, or the parent's branch for a subslice;<br/>slice set --state merged"]
+  merge -- "into main" --> mergedMain["slice set --state merged-to-main"]
+  merge -- "a subslice, into its parent's branch" --> mergedParent["slice set --state merged-to-parent"]
   building -. "stopped" .-> stopped["The closeout says why;<br/>slice set --state dropped"]
 ```
 
@@ -178,9 +185,9 @@ sequenceDiagram
   end
   C->>G: the docs review, the closeout
   M->>M: validation, as the plan says
-  M->>D: slice set --state handed-off, then in-review
+  C->>M: the branch's head, handed off for review
   M->>G: merge into main
-  M->>D: slice set slice-NNN --state merged
+  M->>D: slice set slice-NNN --state merged-to-main
 ```
 
 ## Subslices
@@ -196,12 +203,13 @@ except where it says it's still open.
   (devalbo, 2026-12-05: "from parents branch, generally, assuming the plan is to merge the parent
   wholesale into main"). A subslice whose work should go to `main` on its own is the exception, and
   its plan says so.
-- **A subslice is `merged` when its branch is merged into the parent's.** Its work then rides with
-  the parent: if the parent merges into `main`, so does the subslice's work; if the parent is
-  dropped, the subslice's work goes with it, though its state stays `merged`.
-- **A parent can be `merged` with a subslice still open, but it's bad form** (devalbo, 2026-12-05:
+- **A subslice is `merged-to-parent` when its branch is merged into the parent's.** Its work then
+  rides with the parent: if the parent merges into `main`, so does the subslice's work; if the
+  parent is dropped, the subslice's work goes with it. Its state stays `merged-to-parent` either
+  way, which is still true, and never says it reached `main`.
+- **A parent can be merged with a subslice still open, but it's bad form** (devalbo, 2026-12-05:
   "no, but it is probably bad form (maybe require an "are you sure" flag?)"). Proposed: `slice set
-  --state merged` on a parent with an open subslice (neither `merged` nor `dropped`) is refused
+  --state merged-to-main` on a parent with an open subslice (not merged, not `dropped`) is refused
   unless it's given a flag that says so, naming the open subslices.
 
 ### Example 1: two subslices in parallel
@@ -234,12 +242,12 @@ gitGraph
 
 The states over time:
 
-| When                          | slice-003  | slice-003a                  | slice-003b                  |
-| ----------------------------- | ---------- | --------------------------- | --------------------------- |
-| Split up                      | building   | building                    | building                    |
-| 003a merged into 003's branch | building   | **merged**, riding with 003 | building                    |
-| 003b merged into 003's branch | building   | merged                      | **merged**, riding with 003 |
-| 003 merged into `main`        | **merged** | merged, and in `main`       | merged, and in `main`       |
+| When                          | slice-003          | slice-003a                            | slice-003b                            |
+| ----------------------------- | ------------------ | ------------------------------------- | ------------------------------------- |
+| Split up                      | building           | building                              | building                              |
+| 003a merged into 003's branch | building           | **merged-to-parent**, riding with 003 | building                              |
+| 003b merged into 003's branch | building           | merged-to-parent                      | **merged-to-parent**, riding with 003 |
+| 003 merged into `main`        | **merged-to-main** | merged-to-parent, its work in `main`  | merged-to-parent, its work in `main`  |
 
 ### Example 2: nested subslices
 
@@ -247,12 +255,12 @@ A subslice can have its own: slice-004a is split again, into slice-004a1. Each m
 
 ```mermaid
 flowchart BT
-  s004a1["slice-004a1<br/>merged into slice-004a's branch"] --> s004a["slice-004a<br/>merged into slice-004's branch"]
-  s004a --> s004["slice-004<br/>merged into main"]
+  s004a1["slice-004a1<br/>merged-to-parent: into slice-004a's branch"] --> s004a["slice-004a<br/>merged-to-parent: into slice-004's branch"]
+  s004a --> s004["slice-004<br/>merged-to-main"]
   s004b["slice-004b"] --> s004
 ```
 
-slice-004a1 being `merged` says only that slice-004a has its work. It's in `main` once slice-004a
+slice-004a1 being `merged-to-parent` says only that slice-004a has its work. It's in `main` once slice-004a
 and then slice-004 are merged too.
 
 ### Example 3: a subslice dropped, its parent goes on
@@ -280,25 +288,25 @@ gitGraph
   merge slice-005-example
 ```
 
-| When                          | slice-005  | slice-005a            | slice-005b                         |
-| ----------------------------- | ---------- | --------------------- | ---------------------------------- |
-| 005b stopped                  | building   | building              | **dropped**, its closeout says why |
-| 005a merged into 005's branch | building   | **merged**            | dropped                            |
-| 005 merged into `main`        | **merged** | merged, and in `main` | dropped, never in `main`           |
+| When                          | slice-005          | slice-005a                           | slice-005b                         |
+| ----------------------------- | ------------------ | ------------------------------------ | ---------------------------------- |
+| 005b stopped                  | building           | building                             | **dropped**, its closeout says why |
+| 005a merged into 005's branch | building           | **merged-to-parent**                 | dropped                            |
+| 005 merged into `main`        | **merged-to-main** | merged-to-parent, its work in `main` | dropped, never in `main`           |
 
 ### Example 4: a parent dropped after its subslice merged
 
-slice-006a merged into slice-006's branch, and then slice-006 is stopped. slice-006a stays `merged`,
-which is true of its branch, but its work never reaches `main`. This is what "at the mercy of a
-parent slice" means.
+slice-006a merged into slice-006's branch, and then slice-006 is stopped. slice-006a stays
+`merged-to-parent`, which is true of its branch, and its work never reaches `main`. This is what "at
+the mercy of a parent slice" means.
 
-| When                          | slice-006   | slice-006a                         |
-| ----------------------------- | ----------- | ---------------------------------- |
-| 006a merged into 006's branch | building    | **merged**                         |
-| 006 stopped                   | **dropped** | merged, but its work went with 006 |
+| When                          | slice-006   | slice-006a                               |
+| ----------------------------- | ----------- | ---------------------------------------- |
+| 006a merged into 006's branch | building    | **merged-to-parent**                     |
+| 006 stopped                   | **dropped** | merged-to-parent, its work gone with 006 |
 
-`slices` would show slice-006a as `merged` under a `dropped` parent. Whether it should say so (as
-"merged, parent dropped") is one of the questions below.
+`slices` shows slice-006a as `merged-to-parent` under a `dropped` parent, and the name says enough:
+it was merged to a parent, not to `main`.
 
 ### Open questions
 
@@ -306,27 +314,27 @@ Answered by devalbo, 2026-12-05:
 
 1. **From the parent's branch, generally**, as above.
 2. **Not refused, but bad form:** an "are you sure" flag, as above.
-3. Not clear as asked; asked again: when a parent is dropped after a subslice merged into it (example
-   4), the subslice's state still says `merged`, though its work will never reach `main`. Should
-   `slices` say so beside it, or is `merged` enough, read with its parent's `dropped`?
+3. **Settled by the names:** a subslice under a dropped parent says `merged-to-parent`, never that
+   it reached `main` (devalbo, 2026-12-05: "how about subslices say merged-to-parent and slices say
+   merged-to-main?").
 4. **`handed-off` and `in-review` are a branch's or a commit's, not a slice's** (devalbo,
    2026-12-05: "state of branch or commit... a branch/commit can always be traced up to a slice, but
    a slice might be in progress, which means that those states wouldn't pertain"). They don't
-   belong in `SLICE_STATES`; how they leave it is still to be decided.
+   belong in `SLICE_STATES`, and are taken out of it (above).
 
 ## By hand today, and what dalbo will do
 
-| Part                    | Today                                                             | When dalbo does it                                                                 |
-| ----------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| The backlog             | `docs/requirements.md`                                            | An informal record in dalbo (the backlog's item 4)                                 |
-| The id                  | `slice add`, read back                                            | The same                                                                           |
-| The branch              | The maintainer: `git switch -c slice-NNN-short main`              | `slice start` (slice-002), without touching the checkout; `--switch` to move to it |
-| The plan's first commit | The clanker, on the branch                                        | `slice start --plan-from <file>` (slice-002)                                       |
-| Plan approval           | The maintainer's words, quoted in the plan's state line and story | `slice approve` (slice-002), tied to the plan's git hash                           |
-| The clanker's state     | The plan's story                                                  | `agent set` and `agents`, when agent state is promoted                             |
-| Hand-off and review     | `slice set --state handed-off`, `in-review`                       | `dalbo handoff`, reviews and findings (the backlog)                                |
-| The merge               | The maintainer: a fast-forward of `main`                          | `dalbo candidate` and `dalbo land` (the backlog)                                   |
-| A store gone wrong      | Moved aside by hand, the Promoted slices added again              | A restart command (the backlog)                                                    |
+| Part                    | Today                                                                                                       | When dalbo does it                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| The backlog             | `docs/requirements.md`                                                                                      | An informal record in dalbo (the backlog's item 4)                                 |
+| The id                  | `slice add`, read back                                                                                      | The same                                                                           |
+| The branch              | The maintainer: `git switch -c slice-NNN-short main`                                                        | `slice start` (slice-002), without touching the checkout; `--switch` to move to it |
+| The plan's first commit | The clanker, on the branch                                                                                  | `slice start --plan-from <file>` (slice-002)                                       |
+| Plan approval           | The maintainer's words, quoted in the plan's state line and story                                           | `slice approve` (slice-002), tied to the plan's git hash                           |
+| The clanker's state     | The plan's story                                                                                            | `agent set` and `agents`, when agent state is promoted                             |
+| Hand-off and review     | By hand: the clanker says the branch's head is ready, the maintainer reviews it; the slice stays `building` | `dalbo handoff`, reviews and findings, as facts about commits (the backlog)        |
+| The merge               | The maintainer: a fast-forward of `main`                                                                    | `dalbo candidate` and `dalbo land` (the backlog)                                   |
+| A store gone wrong      | Moved aside by hand, the Promoted slices added again                                                        | A restart command (the backlog)                                                    |
 
 ## The plan is the branch's story
 

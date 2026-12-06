@@ -3,6 +3,7 @@ import type { Context, FilePath } from "../adapters/ports.ts";
 import {
   type Agent,
   canMove,
+  holdsState,
   type Note,
   type SliceId,
   type SliceState,
@@ -10,6 +11,7 @@ import {
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signed, signAndWrite } from "./signing.ts";
 import { addedIds, factsInEither } from "./sliceAdd.ts";
+import { parentOf } from "./sliceIds.ts";
 import { stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 
@@ -25,7 +27,8 @@ export interface SetAsked {
  * `dalbo slice set`: a slice's state, owner or note; what isn't given stays as it was. The slice
  * must have been added, and a state must be a move the state machine holds from the one it's in
  * (`SLICE_MOVES`, Design §2): its first state may be any, and the state it's in already isn't a
- * move. What it's in now comes from both stores' facts.
+ * move. A slice at the top can't be `merged-to-parent`: it has no parent. What it's in now comes
+ * from both stores' facts.
  */
 export const updateSlice = (
   ctx: Context,
@@ -43,6 +46,14 @@ export const updateSlice = (
           return failed(
             "SLICE_NOT_FOUND",
             shownWords(`no slice ${asked.slice}: add it before setting it`),
+          );
+        }
+        if (asked.state !== null && !holdsState(asked.state, parentOf(asked.slice) !== null)) {
+          return failed(
+            "SLICE_MOVE_INVALID",
+            shownWords(
+              `${asked.slice} has no parent to merge to: a slice at the top is merged-to-main`,
+            ),
           );
         }
         const now = stateOf(facts, asked.slice);

@@ -3,6 +3,7 @@ import {
   agentSchema,
   atSchema,
   canMove,
+  holdsState,
   noteSchema,
   planPathSchema,
   repoSchema,
@@ -93,14 +94,18 @@ describe("the slice's state machine", () => {
     expect(SLICE_STATES.filter((to) => !canMove(null, to))).toEqual([]);
   });
 
-  it("moves only as the table says, and never out of merged or dropped", () => {
+  it("moves only as the table says, and never out of a merged state or dropped", () => {
     expect(canMove("planned", "building")).toBe(true);
-    expect(canMove("in-review", "building")).toBe(true);
-    expect(canMove("building", "merged")).toBe(false);
+    expect(canMove("building", "merged-to-main")).toBe(true);
+    expect(canMove("building", "planned")).toBe(false);
     expect(canMove("building", "building")).toBe(false);
-    expect(SLICE_STATES.filter((to) => canMove("merged", to) || canMove("dropped", to))).toEqual(
-      [],
-    );
+    const final = ["merged-to-parent", "merged-to-main", "dropped"] as const;
+    expect(SLICE_STATES.filter((to) => final.some((from) => canMove(from, to)))).toEqual([]);
+  });
+
+  it("holds merged-to-parent only for a subslice", () => {
+    expect(SLICE_STATES.filter((state) => !holdsState(state, false))).toEqual(["merged-to-parent"]);
+    expect(SLICE_STATES.filter((state) => !holdsState(state, true))).toEqual([]);
   });
 
   it("can drop a slice from every state that isn't final", () => {
