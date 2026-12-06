@@ -113,6 +113,12 @@ start, apart") and the subslice scenarios, each answer devalbo's:
 
      A later interview, an amendment's question say, adds rows with its own date.
 
+   **Amended, 2026-12-06: a `## Review` section** (devalbo, 2026-12-06, asked whether the template gains a `## Review` and the reviewers' briefs are written now: "yes do both"), after `## Closeout` and before
+   `## The story so far`. It holds the two reviewers' reports, their answers, the last round and the
+   maintainer's answer to each finding, verbatim and dated (the lifecycle; `docs/dalbo/review-briefs.md`).
+   A slice not reviewed on its own says so there, and where its work was reviewed (with its parent,
+   say).
+
    **Amended again, 2026-12-06:** no "Decided before this plan" section. Answers carried from
    earlier plans are rows of the Interview table, dated when they were given (devalbo, asked
    whether to keep all answers, old and new, in the one dated table: "yes"). Proposed by
@@ -375,6 +381,8 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   `## Review` (asked).
 - **2026-12-06:** devalbo: "nothing should prevent reviewing for other merges (e.g. big subslices), btw". Required before `main`, allowed
   before any merge (the lifecycle).
+- **2026-12-06:** devalbo, asked whether the template gains a `## Review` and the reviewers' briefs are written now: "yes do both". The template gains `## Review`
+  (amended, Interview 3); the briefs are `docs/dalbo/review-briefs.md`.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next

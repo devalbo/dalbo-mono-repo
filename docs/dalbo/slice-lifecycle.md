@@ -149,7 +149,8 @@ the maintainer): each writes alone first, so neither anchors on the other; each 
 points (agree, disagree with why, or a question); one more round on what's still disputed, then it
 stops, and what's left goes to the maintainer with both sides. The maintainer answers each finding
 with a fix, an amendment, or a follow-up subslice. It all goes into the plan's `## Review`,
-verbatim and dated. A review is required before `main`, and allowed before any other merge:
+verbatim and dated. The two briefs, the same every time, are in
+[the reviewers' briefs](review-briefs.md). A review is required before `main`, and allowed before any other merge:
 nothing stops one for a subslice landing on its parent's branch (devalbo, 2026-12-06: "nothing should prevent reviewing for other merges (e.g. big subslices), btw"), and a big one is worth it.
 Otherwise a subslice's work is reviewed when its parent goes to `main`, or when it goes there
 itself. Not built: by hand.
