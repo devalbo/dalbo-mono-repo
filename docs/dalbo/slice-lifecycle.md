@@ -215,6 +215,9 @@ except where it says it's still open.
   refusal (devalbo, 2026-12-06: "B5 isn't a strict fail, but this is a warning/code/process smell; B6 is same"): `slice set --state landed-on-main` on a parent whose head holds none of an open
   subslice's work, or only an older head of it, goes ahead and warns, naming the open subslices
   and the commits not in.
+- **An odd case is settled by hand.** Where a move contradicts a decision already made (work
+  under a dropped parent, say), dalbo warns and shows both slices as unsettled until both are set
+  (devalbo, 2026-12-06: "for some of these weird, illogical scenarios, for warning situations we might want to force user to set the state themselves (for both child and parent) to coax better adoption behavior or frustration to streamline tool intent/semantics").
 - **A landed slice's work landed; the change it wanted may not be done.** More work on it becomes
   its subslices, never a reopening (devalbo, 2026-12-06: "if a slice has landed but there's more
   work associated, that work should become subslices"). So a slice is never really closed in that

@@ -72,6 +72,11 @@ goes.
   fail, but this is a warning/code/process smell; B6 is same". `slice set --state landed-on-main`
   on a parent whose head holds none of an open subslice's work, or an older head of it, goes ahead
   and warns, naming the open subslices and the commits not in.
+- **Settling, and unsettled slices shown.** devalbo, 2026-12-06: "for some of these weird, illogical scenarios, for warning situations we might want to force user to set the state themselves (for both child and parent) to coax better adoption behavior or frustration to streamline tool intent/semantics"; agreed: "yes". For an odd case (work under a
+  dropped parent, a parent dropped with subslices open, a parent's ending with subslices open),
+  dalbo warns, infers nothing, and shows both slices as unsettled until both are set; `slices`
+  lists what's unsettled, and each settling is a fact, counted to show where to streamline. See
+  the scenarios page's "Settling".
 - **Subslices to `main` by candidate run, and the parent kept in step.** devalbo, 2026-12-05: "i
   can imagine subslice going into main as candidate run... part of "art of maintenance" might be
   managing parent slices while this is possible/happening". dalbo would know a part that landed in
