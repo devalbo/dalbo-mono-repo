@@ -1,9 +1,11 @@
 # Requirements: the backlog
 
-Until dalbo can hold its own backlog, this page is it (devalbo, 2026-12-05: "until we have dalbo
-fully implemented, we should use requirements.md as our backlog until items get promoted into
-slices"; earlier: "keep all of these slices in a requirements doc until we've gotten them into the
-dalbo db").
+Until dalbo has an informal way to record things, this page is the backlog (devalbo, 2026-12-05:
+"until we have dalbo fully implemented, we should use requirements.md as our backlog until items
+get promoted into slices"; "it's going to be the backlog until we have an informal way to record
+things with dalbo"; earlier: "keep all of these slices in a requirements doc until we've gotten
+them into the dalbo db"). Once dalbo can (item 5 below), its items move into dalbo and this page
+goes.
 
 - **An item has no id.** It gets one when it's promoted: devalbo runs `pnpm dalbo slice add --name
   "<name>" [--parent <slice>] --author devalbo`, reads the id back with `pnpm dalbo slices`, and
@@ -43,21 +45,27 @@ dalbo db").
    (`dalbo-db.sqlite`, `dalbo-db-evolu/`) aside under a dated folder in the store folder, never
    deletes them, leaves the archive's `facts.sqlite` alone, refuses while a relay serves the store,
    says what it moved and where, and logs itself once 3 is in.
-5. **The checks and `dalbo all`: the verdict back.** `pnpm check` runs moon and then dalbo's verdict
+5. **An informal way to record things in dalbo:** a backlog item that isn't a slice yet, with no
+   slice id, written as quickly as a line here (what's wanted, why, devalbo's words), listed in
+   order, and promoted into a slice when devalbo adds one, keeping the link from item to slice.
+   devalbo: "it's going to be the backlog until we have an informal way to record things with
+   dalbo". Once it's in, this page's items move into dalbo and the page goes. Open: whether it's
+   the same as "suggestions and questions as facts", or the first part of it.
+6. **The checks and `dalbo all`: the verdict back.** `pnpm check` runs moon and then dalbo's verdict
    on the archive's code; this brings the verdict into `packages/dalbo`.
-6. **`dalbo status` names its store:** the store opened (`dalbo-db.sqlite`, or Evolu's database
+7. **`dalbo status` names its store:** the store opened (`dalbo-db.sqlite`, or Evolu's database
    and author) and the repo id, on its first line and in `--json`. devalbo: "yes", on "how do
    different clankers know to use it?".
-7. **The dalbo-work skill:** how clankers work with dalbo day to day. devalbo: "all of these should
+8. **The dalbo-work skill:** how clankers work with dalbo day to day. devalbo: "all of these should
    be part of the dalbo skill". It holds: work is tracked in dalbo, and what it can't track is
    built first; the maintainer adds slices and runs dalbo's writes, the clanker changes content and
    commits on its slice branch; commands given exactly; ids read back, never guessed; read-only
    commands run freely; slice work only on the slice's branch; plans by interview, amended just in
    time, differences assessed and never written over; strings are brands; ask before a dependency.
-8. **Each command's help generated from its parser**, so the help can't drift from it, and
+9. **Each command's help generated from its parser**, so the help can't drift from it, and
    `dalbo <command> --help` works.
-9. **Command replay**, after 3: the logged state-changing commands run again into a fresh store,
-   then the stores and outputs compared. devalbo: "replay of this type of stuff will be cool".
+10. **Command replay**, after 3: the logged state-changing commands run again into a fresh store,
+    then the stores and outputs compared. devalbo: "replay of this type of stuff will be cool".
 
 ## Bringing back what slice-001 left in the archive
 
