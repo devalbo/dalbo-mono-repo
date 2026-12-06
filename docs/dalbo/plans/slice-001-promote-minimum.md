@@ -632,8 +632,15 @@ flag is set, maybe"). This replaces `start` adding the slice:
   2. Git: makes `slice-<id>-<short>` from main with one commit adding the plan at
      `docs/dalbo/plans/slice-<id>-<short>.md`, without touching the checkout.
   3. Store, last: records the slice started, with its plan, branch and commit.
-  4. With `--switch`, and only then, switches to the branch. It's refused before anything is
-     written if the working tree has uncommitted changes.
+
+  **Amended, 2026-12-06:** what's recorded is hashes, and a subslice starts from its parent
+  (devalbo: "i'm wondering if commit hashes are more important to record than branch names", and
+  earlier on subslices, "from parents branch, generally"). Step 2 makes a subslice's branch from
+  its parent's branch's head, and a slice's at the top from `main`'s. Step 3 records the commit it
+  started from and the plan's first commit, by their full hashes, with the branch name as a label
+  only. Adopting a branch on a second run checks those hashes. 4. With `--switch`, and only then, switches to the branch. It's refused before anything is
+  written if the working tree has uncommitted changes.
+
 - Where it can stop, each visible and finished by running it again:
   - Before git: a slice added, not started. That's a state of its own, not a broken one.
   - After git, before the store: a branch whose slice isn't started yet. Run again, `start`
@@ -992,4 +999,9 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   researched with a little bit of legwork (e.g. A parent's branch is behind main) or we can adjust
   for later". Table R now has four answers (recorded, observed, inferred, later), and R8 (open or
   closed) is explained as a word for a group of states, not a fact.
+- **2026-12-06:** devalbo: "i'm wondering if commit hashes are more important to record than
+  branch names". Agreed: git is recorded as hashes at each event (start, hand-off, review, merge,
+  squash), branch names as labels. In the scenarios' table R, and as an amendment to slice-002's
+  `slice start` (which also starts a subslice from its parent's branch). devalbo pointed to bfg's
+  monorepo for working patterns to observe; a read-only look at it is under way.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.

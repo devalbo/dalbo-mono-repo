@@ -32,24 +32,39 @@ A parent's branch is behind main) or we can adjust for later"). Answers:
   little legwork, and never written. Also the fallback for what happened outside dalbo.
 - **L** later: not needed yet; adjust for it when it is.
 
+**Git is recorded as commit hashes; branch names are labels** (devalbo, 2026-12-06: "i'm wondering if commit hashes are more important to record than branch names", agreeing to record git as hashes, with branch names as labels). A hash never changes,
+while a branch name points wherever its head is now, moves, and is usually deleted after a merge.
+What's recorded at each event:
+
+| Event                            | Recorded                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------ |
+| `slice start` (slice-002)        | the branch name, as a label; the commit it started from; the plan's first commit     |
+| A hand-off                       | the head handed off                                                                  |
+| A review                         | the head reviewed                                                                    |
+| A merge through dalbo (observed) | the head merged, where it went (`main` or the parent's branch), and the merge commit |
+| A squash                         | the squash commit, and the head it stands for                                        |
+
+A branch name is still the handle people use, and the way to find an open slice's head now, before
+there's an event to record.
+
 Squashing: a squashed branch is a new branch of the slice, `slice-NNN-squashed`, and may be what
 goes to `main` (devalbo, 2026-12-05: "squashing before merge can be valid, but that should be a new
 branch anyway (e.g. slice-123-squashed which might be what actually goes to main)"). So inferring
 from git reads every branch of the slice, and a merge that keeps history works for each.
 
-| #   | What                                                                             | From                                                                                           | Now             | Proposed                                                                                           | Agree? |
-| --- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------- | ------ |
-| R1  | A slice is added, assigned, `planned`, parked (`backlog`), `building`, `dropped` | someone's decision                                                                             | R               | R                                                                                                  | [x]    |
-| R2  | A plan is approved (slice-002)                                                   | the maintainer's decision, tied to the plan's hash                                             | (by hand)       | R                                                                                                  | [x]    |
-| R3  | A branch's head is handed off, or reviewed                                       | someone's decision, about a commit                                                             | (by hand)       | R, as facts about the commit                                                                       | [x]    |
-| R4  | A slice is `merged-to-main`                                                      | git: the head of one of its branches (`slice-NNN-short`, or `slice-NNN-squashed`) is in `main` | R (`slice set`) | O when merged by a dalbo command; I when merged outside it; `slice set` stands in until both exist | [x]    |
-| R5  | A subslice is `merged-to-parent`                                                 | git: its branch's head is in its parent's branch                                               | R (`slice set`) | O or I, as R4                                                                                      | [x]    |
-| R6  | A part has landed in `main`                                                      | git: its commits are in `main`                                                                 | (by hand)       | O: the merging command records it; I for a merge outside dalbo                                     | [ ]    |
-| R7  | A parent's branch is behind `main`                                               | git: `main` has commits the parent's branch doesn't                                            | (by hand)       | I, with a little legwork (git, read-only), or L                                                    | [ ]    |
-| R8  | A subslice is open or closed                                                     | its own state                                                                                  | (by hand)       | Neither: not a fact, only a word for a group of states (see Words used)                            | [ ]    |
-| R9  | A parent's progress: parts building, parked, all closed                          | its subslices' states                                                                          | (by hand)       | I, shown beside the parent's own state                                                             | [ ]    |
-| R10 | A merged subslice whose parent was dropped                                       | its state and its parent's                                                                     | (by hand)       | I                                                                                                  | [ ]    |
-| R11 | Where a hand-off stands: open, reviewed, superseded by a newer head              | its facts, and git                                                                             | (by hand)       | R for each hand-off and review; O for a newer head superseding it; I for the rest                  | [ ]    |
+| #   | What                                                                             | From                                                                                           | Now             | Proposed                                                                                                                                                                                        | Agree? |
+| --- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| R1  | A slice is added, assigned, `planned`, parked (`backlog`), `building`, `dropped` | someone's decision                                                                             | R               | R                                                                                                                                                                                               | [x]    |
+| R2  | A plan is approved (slice-002)                                                   | the maintainer's decision, tied to the plan's hash                                             | (by hand)       | R                                                                                                                                                                                               | [x]    |
+| R3  | A branch's head is handed off, or reviewed                                       | someone's decision, about a commit                                                             | (by hand)       | R, as facts about the commit                                                                                                                                                                    | [x]    |
+| R4  | A slice is `merged-to-main`                                                      | git: the head of one of its branches (`slice-NNN-short`, or `slice-NNN-squashed`) is in `main` | R (`slice set`) | O: the merged head and merge commit, recorded as hashes, when merged by a dalbo command; I when merged outside it (a recorded head in `main`'s history); `slice set` stands in until both exist | [x]    |
+| R5  | A subslice is `merged-to-parent`                                                 | git: its branch's head is in its parent's branch                                               | R (`slice set`) | O or I, as R4, against the parent's branch                                                                                                                                                      | [x]    |
+| R6  | A part has landed in `main`                                                      | git: its commits are in `main`                                                                 | (by hand)       | O: the merging command records the head that landed; I for a merge outside dalbo                                                                                                                | [x]    |
+| R7  | A parent's branch is behind `main`                                               | git: `main` has commits the parent's branch doesn't                                            | (by hand)       | I, with a little legwork (git, read-only), or L                                                                                                                                                 | [x]    |
+| R8  | A subslice is open or closed                                                     | its own state                                                                                  | (by hand)       | Neither: not a fact, only a word for a group of states (see Words used)                                                                                                                         | [x]    |
+| R9  | A parent's progress: parts building, parked, all closed                          | its subslices' states                                                                          | (by hand)       | I, shown beside the parent's own state                                                                                                                                                          | [x]    |
+| R10 | A merged subslice whose parent was dropped                                       | its state and its parent's                                                                     | (by hand)       | I                                                                                                                                                                                               | [x]    |
+| R11 | Where a hand-off stands: open, reviewed, superseded by a newer head              | its facts, and git                                                                             | (by hand)       | R for each hand-off and review, each naming its head by hash; O for a newer head superseding it; I for the rest                                                                                 | [x]    |
 
 ## A. Which merged state a slice can take
 
@@ -58,10 +73,10 @@ what `slice set` allows meanwhile.
 
 | #   | The slice              | Sets                                                      | Now | Proposed | Agree? |
 | --- | ---------------------- | --------------------------------------------------------- | --- | -------- | ------ |
-| A1  | at the top (no parent) | `merged-to-main`                                          | Y   | Y        | [ ]    |
-| A2  | at the top (no parent) | `merged-to-parent`                                        | N   | N        | [ ]    |
-| A3  | a subslice             | `merged-to-parent`                                        | Y   | Y        | [ ]    |
-| A4  | a subslice             | `merged-to-main` (its plan sends it to `main` on its own) | Y   | Y        | [ ]    |
+| A1  | at the top (no parent) | `merged-to-main`                                          | Y   | Y        | [x]    |
+| A2  | at the top (no parent) | `merged-to-parent`                                        | N   | N        | [x]    |
+| A3  | a subslice             | `merged-to-parent`                                        | Y   | Y        | [x]    |
+| A4  | a subslice             | `merged-to-main` (its plan sends it to `main` on its own) | Y   | Y        | [x]    |
 
 ## B. Merging a parent while its subslices are…
 

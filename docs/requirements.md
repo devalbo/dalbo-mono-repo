@@ -80,7 +80,7 @@ goes.
 - **Infer what follows from decisions, from git and the facts, instead of recording it.**
   devalbo, 2026-12-05: "i think some of these items can be inferred vs directly recorded"; on
   squashing: "that should be a new branch anyway (e.g. slice-123-squashed which might be what
-  actually goes to main)". Once slice-002 records a slice's branches, dalbo reads them (a squashed
+  actually goes to main)". Once slice-002 records a slice's commits by hash (its branch names as labels), dalbo reads them (a squashed
   one included) to show a slice merged into `main` or its parent, parts landed, a parent's branch
   behind `main`, and a parent's progress, and `slice set --state merged-…` is no longer needed.
   Which items are which: `docs/dalbo/subslice-scenarios.md`, table R.
