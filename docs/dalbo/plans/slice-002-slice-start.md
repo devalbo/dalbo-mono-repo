@@ -40,7 +40,7 @@ start, apart") and the subslice scenarios, each answer devalbo's:
 | What's recorded about git?                    | Hashes; a branch name is a label ("i'm wondering if commit hashes are more important to record than branch names")                                                 |
 | Where a branch started?                       | Inferred, the parent of its first commit; nothing stored for it (R16, K5)                                                                                          |
 | A subslice's branch starts from?              | Its parent's branch, generally ("from parents branch, generally")                                                                                                  |
-| Split?                                        | Yes (2026-12-06): 002a, 002b, 002c, as below                                                                                                                       |
+| Split?                                        | Yes (2026-12-06): 002a, 002b, 002c, each from slice-002's branch and back into it                                                                                  |
 | Which slices `start` takes?                   | Yes (2026-12-06): no state or `planned`, not started; left `planned`                                                                                               |
 | The template?                                 | "generally yes" (2026-12-06), asking how a plan and its slice id are linked: answered in Design §1                                                                 |
 | The short name?                               | "ok, let's try it" (2026-12-06): the title's first three words, or `--short`                                                                                       |
@@ -59,6 +59,13 @@ start, apart") and the subslice scenarios, each answer devalbo's:
 
    slice-002 itself is a plan-only parent (P2): this plan, and a closeout once its parts have
    landed. 002b and 002c can run in parallel with two clankers once 002a has landed.
+
+   **Then, on where the parts start** (devalbo, 2026-12-06: "in theory, they should all stay linked to parent slice, so let's try doing that once we have plan documented/committed"): each part's branch starts from slice-002's branch,
+   once this plan is committed there, and merges back into it (`landed-on-parent`), as the
+   subslice rules have it; slice-002 lands on `main` when its parts are in. So slice-002 holds
+   code after all, through its parts (P1), and its closeout comes after its last part has landed.
+   002b and 002c start from slice-002's branch once 002a has landed on it, so `slice start` is
+   there to start them.
 
 2. **Which slices `start` takes:** "yes": a slice with no state or `planned`, not started yet; it's
    left `planned` (that state written when it had none).
@@ -258,5 +265,8 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   the next place, that's a bug that happens to be my fault because i failed to run it". So
   `slice start` is run once, by the maintainer; `planCommit` left the fact; `slices` says when the
   branch isn't made or holds another plan (Design §1, §3).
+- **2026-12-06:** Asked whether the parts start from `main`, since slice-002 held only a plan:
+  devalbo: "in theory, they should all stay linked to parent slice, so let's try doing that once we have plan documented/committed". So they start from this branch and land on it
+  (Interview 1). 002a's branch is made by hand, since `slice start` comes with it.
 - **Next:** approval of slice-002a's design; then slice-002a is added (`slice add --parent
   slice-002`) and started.
