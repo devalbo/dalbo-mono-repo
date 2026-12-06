@@ -214,6 +214,12 @@ except where it says it's still open.
   "no, but it is probably bad form (maybe require an "are you sure" flag?)"). Proposed: `slice set
   --state landed-on-main` on a parent with an open subslice (not landed, not `dropped`) is refused
   unless it's given a flag that says so, naming the open subslices.
+- **A landed slice's work landed; the change it wanted may not be done.** More work on it becomes
+  its subslices, never a reopening (devalbo, 2026-12-06: "if a slice has landed but there's more
+  work associated, that work should become subslices"). So a slice is never really closed in that
+  sense, and landing optimistically is fine when it's done with discipline and honesty: the
+  closeout says what's left, and what's left becomes subslices (devalbo, 2026-12-06: "a slice is never really closed, if it means the desire for a change wasn't ever fully resolved... how a new unit of work is assigned is subjective, but it's OK to merge something optimistically if you're being disciplined and honest"). A landed parent with
+  follow-ups still open is shown as both, as `landed-on-main, 2 follow-ups open` (R9).
 
 ### Example 1: two subslices in parallel
 
