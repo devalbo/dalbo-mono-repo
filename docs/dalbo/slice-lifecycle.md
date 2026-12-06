@@ -224,6 +224,11 @@ except where it says it's still open.
   named for it (`dalbo-mono-repo-vk7`), and switches it to whichever slice branch it's working on;
   the main checkout is the coordinating clanker's. Git checks a branch out in one worktree at a
   time, so two clankers can't be on the same branch.
+- **A branch that changes the schema keeps its dalbo off the shared store.** Every checkout of the
+  repo opens the same store (`~/.local/share/dalbo/<repo-id>/`), and the first dalbo to open it
+  applies its migrations (clanker-d-albo-vk7, 2026-12-06, at slice-002a step 2: "the migration reaches the shared store the first time a dalbo from this branch opens it, so I'm not running pnpm dalbo from my worktree"). So until such a branch lands, dalbo from it runs only with
+  `DALBO_STORE_DIR` set to a store of its own, and the shared store moves when the maintainer's
+  dalbo does.
 - **A subslice is `landed-on-parent` when its branch is merged into the parent's.** Its work then
   rides with the parent: if the parent merges into `main`, so does the subslice's work; if the
   parent is dropped, the subslice's work goes with it. Its state stays `landed-on-parent` either

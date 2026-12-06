@@ -351,6 +351,9 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   commit on the clanker's own branch), the same kind as its step commits, so it's added to what a
   clanker may do: its slice's parent (or `main`) into its own slice branch, in its own worktree,
   between steps, never a rebase (AGENTS.md, conduct §3, the lifecycle).
+- **2026-12-06:** slice-002a step 2 at `dd631a8`, slice-002's branch merged in by vk7 itself
+  (`c8039f8`). vk7 noticed its migration would reach the shared store from its worktree; kept as a
+  rule in the lifecycle (a branch that changes the schema keeps its dalbo off the shared store).
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
