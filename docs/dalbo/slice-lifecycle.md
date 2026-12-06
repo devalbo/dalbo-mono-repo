@@ -6,6 +6,10 @@ its states, who does each part, and what's done by hand until dalbo does it (dev
 diagrams, swimlanes, flowcharts"). The rules behind it are in
 [the conduct doc](../AGENT_CONDUCT.md) (§3 git, §13 slices and plans).
 
+The lifecycle is where dalbo's theme shows most: moving manual processes into the tool, recorded
+by it (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). Every step below marked by hand is one dalbo is meant to take over, and
+the table at the end says which slice does.
+
 ## The people and the tools
 
 - **The maintainer** (devalbo) decides: adds slices, answers interviews, approves plans and their
