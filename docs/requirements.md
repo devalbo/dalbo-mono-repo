@@ -80,6 +80,16 @@ goes.
 12. **Node's SQLite warning, said once or not at all.** Every dalbo command prints `ExperimentalWarning:
     SQLite is an experimental feature` from `node:sqlite` (seen in slice-001's validation). It isn't
     dalbo's output, and it buries what is.
+13. **Relay messages recorded by dalbo.** Clankers talk only through devalbo: today the sending
+    clanker runs `date` for a `<from> → <to> @ <Mon D HH:MM:SS>:` header, writes the message, and
+    devalbo pastes it, with nothing kept but the two sessions' scrollback. Instead something like
+    `dalbo message --from cl-albo1 --to cl-vk7 --text "…"` records the message as a fact, stamped
+    when it's written, and prints the text, header included, for devalbo to paste; the receiver's
+    reply acknowledges it, and what's still waiting on a reply can be listed. The archive has
+    `message`, `ack` and `waiting` facts (`archive/dalbo/src/commands/comms.ts`, `coord.ts`,
+    `slots.ts`) to start from. Beside 4, the command log. devalbo, 2026-12-06: "so... you have to
+    run a tool to generate message preface? are there better ways to do this?", then "yes, add to
+    backlog".
 
 ## Found while drawing subslices
 
