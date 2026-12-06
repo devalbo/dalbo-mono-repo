@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
 import { listSlices } from "../../../src/commands/sliceView.ts";
-import { sliceNameSchema } from "../../../src/facts/sliceSchema.ts";
 import { factId } from "../../../src/facts/store.ts";
 import {
   ALL,
@@ -32,8 +31,6 @@ describe("slices", () => {
     for (let n = 0; n < 10; n += 1) {
       await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     }
-    const renamed = sliceNameSchema.parse("the minimum");
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ slice: id("slice-001"), name: renamed }));
     await assignSlice(fake.ctx, IN_REPO, WRITE, {
       slice: id("slice-001"),
       agent: CLANKER,
@@ -55,13 +52,13 @@ describe("slices", () => {
     expect(listed.success && listed.data.at(-1)?.slice).toBe("slice-010");
     expect(listed.success && listed.data[0]).toEqual({
       slice: "slice-001",
-      name: "the minimum",
+      name: "promote the minimum from the archive",
       parent: null,
       plan: "docs/dalbo/plans/slice-001-promote-minimum.md",
       state: "building",
       owner: CLANKER,
       note: "halfway",
-      at: "2026-12-05T23:00:13.000Z",
+      at: "2026-12-05T23:00:12.000Z",
     });
   });
 });

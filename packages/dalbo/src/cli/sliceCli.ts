@@ -1,4 +1,4 @@
-import { argument, command, constant, object, option, optional, or } from "@optique/core";
+import { argument, command, constant, object, option, or } from "@optique/core";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context } from "../adapters/ports.ts";
@@ -33,7 +33,7 @@ import { renderSigned, renderSlices } from "./renderSlices.ts";
 
 /** The usage of the slice commands and the relay (Design §4). */
 export const USAGE: Usage = usageSchema.parse(`usage:
-  dalbo slice add [<slice>] --name "<name>" [--parent <slice>] [--plan <path>] <writes>
+  dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
   dalbo slice assign <slice> <agent> [--note "<text>"] <writes>
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
   dalbo slices [--state <state>] [--owner <agent>] <reads>
@@ -69,7 +69,6 @@ const sliceWords = or(
     "add",
     object({
       asked: constant("add"),
-      slice: optional(sliceArg),
       name: option("--name", value(sliceNameSchema, "NAME", sliceNameSchema.parse("-"))),
       parent: valued("--parent", sliceIdSchema, "SLICE", SLICE),
       plan: valued("--plan", planPathSchema, "PATH", planPathSchema.parse("-")),
@@ -105,7 +104,6 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   const write = writeOf(asked);
   if (asked.asked === "add") {
     const given = {
-      slice: asked.slice ?? null,
       parent: asked.parent ?? null,
       name: asked.name,
       plan: asked.plan ?? null,

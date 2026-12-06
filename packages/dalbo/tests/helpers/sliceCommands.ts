@@ -31,9 +31,8 @@ export const workspace = (options: Parameters<typeof fakeContext>[0] = {}) =>
     ...options,
   });
 
-/** `slice add` as slice-001's was: the next id, no parent. */
+/** `slice add` as slice-001's was: no parent. */
 export const asked = (fields: Partial<SliceAsked> = {}): SliceAsked => ({
-  slice: null,
   parent: null,
   name: sliceNameSchema.parse("promote the minimum from the archive"),
   plan: planPathSchema.parse("docs/dalbo/plans/slice-001-promote-minimum.md"),

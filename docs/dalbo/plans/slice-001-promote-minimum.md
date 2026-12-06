@@ -160,7 +160,7 @@ sliceUpdate { repo, slice, state: SLICE_STATE | null, owner: agent | null, note:
 The plan said all four groups. With only slice facts in the schema, I'd now take:
 
 ```text
-dalbo slice add [<slice>] --name "<name>" [--parent <slice>] [--plan <path>] <writes>
+dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
 dalbo slice assign <slice> <agent> [--note "<text>"] <writes>
 dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
 dalbo slices [--state <state>] [--owner <agent>] <reads>
@@ -382,7 +382,8 @@ step: its commit, what was run, and what came back. The closeout's validation fi
 | 5    | `6697b8e` | In the working copy, after splitting `sliceAdd.ts` out of `commands/sliceWrites.ts`, `sliceSet.ts` out of `commands/slices.ts` and `factRows.ts` out of `commands/coord.ts`: all its tests on Node 26.14.0, oxlint over its commands, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over the new files; every pair of states through `slice set`, held to `SLICE_MOVES` | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 128 tests, coverage 100% (25 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: the tests' raw text, parsed into brands at once                                                                                                                                                                                                               |
 | 6    | `e989837` | `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over `src/cli`, `bin` and their tests; validation's commands run through `runCli` on the fake, with the outputs Validation §2 expects; the real binary through `pnpm dalbo` on a scratch `DALBO_STORE_DIR` (`slices`, `slice add`, `slices --store evolu`, `help`, an unknown command)                                                                               | 136 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed. The real binary: `dalbo: no slices`; `dalbo: slice-001 added MWbphyIa to sqlite and evolu`; read back from Evolu; `help` exit 0; unknown exit 2; the store folder held `dalbo-db.sqlite` and `dalbo-db-evolu/`. Unbranded search: the tests' raw words, parsed at once                                                                                              |
 | 7    | `796fb96` | `tests/integration/bin.test.ts`: the real binary in a fresh workspace with `TEST_DALBO_STORE_DIR` and a relay the test serves, running validation's commands; `pnpm check`, and `moon run dalbo:coverage --force` timed; the timings above                                                                                                                                                                                                                         | 139 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed; coverage forced: 7.9 s. Every validation output as expected, on stdout, nothing on stderr; the store folder holds `dalbo-db.sqlite` and `dalbo-db-evolu`                                                                                                                                                                                                            |
-| 8    | (next)    | The search, over all of `packages/dalbo` (`src`, `bin`, `tests`): `z.string()`, `: string`, `string[]`, `as` and a capital or a letter, `.brand(`, `Record<string`                                                                                                                                                                                                                                                                                                 | Every hit sorted: brand definitions (`defaultBranded(…, z.string()…)`, 23 of them); `as const`; prose with the word "as"; raw input at an edge, parsed as it arrives (the process's variables in `environmentFrom`, git's own literal arguments); the tests' raw text, parsed into brands at once; the SQLite CHECK test's rows, plain on purpose; the keys of `FactShape`'s and Evolu's `AnyTables`' index signatures. No `as` casts, no `.brand(` |
+| 8    | `1343dcb` | The search, over all of `packages/dalbo` (`src`, `bin`, `tests`): `z.string()`, `: string`, `string[]`, `as` and a capital or a letter, `.brand(`, `Record<string`                                                                                                                                                                                                                                                                                                 | Every hit sorted: brand definitions (`defaultBranded(…, z.string()…)`, 23 of them); `as const`; prose with the word "as"; raw input at an edge, parsed as it arrives (the process's variables in `environmentFrom`, git's own literal arguments); the tests' raw text, parsed into brands at once; the SQLite CHECK test's rows, plain on purpose; the keys of `FactShape`'s and Evolu's `AnyTables`' index signatures. No `as` casts, no `.brand(` |
+| 8b   | (next)    | `slice add` with an id refused by the command line (the usage, exit 2); a parent's children taken in turn up to the 27th, refused; `pnpm check`                                                                                                                                                                                                                                                                                                                    | 138 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Closeout (filled in when the slice ends, merged or not)
 
@@ -464,6 +465,14 @@ agent state; `slice link`, `slice place`, `roadmap`, `next`; parity (which store
   say so in step 9, and checked in step 11. From step 6 on, I commit each step myself.
 - A command that opens Evolu waits for the relay (up to 5 seconds) when none is running, so a
   write without `dalbo relay` takes a few seconds. Say so when it happens, or wait less.
+- **`slice add` takes no id** (devalbo, 2026-12-05: "don't accept ID when adding... if adding a
+  subslice, you should provide parent slice ID, but subslice ID should be generated based on rule
+  scheme"). A slice gets the next number, or with `--parent` the parent's next child. So one
+  can't be added twice, and renaming by adding again is gone. A rename would need its own command.
+- **A store gone wrong is restarted, not patched** (devalbo, 2026-12-05: "if we have to restart
+  DB, we should restart DB rather than give commands which can mess with integrity"). The new
+  store had one slice added before slice-001, so it took slice-001's id. It's moved aside and
+  begun again, never given an id by hand to make up for it.
 - `dalbo slices | head` can end in EPIPE: the working copy's `endOnClosedPipe` comes back with
   the command line's next slice.
 - Writes go to both stores (built in this slice: Design §3). Before it, `profile set` and
@@ -743,4 +752,9 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
     10 (the lifecycle doc) don't depend on each other, nor on 8.
 - **2026-12-05, 8:** the unbranded search over the whole package: nothing left to brand (the
   verification record sorts every hit).
-- **Next:** 9 (docs) and 10 (the lifecycle doc), which can go to subslices in parallel; then 11.
+- **2026-12-05, 8b:** `slice add` no longer takes an id, as devalbo asked: the one way to a new id
+  is the scheme. Before this, "slice start and plan approval, with roles" was added to the new
+  store first and took slice-001. The store is to be restarted (moved aside, never deleted), and
+  slice-001 added again before anything else (Requirements found along the way).
+- **Next:** the store restart and slice-001 added, devalbo's; then 9 (docs) and 10 (the lifecycle
+  doc), which can go to subslices in parallel; then 11.

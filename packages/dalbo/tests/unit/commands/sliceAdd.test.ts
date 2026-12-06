@@ -62,61 +62,21 @@ describe("slice add", () => {
   });
 });
 
-describe("slice add: given an id", () => {
-  it("defines a slice again by its id, its parent read from the id", async () => {
-    const fake = workspace();
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    const again = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ slice: id("slice-001b") }));
-    expect(again).toMatchObject({ success: true, data: { slice: "slice-001b" } });
-    expect(again.success && again.data.fact).toMatchObject({ parent: "slice-001" });
-    const same = await defineSlice(
-      fake.ctx,
-      IN_REPO,
-      WRITE,
-      asked({ slice: id("slice-001c"), parent: id("slice-001") }),
-    );
-    expect(sliceOf(same)).toBe("slice-001c");
-  });
-});
-
 describe("slice add: refusals", () => {
-  it("refuses a parent that wasn't added, or isn't the id's", async () => {
+  it("refuses a parent that wasn't added", async () => {
     const fake = workspace();
     expect(
       sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-009") }))),
     ).toBe("SLICE_NOT_FOUND");
-    expect(
-      sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ slice: id("slice-009a") }))),
-    ).toBe("SLICE_NOT_FOUND");
-    const mismatch = await defineSlice(
-      fake.ctx,
-      IN_REPO,
-      WRITE,
-      asked({ slice: id("slice-001a"), parent: id("slice-002") }),
-    );
-    expect(mismatch).toMatchObject({
-      success: false,
-      error: {
-        code: "SLICE_INVALID",
-        message: "slice-001a's parent is slice-001, by its id; leave --parent out",
-      },
-    });
-    const top = await defineSlice(
-      fake.ctx,
-      IN_REPO,
-      WRITE,
-      asked({ slice: id("slice-003"), parent: id("slice-002") }),
-    );
-    expect(top).toMatchObject({
-      error: { message: "slice-003's parent is none, by its id; leave --parent out" },
-    });
   });
 
   it("refuses a 27th child under a number", async () => {
     const fake = workspace();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     for (const letter of LETTERS) {
-      await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ slice: id(`slice-001${letter}`) }));
+      expect(
+        sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }))),
+      ).toBe(`slice-001${letter}`);
     }
     expect(
       await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") })),

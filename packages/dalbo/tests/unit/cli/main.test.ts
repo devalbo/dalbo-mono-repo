@@ -97,12 +97,12 @@ describe("dalbo's command line: what slices shows", () => {
   });
 
   it("says when a store had the fact already", async () => {
-    // One clock reading, so the same slice again is the same fact.
+    // One clock reading, so the same assignment again is the same fact.
     const fake = fakeContext({ files: workspaceFiles() });
-    await cli(fake, ...ADD, "slice-001");
-    expect((await cli(fake, "slice", "add", "slice-001", ...ADD.slice(2))).printed[0]).toMatch(
-      / \(already in both\)$/u,
-    );
+    await cli(fake, ...ADD);
+    const assign = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
+    await cli(fake, ...assign);
+    expect((await cli(fake, ...assign)).printed[0]).toMatch(/ \(already in both\)$/u);
   });
 });
 
@@ -110,6 +110,18 @@ describe("dalbo's command line: refusals", () => {
   it("refuses words it can't read, saying why, then the usage", async () => {
     const fake = workspace();
     const noName = await cli(fake, "slice", "add", "--author", "devalbo");
+    const givenId = await cli(
+      fake,
+      "slice",
+      "add",
+      "slice-001",
+      "--name",
+      "x",
+      "--author",
+      "devalbo",
+    );
+    expect(givenId.code).toBe(2);
+    expect(givenId.printed.at(-1)).toBe(USAGE);
     expect(noName.code).toBe(2);
     expect(noName.printed.at(-1)).toBe(USAGE);
     const badAuthor = await cli(fake, "slice", "add", "--name", "x", "--author", "Not An Agent");

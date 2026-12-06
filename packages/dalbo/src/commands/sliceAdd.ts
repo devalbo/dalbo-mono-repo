@@ -22,33 +22,26 @@ const knownIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
 export const addedIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
   new Set(facts.slice.map((each) => each.slice));
 
-/** What `slice add` was asked for: an id or none (the next), and a parent or none. */
+/** Where `slice add` puts the new slice: at the top, or under a parent. */
 interface IdAsked {
-  readonly slice: SliceId | null;
   readonly parent: SliceId | null;
 }
 
-/** The id a new slice takes, or the one given, checked against its parent. */
-const idFor = (facts: SliceFacts, asked: IdAsked): CommandResult<SliceId> => {
-  const parent = asked.slice === null ? asked.parent : parentOf(asked.slice);
-  if (asked.slice !== null && asked.parent !== null && asked.parent !== parent) {
-    return failed(
-      "SLICE_INVALID",
-      shownWords(`${asked.slice}'s parent is ${parent ?? "none"}, by its id; leave --parent out`),
-    );
+/**
+ * The id a new slice takes, by the scheme and never given (devalbo, 2026-12-05: "don't accept ID
+ * when adding... subslice ID should be generated based on rule scheme"): the next number, or the
+ * parent's next child. The parent must have been added.
+ */
+const idFor = (facts: SliceFacts, { parent }: IdAsked): CommandResult<SliceId> => {
+  const known = knownIds(facts);
+  if (parent === null) {
+    return succeeded(nextTopId(known));
   }
-  if (parent !== null && !addedIds(facts).has(parent)) {
+  if (!addedIds(facts).has(parent)) {
     return failed(
       "SLICE_NOT_FOUND",
       shownWords(`no slice ${parent} to be the parent: add it first`),
     );
-  }
-  if (asked.slice !== null) {
-    return succeeded(asked.slice);
-  }
-  const known = knownIds(facts);
-  if (parent === null) {
-    return succeeded(nextTopId(known));
   }
   const child = nextChildId(parent, known);
   return child === null
@@ -62,16 +55,15 @@ export interface SliceAsked extends IdAsked {
   readonly plan: PlanPath | null;
 }
 
-/** What `dalbo slice add` wrote: the fact, and the slice's id, new or given. */
+/** What `dalbo slice add` wrote: the fact, and the slice's new id. */
 export interface Added extends Signed {
   readonly slice: SliceId;
 }
 
 /**
- * `dalbo slice add`: a slice and its name (and plan). Without an id it takes the next one: the next
- * number, or with `--parent` the parent's next child (a letter under a number, a number under a
- * letter). Given an id, it's that slice, defined again to change its name or plan; its parent,
- * read from its id, must have been added.
+ * `dalbo slice add`: a new slice and its name (and plan). It takes the next id: the next number,
+ * or with `--parent` the parent's next child (a letter under a number, a number under a letter).
+ * No id is taken from the command line, so one can't be added twice.
  */
 export const defineSlice = async (
   ctx: Context,
