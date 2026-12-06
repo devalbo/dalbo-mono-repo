@@ -29,10 +29,6 @@ stateDiagram-v2
   %% SLICE_MOVES: every arrow here is a move slice set allows, and every move it allows is here
   state "handed-off" as handed_off
   state "in-review" as in_review
-  note left of planned
-    A slice added has no state yet.
-    Its first slice set may set any state.
-  end note
   planned --> backlog
   planned --> building
   planned --> dropped
@@ -52,7 +48,8 @@ stateDiagram-v2
   dropped --> [*]
 ```
 
-`completed` and `dropped` are final. Setting the state a slice is already in isn't a move, and is
+A slice just added has no state yet, so it isn't drawn: its first `slice set --state` may set any
+state. `completed` and `dropped` are final. Setting the state a slice is already in isn't a move, and is
 refused the same way.
 
 ### With slice-002, not built yet
