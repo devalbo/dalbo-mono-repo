@@ -405,6 +405,8 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-06:** devalbo: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea". Amended: a fifth part, the
   e2e tier (Interview 1). vk7's validation draft reviewed: the scratch clone's `main` has to be
   002a's head, or the branches `slice start` makes run the old dalbo; `--onto` added.
+- **2026-12-06:** devalbo: "and slice 2e is fine". Added, read back: **slice-002e** the cycles
+  tested end to end (`6WY2vmxd`), no plan, owner or state yet.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
