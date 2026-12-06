@@ -177,16 +177,16 @@ warning naming what's missing (a smell, not a failure), **N** refused.
 
 ## C. Dropping a parent
 
-The parent is set `dropped`. Answers: **L** allowed, subslices left as they are; **F** allowed only
-with a flag, subslices left as they are; **D** allowed, its open subslices dropped with it; **N**
+The parent is set `dropped`. Answers: **L** allowed, subslices left as they are; **Warn** allowed
+with a warning naming the open subslices, which are left as they are; **D** allowed, its open subslices dropped with it; **N**
 refused until its subslices are closed.
 
 | #   | Its subslices                                        | Now | Proposed                                                     | Agree? |
 | --- | ---------------------------------------------------- | --- | ------------------------------------------------------------ | ------ |
-| C1  | none                                                 | L   | L                                                            | [ ]    |
-| C2  | merged into its branch only: their work goes with it | L   | L, and dalbo shows the commits that never reached `main` (I) | [ ]    |
-| C3  | landed in `main` on their own: their work stays      | L   | L                                                            | [ ]    |
-| C4  | one or more open                                     | L   | F                                                            | [ ]    |
+| C1  | none                                                 | L   | L                                                            | [x]    |
+| C2  | merged into its branch only: their work goes with it | L   | L, and dalbo shows the commits that never reached `main` (I) | [x]    |
+| C3  | landed in `main` on their own: their work stays      | L   | L                                                            | [x]    |
+| C4  | one or more open                                     | L   | Warn, as B5 (devalbo, 2026-12-06: "C4 should be warning")    | [x]    |
 
 ## D. A subslice's move while its parent is…
 

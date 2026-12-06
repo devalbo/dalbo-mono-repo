@@ -1055,4 +1055,6 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   subslice's work, or holding an older head of it), proposed F: "B5 isn't a strict fail, but this is
   a warning/code/process smell; B6 is same". So they're a warning, not a flag, and the lifecycle's
   rule and the backlog's "are you sure" item became a warning.
+- **2026-12-06:** C4 (dropping a parent with a subslice open), proposed F. devalbo: "C4 should be
+  warning", as B5 and B6.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.
