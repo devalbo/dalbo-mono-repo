@@ -65,6 +65,16 @@ goes.
 9. **Command replay**, after 2: the logged state-changing commands run again into a fresh store,
    then the stores and outputs compared. devalbo: "replay of this type of stuff will be cool".
 
+## Found while drawing subslices
+
+- **An "are you sure" flag for merging a parent with an open subslice.** devalbo, 2026-12-05: "no,
+  but it is probably bad form (maybe require an "are you sure" flag?)". `slice set --state
+  merged-to-main` on a parent with a subslice neither merged nor `dropped` is refused without it,
+  naming the open subslices.
+- **Hand-off and review as facts about commits**, not slice states. devalbo, 2026-12-05: "state of
+  branch or commit... a branch/commit can always be traced up to a slice". Goes with "reviews
+  asked, findings and their resolution" below.
+
 ## Bringing back what slice-001 left in the archive
 
 Each its own slice, roughly in this order: profiles and areas; agent state; `slice link`,
