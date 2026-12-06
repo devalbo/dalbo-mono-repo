@@ -39,7 +39,11 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
   are actively working on"). On that branch, after a step passes `pnpm check`: `git add -A`, then
   `git commit -m "<message>"`, and report the hash. Check the branch first
   (`git branch --show-current`).
-- **Everything else stays the maintainer's:** `push`, `checkout`/`switch`, `branch`, `merge`,
+- **The agent merges its slice's parent into its own slice branch, in its own worktree, when it
+  sees fit** (the maintainer, 2026-12-06: "i think we'll need to give clankers ability to merge in changes into their own worktrees as they see fit (doesn't write git and they DO own their worktree folders)"). The parent's branch, or `main` for a slice at the top, and nothing else; between
+  steps, with nothing uncommitted; never a rebase. A merge writes a commit, but onto the agent's
+  own branch in the worktree it owns, as its other commits do. Report the merge's hash.
+- **Everything else stays the maintainer's:** `push`, `checkout`/`switch`, `branch`, any other `merge`,
   `rebase`, `mv`, `rm`, `restore`, `stash`, `tag`, `config`, commits on any other branch, and
   anything that does them for you (`dalbo hooks install`, `dalbo candidate`, `dalbo land`). Move
   and delete files with plain `mv` and `rm`.

@@ -20,7 +20,8 @@ the table at the end says which slice does.
 - **Clankers talk only through the maintainer** (devalbo, 2026-12-06: "no, only I do comms between clankers, but proposing a commit (by you) and giving me message with branch/hash is fine"). A clanker never messages another. When
   its work affects another's (an amendment, say), it commits on its own branch and gives the
   maintainer a short message to pass on, naming the branch and the commit's hash, what to take in,
-  and asking for the receiver's head once it has. The maintainer relays it, and makes the merge.
+  and asking for the receiver's head once it has. The maintainer relays it; the receiver merges
+  it into its own branch itself, in its own worktree, when it sees fit (below).
 - **dalbo** keeps the slice's facts: its name, plan, parent, owner and state, signed and timed, in
   two stores (SQLite and Evolu).
 - **git** keeps the work and its story: the branch, one commit a step, and the plan with its
@@ -217,7 +218,8 @@ except where it says it's still open.
 - **A parent's plan is finalized before its parts branch from it, and the parts keep up with it**
   (devalbo, 2026-12-06: "so really, plan should be finalized, that way child worktrees have doc, and they should theoretically rebase or merge their parent branch into themselves"). Approved and committed on the parent's branch first, so every part's branch, or a
   clanker's worktree of it, starts with the plan in it. A part takes the parent's later commits by
-  merging the parent's branch in; rebasing is out for now (W1).
+  merging the parent's branch in; rebasing is out for now (W1). The part's clanker does that merge
+  itself, in its own worktree, when it sees fit: between steps, with nothing uncommitted (devalbo, 2026-12-06: "i think we'll need to give clankers ability to merge in changes into their own worktrees as they see fit (doesn't write git and they DO own their worktree folders)").
 - **A worktree per clanker, not per slice** (devalbo, 2026-12-06: "i think we should have worktree per clanker, not per slice"). Each clanker works in a worktree of its own,
   named for it (`dalbo-mono-repo-vk7`), and switches it to whichever slice branch it's working on;
   the main checkout is the coordinating clanker's. Git checks a branch out in one worktree at a
