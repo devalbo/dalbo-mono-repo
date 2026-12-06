@@ -1,0 +1,49 @@
+import {
+  agentSchema,
+  noteSchema,
+  planPathSchema,
+  sliceIdSchema,
+  sliceNameSchema,
+} from "../../src/facts/sliceSchema.ts";
+import type { SliceAsked } from "../../src/commands/sliceAdd.ts";
+import type { SetAsked } from "../../src/commands/sliceSet.ts";
+import { fakeContext, path, workspaceFiles } from "./fakeContext.ts";
+
+/** Who writes in these tests, and who builds. */
+export const DEVALBO = agentSchema.parse("devalbo");
+export const CLANKER = agentSchema.parse("clanker-d-albo-1");
+
+/** Where the commands run: in the fake workspace. */
+export const IN_REPO = path("/repo/packages/p");
+
+export const WRITE = { author: DEVALBO, relay: null } as const;
+export const READ = { store: null, author: null, relay: null } as const;
+export const ALL = { state: null, owner: null } as const;
+
+export const id = (raw: string) => sliceIdSchema.parse(raw);
+export const note = (raw: string) => noteSchema.parse(raw);
+
+/** A fake workspace whose clock ticks a second a call, from 2026-12-05T23:00:00Z. */
+export const workspace = (options: Parameters<typeof fakeContext>[0] = {}) =>
+  fakeContext({
+    files: workspaceFiles(),
+    clock: Array.from({ length: 50 }, (_, tick) => Date.UTC(2026, 11, 5, 23, 0, tick)),
+    ...options,
+  });
+
+/** `slice add` as slice-001's was: the next id, no parent. */
+export const asked = (fields: Partial<SliceAsked> = {}): SliceAsked => ({
+  slice: null,
+  parent: null,
+  name: sliceNameSchema.parse("promote the minimum from the archive"),
+  plan: planPathSchema.parse("docs/dalbo/plans/slice-001-promote-minimum.md"),
+  ...fields,
+});
+
+/** `slice set` with nothing but what's given. */
+export const set = (fields: Partial<SetAsked> & Pick<SetAsked, "slice">): SetAsked => ({
+  state: null,
+  owner: null,
+  note: null,
+  ...fields,
+});

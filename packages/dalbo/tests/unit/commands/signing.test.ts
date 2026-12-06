@@ -24,12 +24,14 @@ describe("signAndWrite", () => {
       });
       return Promise.resolve(succeeded(fact));
     });
-    expect(result).toEqual(succeeded({ id: factId(fact), written: { sqlite: true, evolu: true } }));
+    expect(result).toEqual(
+      succeeded({ fact, id: factId(fact), written: { sqlite: true, evolu: true } }),
+    );
     const again = await signAndWrite(fake.ctx, IN_REPO, WRITE, () =>
       Promise.resolve(succeeded(fact)),
     );
     expect(again).toEqual(
-      succeeded({ id: factId(fact), written: { sqlite: false, evolu: false } }),
+      succeeded({ fact, id: factId(fact), written: { sqlite: false, evolu: false } }),
     );
   });
 

@@ -5,8 +5,9 @@ import { factId } from "../facts/store.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import { type WriteArgs, type WriteStores, withWriteStores, writeBoth } from "./storeAccess.ts";
 
-/** A fact as written: its id, and whether each store took it new (the same fact again isn't). */
+/** A fact as written: the fact, its id, and whether each store took it new (the same again isn't). */
 export interface Signed {
+  readonly fact: FactOf<DalboFacts>;
   readonly id: FactId;
   readonly written: { readonly sqlite: boolean; readonly evolu: boolean };
 }
@@ -44,6 +45,7 @@ export const signAndWrite = (
       const written = await writeBoth(stores, [fact.data]);
       return written.success
         ? succeeded({
+            fact: fact.data,
             id: factId(fact.data),
             written: {
               sqlite: written.data.sqlite.written > 0,

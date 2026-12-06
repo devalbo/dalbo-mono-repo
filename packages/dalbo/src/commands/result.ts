@@ -7,7 +7,9 @@ import { z } from "zod";
  */
 export const ERROR_CODES = [
   "AUTHOR_REQUIRED",
+  "NOTHING_TO_SET",
   "ROOT_NOT_FOUND",
+  "SLICE_INVALID",
   "SLICE_MOVE_INVALID",
   "SLICE_NOT_FOUND",
   "STORE_WRITE_FAILED",
