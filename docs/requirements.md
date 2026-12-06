@@ -87,7 +87,8 @@ goes.
 - **Records about code kept in git, as refs and notes.** devalbo, 2026-12-06: "since git is more
   durable, i'm OK with leveraging it for these code tracking purposes". Handed-off heads pinned as
   refs, reviews and check results as notes on commits, a merge's record as a note on the merge
-  commit, where a branch started as a note on its plan's first commit; pushed with the repo; dalbo's
+  commit; where a branch started read from its first commit's parent, nothing stored; pushed with
+  the repo, dalbo checking that they are and reminding the maintainer when not; dalbo's
   store keeping the decisions and naming the hashes. Which, exactly: `docs/dalbo/subslice-scenarios.md`,
   R12 to R19 (to be answered).
 - **Hand-off and review as facts about commits**, not slice states. devalbo, 2026-12-05: "state of

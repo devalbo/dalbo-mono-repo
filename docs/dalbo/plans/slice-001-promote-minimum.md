@@ -1014,4 +1014,9 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   rewritten from B on (nothing past A had been ticked): new rows R12 to R19 (what's kept in git), A5,
   and tables P (a parent's shape), K (a slice's branches) and W (rewriting history); B, C, D8 and F
   asked in terms of heads; E3 and E4 checked by the candidate run against recorded starting commits.
+- **2026-12-06:** devalbo on R16 ("doesn't git preserve this anyway?"): git doesn't store a
+  branch's start, but the slice's first commit (the plan, made by `slice start`) has it as its
+  parent, so it's inferred with nothing stored. On R17: "i think we have to try to avoid squashing
+  existing branches", so W6 is now avoided. On R18: "this might be something we have to monitor and
+  maybe offer reminder text", so dalbo checks the remote read-only and prints the commands.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.
