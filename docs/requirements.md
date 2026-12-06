@@ -69,7 +69,7 @@ goes.
 
 - **An "are you sure" flag for merging a parent with an open subslice.** devalbo, 2026-12-05: "no,
   but it is probably bad form (maybe require an "are you sure" flag?)". `slice set --state
-  merged-to-main` on a parent with a subslice neither merged nor `dropped` is refused without it,
+  landed-on-main` on a parent with a subslice neither merged nor `dropped` is refused without it,
   naming the open subslices.
 - **Subslices to `main` by candidate run, and the parent kept in step.** devalbo, 2026-12-05: "i
   can imagine subslice going into main as candidate run... part of "art of maintenance" might be

@@ -69,8 +69,8 @@ export const SLICE_STATES = [
   "planned",
   "backlog",
   "building",
-  "merged-to-parent",
-  "merged-to-main",
+  "landed-on-parent",
+  "landed-on-main",
   "dropped",
 ] as const;
 export const sliceStateSchema = z.enum(SLICE_STATES);
@@ -79,24 +79,25 @@ export type SliceState = Inferred<typeof sliceStateSchema>;
 /**
  * The slice's state machine, as a type (devalbo, 2026-12-05: "state machine should map to types"):
  * the states each state can move to. Every state is a key, so one left out doesn't compile, and
- * every move is to a state that is one. The merged states and `dropped` are final. A slice has no
+ * every move is to a state that is one. The landed states and `dropped` are final. A slice has no
  * state until its first `slice set --state`, which may set any state it can hold (`holdsState`).
  * docs/dalbo/slice-lifecycle.md draws this table, and a test holds the drawing to it.
  *
- * A slice ends merged, named for where its branch went (devalbo, 2026-12-05: "merged can imply
- * complete, but also denotes for subslices that it's still at the mercy of a parent slice"; then
- * "how about subslices say merged-to-parent and slices say merged-to-main?"): `merged-to-parent`
- * for a subslice merged into its parent's branch, only as done as its parent; `merged-to-main` for
- * a slice merged into `main`, a subslice included when its plan sends it there. Hand-off and review
+ * A slice ends landed, named for where its work arrived: `landed-on-parent` for a subslice whose
+ * work is in its parent's branch, only as done as its parent; `landed-on-main` for a slice whose
+ * work is in `main`, a subslice included when its plan sends it there. Commits and branches are
+ * merged; slices land (devalbo, 2026-12-06: "maybe thinking of a slice as merged would be better as
+ * "landed"? would it help preserve the slice vs branch/commit distinction?"; before it, 2026-12-05:
+ * "how about subslices say merged-to-parent and slices say merged-to-main?"). Hand-off and review
  * aren't states of a slice: they're a branch's or a commit's ("a slice might be in progress, which
  * means that those states wouldn't pertain").
  */
 export const SLICE_MOVES = {
   planned: ["backlog", "building", "dropped"],
   backlog: ["planned", "building", "dropped"],
-  building: ["merged-to-parent", "merged-to-main", "backlog", "dropped"],
-  "merged-to-parent": [],
-  "merged-to-main": [],
+  building: ["landed-on-parent", "landed-on-main", "backlog", "dropped"],
+  "landed-on-parent": [],
+  "landed-on-main": [],
   dropped: [],
 } as const satisfies { readonly [S in SliceState]: readonly SliceState[] };
 
@@ -105,8 +106,8 @@ export type SliceMove = {
   readonly [S in SliceState]: readonly [S, (typeof SLICE_MOVES)[S][number]];
 }[SliceState];
 
-/** States only a subslice can be in: a slice at the top has no parent to merge to. */
-export const SUBSLICE_STATES = ["merged-to-parent"] as const satisfies readonly SliceState[];
+/** States only a subslice can be in: a slice at the top has no parent to land on. */
+export const SUBSLICE_STATES = ["landed-on-parent"] as const satisfies readonly SliceState[];
 
 /** Whether a slice, with a parent or not, can be in `state` at all. */
 export const holdsState = (state: SliceState, hasParent: boolean): boolean =>

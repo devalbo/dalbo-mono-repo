@@ -1,6 +1,6 @@
 # A slice's lifecycle
 
-How a piece of work goes in this repo, from an item in the backlog to a slice merged or stopped:
+How a piece of work goes in this repo, from an item in the backlog to a slice landed or stopped:
 its states, who does each part, and what's done by hand until dalbo does it (devalbo, 2026-12-05:
 "the lifecycle of a slice should be documented as part of this work, including mermaid state
 diagrams, swimlanes, flowcharts"). The rules behind it are in
@@ -27,34 +27,34 @@ unless this diagram's arrows are exactly the table's.
 ```mermaid
 stateDiagram-v2
   %% SLICE_MOVES: every arrow here is a move slice set allows, and every move it allows is here
-  state "merged-to-parent" as merged_to_parent
-  state "merged-to-main" as merged_to_main
+  state "landed-on-parent" as landed_on_parent
+  state "landed-on-main" as landed_on_main
   planned --> backlog
   planned --> building
   planned --> dropped
   backlog --> planned
   backlog --> building
   backlog --> dropped
-  building --> merged_to_parent : a subslice, into its parent's branch
-  building --> merged_to_main : into main
+  building --> landed_on_parent : a subslice, into its parent's branch
+  building --> landed_on_main : into main
   building --> backlog
   building --> dropped
-  merged_to_parent --> [*]
-  merged_to_main --> [*]
+  landed_on_parent --> [*]
+  landed_on_main --> [*]
   dropped --> [*]
 ```
 
 A slice just added has no state yet, so it isn't drawn: its first `slice set --state` may set any
-state it can hold. The two merged states and `dropped` are final. Setting the state a slice is
+state it can hold. The two landed states and `dropped` are final. Setting the state a slice is
 already in isn't a move, and is refused the same way.
 
-**A slice ends merged, named for where its branch went** (devalbo, 2026-12-05: "merged can imply
+**A slice ends landed, named for where its work arrived; commits and branches are merged, slices land** (devalbo, 2026-12-06: "maybe thinking of a slice as merged would be better as "landed"? would it help preserve the slice vs branch/commit distinction?"). Before that, (devalbo, 2026-12-05: "merged can imply
 complete, but also denotes for subslices that it's still at the mercy of a parent slice"; then "how
-about subslices say merged-to-parent and slices say merged-to-main?"):
+about subslices say landed-on-parent and slices say landed-on-main?"):
 
-- **`merged-to-parent`**: a subslice whose branch is merged into its parent's. It's only as done as
+- **`landed-on-parent`**: a subslice whose branch is merged into its parent's. It's only as done as
   its parent (see [Subslices](#subslices)). A slice at the top has no parent, and is refused it.
-- **`merged-to-main`**: a slice whose branch is merged into `main`. A subslice can be too, when its
+- **`landed-on-main`**: a slice whose branch is merged into `main`. A subslice can be too, when its
   plan sends it there on its own.
 
 **Hand-off and review aren't a slice's states** (devalbo, 2026-12-05: "state of branch or
@@ -109,10 +109,10 @@ flowchart TD
   review --> validate["Validation, as the plan says"]
   validate --> closeout["The closeout, the branch's last commit"]
   closeout --> handed["The branch's head handed off and reviewed<br/>(by hand; facts about commits later)"]
-  handed --> merge{"Merged?"}
+  handed --> merge{"Landed?"}
   merge -- "changes requested" --> building
-  merge -- "into main" --> mergedMain["slice set --state merged-to-main"]
-  merge -- "a subslice, into its parent's branch" --> mergedParent["slice set --state merged-to-parent"]
+  merge -- "into main" --> mergedMain["slice set --state landed-on-main"]
+  merge -- "a subslice, into its parent's branch" --> mergedParent["slice set --state landed-on-parent"]
   building -. "stopped" .-> stopped["The closeout says why;<br/>slice set --state dropped"]
 ```
 
@@ -190,7 +190,7 @@ sequenceDiagram
   M->>M: validation, as the plan says
   C->>M: the branch's head, handed off for review
   M->>G: merge into main
-  M->>D: slice set slice-NNN --state merged-to-main
+  M->>D: slice set slice-NNN --state landed-on-main
 ```
 
 ## Subslices
@@ -206,13 +206,13 @@ except where it says it's still open.
   (devalbo, 2026-12-05: "from parents branch, generally, assuming the plan is to merge the parent
   wholesale into main"). A subslice whose work should go to `main` on its own is the exception, and
   its plan says so.
-- **A subslice is `merged-to-parent` when its branch is merged into the parent's.** Its work then
+- **A subslice is `landed-on-parent` when its branch is merged into the parent's.** Its work then
   rides with the parent: if the parent merges into `main`, so does the subslice's work; if the
-  parent is dropped, the subslice's work goes with it. Its state stays `merged-to-parent` either
+  parent is dropped, the subslice's work goes with it. Its state stays `landed-on-parent` either
   way, which is still true, and never says it reached `main`.
-- **A parent can be merged with a subslice still open, but it's bad form** (devalbo, 2026-12-05:
+- **A parent can land with a subslice still open, but it's bad form** (devalbo, 2026-12-05:
   "no, but it is probably bad form (maybe require an "are you sure" flag?)"). Proposed: `slice set
-  --state merged-to-main` on a parent with an open subslice (not merged, not `dropped`) is refused
+  --state landed-on-main` on a parent with an open subslice (not landed, not `dropped`) is refused
   unless it's given a flag that says so, naming the open subslices.
 
 ### Example 1: two subslices in parallel
@@ -248,9 +248,9 @@ The states over time:
 | When                          | slice-003          | slice-003a                            | slice-003b                            |
 | ----------------------------- | ------------------ | ------------------------------------- | ------------------------------------- |
 | Split up                      | building           | building                              | building                              |
-| 003a merged into 003's branch | building           | **merged-to-parent**, riding with 003 | building                              |
-| 003b merged into 003's branch | building           | merged-to-parent                      | **merged-to-parent**, riding with 003 |
-| 003 merged into `main`        | **merged-to-main** | merged-to-parent, its work in `main`  | merged-to-parent, its work in `main`  |
+| 003a merged into 003's branch | building           | **landed-on-parent**, riding with 003 | building                              |
+| 003b merged into 003's branch | building           | landed-on-parent                      | **landed-on-parent**, riding with 003 |
+| 003 merged into `main`        | **landed-on-main** | landed-on-parent, its work in `main`  | landed-on-parent, its work in `main`  |
 
 ### Example 2: nested subslices
 
@@ -258,13 +258,13 @@ A subslice can have its own: slice-004a is split again, into slice-004a1. Each m
 
 ```mermaid
 flowchart BT
-  s004a1["slice-004a1<br/>merged-to-parent: into slice-004a's branch"] --> s004a["slice-004a<br/>merged-to-parent: into slice-004's branch"]
-  s004a --> s004["slice-004<br/>merged-to-main"]
+  s004a1["slice-004a1<br/>landed-on-parent: into slice-004a's branch"] --> s004a["slice-004a<br/>landed-on-parent: into slice-004's branch"]
+  s004a --> s004["slice-004<br/>landed-on-main"]
   s004b["slice-004b"] --> s004
 ```
 
-slice-004a1 being `merged-to-parent` says only that slice-004a has its work. It's in `main` once slice-004a
-and then slice-004 are merged too.
+slice-004a1 being `landed-on-parent` says only that slice-004a has its work. It's in `main` once slice-004a
+and then slice-004 land too.
 
 ### Example 3: a subslice dropped, its parent goes on
 
@@ -294,22 +294,22 @@ gitGraph
 | When                          | slice-005          | slice-005a                           | slice-005b                         |
 | ----------------------------- | ------------------ | ------------------------------------ | ---------------------------------- |
 | 005b stopped                  | building           | building                             | **dropped**, its closeout says why |
-| 005a merged into 005's branch | building           | **merged-to-parent**                 | dropped                            |
-| 005 merged into `main`        | **merged-to-main** | merged-to-parent, its work in `main` | dropped, never in `main`           |
+| 005a merged into 005's branch | building           | **landed-on-parent**                 | dropped                            |
+| 005 merged into `main`        | **landed-on-main** | landed-on-parent, its work in `main` | dropped, never in `main`           |
 
-### Example 4: a parent dropped after its subslice merged
+### Example 4: a parent dropped after its subslice landed on it
 
 slice-006a merged into slice-006's branch, and then slice-006 is stopped. slice-006a stays
-`merged-to-parent`, which is true of its branch, and its work never reaches `main`. This is what "at
+`landed-on-parent`, which is true of its branch, and its work never reaches `main`. This is what "at
 the mercy of a parent slice" means.
 
 | When                          | slice-006   | slice-006a                               |
 | ----------------------------- | ----------- | ---------------------------------------- |
-| 006a merged into 006's branch | building    | **merged-to-parent**                     |
-| 006 stopped                   | **dropped** | merged-to-parent, its work gone with 006 |
+| 006a merged into 006's branch | building    | **landed-on-parent**                     |
+| 006 stopped                   | **dropped** | landed-on-parent, its work gone with 006 |
 
-`slices` shows slice-006a as `merged-to-parent` under a `dropped` parent, and the name says enough:
-it was merged to a parent, not to `main`.
+`slices` shows slice-006a as `landed-on-parent` under a `dropped` parent, and the name says enough:
+it landed on a parent, not on `main`.
 
 ### Example 5: split while planning, part to main and part parked
 
@@ -339,12 +339,12 @@ gitGraph
 | ----------------------- | --------- | ------------------ | ----------- |
 | Split in the interview  | planned   | planned            | planned     |
 | 007a built, 007b parked | backlog   | building           | **backlog** |
-| 007a merged into `main` | backlog   | **merged-to-main** | backlog     |
-| 007b taken up later     | building  | merged-to-main     | building    |
+| 007a merged into `main` | backlog   | **landed-on-main** | backlog     |
+| 007b taken up later     | building  | landed-on-main     | building    |
 
-Because the part for `main` merges there itself, nothing is merged with a subslice still open, and
-the parked part keeps its place under the slice it belongs to. The other way, merging slice-007
-into `main` with slice-007b parked under it, is the bad form the "are you sure" flag is for.
+Because the part for `main` merges there itself, no parent lands with a subslice still open, and
+the parked part keeps its place under the slice it belongs to. The other way, landing slice-007
+on `main` with slice-007b parked under it, is the bad form the "are you sure" flag is for.
 
 ### Managing a parent while its parts land
 
@@ -359,7 +359,7 @@ slices while this is possible/happening"). What that takes, as far as it's seen 
 - **The parent's state says what's going on with the rest:** `building` while parts are being
   worked on, `backlog` while all that's left is parked.
 - **The parent's plan keeps the story**: which part landed, when, and through which run; which are
-  parked, and why. Its closeout comes when the last part is merged or dropped.
+  parked, and why. Its closeout comes when the last part has landed or been dropped.
 - **Parked parts are looked at again** when the backlog is: taken up, or dropped with a reason.
 
 This is drawn from examples, not built. dalbo doesn't yet know a candidate run, a part that
@@ -377,16 +377,16 @@ Still open:
    Either way, it reaches `main` as any merge does: through a candidate run (devalbo, 2026-12-05:
    "i can imagine subslice going into main as candidate run").
 6. When every part of a parent has gone to `main` or been dropped, and the parent has nothing of
-   its own left to merge, how does the parent end: `merged-to-main` with only its plan and
+   its own left to merge, how does the parent end: `landed-on-main` with only its plan and
    closeout, or some other way?
 
 Answered by devalbo, 2026-12-05:
 
 1. **From the parent's branch, generally**, as above.
 2. **Not refused, but bad form:** an "are you sure" flag, as above.
-3. **Settled by the names:** a subslice under a dropped parent says `merged-to-parent`, never that
-   it reached `main` (devalbo, 2026-12-05: "how about subslices say merged-to-parent and slices say
-   merged-to-main?").
+3. **Settled by the names:** a subslice under a dropped parent says `landed-on-parent`, never that
+   it reached `main` (devalbo, 2026-12-05: "how about subslices say landed-on-parent and slices say
+   landed-on-main?").
 4. **`handed-off` and `in-review` are a branch's or a commit's, not a slice's** (devalbo,
    2026-12-05: "state of branch or commit... a branch/commit can always be traced up to a slice, but
    a slice might be in progress, which means that those states wouldn't pertain"). They don't
@@ -415,7 +415,7 @@ each a requirement realized or a shortcoming discovered, with why and what was l
 story's dated entries say what was done and decided, so a clanker can resume from the last one.
 The verification record says how each step was checked, with its commit.
 
-A slice's facts stay in dalbo's store while it's open. At the end, merged or stopped, the closeout
+A slice's facts stay in dalbo's store while it's open. At the end, landed or stopped, the closeout
 writes them into the plan in full, with the branch's commits, the final check and how it ended, and
 it's the branch's last commit. From then on git is the record: the branch can go, and the plan on
 `main` says why the slice was made, what was decided, and how it finished.
