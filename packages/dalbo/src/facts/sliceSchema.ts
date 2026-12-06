@@ -71,7 +71,7 @@ export const SLICE_STATES = [
   "building",
   "handed-off",
   "in-review",
-  "completed",
+  "merged",
   "dropped",
 ] as const;
 export const sliceStateSchema = z.enum(SLICE_STATES);
@@ -80,17 +80,21 @@ export type SliceState = Inferred<typeof sliceStateSchema>;
 /**
  * The slice's state machine, as a type (devalbo, 2026-12-05: "state machine should map to types"):
  * the states each state can move to. Every state is a key, so one left out doesn't compile, and
- * every move is to a state that is one. `completed` and `dropped` are final. A slice has no state
+ * every move is to a state that is one. `merged` and `dropped` are final. A slice has no state
  * until its first `slice set --state`, which may set any state. docs/dalbo/slice-lifecycle.md draws
  * this table, and a test holds the drawing to it.
+ *
+ * `merged`, not `completed` (devalbo, 2026-12-05: "merged can imply complete, but also denotes for
+ * subslices that it's still at the mercy of a parent slice"): a slice's branch merged into `main`,
+ * or a subslice's into its parent's branch, which is only as done as its parent.
  */
 export const SLICE_MOVES = {
   planned: ["backlog", "building", "dropped"],
   backlog: ["planned", "building", "dropped"],
   building: ["handed-off", "backlog", "dropped"],
   "handed-off": ["in-review", "building", "dropped"],
-  "in-review": ["completed", "building", "dropped"],
-  completed: [],
+  "in-review": ["merged", "building", "dropped"],
+  merged: [],
   dropped: [],
 } as const satisfies { readonly [S in SliceState]: readonly SliceState[] };
 

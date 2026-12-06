@@ -41,15 +41,20 @@ stateDiagram-v2
   handed_off --> in_review
   handed_off --> building
   handed_off --> dropped
-  in_review --> completed
+  in_review --> merged
   in_review --> building : changes requested
   in_review --> dropped
-  completed --> [*]
+  merged --> [*]
   dropped --> [*]
 ```
 
 A slice just added has no state yet, so it isn't drawn: its first `slice set --state` may set any
-state. `completed` and `dropped` are final. Setting the state a slice is already in isn't a move, and is
+state. `merged` and `dropped` are final.
+
+**`merged`, not `completed`** (devalbo, 2026-12-05: "merged can imply complete, but also denotes for
+subslices that it's still at the mercy of a parent slice"). A slice is merged when its branch is:
+into `main` for a slice at the top, into its parent's branch for a subslice. A merged subslice is
+only as done as its parent (see [Subslices](#subslices)). Setting the state a slice is already in isn't a move, and is
 refused the same way.
 
 ### With slice-002, not built yet
@@ -97,7 +102,7 @@ flowchart TD
   closeout --> handed["slice set --state handed-off, then in-review"]
   handed --> merge{"Merged?"}
   merge -- "changes requested" --> building
-  merge -- "yes" --> completed["main takes the branch;<br/>slice set --state completed"]
+  merge -- "yes" --> merged["main takes the branch, or the parent's branch for a subslice;<br/>slice set --state merged"]
   building -. "stopped" .-> stopped["The closeout says why;<br/>slice set --state dropped"]
 ```
 
@@ -175,8 +180,130 @@ sequenceDiagram
   M->>M: validation, as the plan says
   M->>D: slice set --state handed-off, then in-review
   M->>G: merge into main
-  M->>D: slice set slice-NNN --state completed
+  M->>D: slice set slice-NNN --state merged
 ```
+
+## Subslices
+
+A subslice is part of a slice, done apart, often by another clanker at the same time (devalbo,
+2026-12-05: "if stuff is parallelizable, i can spin up other clankers and we can do subslices").
+`slice add --parent <slice>` gives it the parent's next child id: a letter under a number
+(`slice-003a`), a number under a letter (`slice-003a1`). What dalbo holds today is only that: the
+id, the parent, and each slice's own state. **The rest of this section is proposed, not decided or
+built:** how subslice branches and states go together, drawn on examples so they can be decided.
+
+The proposal:
+
+- A subslice's branch comes from its parent's branch, and merges back into it, not into `main`.
+- A subslice is `merged` when its branch is merged into the parent's. Its work then rides with the
+  parent: if the parent merges into `main`, so does the subslice's work; if the parent is dropped,
+  the subslice's work goes with it, though its state stays `merged`.
+- A parent can't be `merged` while a subslice is open (neither `merged` nor `dropped`).
+
+### Example 1: two subslices in parallel
+
+slice-003 is split in two, each for its own clanker. Both merge into slice-003's branch, and then
+slice-003 merges into `main`.
+
+```mermaid
+gitGraph
+  commit id: "main"
+  branch slice-003-example
+  checkout slice-003-example
+  commit id: "003: plan"
+  branch slice-003a-docs
+  checkout slice-003a-docs
+  commit id: "003a: plan"
+  commit id: "003a: step 1"
+  checkout slice-003-example
+  branch slice-003b-diagram
+  checkout slice-003b-diagram
+  commit id: "003b: plan"
+  commit id: "003b: step 1"
+  checkout slice-003-example
+  merge slice-003a-docs
+  merge slice-003b-diagram
+  commit id: "003: closeout"
+  checkout main
+  merge slice-003-example
+```
+
+The states over time:
+
+| When                          | slice-003  | slice-003a                  | slice-003b                  |
+| ----------------------------- | ---------- | --------------------------- | --------------------------- |
+| Split up                      | building   | building                    | building                    |
+| 003a merged into 003's branch | building   | **merged**, riding with 003 | building                    |
+| 003b merged into 003's branch | building   | merged                      | **merged**, riding with 003 |
+| 003 merged into `main`        | **merged** | merged, and in `main`       | merged, and in `main`       |
+
+### Example 2: nested subslices
+
+A subslice can have its own: slice-004a is split again, into slice-004a1. Each merges one level up.
+
+```mermaid
+flowchart BT
+  s004a1["slice-004a1<br/>merged into slice-004a's branch"] --> s004a["slice-004a<br/>merged into slice-004's branch"]
+  s004a --> s004["slice-004<br/>merged into main"]
+  s004b["slice-004b"] --> s004
+```
+
+slice-004a1 being `merged` says only that slice-004a has its work. It's in `main` once slice-004a
+and then slice-004 are merged too.
+
+### Example 3: a subslice dropped, its parent goes on
+
+slice-005b turns out not to be needed. It's `dropped`, its branch is never merged, and slice-005
+merges without it.
+
+```mermaid
+gitGraph
+  commit id: "main"
+  branch slice-005-example
+  checkout slice-005-example
+  commit id: "005: plan"
+  branch slice-005a-part
+  checkout slice-005a-part
+  commit id: "005a: step 1"
+  checkout slice-005-example
+  branch slice-005b-unneeded
+  checkout slice-005b-unneeded
+  commit id: "005b: step 1, dropped"
+  checkout slice-005-example
+  merge slice-005a-part
+  commit id: "005: closeout"
+  checkout main
+  merge slice-005-example
+```
+
+| When                          | slice-005  | slice-005a            | slice-005b                         |
+| ----------------------------- | ---------- | --------------------- | ---------------------------------- |
+| 005b stopped                  | building   | building              | **dropped**, its closeout says why |
+| 005a merged into 005's branch | building   | **merged**            | dropped                            |
+| 005 merged into `main`        | **merged** | merged, and in `main` | dropped, never in `main`           |
+
+### Example 4: a parent dropped after its subslice merged
+
+slice-006a merged into slice-006's branch, and then slice-006 is stopped. slice-006a stays `merged`,
+which is true of its branch, but its work never reaches `main`. This is what "at the mercy of a
+parent slice" means.
+
+| When                          | slice-006   | slice-006a                         |
+| ----------------------------- | ----------- | ---------------------------------- |
+| 006a merged into 006's branch | building    | **merged**                         |
+| 006 stopped                   | **dropped** | merged, but its work went with 006 |
+
+`slices` would show slice-006a as `merged` under a `dropped` parent. Whether it should say so (as
+"merged, parent dropped") is one of the questions below.
+
+### Open questions
+
+1. Does a subslice's branch come from its parent's branch, and merge into it, as proposed? Or from
+   `main`?
+2. Is a parent refused `merged` while a subslice is open?
+3. When a parent is dropped, does a merged subslice show that (in `slices`, or as its own state)?
+4. Are `handed-off` and `in-review` the slice's states, or its branch's? (They came from the
+   archive, where they followed bfg's flow.)
 
 ## By hand today, and what dalbo will do
 

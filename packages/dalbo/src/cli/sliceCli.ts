@@ -42,7 +42,7 @@ export const USAGE: Usage = usageSchema.parse(`usage:
 
   writes: --author <agent> [--relay <ws url>]   to sqlite and evolu both
   reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
-  states: planned backlog building handed-off in-review completed dropped`);
+  states: planned backlog building handed-off in-review merged dropped`);
 
 /** Values Optique stands in while it reads: any of each type does. */
 const SLICE = sliceIdSchema.parse("slice-001");

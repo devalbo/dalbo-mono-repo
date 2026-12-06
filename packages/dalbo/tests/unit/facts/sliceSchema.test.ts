@@ -93,12 +93,12 @@ describe("the slice's state machine", () => {
     expect(SLICE_STATES.filter((to) => !canMove(null, to))).toEqual([]);
   });
 
-  it("moves only as the table says, and never out of completed or dropped", () => {
+  it("moves only as the table says, and never out of merged or dropped", () => {
     expect(canMove("planned", "building")).toBe(true);
     expect(canMove("in-review", "building")).toBe(true);
-    expect(canMove("building", "completed")).toBe(false);
+    expect(canMove("building", "merged")).toBe(false);
     expect(canMove("building", "building")).toBe(false);
-    expect(SLICE_STATES.filter((to) => canMove("completed", to) || canMove("dropped", to))).toEqual(
+    expect(SLICE_STATES.filter((to) => canMove("merged", to) || canMove("dropped", to))).toEqual(
       [],
     );
   });

@@ -56,12 +56,12 @@ describe("slice set: refusals and the rest", () => {
   it("says which move it refused", async () => {
     const fake = await withSlice("building");
     expect(
-      await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "completed" })),
+      await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "merged" })),
     ).toEqual({
       success: false,
       error: {
         code: "SLICE_MOVE_INVALID",
-        message: "slice-001 can't move from building to completed",
+        message: "slice-001 can't move from building to merged",
       },
     });
   });

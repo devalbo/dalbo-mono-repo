@@ -19,7 +19,7 @@ dalbo help
 
 writes: --author <agent> [--relay <ws url>]   to sqlite and evolu both
 reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
-states: planned backlog building handed-off in-review completed dropped
+states: planned backlog building handed-off in-review merged dropped
 ```
 
 From the repo's root: `pnpm dalbo <command>`.

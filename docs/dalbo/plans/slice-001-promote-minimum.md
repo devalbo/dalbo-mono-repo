@@ -76,27 +76,33 @@ sliceUpdate { repo, slice, state: SLICE_STATE | null, owner: agent | null, note:
 
 - `slice`: `slice-` with 3 or more digits, then levels alternating letter and number
   (`slice-273c2a`). Only that shape is accepted.
-- `SLICE_STATES`: `planned backlog building handed-off in-review completed dropped`.
+- `SLICE_STATES`: `planned backlog building handed-off in-review merged dropped`.
 - **The state machine is a type** (devalbo, 2026-12-05: "state machine should map to types"):
   `SLICE_MOVES`, in `facts/sliceSchema.ts`, gives each state the states it can move to, typed
   `{ readonly [S in SliceState]: readonly SliceState[] }`, so a state left out, or a move to a state
   that isn't one, doesn't compile. A `SliceMove` is a pair the table holds.
 
-  | From         | To                                                     |
-  | ------------ | ------------------------------------------------------ |
-  | (none)       | any state: a slice has no state until its first `set`  |
-  | `planned`    | `backlog`, `building`, `dropped`                       |
-  | `backlog`    | `planned`, `building`, `dropped`                       |
-  | `building`   | `handed-off`, `backlog`, `dropped`                     |
-  | `handed-off` | `in-review`, `building`, `dropped`                     |
-  | `in-review`  | `completed`, `building` (changes requested), `dropped` |
-  | `completed`  | none: it's final                                       |
-  | `dropped`    | none: it's final                                       |
+  | From         | To                                                    |
+  | ------------ | ----------------------------------------------------- |
+  | (none)       | any state: a slice has no state until its first `set` |
+  | `planned`    | `backlog`, `building`, `dropped`                      |
+  | `backlog`    | `planned`, `building`, `dropped`                      |
+  | `building`   | `handed-off`, `backlog`, `dropped`                    |
+  | `handed-off` | `in-review`, `building`, `dropped`                    |
+  | `in-review`  | `merged`, `building` (changes requested), `dropped`   |
+  | `merged`     | none: it's final                                      |
+  | `dropped`    | none: it's final                                      |
 
   `slice set --state` refuses a move the table doesn't hold:
-  `dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to completed`, exit 2. Setting the
+  `dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to merged`, exit 2. Setting the
   state it's already in isn't a move, and is refused the same way. The facts don't change: the table
   decides what may be written, not what a fact holds.
+
+  **Amended, 2026-12-05:** `merged` replaces `completed` (devalbo: "i think slice state should say
+  merged instead of completed; merged can imply complete, but also denotes for subslices that it's
+  still at the mercy of a parent slice"). A slice is merged when its branch is: into `main`, or for
+  a subslice into its parent's branch. A second SQLite migration rebuilds `slice_update` with the
+  new CHECK, keeping its rows; Evolu needs none.
 
 - `agent`: `^[a-z0-9][a-z0-9-]{0,30}$`. `repo`: the root package.json's `name`.
 - Each fact is stored with its author (`--author`), required on every write.
@@ -270,7 +276,7 @@ archive in this repo, but working dir archive"):
     (devalbo, 2026-12-05: "the lifecycle of a slice should be documented as part of this work,
     including mermaid state diagrams, swimlanes, flowcharts"):
     - **A state diagram** of a slice's states (`planned backlog building handed-off in-review
-      completed dropped`) and what moves it between them. A test reads its Mermaid block and fails
+      merged dropped`) and what moves it between them. A test reads its Mermaid block and fails
       unless its arrows are exactly `SLICE_MOVES` (Design §2). The states and steps decided for later
       (`approved`, `slice start`, `slice approve`) are drawn and marked as not built yet.
     - **Swimlanes** for who does what: devalbo (the maintainer), the clanker building it, dalbo, and
@@ -314,7 +320,7 @@ DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slic
 DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slices
 DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice set slice-001 --state building
 DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice set slice-999 --state building --author devalbo
-DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice set slice-001 --state completed --author devalbo
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice set slice-001 --state merged --author devalbo
 DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo agents
 DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slices --store evolu --author devalbo
 rm -r /Users/ajb/.local/share/dalbo-validate-slice-001
@@ -332,7 +338,7 @@ Expected, in order:
    then `slice-002  -  -  promote the minimum from the archive  plan docs/…`
 7. `dalbo: AUTHOR_REQUIRED: …`, exit 2
 8. `dalbo: SLICE_NOT_FOUND: …`, exit 2
-9. `dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to completed`, exit 2
+9. `dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to merged`, exit 2 (amended from `completed`)
 10. The usage, exit 2 (`agents` isn't here yet)
 11. The same two lines as 6, read from devalbo's Evolu database. Both stores were written.
 
@@ -393,7 +399,8 @@ step: its commit, what was run, and what came back. The closeout's validation fi
 | 8b   | `82dd3d7` | `slice add` with an id refused by the command line (the usage, exit 2); a parent's children taken in turn up to the 27th, refused; `pnpm check`                                                                                                                                                                                                                                                                                                                    | 138 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed                                                                                                                                                                                                                                                                                                                                                                      |
 | 9    | `e40d480` | Every relative link in AGENTS.md, the README, the conduct doc, the backlog, the package README and this plan resolved by a script; each command AGENTS.md names checked against `pnpm dalbo help` and the package scripts; `git config core.hooksPath` (the `commit-msg` hook is live); `pnpm check`                                                                                                                                                               | Links: all resolve but `docs/dalbo/slice-lifecycle.md`, which step 10 writes. Commands: `next`, `contracts`, `skills install` weren't here, and are out. `pnpm check` 7 tasks passed. Found: `packageManager` still `pnpm@12.25.1` (1b's row corrected)                                                                                                                                                                                             |
 | 10   | `8899f5c` | `tests/unit/docs/sliceLifecycle.test.ts` against the doc; proved by breaking the doc twice (an arrow dropped, an arrow to a state the table doesn't allow), each failing the test, then restored; `moon task dalbo:coverage` lists the doc among its inputs; every relative link in the docs resolved; `pnpm check`                                                                                                                                                | The test passes on the doc and fails on both breaks ("expected … to have a length of 15 but got 14"). 140 tests, coverage 100%; `pnpm check` 7 tasks passed. Links: all resolve                                                                                                                                                                                                                                                                     |
-| 11   | (next)    | Every doc outside `archive/` read against what the slice changed (`git ls-files '*.md'`): AGENTS.md, CLAUDE.md, the README, `docs/AGENT_CONDUCT.md`, `docs/requirements.md`, `docs/dalbo/slice-lifecycle.md`, this plan, `packages/brands/README.md`, `packages/dalbo/README.md`; the code's comments searched for what `slice add` no longer does and for "never writes git"; `pnpm check`                                                                        | One stale comment fixed (`sliceSchema.ts`: a slice "defined again to change them"). The rest checked and still right (the docs review in the story). `pnpm check` 7 tasks passed                                                                                                                                                                                                                                                                    |
+| 11   | `f0df728` | Every doc outside `archive/` read against what the slice changed (`git ls-files '*.md'`): AGENTS.md, CLAUDE.md, the README, `docs/AGENT_CONDUCT.md`, `docs/requirements.md`, `docs/dalbo/slice-lifecycle.md`, this plan, `packages/brands/README.md`, `packages/dalbo/README.md`; the code's comments searched for what `slice add` no longer does and for "never writes git"; `pnpm check`                                                                        | One stale comment fixed (`sliceSchema.ts`: a slice "defined again to change them"). The rest checked and still right (the docs review in the story). `pnpm check` 7 tasks passed                                                                                                                                                                                                                                                                    |
+| 11b  | (next)    | `completed` renamed `merged` in the schema, the usage, the tests, the docs; `drizzle-kit generate` for a second migration; that migration run on a copy of the live store (`TEST_DALBO_STORE_DIR` on a copy of `dalbo-db.sqlite`); the lifecycle test failing on the doc before it was changed, then passing; `pnpm check`                                                                                                                                         | The copy: both slices read back, two migrations recorded, the CHECK names `merged`. The test caught the doc still saying `completed`. 140 tests, coverage 100%; `pnpm check` 7 tasks passed                                                                                                                                                                                                                                                         |
 
 ## What went differently from the plan, and why
 
@@ -417,6 +424,7 @@ shortcoming**, of the plan or of what was built, discovered along the way.
 | pnpm wasn't upgraded at 1b, though its commit and record say it was                       | Shortcoming of what was built | Found at step 9, reading `package.json`: only typescript changed. The record was written from what was meant, and nothing checked the field afterwards                                                                            | A verification record states what was checked after the change, not what was asked for. Read the change back from the diff |
 | The states slice-002 adds are drawn in a diagram of their own, not in the tested one      | Shortcoming of the plan       | Step 10 asked for one state diagram held exactly to `SLICE_MOVES` and showing `approved` too; both can't be true of one diagram                                                                                                   | When a plan asks a test to hold something exactly, check that nothing else is asked of the same thing                      |
 | The lifecycle's state diagram didn't draw, though its test passed                         | Shortcoming of what was built | The test reads the diagram's arrows as text; nothing drew it, and a note before its state breaks Mermaid's drawing                                                                                                                | A diagram is checked by drawing it, by eye in a preview until a check does it                                              |
+| `merged` replaced `completed`, and subslices were drawn                                   | Requirement                   | Drawing the lifecycle showed slice and branch states mixed; devalbo named the slice's last state for what happens to its branch, and asked for subslice examples                                                                  | A state named for an event (merged) says more than one named for a judgment (completed), most of all for subslices         |
 | Step 2 cut into 2a–2d, with step 3's schema in them                                       | Shortcoming of the plan       | Step 2's files import step 3's schema, so step 2 couldn't pass `pnpm check` alone; with coverage at 100%, the tables could only be covered by the stores' tests                                                                   | Order steps by imports, and cut them by what can be tested on its own, not by which file they came from                    |
 | Steps 3 and 4 are one commit                                                              | Shortcoming of the plan       | Step 3 had nothing left once the schema went in at 2b                                                                                                                                                                             | Follows from the row above                                                                                                 |
 | `commands/sliceGraph.ts` and `facts/evoluWrites.ts` stayed in the working copy            | Both                          | The file list was made from imports before the interviews. `sliceGraph.ts` is only used by `slice link`, which isn't here (shortcoming); the generic store replaced `evoluWrites.ts`'s per-type readers and writers (requirement) | List the files after the design interviews, by what each command needs                                                     |
@@ -447,7 +455,7 @@ way it ends.
 - **Unbranded search:** step 8's search and its result.
 - **Changes from the plan:** what was done differently, and who agreed to it.
 - **Merge:** how `main` took the branch (a fast-forward), and `main`'s commit after it.
-- **dalbo:** the final `slice set slice-001 --state completed` and its fact id.
+- **dalbo:** the final `slice set slice-001 --state merged` and its fact id.
 - **History:** every fact about slice-001, from every store that held it (the archive's
   `facts.sqlite`, then `dalbo-db.sqlite`): its time, fact id, author, and what it says, notes in
   full.
@@ -492,7 +500,7 @@ agent state; `slice link`, `slice place`, `roadmap`, `next`; parity (which store
   2026-12-05: "interviewing should happen"). dalbo might lead the interview or record it.
 - A plan has design and contracts, implementation and validation, and is approved before work
   starts (devalbo, 2026-12-05). dalbo could record the approval as a fact.
-- When a slice reaches a terminal state (`completed` or `dropped`), dalbo writes its history (every
+- When a slice reaches a terminal state (`merged` or `dropped`), dalbo writes its history (every
   fact about it, notes in full) into its plan's closeout, so git becomes the system of record. By
   hand until then.
 - dalbo records a slice's closeout: the branch's head, the candidate run and its verdict, the
@@ -637,7 +645,7 @@ flag is set, maybe"). This replaces `start` adding the slice:
 ## The story so far (dated; resume from the last entry)
 
 Notes and updates about the slice stay in dalbo's store while the slice is open. When it reaches a
-terminal state (`completed` or `dropped`), its whole history is written into the closeout, so git
+terminal state (`merged` or `dropped`), its whole history is written into the closeout, so git
 becomes the system of record (devalbo, 2026-12-05: "maybe keep notes in dalbo db until terminal
 state for plan, at which point notes/history get logged to plan doc so git becomes system of
 record"). This story keeps what isn't a fact: decisions, interviews and what happened.
@@ -932,4 +940,13 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   ("No such shape: undefined"): a Mermaid note on `planned` came before `planned` was drawn. The
   note's words moved into the prose under the diagram. The test passed all along, since it reads
   the arrows, not whether the diagram draws: rendering is checked by eye until something checks it.
+- **2026-12-05, 11b:** `completed` is now `merged` (the amendment in Design §2), after devalbo saw
+  slice and branch states confused in the lifecycle. A second SQLite migration rebuilds
+  `slice_update` with the new CHECK and keeps its rows, so the live store needs no restart; it was
+  run first on a copy. The lifecycle doc gained a section on subslices: the proposal (a subslice's
+  branch from and back into its parent's; merged means into the parent; a parent not merged while a
+  subslice is open), four examples (two in parallel, nested, one dropped, a parent dropped after its
+  subslice merged) as git graphs, a flowchart and tables of states over time, and the questions
+  still open, among them whether `handed-off` and `in-review` are the slice's states or its
+  branch's.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.

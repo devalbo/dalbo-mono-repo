@@ -164,10 +164,10 @@ describe("bin/dalbo.ts: refusals", { timeout: SPAWNS_MS }, () => {
       stdout: "dalbo: SLICE_NOT_FOUND: no slice slice-999: add it before setting it\n",
       stderr: "",
     });
-    const done = ["slice", "set", "slice-001", "--state", "completed", "--author", "devalbo"];
+    const done = ["slice", "set", "slice-001", "--state", "merged", "--author", "devalbo"];
     expect(await dalbo(workspace, [...done, ...viaRelay()])).toEqual({
       code: 2,
-      stdout: "dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to completed\n",
+      stdout: "dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to merged\n",
       stderr: "",
     });
   });
