@@ -383,6 +383,9 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   before any merge (the lifecycle).
 - **2026-12-06:** devalbo, asked whether the template gains a `## Review` and the reviewers' briefs are written now: "yes do both". The template gains `## Review`
   (amended, Interview 3); the briefs are `docs/dalbo/review-briefs.md`.
+- **2026-12-06:** devalbo: "let's use per clanker comms pattern to start like this: clanker-1 →
+  clanker-ee:". Relay messages start `cl-albo1 → cl-vk7:`, by signing names. Into the lifecycle's
+  "The people and the tools" once vk7's step 5 (which edits it) is in.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
