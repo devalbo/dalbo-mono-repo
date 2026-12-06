@@ -261,12 +261,22 @@ importers:
 
   packages/dalbo:
     dependencies:
+      '@evolu/common':
+        specifier: 8.30.0
+        version: 8.30.0
       dalbo-brands:
         specifier: workspace:*
         version: link:../brands
+      drizzle-orm:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(zod@4.6.7)
       zod:
         specifier: 4.6.7
         version: 4.6.7
+    devDependencies:
+      drizzle-kit:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(zod@4.6.7))
 
 packages:
 

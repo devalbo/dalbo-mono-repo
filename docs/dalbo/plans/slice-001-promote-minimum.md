@@ -38,6 +38,9 @@ in place").
 | Moves between states?       | The proposed table (Design §2), checked by `slice set`                            |
 | A new slice's state?        | None until its first `slice set --state`, which may set any state                 |
 | Diagram true to the type?   | A test reads the doc's Mermaid state diagram and fails unless it's `SLICE_MOVES`  |
+| Store tables?               | Derived from the zod schemas, defined once (`FACTS`) and passed to each store     |
+| Migrations?                 | drizzle-kit, over the derived tables                                              |
+| Store interface?            | One, `FactStore<S>`, that both stores and the test store implement                |
 | Docs?                       | Both `docs/AGENT_CONDUCT.md` and `docs/requirements.md` come over                 |
 
 ## Goal
@@ -99,6 +102,32 @@ sliceUpdate { repo, slice, state: SLICE_STATE | null, owner: agent | null, note:
 
 ### 3. Store
 
+- **The schema is defined up front and passed down to the stores** (devalbo, 2026-12-05: "i think
+  we might want to define the schema up front, then pass it down to the stores"):
+  - `facts/schema.ts` holds `FACTS`, the fact types and their zod schemas (`{ slice, sliceUpdate }`
+    for now): the only definition of what a fact holds.
+  - Each store's tables are made from it by code: `sqliteTablesOf(FACTS)` gives the drizzle tables
+    (a column per field, NOT NULL unless the field is nullable, CHECKs that text isn't empty and that
+    an enum's value is one of its own), and `evoluTablesOf(FACTS)` gives Evolu's. A field of a kind
+    not mapped yet (a number, a boolean) is refused with a throw when the tables are made. Adding a
+    fact type later means adding its zod schema, and a migration.
+  - **Migrations are per engine, and only `FACTS` is shared** (devalbo, 2026-12-05: "per db
+    engine, i hope (evolu should not be coupled to vanilla DB migration)"). The SQLite store's
+    migrations belong to it alone: drizzle-kit writes them from the derived tables
+    (`facts/sqliteTables.ts`) into `facts/migrations/`, and they reach the store as part of its own
+    `SqliteSchema` (`DALBO_SQLITE.migrations`), never through `FACTS` or `FactStore`. Evolu has no
+    migration files: `createEvolu` takes the schema `evoluTablesOf(FACTS)` gives and keeps its own
+    tables in step, adding a table or column and never dropping one. So a new fact type means its
+    zod schema, a regenerated SQLite migration, and nothing for Evolu.
+  - A test fails when the schema has changed without a new SQLite migration: it migrates a fresh
+    file and holds each table's columns to its fact type's fields.
+- **One store interface, which every implementation supports** (devalbo, 2026-12-05: "ideally,
+  there would be a store interface that both implementations would support"): `FactStore<S>`,
+  generic over the schema it was opened with, so `write` takes only `S`'s facts and `list` gives
+  `S`'s stored facts, typed. `openSqliteStore(schema, file, author)` and
+  `openEvoluStore(schema, options)` each return one, and so does the in-memory store the tests use.
+  One contract suite (`tests/helpers/factStoreContract.ts`) runs against all three, so they behave
+  the same. Rows read back are parsed by the schema, so what a store gives is branded.
 - Its folder is unchanged: `~/.local/share/dalbo/<first 12 characters of the first commit>/`,
   overridden by `DALBO_STORE_DIR` (and `TEST_DALBO_STORE_DIR` in tests).
 - **Names start with `dalbo-db`** (devalbo, 2026-12-05: "database name should be dalbo-name based (e.g. dalbo-db.sqlite, something related for evolu as well)"):
@@ -314,7 +343,8 @@ step: its commit, what was run, and what came back. The closeout's validation fi
 | ---- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | `16aba71` | `pnpm check` (`brands:typecheck`, `brands:lint`, `brands:coverage`, `root:format`); a planted type error failed `brands:typecheck`, a planted cast failed `brands:lint`; `pnpm dalbo slices` read the store                                                                           | Passed: 8 test files, 55 tests, coverage 100% (63/63 statements, 12/12 branches, 25/25 functions, 57/57 lines)                                                                                                                                                                                                                                                         |
 | 1b   | `c88d357` | Upgrades: `pnpm` 12.25.1 → 12.26.0 (`packageManager`), `typescript` 7.1.0-beta → 7.1.1-rc. `moon run :typecheck :lint :coverage :format --force` on Node 26.14.0; `pnpm dalbo slices` read the store; the lockfile changed only for typescript                                        | Passed: 4 tasks, 55 tests, coverage 100%. `oxlint-tsgolint` 7.0.2009 is an unmet peer of `@evolu/nodejs` 4.6.1 (wants 7.0.2005), as it was before                                                                                                                                                                                                                      |
-| 2a   | (next)    | In the working copy, after splitting `sliceSchema.ts` out of `coordSchema.ts`: all its tests on Node 26.14.0, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search (step 8) over `packages/dalbo` | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 5 test files, 22 tests, coverage 100% (72/72 statements, 15/15 branches, 18/18 functions, 68/68 lines); `pnpm check` 7 tasks passed. Unbranded search: only brand definitions (`defaultBranded(…, z.string()…)`) and the tests' raw text going straight into `sliceIdSchema.parse` |
+| 2a   | `3c4606e` | In the working copy, after splitting `sliceSchema.ts` out of `coordSchema.ts`: all its tests on Node 26.14.0, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search (step 8) over `packages/dalbo` | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 5 test files, 22 tests, coverage 100% (72/72 statements, 15/15 branches, 18/18 functions, 68/68 lines); `pnpm check` 7 tasks passed. Unbranded search: only brand definitions (`defaultBranded(…, z.string()…)`) and the tests' raw text going straight into `sliceIdSchema.parse` |
+| 2b   | (next)    | `moon run dalbo:typecheck dalbo:lint dalbo:coverage` on Node 26.14.0, then `pnpm check`; `drizzle-kit generate` (no schema change); the unbranded search over `packages/dalbo`; the contract suite run against the memory and SQLite stores; the archive's real fact ids reproduced   | 9 test files, 51 tests, coverage 100% (170/170 statements, 39/39 branches, 52/52 functions, 159/159 lines); `pnpm check` 7 tasks passed. Unbranded search: brand definitions only, raw text parsed into brands at once in tests, and the SQLite CHECK test's rows, which are plain on purpose to go round the schema                                                   |
 
 ## Closeout (filled in when the slice ends, merged or not)
 
@@ -521,7 +551,33 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   - What "branded" means here, as applied: every type, signature, schema and stored value is a
     brand, an enum or a literal. Text appears only where it's parsed into a brand at once: a brand's
     own definition, and raw input at an edge.
-- **Next:** 2b, the schema. `packages/dalbo/package.json`, the check that pnpm allows two packages named
-  `dalbo`, was removed until 2a makes the package. Nothing has moved yet:
-  `packages/dalbo/package.json` exists, uncommitted, from checking that pnpm allows two packages
-  named `dalbo` (it does).
+- **2026-12-05, 2b started:** in the working copy, `facts/sliceTables.ts` split out of
+  `facts/coordTables.ts` (the `slice` and `slice_update` tables, as `SLICE_TABLES`, which
+  `coordTables.ts` spreads), and added to `drizzle.config.ts`. `drizzle-kit generate` found no schema
+  change. All 551 tests pass on Node 26, and site-devalbo.com's 29 checks pass.
+- **2026-12-05, 2b and 2c re-cut:** the tables are only covered by the stores' tests, so the parts
+  go by store. 2b is the schema, the SQLite tables and migrations, `facts/store.ts` and
+  `facts/sqliteStore.ts`. 2c is Evolu (its tables, writes, platform, relay and store) and the
+  adapters.
+- **2026-12-05:** interviewed on the schema (rows above): defined once, passed to the stores, tables
+  derived from it, drizzle-kit over the derived tables, and one `FactStore<S>` interface that both
+  stores implement (Design §3). This replaces the hand-written tables, so the split
+  `sliceTables.ts` in the working copy stays there: it isn't promoted.
+- **2026-12-05, 2b:** the schema up front and the SQLite store. `facts/schema.ts` (`FACTS`, the
+  generic `FactSchemas<S>`, `FactOf`, `StoredOf`, the `FactId` brand, `parseStored`, which parses a
+  row's id and author and then its fields by the fact's schema). `facts/store.ts` (`FactStore<S>`,
+  `canonicalJson` as a `CanonicalJson` brand, `factId`, `withIds`). `facts/columns.ts`, trimmed to
+  what the tables use (`EnumLiteral`, `oneOf`, `isText`, `orNull`). `facts/sqliteTables.ts` derives
+  each table from its zod schema, reading field kinds from `z.toJSONSchema` (brands `SqlName`,
+  `FactTypeName`, `FieldName`); a field kind it doesn't map yet throws. `facts/sqliteStore.ts`
+  (`SqliteFile`, `MigrationsFolder`, `SqliteSchema<S>`, `DALBO_SQLITE`, `openSqliteStore`), and its
+  migration `20261206015751_facts`. Tests: one contract suite run against an in-memory store and
+  SQLite; the archive's real ids for slice-001 (`3m9drLmV0hdvDuW4vKqxzg`) and its first update
+  (`gz5DqODktfbgNnmFDRfTDw`) reproduced, so facts written now replay later. Deps added:
+  `@evolu/common` 8.30.0 (for ids), `drizzle-orm` and `drizzle-kit` 1.0.0-rc.6.
+  - Not promoted: the working copy's `sliceGraph.ts` (no command needs it yet) and its split
+    `sliceTables.ts` (tables are derived now).
+  - Migrations are per engine (Design §3): SQLite's live with the SQLite store; Evolu's schema
+    comes from `FACTS` in 2c, with no migration files.
+- **Next:** 2c: `evoluTablesOf(FACTS)`, Evolu's writes, platform, relay and `openEvoluStore`,
+  run against the same contract suite; then the adapters.
