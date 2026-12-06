@@ -4,7 +4,7 @@ Until dalbo has an informal way to record things, this page is the backlog (deva
 "until we have dalbo fully implemented, we should use requirements.md as our backlog until items
 get promoted into slices"; "it's going to be the backlog until we have an informal way to record
 things with dalbo"; earlier: "keep all of these slices in a requirements doc until we've gotten
-them into the dalbo db"). Once dalbo can (item 4 below), its items move into dalbo and this page
+them into the dalbo db"). Once dalbo can (item 6 below), its items move into dalbo and this page
 goes.
 
 - **What gets picked:** dalbo's theme is moving manual processes into the tool, recorded by it
@@ -14,7 +14,11 @@ goes.
   "<name>" [--parent <slice>] --author devalbo`, reads the id back with `pnpm dalbo slices`, and
   the item moves to "Promoted" below with that id, not off the page (devalbo, 2026-12-05: "they
   don't have IDs, per se, until they've been put into dalbo").
-- **Writes are devalbo's.** Clankers suggest items and their order here; devalbo adds the slices.
+- **Unordered.** The items under "Next" have no fixed order and can be reordered any time; their
+  numbers are handles to point at ("after 4"), not ranks. What comes next is picked when it's
+  picked (devalbo, 2026-12-06: "we should consider items in backlog as unordered or always subject
+  to re-ordering"). An item that needs another first says so.
+- **Writes are devalbo's.** Clankers suggest items here; devalbo adds the slices.
 - **A slice's plan** says what's done and how. The item here only says what's wanted and why, in
   devalbo's words where there are any.
 - **A store that goes wrong is restarted, not patched** (devalbo, 2026-12-05: "if we have to
@@ -28,7 +32,7 @@ goes.
 | slice-001 | promote the minimum from the archive      | `docs/dalbo/plans/slice-001-promote-minimum.md`                                                                          | 2026-12-05, `M5TvvRJa`, after the store's restart |
 | slice-002 | slice start and plan approval, with roles | none yet; designed in slice-001's plan ("Interview: how a slice begins", "A plan from anywhere", "Add and start, apart") | 2026-12-05                                        |
 
-## Next, in the order suggested
+## Next
 
 1. **The linters that came over, wired in; and bfg's approved-list checks.** Not required, but
    high (devalbo, 2026-12-06: "those lintes aren't really required, but they should be high on roadmap"). `.oxlintrc.smells.json` (complexity, nesting, file and function length) is in the
@@ -54,12 +58,12 @@ goes.
    deletes them, leaves the archive's `facts.sqlite` alone, refuses while a relay serves the store,
    says what it moved and where, and logs itself once 4 is in.
 6. **An informal way to record things in dalbo:** a backlog item that isn't a slice yet, with no
-   slice id, written as quickly as a line here (what's wanted, why, devalbo's words), listed in
-   order, and promoted into a slice when devalbo adds one, keeping the link from item to slice.
+   slice id, written as quickly as a line here (what's wanted, why, devalbo's words), listed, and
+   promoted into a slice when devalbo adds one, keeping the link from item to slice.
    devalbo: "it's going to be the backlog until we have an informal way to record things with
    dalbo". Once it's in, this page's items move into dalbo and the page goes. Decided, with suggestions and
    questions as facts (from the archive's store) (devalbo, 2026-12-05: "backlog first is fine"):
-   the backlog comes first, its own small fact (what's wanted, why, its order; promoted to a slice
+   the backlog comes first, its own small fact (what's wanted, why; promoted to a slice
    or dropped), built so suggestions and questions can join it later as other kinds of the same
    record, once the command log is in.
 7. **The checks and `dalbo all`: the verdict back.** `pnpm check` runs moon and then dalbo's verdict
