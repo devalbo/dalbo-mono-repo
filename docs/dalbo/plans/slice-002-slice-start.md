@@ -368,6 +368,11 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   the parent has none (Design §1).
 - **2026-12-06:** devalbo: "as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo updates) and review implementation and check for holes in verification and ALSO to agree/disagree/question the validity OF the plan". Drawn into the lifecycle's
   flow as the step after the closeout; how it's used for this slice's parts is asked.
+- **2026-12-06:** devalbo: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; then "in theory, they should be
+  involved whenever anything merges into main". So two fresh reviewers, plan and verification,
+  discussing in rounds devalbo relays, before any merge into `main` (the lifecycle). For slice-002,
+  that's once, before it lands; its parts land on its branch unreviewed. The template gains
+  `## Review` (asked).
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
