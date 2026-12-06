@@ -86,6 +86,22 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    - **Until it's built,** decisions are recorded in plans as now; `decide` then takes them in as
      its first records.
 
+   **Amended, 2026-12-06: a fifth part, the cycles tested end to end** (devalbo, 2026-12-06: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea").
+   - **What it builds:** an `e2e` tier of tests, beside unit and integration, as its own moon task.
+     Each test bootstraps a fresh project (a new git repo in a temporary folder, a store of its own
+     through `DALBO_STORE_DIR`), runs the real binary through a slice's cycle (add, start, the git
+     commands it prints, `slices`, the refusals) and checks what comes back.
+   - **Real git, fenced off:** this tier alone may run real git (the rule "tests never run real
+     git" stays for unit and integration tests). Git runs with its global and system config off,
+     so no one's settings or hooks apply; nothing points at this repo or any checkout; the folder
+     is removed after.
+   - **When:** after slice-002a has landed on this branch, running 002a's cycle; slice-002b, c and
+     d each add their cycle to it as part of being done. 002a's validation is by hand, once; after
+     that, a part's validation is its cycle passing, and what only a person can judge.
+   - **Its id** comes from `slice add --parent slice-002`: added next, it's slice-002e.
+   - **Docs:** AGENTS.md and the conduct doc say which tier may run git, once vk7's step 5 (which
+     edits them) is on this branch.
+
    **And the plan comes first** (devalbo, 2026-12-06: "so really, plan should be finalized, that way child worktrees have doc, and they should theoretically rebase or merge their parent branch into themselves"): this plan is approved and committed on slice-002's branch
    before any part branches from it, so each part, and each clanker's worktree, has it. A part
    takes slice-002's later commits by merging slice-002's branch in, never rebasing for now (W1).
@@ -383,6 +399,14 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   before any merge (the lifecycle).
 - **2026-12-06:** devalbo, asked whether the template gains a `## Review` and the reviewers' briefs are written now: "yes do both". The template gains `## Review`
   (amended, Interview 3); the briefs are `docs/dalbo/review-briefs.md`.
+- **2026-12-06:** devalbo: "let's use per clanker comms pattern to start like this: clanker-1 →
+  clanker-ee:". Relay messages start `cl-albo1 → cl-vk7:`, by signing names. Into the lifecycle's
+  "The people and the tools" once vk7's step 5 (which edits it) is in.
+- **2026-12-06:** devalbo: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea". Amended: a fifth part, the
+  e2e tier (Interview 1). vk7's validation draft reviewed: the scratch clone's `main` has to be
+  002a's head, or the branches `slice start` makes run the old dalbo; `--onto` added.
+- **2026-12-06:** devalbo: "and slice 2e is fine". Added, read back: **slice-002e** the cycles
+  tested end to end (`6WY2vmxd`), no plan, owner or state yet.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
