@@ -41,6 +41,7 @@ export const sliceStartedFact = (
     repo: "dalbo-mono-repo",
     slice: "slice-001",
     branch: "slice-001-promote-the-minimum",
+    onto: "main",
     plan: "docs/dalbo/plans/slice-001-promote-the-minimum.md",
     planBlob: "89abcdef0123456789abcdef0123456789abcdef",
     from: "/tmp/plans/promote.md",

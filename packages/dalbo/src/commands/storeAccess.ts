@@ -102,15 +102,22 @@ const using = async <T>(
   }
 };
 
+/** What a read is about: the repo's moniker, its folder, and where its store is. */
+export interface Reading {
+  readonly repo: Repo;
+  readonly root: FilePath;
+  readonly where: StoreWhere;
+}
+
 /**
  * Opens the one store a read picked, for the repo at or above `from`, runs `body` on it with the
- * repo's moniker and where the store is, and closes it.
+ * repo's moniker, its folder and where the store is, and closes it.
  */
 export const withReadStore = async <T>(
   ctx: Context,
   from: FilePath,
   args: ReadArgs,
-  body: (store: FactStore<DalboFacts>, repo: Repo, where: StoreWhere) => Promise<T>,
+  body: (store: FactStore<DalboFacts>, reading: Reading) => Promise<T>,
 ): Promise<CommandResult<T>> => {
   const root = await rootOf(ctx, from);
   if (!root.success) {
@@ -124,7 +131,7 @@ export const withReadStore = async <T>(
   const where = await storeWhereOf(ctx, root.data, choice.data.kind);
   return succeeded(
     await using(await ctx.facts.open(where.folder, choice.data), (store) =>
-      body(store, repo, where),
+      body(store, { repo, root: root.data, where }),
     ),
   );
 };
@@ -141,10 +148,11 @@ export interface WrittenToBoth {
   readonly evolu: Written;
 }
 
-/** Who's writing, and about which repo. */
+/** Who's writing, and about which repo: its moniker, and its folder. */
 export interface Writer {
   readonly me: Agent;
   readonly repo: Repo;
+  readonly root: FilePath;
 }
 
 /**
@@ -173,7 +181,7 @@ export const withWriteStores = async <T>(
   const relay = args.relay ?? DALBO_RELAY;
   return using(await ctx.facts.open(folder, { kind: "sqlite", author: me }), async (sqlite) =>
     using(await ctx.facts.open(folder, { kind: "evolu", author: me, relay }), (evolu) =>
-      body({ sqlite, evolu }, { me, repo }),
+      body({ sqlite, evolu }, { me, repo, root: root.data }),
     ),
   );
 };

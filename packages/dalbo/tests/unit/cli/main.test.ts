@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { USAGE } from "../../../src/cli/sliceCli.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { commitSchema } from "../../../src/facts/sliceSchema.ts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
@@ -142,5 +145,72 @@ describe("dalbo's command line: refusals", () => {
       code: 2,
       printed: ["dalbo: ROOT_NOT_FOUND: no pnpm-workspace.yaml at or above /repo/packages/p"],
     });
+  });
+});
+
+const TEMPLATE = readFileSync(
+  join(import.meta.dirname, "../../../../../docs/dalbo/plans/TEMPLATE.md"),
+  "utf8",
+);
+
+/** A workspace with the template, a plan at /repo/plans/new.md, `main`, and slice-001 started. */
+const startedOne = async () => {
+  const fake = workspace({
+    files: {
+      ...workspaceFiles(),
+      "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE,
+      "/repo/plans/new.md": TEMPLATE.replace("<title>", "Start it here"),
+    },
+    code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
+  });
+  await cli(fake, ...ADD);
+  const started = await cli(
+    fake,
+    "slice",
+    "start",
+    "slice-001",
+    "--plan-from",
+    "/repo/plans/new.md",
+    "--short",
+    "start-it",
+    "--author",
+    "devalbo",
+  );
+  return { fake, started };
+};
+
+describe("dalbo's command line: slice start", () => {
+  it("starts a slice, and says what it wrote and where", async () => {
+    const { fake, started } = await startedOne();
+    expect(started.code).toBe(0);
+    expect(started.printed).toEqual([
+      expect.stringMatching(/^dalbo: slice-001 sliceStarted [\w-]{8} to sqlite and evolu$/u),
+      expect.stringMatching(/^dalbo: slice-001 sliceUpdate [\w-]{8} to sqlite and evolu$/u),
+      "dalbo: slice-001 starts on slice-001-start-it, from main, with docs/dalbo/plans/slice-001-start-it.md",
+    ]);
+    expect(fake.startsAsked.map((each) => each.branch)).toEqual(["slice-001-start-it"]);
+    const again = await cli(
+      fake,
+      "slice",
+      "start",
+      "slice-001",
+      "--plan-from",
+      "x.md",
+      "--author",
+      "devalbo",
+    );
+    expect(again.printed[0]).toMatch(/^dalbo: SLICE_STARTED: slice-001 started already/u);
+  });
+
+  it("is followed by slices saying the branch isn't made, and asking for the commands again", async () => {
+    const { fake } = await startedOne();
+    expect((await cli(fake, "slices")).printed).toEqual([
+      "slice-001  planned  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-start-it.md  started, branch not made: run the git commands slice start printed",
+    ]);
+    expect(fake.startsAsked.map((each) => each.branch)).toEqual([
+      "slice-001-start-it",
+      "slice-001-start-it",
+    ]);
+    expect((await cli(fake, "slices", "--store", "evolu")).code).toBe(2);
   });
 });

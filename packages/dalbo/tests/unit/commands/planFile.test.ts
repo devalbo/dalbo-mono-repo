@@ -3,11 +3,15 @@ import { join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import {
+  fillPlan,
   type PlanText,
   planTextSchema,
+  planTitleSchema,
   readPlan,
+  shortFromTitle,
   templateHeadings,
 } from "../../../src/commands/planFile.ts";
+import { branchNameSchema, sliceIdSchema } from "../../../src/facts/sliceSchema.ts";
 
 /**
  * The plan template (docs/dalbo/plans/TEMPLATE.md), and plans read against it. The template is
@@ -173,5 +177,37 @@ describe("a heading's note", () => {
         interviewAs(found),
       );
     }
+  });
+});
+
+const title = (raw: string) => planTitleSchema.parse(raw);
+
+describe("a plan filled in by slice start", () => {
+  const SLICE = sliceIdSchema.parse("slice-003");
+  const BRANCH = branchNameSchema.parse("slice-003-a-plan-read");
+
+  it("fills its title line and branch line, and nowhere else", () => {
+    const filled = fillPlan(written(TITLED), SLICE, BRANCH);
+    expect(filled.split("\n").slice(0, 3)).toEqual([
+      "# slice-003: a plan read against the template",
+      "",
+      expect.stringMatching(/^Branch `slice-003-a-plan-read`\. Built by/u),
+    ]);
+    expect(filled).toContain("Leave `slice-NNN` and `<short>` as they are");
+    expect(readPlan(TEMPLATE, filled)).toEqual({
+      success: true,
+      data: { title: "a plan read against the template", slice: SLICE, short: "a-plan-read" },
+    });
+  });
+
+  it("leaves lines filled in already as they are", () => {
+    const already = written(TITLED, [/slice-NNN/gu, "slice-003"], ["<short>", "a-plan-read"]);
+    expect(fillPlan(already, SLICE, BRANCH)).toBe(already);
+  });
+
+  it("takes a short name from a title's first three words, or none from a title without words", () => {
+    expect(shortFromTitle(title("Plan Template, and Slice Start"))).toBe("plan-template-and");
+    expect(shortFromTitle(title("Roles"))).toBe("roles");
+    expect(shortFromTitle(title("— !"))).toBeNull();
   });
 });

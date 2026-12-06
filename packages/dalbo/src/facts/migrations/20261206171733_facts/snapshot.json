@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "ecd5c2d0-103c-4c60-b622-e04c0db6e536",
+  "id": "49986afe-f1c7-4990-bca0-7f1a31ff4d01",
   "prevIds": ["3963a5fb-7c0d-4c4c-acbf-a17267bc521f"],
   "ddl": [
     {
@@ -139,6 +139,16 @@
     {
       "table": "slice_started",
       "name": "branch",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started",
+      "name": "onto",
       "type": "text",
       "notNull": true,
       "autoincrement": false,
@@ -363,6 +373,12 @@
       "table": "slice_started",
       "name": "slice_started_branch",
       "value": "typeof(\"branch\") = 'text' AND length(\"branch\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice_started_onto",
+      "value": "typeof(\"onto\") = 'text' AND length(\"onto\") > 0",
       "entityType": "checks"
     },
     {

@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { type SliceId, sliceIdSchema } from "../facts/sliceSchema.ts";
+import { type BranchName, type SliceId, sliceIdSchema } from "../facts/sliceSchema.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 
 /**
@@ -246,4 +246,29 @@ export const readPlan = (template: PlanText, plan: PlanText): CommandResult<Plan
     );
   }
   return succeeded({ title: title.data.title, slice: title.data.slice, short: branch.data.short });
+};
+
+/**
+ * A plan with its slice's id and branch filled in (Design §3): `slice-NNN` in its title line, and
+ * `slice-NNN-<short>` in its branch line; nowhere else, so the template's own words about them
+ * stay as they are. A line already filled in is left as it is.
+ */
+export const fillPlan = (plan: PlanText, slice: SliceId, branch: BranchName): PlanText =>
+  planTextSchema.parse(
+    plan
+      .replace(/^# slice-NNN:/u, `# ${slice}:`)
+      // A branch name holds no `$`, so it can't be read as a replacement pattern.
+      .replace(BRANCH_UNFILLED, `$1Branch \`${branch}\``),
+  );
+
+/** The branch line, unfilled, after the title line and any blank lines. */
+const BRANCH_UNFILLED = /^([^\r\n]*\r?\n(?:[ \t]*\r?\n)*)Branch `slice-NNN-<short>`/u;
+
+/**
+ * The short name a plan's title gives: its first three words, lowercased, joined with hyphens
+ * (slice-002's plan, Interview 4: "ok, let's try it"); null when it has none to give.
+ */
+export const shortFromTitle = (title: PlanTitle): ShortName | null => {
+  const words = title.toLowerCase().match(/[a-z0-9]+/gu) ?? [];
+  return words.length === 0 ? null : shortNameSchema.parse(words.slice(0, 3).join("-"));
 };

@@ -5,6 +5,10 @@ import type { Context } from "../adapters/ports.ts";
 import type { CommandResult } from "../commands/result.ts";
 import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
 import { updateSlice } from "../commands/sliceSet.ts";
+import { startSlice } from "../commands/sliceStart.ts";
+import { printStartsAgain } from "../commands/sliceStartAgain.ts";
+import { shortNameSchema } from "../commands/planFile.ts";
+import { filePathSchema } from "../adapters/ports.ts";
 import type { Signed } from "../commands/signing.ts";
 import { listSlices } from "../commands/sliceView.ts";
 import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
@@ -12,6 +16,7 @@ import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/rel
 import {
   type Agent,
   agentSchema,
+  branchNameSchema,
   noteSchema,
   planPathSchema,
   sliceIdSchema,
@@ -22,6 +27,7 @@ import { storeKindSchema } from "../facts/storeWhere.ts";
 import {
   type Handler,
   PASSED,
+  refuse,
   settle,
   taking,
   type Usage,
@@ -36,6 +42,7 @@ export const USAGE: Usage = usageSchema.parse(`usage:
   dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
   dalbo slice assign <slice> <agent> [--note "<text>"] <writes>
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
+  dalbo slice start <slice> --plan-from <file> [--short <name>] [--onto <branch>] <writes>
   dalbo slices [--state <state>] [--owner <agent>] <reads>
   dalbo relay [--port 4398]
   dalbo help
@@ -91,6 +98,18 @@ const sliceWords = or(
     "set",
     object({ asked: constant("set"), slice: sliceArg, state, owner, note, author, relay }),
   ),
+  command(
+    "start",
+    object({
+      asked: constant("start"),
+      slice: sliceArg,
+      planFrom: option("--plan-from", value(filePathSchema, "FILE", filePathSchema.parse("-"))),
+      short: valued("--short", shortNameSchema, "NAME", shortNameSchema.parse("x")),
+      onto: valued("--onto", branchNameSchema, "BRANCH", branchNameSchema.parse("main")),
+      author,
+      relay,
+    }),
+  ),
 );
 
 /** Prints a write's line, or why it couldn't. */
@@ -114,6 +133,25 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
     });
   }
   const { slice } = asked;
+  if (asked.asked === "start") {
+    const given = {
+      slice,
+      planFrom: asked.planFrom,
+      short: asked.short ?? null,
+      onto: asked.onto ?? null,
+    };
+    return settle(ctx, await startSlice(ctx, cwd, write, given), (started) => {
+      for (const signed of started.signed) {
+        ctx.print(renderSigned(shownWords(`${slice} ${signed.fact.type}`), signed));
+      }
+      ctx.print(
+        shownWords(
+          `dalbo: ${slice} starts on ${started.branch}, from ${started.onto}, with ${started.plan}`,
+        ),
+      );
+      return PASSED;
+    });
+  }
   if (asked.asked === "assign") {
     const given = { slice, agent: asked.agent, note: asked.note ?? null };
     return wrote(ctx, shownWords(`${slice} assigned`), await assignSlice(ctx, cwd, write, given));
@@ -138,10 +176,13 @@ const slicesWords = object({
 const runSlices = taking(slicesWords, USAGE, async (ctx, asked, cwd) => {
   const read = { store: asked.store ?? null, ...writeOf(asked) };
   const filter = { state: asked.state ?? null, owner: asked.owner ?? null };
-  return settle(ctx, await listSlices(ctx, cwd, read, filter), (views) => {
-    ctx.print(renderSlices(views));
-    return PASSED;
-  });
+  const listed = await listSlices(ctx, cwd, read, filter);
+  if (!listed.success) {
+    return refuse(ctx, listed.error);
+  }
+  ctx.print(renderSlices(listed.data));
+  await printStartsAgain(ctx, cwd, listed.data);
+  return PASSED;
 });
 
 /** `dalbo relay`'s port: one a relay can listen on. */

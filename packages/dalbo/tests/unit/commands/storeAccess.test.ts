@@ -73,14 +73,17 @@ describe("storeWhereOf", () => {
 });
 
 describe("withReadStore", () => {
-  it("opens the one store picked, with the repo and where the store is, and closes it", async () => {
+  it("opens the one store picked, with the repo, its folder and where the store is, and closes it", async () => {
     const fake = inWorkspace();
-    const result = await withReadStore(fake.ctx, IN_REPO, READ, async (store, repo, where) => ({
+    const result = await withReadStore(fake.ctx, IN_REPO, READ, async (store, reading) => ({
       slices: await store.list("slice"),
-      repo,
-      kind: where.kind,
+      repo: reading.repo,
+      root: reading.root,
+      kind: reading.where.kind,
     }));
-    expect(result).toEqual(succeeded({ slices: [], repo: "dalbo-mono-repo", kind: "sqlite" }));
+    expect(result).toEqual(
+      succeeded({ slices: [], repo: "dalbo-mono-repo", root: "/repo", kind: "sqlite" }),
+    );
     expect(fake.opened.map(({ choice }) => choice.kind)).toEqual(["sqlite"]);
   });
 

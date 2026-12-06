@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { join } from "node:path";
 import type { ShownWords } from "dalbo-brands";
 import {
   type BranchStart,
@@ -34,6 +35,8 @@ export interface FakeOptions {
   readonly clock?: readonly number[];
   /** A kind of store whose writes fail, as a full disk would make them. */
   readonly failing?: StoreChoice["kind"];
+  /** How many writes the failing store takes before it fails; none unless given. */
+  readonly failAfter?: number;
   /** Where the code is kept, as the fake `Code` answers it. */
   readonly code?: FakeCode;
 }
@@ -91,8 +94,15 @@ const filesOver = (files: Map<string, string>): Files => ({
   },
 });
 
-/** `Code` answering from fixed state: the repo at /repo, its branches and how they began. */
-const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code => {
+/**
+ * `Code` answering from fixed state: the repo at /repo, its branches and how they began. A start
+ * is recorded, and its plan kept in staging, as the by-hand implementer keeps it; no git is made.
+ */
+const codeOver = (
+  state: FakeCode,
+  startsAsked: SliceStartAsked[],
+  files: Map<string, string>,
+): Code => {
   const branches = new Map(Object.entries(state.branches ?? {}));
   const starts = new Map(Object.entries(state.starts ?? {}));
   return {
@@ -112,6 +122,7 @@ const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code => {
     hashOf: (_cwd, text) => Promise.resolve(gitBlobOf(text)),
     startSlice: (_cwd, asked) => {
       startsAsked.push(asked);
+      files.set(join(asked.staging, `${asked.branch}.md`), asked.planText);
       return Promise.resolve();
     },
     hasUncommitted: () => Promise.resolve(state.uncommitted ?? false),
@@ -120,6 +131,36 @@ const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code => {
 
 const folderOrNull = (raw: string | undefined): StoreFolder | null =>
   raw === undefined ? null : storeFolderSchema.parse(raw);
+
+/** Stores in memory, each kind's rows kept apart, a failing one failing as `options` say. */
+const factsOver = (
+  options: FakeOptions,
+  rows: Fake["rows"],
+  opened: Opened[],
+): Context["facts"] => ({
+  open: (folder, choice) => {
+    opened.push({ folder, choice });
+    const store = memoryStore(FACTS, rows[choice.kind], choice.author);
+    let taken = 0;
+    return Promise.resolve(
+      options.failing === choice.kind
+        ? {
+            ...store,
+            write: (facts) => {
+              taken += 1;
+              return taken > (options.failAfter ?? 0)
+                ? Promise.reject(new Error("disk full"))
+                : store.write(facts);
+            },
+          }
+        : store,
+    );
+  },
+  serveRelay: (_folder, _port, started) => {
+    started(relayAddressSchema.parse("ws://localhost:4398/"));
+    return Promise.resolve();
+  },
+});
 
 /** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
 export const fakeContext = (options: FakeOptions = {}): Fake => {
@@ -137,22 +178,8 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
       run: (): Promise<ProcessOutput> => Promise.reject(new Error("the fake runs no processes")),
     },
     files: filesOver(files),
-    code: codeOver(options.code ?? {}, startsAsked),
-    facts: {
-      open: (folder, choice) => {
-        opened.push({ folder, choice });
-        const store = memoryStore(FACTS, rows[choice.kind], choice.author);
-        return Promise.resolve(
-          options.failing === choice.kind
-            ? { ...store, write: () => Promise.reject(new Error("disk full")) }
-            : store,
-        );
-      },
-      serveRelay: (_folder, _port, started) => {
-        started(relayAddressSchema.parse("ws://localhost:4398/"));
-        return Promise.resolve();
-      },
-    },
+    code: codeOver(options.code ?? {}, startsAsked, files),
+    facts: factsOver(options, rows, opened),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: {
       home: path("/home/me"),

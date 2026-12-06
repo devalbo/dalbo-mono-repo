@@ -198,6 +198,11 @@ const sliceStarted = z.strictObject({
   slice: sliceIdSchema,
   /** The branch's name, a label. */
   branch: branchNameSchema,
+  /**
+   * The branch it starts on, a label too: `main` for a slice at the top, or its parent's recorded
+   * branch (slice-002's plan, Design §1, amended: `--onto` when the parent has no start fact).
+   */
+  onto: branchNameSchema,
   /** The plan's path on the branch. */
   plan: planPathSchema,
   /** The plan's hash as it's to be committed, its id and short name filled in. */

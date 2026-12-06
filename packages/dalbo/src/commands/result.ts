@@ -7,12 +7,16 @@ import { z } from "zod";
  */
 export const ERROR_CODES = [
   "AUTHOR_REQUIRED",
+  "BRANCH_EXISTS",
+  "BRANCH_NOT_FOUND",
   "NOTHING_TO_SET",
+  "ONTO_INVALID",
   "PLAN_INVALID",
   "ROOT_NOT_FOUND",
   "SLICE_INVALID",
   "SLICE_MOVE_INVALID",
   "SLICE_NOT_FOUND",
+  "SLICE_STARTED",
   "STORE_WRITE_FAILED",
 ] as const;
 export const errorCodeSchema = z.enum(ERROR_CODES);

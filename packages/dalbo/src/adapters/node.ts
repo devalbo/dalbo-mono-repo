@@ -18,9 +18,13 @@ import {
 export const nodeProcesses: Processes = {
   run: (tool, args, cwd, input = null) =>
     new Promise<ProcessOutput>((resolve, reject) => {
-      // stdin is a pipe either way, closed at once when there's no input: an empty stdin.
-      const child = spawn(tool, args, { cwd, stdio: ["pipe", "pipe", "pipe"] });
-      child.stdin.end(input ?? "");
+      // stdin is a pipe only when there's input for it: a process that never reads stdin would
+      // otherwise fail the write (EPIPE) when it exits first.
+      const child =
+        input === null
+          ? spawn(tool, args, { cwd, stdio: ["ignore", "pipe", "pipe"] })
+          : spawn(tool, args, { cwd, stdio: ["pipe", "pipe", "pipe"] });
+      child.stdin?.end(input);
       const stdout: Buffer[] = [];
       const stderr: Buffer[] = [];
       child.stdout.on("data", (chunk: Buffer) => {
@@ -30,7 +34,7 @@ export const nodeProcesses: Processes = {
         stderr.push(chunk);
       });
       child.on("error", reject);
-      child.on("close", (code) => {
+      child.on("close", (code: number | null) => {
         resolve({
           code: code ?? 1,
           stdout: toolOutputSchema.parse(Buffer.concat(stdout).toString("utf8")),

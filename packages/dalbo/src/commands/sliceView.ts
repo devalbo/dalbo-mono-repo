@@ -1,9 +1,10 @@
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { AddedFile, Context, FilePath } from "../adapters/ports.ts";
 import type { DalboFacts, FactType, StoredOf } from "../facts/schema.ts";
 import type {
   Agent,
   Blob,
   BranchName,
+  Commit,
   FactTime,
   Note,
   PlanPath,
@@ -16,13 +17,29 @@ import { newestFirst, ofRepo } from "./factRows.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import { type ReadArgs, withReadStore } from "./storeAccess.ts";
 
-/** How a slice started (`slice start`): its branch and its plan, and when it was decided. */
+/** How a slice started (`slice start`): its branch, the one it starts on, its plan, and when. */
 export interface SliceStart {
   readonly branch: BranchName;
+  readonly onto: BranchName;
   readonly plan: PlanPath;
   readonly planBlob: Blob;
   readonly at: FactTime;
 }
+
+/**
+ * What a started slice's branch holds, as `Code` finds it (Design §3): its first commit adding the
+ * plan with its hash (`made`, and nothing more is said); not there (`not-made`); there with no
+ * commit of its own (`no-commit`); its first commit anything else (`other-plan`); or the branch it
+ * started on gone, so there's nothing to tell its first commit by (`onto-missing`). Not running
+ * the git commands is the maintainer's bug, and dalbo says so (devalbo, 2026-12-06: "if i didn't
+ * run the git command to get to the next place, that's a bug that happens to be my fault").
+ */
+export type BranchSeen =
+  | { readonly kind: "made" }
+  | { readonly kind: "not-made" }
+  | { readonly kind: "no-commit" }
+  | { readonly kind: "onto-missing" }
+  | { readonly kind: "other-plan"; readonly commit: Commit; readonly added: readonly AddedFile[] };
 
 /**
  * A slice as its facts make it now: the working copy's view (commands/slices.ts), cut to the slice
@@ -38,6 +55,8 @@ export interface SliceView {
   readonly plan: PlanPath | null;
   /** How it started; null before `slice start`. */
   readonly started: SliceStart | null;
+  /** What its branch holds, for a started slice still open; null otherwise, or not looked at. */
+  readonly branch: BranchSeen | null;
   readonly state: SliceState | null;
   readonly owner: Agent | null;
   readonly note: Note | null;
@@ -112,7 +131,13 @@ const startOf = (starts: readonly StoredOf<DalboFacts, "sliceStarted">[]): Slice
   const first = starts.toSorted(newestFirst).at(-1);
   return first === undefined
     ? null
-    : { branch: first.branch, plan: first.plan, planBlob: first.planBlob, at: first.at };
+    : {
+        branch: first.branch,
+        onto: first.onto,
+        plan: first.plan,
+        planBlob: first.planBlob,
+        at: first.at,
+      };
 };
 
 /**
@@ -129,6 +154,7 @@ const viewOf = (id: SliceId, group: SliceGroup): SliceView => {
     parent: definition?.parent ?? null,
     plan: started?.plan ?? definition?.plan ?? null,
     started,
+    branch: null,
     state: latestOf(updates, "state"),
     owner: latestOf(updates, "owner"),
     note: latestOf(updates, "note"),
@@ -148,6 +174,36 @@ export interface SliceFilter {
   readonly owner: Agent | null;
 }
 
+/** The states a slice ends in: its branch may be gone, and isn't looked at. */
+const ENDED: readonly SliceState[] = ["landed-on-parent", "landed-on-main", "dropped"];
+
+/** What a started slice's branch holds, from what `Code` finds on it. */
+const branchSeenOf = async (
+  ctx: Context,
+  root: FilePath,
+  start: SliceStart,
+): Promise<BranchSeen> => {
+  const found = await ctx.code.sliceStart(root, start.branch, start.onto);
+  if (found.kind === "missing") {
+    return { kind: "not-made" };
+  }
+  if (found.kind === "empty") {
+    return { kind: "no-commit" };
+  }
+  if (found.kind === "onto-missing") {
+    return found;
+  }
+  return found.added.some((file) => file.path === start.plan && file.blob === start.planBlob)
+    ? { kind: "made" }
+    : { kind: "other-plan", commit: found.commit, added: found.added };
+};
+
+/** A view with what its branch holds, when it's started and still open. */
+const withBranch = async (ctx: Context, root: FilePath, view: SliceView): Promise<SliceView> =>
+  view.started === null || (view.state !== null && ENDED.includes(view.state))
+    ? view
+    : { ...view, branch: await branchSeenOf(ctx, root, view.started) };
+
 /** `dalbo slices`: every slice as it is now, or those in a state or with an owner. */
 export const listSlices = async (
   ctx: Context,
@@ -155,16 +211,17 @@ export const listSlices = async (
   args: ReadArgs,
   filter: SliceFilter,
 ): Promise<CommandResult<readonly SliceView[]>> => {
-  const facts = await withReadStore(ctx, from, args, (store, repo) =>
-    sliceFactsOf(store.list, repo),
+  const read = await withReadStore(ctx, from, args, async (store, { repo, root }) => ({
+    facts: await sliceFactsOf(store.list, repo),
+    root,
+  }));
+  if (!read.success) {
+    return read;
+  }
+  const shown = viewSlices(read.data.facts).filter(
+    (view) =>
+      (filter.state === null || view.state === filter.state) &&
+      (filter.owner === null || view.owner === filter.owner),
   );
-  return facts.success
-    ? succeeded(
-        viewSlices(facts.data).filter(
-          (view) =>
-            (filter.state === null || view.state === filter.state) &&
-            (filter.owner === null || view.owner === filter.owner),
-        ),
-      )
-    : facts;
+  return succeeded(await Promise.all(shown.map((view) => withBranch(ctx, read.data.root, view))));
 };

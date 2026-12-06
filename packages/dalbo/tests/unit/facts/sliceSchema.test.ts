@@ -87,23 +87,6 @@ describe("the slice facts", () => {
     expect(SLICE_SCHEMAS.sliceUpdate.parse(update)).toEqual(update);
   });
 
-  it("reads a slice's start, and refuses one whose branch or hash isn't one", () => {
-    const started = {
-      repo: "dalbo-mono-repo",
-      slice: "slice-003",
-      branch: "slice-003-some-short-name",
-      plan: "docs/dalbo/plans/slice-003-some-short-name.md",
-      planBlob: "89abcdef0123456789abcdef0123456789abcdef",
-      from: "/tmp/plans/some.md",
-      at: "2026-12-06T12:00:00.000Z",
-    };
-    expect(SLICE_SCHEMAS.sliceStarted.parse(started)).toEqual(started);
-    expect(planSourceSchema.safeParse("").success).toBe(false);
-    for (const bad of [{ branch: "-x" }, { planBlob: "89abcde" }, { from: "" }, { extra: "x" }]) {
-      expect(SLICE_SCHEMAS.sliceStarted.safeParse({ ...started, ...bad }).success).toBe(false);
-    }
-  });
-
   it("refuses a field it doesn't know, and a state that isn't one", () => {
     expect(SLICE_SCHEMAS.slice.safeParse({ ...slice, extra: "x" }).success).toBe(false);
     expect(SLICE_SCHEMAS.sliceUpdate.safeParse({ ...update, state: "done" }).success).toBe(false);
@@ -141,6 +124,32 @@ describe("git's names", () => {
     ];
     expect(accepted.filter((name) => !branchNameSchema.safeParse(name).success)).toEqual([]);
     expect(refused.filter((name) => branchNameSchema.safeParse(name).success)).toEqual([]);
+  });
+});
+
+describe("a slice's start", () => {
+  it("reads a slice's start, and refuses one whose branch or hash isn't one", () => {
+    const started = {
+      repo: "dalbo-mono-repo",
+      slice: "slice-003",
+      branch: "slice-003-some-short-name",
+      onto: "main",
+      plan: "docs/dalbo/plans/slice-003-some-short-name.md",
+      planBlob: "89abcdef0123456789abcdef0123456789abcdef",
+      from: "/tmp/plans/some.md",
+      at: "2026-12-06T12:00:00.000Z",
+    };
+    expect(SLICE_SCHEMAS.sliceStarted.parse(started)).toEqual(started);
+    expect(planSourceSchema.safeParse("").success).toBe(false);
+    for (const bad of [
+      { branch: "-x" },
+      { onto: "a..b" },
+      { planBlob: "89abcde" },
+      { from: "" },
+      { extra: "x" },
+    ]) {
+      expect(SLICE_SCHEMAS.sliceStarted.safeParse({ ...started, ...bad }).success).toBe(false);
+    }
   });
 });
 
