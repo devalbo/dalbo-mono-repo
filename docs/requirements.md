@@ -67,16 +67,36 @@ goes.
 
 ## Found while drawing subslices
 
-- **An "are you sure" flag for merging a parent with an open subslice.** devalbo, 2026-12-05: "no,
-  but it is probably bad form (maybe require an "are you sure" flag?)". `slice set --state
-  merged-to-main` on a parent with a subslice neither merged nor `dropped` is refused without it,
-  naming the open subslices.
+- **A warning for landing a parent with an open subslice.** devalbo, 2026-12-05: "no, but it is
+  probably bad form (maybe require an "are you sure" flag?)"; then, 2026-12-06: "B5 isn't a strict
+  fail, but this is a warning/code/process smell; B6 is same". `slice set --state landed-on-main`
+  on a parent whose head holds none of an open subslice's work, or an older head of it, goes ahead
+  and warns, naming the open subslices and the commits not in.
+- **Settling, and unsettled slices shown.** devalbo, 2026-12-06: "for some of these weird, illogical scenarios, for warning situations we might want to force user to set the state themselves (for both child and parent) to coax better adoption behavior or frustration to streamline tool intent/semantics"; agreed: "yes". For an odd case (work under a
+  dropped parent, a parent dropped with subslices open, a parent's ending with subslices open),
+  dalbo warns, infers nothing, and shows both slices as unsettled until both are set; `slices`
+  lists what's unsettled, and each settling is a fact, counted to show where to streamline. See
+  the scenarios page's "Settling".
 - **Subslices to `main` by candidate run, and the parent kept in step.** devalbo, 2026-12-05: "i
   can imagine subslice going into main as candidate run... part of "art of maintenance" might be
   managing parent slices while this is possible/happening". dalbo would know a part that landed in
   `main` (by its candidate run), show a parent's branch that's behind `main`, and list a parent's
   parts as landed, open or parked. Comes with the candidate's gates (from the archive's store,
   below). The lifecycle doc's "Managing a parent while its parts land" has the by-hand version.
+- **Infer what follows from decisions, from git and the facts, instead of recording it.**
+  devalbo, 2026-12-05: "i think some of these items can be inferred vs directly recorded"; on
+  squashing: "that should be a new branch anyway (e.g. slice-123-squashed which might be what
+  actually goes to main)". Once slice-002 records a slice's commits by hash (its branch names as labels), dalbo reads them (a squashed
+  one included) to show a slice merged into `main` or its parent, parts landed, a parent's branch
+  behind `main`, and a parent's progress, and `slice set --state merged-…` is no longer needed.
+  Which items are which: `docs/dalbo/subslice-scenarios.md`, table R.
+- **Records about code kept in git, as refs and notes.** devalbo, 2026-12-06: "since git is more
+  durable, i'm OK with leveraging it for these code tracking purposes". Handed-off heads pinned as
+  refs, reviews and check results as notes on commits, a merge's record as a note on the merge
+  commit; where a branch started read from its first commit's parent, nothing stored; pushed with
+  the repo, dalbo checking that they are and reminding the maintainer when not; dalbo's
+  store keeping the decisions and naming the hashes. Which, exactly: `docs/dalbo/subslice-scenarios.md`,
+  R12 to R19 (to be answered).
 - **Hand-off and review as facts about commits**, not slice states. devalbo, 2026-12-05: "state of
   branch or commit... a branch/commit can always be traced up to a slice". Goes with "reviews
   asked, findings and their resolution" below.
