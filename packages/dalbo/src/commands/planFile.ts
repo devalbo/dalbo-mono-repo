@@ -5,8 +5,9 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
 
 /**
  * A plan file read against the plan template, `docs/dalbo/plans/TEMPLATE.md` (slice-002's plan,
- * Design §1; Interview 3). A file is the template when its `##` headings are the template's, bare
- * and in order, none added, renamed or taken out; its title is filled in when it isn't `<title>`.
+ * Design §1; Interview 3, amended). A file is the template when its `##` headings are the
+ * template's, in order, none added, renamed or taken out, each bare or with one note in brackets
+ * at its end; its title is filled in when it isn't `<title>`.
  * Its first line is `# slice-NNN: <title>` and its branch line ``Branch `slice-NNN-<short>` ``: a
  * plan is written before its slice's id is known, so it says `slice-NNN` and `<short>` until
  * `slice start` fills them in, and once it has, both lines name the same slice.
@@ -133,6 +134,23 @@ const sliceNamed = (
       );
 };
 
+/**
+ * Whether a plan's heading is the template's: the same words, or the same words and then one note
+ * in brackets at its end (slice-002's plan, Interview 3, amended 2026-12-06: "## Interview" and
+ * "## Interview (devalbo's answers, 2026-12-06)" both count). A note has words and no brackets of
+ * its own, so two notes, or a note before more of the heading, don't.
+ */
+const headingMatches = (template: PlanHeading, found: PlanHeading): boolean => {
+  if (found === template) {
+    return true;
+  }
+  const opening = `${template} (`;
+  if (!found.startsWith(opening) || !found.endsWith(")")) {
+    return false;
+  }
+  return /^[^()]*\S[^()]*$/u.test(found.slice(opening.length, -1));
+};
+
 /** Where a plan's headings first part from the template's, or null where they don't. */
 const headingsDiffer = (
   expected: readonly PlanHeading[],
@@ -143,7 +161,7 @@ const headingsDiffer = (
     if (instead === undefined) {
       return shownWords(`"## ${heading}" is missing`);
     }
-    if (instead !== heading) {
+    if (!headingMatches(heading, instead)) {
       return shownWords(`"## ${heading}" is expected where it has "## ${instead}"`);
     }
   }

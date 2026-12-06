@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ShownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import {
   type PlanText,
@@ -35,6 +35,12 @@ const refusal = (plan: PlanText): ShownWords => {
   expect(read.error.code).toBe("PLAN_INVALID");
   return read.error.message;
 };
+
+/** The refusal for a plan whose `## Interview` heading says `found` instead. */
+const interviewAs = (found: string): ShownWords =>
+  shownWords(
+    `the plan isn't the template: its headings aren't the template's: "## Interview" is expected where it has "## ${found}"`,
+  );
 
 describe("the plan template", () => {
   it("has the sections every plan has, bare and in order", () => {
@@ -102,8 +108,8 @@ describe("a plan refused by the template", () => {
     expect(refusal(written(TITLED, ["## The story so far", "The story so far"]))).toBe(
       `${why}"## The story so far" is missing`,
     );
-    expect(refusal(written(TITLED, ["## Interview", "## Interview (devalbo's answers)"]))).toBe(
-      `${why}"## Interview" is expected where it has "## Interview (devalbo's answers)"`,
+    expect(refusal(written(TITLED, ["## Interview\n", "## Questions\n"]))).toBe(
+      `${why}"## Interview" is expected where it has "## Questions"`,
     );
     expect(
       refusal(written(TITLED, ["## Goal", "## Timings"], ["## Timings\n\nThe", "## Goal\n\nThe"])),
@@ -141,5 +147,31 @@ describe("a plan refused by the template", () => {
     expect(refusal(written(TITLED, ["Branch `slice-NNN", "Branch `slice-004"]))).toBe(
       "the plan isn't the template: its title line names slice-NNN and its branch line slice-004",
     );
+  });
+});
+
+describe("a heading's note", () => {
+  it("reads a heading with one note in brackets at its end as the template's", () => {
+    const noted = written(
+      TITLED,
+      ["## Interview\n", "## Interview (devalbo's answers, 2026-12-06)\n"],
+      ["## Closeout\n", "## Closeout (filled in when the slice ends, landed or not)\n"],
+    );
+    expect(readPlan(TEMPLATE, noted).success).toBe(true);
+  });
+
+  it("refuses a note that isn't one, at the heading's end: mid-heading, two, empty, or renamed", () => {
+    for (const found of [
+      "Interview (devalbo's) answers",
+      "Interview (devalbo's answers) (2026-12-06)",
+      "Interview ( )",
+      "Interview ((nested))",
+      "Interviews (devalbo's answers)",
+      "Interview(devalbo's answers)",
+    ]) {
+      expect(refusal(written(TITLED, ["## Interview\n", `## ${found}\n`]))).toBe(
+        interviewAs(found),
+      );
+    }
   });
 });

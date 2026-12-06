@@ -6,6 +6,7 @@ How to use this template: copy it, fill in the title, and write each section fro
 Leave `slice-NNN` and `<short>` as they are: `dalbo slice start <slice> --plan-from <file>` fills
 them in with the slice's id and short name. Every `##` heading stays, in order, as it's written
 here: none added, renamed or taken out (`slice start` refuses a plan whose headings aren't these).
+A heading may end in one note in brackets (`## Interview (devalbo's answers, 2026-12-06)`).
 What a heading needs explaining goes in its section's first lines; `###` headings inside a section
 are the plan's own.
 
