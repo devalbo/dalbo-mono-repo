@@ -310,10 +310,11 @@ How each step was verified, filled in as each one lands, so the claim that it wo
 checked later (devalbo, 2026-12-05: "there should a verification record as well"). One entry per
 step: its commit, what was run, and what came back. The closeout's validation finishes the record.
 
-| Step | Commit    | Verified by                                                                                                                                                                                                                                    | Result                                                                                                                                            |
-| ---- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `16aba71` | `pnpm check` (`brands:typecheck`, `brands:lint`, `brands:coverage`, `root:format`); a planted type error failed `brands:typecheck`, a planted cast failed `brands:lint`; `pnpm dalbo slices` read the store                                    | Passed: 8 test files, 55 tests, coverage 100% (63/63 statements, 12/12 branches, 25/25 functions, 57/57 lines)                                    |
-| 1b   | (next)    | Upgrades: `pnpm` 12.25.1 → 12.26.0 (`packageManager`), `typescript` 7.1.0-beta → 7.1.1-rc. `moon run :typecheck :lint :coverage :format --force` on Node 26.14.0; `pnpm dalbo slices` read the store; the lockfile changed only for typescript | Passed: 4 tasks, 55 tests, coverage 100%. `oxlint-tsgolint` 7.0.2009 is an unmet peer of `@evolu/nodejs` 4.6.1 (wants 7.0.2005), as it was before |
+| Step | Commit    | Verified by                                                                                                                                                                                                                                                                           | Result                                                                                                                                                                                                                                                                                                                                                                 |
+| ---- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `16aba71` | `pnpm check` (`brands:typecheck`, `brands:lint`, `brands:coverage`, `root:format`); a planted type error failed `brands:typecheck`, a planted cast failed `brands:lint`; `pnpm dalbo slices` read the store                                                                           | Passed: 8 test files, 55 tests, coverage 100% (63/63 statements, 12/12 branches, 25/25 functions, 57/57 lines)                                                                                                                                                                                                                                                         |
+| 1b   | `c88d357` | Upgrades: `pnpm` 12.25.1 → 12.26.0 (`packageManager`), `typescript` 7.1.0-beta → 7.1.1-rc. `moon run :typecheck :lint :coverage :format --force` on Node 26.14.0; `pnpm dalbo slices` read the store; the lockfile changed only for typescript                                        | Passed: 4 tasks, 55 tests, coverage 100%. `oxlint-tsgolint` 7.0.2009 is an unmet peer of `@evolu/nodejs` 4.6.1 (wants 7.0.2005), as it was before                                                                                                                                                                                                                      |
+| 2a   | (next)    | In the working copy, after splitting `sliceSchema.ts` out of `coordSchema.ts`: all its tests on Node 26.14.0, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search (step 8) over `packages/dalbo` | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 5 test files, 22 tests, coverage 100% (72/72 statements, 15/15 branches, 18/18 functions, 68/68 lines); `pnpm check` 7 tasks passed. Unbranded search: only brand definitions (`defaultBranded(…, z.string()…)`) and the tests' raw text going straight into `sliceIdSchema.parse` |
 
 ## Closeout (filled in when the slice ends, merged or not)
 
@@ -506,7 +507,21 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   7.0.2, is older than the 7.1.0-beta we had). devalbo approved both, and they're installed. Node
   26.14.0 is the latest LTS, and `.nvmrc` holds 26. Dependencies stay on their latest versions as
   slices go (a requirement).
-- **Next:** finish 2a. `packages/dalbo/package.json`, the check that pnpm allows two packages named
+- **2026-12-05, 2a:** `packages/dalbo` made: package.json (`dalbo-brands` and `zod` only, so far),
+  tsconfig, vitest holding coverage at 100%, moon (tag `tool`). Promoted and branded:
+  `facts/sliceSchema.ts` (brands `SliceId`, `Repo`, `Agent`, `SliceName`, `PlanPath`, `Note`,
+  `FactTime`; the `SLICE_STATES` enum; the typed `SLICE_MOVES` table and `canMove`),
+  `commands/sliceIds.ts` (takes and gives `SliceId`s only, parsing what it builds),
+  `commands/result.ts` (a closed set of error codes, so far `AUTHOR_REQUIRED`, `SLICE_NOT_FOUND`
+  and `SLICE_MOVE_INVALID`, with messages as `ShownWords`), `facts/waitFor.ts` (as it was), and
+  `facts/storeWhere.ts` (plus `STORE_FILES`: `dalbo-db.sqlite`, `dalbo-db-evolu`, `dalbo-db-relay`).
+  - Changes from the plan: `facts/columns.ts` goes to 2b, since only the SQLite tables' tests cover
+    it. `sliceIds.ts` no longer takes text that isn't a slice id, so the archive's "null for an id
+    that isn't one" is gone: the type rules it out.
+  - What "branded" means here, as applied: every type, signature, schema and stored value is a
+    brand, an enum or a literal. Text appears only where it's parsed into a brand at once: a brand's
+    own definition, and raw input at an edge.
+- **Next:** 2b, the schema. `packages/dalbo/package.json`, the check that pnpm allows two packages named
   `dalbo`, was removed until 2a makes the package. Nothing has moved yet:
   `packages/dalbo/package.json` exists, uncommitted, from checking that pnpm allows two packages
   named `dalbo` (it does).

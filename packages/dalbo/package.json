@@ -1,0 +1,11 @@
+{
+  "name": "dalbo",
+  "private": true,
+  "description": "dAlbo: one CLI for every check, and a store of facts that agents coordinate through",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "dependencies": {
+    "dalbo-brands": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

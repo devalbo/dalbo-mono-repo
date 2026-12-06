@@ -1,0 +1,49 @@
+import { defaultBranded } from "dalbo-brands";
+import type { Inferred } from "dalbo-brands";
+import { z } from "zod";
+
+/**
+ * Which store a command opened, so a clanker can see it's the one the others use (devalbo,
+ * 2026-12-05: "how do different clankers know to use it?"). Every clanker on a machine finds the
+ * same folder by itself: the repo's first commit names it. But `DALBO_STORE_DIR` moves it, so two
+ * clankers with different settings would write to two stores and never know. `dalbo status` (when
+ * it's promoted) shows where its store is, so they can.
+ */
+
+/** The folder a store is kept in: `~/.local/share/dalbo/<repo id>`, or wherever it was moved to. */
+export const storeFolderSchema = defaultBranded("StoreFolder", z.string().min(1)).schema();
+export type StoreFolder = Inferred<typeof storeFolderSchema>;
+
+/** A repo's id: the first 12 hex digits of its first commit, the same in every clone and worktree. */
+export const repoIdSchema = defaultBranded(
+  "RepoId",
+  z.string().regex(/^[0-9a-f]{12}$/u, "a repo id is the first 12 hex digits of its first commit"),
+).schema();
+export type RepoId = Inferred<typeof repoIdSchema>;
+
+/**
+ * The stores' names in their folder, each based on dalbo's own (devalbo, 2026-12-05: "database name
+ * should be dalbo-name based"): the SQLite file, the Evolu folder (each author's database and
+ * secret, and the group's), and the relay's folder. Defined here once.
+ */
+export const STORE_FILES = {
+  sqlite: "dalbo-db.sqlite",
+  evolu: "dalbo-db-evolu",
+  relay: "dalbo-db-relay",
+} as const;
+export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
+
+/** The kinds of store dalbo keeps facts in (`--store`). */
+export const STORE_KINDS = ["sqlite", "evolu"] as const;
+export const storeKindSchema = z.enum(STORE_KINDS);
+
+/**
+ * Where a command's store is: its folder, and the repo id that named it. The repo id is null only
+ * under `TEST_DALBO_STORE_DIR`, where the folder is given and git is never asked.
+ */
+export const storeWhereSchema = z.strictObject({
+  folder: storeFolderSchema,
+  repoId: repoIdSchema.nullable(),
+  kind: storeKindSchema,
+});
+export type StoreWhere = Inferred<typeof storeWhereSchema>;
