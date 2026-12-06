@@ -4,10 +4,12 @@ Truth tables for how slices and their subslices go together, so each case can be
 own (devalbo, 2026-12-05: "can we make truth tables for all these possible scenarios and i can
 answer them that way?"). Each table is one kind of decision, with its answers lettered above it.
 **Proposed** is clanker-d-albo-1's suggestion; **Now** is what dalbo does today, where it does
-anything. **Agree?** asks whether you agree with the proposal: change `[ ]` to `[x]` if you do, or
-write your answer (a letter, or your own words) in its place if you don't.
+anything. **Agree?** asks whether you agree with the proposal: change `[ ]` to `[x]` if you do, and
+leave it as it is, or write a word or two in it, if you don't. Every row not ticked is then taken
+up in an interview, one at a time (devalbo, 2026-12-05: "then, interview me where i disagree
+later").
 
-Once answered, the answers go into [the lifecycle](slice-lifecycle.md), what dalbo should enforce
+Once the interview is done, the answers go into [the lifecycle](slice-lifecycle.md), what dalbo should enforce
 goes into [the backlog](../requirements.md), and this page records that they did.
 
 Words used: a subslice is **open** while it's `planned`, `backlog` or `building`, and **closed**
