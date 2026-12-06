@@ -492,13 +492,14 @@ A slice can be stopped. The plan is still closed out, so the story says why.
 - **dalbo:** `slice set slice-001 --state dropped --note "<why>"` and its fact id.
 - **History:** every fact about slice-001, as for a merge.
 
-### As it ended (draft, 2026-12-06: finished once devalbo has run the validation)
+### As it ended (2026-12-06)
 
-Filled in against "If it's merged". Parts marked **(to come)** wait on the validation, the last
-commit and the merge.
+Filled in against "If it's merged". The merge and the landing come after this closeout's commit,
+so they can't be in it: they're given as what happens next, and their record is git's (`main`'s
+commit) and the store's (the landing fact).
 
-- **Branch:** `slice-001-promote-minimum`, head **(to come)**: the last commit is this closeout.
-  Its commits before it, 51, oldest first:
+- **Branch:** `slice-001-promote-minimum`. Its head is the commit with this closeout, the one after
+  `7c938a9fe40aebf071a963016c5e122313e226cc`. Its commits before it, 52, oldest first:
 
   - `fe2a7e9` slice-001: its plan, approved
   - `16aba71` slice-001 step 1: dalbo-brands promoted, moon runs the checks directly
@@ -551,11 +552,36 @@ commit and the merge.
   - `feedfa9` slice-001: k3, a slice lands when the maintainer records it, the closeout in its plan
   - `cfdfd3e` slice-001: b5 and b6 warn, not refuse: a smell, not a failure (with devalbo's ticks on k3 and table b)
   - `c95e664` slice-001: c4 warns, as b5 and b6
+  - `7c938a9` slice-001: subslice scenarios answered, settling, a parent's state inferred, the closeout drafted, the lifecycle test branded
 
-- **Candidate run:** **(to come)**: `pnpm check` at the head. Every run so far: 7 tasks, 142 dalbo
-  tests and 55 brands tests, coverage 100% in both.
-- **Validation:** **(to come)**: devalbo's run of Validation §2, its output, and any line that
-  differs.
+- **Candidate run:** `pnpm check` at `7c938a9`, on Node 26.14.0, the closeout's commit changing
+  only this plan: 7 tasks completed: `brands:typecheck`, `brands:lint`, `brands:coverage` (8 files,
+  55 tests), `dalbo:typecheck`, `dalbo:lint`, `dalbo:coverage` (26 files, 142 tests), `root:format`.
+  Coverage 100% in both packages, as their thresholds hold it. `dalbo candidate` isn't promoted, so
+  this is moon's result alone.
+- **Validation:** devalbo ran Validation §2 on 2026-12-06, with `DALBO_STORE_DIR` exported once for
+  the shell instead of on each line, and `unset DALBO_STORE_DIR` after the `rm`. The store folder is
+  gone after. Every line matched the expected output:
+
+  1. `dalbo: no slices`
+  2. `dalbo: slice-001 added h-SE1KNA to sqlite and evolu`
+  3. `dalbo: slice-002 added pIk6j-6n to sqlite and evolu`
+  4. `dalbo: slice-001 assigned GnmP5FsD to sqlite and evolu`
+  5. `dalbo: slice-001 set xhgPhXTN to sqlite and evolu`
+  6. `slice-001  building  clanker-d-albo-1  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md`,
+     then `slice-002  -  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md`
+  7. `dalbo: AUTHOR_REQUIRED: name yourself with --author: every write says who`, exit 2
+  8. `dalbo: SLICE_NOT_FOUND: no slice slice-999: add it before setting it`, exit 2
+  9. `dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to planned`, exit 2
+  10. The usage, exit 2
+  11. The same two lines as 6, from Evolu
+
+  Around the expected lines, not in the plan's expected output: Node's `ExperimentalWarning: SQLite
+  is an experimental feature` on every command (stderr, from `node:sqlite`), pnpm echoing each
+  command (`$ node packages/dalbo/bin/dalbo.ts …`), and pnpm's `[ELIFECYCLE] Command failed with exit
+  code 2.` after each refusal, which is how the exit 2 shows. None is dalbo's output; the warning is
+  for the backlog (silenced, or said once).
+
 - **Working copy:** split in `dalbo-full-2026-12-05`, the records in the verification table:
   `sliceSchema.ts` out of `coordSchema.ts` (2a), `repoRoot.ts` out of `commands/workspace.ts`
   (2d), `storeAccess.ts` out of `commands/facts.ts` and `signing.ts` out of `commands/coord.ts`
@@ -574,8 +600,10 @@ commit and the merge.
 - **Changes from the plan:** the amendments (Design §2 three times, step 9, slice-002's design),
   each agreed with devalbo and kept where it was made, and "What went differently from the plan,
   and why", above.
-- **Merge:** **(to come)**: how `main` took the branch, and `main`'s commit after it.
-- **dalbo:** **(to come)**: `slice set slice-001 --state landed-on-main` and its fact id.
+- **Merge:** next, devalbo's: `main` fast-forwarded to this branch's head, so `main`'s commit after
+  it is this closeout's.
+- **dalbo:** next, devalbo's, after the merge: `slice set slice-001 --state landed-on-main`. Its fact
+  id is the store's record, not this plan's.
 - **History:** every fact about slice-001, read only, oldest first.
 
   The archive's `facts.sqlite` (the archive's dalbo, before the new store):
@@ -600,7 +628,7 @@ commit and the merge.
   | 2026-12-06T03:28:25.684Z | `QujcjgFGlteXJAphkza7MA` | devalbo | owner `clanker-d-albo-1`                                                                            |
   | 2026-12-06T03:28:26.001Z | `UaUhEXv6bfHfJgfxggyJVw` | devalbo | state `building`                                                                                    |
 
-  **(to come):** the landing fact.
+  The landing fact comes after this commit (dalbo, above).
 
 - **Docs review:** step 11 (`f0df728`): every doc outside `archive/` read again and updated, as its
   verification row says; since then the lifecycle, the scenarios page, the conduct doc's §13 and
@@ -1192,4 +1220,8 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
 - **2026-12-06:** devalbo ticked every row of the subslice scenarios. On W1: "rebasing would be
   nice, but it could be tricky", so it's N for now, and may come back. The closeout drafted (As it
   ended), and the lifecycle test's plain strings branded, found by the unbranded search run again.
-- **Next:** validation (Validation §2, devalbo's), then the closeout.
+- **2026-12-06:** devalbo ran the validation, in its own store (asked whether to restart the real
+  store instead: no, the separate store is a restart that leaves the real one alone). Every line
+  matched. The closeout written (As it ended).
+- **Next:** devalbo merges the branch into `main` (a fast-forward), then sets slice-001
+  `landed-on-main`.

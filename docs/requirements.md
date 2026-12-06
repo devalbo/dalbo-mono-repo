@@ -64,6 +64,9 @@ goes.
    `dalbo <command> --help` works.
 9. **Command replay**, after 2: the logged state-changing commands run again into a fresh store,
    then the stores and outputs compared. devalbo: "replay of this type of stuff will be cool".
+10. **Node's SQLite warning, said once or not at all.** Every dalbo command prints `ExperimentalWarning:
+    SQLite is an experimental feature` from `node:sqlite` (seen in slice-001's validation). It isn't
+    dalbo's output, and it buries what is.
 
 ## Found while drawing subslices
 
