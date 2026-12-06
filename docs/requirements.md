@@ -30,20 +30,30 @@ goes.
 
 ## Next, in the order suggested
 
-1. **Runs and writes signed from the shell:** `DALBO_AUTHOR`, set deliberately per session; nothing
+1. **The linters that came over, wired in; and bfg's approved-list checks.** Not required, but
+   high (devalbo, 2026-12-06: "those lintes aren't really required, but they should be high on roadmap"). `.oxlintrc.smells.json` (complexity, nesting, file and function length) is in the
+   repo with no moon task running it; the unbranded-string search is still by hand; bfg's
+   approved-list checks (`tooling/*.approved.json`: code smells, limits, folder sizes, lint
+   disables, coverage exclusions, config conventions) hold a list in the repo and fail when the
+   code passes it. Each becomes a task in `pnpm check`. stylelint waits for CSS.
+2. **bfg's codemods, as `packages/codemods`** (devalbo, 2026-12-06: "those lintes aren't really required, but they should be high on roadmap"). `bfg-mono-repo/tooling/codemods`:
+   `rename-export`, `rename-local`, `rename-member`, `move-file` and the sweeps, changing source by
+   reading it as TypeScript (ts-morph), so a rename or a move reaches every use; design 019. A
+   rename or move by hand becomes the tool's. Needs ts-morph 28.0.0, devalbo's to approve.
+3. **Runs and writes signed from the shell:** `DALBO_AUTHOR`, set deliberately per session; nothing
    read from the folder. devalbo: "per shell - it should be set deliberately at some point, not as
    a property of where stuff happens"; "if no author is set, let's refuse for now and see if
    there's friction"; "i don't want to always have to set --author flag". `--author` still
    overrides it.
-2. **Every state-changing command logs itself:** arguments, author, exit code, its output, the
+4. **Every state-changing command logs itself:** arguments, author, exit code, its output, the
    facts it wrote; `dalbo log`. Design: the archive's `dalbo/docs/design/021-command-log.md`.
    devalbo: "only commands which could update state (it's OK to skip reads)"; "let's not cap right
    now".
-3. **A store restart command.** devalbo: "having restart command would be good". Moves both stores
+5. **A store restart command.** devalbo: "having restart command would be good". Moves both stores
    (`dalbo-db.sqlite`, `dalbo-db-evolu/`) aside under a dated folder in the store folder, never
    deletes them, leaves the archive's `facts.sqlite` alone, refuses while a relay serves the store,
-   says what it moved and where, and logs itself once 2 is in.
-4. **An informal way to record things in dalbo:** a backlog item that isn't a slice yet, with no
+   says what it moved and where, and logs itself once 4 is in.
+6. **An informal way to record things in dalbo:** a backlog item that isn't a slice yet, with no
    slice id, written as quickly as a line here (what's wanted, why, devalbo's words), listed in
    order, and promoted into a slice when devalbo adds one, keeping the link from item to slice.
    devalbo: "it's going to be the backlog until we have an informal way to record things with
@@ -52,22 +62,22 @@ goes.
    the backlog comes first, its own small fact (what's wanted, why, its order; promoted to a slice
    or dropped), built so suggestions and questions can join it later as other kinds of the same
    record, once the command log is in.
-5. **The checks and `dalbo all`: the verdict back.** `pnpm check` runs moon and then dalbo's verdict
+7. **The checks and `dalbo all`: the verdict back.** `pnpm check` runs moon and then dalbo's verdict
    on the archive's code; this brings the verdict into `packages/dalbo`.
-6. **`dalbo status` names its store:** the store opened (`dalbo-db.sqlite`, or Evolu's database
+8. **`dalbo status` names its store:** the store opened (`dalbo-db.sqlite`, or Evolu's database
    and author) and the repo id, on its first line and in `--json`. devalbo: "yes", on "how do
    different clankers know to use it?".
-7. **The dalbo-work skill:** how clankers work with dalbo day to day. devalbo: "all of these should
+9. **The dalbo-work skill:** how clankers work with dalbo day to day. devalbo: "all of these should
    be part of the dalbo skill". It holds: work is tracked in dalbo, and what it can't track is
    built first; the maintainer adds slices and runs dalbo's writes, the clanker changes content and
    commits on its slice branch; commands given exactly; ids read back, never guessed; read-only
    commands run freely; slice work only on the slice's branch; plans by interview, amended just in
    time, differences assessed and never written over; strings are brands; ask before a dependency.
-8. **Each command's help generated from its parser**, so the help can't drift from it, and
-   `dalbo <command> --help` works.
-9. **Command replay**, after 2: the logged state-changing commands run again into a fresh store,
-   then the stores and outputs compared. devalbo: "replay of this type of stuff will be cool".
-10. **Node's SQLite warning, said once or not at all.** Every dalbo command prints `ExperimentalWarning:
+10. **Each command's help generated from its parser**, so the help can't drift from it, and
+    `dalbo <command> --help` works.
+11. **Command replay**, after 4: the logged state-changing commands run again into a fresh store,
+    then the stores and outputs compared. devalbo: "replay of this type of stuff will be cool".
+12. **Node's SQLite warning, said once or not at all.** Every dalbo command prints `ExperimentalWarning:
     SQLite is an experimental feature` from `node:sqlite` (seen in slice-001's validation). It isn't
     dalbo's output, and it buries what is.
 
