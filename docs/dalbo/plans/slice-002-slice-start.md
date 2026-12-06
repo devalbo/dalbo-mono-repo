@@ -373,6 +373,8 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   discussing in rounds devalbo relays, before any merge into `main` (the lifecycle). For slice-002,
   that's once, before it lands; its parts land on its branch unreviewed. The template gains
   `## Review` (asked).
+- **2026-12-06:** devalbo: "nothing should prevent reviewing for other merges (e.g. big subslices), btw". Required before `main`, allowed
+  before any merge (the lifecycle).
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next

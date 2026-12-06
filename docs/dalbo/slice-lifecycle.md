@@ -118,7 +118,9 @@ flowchart TD
   review --> validate["Validation, as the plan says"]
   validate --> closeout["The closeout, the branch's last commit"]
   closeout --> toMain{"Into main?"}
-  toMain -- "no, into its parent's branch" --> handed
+  toMain -- "no, into its parent's branch" --> asked{"Review asked for?"}
+  asked -- "yes, a big subslice say" --> fresh
+  asked -- "no" --> handed
   toMain -- "yes" --> fresh["Two fresh clankers review it:<br/>the plan's validity, and the verification"]
   fresh --> answered{"Findings answered?"}
   answered -- "a fix, an amendment, a follow-up" --> building
@@ -147,8 +149,10 @@ the maintainer): each writes alone first, so neither anchors on the other; each 
 points (agree, disagree with why, or a question); one more round on what's still disputed, then it
 stops, and what's left goes to the maintainer with both sides. The maintainer answers each finding
 with a fix, an amendment, or a follow-up subslice. It all goes into the plan's `## Review`,
-verbatim and dated. A subslice landing on its parent's branch isn't reviewed then: its work is
-reviewed when its parent goes to `main`, or when it goes there itself. Not built: by hand.
+verbatim and dated. A review is required before `main`, and allowed before any other merge:
+nothing stops one for a subslice landing on its parent's branch (devalbo, 2026-12-06: "nothing should prevent reviewing for other merges (e.g. big subslices), btw"), and a big one is worth it.
+Otherwise a subslice's work is reviewed when its parent goes to `main`, or when it goes there
+itself. Not built: by hand.
 
 ## Who does what
 
