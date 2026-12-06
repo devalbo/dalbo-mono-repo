@@ -987,4 +987,9 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   decisions and inferring what follows (merged from git, a slice's squashed branch included;
   parts landed; a parent behind `main`; a parent's progress), F and G say which, and the backlog
   has an item to infer them once slice-002 links slices to branches.
+- **2026-12-05:** devalbo, going through the scenarios: "if commands are going through dalbo,
+  observations can be made/recorded (e.g. A part has landed in main)... some things I think can be
+  researched with a little bit of legwork (e.g. A parent's branch is behind main) or we can adjust
+  for later". Table R now has four answers (recorded, observed, inferred, later), and R8 (open or
+  closed) is explained as a word for a group of states, not a fact.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.
