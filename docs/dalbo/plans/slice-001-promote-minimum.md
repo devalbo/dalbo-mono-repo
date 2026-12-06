@@ -558,7 +558,8 @@ flag is set, maybe"). This replaces `start` adding the slice:
     adopts it if it holds exactly this plan (by hash), and refuses with what it found otherwise.
     `slices` lists a `slice-*` branch with no start behind it.
   - After the store, before switching: started. `git switch` finishes it.
-- Open: whether the plan's title has to match the slice's name, or replaces it.
+- The plan's title and the slice's name are independent (devalbo, 2026-12-05: "does not have to
+  match, doesn't replace"). The title only has to be filled in, and the name stays as added.
 
 ## Ideas, not decided
 
