@@ -151,6 +151,14 @@ at once, and what git holds is worked out when it's asked for, as where a branch
   Git can hash a file without writing it, so it's known before any commit.
 - `from`: the file the plan was given as, for its history before the branch.
 
+**Amended, 2026-12-06: the branch it starts on, recorded** (devalbo, 2026-12-06, asked how slice-002b, c and d find slice-002's branch, slice-002 having been started by hand with no start fact: "yes, use a for starting branch"; found by clanker-d-albo-vk7 at
+step 3: git keeps no record of where a branch began, so `sliceStart(branch, onto)` needs it). The
+fact gains `onto`, a label like `branch`: `main` for a slice at the top, or the parent's recorded
+`branch` for a subslice. When the parent has no start fact (a slice started by hand, as slice-002
+was), `slice start` takes `--onto <branch>` and refuses without it, naming the parent; given when
+the parent has a start, `--onto` has to agree with it. `slices` infers the branch's state from
+`branch` and `onto`, with no lookup through the parent.
+
 The commit that adds the plan isn't stored: it's the commit on `branch` that added `plan` with
 `planBlob`, found when asked for, and its parent is where the branch started (R16).
 
@@ -354,6 +362,12 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-06:** slice-002a step 2 at `dd631a8`, slice-002's branch merged in by vk7 itself
   (`c8039f8`). vk7 noticed its migration would reach the shared store from its worktree; kept as a
   rule in the lifecycle (a branch that changes the schema keeps its dalbo off the shared store).
+- **2026-12-06:** slice-002a step 3 at `97f6090` (the `Code` interface), merged with this branch
+  (`c2998e1`). Its parent check would refuse slice-002b, c and d, slice-002 having no start fact.
+  devalbo: "yes, use a for starting branch": `onto` recorded in `sliceStarted`, and `--onto` when
+  the parent has none (Design §1).
+- **2026-12-06:** devalbo: "as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo updates) and review implementation and check for holes in verification and ALSO to agree/disagree/question the validity OF the plan". Drawn into the lifecycle's
+  flow as the step after the closeout; how it's used for this slice's parts is asked.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next

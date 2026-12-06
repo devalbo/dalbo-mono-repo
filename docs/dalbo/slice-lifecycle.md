@@ -117,13 +117,25 @@ flowchart TD
   more -- "no" --> review["The docs review"]
   review --> validate["Validation, as the plan says"]
   validate --> closeout["The closeout, the branch's last commit"]
-  closeout --> handed["The branch's head handed off and reviewed<br/>(by hand; facts about commits later)"]
+  closeout --> fresh["A fresh clanker reviews it: the plan itself,<br/>the implementation, holes in verification"]
+  fresh --> answered{"Findings answered?"}
+  answered -- "a fix, an amendment, a follow-up" --> building
+  answered -- "yes" --> handed["The branch's head handed off and reviewed<br/>(by hand; facts about commits later)"]
   handed --> merge{"Landed?"}
   merge -- "changes requested" --> building
   merge -- "into main" --> mergedMain["slice set --state landed-on-main"]
   merge -- "a subslice, into its parent's branch" --> mergedParent["slice set --state landed-on-parent"]
   building -. "stopped" .-> stopped["The closeout says why;<br/>slice set --state dropped"]
 ```
+
+**The last step is a fresh clanker's review** (devalbo, 2026-12-06: "as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo updates) and review implementation and check for holes in verification and ALSO to agree/disagree/question the validity OF the plan"). Once the closeout is written, with what dalbo
+held during the work (decisions, history) merged into the plan, a clanker that took no part in the
+slice, started fresh, reads the plan and the branch and reports three things: whether the
+implementation does what the plan says; where the verification record has holes (a claim with
+nothing run behind it, a case with no test); and whether the plan itself was right, agreeing,
+disagreeing or questioning it. Its report goes into the plan, the maintainer answers each finding,
+and an answer is a fix, an amendment, or a follow-up subslice. Not built: by hand, the maintainer
+starting the reviewer and passing its report on.
 
 ## Who does what
 
