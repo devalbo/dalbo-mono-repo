@@ -1004,4 +1004,14 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   squash), branch names as labels. In the scenarios' table R, and as an amendment to slice-002's
   `slice start` (which also starts a subslice from its parent's branch). devalbo pointed to bfg's
   monorepo for working patterns to observe; a read-only look at it is under way.
+- **2026-12-06:** the read-only look at bfg-mono-repo came back: hand-offs pin heads as refs, checks
+  and reviews are notes on commits, merges are octopus commits built by the tool and fast-forwarded
+  by a person; its rule has subslices merge into their parent, but its practice has plan-only parents
+  whose parts land in `main` one at a time, several branches to a subslice id, `main` merged in and
+  never rebased, approvals carried to a new head; squashing onto parents lost the link to the work;
+  nothing records where a subslice was cut from. devalbo, on keeping records in git: "since git is
+  more durable, i'm OK with leveraging it for these code tracking purposes". The scenarios page is
+  rewritten from B on (nothing past A had been ticked): new rows R12 to R19 (what's kept in git), A5,
+  and tables P (a parent's shape), K (a slice's branches) and W (rewriting history); B, C, D8 and F
+  asked in terms of heads; E3 and E4 checked by the candidate run against recorded starting commits.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.

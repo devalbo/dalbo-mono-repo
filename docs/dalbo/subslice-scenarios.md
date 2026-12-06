@@ -12,6 +12,13 @@ later").
 Once the interview is done, the answers go into [the lifecycle](slice-lifecycle.md), what dalbo should enforce
 goes into [the backlog](../requirements.md), and this page records that they did.
 
+The tables: **R** what's recorded, observed or inferred, and where; **A** the merged states; **P** a
+parent's shape; **K** a slice's branches; **B** merging a parent; **C** dropping one; **D** a
+subslice's moves by its parent's state; **E** where a branch starts; **F** how a parent ends; **G**
+whether a parent's state follows its subslices; **W** rewriting history; **H** nesting. P, K, W and
+the rows R12 to R19 and A5 came from looking at bfg-mono-repo, and from deciding to keep git's
+records in git.
+
 Words used: a subslice is **open** while it's still in play (`planned`, `backlog` or `building`),
 and **closed** once it's out of play (`merged-to-parent`, `merged-to-main` or `dropped`). So closed
 isn't the same as merged: a dropped subslice is closed without being merged, and a parked one is
@@ -66,107 +73,192 @@ from git reads every branch of the slice, and a merge that keeps history works f
 | R10 | A merged subslice whose parent was dropped                                       | its state and its parent's                                                                     | (by hand)       | I                                                                                                                                                                                               | [x]    |
 | R11 | Where a hand-off stands: open, reviewed, superseded by a newer head              | its facts, and git                                                                             | (by hand)       | R for each hand-off and review, each naming its head by hash; O for a newer head superseding it; I for the rest                                                                                 | [x]    |
 
+### Where git's records live: in git itself
+
+Records about code (a pinned head, a check, a review, a merge) are kept in git, as refs and notes,
+since git outlives any one machine's store (devalbo, 2026-12-06: "since git is more durable, i'm OK
+with leveraging it for these code tracking purposes"). bfg does this already: it pins a handed-off
+head as `refs/handoff/<branch>`, and keeps checks and reviews as notes on commits
+(`refs/notes/checks`, `refs/notes/reviews`). A **ref** is a name for a commit that git keeps alive
+and that never shows as a branch; a **note** is text attached to a commit without changing it.
+dalbo's store keeps the decisions (table R1, R2) and names the hashes.
+
+Answers: **G** kept in git, **S** kept in dalbo's store, **B** both (git holds it, the store names
+it).
+
+| #   | What                                                                                                               | Proposed                                                                                                       | Agree? |
+| --- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------ |
+| R12 | A handed-off head, pinned so it can't move                                                                         | G: a ref, `refs/dalbo/handoff/<slice>/<n>`                                                                     | [ ]    |
+| R13 | A review: who, the verdict, its findings, the head reviewed                                                        | G: a note on the reviewed commit (`refs/notes/dalbo-reviews`)                                                  | [ ]    |
+| R14 | A check run's result at a head                                                                                     | G: a note on the commit (`refs/notes/dalbo-checks`)                                                            | [ ]    |
+| R15 | A merge: the heads merged, where to, the merge commit, its run                                                     | B: a note on the merge commit, and the slice's closeout                                                        | [ ]    |
+| R16 | Where a slice or subslice started: the commit it was cut from                                                      | G: a note on the plan's first commit                                                                           | [ ]    |
+| R17 | A squash: the squash commit and the head it stands for                                                             | G: a note on the squash commit, and a ref keeping the original head alive                                      | [ ]    |
+| R18 | dalbo's refs and notes travel with the repo when it's pushed                                                       | Y: git doesn't push refs and notes by default, so the repo's push settings name them (the maintainer's to set) | [ ]    |
+| R19 | dalbo writes git for this: refs and notes only, never a branch or the checkout, and commits only for `slice start` | Y: the conduct doc's "dalbo never writes git" changes to say so                                                | [ ]    |
+
 ## A. Which merged state a slice can take
 
 Answers: **Y** allowed, **N** refused. If R4 and R5 are inferred, this is what inferring allows, and
 what `slice set` allows meanwhile.
 
-| #   | The slice              | Sets                                                      | Now | Proposed | Agree? |
-| --- | ---------------------- | --------------------------------------------------------- | --- | -------- | ------ |
-| A1  | at the top (no parent) | `merged-to-main`                                          | Y   | Y        | [x]    |
-| A2  | at the top (no parent) | `merged-to-parent`                                        | N   | N        | [x]    |
-| A3  | a subslice             | `merged-to-parent`                                        | Y   | Y        | [x]    |
-| A4  | a subslice             | `merged-to-main` (its plan sends it to `main` on its own) | Y   | Y        | [x]    |
+| #   | The slice              | Sets                                                      | Now | Proposed                                                              | Agree? |
+| --- | ---------------------- | --------------------------------------------------------- | --- | --------------------------------------------------------------------- | ------ |
+| A1  | at the top (no parent) | `merged-to-main`                                          | Y   | Y                                                                     | [x]    |
+| A2  | at the top (no parent) | `merged-to-parent`                                        | N   | N                                                                     | [x]    |
+| A3  | a subslice             | `merged-to-parent`                                        | Y   | Y                                                                     | [x]    |
+| A4  | a subslice             | `merged-to-main` (its plan sends it to `main` on its own) | Y   | Y                                                                     | [x]    |
+| A5  | any, after it merged   | more work on it                                           | Y   | Y, on a new branch of the same slice (table K), never by reopening it | [ ]    |
 
-## B. Merging a parent while its subslices are…
+## What bfg does, for the tables below
 
-The parent sets `merged-to-main` (or `merged-to-parent`, if it's a subslice itself).
-Answers: **Y** allowed, **F** allowed only with an "are you sure" flag, **N** refused.
+From a read-only look at bfg-mono-repo (2026-12-06), seen in its docs and git history:
 
-| #   | Its subslices                  | Now | Proposed | Agree? |
-| --- | ------------------------------ | --- | -------- | ------ |
-| B1  | none                           | Y   | Y        | [ ]    |
-| B2  | all `merged-to-parent`         | Y   | Y        | [ ]    |
-| B3  | all `merged-to-main`           | Y   | Y        | [ ]    |
-| B4  | all closed, some `dropped`     | Y   | Y        | [ ]    |
-| B5  | one or more `planned`          | Y   | F        | [ ]    |
-| B6  | one or more parked (`backlog`) | Y   | F        | [ ]    |
-| B7  | one or more `building`         | Y   | F        | [ ]    |
+- **bfg's rule** says each subslice branches off its parent's branch and merges back into it, and
+  only the parent goes to `main`, "once its sub-slices are in". The older slice-225c family did that.
+- **bfg's practice** has drifted from it: in the newer families (slice-273, slice-251, slice-223) the
+  parent is only a roadmap heading and a plan, and each subslice was cut from `main` and landed in
+  `main` on its own, by its own hand-off.
+- **One subslice id often has several branches**: 223c had four, 251b three, each landing on its own.
+- **Branches keep up with `main` by merging it in, never by rebasing**, after rebasing went wrong
+  once (a sub-branch kept commits its parent had rebased away). Merging `main` in made approvals owed
+  again, so an approval now carries to the new head (`carriedFrom`).
+- **A slice can be stacked on another's handed-off head** before it reaches `main`, naming the commit
+  it stacked on.
+- **Nothing is squashed into `main`.** Sub-sub-slices were squashed onto their parents, and the link to
+  the original work was lost, but for the id in the commit's subject.
+- **Merged branches aren't deleted by routine**, so the hashes in its merge record stay reachable.
+- **Nothing records the commit a subslice was cut from.**
 
-## C. Dropping a parent while its subslices are…
+## P. A parent's shape
 
-The parent sets `dropped`. Answers: **L** allowed, its subslices left as they are; **F** allowed
-only with a flag, subslices left as they are; **D** allowed, and its open subslices dropped with it;
-**N** refused until its subslices are closed.
+Answers: **Y** dalbo supports it, **N** it doesn't.
 
-| #   | Its subslices                                                       | Now | Proposed | Agree? |
-| --- | ------------------------------------------------------------------- | --- | -------- | ------ |
-| C1  | none                                                                | L   | L        | [ ]    |
-| C2  | all `merged-to-parent` (their work goes with the parent: example 4) | L   | L        | [ ]    |
-| C3  | all `merged-to-main` (their work stays in `main`)                   | L   | L        | [ ]    |
-| C4  | one or more open                                                    | L   | F        | [ ]    |
+| #   | The shape                                                                                                                                        | Now       | Proposed                              | Agree? |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------------------------------------- | ------ |
+| P1  | **A parent with code**: subslices merge into its branch, and the parent goes to `main` (bfg's rule; slice-225c)                                  | (by hand) | Y                                     | [ ]    |
+| P2  | **A parent that's only a plan**: its parts each go to `main` on their own (bfg's practice; slice-273, 251, 223)                                  | (by hand) | Y, and expected to be the more common | [ ]    |
+| P3  | A plan-only parent's plan lands in `main` early, on a branch of its own, and its closeout lands at the end on another (bfg's `slice-273-…-plan`) | (by hand) | Y                                     | [ ]    |
+| P4  | Which shape a slice takes is asked in its interview, with whether to split it                                                                    | (by hand) | Y                                     | [ ]    |
+
+## K. A slice's branches
+
+Answers: **Y** yes, **N** no, or the lettered choice given.
+
+| #   | Question                                                                                                                       | Now                  | Proposed                                                                                                 | Agree? |
+| --- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------- | -------------------------------------------------------------------------------------------------------- | ------ |
+| K1  | Can a slice have several branches, each `slice-NNN-<short>`?                                                                   | Y (nothing stops it) | Y, as bfg's do                                                                                           | [ ]    |
+| K2  | Is each branch handed off, reviewed and merged on its own?                                                                     | (by hand)            | Y                                                                                                        | [ ]    |
+| K3  | When is a slice with several branches merged: **a** when its last branch lands, **b** when the branch with its closeout lands? | (by hand)            | b: the closeout says it's done; a branch landing says only that its part is in                           | [ ]    |
+| K4  | Work after a branch landed: a new branch of the same slice, or a new subslice?                                                 | (by hand)            | A new branch of the same slice while the plan's the same; a new subslice when it needs a plan of its own | [ ]    |
+| K5  | Does dalbo record each branch as it starts, by its starting commit (R16)?                                                      | N                    | Y                                                                                                        | [ ]    |
+
+## B. Merging a parent: what its head holds
+
+The parent's head is merged (into `main`, or into its own parent). What matters is what that head
+holds of each subslice's latest recorded head, not the subslice's state. Answers: **Y** allowed,
+**F** allowed only with an "are you sure" flag, naming what's missing, **N** refused.
+
+| #   | The parent's head being merged…                                                              | Now | Proposed                     | Agree? |
+| --- | -------------------------------------------------------------------------------------------- | --- | ---------------------------- | ------ |
+| B1  | has no subslices to hold                                                                     | Y   | Y                            | [ ]    |
+| B2  | holds every subslice's latest head                                                           | Y   | Y                            | [ ]    |
+| B3  | doesn't hold some subslices' heads, but those are in `main` already (they went on their own) | Y   | Y                            | [ ]    |
+| B4  | doesn't hold a dropped subslice's head                                                       | Y   | Y                            | [ ]    |
+| B5  | holds none of an open subslice's work                                                        | Y   | F                            | [ ]    |
+| B6  | holds an older head of an open subslice, not its latest                                      | Y   | F, naming the commits not in | [ ]    |
+| B7  | is a plan-only parent's closeout, every part landed or dropped (P2)                          | Y   | Y                            | [ ]    |
+
+## C. Dropping a parent
+
+The parent is set `dropped`. Answers: **L** allowed, subslices left as they are; **F** allowed only
+with a flag, subslices left as they are; **D** allowed, its open subslices dropped with it; **N**
+refused until its subslices are closed.
+
+| #   | Its subslices                                        | Now | Proposed                                                     | Agree? |
+| --- | ---------------------------------------------------- | --- | ------------------------------------------------------------ | ------ |
+| C1  | none                                                 | L   | L                                                            | [ ]    |
+| C2  | merged into its branch only: their work goes with it | L   | L, and dalbo shows the commits that never reached `main` (I) | [ ]    |
+| C3  | landed in `main` on their own: their work stays      | L   | L                                                            | [ ]    |
+| C4  | one or more open                                     | L   | F                                                            | [ ]    |
 
 ## D. A subslice's move while its parent is…
 
 Answers: **Y** allowed, **W** allowed with a warning, **N** refused.
 
-| #   | The subslice                    | Its parent is                        | Now | Proposed | Agree? |
-| --- | ------------------------------- | ------------------------------------ | --- | -------- | ------ |
-| D1  | is added (`slice add --parent`) | open                                 | Y   | Y        | [ ]    |
-| D2  | is added                        | merged (either)                      | Y   | N        | [ ]    |
-| D3  | is added                        | `dropped`                            | Y   | N        | [ ]    |
-| D4  | moves to `building`             | `planned` or `building`              | Y   | Y        | [ ]    |
-| D5  | moves to `building`             | parked (`backlog`)                   | Y   | W        | [ ]    |
-| D6  | moves to `building`             | merged (either) or `dropped`         | Y   | N        | [ ]    |
-| D7  | sets `merged-to-parent`         | open                                 | Y   | Y        | [ ]    |
-| D8  | sets `merged-to-parent`         | merged (either): its branch has gone | Y   | N        | [ ]    |
-| D9  | sets `merged-to-parent`         | `dropped`                            | Y   | N        | [ ]    |
-| D10 | sets `merged-to-main`           | any                                  | Y   | Y        | [ ]    |
+| #   | The subslice                    | Its parent is                                                                                | Now | Proposed                                                            | Agree? |
+| --- | ------------------------------- | -------------------------------------------------------------------------------------------- | --- | ------------------------------------------------------------------- | ------ |
+| D1  | is added (`slice add --parent`) | open                                                                                         | Y   | Y                                                                   | [ ]    |
+| D2  | is added                        | merged (either)                                                                              | Y   | N: more work is a new branch of the parent (K4)                     | [ ]    |
+| D3  | is added                        | `dropped`                                                                                    | Y   | N                                                                   | [ ]    |
+| D4  | moves to `building`             | `planned` or `building`                                                                      | Y   | Y                                                                   | [ ]    |
+| D5  | moves to `building`             | parked (`backlog`)                                                                           | Y   | W                                                                   | [ ]    |
+| D6  | moves to `building`             | merged (either) or `dropped`                                                                 | Y   | N                                                                   | [ ]    |
+| D7  | merges into its parent's branch | open                                                                                         | Y   | Y                                                                   | [ ]    |
+| D8  | merges into its parent's branch | merged: the parent's merged head is recorded, so more merged into its branch reaches nothing | Y   | N: it goes to `main` on its own, or onto a new branch of the parent | [ ]    |
+| D9  | merges into its parent's branch | `dropped`                                                                                    | Y   | N                                                                   | [ ]    |
+| D10 | goes to `main` on its own       | any                                                                                          | Y   | Y, through a candidate run                                          | [ ]    |
 
-## E. Where a subslice's branch comes from
+## E. Where a branch starts from
 
-Answers: **P** from the parent's branch, **M** from `main`, **E** either, as its plan says.
 Every merge into `main` goes through a candidate run (devalbo, 2026-12-05: "i can imagine subslice
-going into main as candidate run").
+going into main as candidate run"), and every branch's starting commit is recorded (R16). Answers:
+**P** from the parent's branch, **M** from `main`, **E** either, as its plan says.
 
-| #   | The subslice is planned to merge… | The parent's branch has        | Now       | Proposed                                         | Agree? |
-| --- | --------------------------------- | ------------------------------ | --------- | ------------------------------------------------ | ------ |
-| E1  | into its parent                   | anything                       | (by hand) | P (answered: "from parents branch, generally")   | [x]    |
-| E2  | into `main`                       | only its plan                  | (by hand) | M                                                | [ ]    |
-| E3  | into `main`                       | work of its own, not in `main` | (by hand) | M, so it doesn't carry the parent's work with it | [ ]    |
+| #   | The branch is planned to merge…                                           | Now       | Proposed                                                                                                                      | Agree? |
+| --- | ------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------- | ------ |
+| E1  | into its parent's branch                                                  | (by hand) | P (answered: "from parents branch, generally")                                                                                | [x]    |
+| E2  | into `main`, its parent holding only a plan                               | (by hand) | M, as bfg's practice                                                                                                          | [ ]    |
+| E3  | into `main`, its parent having work not in `main`                         | (by hand) | M, and the candidate run checks that its starting commit is in `main`, so it carries none of the parent's work                | [ ]    |
+| E4  | into `main`, stacked on another slice's handed-off head not in `main` yet | (by hand) | Y, its starting commit recorded; the candidate run refuses it until what it's stacked on is in `main`, or takes both together | [ ]    |
 
 ## F. How a parent ends
 
-Answers: **M** `merged-to-main` (its branch merged, if only its plan and closeout), **D** `dropped`,
-**S** stays open, **X** a new state (name it). Each proposal also says whether it's recorded or
-inferred (table R).
+Answers: **M** `merged-to-main`, **D** `dropped`, **S** stays open, **X** a new state (name it). Each
+proposal also says whether it's recorded or inferred (table R).
 
-| #   | Its subslices                             | The parent has work of its own | Now       | Proposed                                                             | Agree? |
-| --- | ----------------------------------------- | ------------------------------ | --------- | -------------------------------------------------------------------- | ------ |
-| F1  | all `merged-to-parent`                    | yes or no                      | (by hand) | M, inferred from git (R4)                                            | [ ]    |
-| F2  | all `merged-to-main`                      | no                             | (by hand) | M, inferred once its plan and closeout are merged                    | [ ]    |
-| F3  | all `merged-to-main`                      | yes                            | (by hand) | M, inferred (R4)                                                     | [ ]    |
-| F4  | all `dropped`                             | no                             | (by hand) | D, recorded: dropping is a decision; dalbo suggests it               | [ ]    |
-| F5  | some `merged-to-main`, the rest parked    | no                             | (by hand) | S, inferred as parked progress (R9); its own state stays as recorded | [ ]    |
-| F6  | some `merged-to-main`, the rest `dropped` | no                             | (by hand) | M, inferred, as F2                                                   | [ ]    |
+| #   | The parent's shape and its subslices                                             | Now       | Proposed                                                                                  | Agree? |
+| --- | -------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------- | ------ |
+| F1  | plan-only (P2), every part landed in `main`                                      | (by hand) | M, when the branch with its closeout lands (K3), observed or inferred                     | [ ]    |
+| F2  | plan-only, some parts landed, the rest `dropped`                                 | (by hand) | M, as F1                                                                                  | [ ]    |
+| F3  | plan-only, some parts landed, the rest parked                                    | (by hand) | S: `backlog` until the parked ones are taken up or dropped; shown as parked progress (R9) | [ ]    |
+| F4  | plan-only, every part `dropped`                                                  | (by hand) | D, recorded: dropping is a decision; dalbo suggests it                                    | [ ]    |
+| F5  | with code (P1), every subslice merged into it                                    | (by hand) | M, when its head lands, observed or inferred                                              | [ ]    |
+| F6  | with code, some subslices landed in `main` on their own, the rest merged into it | (by hand) | M, as F5                                                                                  | [ ]    |
 
 ## G. Whether a parent's state follows its subslices
 
 Answers: **A** dalbo sets it, **S** dalbo suggests the command, **H** by hand, dalbo says nothing,
 **I** inferred and shown beside the parent, never recorded (table R).
 
-| #   | When                                                                      | The parent's state would become                  | Now | Proposed                                                                              | Agree? |
-| --- | ------------------------------------------------------------------------- | ------------------------------------------------ | --- | ------------------------------------------------------------------------------------- | ------ |
-| G1  | its last `building` subslice is parked, and the rest are closed or parked | `backlog`                                        | H   | I: shown as all parts parked (R9); parking the parent itself is a decision, suggested | [ ]    |
-| G2  | a subslice moves to `building` while the parent is parked                 | `building`                                       | H   | I: shown as a part building (R9)                                                      | [ ]    |
-| G3  | its last open subslice closes                                             | merged or `dropped`, per table F                 | H   | I for merged (R4); S for `dropped`, a decision                                        | [ ]    |
-| G4  | a subslice lands in `main`                                                | (no state change; its branch should take `main`) | H   | I: the parent's branch shown behind `main` (R7)                                       | [ ]    |
+| #   | When                                                              | Now | Proposed                                                                              | Agree? |
+| --- | ----------------------------------------------------------------- | --- | ------------------------------------------------------------------------------------- | ------ |
+| G1  | its last `building` subslice is parked, the rest closed or parked | H   | I: shown as all parts parked (R9); parking the parent itself is a decision, suggested | [ ]    |
+| G2  | a subslice moves to `building` while the parent is parked         | H   | I: shown as a part building (R9)                                                      | [ ]    |
+| G3  | its last open subslice closes                                     | H   | I for merged (F); S for `dropped`, a decision                                         | [ ]    |
+| G4  | a part lands in `main` while the parent has code (P1)             | H   | I: the parent's branch shown behind `main` (R7), to merge `main` in (W2)              | [ ]    |
+
+## W. Rewriting history
+
+Hashes are what's recorded, so anything that rewrites commits changes what records point at.
+Answers: **Y** allowed, **N** refused (or not done), **F** allowed only with a flag.
+
+| #   | Doing this to a slice's branch                                                                         | Now       | Proposed                                                                                                   | Agree? |
+| --- | ------------------------------------------------------------------------------------------------------ | --------- | ---------------------------------------------------------------------------------------------------------- | ------ |
+| W1  | rebasing it                                                                                            | (by hand) | N, as bfg after its rebasing went wrong                                                                    | [ ]    |
+| W2  | merging `main` into it, to keep up                                                                     | (by hand) | Y, as bfg                                                                                                  | [ ]    |
+| W3  | a review carried to the new head after `main` is merged in, when the slice's own changes didn't change | (by hand) | Y, recorded as carried from the reviewed head (bfg's `carriedFrom`)                                        | [ ]    |
+| W4  | rewriting it after a hand-off (amend, force-push)                                                      | (by hand) | N: the pinned head stays as handed off; more work is new commits and a new hand-off                        | [ ]    |
+| W5  | cherry-picking a part into `main`                                                                      | (by hand) | N: parts land by merge, so their hashes stay in `main`'s history                                           | [ ]    |
+| W6  | squashing it                                                                                           | (by hand) | Y, only onto a new branch, `slice-NNN-squashed`, with the squash and the head it stands for recorded (R17) | [ ]    |
+| W7  | deleting it once merged                                                                                | (by hand) | N by routine, as bfg; its heads stay reachable through dalbo's refs either way                             | [ ]    |
 
 ## H. Nesting
 
 Answers: **Y** yes, **N** no (say how it differs).
 
-| #   | Question                                                                                    | Proposed                   | Agree? |
-| --- | ------------------------------------------------------------------------------------------- | -------------------------- | ------ |
-| H1  | Do the same rules hold at every level (a subslice's subslices to it, as its to its parent)? | Y                          | [ ]    |
-| H2  | Can a grandchild go to `main` on its own (`merged-to-main`), skipping both levels above it? | Y, through a candidate run | [ ]    |
+| #   | Question                                                                                    | Proposed                          | Agree? |
+| --- | ------------------------------------------------------------------------------------------- | --------------------------------- | ------ |
+| H1  | Do the same rules hold at every level (a subslice's subslices to it, as its to its parent)? | Y                                 | [ ]    |
+| H2  | Can a grandchild go to `main` on its own, skipping both levels above it?                    | Y, through a candidate run        | [ ]    |
+| H3  | Can a plan-only parent (P2) have a parent with code (P1), or the other way round?           | Y: each level takes its own shape | [ ]    |

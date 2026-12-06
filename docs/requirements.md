@@ -84,6 +84,12 @@ goes.
   one included) to show a slice merged into `main` or its parent, parts landed, a parent's branch
   behind `main`, and a parent's progress, and `slice set --state merged-…` is no longer needed.
   Which items are which: `docs/dalbo/subslice-scenarios.md`, table R.
+- **Records about code kept in git, as refs and notes.** devalbo, 2026-12-06: "since git is more
+  durable, i'm OK with leveraging it for these code tracking purposes". Handed-off heads pinned as
+  refs, reviews and check results as notes on commits, a merge's record as a note on the merge
+  commit, where a branch started as a note on its plan's first commit; pushed with the repo; dalbo's
+  store keeping the decisions and naming the hashes. Which, exactly: `docs/dalbo/subslice-scenarios.md`,
+  R12 to R19 (to be answered).
 - **Hand-off and review as facts about commits**, not slice states. devalbo, 2026-12-05: "state of
   branch or commit... a branch/commit can always be traced up to a slice". Goes with "reviews
   asked, findings and their resolution" below.
