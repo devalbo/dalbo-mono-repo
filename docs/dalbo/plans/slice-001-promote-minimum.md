@@ -538,6 +538,28 @@ Answered (devalbo, 2026-12-05):
   `slice-001-promote-minimum`), since the title is too long for them. Suggested: made from the title
   (lowercase words joined by hyphens, cut to a few words), with `--short` to say it instead.
 
+**Add and start, apart** (devalbo, 2026-12-05: "slice add isn't expected to change branches, so
+start should do the changes for the branch being started, but the user should not move unless a
+flag is set, maybe"). This replaces `start` adding the slice:
+
+- `slice add` writes to the store only, never to git, as it does now.
+- `dalbo slice start <slice> --plan-from <file> [--short <name>] [--switch]`, on a slice already
+  added:
+  1. Checks the plan (the template, its title filled in) and that the slice is `planned` with no
+     branch yet.
+  2. Git: makes `slice-<id>-<short>` from main with one commit adding the plan at
+     `docs/dalbo/plans/slice-<id>-<short>.md`, without touching the checkout.
+  3. Store, last: records the slice started, with its plan, branch and commit.
+  4. With `--switch`, and only then, switches to the branch. It's refused before anything is
+     written if the working tree has uncommitted changes.
+- Where it can stop, each visible and finished by running it again:
+  - Before git: a slice added, not started. That's a state of its own, not a broken one.
+  - After git, before the store: a branch whose slice isn't started yet. Run again, `start`
+    adopts it if it holds exactly this plan (by hash), and refuses with what it found otherwise.
+    `slices` lists a `slice-*` branch with no start behind it.
+  - After the store, before switching: started. `git switch` finishes it.
+- Open: whether the plan's title has to match the slice's name, or replaces it.
+
 ## Ideas, not decided
 
 - Export the store's state and keep it in git, so it lines up with the slice branches (devalbo,
