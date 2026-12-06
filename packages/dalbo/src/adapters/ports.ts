@@ -3,7 +3,7 @@ import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { RelayAddress } from "../facts/relay.ts";
 import type { DalboFacts } from "../facts/schema.ts";
-import type { Agent, Commit } from "../facts/sliceSchema.ts";
+import type { Agent, Blob, BranchName, Commit, PlanPath, SliceId } from "../facts/sliceSchema.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder } from "../facts/storeWhere.ts";
 
@@ -30,6 +30,10 @@ export type Tool = Inferred<typeof toolSchema>;
 export const toolArgSchema = defaultBranded("ToolArg", z.string()).schema();
 export type ToolArg = Inferred<typeof toolArgSchema>;
 
+/** What a program is given on stdin. */
+export const toolInputSchema = defaultBranded("ToolInput", z.string()).schema();
+export type ToolInput = Inferred<typeof toolInputSchema>;
+
 /** What a program printed, on stdout or stderr. */
 export const toolOutputSchema = defaultBranded("ToolOutput", z.string()).schema();
 export type ToolOutput = Inferred<typeof toolOutputSchema>;
@@ -41,20 +45,91 @@ export interface ProcessOutput {
 }
 
 export interface Processes {
-  /** Runs to completion and hands back what it printed. */
-  readonly run: (tool: Tool, args: readonly ToolArg[], cwd: FilePath) => Promise<ProcessOutput>;
+  /** Runs to completion, given `input` on stdin (none when null), and hands back what it printed. */
+  readonly run: (
+    tool: Tool,
+    args: readonly ToolArg[],
+    cwd: FilePath,
+    input?: ToolInput | null,
+  ) => Promise<ProcessOutput>;
 }
 
 export interface Files {
   readonly readText: (path: FilePath) => Promise<FileText>;
   readonly exists: (path: FilePath) => Promise<boolean>;
+  /** Writes `text` to `path`, making its folders; outside the repo only (dalbo's own folders). */
+  readonly writeText: (path: FilePath, text: FileText) => Promise<void>;
 }
 
-/** What dalbo asks of git: only reads, as dalbo never writes git state. */
-export interface Git {
+/** A file the first commit of a slice's branch added: its path in the repo, and its contents' hash. */
+export interface AddedFile {
+  readonly path: PlanPath;
+  readonly blob: Blob;
+}
+
+/**
+ * What a slice's branch began with, as `Code` finds it, against the branch it started on (`main`,
+ * or its parent's): not there; there, with nothing of its own yet; or its first commit, that
+ * commit's parent (where the branch started, R16) and the files it added. `onto-missing` when the
+ * branch it started on isn't there, so there's nothing to tell its first commit by.
+ */
+export type BranchStart =
+  | { readonly kind: "missing" }
+  | { readonly kind: "onto-missing" }
+  | { readonly kind: "empty" }
+  | {
+      readonly kind: "began";
+      readonly commit: Commit;
+      readonly parent: Commit;
+      readonly added: readonly AddedFile[];
+    };
+
+/** What `startSlice` is asked for: a slice's branch, with one commit adding its plan. */
+export interface SliceStartAsked {
+  readonly slice: SliceId;
+  readonly branch: BranchName;
+  /** The commit the branch starts on. */
+  readonly onto: Commit;
+  /** The plan's path on the branch, and its text, its id and short name filled in. */
+  readonly planPath: PlanPath;
+  readonly planText: FileText;
+  /**
+   * A folder of dalbo's own, outside the repo, where an implementer that needs the plan as a file
+   * keeps it (the by-hand one does, for its `cp`).
+   */
+  readonly staging: FilePath;
+}
+
+/**
+ * Where the code is kept, as dalbo asks of it (slice-002's plan, Design §2; devalbo, 2026-12-06:
+ * "there should be an interface at a higher level that maps to these commands, but the interface
+ * should be WAY more intent based, and git just happens to be the store where it resolves... dalbo
+ * should really only use the interface"). Each method says what's wanted; an adapter resolves it
+ * (git.ts, in git). Nothing outside an adapter knows it's git. `cwd` is where the command runs.
+ */
+export interface Code {
   /** The repo's first commit: the same in every clone and worktree, so it names the repo. */
-  readonly rootCommit: (cwd: FilePath) => Promise<Commit>;
-  readonly topLevel: (cwd: FilePath) => Promise<FilePath>;
+  readonly repoIdentity: (cwd: FilePath) => Promise<Commit>;
+  /** The repo's folder, its top level. */
+  readonly repoRoot: (cwd: FilePath) => Promise<FilePath>;
+  /** The commit new work on `onto` starts on: that branch's head; null when it isn't there. */
+  readonly whereWorkStarts: (cwd: FilePath, onto: BranchName) => Promise<Commit | null>;
+  /** What `branch` began with, against `onto`, the branch it started on. */
+  readonly sliceStart: (
+    cwd: FilePath,
+    branch: BranchName,
+    onto: BranchName,
+  ) => Promise<BranchStart>;
+  /** The hash `text` would have, committed; nothing is written. */
+  readonly hashOf: (cwd: FilePath, text: FileText) => Promise<Blob>;
+  /**
+   * A slice's branch, with one commit adding its plan. For now the maintainer makes it: the
+   * implementer prints the commands for them (devalbo, 2026-12-06: "actually, the Code interface
+   * should print the commands, then they'll be there for you to harvest and give to me").
+   */
+  readonly startSlice: (cwd: FilePath, asked: SliceStartAsked) => Promise<void>;
+  /** Whether the working tree has changes not committed. */
+  readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
 }
 
 /** Which store to open, and as whom: Evolu needs an author and a relay, SQLite may have an author. */
@@ -88,7 +163,8 @@ export interface Environment {
 export interface Context {
   readonly processes: Processes;
   readonly files: Files;
-  readonly git: Git;
+  /** Where the code is kept: git, through its adapter. */
+  readonly code: Code;
   readonly facts: Facts;
   /** The wall clock, in milliseconds since 1970: for the times dalbo writes. */
   readonly now: () => number;

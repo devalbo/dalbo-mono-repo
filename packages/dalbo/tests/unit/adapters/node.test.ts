@@ -9,7 +9,12 @@ import {
   nodeFiles,
   nodeProcesses,
 } from "../../../src/adapters/node.ts";
-import { toolArgSchema, toolSchema } from "../../../src/adapters/ports.ts";
+import {
+  fileTextSchema,
+  toolArgSchema,
+  toolInputSchema,
+  toolSchema,
+} from "../../../src/adapters/ports.ts";
 import { path } from "../../helpers/fakeContext.ts";
 
 const NODE = toolSchema.parse(process.execPath);
@@ -24,6 +29,12 @@ describe("nodeProcesses", () => {
       HERE,
     );
     expect(output).toEqual({ code: 3, stdout: "out", stderr: "err" });
+  });
+
+  it("gives a process its input on stdin", async () => {
+    const echo = args("-e", "process.stdin.pipe(process.stdout)");
+    const output = await nodeProcesses.run(NODE, echo, HERE, toolInputSchema.parse("fed in"));
+    expect(output).toEqual({ code: 0, stdout: "fed in", stderr: "" });
   });
 
   it("treats a process killed by a signal as exit 1", async () => {
@@ -51,6 +62,12 @@ describe("nodeFiles", () => {
     await writeFile(file, "one");
     expect(await nodeFiles.exists(file)).toBe(true);
     expect(await nodeFiles.readText(file)).toBe("one");
+  });
+
+  it("writes a file, making its folders", async () => {
+    const file = path(join(folder, "made", "here", "b.md"));
+    await nodeFiles.writeText(file, fileTextSchema.parse("two"));
+    expect(await nodeFiles.readText(file)).toBe("two");
   });
 });
 

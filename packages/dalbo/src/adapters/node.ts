@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
-import { access, readFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { factsOver } from "./facts.ts";
-import { gitOver } from "./git.ts";
+import { gitCodeByHand } from "./git.ts";
 import { storeFolderSchema } from "../facts/storeWhere.ts";
 import {
   type Context,
@@ -15,9 +16,11 @@ import {
 } from "./ports.ts";
 
 export const nodeProcesses: Processes = {
-  run: (tool, args, cwd) =>
+  run: (tool, args, cwd, input = null) =>
     new Promise<ProcessOutput>((resolve, reject) => {
-      const child = spawn(tool, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
+      // stdin is a pipe either way, closed at once when there's no input: an empty stdin.
+      const child = spawn(tool, args, { cwd, stdio: ["pipe", "pipe", "pipe"] });
+      child.stdin.end(input ?? "");
       const stdout: Buffer[] = [];
       const stderr: Buffer[] = [];
       child.stdout.on("data", (chunk: Buffer) => {
@@ -44,6 +47,10 @@ export const nodeFiles: Files = {
       () => true,
       () => false,
     ),
+  writeText: async (path, text) => {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, text, "utf8");
+  },
 };
 
 /** The variables dalbo reads. */
@@ -74,14 +81,17 @@ export const environmentFrom = (
   };
 };
 
+/** Where dalbo's own words go: the terminal. */
+const print: Context["print"] = (words) => {
+  process.stdout.write(`${words}\n`);
+};
+
 export const nodeContext = (vars: Readonly<Record<string, string | undefined>>): Context => ({
   processes: nodeProcesses,
   files: nodeFiles,
-  git: gitOver(nodeProcesses),
+  code: gitCodeByHand(nodeProcesses, nodeFiles, print),
   facts: factsOver(process),
   now: () => Date.now(),
   env: environmentFrom(vars),
-  print: (words) => {
-    process.stdout.write(`${words}\n`);
-  },
+  print,
 });

@@ -1,14 +1,19 @@
+import { createHash } from "node:crypto";
 import type { ShownWords } from "dalbo-brands";
 import {
+  type BranchStart,
+  type Code,
   type Context,
   type FilePath,
   filePathSchema,
   type Files,
+  type FileText,
   type ProcessOutput,
   fileTextSchema,
+  type SliceStartAsked,
   type StoreChoice,
 } from "../../src/adapters/ports.ts";
-import { type Commit, commitSchema } from "../../src/facts/sliceSchema.ts";
+import { type Blob, blobSchema, type Commit, commitSchema } from "../../src/facts/sliceSchema.ts";
 import { type DalboFacts, FACTS, type FactId } from "../../src/facts/schema.ts";
 import { relayAddressSchema } from "../../src/facts/relay.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
@@ -29,7 +34,27 @@ export interface FakeOptions {
   readonly clock?: readonly number[];
   /** A kind of store whose writes fail, as a full disk would make them. */
   readonly failing?: StoreChoice["kind"];
+  /** Where the code is kept, as the fake `Code` answers it. */
+  readonly code?: FakeCode;
 }
+
+/** The state the fake `Code` answers from. */
+export interface FakeCode {
+  /** Each branch there, by name, to its head. */
+  readonly branches?: Readonly<Record<string, Commit>>;
+  /** What each branch began with; a branch there with none given has nothing of its own yet. */
+  readonly starts?: Readonly<Record<string, BranchStart>>;
+  /** Whether the working tree has changes; none unless said. */
+  readonly uncommitted?: boolean;
+}
+
+/** The hash git gives text as a blob (SHA-1): `blob <length>\0<text>`, hashed. */
+export const gitBlobOf = (text: FileText): Blob =>
+  blobSchema.parse(
+    createHash("sha1")
+      .update(`blob ${String(Buffer.byteLength(text))}\0${text}`)
+      .digest("hex"),
+  );
 
 /** A store opened through the fake: where, and as which choice. */
 export interface Opened {
@@ -44,10 +69,14 @@ export interface Fake {
   readonly opened: Opened[];
   /** Each kind of store's rows, kept apart, as the real stores are. */
   readonly rows: { readonly [K in StoreChoice["kind"]]: Map<FactId, Row<DalboFacts>> };
+  /** Each slice's branch `Code` was asked to make, in order. */
+  readonly startsAsked: SliceStartAsked[];
+  /** The files, by path, as text: those given, and those written. */
+  readonly files: Map<string, string>;
 }
 
 /** A filesystem held in a map of path → text; a folder exists when it holds a file. */
-const filesOver = (files: ReadonlyMap<string, string>): Files => ({
+const filesOver = (files: Map<string, string>): Files => ({
   readText: (at) => {
     const text = files.get(at);
     return text === undefined
@@ -56,7 +85,38 @@ const filesOver = (files: ReadonlyMap<string, string>): Files => ({
   },
   exists: (at) =>
     Promise.resolve(files.has(at) || [...files.keys()].some((file) => file.startsWith(`${at}/`))),
+  writeText: (at, text) => {
+    files.set(at, text);
+    return Promise.resolve();
+  },
 });
+
+/** `Code` answering from fixed state: the repo at /repo, its branches and how they began. */
+const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code => {
+  const branches = new Map(Object.entries(state.branches ?? {}));
+  const starts = new Map(Object.entries(state.starts ?? {}));
+  return {
+    repoIdentity: () => Promise.resolve(ROOT_COMMIT),
+    repoRoot: () => Promise.resolve(path("/repo")),
+    whereWorkStarts: (_cwd, onto) => Promise.resolve(branches.get(onto) ?? null),
+    sliceStart: (_cwd, branch, onto) => {
+      const given = starts.get(branch);
+      if (given !== undefined) {
+        return Promise.resolve(given);
+      }
+      if (!branches.has(branch)) {
+        return Promise.resolve({ kind: "missing" });
+      }
+      return Promise.resolve(branches.has(onto) ? { kind: "empty" } : { kind: "onto-missing" });
+    },
+    hashOf: (_cwd, text) => Promise.resolve(gitBlobOf(text)),
+    startSlice: (_cwd, asked) => {
+      startsAsked.push(asked);
+      return Promise.resolve();
+    },
+    hasUncommitted: () => Promise.resolve(state.uncommitted ?? false),
+  };
+};
 
 const folderOrNull = (raw: string | undefined): StoreFolder | null =>
   raw === undefined ? null : storeFolderSchema.parse(raw);
@@ -71,15 +131,13 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     evolu: new Map<FactId, Row<DalboFacts>>(),
   };
   const clock = [...(options.clock ?? [0])];
+  const startsAsked: SliceStartAsked[] = [];
   const ctx: Context = {
     processes: {
       run: (): Promise<ProcessOutput> => Promise.reject(new Error("the fake runs no processes")),
     },
     files: filesOver(files),
-    git: {
-      rootCommit: () => Promise.resolve(ROOT_COMMIT),
-      topLevel: () => Promise.resolve(path("/repo")),
-    },
+    code: codeOver(options.code ?? {}, startsAsked),
     facts: {
       open: (folder, choice) => {
         opened.push({ folder, choice });
@@ -105,7 +163,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
       printed.push(words);
     },
   };
-  return { ctx, printed, opened, rows };
+  return { ctx, printed, opened, rows, startsAsked, files };
 };
 
 /** A pnpm workspace at /repo, with a root package.json named `name` (none when null). */

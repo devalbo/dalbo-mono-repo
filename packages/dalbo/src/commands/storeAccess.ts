@@ -55,7 +55,7 @@ export const readChoice = (args: ReadArgs): CommandResult<StoreChoice> => {
 
 /** The repo's id: the start of its first commit, which names its store's folder. */
 const repoIdOf = async (ctx: Context, root: FilePath): Promise<RepoId> =>
-  repoIdSchema.parse((await ctx.git.rootCommit(root)).slice(0, 12));
+  repoIdSchema.parse((await ctx.code.repoIdentity(root)).slice(0, 12));
 
 /**
  * Where this repo's stores live: per machine, outside the repo, shared by every worktree, under
