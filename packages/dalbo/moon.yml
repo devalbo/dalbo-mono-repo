@@ -1,2 +1,6 @@
 tags: ["tool"]
 layer: "tool"
+tasks:
+  coverage:
+    # The lifecycle doc's state diagram is held to SLICE_MOVES by a test, so a change to it reruns them.
+    inputs: ["/docs/dalbo/slice-lifecycle.md"]
