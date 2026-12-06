@@ -600,8 +600,16 @@ commit) and the store's (the landing fact).
 - **Changes from the plan:** the amendments (Design §2 three times, step 9, slice-002's design),
   each agreed with devalbo and kept where it was made, and "What went differently from the plan,
   and why", above.
-- **Merge:** next, devalbo's: `main` fast-forwarded to this branch's head, so `main`'s commit after
-  it is this closeout's.
+- **Squashed for landing** (devalbo, 2026-12-06: "can we squash all those scenario doc update commits into a single doc approval commit?"). Squashing an existing branch is avoided (R17, W6), so it's
+  onto a new branch, `slice-001-promote-minimum-squashed`, from `303aed6`, the commit before the
+  scenarios began, with the original kept as it is. The 17 commits from `e7b25e0` to `7c938a9`
+  become two, each passing `pnpm check`: step 11d's code with the lifecycle doc its test reads
+  (`packages/` and `docs/dalbo/slice-lifecycle.md` as at `7c938a9`), then the scenarios approved
+  (the rest of `docs/` as at `7c938a9`). Then this closeout. The squashed branch's last tree is
+  the original's, to the byte. Every hash this plan names (the verification record, the list above)
+  is the original branch's, which is kept so they stay reachable.
+- **Merge:** next, devalbo's: `main` fast-forwarded to the squashed branch's head, so `main`'s
+  commit after it is this closeout's.
 - **dalbo:** next, devalbo's, after the merge: `slice set slice-001 --state landed-on-main`. Its fact
   id is the store's record, not this plan's.
 - **History:** every fact about slice-001, read only, oldest first.
@@ -1223,5 +1231,7 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
 - **2026-12-06:** devalbo ran the validation, in its own store (asked whether to restart the real
   store instead: no, the separate store is a restart that leaves the real one alone). Every line
   matched. The closeout written (As it ended).
-- **Next:** devalbo merges the branch into `main` (a fast-forward), then sets slice-001
-  `landed-on-main`.
+- **2026-12-06:** devalbo: "can we squash all those scenario doc update commits into a single doc approval commit?". It's done onto `slice-001-promote-minimum-squashed`, the original kept
+  (R17), rehearsed first in a copy of the repo.
+- **Next:** devalbo makes the squashed branch, merges it into `main` (a fast-forward), then sets
+  slice-001 `landed-on-main`.
