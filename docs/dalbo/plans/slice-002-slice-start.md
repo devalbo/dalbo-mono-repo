@@ -338,6 +338,11 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   devalbo: "yes", so it's an amendment (Interview 3).
 - **2026-12-06:** devalbo: "we really just need a decision record that's quick to review and hard to forget to use or mess up"; then "in theory, during the work, the decision record could be held by dalbo, then merged into final plan doc as slice wraps up"; then, asked whether to build it before approval or as a slice of its own: "yes, build as 2d (a)". Amended: a fourth part,
   decisions, built after 002a and before approval (Interview 1).
+- **2026-12-06:** The other three parts added, in build order, ids read back from `slices`:
+  **slice-002b** decisions, recorded and reviewed (`DWEfey1e`); **slice-002c** plan approval
+  (`O3jUX3et`); **slice-002d** roles (`ruqq8KpY`). So this plan's "002b" (approval) and "002c"
+  (roles), from before the decisions amendment, are slice-002c and slice-002d. None has a plan,
+  owner or state yet: their plans are generated from `TEMPLATE.md` once slice-002a has landed here.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
