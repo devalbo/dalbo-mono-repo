@@ -108,7 +108,7 @@ export const canMove = (from: SliceState | null, to: SliceState): boolean => {
   return moves.includes(to);
 };
 
-/** A slice: its name, its parent (for a sub-slice) and its plan. Defined again to change them. */
+/** A slice: its name, its parent (for a sub-slice) and its plan, written once when it's added. */
 const slice = z.strictObject({
   repo: repoSchema,
   slice: sliceIdSchema,
