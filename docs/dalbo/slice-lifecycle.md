@@ -189,16 +189,20 @@ A subslice is part of a slice, done apart, often by another clanker at the same 
 2026-12-05: "if stuff is parallelizable, i can spin up other clankers and we can do subslices").
 `slice add --parent <slice>` gives it the parent's next child id: a letter under a number
 (`slice-003a`), a number under a letter (`slice-003a1`). What dalbo holds today is only that: the
-id, the parent, and each slice's own state. **The rest of this section is proposed, not decided or
-built:** how subslice branches and states go together, drawn on examples so they can be decided.
+id, the parent, and each slice's own state. **The rest of this section is decided but not built**,
+except where it says it's still open.
 
-The proposal:
-
-- A subslice's branch comes from its parent's branch, and merges back into it, not into `main`.
-- A subslice is `merged` when its branch is merged into the parent's. Its work then rides with the
-  parent: if the parent merges into `main`, so does the subslice's work; if the parent is dropped,
-  the subslice's work goes with it, though its state stays `merged`.
-- A parent can't be `merged` while a subslice is open (neither `merged` nor `dropped`).
+- **A subslice's branch comes from its parent's branch, and merges back into it**, generally
+  (devalbo, 2026-12-05: "from parents branch, generally, assuming the plan is to merge the parent
+  wholesale into main"). A subslice whose work should go to `main` on its own is the exception, and
+  its plan says so.
+- **A subslice is `merged` when its branch is merged into the parent's.** Its work then rides with
+  the parent: if the parent merges into `main`, so does the subslice's work; if the parent is
+  dropped, the subslice's work goes with it, though its state stays `merged`.
+- **A parent can be `merged` with a subslice still open, but it's bad form** (devalbo, 2026-12-05:
+  "no, but it is probably bad form (maybe require an "are you sure" flag?)"). Proposed: `slice set
+  --state merged` on a parent with an open subslice (neither `merged` nor `dropped`) is refused
+  unless it's given a flag that says so, naming the open subslices.
 
 ### Example 1: two subslices in parallel
 
@@ -298,12 +302,17 @@ parent slice" means.
 
 ### Open questions
 
-1. Does a subslice's branch come from its parent's branch, and merge into it, as proposed? Or from
-   `main`?
-2. Is a parent refused `merged` while a subslice is open?
-3. When a parent is dropped, does a merged subslice show that (in `slices`, or as its own state)?
-4. Are `handed-off` and `in-review` the slice's states, or its branch's? (They came from the
-   archive, where they followed bfg's flow.)
+Answered by devalbo, 2026-12-05:
+
+1. **From the parent's branch, generally**, as above.
+2. **Not refused, but bad form:** an "are you sure" flag, as above.
+3. Not clear as asked; asked again: when a parent is dropped after a subslice merged into it (example
+   4), the subslice's state still says `merged`, though its work will never reach `main`. Should
+   `slices` say so beside it, or is `merged` enough, read with its parent's `dropped`?
+4. **`handed-off` and `in-review` are a branch's or a commit's, not a slice's** (devalbo,
+   2026-12-05: "state of branch or commit... a branch/commit can always be traced up to a slice, but
+   a slice might be in progress, which means that those states wouldn't pertain"). They don't
+   belong in `SLICE_STATES`; how they leave it is still to be decided.
 
 ## By hand today, and what dalbo will do
 
