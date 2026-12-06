@@ -509,6 +509,28 @@ What that slice would build:
 - With store reset and replay in mind: the approval holds the blob hash, so a replay can check it
   against git.
 
+**A plan from anywhere** (devalbo, 2026-12-05: "in theory, a plan doc could come from anywhere,
+we should be able to feed it to slice & plan type of command, and get rolling and have
+branch/doc/history ready to go"). So the slice's first command can take a plan written beforehand
+(by a person, another clanker, another repo or tool) and do the rest in one go:
+
+- `dalbo slice start --plan-from <file> [--parent <slice>] [--short <name>]`: adds the slice with
+  the next id (its name from the plan's title), makes `slice-<id>-<short>` from main, puts the plan
+  at `docs/dalbo/plans/slice-<id>-<short>.md`, links it, and makes the branch's first commit, so
+  the branch, the plan and its history are ready. The slice is left `planned`, for `slice approve`.
+- Without `--plan-from`, the same with a stub plan, as above.
+- The fact keeps where the plan came from and its hash as given, so the history goes back past the
+  branch.
+
+Open, for that slice's interview:
+
+- What a plan must hold to be taken: only a title, or the plan template's sections (filled in or
+  refused when missing)?
+- Where it can come from: a file only, or stdin and URLs too?
+- dalbo making the branch and the first commit is dalbo writing git, which today it never does:
+  only for `slice start`, or as a rule that holds for the other commands too?
+- `--short`: given, or made from the title?
+
 ## Ideas, not decided
 
 - Export the store's state and keep it in git, so it lines up with the slice branches (devalbo,
