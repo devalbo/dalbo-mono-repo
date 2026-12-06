@@ -1,0 +1,174 @@
+import { spawn } from "node:child_process";
+import { mkdtemp, readdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  type FilePath,
+  filePathSchema,
+  toolArgSchema,
+  type ToolOutput,
+  toolOutputSchema,
+} from "../../src/adapters/ports.ts";
+import {
+  type RelayAddress,
+  relayAddressSchema,
+  relayFolderSchema,
+  type RunningRelay,
+  startRelay,
+} from "../../src/facts/relay.ts";
+
+/**
+ * The real binary, `node bin/dalbo.ts`, as a child process: what the unit tests' fakes can't show,
+ * how it exits, what reaches stdout and stderr, and what lands in the stores. Each run is in a
+ * workspace of its own, with `TEST_DALBO_STORE_DIR` naming its store folder, so dalbo never asks
+ * git for anything. The test serves a relay, so Evolu syncs rather than waiting for one.
+ */
+
+const BIN = join(import.meta.dirname, "..", "..", "bin", "dalbo.ts");
+
+/** Each test spawns dalbo (Node and its imports) several times, each opening both stores. */
+const SPAWNS_MS = 60_000;
+
+interface Ran {
+  readonly code: number | null;
+  readonly stdout: ToolOutput;
+  readonly stderr: ToolOutput;
+}
+
+/** A workspace in a fresh folder: pnpm-workspace.yaml and a root package.json naming the repo. */
+const freshWorkspace = async (): Promise<FilePath> => {
+  const folder = filePathSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-bin-")));
+  await writeFile(join(folder, "pnpm-workspace.yaml"), "packages: []\n");
+  await writeFile(join(folder, "package.json"), JSON.stringify({ name: "dalbo-mono-repo" }));
+  return folder;
+};
+
+/** Runs dalbo with `args` in `workspace`, its store in the workspace's `store`. */
+const dalbo = async (workspace: FilePath, raw: readonly string[]): Promise<Ran> => {
+  const args = raw.map((arg) => toolArgSchema.parse(arg));
+  const child = spawn(process.execPath, [BIN, ...args], {
+    cwd: workspace,
+    env: { ...process.env, NO_COLOR: "1", TEST_DALBO_STORE_DIR: join(workspace, "store") },
+  });
+  let stdout = "";
+  let stderr = "";
+  child.stdout.on("data", (chunk: Buffer) => {
+    stdout += chunk.toString();
+  });
+  child.stderr.on("data", (chunk: Buffer) => {
+    stderr += chunk.toString();
+  });
+  const code = await new Promise<number | null>((resolve) => {
+    child.on("close", resolve);
+  });
+  return { code, stdout: toolOutputSchema.parse(stdout), stderr: toolOutputSchema.parse(stderr) };
+};
+
+const relay: { running?: RunningRelay } = {};
+beforeAll(async () => {
+  relay.running = await startRelay(
+    relayFolderSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-bin-relay-"))),
+    0,
+  );
+});
+afterAll(async () => {
+  await relay.running?.stop();
+});
+
+/** The test's relay, for every command that opens Evolu. */
+/** Nothing listens on port 9 (discard): the address before the relay has started. */
+const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
+const viaRelay = (): readonly [string, RelayAddress] => [
+  "--relay",
+  relay.running?.address ?? NO_RELAY,
+];
+
+const ADD = [
+  "slice",
+  "add",
+  "--name",
+  "promote the minimum from the archive",
+  "--plan",
+  "docs/dalbo/plans/slice-001-promote-minimum.md",
+  "--author",
+  "devalbo",
+];
+
+const SLICES = [
+  "slice-001  building  clanker-d-albo-1  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md",
+  "slice-002  -  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md",
+  "",
+].join("\n");
+
+describe("bin/dalbo.ts", { timeout: SPAWNS_MS }, () => {
+  it("prints its usage for help and exits 0; exits 2 for a command it doesn't know", async () => {
+    const workspace = await freshWorkspace();
+    const help = await dalbo(workspace, ["help"]);
+    expect(help).toMatchObject({ code: 0, stderr: "" });
+    expect(help.stdout).toMatch(/^usage:\n {2}dalbo slice add/u);
+    const unknown = await dalbo(workspace, ["agents"]);
+    expect(unknown).toMatchObject({ code: 2, stderr: "" });
+    expect(unknown.stdout).toMatch(/^usage:/u);
+  });
+});
+
+describe("bin/dalbo.ts: validation's commands", { timeout: SPAWNS_MS }, () => {
+  it("runs validation's commands, writing both stores and reading each", async () => {
+    const workspace = await freshWorkspace();
+    expect(await dalbo(workspace, ["slices"])).toEqual({
+      code: 0,
+      stdout: "dalbo: no slices\n",
+      stderr: "",
+    });
+    const added = await dalbo(workspace, [...ADD, ...viaRelay()]);
+    expect(added).toMatchObject({ code: 0, stderr: "" });
+    expect(added.stdout).toMatch(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu\n$/u);
+    expect((await dalbo(workspace, [...ADD, ...viaRelay()])).stdout).toMatch(/^dalbo: slice-002 /u);
+    const assign = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
+    expect((await dalbo(workspace, [...assign, ...viaRelay()])).code).toBe(0);
+    const set = ["slice", "set", "slice-001", "--state", "building", "--author", "devalbo"];
+    expect((await dalbo(workspace, [...set, ...viaRelay()])).code).toBe(0);
+    expect(await dalbo(workspace, ["slices"])).toEqual({ code: 0, stdout: SLICES, stderr: "" });
+    const fromEvolu = ["slices", "--store", "evolu", "--author", "devalbo", ...viaRelay()];
+    expect(await dalbo(workspace, fromEvolu)).toEqual({ code: 0, stdout: SLICES, stderr: "" });
+    expect((await readdir(join(workspace, "store"))).toSorted()).toEqual([
+      "dalbo-db-evolu",
+      "dalbo-db.sqlite",
+    ]);
+  });
+});
+
+describe("bin/dalbo.ts: refusals", { timeout: SPAWNS_MS }, () => {
+  it("refuses what validation expects it to, on stdout, with exit code 2", async () => {
+    const workspace = await freshWorkspace();
+    await dalbo(workspace, [...ADD, ...viaRelay()]);
+    await dalbo(workspace, [
+      "slice",
+      "set",
+      "slice-001",
+      "--state",
+      "building",
+      "--author",
+      "devalbo",
+      ...viaRelay(),
+    ]);
+    expect(await dalbo(workspace, ["slice", "set", "slice-001", "--state", "building"])).toEqual({
+      code: 2,
+      stdout: "dalbo: AUTHOR_REQUIRED: name yourself with --author: every write says who\n",
+      stderr: "",
+    });
+    const missing = ["slice", "set", "slice-999", "--state", "building", "--author", "devalbo"];
+    expect(await dalbo(workspace, [...missing, ...viaRelay()])).toEqual({
+      code: 2,
+      stdout: "dalbo: SLICE_NOT_FOUND: no slice slice-999: add it before setting it\n",
+      stderr: "",
+    });
+    const done = ["slice", "set", "slice-001", "--state", "completed", "--author", "devalbo"];
+    expect(await dalbo(workspace, [...done, ...viaRelay()])).toEqual({
+      code: 2,
+      stdout: "dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to completed\n",
+      stderr: "",
+    });
+  });
+});

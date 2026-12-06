@@ -18,4 +18,4 @@ tasks:
   coverage:
     command: "vitest"
     args: ["run", "--coverage"]
-    inputs: ["@group(sources)", "@group(tests)", "package.json", "vitest.config.ts"]
+    inputs: ["@group(sources)", "@group(tests)", "bin/**/*", "package.json", "vitest.config.ts"]

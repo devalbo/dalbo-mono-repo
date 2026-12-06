@@ -333,6 +333,37 @@ After validating, slice-001 is added to the new store for real, with its full na
 and assigned and set `building` again. Its history in the archive's `facts.sqlite` goes into the
 closeout.
 
+## Timings (devalbo, 2026-12-05: "logging performance of different DB backing engines would be useful... keep an eye on timings as you can")
+
+Measured on this machine (Node 26.14.0), each figure the spread of three runs. Kept as the work
+goes, so the stores can be compared when deciding which to read (Design §3).
+
+**Inside one process** (a script opening each store in a fresh folder, writing one fact, listing,
+closing):
+
+| Store               | Open                           | Write one fact     | List | Close        |
+| ------------------- | ------------------------------ | ------------------ | ---- | ------------ |
+| SQLite              | 18 ms (with migrations)        | 25 ms              | 2 ms | 1 ms         |
+| Evolu, no relay     | 321 ms (with its sync attempt) | 35 ms              | 7 ms | 0 ms         |
+| Evolu, with a relay | 98 ms (with sync)              | 121 ms (with sync) | 6 ms | 39 ms (sync) |
+
+Importing the stores' code takes about 790 ms, most of a command's start.
+
+**The real binary**, `node bin/dalbo.ts`, start to exit:
+
+| Command                          | Before (step 6) | After the exit fix (step 7) |
+| -------------------------------- | --------------- | --------------------------- |
+| `help` (Node and imports only)   | 1.54–1.70 s     | 0.49–0.88 s                 |
+| `slices` (SQLite)                | 1.31–1.88 s     | 0.66–0.83 s                 |
+| `slices --store evolu`, no relay | 4.52–4.83 s     | 0.73–0.97 s                 |
+| `slices --store evolu`, a relay  | 4.44–4.92 s     | 0.74–1.01 s                 |
+| `slice add` (both), no relay     | 4.70–4.84 s     | 0.60–0.86 s                 |
+| `slice add` (both), a relay      | 4.49–4.93 s     | 0.86–1.05 s                 |
+
+The 3–4 s before was the process waiting after dalbo had finished: Evolu leaves handles open once
+its store is closed. `bin/dalbo.ts` now exits once stdout has flushed. dalbo's tests with coverage
+went from about 55 s to 7.9 s, the integration test being most of it.
+
 ## Verification record
 
 How each step was verified, filled in as each one lands, so the claim that it works can be
@@ -349,7 +380,8 @@ step: its commit, what was run, and what came back. The closeout's validation fi
 | 2d   | `2560675` | In the working copy, after splitting `repoRoot.ts` out of `commands/workspace.ts`: all its tests on Node 26.14.0, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over the new files; git's adapter tested on fake processes (no real git)                                                                                                                                | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 89 tests, coverage 100% (19 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: brand definitions; the process's variables (`environmentFrom`) and git's own literal arguments, parsed as they arrive; the tests' raw text, parsed into brands at once            |
 | 3, 4 | `123ee47` | In the working copy, after splitting `storeAccess.ts` out of `commands/facts.ts` and `signing.ts` out of `commands/coord.ts`: all its tests on Node 26.14.0, oxlint and oxfmt over its commands, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over the new files; a store whose writes fail, each kind in turn                                                         | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 107 tests, coverage 100% (21 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: no hits                                                                                                                                                                          |
 | 5    | `6697b8e` | In the working copy, after splitting `sliceAdd.ts` out of `commands/sliceWrites.ts`, `sliceSet.ts` out of `commands/slices.ts` and `factRows.ts` out of `commands/coord.ts`: all its tests on Node 26.14.0, oxlint over its commands, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over the new files; every pair of states through `slice set`, held to `SLICE_MOVES` | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 128 tests, coverage 100% (25 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: the tests' raw text, parsed into brands at once                                                                                                                                  |
-| 6    | (next)    | `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over `src/cli`, `bin` and their tests; validation's commands run through `runCli` on the fake, with the outputs Validation §2 expects; the real binary through `pnpm dalbo` on a scratch `DALBO_STORE_DIR` (`slices`, `slice add`, `slices --store evolu`, `help`, an unknown command)                                                                               | 136 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed. The real binary: `dalbo: no slices`; `dalbo: slice-001 added MWbphyIa to sqlite and evolu`; read back from Evolu; `help` exit 0; unknown exit 2; the store folder held `dalbo-db.sqlite` and `dalbo-db-evolu/`. Unbranded search: the tests' raw words, parsed at once                 |
+| 6    | `e989837` | `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over `src/cli`, `bin` and their tests; validation's commands run through `runCli` on the fake, with the outputs Validation §2 expects; the real binary through `pnpm dalbo` on a scratch `DALBO_STORE_DIR` (`slices`, `slice add`, `slices --store evolu`, `help`, an unknown command)                                                                               | 136 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed. The real binary: `dalbo: no slices`; `dalbo: slice-001 added MWbphyIa to sqlite and evolu`; read back from Evolu; `help` exit 0; unknown exit 2; the store folder held `dalbo-db.sqlite` and `dalbo-db-evolu/`. Unbranded search: the tests' raw words, parsed at once                 |
+| 7    | (next)    | `tests/integration/bin.test.ts`: the real binary in a fresh workspace with `TEST_DALBO_STORE_DIR` and a relay the test serves, running validation's commands; `pnpm check`, and `moon run dalbo:coverage --force` timed; the timings above                                                                                                                                                                                                                         | 139 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed; coverage forced: 7.9 s. Every validation output as expected, on stdout, nothing on stderr; the store folder holds `dalbo-db.sqlite` and `dalbo-db-evolu`                                                                                                                               |
 
 ## Closeout (filled in when the slice ends, merged or not)
 
@@ -696,4 +728,16 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   - Brands: `CliWord`, `Usage`; what's printed is `ShownWords` all the way.
   - devalbo, 2026-12-05: clankers commit on their slice branch (Requirements found along the
     way). This step and the ones after are committed by me.
-- **Next:** 7: the integration test, the real binary run with `TEST_DALBO_STORE_DIR`.
+- **2026-12-05, 7:** the integration test, `tests/integration/bin.test.ts`: the real binary, in a
+  fresh workspace each test, with `TEST_DALBO_STORE_DIR` (no git) and a relay the test serves. It
+  runs validation's commands and checks every output, exit code and stderr, that `slices` reads
+  the same from SQLite and from Evolu, and what the store folder holds.
+  - Found by timing it: every command that opened Evolu took 3–4 s more than its work, the
+    process held open by Evolu's handles after the store closed. `bin/dalbo.ts` now exits once
+    stdout has flushed: commands take 0.6–1.0 s (Timings).
+  - Found as well: moon's coverage task didn't list `bin/` among its inputs, so a change to the
+    binary reused a cached result. It does now (`.moon/tasks/checks.yml`).
+  - devalbo, 2026-12-05: subslices can run in parallel, each with a clanker of its own ("if stuff
+    is parallelizable, i can spin up other clankers and we can do subslices"). Steps 9 (docs) and
+    10 (the lifecycle doc) don't depend on each other, nor on 8.
+- **Next:** 8, the unbranded search; 9 and 10, which can go to subslices; then 11.
