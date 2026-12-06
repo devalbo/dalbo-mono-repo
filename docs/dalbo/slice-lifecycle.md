@@ -360,6 +360,8 @@ slices while this is possible/happening"). What that takes, as far as it's seen 
 
 - **Each part goes to `main` through a candidate run**, the same gated check as any merge to
   `main`, so a part landing early is held to what the whole would be.
+- **Parts can go together.** Branches can be reviewed and merged one at a time, or as a bundle in
+  one candidate run, or stacked on each other (devalbo, 2026-12-06: "branches can be reviewed and merges in bundles/stacked... doesn't have to be one by one").
 - **The parent's branch takes `main` after each part lands**, so the parts still open build on what
   landed, not on what was there before.
 - **The parent's state says what's going on with the rest:** `building` while parts are being

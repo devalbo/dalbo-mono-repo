@@ -1043,4 +1043,8 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   to merge something optimistically if you're being disciplined and honest". Recorded in the
   lifecycle's subslice rules, conduct §13 and the scenarios' words; R9 now shows a landed parent's
   open follow-ups beside its state.
+- **2026-12-06:** K2 (each branch handed off, reviewed and merged on its own) was proposed Y.
+  devalbo: "branches can be reviewed and merges in bundles/stacked... doesn't have to be one by
+  one". K2 now says one at a time or together, bundled into one candidate run or stacked, and the
+  lifecycle's parts-to-`main` rules say so.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.
