@@ -11,7 +11,8 @@ import {
   type SqliteFile,
   sqliteFileSchema,
 } from "../../../src/facts/sqliteStore.ts";
-import { factTypeNameSchema, type SqlName, tableNameOf } from "../../../src/facts/sqliteTables.ts";
+import { factTypeNameSchema } from "../../../src/facts/schema.ts";
+import { type SqlName, tableNameOf } from "../../../src/facts/sqliteTables.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
 

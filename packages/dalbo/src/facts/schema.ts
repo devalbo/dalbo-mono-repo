@@ -12,8 +12,19 @@ import { type Agent, agentSchema, SLICE_SCHEMAS } from "./sliceSchema.ts";
 export const FACTS = { ...SLICE_SCHEMAS } as const;
 export type DalboFacts = typeof FACTS;
 
+/**
+ * What a fact's field holds, so far: text, or null. Both stores keep only that (sqliteTables.ts
+ * refuses any other kind when it makes a table), so the type says it too, and Evolu, which wants a
+ * column's values to be ones SQLite keeps, takes a fact's fields as its columns. A slice that adds a
+ * kind (a number, say) widens this, and the stores' tables with it.
+ */
+export type FieldValue = string | null;
+
+/** A fact type's fields, by name, each a zod schema of a field's value. */
+export type FactShape = { readonly [field: string]: z.ZodType<FieldValue> };
+
 /** One fact type's schema: a strict object of its fields. */
-export type FactSchema = z.ZodObject;
+export type FactSchema = z.ZodObject<FactShape, z.core.$ZodObjectConfig>;
 
 /**
  * A set of fact types, by name: what a store is opened with. Written against the set's own keys
@@ -28,6 +39,20 @@ export type FactType<S extends FactSchemas<S>> = Extract<keyof S, string>;
 export type FactOf<S extends FactSchemas<S>, T extends FactType<S> = FactType<S>> = {
   readonly [K in T]: z.output<S[K]> & { readonly type: K };
 }[T];
+
+/** A fact type's name, as a set of fact types keys it (`slice`, `sliceUpdate`). */
+export const factTypeNameSchema = defaultBranded(
+  "FactTypeName",
+  z.string().regex(/^[a-z][A-Za-z0-9]*$/u, "a fact type's name is camel case"),
+).schema();
+export type FactTypeName = Inferred<typeof factTypeNameSchema>;
+
+/** A fact's field's name, as its schema keys it (`repo`, `slice`, `note`). */
+export const fieldNameSchema = defaultBranded(
+  "FieldName",
+  z.string().regex(/^[a-z][A-Za-z0-9]*$/u, "a field's name is camel case"),
+).schema();
+export type FieldName = Inferred<typeof fieldNameSchema>;
 
 /** A fact's id: a hash of its type and fields, in Evolu's id format, the same in every store. */
 export const factIdSchema = defaultBranded(

@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@evolu/common": "8.30.0",
+    "@evolu/nodejs": "4.6.1",
     "dalbo-brands": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
     "zod": "4.6.7"

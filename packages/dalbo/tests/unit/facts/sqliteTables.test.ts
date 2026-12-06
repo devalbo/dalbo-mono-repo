@@ -1,14 +1,10 @@
+import { factTypeNameSchema } from "../../../src/facts/schema.ts";
 import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { FACTS } from "../../../src/facts/schema.ts";
-import {
-  factTypeNameSchema,
-  SQLITE_TABLES,
-  sqliteTableOf,
-  tableNameOf,
-} from "../../../src/facts/sqliteTables.ts";
+import { SQLITE_TABLES, sqliteTableOf, tableNameOf } from "../../../src/facts/sqliteTables.ts";
 
 const TYPES = ["slice", "sliceUpdate"] as const;
 
@@ -32,10 +28,9 @@ describe("the SQLite tables, made from the fact schemas", () => {
     ]).toEqual(["slice", "slice_update"]);
   });
 
-  it("refuses a kind of field it doesn't map yet", () => {
+  it("refuses a kind of field the stores don't keep yet", () => {
     const counted = z.strictObject({ count: z.number() });
-    expect(() => getTableConfig(sqliteTableOf(factTypeNameSchema.parse("tally"), counted))).toThrow(
-      "dalbo: tally.count is a number, and the SQLite store maps only text and enums so far",
-    );
+    // @ts-expect-error: a field holds only text so far (schema.ts, FieldValue)
+    expect(() => sqliteTableOf(factTypeNameSchema.parse("tally"), counted)).toThrow(z.ZodError);
   });
 });

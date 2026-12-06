@@ -16,6 +16,10 @@ import {
   type FactSchema,
   type FactSchemas,
   type FactType,
+  type FactTypeName,
+  factTypeNameSchema,
+  type FieldName,
+  fieldNameSchema,
 } from "./schema.ts";
 
 /**
@@ -37,20 +41,6 @@ export const sqlNameSchema = defaultBranded(
 ).schema();
 export type SqlName = Inferred<typeof sqlNameSchema>;
 
-/** A fact type's name, as a set of fact types keys it (`slice`, `sliceUpdate`). */
-export const factTypeNameSchema = defaultBranded(
-  "FactTypeName",
-  z.string().regex(/^[a-z][A-Za-z0-9]*$/u, "a fact type's name is camel case"),
-).schema();
-export type FactTypeName = Inferred<typeof factTypeNameSchema>;
-
-/** A fact's field's name, as its schema keys it (`repo`, `slice`, `note`). */
-export const fieldNameSchema = defaultBranded(
-  "FieldName",
-  z.string().regex(/^[a-z][A-Za-z0-9]*$/u, "a field's name is camel case"),
-).schema();
-export type FieldName = Inferred<typeof fieldNameSchema>;
-
 /** A name in camel case, in snake case (`sliceUpdate` → `slice_update`). */
 const snakeOf = (name: FactTypeName | FieldName): SqlName =>
   sqlNameSchema.parse(name.replaceAll(/[A-Z]/gu, (upper) => `_${upper.toLowerCase()}`));
@@ -59,11 +49,13 @@ const snakeOf = (name: FactTypeName | FieldName): SqlName =>
 export const tableNameOf = (type: FactTypeName): SqlName => snakeOf(type);
 
 /**
- * A field's kind, as zod's own JSON Schema gives it (`z.toJSONSchema`): a type, and an enum's
- * values; a nullable field is that or null. What else it says (a pattern, a brand) is left out.
+ * A field's kind, as zod's own JSON Schema gives it (`z.toJSONSchema`): text, and an enum's values;
+ * a nullable field is that or null. What else it says (a pattern, a brand) is left out. A field is
+ * only ever text so far (schema.ts, `FieldValue`), so a field of another kind doesn't compile; one
+ * that got here anyway fails this parse.
  */
 const jsonKindSchema = z.object({
-  type: z.enum(["string", "number", "integer", "boolean", "object", "array", "null"]),
+  type: z.literal("string"),
   enum: z.array(enumLiteralSchema).optional(),
 });
 const jsonFieldSchema = z.union([
@@ -77,17 +69,11 @@ interface Field {
   readonly values: readonly EnumLiteral[] | null;
 }
 
-/** A field as its column holds it; a throw for a kind of field the store doesn't map yet. */
-const fieldOf = (table: SqlName, key: FieldName, field: z.core.$ZodType): Field => {
+/** A field as its column holds it. */
+const fieldOf = (field: z.core.$ZodType): Field => {
   const json = jsonFieldSchema.parse(z.toJSONSchema(field));
-  const nullable = "anyOf" in json;
   const kind = "anyOf" in json ? json.anyOf[0] : json;
-  if (kind.type !== "string") {
-    throw new Error(
-      `dalbo: ${table}.${key} is a ${kind.type}, and the SQLite store maps only text and enums so far`,
-    );
-  }
-  return { nullable, values: kind.enum ?? null };
+  return { nullable: "anyOf" in json, values: kind.enum ?? null };
 };
 
 /** The CHECK a field's column carries. */
@@ -102,7 +88,7 @@ export const sqliteTableOf = (type: FactTypeName, schema: FactSchema) => {
   const fields = new Map(
     Object.entries<z.core.$ZodType>(schema.shape).map(([raw, field]) => {
       const key = fieldNameSchema.parse(raw);
-      return [key, fieldOf(name, key, field)];
+      return [key, fieldOf(field)];
     }),
   );
   const columns = {
