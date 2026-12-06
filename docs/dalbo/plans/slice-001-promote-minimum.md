@@ -10,7 +10,9 @@ implementation, validation) is approved before work starts. The story so far is 
 entries at the end, and the closeout finishes it.
 
 **State: approved by devalbo, 2026-12-05 ("ok, i approve the plan"), and re-approved after its
-revisions ("i re-approve the plan for slice 1").**
+revisions ("i re-approve the plan for slice 1"). Amended as the work went, each amendment agreed
+with devalbo and quoted where it is; what went otherwise is assessed in "What went differently
+from the plan, and why", not written over the plan.**
 
 ## Why this slice
 
@@ -509,6 +511,18 @@ agent state; `slice link`, `slice place`, `roadmap`, `next`; parity (which store
   DB, we should restart DB rather than give commands which can mess with integrity"). The new
   store had one slice added before slice-001, so it took slice-001's id. It's moved aside and
   begun again, never given an id by hand to make up for it.
+- **Plans change just in time, and the workflow says how** (devalbo, 2026-12-05: "keep approved
+  amendments... and we should update plan workflow to account for these "just in time"
+  learned/updated changes"). Once work starts, a plan changes in two ways only:
+  - **An amendment**, agreed with the maintainer before the work it changes: it goes into the
+    plan where it belongs, with the maintainer's words and the date, and the story records it.
+    Amendments stay; the plan is the approved plan plus its amendments.
+  - **A difference**, where the outcome went another way without an amendment: the plan is left
+    as it is, and the difference goes into "What went differently from the plan, and why", as a
+    requirement realized or a shortcoming discovered, why we think it happened, and what we
+    learned.
+    Never the plan rewritten to match what happened. Step 10's lifecycle doc and step 9's conduct
+    doc say so, and every plan has the "What went differently" section, as this one does.
 - `dalbo slices | head` can end in EPIPE: the working copy's `endOnClosedPipe` comes back with
   the command line's next slice.
 - Writes go to both stores (built in this slice: Design §3). Before it, `profile set` and
