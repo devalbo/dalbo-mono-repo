@@ -1,0 +1,167 @@
+import { argument, command, constant, object, option, optional, or } from "@optique/core";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { z } from "zod";
+import type { Context } from "../adapters/ports.ts";
+import type { CommandResult } from "../commands/result.ts";
+import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
+import { updateSlice } from "../commands/sliceSet.ts";
+import type { Signed } from "../commands/signing.ts";
+import { listSlices } from "../commands/sliceView.ts";
+import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
+import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relay.ts";
+import {
+  type Agent,
+  agentSchema,
+  noteSchema,
+  planPathSchema,
+  sliceIdSchema,
+  sliceNameSchema,
+  sliceStateSchema,
+} from "../facts/sliceSchema.ts";
+import { storeKindSchema } from "../facts/storeWhere.ts";
+import {
+  type Handler,
+  PASSED,
+  settle,
+  taking,
+  type Usage,
+  usageSchema,
+  value,
+  valued,
+} from "./args.ts";
+import { renderSigned, renderSlices } from "./renderSlices.ts";
+
+/** The usage of the slice commands and the relay (Design §4). */
+export const USAGE: Usage = usageSchema.parse(`usage:
+  dalbo slice add [<slice>] --name "<name>" [--parent <slice>] [--plan <path>] <writes>
+  dalbo slice assign <slice> <agent> [--note "<text>"] <writes>
+  dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
+  dalbo slices [--state <state>] [--owner <agent>] <reads>
+  dalbo relay [--port 4398]
+  dalbo help
+
+  writes: --author <agent> [--relay <ws url>]   to sqlite and evolu both
+  reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
+  states: planned backlog building handed-off in-review completed dropped`);
+
+/** Values Optique stands in while it reads: any of each type does. */
+const SLICE = sliceIdSchema.parse("slice-001");
+const AGENT = agentSchema.parse("devalbo");
+
+const sliceArg = argument(value(sliceIdSchema, "SLICE", SLICE));
+const author = valued("--author", agentSchema, "AGENT", AGENT);
+const relay = valued("--relay", relayAddressSchema, "URL", DALBO_RELAY);
+const state = valued("--state", sliceStateSchema, "STATE", "planned");
+const owner = valued("--owner", agentSchema, "AGENT", AGENT);
+const note = valued("--note", noteSchema, "TEXT", noteSchema.parse("-"));
+
+/** A write's options, as the commands take them: none given is null. */
+const writeOf = (words: {
+  readonly author?: Agent | undefined;
+  readonly relay?: RelayAddress | undefined;
+}): WriteArgs => ({
+  author: words.author ?? null,
+  relay: words.relay ?? null,
+});
+
+const sliceWords = or(
+  command(
+    "add",
+    object({
+      asked: constant("add"),
+      slice: optional(sliceArg),
+      name: option("--name", value(sliceNameSchema, "NAME", sliceNameSchema.parse("-"))),
+      parent: valued("--parent", sliceIdSchema, "SLICE", SLICE),
+      plan: valued("--plan", planPathSchema, "PATH", planPathSchema.parse("-")),
+      author,
+      relay,
+    }),
+  ),
+  command(
+    "assign",
+    object({
+      asked: constant("assign"),
+      slice: sliceArg,
+      agent: argument(value(agentSchema, "AGENT", AGENT)),
+      note,
+      author,
+      relay,
+    }),
+  ),
+  command(
+    "set",
+    object({ asked: constant("set"), slice: sliceArg, state, owner, note, author, relay }),
+  ),
+);
+
+/** Prints a write's line, or why it couldn't. */
+const wrote = (ctx: Context, what: ShownWords, result: CommandResult<Signed>): number =>
+  settle(ctx, result, (signed) => {
+    ctx.print(renderSigned(what, signed));
+    return PASSED;
+  });
+
+const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
+  const write = writeOf(asked);
+  if (asked.asked === "add") {
+    const given = {
+      slice: asked.slice ?? null,
+      parent: asked.parent ?? null,
+      name: asked.name,
+      plan: asked.plan ?? null,
+    };
+    return settle(ctx, await defineSlice(ctx, cwd, write, given), (added) => {
+      ctx.print(renderSigned(shownWords(`${added.slice} added`), added));
+      return PASSED;
+    });
+  }
+  const { slice } = asked;
+  if (asked.asked === "assign") {
+    const given = { slice, agent: asked.agent, note: asked.note ?? null };
+    return wrote(ctx, shownWords(`${slice} assigned`), await assignSlice(ctx, cwd, write, given));
+  }
+  const given = {
+    slice,
+    state: asked.state ?? null,
+    owner: asked.owner ?? null,
+    note: asked.note ?? null,
+  };
+  return wrote(ctx, shownWords(`${slice} set`), await updateSlice(ctx, cwd, write, given));
+});
+
+const slicesWords = object({
+  state,
+  owner,
+  store: valued("--store", storeKindSchema, "sqlite|evolu", "sqlite"),
+  author,
+  relay,
+});
+
+const runSlices = taking(slicesWords, USAGE, async (ctx, asked, cwd) => {
+  const read = { store: asked.store ?? null, ...writeOf(asked) };
+  const filter = { state: asked.state ?? null, owner: asked.owner ?? null };
+  return settle(ctx, await listSlices(ctx, cwd, read, filter), (views) => {
+    ctx.print(renderSlices(views));
+    return PASSED;
+  });
+});
+
+/** `dalbo relay`'s port: one a relay can listen on. */
+const portSchema = z.coerce.number().int().min(1).max(65_535);
+
+const relayWords = object({ port: valued("--port", portSchema, "PORT", RELAY_PORT) });
+
+/** The slice commands and the relay, by name. */
+export const SLICE_HANDLERS: Readonly<Record<"slice" | "slices" | "relay", Handler>> = {
+  slice: runSlice,
+  slices: runSlices,
+  relay: taking(relayWords, USAGE, async (ctx, asked, cwd) =>
+    settle(
+      ctx,
+      await serveRelay(ctx, cwd, asked.port ?? RELAY_PORT, (address) => {
+        ctx.print(shownWords(`dalbo: relay at ${address}, until stopped`));
+      }),
+      () => PASSED,
+    ),
+  ),
+};

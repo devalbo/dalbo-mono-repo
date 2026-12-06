@@ -348,7 +348,8 @@ step: its commit, what was run, and what came back. The closeout's validation fi
 | 2c   | `6cf0e48` | `moon run dalbo:typecheck dalbo:lint dalbo:coverage` on Node 26.14.0, then `pnpm check`; `drizzle-kit generate` (no schema change); the unbranded search over `packages/dalbo`; the contract suite run against the memory, SQLite and Evolu stores, Evolu's through a relay this test serves; a write with no relay, synced once one answers                                                                                                                       | 12 test files, 69 tests, coverage 100% (14 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: brand definitions; raw text parsed into brands at once in tests; the SQLite CHECK test's rows (plain on purpose); and the index signatures of `FactShape` and Evolu's `AnyTables`, whose keys TypeScript can't brand                                   |
 | 2d   | `2560675` | In the working copy, after splitting `repoRoot.ts` out of `commands/workspace.ts`: all its tests on Node 26.14.0, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over the new files; git's adapter tested on fake processes (no real git)                                                                                                                                | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 89 tests, coverage 100% (19 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: brand definitions; the process's variables (`environmentFrom`) and git's own literal arguments, parsed as they arrive; the tests' raw text, parsed into brands at once            |
 | 3, 4 | `123ee47` | In the working copy, after splitting `storeAccess.ts` out of `commands/facts.ts` and `signing.ts` out of `commands/coord.ts`: all its tests on Node 26.14.0, oxlint and oxfmt over its commands, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over the new files; a store whose writes fail, each kind in turn                                                         | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 107 tests, coverage 100% (21 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: no hits                                                                                                                                                                          |
-| 5    | (next)    | In the working copy, after splitting `sliceAdd.ts` out of `commands/sliceWrites.ts`, `sliceSet.ts` out of `commands/slices.ts` and `factRows.ts` out of `commands/coord.ts`: all its tests on Node 26.14.0, oxlint over its commands, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over the new files; every pair of states through `slice set`, held to `SLICE_MOVES` | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 128 tests, coverage 100% (25 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: the tests' raw text, parsed into brands at once                                                                                                                                  |
+| 5    | `6697b8e` | In the working copy, after splitting `sliceAdd.ts` out of `commands/sliceWrites.ts`, `sliceSet.ts` out of `commands/slices.ts` and `factRows.ts` out of `commands/coord.ts`: all its tests on Node 26.14.0, oxlint over its commands, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over the new files; every pair of states through `slice set`, held to `SLICE_MOVES` | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 128 tests, coverage 100% (25 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: the tests' raw text, parsed into brands at once                                                                                                                                  |
+| 6    | (next)    | `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over `src/cli`, `bin` and their tests; validation's commands run through `runCli` on the fake, with the outputs Validation §2 expects; the real binary through `pnpm dalbo` on a scratch `DALBO_STORE_DIR` (`slices`, `slice add`, `slices --store evolu`, `help`, an unknown command)                                                                               | 136 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed. The real binary: `dalbo: no slices`; `dalbo: slice-001 added MWbphyIa to sqlite and evolu`; read back from Evolu; `help` exit 0; unknown exit 2; the store folder held `dalbo-db.sqlite` and `dalbo-db-evolu/`. Unbranded search: the tests' raw words, parsed at once                 |
 
 ## Closeout (filled in when the slice ends, merged or not)
 
@@ -423,6 +424,15 @@ agent state; `slice link`, `slice place`, `roadmap`, `next`; parity (which store
   out of date (devalbo, 2026-12-05: "we should make sure we're on latest versions of libraries").
 - A check that refuses unbranded strings, as bfg's closed-set checks do (the schema walk, the
   oxlint plugin, a set written out twice), so step 8's search doesn't have to be done by hand.
+- **Clankers commit on the branch they're working on** (devalbo, 2026-12-05: "i think clankers are
+  OK to make commits to git for branches they are actively working on"): `git add -A` and a
+  one-line `git commit`, on the slice branch the clanker is on. Every other git write stays the
+  maintainer's. AGENTS.md ("Never write git state") and docs/AGENT_CONDUCT.md §3 are updated to
+  say so in step 9, and checked in step 11. From step 6 on, I commit each step myself.
+- A command that opens Evolu waits for the relay (up to 5 seconds) when none is running, so a
+  write without `dalbo relay` takes a few seconds. Say so when it happens, or wait less.
+- `dalbo slices | head` can end in EPIPE: the working copy's `endOnClosedPipe` comes back with
+  the command line's next slice.
 - Writes go to both stores (built in this slice: Design §3). Before it, `profile set` and
   `slice add` wrote to SQLite only, with no `evolu/`.
 
@@ -670,4 +680,20 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
     - `signAndWrite` gives back the fact it wrote, so `slice add` reads its id from the fact,
       not from a variable the maker sets.
     - `ofRepo` keeps one repo only: "every repo" waits for a command that needs it.
-- **Next:** 6: the new command line (Optique, Design §4), then `pnpm dalbo` repointed here.
+- **2026-12-05, 6:** the new command line, written new (the working copy's stays as it is):
+  `cli/args.ts`, `cli/renderSlices.ts`, `cli/sliceCli.ts`, `cli/main.ts` and `bin/dalbo.ts`.
+  `pnpm dalbo` now runs `packages/dalbo`; `check:times` stays on the archive, as `times` isn't here.
+  - Added `@optique/core` 1.4.0 (devalbo approved it with `@optique/zod` 1.4.0). `@optique/zod`
+    was then left out: its parser types a branded schema's value as the plain base type, so dalbo
+    has its own value parser over `safeParse` (`value`, `valued`), and every option and argument
+    arrives as its brand (`SliceId`, `Agent`, `SliceState`, `RelayAddress`, `StoreKind`, …), with
+    zod's own words when it isn't one.
+  - Usage as Design §4. `help` exits 0; nothing, or a command that isn't here, prints the usage and
+    exits 2. A write prints `dalbo: slice-001 added <8 of its id> to sqlite and evolu`, and
+    `(already in sqlite)`, `(already in evolu)` or `(already in both)` where it was.
+  - `slices` prints a line a slice: id (indented by depth), state, owner, name, then `part of`,
+    `plan` and `note:` where set; `dalbo: no slices` for none.
+  - Brands: `CliWord`, `Usage`; what's printed is `ShownWords` all the way.
+  - devalbo, 2026-12-05: clankers commit on their slice branch (Requirements found along the
+    way). This step and the ones after are committed by me.
+- **Next:** 7: the integration test, the real binary run with `TEST_DALBO_STORE_DIR`.

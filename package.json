@@ -4,7 +4,7 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "dalbo": "node archive/dalbo/bin/dalbo.ts",
+    "dalbo": "node packages/dalbo/bin/dalbo.ts",
     "check": "moon run :typecheck :lint :coverage :format",
     "check:times": "node archive/dalbo/bin/dalbo.ts times",
     "check:exceptions": "node archive/dalbo/bin/dalbo.ts exceptions",

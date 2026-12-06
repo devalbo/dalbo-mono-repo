@@ -1,0 +1,98 @@
+import { formatMessage, message, option, optional, parseSync } from "@optique/core";
+import type { NonEmptyString, Parser, ValueParser } from "@optique/core";
+import { defaultBranded, shownWords } from "dalbo-brands";
+import type { Inferred } from "dalbo-brands";
+import { z } from "zod";
+import type { Context, FilePath } from "../adapters/ports.ts";
+import type { CommandError, CommandResult } from "../commands/result.ts";
+import { renderError } from "./renderSlices.ts";
+
+/** One word of the command line, as the shell gave it. */
+export const cliWordSchema = defaultBranded("CliWord", z.string()).schema();
+export type CliWord = Inferred<typeof cliWordSchema>;
+
+/** The usage, as `help` prints it. */
+export const usageSchema = defaultBranded("Usage", z.string().min(1)).schema();
+export type Usage = Inferred<typeof usageSchema>;
+
+/** Exit codes: 0 done, 2 dalbo couldn't do what was asked. */
+export const PASSED = 0;
+export const UNABLE = 2;
+
+/** A command's handler: the words after its name, and the folder it runs in; gives the exit code. */
+export type Handler = (ctx: Context, rest: readonly CliWord[], cwd: FilePath) => Promise<number>;
+
+/** Prints why dalbo can't do what was asked; gives the exit code that says so. */
+export const refuse = (ctx: Context, error: CommandError): number => {
+  ctx.print(renderError(error));
+  return UNABLE;
+};
+
+/** Prints a failed command's error, or hands its data to `onSuccess` for the exit code. */
+export const settle = <T>(
+  ctx: Context,
+  result: CommandResult<T>,
+  onSuccess: (data: T) => number,
+): number => (result.success ? onSuccess(result.data) : refuse(ctx, result.error));
+
+/**
+ * A value read through its schema, so it arrives branded: a word that isn't one is refused with the
+ * schema's own words. `placeholder`, a value of the type, is what Optique stands in while it works.
+ * (@optique/zod's parser types what it reads as the schema's base type, a plain string for a brand,
+ * so dalbo has its own.)
+ */
+export const value = <S extends z.ZodType>(
+  schema: S,
+  metavar: NonEmptyString,
+  placeholder: NoInfer<z.output<S>>,
+): ValueParser<"sync", z.output<S>> => ({
+  mode: "sync",
+  metavar,
+  placeholder,
+  parse: (input) => {
+    const parsed = schema.safeParse(input);
+    return parsed.success
+      ? { success: true, value: parsed.data }
+      : { success: false, error: message`${input}: ${z.prettifyError(parsed.error)}` };
+  },
+  format: String,
+});
+
+/** An option with a value, given or not: `--name <METAVAR>`. */
+export const valued = <S extends z.ZodType>(
+  name: `--${string}`,
+  schema: S,
+  metavar: NonEmptyString,
+  placeholder: NoInfer<z.output<S>>,
+) => optional(option(name, value(schema, metavar, placeholder)));
+
+/** `rest` read by `parser`: its words, or null once it has printed why it can't read them, and `usage`. */
+export const read = <T>(
+  ctx: Context,
+  parser: Parser<"sync", T>,
+  rest: readonly CliWord[],
+  usage: Usage,
+): T | null => {
+  const parsed = parseSync(parser, rest);
+  if (parsed.success) {
+    return parsed.value;
+  }
+  ctx.print(shownWords(`dalbo: ${formatMessage(parsed.error)}`));
+  ctx.print(shownWords(usage));
+  return null;
+};
+
+/**
+ * A handler for a command that takes `words`: reads them (printing why not, and `usage`, when it
+ * can't), then runs `body` with what they read as.
+ */
+export const taking =
+  <T>(
+    words: Parser<"sync", T>,
+    usage: Usage,
+    body: (ctx: Context, asked: T, cwd: FilePath) => Promise<number>,
+  ): Handler =>
+  (ctx, rest, cwd) => {
+    const asked = read(ctx, words, rest, usage);
+    return asked === null ? Promise.resolve(UNABLE) : body(ctx, asked, cwd);
+  };
