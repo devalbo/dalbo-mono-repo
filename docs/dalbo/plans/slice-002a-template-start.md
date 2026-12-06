@@ -41,17 +41,18 @@ slice-002's "Implementation steps (slice-002a)", 1–6, in order, each committed
 slice-002's "Validation". The commands for devalbo are written at step 6, from its outline, and
 given to devalbo through cl-albo1.
 
-### Commands for devalbo (draft, 2026-12-06, to settle with cl-albo1)
+### Commands for devalbo (final, 2026-12-06, settled with cl-albo1)
 
 In a scratch clone and a store of its own, so the real repo gets no validation branches and the
 shared store no facts or migration. Each step says what should come back.
 
 ```sh
-# 1. A scratch clone of 002a's branch, with main as a local branch, and a store of its own.
+# 1. A scratch clone of 002a's branch, a store of its own, and main made at 002a's head, so the
+#    branches slice start makes hold this dalbo (slice start, the template), not main's.
 SCRATCH=$(mktemp -d)
 git clone --quiet --branch slice-002a-template-start \
   /Users/ajb/Projects/devalbo.com/dalbo-mono-repo "$SCRATCH/repo"
-cd "$SCRATCH/repo" && git branch main origin/main && pnpm install --frozen-lockfile
+cd "$SCRATCH/repo" && git branch main && pnpm install --frozen-lockfile
 export DALBO_STORE_DIR="$SCRATCH/store"
 
 # 2. A plan drafted from the template, its title filled in.
@@ -66,7 +67,8 @@ time pnpm dalbo slice start slice-001 --plan-from "$SCRATCH/plan.md" --author de
 # 4. slices before the commands: "started, branch not made: …", then the commands again.
 time pnpm dalbo slices
 
-# 5. Run the four commands step 3 printed, here in $SCRATCH/repo.
+# 5. Run the four commands step 3 printed, here in $SCRATCH/repo. The clone has no
+#    core.hooksPath, so the commit hook doesn't run here; the commit is made as git's user.
 
 # 6. slices after: slice-001 planned, its plan, and nothing more said.
 pnpm dalbo slices
@@ -87,7 +89,17 @@ pnpm dalbo slices
 pnpm dalbo slice add --name "a part" --parent slice-001 --author devalbo
 pnpm dalbo slice start slice-001a --plan-from "$SCRATCH/plan.md" --short a-part --author devalbo
 
-# 10. When done: rm -r "$SCRATCH"; unset DALBO_STORE_DIR.
+# 10. A part under a parent never started: refused without --onto, naming the parent
+#     ("dalbo: ONTO_INVALID: slice-003 has no start recorded: give --onto <its branch>", exit 2);
+#     with --onto, "slice-003a starts on slice-003a-onto-part, from slice-001-validate-slice-start, …".
+pnpm dalbo slice add --name "never started" --author devalbo
+pnpm dalbo slice add --name "a part of it" --parent slice-003 --author devalbo
+pnpm dalbo slice start slice-003a --plan-from "$SCRATCH/plan.md" --short onto-part \
+  --author devalbo; echo "exit $?"
+pnpm dalbo slice start slice-003a --plan-from "$SCRATCH/plan.md" --short onto-part \
+  --onto slice-001-validate-slice-start --author devalbo
+
+# 11. When done: cd; rm -r "$SCRATCH"; unset DALBO_STORE_DIR.
 ```
 
 The `time` lines are the timings (a start's write to both stores and its git reads; a list and
@@ -257,5 +269,10 @@ own, this says so, and where its work was reviewed (with slice-002, say).
 - **2026-12-06:** Step 6 begun: the docs review (stale names searched for: only the git adapter's
   own function names came back); the validation commands drafted under Validation, for cl-albo1
   to settle with me before devalbo runs them.
-- **Next:** the validation commands settled, devalbo runs them, the timings and results into the
-  record; the closeout; then the review.
+- **2026-12-06:** cl-albo1 settled the validation commands with three changes: the scratch `main`
+  made at 002a's head (else the branches `slice start` makes hold `main`'s old dalbo, and the
+  later steps test the wrong code); `--onto` for a part under a parent never started, refused
+  without it and started with it; the clone's commit hook not running (no `core.hooksPath`). Made
+  final under Validation. The review: after the closeout, cl-albo1 fills in the two briefs.
+- **Next:** devalbo runs the validation commands; their output, and the timings, into the record;
+  the closeout; then the review.
