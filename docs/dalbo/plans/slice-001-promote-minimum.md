@@ -35,6 +35,9 @@ in place").
 | Unbranded code?             | Never committed, moved code included, check or no check                           |
 | Database names?             | Based on dalbo's name: `dalbo-db.sqlite`, `dalbo-db-evolu/`, `dalbo-db-relay/`    |
 | Which stores get writes?    | Both, from the start. Which one is read is decided later                          |
+| Moves between states?       | The proposed table (Design §2), checked by `slice set`                            |
+| A new slice's state?        | None until its first `slice set --state`, which may set any state                 |
+| Diagram true to the type?   | A test reads the doc's Mermaid state diagram and fails unless it's `SLICE_MOVES`  |
 | Docs?                       | Both `docs/AGENT_CONDUCT.md` and `docs/requirements.md` come over                 |
 
 ## Goal
@@ -69,6 +72,27 @@ sliceUpdate { repo, slice, state: SLICE_STATE | null, owner: agent | null, note:
 - `slice`: `slice-` with 3 or more digits, then levels alternating letter and number
   (`slice-273c2a`). Only that shape is accepted.
 - `SLICE_STATES`: `planned backlog building handed-off in-review completed dropped`.
+- **The state machine is a type** (devalbo, 2026-12-05: "state machine should map to types"):
+  `SLICE_MOVES`, in `facts/sliceSchema.ts`, gives each state the states it can move to, typed
+  `{ readonly [S in SliceState]: readonly SliceState[] }`, so a state left out, or a move to a state
+  that isn't one, doesn't compile. A `SliceMove` is a pair the table holds.
+
+  | From         | To                                                     |
+  | ------------ | ------------------------------------------------------ |
+  | (none)       | any state: a slice has no state until its first `set`  |
+  | `planned`    | `backlog`, `building`, `dropped`                       |
+  | `backlog`    | `planned`, `building`, `dropped`                       |
+  | `building`   | `handed-off`, `backlog`, `dropped`                     |
+  | `handed-off` | `in-review`, `building`, `dropped`                     |
+  | `in-review`  | `completed`, `building` (changes requested), `dropped` |
+  | `completed`  | none: it's final                                       |
+  | `dropped`    | none: it's final                                       |
+
+  `slice set --state` refuses a move the table doesn't hold:
+  `dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to completed`, exit 2. Setting the
+  state it's already in isn't a move, and is refused the same way. The facts don't change: the table
+  decides what may be written, not what a fact holds.
+
 - `agent`: `^[a-z0-9][a-z0-9-]{0,30}$`. `repo`: the root package.json's `name`.
 - Each fact is stored with its author (`--author`), required on every write.
 - `slice assign` writes a `sliceUpdate` with `owner` set and `state: null`, as it does today.
@@ -206,6 +230,24 @@ archive in this repo, but working dir archive"):
    prose declared with `freeText`.
 9. Copy `docs/AGENT_CONDUCT.md` and `docs/requirements.md` from the working copy's `docs/`. Add
    the requirements below. Fix AGENTS.md and the README where they point at moved files.
+10. Document the slice's lifecycle in `docs/dalbo/slice-lifecycle.md`, with Mermaid diagrams
+    (devalbo, 2026-12-05: "the lifecycle of a slice should be documented as part of this work,
+    including mermaid state diagrams, swimlanes, flowcharts"):
+    - **A state diagram** of a slice's states (`planned backlog building handed-off in-review
+      completed dropped`) and what moves it between them. A test reads its Mermaid block and fails
+      unless its arrows are exactly `SLICE_MOVES` (Design §2). The states and steps decided for later
+      (`approved`, `slice start`, `slice approve`) are drawn and marked as not built yet.
+    - **Swimlanes** for who does what: devalbo (the maintainer), the clanker building it, dalbo, and
+      git. Drawn as a flowchart with one subgraph per lane, since Mermaid has no swimlane diagram,
+      and as a sequence diagram for one slice from start to end.
+    - **A flowchart** of a slice from the start: added, branch and plan, interview, plan approved,
+      the steps, validation, closeout, then merged or stopped.
+    - In words alongside: what's done by hand today and what dalbo does, the plan as the branch's
+      story, and the closeout as the record git keeps.
+11. **Review the docs**, as every plan does (devalbo, 2026-12-05: "part of this plan (and any plan)
+    should be to review if docs need updating"): every doc in the repo is read against what this
+    slice changed (AGENTS.md, the README, `docs/`, the packages' READMEs), and each one is updated,
+    or noted in the closeout as checked and still right.
 
 Tests split the same way as the code they test, in the working copy. The tests for what stays
 there stay there too.
@@ -236,6 +278,7 @@ DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slic
 DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slices
 DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice set slice-001 --state building
 DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice set slice-999 --state building --author devalbo
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice set slice-001 --state completed --author devalbo
 DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo agents
 DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slices --store evolu --author devalbo
 rm -r /Users/ajb/.local/share/dalbo-validate-slice-001
@@ -253,12 +296,24 @@ Expected, in order:
    then `slice-002  -  -  promote the minimum from the archive  plan docs/…`
 7. `dalbo: AUTHOR_REQUIRED: …`, exit 2
 8. `dalbo: SLICE_NOT_FOUND: …`, exit 2
-9. The usage, exit 2 (`agents` isn't here yet)
-10. The same two lines as 6, read from devalbo's Evolu database. Both stores were written.
+9. `dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to completed`, exit 2
+10. The usage, exit 2 (`agents` isn't here yet)
+11. The same two lines as 6, read from devalbo's Evolu database. Both stores were written.
 
 After validating, slice-001 is added to the new store for real, with its full name and this plan,
 and assigned and set `building` again. Its history in the archive's `facts.sqlite` goes into the
 closeout.
+
+## Verification record
+
+How each step was verified, filled in as each one lands, so the claim that it works can be
+checked later (devalbo, 2026-12-05: "there should a verification record as well"). One entry per
+step: its commit, what was run, and what came back. The closeout's validation finishes the record.
+
+| Step | Commit    | Verified by                                                                                                                                                                                                                                    | Result                                                                                                                                            |
+| ---- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `16aba71` | `pnpm check` (`brands:typecheck`, `brands:lint`, `brands:coverage`, `root:format`); a planted type error failed `brands:typecheck`, a planted cast failed `brands:lint`; `pnpm dalbo slices` read the store                                    | Passed: 8 test files, 55 tests, coverage 100% (63/63 statements, 12/12 branches, 25/25 functions, 57/57 lines)                                    |
+| 1b   | (next)    | Upgrades: `pnpm` 12.25.1 → 12.26.0 (`packageManager`), `typescript` 7.1.0-beta → 7.1.1-rc. `moon run :typecheck :lint :coverage :format --force` on Node 26.14.0; `pnpm dalbo slices` read the store; the lockfile changed only for typescript | Passed: 4 tasks, 55 tests, coverage 100%. `oxlint-tsgolint` 7.0.2009 is an unmet peer of `@evolu/nodejs` 4.6.1 (wants 7.0.2005), as it was before |
 
 ## Closeout (filled in when the slice ends, merged or not)
 
@@ -284,6 +339,7 @@ way it ends.
 - **History:** every fact about slice-001, from every store that held it (the archive's
   `facts.sqlite`, then `dalbo-db.sqlite`): its time, fact id, author, and what it says, notes in
   full.
+- **Docs review:** each doc checked (step 11), and what was updated.
 - **Left for later:** what goes into `docs/requirements.md` from this slice.
 
 ### If it's stopped without merging
@@ -326,7 +382,10 @@ agent state; `slice link`, `slice place`, `roadmap`, `next`; parity (which store
 - `slice show <slice>`: its plan and its whole history (`slices` shows only the latest note).
   Changing a plan shouldn't need the whole name.
 - `dalbo <command> --help` shows that command's help, not "Unexpected option" and all of it.
-- Hide Node's `ExperimentalWarning` for SQLite.
+- Hide Node's `ExperimentalWarning` for SQLite. On Node 24 it breaks five integration tests; on
+  Node 26 it isn't printed.
+- Keep dependencies on their latest versions: a check, or a step in every plan, that lists what's
+  out of date (devalbo, 2026-12-05: "we should make sure we're on latest versions of libraries").
 - A check that refuses unbranded strings, as bfg's closed-set checks do (the schema walk, the
   oxlint plugin, a set written out twice), so step 8's search doesn't have to be done by hand.
 - Writes go to both stores (built in this slice: Design §3). Before it, `profile set` and
@@ -415,4 +474,39 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
     `dalbo-brands` isn't defined twice. The archive's dalbo gets it from `packages/brands`, the same
     code. The lockfile changed to match. `check:times` and `check:exceptions` still run the archive.
     `pnpm dalbo` still runs the archive and reads the store.
-- **Next:** step 2. Nothing has moved yet.
+- **2026-12-05:** added to the plan, to be approved: step 10, the slice lifecycle in
+  `docs/dalbo/slice-lifecycle.md` with Mermaid state diagrams, swimlanes and flowcharts, and
+  step 11, a review of the docs, which every plan has from now on.
+- **2026-12-05, step 2 reordered (to be approved):** the step-2 files import step 3's schema
+  (`facts/schema.ts`, `tables.ts`, `evoluTables.ts`) and `adapters/git.ts`, so step 2 can't pass
+  `pnpm check` alone. Steps 2 and 3 become three parts, bottom-up, each passing on its own:
+  - **2a, the leaves:** the package (`packages/dalbo`: package.json, tsconfig, vitest at 100%,
+    moon), `commands/result.ts`, `commands/sliceIds.ts`, `facts/waitFor.ts`, `facts/columns.ts`,
+    `facts/storeWhere.ts`, and `facts/sliceSchema.ts`, split in the working copy out of
+    `facts/coordSchema.ts` (the slice facts and the ids, repos and agents they name).
+  - **2b, the schema:** `facts/schema.ts`, `tables.ts` and `evoluTables.ts` split, then copied
+    (step 3 as planned).
+  - **2c, the store:** `facts/store.ts`, `sqliteStore.ts`, `evoluStore.ts`, `evoluWrites.ts`,
+    `evoluNode.ts`, `relay.ts`, and the adapters (`ports.ts`, `node.ts`, `facts.ts`, and `git.ts`,
+    cut to the reads dalbo needs: the repo's first commit). `commands/workspace.ts` comes too, for
+    each fact's `repo`.
+  - `commands/sliceGraph.ts` stays in the working copy: only `slice link --waits-on` uses it.
+- **2026-12-05:** devalbo approved steps 10 and 11 and the reordering ("yes"), and asked for a
+  verification record: the section above, one entry per step.
+- **2026-12-05:** interviewed on the state machine (rows above): the proposed moves, no state until
+  the first `set`, and the doc's diagram checked by a test. Design §2 holds the table.
+- **2026-12-05, 2a in progress:** in the working copy, `facts/sliceSchema.ts` split out of
+  `facts/coordSchema.ts` (`SLICE_ID`, `sliceIdSchema`, `repoSchema`, `agentSchema`, `SLICE_STATES`
+  and the `slice` and `sliceUpdate` schemas, as `SLICE_SCHEMAS`). `coordSchema.ts` imports and
+  re-exports them, so nothing else changed. On Node 24.12 five integration tests fail on Node's
+  SQLite warning, with or without the split. On Node 26.14.0 (`.nvmrc`), all 551 tests pass, and
+  site-devalbo.com's `pnpm check` passes (29 checks).
+- **2026-12-05, step 1b:** devalbo asked that the libraries be on their latest versions. All were,
+  but for `pnpm` (12.26.0) and `typescript` (7.1.1-rc, the newest pre-release; the newest stable,
+  7.0.2, is older than the 7.1.0-beta we had). devalbo approved both, and they're installed. Node
+  26.14.0 is the latest LTS, and `.nvmrc` holds 26. Dependencies stay on their latest versions as
+  slices go (a requirement).
+- **Next:** finish 2a. `packages/dalbo/package.json`, the check that pnpm allows two packages named
+  `dalbo`, was removed until 2a makes the package. Nothing has moved yet:
+  `packages/dalbo/package.json` exists, uncommitted, from checking that pnpm allows two packages
+  named `dalbo` (it does).
