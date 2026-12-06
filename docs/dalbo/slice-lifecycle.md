@@ -368,6 +368,8 @@ them by hand in the parent's plan.
 
 ### Open questions
 
+Every case, as truth tables to answer: [subslice-scenarios.md](subslice-scenarios.md).
+
 Still open:
 
 5. When a slice is split in its interview, does the part for `main` branch from the parent's branch

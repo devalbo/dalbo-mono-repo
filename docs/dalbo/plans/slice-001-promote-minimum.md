@@ -976,4 +976,9 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   lifecycle doc has a section on managing a parent while its parts land (each through a candidate
   run, the parent's branch taking `main` after, its state and plan kept), a new open question (how
   a parent ends when all its parts went elsewhere), and the backlog an item for dalbo to track it.
+- **2026-12-05:** devalbo asked for truth tables of the subslice scenarios, to answer them that way:
+  `docs/dalbo/subslice-scenarios.md`, eight tables (which merged state a slice can take; merging or
+  dropping a parent with subslices in each state; a subslice's moves by its parent's state; where a
+  subslice branches from; how a parent ends; whether a parent's state follows its subslices;
+  nesting), each row with what dalbo does now, a proposal, and a place for devalbo's answer.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.
