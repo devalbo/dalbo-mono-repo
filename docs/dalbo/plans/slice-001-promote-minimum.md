@@ -884,6 +884,7 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   slice-001 left in the archive, the archive store's slices without ids, and what's suggested.
   The working copy's "Rebuilding the store" commands are gone: profiles and areas aren't in the
   new dalbo yet, and slices are rebuilt from "Promoted".
-- **Next:** slice-001 assigned and `building`, and the slice-start slice added, devalbo's; then the
-  rest of 9 (the conduct doc, AGENTS.md, the README) and 10 (the lifecycle doc), which can go to
+- **2026-12-05:** devalbo assigned slice-001 to clanker-d-albo-1 and set it `building`, and
+  promoted "slice start and plan approval, with roles" from the backlog: it's slice-002.
+- **Next:** the rest of 9 (the conduct doc, AGENTS.md, the README) and 10 (the lifecycle doc), which can go to
   subslices in parallel; then 11.

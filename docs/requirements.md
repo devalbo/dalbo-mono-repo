@@ -4,7 +4,7 @@ Until dalbo has an informal way to record things, this page is the backlog (deva
 "until we have dalbo fully implemented, we should use requirements.md as our backlog until items
 get promoted into slices"; "it's going to be the backlog until we have an informal way to record
 things with dalbo"; earlier: "keep all of these slices in a requirements doc until we've gotten
-them into the dalbo db"). Once dalbo can (item 5 below), its items move into dalbo and this page
+them into the dalbo db"). Once dalbo can (item 4 below), its items move into dalbo and this page
 goes.
 
 - **An item has no id.** It gets one when it's promoted: devalbo runs `pnpm dalbo slice add --name
@@ -20,52 +20,47 @@ goes.
 
 ## Promoted
 
-| Slice     | Name                                 | Plan                                            | Added                                             |
-| --------- | ------------------------------------ | ----------------------------------------------- | ------------------------------------------------- |
-| slice-001 | promote the minimum from the archive | `docs/dalbo/plans/slice-001-promote-minimum.md` | 2026-12-05, `M5TvvRJa`, after the store's restart |
+| Slice     | Name                                      | Plan                                                                                                                     | Added                                             |
+| --------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| slice-001 | promote the minimum from the archive      | `docs/dalbo/plans/slice-001-promote-minimum.md`                                                                          | 2026-12-05, `M5TvvRJa`, after the store's restart |
+| slice-002 | slice start and plan approval, with roles | none yet; designed in slice-001's plan ("Interview: how a slice begins", "A plan from anywhere", "Add and start, apart") | 2026-12-05                                        |
 
 ## Next, in the order suggested
 
-1. **Slice start and plan approval, with roles.** `slice start <slice> --plan-from <file> [--short
-   <name>] [--switch]` makes the slice's branch and the plan's first commit without touching the
-   checkout, then records the start; `slice approve` ties approval to the plan's git hash; an
-   `approved` state; roles enforced. Designed with devalbo in slice-001's plan ("Interview: how a
-   slice begins", with "A plan from anywhere" and "Add and start, apart"). devalbo added it once,
-   as "slice start and plan approval, with roles", in the store that was then restarted.
-2. **Runs and writes signed from the shell:** `DALBO_AUTHOR`, set deliberately per session; nothing
+1. **Runs and writes signed from the shell:** `DALBO_AUTHOR`, set deliberately per session; nothing
    read from the folder. devalbo: "per shell - it should be set deliberately at some point, not as
    a property of where stuff happens"; "if no author is set, let's refuse for now and see if
    there's friction"; "i don't want to always have to set --author flag". `--author` still
    overrides it.
-3. **Every state-changing command logs itself:** arguments, author, exit code, its output, the
+2. **Every state-changing command logs itself:** arguments, author, exit code, its output, the
    facts it wrote; `dalbo log`. Design: the archive's `dalbo/docs/design/021-command-log.md`.
    devalbo: "only commands which could update state (it's OK to skip reads)"; "let's not cap right
    now".
-4. **A store restart command.** devalbo: "having restart command would be good". Moves both stores
+3. **A store restart command.** devalbo: "having restart command would be good". Moves both stores
    (`dalbo-db.sqlite`, `dalbo-db-evolu/`) aside under a dated folder in the store folder, never
    deletes them, leaves the archive's `facts.sqlite` alone, refuses while a relay serves the store,
-   says what it moved and where, and logs itself once 3 is in.
-5. **An informal way to record things in dalbo:** a backlog item that isn't a slice yet, with no
+   says what it moved and where, and logs itself once 2 is in.
+4. **An informal way to record things in dalbo:** a backlog item that isn't a slice yet, with no
    slice id, written as quickly as a line here (what's wanted, why, devalbo's words), listed in
    order, and promoted into a slice when devalbo adds one, keeping the link from item to slice.
    devalbo: "it's going to be the backlog until we have an informal way to record things with
    dalbo". Once it's in, this page's items move into dalbo and the page goes. Open: whether it's
    the same as "suggestions and questions as facts", or the first part of it.
-6. **The checks and `dalbo all`: the verdict back.** `pnpm check` runs moon and then dalbo's verdict
+5. **The checks and `dalbo all`: the verdict back.** `pnpm check` runs moon and then dalbo's verdict
    on the archive's code; this brings the verdict into `packages/dalbo`.
-7. **`dalbo status` names its store:** the store opened (`dalbo-db.sqlite`, or Evolu's database
+6. **`dalbo status` names its store:** the store opened (`dalbo-db.sqlite`, or Evolu's database
    and author) and the repo id, on its first line and in `--json`. devalbo: "yes", on "how do
    different clankers know to use it?".
-8. **The dalbo-work skill:** how clankers work with dalbo day to day. devalbo: "all of these should
+7. **The dalbo-work skill:** how clankers work with dalbo day to day. devalbo: "all of these should
    be part of the dalbo skill". It holds: work is tracked in dalbo, and what it can't track is
    built first; the maintainer adds slices and runs dalbo's writes, the clanker changes content and
    commits on its slice branch; commands given exactly; ids read back, never guessed; read-only
    commands run freely; slice work only on the slice's branch; plans by interview, amended just in
    time, differences assessed and never written over; strings are brands; ask before a dependency.
-9. **Each command's help generated from its parser**, so the help can't drift from it, and
+8. **Each command's help generated from its parser**, so the help can't drift from it, and
    `dalbo <command> --help` works.
-10. **Command replay**, after 3: the logged state-changing commands run again into a fresh store,
-    then the stores and outputs compared. devalbo: "replay of this type of stuff will be cool".
+9. **Command replay**, after 2: the logged state-changing commands run again into a fresh store,
+   then the stores and outputs compared. devalbo: "replay of this type of stuff will be cool".
 
 ## Bringing back what slice-001 left in the archive
 
