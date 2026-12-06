@@ -1,0 +1,122 @@
+# Requirements: the backlog
+
+Until dalbo can hold its own backlog, this page is it (devalbo, 2026-12-05: "until we have dalbo
+fully implemented, we should use requirements.md as our backlog until items get promoted into
+slices"; earlier: "keep all of these slices in a requirements doc until we've gotten them into the
+dalbo db").
+
+- **An item has no id.** It gets one when it's promoted: devalbo runs `pnpm dalbo slice add --name
+  "<name>" [--parent <slice>] --author devalbo`, reads the id back with `pnpm dalbo slices`, and
+  the item moves to "Promoted" below with that id, not off the page (devalbo, 2026-12-05: "they
+  don't have IDs, per se, until they've been put into dalbo").
+- **Writes are devalbo's.** Clankers suggest items and their order here; devalbo adds the slices.
+- **A slice's plan** says what's done and how. The item here only says what's wanted and why, in
+  devalbo's words where there are any.
+- **A store that goes wrong is restarted, not patched** (devalbo, 2026-12-05: "if we have to
+  restart DB, we should restart DB rather than give commands which can mess with integrity").
+  Restarted, the slices under "Promoted" are added again in that order.
+
+## Promoted
+
+| Slice     | Name                                 | Plan                                            | Added                                             |
+| --------- | ------------------------------------ | ----------------------------------------------- | ------------------------------------------------- |
+| slice-001 | promote the minimum from the archive | `docs/dalbo/plans/slice-001-promote-minimum.md` | 2026-12-05, `M5TvvRJa`, after the store's restart |
+
+## Next, in the order suggested
+
+1. **Slice start and plan approval, with roles.** `slice start <slice> --plan-from <file> [--short
+   <name>] [--switch]` makes the slice's branch and the plan's first commit without touching the
+   checkout, then records the start; `slice approve` ties approval to the plan's git hash; an
+   `approved` state; roles enforced. Designed with devalbo in slice-001's plan ("Interview: how a
+   slice begins", with "A plan from anywhere" and "Add and start, apart"). devalbo added it once,
+   as "slice start and plan approval, with roles", in the store that was then restarted.
+2. **Runs and writes signed from the shell:** `DALBO_AUTHOR`, set deliberately per session; nothing
+   read from the folder. devalbo: "per shell - it should be set deliberately at some point, not as
+   a property of where stuff happens"; "if no author is set, let's refuse for now and see if
+   there's friction"; "i don't want to always have to set --author flag". `--author` still
+   overrides it.
+3. **Every state-changing command logs itself:** arguments, author, exit code, its output, the
+   facts it wrote; `dalbo log`. Design: the archive's `dalbo/docs/design/021-command-log.md`.
+   devalbo: "only commands which could update state (it's OK to skip reads)"; "let's not cap right
+   now".
+4. **A store restart command.** devalbo: "having restart command would be good". Moves both stores
+   (`dalbo-db.sqlite`, `dalbo-db-evolu/`) aside under a dated folder in the store folder, never
+   deletes them, leaves the archive's `facts.sqlite` alone, refuses while a relay serves the store,
+   says what it moved and where, and logs itself once 3 is in.
+5. **The checks and `dalbo all`: the verdict back.** `pnpm check` runs moon and then dalbo's verdict
+   on the archive's code; this brings the verdict into `packages/dalbo`.
+6. **`dalbo status` names its store:** the store opened (`dalbo-db.sqlite`, or Evolu's database
+   and author) and the repo id, on its first line and in `--json`. devalbo: "yes", on "how do
+   different clankers know to use it?".
+7. **The dalbo-work skill:** how clankers work with dalbo day to day. devalbo: "all of these should
+   be part of the dalbo skill". It holds: work is tracked in dalbo, and what it can't track is
+   built first; the maintainer adds slices and runs dalbo's writes, the clanker changes content and
+   commits on its slice branch; commands given exactly; ids read back, never guessed; read-only
+   commands run freely; slice work only on the slice's branch; plans by interview, amended just in
+   time, differences assessed and never written over; strings are brands; ask before a dependency.
+8. **Each command's help generated from its parser**, so the help can't drift from it, and
+   `dalbo <command> --help` works.
+9. **Command replay**, after 3: the logged state-changing commands run again into a fresh store,
+   then the stores and outputs compared. devalbo: "replay of this type of stuff will be cool".
+
+## Bringing back what slice-001 left in the archive
+
+Each its own slice, roughly in this order: profiles and areas; agent state; `slice link`,
+`slice place`, `roadmap` and `next`; parity between the stores (which store is read, `facts
+compare` as a check, byte-identical `facts export`, `facts copy`, SQLite keeping slot locking); the
+rest of the archive (hand-offs, reviews, beliefs, slots, runs, smells, reports).
+
+On parity, devalbo, 2026-12-05: "i want parity between both stores"; "we should be able to export
+both DBs by content and they should be byte-wise identical". A difference **fails**, `facts
+compare` **joins the checks**, every write **needs an author**, and SQLite keeps slot locking ("if
+there was a race with different outcome, query would reveal this"). Writing to both stores is
+already in (slice-001).
+
+## From the archive's store
+
+Slices the archive's store held, not yet in the new one. The plans named are the archive's.
+
+| Item                                                                                 | Plan, in `archive/dalbo/docs/design/` | Part of                          |
+| ------------------------------------------------------------------------------------ | ------------------------------------- | -------------------------------- |
+| suggestions and questions as facts: proposed, approved or rejected by the maintainer |                                       |                                  |
+| reviews asked, findings and their resolution (016 phase 2, 020 step 1)               | `016-bfg-workflow.md`                 |                                  |
+| the candidate's gates and record (020 step 2)                                        | `020-slice-management.md`             |                                  |
+| named candidates and retry (020 step 3)                                              |                                       |                                  |
+| the load lock, then focus (020 step 4)                                               |                                       |                                  |
+| the status file and the live page (020 step 5)                                       |                                       |                                  |
+| test failures on record, flakes classified (017)                                     | `017-test-failures-and-flakes.md`     |                                  |
+| installable from GitHub at a pinned ref, built at install; npm later (019)           | `019-own-repo-npm-codemods.md`        |                                  |
+| bfg's 15 general codemods as packages/codemods (019)                                 |                                       |                                  |
+| the closed-sets schema walk, as a dalbo check                                        |                                       | branded types, strongly enforced |
+| the closed-sets lint rules (needs @oxlint/plugins)                                   |                                       | branded types, strongly enforced |
+| a set written out in full twice, refused (needs oxc-parser)                          |                                       | branded types, strongly enforced |
+| every write says what it recorded, from the stored fact; --json on writes            |                                       |                                  |
+
+Notes devalbo gave them in the archive's store:
+
+- **Installable from GitHub:** "let's not worry about publishing to npm yet, but be installable
+  from github; (a), built at install, for now; it should also be installable from local (file:,
+  beside link:); skills linked through node_modules/dalbo, the same however it's installed".
+- **The command log comes first:** before "every write says what it recorded" and "suggestions and
+  questions as facts".
+
+Done in slice-001, so not carried over: `packages/brands` from bfg's brands (as `dalbo-brands`, "no
+casts, by zod's own brand type"); dalbo's schemas typed, every string a brand; slice ids
+alternating a number and a letter ("i only want new slice ID pattern/shape").
+
+## Suggested, not decided
+
+- **Commit messages start with the slice id** (`slice-NNN <what it did>`), as bfg's do, so git
+  keeps which slice each commit belongs to after branches are gone. This repo's commits do so
+  already, by habit.
+- **Rebuilding slice records from branches and commits**, if the store were lost: "branches hold
+  slice content and code" (devalbo, 2026-12-05).
+- **The store's state exported and kept in git**, lined up with the slice branches: "in theory, we
+  should be able to export state of dalbo DB and record in git to keep aligned with slice
+  branches... not sure how that'll play out yet" (devalbo, 2026-12-05). Open: what a branch's
+  export holds, and how two branches' exports merge.
+- **`DALBO_STORE`**, a shell setting for which store to read, beside `DALBO_AUTHOR`, only if asked.
+- **dalbo knowing who the maintainer is**, for approvals; until roles are enforced, `devalbo` is
+  an author like any other.
+- **Renaming a slice**: `slice add` no longer renames by adding again, so a rename would need its
+  own command, if wanted.

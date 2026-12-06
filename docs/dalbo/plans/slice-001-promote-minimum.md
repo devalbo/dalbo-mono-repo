@@ -261,6 +261,11 @@ archive in this repo, but working dir archive"):
    prose declared with `freeText`.
 9. Copy `docs/AGENT_CONDUCT.md` and `docs/requirements.md` from the working copy's `docs/`. Add
    the requirements below. Fix AGENTS.md and the README where they point at moved files.
+   - **Amended, 2026-12-05:** `docs/requirements.md` is the backlog until dalbo can hold it
+     (devalbo: "until we have dalbo fully implemented, we should use requirements.md as our backlog
+     until items get promoted into slices"). It comes first, ahead of the rest of the step, and is
+     reshaped rather than copied: items without ids, moved to "Promoted" with their id once devalbo
+     adds them. The later slices below, and the archive store's slices, go into it.
 10. Document the slice's lifecycle in `docs/dalbo/slice-lifecycle.md`, with Mermaid diagrams
     (devalbo, 2026-12-05: "the lifecycle of a slice should be documented as part of this work,
     including mermaid state diagrams, swimlanes, flowcharts"):
@@ -457,6 +462,9 @@ A slice can be stopped. The plan is still closed out, so the story says why.
 - **History:** every fact about slice-001, as for a merge.
 
 ## Later slices (into `docs/requirements.md`, not built here)
+
+Now in [`docs/requirements.md`](../../requirements.md), the backlog (step 9's amendment). Kept here
+as they were first suggested.
 
 In the order I'd suggest: the checks and `dalbo all` (the verdict back); profiles and areas;
 agent state; `slice link`, `slice place`, `roadmap`, `next`; parity (which store is read,
@@ -871,5 +879,11 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   never reset" above for the new store. Both new stores were moved into `aside-2026-12-05/` in the
   store folder, nothing deleted, and devalbo added slice-001 again: `dalbo: slice-001 added
   M5TvvRJa to sqlite and evolu`. It's not yet assigned or `building`, and has no profile.
-- **Next:** slice-001 assigned and `building`, and the slice-start slice added, devalbo's; then 9
-  (docs) and 10 (the lifecycle doc), which can go to subslices in parallel; then 11.
+- **2026-12-05, 9 begun:** `docs/requirements.md` made the backlog (the amendment in step 9),
+  from the working copy's, reshaped: "Promoted" (slice-001), "Next, in the order suggested", what
+  slice-001 left in the archive, the archive store's slices without ids, and what's suggested.
+  The working copy's "Rebuilding the store" commands are gone: profiles and areas aren't in the
+  new dalbo yet, and slices are rebuilt from "Promoted".
+- **Next:** slice-001 assigned and `building`, and the slice-start slice added, devalbo's; then the
+  rest of 9 (the conduct doc, AGENTS.md, the README) and 10 (the lifecycle doc), which can go to
+  subslices in parallel; then 11.
