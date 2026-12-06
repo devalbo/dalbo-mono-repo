@@ -98,6 +98,11 @@ start, apart") and the subslice scenarios, each answer devalbo's:
 
      A later interview, an amendment's question say, adds rows with its own date.
 
+   **Amended again, 2026-12-06:** no "Decided before this plan" section. Answers carried from
+   earlier plans are rows of the Interview table, dated when they were given (devalbo, asked
+   whether to keep all answers, old and new, in the one dated table: "yes"). Proposed by
+   clanker-d-albo-vk7 at step 1.
+
 4. **The short name:** "ok, let's try it": the title's first three words, lowercased and joined
    with hyphens, or `--short`; lowercase letters, digits and hyphens.
 5. **How git is reached:** "there should be an interface at a higher level that maps to these
@@ -312,6 +317,10 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   have a table with multiple Interviews, so each can have a timestamp/record entry". Amended
   (Interview 3). And generated part plans have to follow the template: 002b's and 002c's come from
   `TEMPLATE.md` once 002a has landed here.
+- **2026-12-06:** vk7's step 1 (`44c62ea`) checked headings exactly, missing the amendment's
+  bracketed note (my message reached it cut short, and the merge bringing the amendment hadn't run);
+  asked to fix it as step 1b. vk7 also dropped "Decided before this plan" for dated Interview rows;
+  devalbo: "yes", so it's an amendment (Interview 3).
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
