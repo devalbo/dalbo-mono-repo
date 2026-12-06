@@ -2,6 +2,8 @@ import type { Context, FilePath } from "../adapters/ports.ts";
 import type { DalboFacts, FactType, StoredOf } from "../facts/schema.ts";
 import type {
   Agent,
+  Blob,
+  BranchName,
   FactTime,
   Note,
   PlanPath,
@@ -14,6 +16,14 @@ import { newestFirst, ofRepo } from "./factRows.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import { type ReadArgs, withReadStore } from "./storeAccess.ts";
 
+/** How a slice started (`slice start`): its branch and its plan, and when it was decided. */
+export interface SliceStart {
+  readonly branch: BranchName;
+  readonly plan: PlanPath;
+  readonly planBlob: Blob;
+  readonly at: FactTime;
+}
+
 /**
  * A slice as its facts make it now: the working copy's view (commands/slices.ts), cut to the slice
  * facts. Its links, children, what blocks it and its place on the roadmap come back with the facts
@@ -24,7 +34,10 @@ export interface SliceView {
   /** Null for a slice only updated, never added. */
   readonly name: SliceName | null;
   readonly parent: SliceId | null;
+  /** The started plan once there is one (slice-002's plan, Design §1); before, `slice add`'s. */
   readonly plan: PlanPath | null;
+  /** How it started; null before `slice start`. */
+  readonly started: SliceStart | null;
   readonly state: SliceState | null;
   readonly owner: Agent | null;
   readonly note: Note | null;
@@ -36,6 +49,7 @@ export interface SliceView {
 export interface SliceFacts {
   readonly slice: readonly StoredOf<DalboFacts, "slice">[];
   readonly sliceUpdate: readonly StoredOf<DalboFacts, "sliceUpdate">[];
+  readonly sliceStarted: readonly StoredOf<DalboFacts, "sliceStarted">[];
 }
 
 /** Lists a fact type: one store's `list`, or both stores' (`listEither`). */
@@ -47,6 +61,7 @@ export type Lister = <T extends FactType<DalboFacts>>(
 export const sliceFactsOf = async (list: Lister, repo: Repo): Promise<SliceFacts> => ({
   slice: ofRepo(await list("slice"), repo),
   sliceUpdate: ofRepo(await list("sliceUpdate"), repo),
+  sliceStarted: ofRepo(await list("sliceStarted"), repo),
 });
 
 /** The newest non-null value of one field among a slice's updates, newest first. */
@@ -64,6 +79,7 @@ export const stateOf = (facts: SliceFacts, id: SliceId): SliceState | null =>
 interface SliceGroup {
   readonly definitions: StoredOf<DalboFacts, "slice">[];
   readonly updates: StoredOf<DalboFacts, "sliceUpdate">[];
+  readonly starts: StoredOf<DalboFacts, "sliceStarted">[];
   at: FactTime;
 }
 
@@ -71,7 +87,7 @@ interface SliceGroup {
 const groupsOf = (facts: SliceFacts): ReadonlyMap<SliceId, SliceGroup> => {
   const groups = new Map<SliceId, SliceGroup>();
   const groupFor = (id: SliceId, at: FactTime): SliceGroup => {
-    const group = groups.get(id) ?? { definitions: [], updates: [], at };
+    const group = groups.get(id) ?? { definitions: [], updates: [], starts: [], at };
     groups.set(id, group);
     group.at = group.at.localeCompare(at) < 0 ? at : group.at;
     return group;
@@ -82,18 +98,37 @@ const groupsOf = (facts: SliceFacts): ReadonlyMap<SliceId, SliceGroup> => {
   for (const update of facts.sliceUpdate) {
     groupFor(update.slice, update.at).updates.push(update);
   }
+  for (const start of facts.sliceStarted) {
+    groupFor(start.slice, start.at).starts.push(start);
+  }
   return groups;
 };
 
-/** One slice, from its group: its newest definition, and each field's newest update. */
+/**
+ * How a slice started: its first start, as a slice starts once and `slice start` refuses another;
+ * should two be written anyway (two stores, two machines), the first decision is the one that holds.
+ */
+const startOf = (starts: readonly StoredOf<DalboFacts, "sliceStarted">[]): SliceStart | null => {
+  const first = starts.toSorted(newestFirst).at(-1);
+  return first === undefined
+    ? null
+    : { branch: first.branch, plan: first.plan, planBlob: first.planBlob, at: first.at };
+};
+
+/**
+ * One slice, from its group: its newest definition, each field's newest update, and its start,
+ * whose plan is the slice's once it has started.
+ */
 const viewOf = (id: SliceId, group: SliceGroup): SliceView => {
   const [definition] = group.definitions.toSorted(newestFirst);
   const updates = group.updates.toSorted(newestFirst);
+  const started = startOf(group.starts);
   return {
     slice: id,
     name: definition?.name ?? null,
     parent: definition?.parent ?? null,
-    plan: definition?.plan ?? null,
+    plan: started?.plan ?? definition?.plan ?? null,
+    started,
     state: latestOf(updates, "state"),
     owner: latestOf(updates, "owner"),
     note: latestOf(updates, "note"),

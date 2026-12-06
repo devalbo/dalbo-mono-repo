@@ -1,5 +1,5 @@
+import { commitSchema } from "../facts/sliceSchema.ts";
 import {
-  commitSchema,
   type FilePath,
   filePathSchema,
   type Git,

@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   agentSchema,
   atSchema,
+  blobSchema,
+  branchNameSchema,
+  commitSchema,
+  planSourceSchema,
   canMove,
   holdsState,
   noteSchema,
@@ -83,9 +87,60 @@ describe("the slice facts", () => {
     expect(SLICE_SCHEMAS.sliceUpdate.parse(update)).toEqual(update);
   });
 
+  it("reads a slice's start, and refuses one whose branch or hash isn't one", () => {
+    const started = {
+      repo: "dalbo-mono-repo",
+      slice: "slice-003",
+      branch: "slice-003-some-short-name",
+      plan: "docs/dalbo/plans/slice-003-some-short-name.md",
+      planBlob: "89abcdef0123456789abcdef0123456789abcdef",
+      from: "/tmp/plans/some.md",
+      at: "2026-12-06T12:00:00.000Z",
+    };
+    expect(SLICE_SCHEMAS.sliceStarted.parse(started)).toEqual(started);
+    expect(planSourceSchema.safeParse("").success).toBe(false);
+    for (const bad of [{ branch: "-x" }, { planBlob: "89abcde" }, { from: "" }, { extra: "x" }]) {
+      expect(SLICE_SCHEMAS.sliceStarted.safeParse({ ...started, ...bad }).success).toBe(false);
+    }
+  });
+
   it("refuses a field it doesn't know, and a state that isn't one", () => {
     expect(SLICE_SCHEMAS.slice.safeParse({ ...slice, extra: "x" }).success).toBe(false);
     expect(SLICE_SCHEMAS.sliceUpdate.safeParse({ ...update, state: "done" }).success).toBe(false);
+  });
+});
+
+describe("git's names", () => {
+  it("takes a commit or a blob in full, SHA-1 or SHA-256, and nothing shorter or upper case", () => {
+    const sha1 = "0123456789abcdef0123456789abcdef01234567";
+    const sha256 = `${sha1}0123456789abcdef01234567`;
+    for (const schema of [commitSchema, blobSchema]) {
+      expect([sha1, sha256].map((hash) => schema.safeParse(hash).success)).toEqual([true, true]);
+      expect(
+        [sha1.slice(0, 7), sha1.toUpperCase(), `${sha1}0`].map(
+          (hash) => schema.safeParse(hash).success,
+        ),
+      ).toEqual([false, false, false]);
+    }
+  });
+
+  it("takes a branch name as git would, cut to letters, digits and ._/-", () => {
+    const accepted = ["main", "slice-003-some-short-name", "feature/x.y", "v1.2_rc"];
+    const refused = [
+      "",
+      "-main",
+      "/main",
+      "main/",
+      "main.",
+      "a..b",
+      "a//b",
+      "main.lock",
+      "has space",
+      "a:b",
+      "a~1",
+    ];
+    expect(accepted.filter((name) => !branchNameSchema.safeParse(name).success)).toEqual([]);
+    expect(refused.filter((name) => branchNameSchema.safeParse(name).success)).toEqual([]);
   });
 });
 

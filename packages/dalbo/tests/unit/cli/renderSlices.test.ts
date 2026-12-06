@@ -32,6 +32,7 @@ describe("renderSlices", () => {
       name: null,
       parent: null,
       plan: null,
+      started: null,
       state: "building",
       owner: null,
       note: null,

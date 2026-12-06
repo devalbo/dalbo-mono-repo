@@ -1,0 +1,442 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "id": "ecd5c2d0-103c-4c60-b622-e04c0db6e536",
+  "prevIds": ["3963a5fb-7c0d-4c4c-acbf-a17267bc521f"],
+  "ddl": [
+    {
+      "name": "slice",
+      "entityType": "tables"
+    },
+    {
+      "name": "slice_started",
+      "entityType": "tables"
+    },
+    {
+      "name": "slice_update",
+      "entityType": "tables"
+    },
+    {
+      "table": "slice",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "slice",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "parent",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "plan",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started",
+      "name": "branch",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started",
+      "name": "plan",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started",
+      "name": "plan_blob",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started",
+      "name": "from",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "repo",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "state",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "owner",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_update",
+      "name": "at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice",
+      "name": "slice_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice_started_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_repo",
+      "value": "typeof(\"repo\") = 'text' AND length(\"repo\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_slice",
+      "value": "typeof(\"slice\") = 'text' AND length(\"slice\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_name",
+      "value": "typeof(\"name\") = 'text' AND length(\"name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_parent",
+      "value": "\"parent\" IS NULL OR (typeof(\"parent\") = 'text' AND length(\"parent\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_plan",
+      "value": "\"plan\" IS NULL OR (typeof(\"plan\") = 'text' AND length(\"plan\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice",
+      "name": "slice_at",
+      "value": "typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice_started_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice_started_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice_started_repo",
+      "value": "typeof(\"repo\") = 'text' AND length(\"repo\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice_started_slice",
+      "value": "typeof(\"slice\") = 'text' AND length(\"slice\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice_started_branch",
+      "value": "typeof(\"branch\") = 'text' AND length(\"branch\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice_started_plan",
+      "value": "typeof(\"plan\") = 'text' AND length(\"plan\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice_started_plan_blob",
+      "value": "typeof(\"plan_blob\") = 'text' AND length(\"plan_blob\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice_started_from",
+      "value": "typeof(\"from\") = 'text' AND length(\"from\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started",
+      "name": "slice_started_at",
+      "value": "typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_repo",
+      "value": "typeof(\"repo\") = 'text' AND length(\"repo\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_slice",
+      "value": "typeof(\"slice\") = 'text' AND length(\"slice\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_state",
+      "value": "\"state\" IS NULL OR (\"state\" IN ('planned', 'backlog', 'building', 'landed-on-parent', 'landed-on-main', 'dropped'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_owner",
+      "value": "\"owner\" IS NULL OR (typeof(\"owner\") = 'text' AND length(\"owner\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_update",
+      "name": "slice_update_at",
+      "value": "typeof(\"at\") = 'text' AND length(\"at\") > 0",
+      "entityType": "checks"
+    }
+  ],
+  "renames": []
+}

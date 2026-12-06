@@ -3,7 +3,7 @@ import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { RelayAddress } from "../facts/relay.ts";
 import type { DalboFacts } from "../facts/schema.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
+import type { Agent, Commit } from "../facts/sliceSchema.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder } from "../facts/storeWhere.ts";
 
@@ -33,13 +33,6 @@ export type ToolArg = Inferred<typeof toolArgSchema>;
 /** What a program printed, on stdout or stderr. */
 export const toolOutputSchema = defaultBranded("ToolOutput", z.string()).schema();
 export type ToolOutput = Inferred<typeof toolOutputSchema>;
-
-/** A commit, as git names it in full: 40 hex digits (SHA-1), or 64 (SHA-256). */
-export const commitSchema = defaultBranded(
-  "Commit",
-  z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u, "a commit is 40 or 64 hex digits"),
-).schema();
-export type Commit = Inferred<typeof commitSchema>;
 
 export interface ProcessOutput {
   readonly code: number;

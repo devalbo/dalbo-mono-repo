@@ -16,7 +16,7 @@ import {
   WRITE,
   workspace,
 } from "../../helpers/sliceCommands.ts";
-import { sliceUpdateFact } from "../../helpers/sliceFacts.ts";
+import { sliceFact, sliceStartedFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
 
 describe("slices", () => {
   it("is empty before any slice is added", async () => {
@@ -55,6 +55,7 @@ describe("slices", () => {
       name: "promote the minimum from the archive",
       parent: null,
       plan: "docs/dalbo/plans/slice-001-promote-minimum.md",
+      started: null,
       state: "building",
       owner: CLANKER,
       note: "halfway",
@@ -75,12 +76,50 @@ describe("slices: what's shown", () => {
         name: null,
         parent: null,
         plan: null,
+        started: null,
         state: "building",
         owner: CLANKER,
         note: null,
         at: "2026-12-05T23:12:20.614Z",
       },
     ]);
+  });
+});
+
+describe("slices: a slice started", () => {
+  it("shows how it started, and its started plan in place of slice add's", async () => {
+    const fake = workspace();
+    const facts = [sliceFact(), sliceStartedFact()];
+    for (const fact of facts) {
+      fake.rows.sqlite.set(factId(fact), { fact, author: DEVALBO });
+    }
+    const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+    expect(shown.success && shown.data[0]).toMatchObject({
+      slice: "slice-001",
+      plan: "docs/dalbo/plans/slice-001-promote-the-minimum.md",
+      started: {
+        branch: "slice-001-promote-the-minimum",
+        plan: "docs/dalbo/plans/slice-001-promote-the-minimum.md",
+        planBlob: "89abcdef0123456789abcdef0123456789abcdef",
+        at: "2026-12-05T23:11:02.117Z",
+      },
+      at: "2026-12-05T23:11:02.117Z",
+    });
+  });
+
+  it("holds to its first start, should a second be written anyway", async () => {
+    const fake = workspace();
+    const later = sliceStartedFact({
+      branch: "slice-001-again",
+      plan: "docs/dalbo/plans/slice-001-again.md",
+      at: "2026-12-06T09:00:00.000Z",
+    });
+    for (const fact of [later, sliceStartedFact()]) {
+      fake.rows.sqlite.set(factId(fact), { fact, author: DEVALBO });
+    }
+    const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+    expect(shown.success && shown.data[0]?.started?.branch).toBe("slice-001-promote-the-minimum");
+    expect(shown.success && shown.data[0]?.name).toBeNull();
   });
 });
 

@@ -1,7 +1,5 @@
 import type { ShownWords } from "dalbo-brands";
 import {
-  type Commit,
-  commitSchema,
   type Context,
   type FilePath,
   filePathSchema,
@@ -10,6 +8,7 @@ import {
   fileTextSchema,
   type StoreChoice,
 } from "../../src/adapters/ports.ts";
+import { type Commit, commitSchema } from "../../src/facts/sliceSchema.ts";
 import { type DalboFacts, FACTS, type FactId } from "../../src/facts/schema.ts";
 import { relayAddressSchema } from "../../src/facts/relay.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";

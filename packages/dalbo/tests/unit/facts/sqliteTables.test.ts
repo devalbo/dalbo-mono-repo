@@ -1,12 +1,16 @@
-import { factTypeNameSchema } from "../../../src/facts/schema.ts";
 import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { FACTS } from "../../../src/facts/schema.ts";
-import { SQLITE_TABLES, sqliteTableOf, tableNameOf } from "../../../src/facts/sqliteTables.ts";
+import { FACTS, factTypeNameSchema, fieldNameSchema } from "../../../src/facts/schema.ts";
+import {
+  columnNameOf,
+  SQLITE_TABLES,
+  sqliteTableOf,
+  tableNameOf,
+} from "../../../src/facts/sqliteTables.ts";
 
-const TYPES = ["slice", "sliceUpdate"] as const;
+const TYPES = ["slice", "sliceUpdate", "sliceStarted"] as const;
 
 describe("the SQLite tables, made from the fact schemas", () => {
   it.each(TYPES)("%s has the fact's fields, an id and an author, and nothing else", (type) => {
@@ -21,11 +25,15 @@ describe("the SQLite tables, made from the fact schemas", () => {
     );
   });
 
-  it("names a table in snake case", () => {
-    expect([
-      tableNameOf(factTypeNameSchema.parse("slice")),
-      tableNameOf(factTypeNameSchema.parse("sliceUpdate")),
-    ]).toEqual(["slice", "slice_update"]);
+  it("names a table, and a column, in snake case", () => {
+    expect(TYPES.map((type) => tableNameOf(factTypeNameSchema.parse(type)))).toEqual([
+      "slice",
+      "slice_update",
+      "slice_started",
+    ]);
+    expect(columnNameOf(fieldNameSchema.parse("planBlob"))).toBe("plan_blob");
+    const columns = new Map(Object.entries(getTableColumns(SQLITE_TABLES.sliceStarted)));
+    expect(columns.get("planBlob")?.name).toBe("plan_blob");
   });
 
   it("refuses a kind of field the stores don't keep yet", () => {
