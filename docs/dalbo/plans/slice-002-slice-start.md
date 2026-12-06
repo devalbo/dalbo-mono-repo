@@ -347,6 +347,10 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   clankers merging and messaging directly: devalbo: "no, only I do comms between clankers, but proposing a commit (by you) and giving me message with branch/hash is fine". So
   vk7's instruction to message dalbo-mono-repo-73 is withdrawn; everything goes through devalbo,
   as messages naming a branch and hash (the lifecycle's "The people and the tools").
+- **2026-12-06:** devalbo: "i think we'll need to give clankers ability to merge in changes into their own worktrees as they see fit (doesn't write git and they DO own their worktree folders)". A merge does write git (a
+  commit on the clanker's own branch), the same kind as its step commits, so it's added to what a
+  clanker may do: its slice's parent (or `main`) into its own slice branch, in its own worktree,
+  between steps, never a rebase (AGENTS.md, conduct §3, the lifecycle).
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next

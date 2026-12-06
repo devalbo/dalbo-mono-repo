@@ -44,9 +44,11 @@ wanted next is in [the backlog](docs/requirements.md).
   git commit -m "<slice id> <one line, lowercase>"
   ```
 
-  No body: the `commit-msg` hook refuses one. Any other git write (push, checkout, branch, merge,
-  config, a commit on another branch) is the trigger to give the maintainer the command instead, in
-  a block to copy and paste. Reading git is fine.
+  No body: the `commit-msg` hook refuses one. In your own worktree you may also merge your slice's
+  parent branch (or `main`, for a slice at the top) into your slice branch, when you see fit:
+  between steps, with nothing uncommitted, never a rebase. Any other git write (push, checkout,
+  branch, any other merge, config, a commit on another branch) is the trigger to give the
+  maintainer the command instead, in a block to copy and paste. Reading git is fine.
 - **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
   the command to create it.
 - **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`). Give the exact command;
