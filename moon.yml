@@ -5,15 +5,6 @@ workspace:
     include: []
 tasks:
   format:
-    command: "node"
-    args: ["$workspaceRoot/archive/dalbo/bin/dalbo.ts", "run", "format"]
-    inputs:
-      [
-        "/**/*.{ts,tsx,js,mjs,json,jsonc,md,css,yml,yaml}",
-        "/.oxfmtrc.json",
-        "/.oxfmtignore",
-        "/archive/dalbo/src/**/*",
-      ]
-    outputs: [".check/format.json"]
-    options:
-      allowFailure: true
+    command: "oxfmt"
+    args: ["--check", "--ignore-path", ".gitignore", "--ignore-path", ".oxfmtignore"]
+    inputs: ["/**/*.{ts,tsx,js,mjs,json,jsonc,md,css,yml,yaml}", "/.oxfmtrc.json", "/.oxfmtignore"]

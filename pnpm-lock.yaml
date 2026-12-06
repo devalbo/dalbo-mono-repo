@@ -225,12 +225,6 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
 
-  archive/brands:
-    dependencies:
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
-
   archive/dalbo:
     dependencies:
       '@evolu/common':
@@ -247,7 +241,7 @@ importers:
         version: 1.4.0(zod@4.6.7)
       dalbo-brands:
         specifier: workspace:*
-        version: link:../brands
+        version: link:../../packages/brands
       drizzle-orm:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(zod@4.6.7)
@@ -258,6 +252,12 @@ importers:
       drizzle-kit:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(zod@4.6.7))
+
+  packages/brands:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
 packages:
 

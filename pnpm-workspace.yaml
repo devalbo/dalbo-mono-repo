@@ -1,8 +1,9 @@
 packages:
   - packages/*
-  # The archive (2026-12-05): today's tree, promoted into packages/ slice by slice. A workspace
-  # member so its dependencies stay installed and the archived dalbo still runs; moon finds only
-  # packages/*, so nothing here is checked.
-  - archive/*
+  # The archive (2026-12-05): a snapshot of the tree, kept as committed until a last slice removes
+  # it. Only its dalbo is a workspace member, so its dependencies stay installed and `pnpm dalbo`
+  # runs it until slice-001's step 6. Its dalbo-brands comes from packages/brands, so the name
+  # isn't defined twice. Promotions come from the working copy outside the repo (slice-001's plan).
+  - archive/dalbo
 minimumReleaseAgeExclude:
   - stylelint@18.2.0

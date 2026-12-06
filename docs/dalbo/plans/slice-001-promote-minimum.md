@@ -323,7 +323,8 @@ agent state; `slice link`, `slice place`, `roadmap`, `next`; parity (which store
 - `profile set --agent <clanker>`: a person writes a clanker's profile. dalbo knows people from
   clankers, and refuses a profile written by a clanker.
 - A person can record a clanker's state (`agent set` for someone else).
-- `slice show <slice>`: its plan, notes and history. Changing a plan shouldn't need the whole name.
+- `slice show <slice>`: its plan and its whole history (`slices` shows only the latest note).
+  Changing a plan shouldn't need the whole name.
 - `dalbo <command> --help` shows that command's help, not "Unexpected option" and all of it.
 - Hide Node's `ExperimentalWarning` for SQLite.
 - A check that refuses unbranded strings, as bfg's closed-set checks do (the schema walk, the
@@ -402,4 +403,16 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   terminal state, and then go into the closeout. So validation runs in a store of its own, and the
   real store is never reset: the new dalbo's files (`dalbo-db.*`) start empty beside the archive's
   `facts.sqlite`.
-- **Next:** the plan's commit, then implementation step 1. Nothing has moved yet.
+- **2026-12-05:** the plan committed (`fe2a7e9`), and devalbo's note recorded (`ndahCiK3`).
+- **2026-12-05, step 1:** `packages/brands` copied whole from the working copy's
+  `packages/brands` (no split needed, and nothing in the working copy changed). Its
+  `vitest.config.ts` now holds coverage at 100% itself (`thresholds: { 100: true }`), since no dalbo
+  verdict does. The moon tasks call `tsc`, `oxlint --type-aware` and `vitest run --coverage`, and the
+  root's `oxfmt --check`, with no `allowFailure`. `pnpm check` is
+  `moon run :typecheck :lint :coverage :format`. A planted type error and a planted cast each
+  failed their task. Brands: 8 test files, 55 tests, 100% coverage.
+  - Not in the plan: the workspace now takes `archive/dalbo` instead of `archive/*`, so
+    `dalbo-brands` isn't defined twice. The archive's dalbo gets it from `packages/brands`, the same
+    code. The lockfile changed to match. `check:times` and `check:exceptions` still run the archive.
+    `pnpm dalbo` still runs the archive and reads the store.
+- **Next:** step 2. Nothing has moved yet.

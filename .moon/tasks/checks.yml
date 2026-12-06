@@ -1,44 +1,21 @@
-# The checks every kind gets. A kind is a moon tag; a package opts out or extends in its moon.yml,
-# and states policy differences (exceptions with a why, limits) in package.json "check".
-# allowFailure: every check runs and records its result; `dalbo verdict` decides pass/fail.
+# The checks every kind gets. A kind is a moon tag; a package opts out or extends in its moon.yml.
+# Each task calls its tool directly and fails when the tool does: until dalbo's checks are promoted
+# there's no dalbo verdict, so moon's own result is the check (slice-001's plan, Design §6).
 inheritedBy:
   tags: ["tool", "library"]
-taskOptions:
-  allowFailure: true
 fileGroups:
   sources: ["src/**/*"]
   tests: ["tests/**/*"]
-  dalbo: ["/archive/dalbo/bin/**/*", "/archive/dalbo/src/**/*"]
 tasks:
   typecheck:
-    command: "node"
-    args: ["$workspaceRoot/archive/dalbo/bin/dalbo.ts", "run", "typecheck"]
-    inputs:
-      [
-        "@group(sources)",
-        "@group(tests)",
-        "bin/**/*",
-        "tsconfig.json",
-        "/tsconfig.base.json",
-        "@group(dalbo)",
-      ]
-    outputs: [".check/typecheck.json"]
+    command: "tsc"
+    args: ["--noEmit", "-p", "."]
+    inputs: ["@group(sources)", "@group(tests)", "bin/**/*", "tsconfig.json", "/tsconfig.base.json"]
   lint:
-    command: "node"
-    args: ["$workspaceRoot/archive/dalbo/bin/dalbo.ts", "run", "lint"]
-    inputs:
-      [
-        "@group(sources)",
-        "@group(tests)",
-        "bin/**/*",
-        "/.oxlintrc.json",
-        "/.oxlintrc.smells.json",
-        "@group(dalbo)",
-      ]
-    outputs: [".check/lint.json", ".check/oxlint.json", ".check/smells.json"]
+    command: "oxlint"
+    args: ["--type-aware", "-c", "$workspaceRoot/.oxlintrc.json", "."]
+    inputs: ["@group(sources)", "@group(tests)", "bin/**/*", "/.oxlintrc.json"]
   coverage:
-    command: "node"
-    args: ["$workspaceRoot/archive/dalbo/bin/dalbo.ts", "run", "coverage"]
-    inputs:
-      ["@group(sources)", "@group(tests)", "package.json", "vitest.config.ts", "@group(dalbo)"]
-    outputs: [".check/coverage.json", ".check/coverage/coverage-summary.json"]
+    command: "vitest"
+    args: ["run", "--coverage"]
+    inputs: ["@group(sources)", "@group(tests)", "package.json", "vitest.config.ts"]
