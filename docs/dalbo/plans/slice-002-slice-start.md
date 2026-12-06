@@ -343,6 +343,10 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   (`O3jUX3et`); **slice-002d** roles (`ruqq8KpY`). So this plan's "002b" (approval) and "002c"
   (roles), from before the decisions amendment, are slice-002c and slice-002d. None has a plan,
   owner or state yet: their plans are generated from `TEMPLATE.md` once slice-002a has landed here.
+- **2026-12-06:** Asked whether merges should become the way clankers update each other, with
+  clankers merging and messaging directly: devalbo: "no, only I do comms between clankers, but proposing a commit (by you) and giving me message with branch/hash is fine". So
+  vk7's instruction to message dalbo-mono-repo-73 is withdrawn; everything goes through devalbo,
+  as messages naming a branch and hash (the lifecycle's "The people and the tools").
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
