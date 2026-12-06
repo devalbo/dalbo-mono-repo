@@ -522,14 +522,21 @@ branch/doc/history ready to go"). So the slice's first command can take a plan w
 - The fact keeps where the plan came from and its hash as given, so the history goes back past the
   branch.
 
-Open, for that slice's interview:
+Answered (devalbo, 2026-12-05):
 
-- What a plan must hold to be taken: only a title, or the plan template's sections (filled in or
-  refused when missing)?
-- Where it can come from: a file only, or stdin and URLs too?
-- dalbo making the branch and the first commit is dalbo writing git, which today it never does:
-  only for `slice start`, or as a rule that holds for the other commands too?
-- `--short`: given, or made from the title?
+- **From a file only**, for now: "plan only comes from file for now".
+- **From the template, with its title filled in**: "plan should come from a template with a filled
+  out title". The file follows the plan template; a missing title, or a file that isn't the
+  template, is refused.
+- **dalbo may write git for this**: "writing to git for initial plan/commit is OK, it shouldn't be
+  impacting existing work". Only the new branch and its first commit. My suggestion for "not
+  impacting": make them without touching the checkout (git's plumbing: `hash-object`,
+  `mktree`/`read-tree` on a temporary index, `commit-tree` on main, `update-ref`), so whatever
+  branch and uncommitted work you have stays as it is. A branch that already exists is refused.
+  Still open: does `slice start` switch to the new branch, or leave that to you?
+- **`--short`**: the short name in the branch and the plan's file name (`promote-minimum` in
+  `slice-001-promote-minimum`), since the title is too long for them. Suggested: made from the title
+  (lowercase words joined by hyphens, cut to a few words), with `--short` to say it instead.
 
 ## Ideas, not decided
 
