@@ -94,17 +94,17 @@ describe("the slice's state machine", () => {
     expect(SLICE_STATES.filter((to) => !canMove(null, to))).toEqual([]);
   });
 
-  it("moves only as the table says, and never out of a merged state or dropped", () => {
+  it("moves only as the table says, and never out of a landed state or dropped", () => {
     expect(canMove("planned", "building")).toBe(true);
-    expect(canMove("building", "merged-to-main")).toBe(true);
+    expect(canMove("building", "landed-on-main")).toBe(true);
     expect(canMove("building", "planned")).toBe(false);
     expect(canMove("building", "building")).toBe(false);
-    const final = ["merged-to-parent", "merged-to-main", "dropped"] as const;
+    const final = ["landed-on-parent", "landed-on-main", "dropped"] as const;
     expect(SLICE_STATES.filter((to) => final.some((from) => canMove(from, to)))).toEqual([]);
   });
 
-  it("holds merged-to-parent only for a subslice", () => {
-    expect(SLICE_STATES.filter((state) => !holdsState(state, false))).toEqual(["merged-to-parent"]);
+  it("holds landed-on-parent only for a subslice", () => {
+    expect(SLICE_STATES.filter((state) => !holdsState(state, false))).toEqual(["landed-on-parent"]);
     expect(SLICE_STATES.filter((state) => !holdsState(state, true))).toEqual([]);
   });
 

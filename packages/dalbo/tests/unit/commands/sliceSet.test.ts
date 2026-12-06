@@ -54,20 +54,20 @@ describe("slice set", () => {
     }
   });
 
-  it("refuses merged-to-parent to a slice at the top, first state or not", async () => {
+  it("refuses landed-on-parent to a slice at the top, first state or not", async () => {
     const refused = {
       success: false,
       error: {
         code: "SLICE_MOVE_INVALID",
-        message: "slice-001 has no parent to merge to: a slice at the top is merged-to-main",
+        message: "slice-001 has no parent to land on: a slice at the top lands on main",
       },
     };
     const fresh = await withSlice();
-    const top = set({ slice: SLICE, state: "merged-to-parent" });
+    const top = set({ slice: SLICE, state: "landed-on-parent" });
     expect(await updateSlice(fresh.ctx, IN_REPO, WRITE, top)).toEqual(refused);
     const building = await withSlice("building");
     expect(await updateSlice(building.ctx, IN_REPO, WRITE, top)).toEqual(refused);
-    expect(holdsState("merged-to-main", false)).toBe(true);
+    expect(holdsState("landed-on-main", false)).toBe(true);
   });
 });
 
@@ -95,7 +95,7 @@ describe("slice set: refusals and the rest", () => {
     );
     expect(owned.success && owned.data.fact).toMatchObject({ state: null, owner: CLANKER });
     expect(
-      await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "merged-to-main" })),
+      await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "landed-on-main" })),
     ).toMatchObject({ success: true });
   });
 
