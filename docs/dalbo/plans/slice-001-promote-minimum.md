@@ -966,4 +966,9 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   subslice under a dropped parent should say so. `handed-off` and `in-review` are out of
   `SLICE_STATES` (the second amendment in Design §2), with a third migration, and the lifecycle
   doc's diagrams and examples are in the new names.
+- **2026-12-05:** devalbo: "as planning occurs, i can see a slice being split up into subslices so
+  that part of feature gets into main and other part gets parked... part of interviewing might be
+  to see if this happens or should happen". The conduct doc's §13 now has the interview ask whether
+  to split a slice; the lifecycle's flowchart asks it at the interview; and example 5 draws a split:
+  the part for `main` merging there itself, the parked part in `backlog` under its parent.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.

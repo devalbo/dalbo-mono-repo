@@ -89,8 +89,11 @@ flowchart TD
   add --> promoted["The item moves to Promoted,<br/>with its id"]
   promoted --> assign["slice assign to a clanker"]
   assign --> branch["The branch slice-NNN-short, from main"]
-  branch --> interview["Interview: goal, scope, done-when, open choices"]
-  interview --> plan["The plan, on the branch<br/>docs/dalbo/plans/slice-NNN-short.md"]
+  branch --> interview["Interview: goal, scope, done-when, open choices,<br/>and whether to split it"]
+  interview --> split{"Split?"}
+  split -- "yes" --> parts["Subslices added: parts for main,<br/>parts in parallel, parts parked"]
+  parts --> plan
+  split -- "no" --> plan["The plan, on the branch<br/>docs/dalbo/plans/slice-NNN-short.md"]
   plan --> approve{"Approved?"}
   approve -- "not yet" --> interview
   approve -- "yes" --> building["slice set --state building"]
@@ -308,7 +311,47 @@ the mercy of a parent slice" means.
 `slices` shows slice-006a as `merged-to-parent` under a `dropped` parent, and the name says enough:
 it was merged to a parent, not to `main`.
 
+### Example 5: split while planning, part to main and part parked
+
+The interview for slice-007 finds that one part is ready and wanted now, and the other can wait
+(devalbo, 2026-12-05: "as planning occurs, i can see a slice being split up into subslices so that
+part of feature gets into main and other part gets parked... part of interviewing might be to see
+if this happens or should happen"). It's split: slice-007a goes to `main` on its own, its plan
+saying so, and slice-007b is parked in `backlog`. slice-007 itself stays open, holding what's
+parked, and is set to `backlog` too until slice-007b is taken up again.
+
+```mermaid
+gitGraph
+  commit id: "main"
+  branch slice-007-feature
+  checkout slice-007-feature
+  commit id: "007: plan, split"
+  branch slice-007a-now
+  checkout slice-007a-now
+  commit id: "007a: plan"
+  commit id: "007a: step 1"
+  checkout main
+  merge slice-007a-now
+  commit id: "later work"
+```
+
+| When                    | slice-007 | slice-007a         | slice-007b  |
+| ----------------------- | --------- | ------------------ | ----------- |
+| Split in the interview  | planned   | planned            | planned     |
+| 007a built, 007b parked | backlog   | building           | **backlog** |
+| 007a merged into `main` | backlog   | **merged-to-main** | backlog     |
+| 007b taken up later     | building  | merged-to-main     | building    |
+
+Because the part for `main` merges there itself, nothing is merged with a subslice still open, and
+the parked part keeps its place under the slice it belongs to. The other way, merging slice-007
+into `main` with slice-007b parked under it, is the bad form the "are you sure" flag is for.
+
 ### Open questions
+
+Still open:
+
+5. When a slice is split in its interview, does the part for `main` branch from the parent's branch
+   (as drawn in example 5, before the parent has anything but its plan) or straight from `main`?
 
 Answered by devalbo, 2026-12-05:
 

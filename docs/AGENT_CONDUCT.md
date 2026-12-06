@@ -209,6 +209,11 @@ dalbo's store**, so the maintainer can see — and correct — the picture the a
   [slice-lifecycle.md](dalbo/slice-lifecycle.md).
 - **A plan comes from interviewing the maintainer** (goal, scope, done-when, open choices), with
   their answers quoted and dated, and is approved before work starts.
+- **The interview asks whether the slice should be split** (the maintainer, 2026-12-05: "as
+  planning occurs, i can see a slice being split up into subslices so that part of feature gets
+  into main and other part gets parked... part of interviewing might be to see if this happens or
+  should happen"): which parts can go to `main` on their own, which can run in parallel, and which
+  should be parked for later. Each part becomes a subslice the maintainer adds.
 - **Plans change just in time** (the maintainer, 2026-12-05). An **amendment** is agreed before the
   work it changes, goes into the plan with the maintainer's words, and stays. A **difference**, where
   the outcome went otherwise, leaves the plan alone and goes into its "What went differently from
