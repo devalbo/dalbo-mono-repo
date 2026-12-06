@@ -981,4 +981,10 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   dropping a parent with subslices in each state; a subslice's moves by its parent's state; where a
   subslice branches from; how a parent ends; whether a parent's state follows its subslices;
   nesting), each row with what dalbo does now, a proposal, and a place for devalbo's answer.
+- **2026-12-05:** the scenarios ask "Agree?" with a box to tick, and rows not ticked go to an
+  interview (devalbo: "then, interview me where i disagree later"). devalbo asked whether any of it
+  could be inferred rather than recorded; it hadn't been considered. Table R now proposes recording
+  decisions and inferring what follows (merged from git, a slice's squashed branch included;
+  parts landed; a parent behind `main`; a parent's progress), F and G say which, and the backlog
+  has an item to infer them once slice-002 links slices to branches.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.

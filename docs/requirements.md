@@ -77,6 +77,13 @@ goes.
   `main` (by its candidate run), show a parent's branch that's behind `main`, and list a parent's
   parts as landed, open or parked. Comes with the candidate's gates (from the archive's store,
   below). The lifecycle doc's "Managing a parent while its parts land" has the by-hand version.
+- **Infer what follows from decisions, from git and the facts, instead of recording it.**
+  devalbo, 2026-12-05: "i think some of these items can be inferred vs directly recorded"; on
+  squashing: "that should be a new branch anyway (e.g. slice-123-squashed which might be what
+  actually goes to main)". Once slice-002 records a slice's branches, dalbo reads them (a squashed
+  one included) to show a slice merged into `main` or its parent, parts landed, a parent's branch
+  behind `main`, and a parent's progress, and `slice set --state merged-…` is no longer needed.
+  Which items are which: `docs/dalbo/subslice-scenarios.md`, table R.
 - **Hand-off and review as facts about commits**, not slice states. devalbo, 2026-12-05: "state of
   branch or commit... a branch/commit can always be traced up to a slice". Goes with "reviews
   asked, findings and their resolution" below.

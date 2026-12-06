@@ -15,9 +15,37 @@ goes into [the backlog](../requirements.md), and this page records that they did
 Words used: a subslice is **open** while it's `planned`, `backlog` or `building`, and **closed**
 once it's `merged-to-parent`, `merged-to-main` or `dropped`. **Parked** is `backlog`.
 
+## R. Recorded or inferred
+
+The rule proposed: **record decisions, infer what follows from them** (devalbo, 2026-12-05: "i think
+some of these items can be inferred vs directly recorded"). A decision is something someone chose;
+what follows is read, when it's asked for, from git (read-only) or from other facts, and never
+written. Answers: **R** recorded, as a fact someone writes; **I** inferred, shown and never
+recorded.
+
+Squashing: a squashed branch is a new branch of the slice, `slice-NNN-squashed`, and may be what
+goes to `main` (devalbo, 2026-12-05: "squashing before merge can be valid, but that should be a new
+branch anyway (e.g. slice-123-squashed which might be what actually goes to main)"). So inferring
+from git reads every branch of the slice, and a merge that keeps history works for each.
+
+| #   | What                                                                             | From                                                                                           | Now             | Proposed                                                                       | Agree? |
+| --- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------ | ------ |
+| R1  | A slice is added, assigned, `planned`, parked (`backlog`), `building`, `dropped` | someone's decision                                                                             | R               | R                                                                              | [ ]    |
+| R2  | A plan is approved (slice-002)                                                   | the maintainer's decision, tied to the plan's hash                                             | (by hand)       | R                                                                              | [ ]    |
+| R3  | A branch's head is handed off, or reviewed                                       | someone's decision, about a commit                                                             | (by hand)       | R, as facts about the commit                                                   | [ ]    |
+| R4  | A slice is `merged-to-main`                                                      | git: the head of one of its branches (`slice-NNN-short`, or `slice-NNN-squashed`) is in `main` | R (`slice set`) | I, once slice-002 records a slice's branches; until then `slice set` stands in | [ ]    |
+| R5  | A subslice is `merged-to-parent`                                                 | git: its branch's head is in its parent's branch                                               | R (`slice set`) | I, as R4                                                                       | [ ]    |
+| R6  | A part has landed in `main`                                                      | git: its commits are in `main`                                                                 | (by hand)       | I                                                                              | [ ]    |
+| R7  | A parent's branch is behind `main`                                               | git: `main` has commits the parent's branch doesn't                                            | (by hand)       | I                                                                              | [ ]    |
+| R8  | A subslice is open or closed                                                     | its own state                                                                                  | (by hand)       | I                                                                              | [ ]    |
+| R9  | A parent's progress: parts building, parked, all closed                          | its subslices' states                                                                          | (by hand)       | I, shown beside the parent's own state                                         | [ ]    |
+| R10 | A merged subslice whose parent was dropped                                       | its state and its parent's                                                                     | (by hand)       | I                                                                              | [ ]    |
+| R11 | Where a hand-off stands: open, reviewed, superseded by a newer head              | its facts, and git                                                                             | (by hand)       | I, as the archive's `dalbo handoffs` does                                      | [ ]    |
+
 ## A. Which merged state a slice can take
 
-Answers: **Y** allowed, **N** refused.
+Answers: **Y** allowed, **N** refused. If R4 and R5 are inferred, this is what inferring allows, and
+what `slice set` allows meanwhile.
 
 | #   | The slice              | Sets                                                      | Now | Proposed | Agree? |
 | --- | ---------------------- | --------------------------------------------------------- | --- | -------- | ------ |
@@ -86,27 +114,29 @@ going into main as candidate run").
 ## F. How a parent ends
 
 Answers: **M** `merged-to-main` (its branch merged, if only its plan and closeout), **D** `dropped`,
-**S** stays open, **X** a new state (name it).
+**S** stays open, **X** a new state (name it). Each proposal also says whether it's recorded or
+inferred (table R).
 
-| #   | Its subslices                             | The parent has work of its own | Now       | Proposed                                                   | Agree? |
-| --- | ----------------------------------------- | ------------------------------ | --------- | ---------------------------------------------------------- | ------ |
-| F1  | all `merged-to-parent`                    | yes or no                      | (by hand) | M                                                          | [ ]    |
-| F2  | all `merged-to-main`                      | no                             | (by hand) | M, merging its plan and closeout                           | [ ]    |
-| F3  | all `merged-to-main`                      | yes                            | (by hand) | M                                                          | [ ]    |
-| F4  | all `dropped`                             | no                             | (by hand) | D                                                          | [ ]    |
-| F5  | some `merged-to-main`, the rest parked    | no                             | (by hand) | S, `backlog` until the parked ones are taken up or dropped | [ ]    |
-| F6  | some `merged-to-main`, the rest `dropped` | no                             | (by hand) | M, as F2                                                   | [ ]    |
+| #   | Its subslices                             | The parent has work of its own | Now       | Proposed                                                             | Agree? |
+| --- | ----------------------------------------- | ------------------------------ | --------- | -------------------------------------------------------------------- | ------ |
+| F1  | all `merged-to-parent`                    | yes or no                      | (by hand) | M, inferred from git (R4)                                            | [ ]    |
+| F2  | all `merged-to-main`                      | no                             | (by hand) | M, inferred once its plan and closeout are merged                    | [ ]    |
+| F3  | all `merged-to-main`                      | yes                            | (by hand) | M, inferred (R4)                                                     | [ ]    |
+| F4  | all `dropped`                             | no                             | (by hand) | D, recorded: dropping is a decision; dalbo suggests it               | [ ]    |
+| F5  | some `merged-to-main`, the rest parked    | no                             | (by hand) | S, inferred as parked progress (R9); its own state stays as recorded | [ ]    |
+| F6  | some `merged-to-main`, the rest `dropped` | no                             | (by hand) | M, inferred, as F2                                                   | [ ]    |
 
 ## G. Whether a parent's state follows its subslices
 
-Answers: **A** dalbo sets it, **S** dalbo suggests the command, **H** by hand, dalbo says nothing.
+Answers: **A** dalbo sets it, **S** dalbo suggests the command, **H** by hand, dalbo says nothing,
+**I** inferred and shown beside the parent, never recorded (table R).
 
-| #   | When                                                                      | The parent's state would become                  | Now | Proposed                                       | Agree? |
-| --- | ------------------------------------------------------------------------- | ------------------------------------------------ | --- | ---------------------------------------------- | ------ |
-| G1  | its last `building` subslice is parked, and the rest are closed or parked | `backlog`                                        | H   | S                                              | [ ]    |
-| G2  | a subslice moves to `building` while the parent is parked                 | `building`                                       | H   | S                                              | [ ]    |
-| G3  | its last open subslice closes                                             | merged or `dropped`, per table F                 | H   | S                                              | [ ]    |
-| G4  | a subslice lands in `main`                                                | (no state change; its branch should take `main`) | H   | S, saying the parent's branch is behind `main` | [ ]    |
+| #   | When                                                                      | The parent's state would become                  | Now | Proposed                                                                              | Agree? |
+| --- | ------------------------------------------------------------------------- | ------------------------------------------------ | --- | ------------------------------------------------------------------------------------- | ------ |
+| G1  | its last `building` subslice is parked, and the rest are closed or parked | `backlog`                                        | H   | I: shown as all parts parked (R9); parking the parent itself is a decision, suggested | [ ]    |
+| G2  | a subslice moves to `building` while the parent is parked                 | `building`                                       | H   | I: shown as a part building (R9)                                                      | [ ]    |
+| G3  | its last open subslice closes                                             | merged or `dropped`, per table F                 | H   | I for merged (R4); S for `dropped`, a decision                                        | [ ]    |
+| G4  | a subslice lands in `main`                                                | (no state change; its branch should take `main`) | H   | I: the parent's branch shown behind `main` (R7)                                       | [ ]    |
 
 ## H. Nesting
 
