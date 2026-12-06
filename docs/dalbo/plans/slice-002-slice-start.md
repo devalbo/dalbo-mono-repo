@@ -71,6 +71,21 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    002b and 002c start from slice-002's branch once 002a has landed on it, so `slice start` is
    there to start them.
 
+   **Amended, 2026-12-06: a fourth part, decisions, built second** (devalbo, 2026-12-06: "we really just need a decision record that's quick to review and hard to forget to use or mess up"; then "in theory, during the work, the decision record could be held by dalbo, then merged into final plan doc as slice wraps up"; then, asked whether to build it before approval or as a slice of its own: "yes, build as 2d (a)").
+   - **What it builds:** a `decision` fact (the slice, what was asked, the answer in its giver's
+     words, who asked, the decision it replaces if any) recorded by `dalbo decide`, never edited;
+     `dalbo decisions [--slice <slice>]` to review them, newest first. While a slice is live, its
+     plan points at decisions by id instead of retelling them; its closeout writes them in full into
+     the plan's Interview table, so the plan stands without dalbo once the slice ends.
+   - **The order:** template and `slice start`; decisions; `slice approve` (which shows what's been
+     decided since the plan was last approved); roles.
+   - **Ids:** a part's id is given by `slice add --parent slice-002` in the order the parts are
+     added, never chosen. Added in the order above, decisions is slice-002b, approval slice-002c
+     and roles slice-002d; this plan's "002b" (approval) and "002c" (roles), written before this
+     amendment, mean those parts, under whatever ids they're given.
+   - **Until it's built,** decisions are recorded in plans as now; `decide` then takes them in as
+     its first records.
+
    **And the plan comes first** (devalbo, 2026-12-06: "so really, plan should be finalized, that way child worktrees have doc, and they should theoretically rebase or merge their parent branch into themselves"): this plan is approved and committed on slice-002's branch
    before any part branches from it, so each part, and each clanker's worktree, has it. A part
    takes slice-002's later commits by merging slice-002's branch in, never rebasing for now (W1).
@@ -97,6 +112,11 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      | 2026-12-06 | Split? | "yes"                    | Interview… |
 
      A later interview, an amendment's question say, adds rows with its own date.
+
+   **Amended again, 2026-12-06:** no "Decided before this plan" section. Answers carried from
+   earlier plans are rows of the Interview table, dated when they were given (devalbo, asked
+   whether to keep all answers, old and new, in the one dated table: "yes"). Proposed by
+   clanker-d-albo-vk7 at step 1.
 
 4. **The short name:** "ok, let's try it": the title's first three words, lowercased and joined
    with hyphens, or `--short`; lowercase letters, digits and hyphens.
@@ -312,6 +332,17 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   have a table with multiple Interviews, so each can have a timestamp/record entry". Amended
   (Interview 3). And generated part plans have to follow the template: 002b's and 002c's come from
   `TEMPLATE.md` once 002a has landed here.
+- **2026-12-06:** vk7's step 1 (`44c62ea`) checked headings exactly, missing the amendment's
+  bracketed note (my message reached it cut short, and the merge bringing the amendment hadn't run);
+  asked to fix it as step 1b. vk7 also dropped "Decided before this plan" for dated Interview rows;
+  devalbo: "yes", so it's an amendment (Interview 3).
+- **2026-12-06:** devalbo: "we really just need a decision record that's quick to review and hard to forget to use or mess up"; then "in theory, during the work, the decision record could be held by dalbo, then merged into final plan doc as slice wraps up"; then, asked whether to build it before approval or as a slice of its own: "yes, build as 2d (a)". Amended: a fourth part,
+  decisions, built after 002a and before approval (Interview 1).
+- **2026-12-06:** The other three parts added, in build order, ids read back from `slices`:
+  **slice-002b** decisions, recorded and reviewed (`DWEfey1e`); **slice-002c** plan approval
+  (`O3jUX3et`); **slice-002d** roles (`ruqq8KpY`). So this plan's "002b" (approval) and "002c"
+  (roles), from before the decisions amendment, are slice-002c and slice-002d. None has a plan,
+  owner or state yet: their plans are generated from `TEMPLATE.md` once slice-002a has landed here.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next

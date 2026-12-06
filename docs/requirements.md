@@ -7,6 +7,9 @@ things with dalbo"; earlier: "keep all of these slices in a requirements doc unt
 them into the dalbo db"). Once dalbo can (item 4 below), its items move into dalbo and this page
 goes.
 
+- **What gets picked:** dalbo's theme is moving manual processes into the tool, recorded by it
+  (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). An item that takes a step done by hand and has dalbo do it or record it fits; the
+  lifecycle's "by hand" table is where to look for the next.
 - **An item has no id.** It gets one when it's promoted: devalbo runs `pnpm dalbo slice add --name
   "<name>" [--parent <slice>] --author devalbo`, reads the id back with `pnpm dalbo slices`, and
   the item moves to "Promoted" below with that id, not off the page (devalbo, 2026-12-05: "they

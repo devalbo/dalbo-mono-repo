@@ -4,6 +4,11 @@ Typed `dalbo`. One CLI for a pnpm monorepo: every quality check through moon, ju
 verdict, with every run kept as facts; and a store of facts that people and coding agents
 coordinate through (slices and the roadmap, hand-offs and reviews, beliefs, areas of code, slots).
 
+**Its theme: manual processes, moved into the tool and recorded by it** ({Q}). Each slice takes
+something people and agents do by hand (a branch made, a plan approved, a decision written down)
+and has dalbo do it, or record it as it's done. What's still by hand, and what dalbo takes over
+next, is in [the slice lifecycle](docs/dalbo/slice-lifecycle.md).
+
 | Package | What |
 | ------- | ---- |
 | [`packages/dalbo`](packages/dalbo/README.md) | The CLI and its store, promoted from the archive a slice at a time: the slice commands so far. |
