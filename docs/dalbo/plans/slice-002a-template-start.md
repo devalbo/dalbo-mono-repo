@@ -41,6 +41,58 @@ slice-002's "Implementation steps (slice-002a)", 1–6, in order, each committed
 slice-002's "Validation". The commands for devalbo are written at step 6, from its outline, and
 given to devalbo through cl-albo1.
 
+### Commands for devalbo (draft, 2026-12-06, to settle with cl-albo1)
+
+In a scratch clone and a store of its own, so the real repo gets no validation branches and the
+shared store no facts or migration. Each step says what should come back.
+
+```sh
+# 1. A scratch clone of 002a's branch, with main as a local branch, and a store of its own.
+SCRATCH=$(mktemp -d)
+git clone --quiet --branch slice-002a-template-start \
+  /Users/ajb/Projects/devalbo.com/dalbo-mono-repo "$SCRATCH/repo"
+cd "$SCRATCH/repo" && git branch main origin/main && pnpm install --frozen-lockfile
+export DALBO_STORE_DIR="$SCRATCH/store"
+
+# 2. A plan drafted from the template, its title filled in.
+sed 's/<title>/Validate slice start/' docs/dalbo/plans/TEMPLATE.md > "$SCRATCH/plan.md"
+
+# 3. Add a slice, and start it: two facts written, then the four git commands under
+#    "For the maintainer, git (from Code's by-hand implementer):", then
+#    "slice-001 starts on slice-001-validate-slice-start, from main, with docs/dalbo/plans/…".
+pnpm dalbo slice add --name "validate slice start" --author devalbo
+time pnpm dalbo slice start slice-001 --plan-from "$SCRATCH/plan.md" --author devalbo
+
+# 4. slices before the commands: "started, branch not made: …", then the commands again.
+time pnpm dalbo slices
+
+# 5. Run the four commands step 3 printed, here in $SCRATCH/repo.
+
+# 6. slices after: slice-001 planned, its plan, and nothing more said.
+pnpm dalbo slices
+
+# 7. Start it again: "dalbo: SLICE_STARTED: slice-001 started already, …", exit 2.
+pnpm dalbo slice start slice-001 --plan-from "$SCRATCH/plan.md" --author devalbo; echo "exit $?"
+
+# 8. A branch whose first commit holds another plan: slices says
+#    "started, branch holds another plan: its first commit … adds other.md".
+pnpm dalbo slice add --name "another" --author devalbo
+pnpm dalbo slice start slice-002 --plan-from "$SCRATCH/plan.md" --author devalbo
+git switch -c slice-002-validate-slice-start main
+echo x > other.md && git add other.md && git commit -m "slice-002 something else"
+pnpm dalbo slices
+
+# 9. A subslice, started on its parent's recorded branch:
+#    "slice-001a starts on slice-001a-a-part, from slice-001-validate-slice-start, …".
+pnpm dalbo slice add --name "a part" --parent slice-001 --author devalbo
+pnpm dalbo slice start slice-001a --plan-from "$SCRATCH/plan.md" --short a-part --author devalbo
+
+# 10. When done: rm -r "$SCRATCH"; unset DALBO_STORE_DIR.
+```
+
+The `time` lines are the timings (a start's write to both stores and its git reads; a list and
+its git reads), as slice-001's were taken.
+
 ## Timings
 
 The store engines (a write to both, a list) and `slice start`'s git reads, end to end, as
@@ -202,5 +254,8 @@ own, this says so, and where its work was reviewed (with slice-002, say).
 - **2026-12-06:** Step 5: the docs brought to what's built (the verification record's row 5). The
   flow from the backlog now has the plan's draft and `slice start` before the interview: the plan
   is drafted from the template, the slice started with it, and the interview goes on on its branch.
-- **Next:** step 6: the docs review, validation (its commands written with cl-albo1), the
-  timings, the closeout; then the review.
+- **2026-12-06:** Step 6 begun: the docs review (stale names searched for: only the git adapter's
+  own function names came back); the validation commands drafted under Validation, for cl-albo1
+  to settle with me before devalbo runs them.
+- **Next:** the validation commands settled, devalbo runs them, the timings and results into the
+  record; the closeout; then the review.
