@@ -407,6 +407,9 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   002a's head, or the branches `slice start` makes run the old dalbo; `--onto` added.
 - **2026-12-06:** devalbo: "and slice 2e is fine". Added, read back: **slice-002e** the cycles
   tested end to end (`6WY2vmxd`), no plan, owner or state yet.
+- **2026-12-06:** Asked whether relay messages carry a timestamp, devalbo: "just do Dec 6 (don't
+  need year) and include seconds". Headers are `cl-albo1 → cl-vk7 @ Dec 6 13:12:42:`, the time
+  from `date`, never guessed.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
