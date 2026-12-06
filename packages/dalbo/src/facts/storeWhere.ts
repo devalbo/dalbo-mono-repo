@@ -36,6 +36,7 @@ export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
 /** The kinds of store dalbo keeps facts in (`--store`). */
 export const STORE_KINDS = ["sqlite", "evolu"] as const;
 export const storeKindSchema = z.enum(STORE_KINDS);
+export type StoreKind = Inferred<typeof storeKindSchema>;
 
 /**
  * Where a command's store is: its folder, and the repo id that named it. The repo id is null only

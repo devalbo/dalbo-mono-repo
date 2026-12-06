@@ -5,7 +5,13 @@ import { z } from "zod";
  * The failures a command expects, and reports; a programming error throws instead. A closed set:
  * each slice adds the codes its commands report (the archive's dalbo has the rest).
  */
-export const ERROR_CODES = ["AUTHOR_REQUIRED", "SLICE_NOT_FOUND", "SLICE_MOVE_INVALID"] as const;
+export const ERROR_CODES = [
+  "AUTHOR_REQUIRED",
+  "ROOT_NOT_FOUND",
+  "SLICE_MOVE_INVALID",
+  "SLICE_NOT_FOUND",
+  "STORE_WRITE_FAILED",
+] as const;
 export const errorCodeSchema = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 

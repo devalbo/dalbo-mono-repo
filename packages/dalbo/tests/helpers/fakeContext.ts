@@ -28,6 +28,8 @@ export interface FakeOptions {
   readonly testStoreDir?: string;
   /** Successive clock readings; the last repeats. */
   readonly clock?: readonly number[];
+  /** A kind of store whose writes fail, as a full disk would make them. */
+  readonly failing?: StoreChoice["kind"];
 }
 
 /** A store opened through the fake: where, and as which choice. */
@@ -82,7 +84,12 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     facts: {
       open: (folder, choice) => {
         opened.push({ folder, choice });
-        return Promise.resolve(memoryStore(FACTS, rows[choice.kind], choice.author));
+        const store = memoryStore(FACTS, rows[choice.kind], choice.author);
+        return Promise.resolve(
+          options.failing === choice.kind
+            ? { ...store, write: () => Promise.reject(new Error("disk full")) }
+            : store,
+        );
       },
       serveRelay: (_folder, _port, started) => {
         started(relayAddressSchema.parse("ws://localhost:4398/"));

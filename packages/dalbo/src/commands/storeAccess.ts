@@ -1,0 +1,240 @@
+import { join } from "node:path";
+import { shownWords } from "dalbo-brands";
+import type { Context, FilePath, StoreChoice } from "../adapters/ports.ts";
+import { DALBO_RELAY, type RelayAddress } from "../facts/relay.ts";
+import type { DalboFacts, FactOf, FactType, StoredOf } from "../facts/schema.ts";
+import type { Agent, Repo } from "../facts/sliceSchema.ts";
+import type { FactStore, Written } from "../facts/store.ts";
+import {
+  type RepoId,
+  repoIdSchema,
+  type StoreFolder,
+  storeFolderSchema,
+  type StoreKind,
+  type StoreWhere,
+  storeWhereSchema,
+} from "../facts/storeWhere.ts";
+import { findRoot, repoOf } from "./repoRoot.ts";
+import { type CommandResult, failed, succeeded } from "./result.ts";
+
+/**
+ * Which stores a command opens, and where they are (Design §3). Reads come from one store, picked
+ * with `--store` (SQLite unless told otherwise). Writes go to both, SQLite and then Evolu, from the
+ * start (devalbo, 2026-12-05: "start writing from outset to sqlite and evolu stores
+ * simultaneously... figuring out which is a later decision").
+ */
+
+/** A read's options, parsed: `--store`, `--author`, `--relay`. */
+export interface ReadArgs {
+  readonly store: StoreKind | null;
+  readonly author: Agent | null;
+  readonly relay: RelayAddress | null;
+}
+
+/** A write's options, parsed: `--author`, which every write needs, and `--relay`. */
+export interface WriteArgs {
+  readonly author: Agent | null;
+  readonly relay: RelayAddress | null;
+}
+
+/** The port `dalbo relay` serves on unless told otherwise: DALBO_RELAY's. */
+export const RELAY_PORT = 4398;
+
+/** Which store a read opens, as whom. SQLite needs no author; Evolu reads as one, so needs one. */
+export const readChoice = (args: ReadArgs): CommandResult<StoreChoice> => {
+  if (args.store !== "evolu") {
+    return succeeded({ kind: "sqlite", author: args.author });
+  }
+  return args.author === null
+    ? failed(
+        "AUTHOR_REQUIRED",
+        shownWords("--store evolu reads as an author: name this agent with --author"),
+      )
+    : succeeded({ kind: "evolu", author: args.author, relay: args.relay ?? DALBO_RELAY });
+};
+
+/** The repo's id: the start of its first commit, which names its store's folder. */
+const repoIdOf = async (ctx: Context, root: FilePath): Promise<RepoId> =>
+  repoIdSchema.parse((await ctx.git.rootCommit(root)).slice(0, 12));
+
+/**
+ * Where this repo's stores live: per machine, outside the repo, shared by every worktree, under
+ * `DALBO_STORE_DIR` when it's set; or, for tests of the real binary, exactly
+ * `TEST_DALBO_STORE_DIR`, with no git asked.
+ */
+export const storeFolderOf = async (ctx: Context, root: FilePath): Promise<StoreFolder> => {
+  if (ctx.env.testStoreDir !== null) {
+    return ctx.env.testStoreDir;
+  }
+  const base = ctx.env.storeDir ?? join(ctx.env.home, ".local", "share", "dalbo");
+  return storeFolderSchema.parse(join(base, await repoIdOf(ctx, root)));
+};
+
+/** Where a store of `kind` for the repo at `root` is: its folder, the repo id, its kind. */
+export const storeWhereOf = async (
+  ctx: Context,
+  root: FilePath,
+  kind: StoreKind,
+): Promise<StoreWhere> =>
+  storeWhereSchema.parse({
+    folder: await storeFolderOf(ctx, root),
+    repoId: ctx.env.testStoreDir === null ? await repoIdOf(ctx, root) : null,
+    kind,
+  });
+
+/** The workspace at or above `from`, or why there's none. */
+const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FilePath>> => {
+  const root = await findRoot(ctx, from);
+  return root === null
+    ? failed("ROOT_NOT_FOUND", shownWords(`no pnpm-workspace.yaml at or above ${from}`))
+    : succeeded(root);
+};
+
+/** Runs `body` on an open store, and closes it however `body` ends. */
+const using = async <T>(
+  store: FactStore<DalboFacts>,
+  body: (store: FactStore<DalboFacts>) => Promise<T>,
+): Promise<T> => {
+  try {
+    return await body(store);
+  } finally {
+    await store.close();
+  }
+};
+
+/**
+ * Opens the one store a read picked, for the repo at or above `from`, runs `body` on it with the
+ * repo's moniker and where the store is, and closes it.
+ */
+export const withReadStore = async <T>(
+  ctx: Context,
+  from: FilePath,
+  args: ReadArgs,
+  body: (store: FactStore<DalboFacts>, repo: Repo, where: StoreWhere) => Promise<T>,
+): Promise<CommandResult<T>> => {
+  const root = await rootOf(ctx, from);
+  if (!root.success) {
+    return root;
+  }
+  const choice = readChoice(args);
+  if (!choice.success) {
+    return choice;
+  }
+  const repo = await repoOf(ctx, root.data);
+  const where = await storeWhereOf(ctx, root.data, choice.data.kind);
+  return succeeded(
+    await using(await ctx.facts.open(where.folder, choice.data), (store) =>
+      body(store, repo, where),
+    ),
+  );
+};
+
+/** Both stores a write goes to, open, as its author. */
+export interface WriteStores {
+  readonly sqlite: FactStore<DalboFacts>;
+  readonly evolu: FactStore<DalboFacts>;
+}
+
+/** What a write did in each store. */
+export interface WrittenToBoth {
+  readonly sqlite: Written;
+  readonly evolu: Written;
+}
+
+/** Who's writing, and about which repo. */
+export interface Writer {
+  readonly me: Agent;
+  readonly repo: Repo;
+}
+
+/**
+ * Opens both stores as `--author`, for the repo at or above `from`, runs `body` on them, and
+ * closes them. Every write says who made it, so a write without `--author` is refused.
+ */
+export const withWriteStores = async <T>(
+  ctx: Context,
+  from: FilePath,
+  args: WriteArgs,
+  body: (stores: WriteStores, writer: Writer) => Promise<CommandResult<T>>,
+): Promise<CommandResult<T>> => {
+  const root = await rootOf(ctx, from);
+  if (!root.success) {
+    return root;
+  }
+  const me = args.author;
+  if (me === null) {
+    return failed(
+      "AUTHOR_REQUIRED",
+      shownWords("name yourself with --author: every write says who"),
+    );
+  }
+  const repo = await repoOf(ctx, root.data);
+  const folder = await storeFolderOf(ctx, root.data);
+  const relay = args.relay ?? DALBO_RELAY;
+  return using(await ctx.facts.open(folder, { kind: "sqlite", author: me }), async (sqlite) =>
+    using(await ctx.facts.open(folder, { kind: "evolu", author: me, relay }), (evolu) =>
+      body({ sqlite, evolu }, { me, repo }),
+    ),
+  );
+};
+
+/** Every fact of a type in either store, each once: so the two can't hand out the same id. */
+export const listEither = async <T extends FactType<DalboFacts>>(
+  stores: WriteStores,
+  type: T,
+): Promise<readonly StoredOf<DalboFacts, T>[]> => {
+  const [inSqlite, inEvolu] = await Promise.all([
+    stores.sqlite.list(type),
+    stores.evolu.list(type),
+  ]);
+  return [...new Map([...inSqlite, ...inEvolu].map((row) => [row.id, row])).values()];
+};
+
+type Settled<T> =
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly why: unknown };
+
+const settle = <T>(promise: Promise<T>): Promise<Settled<T>> =>
+  promise.then(
+    (value) => ({ ok: true, value }),
+    (why: unknown) => ({ ok: false, why }),
+  );
+
+/**
+ * Writes the facts to SQLite, then to Evolu. Each store is tried, whatever the other did; a failure
+ * names its store, and what the other store took stays. Facts are written once by content id, so
+ * running the command again fills the gap and repeats nothing.
+ */
+export const writeBoth = async (
+  stores: WriteStores,
+  facts: readonly FactOf<DalboFacts>[],
+): Promise<CommandResult<WrittenToBoth>> => {
+  const sqlite = await settle(stores.sqlite.write(facts));
+  const evolu = await settle(stores.evolu.write(facts));
+  if (sqlite.ok && evolu.ok) {
+    return succeeded({ sqlite: sqlite.value, evolu: evolu.value });
+  }
+  const failures = [
+    ...(sqlite.ok ? [] : [`sqlite didn't take them (${String(sqlite.why)})`]),
+    ...(evolu.ok ? [] : [`evolu didn't take them (${String(evolu.why)})`]),
+  ];
+  return failed("STORE_WRITE_FAILED", shownWords(`${failures.join("; ")}: run it again`));
+};
+
+/**
+ * `dalbo relay`: serves, from the repo's store folder, the relay the Evolu authors sync through,
+ * until stopped; tells `started` where.
+ */
+export const serveRelay = async (
+  ctx: Context,
+  from: FilePath,
+  port: number,
+  started: (address: RelayAddress) => void,
+): Promise<CommandResult<{ readonly port: number }>> => {
+  const root = await rootOf(ctx, from);
+  if (!root.success) {
+    return root;
+  }
+  await ctx.facts.serveRelay(await storeFolderOf(ctx, root.data), port, started);
+  return succeeded({ port });
+};
