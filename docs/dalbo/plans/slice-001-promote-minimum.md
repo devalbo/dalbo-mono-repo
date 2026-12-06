@@ -1047,4 +1047,8 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   devalbo: "branches can be reviewed and merges in bundles/stacked... doesn't have to be one by
   one". K2 now says one at a time or together, bundled into one candidate run or stacked, and the
   lifecycle's parts-to-`main` rules say so.
+- **2026-12-06:** On K3, devalbo: "how do you know if a branch has the closeout?" Nothing marks it:
+  only the plan file at that head, read. So K3 is proposed again as a decision: the maintainer
+  records the landing after reading the closeout, and dalbo warns when the plan at that head has
+  none. devalbo: "yes, closeout should be in plan doc itself, maybe".
 - **Next:** validation (Validation §2, devalbo's), then the closeout.
