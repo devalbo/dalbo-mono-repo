@@ -59,6 +59,7 @@ describe("the plan template", () => {
       "Verification record",
       "What went differently from the plan, and why",
       "Closeout",
+      "Review",
       "The story so far",
     ]);
   });

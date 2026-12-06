@@ -81,6 +81,13 @@ branch and its commits, the final `pnpm check`, the validation, changes from the
 the landing, every fact about the slice from the store, the docs review, and what's left (which
 becomes subslices).
 
+## Review
+
+The reviewers' reports, their answers, the last round, and the maintainer's answer to each finding
+(a fix, an amendment or a follow-up subslice), verbatim and dated, as
+[the reviewers' briefs](../review-briefs.md) have them. A slice not reviewed on its own says so
+here, and where its work was reviewed (with its parent, say).
+
 ## The story so far
 
 Dated entries; resume from the last.
