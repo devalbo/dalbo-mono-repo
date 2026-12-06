@@ -125,8 +125,9 @@ move into it, so it's the only one:
 | `startSlice(branch, onto, planPath, planText)` | The slice's branch, with one commit adding its plan                                               | For now: **prints the maintainer's commands** (§3). Later: plumbing |
 | `hasUncommitted()`                             | Whether the working tree has changes                                                              | `status --porcelain`                                                |
 
-**A write the maintainer makes is printed by the interface** (devalbo, 2026-12-06: "actually, the Code interface should print the commands, then they'll be there for you to harvest and give to me"). `Code`'s by-hand adapter
-answers a write intent by printing git's commands for it, under a heading that says they're the
+**A write the maintainer makes is printed by the interface's implementer** (devalbo, 2026-12-06: "actually, the Code interface should print the commands, then they'll be there for you to harvest and give to me"). `Code`'s by-hand adapter
+(the implementer the commands use for now; the interface itself only names intents) answers a
+write intent by printing git's commands for it, under a heading that says they're the
 maintainer's, in a block to copy and paste. The command that asked (`slice start`) adds nothing of
 git's own. The clanker who ran it harvests the block and gives it to the maintainer, who runs it.
 So the commands come from one place, the one that will later run them itself.
@@ -142,13 +143,13 @@ A later store for code would be another adapter of the same interface.
    name is valid. A subslice's parent has started and its branch is there.
 2. **Is the branch there?** `sliceStart(branch)`:
    - **Not there:** dalbo writes the filled-in plan into its own store folder (outside the repo,
-     never the checkout) and asks `Code` to `startSlice`, which prints the maintainer's git
-     commands; `slice start` then prints the line that records the start, and stops, having
+     never the checkout) and asks `Code` to `startSlice`; its by-hand implementer prints the
+     maintainer's git commands; `slice start` then prints the line that records the start, and stops, having
      recorded nothing. Run by the clanker, it's a read: no fact is written, so it isn't one of the
      maintainer's dalbo writes. The output, for the clanker to harvest:
 
      ```text
-     For the maintainer, git (from Code):
+     For the maintainer, git (from Code's by-hand implementer):
        git switch -c slice-003-some-short-name <commit it starts on>
        cp ~/.local/share/dalbo/<repo>/starting/slice-003-some-short-name.md docs/dalbo/plans/
        git add docs/dalbo/plans/slice-003-some-short-name.md
@@ -237,7 +238,7 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   maintainer makes the branch and its commit from dalbo's commands, dalbo checking and recording
   what was made. Asked how a plan and its slice id are linked: Design §1.
 - **2026-12-06:** devalbo: "actually, the Code interface should print the commands, then they'll be there for you to harvest and give to me". So the
-  by-hand adapter prints the git commands, and the clanker harvests them for the maintainer
+  by-hand adapter prints the git commands (devalbo: "the impelenter of the Code interface"), and the clanker harvests them for the maintainer
   (Design §2, §3).
 - **Next:** approval of slice-002a's design; then slice-002a is added (`slice add --parent
   slice-002`) and started.
