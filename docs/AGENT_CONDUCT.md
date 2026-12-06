@@ -5,6 +5,10 @@ How AI coding agents should operate in this repo. Brought over from devalbo's
 up to date; first **refined by interview (2026-06-06).** Confidence tags remain so future drift is
 visible; revise as preferences evolve.
 
+dAlbo's theme is moving manual processes into the tool, recorded by it (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). Much of
+this conduct is a manual process for now; as dalbo takes a step over, the rule here points at the
+command instead.
+
 ---
 
 ## 1. Cardinal rule: never act outward-facing on my behalf — _especially automatically_ — `[HIGH]`

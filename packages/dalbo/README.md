@@ -4,6 +4,10 @@ The dAlbo CLI and its store, as promoted so far. The rest of dalbo is in the arc
 ([`archive/dalbo`](../../archive/dalbo/README.md)), and comes back a slice at a time
 ([the backlog](../../docs/requirements.md)).
 
+Its theme is moving manual processes into the tool, recorded by it (devalbo, 2026-12-06: "i think
+the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""): each
+command takes over a step people and agents did by hand, or records it as it's done.
+
 ## What it does now
 
 Slices: add them, assign them, move them through their states, list them. Every write goes to two

@@ -6,6 +6,10 @@ its states, who does each part, and what's done by hand until dalbo does it (dev
 diagrams, swimlanes, flowcharts"). The rules behind it are in
 [the conduct doc](../AGENT_CONDUCT.md) (§3 git, §13 slices and plans).
 
+The lifecycle is where dalbo's theme shows most: moving manual processes into the tool, recorded
+by it (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). Every step below marked by hand is one dalbo is meant to take over, and
+the table at the end says which slice does.
+
 ## The people and the tools
 
 - **The maintainer** (devalbo) decides: adds slices, answers interviews, approves plans and their
@@ -13,6 +17,10 @@ diagrams, swimlanes, flowcharts"). The rules behind it are in
   branch (making branches, merging).
 - **The clanker** building the slice writes its plan from the interview, does the steps, commits
   each on the slice's branch, and keeps the plan's story and verification record.
+- **Clankers talk only through the maintainer** (devalbo, 2026-12-06: "no, only I do comms between clankers, but proposing a commit (by you) and giving me message with branch/hash is fine"). A clanker never messages another. When
+  its work affects another's (an amendment, say), it commits on its own branch and gives the
+  maintainer a short message to pass on, naming the branch and the commit's hash, what to take in,
+  and asking for the receiver's head once it has. The maintainer relays it, and makes the merge.
 - **dalbo** keeps the slice's facts: its name, plan, parent, owner and state, signed and timed, in
   two stores (SQLite and Evolu).
 - **git** keeps the work and its story: the branch, one commit a step, and the plan with its

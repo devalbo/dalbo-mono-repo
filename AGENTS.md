@@ -8,6 +8,10 @@ one verdict, and a store of facts that agents coordinate through: runs, slices a
 hand-offs and reviews, beliefs, profiles, areas of code, slots. It was `slik` (and `dbfc`) in
 devalbo's repo until 2026-12-05; this repo started fresh then, so that history is devalbo's.
 
+**Its theme is moving manual processes into the tool, recorded by it** (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). When you
+do something by hand (make a branch, quote an approval, write a decision down), that's a step
+dalbo is meant to take over: say so, and it goes to the backlog.
+
 All of it came over in [`archive/`](archive/), a snapshot that isn't changed. It's promoted into
 `packages/` a slice at a time: so far the slice commands and their two stores (slice-001). What's
 wanted next is in [the backlog](docs/requirements.md).
