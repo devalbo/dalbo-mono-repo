@@ -105,13 +105,13 @@ it).
 Answers: **Y** allowed, **N** refused. If R4 and R5 are inferred, this is what inferring allows, and
 what `slice set` allows meanwhile.
 
-| #   | The slice              | Sets                                                      | Now | Proposed                                                              | Agree? |
-| --- | ---------------------- | --------------------------------------------------------- | --- | --------------------------------------------------------------------- | ------ |
-| A1  | at the top (no parent) | `landed-on-main`                                          | Y   | Y                                                                     | [x]    |
-| A2  | at the top (no parent) | `landed-on-parent`                                        | N   | N                                                                     | [x]    |
-| A3  | a subslice             | `landed-on-parent`                                        | Y   | Y                                                                     | [x]    |
-| A4  | a subslice             | `landed-on-main` (its plan sends it to `main` on its own) | Y   | Y                                                                     | [x]    |
-| A5  | any, after it landed   | more work on it                                           | Y   | Y, on a new branch of the same slice (table K), never by reopening it | [ ]    |
+| #   | The slice              | Sets                                                      | Now | Proposed                                                                                                                                                        | Agree? |
+| --- | ---------------------- | --------------------------------------------------------- | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| A1  | at the top (no parent) | `landed-on-main`                                          | Y   | Y                                                                                                                                                               | [x]    |
+| A2  | at the top (no parent) | `landed-on-parent`                                        | N   | N                                                                                                                                                               | [x]    |
+| A3  | a subslice             | `landed-on-parent`                                        | Y   | Y                                                                                                                                                               | [x]    |
+| A4  | a subslice             | `landed-on-main` (its plan sends it to `main` on its own) | Y   | Y                                                                                                                                                               | [x]    |
+| A5  | any, after it landed   | more work on it                                           | Y   | Y, as subslices of it, never by reopening it (devalbo, 2026-12-06: "if a slice has landed but there's more work associated, that work should become subslices") | [x]    |
 
 ## What bfg does, for the tables below
 
@@ -139,8 +139,8 @@ Answers: **Y** dalbo supports it, **N** it doesn't.
 
 | #   | The shape                                                                                                                                        | Now       | Proposed                              | Agree? |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------------------------------------- | ------ |
-| P1  | **A parent with code**: subslices merge into its branch, and the parent goes to `main` (bfg's rule; slice-225c)                                  | (by hand) | Y                                     | [ ]    |
-| P2  | **A parent that's only a plan**: its parts each go to `main` on their own (bfg's practice; slice-273, 251, 223)                                  | (by hand) | Y, and expected to be the more common | [ ]    |
+| P1  | **A parent with code**: subslices merge into its branch, and the parent goes to `main` (bfg's rule; slice-225c)                                  | (by hand) | Y                                     | [x]    |
+| P2  | **A parent that's only a plan**: its parts each go to `main` on their own (bfg's practice; slice-273, 251, 223)                                  | (by hand) | Y, and expected to be the more common | [x]    |
 | P3  | A plan-only parent's plan lands in `main` early, on a branch of its own, and its closeout lands at the end on another (bfg's `slice-273-…-plan`) | (by hand) | Y                                     | [ ]    |
 | P4  | Which shape a slice takes is asked in its interview, with whether to split it                                                                    | (by hand) | Y                                     | [ ]    |
 
@@ -148,13 +148,13 @@ Answers: **Y** dalbo supports it, **N** it doesn't.
 
 Answers: **Y** yes, **N** no, or the lettered choice given.
 
-| #   | Question                                                                                                                        | Now                  | Proposed                                                                                                 | Agree? |
-| --- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------- | ------ |
-| K1  | Can a slice have several branches, each `slice-NNN-<short>`?                                                                    | Y (nothing stops it) | Y, as bfg's do                                                                                           | [ ]    |
-| K2  | Is each branch handed off, reviewed and merged on its own?                                                                      | (by hand)            | Y                                                                                                        | [ ]    |
-| K3  | When has a slice with several branches landed: **a** when its last branch lands, **b** when the branch with its closeout lands? | (by hand)            | b: the closeout says it's done; a branch landing says only that its part is in                           | [ ]    |
-| K4  | Work after a branch landed: a new branch of the same slice, or a new subslice?                                                  | (by hand)            | A new branch of the same slice while the plan's the same; a new subslice when it needs a plan of its own | [ ]    |
-| K5  | Does dalbo record each branch as it starts, by its starting commit (R16)?                                                       | N                    | Y, inferred from its first commit's parent (R16), with nothing extra stored                              | [ ]    |
+| #   | Question                                                                                                                        | Now                  | Proposed                                                                                                                      | Agree? |
+| --- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------ |
+| K1  | Can a slice have several branches, each `slice-NNN-<short>`?                                                                    | Y (nothing stops it) | Y, as bfg's do                                                                                                                | [ ]    |
+| K2  | Is each branch handed off, reviewed and merged on its own?                                                                      | (by hand)            | Y                                                                                                                             | [ ]    |
+| K3  | When has a slice with several branches landed: **a** when its last branch lands, **b** when the branch with its closeout lands? | (by hand)            | b: the closeout says it's done; a branch landing says only that its part is in                                                | [ ]    |
+| K4  | Work after a slice landed: a new branch of the same slice, or a subslice?                                                       | (by hand)            | A subslice (devalbo, 2026-12-06: "if a slice has landed but there's more work associated, that work should become subslices") | [x]    |
+| K5  | Does dalbo record each branch as it starts, by its starting commit (R16)?                                                       | N                    | Y, inferred from its first commit's parent (R16), with nothing extra stored                                                   | [ ]    |
 
 ## B. Landing a parent: what its head holds
 
@@ -189,18 +189,19 @@ refused until its subslices are closed.
 
 Answers: **Y** allowed, **W** allowed with a warning, **N** refused.
 
-| #   | The subslice                    | Its parent is                                                                               | Now | Proposed                                                            | Agree? |
-| --- | ------------------------------- | ------------------------------------------------------------------------------------------- | --- | ------------------------------------------------------------------- | ------ |
-| D1  | is added (`slice add --parent`) | open                                                                                        | Y   | Y                                                                   | [ ]    |
-| D2  | is added                        | landed (either)                                                                             | Y   | N: more work is a new branch of the parent (K4)                     | [ ]    |
-| D3  | is added                        | `dropped`                                                                                   | Y   | N                                                                   | [ ]    |
-| D4  | moves to `building`             | `planned` or `building`                                                                     | Y   | Y                                                                   | [ ]    |
-| D5  | moves to `building`             | parked (`backlog`)                                                                          | Y   | W                                                                   | [ ]    |
-| D6  | moves to `building`             | landed (either) or `dropped`                                                                | Y   | N                                                                   | [ ]    |
-| D7  | merges into its parent's branch | open                                                                                        | Y   | Y                                                                   | [ ]    |
-| D8  | merges into its parent's branch | landed: the head it landed with is recorded, so more merged into its branch reaches nothing | Y   | N: it goes to `main` on its own, or onto a new branch of the parent | [ ]    |
-| D9  | merges into its parent's branch | `dropped`                                                                                   | Y   | N                                                                   | [ ]    |
-| D10 | goes to `main` on its own       | any                                                                                         | Y   | Y, through a candidate run                                          | [ ]    |
+| #   | The subslice                    | Its parent is                                                                               | Now | Proposed                                                                                                                                                                                                   | Agree? |
+| --- | ------------------------------- | ------------------------------------------------------------------------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| D1  | is added (`slice add --parent`) | open                                                                                        | Y   | Y                                                                                                                                                                                                          | [ ]    |
+| D2  | is added                        | landed (either)                                                                             | Y   | Y: follow-up work on a landed slice is a subslice of it (devalbo, 2026-12-06: "if a slice has landed but there's more work associated, that work should become subslices"); it lands on `main` itself (D8) | [ ]    |
+| D3  | is added                        | `dropped`                                                                                   | Y   | N                                                                                                                                                                                                          | [ ]    |
+| D4  | moves to `building`             | `planned` or `building`                                                                     | Y   | Y                                                                                                                                                                                                          | [ ]    |
+| D5  | moves to `building`             | parked (`backlog`)                                                                          | Y   | W                                                                                                                                                                                                          | [ ]    |
+| D6  | moves to `building`             | landed (either)                                                                             | Y   | Y: a follow-up (D2)                                                                                                                                                                                        | [ ]    |
+| D6b | moves to `building`             | `dropped`                                                                                   | Y   | N                                                                                                                                                                                                          | [ ]    |
+| D7  | merges into its parent's branch | open                                                                                        | Y   | Y                                                                                                                                                                                                          | [ ]    |
+| D8  | merges into its parent's branch | landed: the head it landed with is recorded, so more merged into its branch reaches nothing | Y   | N: it lands on `main` itself, as follow-ups (D2) do                                                                                                                                                        | [ ]    |
+| D9  | merges into its parent's branch | `dropped`                                                                                   | Y   | N                                                                                                                                                                                                          | [ ]    |
+| D10 | goes to `main` on its own       | any                                                                                         | Y   | Y, through a candidate run                                                                                                                                                                                 | [ ]    |
 
 ## E. Where a branch starts from
 

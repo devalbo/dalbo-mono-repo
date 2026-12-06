@@ -1032,4 +1032,9 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   `landed-on-main` (the third amendment in Design §2), with a fourth migration keeping the rows,
   and the lifecycle, the scenarios (ticks kept: no row's meaning changed) and the backlog in the
   new words.
+- **2026-12-06:** A5 wasn't clear (more work after a slice landed). devalbo: "if a slice has
+  landed but there's more work associated, that work should become subslices". So A5 and K4 are
+  answered (subslices, never reopening or a new branch of the same slice), and table D follows:
+  a subslice can be added under a landed parent (D2) and built (D6), and lands on `main` itself
+  (D8).
 - **Next:** validation (Validation §2, devalbo's), then the closeout.
