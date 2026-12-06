@@ -44,8 +44,11 @@ goes.
    slice id, written as quickly as a line here (what's wanted, why, devalbo's words), listed in
    order, and promoted into a slice when devalbo adds one, keeping the link from item to slice.
    devalbo: "it's going to be the backlog until we have an informal way to record things with
-   dalbo". Once it's in, this page's items move into dalbo and the page goes. Open: whether it's
-   the same as "suggestions and questions as facts", or the first part of it.
+   dalbo". Once it's in, this page's items move into dalbo and the page goes. Decided, with suggestions and
+   questions as facts (from the archive's store) (devalbo, 2026-12-05: "backlog first is fine"):
+   the backlog comes first, its own small fact (what's wanted, why, its order; promoted to a slice
+   or dropped), built so suggestions and questions can join it later as other kinds of the same
+   record, once the command log is in.
 5. **The checks and `dalbo all`: the verdict back.** `pnpm check` runs moon and then dalbo's verdict
    on the archive's code; this brings the verdict into `packages/dalbo`.
 6. **`dalbo status` names its store:** the store opened (`dalbo-db.sqlite`, or Evolu's database
