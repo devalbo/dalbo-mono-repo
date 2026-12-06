@@ -82,6 +82,22 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    `# slice-NNN: <title>` and its second ``Branch `slice-NNN-<short>` ``. A file is the template
    when its `##` headings are the template's, in order, and its title is filled in when it isn't
    `<title>`. How the plan and the slice are linked: Design §1.
+
+   **Amended, 2026-12-06** (devalbo, 2026-12-06, asked whether a heading with a bracketed note at its end matches the template's: "yes, but maybe the template should have a table with multiple Interviews, so each can have a timestamp/record entry"), raised by clanker-d-albo-vk7 at step 1:
+   - **A heading matches** when it's the template's heading, or the template's heading followed by
+     one note in brackets at its end: `## Interview` and `## Interview (devalbo's answers,
+     2026-12-06)` both count. Every section is still there, in order, none added or renamed.
+   - **The template's headings are bare names**; what a heading used to explain goes in the
+     section's first lines.
+   - **The Interview section is one table, with a row per answer, so a plan can hold several
+     interviews**, each row its own dated record:
+
+     | When       | Asked  | Answered, in their words | Leads to   |
+     | ---------- | ------ | ------------------------ | ---------- |
+     | 2026-12-06 | Split? | "yes"                    | Interview… |
+
+     A later interview, an amendment's question say, adds rows with its own date.
+
 4. **The short name:** "ok, let's try it": the title's first three words, lowercased and joined
    with hyphens, or `--short`; lowercase letters, digits and hyphens.
 5. **How git is reached:** "there should be an interface at a higher level that maps to these
@@ -291,6 +307,11 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   assigned), with no interview of its own; and dalbo doing that is in the backlog.
 - **2026-12-06:** devalbo: "i approve slice 2 plan", at `9f1404d`, with slice-002a's plan generated
   from it.
+- **2026-12-06:** clanker-d-albo-vk7, starting step 1, found that a heading has to match exactly,
+  so `## Interview (devalbo's answers, …)` wouldn't. devalbo: "yes, but maybe the template should
+  have a table with multiple Interviews, so each can have a timestamp/record entry". Amended
+  (Interview 3). And generated part plans have to follow the template: 002b's and 002c's come from
+  `TEMPLATE.md` once 002a has landed here.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
