@@ -71,6 +71,12 @@ goes.
   but it is probably bad form (maybe require an "are you sure" flag?)". `slice set --state
   merged-to-main` on a parent with a subslice neither merged nor `dropped` is refused without it,
   naming the open subslices.
+- **Subslices to `main` by candidate run, and the parent kept in step.** devalbo, 2026-12-05: "i
+  can imagine subslice going into main as candidate run... part of "art of maintenance" might be
+  managing parent slices while this is possible/happening". dalbo would know a part that landed in
+  `main` (by its candidate run), show a parent's branch that's behind `main`, and list a parent's
+  parts as landed, open or parked. Comes with the candidate's gates (from the archive's store,
+  below). The lifecycle doc's "Managing a parent while its parts land" has the by-hand version.
 - **Hand-off and review as facts about commits**, not slice states. devalbo, 2026-12-05: "state of
   branch or commit... a branch/commit can always be traced up to a slice". Goes with "reviews
   asked, findings and their resolution" below.

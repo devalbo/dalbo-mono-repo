@@ -971,4 +971,9 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   to see if this happens or should happen". The conduct doc's §13 now has the interview ask whether
   to split a slice; the lifecycle's flowchart asks it at the interview; and example 5 draws a split:
   the part for `main` merging there itself, the parked part in `backlog` under its parent.
+- **2026-12-05:** devalbo: "i can imagine subslice going into main as candidate run... part of "art
+  of maintenance" might be managing parent slices while this is possible/happening". The
+  lifecycle doc has a section on managing a parent while its parts land (each through a candidate
+  run, the parent's branch taking `main` after, its state and plan kept), a new open question (how
+  a parent ends when all its parts went elsewhere), and the backlog an item for dalbo to track it.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.

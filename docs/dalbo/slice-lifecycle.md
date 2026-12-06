@@ -346,12 +346,37 @@ Because the part for `main` merges there itself, nothing is merged with a subsli
 the parked part keeps its place under the slice it belongs to. The other way, merging slice-007
 into `main` with slice-007b parked under it, is the bad form the "are you sure" flag is for.
 
+### Managing a parent while its parts land
+
+When subslices go to `main` one at a time, the parent is still open, and keeping it right is part of
+the maintainer's work (devalbo, 2026-12-05: "part of "art of maintenance" might be managing parent
+slices while this is possible/happening"). What that takes, as far as it's seen now:
+
+- **Each part goes to `main` through a candidate run**, the same gated check as any merge to
+  `main`, so a part landing early is held to what the whole would be.
+- **The parent's branch takes `main` after each part lands**, so the parts still open build on what
+  landed, not on what was there before.
+- **The parent's state says what's going on with the rest:** `building` while parts are being
+  worked on, `backlog` while all that's left is parked.
+- **The parent's plan keeps the story**: which part landed, when, and through which run; which are
+  parked, and why. Its closeout comes when the last part is merged or dropped.
+- **Parked parts are looked at again** when the backlog is: taken up, or dropped with a reason.
+
+This is drawn from examples, not built. dalbo doesn't yet know a candidate run, a part that
+landed, or a parent's branch falling behind `main`; until it does, the maintainer keeps track of
+them by hand in the parent's plan.
+
 ### Open questions
 
 Still open:
 
 5. When a slice is split in its interview, does the part for `main` branch from the parent's branch
    (as drawn in example 5, before the parent has anything but its plan) or straight from `main`?
+   Either way, it reaches `main` as any merge does: through a candidate run (devalbo, 2026-12-05:
+   "i can imagine subslice going into main as candidate run").
+6. When every part of a parent has gone to `main` or been dropped, and the parent has nothing of
+   its own left to merge, how does the parent end: `merged-to-main` with only its plan and
+   closeout, or some other way?
 
 Answered by devalbo, 2026-12-05:
 
