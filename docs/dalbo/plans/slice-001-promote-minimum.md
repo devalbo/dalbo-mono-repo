@@ -1051,4 +1051,8 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   only the plan file at that head, read. So K3 is proposed again as a decision: the maintainer
   records the landing after reading the closeout, and dalbo warns when the plan at that head has
   none. devalbo: "yes, closeout should be in plan doc itself, maybe".
+- **2026-12-06:** devalbo ticked table B, and on B5 and B6 (a parent's head missing an open
+  subslice's work, or holding an older head of it), proposed F: "B5 isn't a strict fail, but this is
+  a warning/code/process smell; B6 is same". So they're a warning, not a flag, and the lifecycle's
+  rule and the backlog's "are you sure" item became a warning.
 - **Next:** validation (Validation §2, devalbo's), then the closeout.

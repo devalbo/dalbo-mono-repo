@@ -67,10 +67,11 @@ goes.
 
 ## Found while drawing subslices
 
-- **An "are you sure" flag for merging a parent with an open subslice.** devalbo, 2026-12-05: "no,
-  but it is probably bad form (maybe require an "are you sure" flag?)". `slice set --state
-  landed-on-main` on a parent with a subslice neither merged nor `dropped` is refused without it,
-  naming the open subslices.
+- **A warning for landing a parent with an open subslice.** devalbo, 2026-12-05: "no, but it is
+  probably bad form (maybe require an "are you sure" flag?)"; then, 2026-12-06: "B5 isn't a strict
+  fail, but this is a warning/code/process smell; B6 is same". `slice set --state landed-on-main`
+  on a parent whose head holds none of an open subslice's work, or an older head of it, goes ahead
+  and warns, naming the open subslices and the commits not in.
 - **Subslices to `main` by candidate run, and the parent kept in step.** devalbo, 2026-12-05: "i
   can imagine subslice going into main as candidate run... part of "art of maintenance" might be
   managing parent slices while this is possible/happening". dalbo would know a part that landed in

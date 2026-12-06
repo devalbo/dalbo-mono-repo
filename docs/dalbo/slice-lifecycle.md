@@ -211,9 +211,10 @@ except where it says it's still open.
   parent is dropped, the subslice's work goes with it. Its state stays `landed-on-parent` either
   way, which is still true, and never says it reached `main`.
 - **A parent can land with a subslice still open, but it's bad form** (devalbo, 2026-12-05:
-  "no, but it is probably bad form (maybe require an "are you sure" flag?)"). Proposed: `slice set
-  --state landed-on-main` on a parent with an open subslice (not landed, not `dropped`) is refused
-  unless it's given a flag that says so, naming the open subslices.
+  "no, but it is probably bad form (maybe require an "are you sure" flag?)"). It's a warning, not a
+  refusal (devalbo, 2026-12-06: "B5 isn't a strict fail, but this is a warning/code/process smell; B6 is same"): `slice set --state landed-on-main` on a parent whose head holds none of an open
+  subslice's work, or only an older head of it, goes ahead and warns, naming the open subslices
+  and the commits not in.
 - **A landed slice's work landed; the change it wanted may not be done.** More work on it becomes
   its subslices, never a reopening (devalbo, 2026-12-06: "if a slice has landed but there's more
   work associated, that work should become subslices"). So a slice is never really closed in that
@@ -350,7 +351,7 @@ gitGraph
 
 Because the part for `main` merges there itself, no parent lands with a subslice still open, and
 the parked part keeps its place under the slice it belongs to. The other way, landing slice-007
-on `main` with slice-007b parked under it, is the bad form the "are you sure" flag is for.
+on `main` with slice-007b parked under it, is the bad form the warning is for.
 
 ### Managing a parent while its parts land
 
