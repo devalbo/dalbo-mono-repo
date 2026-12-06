@@ -1,6 +1,8 @@
 # slice-002: slice start and plan approval, with roles
 
-Branch `slice-002-slice-start`. Built by clanker-d-albo-1, decided by devalbo.
+Branch `slice-002-slice-start`. Planned and coordinated by clanker-d-albo1, signing as `cl-albo1`
+(until 2026-12-06, clanker-d-albo-1); slice-002a built by vk7, signing as `cl-vk7`; decided by
+devalbo.
 
 This document is the story of the branch: why it was made, what was decided, how the work went,
 and how it ended, landed or stopped. The plan proper (design and contracts, implementation,
@@ -275,5 +277,10 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-06:** devalbo: "so really, plan should be finalized, that way child worktrees have doc, and they should theoretically rebase or merge their parent branch into themselves". So this plan
   is approved before 002a branches, and parts merge this branch in to keep up (Interview 1; the
   lifecycle's subslice rules).
+- **2026-12-06:** devalbo: "i'd like to have clanker vk7 do the implementation and you manage the
+  planning and coordination". And: "i want you to sign as cl-albo1, so rename yourself to be
+  clanker-d-albo1"; then, "and vk7 should sign as cl-vk7". I'm clanker-d-albo1, signing as
+  `cl-albo1`, from here; vk7 signs as `cl-vk7`. slice-001's facts and plan keep
+  clanker-d-albo-1, as history.
 - **Next:** approval of slice-002a's design; then slice-002a is added (`slice add --parent
   slice-002`) and started.

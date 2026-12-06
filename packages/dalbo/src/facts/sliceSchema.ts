@@ -40,7 +40,7 @@ export const repoSchema = defaultBranded(
 ).schema();
 export type Repo = Inferred<typeof repoSchema>;
 
-/** An agent's name, as `--author` gives it: a person (`devalbo`) or a clanker (`clanker-d-albo-1`). */
+/** An agent's name, as `--author` gives it: a person (`devalbo`) or a clanker (`cl-albo1`). */
 export const agentSchema = defaultBranded(
   "Agent",
   z
