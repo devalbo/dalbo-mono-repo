@@ -281,6 +281,13 @@ archive in this repo, but working dir archive"):
 Tests split the same way as the code they test, in the working copy. The tests for what stays
 there stay there too.
 
+**As built** (the commits don't follow these numbers exactly; the story has why, and the
+verification record has each commit): 1b upgraded pnpm and typescript after step 1. Step 2 was cut
+into 2a to 2d, and step 3's schema went in with them. Steps 3 and 4 are one commit. 8b dropped the
+id from `slice add`. Two of step 2's files stayed in the working copy: `commands/sliceGraph.ts`
+(only `slice link` uses it) and `facts/evoluWrites.ts` (replaced by one reader and one writer).
+Commits named `slice-001 plan: …` change only this document.
+
 ## Validation
 
 ### 1. Automated
@@ -383,7 +390,7 @@ step: its commit, what was run, and what came back. The closeout's validation fi
 | 6    | `e989837` | `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over `src/cli`, `bin` and their tests; validation's commands run through `runCli` on the fake, with the outputs Validation §2 expects; the real binary through `pnpm dalbo` on a scratch `DALBO_STORE_DIR` (`slices`, `slice add`, `slices --store evolu`, `help`, an unknown command)                                                                               | 136 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed. The real binary: `dalbo: no slices`; `dalbo: slice-001 added MWbphyIa to sqlite and evolu`; read back from Evolu; `help` exit 0; unknown exit 2; the store folder held `dalbo-db.sqlite` and `dalbo-db-evolu/`. Unbranded search: the tests' raw words, parsed at once                                                                                              |
 | 7    | `796fb96` | `tests/integration/bin.test.ts`: the real binary in a fresh workspace with `TEST_DALBO_STORE_DIR` and a relay the test serves, running validation's commands; `pnpm check`, and `moon run dalbo:coverage --force` timed; the timings above                                                                                                                                                                                                                         | 139 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed; coverage forced: 7.9 s. Every validation output as expected, on stdout, nothing on stderr; the store folder holds `dalbo-db.sqlite` and `dalbo-db-evolu`                                                                                                                                                                                                            |
 | 8    | `1343dcb` | The search, over all of `packages/dalbo` (`src`, `bin`, `tests`): `z.string()`, `: string`, `string[]`, `as` and a capital or a letter, `.brand(`, `Record<string`                                                                                                                                                                                                                                                                                                 | Every hit sorted: brand definitions (`defaultBranded(…, z.string()…)`, 23 of them); `as const`; prose with the word "as"; raw input at an edge, parsed as it arrives (the process's variables in `environmentFrom`, git's own literal arguments); the tests' raw text, parsed into brands at once; the SQLite CHECK test's rows, plain on purpose; the keys of `FactShape`'s and Evolu's `AnyTables`' index signatures. No `as` casts, no `.brand(` |
-| 8b   | (next)    | `slice add` with an id refused by the command line (the usage, exit 2); a parent's children taken in turn up to the 27th, refused; `pnpm check`                                                                                                                                                                                                                                                                                                                    | 138 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed                                                                                                                                                                                                                                                                                                                                                                      |
+| 8b   | `82dd3d7` | `slice add` with an id refused by the command line (the usage, exit 2); a parent's children taken in turn up to the 27th, refused; `pnpm check`                                                                                                                                                                                                                                                                                                                    | 138 tests, coverage 100% (29 files fully covered); `pnpm check` 7 tasks passed                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Closeout (filled in when the slice ends, merged or not)
 
@@ -430,6 +437,13 @@ A slice can be stopped. The plan is still closed out, so the story says why.
 In the order I'd suggest: the checks and `dalbo all` (the verdict back); profiles and areas;
 agent state; `slice link`, `slice place`, `roadmap`, `next`; parity (which store is read,
 `facts compare` as a check, byte-identical `facts export`); `status`; the rest of the archive.
+
+- **A store restart command** (devalbo, 2026-12-05: "having restart command would be good... add
+  to requirements"). Restarting this repo's store took a hand `mkdir` and `mv`. A command would:
+  move both stores (`dalbo-db.sqlite`, `dalbo-db-evolu/`) aside under a dated folder in the same
+  store folder, never delete them, leave the archive's `facts.sqlite` alone, refuse while a relay
+  is serving the store, say what it moved and where, and log itself once the command log exists.
+  It goes into `docs/requirements.md` in step 9.
 
 ## Requirements found along the way
 
@@ -808,5 +822,18 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   is the scheme. Before this, "slice start and plan approval, with roles" was added to the new
   store first and took slice-001. The store is to be restarted (moved aside, never deleted), and
   slice-001 added again before anything else (Requirements found along the way).
-- **Next:** the store restart and slice-001 added, devalbo's; then 9 (docs) and 10 (the lifecycle
-  doc), which can go to subslices in parallel; then 11.
+- **2026-12-05, after 8b:** the slice that starts slices, designed with devalbo and recorded above
+  (Interview: how a slice begins), in four commits that change only this plan (`13031f6`,
+  `d05539f`, `d162578`, `1dd5495`). `slice add` stays store-only. `slice start` makes the branch
+  and the plan's first commit from a plan file, and switches only with `--switch`.
+- **2026-12-05, the new store restarted:** the entries above about the store (devalbo's profile,
+  slice-001 added, assigned and `building`, the agent state, the note `ndahCiK3`) were in the
+  archive's `facts.sqlite`, which the new dalbo doesn't read. The new store's first fact was
+  "slice start and plan approval, with roles", which took slice-001. As devalbo decided, a store
+  that's wrong is restarted rather than patched ("if we have to restart DB, we should restart DB
+  rather than give commands which can mess with integrity"). That overrides "the real store is
+  never reset" above for the new store. Both new stores were moved into `aside-2026-12-05/` in the
+  store folder, nothing deleted, and devalbo added slice-001 again: `dalbo: slice-001 added
+  M5TvvRJa to sqlite and evolu`. It's not yet assigned or `building`, and has no profile.
+- **Next:** slice-001 assigned and `building`, and the slice-start slice added, devalbo's; then 9
+  (docs) and 10 (the lifecycle doc), which can go to subslices in parallel; then 11.
