@@ -1,0 +1,91 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { shownWords } from "dalbo-brands";
+import {
+  environmentFrom,
+  nodeContext,
+  nodeFiles,
+  nodeProcesses,
+} from "../../../src/adapters/node.ts";
+import { toolArgSchema, toolSchema } from "../../../src/adapters/ports.ts";
+import { path } from "../../helpers/fakeContext.ts";
+
+const NODE = toolSchema.parse(process.execPath);
+const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
+const HERE = path(tmpdir());
+
+describe("nodeProcesses", () => {
+  it("runs a process and collects what it printed and its exit code", async () => {
+    const output = await nodeProcesses.run(
+      NODE,
+      args("-e", "process.stdout.write('out');process.stderr.write('err');process.exit(3)"),
+      HERE,
+    );
+    expect(output).toEqual({ code: 3, stdout: "out", stderr: "err" });
+  });
+
+  it("treats a process killed by a signal as exit 1", async () => {
+    const killSelf = args("-e", "process.kill(process.pid, 'SIGTERM')");
+    expect((await nodeProcesses.run(NODE, killSelf, HERE)).code).toBe(1);
+  });
+
+  it("rejects when the program doesn't exist", async () => {
+    await expect(nodeProcesses.run(toolSchema.parse("/no/such/tool"), [], HERE)).rejects.toThrow();
+  });
+});
+
+describe("nodeFiles", () => {
+  let folder = "";
+  beforeAll(async () => {
+    folder = await mkdtemp(join(tmpdir(), "dalbo-files-"));
+  });
+  afterAll(async () => {
+    await rm(folder, { recursive: true, force: true });
+  });
+
+  it("reads a file, and says whether one is there", async () => {
+    const file = path(join(folder, "a.txt"));
+    expect(await nodeFiles.exists(file)).toBe(false);
+    await writeFile(file, "one");
+    expect(await nodeFiles.exists(file)).toBe(true);
+    expect(await nodeFiles.readText(file)).toBe("one");
+  });
+});
+
+describe("environmentFrom", () => {
+  it("reads home and the store overrides", () => {
+    expect(
+      environmentFrom({
+        HOME: "/home/me",
+        DALBO_STORE_DIR: "/shared",
+        TEST_DALBO_STORE_DIR: "/test",
+      }),
+    ).toEqual({ home: "/home/me", storeDir: "/shared", testStoreDir: "/test" });
+  });
+
+  it("takes an unset or empty override as none", () => {
+    expect(environmentFrom({ HOME: "/home/me", DALBO_STORE_DIR: "" })).toEqual({
+      home: "/home/me",
+      storeDir: null,
+      testStoreDir: null,
+    });
+  });
+
+  it("throws without a home", () => {
+    expect(() => environmentFrom({})).toThrow("dalbo: HOME is not set");
+    expect(() => environmentFrom({ HOME: "" })).toThrow("dalbo: HOME is not set");
+  });
+});
+
+describe("nodeContext", () => {
+  it("prints a line to stdout and reads a clock", () => {
+    const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+    const ctx = nodeContext({ HOME: "/home/me" });
+    ctx.print(shownWords("hello"));
+    expect(write).toHaveBeenCalledWith("hello\n");
+    write.mockRestore();
+    expect(ctx.now()).toBeGreaterThan(0);
+  });
+});

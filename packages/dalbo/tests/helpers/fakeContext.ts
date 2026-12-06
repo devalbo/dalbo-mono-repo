@@ -1,0 +1,112 @@
+import type { ShownWords } from "dalbo-brands";
+import {
+  type Commit,
+  commitSchema,
+  type Context,
+  type FilePath,
+  filePathSchema,
+  type Files,
+  type ProcessOutput,
+  fileTextSchema,
+  type StoreChoice,
+} from "../../src/adapters/ports.ts";
+import { type DalboFacts, FACTS, type FactId } from "../../src/facts/schema.ts";
+import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { memoryStore, type Row } from "./memoryStore.ts";
+
+/** Paths as a test writes them, branded. */
+export const path = (raw: string): FilePath => filePathSchema.parse(raw);
+
+/** The fake repo's first commit, and its moniker's fallback, the first 12 of it. */
+export const ROOT_COMMIT: Commit = commitSchema.parse("0123456789abcdef0123456789abcdef01234567");
+
+export interface FakeOptions {
+  /** Files by path, as text. */
+  readonly files?: Readonly<Record<string, string>>;
+  readonly storeDir?: string;
+  readonly testStoreDir?: string;
+  /** Successive clock readings; the last repeats. */
+  readonly clock?: readonly number[];
+}
+
+/** A store opened through the fake: where, and as which choice. */
+export interface Opened {
+  readonly folder: StoreFolder;
+  readonly choice: StoreChoice;
+}
+
+export interface Fake {
+  readonly ctx: Context;
+  readonly printed: ShownWords[];
+  /** Each store opened, in order. */
+  readonly opened: Opened[];
+  /** Each kind of store's rows, kept apart, as the real stores are. */
+  readonly rows: { readonly [K in StoreChoice["kind"]]: Map<FactId, Row<DalboFacts>> };
+}
+
+/** A filesystem held in a map of path → text; a folder exists when it holds a file. */
+const filesOver = (files: ReadonlyMap<string, string>): Files => ({
+  readText: (at) => {
+    const text = files.get(at);
+    return text === undefined
+      ? Promise.reject(new Error(`ENOENT: ${at}`))
+      : Promise.resolve(fileTextSchema.parse(text));
+  },
+  exists: (at) =>
+    Promise.resolve(files.has(at) || [...files.keys()].some((file) => file.startsWith(`${at}/`))),
+});
+
+const folderOrNull = (raw: string | undefined): StoreFolder | null =>
+  raw === undefined ? null : storeFolderSchema.parse(raw);
+
+/** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
+export const fakeContext = (options: FakeOptions = {}): Fake => {
+  const files = new Map(Object.entries(options.files ?? {}));
+  const printed: ShownWords[] = [];
+  const opened: Opened[] = [];
+  const rows = {
+    sqlite: new Map<FactId, Row<DalboFacts>>(),
+    evolu: new Map<FactId, Row<DalboFacts>>(),
+  };
+  const clock = [...(options.clock ?? [0])];
+  const ctx: Context = {
+    processes: {
+      run: (): Promise<ProcessOutput> => Promise.reject(new Error("the fake runs no processes")),
+    },
+    files: filesOver(files),
+    git: {
+      rootCommit: () => Promise.resolve(ROOT_COMMIT),
+      topLevel: () => Promise.resolve(path("/repo")),
+    },
+    facts: {
+      open: (folder, choice) => {
+        opened.push({ folder, choice });
+        return Promise.resolve(memoryStore(FACTS, rows[choice.kind], choice.author));
+      },
+      serveRelay: (_folder, _port, started) => {
+        started(relayAddressSchema.parse("ws://localhost:4398/"));
+        return Promise.resolve();
+      },
+    },
+    now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
+    env: {
+      home: path("/home/me"),
+      storeDir: folderOrNull(options.storeDir),
+      testStoreDir: folderOrNull(options.testStoreDir),
+    },
+    print: (words) => {
+      printed.push(words);
+    },
+  };
+  return { ctx, printed, opened, rows };
+};
+
+/** A pnpm workspace at /repo, with a root package.json named `name` (none when null). */
+export const workspaceFiles = (
+  name: string | null = "dalbo-mono-repo",
+): Record<string, string> => ({
+  "/repo/pnpm-workspace.yaml": "packages:\n  - packages/*\n",
+  "/repo/packages/p/package.json": JSON.stringify({ name: "p" }),
+  ...(name === null ? {} : { "/repo/package.json": JSON.stringify({ name }) }),
+});

@@ -345,7 +345,8 @@ step: its commit, what was run, and what came back. The closeout's validation fi
 | 1b   | `c88d357` | Upgrades: `pnpm` 12.25.1 → 12.26.0 (`packageManager`), `typescript` 7.1.0-beta → 7.1.1-rc. `moon run :typecheck :lint :coverage :format --force` on Node 26.14.0; `pnpm dalbo slices` read the store; the lockfile changed only for typescript                                                                                               | Passed: 4 tasks, 55 tests, coverage 100%. `oxlint-tsgolint` 7.0.2009 is an unmet peer of `@evolu/nodejs` 4.6.1 (wants 7.0.2005), as it was before                                                                                                                                                                                                                      |
 | 2a   | `3c4606e` | In the working copy, after splitting `sliceSchema.ts` out of `coordSchema.ts`: all its tests on Node 26.14.0, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search (step 8) over `packages/dalbo`                                                        | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 5 test files, 22 tests, coverage 100% (72/72 statements, 15/15 branches, 18/18 functions, 68/68 lines); `pnpm check` 7 tasks passed. Unbranded search: only brand definitions (`defaultBranded(…, z.string()…)`) and the tests' raw text going straight into `sliceIdSchema.parse` |
 | 2b   | `f3f6f9b` | `moon run dalbo:typecheck dalbo:lint dalbo:coverage` on Node 26.14.0, then `pnpm check`; `drizzle-kit generate` (no schema change); the unbranded search over `packages/dalbo`; the contract suite run against the memory and SQLite stores; the archive's real fact ids reproduced                                                          | 9 test files, 51 tests, coverage 100% (170/170 statements, 39/39 branches, 52/52 functions, 159/159 lines); `pnpm check` 7 tasks passed. Unbranded search: brand definitions only, raw text parsed into brands at once in tests, and the SQLite CHECK test's rows, which are plain on purpose to go round the schema                                                   |
-| 2c   | (next)    | `moon run dalbo:typecheck dalbo:lint dalbo:coverage` on Node 26.14.0, then `pnpm check`; `drizzle-kit generate` (no schema change); the unbranded search over `packages/dalbo`; the contract suite run against the memory, SQLite and Evolu stores, Evolu's through a relay this test serves; a write with no relay, synced once one answers | 12 test files, 69 tests, coverage 100% (14 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: brand definitions; raw text parsed into brands at once in tests; the SQLite CHECK test's rows (plain on purpose); and the index signatures of `FactShape` and Evolu's `AnyTables`, whose keys TypeScript can't brand                                   |
+| 2c   | `6cf0e48` | `moon run dalbo:typecheck dalbo:lint dalbo:coverage` on Node 26.14.0, then `pnpm check`; `drizzle-kit generate` (no schema change); the unbranded search over `packages/dalbo`; the contract suite run against the memory, SQLite and Evolu stores, Evolu's through a relay this test serves; a write with no relay, synced once one answers | 12 test files, 69 tests, coverage 100% (14 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: brand definitions; raw text parsed into brands at once in tests; the SQLite CHECK test's rows (plain on purpose); and the index signatures of `FactShape` and Evolu's `AnyTables`, whose keys TypeScript can't brand                                   |
+| 2d   | (next)    | In the working copy, after splitting `repoRoot.ts` out of `commands/workspace.ts`: all its tests on Node 26.14.0, and site-devalbo.com's `pnpm check`. Here: `moon run dalbo:typecheck dalbo:lint dalbo:coverage`, then `pnpm check`; the unbranded search over the new files; git's adapter tested on fake processes (no real git)          | Working copy: 71 files, 551 tests passed; site-devalbo.com: 29 checks passed. Here: 89 tests, coverage 100% (19 files fully covered); `pnpm check` 7 tasks passed. Unbranded search: brand definitions; the process's variables (`environmentFrom`) and git's own literal arguments, parsed as they arrive; the tests' raw text, parsed into brands at once            |
 
 ## Closeout (filled in when the slice ends, merged or not)
 
@@ -602,4 +603,26 @@ record"). This story keeps what isn't a fact: decisions, interviews and what hap
   - Migrations are per engine, as decided: nothing in Evolu's store touches drizzle-kit.
 - **2026-12-05, 2c and 2d re-cut:** the adapters (ports, node, facts, git cut to `rootCommit`) and
   `workspace.ts` move from 2c to 2d, so 2c is the Evolu store alone.
-- **Next:** 2d: the adapters and `workspace.ts`.
+- **2026-12-05, 2d:** the adapters, cut to what the slice commands need.
+  - In the working copy, `commands/repoRoot.ts` split out of `commands/workspace.ts` (`findRoot` and
+    `repoOf`; `workspace.ts` re-exports them). All 551 tests pass on Node 26, and site-devalbo.com's
+    29 checks pass.
+  - The adapters are **cut, not split**: their interfaces lose methods rather than files, and
+    splitting each interface by method would bend the working copy for no gain, so it keeps its
+    full adapters for the slices that bring the rest back.
+    - `adapters/ports.ts`: `Processes.run`, `Files.readText` and `exists`, `Git.rootCommit` and
+      `topLevel` (git is only read), `Facts.open` and `serveRelay` over `FactStore<DalboFacts>`,
+      `Environment` (home and the two store folders), `now`, and `print`, which takes
+      `ShownWords`. Brands: `FilePath`, `FileText`, `Tool`, `ToolArg`, `ToolOutput`, `Commit`.
+      Gone for now: streaming, writing files, links, `isAlive`, `sleep`, the merge's git, `ci`,
+      `machine`, `pid`, `historyDir`.
+    - `adapters/node.ts`, `adapters/git.ts` (on fake processes in its tests: no real git), and
+      `adapters/facts.ts` (the stores named from `STORE_FILES`; Evolu always given a relay).
+    - `commands/repoRoot.ts`: `findRoot` gives null, not undefined, outside a workspace, and
+      `repoOf` falls back to the first commit for a package.json that isn't JSON too, rather than
+      throwing.
+  - `tests/helpers/fakeContext.ts`, cut to match: files in memory, fixed git, and the in-memory
+    store, a separate one for each kind of store, as the real ones are.
+- **Next:** 3: in the working copy nothing is left to split for the facts (they came over in 2b
+  and 2c, with tables derived). Then 4: the store choice, the store's folder and `withStore`, and
+  writing to both stores.
