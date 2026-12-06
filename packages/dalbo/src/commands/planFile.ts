@@ -1,0 +1,231 @@
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { z } from "zod";
+import { type SliceId, sliceIdSchema } from "../facts/sliceSchema.ts";
+import { type CommandResult, failed, succeeded } from "./result.ts";
+
+/**
+ * A plan file read against the plan template, `docs/dalbo/plans/TEMPLATE.md` (slice-002's plan,
+ * Design §1; Interview 3). A file is the template when its `##` headings are the template's, bare
+ * and in order, none added, renamed or taken out; its title is filled in when it isn't `<title>`.
+ * Its first line is `# slice-NNN: <title>` and its branch line ``Branch `slice-NNN-<short>` ``: a
+ * plan is written before its slice's id is known, so it says `slice-NNN` and `<short>` until
+ * `slice start` fills them in, and once it has, both lines name the same slice.
+ *
+ * The headings are read from the template itself, never kept here, so the template is the one
+ * place they're written. A `##` inside a fenced block (```) is the block's text, not a heading.
+ */
+
+/** The template's placeholders, which `slice start` fills in (and `<title>`, which the writer does). */
+const SLICE_UNFILLED = "slice-NNN";
+const SHORT_UNFILLED = "<short>";
+const TITLE_UNFILLED = "<title>";
+
+/** A plan file's text, as it was read: the template, or a plan written from it. */
+export const planTextSchema = defaultBranded("PlanText", z.string()).schema();
+export type PlanText = Inferred<typeof planTextSchema>;
+
+/** One line of a plan, as it is, without its line ending. */
+const planLineSchema = defaultBranded("PlanLine", z.string()).schema();
+type PlanLine = Inferred<typeof planLineSchema>;
+
+/** A `##` heading's words (`Why this slice`). */
+export const planHeadingSchema = defaultBranded("PlanHeading", z.string().min(1)).schema();
+export type PlanHeading = Inferred<typeof planHeadingSchema>;
+
+/** A plan's title, from its first line: what the plan is for, in words. */
+export const planTitleSchema = defaultBranded(
+  "PlanTitle",
+  z
+    .string()
+    .trim()
+    .min(1, "a plan's title has words")
+    .refine((title) => title !== TITLE_UNFILLED, "a plan's title is filled in, not <title>"),
+).schema();
+export type PlanTitle = Inferred<typeof planTitleSchema>;
+
+/**
+ * A slice's short name, in its branch's name after its id (`template-start` in
+ * `slice-002a-template-start`): lowercase letters and digits, words joined by single hyphens.
+ */
+export const shortNameSchema = defaultBranded(
+  "ShortName",
+  z
+    .string()
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/u,
+      "a short name is lowercase letters and digits, its words joined by single hyphens",
+    ),
+).schema();
+export type ShortName = Inferred<typeof shortNameSchema>;
+
+/** What a pattern's named group matched, as the text it is. */
+const matchedSchema = defaultBranded("PlanMatched", z.string()).schema();
+type Matched = Inferred<typeof matchedSchema>;
+
+/** The plan's first line, matched on its whole text. */
+const TITLE_LINE = /^# (?<slice>slice-[^:\s]+): (?<title>[^\r\n]*)/u;
+/** The title line, any blank lines, then the branch line's beginning. */
+const BRANCH_LINE =
+  /^[^\r\n]*\r?\n(?:[ \t]*\r?\n)*Branch `(?<slice>slice-[^-`\s]+)-(?<short>[^`\s]+)`/u;
+const HEADING = /^## (?<heading>.+)$/u;
+
+/** What each pattern's named groups matched. */
+const titleMatchSchema = z.strictObject({ slice: matchedSchema, title: matchedSchema });
+const branchMatchSchema = z.strictObject({ slice: matchedSchema, short: matchedSchema });
+const headingMatchSchema = z.strictObject({ heading: matchedSchema });
+const FENCE = /^\s*```/u;
+
+/** A plan as read: its title, and the slice and short name it names, null while unfilled. */
+export interface PlanRead {
+  readonly title: PlanTitle;
+  readonly slice: SliceId | null;
+  readonly short: ShortName | null;
+}
+
+const linesOf = (text: PlanText): readonly PlanLine[] =>
+  text.split(/\r?\n/u).map((line) => planLineSchema.parse(line));
+
+/** The `##` headings, in order, outside fenced blocks. */
+const headingsOf = (lines: readonly PlanLine[]): readonly PlanHeading[] => {
+  let fenced = false;
+  return lines.flatMap((line) => {
+    if (FENCE.test(line)) {
+      fenced = !fenced;
+      return [];
+    }
+    const matched = fenced ? null : HEADING.exec(line);
+    return matched === null
+      ? []
+      : [planHeadingSchema.parse(headingMatchSchema.parse(matched.groups).heading.trim())];
+  });
+};
+
+/**
+ * The template's headings, in order, as every plan has to have them. A template with none is
+ * broken, which is a fault in the repo and not in a plan, so it throws.
+ */
+export const templateHeadings = (template: PlanText): readonly PlanHeading[] => {
+  const headings = headingsOf(linesOf(template));
+  if (headings.length === 0) {
+    throw new Error("the plan template has no ## headings");
+  }
+  return headings;
+};
+
+const invalid = <T>(why: ShownWords): CommandResult<T> =>
+  failed("PLAN_INVALID", shownWords(`the plan isn't the template: ${why}`));
+
+/** The slice a line names: null while it says `slice-NNN`, or a failure when it's no slice id. */
+const sliceNamed = (
+  matched: Matched,
+  line: "title line" | "branch line",
+): CommandResult<SliceId | null> => {
+  if (matched === SLICE_UNFILLED) {
+    return succeeded(null);
+  }
+  const id = sliceIdSchema.safeParse(matched);
+  return id.success
+    ? succeeded(id.data)
+    : invalid(
+        shownWords(
+          `its ${line} names ${matched}, which is neither ${SLICE_UNFILLED} nor a slice id`,
+        ),
+      );
+};
+
+/** Where a plan's headings first part from the template's, or null where they don't. */
+const headingsDiffer = (
+  expected: readonly PlanHeading[],
+  found: readonly PlanHeading[],
+): ShownWords | null => {
+  for (const [index, heading] of expected.entries()) {
+    const instead = found[index];
+    if (instead === undefined) {
+      return shownWords(`"## ${heading}" is missing`);
+    }
+    if (instead !== heading) {
+      return shownWords(`"## ${heading}" is expected where it has "## ${instead}"`);
+    }
+  }
+  const extra = found[expected.length];
+  return extra === undefined
+    ? null
+    : shownWords(`"## ${extra}" comes after the template's last heading`);
+};
+
+/** The title line: the slice it names and its title, filled in. */
+const readTitle = (
+  plan: PlanText,
+): CommandResult<{ readonly slice: SliceId | null; readonly title: PlanTitle }> => {
+  const matched = TITLE_LINE.exec(plan);
+  if (matched === null) {
+    return invalid(shownWords(`its first line isn't "# ${SLICE_UNFILLED}: <title>"`));
+  }
+  const parts = titleMatchSchema.parse(matched.groups);
+  const slice = sliceNamed(parts.slice, "title line");
+  if (!slice.success) {
+    return slice;
+  }
+  const title = planTitleSchema.safeParse(parts.title);
+  return title.success
+    ? succeeded({ slice: slice.data, title: title.data })
+    : invalid(shownWords("its title isn't filled in"));
+};
+
+/** The branch line, the first after the title that isn't blank: the slice and short name it names. */
+const readBranch = (
+  plan: PlanText,
+): CommandResult<{ readonly slice: SliceId | null; readonly short: ShortName | null }> => {
+  const matched = BRANCH_LINE.exec(plan);
+  if (matched === null) {
+    return invalid(
+      shownWords(
+        `the line after its title doesn't begin "Branch \`${SLICE_UNFILLED}-${SHORT_UNFILLED}\`"`,
+      ),
+    );
+  }
+  const parts = branchMatchSchema.parse(matched.groups);
+  const slice = sliceNamed(parts.slice, "branch line");
+  if (!slice.success) {
+    return slice;
+  }
+  if (parts.short === SHORT_UNFILLED) {
+    return succeeded({ slice: slice.data, short: null });
+  }
+  const short = shortNameSchema.safeParse(parts.short);
+  return short.success
+    ? succeeded({ slice: slice.data, short: short.data })
+    : invalid(
+        shownWords(
+          `its branch line's short name, ${parts.short}, isn't lowercase words joined by hyphens`,
+        ),
+      );
+};
+
+/**
+ * Reads `plan` against the template: its headings exactly the template's, its title filled in,
+ * and its title line and branch line naming the same slice (or both still `slice-NNN`). Whether
+ * that slice is the one being started is for the command that asks.
+ */
+export const readPlan = (template: PlanText, plan: PlanText): CommandResult<PlanRead> => {
+  const differ = headingsDiffer(templateHeadings(template), headingsOf(linesOf(plan)));
+  if (differ !== null) {
+    return invalid(shownWords(`its headings aren't the template's: ${differ}`));
+  }
+  const title = readTitle(plan);
+  if (!title.success) {
+    return title;
+  }
+  const branch = readBranch(plan);
+  if (!branch.success) {
+    return branch;
+  }
+  if (title.data.slice !== branch.data.slice) {
+    return invalid(
+      shownWords(
+        `its title line names ${title.data.slice ?? SLICE_UNFILLED} and its branch line ${branch.data.slice ?? SLICE_UNFILLED}`,
+      ),
+    );
+  }
+  return succeeded({ title: title.data.title, slice: title.data.slice, short: branch.data.short });
+};

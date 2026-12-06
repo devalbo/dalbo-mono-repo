@@ -1,0 +1,88 @@
+# slice-NNN: <title>
+
+Branch `slice-NNN-<short>`. Built by <clanker>, signing as `<short form>`. Decided by devalbo.
+
+How to use this template: copy it, fill in the title, and write each section from the interview.
+Leave `slice-NNN` and `<short>` as they are: `dalbo slice start <slice> --plan-from <file>` fills
+them in with the slice's id and short name. Every `##` heading stays, in order, as it's written
+here: none added, renamed or taken out (`slice start` refuses a plan whose headings aren't these).
+What a heading needs explaining goes in its section's first lines; `###` headings inside a section
+are the plan's own.
+
+This document is the story of the branch: why it was made, what was decided, how the work went,
+and how it ended, landed or stopped. The plan proper (design and contracts, implementation,
+validation) is approved before work starts; once it has, it changes only by amendments agreed with
+devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
+(docs/AGENT_CONDUCT.md §13).
+
+**State: drafted <date>, not approved yet.**
+
+## Why this slice
+
+What's wrong or missing without it, and what it gives. The backlog item it was promoted from.
+
+## Interview
+
+Every answer that decides this slice, a row each, quoted in the maintainer's words and dated.
+Answers carried from earlier plans are rows too, with their dates; several interviews are rows
+with different dates. Whether the slice should be split, and how, is always asked.
+
+| When | Asked | Answered, in their words | Leads to |
+| ---- | ----- | ------------------------ | -------- |
+
+## Goal
+
+What the slice does when it's done, in a few lines: the command, the fact, the change, as someone
+using it would see it.
+
+## Design and contracts
+
+The facts and their shapes, the interfaces, the commands and what they print, the brands, the
+tests: what's agreed, numbered so steps and amendments can name it.
+
+## Implementation steps
+
+Numbered, in order, each committed on the branch once `pnpm check` passes, with a row in the
+verification record. The last are the docs review, then validation and the closeout.
+
+## Validation
+
+### 1. Automated
+
+`pnpm check`: typecheck, lint, format, coverage at 100%, every package.
+
+### 2. Commands the maintainer runs
+
+In a store of its own (`DALBO_STORE_DIR`) and, when git is touched, a scratch clone, so the real
+repo and store get no validation's facts or branches.
+
+## Timings
+
+The store engines (a write to both, a list) and anything new the slice does, end to end, as
+slice-001's were timed.
+
+## Verification record
+
+One row per step: its commit, what was run, what came back.
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
+learned. Never the plan rewritten.
+
+## Closeout
+
+Filled in when the slice ends, landed or not, and committed as the branch's last commit: the
+branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
+the landing, every fact about the slice from the store, the docs review, and what's left (which
+becomes subslices).
+
+## The story so far
+
+Dated entries; resume from the last.
+
+- **<date>:** Drafted from the interview.
+- **Next:** the plan approved.

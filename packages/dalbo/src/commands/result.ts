@@ -8,6 +8,7 @@ import { z } from "zod";
 export const ERROR_CODES = [
   "AUTHOR_REQUIRED",
   "NOTHING_TO_SET",
+  "PLAN_INVALID",
   "ROOT_NOT_FOUND",
   "SLICE_INVALID",
   "SLICE_MOVE_INVALID",
