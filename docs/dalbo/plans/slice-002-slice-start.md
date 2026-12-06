@@ -80,22 +80,28 @@ start, apart") and the subslice scenarios, each answer devalbo's:
 
 ## Goal
 
-**slice-002a:** `dalbo slice start <slice> --plan-from <file> [--short <name>] --author <agent>`
-gets a slice's branch made with one commit adding its plan, and records the start by hashes. For
-now the maintainer makes the branch and the commit, from the commands dalbo gives, and dalbo checks
-and records what was made. (002b and 002c get their goals when they're started.)
+**slice-002a:** `dalbo slice start <slice> --plan-from <file> [--short <name>] --author <agent>`,
+run once by the maintainer, records that the slice starts with this plan on this branch, and
+prints the git commands that make the branch and its one commit. The commit is inferred from git
+when it's asked for, never recorded. (002b and 002c get their goals when they're started.)
 
 ## Design and contracts (slice-002a)
 
 ### 1. The fact, and how a plan and its slice are linked
 
-`sliceStarted { repo, slice, branch, plan, planBlob, planCommit, from, at }`, to both stores:
+**Record the decision; infer what git did** (devalbo, 2026-12-06: "running slice start twice seems weird, though"; then, agreeing to record the decision and infer the commit: "yeah, if i didn't run the git command to get to the next place, that's a bug that happens to be my fault because i failed to run it"). `slice start` records the decision
+at once, and what git holds is worked out when it's asked for, as where a branch started is (R16).
+
+`sliceStarted { repo, slice, branch, plan, planBlob, from, at }`, to both stores:
 
 - `branch`: the branch name, a label only (`slice-003-some-short-name`).
 - `plan`: the plan's path on the branch (`docs/dalbo/plans/slice-003-some-short-name.md`).
-- `planBlob`, `planCommit`: full hashes, the plan as committed and the commit adding it. Where
-  the branch started is `planCommit`'s parent (R16).
+- `planBlob`: the full hash of the plan as it's to be committed, its id and short name filled in.
+  Git can hash a file without writing it, so it's known before any commit.
 - `from`: the file the plan was given as, for its history before the branch.
+
+The commit that adds the plan isn't stored: it's the commit on `branch` that added `plan` with
+`planBlob`, found when asked for, and its parent is where the branch started (R16).
 
 The link runs both ways, and each way is checked:
 
@@ -108,7 +114,7 @@ The link runs both ways, and each way is checked:
   `slices` shows the started one.
 - **The branch names both:** `slice-003-<short>`, and its first commit is the plan's.
 
-A slice starts once: a second start is refused, unless it records the one already made (§3).
+A slice starts once: a second start is refused, saying when it started and with which plan.
 
 ### 2. The interface: intents, resolved in git
 
@@ -122,6 +128,7 @@ move into it, so it's the only one:
 | `repoIdentity()`, `repoRoot()`                 | The repo's id (its first commit) and its folder (as now)                                          | `rev-list --max-parents=0 HEAD`, `rev-parse --show-toplevel`        |
 | `whereWorkStarts(onto)`                        | The commit a new slice's work starts on: `main`'s head, or its parent's branch's head             | `rev-parse refs/heads/<label>`                                      |
 | `sliceStart(branch)`                           | What a slice's branch began with: its first commit, the plan it added (path and hash), its parent | `rev-list`, `diff-tree`, `ls-tree` on the branch                    |
+| `hashOf(text)`                                 | The hash the text would have, committed                                                           | `hash-object --stdin`, which writes nothing                         |
 | `startSlice(branch, onto, planPath, planText)` | The slice's branch, with one commit adding its plan                                               | For now: **prints the maintainer's commands** (§3). Later: plumbing |
 | `hasUncommitted()`                             | Whether the working tree has changes                                                              | `status --porcelain`                                                |
 
@@ -129,8 +136,9 @@ move into it, so it's the only one:
 (the implementer the commands use for now; the interface itself only names intents) answers a
 write intent by printing git's commands for it, under a heading that says they're the
 maintainer's, in a block to copy and paste. The command that asked (`slice start`) adds nothing of
-git's own. The clanker who ran it harvests the block and gives it to the maintainer, who runs it.
-So the commands come from one place, the one that will later run them itself.
+git's own. Whoever ran the command has the block: the maintainer runs it, or a clanker who ran a
+command that prints one harvests it for the maintainer. So the commands come from one place, the
+one that will later run them itself.
 
 When dalbo takes git writes over, only the adapter's `startSlice` changes: from printing commands
 to running `hash-object`, `mktree`, `commit-tree` and `update-ref`, without touching the checkout.
@@ -138,31 +146,36 @@ A later store for code would be another adapter of the same interface.
 
 ### 3. `slice start`, in order
 
+Run once, by the maintainer (it writes facts):
+
 1. **Checks, before anything is written:** the slice exists, has no start, and has no state or
    `planned`; the file is the template with a title, naming `slice-NNN` or this slice; the short
-   name is valid. A subslice's parent has started and its branch is there.
-2. **Is the branch there?** `sliceStart(branch)`:
-   - **Not there:** dalbo writes the filled-in plan into its own store folder (outside the repo,
-     never the checkout) and asks `Code` to `startSlice`; its by-hand implementer prints the
-     maintainer's git commands; `slice start` then prints the line that records the start, and stops, having
-     recorded nothing. Run by the clanker, it's a read: no fact is written, so it isn't one of the
-     maintainer's dalbo writes. The output, for the clanker to harvest:
+   name is valid; the branch isn't there yet. A subslice's parent has started and its branch is
+   there.
+2. **The plan, filled in:** its id and short name written into its two lines, and hashed
+   (`hashOf`). dalbo writes it into its own store folder (outside the repo, never the checkout),
+   for the git commands to copy.
+3. **Store:** `sliceStarted`, and `planned` when the slice had no state.
+4. **Git, by its implementer:** `Code`'s `startSlice`, which for now prints the maintainer's
+   commands:
 
-     ```text
-     For the maintainer, git (from Code's by-hand implementer):
-       git switch -c slice-003-some-short-name <commit it starts on>
-       cp ~/.local/share/dalbo/<repo>/starting/slice-003-some-short-name.md docs/dalbo/plans/
-       git add docs/dalbo/plans/slice-003-some-short-name.md
-       git commit -m "slice-003 its plan"
-     Then, to record the start:
-       pnpm dalbo slice start slice-003 --plan-from <file> --author <maintainer>
-     ```
+   ```text
+   For the maintainer, git (from Code's by-hand implementer):
+     git switch -c slice-003-some-short-name <commit it starts on>
+     cp ~/.local/share/dalbo/<repo>/starting/slice-003-some-short-name.md docs/dalbo/plans/
+     git add docs/dalbo/plans/slice-003-some-short-name.md
+     git commit -m "slice-003 its plan"
+   ```
 
-   - **There, and its first commit adds exactly this plan** (by hash) **on the commit it should
-     start on:** dalbo records `sliceStarted`, and `planned` when the slice had no state.
-   - **There, and anything else:** refused, saying what it found.
-3. Run again by the maintainer after the git commands (it writes facts, so it's theirs), it finds
-   the branch and records the start. Run again after that, it says it's started.
+**Not running the git commands is the maintainer's bug, and dalbo says so.** `slices`, and
+everything after it that needs the branch (`slice approve`, in 002b), asks `sliceStart(branch)`:
+
+- **The branch's first commit adds `plan` with `planBlob`, on the commit it should start on:** all
+  is well, and nothing more is said.
+- **The branch isn't there:** `started, branch not made: run the git commands slice start printed`,
+  with the commands again.
+- **It's there, and its first commit is anything else:** `started, branch holds another plan`,
+  naming what it found. Not fixed by dalbo: the maintainer fixes the branch.
 
 The commit is the maintainer's, made with git's hooks, so its message passes them, and its author
 is git's configured user. The `--author` agent goes in the store's fact.
@@ -174,8 +187,8 @@ is git's configured user. The `--author` agent goes in the store's fact.
 
 ### 5. Tests
 
-Unit tests with the fake context, its `Code` answering each intent, so every branch of §3 is
-checked. The git adapter is tested with a fake `Processes`. No test runs real git (AGENTS.md); the
+Unit tests with the fake context, its `Code` answering each intent, so every check of §3 and
+every state `slices` infers is covered. The git adapter is tested with a fake `Processes`. No test runs real git (AGENTS.md); the
 real git is exercised by validation, which devalbo runs. Coverage stays 100%.
 
 ## Implementation steps (slice-002a)
@@ -185,8 +198,8 @@ real git is exercised by validation, which devalbo runs. Coverage stays 100%.
 2. The brands and the `sliceStarted` fact: schema, both stores, an SQLite migration, the view.
 3. The `Code` interface: the `Git` port's reads moved into it, the new intents, the git adapter
    and the fake, with tests.
-4. `slice start`: checks, the staged plan and the maintainer's commands, recording the start; the
-   CLI's usage; tests.
+4. `slice start`: checks, the plan filled in and hashed, the start recorded, the maintainer's
+   commands printed; `slices` inferring the branch's state; the CLI's usage; tests.
 5. Docs: the lifecycle's by-hand table and flow; the package README; AGENTS.md and the conduct
    doc where they say how a slice begins; the backlog (dalbo taking over the git writes).
 6. Docs review, then validation and the closeout.
@@ -201,10 +214,10 @@ what changed.
 ### 2. Commands devalbo runs
 
 Written once the design is approved: in a store of its own (`DALBO_STORE_DIR`) and a scratch
-clone of this repo, so the real repo gets no validation branches: add a slice, start it with a plan
-from a file (the commands printed, nothing recorded), run them, start it again (recorded), and
-again (already started); a branch whose first commit holds another plan (refused); a subslice
-started from its parent's branch.
+clone of this repo, so the real repo gets no validation branches: add a slice; start it with a plan
+from a file (recorded, the commands printed); `slices` before the commands (branch not made); the
+commands; `slices` after (started, nothing more); start it again (refused); a branch whose first
+commit holds another plan (`slices` says so); a subslice started from its parent's branch.
 
 ## Timings
 
@@ -240,5 +253,10 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-06:** devalbo: "actually, the Code interface should print the commands, then they'll be there for you to harvest and give to me". So the
   by-hand adapter prints the git commands (devalbo: "the impelenter of the Code interface"), and the clanker harvests them for the maintainer
   (Design §2, §3).
+- **2026-12-06:** devalbo: "running slice start twice seems weird, though". Proposed: record the decision once,
+  infer the commit from git when asked. devalbo: "yeah, if i didn't run the git command to get to
+  the next place, that's a bug that happens to be my fault because i failed to run it". So
+  `slice start` is run once, by the maintainer; `planCommit` left the fact; `slices` says when the
+  branch isn't made or holds another plan (Design §1, §3).
 - **Next:** approval of slice-002a's design; then slice-002a is added (`slice add --parent
   slice-002`) and started.
