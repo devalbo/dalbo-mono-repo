@@ -117,17 +117,23 @@ wanted, not how git does it. The git adapter resolves each into git's commands. 
 the adapter knows it's git. The `Git` port's reads today (the repo's first commit and its root)
 move into it, so it's the only one:
 
-| Intent                                         | What it answers or does                                                                           | In git                                                       |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `repoIdentity()`, `repoRoot()`                 | The repo's id (its first commit) and its folder (as now)                                          | `rev-list --max-parents=0 HEAD`, `rev-parse --show-toplevel` |
-| `whereWorkStarts(onto)`                        | The commit a new slice's work starts on: `main`'s head, or its parent's branch's head             | `rev-parse refs/heads/<label>`                               |
-| `sliceStart(branch)`                           | What a slice's branch began with: its first commit, the plan it added (path and hash), its parent | `rev-list`, `diff-tree`, `ls-tree` on the branch             |
-| `startSlice(branch, onto, planPath, planText)` | The slice's branch, with one commit adding its plan                                               | For now: **the maintainer's commands** (§3). Later: plumbing |
-| `hasUncommitted()`                             | Whether the working tree has changes                                                              | `status --porcelain`                                         |
+| Intent                                         | What it answers or does                                                                           | In git                                                              |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `repoIdentity()`, `repoRoot()`                 | The repo's id (its first commit) and its folder (as now)                                          | `rev-list --max-parents=0 HEAD`, `rev-parse --show-toplevel`        |
+| `whereWorkStarts(onto)`                        | The commit a new slice's work starts on: `main`'s head, or its parent's branch's head             | `rev-parse refs/heads/<label>`                                      |
+| `sliceStart(branch)`                           | What a slice's branch began with: its first commit, the plan it added (path and hash), its parent | `rev-list`, `diff-tree`, `ls-tree` on the branch                    |
+| `startSlice(branch, onto, planPath, planText)` | The slice's branch, with one commit adding its plan                                               | For now: **prints the maintainer's commands** (§3). Later: plumbing |
+| `hasUncommitted()`                             | Whether the working tree has changes                                                              | `status --porcelain`                                                |
 
-So when dalbo takes git writes over, only the adapter's `startSlice` changes, from commands for
-the maintainer to `hash-object`, `mktree`, `commit-tree` and `update-ref`, without touching the
-checkout. A later store for code would be another adapter of the same interface.
+**A write the maintainer makes is printed by the interface** (devalbo, 2026-12-06: "actually, the Code interface should print the commands, then they'll be there for you to harvest and give to me"). `Code`'s by-hand adapter
+answers a write intent by printing git's commands for it, under a heading that says they're the
+maintainer's, in a block to copy and paste. The command that asked (`slice start`) adds nothing of
+git's own. The clanker who ran it harvests the block and gives it to the maintainer, who runs it.
+So the commands come from one place, the one that will later run them itself.
+
+When dalbo takes git writes over, only the adapter's `startSlice` changes: from printing commands
+to running `hash-object`, `mktree`, `commit-tree` and `update-ref`, without touching the checkout.
+A later store for code would be another adapter of the same interface.
 
 ### 3. `slice start`, in order
 
@@ -136,22 +142,26 @@ checkout. A later store for code would be another adapter of the same interface.
    name is valid. A subslice's parent has started and its branch is there.
 2. **Is the branch there?** `sliceStart(branch)`:
    - **Not there:** dalbo writes the filled-in plan into its own store folder (outside the repo,
-     never the checkout), and prints the maintainer's commands, to copy and paste, then stops,
-     having recorded nothing:
+     never the checkout) and asks `Code` to `startSlice`, which prints the maintainer's git
+     commands; `slice start` then prints the line that records the start, and stops, having
+     recorded nothing. Run by the clanker, it's a read: no fact is written, so it isn't one of the
+     maintainer's dalbo writes. The output, for the clanker to harvest:
 
-     ```sh
-     git switch -c slice-003-some-short-name <commit it starts on>
-     cp ~/.local/share/dalbo/<repo>/starting/slice-003-some-short-name.md docs/dalbo/plans/
-     git add docs/dalbo/plans/slice-003-some-short-name.md
-     git commit -m "slice-003 its plan"
-     pnpm dalbo slice start slice-003 --plan-from <file> --author <agent>
+     ```text
+     For the maintainer, git (from Code):
+       git switch -c slice-003-some-short-name <commit it starts on>
+       cp ~/.local/share/dalbo/<repo>/starting/slice-003-some-short-name.md docs/dalbo/plans/
+       git add docs/dalbo/plans/slice-003-some-short-name.md
+       git commit -m "slice-003 its plan"
+     Then, to record the start:
+       pnpm dalbo slice start slice-003 --plan-from <file> --author <maintainer>
      ```
 
    - **There, and its first commit adds exactly this plan** (by hash) **on the commit it should
      start on:** dalbo records `sliceStarted`, and `planned` when the slice had no state.
    - **There, and anything else:** refused, saying what it found.
-3. Run again after the maintainer's commands, it finds the branch and records the start. Run again
-   after that, it says it's started.
+3. Run again by the maintainer after the git commands (it writes facts, so it's theirs), it finds
+   the branch and records the start. Run again after that, it says it's started.
 
 The commit is the maintainer's, made with git's hooks, so its message passes them, and its author
 is git's configured user. The `--author` agent goes in the store's fact.
@@ -226,5 +236,8 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   answers changed the design: dalbo reaches git through an intent-based interface, and for now the
   maintainer makes the branch and its commit from dalbo's commands, dalbo checking and recording
   what was made. Asked how a plan and its slice id are linked: Design §1.
+- **2026-12-06:** devalbo: "actually, the Code interface should print the commands, then they'll be there for you to harvest and give to me". So the
+  by-hand adapter prints the git commands, and the clanker harvests them for the maintainer
+  (Design §2, §3).
 - **Next:** approval of slice-002a's design; then slice-002a is added (`slice add --parent
   slice-002`) and started.
