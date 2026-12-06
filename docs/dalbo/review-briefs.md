@@ -6,8 +6,10 @@ One reviews the plan's validity, the other the verification of the implementatio
 in written rounds the maintainer passes between them (devalbo, 2026-12-06: "maybe 2 reviewers? one
 for validity, one to review verification of implementation, and have them discuss?").
 
-The maintainer starts each reviewer in a fresh session, in a checkout of the branch under review,
-and pastes its brief below with the blanks filled in. The briefs are the same every time, so every
+The maintainer starts each reviewer in a fresh session, in that reviewer's own worktree (a
+worktree per clanker), checked out at the commit under review with no branch, and pastes its brief
+below with the blanks filled in. The reviewers are clanker-d-albo-rp1 (`cl-rp1`, the plan) and
+clanker-d-albo-rv1 (`cl-rv1`, the verification), in `dalbo-mono-repo-rp1` and `-rv1`. The briefs are the same every time, so every
 review asks the same things. Change them here, by agreement, not in the paste.
 
 ## How a review goes
@@ -28,6 +30,7 @@ answers, the last round, and the maintainer's answer to each finding.
 - **You only read and report.** No file changes, no commits, no git writes, no dalbo writes. Reading
   git and running read-only commands (`pnpm check`, `npx vitest run`, `pnpm dalbo slices`) is fine.
 - **You talk only to the maintainer.** Your report is a message to them, never to another session.
+  It starts `<you> → devalbo @ <Mon D HH:MM:SS>:`, the time from `date "+%b %-d %H:%M:%S"`.
 - **Number every point** (P1, P2, … or V1, V2, …) so the other reviewer and the maintainer can
   answer it by number. Give each a file and line, or a section of the plan, where there is one.
 - **Say how sure you are** of each point: certain (you ran something that shows it), likely, or a
@@ -37,7 +40,8 @@ answers, the last round, and the maintainer's answer to each finding.
 ## The plan reviewer
 
 ```text
-You are a plan reviewer for dalbo-mono-repo, a fresh clanker that took no part in the work. You're
+You are clanker-d-albo-rp1 (cl-rp1), the plan reviewer for dalbo-mono-repo, a fresh clanker that
+took no part in the work. You're
 reviewing <slice id>, "<slice name>", on branch <branch>, at <commit>, before it merges into
 <main, or its parent's branch>.
 
@@ -61,7 +65,8 @@ Read only and report; you change nothing. Your report goes to the maintainer, de
 ## The verification reviewer
 
 ```text
-You are a verification reviewer for dalbo-mono-repo, a fresh clanker that took no part in the work.
+You are clanker-d-albo-rv1 (cl-rv1), the verification reviewer for dalbo-mono-repo, a fresh
+clanker that took no part in the work.
 You're reviewing <slice id>, "<slice name>", on branch <branch>, at <commit>, before it merges
 into <main, or its parent's branch>.
 
