@@ -1,0 +1,405 @@
+# slice-001: promote the minimum from the archive
+
+Branch `slice-001-promote-minimum`. Built by clanker-d-albo-1, decided by devalbo.
+
+This document is the story of the branch: why it was made, what was decided, how the work went,
+and how it ended, whether it was merged or stopped (devalbo, 2026-12-05: "the plan doc should be the
+"story" of the branch, from why it was created to how it finished up... which means sometimes
+branches/slices might be terminated without being merged"). The plan proper (design and contracts,
+implementation, validation) is approved before work starts. The story so far is kept as dated
+entries at the end, and the closeout finishes it.
+
+**State: approved by devalbo, 2026-12-05 ("ok, i approve the plan"), and re-approved after its
+revisions ("i re-approve the plan for slice 1").**
+
+## Why this slice
+
+All of dalbo's code was archived on 2026-12-05 (commit `7f10f0d`), so that it can come back slice
+by slice and the store and code can be reset and rebuilt from scratch by replay. slice-001 is the
+first: the least that lets dalbo keep track of its own slices, so every slice after it is tracked
+in dalbo (devalbo, 2026-12-05: "we should be able to take the uncommitted code and slowly insert it
+via slices and branch updates, once we do the bare minimum to get the DB and command parsing pieces
+in place").
+
+## Interview (devalbo's answers, 2026-12-05)
+
+| Question                    | Answer                                                                            |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| How small?                  | "Smaller still": the store, command parsing and the slice commands only           |
+| Where do slice plans live?  | "1, but call it docs/dalbo/plans": `docs/dalbo/plans/slice-NNN-<short>.md`        |
+| Coverage while promoting?   | 100% from slice-001                                                               |
+| Fix what's been found?      | No: only list it, in `docs/requirements.md`, for later slices                     |
+| What does `pnpm check` run? | moon directly, with no dalbo verdict, until the checks are promoted               |
+| Store schema?               | Slice facts only. Later slices add their fact types (no reset: Design §3)         |
+| Which slice commands?       | "what does plan say? do you agree?" (answered in Design §4 below, to be approved) |
+| Unbranded code?             | Never committed, moved code included, check or no check                           |
+| Database names?             | Based on dalbo's name: `dalbo-db.sqlite`, `dalbo-db-evolu/`, `dalbo-db-relay/`    |
+| Which stores get writes?    | Both, from the start. Which one is read is decided later                          |
+| Docs?                       | Both `docs/AGENT_CONDUCT.md` and `docs/requirements.md` come over                 |
+
+## Goal
+
+dalbo runs from `packages/dalbo` again, with just enough to keep track of slices in both stores.
+Everything else stays in the working copy (`dalbo-full-2026-12-05`) and comes back in later slices, each with its own plan.
+
+## Design and contracts
+
+### 1. Packages
+
+- `packages/dalbo`: the CLI (`bin/dalbo.ts`), its `package.json` (`name: dalbo`, `bin: dalbo`),
+  `tsconfig.json`, `vitest.config.ts` (thresholds 100%), `drizzle.config.ts`, `moon.yml`
+  (tag `tool`).
+- `packages/brands`: dalbo-brands, copied whole from the working copy's `packages/brands` (tag `library`). dalbo
+  depends on it with `workspace:*`.
+- Dependencies, as the archive has them (no new ones): `@optique/core` 1.4.0, `@optique/zod`
+  1.4.0, `zod` 4.6.7, `drizzle-orm` 1.0.0-rc.6, `@evolu/common` 8.30.0, `@evolu/nodejs` 4.6.1;
+  dev `drizzle-kit` 1.0.0-rc.6.
+
+### 2. Facts (the contract that has to last)
+
+Two fact types, with **exactly** the archive's shapes, so their content ids (`canonicalJson`, then
+`createIdFromString`) are the ones the full dalbo will compute. Facts written now are then still
+valid, and can be replayed, when the rest comes back.
+
+```ts
+slice       { repo, slice, name, parent: slice | null, plan: text | null, at }
+sliceUpdate { repo, slice, state: SLICE_STATE | null, owner: agent | null, note: text | null, at }
+```
+
+- `slice`: `slice-` with 3 or more digits, then levels alternating letter and number
+  (`slice-273c2a`). Only that shape is accepted.
+- `SLICE_STATES`: `planned backlog building handed-off in-review completed dropped`.
+- `agent`: `^[a-z0-9][a-z0-9-]{0,30}$`. `repo`: the root package.json's `name`.
+- Each fact is stored with its author (`--author`), required on every write.
+- `slice assign` writes a `sliceUpdate` with `owner` set and `state: null`, as it does today.
+
+### 3. Store
+
+- Its folder is unchanged: `~/.local/share/dalbo/<first 12 characters of the first commit>/`,
+  overridden by `DALBO_STORE_DIR` (and `TEST_DALBO_STORE_DIR` in tests).
+- **Names start with `dalbo-db`** (devalbo, 2026-12-05: "database name should be dalbo-name based (e.g. dalbo-db.sqlite, something related for evolu as well)"):
+  - `dalbo-db.sqlite`: the SQLite store (was `facts.sqlite`).
+  - `dalbo-db-evolu/`: the Evolu store (was `evolu/`). Inside: each author's database, Evolu app
+    name `dalbo-db-<author>` (was `dalbo-<author>`), `authors/<author>.secret` and `group.secret`.
+  - `dalbo-db-relay/`: the relay's data, relay name `dalbo-db-relay` (was `relay/` and `relay`).
+  - The names are brands (`StoreFile`), defined once, and `status` will name the file.
+- **SQLite** (`dalbo-db.sqlite`): the tables `slice` and `slice_update` only, with migrations
+  regenerated from scratch (`drizzle-kit generate --name facts`).
+- **Evolu** (`dalbo-db-evolu/`): the same two tables, one database per author, and the relay
+  (`dalbo relay`) for syncing.
+- **Every write goes to both stores, from the start** (devalbo, 2026-12-05: "start writing from
+  outset to sqlite and evolu stores simultaneously... figuring out which is a later decision").
+  There's no `--store` on writes. A fact has one content id, the same in both.
+  - SQLite first, then Evolu (the author's database). If either write fails, the command prints
+    `dalbo: <CODE>: <message>` naming the store, and exits 2. What the other store took stays.
+    Facts are written once by content id, so running the command again fills the gap and repeats
+    nothing.
+  - A new slice's id is the next one after the highest in **either** store, so the two can't hand
+    out different ids.
+- **Reads come from one store,** picked with `--store sqlite|evolu`. sqlite is the default for
+  now. Which store to read from, or whether to read both and compare, is decided later.
+- **No reset is needed.** The new names mean the new dalbo starts with an empty `dalbo-db.sqlite`
+  and `dalbo-db-evolu/`. The archive's `facts.sqlite` stays as it is: the archive's dalbo reads it
+  until step 6, and the closeout takes slice-001's history from it.
+
+### 4. Commands (my answer to "which slice commands")
+
+The plan said all four groups. With only slice facts in the schema, I'd now take:
+
+```text
+dalbo slice add [<slice>] --name "<name>" [--parent <slice>] [--plan <path>] <writes>
+dalbo slice assign <slice> <agent> [--note "<text>"] <writes>
+dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
+dalbo slices [--state <state>] [--owner <agent>] <reads>
+dalbo relay [--port 4398]
+dalbo help
+writes: --author <agent> [--relay <ws url>]   to sqlite and evolu both
+reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
+```
+
+These are left for later, because each needs a fact type that isn't here yet: `slice link` (areas),
+`slice place`, `roadmap` and `next` (roadmap order), and `agent set` and `agents` (agent state). For
+now, an agent's state is kept by hand in the plan's "Status / resume here" section.
+
+Outputs and exit codes (the same as today, except that a write names both stores):
+
+- A write prints `dalbo: <what> <short id> to sqlite and evolu`. Where a store already had the
+  fact, it says so: `(already in sqlite)`, `(already in both)`. For `slice add` it's
+  `dalbo: slice-001 added 3m9drLmV to sqlite and evolu`.
+- `slices` prints one line per slice: `<id>  <state or ->  <owner or ->  <name>`, then
+  `part of <parent>` and `plan <path>` when they're set. With none, it prints `dalbo: no slices`.
+- An error prints `dalbo: <CODE>: <message>` (for example `AUTHOR_REQUIRED`,
+  `SLICE_NOT_FOUND`). Exit codes: 0 for done, 2 for unable. A command that isn't here prints the
+  usage and exits 2. `help` prints the usage and exits 0.
+
+### 5. Brands
+
+Nothing unbranded is committed, moved code included, even though no check refuses it yet
+(devalbo, 2026-12-05: "non-branded types should never get committed, even if we don't have a check
+to prevent it"). Every string in `packages/dalbo`, in source and in tests, is a dalbo-brands
+branded schema, an enum or a literal, or prose declared on purpose with `freeText`. No casts. The
+brands this slice needs: `SliceId`, `Agent`, `Repo`, `SliceName`, `PlanPath`, `Note`, `StoreFolder`,
+`RepoId`, `RelayUrl`, `FactId`, `ErrorCode`, and `freeText` for error messages. Strings are
+parsed into brands at the edge: Optique through `@optique/zod` for arguments, and zod when reading
+from a store. The stores' rows and the facts' JSON stay plain text, so the fact ids don't change.
+
+### 6. Checks
+
+`pnpm check` runs `moon run :typecheck :lint :coverage :format` directly. The tasks in
+`.moon/tasks/checks.yml` call the tools themselves (`tsc --noEmit`, `oxlint`,
+`vitest run --coverage`, `oxfmt --check`), without `allowFailure`, so a failing task fails the
+check. Neither moon nor `pnpm check` calls the archive's dalbo. `pnpm dalbo` runs it until step 6,
+then runs `packages/dalbo`.
+
+## Implementation steps
+
+Each step ends with `pnpm check` passing, and a commit.
+
+**The working copy is refactored as we go, so the work can be replayed if we start over**
+(devalbo, 2026-12-05: "refactor archive as we go so we can replay if we start over", then "not
+archive in this repo, but working dir archive"):
+
+- The working copy is `/Users/ajb/Projects/devalbo.com/dalbo-full-2026-12-05/`, the full tree
+  outside the repo, with no `.git`. Promotions come from it. This repo's `archive/` stays exactly
+  as committed, a snapshot, until a last slice removes it.
+- A promotion is a refactor and then a copy. First, in the working copy, a file is split so that
+  what this slice needs is in a file of its own (`coordSchema.ts` gives `sliceSchema.ts`, and the
+  rest stays). Then the split-off file is copied into `packages/` here, and branded here.
+- At every step, the working copy is still all of dalbo, and it keeps working: its tests pass, and
+  **site-devalbo.com runs dalbo from it** (linked to its `packages/dalbo`). After each refactor I
+  run the working copy's tests (`npx vitest run` in its `packages/dalbo`) and site-devalbo.com's
+  `pnpm check`.
+- Where new code is written instead (step 6's small command line), the working copy's version
+  stays as it is, for the slice that promotes the rest.
+- If we start over, the working copy is already split into promotable pieces. It gets no git
+  history (devalbo, 2026-12-05: "we don't need to change git history"), so each split is recorded
+  in this plan's story instead: which file, and what was split out of it.
+
+1. Copy the working copy's `packages/brands` into `packages/brands`. Repoint the moon tasks to
+   call tools directly (Design §6). The root `dalbo` script stays on this repo's `archive/` until
+   step 6, so `pnpm dalbo` keeps working meanwhile (devalbo, 2026-12-05: "keep on archive until
+   6").
+2. Copy into `packages/dalbo`, from the working copy's `packages/dalbo`, the files that come over
+   with the least change, and brand them as they arrive (Design §5):
+   `adapters/ports.ts`, `adapters/node.ts`, `adapters/facts.ts`, `commands/result.ts`,
+   `commands/sliceIds.ts`, `commands/sliceGraph.ts`, `facts/store.ts`, `facts/storeWhere.ts`,
+   `facts/columns.ts`, `facts/sqliteStore.ts`, `facts/evoluStore.ts`, `facts/evoluNode.ts`,
+   `facts/evoluWrites.ts`, `facts/relay.ts`, `facts/waitFor.ts`, with their tests and
+   `tests/helpers/`.
+3. Split in the working copy, then copy: the `slice` and `sliceUpdate` facts out of
+   `facts/coordSchema.ts` and `facts/schema.ts`, their two tables out of `facts/tables.ts` and
+   `facts/coordTables.ts`, and the same two out of `facts/evoluTables.ts`. In `packages/dalbo`,
+   the schema is the union of what's been promoted. Regenerate the migrations here. The working
+   copy's migrations stay as they are.
+4. Split in the working copy, then copy: the store choice and `withStore` out of
+   `commands/facts.ts`, and signing out of `commands/coord.ts`. Writing to both stores is new code
+   in `packages/dalbo`.
+5. Split in the working copy, then copy: add and assign out of `commands/sliceWrites.ts` (links and
+   areas stay), and the view and `slice set` out of `commands/slices.ts` (links and roadmap stay).
+6. Write a new, small `cli/main.ts`, `cli/args.ts` (its errors rendered without the full
+   renderer), `cli/sliceCli.ts` and `cli/renderSlices.ts`, with the usage from Design §4. Repoint
+   the root `dalbo` script to `packages/dalbo`.
+7. Integration test: `tests/integration/bin.test.ts`, cut to the commands above and run with
+   `TEST_DALBO_STORE_DIR`.
+8. Check for anything unbranded, by hand until a check exists: search `packages/dalbo` for
+   `z.string()`, `: string`, `string[]`, `as ` casts and `.brand(`. Each hit is branded, or is
+   prose declared with `freeText`.
+9. Copy `docs/AGENT_CONDUCT.md` and `docs/requirements.md` from the working copy's `docs/`. Add
+   the requirements below. Fix AGENTS.md and the README where they point at moved files.
+
+Tests split the same way as the code they test, in the working copy. The tests for what stays
+there stay there too.
+
+## Validation
+
+### 1. Automated
+
+- `pnpm check`: typecheck, lint, format, and coverage at 100% in `packages/dalbo` and
+  `packages/brands`.
+- Contract tests: a `slice` and a `sliceUpdate` written by this dalbo get the same fact id as the
+  archive's dalbo gives them (fixed inputs, ids pinned in the test). Both stores pass the same
+  store contract tests.
+- No unbranded strings: implementation step 8's search finds nothing that isn't declared prose.
+
+### 2. Commands devalbo runs, with the output to expect
+
+They run against a store of their own, named on each line with `DALBO_STORE_DIR`, so the real store
+keeps only real facts. The last line removes it.
+
+```sh
+cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slices
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice add --name "promote the minimum from the archive" --plan docs/dalbo/plans/slice-001-promote-minimum.md --author devalbo
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice add --name "promote the minimum from the archive" --plan docs/dalbo/plans/slice-001-promote-minimum.md --author devalbo
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice assign slice-001 clanker-d-albo-1 --author devalbo
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice set slice-001 --state building --author devalbo
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slices
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice set slice-001 --state building
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slice set slice-999 --state building --author devalbo
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo agents
+DALBO_STORE_DIR=/Users/ajb/.local/share/dalbo-validate-slice-001 pnpm dalbo slices --store evolu --author devalbo
+rm -r /Users/ajb/.local/share/dalbo-validate-slice-001
+```
+
+Expected, in order:
+
+1. `dalbo: no slices`
+2. `dalbo: slice-001 added <id> to sqlite and evolu`
+3. `dalbo: slice-002 added <id> to sqlite and evolu`. The name doesn't make it the same slice, so a second add gets
+   the next id.
+4. `dalbo: slice-001 assigned <id> to sqlite and evolu`
+5. `dalbo: slice-001 set <id> to sqlite and evolu`
+6. `slice-001  building  clanker-d-albo-1  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md`,
+   then `slice-002  -  -  promote the minimum from the archive  plan docs/…`
+7. `dalbo: AUTHOR_REQUIRED: …`, exit 2
+8. `dalbo: SLICE_NOT_FOUND: …`, exit 2
+9. The usage, exit 2 (`agents` isn't here yet)
+10. The same two lines as 6, read from devalbo's Evolu database. Both stores were written.
+
+After validating, slice-001 is added to the new store for real, with its full name and this plan,
+and assigned and set `building` again. Its history in the archive's `facts.sqlite` goes into the
+closeout.
+
+## Closeout (filled in when the slice ends, merged or not)
+
+The plan's closing record of how the branch ended (devalbo, 2026-12-05: "recording closeout of
+branch/candidate run would be good closing documentation"). Filled in by hand, since `handoff`,
+`candidate` and `land` aren't promoted yet. Committed on the branch as its last commit, whichever
+way it ends.
+
+### If it's merged
+
+- **Branch:** `slice-001-promote-minimum`, its head commit (full hash), and the commits on it,
+  one line each.
+- **Candidate run:** `pnpm check` at that head: its output, every task's result, and coverage per
+  package.
+- **Validation:** the commands in Validation §2 as devalbo ran them, with their output, and any
+  line that differs from the expected output, with the reason.
+- **Working copy:** what was split in `dalbo-full-2026-12-05`, its tests' result, and
+  site-devalbo.com's `pnpm check` after the last refactor.
+- **Unbranded search:** step 8's search and its result.
+- **Changes from the plan:** what was done differently, and who agreed to it.
+- **Merge:** how `main` took the branch (a fast-forward), and `main`'s commit after it.
+- **dalbo:** the final `slice set slice-001 --state completed` and its fact id.
+- **History:** every fact about slice-001, from every store that held it (the archive's
+  `facts.sqlite`, then `dalbo-db.sqlite`): its time, fact id, author, and what it says, notes in
+  full.
+- **Left for later:** what goes into `docs/requirements.md` from this slice.
+
+### If it's stopped without merging
+
+A slice can be stopped. The plan is still closed out, so the story says why.
+
+- **Why it stopped,** who decided, and when, in their words.
+- **What it got to:** the branch head (full hash), the last step reached, and the last `pnpm check`.
+- **What's kept:** the branch stays as it is, for the record, unless devalbo says to delete it.
+  What carries over to other slices (by name, or by id once they're added).
+- **The working copy:** splits made for this slice stay if they're sound, or are undone. Either way
+  it still passes its tests and site-devalbo.com's `pnpm check`.
+- **dalbo:** `slice set slice-001 --state dropped --note "<why>"` and its fact id.
+- **History:** every fact about slice-001, as for a merge.
+
+## Later slices (into `docs/requirements.md`, not built here)
+
+In the order I'd suggest: the checks and `dalbo all` (the verdict back); profiles and areas;
+agent state; `slice link`, `slice place`, `roadmap`, `next`; parity (which store is read,
+`facts compare` as a check, byte-identical `facts export`); `status`; the rest of the archive.
+
+## Requirements found along the way
+
+- The slice command makes the slice's branch and its plan on that branch, together, with the plan
+  linked (devalbo, 2026-12-05: "the plan should be created on the branch with the slice command as
+  well").
+- A slice's spec comes from an interview, and the answers are kept in the plan, dated (devalbo,
+  2026-12-05: "interviewing should happen"). dalbo might lead the interview or record it.
+- A plan has design and contracts, implementation and validation, and is approved before work
+  starts (devalbo, 2026-12-05). dalbo could record the approval as a fact.
+- When a slice reaches a terminal state (`completed` or `dropped`), dalbo writes its history (every
+  fact about it, notes in full) into its plan's closeout, so git becomes the system of record. By
+  hand until then.
+- dalbo records a slice's closeout: the branch's head, the candidate run and its verdict, the
+  merge (the archive's `handoff`, `candidate`, `land` and `report merges` do part of this). The plan's
+  Closeout section is the record until then.
+- `profile set --agent <clanker>`: a person writes a clanker's profile. dalbo knows people from
+  clankers, and refuses a profile written by a clanker.
+- A person can record a clanker's state (`agent set` for someone else).
+- `slice show <slice>`: its plan, notes and history. Changing a plan shouldn't need the whole name.
+- `dalbo <command> --help` shows that command's help, not "Unexpected option" and all of it.
+- Hide Node's `ExperimentalWarning` for SQLite.
+- A check that refuses unbranded strings, as bfg's closed-set checks do (the schema walk, the
+  oxlint plugin, a set written out twice), so step 8's search doesn't have to be done by hand.
+- Writes go to both stores (built in this slice: Design §3). Before it, `profile set` and
+  `slice add` wrote to SQLite only, with no `evolu/`.
+
+## Interview: how a slice begins (devalbo, 2026-12-05)
+
+Not part of slice-001. A later slice, with its own plan, covers `slice start` and plan approval
+together (devalbo: plan approval goes "with slice start").
+
+| Question                     | Answer                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------- |
+| What is an approval tied to? | The plan file's hash (git's blob hash)                                                   |
+| Which copy is hashed?        | As committed at the slice branch's head; refused while the file has uncommitted changes  |
+| What does approval change?   | A new state, `approved`, between `planned` and `building`                                |
+| Plan edited after approval?  | Flag and block: stays `approved`, shown as changed, `building` refused until re-approved |
+| Who approves?                | Holders of a role (`approver`). Roles start being enforced here                          |
+| Who grants the first role?   | The first grant in a store with no role facts is free; after that, only a holder grants  |
+| How does a slice begin?      | `slice add`, `slice start`, the plan written and committed, `slice approve`, building    |
+
+What that slice would build:
+
+- `dalbo slice start <slice> [--short <name>]`: makes `slice-<id>-<short>` and the plan stub
+  `docs/dalbo/plans/slice-<id>-<short>.md` on it, links the plan, and leaves the slice `planned`.
+- `dalbo slice approve <slice> --author <approver>`: reads `<branch>:<plan>` from git, writes a
+  `planApproved { repo, slice, plan, blob, at }` fact, and moves the slice to `approved`. It's
+  refused without the role, without a committed plan, or with uncommitted changes to the plan.
+- `slice set --state building` is refused unless the slice is `approved` and its plan's hash at the
+  branch head still matches. `slices` shows `plan changed since approval` when it doesn't.
+- Role facts (`role grant|revoke`) come with it, written to both stores.
+- Note: the free first role grant is to be locked down later (devalbo, 2026-12-05: "first role
+  grant can be locked down later"). Until then, whoever makes the first grant after a store reset
+  holds the role, so a replay has to keep the original order.
+- With store reset and replay in mind: the approval holds the blob hash, so a replay can check it
+  against git.
+
+## Ideas, not decided
+
+- Export the store's state and keep it in git, so it lines up with the slice branches (devalbo,
+  2026-12-05: "in theory, we should be able to export state of dalbo DB and record in git to keep
+  aligned with slice branches... not sure how that'll play out yet"). This fits with the
+  byte-identical `facts export` and with replay: an export at a branch's head would be the facts
+  as of that branch. Open: what a branch's export holds (all facts, or its slice's), and how two
+  branches' exports merge.
+
+## The story so far (dated; resume from the last entry)
+
+Notes and updates about the slice stay in dalbo's store while the slice is open. When it reaches a
+terminal state (`completed` or `dropped`), its whole history is written into the closeout, so git
+becomes the system of record (devalbo, 2026-12-05: "maybe keep notes in dalbo db until terminal
+state for plan, at which point notes/history get logged to plan doc so git becomes system of
+record"). This story keeps what isn't a fact: decisions, interviews and what happened.
+
+- **2026-12-05:** the store was reset twice to start clean, and then a third time to start over
+  completely. devalbo added their profile and slice-001.
+- **2026-12-05:** devalbo made the branch `slice-001-promote-minimum`, assigned slice-001 to
+  clanker-d-albo-1, and set it `building`. clanker-d-albo-1's agent state was recorded as building
+  slice-001 on the branch. All of this was done by hand, since there's no `slice start` yet.
+- **2026-12-05:** clanker-d-albo-1 followed the imports: the commands first named need 92 of the 104
+  files. A first plan was written before any interview, and devalbo asked for one: "the plan should
+  be created on the branch with the slice command as well, and interviewing should happen".
+- **2026-12-05:** interviewed (the tables above). The plan was rewritten from the answers, and
+  approved by devalbo: "ok, i approve the plan". The approval is recorded here by hand, since dalbo
+  can't record it as a fact yet.
+- **2026-12-05:** interviewed again, on how a slice begins (its section above). It's for a later
+  slice.
+- **2026-12-05:** revised after approval, waiting for re-approval: promotions come from the working
+  copy, refactored as we go, and the repo's `archive/` stays a snapshot. `pnpm dalbo` stays on the
+  archive until step 6. Added a closeout for either ending, and this story.
+- **2026-12-05:** decided: the working copy gets no git history. Its splits are recorded in this
+  story.
+- **2026-12-05:** re-approved by devalbo: "i re-approve the plan for slice 1".
+- **2026-12-05:** decided: a slice's notes and updates stay in dalbo's store until it reaches a
+  terminal state, and then go into the closeout. So validation runs in a store of its own, and the
+  real store is never reset: the new dalbo's files (`dalbo-db.*`) start empty beside the archive's
+  `facts.sqlite`.
+- **Next:** the plan's commit, then implementation step 1. Nothing has moved yet.
