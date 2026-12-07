@@ -285,42 +285,81 @@ As slice-001's: the branch and its commits, the final `pnpm check`, the validati
 the plan, the merge into slice-002's branch, the landing (`landed-on-parent`), every fact about
 the part from the store, the docs review, and what's left (which becomes subslices).
 
-**Closed out 2026-12-06 by cl-vk7, built as planned and validated; not merged yet.**
-
-- **The branch:** `slice-002a-template-start`, from slice-002's branch. Its steps: 1 `44c62ea`
-  (the template, plans read against it), 1b `748bb64` (a heading's note), 2 `dd631a8` (the brands
-  and `sliceStarted`), 3 `97f6090` (`Code` in place of the git port, its write printed), 4
-  `1b5dfca` (`slice start`, with `onto`; `slices` saying what a started branch holds), 1c `2174fbb`
-  (`## Review` in the template), 5 `336218c` (the docs), 6 `2564035`, `f572c71`, `4cfd08c` (the
-  docs review, the validation commands). slice-002's branch merged in at each clean point, last at
-  `bcbd94b` (`a052961`, slice-002a1's plan). This closeout is the commit after.
-- **The final `pnpm check`:** on Node 26.14.0, 197 tests, coverage 100% (938/938 statements,
-  406/406 branches, 261/261 functions, 897/897 lines), lint, format and typecheck passing.
-- **The validation:** devalbo's run at `4cfd08c` (Validation, "Results"): `slice start` and
-  `slices` did what the plan says, at the top, as a subslice on its parent's recorded branch, and
-  with `--onto` under a parent never started, refused without it; four steps' output wasn't
-  captured. Timings: `slices` 1.221 s end to end; `slice start`'s not captured.
-- **Changes from the plan:** "What went differently from the plan, and why", above; the amendments
-  to slice-002's plan it was built to (the note in brackets, no "Decided before this plan", `onto`,
-  `## Review`) are slice-002's.
-- **The docs review:** step 5 and step 6's search (Verification record).
-- **Facts about the part from the store:** devalbo's (this worktree keeps off the shared store);
-  `pnpm dalbo slices` from the main checkout, for 002a and 002a1, to go here at the merge.
-- **What's left:** **slice-002a1, validation fixes** (`docs/dalbo/plans/slice-002a1-validation-fixes.md`),
-  from devalbo's feedback during this run: dalbo's own timings per store and git read, a block per
-  validation step in the template, color, `slices`' notes in plain words, the plan written into the
-  working copy (no `cp`), Node 26 enforced, `slice start --title`. Its branch starts from this
-  closeout's commit, and it lands on this branch. Not in its list: the order of `slice start`'s
-  output (above), for cl-albo1 and devalbo.
-- **Next:** the review (`## Review`; briefs from cl-albo1, reviewers cl-rp1 and cl-rv1), then
-  devalbo's merge into slice-002's branch and `landed-on-parent`.
-
 ## Review
 
 Room for a review before 002a merges into slice-002's branch, should devalbo ask for one
 (cl-albo1, 2026-12-06): the reviewers' reports, their answers, the last round and devalbo's answer
 to each finding, verbatim and dated (docs/dalbo/review-briefs.md). If 002a isn't reviewed on its
 own, this says so, and where its work was reviewed (with slice-002, say).
+
+**Reviewed 2026-12-06 by cl-albo1, at `bcbd94b`, before the validation record and the closeout,
+at devalbo's word ("i'm ok with you reviewing 2a").** Not a fresh reviewer: cl-albo1 drafted the
+design (its own words, below). One round. Copied in from the scratchpad file it was sent in.
+
+### The report (cl-albo1, 2026-12-06 22:33), verbatim
+
+```text
+cl-albo1 → devalbo @ Dec 6 22:33:15: review of slice-002a at bcbd94b (before its closeout), by
+cl-albo1 at devalbo's word ("i'm ok with you reviewing 2a"). Not a fresh reviewer: I drafted the
+design, so the plan's validity is self-reviewed. The closeout and validation record aren't written
+yet; they're reviewed when they are.
+
+R1 (certain) pnpm check passes at bcbd94b, on Node 26.14.0, in a snapshot of its tree: coverage
+100% (938/938 statements, 406/406 branches, 261/261 functions, 897/897 lines), as step 4's row
+says. Nothing excluded from coverage; no test runs real git (the fake's hashOf uses git's blob
+formula); moon reruns coverage when TEMPLATE.md changes.
+
+R2 (certain) The design is built as slice-002's plan has it: sliceStarted with onto, Code's
+intents (repoIdentity, repoRoot, whereWorkStarts, sliceStart, hashOf, startSlice,
+hasUncommitted), the checks before any write, onto/--onto as amended, slices' branch states, the
+commands again for not made and no commit. Every validation step devalbo pasted matched (4, 8, 9,
+10a, 10b).
+
+R3 (likely) "made" needs the committed blob to equal planBlob exactly. A plan edited between the
+start and its commit (formatted, a typo fixed) shows "branch holds another plan", though the
+plan is there at its path. With 002a1's Design 5 (the plan written into the working copy) such
+edits get likelier. slices should tell "the plan at its path, changed since the start" from
+"another file". For 002a1, Design 4.
+
+R4 (likely) A plan naming its slice with its short unfilled (`slice-002-<short>`) passes readPlan
+(short read as null), and fillPlan fills only `slice-NNN-<short>`, so the plan is committed with
+`<short>` in its branch line. planFile.ts, BRANCH_UNFILLED.
+
+R5 (likely) Once a part merges into its parent and before its state is set, `rev-list <branch>
+^<onto>` is empty, so slices says "branch has no commit of its own: run the rest of slice start's
+git commands", which is wrong advice then. For 002a1, Design 4.
+
+R6 (certain, minor) The first-start rule is written twice: sliceStart.ts's startOf (by at,
+ascending) and sliceView.ts's (newestFirst, last). One could drift from the other.
+
+R7 (question) sliceStarted's `from` keeps the plan file's absolute path on one machine
+(/var/folders/... in the validation), and Evolu syncs it. Is it wanted in the fact?
+
+R8 (question) A part can be started under a parent that's dropped or landed, with no warning.
+The settling rules (backlog, "Found while drawing subslices") would cover it; now or later?
+
+R9 (minor) slice start writes its facts, then the plan copy for the commands: if that write
+fails, the start is recorded with no commands, and slices throws reading the missing copy. Moot
+once 002a1's Design 5 writes the plan into the working copy.
+
+Suggested answers: R3, R4, R5, R6 fixed in 002a1; R9 goes with Design 5; R7 and R8 for devalbo.
+```
+
+### devalbo's answers (2026-12-06), verbatim
+
+As recorded in slice-002a1's Interview (`docs/dalbo/plans/slice-002a1-validation-fixes.md`), where
+each leads to a fix in 002a1 or, for R7, to the backlog. R1 and R2 found nothing to answer.
+
+| When       | Asked                                                                                                                                                                                                          | Answered, in their words                                                                                                                                                      | Leads to          |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| 2026-12-06 | cl-albo1's review of 002a, R3: a plan edited before its commit shows as another plan                                                                                                                           | "yes, changing a plan is OK and should be recognized as a normal possible path"                                                                                               | Design 8          |
+| 2026-12-06 | R6: the first-start rule written twice                                                                                                                                                                         | "consolidate it!"                                                                                                                                                             | Design 9          |
+| 2026-12-06 | R9: a start recorded with no commands if the plan's copy fails                                                                                                                                                 | "ok, let's get this fixed up ASAP then"                                                                                                                                       | Design 5, step 1  |
+| 2026-12-06 | R8: a part started under a dropped or landed parent, no warning                                                                                                                                                | "why not warn now?"                                                                                                                                                           | Design 10         |
+| 2026-12-06 | R7: the plan's absolute local path kept in `sliceStarted`, synced by Evolu                                                                                                                                     | "yes, for now, although this means we might need some kind of relative but shared practice location (like a user or system wide app directory for storing this type of data)" | Kept; the backlog |
+| 2026-12-06 | R4: a plan naming its slice with `<short>` unfilled is committed so                                                                                                                                            | "refuse the plan and say why"                                                                                                                                                 | Design 11         |
+| 2026-12-06 | R4, what "say why" means                                                                                                                                                                                       | "(when i say "say why", i mean leverage Optique's error messaging capabilities)"                                                                                              | Design 13         |
+| 2026-12-06 | R5: after a part merges into its parent, `slices` says "run the rest of the commands"; instead, the plan found on the parent's branch, and "merged into <parent's branch>: set its state to landed-on-parent"? | "OK"                                                                                                                                                                          | Design 12         |
 
 ## The story so far (dated; resume from the last entry)
 
@@ -401,4 +440,10 @@ own, this says so, and where its work was reviewed (with slice-002, say).
 - **2026-12-06:** devalbo ran the validation at `4cfd08c` (Results, under Validation): as expected
   where captured; steps 3, 5, 6 and 7 not captured. Recorded, with the timings and four
   differences, and the closeout written, pointing at 002a1 for the fixes.
-- **Next:** the review, briefs from cl-albo1; 002a1 on its own branch from the closeout's commit.
+- **2026-12-06:** slice-002's branch merged in at `08ee0f1` (`486d485`): slice-002's plan amended
+  a third time, so 002a has no closeout yet. This step records 002a's validation (kept from
+  `3eec1e4`) and its review; 002a1 branches from it, and 002a closes out after 002a1 lands in it.
+  The closeout written at `3eec1e4` is taken back out: Closeout is unfilled again. cl-albo1's
+  review (R1–R9) and devalbo's answers are in Review, verbatim.
+- **Next:** devalbo's missing outputs (steps 3, 5, 6, 7) into Results, if they're still there;
+  002a1, on its own branch from this step; 002a's closeout once 002a1 lands in it.
