@@ -23,7 +23,8 @@ wanted next is in [the backlog](docs/requirements.md).
 2. **[docs/dalbo/slice-lifecycle.md](docs/dalbo/slice-lifecycle.md)**: how a slice goes, from the
    backlog to merged or stopped, who does each part, and what's by hand until dalbo does it.
 3. **Your slice's plan**, in [docs/dalbo/plans/](docs/dalbo/plans/): resume from the last entry of
-   its story. `pnpm dalbo slices --owner <you>` lists your slices.
+   its story. `pnpm dalbo slices --owner <you>` lists your slices, with `DALBO_AUTHOR` set (or
+   `--author`): every dalbo command that touches the stores says who runs it.
 4. **[packages/dalbo/README.md](packages/dalbo/README.md)**: what dalbo does now, its commands,
    where its code lives.
 5. **The archive's docs**, for what isn't promoted yet: [archive/dalbo/docs/](archive/dalbo/docs/README.md)
@@ -92,8 +93,10 @@ Node 26 or later (`.nvmrc`; dalbo refuses an older one, saying `nvm use`), pnpm 
 ```sh
 pnpm install
 pnpm check                        # typecheck, lint, coverage and format, every package, through moon
+export DALBO_AUTHOR=<you>         # who you are, once per shell: every store command needs it
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
+pnpm dalbo facts copy             # when dalbo says STORE_PARITY: copy what each store is missing
 DALBO_TIMINGS=1 pnpm dalbo slices # with dalbo's own timings, each store and git command, on stderr
 ```
 

@@ -2,7 +2,7 @@ import { lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
 import type { Context, FilePath } from "../adapters/ports.ts";
-import { type ParityGap, StoreParityError } from "../facts/devParityStore.ts";
+import { type ParityGap, StoreParityError, whyOf } from "../facts/devParityStore.ts";
 import { DALBO_RELAY, type RelayAddress } from "../facts/relay.ts";
 import type { DalboFacts, FactOf } from "../facts/schema.ts";
 import type { Agent, Repo } from "../facts/sliceSchema.ts";
@@ -196,7 +196,7 @@ export const writeTo = async (
   } catch (error) {
     return failed(
       "STORE_WRITE_FAILED",
-      message`${String(error)}${lineBreak()}copy what's missing, then run it again: pnpm dalbo facts copy`,
+      message`${whyOf(error)}${lineBreak()}copy what's missing, then run it again: pnpm dalbo facts copy`,
     );
   }
 };

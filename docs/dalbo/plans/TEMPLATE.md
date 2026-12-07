@@ -78,7 +78,8 @@ with `rm -rf`, as git's objects are read-only and `rm -r` asks about each one, a
 nvm use 26
 SCRATCH=$(mktemp -d)
 …
-export DALBO_STORE_DIR="$SCRATCH/store"
+export DALBO_STORE_DIR="$SCRATCH/store" DALBO_AUTHOR=devalbo
+unset DALBO_STORE
 ```
 
 **2.** … Comes back: "…".
@@ -90,15 +91,15 @@ DALBO_TIMINGS=1 pnpm dalbo …
 **N.** Clean up.
 
 ```sh
-cd; rm -rf "$SCRATCH"; unset DALBO_STORE_DIR SCRATCH
+cd; rm -rf "$SCRATCH"; unset DALBO_STORE_DIR DALBO_AUTHOR SCRATCH
 ```
 ````
 
 ## Timings
 
 The store engines (a write to both, a list) and anything new the slice does, from dalbo's own
-timings: `DALBO_TIMINGS=1` before a command prints, after its output, how long each store (SQLite
-and Evolu apart) and each git command took, and the whole, in milliseconds. Not `time`, which
+timings: `DALBO_TIMINGS=1` before a command prints, after its output, how long each store (SQLite,
+the author's Evolu and each other author's apart) and each git command took, and the whole, in milliseconds. Not `time`, which
 counts pnpm and Node starting too.
 
 ## Verification record

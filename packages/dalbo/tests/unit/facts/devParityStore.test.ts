@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../src/adapters/facts.ts";
 import { parityOver } from "../../../src/adapters/parity.ts";
-import { devParityStore, StoreParityError } from "../../../src/facts/devParityStore.ts";
+import { devParityStore, StoreParityError, whyOf } from "../../../src/facts/devParityStore.ts";
 import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
 import {
@@ -97,6 +97,15 @@ describe("DevParityStore over stores in memory", () => {
       { type: "slice", id: factId(onlySqlite), missingFrom: "evolu" },
       { type: "slice", id: factId(onlyOther), missingFrom: "sqlite" },
     ]);
+  });
+
+  it("says which store refused a write, in the refusal's own words", async () => {
+    const { sqlite, own } = over();
+    const refusing = { ...own, write: () => Promise.reject(new Error("disk full")) };
+    await expect(
+      devParityStore({ sqlite, own: refusing, others: [] }).write([sliceFact()]),
+    ).rejects.toThrow("evolu didn't take them (disk full)");
+    expect(whyOf("gone")).toBe("gone");
   });
 
   it("runs an exclusive body under SQLite's lock, and closes every store", async () => {

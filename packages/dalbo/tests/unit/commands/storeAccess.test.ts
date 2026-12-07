@@ -120,7 +120,7 @@ describe("writeTo", () => {
         success: false,
         error: {
           code: "STORE_WRITE_FAILED",
-          message: `Error: ${failing} didn't take them (Error: disk full)\ncopy what's missing, then run it again: pnpm dalbo facts copy`,
+          message: `${failing} didn't take them (disk full)\ncopy what's missing, then run it again: pnpm dalbo facts copy`,
         },
       });
       expect(fake.rows.sqlite.size).toBe(failing === "sqlite" ? 0 : 1);

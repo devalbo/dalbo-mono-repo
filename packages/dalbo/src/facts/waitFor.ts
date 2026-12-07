@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /** A value that changes, and tells its listeners when it does (Evolu's stores). */
 export interface Watched<T> {
   readonly get: () => T;
@@ -41,6 +43,23 @@ export interface Settles {
   readonly onError?: (error: unknown) => void;
 }
 
+/** Evolu's error as words: its type and, when it has one, its cause's message, not its stack. */
+const evoluErrorSchema = z.looseObject({
+  type: z.string(),
+  error: z.looseObject({ message: z.string() }).optional(),
+});
+
+/** Why Evolu didn't store them: `UnknownError: attempt to write a readonly database`, say. */
+export const evoluWhy = (error: unknown): string => {
+  const read = evoluErrorSchema.safeParse(error);
+  if (!read.success) {
+    return JSON.stringify(error);
+  }
+  return read.data.error === undefined
+    ? read.data.type
+    : `${read.data.type}: ${read.data.error.message}`;
+};
+
 /** The options for mutation `index` of `count`: the last resolves or rejects the batch's promise. */
 export const settlesBatch = (
   index: number,
@@ -53,6 +72,6 @@ export const settlesBatch = (
     : {
         onSuccess: resolve,
         onError: (error) => {
-          reject(new Error(`dalbo: Evolu didn't store the facts: ${JSON.stringify(error)}`));
+          reject(new Error(`Evolu didn't store the facts: ${evoluWhy(error)}`));
         },
       };

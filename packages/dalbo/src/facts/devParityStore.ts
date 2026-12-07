@@ -62,10 +62,14 @@ const gapsIn = <S extends FactSchemas<S>, T extends FactType<S>>(
   ];
 };
 
+/** Why something failed, in its own words: an error's message, or what was thrown. */
+export const whyOf = (thrown: unknown): string =>
+  thrown instanceof Error ? thrown.message : String(thrown);
+
 /** A store's write, its failure saying which store it was. */
 const saying = <T>(store: MissingFrom, writing: Promise<T>): Promise<T> =>
-  writing.catch((why: unknown) => {
-    throw new Error(`${store} didn't take them (${String(why)})`);
+  writing.catch((thrown: unknown) => {
+    throw new Error(`${store} didn't take them (${whyOf(thrown)})`);
   });
 
 /**
