@@ -207,7 +207,7 @@ type Settled<T> =
 
 const settle = <T>(promise: Promise<T>): Promise<Settled<T>> =>
   promise.then(
-    (value) => ({ ok: true, value }),
+    (taken) => ({ ok: true, value: taken }),
     (why: unknown) => ({ ok: false, why }),
   );
 
