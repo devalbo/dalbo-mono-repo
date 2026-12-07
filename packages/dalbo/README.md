@@ -41,7 +41,9 @@ From the repo's root: `pnpm dalbo <command>`.
   [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in (`--plan-from`), or
   drafted from the template by dalbo with `--title` (slice-002a1; the template's how-to left out,
   `<date>` filled with the day), one of the two: its `##` headings the
-  template's, in order, each bare or ending in one note in brackets. dalbo fills its id and short
+  template's, in order (`## Retro` after `## Closeout`, slice-002a2), each bare or ending in one
+  note in brackets, and an `Affects:` line after its branch line, naming the packages and layers
+  the slice changes, lowest first (its words the plan's own, or still the template's). dalbo fills its id and short
   name in (the short name from `--short`, the plan's own, or its title's first three words),
   hashes it, records `sliceStarted` (and `planned`, for a slice with no state), then writes it into
   the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already;

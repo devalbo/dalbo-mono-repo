@@ -67,6 +67,7 @@ describe("the plan template", () => {
       "Verification record",
       "What went differently from the plan, and why",
       "Closeout",
+      "Retro",
       "Review",
       "The story so far",
     ]);
@@ -165,6 +166,27 @@ describe("a plan refused by the template", () => {
   });
 });
 
+describe("the Affects line (slice-002a2, step 5)", () => {
+  it("reads a plan whose Affects line is the template's still, or its own", () => {
+    expect(readPlan(TEMPLATE, written(TITLED)).success).toBe(true);
+    const own = written(TITLED, [
+      /^Affects: .*$/mu,
+      "Affects: `packages/dalbo`: facts, then commands",
+    ]);
+    expect(readPlan(TEMPLATE, own).success).toBe(true);
+  });
+
+  it("refuses a plan with no Affects line after its branch line", () => {
+    const AFFECTS = /^Affects: .*\n\n/mu;
+    expect(refusal(written(TITLED, [AFFECTS, ""]))).toBe(
+      "the plan isn't the template: the line after its branch line doesn't begin \"Affects:\"\nadd it: Affects: <the packages and layers it changes, lowest first>",
+    );
+    expect(refusal(written(TITLED, [/^Affects: /mu, "Touches: "]))).toContain(
+      'doesn\'t begin "Affects:"',
+    );
+  });
+});
+
 describe("a branch line half filled in", () => {
   it("is refused: its slice named, its short name not (Design 11)", () => {
     expect(refusal(written(TITLED, [/slice-NNN/gu, "slice-004"]))).toBe(
@@ -228,5 +250,13 @@ describe("a plan filled in by slice start", () => {
     expect(shortFromTitle(title("Plan Template, and Slice Start"))).toBe("plan-template-and");
     expect(shortFromTitle(title("Roles"))).toBe("roles");
     expect(shortFromTitle(title("— !"))).toBeNull();
+  });
+});
+
+describe("the Retro heading (slice-002a2, step 5)", () => {
+  it("is expected after Closeout, so a plan written before it is refused", () => {
+    expect(refusal(written(TITLED, ["## Retro\n", ""]))).toContain(
+      '"## Retro" is expected where it has "## Review"',
+    );
   });
 });

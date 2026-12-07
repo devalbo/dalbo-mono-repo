@@ -12,6 +12,7 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
  * Its first line is `# slice-NNN: <title>` and its branch line ``Branch `slice-NNN-<short>` ``: a
  * plan is written before its slice's id is known, so it says `slice-NNN` and `<short>` until
  * `slice start` fills them in, and once it has, both lines name the same slice.
+ * The line after the branch line begins `Affects:`, naming what the slice changes.
  *
  * The headings are read from the template itself, never kept here, so the template is the one
  * place they're written. A `##` inside a fenced block (```) is the block's text, not a heading.
@@ -67,6 +68,12 @@ type Matched = Inferred<typeof matchedSchema>;
 /** The plan's first line, matched on its whole text. */
 const TITLE_LINE = /^# (?<slice>slice-[^:\s]+): (?<title>[^\r\n]*)/u;
 /** The title line, any blank lines, then the branch line's beginning. */
+/**
+ * The Affects line, the first after the branch line that isn't blank (slice-002a2, step 5): what
+ * the slice changes, lowest layer first. Its words are the plan's own, or still the template's.
+ */
+const AFFECTS_LINE = /^[^\r\n]*\r?\n(?:[ \t]*\r?\n)*Branch [^\r\n]*\r?\n(?:[ \t]*\r?\n)*Affects: /u;
+
 const BRANCH_LINE =
   /^[^\r\n]*\r?\n(?:[ \t]*\r?\n)*Branch `(?<slice>slice-[^-`\s]+)-(?<short>[^`\s]+)`/u;
 const HEADING = /^## (?<heading>.+)$/u;
@@ -253,6 +260,12 @@ export const readPlan = (template: PlanText, plan: PlanText): CommandResult<Plan
   const branch = readBranch(plan);
   if (!branch.success) {
     return branch;
+  }
+  if (!AFFECTS_LINE.test(plan)) {
+    return invalid(
+      message`the line after its branch line doesn't begin "${value("Affects:")}"`,
+      message`add it: ${value("Affects: <the packages and layers it changes, lowest first>")}`,
+    );
   }
   if (title.data.slice !== branch.data.slice) {
     return invalid(
