@@ -60,6 +60,7 @@ describe("the plan template", () => {
       "Why this slice",
       "Interview",
       "Goal",
+      "Done when",
       "Design and contracts",
       "Implementation steps",
       "Validation",
@@ -250,6 +251,14 @@ describe("a plan filled in by slice start", () => {
     expect(shortFromTitle(title("Plan Template, and Slice Start"))).toBe("plan-template-and");
     expect(shortFromTitle(title("Roles"))).toBe("roles");
     expect(shortFromTitle(title("— !"))).toBeNull();
+  });
+});
+
+describe("the Done when heading (slice-002a2, step 5)", () => {
+  it("is expected after Goal, so a plan without it is refused", () => {
+    expect(refusal(written(TITLED, ["## Done when\n", ""]))).toContain(
+      '"## Done when" is expected where it has "## Design and contracts"',
+    );
   });
 });
 

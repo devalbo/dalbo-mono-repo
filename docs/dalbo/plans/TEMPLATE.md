@@ -44,6 +44,18 @@ with different dates. Whether the slice should be split, and how, is always aske
 What the slice does when it's done, in a few lines: the command, the fact, the change, as someone
 using it would see it.
 
+## Done when
+
+When the slice is done, as checkable criteria, each naming its proof: a contract entry (as
+START-17), a validation step, or a test (devalbo, 2026-12-07: "one of hte most critical things
+about a slice is to be able to define when it's done... or a defined subset of it, if you're
+discovering it as you're working it"). A slice discovered as it's built names this round's subset,
+"done for this round when …", and what turns up beyond it is a follow-up slice. Changing the list
+is an amendment. The closeout ticks each against its proof; one unticked is finished, or moves to
+a named follow-up slice.
+
+- [ ] <a criterion>: <its proof>
+
 ## Design and contracts
 
 The facts and their shapes, the interfaces, the commands and what they print, the brands, the
@@ -120,7 +132,8 @@ learned. Never the plan rewritten.
 
 ## Closeout
 
-Filled in when the slice ends, landed or not, and committed as the branch's last commit: the
+Filled in when the slice ends, landed or not, and committed as the branch's last commit: each
+"Done when" criterion ticked against its proof (or finished, or moved to a named follow-up), the
 branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
 the landing, every fact about the slice from the store, the docs review, and what's left (which
 becomes subslices).

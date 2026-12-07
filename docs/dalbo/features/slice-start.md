@@ -52,6 +52,7 @@ holds too.
 | START-25 | Both `--plan-from` and `--title`, or neither         | The usage                                                                                                                                                                                                                                       | 2    | —                  |
 | START-26 | A plan with no `Affects:` line after its branch line | `dalbo: PLAN_INVALID: the plan isn't the template: the line after its branch line doesn't begin "Affects:"` / `add it: Affects: <the packages and layers it changes, lowest first>`                                                             | 2    | `planFile.test.ts` |
 | START-27 | A plan without `## Retro` after `## Closeout`        | START-20: `"## Retro" is expected where it has "## Review"`                                                                                                                                                                                     | 2    | `planFile.test.ts` |
+| START-28 | A plan without `## Done when` after `## Goal`        | START-20: `"## Done when" is expected where it has "## Design and contracts"`                                                                                                                                                                   | 2    | `planFile.test.ts` |
 
 ## Recorded, the plan not written
 
