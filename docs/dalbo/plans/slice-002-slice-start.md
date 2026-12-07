@@ -86,6 +86,14 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    - **Until it's built,** decisions are recorded in plans as now; `decide` then takes them in as
      its first records.
 
+   **Amended, 2026-12-07: a part approved with its parent** (devalbo, 2026-12-07: "i think if a
+   slice's plan is approved, subslices should be implicitly approved"). For plan approval
+   (slice-002c): a part's plan counts as approved when its parent's is, inferred, with no
+   `approved` fact of its own; `slices` and `slice approve` say so ("approved with slice-002").
+   A part whose plan decides more than its parent's (as 002a1's Interview did) has those decisions
+   recorded as it goes, through `decide` once decisions are built, and they show as decided since
+   the approval.
+
    **Amended, 2026-12-06: a fifth part, the cycles tested end to end** (devalbo, 2026-12-06: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea").
    - **What it builds:** an `e2e` tier of tests, beside unit and integration, as its own moon task.
      Each test bootstraps a fresh project (a new git repo in a temporary folder, a store of its own
@@ -508,6 +516,8 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-07:** devalbo, during 002a1's validation: "there are several unhappy path test cases
   in these flows that we should use and lock in for e2e tests". Amended (the fifth part): each
   refusal and warning met is an e2e test.
+- **2026-12-07:** devalbo: "i think if a slice's plan is approved, subslices should be
+  implicitly approved". Amended (Interview 1): a part's approval is inferred from its parent's.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
