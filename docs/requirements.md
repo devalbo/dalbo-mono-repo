@@ -93,7 +93,10 @@ goes.
     `message`, `ack` and `waiting` facts (`archive/dalbo/src/commands/comms.ts`, `coord.ts`,
     `slots.ts`) to start from. Beside 4, the command log. devalbo, 2026-12-06: "so... you have to
     run a tool to generate message preface? are there better ways to do this?", then "yes, add to
-    backlog".
+    backlog". The stamp in UTC, so clankers in any timezone agree and none runs `date` (devalbo,
+    2026-12-07: "if we used ETC timestamp, could you run date command inside model and not have to
+    run it from my machine?", "UTC timestamp (this is for inter-clanker message sending)", then
+    "put it in backlog"); until then, the sending clanker runs `date -u` in its own shell.
 14. **Smell checks on `slice set`: warnings that need more than the move.** slice-002a1's
     `SMELLY_MOVES` warns about a move from its two states alone (landing from planned or backlog).
     Other smells depend on what else dalbo knows about the slice, so they're checks beside the
