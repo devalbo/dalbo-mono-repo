@@ -105,6 +105,11 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      not made, the commands run, made; started again, refused; a branch holding another file; a
      part on its parent's branch; `--onto` refused and given; the plan written into the working
      copy, `PLAN_EXISTS`, a plan changed since its start, a part merged into its parent.
+   - **Built last, all at once** (devalbo, 2026-12-07, asked whether e2e goes next, before
+     decisions: "no, the order listed is good... e2e can be done all at once for a slice of this
+     size"). This amends "When" above: the parts are built in the order listed (template and
+     `slice start`; decisions; approval; roles), each validated by hand, and slice-002e comes
+     after them, with every part's cycle in it at once.
    - **Its id** comes from `slice add --parent slice-002`: added next, it's slice-002e.
    - **Docs:** AGENTS.md and the conduct doc say which tier may run git, once vk7's step 5 (which
      edits them) is on this branch.
@@ -488,6 +493,8 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-07:** devalbo, asked "will we have automated integration test?": slice-002e's first
   tests are 002a's and 002a1's validations, automated ("i agree first tests as automated versions
   is good idea"). Amended (Interview 1, the fifth part).
+- **2026-12-07:** Asked whether 002e goes next: "no, the order listed is good... e2e can be done
+  all at once for a slice of this size". Amended: 002e last, every part's cycle at once.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
