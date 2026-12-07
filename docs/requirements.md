@@ -94,6 +94,28 @@ goes.
     `slots.ts`) to start from. Beside 4, the command log. devalbo, 2026-12-06: "so... you have to
     run a tool to generate message preface? are there better ways to do this?", then "yes, add to
     backlog".
+14. **Smell checks on `slice set`: warnings that need more than the move.** slice-002a1's
+    `SMELLY_MOVES` warns about a move from its two states alone (landing from planned or backlog).
+    Other smells depend on what else dalbo knows about the slice, so they're checks beside the
+    table, warned and not refused, recorded either way (devalbo, 2026-12-07: "as long as the
+    transitions are captured, that can be assessed via reporting (although calling out smell as
+    it happens could enforce better behavior)"):
+    - **landed with git disagreeing:** set landed-on-parent or landed-on-main while `slices`
+      doesn't see the branch merged (slice-002a1's Design 12 reads whether it is). The record
+      contradicting itself; the strongest of them.
+    - **building with no start recorded:** work going on with no `slice start`, so no plan or
+      branch on record.
+    - **a landed state as the first:** a slice that never planned or built on record; fine when
+      backfilling history, so a warning.
+    - **moves under an ended parent:** a part set to building or landed-on-parent while its
+      parent is dropped or landed; Design 10's warning on `slice set` as well as `slice start`.
+    - **a parent landing with a subslice open:** decided as a warning already (the lifecycle's B5
+      and B6), not built.
+    - **churn**, building ⇄ planned again and again: a pattern across facts, not one move, so for
+      reporting rather than a warning.
+
+    devalbo, 2026-12-07, asked whether to build any into slice-002a1 or put them here: "yes,
+    backlog item".
 
 ## Found while drawing subslices
 
