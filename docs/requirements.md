@@ -44,7 +44,8 @@ goes.
    `rename-export`, `rename-local`, `rename-member`, `move-file` and the sweeps, changing source by
    reading it as TypeScript (ts-morph), so a rename or a move reaches every use; design 019. A
    rename or move by hand becomes the tool's. Needs ts-morph 28.0.0, devalbo's to approve.
-3. **Runs and writes signed from the shell:** `DALBO_AUTHOR`, set deliberately per session; nothing
+3. **Runs and writes signed from the shell** (being built in slice-002a2, with the stores kept in
+   parity for every command: slice-002's plan, amended 2026-12-07): `DALBO_AUTHOR`, set deliberately per session; nothing
    read from the folder. devalbo: "per shell - it should be set deliberately at some point, not as
    a property of where stuff happens"; "if no author is set, let's refuse for now and see if
    there's friction"; "i don't want to always have to set --author flag". `--author` still
