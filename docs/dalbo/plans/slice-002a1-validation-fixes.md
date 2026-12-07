@@ -50,6 +50,7 @@ there's a 2nd round").
 | 2026-12-07 | (devalbo, at steps 9, 10 and 13: notes and refusals wrapped mid-text on a narrow terminal)                                                                                                                     | "wrapping - yes, use line breaks to help with clarity"                                                                                                                                                                                                                                                            |
 | 2026-12-07 | (devalbo, at step 11 run twice: the state a slice is in already refused)                                                                                                                                       | "yes, pass it"                                                                                                                                                                                                                                                                                                    |
 | 2026-12-07 | Step 14: `--title` drafts the template verbatim, its how-to and `<date>` kept. What should a drafted plan get?                                                                                                 | "Drop how-to, fill date"                                                                                                                                                                                                                                                                                          |
+| 2026-12-07 | (cl-albo1, writing the command contracts: ADD-04, ADD-05, ASSIGN-05 one line; ALL-08 zod's words and the usage)                                                                                                | "get them into 2a1"                                                                                                                                                                                                                                                                                               |
 | 2026-12-07 | Step 14: the lost plan printed (~120 lines) buries the refusal. How should it go?                                                                                                                              | "Plan stdout, refusal stderr"                                                                                                                                                                                                                                                                                     |
 
 ## Goal
@@ -155,6 +156,14 @@ step.
 21. **A lost plan on stdout, its refusal on stderr** (amended 2026-12-07; devalbo: "Plan stdout,
     refusal stderr"): `PLAN_WRITE_FAILED` gives the plan's text as output, on stdout, and the
     refusal on stderr, so `> plan.md` keeps the plan; any refusal that comes with output goes so.
+22. **`slice add`'s and `slice assign`'s refusals as messages, and a value dalbo can't read in its
+    own words** (amended 2026-12-07; cl-albo1, from writing the command contracts; devalbo: "get
+    them into 2a1"): ADD-04, ADD-05 and ASSIGN-05 say what to do on a line of their own, assign's
+    with the whole `slice add` command; an option's or argument's value it can't read (ALL-08) is
+    `VALUE_INVALID`, naming the values it takes (or the value's own rule), without the usage.
+    Optique's other refusals stay its words and the usage. The entries in `docs/dalbo/features/`
+    change with it (cl-albo1: "a step that changes what a command says changes its entry, in the
+    same commit").
 
 ## Implementation steps
 
@@ -168,6 +177,7 @@ step.
    then Designs 8 to 12, from the review of 002a; then Design 14. Amended 2026-12-07: then
    Design 15, every move at once, before validation runs. Amended again 2026-12-07: then
    Designs 16 to 21, from devalbo's run of the validation, and the steps they change run again.
+   Amended again 2026-12-07: then Design 22, from the command contracts.
 8. Docs review (the lifecycle's by-hand table and flow, the package README), then validation and
    the closeout.
 
@@ -381,6 +391,23 @@ pnpm dalbo slices --owner cl-vk7
 pnpm dalbo slice assign slice-006 cl-vk7 --owner cl-albo1 --author devalbo; echo "exit $?"
 ```
 
+**16b.** Design 22 (amended 2026-12-07): `slice add`'s and `slice assign`'s refusals, and a value
+dalbo can't read. Comes back, each exit 2, each a refusal with what to do on the next line,
+indented two, and no usage: "dalbo: SLICE_NOT_FOUND: no slice slice-009 to be the parent", then
+"add it first, or leave out --parent for a slice at the top" (ADD-04); "dalbo: SLICE_NOT_FOUND:
+no slice slice-009", then "add it before assigning it: pnpm dalbo slice add --name "<name>"
+--author devalbo" (ASSIGN-05); "dalbo: VALUE_INVALID: --state: nonsense can't be read as STATE",
+then "give planned, backlog, building, landed-on-parent, landed-on-main, or dropped" (ALL-08);
+"dalbo: VALUE_INVALID: --author: Not-An-Agent can't be read as AGENT", then "an agent is
+lowercase letters, digits and dashes". ADD-05 (27 children) isn't run: its unit test holds it.
+
+```sh
+pnpm dalbo slice add --name "orphan" --parent slice-009 --author devalbo; echo "exit $?"
+pnpm dalbo slice assign slice-009 cl-vk7 --author devalbo; echo "exit $?"
+pnpm dalbo slices --state nonsense; echo "exit $?"
+pnpm dalbo slices --store evolu --author Not-An-Agent; echo "exit $?"
+```
+
 **17.** Clean up. Comes back: nothing; no question about read-only files.
 
 ```sh
@@ -577,6 +604,7 @@ Designs 16 to 21 changed it; every other step as above.
   the plan (Design 21).
 - **16:** "dalbo: AGENT_INVALID: the agent is given twice, as cl-vk7 and as --owner cl-albo1",
   then "give it once", exit 2; the usage isn't printed (Design 19).
+- **16b:** new with Design 22, as written there.
 
 ## Timings
 
@@ -598,6 +626,7 @@ From dalbo's own timings (Design 1): each store's write and list, and `slice sta
 | 7, amended | `359e9cf` (cl-albo1's run of the validation)                                                                                     | `sliceStart.test.ts`: the plan's write failing (the fake's folder read-only) refused as `PLAN_WRITE_FAILED`, the start recorded, Node's words kept, what to do said, no branch asked of `Code`. Docs: the package README; validation's steps 2 (the version is the running Node's) and 14 (the refusal, not a stack). `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 234 tests, coverage 100%; `pnpm check` passed |
 | 7, amended | `b737165` (cl-albo1's rerun)                                                                                                     | `sliceStart.test.ts`: on `PLAN_WRITE_FAILED` the plan's text, filled in, printed before the refusal, which says it's above. Docs: the package README, validation's step 14. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 234 tests, coverage 100%; `pnpm check` passed |
 | 7, amended | `547807b`, `ba0a757` (Designs 16 to 19), `0a4b21d` (Designs 20, 21), then this commit (docs; its hash filled in with step 8)     | Design 16: `sliceStart.test.ts`, `sliceSet.test.ts`, `sliceStartSubslice.test.ts`, `renderSlices.test.ts`: every suggested command `pnpm dalbo …`, a write's with the suggesting author; `slices`' from its `--author` or the slice's last writer (`sliceView.test.ts`: the newest fact's author, either order). Design 17: `told.ts` through `renderSlices.test.ts` (on a 40-column `say`, wrapped text indented four, what to do two), `sliceStartAgain.test.ts`, `main.test.ts`, `mainWrites.test.ts`. Design 18: `sliceSet.test.ts` (nothing written; owner or note alone written), `mainWrites.test.ts` (exit 0, its words), a store refusing still said. Design 19: `mainWrites.test.ts`: `AGENT_INVALID` for both and for neither, no usage. Design 20: `slicePlan.test.ts`: no how-to, `<date>` the day's. Design 21: `sliceStart.test.ts` (the plan as the refusal's output, nothing printed by the command), `mainWrites.test.ts` (stdout the plan, stderr the refusal), `node.test.ts` (`printError` to stderr). Docs: the package README, the lifecycle (the same state passes), the template's usage note, and this plan's Validation (the run's outputs, and what a second run shows). `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 242 tests, coverage 100%; `pnpm check` passed |
+| 7, amended | `c597e20` (the contracts merged in), then this commit (Design 22; its hash filled in with step 8)                                | `sliceAdd.test.ts`: ADD-04, ADD-05 and ASSIGN-05 as messages, what to do on the next line, assign's with `pnpm dalbo slice add … --author` this command's. `values.test.ts`: a value it can't read is `VALUE_INVALID`, a list's values named (`--state`), else the value's rule (`--author`, `--port`, an argument), no usage; Optique's own refusals its words and the usage. Step 16b's commands run on the real binary with `TEST_DALBO_STORE_DIR` in a scratch folder, their output as written. Docs: the entries ADD-04, ADD-05, ASSIGN-05 and ALL-08 in `docs/dalbo/features/`, the package README, Validation's step 16b. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 245 tests, coverage 100%; `pnpm check` passed |
 
 ## What went differently from the plan, and why
 
@@ -776,4 +805,9 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
   Validation). From it, in devalbo's words: whole suggested commands, line breaks for clarity,
   the same state passed, the agent given twice said by dalbo, a drafted plan without the how-to
   and dated, a lost plan on stdout and its refusal on stderr. Designs 16 to 21, built.
-- **Next:** cl-albo1 checks the second round's words; it's run again; then the closeout.
+- **2026-12-07:** cl-albo1 wrote the command contracts (`docs/dalbo/features/`, `d448bf4`),
+  merged in at `c597e20`; steps change their entries from now on. Design 22 from them, in
+  devalbo's words ("get them into 2a1"): `slice add`'s and `slice assign`'s refusals as
+  messages, a value dalbo can't read in its own words. Built.
+- **Next:** cl-albo1 checks the second round's words and Design 22's; it's run again; then the
+  closeout.

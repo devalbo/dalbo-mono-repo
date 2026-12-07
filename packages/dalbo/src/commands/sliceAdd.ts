@@ -1,4 +1,4 @@
-import { shownWords } from "dalbo-brands";
+import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { Agent, Note, PlanPath, Repo, SliceId, SliceName } from "../facts/sliceSchema.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
@@ -40,12 +40,15 @@ const idFor = (facts: SliceFacts, { parent }: IdAsked): CommandResult<SliceId> =
   if (!addedIds(facts).has(parent)) {
     return failed(
       "SLICE_NOT_FOUND",
-      shownWords(`no slice ${parent} to be the parent: add it first`),
+      message`no slice ${value(parent)} to be the parent${lineBreak()}add it first, or leave out ${optionName("--parent")} for a slice at the top`,
     );
   }
   const child = nextChildId(parent, known);
   return child === null
-    ? failed("SLICE_INVALID", shownWords(`${parent} has all its children already`))
+    ? failed(
+        "SLICE_INVALID",
+        message`${value(parent)} has all its children already${lineBreak()}add it at the top, or under another slice with ${optionName("--parent")}`,
+      )
     : succeeded(child);
 };
 
@@ -102,7 +105,7 @@ export const assignSlice = (
   args: WriteArgs,
   asked: AssignAsked,
 ): Promise<CommandResult<Signed>> =>
-  signAndWrite(ctx, from, args, async ({ at, repo, stores }) =>
+  signAndWrite(ctx, from, args, async ({ at, me, repo, stores }) =>
     addedIds(await factsInEither(stores, repo)).has(asked.slice)
       ? succeeded({
           type: "sliceUpdate",
@@ -115,6 +118,6 @@ export const assignSlice = (
         })
       : failed(
           "SLICE_NOT_FOUND",
-          shownWords(`no slice ${asked.slice}: add it before assigning it`),
+          message`no slice ${value(asked.slice)}${lineBreak()}add it before assigning it: ${commandLine(`pnpm dalbo slice add --name "<name>" --author ${me}`)}`,
         ),
   );

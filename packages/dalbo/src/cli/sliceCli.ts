@@ -254,7 +254,8 @@ const runSlices = taking(slicesWords, USAGE, async (ctx, asked, cwd) => {
 });
 
 /** `dalbo relay`'s port: one a relay can listen on. */
-const portSchema = z.coerce.number().int().min(1).max(65_535);
+const PORT_RANGE = "a port is a whole number from 1 to 65535";
+const portSchema = z.coerce.number().int(PORT_RANGE).min(1, PORT_RANGE).max(65_535, PORT_RANGE);
 
 const relayWords = object({ port: valued("--port", portSchema, "PORT", RELAY_PORT) });
 

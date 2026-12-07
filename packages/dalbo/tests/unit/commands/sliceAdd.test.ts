@@ -64,11 +64,18 @@ describe("slice add", () => {
 });
 
 describe("slice add: refusals", () => {
-  it("refuses a parent that wasn't added", async () => {
+  it("refuses a parent that wasn't added, saying what to do on its own line (Design 22)", async () => {
     const fake = workspace();
     expect(
-      sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-009") }))),
-    ).toBe("SLICE_NOT_FOUND");
+      plainResult(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-009") }))),
+    ).toMatchObject({
+      success: false,
+      error: {
+        code: "SLICE_NOT_FOUND",
+        message:
+          "no slice slice-009 to be the parent\nadd it first, or leave out --parent for a slice at the top",
+      },
+    });
   });
 
   it("refuses a 27th child under a number", async () => {
@@ -83,7 +90,11 @@ describe("slice add: refusals", () => {
       plainResult(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }))),
     ).toMatchObject({
       success: false,
-      error: { code: "SLICE_INVALID", message: "slice-001 has all its children already" },
+      error: {
+        code: "SLICE_INVALID",
+        message:
+          "slice-001 has all its children already\nadd it at the top, or under another slice with --parent",
+      },
     });
   });
 });
@@ -115,7 +126,11 @@ describe("slice assign", () => {
     });
     expect(plainResult(assigned)).toMatchObject({
       success: false,
-      error: { code: "SLICE_NOT_FOUND", message: "no slice slice-009: add it before assigning it" },
+      error: {
+        code: "SLICE_NOT_FOUND",
+        message:
+          'no slice slice-009\nadd it before assigning it: pnpm dalbo slice add --name "<name>" --author devalbo',
+      },
     });
   });
 });

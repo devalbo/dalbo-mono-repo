@@ -23,6 +23,7 @@ export const ERROR_CODES = [
   "SLICE_NOT_FOUND",
   "SLICE_STARTED",
   "STORE_WRITE_FAILED",
+  "VALUE_INVALID",
 ] as const;
 export const errorCodeSchema = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;

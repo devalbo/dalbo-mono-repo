@@ -40,3 +40,6 @@ Written 2026-12-07 by clanker-d-albo1 from what slice-002a1 built, at `6577a2e` 
 then, in a scratch clone with a store of its own, and its output is what's written here. Unit
 tests hold most of them; none is mapped yet, so every Test is "—" until the verifier fills them
 in, starting with slice-002e.
+
+slice-002a1's Design 22 changed ADD-04, ADD-05, ASSIGN-05 and ALL-08, naming the unit tests that
+hold them.

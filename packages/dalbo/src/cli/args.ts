@@ -1,5 +1,13 @@
-import { formatMessage, message, option, optional, parseSync } from "@optique/core";
+import { formatMessage, option, optional, parseSync } from "@optique/core";
 import type { NonEmptyString, Parser, ValueParser } from "@optique/core";
+import {
+  lineBreak,
+  type Message,
+  message,
+  metavar as metavarTerm,
+  text,
+  valueSet,
+} from "@optique/core/message";
 import { defaultBranded, shownWords } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
@@ -42,8 +50,29 @@ export const settle = <T>(
 ): number => (result.success ? onSuccess(result.data) : refuse(ctx, result.error));
 
 /**
- * A value read through its schema, so it arrives branded: a word that isn't one is refused with the
- * schema's own words. `placeholder`, a value of the type, is what Optique stands in while it works.
+ * Why `input` isn't a value of `schema`, in dalbo's words, what to do on its own line (Design 22):
+ * the values it takes, for a schema that's a list of them, or else the schema's own words.
+ */
+const unreadValue = (
+  schema: z.ZodType,
+  metavar: NonEmptyString,
+  input: string,
+  error: z.ZodError,
+): Message => {
+  const why = message`${input} can't be read as ${metavarTerm(metavar)}${lineBreak()}`;
+  if (schema instanceof z.ZodEnum) {
+    const each = schema.options.map(String);
+    return [
+      ...why,
+      ...message`give ${valueSet(each, { fallback: "", locale: "en", type: "disjunction" })}`,
+    ];
+  }
+  return [...why, text(error.issues.map((issue) => issue.message).join("; "))];
+};
+
+/**
+ * A value read through its schema, so it arrives branded: a word that isn't one is refused in
+ * dalbo's words (`unreadValue`). `placeholder`, a value of the type, is what Optique stands in while it works.
  * (@optique/zod's parser types what it reads as the schema's base type, a plain string for a brand,
  * so dalbo has its own.)
  */
@@ -59,7 +88,7 @@ export const value = <S extends z.ZodType>(
     const parsed = schema.safeParse(input);
     return parsed.success
       ? { success: true, value: parsed.data }
-      : { success: false, error: message`${input}: ${z.prettifyError(parsed.error)}` };
+      : { success: false, error: unreadValue(schema, metavar, input, parsed.error) };
   },
   format: String,
 });
@@ -72,6 +101,15 @@ export const valued = <S extends z.ZodType>(
   placeholder: NoInfer<z.output<S>>,
 ) => optional(option(name, value(schema, metavar, placeholder)));
 
+/**
+ * Whether Optique's refusal is a value parser's: the option or argument, then ": ", then the value
+ * parser's words. Optique's own refusals (an option missing, unknown, twice) never begin so.
+ */
+const isUnreadValue = ([first, second]: Message): boolean =>
+  (first?.type === "optionNames" || first?.type === "metavar") &&
+  second?.type === "text" &&
+  second.text === ": ";
+
 /** `rest` read by `parser`: its words, or null once it has printed why it can't read them, and `usage`. */
 export const read = <T>(
   ctx: Context,
@@ -82,6 +120,11 @@ export const read = <T>(
   const parsed = parseSync(parser, rest);
   if (parsed.success) {
     return parsed.value;
+  }
+  if (isUnreadValue(parsed.error)) {
+    // A value it can't read is dalbo's own refusal, without the usage (Design 22).
+    refuse(ctx, { code: "VALUE_INVALID", message: parsed.error });
+    return null;
   }
   ctx.print(shownWords(`dalbo: ${formatMessage(parsed.error)}`));
   ctx.print(shownWords(usage));
