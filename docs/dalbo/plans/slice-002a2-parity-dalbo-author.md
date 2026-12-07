@@ -110,10 +110,137 @@ go on; the author comes from `DALBO_AUTHOR`, set once per shell, with `--author`
 
 ### 2. Commands the maintainer runs
 
-Written at step 4, a block per step, as the template has it: `DALBO_AUTHOR` set, overridden and
+Written at step 4 (step 5 since Design 5's amendment), a block per step, as the template has it: `DALBO_AUTHOR` set, overridden and
 missing; the stores in parity; a gap made as it happens for real, a write that reaches SQLite and
 fails in Evolu (Evolu's folder read-only for it), then `STORE_PARITY` on every command, and the
 write run again closing it; the timings, both stores read. No store is edited by hand.
+
+#### The commands (written at step 5)
+
+From a scratch clone of this branch's head and a store of its own, so the shared store gets no
+facts. A block per step; each step's words say what should come back. Each step was run first on a
+scratch store from the branch (cl-vk7, 2026-12-07), and these are its words, ids aside. pnpm echoes
+each command and adds `[ELIFECYCLE] Command failed with exit code 2.` after a refusal; neither is
+dalbo's.
+
+**1.** A scratch clone, a store of its own, no author or store chosen yet. Comes back: nothing but
+pnpm's install.
+
+```sh
+nvm use 26
+SCRATCH=$(mktemp -d)
+git clone --quiet --branch slice-002a2-parity-dalbo-author \
+  /Users/ajb/Projects/devalbo.com/dalbo-mono-repo "$SCRATCH/repo"
+cd "$SCRATCH/repo" && pnpm install --frozen-lockfile
+export DALBO_STORE_DIR="$SCRATCH/store"
+unset DALBO_AUTHOR DALBO_STORE
+```
+
+**2.** Design 2, no author: a read and a write are refused alike. Comes back, twice: "dalbo:
+AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one", then, indented, "set
+DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>", exit 2.
+
+```sh
+pnpm dalbo slices; echo "exit $?"
+pnpm dalbo slice add --name "validate parity"; echo "exit $?"
+```
+
+**3.** `DALBO_AUTHOR` set for the shell; one that isn't an agent. Comes back: "dalbo: slice-001
+added … to sqlite and evolu"; "slice-001 - - validate parity"; then "dalbo: VALUE_INVALID:
+DALBO_AUTHOR: Not An Agent can't be read as AGENT", then, indented, "an agent is lowercase
+letters, digits and dashes", exit 2.
+
+```sh
+export DALBO_AUTHOR=devalbo
+pnpm dalbo slice add --name "validate parity"
+pnpm dalbo slices
+DALBO_AUTHOR="Not An Agent" pnpm dalbo slices; echo "exit $?"
+```
+
+**4.** `--author` over `DALBO_AUTHOR`, and what a suggested command carries. Comes back: slice-001
+set twice; the smell's warning ending "next time, when its work starts: pnpm dalbo slice set
+slice-001 --state building --author cl-vk7" (`--author` given, so kept); slice-002 added and set
+twice, its warning ending "pnpm dalbo slice set slice-002 --state building", with no `--author`
+(`DALBO_AUTHOR` named it).
+
+```sh
+pnpm dalbo slice set slice-001 --state planned --author cl-vk7
+pnpm dalbo slice set slice-001 --state landed-on-main --author cl-vk7
+pnpm dalbo slice add --name "second"
+pnpm dalbo slice set slice-002 --state planned
+pnpm dalbo slice set slice-002 --state landed-on-main
+```
+
+**5.** Design 1 and 4: the stores in parity, timed; each alone; `DALBO_STORE` and `--store`
+refused. Comes back: both slices `landed-on-main`, then "dalbo: timings, in ms, … in all:" with
+`sqlite`, `evolu` and `reader` (cl-vk7's database, read only) each opened, listed for each fact
+type and closed, apart. `DALBO_STORE=sqlite`: the same two lines. `DALBO_STORE=evolu`: devalbo's
+own Evolu database alone, so slice-001 shows `-` for its state (cl-vk7 set it, into cl-vk7's
+database, and no relay brings it over) and slice-002 `landed-on-main`. `postgres`: "dalbo:
+VALUE_INVALID: DALBO_STORE: postgres can't be read as STORE", then, indented, "give sqlite,
+evolu, or parity, or leave it unset for parity", exit 2. `--store`: "dalbo: Unexpected option or
+argument: "--store".", then the usage, exit 2.
+
+```sh
+DALBO_TIMINGS=1 pnpm dalbo slices
+DALBO_STORE=sqlite pnpm dalbo slices
+DALBO_STORE=evolu pnpm dalbo slices
+DALBO_STORE=postgres pnpm dalbo slices; echo "exit $?"
+pnpm dalbo slices --store evolu; echo "exit $?"
+```
+
+**6.** A gap made as it happens for real: a write that reaches SQLite and fails in Evolu, its
+folder read-only. Comes back: "dalbo: STORE_WRITE_FAILED: evolu didn't take them (Evolu didn't
+store the facts: UnknownError: attempt to write a readonly database)", then, indented, "copy
+what's missing, then run it again: pnpm dalbo facts copy", exit 2; no Evolu error object or stack.
+
+```sh
+chmod -R a-w "$DALBO_STORE_DIR"/*/dalbo-db-evolu
+pnpm dalbo slice add --name "half written"; echo "exit $?"
+chmod -R u+w "$DALBO_STORE_DIR"/*/dalbo-db-evolu
+```
+
+**7.** `STORE_PARITY` on every command. Comes back, four times: "dalbo: STORE_PARITY: the stores
+differ: slice slice-003 … isn't in evolu", then, indented, "copy what each is missing: pnpm dalbo
+facts copy", exit 2.
+
+```sh
+pnpm dalbo slices; echo "exit $?"
+pnpm dalbo slice add --name "blocked"; echo "exit $?"
+pnpm dalbo slice set slice-001 --note "blocked"; echo "exit $?"
+pnpm dalbo slice assign slice-002 cl-vk7; echo "exit $?"
+```
+
+**8.** Design 5: `facts copy` closes it. Comes back: "dalbo: copied slice slice-003 … to evolu";
+`slices` with slice-003, "half written", the third line; then "dalbo: nothing to copy".
+
+```sh
+pnpm dalbo facts copy
+pnpm dalbo slices
+pnpm dalbo facts copy
+```
+
+**9.** Another author's gap: cl-b writes to SQLite alone; devalbo's copy leaves it, cl-b's fills it.
+Comes back: "dalbo: slice-003 set … to sqlite"; `STORE_PARITY`, "sliceUpdate slice-003 … isn't in
+evolu"; devalbo's copy: "dalbo: sliceUpdate slice-003 … isn't in evolu, and it's cl-b's", then,
+indented, "cl-b copies it: pnpm dalbo facts copy", exit 0, and `slices` still refused; cl-b's copy:
+"dalbo: copied sliceUpdate slice-003 … to evolu"; then `slices`, slice-003 ending "note: cl-b, in
+sqlite alone".
+
+```sh
+DALBO_STORE=sqlite DALBO_AUTHOR=cl-b pnpm dalbo slice set slice-003 --note "cl-b, in sqlite alone"
+pnpm dalbo slices; echo "exit $?"
+pnpm dalbo facts copy; echo "exit $?"
+pnpm dalbo slices; echo "exit $?"
+DALBO_AUTHOR=cl-b pnpm dalbo facts copy
+pnpm dalbo slices
+```
+
+**10.** Clean up. Comes back: nothing; no question about read-only files.
+
+```sh
+cd; rm -rf "$SCRATCH"; unset DALBO_STORE_DIR DALBO_AUTHOR SCRATCH
+```
 
 ## Timings
 
@@ -127,6 +254,7 @@ Each command's, from `DALBO_TIMINGS`, beside 002a1's: what reading both stores c
 | 2    | `ff77407`                                                                                   | `devParityStore.test.ts`: the store contract (`factStoreContract.ts`) on `DevParityStore` over real SQLite and Evolu, two and three authors with no relay; over stores in memory: a write to SQLite and the author's own Evolu only, agreement listed, each gap named each way against every author's Evolu together, the lock SQLite's, every store closed; on the real stores: a fact in SQLite alone and one in another author's Evolu alone, each `StoreParityError`'s gap; another author's database read and never written (`openEvoluReader` refuses a write), the working folder as it was after; an author with a secret and no database left out, no file made; `cl` not matched to `cl-vk7`'s database. Docs: the package README. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 266 tests, coverage 100%; `pnpm check` passed |
 | 3    | `249003c`                                                                                   | `storeAccess.test.ts`: `withStore` opens one store, `parity` unless `DALBO_STORE` says, as the author, on the relay named; refuses outside a repo, without an author, with a `DALBO_STORE` it can't read, and stores that differ (`STORE_PARITY`, each fact and where it's missing, then `facts copy`); other failures pass through; `writeTo` names the store that didn't take a write, SQLite's facts kept. `storeChoice.test.ts`: `DALBO_STORE` read, `VALUE_INVALID` naming the three. `facts.test.ts`: `parityOver` opens parity over the real stores, a reader over another author's database, the authors in the folder; parity refused by the factory alone. `renderSlices.test.ts`: a write's line, `to sqlite and evolu` or one store, `(already there)`. `sliceView.test.ts`, `sliceAdd.test.ts`, `sliceSet.test.ts`, `sliceStartSubslice.test.ts`, `signing.test.ts`: facts seeded in both stores (`seedBoth`), `Signed` with its store. `main.test.ts`: `--store` refused. `bin.test.ts`: each store alone through `DALBO_STORE`, the timings each store's apart, and `STORE_PARITY` on `slices` and `slice add` once a fact is in SQLite alone. Docs: the contracts (the write line, "The stores", ALL-09 changed, ALL-14 to ALL-17 new, `slices`' usage), the package README. `pnpm check` on Node 26.14.0 | 267 tests, coverage 100%; `pnpm check` passed |
 | 4    | `0353968`                                                                                   | `factsCopy.test.ts`: nothing to copy when the stores agree; Evolu's fact copied to SQLite as its own author, the running author's to their own Evolu; another author's left and said, and one with no author; every other author's database read (a `reader`), an Evolu fact with no author written to SQLite as the runner; refused with no author; every fact type parsed back from a stored row (`ANY_FACT`, `FACT_TYPES` the schema's keys). `bin.test.ts`: on the real binary, devalbo's fact in SQLite alone and cl-b's in their own Evolu alone, copied each way by `facts copy`; parity lists after, each store alone lists the same, and a second copy has nothing to do. Docs: `facts-copy.md` (COPY-01 to COPY-07), the contracts' index, the package README and its usage. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 274 tests, coverage 100%; `pnpm check` passed |
+| 5    | `dc9ba61`, then this commit (the validation commands; its hash filled in with the closeout) | Docs review: AGENTS.md (`DALBO_AUTHOR` before any dalbo command, `facts copy` for `STORE_PARITY`), the plan template (its validation block sets `DALBO_AUTHOR` and clears `DALBO_STORE`; the timings name each store), the contracts (ALL-09's words), the lifecycle (its commands pass `--author`, so unchanged). From a dry run of the validation: Evolu's console silent (`evoluNode.ts`), its refusal said by its type and message (`waitFor.test.ts`), an error said by its message alone (`whyOf`, `devParityStore.test.ts`, `storeAccess.test.ts`). Validation's commands, steps 1 to 10, each run first on a scratch store. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 276 tests, coverage 100%; `pnpm check` passed |
 
 ## What went differently from the plan, and why
 
@@ -188,6 +316,14 @@ Filled in as the work goes.
   - **Stored rows are made facts again by one schema** (`ANY_FACT`, a discriminated union with an
     entry a fact type), its test holding it to the schema's types, so a fact type added later
     without one is caught.
+- **Step 5: a dry run of the validation changed what Evolu's refusal looks like.** A write with
+  Evolu's folder read-only printed Evolu's whole error object on stderr, and dalbo's refusal held
+  its stack. Evolu's console is now silent (the platform's and the workers' alike), and the
+  refusal says Evolu's error by its type and message ("UnknownError: attempt to write a readonly
+  database"); each layer says an error by its message, so "Error:" isn't repeated.
+- **Step 5: `DALBO_STORE=evolu` is the running author's own Evolu database alone.** Facts another
+  author wrote are in their database, and reach this one only through the relay; parity reads
+  every author's, so it sees them (validation's step 5 shows the difference).
 
 ## Closeout
 
@@ -245,4 +381,6 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
   Step 3: every command on one store, `DevParityStore` unless `DALBO_STORE` says; `STORE_PARITY`
   through each; `--store` gone.
 - **2026-12-07:** Step 4, Design 5: `facts copy`.
-- **Next:** step 5: the docs review, then the validation commands, for devalbo to run.
+- **2026-12-07:** Step 5: the docs review, then the validation commands, each run first on a
+  scratch store; Evolu's refusals put in dalbo's words on the way.
+- **Next:** devalbo runs the validation; then the timings, the record and the closeout.
