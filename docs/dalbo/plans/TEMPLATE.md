@@ -64,7 +64,7 @@ A block per step, so each has its own copy button (devalbo, 2026-12-06: "can you
 different steps … into multiple code sections so i can copy/paste button each of them?"): the
 step's words as text, what to run and what should come back, then its commands in a block of their
 own. A step done by hand (running commands dalbo printed) has words and no block. The first step
-begins `nvm use 26`; timings are taken with `DALBO_TIMINGS=1`, not `time`. The last step cleans up
+begins `nvm use 26`, so dalbo's refusal of an older Node is never what's met first; timings are taken with `DALBO_TIMINGS=1`, not `time`. The last step cleans up
 with `rm -rf`, as git's objects are read-only and `rm -r` asks about each one, and unsets
 `SCRATCH` so it can't be removed again by mistake:
 

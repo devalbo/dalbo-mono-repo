@@ -1,0 +1,44 @@
+import { join } from "node:path";
+import { defaultBranded, type Inferred, shownWords } from "dalbo-brands";
+import { z } from "zod";
+import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
+import { findRoot } from "./repoRoot.ts";
+import { type CommandResult, failed, succeeded } from "./result.ts";
+
+/**
+ * dalbo refuses a Node older than the repo's `.nvmrc` asks for (slice-002a1's plan, Design 6;
+ * devalbo, 2026-12-06: "i'm ok with dalbo refusing an older node..."), before it opens a store:
+ * 002a's validation ran on Node 24 twice, with only pnpm's warning to say so.
+ */
+
+/** A Node version as Node gives it, without the `v`: `26.14.0`. */
+export const nodeVersionSchema = defaultBranded(
+  "NodeVersion",
+  z.string().regex(/^\d+\.\d+\.\d+/u),
+).schema();
+export type NodeVersion = Inferred<typeof nodeVersionSchema>;
+
+/** The major version an `.nvmrc` asks for (`26`, `v26`, `26.1.0`); null for one that isn't a number. */
+const majorAsked = (nvmrc: string): number | null => {
+  const found = /^v?(?<major>\d+)(?:\.\d+){0,2}$/u.exec(nvmrc.trim());
+  return found?.groups?.major === undefined ? null : Number(found.groups.major);
+};
+
+/** Node is new enough for the repo dalbo runs in; or why not. Outside a repo, or no `.nvmrc`: yes. */
+export const nodeFits = async (ctx: Context, from: FilePath): Promise<CommandResult<null>> => {
+  const root = await findRoot(ctx, from);
+  const nvmrc = root === null ? null : filePathSchema.parse(join(root, ".nvmrc"));
+  if (nvmrc === null || !(await ctx.files.exists(nvmrc))) {
+    return succeeded(null);
+  }
+  const asked = majorAsked(await ctx.files.readText(nvmrc));
+  const running = Number(ctx.env.node.split(".")[0]);
+  return asked === null || running >= asked
+    ? succeeded(null)
+    : failed(
+        "NODE_TOO_OLD",
+        shownWords(
+          `this is Node ${ctx.env.node}, and the repo's .nvmrc asks for ${String(asked)}: run nvm use, then dalbo again`,
+        ),
+      );
+};

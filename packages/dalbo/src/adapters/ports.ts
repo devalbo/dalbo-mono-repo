@@ -12,6 +12,7 @@ import type {
   SliceId,
   SliceState,
 } from "../facts/sliceSchema.ts";
+import type { NodeVersion } from "../commands/nodeVersion.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder } from "../facts/storeWhere.ts";
 
@@ -160,6 +161,8 @@ export interface Environment {
    * it as it is and never asks git for the repo's first commit; never set it outside a test.
    */
   readonly testStoreDir: StoreFolder | null;
+  /** The Node running dalbo, as `26.14.0`: refused when older than the repo's `.nvmrc`. */
+  readonly node: NodeVersion;
 }
 
 /**

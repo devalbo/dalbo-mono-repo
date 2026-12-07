@@ -79,7 +79,12 @@ describe("environmentFrom", () => {
         DALBO_STORE_DIR: "/shared",
         TEST_DALBO_STORE_DIR: "/test",
       }),
-    ).toEqual({ home: "/home/me", storeDir: "/shared", testStoreDir: "/test" });
+    ).toEqual({
+      home: "/home/me",
+      storeDir: "/shared",
+      testStoreDir: "/test",
+      node: process.versions.node,
+    });
   });
 
   it("takes an unset or empty override as none", () => {
@@ -87,6 +92,7 @@ describe("environmentFrom", () => {
       home: "/home/me",
       storeDir: null,
       testStoreDir: null,
+      node: process.versions.node,
     });
   });
 

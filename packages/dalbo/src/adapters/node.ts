@@ -5,6 +5,7 @@ import { factsOver } from "./facts.ts";
 import { gitCodeByHand } from "./git.ts";
 import { colorWanted, paintFor } from "./paint.ts";
 import { NO_TIMINGS, timingOn } from "./timings.ts";
+import { nodeVersionSchema } from "../commands/nodeVersion.ts";
 import { storeFolderSchema } from "../facts/storeWhere.ts";
 import {
   type Context,
@@ -84,6 +85,7 @@ export const environmentFrom = (
     home: filePathSchema.parse(home),
     storeDir: folder("DALBO_STORE_DIR"),
     testStoreDir: folder("TEST_DALBO_STORE_DIR"),
+    node: nodeVersionSchema.parse(process.versions.node),
   };
 };
 

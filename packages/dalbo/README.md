@@ -52,6 +52,9 @@ From the repo's root: `pnpm dalbo <command>`.
   `TEST_DALBO_STORE_DIR` is the folder itself, for tests of the real binary, with no git asked.
 - **Evolu syncs through a relay.** `dalbo relay` serves one on port 4398; a command that opens
   Evolu with none running waits up to 5 seconds for it, then goes on.
+- **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
+  is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. Outside
+  a repo, or with an `.nvmrc` that isn't a number, it runs.
 - **Exit codes:** 0 done, 2 unable. An error prints `dalbo: <CODE>: <message>`.
 - **Its own timings, when asked** (slice-002a1): with `DALBO_TIMINGS` set, a command prints after
   its output, on stderr, how long each store's open, writes, lists and close took (SQLite and

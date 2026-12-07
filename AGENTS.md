@@ -84,7 +84,8 @@ wanted next is in [the backlog](docs/requirements.md).
 
 ## Running things
 
-Node 26 or later (`.nvmrc`), pnpm 12 (`packageManager`).
+Node 26 or later (`.nvmrc`; dalbo refuses an older one, saying `nvm use`), pnpm 12
+(`packageManager`).
 
 ```sh
 pnpm install

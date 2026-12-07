@@ -18,6 +18,7 @@ import { type DalboFacts, FACTS, type FactId } from "../../src/facts/schema.ts";
 import { relayAddressSchema } from "../../src/facts/relay.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { memoryStore, type Row } from "./memoryStore.ts";
+import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
 
 /** Paths as a test writes them, branded. */
 export const path = (raw: string): FilePath => filePathSchema.parse(raw);
@@ -38,6 +39,8 @@ export interface FakeOptions {
   readonly failAfter?: number;
   /** Where the code is kept, as the fake `Code` answers it. */
   readonly code?: FakeCode;
+  /** The Node running, as `26.14.0` (the default). */
+  readonly node?: string;
   /** Styled words marked `<style>…</style>`, to see what's styled how; plain unless said. */
   readonly marked?: boolean;
 }
@@ -181,6 +184,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
       home: path("/home/me"),
       storeDir: folderOrNull(options.storeDir),
       testStoreDir: folderOrNull(options.testStoreDir),
+      node: nodeVersionSchema.parse(options.node ?? "26.14.0"),
     },
     print: (words) => {
       printed.push(words);
