@@ -734,6 +734,11 @@ Filled in as the work goes.
 - **Step 1: the lifecycle's by-hand row brought up now.** Step 8 is the docs review; the row for
   the plan's first commit said the plan was "kept in dalbo's store folder, copied", which this
   step made untrue, so it's corrected here with the README.
+- **Step 8: stderr said as stderr wants.** devalbo's second run (step 14, stdout sent to a file)
+  showed the refusal on stderr unwrapped: its width and color were read from stdout's terminal.
+  cl-albo1: "yours to fix or leave". Fixed: the context has a second `Say`, `sayError`, from
+  stderr's own terminal, and a refusal that goes to stderr is said with it. Not a design: it's
+  Design 21 working as meant.
 
 ## Closeout
 

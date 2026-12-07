@@ -107,6 +107,11 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
   const colored = colorWanted(process.stdout.isTTY, setIn(vars, "NO_COLOR"));
   const paint = paintFor(colored);
   const say = sayFor(colored, widthWanted(process.stdout.isTTY, process.stdout.columns));
+  // stderr is its own terminal, or not one: stdout sent to a file leaves it a terminal.
+  const sayError = sayFor(
+    colorWanted(process.stderr.isTTY, setIn(vars, "NO_COLOR")),
+    widthWanted(process.stderr.isTTY, process.stderr.columns),
+  );
   const timing = setIn(vars, "DALBO_TIMINGS") === null ? null : timingOn(() => performance.now());
   const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
   const facts = factsOver(process);
@@ -121,6 +126,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
     printError,
     paint,
     say,
+    sayError,
     timings: timing?.timings ?? NO_TIMINGS,
   };
 };

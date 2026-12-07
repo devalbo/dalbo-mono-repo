@@ -10,6 +10,7 @@ import {
   type FileText,
   type ProcessOutput,
   fileTextSchema,
+  type Say,
   type SliceStartAsked,
   type StoreChoice,
 } from "../../src/adapters/ports.ts";
@@ -46,6 +47,8 @@ export interface FakeOptions {
   readonly node?: string;
   /** Styled words marked `<style>…</style>`, to see what's styled how; plain unless said. */
   readonly marked?: boolean;
+  /** How messages for stderr are said; as the rest, unless given. */
+  readonly sayError?: Say;
 }
 
 /** The state the fake `Code` answers from. */
@@ -174,6 +177,12 @@ const factsOver = (
 
 /** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
 export const fakeContext = (options: FakeOptions = {}): Fake => {
+  const say: Say = (said, { within = null } = {}) => {
+    const words = formatMessage(said, { quotes: false });
+    return shownWords(
+      options.marked === true && within !== null ? `<${within}>${words}</${within}>` : words,
+    );
+  };
   const files = new Map(Object.entries(options.files ?? {}));
   const printed: ShownWords[] = [];
   const printedError: ShownWords[] = [];
@@ -206,12 +215,8 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     },
     paint: (style, words) =>
       options.marked === true ? shownWords(`<${style}>${words}</${style}>`) : words,
-    say: (said, { within = null } = {}) => {
-      const words = formatMessage(said, { quotes: false });
-      return shownWords(
-        options.marked === true && within !== null ? `<${within}>${words}</${within}>` : words,
-      );
-    },
+    say,
+    sayError: options.sayError ?? say,
     timings: { report: () => null },
   };
   return { ctx, printed, printedError, opened, rows, startsAsked, files };

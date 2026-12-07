@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import {
   environmentFrom,
@@ -117,6 +118,23 @@ describe("nodeContext", () => {
     nodeContext({ HOME: "/home/me" }).printError(shownWords("dalbo: CODE: no"));
     expect(write).toHaveBeenCalledWith("dalbo: CODE: no\n");
     write.mockRestore();
+  });
+
+  it("says stderr's messages as stderr's terminal wants, not stdout's (stdout sent to a file)", () => {
+    const was = {
+      out: process.stdout.isTTY,
+      err: process.stderr.isTTY,
+      cols: process.stderr.columns,
+    };
+    Object.assign(process.stdout, { isTTY: false });
+    Object.assign(process.stderr, { isTTY: true, columns: 40 });
+    const ctx = nodeContext({ HOME: "/home/me", NO_COLOR: "1" });
+    const long = message`one two three four five six seven eight nine ten eleven twelve`;
+    const [toFile, toTerminal] = [ctx.say(long), ctx.sayError(long)];
+    Object.assign(process.stdout, { isTTY: was.out });
+    Object.assign(process.stderr, { isTTY: was.err, columns: was.cols });
+    expect(toFile).not.toContain("\n");
+    expect(toTerminal.split("\n").length).toBeGreaterThan(1);
   });
 
   it("takes dalbo's own timings only when DALBO_TIMINGS is set", () => {

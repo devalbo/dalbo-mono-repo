@@ -35,9 +35,10 @@ export const refuse = (ctx: Context, error: CommandError): number => {
   if (error.output === undefined) {
     ctx.print(renderError(error, ctx.say));
   } else {
-    // Output given with the refusal goes to stdout, the refusal to stderr (Design 21).
+    // Output given with the refusal goes to stdout, the refusal to stderr (Design 21), said as
+    // stderr's terminal wants it.
     ctx.print(error.output);
-    ctx.printError(renderError(error, ctx.say));
+    ctx.printError(renderError(error, ctx.sayError));
   }
   return UNABLE;
 };

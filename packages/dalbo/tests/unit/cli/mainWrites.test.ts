@@ -1,3 +1,5 @@
+import { formatMessage } from "@optique/core/message";
+import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { commitSchema } from "../../../src/facts/sliceSchema.ts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
@@ -83,6 +85,7 @@ describe("dalbo's command line: a plan that can't be written (Design 21)", () =>
       files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
       code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
       readOnly: ["/repo/docs/dalbo/plans"],
+      sayError: (said) => shownWords(`[as stderr wants] ${formatMessage(said, { quotes: false })}`),
     });
     await cli(fake, ...ADD);
     const started = await cli(
@@ -100,7 +103,7 @@ describe("dalbo's command line: a plan that can't be written (Design 21)", () =>
     expect(started.printed[0]).toMatch(/^# slice-001: Kept\n/u);
     expect(fake.printedError).toEqual([
       expect.stringMatching(
-        /^dalbo: PLAN_WRITE_FAILED: slice-001 is started, but its plan couldn't be written/u,
+        /^dalbo: PLAN_WRITE_FAILED: \[as stderr wants\] slice-001 is started, but its plan couldn't be written/u,
       ),
     ]);
   });

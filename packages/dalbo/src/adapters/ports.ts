@@ -216,6 +216,8 @@ export interface Context {
   readonly paint: Paint;
   /** A message said for where it goes, in the same styles as `paint`. */
   readonly say: Say;
+  /** A message said for stderr: colored and wrapped as stderr's own terminal wants, not stdout's. */
+  readonly sayError: Say;
   /** dalbo's own timings, taken when `DALBO_TIMINGS` is set. */
   readonly timings: Timings;
 }

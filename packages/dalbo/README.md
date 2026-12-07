@@ -81,7 +81,8 @@ From the repo's root: `pnpm dalbo <command>`.
   slice's line the same way. A command dalbo suggests is whole: `pnpm dalbo …`, and a write's
   `--author` the suggesting command's (for `slices`, its own `--author`, or the slice's last
   writer; Design 16). A refusal that comes with output (a plan that couldn't be written) prints
-  the output on stdout and itself on stderr (Design 21). A value dalbo can't read is `VALUE_INVALID`,
+  the output on stdout and itself on stderr (Design 21), wrapped and colored as stderr's own
+  terminal wants, so `> plan.md` leaves the refusal as it would be. A value dalbo can't read is `VALUE_INVALID`,
   naming the values it takes, or the value's rule, without the usage (Design 22). Its words are an Optique message:
   on a terminal, what was found in bold, options in cyan and commands to run in green, the same
   styles as the rest (one table, `src/adapters/paint.ts`), wrapped to the terminal's width; plain

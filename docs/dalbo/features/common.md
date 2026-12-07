@@ -9,7 +9,8 @@ What holds for every dalbo command, before its own contract. [How contracts are 
 - A warning is `dalbo: <what's odd>`, then what to do, indented two; the command still succeeds.
 - A command dalbo suggests is whole, as it's pasted: `pnpm dalbo …`, with `--author` on a write
   (the suggesting command's author; for `slices`, its `--author`, else the slice's last writer).
-- Color only on a terminal, and none when `NO_COLOR` is set: ids, states, names and notes, and
+- Color and wrapping only on a terminal, each stream by its own (stdout sent to a file leaves
+  stderr's refusal wrapped), and no color when `NO_COLOR` is set: ids, states, names and notes, and
   warnings set apart. Piped, the words are the same, plain.
 - `DALBO_TIMINGS=1` adds, after the output, on stderr: "dalbo: timings, in ms, … in all:", then
   each store's open, lists, writes and close (SQLite and Evolu apart) and each git command, with
