@@ -518,6 +518,10 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   refusal and warning met is an e2e test.
 - **2026-12-07:** devalbo: "i think if a slice's plan is approved, subslices should be
   implicitly approved". Amended (Interview 1): a part's approval is inferred from its parent's.
+- **2026-12-07:** devalbo, asked whether there's a contract document for the verifier: "contract
+  should be per command in feature section of docs; you can write the initial command contracts".
+  Written by cl-albo1 in `docs/dalbo/features/`, a file per command, from what 002a1 built at
+  `6577a2e`, every case run then; tests to be mapped by the verifier, starting with 002e.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
