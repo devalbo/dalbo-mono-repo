@@ -135,7 +135,9 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      steps, each `When` the literal command to paste. The e2e tier runs every scenario, on each
      store; a validation lists scenario tags, and the maintainer reads each `Then` under the
      command just run. The runner: `quickpickle` 1.11.2, inside vitest (devalbo: "good with
-     quickpickle"); its peer `pixelmatch` is optional and not added.
+     quickpickle"); its peer `pixelmatch` is optional and not added. When: all of it in 002e, the
+     contracts converted then (devalbo, asked whether now or with 002e: "yes, with 2e"); 002b, c
+     and d write their contract entries in the Markdown tables until then.
    - **Built last, all at once** (devalbo, 2026-12-07, asked whether e2e goes next, before
      decisions: "no, the order listed is good... e2e can be done all at once for a slice of this
      size"). This amends "When" above: the parts are built in the order listed (template and
@@ -568,7 +570,7 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   `DevParityStore`.
 - **2026-12-07:** devalbo: e2e "spec-driven/gherkin based, so that i am reading the step coupled
   to the commands i run when validating"; the runner approved: "good with quickpickle"
-  (`quickpickle` 1.11.2). Amended (the fifth part).
+  (`quickpickle` 1.11.2); when: "yes, with 2e". Amended (the fifth part).
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
