@@ -40,9 +40,10 @@ From the repo's root: `pnpm dalbo <command>`.
   the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already)
   and prints the three git commands that make the branch `slice-NNN-<short>` with the plan as its
   first commit, on `main`, or on the parent's recorded branch for a subslice (`--onto` when the
-  parent was started by hand). The maintainer runs them. `slices` says when a started slice's
-  branch isn't made or holds another plan, and prints the commands again, saying first when the
-  plan isn't in the working copy.
+  parent was started by hand). The maintainer runs them. `slices` says, naming the branch, when a
+  started slice's branch isn't made, has no commit of its own, its first commit doesn't add the
+  plan, or the branch it started on is gone, and what to do; then prints the commands again,
+  saying first when the plan isn't in the working copy.
 - **States move as the table allows** (`SLICE_MOVES` in `src/facts/sliceSchema.ts`, drawn in
   [the slice lifecycle](../../docs/dalbo/slice-lifecycle.md)). A move it doesn't hold is refused.
 - **The stores** are per machine, outside the repo, shared by every worktree:

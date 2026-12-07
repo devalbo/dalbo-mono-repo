@@ -58,7 +58,8 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
   no `Co-Authored-By` or other attribution. Start with the slice id (`slice-001 step 5: …`).
 - **Slice work happens only on the slice's branch** (`slice-NNN-<short>`). If the branch you need
   doesn't exist, say so and give the maintainer the command to start it (`pnpm dalbo slice start
-  <slice> --plan-from <draft> --author devalbo`, which prints the git commands that make it); don't
+  <slice> --plan-from <draft> --author devalbo`, which writes the plan into the working copy and
+  prints the git commands that make it); don't
   work around it.
   Work that isn't a slice's goes to the backlog ([requirements.md](requirements.md)) first.
 

@@ -75,15 +75,16 @@ back as facts about commits (the backlog: hand-offs, reviews and findings).
 ### With slice-002, part built
 
 slice-002 (slice start and plan approval, with roles) adds `slice start`, which records that a
-slice starts with its plan on its branch and prints the git commands that make them (slice-002a,
-built); an `approved` state between `planned` and `building`; and `slice approve`, to tie
+slice starts with its plan on its branch, writes the plan into the working copy, and prints the
+git commands that make the branch with the plan as its first commit (slice-002a, built; the plan
+written by dalbo, slice-002a1); an `approved` state between `planned` and `building`; and `slice approve`, to tie
 approval to the plan's git hash (slice-002c, not built). Designed in
 [slice-002's plan](plans/slice-002-slice-start.md); drawn here with what's built marked:
 
 ```mermaid
 stateDiagram-v2
   state "approved (not built)" as approved
-  planned --> planned : slice start (built), the start recorded, the branch's git commands printed
+  planned --> planned : slice start (built), the start recorded, the plan written, the branch's git commands printed
   planned --> approved : slice approve (not built), the plan's hash
   approved --> building
   approved --> approved : plan changed since approval, building refused until approved again
@@ -98,8 +99,9 @@ flowchart TD
   add --> promoted["The item moves to Promoted,<br/>with its id"]
   promoted --> assign["slice assign to a clanker"]
   assign --> draft["The plan's draft, from docs/dalbo/plans/TEMPLATE.md,<br/>its title filled in"]
-  draft --> start["slice start --plan-from the draft: recorded,<br/>the git commands printed"]
+  draft --> start["slice start --plan-from the draft: recorded,<br/>the plan written into the working copy,<br/>three git commands printed"]
   start --> branch["The maintainer runs them: the branch slice-NNN-short,<br/>from main or its parent's, the plan its first commit"]
+  branch -.-> check["slices: a branch not as it should be is said,<br/>naming it, what's wrong and what to do,<br/>with the commands again"]
   branch --> interview["Interview: goal, scope, done-when, open choices,<br/>and whether to split it"]
   interview --> split{"Split?"}
   split -- "yes" --> parts["Subslices added: parts for main,<br/>parts in parallel, parts parked"]
@@ -178,9 +180,9 @@ flowchart LR
   end
   subgraph dalbo["dalbo"]
     d1["slice add: the id"]
-    d4["slice start: the start recorded, the branch's git commands printed"]
+    d4["slice start: the start recorded, the plan written, the branch's git commands printed"]
     d2["slice assign, slice set: owner, state"]
-    d3["slices: what's open, and whose"]
+    d3["slices: what's open, and whose; a started branch not as it should be, in plain words"]
   end
   subgraph git["git"]
     g1["The branch"]
@@ -219,8 +221,12 @@ sequenceDiagram
   D-->>M: slice-NNN added
   M->>D: slice assign slice-NNN clanker
   M->>D: slice start slice-NNN --plan-from <draft> --author devalbo
-  D-->>M: the start recorded; the git commands
+  D-->>M: the start recorded; the plan in the working copy; three git commands
   M->>G: the git commands: the branch, the plan its first commit
+  opt The commands not run, or run otherwise
+    M->>D: slices
+    D-->>M: the branch named, what's wrong, what to do; the commands again
+  end
   C->>M: the interview's questions
   M-->>C: answers, quoted in the plan
   C->>G: commit the plan
@@ -466,18 +472,18 @@ Answered by devalbo, 2026-12-05:
 
 ## By hand today, and what dalbo will do
 
-| Part                    | Today                                                                                                       | When dalbo does it                                                                            |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| The backlog             | `docs/requirements.md`                                                                                      | An informal record in dalbo (the backlog's item 4)                                            |
-| The id                  | `slice add`, read back                                                                                      | The same                                                                                      |
-| The branch              | `slice start` records it and prints the git commands; the maintainer runs them (`git switch -c`)            | `Code`'s implementer makes it, without touching the checkout; `--switch` to move to it        |
-| The plan's first commit | The same printed commands: the plan, filled in and written into the working copy by dalbo, committed        | `Code`'s implementer writes the commit (`hash-object`, `mktree`, `commit-tree`, `update-ref`) |
-| Whether they were run   | `slices` says when a started slice's branch isn't made or holds another plan, and prints the commands again | The same, until dalbo makes the branch itself                                                 |
-| Plan approval           | The maintainer's words, quoted in the plan's state line and story                                           | `slice approve` (slice-002), tied to the plan's git hash                                      |
-| The clanker's state     | The plan's story                                                                                            | `agent set` and `agents`, when agent state is promoted                                        |
-| Hand-off and review     | By hand: the clanker says the branch's head is ready, the maintainer reviews it; the slice stays `building` | `dalbo handoff`, reviews and findings, as facts about commits (the backlog)                   |
-| The merge               | The maintainer: a fast-forward of `main`                                                                    | `dalbo candidate` and `dalbo land` (the backlog)                                              |
-| A store gone wrong      | Moved aside by hand, the Promoted slices added again                                                        | A restart command (the backlog)                                                               |
+| Part                    | Today                                                                                                                                                                                               | When dalbo does it                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| The backlog             | `docs/requirements.md`                                                                                                                                                                              | An informal record in dalbo (the backlog's item 4)                                            |
+| The id                  | `slice add`, read back                                                                                                                                                                              | The same                                                                                      |
+| The branch              | `slice start` records it and prints the git commands; the maintainer runs them (`git switch -c`)                                                                                                    | `Code`'s implementer makes it, without touching the checkout; `--switch` to move to it        |
+| The plan's first commit | The same printed commands: the plan, filled in and written into the working copy by dalbo, committed                                                                                                | `Code`'s implementer writes the commit (`hash-object`, `mktree`, `commit-tree`, `update-ref`) |
+| Whether they were run   | `slices` says, naming the branch, when it isn't made, has no commit of its own, its first commit doesn't add the plan, or the branch it started on is gone, and what to do; with the commands again | The same, until dalbo makes the branch itself                                                 |
+| Plan approval           | The maintainer's words, quoted in the plan's state line and story                                                                                                                                   | `slice approve` (slice-002), tied to the plan's git hash                                      |
+| The clanker's state     | The plan's story                                                                                                                                                                                    | `agent set` and `agents`, when agent state is promoted                                        |
+| Hand-off and review     | By hand: the clanker says the branch's head is ready, the maintainer reviews it; the slice stays `building`                                                                                         | `dalbo handoff`, reviews and findings, as facts about commits (the backlog)                   |
+| The merge               | The maintainer: a fast-forward of `main`                                                                                                                                                            | `dalbo candidate` and `dalbo land` (the backlog)                                              |
+| A store gone wrong      | Moved aside by hand, the Promoted slices added again                                                                                                                                                | A restart command (the backlog)                                                               |
 
 ## The plan is the branch's story
 
