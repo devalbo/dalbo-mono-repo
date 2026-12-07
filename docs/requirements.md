@@ -95,6 +95,29 @@ goes.
     run a tool to generate message preface? are there better ways to do this?", then "yes, add to
     backlog".
 
+## Feedback from slice-002a's validation, for a follow-up slice
+
+devalbo's feedback from running slice-002a's validation (2026-12-06: "as i'm working through this
+verification plan, take all this feedback and add it to a followup/feedback/cleanup slice"). It
+becomes one slice, a part of slice-002, when devalbo adds it; until then it's gathered here, and
+added to as the run goes.
+
+- **Time each store, not the whole command.** devalbo, at step 4 (`time pnpm dalbo slices`,
+  1.221s total): "it's probably more important to measure performance of each DB
+  instance/implementation rather than total time". `time` counts pnpm, Node's start and the
+  module loading along with the work; dalbo would time its own parts and say so (each store's
+  write and list, SQLite and Evolu apart, and the git reads), on asking (a flag, or an
+  environment variable), so the plan's Timings come from dalbo, not from `time`.
+- **The validation's commands, a copyable block per step.** devalbo asked for it during the run
+  (cl-albo1 → cl-vk7 @ Dec 6 18:20:07); the plan template's Validation should say so, so every
+  slice's commands come that way.
+- **The run on the wrong Node.** devalbo's shell was on Node 24.12.0 (pnpm warned, and went on),
+  as in slice-001's validation. The commands should begin with `nvm use 26`, or dalbo (or pnpm's
+  `engine-strict`) refuse to run on a Node older than `.nvmrc`'s.
+- **A plan drafted by hand.** The validation drafts one with `sed` over the template; devalbo
+  asked what the `sed` does. A start that drafts from the template itself (`--title`), or a
+  `dalbo plan draft`, would take the step over.
+
 ## Found while drawing subslices
 
 - **A warning for landing a parent with an open subslice.** devalbo, 2026-12-05: "no, but it is
