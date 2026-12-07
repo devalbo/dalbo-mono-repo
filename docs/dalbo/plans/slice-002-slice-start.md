@@ -307,6 +307,12 @@ Then the closeout, then the review. Gathered so far, added to as the run goes:
   dependency: ids, states, the branch's state ("started, branch not made", "branch holds another
   plan") and the maintainer's commands set apart from dalbo's own lines; none when the output
   isn't a terminal or `NO_COLOR` is set, so tests, pipes and `--json` are unchanged.
+- **`slices`' notes say what they mean** (devalbo, at validation step 8, on "started, branch
+  holds another plan: its first commit 1f54bdd adds other.md": "i'm not sure what [it] really
+  means (what is the it in its first commit?)"). Name the branch, what was expected and what was
+  found, and what to do: "started, but the first commit on slice-002-validate-slice-start
+  (1f54bdd) adds other.md, not its plan docs/dalbo/plans/slice-002-validate-slice-start.md".
+  The same for "branch not made".
 - **The run on the wrong Node** (raised by cl-albo1: devalbo's shell was on Node 24.12.0, pnpm
   warned and went on, as in slice-001's validation). The commands begin with `nvm use 26`, or
   dalbo refuses to run on a Node older than `.nvmrc`'s. For devalbo to settle.
