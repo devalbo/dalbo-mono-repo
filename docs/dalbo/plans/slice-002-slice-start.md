@@ -86,6 +86,14 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    - **Until it's built,** decisions are recorded in plans as now; `decide` then takes them in as
      its first records.
 
+   **Amended, 2026-12-07: a part approved with its parent** (devalbo, 2026-12-07: "i think if a
+   slice's plan is approved, subslices should be implicitly approved"). For plan approval
+   (slice-002c): a part's plan counts as approved when its parent's is, inferred, with no
+   `approved` fact of its own; `slices` and `slice approve` say so ("approved with slice-002").
+   A part whose plan decides more than its parent's (as 002a1's Interview did) has those decisions
+   recorded as it goes, through `decide` once decisions are built, and they show as decided since
+   the approval.
+
    **Amended, 2026-12-06: a fifth part, the cycles tested end to end** (devalbo, 2026-12-06: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea").
    - **What it builds:** an `e2e` tier of tests, beside unit and integration, as its own moon task.
      Each test bootstraps a fresh project (a new git repo in a temporary folder, a store of its own
@@ -105,6 +113,16 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      not made, the commands run, made; started again, refused; a branch holding another file; a
      part on its parent's branch; `--onto` refused and given; the plan written into the working
      copy, `PLAN_EXISTS`, a plan changed since its start, a part merged into its parent.
+   - **The unhappy paths locked in** (devalbo, 2026-12-07, running 002a1's validation: "there are
+     several unhappy path test cases in these flows that we should use and lock in for e2e
+     tests"). Each refusal and warning the validations met is a test, its code, words and exit
+     checked: `NODE_TOO_OLD` (an older Node, before any store opens); `SLICE_STARTED`; `ONTO_INVALID`
+     (no `--onto` for a parent never started, and one against what's recorded); `PLAN_EXISTS`;
+     `PLAN_WRITE_FAILED` (the plans folder read-only: the start recorded, the plan printed,
+     `slices` saying it's missing); `PLAN_INVALID` (a half-filled branch line); a first commit
+     that doesn't add the plan; a part started under a dropped parent (warned); a landing straight
+     from `planned` (warned, a smell); a move to the state a slice is in already; the agent given
+     twice to `slice assign`. What each says is as 002a1 leaves it.
    - **Built last, all at once** (devalbo, 2026-12-07, asked whether e2e goes next, before
      decisions: "no, the order listed is good... e2e can be done all at once for a slice of this
      size"). This amends "When" above: the parts are built in the order listed (template and
@@ -495,6 +513,15 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   is good idea"). Amended (Interview 1, the fifth part).
 - **2026-12-07:** Asked whether 002e goes next: "no, the order listed is good... e2e can be done
   all at once for a slice of this size". Amended: 002e last, every part's cycle at once.
+- **2026-12-07:** devalbo, during 002a1's validation: "there are several unhappy path test cases
+  in these flows that we should use and lock in for e2e tests". Amended (the fifth part): each
+  refusal and warning met is an e2e test.
+- **2026-12-07:** devalbo: "i think if a slice's plan is approved, subslices should be
+  implicitly approved". Amended (Interview 1): a part's approval is inferred from its parent's.
+- **2026-12-07:** devalbo, asked whether there's a contract document for the verifier: "contract
+  should be per command in feature section of docs; you can write the initial command contracts".
+  Written by cl-albo1 in `docs/dalbo/features/`, a file per command, from what 002a1 built at
+  `6577a2e`, every case run then; tests to be mapped by the verifier, starting with 002e.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
