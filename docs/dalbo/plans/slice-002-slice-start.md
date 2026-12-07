@@ -313,6 +313,13 @@ Then the closeout, then the review. Gathered so far, added to as the run goes:
   found, and what to do: "started, but the first commit on slice-002-validate-slice-start
   (1f54bdd) adds other.md, not its plan docs/dalbo/plans/slice-002-validate-slice-start.md".
   The same for "branch not made".
+- **The plan written into the working copy, not copied in** (devalbo, at validation step 8: "i
+  guess i thought the doc filename would match the branch w/ slug name and be created
+  automatically?"; then, asked whether dalbo writes it itself: "yeah, dalbo can create the files,
+  just not add them to git"). `slice start` writes the filled-in plan to
+  `docs/dalbo/plans/<branch>.md` in the working copy, refusing if a file is there already; the
+  maintainer's commands lose the `cp` (`git switch -c`, `git add`, `git commit`). Git writes stay
+  the maintainer's.
 - **The run on the wrong Node** (raised by cl-albo1: devalbo's shell was on Node 24.12.0, pnpm
   warned and went on, as in slice-001's validation). The commands begin with `nvm use 26`, or
   dalbo refuses to run on a Node older than `.nvmrc`'s. For devalbo to settle.
