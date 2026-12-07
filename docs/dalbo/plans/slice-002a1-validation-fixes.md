@@ -46,6 +46,11 @@ there's a 2nd round").
 | 2026-12-06 | (devalbo, at step 1, on my proposal to write the plan first and remove it if a store refused the facts)                                                                                                        | "shouldn't the file/plan being written depend on the facts being written?"                                                                                                                                                                                                                                        | Design 5 as built: the facts, then the plan, then git's commands |
 | 2026-12-07 | (devalbo, on Design 12's note: a planned part can't move to landed-on-parent)                                                                                                                                  | "get all moves implemented at once rather than trickle them in"                                                                                                                                                                                                                                                   |
 | 2026-12-07 | Which moves `SLICE_MOVES` should allow: planned → landed, backlog → landed, building → planned, dropped → planned/backlog                                                                                      | All four: "admittedly, some of these are smelly, but as long as the transitions are captured, that can be assessed via reporting (although calling out smell as it happens could enforce better behavior)... can we maintain a "smelly transitions" table on the side to hold 1 & 2 and use it for user warning?" |
+| 2026-12-07 | (devalbo, at validation steps 9 to 11: a suggested `slice set` had no `--author`, so it's refused as pasted)                                                                                                   | "yes, include complete command suggestions"                                                                                                                                                                                                                                                                       |
+| 2026-12-07 | (devalbo, at steps 9, 10 and 13: notes and refusals wrapped mid-text on a narrow terminal)                                                                                                                     | "wrapping - yes, use line breaks to help with clarity"                                                                                                                                                                                                                                                            |
+| 2026-12-07 | (devalbo, at step 11 run twice: the state a slice is in already refused)                                                                                                                                       | "yes, pass it"                                                                                                                                                                                                                                                                                                    |
+| 2026-12-07 | Step 14: `--title` drafts the template verbatim, its how-to and `<date>` kept. What should a drafted plan get?                                                                                                 | "Drop how-to, fill date"                                                                                                                                                                                                                                                                                          |
+| 2026-12-07 | Step 14: the lost plan printed (~120 lines) buries the refusal. How should it go?                                                                                                                              | "Plan stdout, refusal stderr"                                                                                                                                                                                                                                                                                     |
 
 ## Goal
 
@@ -125,6 +130,32 @@ step.
     work starts keeps the record straight. The lifecycle's state diagram draws every move, the
     smelly ones marked. Design 12's note then names a move `slice set` makes.
 
+16. **Every command dalbo suggests is whole** (amended 2026-12-07; devalbo, at validation: "yes,
+    include complete command suggestions"): `pnpm dalbo …`, and a write's `--author` the author of
+    the command that suggests it. `slices` has none of its own unless given, so its suggestions
+    take its `--author` or else the slice's last writer (the author of its newest fact). Step 12's
+    warning gives a command to take a dropped parent up again; a landed one is final, and it says
+    so.
+17. **What to do on a line of its own, wrapped text never like it** (amended 2026-12-07; devalbo:
+    "wrapping - yes, use line breaks to help with clarity"; cl-albo1, at step 13, on "the plan"
+    reading as an instruction). A refusal's, a warning's or a note's parts after a line break go
+    on lines of their own, indented two past where it began; what's wrong, wrapped, carries on
+    indented four. `slices`' notes go under their slice's line.
+18. **The state a slice is in already passes** (amended 2026-12-07; devalbo: "yes, pass it"):
+    "dalbo: slice-001a is landed-on-parent already: nothing written", exit 0; with `--owner` or
+    `--note`, those are written.
+19. **The agent given twice is dalbo's own refusal** (amended 2026-12-07; cl-albo1, from step 16:
+    Optique's "cannot be used together" named every word given): `AGENT_INVALID`, "the agent is
+    given twice, as cl-vk7 and as --owner cl-albo1", then "give it once"; neither, "no agent to
+    assign". The usage says `(<agent> | --owner <agent>)`, and `slice start`'s
+    `(--plan-from <file> | --title "<title>")` the same.
+20. **A drafted plan without the template's how-to, dated** (amended 2026-12-07; devalbo: "Drop
+    how-to, fill date"): `--title` leaves out "How to use this template" and fills `<date>` with
+    the day it's drafted.
+21. **A lost plan on stdout, its refusal on stderr** (amended 2026-12-07; devalbo: "Plan stdout,
+    refusal stderr"): `PLAN_WRITE_FAILED` gives the plan's text as output, on stdout, and the
+    refusal on stderr, so `> plan.md` keeps the plan; any refusal that comes with output goes so.
+
 ## Implementation steps
 
 1. Design 5, the plan into the working copy, with tests.
@@ -135,7 +166,8 @@ step.
 6. Design 6, Node 26 enforced; then Design 7, `--title`.
 7. Design 13, refusals as Optique messages (Design 3's colors through it where they meet);
    then Designs 8 to 12, from the review of 002a; then Design 14. Amended 2026-12-07: then
-   Design 15, every move at once, before validation runs.
+   Design 15, every move at once, before validation runs. Amended again 2026-12-07: then
+   Designs 16 to 21, from devalbo's run of the validation, and the steps they change run again.
 8. Docs review (the lifecycle's by-hand table and flow, the package README), then validation and
    the closeout.
 
@@ -355,6 +387,197 @@ pnpm dalbo slice assign slice-006 cl-vk7 --owner cl-albo1 --author devalbo; echo
 cd; rm -rf "$SCRATCH"; unset DALBO_STORE_DIR SCRATCH
 ```
 
+#### Results (devalbo's run, 2026-12-07, at `b737165`)
+
+devalbo ran every step at `b737165`, step 11 twice; cl-albo1: "All matched what the steps say".
+The outputs, as devalbo gave them through cl-albo1, follow verbatim; steps 1 to 8 weren't in the
+file ("to add"), so nothing here shows them, and step 14's drafted plan is summarised there, not
+copied. What the run found to change became Designs 16 to 21.
+
+```text
+slice-002a1 validation, run by devalbo, 2026-12-07, from vk7's plan at b737165 (scratch clone of
+slice-002a1-validation-fixes at b737165, as step 3's git switch shows). Outputs as devalbo pasted
+them to cl-albo1; steps 1–8 to be added by devalbo from the terminal. Step 11 was run twice (the
+second time refused, as the slice was landed-on-parent already).
+
+== Steps 1–8 ==
+(to add)
+
+== Step 9 ==
+$ node packages/dalbo/bin/dalbo.ts slice add --name 'other plan' --author devalbo
+dalbo: slice-003 added EJPYaY27 to sqlite and evolu
+$ node packages/dalbo/bin/dalbo.ts slice start slice-003 --title 'Other plan' --author devalbo
+For the maintainer, git (from Code's by-hand implementer):
+  git switch -c slice-003-other-plan b7371652c0f5ad7fa41e06e408e43a722a5febc1
+  git add docs/dalbo/plans/slice-003-other-plan.md
+  git commit -m 'slice-003 its plan'
+dalbo: slice-003 sliceStarted Mt6HEEL6 to sqlite and evolu
+dalbo: slice-003 sliceUpdate Iluo60oN to sqlite and evolu
+dalbo: slice-003 starts on slice-003-other-plan, from main, with docs/dalbo/plans/slice-003-other-plan.md
+Switched to a new branch 'slice-003-other-plan'
+[slice-003-other-plan 328d26b] slice-003 something else
+ 1 file changed, 1 insertion(+)
+ create mode 100644 other.md
+$ node packages/dalbo/bin/dalbo.ts slices
+slice-001  planned  -  validate slice start  plan docs/dalbo/plans/slice-001-validate-slice-start.md
+slice-002  planned  -  another plan  plan docs/dalbo/plans/slice-002-another-plan.md  plan changed since its start
+slice-003  planned  -  other plan  plan docs/dalbo/plans/slice-003-other-plan.md  started, but the first commit on slice-003-other-plan (328d26b) adds other.md, not its plan
+docs/dalbo/plans/slice-003-other-plan.md
+
+== Step 10 ==
+$ node packages/dalbo/bin/dalbo.ts slice add --name 'a part' --parent slice-001 --author devalbo
+dalbo: slice-001a added Ql6Up24o to sqlite and evolu
+$ node packages/dalbo/bin/dalbo.ts slice start slice-001a --title 'A part' --author devalbo
+For the maintainer, git (from Code's by-hand implementer):
+  git switch -c slice-001a-a-part 145bd43d6dccfaddbbdf9c85ebab79debe33ee44
+  git add docs/dalbo/plans/slice-001a-a-part.md
+  git commit -m 'slice-001a its plan'
+dalbo: slice-001a sliceStarted cbF1SY11 to sqlite and evolu
+dalbo: slice-001a sliceUpdate n75trEmm to sqlite and evolu
+dalbo: slice-001a starts on slice-001a-a-part, from slice-001-validate-slice-start, with docs/dalbo/plans/slice-001a-a-part.md
+Switched to a new branch 'slice-001a-a-part'
+[slice-001a-a-part c8188e8] slice-001a its plan
+ 1 file changed, 134 insertions(+)
+ create mode 100644 docs/dalbo/plans/slice-001a-a-part.md
+Switched to branch 'slice-001-validate-slice-start'
+Updating 145bd43..c8188e8
+Fast-forward
+ docs/dalbo/plans/slice-001a-a-part.md | 134 +++
+ 1 file changed, 134 insertions(+)
+ create mode 100644 docs/dalbo/plans/slice-001a-a-part.md
+$ node packages/dalbo/bin/dalbo.ts slices
+slice-001  planned  -  validate slice start  plan docs/dalbo/plans/slice-001-validate-slice-start.md
+  slice-001a  planned  -  a part  part of slice-001  plan docs/dalbo/plans/slice-001a-a-part.md  merged into slice-001-validate-slice-start: set its state to landed-on-parent,
+dalbo slice set slice-001a --state landed-on-parent
+slice-002  planned  -  another plan  plan docs/dalbo/plans/slice-002-another-plan.md  plan changed since its start
+slice-003  planned  -  other plan  plan docs/dalbo/plans/slice-003-other-plan.md  started, but the first commit on slice-003-other-plan (328d26b) adds other.md, not its plan
+docs/dalbo/plans/slice-003-other-plan.md
+
+== Step 11 ==
+$ node packages/dalbo/bin/dalbo.ts slice set slice-001a --state landed-on-parent --author devalbo
+dalbo: slice-001a set 460frPWf to sqlite and evolu
+dalbo: slice-001a moved from planned to landed-on-parent without being building: allowed, and a smell
+next time, dalbo slice set slice-001a --state building when its work starts
+$ node packages/dalbo/bin/dalbo.ts slices
+slice-001  planned  -  validate slice start  plan docs/dalbo/plans/slice-001-validate-slice-start.md
+  slice-001a  landed-on-parent  -  a part  part of slice-001  plan docs/dalbo/plans/slice-001a-a-part.md
+slice-002  planned  -  another plan  plan docs/dalbo/plans/slice-002-another-plan.md  plan changed since its start
+slice-003  planned  -  other plan  plan docs/dalbo/plans/slice-003-other-plan.md  started, but the first commit on slice-003-other-plan (328d26b) adds other.md, not its plan
+docs/dalbo/plans/slice-003-other-plan.md
+
+== Step 11, run again ==
+$ node packages/dalbo/bin/dalbo.ts slice set slice-001a --state landed-on-parent --author devalbo
+dalbo: SLICE_MOVE_INVALID: slice-001a can't move from landed-on-parent to landed-on-parent
+  the moves are drawn in docs/dalbo/slice-lifecycle.md
+[ELIFECYCLE] Command failed with exit code 2.
+
+== Step 11b ==
+dalbo: slice-002 set WvN6uChW to sqlite and evolu
+dalbo: slice-002 set 4jwKooaU to sqlite and evolu
+dalbo: slice-003 set f8cv-Oje to sqlite and evolu
+dalbo: slice-003 set vCVa3mAC to sqlite and evolu
+
+== Step 12 ==
+dalbo: slice-003 set DDlgjNKH to sqlite and evolu
+dalbo: slice-003a added tqbUhsJJ to sqlite and evolu
+For the maintainer, git (from Code's by-hand implementer):
+  git switch -c slice-003a-late-part 328d26bf1de2ca75e710ba5748187c092223ee16
+  git add docs/dalbo/plans/slice-003a-late-part.md
+  git commit -m 'slice-003a its plan'
+dalbo: slice-003a sliceStarted xIKNRtDl to sqlite and evolu
+dalbo: slice-003a sliceUpdate UEBO4V-U to sqlite and evolu
+dalbo: slice-003a starts on slice-003a-late-part, from slice-003-other-plan, with docs/dalbo/plans/slice-003a-late-part.md
+dalbo: slice-003, which slice-003a is part of, is dropped
+started all the same: set slice-003's state again if its work isn't over
+
+== Step 13 ==
+dalbo: slice-004 added 7TNBKzKi to sqlite and evolu
+dalbo: PLAN_EXISTS: docs/dalbo/plans/slice-004-plan-exists-here.md is in the working copy already, where slice start writes
+  the plan
+  move it aside, or give --short for another branch and plan
+[ELIFECYCLE] Command failed with exit code 2.
+exit 2
+x
+
+== Step 14 ==
+dalbo: slice-005 added V0oIuP7m to sqlite and evolu
+(the --title draft printed in full: the template with title and branch line filled in, its how-to
+paragraph and <date> placeholders as they are, about 120 lines)
+dalbo: PLAN_WRITE_FAILED: slice-005 is started, but its plan couldn't be written to
+  docs/dalbo/plans/slice-005-write-fails-here.md:
+  Error: EACCES: permission denied, open '/private/var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/tmp.ETWsBYYaLi/repo/docs/dalbo/plans/slice-005-write-fails-here.md'
+  its text is printed above: make docs/dalbo/plans writable and save it there; dalbo slices then gives the git commands
+[ELIFECYCLE] Command failed with exit code 2.
+exit 2
+$ node packages/dalbo/bin/dalbo.ts slices
+slice-001  planned  -  validate slice start  plan docs/dalbo/plans/slice-001-validate-slice-start.md
+  slice-001a  landed-on-parent  -  a part  part of slice-001  plan docs/dalbo/plans/slice-001a-a-part.md
+slice-002  planned  -  another plan  plan docs/dalbo/plans/slice-002-another-plan.md  plan changed since its start
+slice-003  dropped  -  other plan  plan docs/dalbo/plans/slice-003-other-plan.md
+  slice-003a  planned  -  a late part  part of slice-003  plan docs/dalbo/plans/slice-003a-late-part.md  started, but branch slice-003a-late-part isn't made: run the git commands below
+slice-004  -  -  plan exists
+slice-005  planned  -  write fails  plan docs/dalbo/plans/slice-005-write-fails-here.md  started, but branch slice-005-write-fails-here isn't made: run the git commands below
+For the maintainer, git (from Code's by-hand implementer):
+  git switch -c slice-003a-late-part 328d26bf1de2ca75e710ba5748187c092223ee16
+  git add docs/dalbo/plans/slice-003a-late-part.md
+  git commit -m 'slice-003a its plan'
+dalbo: slice-005's plan isn't at docs/dalbo/plans/slice-005-write-fails-here.md in the working copy: git add needs it there
+For the maintainer, git (from Code's by-hand implementer):
+  git switch -c slice-005-write-fails-here b7371652c0f5ad7fa41e06e408e43a722a5febc1
+  git add docs/dalbo/plans/slice-005-write-fails-here.md
+  git commit -m 'slice-005 its plan'
+
+== Step 15 ==
+dalbo: slice-006 added bvmzFTk6 to sqlite and evolu
+dalbo: PLAN_INVALID: the plan isn't the template: its branch line names slice-006 but still says <short>: it's half filled in
+  leave it slice-NNN-<short>, for slice start to fill in, or fill in both
+[ELIFECYCLE] Command failed with exit code 2.
+exit 2
+
+== Step 16 ==
+dalbo: slice-006 assigned ngWJPo0M to sqlite and evolu
+$ node packages/dalbo/bin/dalbo.ts slices --owner cl-vk7
+slice-006  -  cl-vk7  half filled
+$ node packages/dalbo/bin/dalbo.ts slice assign slice-006 cl-vk7 --owner cl-albo1 --author devalbo
+dalbo: "slice-006" "cl-vk7" and "--owner" "cl-albo1" "--author" "devalbo" cannot be used together.
+usage:
+  dalbo slice assign <slice> <agent> | --owner <agent> [--note "<text>"] <writes>
+  (rest of the usage)
+[ELIFECYCLE] Command failed with exit code 2.
+exit 2
+
+== Step 17 ==
+cd; rm -rf "$SCRATCH"; unset DALBO_STORE_DIR SCRATCH  (run)
+```
+
+#### Run again after Designs 16 to 21
+
+The same commands, from a scratch clone of this branch's head. What comes back differs where
+Designs 16 to 21 changed it; every other step as above.
+
+- **3:** the drafted plan has no "How to use this template" paragraph, and its State line reads
+  "drafted <today>" (Design 20).
+- **4, 9, 14 (`slices`):** each note under its slice's line, indented two, its what-to-do on the
+  next line, indented four ("run the git commands below"; "not its plan
+  docs/dalbo/plans/slice-003-other-plan.md") (Design 17). "dalbo: slice-005's plan isn't at …
+  in the working copy", then, indented, "git add needs it there".
+- **7:** "a slice starts once: pnpm dalbo slices says how its branch stands" (Design 16).
+- **10:** slice-001a's note: "merged into slice-001-validate-slice-start", then "set its state to
+  landed-on-parent: pnpm dalbo slice set slice-001a --state landed-on-parent --author devalbo"
+  (Designs 16, 17).
+- **11:** the warning's next line: "next time, when its work starts: pnpm dalbo slice set
+  slice-001a --state building --author devalbo". Run again: "dalbo: slice-001a is
+  landed-on-parent already: nothing written", exit 0 (Designs 16, 18).
+- **12:** "started all the same; if its work isn't over: pnpm dalbo slice set slice-003 --state
+  planned --author devalbo" (Design 16).
+- **13:** what's wrong, wrapped, carries on indented four; "move it aside, …" indented two
+  (Design 17).
+- **14:** the plan on stdout and the refusal on stderr; with `> "$SCRATCH/kept.md"` on the start,
+  only the refusal shows, ending "its text is on stdout (this on stderr): …", and the file holds
+  the plan (Design 21).
+- **16:** "dalbo: AGENT_INVALID: the agent is given twice, as cl-vk7 and as --owner cl-albo1",
+  then "give it once", exit 2; the usage isn't printed (Design 19).
+
 ## Timings
 
 From dalbo's own timings (Design 1): each store's write and list, and `slice start`'s and
@@ -371,14 +594,23 @@ From dalbo's own timings (Design 1): each store's write and list, and `slice sta
 | 5          | `a42d1ac`                                                                                                                        | The template's "Commands the maintainer runs": a block per step, with devalbo's words; the step's words above its block (what to run, what comes back); a step done by hand with no block; `nvm use 26` first; `DALBO_TIMINGS=1` for timings; the cleanup `rm -rf "$SCRATCH"; unset DALBO_STORE_DIR SCRATCH`, with why; an example in a `text` fence. `planFile.test.ts` still reading the real template (the example's fences don't touch its headings). Docs: the lifecycle's flowchart (the docs review checking each step's docs; validation a block per step, timings from `DALBO_TIMINGS`) and sequence. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 211 tests, coverage 100%; `pnpm check` passed |
 | 6          | `74690df` (Design 6, in progress), then `d7a5e8b`                                                                                | Design 6, `nodeVersion.test.ts`: Node as new as `.nvmrc` asks, or newer, runs (`26`, `v26`, `26.1.0`); outside a repo, no `.nvmrc`, or `lts/*`, it runs; an older one refused, `NODE_TOO_OLD`, naming both and saying `nvm use`; through the CLI, refused before any store is opened, `help` still printing. Design 7, `slicePlan.test.ts`: `--title` drafts the plan from the template (a title with `$&` kept as written), the fact's `from` the template; both, neither, and a two-line title refused. `main.test.ts`: `slice start --title` through the CLI. Docs: AGENTS.md (Node refused), the README (usage, `--title`, Node), the lifecycle's flowchart and sequence (`--title`), the conduct doc, the template's usage note and its first block's `nvm use 26` kept, so the refusal isn't met first. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 218 tests, coverage 100%; `pnpm check` passed |
 | 7          | `106448b` and `7b9f14b` (Design 13), `81bd1c6` (lint), then this commit (Designs 8 to 12 and 14; its hash filled in with step 8) | Design 13: `renderSlices.test.ts`, `planFile.test.ts`, `sliceStart*.test.ts`, `storeAccess.test.ts`, `nodeVersion.test.ts`: every refusal of `slice start` and `slices`, and `slices`' notes, an Optique message, said plainly (values unquoted) with what to do on the next line, indented under `dalbo: CODE:`; `paint.test.ts`: one table of styles for `paint` and `say`, the outer style put back after each of the message's own. Design 8, `sliceView.test.ts`: a first commit adding a file at the plan's path is made, `changed` when its hash isn't the start's; another plan only when the path isn't added; `renderSlices.test.ts`: "plan changed since its start", not in trouble's style. Design 9: `firstStartOf`, read by `slice start`'s check and `slices`' view; the two-starts tests of both still pass. Design 10, `sliceStartSubslice.test.ts` and `main.test.ts`: under a dropped or landed parent the part starts and dalbo warns, naming the parent and its state; none under an open parent. Design 11, `planFile.test.ts`: a branch line naming a slice but still `<short>` refused, `PLAN_INVALID`, saying what to do. Design 12: `Code.holds` (`git ls-tree --full-tree --name-only`, `git.test.ts`); `sliceView.test.ts`: no commit of its own and the branch it started on holding the plan is `merged`, otherwise `no-commit`; `renderSlices.test.ts`: "merged into main: set its state to …", with the command; no commands again for it. Design 14, `main.test.ts`: `slice assign --owner` as the bare agent (the same fact); both, or neither, refused with the usage. Docs: the package README (assign's usage, the start's warning, the half-filled line, the changed and merged notes, the message format), the lifecycle (flowchart: the changed plan, a merged part's note; the landed-on-parent rule; the ended-parent warning; the by-hand row), the template's usage note. `pnpm check` on Node 26.14.0, its exit code gating the commit | 231 tests, coverage 100%; `pnpm check` passed |
-| 7, amended | this commit (Design 15; its hash filled in with step 8)                                                                          | `sliceSchema.test.ts`: building → planned and dropped → planned allowed, dropped → building not, nothing out of a landed state. `sliceSet.test.ts`: every move the table holds made and every other refused (from every state); each of `SMELLY_MOVES` made and warned, its words said; no warning for any other move, a first state, or an owner alone; refusals as Optique messages with what to do next. `main.test.ts`, `bin.test.ts`: the refusals' new words. `sliceLifecycle.test.ts`: the diagram draws every move, the smelly ones labelled, and ends only the landed states. Docs: the lifecycle's state diagram and its prose, the package README, validation's step 11 (straight from planned, warned) and 11b. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 233 tests, coverage 100%; `pnpm check` passed |
-| 7, amended | this commit (cl-albo1's run of the validation; its hash filled in with step 8)                                                   | `sliceStart.test.ts`: the plan's write failing (the fake's folder read-only) refused as `PLAN_WRITE_FAILED`, the start recorded, Node's words kept, what to do said, no branch asked of `Code`. Docs: the package README; validation's steps 2 (the version is the running Node's) and 14 (the refusal, not a stack). `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 234 tests, coverage 100%; `pnpm check` passed |
-| 7, amended | this commit (cl-albo1's rerun; its hash filled in with step 8)                                                                   | `sliceStart.test.ts`: on `PLAN_WRITE_FAILED` the plan's text, filled in, printed before the refusal, which says it's above. Docs: the package README, validation's step 14. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 234 tests, coverage 100%; `pnpm check` passed |
+| 7, amended | `1de9cd1` (Design 15)                                                                                                            | `sliceSchema.test.ts`: building → planned and dropped → planned allowed, dropped → building not, nothing out of a landed state. `sliceSet.test.ts`: every move the table holds made and every other refused (from every state); each of `SMELLY_MOVES` made and warned, its words said; no warning for any other move, a first state, or an owner alone; refusals as Optique messages with what to do next. `main.test.ts`, `bin.test.ts`: the refusals' new words. `sliceLifecycle.test.ts`: the diagram draws every move, the smelly ones labelled, and ends only the landed states. Docs: the lifecycle's state diagram and its prose, the package README, validation's step 11 (straight from planned, warned) and 11b. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 233 tests, coverage 100%; `pnpm check` passed |
+| 7, amended | `359e9cf` (cl-albo1's run of the validation)                                                                                     | `sliceStart.test.ts`: the plan's write failing (the fake's folder read-only) refused as `PLAN_WRITE_FAILED`, the start recorded, Node's words kept, what to do said, no branch asked of `Code`. Docs: the package README; validation's steps 2 (the version is the running Node's) and 14 (the refusal, not a stack). `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 234 tests, coverage 100%; `pnpm check` passed |
+| 7, amended | `b737165` (cl-albo1's rerun)                                                                                                     | `sliceStart.test.ts`: on `PLAN_WRITE_FAILED` the plan's text, filled in, printed before the refusal, which says it's above. Docs: the package README, validation's step 14. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 234 tests, coverage 100%; `pnpm check` passed |
+| 7, amended | `547807b`, `ba0a757` (Designs 16 to 19), `0a4b21d` (Designs 20, 21), then this commit (docs; its hash filled in with step 8)     | Design 16: `sliceStart.test.ts`, `sliceSet.test.ts`, `sliceStartSubslice.test.ts`, `renderSlices.test.ts`: every suggested command `pnpm dalbo …`, a write's with the suggesting author; `slices`' from its `--author` or the slice's last writer (`sliceView.test.ts`: the newest fact's author, either order). Design 17: `told.ts` through `renderSlices.test.ts` (on a 40-column `say`, wrapped text indented four, what to do two), `sliceStartAgain.test.ts`, `main.test.ts`, `mainWrites.test.ts`. Design 18: `sliceSet.test.ts` (nothing written; owner or note alone written), `mainWrites.test.ts` (exit 0, its words), a store refusing still said. Design 19: `mainWrites.test.ts`: `AGENT_INVALID` for both and for neither, no usage. Design 20: `slicePlan.test.ts`: no how-to, `<date>` the day's. Design 21: `sliceStart.test.ts` (the plan as the refusal's output, nothing printed by the command), `mainWrites.test.ts` (stdout the plan, stderr the refusal), `node.test.ts` (`printError` to stderr). Docs: the package README, the lifecycle (the same state passes), the template's usage note, and this plan's Validation (the run's outputs, and what a second run shows). `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 242 tests, coverage 100%; `pnpm check` passed |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes.
 
+- **Step 8: devalbo's run made six amendments (Designs 16 to 21).** The run at `b737165` came back
+  as every step said; what it showed to change became designs, each in devalbo's words, built
+  before the closeout, and the steps they change to be run again. Choices made in building them:
+  `slices`, with no author of its own, suggests writes as its `--author` or else the slice's last
+  writer; a refusal with output (Design 21) is the only one on stderr; `slice set` to the same
+  state with `--owner` or `--note` writes those; a write that may find nothing to write is a
+  second signing path (`signAndMaybeWrite`), the facts written by one helper for both; the
+  layout of messages is one function (`told`), so refusals, warnings and notes wrap alike.
 - **Step 8: a failed plan write is refused, not thrown.** cl-albo1 ran the commands at
   `1de9cd1` (steps 2 to 16 as written but two): step 14 ended in an uncaught `EACCES` with Node's
   stack, the facts written ("yours to decide whether that stands"). It doesn't: the write is
@@ -540,5 +772,8 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
   replaced with `PLAN_WRITE_FAILED`, step 2's version corrected.
 - **2026-12-07:** cl-albo1 reran steps 2 and 14 at `359e9cf`, "both as written now", and found a
   plan lost to a failed write couldn't be had back; it's printed now.
-- **Next:** cl-albo1's check of the commands, devalbo's run, then the results, timings and the
-  closeout.
+- **2026-12-07:** devalbo ran the validation at `b737165`, every step as written (outputs in
+  Validation). From it, in devalbo's words: whole suggested commands, line breaks for clarity,
+  the same state passed, the agent given twice said by dalbo, a drafted plan without the how-to
+  and dated, a lost plan on stdout and its refusal on stderr. Designs 16 to 21, built.
+- **Next:** cl-albo1 checks the second round's words; it's run again; then the closeout.

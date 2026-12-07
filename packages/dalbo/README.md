@@ -15,9 +15,9 @@ goes to two stores, SQLite and Evolu, signed by its author; a read comes from on
 
 ```text
 dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
-dalbo slice assign <slice> <agent> | --owner <agent> [--note "<text>"] <writes>
+dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
 dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
-dalbo slice start <slice> --plan-from <file> | --title "<title>" [--short <name>] [--onto <branch>] <writes>
+dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
 dalbo slices [--state <state>] [--owner <agent>] <reads>
 dalbo relay [--port 4398]
 dalbo help
@@ -34,13 +34,14 @@ From the repo's root: `pnpm dalbo <command>`.
   (`slice-002a`, `slice-002a1`).
 - **A slice starts once, from a plan** (`slice start`, slice-002a). The plan is a file written from
   [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in (`--plan-from`), or
-  drafted from the template by dalbo with `--title` (slice-002a1), one of the two: its `##` headings the
+  drafted from the template by dalbo with `--title` (slice-002a1; the template's how-to left out,
+  `<date>` filled with the day), one of the two: its `##` headings the
   template's, in order, each bare or ending in one note in brackets. dalbo fills its id and short
   name in (the short name from `--short`, the plan's own, or its title's first three words),
   hashes it, records `sliceStarted` (and `planned`, for a slice with no state), then writes it into
   the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already;
-  if the write itself fails, the start stays recorded, the plan's text is printed, as it's kept
-  nowhere else, and it's refused as `PLAN_WRITE_FAILED`, saying what to do)
+  if the write itself fails, the start stays recorded, the plan's text is printed on stdout, as
+  it's kept nowhere else, and the refusal, `PLAN_WRITE_FAILED`, on stderr, so `> plan.md` keeps it)
   and prints the three git commands that make the branch `slice-NNN-<short>` with the plan as its
   first commit, on `main`, or on the parent's recorded branch for a subslice (`--onto` when the
   parent was started by hand). The maintainer runs them. A plan whose branch line names a slice
@@ -55,7 +56,10 @@ From the repo's root: `pnpm dalbo <command>`.
   `landed-on-main` at the top). One rule says which start is a slice's first, for `slice start`'s
   check and `slices` both.
 - **`slice assign`** takes the agent after the slice, or as `--owner` as `slice set` does; one of
-  the two.
+  the two (`AGENT_INVALID` for both, or neither).
+- **`slice set` to the state a slice is in already passes:** "dalbo: slice-001a is
+  landed-on-parent already: nothing written", exit 0 (slice-002a1, Design 18). With `--owner` or
+  `--note` too, those are written.
 - **States move as the table allows** (`SLICE_MOVES` in `src/facts/sliceSchema.ts`, drawn in
   [the slice lifecycle](../../docs/dalbo/slice-lifecycle.md)). A move it doesn't hold is refused.
   Every move people make is in it (slice-002a1, Design 15): back to planned from building, a
@@ -72,7 +76,12 @@ From the repo's root: `pnpm dalbo <command>`.
   is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. Outside
   a repo, or with an `.nvmrc` that isn't a number, it runs.
 - **Exit codes:** 0 done, 2 unable. An error prints `dalbo: <CODE>: <what's wrong>`, then what to
-  do on the lines after it, indented (slice-002a1, Design 13). Its words are an Optique message:
+  do on a line of its own, indented two; what's wrong, wrapped, carries on indented four, so it
+  never reads as what to do (slice-002a1, Designs 13 and 17). `slices`' notes go under their
+  slice's line the same way. A command dalbo suggests is whole: `pnpm dalbo …`, and a write's
+  `--author` the suggesting command's (for `slices`, its own `--author`, or the slice's last
+  writer; Design 16). A refusal that comes with output (a plan that couldn't be written) prints
+  the output on stdout and itself on stderr (Design 21). Its words are an Optique message:
   on a terminal, what was found in bold, options in cyan and commands to run in green, the same
   styles as the rest (one table, `src/adapters/paint.ts`), wrapped to the terminal's width; plain
   and unwrapped elsewhere. `slice start`'s and `slices`' refusals and notes are messages so far;

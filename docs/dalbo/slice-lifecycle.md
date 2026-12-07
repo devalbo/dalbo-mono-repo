@@ -61,7 +61,8 @@ stateDiagram-v2
 
 A slice just added has no state yet, so it isn't drawn: its first `slice set --state` may set any
 state it can hold. The two landed states are final. Setting the state a slice is already in isn't
-a move, and is refused the same way.
+a move: it passes, writing nothing ("dalbo: slice-001a is landed-on-parent already: nothing
+written", exit 0; slice-002a1, Design 18; devalbo: "yes, pass it").
 
 **Every move is allowed at once, not added as each is met** (devalbo, 2026-12-07: "get all moves
 implemented at once rather than trickle them in"; slice-002a1, Design 15): back to `planned` from

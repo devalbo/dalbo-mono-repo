@@ -3,7 +3,8 @@
 Branch `slice-NNN-<short>`. Built by <clanker>, signing as `<short form>`. Decided by devalbo.
 
 How to use this template: copy it, fill in the title, and write each section from the interview;
-or give only the title, `dalbo slice start <slice> --title "<title>"`, and dalbo drafts it from here.
+or give only the title, `dalbo slice start <slice> --title "<title>"`, and dalbo drafts it from here
+(leaving this note out, and the date filled in).
 Leave `slice-NNN` and `<short>` as they are (or fill in both: a branch line naming a slice but
 still saying `<short>` is refused): `dalbo slice start <slice> --plan-from <file>` fills
 them in with the slice's id and short name, and writes the plan to
