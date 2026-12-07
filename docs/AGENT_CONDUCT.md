@@ -234,6 +234,10 @@ dalbo's store**, so the maintainer can see — and correct — the picture the a
   Never rewrite a plan to match what happened.
 - **A plan keeps** its story (dated entries, resume from the last), a verification record (each
   step's commit, what was run, what came back), a docs review step, and a closeout.
+- **Docs move with each step** (the maintainer, 2026-12-06: "we should be updating docs with these types of notes and making sure diagrams/flows are inline with them or being updated with them"). A step that changes what
+  dalbo does or says brings the docs and diagrams to it in the same commit (the slice lifecycle's
+  diagrams and tables, the package README, AGENTS.md, this doc, the plan template), and says so in
+  its verification row. The last step's docs review checks them; it doesn't write them.
 - **Land optimistically, with discipline and honesty.** A slice that lands may not have settled
   the change it was for; its closeout says plainly what's left, and what's left becomes its
   subslices, never a reopening (the maintainer, 2026-12-06: "a slice is never really closed, if it means the desire for a change wasn't ever fully resolved... how a new unit of work is assigned is subjective, but it's OK to merge something optimistically if you're being disciplined and honest").
@@ -243,4 +247,4 @@ dalbo's store**, so the maintainer can see — and correct — the picture the a
 
 _Settled via interview 2026-06-06; belief-state practice and dev-server boundary added 2026-06-10;
 brought into dalbo-mono-repo 2026-12-05; commits on the slice branch, and slices and plans (§13),
-2026-12-05._
+2026-12-05; docs moving with each step (§13), 2026-12-06._

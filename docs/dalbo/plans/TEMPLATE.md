@@ -45,7 +45,9 @@ tests: what's agreed, numbered so steps and amendments can name it.
 ## Implementation steps
 
 Numbered, in order, each committed on the branch once `pnpm check` passes, with a row in the
-verification record. The last are the docs review, then validation and the closeout.
+verification record. Each step brings the docs and diagrams to what it built, in the same commit
+(devalbo, 2026-12-06: "we should be updating docs with these types of notes and making sure diagrams/flows are inline with them or being updated with them"). The last are the docs review, which checks them, then validation
+and the closeout.
 
 ## Validation
 

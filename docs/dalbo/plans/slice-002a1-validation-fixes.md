@@ -215,4 +215,6 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
   and what to do.
 - **2026-12-06:** devalbo asked for docs and diagrams to move with each step; steps 1 and 2's
   brought up (What went differently).
+- **2026-12-06:** cl-albo1: "Docs at af25f27 look right". devalbo's rule put in the template's
+  "Implementation steps" note and in the conduct doc (§13), with devalbo's words.
 - **Next:** step 3, Design 3, color, with its docs.
