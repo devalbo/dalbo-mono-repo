@@ -285,6 +285,30 @@ real git is exercised by validation, which devalbo runs. Coverage stays 100%.
    doc where they say how a slice begins; the backlog (dalbo taking over the git writes).
 6. Docs review, then validation and the closeout.
 
+**Amended, 2026-12-06: the validation's feedback fixed in slice-002a, before its closeout**
+(devalbo, 2026-12-06, running 002a's validation: "as i'm working through this verification plan,
+take all this feedback and add it to a followup/feedback/cleanup slice"; then "i meant do it as
+followup subslice for the current one... we should fix as we go"; then "(not create new one)").
+No new slice: what devalbo's run turns up is fixed on 002a's branch as steps after 6, each
+committed and recorded as the others are, and the commands run again where a fix changes them.
+Then the closeout, then the review. Gathered so far, added to as the run goes:
+
+- **Time each store, not the whole command** (devalbo, at validation step 4, `time pnpm dalbo
+  slices`, 1.221s: "it's probably more important to measure performance of each DB
+  instance/implementation rather than total time"). `time` counts pnpm, Node's start and module
+  loading with the work. dalbo times its own parts when asked (a flag or an environment
+  variable): each store's write and list, SQLite and Evolu apart, and the git reads; the Timings
+  come from it.
+- **A copyable block per validation step** (devalbo, during the run: "can you break the different
+  steps … into multiple code sections so i can copy/paste button each of them?"). In 002a's plan,
+  and in the template's Validation, so every slice's commands come that way.
+- **The run on the wrong Node** (raised by cl-albo1: devalbo's shell was on Node 24.12.0, pnpm
+  warned and went on, as in slice-001's validation). The commands begin with `nvm use 26`, or
+  dalbo refuses to run on a Node older than `.nvmrc`'s. For devalbo to settle.
+- **A plan drafted by hand** (raised by cl-albo1: the validation drafts one with `sed` over the
+  template; devalbo asked what the `sed` does). `slice start` drafting from the template itself
+  (`--title`) would take the step over. For devalbo to settle.
+
 ## Validation
 
 ### 1. Automated
@@ -410,6 +434,10 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-06:** Asked whether relay messages carry a timestamp, devalbo: "just do Dec 6 (don't
   need year) and include seconds". Headers are `cl-albo1 → cl-vk7 @ Dec 6 13:12:42:`, the time
   from `date`, never guessed.
+- **2026-12-06:** devalbo, running 002a's validation, asked for its feedback to be fixed as it
+  goes, in 002a ("we should fix as we go"; "(not create new one)"). Amended: steps after 6
+  (Implementation steps). Relay messages are to be recorded by dalbo, and the backlog is
+  unordered (`docs/requirements.md`).
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
