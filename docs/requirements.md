@@ -71,7 +71,9 @@ goes.
    on the archive's code; this brings the verdict into `packages/dalbo`.
 8. **`dalbo status` names its store:** the store opened (`dalbo-db.sqlite`, or Evolu's database
    and author) and the repo id, on its first line and in `--json`. devalbo: "yes", on "how do
-   different clankers know to use it?".
+   different clankers know to use it?". With it, **what's waiting and what's stuck**: the record and
+   git read side by side, and where they disagree said, so reconciling is a visible job (from
+   bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`); devalbo, 2026-12-07, asked which of its practices to take up: "all").
 9. **The dalbo-work skill:** how clankers work with dalbo day to day. devalbo: "all of these should
    be part of the dalbo skill". It holds: work is tracked in dalbo, and what it can't track is
    built first; the maintainer adds slices and runs dalbo's writes, the clanker changes content and
@@ -141,6 +143,9 @@ goes.
     - **Honest gaps:** a check that couldn't run (no network, a tool missing) says so, `UNABLE`,
       never a quiet pass ("a missing tool hid behind a "pass" for two days", in the rationale's
       own history). The verdict (item 7) carries it.
+    - **Docs against code:** the lists a doc keeps by hand (closed sets, codes, commands, the
+      contracts' entries) checked against the code, findings to the doc's owner, never a failed
+      day (from bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`); devalbo, 2026-12-07, asked which of its practices to take up: "all").
 
 ## Found while drawing subslices
 
@@ -208,21 +213,21 @@ already in (slice-001).
 
 Slices the archive's store held, not yet in the new one. The plans named are the archive's.
 
-| Item                                                                                 | Plan, in `archive/dalbo/docs/design/` | Part of                          |
-| ------------------------------------------------------------------------------------ | ------------------------------------- | -------------------------------- |
-| suggestions and questions as facts: proposed, approved or rejected by the maintainer |                                       |                                  |
-| reviews asked, findings and their resolution (016 phase 2, 020 step 1)               | `016-bfg-workflow.md`                 |                                  |
-| the candidate's gates and record (020 step 2)                                        | `020-slice-management.md`             |                                  |
-| named candidates and retry (020 step 3)                                              |                                       |                                  |
-| the load lock, then focus (020 step 4)                                               |                                       |                                  |
-| the status file and the live page (020 step 5)                                       |                                       |                                  |
-| test failures on record, flakes classified (017)                                     | `017-test-failures-and-flakes.md`     |                                  |
-| installable from GitHub at a pinned ref, built at install; npm later (019)           | `019-own-repo-npm-codemods.md`        |                                  |
-| bfg's 15 general codemods as packages/codemods (019)                                 |                                       |                                  |
-| the closed-sets schema walk, as a dalbo check                                        |                                       | branded types, strongly enforced |
-| the closed-sets lint rules (needs @oxlint/plugins)                                   |                                       | branded types, strongly enforced |
-| a set written out in full twice, refused (needs oxc-parser)                          |                                       | branded types, strongly enforced |
-| every write says what it recorded, from the stored fact; --json on writes            |                                       |                                  |
+| Item                                                                                                                                                                                                   | Plan, in `archive/dalbo/docs/design/` | Part of                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | -------------------------------- |
+| suggestions and questions as facts: proposed, approved or rejected by the maintainer                                                                                                                   |                                       |                                  |
+| reviews asked, findings and their resolution (016 phase 2, 020 step 1)                                                                                                                                 | `016-bfg-workflow.md`                 |                                  |
+| the candidate's gates and record (020 step 2); one merge train: every ready branch rides the next candidate, a minor failure fixed on it (bfg's splitting and landing doc; devalbo, 2026-12-07: "all") | `020-slice-management.md`             |                                  |
+| named candidates and retry (020 step 3)                                                                                                                                                                |                                       |                                  |
+| the load lock, then focus (020 step 4)                                                                                                                                                                 |                                       |                                  |
+| the status file and the live page (020 step 5)                                                                                                                                                         |                                       |                                  |
+| test failures on record, flakes classified (017)                                                                                                                                                       | `017-test-failures-and-flakes.md`     |                                  |
+| installable from GitHub at a pinned ref, built at install; npm later (019)                                                                                                                             | `019-own-repo-npm-codemods.md`        |                                  |
+| bfg's 15 general codemods as packages/codemods (019)                                                                                                                                                   |                                       |                                  |
+| the closed-sets schema walk, as a dalbo check                                                                                                                                                          |                                       | branded types, strongly enforced |
+| the closed-sets lint rules (needs @oxlint/plugins)                                                                                                                                                     |                                       | branded types, strongly enforced |
+| a set written out in full twice, refused (needs oxc-parser)                                                                                                                                            |                                       | branded types, strongly enforced |
+| every write says what it recorded, from the stored fact; --json on writes                                                                                                                              |                                       |                                  |
 
 Notes devalbo gave them in the archive's store:
 
