@@ -93,7 +93,7 @@ const print: Context["print"] = (words) => {
 export const nodeContext = (vars: Readonly<Record<string, string | undefined>>): Context => ({
   processes: nodeProcesses,
   files: nodeFiles,
-  code: gitCodeByHand(nodeProcesses, nodeFiles, print),
+  code: gitCodeByHand(nodeProcesses, print),
   facts: factsOver(process),
   now: () => Date.now(),
   env: environmentFrom(vars),

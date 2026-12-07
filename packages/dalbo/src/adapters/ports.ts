@@ -57,7 +57,7 @@ export interface Processes {
 export interface Files {
   readonly readText: (path: FilePath) => Promise<FileText>;
   readonly exists: (path: FilePath) => Promise<boolean>;
-  /** Writes `text` to `path`, making its folders; outside the repo only (dalbo's own folders). */
+  /** Writes `text` to `path`, making its folders. */
   readonly writeText: (path: FilePath, text: FileText) => Promise<void>;
 }
 
@@ -90,14 +90,8 @@ export interface SliceStartAsked {
   readonly branch: BranchName;
   /** The commit the branch starts on. */
   readonly onto: Commit;
-  /** The plan's path on the branch, and its text, its id and short name filled in. */
+  /** The plan's path in the repo: written into the working copy already, to be committed. */
   readonly planPath: PlanPath;
-  readonly planText: FileText;
-  /**
-   * A folder of dalbo's own, outside the repo, where an implementer that needs the plan as a file
-   * keeps it (the by-hand one does, for its `cp`).
-   */
-  readonly staging: FilePath;
 }
 
 /**

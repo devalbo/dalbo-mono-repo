@@ -1,64 +1,24 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { BranchStart } from "../../../src/adapters/ports.ts";
 import { fileTextSchema } from "../../../src/adapters/ports.ts";
 import { shortNameSchema } from "../../../src/commands/planFile.ts";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
-import { type StartAsked, startSlice } from "../../../src/commands/sliceStart.ts";
-import { branchNameSchema, type Commit, commitSchema } from "../../../src/facts/sliceSchema.ts";
-import { gitBlobOf, path, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { factId } from "../../../src/facts/store.ts";
-import { asked, DEVALBO, id, IN_REPO, set, WRITE, workspace } from "../../helpers/sliceCommands.ts";
-import { sliceStartedFact } from "../../helpers/sliceFacts.ts";
+import { startSlice } from "../../../src/commands/sliceStart.ts";
+import { gitBlobOf, path } from "../../helpers/fakeContext.ts";
+import { asked, id, IN_REPO, set, WRITE } from "../../helpers/sliceCommands.ts";
+import {
+  MAIN_HEAD,
+  PLAN,
+  refused,
+  start,
+  starting,
+  TEMPLATE,
+} from "../../helpers/sliceStarting.ts";
 
-/**
- * `slice start` on the fake: the real plan template, a plan written from it, and a `Code` whose
- * branches are given. What git is asked to do is recorded (`startsAsked`), never done.
- */
-
-const TEMPLATE = readFileSync(
-  join(import.meta.dirname, "../../../../../docs/dalbo/plans/TEMPLATE.md"),
-  "utf8",
-);
-const PLAN = TEMPLATE.replace("<title>", "Plan the start of things");
-const MAIN_HEAD: Commit = commitSchema.parse("a".repeat(40));
-const STAGING = "/home/me/.local/share/dalbo/0123456789ab/starting";
-
-interface Setup {
-  readonly plan?: string;
-  readonly branches?: Readonly<Record<string, Commit>>;
-  readonly starts?: Readonly<Record<string, BranchStart>>;
-}
-
-/** A workspace with the template, a plan at /repo/plans/new.md, and `main`. */
-const starting = ({ plan = PLAN, branches = { main: MAIN_HEAD }, starts = {} }: Setup = {}) =>
-  workspace({
-    files: {
-      ...workspaceFiles(),
-      "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE,
-      "/repo/plans/new.md": plan,
-    },
-    code: { branches, starts },
-  });
-
-const start = (fields: Partial<StartAsked> = {}): StartAsked => ({
-  slice: id("slice-001"),
-  planFrom: path("/repo/plans/new.md"),
-  short: null,
-  onto: null,
-  ...fields,
-});
-
-/** The refusal's code and message, for a start dalbo refuses. */
-const refused = async (fake: ReturnType<typeof starting>, fields: Partial<StartAsked> = {}) => {
-  const result = await startSlice(fake.ctx, IN_REPO, WRITE, start(fields));
-  return result.success ? null : result.error;
-};
+/** `slice start` on the fake, at the top: a slice, its plan, its branch (`sliceStarting.ts`). */
 
 describe("slice start", () => {
-  it("records the start and planned, and asks Code for the branch with the plan filled in", async () => {
+  it("records the start and planned, writes the plan filled in, and asks Code for the branch", async () => {
     const fake = starting();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
@@ -95,16 +55,33 @@ describe("slice start", () => {
       "main",
       plan,
     ]);
+    expect(fake.files.get(`/repo/${plan}`)).toBe(filled);
     expect(fake.startsAsked).toEqual([
-      {
-        slice: "slice-001",
-        branch,
-        onto: MAIN_HEAD,
-        planPath: plan,
-        planText: filled,
-        staging: STAGING,
-      },
+      { slice: "slice-001", branch, onto: MAIN_HEAD, planPath: plan },
     ]);
+  });
+});
+
+describe("slice start: the plan in the working copy", () => {
+  it("refuses a plan already at its path, writing nothing", async () => {
+    const there = "/repo/docs/dalbo/plans/slice-001-plan-the-start.md";
+    const fake = starting({ more: { [there]: "someone's own\n" } });
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    expect(await refused(fake)).toEqual({
+      code: "PLAN_EXISTS",
+      message:
+        "docs/dalbo/plans/slice-001-plan-the-start.md is in the working copy already: slice start writes the plan there",
+    });
+    expect(fake.files.get(there)).toBe("someone's own\n");
+    expect(fake.startsAsked).toEqual([]);
+  });
+
+  it("writes no plan and asks for no branch when a store refuses the facts", async () => {
+    const fake = starting({ failAfter: 1 });
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    expect(await refused(fake)).toMatchObject({ code: "STORE_WRITE_FAILED" });
+    expect(fake.files.has("/repo/docs/dalbo/plans/slice-001-plan-the-start.md")).toBe(false);
+    expect(fake.startsAsked).toEqual([]);
   });
 });
 
@@ -221,78 +198,6 @@ describe("slice start: branches", () => {
     expect(await refused(noMain)).toEqual({
       code: "BRANCH_NOT_FOUND",
       message: "no branch main to start on",
-    });
-  });
-});
-
-describe("slice start: a subslice", () => {
-  it("starts a subslice on its parent's recorded branch, --onto agreeing or not given", async () => {
-    const fake = starting({
-      branches: { main: MAIN_HEAD, "slice-001-plan-the-start": commitSchema.parse("b".repeat(40)) },
-    });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    const parentStart = sliceStartedFact({ branch: "slice-001-plan-the-start" });
-    fake.rows.sqlite.set(factId(parentStart), { fact: parentStart, author: DEVALBO });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
-    expect(
-      await refused(fake, { slice: id("slice-001a"), onto: branchNameSchema.parse("main") }),
-    ).toEqual({
-      code: "ONTO_INVALID",
-      message: "slice-001a starts on slice-001-plan-the-start, not main",
-    });
-    const result = await startSlice(
-      fake.ctx,
-      IN_REPO,
-      WRITE,
-      start({ slice: id("slice-001a"), onto: branchNameSchema.parse("slice-001-plan-the-start") }),
-    );
-    expect(result.success && [result.data.branch, result.data.onto]).toEqual([
-      "slice-001a-plan-the-start",
-      "slice-001-plan-the-start",
-    ]);
-    expect(fake.startsAsked.at(-1)?.onto).toBe("b".repeat(40));
-  });
-});
-
-describe("slice start: a parent with two starts recorded", () => {
-  it("starts its subslice on the first, the start that holds", async () => {
-    const fake = starting({
-      branches: { main: MAIN_HEAD, "slice-001-first": commitSchema.parse("d".repeat(40)) },
-    });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    const later = sliceStartedFact({ branch: "slice-001-later", at: "2026-12-06T09:00:00.000Z" });
-    const first = sliceStartedFact({ branch: "slice-001-first" });
-    for (const fact of [later, first]) {
-      fake.rows.sqlite.set(factId(fact), { fact, author: DEVALBO });
-    }
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
-    const result = await startSlice(fake.ctx, IN_REPO, WRITE, start({ slice: id("slice-001a") }));
-    expect(result.success && result.data.onto).toBe("slice-001-first");
-  });
-});
-
-describe("slice start: a subslice whose parent was started by hand", () => {
-  it("takes --onto for a parent with no start recorded, refusing without it", async () => {
-    const fake = starting({
-      branches: { main: MAIN_HEAD, "slice-001-by-hand": commitSchema.parse("c".repeat(40)) },
-    });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
-    expect(await refused(fake, { slice: id("slice-001a") })).toEqual({
-      code: "ONTO_INVALID",
-      message: "slice-001 has no start recorded: give --onto <its branch>",
-    });
-    const onto = branchNameSchema.parse("slice-001-by-hand");
-    const result = await startSlice(
-      fake.ctx,
-      IN_REPO,
-      WRITE,
-      start({ slice: id("slice-001a"), onto }),
-    );
-    expect(result.success && result.data.onto).toBe("slice-001-by-hand");
-    expect(await refused(fake, { onto: branchNameSchema.parse("develop") })).toEqual({
-      code: "ONTO_INVALID",
-      message: "slice-001 starts on main, not develop",
     });
   });
 });

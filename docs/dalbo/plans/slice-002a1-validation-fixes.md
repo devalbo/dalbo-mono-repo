@@ -141,12 +141,25 @@ From dalbo's own timings (Design 1): each store's write and list, and `slice sta
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                                       | Verified by                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Came back                                     |
+| ---- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 1    | this commit (its hash filled in with step 2) | `sliceStart.test.ts`: the plan, filled in, written at `docs/dalbo/plans/<branch>.md` in the working copy; `Code` asked with the slice, branch, commit and path only; refused with `PLAN_EXISTS` when a file is at that path, the file left as it was and nothing asked of `Code`; a store refusing the facts leaves no plan written and nothing asked. `git.test.ts`: the three commands (`git switch -c`, `git add`, `git commit`), a path with `'` and a space quoted, no git run. `sliceStartAgain.test.ts`: the commands again from what's recorded, no staging; "the plan isn't at … in the working copy" said first when it's gone. The package README and the lifecycle's by-hand row brought to it. `sliceStart.test.ts` split (over 300 lines): its setup into `tests/helpers/sliceStarting.ts`, the subslice cases into `sliceStartSubslice.test.ts`. `pnpm check` on Node 26.14.0 | 200 tests, coverage 100%; `pnpm check` passed |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes.
+
+- **Step 1: the plan is written after the facts, not before.** I proposed writing the plan first
+  and removing it if a store refused the facts, which needed `Files.remove`; devalbo asked
+  (2026-12-06): "shouldn't the file/plan being written depend on the facts being written?" So
+  the facts are written first, then the plan, then git's commands printed: a refused write leaves
+  nothing behind, and `Files` gains nothing. Should the plan's own write fail after the facts,
+  the start is recorded with no plan in the working copy; `slices` says so ("the plan isn't at …
+  in the working copy") with the commands, where it used to throw reading the missing copy. That
+  is R9's fix as built.
+- **Step 1: the lifecycle's by-hand row brought up now.** Step 8 is the docs review; the row for
+  the plan's first commit said the plan was "kept in dalbo's store folder, copied", which this
+  step made untrue, so it's corrected here with the README.
 
 ## Closeout
 
@@ -168,5 +181,10 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
   devalbo's answers made Designs 8 to 12.
 - **2026-12-06:** Branches from 002a's step recording its validation and review, not from a
   closeout: 002a closes out after this part lands (slice-002's plan, amended a third time).
-- **Next:** that step; the branch made from it;
-  step 1.
+- **2026-12-06:** The branch made by devalbo from 002a's step 7 (`819b958`); slice-002's branch
+  merged in at `0eb1d6d` (`d4b01a2`), Design 14. That merge is from slice-002's branch, not this
+  part's parent (002a's), as cl-albo1 asked: 002a1's plan is kept there.
+- **2026-12-06:** Step 1, Design 5: the plan written into the working copy after the facts
+  (devalbo's question, in the differences), the staging copy and the `cp` gone, three commands
+  printed, `PLAN_EXISTS` for a file already there, and `slices` saying when the plan isn't there.
+- **Next:** step 2, Design 4, `slices`' notes.

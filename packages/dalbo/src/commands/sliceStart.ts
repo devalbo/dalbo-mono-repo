@@ -24,16 +24,16 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signing, type SomeFacts, type SomeSigned, signAndWriteWith } from "./signing.ts";
 import { addedIds, factsInEither } from "./sliceAdd.ts";
 import { parentOf } from "./sliceIds.ts";
-import { stagingOf } from "./sliceStartAgain.ts";
 import { type SliceFacts, stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 
 /**
  * `dalbo slice start` (slice-002's plan, Design §1 and §3): run once, by the maintainer. It checks
- * everything before it writes; fills the plan's id and short name in and hashes it; records
- * `sliceStarted` (and `planned`, for a slice with no state yet); and asks `Code` for the branch
- * and its one commit, which for now prints the maintainer's git commands. What git then holds is
- * inferred when it's asked for (`slices`), never recorded.
+ * everything before it writes; fills the plan's id and short name in and hashes it; writes it into
+ * the working copy at its path (slice-002a1's plan, Design 5); records `sliceStarted` (and
+ * `planned`, for a slice with no state yet); and asks `Code` for the branch and its one commit,
+ * which for now prints the maintainer's git commands. What git then holds is inferred when it's
+ * asked for (`slices`), never recorded.
  */
 
 /** Where plans are kept in the repo, and the template they're written from. */
@@ -188,6 +188,13 @@ const prepare = async (
   if ((await ctx.code.whereWorkStarts(root, branch)) !== null) {
     return failed("BRANCH_EXISTS", shownWords(`branch ${branch} is there already`));
   }
+  const planPath = planPathSchema.parse(`${PLANS}/${branch}.md`);
+  if (await ctx.files.exists(filePathSchema.parse(join(root, planPath)))) {
+    return failed(
+      "PLAN_EXISTS",
+      shownWords(`${planPath} is in the working copy already: slice start writes the plan there`),
+    );
+  }
   const ontoCommit = await ctx.code.whereWorkStarts(root, onto.data);
   if (ontoCommit === null) {
     return failed("BRANCH_NOT_FOUND", shownWords(`no branch ${onto.data} to start on`));
@@ -196,7 +203,7 @@ const prepare = async (
     branch,
     onto: onto.data,
     ontoCommit,
-    plan: planPathSchema.parse(`${PLANS}/${branch}.md`),
+    plan: planPath,
     text: fillPlan(plan.data.text, asked.slice, branch),
   });
 };
@@ -233,7 +240,13 @@ const factsFor = async (
   return stateOf(facts, asked.slice) === null ? [started, planned] : [started];
 };
 
-/** `dalbo slice start <slice> --plan-from <file>`: checked, recorded, and git's commands printed. */
+/**
+ * `dalbo slice start <slice> --plan-from <file>`: checked, recorded, then the plan written into
+ * the working copy and git's commands printed. The plan follows the facts (devalbo, 2026-12-06:
+ * "shouldn't the file/plan being written depend on the facts being written?"), so a store refusing
+ * them leaves nothing behind. Should the plan's write fail after them, `slices` says the plan isn't
+ * in the working copy (R9, cl-albo1's review of 002a).
+ */
 export const startSlice = async (
   ctx: Context,
   from: FilePath,
@@ -243,24 +256,27 @@ export const startSlice = async (
   const written = await signAndWriteWith(ctx, from, args, async (signing) => {
     const facts = await factsInEither(signing.stores, signing.repo);
     const prepared = await prepare(ctx, signing.root, from, facts, asked);
-    return prepared.success
-      ? succeeded({
-          facts: await factsFor(ctx, signing, facts, from, asked, prepared.data),
-          extra: { prepared: prepared.data, root: signing.root },
-        })
-      : prepared;
+    if (!prepared.success) {
+      return prepared;
+    }
+    return succeeded({
+      facts: await factsFor(ctx, signing, facts, from, asked, prepared.data),
+      extra: { prepared: prepared.data, root: signing.root },
+    });
   });
   if (!written.success) {
     return written;
   }
   const { prepared, root } = written.data.extra;
+  await ctx.files.writeText(
+    filePathSchema.parse(join(root, prepared.plan)),
+    fileTextSchema.parse(prepared.text),
+  );
   await ctx.code.startSlice(root, {
     slice: asked.slice,
     branch: prepared.branch,
     onto: prepared.ontoCommit,
     planPath: prepared.plan,
-    planText: fileTextSchema.parse(prepared.text),
-    staging: await stagingOf(ctx, root),
   });
   return succeeded({
     signed: written.data.signed,

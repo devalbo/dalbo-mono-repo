@@ -36,11 +36,13 @@ From the repo's root: `pnpm dalbo <command>`.
   [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in: its `##` headings the
   template's, in order, each bare or ending in one note in brackets. dalbo fills its id and short
   name in (the short name from `--short`, the plan's own, or its title's first three words),
-  hashes it, records `sliceStarted` (and `planned`, for a slice with no state), and prints the git
-  commands that make the branch `slice-NNN-<short>` with the plan as its first commit, on `main`,
-  or on the parent's recorded branch for a subslice (`--onto` when the parent was started by
-  hand). The maintainer runs them. `slices` says when a started slice's branch isn't made or holds
-  another plan, and prints the commands again.
+  hashes it, records `sliceStarted` (and `planned`, for a slice with no state), then writes it into
+  the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already)
+  and prints the three git commands that make the branch `slice-NNN-<short>` with the plan as its
+  first commit, on `main`, or on the parent's recorded branch for a subslice (`--onto` when the
+  parent was started by hand). The maintainer runs them. `slices` says when a started slice's
+  branch isn't made or holds another plan, and prints the commands again, saying first when the
+  plan isn't in the working copy.
 - **States move as the table allows** (`SLICE_MOVES` in `src/facts/sliceSchema.ts`, drawn in
   [the slice lifecycle](../../docs/dalbo/slice-lifecycle.md)). A move it doesn't hold is refused.
 - **The stores** are per machine, outside the repo, shared by every worktree:

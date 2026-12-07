@@ -15,7 +15,7 @@ import {
   planPathSchema,
   sliceIdSchema,
 } from "../../../src/facts/sliceSchema.ts";
-import { fakeContext, path } from "../../helpers/fakeContext.ts";
+import { path } from "../../helpers/fakeContext.ts";
 
 /**
  * `Code` in git, on processes that answer each git command from a script: no real git runs
@@ -44,11 +44,10 @@ const scripted = (script: Script) => {
         : Promise.resolve(answer);
     },
   };
-  const fake = fakeContext();
-  const code = gitCodeByHand(processes, fake.ctx.files, (words) => {
+  const code = gitCodeByHand(processes, (words) => {
     printed.push(words);
   });
-  return { code, seen, printed, files: fake.files };
+  return { code, seen, printed };
 };
 
 const HERE = path("/r");
@@ -167,23 +166,19 @@ describe("Code in git: what a slice's branch began with", () => {
 });
 
 describe("Code in git: starting a slice, by hand", () => {
-  it("keeps the plan in staging, and prints the maintainer's commands to make the branch", async () => {
-    const { code, printed, files, seen } = scripted({});
+  it("prints the maintainer's three commands to make the branch, the plan written already", async () => {
+    const { code, printed, seen } = scripted({});
     await code.startSlice(HERE, {
       slice: sliceIdSchema.parse("slice-003"),
       branch: SLICE,
       onto: commitSchema.parse(HEAD),
-      planPath: planPathSchema.parse("docs/dalbo/plans/slice-003-some-short-name.md"),
-      planText: fileTextSchema.parse("# slice-003: a plan\n"),
-      staging: path("/home/me's/dalbo/starting"),
+      planPath: planPathSchema.parse("docs/dalbo/plans/it's a plan.md"),
     });
-    expect(files.get(`/home/me's/dalbo/starting/${SLICE}.md`)).toBe("# slice-003: a plan\n");
     expect(printed).toEqual([
       [
         "For the maintainer, git (from Code's by-hand implementer):",
         `  git switch -c ${SLICE} ${HEAD}`,
-        `  cp '/home/me'\\''s/dalbo/starting/${SLICE}.md' docs/dalbo/plans/slice-003-some-short-name.md`,
-        "  git add docs/dalbo/plans/slice-003-some-short-name.md",
+        "  git add 'docs/dalbo/plans/it'\\''s a plan.md'",
         "  git commit -m 'slice-003 its plan'",
       ].join("\n"),
     ]);

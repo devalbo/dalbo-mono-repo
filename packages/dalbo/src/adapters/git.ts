@@ -1,4 +1,3 @@
-import { join } from "node:path";
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import {
@@ -13,7 +12,6 @@ import {
   type BranchStart,
   type Code,
   type FilePath,
-  type Files,
   filePathSchema,
   type ProcessOutput,
   type Processes,
@@ -77,13 +75,12 @@ const addedFrom = (raw: ToolOutput): readonly AddedFile[] => {
   return matches.map((match) => addedMatchSchema.parse(match.groups));
 };
 
-/** The maintainer's commands that make a slice's branch and its one commit. */
-const commandsFor = (asked: SliceStartAsked, copy: FilePath): ShownWords =>
+/** The maintainer's commands that make a slice's branch and its one commit, the plan written already. */
+const commandsFor = (asked: SliceStartAsked): ShownWords =>
   shownWords(
     [
       "For the maintainer, git (from Code's by-hand implementer):",
       `  git switch -c ${quoted(toolArgSchema.parse(asked.branch))} ${asked.onto}`,
-      `  cp ${quoted(toolArgSchema.parse(copy))} ${quoted(toolArgSchema.parse(asked.planPath))}`,
       `  git add ${quoted(toolArgSchema.parse(asked.planPath))}`,
       `  git commit -m ${quoted(toolArgSchema.parse(`${asked.slice} its plan`))}`,
     ].join("\n"),
@@ -195,13 +192,9 @@ const rootCommitIn = async ({ git }: Runner, cwd: FilePath): Promise<Commit> => 
 
 /**
  * `Code` in git, through the git CLI, on whatever runs processes; its write printed for the
- * maintainer through `print`, the plan kept for them in the folder they're asked to copy it from.
+ * maintainer through `print`.
  */
-export const gitCodeByHand = (
-  processes: Processes,
-  files: Files,
-  print: (words: ShownWords) => void,
-): Code => {
+export const gitCodeByHand = (processes: Processes, print: (words: ShownWords) => void): Code => {
   const runner = runnerOver(processes);
   return {
     repoIdentity: (cwd) => rootCommitIn(runner, cwd),
@@ -216,10 +209,9 @@ export const gitCodeByHand = (
       ]);
       return blobSchema.parse(outputOf(args, result));
     },
-    startSlice: async (_cwd, asked) => {
-      const copy = filePathSchema.parse(join(asked.staging, `${asked.branch}.md`));
-      await files.writeText(copy, asked.planText);
-      print(commandsFor(asked, copy));
+    startSlice: (_cwd, asked) => {
+      print(commandsFor(asked));
+      return Promise.resolve();
     },
     hasUncommitted: async (cwd) => (await runner.git(cwd, "status", "--porcelain")) !== "",
   };

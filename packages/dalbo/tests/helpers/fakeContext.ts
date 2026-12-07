@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { join } from "node:path";
 import type { ShownWords } from "dalbo-brands";
 import {
   type BranchStart,
@@ -96,13 +95,9 @@ const filesOver = (files: Map<string, string>): Files => ({
 
 /**
  * `Code` answering from fixed state: the repo at /repo, its branches and how they began. A start
- * is recorded, and its plan kept in staging, as the by-hand implementer keeps it; no git is made.
+ * is recorded; no git is made.
  */
-const codeOver = (
-  state: FakeCode,
-  startsAsked: SliceStartAsked[],
-  files: Map<string, string>,
-): Code => {
+const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code => {
   const branches = new Map(Object.entries(state.branches ?? {}));
   const starts = new Map(Object.entries(state.starts ?? {}));
   return {
@@ -122,7 +117,6 @@ const codeOver = (
     hashOf: (_cwd, text) => Promise.resolve(gitBlobOf(text)),
     startSlice: (_cwd, asked) => {
       startsAsked.push(asked);
-      files.set(join(asked.staging, `${asked.branch}.md`), asked.planText);
       return Promise.resolve();
     },
     hasUncommitted: () => Promise.resolve(state.uncommitted ?? false),
@@ -178,7 +172,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
       run: (): Promise<ProcessOutput> => Promise.reject(new Error("the fake runs no processes")),
     },
     files: filesOver(files),
-    code: codeOver(options.code ?? {}, startsAsked, files),
+    code: codeOver(options.code ?? {}, startsAsked),
     facts: factsOver(options, rows, opened),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: {

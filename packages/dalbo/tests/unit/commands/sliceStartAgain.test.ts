@@ -12,7 +12,6 @@ import {
 import { fakeContext } from "../../helpers/fakeContext.ts";
 import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
 
-const STAGING = "/home/me/.local/share/dalbo/0123456789ab/starting";
 const MAIN_HEAD = commitSchema.parse("a".repeat(40));
 const BRANCH = branchNameSchema.parse("slice-003-start-it");
 const PLAN = planPathSchema.parse("docs/dalbo/plans/slice-003-start-it.md");
@@ -39,17 +38,18 @@ const view = (branch: BranchSeen | null, started = true): SliceView => ({
   at: atSchema.parse("2026-12-06T12:00:00.000Z"),
 });
 
-const kept = (branches?: Readonly<Record<string, typeof MAIN_HEAD>>) =>
+/** A workspace with the plan in the working copy (or not), and `main` unless `branches` say. */
+const kept = (branches?: Readonly<Record<string, typeof MAIN_HEAD>>, planThere = true) =>
   workspace({
     files: {
       "/repo/pnpm-workspace.yaml": "packages:\n  - packages/*\n",
-      [`${STAGING}/${BRANCH}.md`]: "# slice-003: start it\n",
+      ...(planThere ? { [`/repo/${PLAN}`]: "# slice-003: start it\n" } : {}),
     },
     code: { branches: branches ?? { main: MAIN_HEAD } },
   });
 
 describe("the git commands again", () => {
-  it("are asked of Code for a branch not made or with no commit, with the plan kept then", async () => {
+  it("are asked of Code for a branch not made or with no commit, from what's recorded", async () => {
     const fake = kept();
     await printStartsAgain(fake.ctx, IN_REPO, [
       view({ kind: "not-made" }),
@@ -59,15 +59,18 @@ describe("the git commands again", () => {
       view(null),
       view({ kind: "not-made" }, false),
     ]);
-    const again = {
-      slice: "slice-003",
-      branch: BRANCH,
-      onto: MAIN_HEAD,
-      planPath: PLAN,
-      planText: "# slice-003: start it\n",
-      staging: STAGING,
-    };
+    const again = { slice: "slice-003", branch: BRANCH, onto: MAIN_HEAD, planPath: PLAN };
     expect(fake.startsAsked).toEqual([again, again]);
+    expect(fake.printed).toEqual([]);
+  });
+
+  it("say first when the plan isn't in the working copy", async () => {
+    const fake = kept(undefined, false);
+    await printStartsAgain(fake.ctx, IN_REPO, [view({ kind: "not-made" })]);
+    expect(fake.printed).toEqual([
+      `dalbo: slice-003's plan isn't at ${PLAN} in the working copy: git add needs it there`,
+    ]);
+    expect(fake.startsAsked).toHaveLength(1);
   });
 
   it("are nothing outside a workspace, and throw when the branch to start on has gone", async () => {
