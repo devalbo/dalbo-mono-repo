@@ -5,7 +5,7 @@ import type { Context } from "../adapters/ports.ts";
 import type { CommandResult } from "../commands/result.ts";
 import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
 import { updateSlice } from "../commands/sliceSet.ts";
-import { startSlice } from "../commands/sliceStart.ts";
+import { type Started, startSlice } from "../commands/sliceStart.ts";
 import { printStartsAgain } from "../commands/sliceStartAgain.ts";
 import { shortNameSchema } from "../commands/planFile.ts";
 import { filePathSchema } from "../adapters/ports.ts";
@@ -123,6 +123,18 @@ const wrote = (ctx: Context, what: ShownWords, result: CommandResult<Signed>): n
 /** A slice's id, styled as one (Design 3). */
 const idOf = (ctx: Context, slice: SliceId): ShownWords => ctx.paint("id", shownWords(slice));
 
+/** What `slice start` wrote, each fact, then where the slice starts. */
+const printStarted = (ctx: Context, slice: SliceId, started: Started): void => {
+  for (const signed of started.signed) {
+    ctx.print(renderSigned(shownWords(`${idOf(ctx, slice)} ${signed.fact.type}`), signed));
+  }
+  ctx.print(
+    shownWords(
+      `dalbo: ${idOf(ctx, slice)} starts on ${started.branch}, from ${started.onto}, with ${started.plan}`,
+    ),
+  );
+};
+
 const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   const write = writeOf(asked);
   if (asked.asked === "add") {
@@ -145,14 +157,7 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
       onto: asked.onto ?? null,
     };
     return settle(ctx, await startSlice(ctx, cwd, write, given), (started) => {
-      for (const signed of started.signed) {
-        ctx.print(renderSigned(shownWords(`${idOf(ctx, slice)} ${signed.fact.type}`), signed));
-      }
-      ctx.print(
-        shownWords(
-          `dalbo: ${idOf(ctx, slice)} starts on ${started.branch}, from ${started.onto}, with ${started.plan}`,
-        ),
-      );
+      printStarted(ctx, slice, started);
       return PASSED;
     });
   }
