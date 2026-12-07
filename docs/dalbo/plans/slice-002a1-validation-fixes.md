@@ -40,6 +40,7 @@ there's a 2nd round").
 | 2026-12-06 | R4: a plan naming its slice with `<short>` unfilled is committed so                                                                                                                                            | "refuse the plan and say why"                                                                                                                                                                               | Design 11                          |
 | 2026-12-06 | R4, what "say why" means                                                                                                                                                                                       | "(when i say "say why", i mean leverage Optique's error messaging capabilities)"                                                                                                                            | Design 13                          |
 | 2026-12-06 | R5: after a part merges into its parent, `slices` says "run the rest of the commands"; instead, the plan found on the parent's branch, and "merged into <parent's branch>: set its state to landed-on-parent"? | "OK"                                                                                                                                                                                                        | Design 12                          |
+| 2026-12-06 | `slice assign slice-002a1 --owner cl-vk7` was refused ("Unexpected option or subcommand: `--owner`"): `slice set` takes `--owner`, `slice assign` the agent bare. Should `assign` take `--owner` too?          | "yes, add "slice assign also accepts --owner" to 002a1's list"                                                                                                                                              | Design 14                          |
 
 ## Goal
 
@@ -105,6 +106,10 @@ step.
     and wrapped to its width. Every refusal `slice start` and `slices` can give is moved over;
     other commands' as they're touched. Optique (`@optique/core` 1.4.0) is a dependency already.
 
+14. **`slice assign` also accepts `--owner`** (devalbo: "yes, add "slice assign also accepts
+    --owner" to 002a1's list"), as `slice set` does: `slice assign <slice> <agent>` or
+    `slice assign <slice> --owner <agent>`, one of the two, never both; the usage says so.
+
 ## Implementation steps
 
 1. Design 5, the plan into the working copy, with tests.
@@ -114,7 +119,7 @@ step.
 5. Design 2, the template.
 6. Design 6, Node 26 enforced; then Design 7, `--title`.
 7. Design 13, refusals as Optique messages (Design 3's colors through it where they meet);
-   then Designs 8 to 12, from the review of 002a.
+   then Designs 8 to 12, from the review of 002a; then Design 14.
 8. Docs review (the lifecycle's by-hand table and flow, the package README), then validation and
    the closeout.
 
