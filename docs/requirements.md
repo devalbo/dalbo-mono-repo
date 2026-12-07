@@ -97,6 +97,12 @@ goes.
 
 ## Found while drawing subslices
 
+- **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
+  absolute path on one machine, synced by Evolu (cl-albo1's review of slice-002a, R7). devalbo,
+  2026-12-06: "yes, for now, although this means we might need some kind of relative but shared
+  practice location (like a user or system wide app directory for storing this type of data)".
+  Paths kept relative to a known root (the repo, or dalbo's data folder), with the root named.
+
 - **A warning for landing a parent with an open subslice.** devalbo, 2026-12-05: "no, but it is
   probably bad form (maybe require an "are you sure" flag?)"; then, 2026-12-06: "B5 isn't a strict
   fail, but this is a warning/code/process smell; B6 is same". `slice set --state landed-on-main`
