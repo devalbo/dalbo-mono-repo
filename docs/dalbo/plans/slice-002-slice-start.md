@@ -302,6 +302,11 @@ Then the closeout, then the review. Gathered so far, added to as the run goes:
 - **A copyable block per validation step** (devalbo, during the run: "can you break the different
   steps … into multiple code sections so i can copy/paste button each of them?"). In 002a's plan,
   and in the template's Validation, so every slice's commands come that way.
+- **Color in the output** (devalbo, at validation step 8: "having some color in the text output
+  might help make these lines easier to parse..."). With Node's own `util.styleText`, no new
+  dependency: ids, states, the branch's state ("started, branch not made", "branch holds another
+  plan") and the maintainer's commands set apart from dalbo's own lines; none when the output
+  isn't a terminal or `NO_COLOR` is set, so tests, pipes and `--json` are unchanged.
 - **The run on the wrong Node** (raised by cl-albo1: devalbo's shell was on Node 24.12.0, pnpm
   warned and went on, as in slice-001's validation). The commands begin with `nvm use 26`, or
   dalbo refuses to run on a Node older than `.nvmrc`'s. For devalbo to settle.
