@@ -38,6 +38,7 @@ there's a 2nd round").
 | 2026-12-06 | R8: a part started under a dropped or landed parent, no warning                                                                                                                                                | "why not warn now?"                                                                                                                                                                                         | Design 10                          |
 | 2026-12-06 | R7: the plan's absolute local path kept in `sliceStarted`, synced by Evolu                                                                                                                                     | "yes, for now, although this means we might need some kind of relative but shared practice location (like a user or system wide app directory for storing this type of data)"                               | Kept; the backlog                  |
 | 2026-12-06 | R4: a plan naming its slice with `<short>` unfilled is committed so                                                                                                                                            | "refuse the plan and say why"                                                                                                                                                                               | Design 11                          |
+| 2026-12-06 | R4, what "say why" means                                                                                                                                                                                       | "(when i say "say why", i mean leverage Optique's error messaging capabilities)"                                                                                                                            | Design 13                          |
 | 2026-12-06 | R5: after a part merges into its parent, `slices` says "run the rest of the commands"; instead, the plan found on the parent's branch, and "merged into <parent's branch>: set its state to landed-on-parent"? | "OK"                                                                                                                                                                                                        | Design 12                          |
 
 ## Goal
@@ -89,11 +90,20 @@ step.
 11. **A half-filled branch line is refused** (R4; devalbo: "refuse the plan and say why"). A plan
     whose branch line names a slice but still says `<short>` (``Branch `slice-004-<short>` ``) is
     refused with `PLAN_INVALID`, saying the line is half filled in and to leave it
-    `slice-NNN-<short>` or fill in both.
+    `slice-NNN-<short>` or fill in both, as Design 13 has every refusal say it.
 12. **A part merged into its parent is said so** (R5; devalbo: "OK"). When a started part's
     branch has no commit of its own against the branch it started on, and that branch holds the
     plan at its path, `slices` says "merged into <that branch>: set its state to
     landed-on-parent", not "run the rest of slice start's git commands".
+
+13. **Why, said through Optique's messages** (devalbo: "(when i say "say why", i mean leverage
+    Optique's error messaging capabilities)"). A refusal's words (`CommandError`'s message, and
+    `slices`' notes) are an Optique `Message`, built with `message` and its terms: `value()` for
+    what was found, `optionName()` for a flag (`--short`, `--onto`), `commandLine()` for what to
+    run, `lineBreak()` between what's wrong and what to do. They're rendered with
+    `formatMessage`: colors on a terminal (none when it isn't, or `NO_COLOR` is set, as Design 3)
+    and wrapped to its width. Every refusal `slice start` and `slices` can give is moved over;
+    other commands' as they're touched. Optique (`@optique/core` 1.4.0) is a dependency already.
 
 ## Implementation steps
 
@@ -103,7 +113,8 @@ step.
 4. Design 1, timings.
 5. Design 2, the template.
 6. Design 6, Node 26 enforced; then Design 7, `--title`.
-7. Designs 8 to 12, from the review of 002a.
+7. Design 13, refusals as Optique messages (Design 3's colors through it where they meet);
+   then Designs 8 to 12, from the review of 002a.
 8. Docs review (the lifecycle's by-hand table and flow, the package README), then validation and
    the closeout.
 
