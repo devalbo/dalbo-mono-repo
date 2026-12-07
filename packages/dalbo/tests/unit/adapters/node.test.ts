@@ -112,6 +112,13 @@ describe("nodeContext", () => {
     expect(ctx.now()).toBeGreaterThan(0);
   });
 
+  it("prints a refusal that comes with output to stderr (Design 21)", () => {
+    const write = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    nodeContext({ HOME: "/home/me" }).printError(shownWords("dalbo: CODE: no"));
+    expect(write).toHaveBeenCalledWith("dalbo: CODE: no\n");
+    write.mockRestore();
+  });
+
   it("takes dalbo's own timings only when DALBO_TIMINGS is set", () => {
     expect(nodeContext({ HOME: "/home/me" }).timings.report()).toBeNull();
     const timed = nodeContext({ HOME: "/home/me", DALBO_TIMINGS: "1" });

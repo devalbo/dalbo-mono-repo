@@ -35,6 +35,12 @@ export type ErrorCode = z.infer<typeof errorCodeSchema>;
 export interface CommandError {
   readonly code: ErrorCode;
   readonly message: Message;
+  /**
+   * What the command gives with its refusal, for its output: printed on stdout, the refusal then
+   * on stderr, so `> file` keeps it (slice-002a1's plan, Design 21; devalbo: "Plan stdout, refusal
+   * stderr").
+   */
+  readonly output?: ShownWords;
 }
 
 export type CommandResult<T> =
@@ -43,8 +49,16 @@ export type CommandResult<T> =
 
 export const succeeded = <T>(data: T): CommandResult<T> => ({ success: true, data });
 
-/** A failure, its words a message or (not moved over yet) plain words. */
-export const failed = <T>(code: ErrorCode, why: Message | ShownWords): CommandResult<T> => ({
+/** A failure, its words a message or (not moved over yet) plain words, and any output it gives. */
+export const failed = <T>(
+  code: ErrorCode,
+  why: Message | ShownWords,
+  output?: ShownWords,
+): CommandResult<T> => ({
   success: false,
-  error: { code, message: typeof why === "string" ? message`${why}` : why },
+  error: {
+    code,
+    message: typeof why === "string" ? message`${why}` : why,
+    ...(output === undefined ? {} : { output }),
+  },
 });

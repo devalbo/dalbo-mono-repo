@@ -210,6 +210,8 @@ export interface Context {
   readonly env: Environment;
   /** Where dalbo's own words go (the terminal, or a test's buffer). */
   readonly print: (words: ShownWords) => void;
+  /** Where a refusal goes when it comes with output of its own: stderr (Design 21). */
+  readonly printError: (words: ShownWords) => void;
   /** dalbo's words styled for where they go: colored on a terminal, plain elsewhere. */
   readonly paint: Paint;
   /** A message said for where it goes, in the same styles as `paint`. */

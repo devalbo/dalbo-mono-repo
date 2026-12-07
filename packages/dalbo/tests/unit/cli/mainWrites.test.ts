@@ -76,3 +76,32 @@ describe("dalbo's command line: slice start under an ended parent", () => {
     );
   });
 });
+
+describe("dalbo's command line: a plan that can't be written (Design 21)", () => {
+  it("prints the plan on stdout and the refusal on stderr, so the plan can be kept", async () => {
+    const fake = workspace({
+      files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
+      code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
+      readOnly: ["/repo/docs/dalbo/plans"],
+    });
+    await cli(fake, ...ADD);
+    const started = await cli(
+      fake,
+      "slice",
+      "start",
+      "slice-001",
+      "--title",
+      "Kept",
+      "--author",
+      "devalbo",
+    );
+    expect(started.code).toBe(2);
+    expect(started.printed).toHaveLength(1);
+    expect(started.printed[0]).toMatch(/^# slice-001: Kept\n/u);
+    expect(fake.printedError).toEqual([
+      expect.stringMatching(
+        /^dalbo: PLAN_WRITE_FAILED: slice-001 is started, but its plan couldn't be written/u,
+      ),
+    ]);
+  });
+});

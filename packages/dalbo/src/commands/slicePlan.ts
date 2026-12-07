@@ -39,6 +39,13 @@ export interface SlicePlan {
 }
 
 /** The plan's text and where it came from: the file given, or the template with the title. */
+/**
+ * The template's note on how to use it, to the blank line after: left out of a plan dalbo drafts,
+ * which is used already (slice-002a1's plan, Design 20; devalbo, at validation: "Drop how-to, fill
+ * date"), as `<date>` is filled with the day it's drafted.
+ */
+const HOW_TO = /^How to use this template:[\s\S]*?\r?\n\r?\n/mu;
+
 const draftOf = async (
   ctx: Context,
   from: FilePath,
@@ -54,7 +61,10 @@ const draftOf = async (
         )
       : succeeded({
           text: planTextSchema.parse(
-            template.text.replace(UNTITLED, () => `# slice-NNN: ${title}`),
+            template.text
+              .replace(UNTITLED, () => `# slice-NNN: ${title}`)
+              .replace(HOW_TO, "")
+              .replaceAll("<date>", new Date(ctx.now()).toISOString().slice(0, 10)),
           ),
           source: planSourceSchema.parse(template.file),
         });
@@ -134,10 +144,10 @@ export const writePlan = async (
     );
     return succeeded(null);
   } catch (error) {
-    ctx.print(shownWords(prepared.text));
     return failed(
       "PLAN_WRITE_FAILED",
-      message`${value(slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}its text is printed above: make ${value(PLANS)} writable and save it there; ${commandLine("pnpm dalbo slices")} then gives the git commands`,
+      message`${value(slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}its text is on stdout (this on stderr): make ${value(PLANS)} writable and save it there; ${commandLine("pnpm dalbo slices")} then gives the git commands`,
+      shownWords(prepared.text),
     );
   }
 };

@@ -24,7 +24,13 @@ export type Handler = (ctx: Context, rest: readonly CliWord[], cwd: FilePath) =>
 
 /** Prints why dalbo can't do what was asked; gives the exit code that says so. */
 export const refuse = (ctx: Context, error: CommandError): number => {
-  ctx.print(renderError(error, ctx.say));
+  if (error.output === undefined) {
+    ctx.print(renderError(error, ctx.say));
+  } else {
+    // Output given with the refusal goes to stdout, the refusal to stderr (Design 21).
+    ctx.print(error.output);
+    ctx.printError(renderError(error, ctx.say));
+  }
   return UNABLE;
 };
 

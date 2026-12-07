@@ -77,6 +77,8 @@ export interface Opened {
 export interface Fake {
   readonly ctx: Context;
   readonly printed: ShownWords[];
+  /** What was printed on stderr. */
+  readonly printedError: ShownWords[];
   /** Each store opened, in order. */
   readonly opened: Opened[];
   /** Each kind of store's rows, kept apart, as the real stores are. */
@@ -174,6 +176,7 @@ const factsOver = (
 export const fakeContext = (options: FakeOptions = {}): Fake => {
   const files = new Map(Object.entries(options.files ?? {}));
   const printed: ShownWords[] = [];
+  const printedError: ShownWords[] = [];
   const opened: Opened[] = [];
   const rows = {
     sqlite: new Map<FactId, Row<DalboFacts>>(),
@@ -198,6 +201,9 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     print: (words) => {
       printed.push(words);
     },
+    printError: (words) => {
+      printedError.push(words);
+    },
     paint: (style, words) =>
       options.marked === true ? shownWords(`<${style}>${words}</${style}>`) : words,
     say: (said, { within = null } = {}) => {
@@ -208,7 +214,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     },
     timings: { report: () => null },
   };
-  return { ctx, printed, opened, rows, startsAsked, files };
+  return { ctx, printed, printedError, opened, rows, startsAsked, files };
 };
 
 /** A pnpm workspace at /repo, with a root package.json named `name` (none when null). */

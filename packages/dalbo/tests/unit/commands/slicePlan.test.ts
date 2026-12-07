@@ -12,7 +12,7 @@ import { refused, start, starting, TEMPLATE } from "../../helpers/sliceStarting.
 const title = (raw: string) => planTitleSchema.parse(raw);
 
 describe("slice start --title", () => {
-  it("drafts the plan from the template with the title, and names the template as its source", async () => {
+  it("drafts the plan from the template with the title, no how-to, the day's date, and names the template as its source", async () => {
     const fake = starting();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     const result = await startSlice(
@@ -25,7 +25,12 @@ describe("slice start --title", () => {
     const drafted = TEMPLATE.replace(
       "# slice-NNN: <title>",
       () => "# slice-001: Draft it $& for me",
-    ).replace("Branch `slice-NNN-<short>`", `Branch \`${branch}\``);
+    )
+      .replace("Branch `slice-NNN-<short>`", `Branch \`${branch}\``)
+      .replace(/^How to use this template:[\s\S]*?\n\n/mu, "")
+      .replaceAll("<date>", "2026-12-05");
+    expect(drafted).not.toContain("How to use this template");
+    expect(drafted).toContain("**State: drafted 2026-12-05, not approved yet.**");
     expect(result.success && result.data.branch).toBe(branch);
     expect(fake.files.get(`/repo/docs/dalbo/plans/${branch}.md`)).toBe(drafted);
     expect(result.success && result.data.signed[0].fact).toMatchObject({

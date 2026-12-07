@@ -94,6 +94,11 @@ const print: Context["print"] = (words) => {
   process.stdout.write(`${words}\n`);
 };
 
+/** Where a refusal with output of its own goes: stderr, so the output can be kept apart. */
+const printError: Context["printError"] = (words) => {
+  process.stderr.write(`${words}\n`);
+};
+
 /**
  * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
  * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
@@ -113,6 +118,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
     now: () => Date.now(),
     env: environmentFrom(vars),
     print,
+    printError,
     paint,
     say,
     timings: timing?.timings ?? NO_TIMINGS,

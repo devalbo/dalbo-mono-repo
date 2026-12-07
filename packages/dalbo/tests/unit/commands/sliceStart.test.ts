@@ -6,6 +6,7 @@ import { updateSlice } from "../../../src/commands/sliceSet.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";
 import { gitBlobOf, path } from "../../helpers/fakeContext.ts";
 import { asked, id, IN_REPO, set, WRITE } from "../../helpers/sliceCommands.ts";
+import { plainError } from "../../helpers/plainError.ts";
 import {
   MAIN_HEAD,
   PLAN,
@@ -87,17 +88,19 @@ describe("slice start: the plan in the working copy", () => {
   it("refuses, the start recorded, when the plan can't be written, asking for no branch", async () => {
     const fake = starting({ readOnly: ["/repo/docs/dalbo/plans"] });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    expect(await refused(fake)).toEqual({
+    const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    expect(result.success ? null : plainError(result.error)).toEqual({
       code: "PLAN_WRITE_FAILED",
       message:
-        "slice-001 is started, but its plan couldn't be written to docs/dalbo/plans/slice-001-plan-the-start.md: Error: EACCES: permission denied, open '/repo/docs/dalbo/plans/slice-001-plan-the-start.md'\nits text is printed above: make docs/dalbo/plans writable and save it there; pnpm dalbo slices then gives the git commands",
+        "slice-001 is started, but its plan couldn't be written to docs/dalbo/plans/slice-001-plan-the-start.md: Error: EACCES: permission denied, open '/repo/docs/dalbo/plans/slice-001-plan-the-start.md'\nits text is on stdout (this on stderr): make docs/dalbo/plans writable and save it there; pnpm dalbo slices then gives the git commands",
     });
-    expect(fake.printed).toEqual([
+    expect(result.success ? null : result.error.output).toBe(
       PLAN.replace("# slice-NNN", "# slice-001").replace(
         "Branch `slice-NNN-<short>`",
         "Branch `slice-001-plan-the-start`",
       ),
-    ]);
+    );
+    expect(fake.printed).toEqual([]);
     expect([...fake.rows.sqlite.values()].map((row) => row.fact.type)).toContain("sliceStarted");
     expect(fake.startsAsked).toEqual([]);
   });
