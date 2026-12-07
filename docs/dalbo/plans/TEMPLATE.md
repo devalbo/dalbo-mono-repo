@@ -62,8 +62,10 @@ repo and store get no validation's facts or branches.
 
 ## Timings
 
-The store engines (a write to both, a list) and anything new the slice does, end to end, as
-slice-001's were timed.
+The store engines (a write to both, a list) and anything new the slice does, from dalbo's own
+timings: `DALBO_TIMINGS=1` before a command prints, after its output, how long each store (SQLite
+and Evolu apart) and each git command took, and the whole, in milliseconds. Not `time`, which
+counts pnpm and Node starting too.
 
 ## Verification record
 

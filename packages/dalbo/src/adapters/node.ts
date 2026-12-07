@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import { factsOver } from "./facts.ts";
 import { gitCodeByHand } from "./git.ts";
 import { colorWanted, paintFor } from "./paint.ts";
+import { NO_TIMINGS, timingOn } from "./timings.ts";
 import { storeFolderSchema } from "../facts/storeWhere.ts";
 import {
   type Context,
@@ -59,7 +60,7 @@ export const nodeFiles: Files = {
 };
 
 /** The variables dalbo reads. */
-type VarName = "HOME" | "DALBO_STORE_DIR" | "TEST_DALBO_STORE_DIR" | "NO_COLOR";
+type VarName = "HOME" | "DALBO_STORE_DIR" | "TEST_DALBO_STORE_DIR" | "NO_COLOR" | "DALBO_TIMINGS";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
 const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName) => {
@@ -91,16 +92,24 @@ const print: Context["print"] = (words) => {
   process.stdout.write(`${words}\n`);
 };
 
+/**
+ * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
+ * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
+ */
 export const nodeContext = (vars: Readonly<Record<string, string | undefined>>): Context => {
   const paint = paintFor(colorWanted(process.stdout.isTTY, setIn(vars, "NO_COLOR")));
+  const timing = setIn(vars, "DALBO_TIMINGS") === null ? null : timingOn(() => performance.now());
+  const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
+  const facts = factsOver(process);
   return {
-    processes: nodeProcesses,
+    processes,
     files: nodeFiles,
-    code: gitCodeByHand(nodeProcesses, print, paint),
-    facts: factsOver(process),
+    code: gitCodeByHand(processes, print, paint),
+    facts: timing === null ? facts : timing.facts(facts),
     now: () => Date.now(),
     env: environmentFrom(vars),
     print,
     paint,
+    timings: timing?.timings ?? NO_TIMINGS,
   };
 };

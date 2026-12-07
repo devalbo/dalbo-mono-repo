@@ -105,4 +105,10 @@ describe("nodeContext", () => {
     write.mockRestore();
     expect(ctx.now()).toBeGreaterThan(0);
   });
+
+  it("takes dalbo's own timings only when DALBO_TIMINGS is set", () => {
+    expect(nodeContext({ HOME: "/home/me" }).timings.report()).toBeNull();
+    const timed = nodeContext({ HOME: "/home/me", DALBO_TIMINGS: "1" });
+    expect(timed.timings.report()).toMatch(/^dalbo: timings, in ms, [\d.]+ in all:$/u);
+  });
 });

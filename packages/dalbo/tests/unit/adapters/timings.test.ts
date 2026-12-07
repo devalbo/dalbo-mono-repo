@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import {
+  type Facts,
+  type Processes,
+  toolArgSchema,
+  toolOutputSchema,
+  toolSchema,
+} from "../../../src/adapters/ports.ts";
+import { NO_TIMINGS, timingOn } from "../../../src/adapters/timings.ts";
+import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+import { fakeContext, path } from "../../helpers/fakeContext.ts";
+import { sliceFact } from "../../helpers/sliceFacts.ts";
+
+/**
+ * dalbo's own timings (slice-002a1's plan, Design 1), on a clock that steps 2 ms a reading, over the
+ * fake's stores and processes that answer at once.
+ */
+
+const stepping = () => {
+  let at = 0;
+  return () => {
+    at += 2;
+    return at;
+  };
+};
+
+const FOLDER = storeFolderSchema.parse("/store");
+const GIT = toolSchema.parse("git");
+const args = (...raw: string[]) => raw.map((arg) => toolArgSchema.parse(arg));
+const answering: Processes = {
+  run: () =>
+    Promise.resolve({
+      code: 0,
+      stdout: toolOutputSchema.parse(""),
+      stderr: toolOutputSchema.parse(""),
+    }),
+};
+
+describe("dalbo's own timings", () => {
+  it("say nothing when they aren't asked for", () => {
+    expect(NO_TIMINGS.report()).toBeNull();
+  });
+
+  it("time each store's open, writes, lists and close apart, and pass the rest through", async () => {
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const store = await facts.open(FOLDER, { kind: "sqlite", author: null });
+    await store.write([sliceFact()]);
+    await store.write([sliceFact()]);
+    expect(await store.list("slice")).toHaveLength(1);
+    expect(await store.exclusive(() => Promise.resolve("held"))).toBe("held");
+    await store.close();
+    const started: string[] = [];
+    await facts.serveRelay(FOLDER, 4398, (address) => {
+      started.push(address);
+    });
+    expect(started).toEqual(["ws://localhost:4398/"]);
+    expect(timing.timings.report()).toBe(
+      [
+        "dalbo: timings, in ms, 22.0 in all:",
+        "  sqlite open  2.0",
+        "  sqlite write ×2  4.0",
+        "  sqlite list slice  2.0",
+        "  sqlite close  2.0",
+      ].join("\n"),
+    );
+  });
+
+  it("time each process by its tool and first argument, even when it fails", async () => {
+    const timing = timingOn(stepping());
+    const processes = timing.processes(answering);
+    await processes.run(GIT, args("rev-parse", "--show-toplevel"), path("/r"));
+    await processes.run(GIT, args(), path("/r"));
+    const failing = timing.processes({ run: () => Promise.reject(new Error("no git")) });
+    await expect(failing.run(GIT, args("status"), path("/r"))).rejects.toThrow("no git");
+    expect(timing.timings.report()).toBe(
+      [
+        "dalbo: timings, in ms, 14.0 in all:",
+        "  git rev-parse  2.0",
+        "  git  2.0",
+        "  git status  2.0",
+      ].join("\n"),
+    );
+  });
+});

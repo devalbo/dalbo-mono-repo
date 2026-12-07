@@ -45,11 +45,20 @@ const freshWorkspace = async (): Promise<FilePath> => {
 };
 
 /** Runs dalbo with `args` in `workspace`, its store in the workspace's `store`. */
-const dalbo = async (workspace: FilePath, raw: readonly string[]): Promise<Ran> => {
+const dalbo = async (
+  workspace: FilePath,
+  raw: readonly string[],
+  more: Readonly<Record<string, string>> = {},
+): Promise<Ran> => {
   const args = raw.map((arg) => toolArgSchema.parse(arg));
   const child = spawn(process.execPath, [BIN, ...args], {
     cwd: workspace,
-    env: { ...process.env, NO_COLOR: "1", TEST_DALBO_STORE_DIR: join(workspace, "store") },
+    env: {
+      ...process.env,
+      NO_COLOR: "1",
+      TEST_DALBO_STORE_DIR: join(workspace, "store"),
+      ...more,
+    },
   });
   let stdout = "";
   let stderr = "";
@@ -136,6 +145,19 @@ describe("bin/dalbo.ts: validation's commands", { timeout: SPAWNS_MS }, () => {
       "dalbo-db-evolu",
       "dalbo-db.sqlite",
     ]);
+  });
+});
+
+describe("bin/dalbo.ts: its own timings", { timeout: SPAWNS_MS }, () => {
+  it("prints them on stderr after the output, with DALBO_TIMINGS, the output unchanged", async () => {
+    const workspace = await freshWorkspace();
+    const added = await dalbo(workspace, [...ADD, ...viaRelay()], { DALBO_TIMINGS: "1" });
+    expect(added.code).toBe(0);
+    expect(added.stdout).toMatch(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu\n$/u);
+    expect(added.stderr).toMatch(/^dalbo: timings, in ms, [\d.]+ in all:\n/u);
+    for (const part of ["sqlite open", "sqlite write", "evolu open", "evolu write"]) {
+      expect(added.stderr).toMatch(new RegExp(`\n  ${part}(?: ×\\d+)?  [\\d.]+\n`, "u"));
+    }
   });
 });
 

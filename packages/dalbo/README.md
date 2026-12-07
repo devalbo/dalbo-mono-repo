@@ -53,6 +53,10 @@ From the repo's root: `pnpm dalbo <command>`.
 - **Evolu syncs through a relay.** `dalbo relay` serves one on port 4398; a command that opens
   Evolu with none running waits up to 5 seconds for it, then goes on.
 - **Exit codes:** 0 done, 2 unable. An error prints `dalbo: <CODE>: <message>`.
+- **Its own timings, when asked** (slice-002a1): with `DALBO_TIMINGS` set, a command prints after
+  its output, on stderr, how long each store's open, writes, lists and close took (SQLite and
+  Evolu apart), each git command by its first word, and the whole, in milliseconds. The stores and
+  processes are wrapped where they come in (`src/adapters/timings.ts`), so no command changes.
 - **Color on a terminal** (slice-002a1): slice ids bold cyan, each state its own color (planned
   yellow, building blue, landed green, dropped gray), names and notes (people's own words) in
   italics, what's wrong with a started branch in magenta, and the maintainer's git commands green;

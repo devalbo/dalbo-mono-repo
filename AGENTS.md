@@ -88,6 +88,7 @@ pnpm install
 pnpm check                        # typecheck, lint, coverage and format, every package, through moon
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
+DALBO_TIMINGS=1 pnpm dalbo slices # with dalbo's own timings, each store and git command, on stderr
 ```
 
 dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result alone.

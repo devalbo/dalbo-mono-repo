@@ -187,6 +187,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     },
     paint: (style, words) =>
       options.marked === true ? shownWords(`<${style}>${words}</${style}>`) : words,
+    timings: { report: () => null },
   };
   return { ctx, printed, opened, rows, startsAsked, files };
 };

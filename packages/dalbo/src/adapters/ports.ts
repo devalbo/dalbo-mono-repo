@@ -172,6 +172,12 @@ export type Style = "id" | "free" | "trouble" | "command" | SliceState;
 /** Words styled as `style` says, where the output shows styles; as they are where it doesn't. */
 export type Paint = (style: Style, words: ShownWords) => ShownWords;
 
+/** dalbo's own timings (slice-002a1's plan, Design 1): what they say once a command is done. */
+export interface Timings {
+  /** Each part timed, and the whole; null when timings weren't asked for. */
+  readonly report: () => ShownWords | null;
+}
+
 export interface Context {
   readonly processes: Processes;
   readonly files: Files;
@@ -185,4 +191,6 @@ export interface Context {
   readonly print: (words: ShownWords) => void;
   /** dalbo's words styled for where they go: colored on a terminal, plain elsewhere. */
   readonly paint: Paint;
+  /** dalbo's own timings, taken when `DALBO_TIMINGS` is set. */
+  readonly timings: Timings;
 }
