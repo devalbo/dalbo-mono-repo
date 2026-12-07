@@ -1041,9 +1041,21 @@ it: they're given as what happens next, and their record is git's and the store'
   this closeout (cl-albo1, 2026-12-07).
 - **dalbo:** next, devalbo's, after the merge: `pnpm dalbo slice set slice-002a1 --state
   landed-on-parent --author devalbo`. Its fact id is the store's record, not this plan's.
-- **History:** every fact about slice-002a1, read only, from `dalbo-db.sqlite`. The sandbox this
-  part was built in can't open the store, so devalbo reads it (the command below) and it's added
-  here after.
+- **History:** every fact about slice-002a1, oldest first, from `dalbo-db.sqlite`. devalbo read
+  them, since this part's sandbox can't open the store: `sqlite3` with `file:…?immutable=1`, as
+  the store is in WAL mode and `-readonly` couldn't open it (no `-shm` file, so no write is
+  waiting either).
+
+  | At (UTC)                 | Fact id                  | Author  | What it says                                           |
+  | ------------------------ | ------------------------ | ------- | ------------------------------------------------------ |
+  | 2026-12-07T03:19:33.065Z | `zqn32ES4hp0NxPoyrFVB8Q` | devalbo | added: "validation fixes", part of slice-002a, no plan |
+  | 2026-12-07T04:01:31.082Z | `7sjy2H5_JY76HdPHX6oVYg` | devalbo | state `building`                                       |
+  | 2026-12-07T04:02:06.333Z | `lTwHv9GjrzEyQrhsG9_fiQ` | devalbo | owner `cl-vk7`                                         |
+
+  No `sliceStarted`: the branch and plan were made by hand, before `slice start` could take a
+  part's plan, so `slices` shows no plan for it. The times are UTC; the story's dates are
+  devalbo's, a day behind for these (the evening of 2026-12-06 in devalbo's timezone).
+
 - **Docs review:** step 8's (`36c0041`): the lifecycle's by-hand table and flow, the package
   README; since then each step's docs moved with it, as the verification record says, and the
   contracts with Design 22.
@@ -1124,5 +1136,6 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
 - **2026-12-07:** devalbo's second run at `f6d6f12`: steps 1, 2 and 6 to 16b as written.
   cl-albo1's one point, stderr's refusal unwrapped with stdout in a file, fixed (`2ea2137`).
   slice-002a2's plan merged in (`1970a86`). Closed out.
-- **Next:** devalbo reads the part's facts for History; then merges it into slice-002a and sets
-  it landed-on-parent. slice-002a2 branches from this closeout.
+- **2026-12-07:** The part's facts, read by devalbo, in the History.
+- **Next:** devalbo merges it into slice-002a and sets it landed-on-parent. slice-002a2 branches
+  from this closeout.
