@@ -612,8 +612,9 @@ devalbo ran "Run again after Designs 16 to 21" and step 16b at `f6d6f12`, in a s
 cl-albo1: steps 1, 2 and 6 to 16b "match the "Run again" words (13's wrap too: carried on
 indented four, what to do two); 3–5 not pasted, 6 shows they worked". One point, cl-albo1's,
 "yours to fix or leave": step 14's refusal on stderr didn't wrap with stdout sent to a file.
-Fixed at `2ea2137` (What went differently). The outputs, as devalbo gave them through cl-albo1,
-verbatim:
+Fixed at `2ea2137` (What went differently). Step 17, the cleanup, was run too (devalbo: "i
+already ran step 17"), so the scratch clone and its store are gone. The outputs, as devalbo gave
+them through cl-albo1, verbatim:
 
 ```text
 == 1 ==
