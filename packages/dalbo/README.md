@@ -22,6 +22,7 @@ dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes
 dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
 dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
 dalbo slices [--state <state>] [--owner <agent>] <reads>
+dalbo facts copy <writes>
 dalbo relay [--port 4398]
 dalbo help
 
@@ -79,6 +80,10 @@ From the repo's root: `pnpm dalbo <command>`.
   folder (others' read only, never written, with no relay) and gives SQLite's facts when they
   agree. When they don't, the command refuses, `STORE_PARITY`, naming each fact and where it's
   missing. `DALBO_STORE=sqlite|evolu|parity` picks one alone, for tests and diagnosis.
+- **`facts copy` refills a lost or short store from the other** (Design 5): SQLite takes what any
+  author's Evolu database holds, each fact as its own author; the running author's own Evolu
+  database takes their facts from SQLite, never another author's, whose gaps are listed for them
+  to copy. It copies, and never patches.
 - **Evolu syncs through a relay.** `dalbo relay` serves one on port 4398; a command that opens
   Evolu with none running waits up to 5 seconds for it, then goes on.
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything

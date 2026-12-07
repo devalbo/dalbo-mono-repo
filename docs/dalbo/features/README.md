@@ -15,6 +15,7 @@ are developed").
 | `dalbo slices`       | [slices.md](slices.md)                                                    |
 | `dalbo slice set`    | [slice-set.md](slice-set.md)                                              |
 | `dalbo slice assign` | [slice-assign.md](slice-assign.md)                                        |
+| `dalbo facts copy`   | [facts-copy.md](facts-copy.md)                                            |
 
 `dalbo relay` and `dalbo help` have none yet.
 
