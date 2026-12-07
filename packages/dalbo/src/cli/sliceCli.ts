@@ -53,6 +53,7 @@ export const USAGE: Usage = usageSchema.parse(`usage:
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
   dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
   dalbo slices [--state <state>] [--owner <agent>] <reads>
+  dalbo facts copy <writes>
   dalbo relay [--port 4398]
   dalbo help
 
@@ -66,8 +67,8 @@ const SLICE = sliceIdSchema.parse("slice-001");
 const AGENT = agentSchema.parse("devalbo");
 
 const sliceArg = argument(value(sliceIdSchema, "SLICE", SLICE));
-const author = valued("--author", agentSchema, "AGENT", AGENT);
-const relay = valued("--relay", relayAddressSchema, "URL", DALBO_RELAY);
+export const author = valued("--author", agentSchema, "AGENT", AGENT);
+export const relay = valued("--relay", relayAddressSchema, "URL", DALBO_RELAY);
 const state = valued("--state", sliceStateSchema, "STATE", "planned");
 const owner = valued("--owner", agentSchema, "AGENT", AGENT);
 const note = valued("--note", noteSchema, "TEXT", noteSchema.parse("-"));
@@ -76,7 +77,7 @@ const note = valued("--note", noteSchema, "TEXT", noteSchema.parse("-"));
 const assignWords = { asked: constant("assign"), slice: sliceArg, note, author, relay } as const;
 
 /** A write's options, as the commands take them: none given is null. */
-const writeOf = (words: {
+export const writeOf = (words: {
   readonly author?: Agent | undefined;
   readonly relay?: RelayAddress | undefined;
 }): WriteArgs => ({
@@ -157,7 +158,7 @@ const agentOf = (bare: Agent | null, byOwner: Agent | null): CommandResult<Agent
 const idOf = (ctx: Context, slice: SliceId): ShownWords => ctx.paint("id", shownWords(slice));
 
 /** What to know that didn't stop a command, as dalbo's note in trouble's style; or nothing. */
-const printWarning = (ctx: Context, warning: Message | null): void => {
+export const printWarning = (ctx: Context, warning: Message | null): void => {
   if (warning !== null) {
     ctx.print(told(ctx.say, warning, { lead: "dalbo: ", base: "", within: "trouble" }));
   }

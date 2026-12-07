@@ -240,3 +240,42 @@ describe("bin/dalbo.ts: stores that differ (slice-002a2, Design 1)", { timeout: 
     }
   });
 });
+
+describe("bin/dalbo.ts: facts copy (slice-002a2, Design 5)", { timeout: SPAWNS_MS }, () => {
+  it("copies what each store is missing, another author's Evolu fact too, and parity holds", async () => {
+    const workspace = await freshWorkspace();
+    const mine = await dalbo(workspace, ["slice", "add", "--name", "mine"], {
+      ...AS_DEVALBO,
+      DALBO_STORE: "sqlite",
+    });
+    expect(mine.code).toBe(0);
+    const theirs = await dalbo(workspace, ["slice", "add", "--name", "theirs", ...viaRelay()], {
+      DALBO_AUTHOR: "cl-b",
+      DALBO_STORE: "evolu",
+    });
+    expect(theirs.code).toBe(0);
+    const copied = await dalbo(workspace, ["facts", "copy", ...viaRelay()], AS_DEVALBO);
+    expect(copied).toMatchObject({ code: 0, stderr: "" });
+    const lines = copied.stdout.split("\n").filter(Boolean);
+    expect(lines).toHaveLength(2);
+    for (const to of ["sqlite", "evolu"]) {
+      expect(lines).toContainEqual(
+        expect.stringMatching(
+          new RegExp(`^dalbo: copied slice slice-001 [\\w-]{8} to ${to}$`, "u"),
+        ),
+      );
+    }
+    // The stores agree: parity lists, and each alone lists the same.
+    const listed = await dalbo(workspace, ["slices", ...viaRelay()], AS_DEVALBO);
+    expect(listed.code).toBe(0);
+    for (const store of ["sqlite", "evolu"]) {
+      const alone = await dalbo(workspace, ["slices", ...viaRelay()], {
+        ...AS_DEVALBO,
+        DALBO_STORE: store,
+      });
+      expect(alone.stdout).toBe(listed.stdout);
+    }
+    const again = await dalbo(workspace, ["facts", "copy", ...viaRelay()], AS_DEVALBO);
+    expect(again.stdout).toBe("dalbo: nothing to copy\n");
+  });
+});

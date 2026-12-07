@@ -2,11 +2,15 @@ import { shownWords } from "dalbo-brands";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import { nodeFits } from "../commands/nodeVersion.ts";
 import { type CliWord, cliWordSchema, type Handler, PASSED, refuse, UNABLE } from "./args.ts";
+import { FACTS_HANDLERS } from "./factsCli.ts";
 import { SLICE_HANDLERS, USAGE } from "./sliceCli.ts";
 
 /** Each command's handler, by the word that names it. */
 const HANDLERS: ReadonlyMap<CliWord, Handler> = new Map(
-  Object.entries(SLICE_HANDLERS).map(([name, handler]) => [cliWordSchema.parse(name), handler]),
+  Object.entries({ ...SLICE_HANDLERS, ...FACTS_HANDLERS }).map(([name, handler]) => [
+    cliWordSchema.parse(name),
+    handler,
+  ]),
 );
 
 /**

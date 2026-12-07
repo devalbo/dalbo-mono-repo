@@ -1,0 +1,38 @@
+import { command, constant, object } from "@optique/core";
+import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
+import { shownWords } from "dalbo-brands";
+import type { Context } from "../adapters/ports.ts";
+import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
+import { type Handler, PASSED, settle, taking } from "./args.ts";
+import { author, printWarning, relay, USAGE, writeOf } from "./sliceCli.ts";
+
+/** A fact another author's Evolu database lacks, and who's to copy it there. */
+const leftWords = ({ type, slice, id, author: by }: CopyDone["left"][number]): Message =>
+  by === null
+    ? message`${type} ${value(slice)} ${id.slice(0, 8)} isn't in evolu, and has no author, so no Evolu database takes it${lineBreak()}start the stores again, as a store gone wrong is`
+    : message`${type} ${value(slice)} ${id.slice(0, 8)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine("pnpm dalbo facts copy")}`;
+
+/** What `facts copy` did: a line a fact copied, then each left for its author; or nothing to copy. */
+const printCopied = (ctx: Context, done: CopyDone): number => {
+  for (const { held, to } of done.copied) {
+    ctx.print(
+      shownWords(`dalbo: copied ${held.type} ${held.slice} ${held.id.slice(0, 8)} to ${to}`),
+    );
+  }
+  for (const left of done.left) {
+    printWarning(ctx, leftWords(left));
+  }
+  if (done.copied.length === 0 && done.left.length === 0) {
+    ctx.print(shownWords("dalbo: nothing to copy"));
+  }
+  return PASSED;
+};
+
+const factsWords = command("copy", object({ asked: constant("copy"), author, relay }));
+
+/** `dalbo facts copy` (slice-002a2, Design 5). */
+export const FACTS_HANDLERS: Readonly<Record<"facts", Handler>> = {
+  facts: taking(factsWords, USAGE, async (ctx, asked, cwd) =>
+    settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) => printCopied(ctx, done)),
+  ),
+};

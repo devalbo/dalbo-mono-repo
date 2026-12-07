@@ -22,7 +22,7 @@ import { relayAddressSchema } from "../../src/facts/relay.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { memoryStore, type Row } from "./memoryStore.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
-import type { Agent } from "../../src/facts/sliceSchema.ts";
+import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
 
@@ -47,6 +47,8 @@ export interface FakeOptions {
   readonly readOnly?: readonly string[];
   /** Where the code is kept, as the fake `Code` answers it. */
   readonly code?: FakeCode;
+  /** The authors with an Evolu database in the store folder; none unless given. */
+  readonly authors?: readonly string[];
   /** `DALBO_STORE`, as a test sets it; not set (so `parity`) unless given. */
   readonly store?: string;
   /** `DALBO_AUTHOR`, as the shell sets it; not set unless given. */
@@ -185,8 +187,8 @@ const factsOver = (
       // parityOver opens parity over these; a reader reads Evolu's rows, as every author's are here.
       return Promise.resolve(open(kind === "sqlite" ? "sqlite" : "evolu", author));
     },
-    // Every author's Evolu rows are kept together, as no relay keeps them apart: no others to read.
-    authorsIn: () => Promise.resolve([]),
+    // Every author's Evolu rows are kept together here: a reader reads them all, as `authors` names.
+    authorsIn: () => Promise.resolve((options.authors ?? []).map((raw) => agentSchema.parse(raw))),
     serveRelay: (_folder, _port, started) => {
       started(relayAddressSchema.parse("ws://localhost:4398/"));
       return Promise.resolve();

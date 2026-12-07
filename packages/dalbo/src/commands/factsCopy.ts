@@ -1,0 +1,131 @@
+import { z } from "zod";
+import type { Context, FilePath } from "../adapters/ports.ts";
+import {
+  type DalboFacts,
+  FACTS,
+  type FactId,
+  type FactOf,
+  type FactType,
+  type FactTypeName,
+  factTypeNameSchema,
+  type StoredOf,
+} from "../facts/schema.ts";
+import type { Agent, SliceId } from "../facts/sliceSchema.ts";
+import type { FactStore } from "../facts/store.ts";
+import { type CommandResult, succeeded } from "./result.ts";
+import { placeOf, using, type WriteArgs } from "./storeAccess.ts";
+
+/** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */
+export const ANY_FACT = z.discriminatedUnion("type", [
+  FACTS.slice.extend({ type: z.literal("slice") }),
+  FACTS.sliceUpdate.extend({ type: z.literal("sliceUpdate") }),
+  FACTS.sliceStarted.extend({ type: z.literal("sliceStarted") }),
+]) satisfies z.ZodType<FactOf<DalboFacts>>;
+
+/** dalbo's fact types, from its schema. */
+export const FACT_TYPES: readonly FactType<DalboFacts>[] = Object.keys(FACTS).filter(
+  (name): name is FactType<DalboFacts> => name in FACTS,
+);
+
+/** A fact as one store or another holds it: its type, its row, and the fact again. */
+interface Held {
+  readonly type: FactTypeName;
+  readonly id: FactId;
+  readonly slice: SliceId;
+  readonly author: Agent | null;
+  readonly fact: FactOf<DalboFacts>;
+}
+
+/** A store's rows of every type, each as held. */
+const heldIn = async (store: FactStore<DalboFacts>): Promise<readonly Held[]> => {
+  const rows = await Promise.all(
+    FACT_TYPES.map(async (type) =>
+      (await store.list(type)).map((row: StoredOf<DalboFacts, typeof type>) => {
+        const { id, author, ...fields } = row;
+        return {
+          type: factTypeNameSchema.parse(type),
+          id,
+          slice: row.slice,
+          author,
+          fact: ANY_FACT.parse({ type, ...fields }),
+        };
+      }),
+    ),
+  );
+  return rows.flat();
+};
+
+/** A fact copied: where to. */
+export interface Copied {
+  readonly held: Held;
+  readonly to: "sqlite" | "evolu";
+}
+
+/** What `facts copy` did: each fact copied, and each it left for its own author to copy. */
+export interface CopyDone {
+  readonly copied: readonly Copied[];
+  readonly left: readonly Held[];
+}
+
+/** Facts written to SQLite as each one's own author, so each keeps who wrote it. */
+const intoSqlite = async (
+  open: (author: Agent | null) => Promise<FactStore<DalboFacts>>,
+  facts: readonly Held[],
+): Promise<void> => {
+  for (const author of new Set(facts.map((each) => each.author))) {
+    await using(await open(author), (store) =>
+      store.write(facts.filter((each) => each.author === author).map((each) => each.fact)),
+    );
+  }
+};
+
+/** Each fact once, by its id. */
+const once = (held: readonly Held[]): readonly Held[] => [
+  ...new Map(held.map((each) => [each.id, each])).values(),
+];
+
+/** The ids among these. */
+const idsOf = (held: readonly Held[]): ReadonlySet<FactId> => new Set(held.map((each) => each.id));
+
+/**
+ * `dalbo facts copy` (slice-002a2, Design 5): writes every fact one side holds and the other
+ * doesn't, each as it is, by its content id. SQLite takes what the Evolu databases hold, each fact
+ * as its own author; the running author's own Evolu database takes their facts from SQLite, and
+ * never another author's (devalbo, 2026-12-07: "facts copy should only write to its author's DB...
+ * shared groups are for multi-user writes"), so another author's gap is left for them. Nothing else
+ * is written or changed: it copies, and never patches.
+ */
+export const copyFacts = async (
+  ctx: Context,
+  from: FilePath,
+  args: WriteArgs,
+): Promise<CommandResult<CopyDone>> => {
+  const place = await placeOf(ctx, from, args);
+  if (!place.success) {
+    return place;
+  }
+  const { me, folder, relay } = place.data;
+  const open = (kind: "sqlite" | "evolu" | "reader", author: Agent) =>
+    ctx.facts.open(folder, { kind, author, relay });
+  const inSqlite = await using(await open("sqlite", me), heldIn);
+  const others = (await ctx.facts.authorsIn(folder)).filter((each) => each !== me);
+  const inOthers = await Promise.all(
+    others.map(async (each) => using(await open("reader", each), heldIn)),
+  );
+  return using(await open("evolu", me), async (own) => {
+    const inEvolu = once([...(await heldIn(own)), ...inOthers.flat()]);
+    const [sqliteIds, evoluIds] = [idsOf(inSqlite), idsOf(inEvolu)];
+    const toSqlite = inEvolu.filter((each) => !sqliteIds.has(each.id));
+    const missingInEvolu = inSqlite.filter((each) => !evoluIds.has(each.id));
+    const mine = missingInEvolu.filter((each) => each.author === me);
+    await intoSqlite((author) => open("sqlite", author ?? me), toSqlite);
+    await own.write(mine.map((each) => each.fact));
+    return succeeded({
+      copied: [
+        ...toSqlite.map((held) => ({ held, to: "sqlite" as const })),
+        ...mine.map((held) => ({ held, to: "evolu" as const })),
+      ],
+      left: missingInEvolu.filter((each) => each.author !== me),
+    });
+  });
+};

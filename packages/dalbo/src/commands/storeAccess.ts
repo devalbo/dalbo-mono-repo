@@ -82,7 +82,7 @@ const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FileP
 };
 
 /** Runs `body` on an open store, and closes it however `body` ends. */
-const using = async <T>(
+export const using = async <T>(
   store: FactStore<DalboFacts>,
   body: (store: FactStore<DalboFacts>) => Promise<T>,
 ): Promise<T> => {
@@ -118,17 +118,21 @@ const parityRefusal = (error: StoreParityError): CommandResult<never> =>
     message`the stores differ: ${error.gaps.map(gapWords).join("; ")}${lineBreak()}copy what each is missing: pnpm dalbo facts copy`,
   );
 
+/** Where a command runs and as whom: its writer, its store folder, and its relay. */
+export interface Place extends Writer {
+  readonly folder: StoreFolder;
+  readonly relay: RelayAddress;
+}
+
 /**
- * Opens the command's store, as its author, for the repo at or above `from`, runs `body` on it,
- * and closes it. Every command that touches the stores says who runs it, so one without an author
- * is refused; stores that differ refuse it too (`STORE_PARITY`).
+ * The repo at or above `from`, the author (`--author`, or `DALBO_AUTHOR`), the store `DALBO_STORE`
+ * picks, and the store folder; or the first of these that can't be had.
  */
-export const withStore = async <T>(
+export const placeOf = async (
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
-  body: (store: FactStore<DalboFacts>, writer: Writer) => Promise<CommandResult<T>>,
-): Promise<CommandResult<T>> => {
+): Promise<CommandResult<Place>> => {
   const root = await rootOf(ctx, from);
   if (!root.success) {
     return root;
@@ -141,11 +145,34 @@ export const withStore = async <T>(
   if (!kind.success) {
     return kind;
   }
-  const me = author.data;
-  const repo = await repoOf(ctx, root.data);
-  const folder = await storeFolderOf(ctx, root.data);
-  const choice = { kind: kind.data, author: me, relay: args.relay ?? DALBO_RELAY };
-  const writer = { me, asMe: asMeOf(args.author), kind: kind.data, repo, root: root.data };
+  return succeeded({
+    me: author.data,
+    asMe: asMeOf(args.author),
+    kind: kind.data,
+    repo: await repoOf(ctx, root.data),
+    root: root.data,
+    folder: await storeFolderOf(ctx, root.data),
+    relay: args.relay ?? DALBO_RELAY,
+  });
+};
+
+/**
+ * Opens the command's store, as its author, for the repo at or above `from`, runs `body` on it,
+ * and closes it. Every command that touches the stores says who runs it, so one without an author
+ * is refused; stores that differ refuse it too (`STORE_PARITY`).
+ */
+export const withStore = async <T>(
+  ctx: Context,
+  from: FilePath,
+  args: WriteArgs,
+  body: (store: FactStore<DalboFacts>, writer: Writer) => Promise<CommandResult<T>>,
+): Promise<CommandResult<T>> => {
+  const place = await placeOf(ctx, from, args);
+  if (!place.success) {
+    return place;
+  }
+  const { folder, relay, ...writer } = place.data;
+  const choice = { kind: writer.kind, author: writer.me, relay };
   try {
     return await using(await ctx.facts.open(folder, choice), (store) => body(store, writer));
   } catch (error) {
