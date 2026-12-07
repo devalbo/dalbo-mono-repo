@@ -336,8 +336,29 @@ branch.
 "yes"). A closeout is a slice's last commit and tells its ending, so a slice with a part still
 open isn't closed out. 002a records its validation and its review (cl-albo1's, at devalbo's word)
 as a step on its branch; 002a1 branches from that step; when 002a1 has landed in 002a's branch,
-002a closes out, telling both, and merges into this branch. Gathered so far, added to as the run
-goes:
+002a closes out, telling both, and merges into this branch.
+
+**Amended a fourth time, 2026-12-07: a second round, slice-002a2, the stores kept in parity, and
+`DALBO_AUTHOR`** (devalbo, asked during 002a1's second validation whether Evolu mirrors SQLite: "i
+thought we were keeping parity in all aspects for both from the outset"; then "i think this should
+be for all commands that touch DB as fixup work for this slice"; then, offered 002a1 or a second
+round, and that reading Evolu needs an author: "002a2 with DALBO_AUTHOR"). A part of 002a, from
+002a1's closeout, merged into 002a's branch before 002a closes out:
+
+- **Every command that touches the stores reads both,** and compares the facts it uses. A
+  difference refuses it, `STORE_PARITY`, naming each fact in one store and not the other, and what
+  to do on its own line (running the write again fills a gap: facts are written once by content
+  id). Writes go to both, as now, and check both before writing. `--store` goes: there's no store
+  to choose. The backlog's `facts compare` is this, for these commands; `facts export` and
+  `facts copy` stay in the backlog.
+- **`DALBO_AUTHOR`, set per shell,** names the author for every command, as the backlog's item
+  has it (devalbo, 2026-12-05: "per shell - it should be set deliberately at some point, not as a
+  property of where stuff happens"; "if no author is set, let's refuse for now and see if there's
+  friction"; "i don't want to always have to set --author flag"). `--author` overrides it. Reading
+  Evolu needs an author, so reads need one too; with neither, a command is refused, saying to set
+  `DALBO_AUTHOR`.
+
+Gathered so far, added to as the run goes:
 
 - **Time each store, not the whole command** (devalbo, at validation step 4, `time pnpm dalbo
   slices`, 1.221s: "it's probably more important to measure performance of each DB
@@ -522,6 +543,10 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   should be per command in feature section of docs; you can write the initial command contracts".
   Written by cl-albo1 in `docs/dalbo/features/`, a file per command, from what 002a1 built at
   `6577a2e`, every case run then; tests to be mapped by the verifier, starting with 002e.
+- **2026-12-07:** devalbo: "i thought we were keeping parity in all aspects for both from the
+  outset"; "i think this should be for all commands that touch DB as fixup work for this slice";
+  "002a2 with DALBO_AUTHOR". Amended a fourth time: slice-002a2, every command reading both stores
+  and comparing, and `DALBO_AUTHOR`.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
