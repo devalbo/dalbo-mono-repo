@@ -118,6 +118,29 @@ goes.
     plan's title, the parent from the id, the landing from a merge into the parent's branch or
     `main`. Inferred facts are signed by who recovers and listed as inferred; what git can't
     show (owners, notes, `backlog` and `dropped`) is listed as not recovered.
+17. **Daily maintenance: what dalbo watches over time, for the user and their agents.** devalbo,
+    2026-12-07: "i think we need to backlog a couple of higher level domains for what dalbo helps
+    the user and its agents monitor... daily maintenace tasks, like full e2e runs on latest
+    candidate, checks of dependency version updates". The per-change checks catch what one change
+    breaks; these catch what builds up over time, depends on the outside world, or only shows
+    when everything runs together, found within a day of its cause, while it's still plain which
+    change did it. One command runs them (`dalbo daily`, say), each result recorded as a fact, so
+    what was found, when, and on which commit can be looked back on. The domains, from devalbo's
+    rationale (2026-12-07):
+    - **The whole product, end to end,** on the latest candidate: every journey, all at once
+      (here, slice-002e's tier, run whole).
+    - **Generated cases:** many runs from random starting points, each checked against the rules,
+      finding the cases no fixed test thought of.
+    - **Speed against a budget:** timings (`DALBO_TIMINGS`, here) against ceilings set ahead, so
+      a slowdown is caught while it's small.
+    - **Code nothing uses:** built and tested but not reached, so dead weight goes and finished
+      work that isn't shipped shows.
+    - **Dependencies:** what has newer versions, so updates come on our schedule (the rule:
+      latest, approved by exact version); and the outside bugs worked around, watched, so each
+      workaround goes when its bug is fixed.
+    - **Honest gaps:** a check that couldn't run (no network, a tool missing) says so, `UNABLE`,
+      never a quiet pass ("a missing tool hid behind a "pass" for two days", in the rationale's
+      own history). The verdict (item 7) carries it.
 
 ## Found while drawing subslices
 
