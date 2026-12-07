@@ -83,6 +83,18 @@ describe("slice start: the plan in the working copy", () => {
     expect(fake.files.has("/repo/docs/dalbo/plans/slice-001-plan-the-start.md")).toBe(false);
     expect(fake.startsAsked).toEqual([]);
   });
+
+  it("refuses, the start recorded, when the plan can't be written, asking for no branch", async () => {
+    const fake = starting({ readOnly: ["/repo/docs/dalbo/plans"] });
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    expect(await refused(fake)).toEqual({
+      code: "PLAN_WRITE_FAILED",
+      message:
+        "slice-001 is started, but its plan couldn't be written to docs/dalbo/plans/slice-001-plan-the-start.md: Error: EACCES: permission denied, open '/repo/docs/dalbo/plans/slice-001-plan-the-start.md'\nmake docs/dalbo/plans writable and write the plan there again (a plan changed since its start is fine); dalbo slices then gives the git commands",
+    });
+    expect([...fake.rows.sqlite.values()].map((row) => row.fact.type)).toContain("sliceStarted");
+    expect(fake.startsAsked).toEqual([]);
+  });
 });
 
 describe("slice start: a slice planned already", () => {

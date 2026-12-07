@@ -38,6 +38,8 @@ export interface FakeOptions {
   readonly failing?: StoreChoice["kind"];
   /** How many writes the failing store takes before it fails; none unless given. */
   readonly failAfter?: number;
+  /** Folders whose files can't be written, as a read-only folder refuses them. */
+  readonly readOnly?: readonly string[];
   /** Where the code is kept, as the fake `Code` answers it. */
   readonly code?: FakeCode;
   /** The Node running, as `26.14.0` (the default). */
@@ -86,7 +88,7 @@ export interface Fake {
 }
 
 /** A filesystem held in a map of path → text; a folder exists when it holds a file. */
-const filesOver = (files: Map<string, string>): Files => ({
+const filesOver = (files: Map<string, string>, readOnly: readonly string[] = []): Files => ({
   readText: (at) => {
     const text = files.get(at);
     return text === undefined
@@ -96,6 +98,9 @@ const filesOver = (files: Map<string, string>): Files => ({
   exists: (at) =>
     Promise.resolve(files.has(at) || [...files.keys()].some((file) => file.startsWith(`${at}/`))),
   writeText: (at, text) => {
+    if (readOnly.some((folder) => at.startsWith(`${folder}/`))) {
+      return Promise.reject(new Error(`EACCES: permission denied, open '${at}'`));
+    }
     files.set(at, text);
     return Promise.resolve();
   },
@@ -180,7 +185,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     processes: {
       run: (): Promise<ProcessOutput> => Promise.reject(new Error("the fake runs no processes")),
     },
-    files: filesOver(files),
+    files: filesOver(files, options.readOnly),
     code: codeOver(options.code ?? {}, startsAsked),
     facts: factsOver(options, rows, opened),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),

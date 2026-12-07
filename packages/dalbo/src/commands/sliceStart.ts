@@ -229,8 +229,9 @@ const factsFor = async (
  * `dalbo slice start <slice> --plan-from <file>`: checked, recorded, then the plan written into
  * the working copy and git's commands printed. The plan follows the facts (devalbo, 2026-12-06:
  * "shouldn't the file/plan being written depend on the facts being written?"), so a store refusing
- * them leaves nothing behind. Should the plan's write fail after them, `slices` says the plan isn't
- * in the working copy (R9, cl-albo1's review of 002a).
+ * them leaves nothing behind. Should the plan's write fail after them, it's refused as
+ * `PLAN_WRITE_FAILED`, saying the slice is started and what to do, not with Node's stack (cl-albo1,
+ * at 002a1's validation step 14); `slices` then says the plan isn't in the working copy (R9).
  */
 export const startSlice = async (
   ctx: Context,
@@ -253,10 +254,17 @@ export const startSlice = async (
     return written;
   }
   const { prepared, root } = written.data.extra;
-  await ctx.files.writeText(
-    filePathSchema.parse(join(root, prepared.plan)),
-    fileTextSchema.parse(prepared.text),
-  );
+  try {
+    await ctx.files.writeText(
+      filePathSchema.parse(join(root, prepared.plan)),
+      fileTextSchema.parse(prepared.text),
+    );
+  } catch (error) {
+    return failed(
+      "PLAN_WRITE_FAILED",
+      message`${value(asked.slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}make ${value(PLANS)} writable and write the plan there again (a plan changed since its start is fine); ${commandLine("dalbo slices")} then gives the git commands`,
+    );
+  }
   await ctx.code.startSlice(root, {
     slice: asked.slice,
     branch: prepared.branch,

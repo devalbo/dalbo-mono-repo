@@ -175,9 +175,10 @@ cd "$SCRATCH/repo" && git branch main && pnpm install --frozen-lockfile
 export DALBO_STORE_DIR="$SCRATCH/store"
 ```
 
-**2.** Design 6, only if an older Node is installed (`nvm ls`; devalbo had 24.12.0): refused
-before any store is opened, "dalbo: NODE_TOO_OLD: this is Node 24.12.0, and the repo's .nvmrc asks
-for 26", then, indented, "run nvm use, then dalbo again", exit 2.
+**2.** Design 6, only if an older Node is installed (`nvm ls`). `nvm exec 24` runs the newest 24
+installed, and the refusal names the Node running, so its version is whichever that is (cl-albo1
+saw 24.18.0): refused before any store is opened, "dalbo: NODE_TOO_OLD: this is Node 24.<x>.<y>,
+and the repo's .nvmrc asks for 26", then, indented, "run nvm use, then dalbo again", exit 2.
 
 ```sh
 nvm exec 24 node packages/dalbo/bin/dalbo.ts slices; echo "exit $?"
@@ -308,12 +309,15 @@ cat docs/dalbo/plans/slice-004-plan-exists-here.md
 rm docs/dalbo/plans/slice-004-plan-exists-here.md
 ```
 
-**14.** Design 5's failing write: the plans folder read-only for the start. Comes back: Node's
-error, permission denied (`EACCES`) for `docs/dalbo/plans/slice-005-write-fails-here.md`, exit 1,
-and no "starts on" line: the facts were written, the plan wasn't. Then `slices`: slice-005's line
-ends "started, but branch slice-005-write-fails-here isn't made: run the git commands below", and
-under it "dalbo: slice-005's plan isn't at docs/dalbo/plans/slice-005-write-fails-here.md in the
-working copy: git add needs it there", then its commands (slice-003a's too, not made either).
+**14.** Design 5's failing write: the plans folder read-only for the start. Comes back: "dalbo:
+PLAN_WRITE_FAILED: slice-005 is started, but its plan couldn't be written to
+docs/dalbo/plans/slice-005-write-fails-here.md: Error: EACCES: permission denied, open '…'", then,
+indented, "make docs/dalbo/plans writable and write the plan there again (a plan changed since its
+start is fine); dalbo slices then gives the git commands", exit 2; no stack, and no commands
+printed. Then `slices`: slice-005's line ends "started, but branch slice-005-write-fails-here
+isn't made: run the git commands below", and under it "dalbo: slice-005's plan isn't at
+docs/dalbo/plans/slice-005-write-fails-here.md in the working copy: git add needs it there", then
+its commands (slice-003a's too, not made either).
 
 ```sh
 pnpm dalbo slice add --name "write fails" --author devalbo
@@ -368,11 +372,20 @@ From dalbo's own timings (Design 1): each store's write and list, and `slice sta
 | 6          | `74690df` (Design 6, in progress), then `d7a5e8b`                                                                                | Design 6, `nodeVersion.test.ts`: Node as new as `.nvmrc` asks, or newer, runs (`26`, `v26`, `26.1.0`); outside a repo, no `.nvmrc`, or `lts/*`, it runs; an older one refused, `NODE_TOO_OLD`, naming both and saying `nvm use`; through the CLI, refused before any store is opened, `help` still printing. Design 7, `slicePlan.test.ts`: `--title` drafts the plan from the template (a title with `$&` kept as written), the fact's `from` the template; both, neither, and a two-line title refused. `main.test.ts`: `slice start --title` through the CLI. Docs: AGENTS.md (Node refused), the README (usage, `--title`, Node), the lifecycle's flowchart and sequence (`--title`), the conduct doc, the template's usage note and its first block's `nvm use 26` kept, so the refusal isn't met first. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 218 tests, coverage 100%; `pnpm check` passed |
 | 7          | `106448b` and `7b9f14b` (Design 13), `81bd1c6` (lint), then this commit (Designs 8 to 12 and 14; its hash filled in with step 8) | Design 13: `renderSlices.test.ts`, `planFile.test.ts`, `sliceStart*.test.ts`, `storeAccess.test.ts`, `nodeVersion.test.ts`: every refusal of `slice start` and `slices`, and `slices`' notes, an Optique message, said plainly (values unquoted) with what to do on the next line, indented under `dalbo: CODE:`; `paint.test.ts`: one table of styles for `paint` and `say`, the outer style put back after each of the message's own. Design 8, `sliceView.test.ts`: a first commit adding a file at the plan's path is made, `changed` when its hash isn't the start's; another plan only when the path isn't added; `renderSlices.test.ts`: "plan changed since its start", not in trouble's style. Design 9: `firstStartOf`, read by `slice start`'s check and `slices`' view; the two-starts tests of both still pass. Design 10, `sliceStartSubslice.test.ts` and `main.test.ts`: under a dropped or landed parent the part starts and dalbo warns, naming the parent and its state; none under an open parent. Design 11, `planFile.test.ts`: a branch line naming a slice but still `<short>` refused, `PLAN_INVALID`, saying what to do. Design 12: `Code.holds` (`git ls-tree --full-tree --name-only`, `git.test.ts`); `sliceView.test.ts`: no commit of its own and the branch it started on holding the plan is `merged`, otherwise `no-commit`; `renderSlices.test.ts`: "merged into main: set its state to …", with the command; no commands again for it. Design 14, `main.test.ts`: `slice assign --owner` as the bare agent (the same fact); both, or neither, refused with the usage. Docs: the package README (assign's usage, the start's warning, the half-filled line, the changed and merged notes, the message format), the lifecycle (flowchart: the changed plan, a merged part's note; the landed-on-parent rule; the ended-parent warning; the by-hand row), the template's usage note. `pnpm check` on Node 26.14.0, its exit code gating the commit | 231 tests, coverage 100%; `pnpm check` passed |
 | 7, amended | this commit (Design 15; its hash filled in with step 8)                                                                          | `sliceSchema.test.ts`: building → planned and dropped → planned allowed, dropped → building not, nothing out of a landed state. `sliceSet.test.ts`: every move the table holds made and every other refused (from every state); each of `SMELLY_MOVES` made and warned, its words said; no warning for any other move, a first state, or an owner alone; refusals as Optique messages with what to do next. `main.test.ts`, `bin.test.ts`: the refusals' new words. `sliceLifecycle.test.ts`: the diagram draws every move, the smelly ones labelled, and ends only the landed states. Docs: the lifecycle's state diagram and its prose, the package README, validation's step 11 (straight from planned, warned) and 11b. `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 233 tests, coverage 100%; `pnpm check` passed |
+| 7, amended | this commit (cl-albo1's run of the validation; its hash filled in with step 8)                                                   | `sliceStart.test.ts`: the plan's write failing (the fake's folder read-only) refused as `PLAN_WRITE_FAILED`, the start recorded, Node's words kept, what to do said, no branch asked of `Code`. Docs: the package README; validation's steps 2 (the version is the running Node's) and 14 (the refusal, not a stack). `pnpm check` on Node 26.14.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 234 tests, coverage 100%; `pnpm check` passed |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes.
 
+- **Step 8: a failed plan write is refused, not thrown.** cl-albo1 ran the commands at
+  `1de9cd1` (steps 2 to 16 as written but two): step 14 ended in an uncaught `EACCES` with Node's
+  stack, the facts written ("yours to decide whether that stands"). It doesn't: the write is
+  caught and refused as `PLAN_WRITE_FAILED`, a new code, saying the slice is started and what to
+  do; no git commands are printed, as `git add` would fail, and `slices` gives them once the plan
+  is back. The plan's text isn't kept, only its hash, so the plan written again may differ; Design
+  8 takes that as normal. Step 2's expected version was wrong: `nvm exec 24` runs the newest 24
+  installed.
 - **Step 8: validation's commands written at step 8, not step 7.** Validation said "written at
   step 7"; Designs 8 to 12 and 14 were built at step 7, so the commands, which show them, came
   after. They use `--title` for every start but one (Design 11's needs a file), so no plan is
@@ -516,5 +529,8 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
   moves implemented at once rather than trickle them in", all four moves offered, and a table of
   smelly ones to warn with. Amended: Design 15, built before validation runs; validation's step
   11 goes straight from planned.
+- **2026-12-07:** slice-002's branch merged in at `12a0b85` (`555335d`), as cl-albo1 asked.
+  cl-albo1 ran validation at `1de9cd1`: all as written but steps 2 and 14; step 14's stack
+  replaced with `PLAN_WRITE_FAILED`, step 2's version corrected.
 - **Next:** cl-albo1's check of the commands, devalbo's run, then the results, timings and the
   closeout.

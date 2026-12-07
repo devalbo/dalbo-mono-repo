@@ -27,6 +27,8 @@ interface Setup {
   readonly more?: Readonly<Record<string, string>>;
   /** SQLite refusing writes after this many. */
   readonly failAfter?: number;
+  /** Folders whose files can't be written. */
+  readonly readOnly?: readonly string[];
 }
 
 /** A workspace with the template, a plan at /repo/plans/new.md, and `main`. */
@@ -36,6 +38,7 @@ export const starting = ({
   starts = {},
   more = {},
   failAfter,
+  readOnly = [],
 }: Setup = {}) =>
   workspace({
     files: {
@@ -45,6 +48,7 @@ export const starting = ({
       ...more,
     },
     code: { branches, starts },
+    readOnly,
     ...(failAfter === undefined ? {} : { failing: "sqlite", failAfter }),
   });
 
