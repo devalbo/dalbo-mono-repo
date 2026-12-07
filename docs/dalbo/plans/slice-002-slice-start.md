@@ -128,6 +128,14 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      alone, on Evolu alone, and on `DevParityStore` (slice-002a2), each step's expected outcome
      written per store where they differ (an author needed to read Evolu; `STORE_PARITY` only
      through `DevParityStore`; each one's timings).
+   - **Spec-driven, in Gherkin** (devalbo, 2026-12-07: "if we're going to do automated tests, it
+     might be good to do them spec-driven/gherkin based, so that i am reading the step coupled to
+     the commands i run when validating"). The command contracts (`docs/dalbo/features/`) become
+     `.feature` files, a scenario per entry tagged with its id (`@START-17`); a small, fixed set of
+     steps, each `When` the literal command to paste. The e2e tier runs every scenario, on each
+     store; a validation lists scenario tags, and the maintainer reads each `Then` under the
+     command just run. The runner: `quickpickle` 1.11.2, inside vitest (devalbo: "good with
+     quickpickle"); its peer `pixelmatch` is optional and not added.
    - **Built last, all at once** (devalbo, 2026-12-07, asked whether e2e goes next, before
      decisions: "no, the order listed is good... e2e can be done all at once for a slice of this
      size"). This amends "When" above: the parts are built in the order listed (template and
@@ -558,6 +566,9 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-07:** devalbo: "e2e tests should cover all 3, with slightly different expected
   outcomes per step". Amended (the fifth part): every e2e cycle on SQLite, Evolu and
   `DevParityStore`.
+- **2026-12-07:** devalbo: e2e "spec-driven/gherkin based, so that i am reading the step coupled
+  to the commands i run when validating"; the runner approved: "good with quickpickle"
+  (`quickpickle` 1.11.2). Amended (the fifth part).
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
