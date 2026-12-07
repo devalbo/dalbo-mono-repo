@@ -28,6 +28,8 @@ export const workspace = (options: Parameters<typeof fakeContext>[0] = {}) =>
   fakeContext({
     files: workspaceFiles(),
     clock: Array.from({ length: 50 }, (_, tick) => Date.UTC(2026, 11, 5, 23, 0, tick)),
+    // A shell with DALBO_AUTHOR set, as a working one is (slice-002a2, Design 2).
+    author: "devalbo",
     ...options,
   });
 

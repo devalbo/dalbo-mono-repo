@@ -18,7 +18,7 @@ import { planTitleSchema, shortNameSchema } from "../commands/planFile.ts";
 import { filePathSchema } from "../adapters/ports.ts";
 import type { Signed } from "../commands/signing.ts";
 import { listSlices } from "../commands/sliceView.ts";
-import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
+import { asMeOf, RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relay.ts";
 import {
   type Agent,
@@ -56,8 +56,9 @@ export const USAGE: Usage = usageSchema.parse(`usage:
   dalbo relay [--port 4398]
   dalbo help
 
-  writes: --author <agent> [--relay <ws url>]   to sqlite and evolu both
+  writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
   reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
+  author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
   states: planned backlog building landed-on-parent landed-on-main dropped`);
 
 /** Values Optique stands in while it reads: any of each type does. */
@@ -248,7 +249,7 @@ const runSlices = taking(slicesWords, USAGE, async (ctx, asked, cwd) => {
   if (!listed.success) {
     return refuse(ctx, listed.error);
   }
-  ctx.print(renderSlices(listed.data, ctx.paint, ctx.say, read.author));
+  ctx.print(renderSlices(listed.data, ctx.paint, ctx.say, asMeOf(read.author)));
   await printStartsAgain(ctx, cwd, listed.data);
   return PASSED;
 });

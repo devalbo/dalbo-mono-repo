@@ -28,6 +28,10 @@ import type { StoreFolder } from "../facts/storeWhere.ts";
 export const filePathSchema = defaultBranded("FilePath", z.string().min(1)).schema();
 export type FilePath = Inferred<typeof filePathSchema>;
 
+/** A variable's value as the environment gives it, not yet read as what it names. */
+export const envValueSchema = defaultBranded("EnvValue", z.string().min(1)).schema();
+export type EnvValue = Inferred<typeof envValueSchema>;
+
 /** What a file holds, as text. */
 export const fileTextSchema = defaultBranded("FileText", z.string()).schema();
 export type FileText = Inferred<typeof fileTextSchema>;
@@ -166,6 +170,11 @@ export interface Environment {
   readonly testStoreDir: StoreFolder | null;
   /** The Node running dalbo, as `26.14.0`: refused when older than the repo's `.nvmrc`. */
   readonly node: NodeVersion;
+  /**
+   * `DALBO_AUTHOR`: who this shell's commands run as, set once per shell (slice-002a2, Design 2);
+   * `--author` overrides it. Read as an agent when a command needs one, so a bad value is refused.
+   */
+  readonly author: EnvValue | null;
 }
 
 /**

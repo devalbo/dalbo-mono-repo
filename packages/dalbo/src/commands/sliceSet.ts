@@ -6,6 +6,7 @@ import {
   optionName,
   value,
 } from "@optique/core/message";
+import type { ShownWords } from "dalbo-brands";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import {
   type Agent,
@@ -50,10 +51,10 @@ const smellOf = (
   slice: SliceId,
   from: SliceState | null,
   to: SliceState,
-  me: Agent,
+  asMe: ShownWords,
 ): Message | null =>
   from !== null && isSmelly(from, to)
-    ? message`${value(slice)} moved from ${value(from)} to ${value(to)} without being ${value("building")}: allowed, and a smell${lineBreak()}next time, when its work starts: ${commandLine(`pnpm dalbo slice set ${slice} --state building --author ${me}`)}`
+    ? message`${value(slice)} moved from ${value(from)} to ${value(to)} without being ${value("building")}: allowed, and a smell${lineBreak()}next time, when its work starts: ${commandLine(`pnpm dalbo slice set ${slice} --state building${asMe}`)}`
     : null;
 
 /**
@@ -104,7 +105,7 @@ export const updateSlice = async (
     ctx,
     from,
     args,
-    async ({ at, me, repo, stores }) => {
+    async ({ at, asMe, repo, stores }) => {
       const facts = await factsInEither(stores, repo);
       if (!addedIds(facts).has(asked.slice)) {
         return failed(
@@ -120,7 +121,7 @@ export const updateSlice = async (
       const already = asked.state !== null && state.data === null ? now : null;
       const extra = {
         already,
-        warning: state.data === null ? null : smellOf(asked.slice, now, state.data, me),
+        warning: state.data === null ? null : smellOf(asked.slice, now, state.data, asMe),
       };
       if (state.data === null && asked.owner === null && asked.note === null) {
         return succeeded({ facts: null, extra });

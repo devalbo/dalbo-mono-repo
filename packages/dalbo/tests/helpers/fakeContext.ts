@@ -5,6 +5,7 @@ import {
   type Code,
   type Context,
   type FilePath,
+  envValueSchema,
   filePathSchema,
   type Files,
   type FileText,
@@ -43,6 +44,8 @@ export interface FakeOptions {
   readonly readOnly?: readonly string[];
   /** Where the code is kept, as the fake `Code` answers it. */
   readonly code?: FakeCode;
+  /** `DALBO_AUTHOR`, as the shell sets it; not set unless given. */
+  readonly author?: string;
   /** The Node running, as `26.14.0` (the default). */
   readonly node?: string;
   /** Styled words marked `<style>…</style>`, to see what's styled how; plain unless said. */
@@ -206,6 +209,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
       storeDir: folderOrNull(options.storeDir),
       testStoreDir: folderOrNull(options.testStoreDir),
       node: nodeVersionSchema.parse(options.node ?? "26.14.0"),
+      author: options.author === undefined ? null : envValueSchema.parse(options.author),
     },
     print: (words) => {
       printed.push(words);

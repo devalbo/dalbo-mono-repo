@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  asMeOf,
+  authorOf,
   listEither,
   readChoice,
   serveRelay,
@@ -25,27 +27,63 @@ const inWorkspace = (options: Parameters<typeof fakeContext>[0] = {}) =>
   fakeContext({ files: workspaceFiles(), ...options });
 
 describe("readChoice", () => {
-  it("reads SQLite unless told otherwise, with or without an author", () => {
-    expect(readChoice(READ)).toEqual(succeeded({ kind: "sqlite", author: null }));
-    expect(readChoice({ ...READ, store: "sqlite", author: ME })).toEqual(
-      succeeded({ kind: "sqlite", author: ME }),
-    );
+  it("reads SQLite unless told otherwise, as the author", () => {
+    expect(readChoice(READ, ME)).toEqual({ kind: "sqlite", author: ME });
+    expect(readChoice({ ...READ, store: "sqlite" }, ME)).toEqual({ kind: "sqlite", author: ME });
   });
 
-  it("reads Evolu as an author, on dalbo's relay or the one named", () => {
-    expect(readChoice({ ...READ, store: "evolu", author: ME })).toEqual(
-      succeeded({ kind: "evolu", author: ME, relay: DALBO_RELAY }),
-    );
-    expect(readChoice({ store: "evolu", author: ME, relay: OTHER_RELAY })).toEqual(
-      succeeded({ kind: "evolu", author: ME, relay: OTHER_RELAY }),
-    );
-  });
-
-  it("refuses Evolu without an author", () => {
-    expect(readChoice({ ...READ, store: "evolu" })).toMatchObject({
-      success: false,
-      error: { code: "AUTHOR_REQUIRED" },
+  it("reads Evolu as the author, on dalbo's relay or the one named", () => {
+    expect(readChoice({ ...READ, store: "evolu" }, ME)).toEqual({
+      kind: "evolu",
+      author: ME,
+      relay: DALBO_RELAY,
     });
+    expect(readChoice({ store: "evolu", author: ME, relay: OTHER_RELAY }, ME)).toEqual({
+      kind: "evolu",
+      author: ME,
+      relay: OTHER_RELAY,
+    });
+  });
+});
+
+describe("the author (slice-002a2, Design 2)", () => {
+  it("is --author, over DALBO_AUTHOR, or DALBO_AUTHOR alone", () => {
+    const shell = inWorkspace({ author: "cl-vk7" });
+    expect(authorOf(shell.ctx, ME)).toEqual(succeeded(ME));
+    expect(authorOf(shell.ctx, null)).toEqual(succeeded("cl-vk7"));
+  });
+
+  it("is refused with neither, saying how to set it for the shell", () => {
+    expect(plainResult(authorOf(inWorkspace().ctx, null))).toEqual({
+      success: false,
+      error: {
+        code: "AUTHOR_REQUIRED",
+        message:
+          "no author: neither --author nor DALBO_AUTHOR names one\nset DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>",
+      },
+    });
+  });
+
+  it("refuses a DALBO_AUTHOR that isn't an agent, in dalbo's words", () => {
+    expect(plainResult(authorOf(inWorkspace({ author: "Not An Agent" }).ctx, null))).toEqual({
+      success: false,
+      error: {
+        code: "VALUE_INVALID",
+        message:
+          "DALBO_AUTHOR: Not An Agent can't be read as AGENT\nan agent is lowercase letters, digits and dashes",
+      },
+    });
+  });
+
+  it("is in a suggested command when --author named it, and not when DALBO_AUTHOR did", () => {
+    expect(asMeOf(ME)).toBe(" --author clanker-d-albo-1");
+    expect(asMeOf(null)).toBe("");
+  });
+
+  it("reads as DALBO_AUTHOR's agent when --author isn't given", async () => {
+    const fake = inWorkspace({ author: "cl-vk7" });
+    await withReadStore(fake.ctx, IN_REPO, READ, () => Promise.resolve(null));
+    expect(fake.opened.map(({ choice }) => choice)).toEqual([{ kind: "sqlite", author: "cl-vk7" }]);
   });
 });
 
@@ -75,7 +113,7 @@ describe("storeWhereOf", () => {
 
 describe("withReadStore", () => {
   it("opens the one store picked, with the repo, its folder and where the store is, and closes it", async () => {
-    const fake = inWorkspace();
+    const fake = inWorkspace({ author: "cl-vk7" });
     const result = await withReadStore(fake.ctx, IN_REPO, READ, async (store, reading) => ({
       slices: await store.list("slice"),
       repo: reading.repo,
@@ -88,16 +126,13 @@ describe("withReadStore", () => {
     expect(fake.opened.map(({ choice }) => choice.kind)).toEqual(["sqlite"]);
   });
 
-  it("refuses outside a workspace, and a read of Evolu without an author", async () => {
+  it("refuses outside a workspace, and a read without an author", async () => {
     const outside = await withReadStore(fakeContext().ctx, IN_REPO, READ, () =>
       Promise.resolve(null),
     );
     expect(outside).toMatchObject({ success: false, error: { code: "ROOT_NOT_FOUND" } });
-    const noAuthor = await withReadStore(
-      inWorkspace().ctx,
-      IN_REPO,
-      { ...READ, store: "evolu" },
-      () => Promise.resolve(null),
+    const noAuthor = await withReadStore(inWorkspace().ctx, IN_REPO, READ, () =>
+      Promise.resolve(null),
     );
     expect(noAuthor).toMatchObject({ success: false, error: { code: "AUTHOR_REQUIRED" } });
   });

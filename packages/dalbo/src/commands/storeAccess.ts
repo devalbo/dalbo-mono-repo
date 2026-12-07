@@ -1,9 +1,19 @@
-import { lineBreak, message, optionName, value } from "@optique/core/message";
+import {
+  commandLine,
+  envVar,
+  lineBreak,
+  message,
+  metavar,
+  optionName,
+  text,
+  value,
+} from "@optique/core/message";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { join } from "node:path";
 import type { Context, FilePath, StoreChoice } from "../adapters/ports.ts";
 import { DALBO_RELAY, type RelayAddress } from "../facts/relay.ts";
 import type { DalboFacts, FactOf, FactType, StoredOf } from "../facts/schema.ts";
-import type { Agent, Repo } from "../facts/sliceSchema.ts";
+import { type Agent, agentSchema, type Repo } from "../facts/sliceSchema.ts";
 import type { FactStore, Written } from "../facts/store.ts";
 import {
   type RepoId,
@@ -40,18 +50,44 @@ export interface WriteArgs {
 /** The port `dalbo relay` serves on unless told otherwise: DALBO_RELAY's. */
 export const RELAY_PORT = 4398;
 
-/** Which store a read opens, as whom. SQLite needs no author; Evolu reads as one, so needs one. */
-export const readChoice = (args: ReadArgs): CommandResult<StoreChoice> => {
-  if (args.store !== "evolu") {
-    return succeeded({ kind: "sqlite", author: args.author });
+/**
+ * Who a command runs as: `--author`, or else `DALBO_AUTHOR`, set once per shell (slice-002a2,
+ * Design 2; devalbo: "i don't want to always have to set --author flag"). With neither, every
+ * command that touches the stores is refused (devalbo: "if no author is set, let's refuse for now
+ * and see if there's friction").
+ */
+export const authorOf = (ctx: Context, given: Agent | null): CommandResult<Agent> => {
+  if (given !== null) {
+    return succeeded(given);
   }
-  return args.author === null
-    ? failed(
-        "AUTHOR_REQUIRED",
-        message`${optionName("--store")} ${value("evolu")} reads as an author${lineBreak()}name this agent with ${optionName("--author")}`,
-      )
-    : succeeded({ kind: "evolu", author: args.author, relay: args.relay ?? DALBO_RELAY });
+  const set = ctx.env.author;
+  if (set === null) {
+    return failed(
+      "AUTHOR_REQUIRED",
+      message`no author: neither ${optionName("--author")} nor ${envVar("DALBO_AUTHOR")} names one${lineBreak()}set DALBO_AUTHOR for this shell: ${commandLine("export DALBO_AUTHOR=<you>")}`,
+    );
+  }
+  const read = agentSchema.safeParse(set);
+  return read.success
+    ? succeeded(read.data)
+    : failed(
+        "VALUE_INVALID",
+        message`${envVar("DALBO_AUTHOR")}: ${set} can't be read as ${metavar("AGENT")}${lineBreak()}${text(read.error.issues.map((issue) => issue.message).join("; "))}`,
+      );
 };
+
+/**
+ * What a command dalbo suggests takes to run as the same author: `--author` when it was given, and
+ * nothing when `DALBO_AUTHOR` named it, as it will again (Design 2).
+ */
+export const asMeOf = (given: Agent | null): ShownWords =>
+  shownWords(given === null ? "" : ` --author ${given}`);
+
+/** Which store a read opens, as whom: every read has an author, as every write does (Design 2). */
+export const readChoice = (args: ReadArgs, me: Agent): StoreChoice =>
+  args.store === "evolu"
+    ? { kind: "evolu", author: me, relay: args.relay ?? DALBO_RELAY }
+    : { kind: "sqlite", author: me };
 
 /** The repo's id: the start of its first commit, which names its store's folder. */
 const repoIdOf = async (ctx: Context, root: FilePath): Promise<RepoId> =>
@@ -126,14 +162,15 @@ export const withReadStore = async <T>(
   if (!root.success) {
     return root;
   }
-  const choice = readChoice(args);
-  if (!choice.success) {
-    return choice;
+  const me = authorOf(ctx, args.author);
+  if (!me.success) {
+    return me;
   }
+  const choice = readChoice(args, me.data);
   const repo = await repoOf(ctx, root.data);
-  const where = await storeWhereOf(ctx, root.data, choice.data.kind);
+  const where = await storeWhereOf(ctx, root.data, choice.kind);
   return succeeded(
-    await using(await ctx.facts.open(where.folder, choice.data), (store) =>
+    await using(await ctx.facts.open(where.folder, choice), (store) =>
       body(store, { repo, root: root.data, where }),
     ),
   );
@@ -154,6 +191,8 @@ export interface WrittenToBoth {
 /** Who's writing, and about which repo: its moniker, and its folder. */
 export interface Writer {
   readonly me: Agent;
+  /** What a suggested command takes to run as `me` (`asMeOf`). */
+  readonly asMe: ShownWords;
   readonly repo: Repo;
   readonly root: FilePath;
 }
@@ -172,19 +211,17 @@ export const withWriteStores = async <T>(
   if (!root.success) {
     return root;
   }
-  const me = args.author;
-  if (me === null) {
-    return failed(
-      "AUTHOR_REQUIRED",
-      message`every write says who${lineBreak()}name yourself with ${optionName("--author")}`,
-    );
+  const author = authorOf(ctx, args.author);
+  if (!author.success) {
+    return author;
   }
+  const me = author.data;
   const repo = await repoOf(ctx, root.data);
   const folder = await storeFolderOf(ctx, root.data);
   const relay = args.relay ?? DALBO_RELAY;
   return using(await ctx.facts.open(folder, { kind: "sqlite", author: me }), async (sqlite) =>
     using(await ctx.facts.open(folder, { kind: "evolu", author: me, relay }), (evolu) =>
-      body({ sqlite, evolu }, { me, repo, root: root.data }),
+      body({ sqlite, evolu }, { me, asMe: asMeOf(args.author), repo, root: root.data }),
     ),
   );
 };

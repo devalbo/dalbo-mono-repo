@@ -1,3 +1,4 @@
+import type { ShownWords } from "dalbo-brands";
 import type { FilePath, Context } from "../adapters/ports.ts";
 import type { DalboFacts, FactId, FactOf } from "../facts/schema.ts";
 import { type Agent, atSchema, type FactTime, type Repo } from "../facts/sliceSchema.ts";
@@ -15,6 +16,8 @@ export interface Signed {
 /** Who writes and when, in which repo (its moniker and its folder), and the stores, for a fact being made. */
 export interface Signing {
   readonly me: Agent;
+  /** What a command dalbo suggests takes to run as `me`: `--author`, or nothing (`asMeOf`). */
+  readonly asMe: ShownWords;
   readonly at: FactTime;
   readonly repo: Repo;
   readonly root: FilePath;
@@ -92,10 +95,10 @@ export const signAndWriteWith = <E>(
   args: WriteArgs,
   make: (signing: Signing) => Promise<CommandResult<Made<E>>>,
 ): Promise<CommandResult<SignedWith<E>>> =>
-  withWriteStores(ctx, from, args, (stores, { me, repo, root }) =>
+  withWriteStores(ctx, from, args, (stores, { me, asMe, repo, root }) =>
     stores.sqlite.exclusive(async () => {
       const at = atSchema.parse(new Date(ctx.now()).toISOString());
-      const made = await make({ me, at, repo, root, stores });
+      const made = await make({ me, asMe, at, repo, root, stores });
       if (!made.success) {
         return made;
       }
@@ -126,10 +129,10 @@ export const signAndMaybeWrite = <E>(
   args: WriteArgs,
   make: (signing: Signing) => Promise<CommandResult<Made<E> | Unmade<E>>>,
 ): Promise<CommandResult<MaybeSigned<E>>> =>
-  withWriteStores(ctx, from, args, (stores, { me, repo, root }) =>
+  withWriteStores(ctx, from, args, (stores, { me, asMe, repo, root }) =>
     stores.sqlite.exclusive(async (): Promise<CommandResult<MaybeSigned<E>>> => {
       const at = atSchema.parse(new Date(ctx.now()).toISOString());
-      const made = await make({ me, at, repo, root, stores });
+      const made = await make({ me, asMe, at, repo, root, stores });
       if (!made.success) {
         return made;
       }

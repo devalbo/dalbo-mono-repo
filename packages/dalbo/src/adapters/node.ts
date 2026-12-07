@@ -10,6 +10,8 @@ import { storeFolderSchema } from "../facts/storeWhere.ts";
 import {
   type Context,
   type Environment,
+  type EnvValue,
+  envValueSchema,
   type Files,
   filePathSchema,
   fileTextSchema,
@@ -61,13 +63,23 @@ export const nodeFiles: Files = {
 };
 
 /** The variables dalbo reads. */
-type VarName = "HOME" | "DALBO_STORE_DIR" | "TEST_DALBO_STORE_DIR" | "NO_COLOR" | "DALBO_TIMINGS";
+type VarName =
+  | "HOME"
+  | "DALBO_STORE_DIR"
+  | "TEST_DALBO_STORE_DIR"
+  | "NO_COLOR"
+  | "DALBO_TIMINGS"
+  | "DALBO_AUTHOR";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
 const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName) => {
   const value = vars[name];
   return value === undefined || value === "" ? null : value;
 };
+
+/** A variable's value, branded, or null when it's not set. */
+const envValueOrNull = (value: string | null): EnvValue | null =>
+  value === null ? null : envValueSchema.parse(value);
 
 /** The environment as dalbo reads it, from a process's variables, parsed at once. */
 export const environmentFrom = (
@@ -86,6 +98,7 @@ export const environmentFrom = (
     storeDir: folder("DALBO_STORE_DIR"),
     testStoreDir: folder("TEST_DALBO_STORE_DIR"),
     node: nodeVersionSchema.parse(process.versions.node),
+    author: envValueOrNull(setIn(vars, "DALBO_AUTHOR")),
   };
 };
 

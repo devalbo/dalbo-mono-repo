@@ -6,10 +6,10 @@ import {
   optionName,
   value,
 } from "@optique/core/message";
+import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
 import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
 import {
-  type Agent,
   type BranchName,
   branchNameSchema,
   type Commit,
@@ -80,7 +80,7 @@ interface Prepared {
  * A part started under a parent that's ended: said, not refused (slice-002a1's plan, Design 10;
  * devalbo, at cl-albo1's review of 002a: "why not warn now?").
  */
-const parentEnded = (facts: SliceFacts, slice: SliceId, me: Agent): Message | null => {
+const parentEnded = (facts: SliceFacts, slice: SliceId, asMe: ShownWords): Message | null => {
   const parent = parentOf(slice);
   if (parent === null) {
     return null;
@@ -93,7 +93,7 @@ const parentEnded = (facts: SliceFacts, slice: SliceId, me: Agent): Message | nu
   // landed one is final.
   const todo =
     state === "dropped"
-      ? message`started all the same; if its work isn't over: ${commandLine(`pnpm dalbo slice set ${parent} --state planned --author ${me}`)}`
+      ? message`started all the same; if its work isn't over: ${commandLine(`pnpm dalbo slice set ${parent} --state planned${asMe}`)}`
       : message`started all the same: its work has landed, and a landed slice stays so`;
   return message`${value(parent)}, which ${value(slice)} is part of, is ${value(state)}${lineBreak()}${todo}`;
 };
@@ -102,11 +102,11 @@ const parentEnded = (facts: SliceFacts, slice: SliceId, me: Agent): Message | nu
 const startOf = (facts: SliceFacts, slice: SliceId) => firstStartOf(facts.sliceStarted, slice);
 
 /** The slice can be started: added, not started yet, with no state or `planned`. */
-const startable = (facts: SliceFacts, slice: SliceId, me: Agent): CommandResult<null> => {
+const startable = (facts: SliceFacts, slice: SliceId, asMe: ShownWords): CommandResult<null> => {
   if (!addedIds(facts).has(slice)) {
     return failed(
       "SLICE_NOT_FOUND",
-      message`no slice ${value(slice)}${lineBreak()}add it before starting it: ${commandLine(`pnpm dalbo slice add --name "<name>" --author ${me}`)}`,
+      message`no slice ${value(slice)}${lineBreak()}add it before starting it: ${commandLine(`pnpm dalbo slice add --name "<name>"${asMe}`)}`,
     );
   }
   const started = startOf(facts, slice);
@@ -156,9 +156,9 @@ const prepare = async (
   from: FilePath,
   facts: SliceFacts,
   asked: StartAsked,
-  me: Agent,
+  asMe: ShownWords,
 ): Promise<CommandResult<Prepared>> => {
-  const can = startable(facts, asked.slice, me);
+  const can = startable(facts, asked.slice, asMe);
   if (!can.success) {
     return can;
   }
@@ -249,7 +249,7 @@ export const startSlice = async (
 ): Promise<CommandResult<Started>> => {
   const written = await signAndWriteWith(ctx, from, args, async (signing) => {
     const facts = await factsInEither(signing.stores, signing.repo);
-    const prepared = await prepare(ctx, signing.root, from, facts, asked, signing.me);
+    const prepared = await prepare(ctx, signing.root, from, facts, asked, signing.asMe);
     if (!prepared.success) {
       return prepared;
     }
@@ -258,7 +258,7 @@ export const startSlice = async (
       extra: {
         prepared: prepared.data,
         root: signing.root,
-        warning: parentEnded(facts, asked.slice, signing.me),
+        warning: parentEnded(facts, asked.slice, signing.asMe),
       },
     });
   });

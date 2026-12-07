@@ -1,3 +1,4 @@
+import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
@@ -68,7 +69,6 @@ describe("slices", () => {
       owner: CLANKER,
       note: "halfway",
       at: "2026-12-05T23:00:12.000Z",
-      writer: "devalbo",
     });
   });
 });
@@ -91,27 +91,8 @@ describe("slices: what's shown", () => {
         owner: CLANKER,
         note: null,
         at: "2026-12-05T23:12:20.614Z",
-        writer: "devalbo",
       },
     ]);
-  });
-
-  it("names who wrote it last, the author of its newest fact (Design 16)", async () => {
-    const older = sliceUpdateFact({ state: "planned", at: "2026-12-05T23:00:00.000Z" });
-    const newer = sliceUpdateFact({ state: "building", at: "2026-12-05T23:30:00.000Z" });
-    for (const order of [
-      [newer, older],
-      [older, newer],
-    ]) {
-      const fake = workspace();
-      for (const [index, fact] of order.entries()) {
-        const author = fact === newer ? CLANKER : DEVALBO;
-        fake.rows.sqlite.set(factId(fact), { fact, author });
-        expect(index).toBeLessThan(2);
-      }
-      const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
-      expect(shown.success && shown.data[0]?.writer).toBe(CLANKER);
-    }
   });
 });
 
@@ -254,7 +235,8 @@ describe("slices: filters and stores", () => {
       ALL,
     );
     expect(fromEvolu.success && fromEvolu.data.map((view) => view.slice)).toEqual(["slice-001"]);
-    expect(await listSlices(fake.ctx, IN_REPO, { ...READ, store: "evolu" }, ALL)).toMatchObject({
+    const unnamed = fakeContext({ files: workspaceFiles() });
+    expect(await listSlices(unnamed.ctx, IN_REPO, READ, ALL)).toMatchObject({
       success: false,
       error: { code: "AUTHOR_REQUIRED" },
     });

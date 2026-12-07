@@ -105,7 +105,7 @@ export const assignSlice = (
   args: WriteArgs,
   asked: AssignAsked,
 ): Promise<CommandResult<Signed>> =>
-  signAndWrite(ctx, from, args, async ({ at, me, repo, stores }) =>
+  signAndWrite(ctx, from, args, async ({ at, asMe, repo, stores }) =>
     addedIds(await factsInEither(stores, repo)).has(asked.slice)
       ? succeeded({
           type: "sliceUpdate",
@@ -118,6 +118,6 @@ export const assignSlice = (
         })
       : failed(
           "SLICE_NOT_FOUND",
-          message`no slice ${value(asked.slice)}${lineBreak()}add it before assigning it: ${commandLine(`pnpm dalbo slice add --name "<name>" --author ${me}`)}`,
+          message`no slice ${value(asked.slice)}${lineBreak()}add it before assigning it: ${commandLine(`pnpm dalbo slice add --name "<name>"${asMe}`)}`,
         ),
   );

@@ -12,7 +12,6 @@ import type { CommandError } from "../commands/result.ts";
 import type { Signed } from "../commands/signing.ts";
 import { depthOf } from "../commands/sliceIds.ts";
 import type { SliceView } from "../commands/sliceView.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
 import { told } from "./told.ts";
 
 /**
@@ -44,11 +43,11 @@ export const renderSigned = (what: ShownWords, signed: Signed): ShownWords =>
  * 4): the branch named, what was expected and what was found, then what to do on a line of its
  * own (devalbo, at validation: "wrapping - yes, use line breaks to help with clarity"); as an
  * Optique message (Design 13), its branches, plans and commits as values. A slice merged into the
- * branch it started on is said so, with the state to set (Design 12), as a whole command, run as
- * `as`: `slices`' own `--author`, or the slice's last writer ("yes, include complete command
- * suggestions").
+ * branch it started on is said so, with the state to set (Design 12), as a whole command ("yes, include complete command suggestions"), run as `slices`
+ * ran: `asMe`, `--author` when it was given, nothing when `DALBO_AUTHOR` named it (slice-002a2,
+ * Design 2).
  */
-const branchNote = (view: SliceView, as: Agent | null): Message | null => {
+const branchNote = (view: SliceView, asMe: ShownWords): Message | null => {
   const { slice, parent, started, branch: seen } = view;
   if (started === null || seen === null || seen.kind === "made") {
     return null;
@@ -62,8 +61,7 @@ const branchNote = (view: SliceView, as: Agent | null): Message | null => {
   }
   if (seen.kind === "merged") {
     const state = parent === null ? "landed-on-main" : "landed-on-parent";
-    const author = as ?? view.writer ?? "<author>";
-    return message`merged into ${value(onto)}${lineBreak()}set its state to ${value(state)}: ${commandLine(`pnpm dalbo slice set ${slice} --state ${state} --author ${author}`)}`;
+    return message`merged into ${value(onto)}${lineBreak()}set its state to ${value(state)}: ${commandLine(`pnpm dalbo slice set ${slice} --state ${state}${asMe}`)}`;
   }
   if (seen.kind === "onto-missing") {
     return message`started on ${value(onto)}, but there's no branch ${value(onto)} now, so the first commit on ${value(branch)} can't be told${lineBreak()}bring ${value(onto)} back`;
@@ -97,9 +95,9 @@ const painted = (paint: Paint, style: Style, text: string): ShownWords =>
  * what's wrong with its branch, and a changed plan, each on lines of its own. The id, the state,
  * the name and note (people's words) and what's wrong with its branch styled.
  */
-const sliceLine = (view: SliceView, paint: Paint, say: Say, as: Agent | null): ShownWords => {
+const sliceLine = (view: SliceView, paint: Paint, say: Say, asMe: ShownWords): ShownWords => {
   const depth = depthOf(view.slice);
-  const trouble = branchNote(view, as);
+  const trouble = branchNote(view, asMe);
   const changed = planNote(view);
   return shownWords(
     [
@@ -123,10 +121,10 @@ export const renderSlices = (
   views: readonly SliceView[],
   paint: Paint,
   say: Say,
-  as: Agent | null = null,
+  asMe: ShownWords = shownWords(""),
 ): ShownWords =>
   shownWords(
     views.length === 0
       ? "dalbo: no slices"
-      : views.map((view) => sliceLine(view, paint, say, as)).join("\n"),
+      : views.map((view) => sliceLine(view, paint, say, asMe)).join("\n"),
   );

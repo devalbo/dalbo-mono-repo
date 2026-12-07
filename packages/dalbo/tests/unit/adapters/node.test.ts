@@ -73,27 +73,30 @@ describe("nodeFiles", () => {
 });
 
 describe("environmentFrom", () => {
-  it("reads home and the store overrides", () => {
+  it("reads home, the store overrides and DALBO_AUTHOR", () => {
     expect(
       environmentFrom({
         HOME: "/home/me",
         DALBO_STORE_DIR: "/shared",
         TEST_DALBO_STORE_DIR: "/test",
+        DALBO_AUTHOR: "cl-vk7",
       }),
     ).toEqual({
       home: "/home/me",
       storeDir: "/shared",
       testStoreDir: "/test",
       node: process.versions.node,
+      author: "cl-vk7",
     });
   });
 
   it("takes an unset or empty override as none", () => {
-    expect(environmentFrom({ HOME: "/home/me", DALBO_STORE_DIR: "" })).toEqual({
+    expect(environmentFrom({ HOME: "/home/me", DALBO_STORE_DIR: "", DALBO_AUTHOR: "" })).toEqual({
       home: "/home/me",
       storeDir: null,
       testStoreDir: null,
       node: process.versions.node,
+      author: null,
     });
   });
 
