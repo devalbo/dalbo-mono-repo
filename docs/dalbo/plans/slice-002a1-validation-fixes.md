@@ -32,6 +32,13 @@ there's a 2nd round").
 | 2026-12-06 | Should dalbo write the plan into the working copy, in place of the `cp`?                                       | "i guess i thought the doc filename would match the branch w/ slug name and be created automatically?"; "yeah, dalbo can create the files, just not add them to git"                                        | Design 5                           |
 | 2026-12-06 | The run was on Node 24 again: commands begin with `nvm use 26`, or dalbo refuses a Node older than `.nvmrc`'s? | "i'm ok with dalbo refusing an older node..."                                                                                                                                                               | Design 6                           |
 | 2026-12-06 | Should `slice start --title` draft the plan from the template, so no `sed`?                                    | "... and OK for --title to draft the plan"                                                                                                                                                                  | Design 7                           |
+| 2026-12-06 | cl-albo1's review of 002a, R3: a plan edited before its commit shows as another plan                           | "yes, changing a plan is OK and should be recognized as a normal possible path"                                                                                                                             | Design 8                           |
+| 2026-12-06 | R6: the first-start rule written twice                                                                         | "consolidate it!"                                                                                                                                                                                           | Design 9                           |
+| 2026-12-06 | R9: a start recorded with no commands if the plan's copy fails                                                 | "ok, let's get this fixed up ASAP then"                                                                                                                                                                     | Design 5, step 1                   |
+| 2026-12-06 | R8: a part started under a dropped or landed parent, no warning                                                | "why not warn now?"                                                                                                                                                                                         | Design 10                          |
+| 2026-12-06 | R7: the plan's absolute local path kept in `sliceStarted`, synced by Evolu                                     | "yes, for now, although this means we might need some kind of relative but shared practice location (like a user or system wide app directory for storing this type of data)"                               | Kept; the backlog                  |
+| open       | R4: a plan naming its slice with `<short>` unfilled is committed so                                            | (asked for an example)                                                                                                                                                                                      |                                    |
+| open       | R5: after a part merges into its parent, `slices` says "run the rest of the commands"                          | (asked what instead)                                                                                                                                                                                        |                                    |
 
 ## Goal
 
@@ -63,11 +70,22 @@ step.
    `docs/dalbo/plans/<branch>.md` in the working copy, refusing if a file is there already, and
    keeps no copy to `cp`; the maintainer's commands are `git switch -c`, `git add`, `git commit`.
    Git writes stay the maintainer's. `slices`' "branch not made" repeats the commands from what's
-   recorded.
+   recorded. Built first: a start recorded with no commands, when the copy's write failed, is
+   gone with it (R9; devalbo: "ok, let's get this fixed up ASAP then").
 6. **Node 26 enforced:** dalbo refuses to run on a Node older than `.nvmrc`'s, naming both
    versions and saying `nvm use`, before it opens a store.
 7. **`slice start --title <title>`** drafts the plan from the template itself, the title filled
    in, in place of `--plan-from`; one of the two is given, never both.
+8. **A plan changed after its start is normal** (cl-albo1's review of 002a, R3; devalbo: "yes,
+   changing a plan is OK and should be recognized as a normal possible path"). The branch's first
+   commit adding a file at the plan's path is `made`, whatever its hash; when the hash isn't the
+   start's, `slices` says so as information ("plan changed since its start"), not as a fault.
+   "Holds another plan" is only for a first commit that doesn't add the plan's path.
+9. **One rule for a slice's first start** (R6; devalbo: "consolidate it!"): `slice start`'s check
+   and `slices`' view read it from the same function.
+10. **A part started under an ended parent is warned about** (R8; devalbo: "why not warn now?").
+    `slice start` on a part whose parent is `dropped`, `landed-on-parent` or `landed-on-main`
+    goes ahead and warns, naming the parent and its state.
 
 ## Implementation steps
 
@@ -77,7 +95,8 @@ step.
 4. Design 1, timings.
 5. Design 2, the template.
 6. Design 6, Node 26 enforced; then Design 7, `--title`.
-7. Docs review (the lifecycle's by-hand table and flow, the package README), then validation and
+7. Designs 8, 9 and 10, from the review of 002a.
+8. Docs review (the lifecycle's by-hand table and flow, the package README), then validation and
    the closeout.
 
 ## Validation
@@ -121,5 +140,7 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
 - **2026-12-06:** At 002a's last validation step, `rm -r` asked to override each read-only git
   object; the cleanup's fix added to Design 2 (devalbo: "give message for fixes to be added to
   cleanup slice").
+- **2026-12-06:** cl-albo1 reviewed 002a at bcbd94b (devalbo: "i'm ok with you reviewing 2a");
+  devalbo's answers made Designs 8 to 10; R4 and R5 open.
 - **Next:** 002a's closeout; the branch made from it;
   step 1.
