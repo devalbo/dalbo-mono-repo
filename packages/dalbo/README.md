@@ -39,8 +39,8 @@ From the repo's root: `pnpm dalbo <command>`.
   name in (the short name from `--short`, the plan's own, or its title's first three words),
   hashes it, records `sliceStarted` (and `planned`, for a slice with no state), then writes it into
   the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already;
-  if the write itself fails, the start stays recorded and it's refused as `PLAN_WRITE_FAILED`,
-  saying what to do)
+  if the write itself fails, the start stays recorded, the plan's text is printed, as it's kept
+  nowhere else, and it's refused as `PLAN_WRITE_FAILED`, saying what to do)
   and prints the three git commands that make the branch `slice-NNN-<short>` with the plan as its
   first commit, on `main`, or on the parent's recorded branch for a subslice (`--onto` when the
   parent was started by hand). The maintainer runs them. A plan whose branch line names a slice

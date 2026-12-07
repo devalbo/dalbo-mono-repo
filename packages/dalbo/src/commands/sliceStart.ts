@@ -7,6 +7,7 @@ import {
   value,
 } from "@optique/core/message";
 import { join } from "node:path";
+import { shownWords } from "dalbo-brands";
 import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
 import {
   type BranchName,
@@ -230,7 +231,8 @@ const factsFor = async (
  * the working copy and git's commands printed. The plan follows the facts (devalbo, 2026-12-06:
  * "shouldn't the file/plan being written depend on the facts being written?"), so a store refusing
  * them leaves nothing behind. Should the plan's write fail after them, it's refused as
- * `PLAN_WRITE_FAILED`, saying the slice is started and what to do, not with Node's stack (cl-albo1,
+ * `PLAN_WRITE_FAILED`, the plan's text printed first, as it's kept nowhere else (cl-albo1: "a
+ * --title start's plan can't be had back except by hand"), saying the slice is started and what to do, not with Node's stack (cl-albo1,
  * at 002a1's validation step 14); `slices` then says the plan isn't in the working copy (R9).
  */
 export const startSlice = async (
@@ -260,9 +262,11 @@ export const startSlice = async (
       fileTextSchema.parse(prepared.text),
     );
   } catch (error) {
+    // Its text is kept nowhere else, and the slice can't be started again, so it's printed here.
+    ctx.print(shownWords(prepared.text));
     return failed(
       "PLAN_WRITE_FAILED",
-      message`${value(asked.slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}make ${value(PLANS)} writable and write the plan there again (a plan changed since its start is fine); ${commandLine("dalbo slices")} then gives the git commands`,
+      message`${value(asked.slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}its text is printed above: make ${value(PLANS)} writable and save it there; ${commandLine("dalbo slices")} then gives the git commands`,
     );
   }
   await ctx.code.startSlice(root, {

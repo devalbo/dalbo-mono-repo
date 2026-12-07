@@ -90,8 +90,14 @@ describe("slice start: the plan in the working copy", () => {
     expect(await refused(fake)).toEqual({
       code: "PLAN_WRITE_FAILED",
       message:
-        "slice-001 is started, but its plan couldn't be written to docs/dalbo/plans/slice-001-plan-the-start.md: Error: EACCES: permission denied, open '/repo/docs/dalbo/plans/slice-001-plan-the-start.md'\nmake docs/dalbo/plans writable and write the plan there again (a plan changed since its start is fine); dalbo slices then gives the git commands",
+        "slice-001 is started, but its plan couldn't be written to docs/dalbo/plans/slice-001-plan-the-start.md: Error: EACCES: permission denied, open '/repo/docs/dalbo/plans/slice-001-plan-the-start.md'\nits text is printed above: make docs/dalbo/plans writable and save it there; dalbo slices then gives the git commands",
     });
+    expect(fake.printed).toEqual([
+      PLAN.replace("# slice-NNN", "# slice-001").replace(
+        "Branch `slice-NNN-<short>`",
+        "Branch `slice-001-plan-the-start`",
+      ),
+    ]);
     expect([...fake.rows.sqlite.values()].map((row) => row.fact.type)).toContain("sliceStarted");
     expect(fake.startsAsked).toEqual([]);
   });
