@@ -1,6 +1,6 @@
-import { message, value } from "@optique/core/message";
+import { lineBreak, message, value } from "@optique/core/message";
 import { join } from "node:path";
-import { shownWords } from "dalbo-brands";
+import { told } from "../cli/told.ts";
 import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
 import { findRoot } from "./repoRoot.ts";
 import type { SliceView } from "./sliceView.ts";
@@ -30,8 +30,8 @@ export const printStartsAgain = async (
         throw new Error(`slices: no branch ${onto}, which ${view.slice} starts on`);
       }
       if (!(await ctx.files.exists(filePathSchema.parse(join(root, plan))))) {
-        const missing = message`${value(view.slice)}'s plan isn't at ${value(plan)} in the working copy: git add needs it there`;
-        ctx.print(shownWords(`dalbo: ${ctx.say(missing, { within: "trouble" })}`));
+        const missing = message`${value(view.slice)}'s plan isn't at ${value(plan)} in the working copy${lineBreak()}git add needs it there`;
+        ctx.print(told(ctx.say, missing, { lead: "dalbo: ", base: "", within: "trouble" }));
       }
       await ctx.code.startSlice(root, {
         slice: view.slice,

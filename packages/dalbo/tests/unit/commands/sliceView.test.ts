@@ -68,6 +68,7 @@ describe("slices", () => {
       owner: CLANKER,
       note: "halfway",
       at: "2026-12-05T23:00:12.000Z",
+      writer: "devalbo",
     });
   });
 });
@@ -90,8 +91,27 @@ describe("slices: what's shown", () => {
         owner: CLANKER,
         note: null,
         at: "2026-12-05T23:12:20.614Z",
+        writer: "devalbo",
       },
     ]);
+  });
+
+  it("names who wrote it last, the author of its newest fact (Design 16)", async () => {
+    const older = sliceUpdateFact({ state: "planned", at: "2026-12-05T23:00:00.000Z" });
+    const newer = sliceUpdateFact({ state: "building", at: "2026-12-05T23:30:00.000Z" });
+    for (const order of [
+      [newer, older],
+      [older, newer],
+    ]) {
+      const fake = workspace();
+      for (const [index, fact] of order.entries()) {
+        const author = fact === newer ? CLANKER : DEVALBO;
+        fake.rows.sqlite.set(factId(fact), { fact, author });
+        expect(index).toBeLessThan(2);
+      }
+      const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+      expect(shown.success && shown.data[0]?.writer).toBe(CLANKER);
+    }
   });
 });
 

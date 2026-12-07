@@ -17,7 +17,7 @@ import {
   type SliceState,
 } from "../facts/sliceSchema.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { type Signed, signAndWriteWith } from "./signing.ts";
+import { type Signed, signAndMaybeWrite } from "./signing.ts";
 import { addedIds, factsInEither } from "./sliceAdd.ts";
 import { parentOf } from "./sliceIds.ts";
 import { stateOf } from "./sliceView.ts";
@@ -31,9 +31,14 @@ export interface SetAsked {
   readonly note: Note | null;
 }
 
-/** What `slice set` did: the fact written, and what to know about its move; or null. */
+/**
+ * What `slice set` did: the fact written, or null when there was nothing to write (the state it's
+ * in already, and nothing else given); the state it was in already, if that was asked; and what to
+ * know about its move, or null.
+ */
 export interface SetDone {
-  readonly signed: Signed;
+  readonly signed: Signed | null;
+  readonly already: SliceState | null;
   readonly warning: Message | null;
 }
 
@@ -41,9 +46,14 @@ export interface SetDone {
  * A smelly move, said as it's made (slice-002a1's plan, Design 15): allowed and recorded, and
  * what would have kept the record straight.
  */
-const smellOf = (slice: SliceId, from: SliceState | null, to: SliceState): Message | null =>
+const smellOf = (
+  slice: SliceId,
+  from: SliceState | null,
+  to: SliceState,
+  me: Agent,
+): Message | null =>
   from !== null && isSmelly(from, to)
-    ? message`${value(slice)} moved from ${value(from)} to ${value(to)} without being ${value("building")}: allowed, and a smell${lineBreak()}next time, ${commandLine(`dalbo slice set ${slice} --state building`)} when its work starts`
+    ? message`${value(slice)} moved from ${value(from)} to ${value(to)} without being ${value("building")}: allowed, and a smell${lineBreak()}next time, when its work starts: ${commandLine(`pnpm dalbo slice set ${slice} --state building --author ${me}`)}`
     : null;
 
 /**
@@ -65,11 +75,11 @@ export const updateSlice = async (
       message`nothing to set${lineBreak()}give ${optionName("--state")}, ${optionName("--owner")} or ${optionName("--note")}`,
     );
   }
-  const done = await signAndWriteWith<Message | null>(
+  const done = await signAndMaybeWrite<Omit<SetDone, "signed">>(
     ctx,
     from,
     args,
-    async ({ at, repo, stores }) => {
+    async ({ at, me, repo, stores }) => {
       const facts = await factsInEither(stores, repo);
       if (!addedIds(facts).has(asked.slice)) {
         return failed(
@@ -84,16 +94,27 @@ export const updateSlice = async (
         );
       }
       const now = stateOf(facts, asked.slice);
-      if (asked.state !== null && !canMove(now, asked.state)) {
+      // The state it's in already passes, writing nothing of it (Design 18; devalbo: "yes, pass it").
+      const already = asked.state !== null && asked.state === now ? now : null;
+      const state = already === null ? asked.state : null;
+      if (state !== null && !canMove(now, state)) {
         return failed(
           "SLICE_MOVE_INVALID",
-          message`${value(asked.slice)} can't move from ${value(String(now))} to ${value(asked.state)}${lineBreak()}the moves are drawn in docs/dalbo/slice-lifecycle.md`,
+          message`${value(asked.slice)} can't move from ${value(String(now))} to ${value(state)}${lineBreak()}the moves are drawn in docs/dalbo/slice-lifecycle.md`,
         );
       }
-      const update = { type: "sliceUpdate", repo, ...asked, at } as const;
-      const warning = asked.state === null ? null : smellOf(asked.slice, now, asked.state);
-      return succeeded({ facts: [update] as const, extra: warning });
+      const extra = {
+        already,
+        warning: state === null ? null : smellOf(asked.slice, now, state, me),
+      };
+      if (state === null && asked.owner === null && asked.note === null) {
+        return succeeded({ facts: null, extra });
+      }
+      const update = { type: "sliceUpdate", repo, ...asked, state, at } as const;
+      return succeeded({ facts: [update] as const, extra });
     },
   );
-  return done.success ? succeeded({ signed: done.data.signed[0], warning: done.data.extra }) : done;
+  return done.success
+    ? succeeded({ signed: done.data.signed?.[0] ?? null, ...done.data.extra })
+    : done;
 };

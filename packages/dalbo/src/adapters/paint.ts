@@ -106,12 +106,12 @@ const openingOf = (style: Style): string => styled(style, "\u0000").split("\u000
  */
 export const sayFor = (colored: boolean, width: number | null): Say => {
   const format = createMessageFormatter(THEME);
-  return (message, { initialWidth = 0, within = null } = {}) => {
+  return (message, { initialWidth = 0, margin = 0, within = null } = {}) => {
     const formatted = format(message, {
       quotes: false,
       colors: colored,
       initialWidth,
-      ...(width === null ? {} : { maxWidth: width }),
+      ...(width === null ? {} : { maxWidth: width - margin }),
     });
     if (within === null || !colored) {
       return shownWords(formatted);

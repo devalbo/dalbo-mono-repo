@@ -36,6 +36,7 @@ const view = (branch: BranchSeen | null, started = true): SliceView => ({
   owner: null,
   note: null,
   at: atSchema.parse("2026-12-06T12:00:00.000Z"),
+  writer: null,
 });
 
 /** A workspace with the plan in the working copy (or not), and `main` unless `branches` say. */
@@ -69,7 +70,7 @@ describe("the git commands again", () => {
     const fake = kept(undefined, false);
     await printStartsAgain(fake.ctx, IN_REPO, [view({ kind: "not-made" })]);
     expect(fake.printed).toEqual([
-      `dalbo: slice-003's plan isn't at ${PLAN} in the working copy: git add needs it there`,
+      `dalbo: slice-003's plan isn't at ${PLAN} in the working copy\n  git add needs it there`,
     ]);
     expect(fake.startsAsked).toHaveLength(1);
   });

@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { shownWords } from "dalbo-brands";
 import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
 import {
+  type Agent,
   type BranchName,
   branchNameSchema,
   type Commit,
@@ -81,33 +82,40 @@ interface Prepared {
  * A part started under a parent that's ended: said, not refused (slice-002a1's plan, Design 10;
  * devalbo, at cl-albo1's review of 002a: "why not warn now?").
  */
-const parentEnded = (facts: SliceFacts, slice: SliceId): Message | null => {
+const parentEnded = (facts: SliceFacts, slice: SliceId, me: Agent): Message | null => {
   const parent = parentOf(slice);
   if (parent === null) {
     return null;
   }
   const state = stateOf(facts, parent);
-  return state === null || !ENDED.includes(state)
-    ? null
-    : message`${value(parent)}, which ${value(slice)} is part of, is ${value(state)}${lineBreak()}started all the same: set ${value(parent)}'s state again if its work isn't over`;
+  if (state === null || !ENDED.includes(state)) {
+    return null;
+  }
+  // A dropped parent can be taken up again (Design 15), with a whole command (Design 16); a
+  // landed one is final.
+  const todo =
+    state === "dropped"
+      ? message`started all the same; if its work isn't over: ${commandLine(`pnpm dalbo slice set ${parent} --state planned --author ${me}`)}`
+      : message`started all the same: its work has landed, and a landed slice stays so`;
+  return message`${value(parent)}, which ${value(slice)} is part of, is ${value(state)}${lineBreak()}${todo}`;
 };
 
 /** A slice's first start, by the one rule `slices` reads it by too (Design 9). */
 const startOf = (facts: SliceFacts, slice: SliceId) => firstStartOf(facts.sliceStarted, slice);
 
 /** The slice can be started: added, not started yet, with no state or `planned`. */
-const startable = (facts: SliceFacts, slice: SliceId): CommandResult<null> => {
+const startable = (facts: SliceFacts, slice: SliceId, me: Agent): CommandResult<null> => {
   if (!addedIds(facts).has(slice)) {
     return failed(
       "SLICE_NOT_FOUND",
-      message`no slice ${value(slice)}${lineBreak()}add it before starting it: ${commandLine('dalbo slice add --name "<name>"')}`,
+      message`no slice ${value(slice)}${lineBreak()}add it before starting it: ${commandLine(`pnpm dalbo slice add --name "<name>" --author ${me}`)}`,
     );
   }
   const started = startOf(facts, slice);
   if (started !== null) {
     return failed(
       "SLICE_STARTED",
-      message`${value(slice)} started already, at ${value(started.at)}, with ${value(started.plan)} on ${value(started.branch)}${lineBreak()}a slice starts once: ${commandLine("dalbo slices")} says how its branch stands`,
+      message`${value(slice)} started already, at ${value(started.at)}, with ${value(started.plan)} on ${value(started.branch)}${lineBreak()}a slice starts once: ${commandLine("pnpm dalbo slices")} says how its branch stands`,
     );
   }
   const state = stateOf(facts, slice);
@@ -150,8 +158,9 @@ const prepare = async (
   from: FilePath,
   facts: SliceFacts,
   asked: StartAsked,
+  me: Agent,
 ): Promise<CommandResult<Prepared>> => {
-  const can = startable(facts, asked.slice);
+  const can = startable(facts, asked.slice, me);
   if (!can.success) {
     return can;
   }
@@ -191,7 +200,7 @@ const prepare = async (
     plan: planPath,
     text: fillPlan(plan.data.text, asked.slice, branch),
     source: plan.data.source,
-    warning: parentEnded(facts, asked.slice),
+    warning: parentEnded(facts, asked.slice, me),
   });
 };
 
@@ -243,7 +252,7 @@ export const startSlice = async (
 ): Promise<CommandResult<Started>> => {
   const written = await signAndWriteWith(ctx, from, args, async (signing) => {
     const facts = await factsInEither(signing.stores, signing.repo);
-    const prepared = await prepare(ctx, signing.root, from, facts, asked);
+    const prepared = await prepare(ctx, signing.root, from, facts, asked, signing.me);
     if (!prepared.success) {
       return prepared;
     }
@@ -266,7 +275,7 @@ export const startSlice = async (
     ctx.print(shownWords(prepared.text));
     return failed(
       "PLAN_WRITE_FAILED",
-      message`${value(asked.slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}its text is printed above: make ${value(PLANS)} writable and save it there; ${commandLine("dalbo slices")} then gives the git commands`,
+      message`${value(asked.slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}its text is printed above: make ${value(PLANS)} writable and save it there; ${commandLine("pnpm dalbo slices")} then gives the git commands`,
     );
   }
   await ctx.code.startSlice(root, {

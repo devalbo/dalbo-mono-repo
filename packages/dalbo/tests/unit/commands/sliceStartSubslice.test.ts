@@ -108,9 +108,11 @@ const warned = async (state: string) => {
 describe("slice start: a subslice whose parent has ended (Design 10)", () => {
   it("goes ahead and warns, naming the parent and its state", async () => {
     expect(await warned("dropped")).toBe(
-      "slice-001, which slice-001a is part of, is dropped\nstarted all the same: set slice-001's state again if its work isn't over",
+      "slice-001, which slice-001a is part of, is dropped\nstarted all the same; if its work isn't over: pnpm dalbo slice set slice-001 --state planned --author devalbo",
     );
-    expect(await warned("landed-on-main")).toContain("is landed-on-main");
+    expect(await warned("landed-on-main")).toBe(
+      "slice-001, which slice-001a is part of, is landed-on-main\nstarted all the same: its work has landed, and a landed slice stays so",
+    );
   });
 
   it("says nothing more under a parent still open", async () => {

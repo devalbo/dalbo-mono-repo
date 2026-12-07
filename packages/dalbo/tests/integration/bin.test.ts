@@ -186,11 +186,19 @@ describe("bin/dalbo.ts: refusals", { timeout: SPAWNS_MS }, () => {
       stdout: "dalbo: SLICE_NOT_FOUND: no slice slice-999\n  add it before setting it\n",
       stderr: "",
     });
-    const done = ["slice", "set", "slice-001", "--state", "building", "--author", "devalbo"];
+    const done = [
+      "slice",
+      "set",
+      "slice-001",
+      "--state",
+      "landed-on-parent",
+      "--author",
+      "devalbo",
+    ];
     expect(await dalbo(workspace, [...done, ...viaRelay()])).toEqual({
       code: 2,
       stdout:
-        "dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to building\n  the moves are drawn in docs/dalbo/slice-lifecycle.md\n",
+        "dalbo: SLICE_MOVE_INVALID: slice-001 has no parent to land on\n  a slice at the top lands on main\n",
       stderr: "",
     });
   });

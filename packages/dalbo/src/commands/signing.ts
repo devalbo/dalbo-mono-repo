@@ -60,6 +60,26 @@ const writeOne = async (
     : written;
 };
 
+/** Facts written in order, each as signed; a store refusing one stops the rest. */
+const writeAll = async (
+  stores: WriteStores,
+  [first, ...rest]: SomeFacts,
+): Promise<CommandResult<SomeSigned>> => {
+  const signed = await writeOne(stores, first);
+  if (!signed.success) {
+    return signed;
+  }
+  const others: Signed[] = [];
+  for (const fact of rest) {
+    const each = await writeOne(stores, fact);
+    if (!each.success) {
+      return each;
+    }
+    others.push(each.data);
+  }
+  return succeeded([signed.data, ...others] as const);
+};
+
 /**
  * Writes facts as `--author`, at the clock's time, to both stores, in order: the one way every
  * command writes, so each is signed and timed alike. They're made and written with every other
@@ -79,20 +99,46 @@ export const signAndWriteWith = <E>(
       if (!made.success) {
         return made;
       }
-      const [first, ...rest] = made.data.facts;
-      const signed = await writeOne(stores, first);
-      if (!signed.success) {
-        return signed;
+      const signed = await writeAll(stores, made.data.facts);
+      return signed.success ? succeeded({ signed: signed.data, extra: made.data.extra }) : signed;
+    }),
+  );
+
+/** Nothing to write, found by making: what making worked out, with no facts. */
+export interface Unmade<E> {
+  readonly facts: null;
+  readonly extra: E;
+}
+
+/** What a write that may have found nothing to write did: its facts as signed, or null. */
+export interface MaybeSigned<E> {
+  readonly signed: SomeSigned | null;
+  readonly extra: E;
+}
+
+/**
+ * As `signAndWriteWith`, but making may find there's nothing to write (a slice set to the state
+ * it's in: slice-002a1's plan, Design 18): then nothing is, and that isn't a failure.
+ */
+export const signAndMaybeWrite = <E>(
+  ctx: Context,
+  from: FilePath,
+  args: WriteArgs,
+  make: (signing: Signing) => Promise<CommandResult<Made<E> | Unmade<E>>>,
+): Promise<CommandResult<MaybeSigned<E>>> =>
+  withWriteStores(ctx, from, args, (stores, { me, repo, root }) =>
+    stores.sqlite.exclusive(async (): Promise<CommandResult<MaybeSigned<E>>> => {
+      const at = atSchema.parse(new Date(ctx.now()).toISOString());
+      const made = await make({ me, at, repo, root, stores });
+      if (!made.success) {
+        return made;
       }
-      const others: Signed[] = [];
-      for (const fact of rest) {
-        const each = await writeOne(stores, fact);
-        if (!each.success) {
-          return each;
-        }
-        others.push(each.data);
+      const { facts, extra } = made.data;
+      if (facts === null) {
+        return succeeded({ signed: null, extra });
       }
-      return succeeded({ signed: [signed.data, ...others] as const, extra: made.data.extra });
+      const signed = await writeAll(stores, facts);
+      return signed.success ? succeeded({ signed: signed.data, extra }) : signed;
     }),
   );
 

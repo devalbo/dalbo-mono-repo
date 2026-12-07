@@ -90,7 +90,7 @@ describe("slice start: the plan in the working copy", () => {
     expect(await refused(fake)).toEqual({
       code: "PLAN_WRITE_FAILED",
       message:
-        "slice-001 is started, but its plan couldn't be written to docs/dalbo/plans/slice-001-plan-the-start.md: Error: EACCES: permission denied, open '/repo/docs/dalbo/plans/slice-001-plan-the-start.md'\nits text is printed above: make docs/dalbo/plans writable and save it there; dalbo slices then gives the git commands",
+        "slice-001 is started, but its plan couldn't be written to docs/dalbo/plans/slice-001-plan-the-start.md: Error: EACCES: permission denied, open '/repo/docs/dalbo/plans/slice-001-plan-the-start.md'\nits text is printed above: make docs/dalbo/plans writable and save it there; pnpm dalbo slices then gives the git commands",
     });
     expect(fake.printed).toEqual([
       PLAN.replace("# slice-NNN", "# slice-001").replace(
@@ -164,13 +164,17 @@ describe("slice start: the short name", () => {
 describe("slice start: the slice and its plan", () => {
   it("refuses a slice not added, started already, or in a state past planned", async () => {
     const fake = starting();
-    expect(await refused(fake)).toMatchObject({ code: "SLICE_NOT_FOUND" });
+    expect(await refused(fake)).toEqual({
+      code: "SLICE_NOT_FOUND",
+      message:
+        'no slice slice-001\nadd it before starting it: pnpm dalbo slice add --name "<name>" --author devalbo',
+    });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     await startSlice(fake.ctx, IN_REPO, WRITE, start());
     expect(await refused(fake)).toEqual({
       code: "SLICE_STARTED",
       message:
-        "slice-001 started already, at 2026-12-05T23:00:02.000Z, with docs/dalbo/plans/slice-001-plan-the-start.md on slice-001-plan-the-start\na slice starts once: dalbo slices says how its branch stands",
+        "slice-001 started already, at 2026-12-05T23:00:02.000Z, with docs/dalbo/plans/slice-001-plan-the-start.md on slice-001-plan-the-start\na slice starts once: pnpm dalbo slices says how its branch stands",
     });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: id("slice-002"), state: "building" }));

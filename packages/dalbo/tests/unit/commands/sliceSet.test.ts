@@ -52,7 +52,7 @@ describe("slice set", () => {
       for (const to of SLICE_STATES) {
         const fake = await withSlice(from, PART);
         const result = await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: PART, state: to }));
-        expect(result.success).toBe(moves.includes(to));
+        expect(result.success).toBe(moves.includes(to) || to === from);
       }
     }
   });
@@ -76,18 +76,45 @@ describe("slice set", () => {
 
 describe("slice set: refusals and the rest", () => {
   it("says which move it refused", async () => {
-    const fake = await withSlice("building");
+    const fake = await withSlice("landed-on-main");
     expect(
       plainResult(
-        await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "building" })),
+        await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "planned" })),
       ),
     ).toEqual({
       success: false,
       error: {
         code: "SLICE_MOVE_INVALID",
         message:
-          "slice-001 can't move from building to building\nthe moves are drawn in docs/dalbo/slice-lifecycle.md",
+          "slice-001 can't move from landed-on-main to planned\nthe moves are drawn in docs/dalbo/slice-lifecycle.md",
       },
+    });
+  });
+
+  it("passes the state a slice is in already, writing nothing; or only what else is given (Design 18)", async () => {
+    const fake = await withSlice("building");
+    const before = fake.rows.sqlite.size;
+    const again = await updateSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: SLICE, state: "building" }),
+    );
+    expect(again).toEqual({
+      success: true,
+      data: { signed: null, already: "building", warning: null },
+    });
+    expect(fake.rows.sqlite.size).toBe(before);
+    const noted = await updateSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: SLICE, state: "building", note: note("still at it") }),
+    );
+    expect(noted.success && noted.data.already).toBe("building");
+    expect(noted.success && noted.data.signed?.fact).toMatchObject({
+      state: null,
+      note: "still at it",
     });
   });
 
@@ -99,7 +126,7 @@ describe("slice set: refusals and the rest", () => {
       WRITE,
       set({ slice: SLICE, owner: CLANKER, note: note("over to you") }),
     );
-    expect(owned.success && owned.data.signed.fact).toMatchObject({ state: null, owner: CLANKER });
+    expect(owned.success && owned.data.signed?.fact).toMatchObject({ state: null, owner: CLANKER });
     expect(
       await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "landed-on-main" })),
     ).toMatchObject({ success: true });
@@ -135,7 +162,7 @@ const warnedOf = async (from: SliceState | null, to: SliceState, slice = PART) =
 describe("slice set: smelly moves (Design 15)", () => {
   it("makes each smelly move, and warns about it, saying what would have kept the record", async () => {
     expect(await warnedOf("planned", "landed-on-parent")).toBe(
-      "slice-001a moved from planned to landed-on-parent without being building: allowed, and a smell\nnext time, dalbo slice set slice-001a --state building when its work starts",
+      "slice-001a moved from planned to landed-on-parent without being building: allowed, and a smell\nnext time, when its work starts: pnpm dalbo slice set slice-001a --state building --author devalbo",
     );
     for (const [from, to] of SMELLY_MOVES) {
       expect(await warnedOf(from, to)).toContain(`moved from ${from} to ${to}`);

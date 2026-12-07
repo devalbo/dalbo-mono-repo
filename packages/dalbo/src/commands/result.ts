@@ -7,6 +7,7 @@ import { z } from "zod";
  * each slice adds the codes its commands report (the archive's dalbo has the rest).
  */
 export const ERROR_CODES = [
+  "AGENT_INVALID",
   "AUTHOR_REQUIRED",
   "BRANCH_EXISTS",
   "BRANCH_NOT_FOUND",

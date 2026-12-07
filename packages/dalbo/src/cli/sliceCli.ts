@@ -1,9 +1,15 @@
-import { argument, command, constant, object, option, or } from "@optique/core";
-import type { Message } from "@optique/core/message";
+import { argument, command, constant, object, option, optional, or } from "@optique/core";
+import {
+  lineBreak,
+  type Message,
+  message,
+  optionName,
+  value as valueOf,
+} from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context } from "../adapters/ports.ts";
-import type { CommandResult } from "../commands/result.ts";
+import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
 import { updateSlice } from "../commands/sliceSet.ts";
 import { type Started, startSlice } from "../commands/sliceStart.ts";
@@ -38,13 +44,14 @@ import {
   valued,
 } from "./args.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
+import { told } from "./told.ts";
 
 /** The usage of the slice commands and the relay (Design §4). */
 export const USAGE: Usage = usageSchema.parse(`usage:
   dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
-  dalbo slice assign <slice> <agent> | --owner <agent> [--note "<text>"] <writes>
+  dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
-  dalbo slice start <slice> --plan-from <file> | --title "<title>" [--short <name>] [--onto <branch>] <writes>
+  dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
   dalbo slices [--state <state>] [--owner <agent>] <reads>
   dalbo relay [--port 4398]
   dalbo help
@@ -91,11 +98,12 @@ const sliceWords = or(
   command(
     "assign",
     // The agent after the slice, or as `--owner` as `slice set` takes it: one of the two
-    // (slice-002a1's plan, Design 14). Two whole forms, so the slice is read first in each.
-    or(
-      object({ ...assignWords, agent: argument(value(agentSchema, "AGENT", AGENT)) }),
-      object({ ...assignWords, agent: option("--owner", value(agentSchema, "AGENT", AGENT)) }),
-    ),
+    // (slice-002a1's plan, Design 14), said as dalbo's own refusal when not (Design 19).
+    object({
+      ...assignWords,
+      agent: optional(argument(value(agentSchema, "AGENT", AGENT))),
+      owner,
+    }),
   ),
   command(
     "set",
@@ -123,13 +131,34 @@ const wrote = (ctx: Context, what: ShownWords, result: CommandResult<Signed>): n
     return PASSED;
   });
 
+/**
+ * `slice assign`'s agent: after the slice, or as `--owner`; once (Design 14), and refused in
+ * dalbo's own words when it's given twice or not at all (Design 19; cl-albo1, at validation step
+ * 16: Optique's refusal named every word given).
+ */
+const agentOf = (bare: Agent | null, owner: Agent | null): CommandResult<Agent> => {
+  if (bare !== null && owner !== null) {
+    return failed(
+      "AGENT_INVALID",
+      message`the agent is given twice, as ${valueOf(bare)} and as ${optionName("--owner")} ${valueOf(owner)}${lineBreak()}give it once`,
+    );
+  }
+  const agent = bare ?? owner;
+  return agent === null
+    ? failed(
+        "AGENT_INVALID",
+        message`no agent to assign${lineBreak()}give it after the slice, or as ${optionName("--owner")}`,
+      )
+    : succeeded(agent);
+};
+
 /** A slice's id, styled as one (Design 3). */
 const idOf = (ctx: Context, slice: SliceId): ShownWords => ctx.paint("id", shownWords(slice));
 
 /** What to know that didn't stop a command, as dalbo's note in trouble's style; or nothing. */
 const printWarning = (ctx: Context, warning: Message | null): void => {
   if (warning !== null) {
-    ctx.print(shownWords(`dalbo: ${ctx.say(warning, { within: "trouble" })}`));
+    ctx.print(told(ctx.say, warning, { lead: "dalbo: ", base: "", within: "trouble" }));
   }
 };
 
@@ -174,7 +203,11 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
     });
   }
   if (asked.asked === "assign") {
-    const given = { slice, agent: asked.agent, note: asked.note ?? null };
+    const agent = agentOf(asked.agent ?? null, asked.owner ?? null);
+    if (!agent.success) {
+      return refuse(ctx, agent.error);
+    }
+    const given = { slice, agent: agent.data, note: asked.note ?? null };
     return wrote(
       ctx,
       shownWords(`${idOf(ctx, slice)} assigned`),
@@ -187,8 +220,15 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
     owner: asked.owner ?? null,
     note: asked.note ?? null,
   };
-  return settle(ctx, await updateSlice(ctx, cwd, write, given), ({ signed, warning }) => {
-    ctx.print(renderSigned(shownWords(`${idOf(ctx, slice)} set`), signed));
+  return settle(ctx, await updateSlice(ctx, cwd, write, given), ({ signed, already, warning }) => {
+    if (signed === null) {
+      // The state it's in already, and nothing else: passed, writing nothing (Design 18).
+      ctx.print(
+        shownWords(`dalbo: ${idOf(ctx, slice)} is ${String(already)} already: nothing written`),
+      );
+    } else {
+      ctx.print(renderSigned(shownWords(`${idOf(ctx, slice)} set`), signed));
+    }
     printWarning(ctx, warning);
     return PASSED;
   });
@@ -209,7 +249,7 @@ const runSlices = taking(slicesWords, USAGE, async (ctx, asked, cwd) => {
   if (!listed.success) {
     return refuse(ctx, listed.error);
   }
-  ctx.print(renderSlices(listed.data, ctx.paint, ctx.say));
+  ctx.print(renderSlices(listed.data, ctx.paint, ctx.say, read.author));
   await printStartsAgain(ctx, cwd, listed.data);
   return PASSED;
 });

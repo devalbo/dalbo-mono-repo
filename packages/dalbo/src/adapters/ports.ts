@@ -180,7 +180,10 @@ export type Paint = (style: Style, words: ShownWords) => ShownWords;
 
 /** How a message is said: after `initialWidth` columns of its line, all of it styled as `within`. */
 export interface SayOptions {
+  /** Columns taken already on its first line. */
   readonly initialWidth?: number;
+  /** Columns its lines after the first are indented by, so they're wrapped that much shorter. */
+  readonly margin?: number;
   readonly within?: Style | null;
 }
 

@@ -55,13 +55,25 @@ describe("dalbo's command line", () => {
       (await cli(fake, "slice", "set", "slice-999", "--state", "building", "--author", "devalbo"))
         .printed,
     ).toEqual(["dalbo: SLICE_NOT_FOUND: no slice slice-999\n  add it before setting it"]);
-    expect(
-      await cli(fake, "slice", "set", "slice-001", "--state", "building", "--author", "devalbo"),
-    ).toEqual({
+    const setTo = (state: string) => [
+      "slice",
+      "set",
+      "slice-001",
+      "--state",
+      state,
+      "--author",
+      "devalbo",
+    ];
+    expect(await cli(fake, ...setTo("landed-on-parent"))).toEqual({
       code: 2,
       printed: [
-        "dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to building\n  the moves are drawn in docs/dalbo/slice-lifecycle.md",
+        "dalbo: SLICE_MOVE_INVALID: slice-001 has no parent to land on\n  a slice at the top lands on main",
       ],
+    });
+    // The state it's in already passes, writing nothing (Design 18).
+    expect(await cli(fake, ...setTo("building"))).toEqual({
+      code: 0,
+      printed: ["dalbo: slice-001 is building already: nothing written"],
     });
   });
 });
@@ -122,10 +134,18 @@ describe("dalbo's command line: slice assign --owner", () => {
     expect((await cli(fake, ...bare)).printed[0]).toMatch(/ \(already in both\)$/u);
     const both = await cli(fake, ...owner, "clanker-d-albo-2", "--author", "devalbo");
     const neither = await cli(fake, "slice", "assign", "slice-001", "--author", "devalbo");
-    for (const refused of [both, neither]) {
-      expect(refused.code).toBe(2);
-      expect(refused.printed.at(-1)).toBe(USAGE);
-    }
+    expect(both).toEqual({
+      code: 2,
+      printed: [
+        "dalbo: AGENT_INVALID: the agent is given twice, as clanker-d-albo-2 and as --owner clanker-d-albo-1\n  give it once",
+      ],
+    });
+    expect(neither).toEqual({
+      code: 2,
+      printed: [
+        "dalbo: AGENT_INVALID: no agent to assign\n  give it after the slice, or as --owner",
+      ],
+    });
   });
 });
 
@@ -227,7 +247,7 @@ describe("dalbo's command line: slice start", () => {
   it("is followed by slices saying the branch isn't made, and asking for the commands again", async () => {
     const { fake } = await startedOne();
     expect((await cli(fake, "slices")).printed).toEqual([
-      "slice-001  planned  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-start-it.md  started, but branch slice-001-start-it isn't made: run the git commands below",
+      "slice-001  planned  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-start-it.md\n  started, but branch slice-001-start-it isn't made\n    run the git commands below",
     ]);
     expect(fake.startsAsked.map((each) => each.branch)).toEqual([
       "slice-001-start-it",
@@ -274,7 +294,7 @@ describe("dalbo's command line: slice start under an ended parent", () => {
     const started = await cli(fake, "slice", "start", ...words);
     expect(started.code).toBe(0);
     expect(started.printed.at(-1)).toBe(
-      "dalbo: slice-001, which slice-001a is part of, is dropped\nstarted all the same: set slice-001's state again if its work isn't over",
+      "dalbo: slice-001, which slice-001a is part of, is dropped\n  started all the same; if its work isn't over: pnpm dalbo slice set slice-001 --state planned --author devalbo",
     );
   });
 });

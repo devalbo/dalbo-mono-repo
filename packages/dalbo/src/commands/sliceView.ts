@@ -65,6 +65,8 @@ export interface SliceView {
   readonly note: Note | null;
   /** When any of its facts was last written. */
   readonly at: FactTime;
+  /** Who wrote it last: the author `slices` puts in a write it suggests, given none of its own. */
+  readonly writer: Agent | null;
 }
 
 /** The facts slices are made from. */
@@ -103,25 +105,38 @@ interface SliceGroup {
   readonly updates: StoredOf<DalboFacts, "sliceUpdate">[];
   readonly starts: StoredOf<DalboFacts, "sliceStarted">[];
   at: FactTime;
+  writer: Agent | null;
 }
 
 /** A slice's group, made the first time one of its facts is seen; every group has a fact. */
 const groupsOf = (facts: SliceFacts): ReadonlyMap<SliceId, SliceGroup> => {
   const groups = new Map<SliceId, SliceGroup>();
-  const groupFor = (id: SliceId, at: FactTime): SliceGroup => {
-    const group = groups.get(id) ?? { definitions: [], updates: [], starts: [], at };
+  const groupFor = (
+    id: SliceId,
+    { at, author }: { readonly at: FactTime; readonly author: Agent | null },
+  ): SliceGroup => {
+    const group = groups.get(id) ?? {
+      definitions: [],
+      updates: [],
+      starts: [],
+      at,
+      writer: author,
+    };
     groups.set(id, group);
-    group.at = group.at.localeCompare(at) < 0 ? at : group.at;
+    if (group.at.localeCompare(at) < 0) {
+      group.at = at;
+      group.writer = author;
+    }
     return group;
   };
   for (const definition of facts.slice) {
-    groupFor(definition.slice, definition.at).definitions.push(definition);
+    groupFor(definition.slice, definition).definitions.push(definition);
   }
   for (const update of facts.sliceUpdate) {
-    groupFor(update.slice, update.at).updates.push(update);
+    groupFor(update.slice, update).updates.push(update);
   }
   for (const start of facts.sliceStarted) {
-    groupFor(start.slice, start.at).starts.push(start);
+    groupFor(start.slice, start).starts.push(start);
   }
   return groups;
 };
@@ -171,6 +186,7 @@ const viewOf = (id: SliceId, group: SliceGroup): SliceView => {
     owner: latestOf(updates, "owner"),
     note: latestOf(updates, "note"),
     at: group.at,
+    writer: group.writer,
   };
 };
 
