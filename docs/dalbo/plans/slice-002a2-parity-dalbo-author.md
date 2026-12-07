@@ -99,7 +99,12 @@ go on; the author comes from `DALBO_AUTHOR`, set once per shell, with `--author`
 3. The commands moved onto it, `slices` too; `--store` gone; `STORE_PARITY` through each.
 4. Design 5, `facts copy`, with tests, its contract (`docs/dalbo/features/facts-copy.md`) and
    docs.
-5. Docs review (the lifecycle, the package README, AGENTS.md, the contracts), then validation and
+5. The template (from bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`); devalbo, 2026-12-07, asked which of its practices to take up: "all"): an **Affects** line after the branch line, naming the
+   packages and layers the slice changes, its lowest first, since that's what a change costs to
+   check; and a `## Retro` heading after `## Closeout`: what went well, what didn't, what to do
+   differently next time. `readPlan` takes them as it takes the others; plans already written
+   aren't changed.
+6. Docs review (the lifecycle, the package README, AGENTS.md, the contracts), then validation and
    the closeout.
 
 ## Validation
