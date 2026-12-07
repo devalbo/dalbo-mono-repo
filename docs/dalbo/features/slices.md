@@ -1,14 +1,15 @@
 # `dalbo slices`
 
 ```text
-dalbo slices [--state <state>] [--owner <agent>] [--store sqlite|evolu] [--author <agent>]
+dalbo slices [--state <state>] [--owner <agent>] [--author <agent>]
 ```
 
 Every slice as its facts make it now, a line each, parts indented under their parent: id, state,
 owner, name, `part of <parent>`, `plan <path>`, `note: <note>` (`-` for no state or owner). For
 a started slice still open, it asks git what its branch holds and says so under its line when it
 isn't as it should be; then the maintainer's git commands again for each slice that needs them.
-It reads; it writes nothing. [Every command](common.md) holds too.
+It reads both stores and refuses when they differ (ALL-14); it writes nothing. [Every
+command](common.md) holds too.
 
 | Id        | Given                                                                  | Comes back                                                                                                                                                                                      | Exit | Test |
 | --------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ---- |

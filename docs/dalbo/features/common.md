@@ -25,7 +25,16 @@ always have to set --author flag").
   each store's open, lists, writes and close (SQLite and Evolu apart) and each git command, with
   how long it took.
 - A write prints one line a fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`, with
-  "(already in sqlite)", "(already in evolu)" or "(already in both)" when a store had it.
+  "(already there)" when the store had it (SQLite's say, under parity; slice-002a2).
+
+## The stores
+
+Every command that touches the stores opens one: `DevParityStore`, which writes to SQLite, then
+the author's own Evolu database, and reads SQLite and every author's Evolu database, refusing
+when they differ (slice-002a2, Design 1; devalbo: "i thought we were keeping parity in all aspects
+for both from the outset"). `DALBO_STORE=sqlite|evolu|parity` picks one alone, for tests and
+diagnosis; `parity` unless set. Once the stores differ, every command refuses until `pnpm dalbo
+facts copy` copies over what each is missing (Design 5).
 
 ## Cases
 
@@ -42,7 +51,11 @@ always have to set --author flag").
 | ALL-06 | `help`                                                                                                          | `usage:`, a line a command, then the writes', reads', author's and states' lines                                                                                                                                                                                                                  | 0    | —                                                          |
 | ALL-07 | A command dalbo doesn't have (`frobnicate`)                                                                     | The usage                                                                                                                                                                                                                                                                                         | 2    | —                                                          |
 | ALL-08 | An option's or argument's value it can't read (`slices --state nonsense`)                                       | `dalbo: VALUE_INVALID: --state: nonsense can't be read as STATE` / `give planned, backlog, building, landed-on-parent, landed-on-main, or dropped`; no usage. A value that isn't one of a list says the value's own rule instead (`--author`: `an agent is lowercase letters, digits and dashes`) | 2    | `values.test.ts`                                           |
-| ALL-09 | A store refuses a write                                                                                         | `dalbo: STORE_WRITE_FAILED: …` / `run it again`; the facts before it stay written                                                                                                                                                                                                                 | 2    | —                                                          |
+| ALL-09 | A store refuses a write (Evolu, its folder read-only)                                                           | `dalbo: STORE_WRITE_FAILED: Error: evolu didn't take them (…)` / `copy what's missing, then run it again: pnpm dalbo facts copy`; what SQLite took stays                                                                                                                                          | 2    | `storeAccess.test.ts`                                      |
+| ALL-14 | The stores differ (a fact in SQLite and in no Evolu database, or the other way)                                 | `dalbo: STORE_PARITY: the stores differ: slice slice-001 … isn't in evolu` (each fact, `; ` between) / `copy what each is missing: pnpm dalbo facts copy`; every command refuses so                                                                                                               | 2    | `storeAccess.test.ts`, `bin.test.ts`                       |
+| ALL-15 | `DALBO_STORE=sqlite` or `evolu`                                                                                 | That store alone, read and written; a write's line says `to sqlite` or `to evolu`                                                                                                                                                                                                                 | 0    | `storeChoice.test.ts`, `sliceView.test.ts`, `bin.test.ts`  |
+| ALL-16 | `DALBO_STORE` it can't read (`postgres`)                                                                        | `dalbo: VALUE_INVALID: DALBO_STORE: postgres can't be read as STORE` / `give sqlite, evolu, or parity, or leave it unset for parity`                                                                                                                                                              | 2    | `storeChoice.test.ts`                                      |
+| ALL-17 | `--store` given (gone in slice-002a2)                                                                           | Optique's words, `Unexpected option or argument: "--store".`, then the usage                                                                                                                                                                                                                      | 2    | `main.test.ts`                                             |
 | ALL-10 | A command that sets nothing new (a state it's in already)                                                       | Nothing written, said so; see SET-09                                                                                                                                                                                                                                                              | 0    | —                                                          |
 
 ALL-08 is dalbo's own refusal since slice-002a1's Design 22 (devalbo, 2026-12-07: "get them into

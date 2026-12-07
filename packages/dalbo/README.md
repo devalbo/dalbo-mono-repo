@@ -11,7 +11,8 @@ command takes over a step people and agents did by hand, or records it as it's d
 ## What it does now
 
 Slices: add them, start them, assign them, move them through their states, list them. Every write
-goes to two stores, SQLite and Evolu, signed by its author; a read comes from one. Every command
+goes to two stores, SQLite and Evolu, signed by its author; a read reads both, and every command
+refuses when they differ, `STORE_PARITY`, until `pnpm dalbo facts copy` (slice-002a2). Every command
 that touches the stores runs as an author: `--author`, or `DALBO_AUTHOR`, set once per shell
 (`export DALBO_AUTHOR=cl-vk7`), and refuses with neither (slice-002a2, Design 2).
 
@@ -25,7 +26,7 @@ dalbo relay [--port 4398]
 dalbo help
 
 writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
-reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
+reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
 author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
 states: planned backlog building landed-on-parent landed-on-main dropped
 ```
@@ -73,6 +74,11 @@ From the repo's root: `pnpm dalbo <command>`.
   `~/.local/share/dalbo/<repo-id>/` (the repo id is the start of its first commit), holding
   `dalbo-db.sqlite` and `dalbo-db-evolu/`. `DALBO_STORE_DIR` puts them elsewhere;
   `TEST_DALBO_STORE_DIR` is the folder itself, for tests of the real binary, with no git asked.
+- **One store a command, `DevParityStore`** (slice-002a2, Design 1): a write goes to SQLite, then
+  the author's own Evolu database; a read lists SQLite and every author's Evolu database in the
+  folder (others' read only, never written, with no relay) and gives SQLite's facts when they
+  agree. When they don't, the command refuses, `STORE_PARITY`, naming each fact and where it's
+  missing. `DALBO_STORE=sqlite|evolu|parity` picks one alone, for tests and diagnosis.
 - **Evolu syncs through a relay.** `dalbo relay` serves one on port 4398; a command that opens
   Evolu with none running waits up to 5 seconds for it, then goes on.
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
