@@ -1,7 +1,13 @@
-import { lineBreak, message, optionName, value } from "@optique/core/message";
+import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
+import { shownWords } from "dalbo-brands";
 import { join, resolve } from "node:path";
-import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
-import { type PlanSource, planSourceSchema } from "../facts/sliceSchema.ts";
+import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
+import {
+  type PlanPath,
+  type PlanSource,
+  planSourceSchema,
+  type SliceId,
+} from "../facts/sliceSchema.ts";
 import {
   type PlanText,
   planTextSchema,
@@ -109,4 +115,29 @@ export const planFor = async (
         message`the plan's title gives no short name${lineBreak()}give ${optionName("--short")}`,
       )
     : succeeded({ ...draft.data, short: chosen });
+};
+
+/**
+ * The plan written into the working copy, after the facts; or, when it can't be, its text printed,
+ * as it's kept nowhere else, and refused as `PLAN_WRITE_FAILED`, saying what to do.
+ */
+export const writePlan = async (
+  ctx: Context,
+  root: FilePath,
+  slice: SliceId,
+  prepared: { readonly plan: PlanPath; readonly text: PlanText },
+): Promise<CommandResult<null>> => {
+  try {
+    await ctx.files.writeText(
+      filePathSchema.parse(join(root, prepared.plan)),
+      fileTextSchema.parse(prepared.text),
+    );
+    return succeeded(null);
+  } catch (error) {
+    ctx.print(shownWords(prepared.text));
+    return failed(
+      "PLAN_WRITE_FAILED",
+      message`${value(slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}its text is printed above: make ${value(PLANS)} writable and save it there; ${commandLine("pnpm dalbo slices")} then gives the git commands`,
+    );
+  }
 };

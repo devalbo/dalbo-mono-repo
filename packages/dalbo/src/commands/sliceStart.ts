@@ -7,7 +7,6 @@ import {
   value,
 } from "@optique/core/message";
 import { join } from "node:path";
-import { shownWords } from "dalbo-brands";
 import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
 import {
   type Agent,
@@ -25,7 +24,7 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signing, type SomeFacts, type SomeSigned, signAndWriteWith } from "./signing.ts";
 import { addedIds, factsInEither } from "./sliceAdd.ts";
 import { parentOf } from "./sliceIds.ts";
-import { PLANS, planFor } from "./slicePlan.ts";
+import { PLANS, planFor, writePlan } from "./slicePlan.ts";
 import { ENDED, firstStartOf, type SliceFacts, stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 
@@ -75,7 +74,6 @@ interface Prepared {
   readonly plan: PlanPath;
   readonly text: PlanText;
   readonly source: PlanSource;
-  readonly warning: Message | null;
 }
 
 /**
@@ -200,7 +198,6 @@ const prepare = async (
     plan: planPath,
     text: fillPlan(plan.data.text, asked.slice, branch),
     source: plan.data.source,
-    warning: parentEnded(facts, asked.slice, me),
   });
 };
 
@@ -258,25 +255,20 @@ export const startSlice = async (
     }
     return succeeded({
       facts: await factsFor(ctx, signing, facts, asked, prepared.data),
-      extra: { prepared: prepared.data, root: signing.root },
+      extra: {
+        prepared: prepared.data,
+        root: signing.root,
+        warning: parentEnded(facts, asked.slice, signing.me),
+      },
     });
   });
   if (!written.success) {
     return written;
   }
-  const { prepared, root } = written.data.extra;
-  try {
-    await ctx.files.writeText(
-      filePathSchema.parse(join(root, prepared.plan)),
-      fileTextSchema.parse(prepared.text),
-    );
-  } catch (error) {
-    // Its text is kept nowhere else, and the slice can't be started again, so it's printed here.
-    ctx.print(shownWords(prepared.text));
-    return failed(
-      "PLAN_WRITE_FAILED",
-      message`${value(asked.slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}its text is printed above: make ${value(PLANS)} writable and save it there; ${commandLine("pnpm dalbo slices")} then gives the git commands`,
-    );
+  const { prepared, root, warning } = written.data.extra;
+  const plan = await writePlan(ctx, root, asked.slice, prepared);
+  if (!plan.success) {
+    return plan;
   }
   await ctx.code.startSlice(root, {
     slice: asked.slice,
@@ -289,6 +281,6 @@ export const startSlice = async (
     branch: prepared.branch,
     onto: prepared.onto,
     plan: prepared.plan,
-    warning: prepared.warning,
+    warning,
   });
 };

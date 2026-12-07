@@ -127,6 +127,10 @@ describe("renderSlices: a started slice's branch", () => {
   });
 });
 
+/** Says messages wrapped to 40 columns, as a narrow terminal would. */
+const narrow: Say = (said, { initialWidth = 0, margin = 0 } = {}) =>
+  shownWords(formatMessage(said, { quotes: false, initialWidth, maxWidth: 40 - margin }));
+
 describe("renderSlices: a plan changed, a slice merged", () => {
   const line = "slice-003  planned  -  start it  plan docs/dalbo/plans/slice-003-start-it.md";
 
@@ -159,8 +163,6 @@ describe("renderSlices: a plan changed, a slice merged", () => {
   });
 
   it("wraps what's wrong under itself, never as what to do (Design 17)", () => {
-    const narrow: Say = (said, { initialWidth = 0, margin = 0 } = {}) =>
-      shownWords(formatMessage(said, { quotes: false, initialWidth, maxWidth: 40 - margin }));
     const said = renderSlices([view({ kind: "not-made" })], PLAIN, narrow)
       .split("\n")
       .slice(1);

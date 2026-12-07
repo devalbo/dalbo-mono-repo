@@ -12,6 +12,7 @@ import {
 import {
   asked,
   CLANKER,
+  DEVALBO,
   id,
   IN_REPO,
   note,
@@ -20,6 +21,8 @@ import {
   workspace,
 } from "../../helpers/sliceCommands.ts";
 import { plainResult } from "../../helpers/plainError.ts";
+import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { factId } from "../../../src/facts/store.ts";
 
 const SLICE = id("slice-001");
 
@@ -116,6 +119,21 @@ describe("slice set: refusals and the rest", () => {
       state: null,
       note: "still at it",
     });
+  });
+});
+
+describe("slice set: owner and note", () => {
+  it("says why when a store refuses the update", async () => {
+    const fake = workspace({ failing: "sqlite" });
+    const added = sliceFact();
+    fake.rows.sqlite.set(factId(added), { fact: added, author: DEVALBO });
+    const refused = await updateSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: SLICE, owner: CLANKER }),
+    );
+    expect(refused).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
   });
 
   it("sets an owner or a note alone, leaving the state, which then still moves from where it was", async () => {

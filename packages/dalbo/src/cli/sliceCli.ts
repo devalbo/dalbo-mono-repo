@@ -11,7 +11,7 @@ import { z } from "zod";
 import type { Context } from "../adapters/ports.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
-import { updateSlice } from "../commands/sliceSet.ts";
+import { type SetDone, updateSlice } from "../commands/sliceSet.ts";
 import { type Started, startSlice } from "../commands/sliceStart.ts";
 import { printStartsAgain } from "../commands/sliceStartAgain.ts";
 import { planTitleSchema, shortNameSchema } from "../commands/planFile.ts";
@@ -136,14 +136,14 @@ const wrote = (ctx: Context, what: ShownWords, result: CommandResult<Signed>): n
  * dalbo's own words when it's given twice or not at all (Design 19; cl-albo1, at validation step
  * 16: Optique's refusal named every word given).
  */
-const agentOf = (bare: Agent | null, owner: Agent | null): CommandResult<Agent> => {
-  if (bare !== null && owner !== null) {
+const agentOf = (bare: Agent | null, byOwner: Agent | null): CommandResult<Agent> => {
+  if (bare !== null && byOwner !== null) {
     return failed(
       "AGENT_INVALID",
-      message`the agent is given twice, as ${valueOf(bare)} and as ${optionName("--owner")} ${valueOf(owner)}${lineBreak()}give it once`,
+      message`the agent is given twice, as ${valueOf(bare)} and as ${optionName("--owner")} ${valueOf(byOwner)}${lineBreak()}give it once`,
     );
   }
-  const agent = bare ?? owner;
+  const agent = bare ?? byOwner;
   return agent === null
     ? failed(
         "AGENT_INVALID",
@@ -175,6 +175,17 @@ const printStarted = (ctx: Context, slice: SliceId, started: Started): void => {
   printWarning(ctx, started.warning);
 };
 
+/** What `slice set` did: its write, or that the slice was in that state already (Design 18). */
+const printSet = (ctx: Context, slice: SliceId, { signed, already, warning }: SetDone): number => {
+  ctx.print(
+    signed === null
+      ? shownWords(`dalbo: ${idOf(ctx, slice)} is ${String(already)} already: nothing written`)
+      : renderSigned(shownWords(`${idOf(ctx, slice)} set`), signed),
+  );
+  printWarning(ctx, warning);
+  return PASSED;
+};
+
 const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   const write = writeOf(asked);
   if (asked.asked === "add") {
@@ -190,13 +201,8 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   }
   const { slice } = asked;
   if (asked.asked === "start") {
-    const given = {
-      slice,
-      planFrom: asked.planFrom ?? null,
-      title: asked.title ?? null,
-      short: asked.short ?? null,
-      onto: asked.onto ?? null,
-    };
+    const { planFrom = null, title = null, short = null, onto = null } = asked;
+    const given = { slice, planFrom, title, short, onto };
     return settle(ctx, await startSlice(ctx, cwd, write, given), (started) => {
       printStarted(ctx, slice, started);
       return PASSED;
@@ -204,15 +210,17 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   }
   if (asked.asked === "assign") {
     const agent = agentOf(asked.agent ?? null, asked.owner ?? null);
-    if (!agent.success) {
-      return refuse(ctx, agent.error);
-    }
-    const given = { slice, agent: agent.data, note: asked.note ?? null };
-    return wrote(
-      ctx,
-      shownWords(`${idOf(ctx, slice)} assigned`),
-      await assignSlice(ctx, cwd, write, given),
-    );
+    return agent.success
+      ? wrote(
+          ctx,
+          shownWords(`${idOf(ctx, slice)} assigned`),
+          await assignSlice(ctx, cwd, write, {
+            slice,
+            agent: agent.data,
+            note: asked.note ?? null,
+          }),
+        )
+      : refuse(ctx, agent.error);
   }
   const given = {
     slice,
@@ -220,18 +228,9 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
     owner: asked.owner ?? null,
     note: asked.note ?? null,
   };
-  return settle(ctx, await updateSlice(ctx, cwd, write, given), ({ signed, already, warning }) => {
-    if (signed === null) {
-      // The state it's in already, and nothing else: passed, writing nothing (Design 18).
-      ctx.print(
-        shownWords(`dalbo: ${idOf(ctx, slice)} is ${String(already)} already: nothing written`),
-      );
-    } else {
-      ctx.print(renderSigned(shownWords(`${idOf(ctx, slice)} set`), signed));
-    }
-    printWarning(ctx, warning);
-    return PASSED;
-  });
+  return settle(ctx, await updateSlice(ctx, cwd, write, given), (done) =>
+    printSet(ctx, slice, done),
+  );
 });
 
 const slicesWords = object({

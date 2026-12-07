@@ -57,6 +57,31 @@ const smellOf = (
     : null;
 
 /**
+ * The state to write: none when none is asked, or it's the one the slice is in already, which
+ * passes (Design 18; devalbo: "yes, pass it"); refused when the slice can't hold it or move to it.
+ */
+const stateToWrite = (
+  asked: SetAsked,
+  now: SliceState | null,
+): CommandResult<SliceState | null> => {
+  if (asked.state === null || asked.state === now) {
+    return succeeded(null);
+  }
+  if (!holdsState(asked.state, parentOf(asked.slice) !== null)) {
+    return failed(
+      "SLICE_MOVE_INVALID",
+      message`${value(asked.slice)} has no parent to land on${lineBreak()}a slice at the top lands on main`,
+    );
+  }
+  return canMove(now, asked.state)
+    ? succeeded(asked.state)
+    : failed(
+        "SLICE_MOVE_INVALID",
+        message`${value(asked.slice)} can't move from ${value(String(now))} to ${value(asked.state)}${lineBreak()}the moves are drawn in docs/dalbo/slice-lifecycle.md`,
+      );
+};
+
+/**
  * `dalbo slice set`: a slice's state, owner or note; what isn't given stays as it was. The slice
  * must have been added, and a state must be a move the state machine holds from the one it's in
  * (`SLICE_MOVES`, Design §2): its first state may be any, and the state it's in already isn't a
@@ -87,30 +112,20 @@ export const updateSlice = async (
           message`no slice ${value(asked.slice)}${lineBreak()}add it before setting it`,
         );
       }
-      if (asked.state !== null && !holdsState(asked.state, parentOf(asked.slice) !== null)) {
-        return failed(
-          "SLICE_MOVE_INVALID",
-          message`${value(asked.slice)} has no parent to land on${lineBreak()}a slice at the top lands on main`,
-        );
-      }
       const now = stateOf(facts, asked.slice);
-      // The state it's in already passes, writing nothing of it (Design 18; devalbo: "yes, pass it").
-      const already = asked.state !== null && asked.state === now ? now : null;
-      const state = already === null ? asked.state : null;
-      if (state !== null && !canMove(now, state)) {
-        return failed(
-          "SLICE_MOVE_INVALID",
-          message`${value(asked.slice)} can't move from ${value(String(now))} to ${value(state)}${lineBreak()}the moves are drawn in docs/dalbo/slice-lifecycle.md`,
-        );
+      const state = stateToWrite(asked, now);
+      if (!state.success) {
+        return state;
       }
+      const already = asked.state !== null && state.data === null ? now : null;
       const extra = {
         already,
-        warning: state === null ? null : smellOf(asked.slice, now, state, me),
+        warning: state.data === null ? null : smellOf(asked.slice, now, state.data, me),
       };
-      if (state === null && asked.owner === null && asked.note === null) {
+      if (state.data === null && asked.owner === null && asked.note === null) {
         return succeeded({ facts: null, extra });
       }
-      const update = { type: "sliceUpdate", repo, ...asked, state, at } as const;
+      const update = { type: "sliceUpdate", repo, ...asked, state: state.data, at } as const;
       return succeeded({ facts: [update] as const, extra });
     },
   );

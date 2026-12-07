@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { commitSchema } from "../../../src/facts/sliceSchema.ts";
+import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { cli } from "../../helpers/cli.ts";
+import { workspace } from "../../helpers/sliceCommands.ts";
+import { TEMPLATE } from "../../helpers/sliceStarting.ts";
+
+/** dalbo's command line, for the writes slice-002a1 changed: assign's agent, set's same state, a start's warning. */
+
+const ADD = ["slice", "add", "--name", "promote the minimum", "--author", "devalbo"] as const;
+
+/** `slice set slice-001 --state <state>`, as devalbo. */
+const setTo = (state: string) => [
+  "slice",
+  "set",
+  "slice-001",
+  "--state",
+  state,
+  "--author",
+  "devalbo",
+];
+
+describe("dalbo's command line: slice assign --owner", () => {
+  it("assigns with --owner as with the agent given bare, and not both or neither (Design 14)", async () => {
+    const fake = fakeContext({ files: workspaceFiles() });
+    await cli(fake, ...ADD);
+    const owner = ["slice", "assign", "slice-001", "--owner", "clanker-d-albo-1"];
+    await cli(fake, ...owner, "--author", "devalbo");
+    expect((await cli(fake, "slices")).printed[0]).toContain("  -  clanker-d-albo-1  ");
+    const bare = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
+    expect((await cli(fake, ...bare)).printed[0]).toMatch(/ \(already in both\)$/u);
+    const both = await cli(fake, ...owner, "clanker-d-albo-2", "--author", "devalbo");
+    const neither = await cli(fake, "slice", "assign", "slice-001", "--author", "devalbo");
+    expect(both).toEqual({
+      code: 2,
+      printed: [
+        "dalbo: AGENT_INVALID: the agent is given twice, as clanker-d-albo-2 and as --owner clanker-d-albo-1\n  give it once",
+      ],
+    });
+    expect(neither).toEqual({
+      code: 2,
+      printed: [
+        "dalbo: AGENT_INVALID: no agent to assign\n  give it after the slice, or as --owner",
+      ],
+    });
+  });
+});
+
+describe("dalbo's command line: slice set to the state it's in", () => {
+  it("passes, writing nothing, exit 0", async () => {
+    const fake = workspace();
+    await cli(fake, ...ADD);
+    await cli(fake, ...setTo("building"));
+    // The state it's in already passes, writing nothing (Design 18).
+    expect(await cli(fake, ...setTo("building"))).toEqual({
+      code: 0,
+      printed: ["dalbo: slice-001 is building already: nothing written"],
+    });
+  });
+});
+
+describe("dalbo's command line: slice start under an ended parent", () => {
+  it("starts the part, then warns, naming the parent and its state (Design 10)", async () => {
+    const fake = workspace({
+      files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
+      code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
+    });
+    await cli(fake, ...ADD);
+    await cli(fake, ...ADD.slice(0, 4), "--parent", "slice-001", "--author", "devalbo");
+    await cli(fake, "slice", "set", "slice-001", "--state", "dropped", "--author", "devalbo");
+    const words = ["slice-001a", "--title", "A part", "--onto", "main", "--author", "devalbo"];
+    const started = await cli(fake, "slice", "start", ...words);
+    expect(started.code).toBe(0);
+    expect(started.printed.at(-1)).toBe(
+      "dalbo: slice-001, which slice-001a is part of, is dropped\n  started all the same; if its work isn't over: pnpm dalbo slice set slice-001 --state planned --author devalbo",
+    );
+  });
+});
