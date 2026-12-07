@@ -108,6 +108,16 @@ goes.
     outlive the machine (devalbo, as 15; and earlier: "since git is more durable, i'm OK with
     leveraging it for these code tracking purposes"). With it, a lost store is rebuilt from the
     ref, then `facts copy` (slice-002a2) fills the rest.
+16. **Slices recovered from git.** `dalbo facts recover --from-git`, into an empty store only
+    (after a restart: it rebuilds, never patches). devalbo, 2026-12-07: "in theory, we should be
+    able to restore past slices from git commits, though not necessarily all slice details, but
+    high level stuff"; then "yes, add it to backlog". Exact facts from every closeout's History
+    (a fact's id is its content's hash, so it comes back the same); for slices without one,
+    inferred from git: the id and short name from the branch, the start from its first commit
+    adding `docs/dalbo/plans/<branch>.md` (the plan's hash, where it started), the name from the
+    plan's title, the parent from the id, the landing from a merge into the parent's branch or
+    `main`. Inferred facts are signed by who recovers and listed as inferred; what git can't
+    show (owners, notes, `backlog` and `dropped`) is listed as not recovered.
 
 ## Found while drawing subslices
 
