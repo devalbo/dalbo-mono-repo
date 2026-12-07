@@ -214,3 +214,27 @@ describe("dalbo's command line: slice start", () => {
     expect((await cli(fake, "slices", "--store", "evolu")).code).toBe(2);
   });
 });
+
+describe("dalbo's command line: slice start --title", () => {
+  it("drafts the plan from the template, with no --plan-from", async () => {
+    const fake = workspace({
+      files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
+      code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
+    });
+    await cli(fake, ...ADD);
+    const started = await cli(
+      fake,
+      "slice",
+      "start",
+      "slice-001",
+      "--title",
+      "Drafted for me",
+      "--author",
+      "devalbo",
+    );
+    expect(started.code).toBe(0);
+    expect(started.printed.at(-1)).toBe(
+      "dalbo: slice-001 starts on slice-001-drafted-for-me, from main, with docs/dalbo/plans/slice-001-drafted-for-me.md",
+    );
+  });
+});

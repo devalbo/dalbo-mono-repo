@@ -17,7 +17,7 @@ goes to two stores, SQLite and Evolu, signed by its author; a read comes from on
 dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
 dalbo slice assign <slice> <agent> [--note "<text>"] <writes>
 dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
-dalbo slice start <slice> --plan-from <file> [--short <name>] [--onto <branch>] <writes>
+dalbo slice start <slice> --plan-from <file> | --title "<title>" [--short <name>] [--onto <branch>] <writes>
 dalbo slices [--state <state>] [--owner <agent>] <reads>
 dalbo relay [--port 4398]
 dalbo help
@@ -33,7 +33,8 @@ From the repo's root: `pnpm dalbo <command>`.
   with `--parent` its parent's next child, a letter under a number and a number under a letter
   (`slice-002a`, `slice-002a1`).
 - **A slice starts once, from a plan** (`slice start`, slice-002a). The plan is a file written from
-  [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in: its `##` headings the
+  [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in (`--plan-from`), or
+  drafted from the template by dalbo with `--title` (slice-002a1), one of the two: its `##` headings the
   template's, in order, each bare or ending in one note in brackets. dalbo fills its id and short
   name in (the short name from `--short`, the plan's own, or its title's first three words),
   hashes it, records `sliceStarted` (and `planned`, for a slice with no state), then writes it into

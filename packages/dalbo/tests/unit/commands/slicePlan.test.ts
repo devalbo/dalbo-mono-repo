@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { fileTextSchema } from "../../../src/adapters/ports.ts";
+import { planTitleSchema } from "../../../src/commands/planFile.ts";
+import { defineSlice } from "../../../src/commands/sliceAdd.ts";
+import { startSlice } from "../../../src/commands/sliceStart.ts";
+import { gitBlobOf } from "../../helpers/fakeContext.ts";
+import { asked, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
+import { refused, start, starting, TEMPLATE } from "../../helpers/sliceStarting.ts";
+
+/** `slice start --title`: the plan drafted from the template (slice-002a1's plan, Design 7). */
+
+const title = (raw: string) => planTitleSchema.parse(raw);
+
+describe("slice start --title", () => {
+  it("drafts the plan from the template with the title, and names the template as its source", async () => {
+    const fake = starting();
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const result = await startSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      start({ planFrom: null, title: title("Draft it $& for me") }),
+    );
+    const branch = "slice-001-draft-it-for";
+    const drafted = TEMPLATE.replace(
+      "# slice-NNN: <title>",
+      () => "# slice-001: Draft it $& for me",
+    ).replace("Branch `slice-NNN-<short>`", `Branch \`${branch}\``);
+    expect(result.success && result.data.branch).toBe(branch);
+    expect(fake.files.get(`/repo/docs/dalbo/plans/${branch}.md`)).toBe(drafted);
+    expect(result.success && result.data.signed[0].fact).toMatchObject({
+      from: "/repo/docs/dalbo/plans/TEMPLATE.md",
+      planBlob: gitBlobOf(fileTextSchema.parse(drafted)),
+    });
+  });
+
+  it("refuses both --plan-from and --title, neither, and a title of more than one line", async () => {
+    const fake = starting();
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const oneOf = {
+      code: "PLAN_INVALID",
+      message: "give --plan-from <file> or --title <title>: one of the two",
+    };
+    expect(await refused(fake, { title: title("both") })).toEqual(oneOf);
+    expect(await refused(fake, { planFrom: null })).toEqual(oneOf);
+    expect(await refused(fake, { planFrom: null, title: title("two\nlines") })).toEqual({
+      code: "PLAN_INVALID",
+      message: "a plan's title is one line",
+    });
+    expect(fake.startsAsked).toEqual([]);
+  });
+});

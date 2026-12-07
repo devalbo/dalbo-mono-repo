@@ -50,6 +50,7 @@ export const starting = ({
 export const start = (fields: Partial<StartAsked> = {}): StartAsked => ({
   slice: id("slice-001"),
   planFrom: path("/repo/plans/new.md"),
+  title: null,
   short: null,
   onto: null,
   ...fields,

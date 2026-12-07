@@ -1,4 +1,4 @@
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { shownWords } from "dalbo-brands";
 import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
 import type { DalboFacts, StoredOf } from "../facts/schema.ts";
@@ -7,23 +7,17 @@ import {
   branchNameSchema,
   type Commit,
   type PlanPath,
+  type PlanSource,
   planPathSchema,
-  planSourceSchema,
   type SliceId,
   type SliceState,
 } from "../facts/sliceSchema.ts";
-import {
-  fillPlan,
-  type PlanText,
-  planTextSchema,
-  readPlan,
-  type ShortName,
-  shortFromTitle,
-} from "./planFile.ts";
+import { fillPlan, type PlanText, type PlanTitle, type ShortName } from "./planFile.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signing, type SomeFacts, type SomeSigned, signAndWriteWith } from "./signing.ts";
 import { addedIds, factsInEither } from "./sliceAdd.ts";
 import { parentOf } from "./sliceIds.ts";
+import { PLANS, planFor } from "./slicePlan.ts";
 import { type SliceFacts, stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 
@@ -36,10 +30,6 @@ import type { WriteArgs } from "./storeAccess.ts";
  * asked for (`slices`), never recorded.
  */
 
-/** Where plans are kept in the repo, and the template they're written from. */
-const PLANS = "docs/dalbo/plans";
-const TEMPLATE = join(PLANS, "TEMPLATE.md");
-
 /** The branch a slice at the top starts on. */
 export const MAIN = branchNameSchema.parse("main");
 
@@ -49,8 +39,10 @@ const STARTABLE: readonly (SliceState | null)[] = [null, "planned"];
 /** What `dalbo slice start` was given. */
 export interface StartAsked {
   readonly slice: SliceId;
-  /** The plan's file, as given: from where the command runs. */
-  readonly planFrom: FilePath;
+  /** `--plan-from`: the plan's file, from where the command runs; or null, with `--title`. */
+  readonly planFrom: FilePath | null;
+  /** `--title`: the plan drafted from the template with this title; or null, with `--plan-from`. */
+  readonly title: PlanTitle | null;
   /** `--short`; null takes the plan's, or its title's first three words. */
   readonly short: ShortName | null;
   /** `--onto`: the branch it starts on, for a subslice whose parent has no start recorded. */
@@ -72,6 +64,7 @@ interface Prepared {
   readonly ontoCommit: Commit;
   readonly plan: PlanPath;
   readonly text: PlanText;
+  readonly source: PlanSource;
 }
 
 /** A slice's first start, as a slice starts once. */
@@ -129,41 +122,6 @@ const ontoFor = (facts: SliceFacts, asked: StartAsked): CommandResult<BranchName
     : failed("ONTO_INVALID", shownWords(`${asked.slice} starts on ${recorded}, not ${asked.onto}`));
 };
 
-/** The plan, read against the template, naming this slice or none yet, and its short name. */
-const planFor = async (
-  ctx: Context,
-  root: FilePath,
-  from: FilePath,
-  asked: StartAsked,
-): Promise<CommandResult<{ readonly text: PlanText; readonly short: ShortName }>> => {
-  const file = filePathSchema.parse(resolve(from, asked.planFrom));
-  if (!(await ctx.files.exists(file))) {
-    return failed("PLAN_INVALID", shownWords(`no plan at ${file}`));
-  }
-  const template = planTextSchema.parse(
-    await ctx.files.readText(filePathSchema.parse(join(root, TEMPLATE))),
-  );
-  const text = planTextSchema.parse(await ctx.files.readText(file));
-  const read = readPlan(template, text);
-  if (!read.success) {
-    return read;
-  }
-  const { slice, short, title } = read.data;
-  if (slice !== null && slice !== asked.slice) {
-    return failed("PLAN_INVALID", shownWords(`the plan names ${slice}, not ${asked.slice}`));
-  }
-  if (short !== null && asked.short !== null && short !== asked.short) {
-    return failed(
-      "PLAN_INVALID",
-      shownWords(`the plan's short name is ${short}, not --short ${asked.short}`),
-    );
-  }
-  const chosen = asked.short ?? short ?? shortFromTitle(title);
-  return chosen === null
-    ? failed("PLAN_INVALID", shownWords("the plan's title gives no short name: give --short"))
-    : succeeded({ text, short: chosen });
-};
-
 /** Every check of Design §3 step 1, and the plan filled in: or the first that fails. */
 const prepare = async (
   ctx: Context,
@@ -205,6 +163,7 @@ const prepare = async (
     ontoCommit,
     plan: planPath,
     text: fillPlan(plan.data.text, asked.slice, branch),
+    source: plan.data.source,
   });
 };
 
@@ -213,9 +172,8 @@ const factsFor = async (
   ctx: Context,
   { at, repo, root }: Signing,
   facts: SliceFacts,
-  from: FilePath,
   asked: StartAsked,
-  { branch, onto, plan, text }: Prepared,
+  { branch, onto, plan, text, source }: Prepared,
 ): Promise<SomeFacts> => {
   const started = {
     type: "sliceStarted",
@@ -225,7 +183,7 @@ const factsFor = async (
     onto,
     plan,
     planBlob: await ctx.code.hashOf(root, fileTextSchema.parse(text)),
-    from: planSourceSchema.parse(resolve(from, asked.planFrom)),
+    from: source,
     at,
   } as const;
   const planned = {
@@ -260,7 +218,7 @@ export const startSlice = async (
       return prepared;
     }
     return succeeded({
-      facts: await factsFor(ctx, signing, facts, from, asked, prepared.data),
+      facts: await factsFor(ctx, signing, facts, asked, prepared.data),
       extra: { prepared: prepared.data, root: signing.root },
     });
   });

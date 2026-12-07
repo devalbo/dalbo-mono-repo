@@ -98,8 +98,8 @@ flowchart TD
   item["An item in the backlog<br/>docs/requirements.md"] --> add["slice add<br/>an id from dalbo, read back"]
   add --> promoted["The item moves to Promoted,<br/>with its id"]
   promoted --> assign["slice assign to a clanker"]
-  assign --> draft["The plan's draft, from docs/dalbo/plans/TEMPLATE.md,<br/>its title filled in"]
-  draft --> start["slice start --plan-from the draft: recorded,<br/>the plan written into the working copy,<br/>three git commands printed"]
+  assign --> draft["The plan's draft, from docs/dalbo/plans/TEMPLATE.md,<br/>its title filled in; or only its title"]
+  draft --> start["slice start --plan-from the draft, or --title: recorded,<br/>the plan written into the working copy,<br/>three git commands printed"]
   start --> branch["The maintainer runs them: the branch slice-NNN-short,<br/>from main or its parent's, the plan its first commit"]
   branch -.-> check["slices: a branch not as it should be is said,<br/>naming it, what's wrong and what to do,<br/>with the commands again"]
   branch --> interview["Interview: goal, scope, done-when, open choices,<br/>and whether to split it"]
@@ -220,7 +220,7 @@ sequenceDiagram
   M->>D: slice add --name … --author devalbo
   D-->>M: slice-NNN added
   M->>D: slice assign slice-NNN clanker
-  M->>D: slice start slice-NNN --plan-from <draft> --author devalbo
+  M->>D: slice start slice-NNN --plan-from <draft> (or --title "<title>") --author devalbo
   D-->>M: the start recorded; the plan in the working copy; three git commands
   M->>G: the git commands: the branch, the plan its first commit
   opt The commands not run, or run otherwise

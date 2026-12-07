@@ -7,7 +7,7 @@ import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
 import { updateSlice } from "../commands/sliceSet.ts";
 import { type Started, startSlice } from "../commands/sliceStart.ts";
 import { printStartsAgain } from "../commands/sliceStartAgain.ts";
-import { shortNameSchema } from "../commands/planFile.ts";
+import { planTitleSchema, shortNameSchema } from "../commands/planFile.ts";
 import { filePathSchema } from "../adapters/ports.ts";
 import type { Signed } from "../commands/signing.ts";
 import { listSlices } from "../commands/sliceView.ts";
@@ -43,7 +43,7 @@ export const USAGE: Usage = usageSchema.parse(`usage:
   dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
   dalbo slice assign <slice> <agent> [--note "<text>"] <writes>
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
-  dalbo slice start <slice> --plan-from <file> [--short <name>] [--onto <branch>] <writes>
+  dalbo slice start <slice> --plan-from <file> | --title "<title>" [--short <name>] [--onto <branch>] <writes>
   dalbo slices [--state <state>] [--owner <agent>] <reads>
   dalbo relay [--port 4398]
   dalbo help
@@ -104,7 +104,8 @@ const sliceWords = or(
     object({
       asked: constant("start"),
       slice: sliceArg,
-      planFrom: option("--plan-from", value(filePathSchema, "FILE", filePathSchema.parse("-"))),
+      planFrom: valued("--plan-from", filePathSchema, "FILE", filePathSchema.parse("-")),
+      title: valued("--title", planTitleSchema, "TITLE", planTitleSchema.parse("-")),
       short: valued("--short", shortNameSchema, "NAME", shortNameSchema.parse("x")),
       onto: valued("--onto", branchNameSchema, "BRANCH", branchNameSchema.parse("main")),
       author,
@@ -152,7 +153,8 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   if (asked.asked === "start") {
     const given = {
       slice,
-      planFrom: asked.planFrom,
+      planFrom: asked.planFrom ?? null,
+      title: asked.title ?? null,
       short: asked.short ?? null,
       onto: asked.onto ?? null,
     };

@@ -53,7 +53,8 @@ wanted next is in [the backlog](docs/requirements.md).
   branch, any other merge, config, a commit on another branch) is the trigger to give the
   maintainer the command instead, in a block to copy and paste. Reading git is fine.
 - **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
-  the command to start it: `pnpm dalbo slice start <slice> --plan-from <draft> --author devalbo`,
+  the command to start it: `pnpm dalbo slice start <slice> --plan-from <draft> --author devalbo`
+  (or `--title "<title>"` in place of `--plan-from`, for dalbo to draft the plan from the template),
   which records the start, writes the plan into the working copy, and prints the git commands that
   make the branch (`--onto <branch>` for a subslice whose parent was started by hand). `pnpm dalbo
   slices` says, naming the branch, when a started slice's branch isn't as it should be, and what to
