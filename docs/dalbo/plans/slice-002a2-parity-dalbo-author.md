@@ -33,6 +33,7 @@ the backlog's item 3, built here too.
 | 2026-12-07 | Each author has an Evolu database of their own, meeting others' through a relay; SQLite holds every author's facts. Compare against what: (a) the reading author's facts; (b) the relay, synced; (c) every author's Evolu database in the store folder? | "c, compare every author's evolu db"                                                                                                                                                                                             | Design 1; no relay needed  |
 | 2026-12-07 | The parity store's name                                                                                                                                                                                                                                 | "store contract implementation should be called DevParityStore, since it contains links into each"                                                                                                                               | Design 1                   |
 | 2026-12-07 | With `--store` gone, how do the e2e tests run on one store? `DALBO_STORE=sqlite\|evolu\|parity`, `parity` by default?                                                                                                                                   | "yes, DALBO_STORE env var is fine"                                                                                                                                                                                               | Design 1                   |
+| 2026-12-07 | The store files may be deleted by mistake: backups, recovery?                                                                                                                                                                                           | "yes, facts copy in 002a2, snapshots and export to backlog"                                                                                                                                                                      | Design 5; the backlog      |
 | 2026-12-07 | How the commands reach both stores                                                                                                                                                                                                                      | "and for now, we should have an implementation of the contract that calls each DB implementation of the contract"                                                                                                                | Design 1, `DevParityStore` |
 
 ## Goal
@@ -62,7 +63,7 @@ go on; the author comes from `DALBO_AUTHOR`, set once per shell, with `--author`
      it to run every cycle on each (devalbo: "e2e tests should cover all 3, with slightly
      different expected outcomes per step"; "yes, DALBO_STORE env var is fine"). Never needed in
      normal use; a value it can't read is refused, `VALUE_INVALID`, naming the three. The backlog's `facts compare` is
-     this, for these commands; `facts export` and `facts copy` stay in the backlog.
+     this, for these commands; `facts copy` is built here (Design 5); `facts export` stays in the backlog.
    - The store contract's tests (`factStoreContract.ts`) run on `DevParityStore` too, beside
      SQLite, Evolu and the memory store, plus its own: a fact in one store only, each way, and
      two authors' Evolu databases.
@@ -76,13 +77,25 @@ go on; the author comes from `DALBO_AUTHOR`, set once per shell, with `--author`
    usage lines lose `--store`. Each changed in the same commit as its code.
 4. **Timings:** a read's cost doubles, Evolu's open being the larger part (002a1's validation: 55
    ms to open, against SQLite's 6); `DALBO_TIMINGS` shows it, and the plan's Timings record it.
+5. **`dalbo facts copy`: a lost or short store refilled from the other** (devalbo, 2026-12-07: "i
+   wouldn't be surprised if we occasionally delete our working DB files for this repo... we should
+   make backups or think about how to recover from this"; then "yes, facts copy in 002a2,
+   snapshots and export to backlog"). It writes every fact one side holds and the other doesn't,
+   each as it is, by its content id: SQLite from the Evolu databases, and each author's Evolu
+   database from SQLite for that author's facts. Nothing else is written or changed, so it copies
+   and never patches (the store rule, AGENTS.md, stands). It says what it copied, a line a fact,
+   and "nothing to copy" when they agree. `STORE_PARITY`'s what-to-do names it:
+   `pnpm dalbo facts copy`. A deleted store folder is made again by the first command, empty;
+   `facts copy` then fills it from what's left.
 
 ## Implementation steps
 
 1. Design 2, `DALBO_AUTHOR`, with tests, docs and contracts.
 2. Design 1, `DevParityStore`, on the store contract's tests and its own.
 3. The commands moved onto it, `slices` too; `--store` gone; `STORE_PARITY` through each.
-4. Docs review (the lifecycle, the package README, AGENTS.md, the contracts), then validation and
+4. Design 5, `facts copy`, with tests, its contract (`docs/dalbo/features/facts-copy.md`) and
+   docs.
+5. Docs review (the lifecycle, the package README, AGENTS.md, the contracts), then validation and
    the closeout.
 
 ## Validation
@@ -129,4 +142,6 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
   should be called DevParityStore, since it contains links into each").
 - **2026-12-07:** The store chosen by `DALBO_STORE` for tests (devalbo: "yes, DALBO_STORE env var
   is fine").
+- **2026-12-07:** devalbo, on store files deleted by mistake: "yes, facts copy in 002a2, snapshots
+  and export to backlog". Design 5, `facts copy`.
 - **Next:** 002a1's closeout; the branch made from it; step 1.

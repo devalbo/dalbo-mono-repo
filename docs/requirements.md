@@ -95,6 +95,19 @@ goes.
     `slots.ts`) to start from. Beside 4, the command log. devalbo, 2026-12-06: "so... you have to
     run a tool to generate message preface? are there better ways to do this?", then "yes, add to
     backlog".
+14. **Store snapshots, kept automatically.** The stores live outside git, in
+    `~/.local/share/dalbo/<repo-id>/`, with no copy (devalbo, 2026-12-07: "i wouldn't be surprised
+    if we occasionally delete our working DB files for this repo... we should make backups or
+    think about how to recover from this"; then "yes, facts copy in 002a2, snapshots and export to
+    backlog"). Before its first write of a day, dalbo copies the store folder to
+    `snapshots/<date>/` beside it, keeping the last few; facts are only added, so any snapshot is
+    a valid store, short only of what came after. Until then, by hand: `cp -R
+    ~/.local/share/dalbo/<repo-id> ~/.local/share/dalbo/<repo-id>-backup-$(date +%Y%m%d-%H%M%S)`.
+15. **The facts exported into git, off the machine.** `facts export`, byte-identical from either
+    store (the parity item, below), written to a git ref and pushed with the repo, so the facts
+    outlive the machine (devalbo, as 15; and earlier: "since git is more durable, i'm OK with
+    leveraging it for these code tracking purposes"). With it, a lost store is rebuilt from the
+    ref, then `facts copy` (slice-002a2) fills the rest.
 
 ## Found while drawing subslices
 
