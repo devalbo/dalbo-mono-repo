@@ -58,9 +58,12 @@ describe("dalbo's command line", () => {
       code: 0,
       printed: [lines],
     });
-    expect(await cli(fake, "slice", "set", "slice-001", "--state", "building")).toEqual({
+    const unnamed = workspace({ author: undefined });
+    expect(await cli(unnamed, "slice", "set", "slice-001", "--state", "building")).toEqual({
       code: 2,
-      printed: ["dalbo: AUTHOR_REQUIRED: every write says who\n  name yourself with --author"],
+      printed: [
+        "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>",
+      ],
     });
     expect(
       (await cli(fake, "slice", "set", "slice-999", "--state", "building", "--author", "devalbo"))
@@ -224,7 +227,12 @@ describe("dalbo's command line: slice start", () => {
       "slice-001-start-it",
       "slice-001-start-it",
     ]);
-    expect((await cli(fake, "slices", "--store", "evolu")).code).toBe(2);
+    // Evolu read as DALBO_AUTHOR's agent, as SQLite is (slice-002a2, Design 2).
+    expect((await cli(fake, "slices", "--store", "evolu")).code).toBe(0);
+    // A read has an author too: with neither, slices is refused (Design 2).
+    expect((await cli(workspace({ author: undefined }), "slices")).printed).toEqual([
+      "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>",
+    ]);
   });
 });
 

@@ -57,6 +57,8 @@ const dalbo = async (
       ...process.env,
       NO_COLOR: "1",
       TEST_DALBO_STORE_DIR: join(workspace, "store"),
+      // Not the running shell's: a test names its author, or has none (slice-002a2, Design 2).
+      DALBO_AUTHOR: "",
       ...more,
     },
   });
@@ -104,6 +106,9 @@ const ADD = [
   "devalbo",
 ];
 
+/** A shell with `DALBO_AUTHOR` set, as devalbo's is (slice-002a2, Design 2). */
+const AS_DEVALBO = { DALBO_AUTHOR: "devalbo" } as const;
+
 const SLICES = [
   "slice-001  building  clanker-d-albo-1  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md",
   "slice-002  -  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md",
@@ -125,7 +130,7 @@ describe("bin/dalbo.ts", { timeout: SPAWNS_MS }, () => {
 describe("bin/dalbo.ts: validation's commands", { timeout: SPAWNS_MS }, () => {
   it("runs validation's commands, writing both stores and reading each", async () => {
     const workspace = await freshWorkspace();
-    expect(await dalbo(workspace, ["slices"])).toEqual({
+    expect(await dalbo(workspace, ["slices"], AS_DEVALBO)).toEqual({
       code: 0,
       stdout: "dalbo: no slices\n",
       stderr: "",
@@ -138,7 +143,11 @@ describe("bin/dalbo.ts: validation's commands", { timeout: SPAWNS_MS }, () => {
     expect((await dalbo(workspace, [...assign, ...viaRelay()])).code).toBe(0);
     const set = ["slice", "set", "slice-001", "--state", "building", "--author", "devalbo"];
     expect((await dalbo(workspace, [...set, ...viaRelay()])).code).toBe(0);
-    expect(await dalbo(workspace, ["slices"])).toEqual({ code: 0, stdout: SLICES, stderr: "" });
+    expect(await dalbo(workspace, ["slices"], AS_DEVALBO)).toEqual({
+      code: 0,
+      stdout: SLICES,
+      stderr: "",
+    });
     const fromEvolu = ["slices", "--store", "evolu", "--author", "devalbo", ...viaRelay()];
     expect(await dalbo(workspace, fromEvolu)).toEqual({ code: 0, stdout: SLICES, stderr: "" });
     expect((await readdir(join(workspace, "store"))).toSorted()).toEqual([
@@ -175,11 +184,16 @@ describe("bin/dalbo.ts: refusals", { timeout: SPAWNS_MS }, () => {
       "devalbo",
       ...viaRelay(),
     ]);
-    expect(await dalbo(workspace, ["slice", "set", "slice-001", "--state", "building"])).toEqual({
+    const unsigned = ["slice", "set", "slice-001", "--state", "planned"];
+    expect(await dalbo(workspace, unsigned)).toEqual({
       code: 2,
-      stdout: "dalbo: AUTHOR_REQUIRED: every write says who\n  name yourself with --author\n",
+      stdout:
+        "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>\n",
       stderr: "",
     });
+    const named = await dalbo(workspace, [...unsigned, ...viaRelay()], AS_DEVALBO);
+    expect(named).toMatchObject({ code: 0, stderr: "" });
+    expect(named.stdout).toMatch(/^dalbo: slice-001 set [\w-]{8} to sqlite and evolu\n$/u);
     const missing = ["slice", "set", "slice-999", "--state", "building", "--author", "devalbo"];
     expect(await dalbo(workspace, [...missing, ...viaRelay()])).toEqual({
       code: 2,

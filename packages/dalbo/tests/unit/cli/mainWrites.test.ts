@@ -24,7 +24,7 @@ const setTo = (state: string) => [
 
 describe("dalbo's command line: slice assign --owner", () => {
   it("assigns with --owner as with the agent given bare, and not both or neither (Design 14)", async () => {
-    const fake = fakeContext({ files: workspaceFiles() });
+    const fake = fakeContext({ files: workspaceFiles(), author: "devalbo" });
     await cli(fake, ...ADD);
     const owner = ["slice", "assign", "slice-001", "--owner", "clanker-d-albo-1"];
     await cli(fake, ...owner, "--author", "devalbo");
@@ -105,6 +105,31 @@ describe("dalbo's command line: a plan that can't be written (Design 21)", () =>
       expect.stringMatching(
         /^dalbo: PLAN_WRITE_FAILED: \[as stderr wants\] slice-001 is started, but its plan couldn't be written/u,
       ),
+    ]);
+  });
+});
+
+describe("dalbo's command line: the author from DALBO_AUTHOR (slice-002a2, Design 2)", () => {
+  it("writes as DALBO_AUTHOR's agent, and suggests commands without --author, as they'll run so", async () => {
+    const fake = workspace({ author: "cl-vk7" });
+    await cli(fake, "slice", "add", "--name", "unsigned");
+    await cli(fake, "slice", "set", "slice-001", "--state", "planned");
+    const landed = await cli(fake, "slice", "set", "slice-001", "--state", "landed-on-main");
+    expect(landed.printed.at(-1)).toBe(
+      "dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell\n  next time, when its work starts: pnpm dalbo slice set slice-001 --state building",
+    );
+    expect([...fake.rows.sqlite.values()].map((row) => row.author)).toEqual([
+      "cl-vk7",
+      "cl-vk7",
+      "cl-vk7",
+    ]);
+  });
+
+  it("keeps --author in what it suggests when --author was given, over DALBO_AUTHOR", async () => {
+    const fake = workspace({ author: "cl-vk7" });
+    const assigned = await cli(fake, "slice", "assign", "slice-009", "x", "--author", "devalbo");
+    expect(assigned.printed).toEqual([
+      'dalbo: SLICE_NOT_FOUND: no slice slice-009\n  add it before assigning it: pnpm dalbo slice add --name "<name>" --author devalbo',
     ]);
   });
 });
