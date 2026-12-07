@@ -32,6 +32,7 @@ the backlog's item 3, built here too.
 | 2026-12-07 | In 002a1, or a second round? Reading Evolu needs an author.                                                                                                                                                                                             | "002a2 with DALBO_AUTHOR"                                                                                                                                                                                                        | This part; Design 2        |
 | 2026-12-07 | Each author has an Evolu database of their own, meeting others' through a relay; SQLite holds every author's facts. Compare against what: (a) the reading author's facts; (b) the relay, synced; (c) every author's Evolu database in the store folder? | "c, compare every author's evolu db"                                                                                                                                                                                             | Design 1; no relay needed  |
 | 2026-12-07 | The parity store's name                                                                                                                                                                                                                                 | "store contract implementation should be called DevParityStore, since it contains links into each"                                                                                                                               | Design 1                   |
+| 2026-12-07 | With `--store` gone, how do the e2e tests run on one store? `DALBO_STORE=sqlite\|evolu\|parity`, `parity` by default?                                                                                                                                   | "yes, DALBO_STORE env var is fine"                                                                                                                                                                                               | Design 1                   |
 | 2026-12-07 | How the commands reach both stores                                                                                                                                                                                                                      | "and for now, we should have an implementation of the contract that calls each DB implementation of the contract"                                                                                                                | Design 1, `DevParityStore` |
 
 ## Goal
@@ -56,7 +57,11 @@ go on; the author comes from `DALBO_AUTHOR`, set once per shell, with `--author`
    - **`exclusive`** is SQLite's lock, as now; **`close`** closes each.
    - No relay is needed: the Evolu databases are read from the store folder. A relay, once
      authors are on different machines, is a later choice.
-   - `--store` goes from the reads: there's no store to choose. The backlog's `facts compare` is
+   - `--store` goes from the reads. The store is still chosen, for tests and diagnosis, by
+     `DALBO_STORE=sqlite|evolu|parity`, `parity` (`DevParityStore`) by default; the e2e tier sets
+     it to run every cycle on each (devalbo: "e2e tests should cover all 3, with slightly
+     different expected outcomes per step"; "yes, DALBO_STORE env var is fine"). Never needed in
+     normal use; a value it can't read is refused, `VALUE_INVALID`, naming the three. The backlog's `facts compare` is
      this, for these commands; `facts export` and `facts copy` stay in the backlog.
    - The store contract's tests (`factStoreContract.ts`) run on `DevParityStore` too, beside
      SQLite, Evolu and the memory store, plus its own: a fact in one store only, each way, and
@@ -122,4 +127,6 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
   now, we should have an implementation of the contract that calls each DB implementation of the
   contract". Design 1 is a parity store, `DevParityStore` (devalbo: "store contract implementation
   should be called DevParityStore, since it contains links into each").
+- **2026-12-07:** The store chosen by `DALBO_STORE` for tests (devalbo: "yes, DALBO_STORE env var
+  is fine").
 - **Next:** 002a1's closeout; the branch made from it; step 1.
