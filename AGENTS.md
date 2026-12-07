@@ -37,14 +37,17 @@ wanted next is in [the backlog](docs/requirements.md).
 ## Rules that catch agents out
 
 - **Commit on your slice branch; every other git write is the maintainer's.** On the slice
-  branch you're working on, once a step passes `pnpm check`, commit it yourself:
+  branch you're working on, commit it yourself, as often as is useful:
 
   ```sh
   git add -A
   git commit -m "<slice id> <one line, lowercase>"
   ```
 
-  No body: the `commit-msg` hook refuses one. In your own worktree you may also merge your slice's
+  No body: the `commit-msg` hook refuses one. A commit while work is in progress may fail
+  `pnpm check` (devalbo, 2026-12-06: "i am ok with WIP commits being broken"); one that's relied
+  on passes: the commit a step's verification row names, one named in a relay message to merge or
+  branch from, and anything merged into a parent or `main`. In your own worktree you may also merge your slice's
   parent branch (or `main`, for a slice at the top) into your slice branch, when you see fit:
   between steps, with nothing uncommitted, never a rebase. Any other git write (push, checkout,
   branch, any other merge, config, a commit on another branch) is the trigger to give the
