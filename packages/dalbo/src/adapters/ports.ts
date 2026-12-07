@@ -12,6 +12,7 @@ import type {
   SliceId,
   SliceState,
 } from "../facts/sliceSchema.ts";
+import type { Message } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder } from "../facts/storeWhere.ts";
@@ -168,12 +169,24 @@ export interface Environment {
 /**
  * What some of dalbo's words are, for how a terminal shows them (slice-002a1's plan, Design 3): a
  * slice's id; words a person wrote (a name, a note); dalbo saying what's wrong; a command for the
- * maintainer; a state.
+ * maintainer; in a message, a value found or an option named; a state.
  */
-export type Style = "id" | "free" | "trouble" | "command" | SliceState;
+export type Style = "id" | "free" | "trouble" | "command" | "value" | "option" | SliceState;
 
 /** Words styled as `style` says, where the output shows styles; as they are where it doesn't. */
 export type Paint = (style: Style, words: ShownWords) => ShownWords;
+
+/** How a message is said: after `initialWidth` columns of its line, all of it styled as `within`. */
+export interface SayOptions {
+  readonly initialWidth?: number;
+  readonly within?: Style | null;
+}
+
+/**
+ * An Optique message as words for where they go (slice-002a1's plan, Design 13): its values,
+ * options and commands styled and wrapped to the width on a terminal; plain elsewhere.
+ */
+export type Say = (message: Message, options?: SayOptions) => ShownWords;
 
 /** dalbo's own timings (slice-002a1's plan, Design 1): what they say once a command is done. */
 export interface Timings {
@@ -194,6 +207,8 @@ export interface Context {
   readonly print: (words: ShownWords) => void;
   /** dalbo's words styled for where they go: colored on a terminal, plain elsewhere. */
   readonly paint: Paint;
+  /** A message said for where it goes, in the same styles as `paint`. */
+  readonly say: Say;
   /** dalbo's own timings, taken when `DALBO_TIMINGS` is set. */
   readonly timings: Timings;
 }

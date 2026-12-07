@@ -12,6 +12,7 @@ import {
   templateHeadings,
 } from "../../../src/commands/planFile.ts";
 import { branchNameSchema, sliceIdSchema } from "../../../src/facts/sliceSchema.ts";
+import { plainError } from "../../helpers/plainError.ts";
 
 /**
  * The plan template (docs/dalbo/plans/TEMPLATE.md), and plans read against it. The template is
@@ -31,13 +32,13 @@ const written = (...changes: readonly (readonly [string | RegExp, string])[]): P
 const TITLED = ["<title>", "a plan read against the template"] as const;
 
 /** The failure's message, for a plan the reader refuses. */
-const refusal = (plan: PlanText): ShownWords => {
+const refusal = (plan: PlanText): string => {
   const read = readPlan(TEMPLATE, plan);
   if (read.success) {
     throw new Error("the plan was read, and a refusal was expected");
   }
   expect(read.error.code).toBe("PLAN_INVALID");
-  return read.error.message;
+  return plainError(read.error).message;
 };
 
 /** The refusal for a plan whose `## Interview` heading says `found` instead. */

@@ -19,6 +19,7 @@ import { relayAddressSchema } from "../../src/facts/relay.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { memoryStore, type Row } from "./memoryStore.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
+import { formatMessage } from "@optique/core/message";
 
 /** Paths as a test writes them, branded. */
 export const path = (raw: string): FilePath => filePathSchema.parse(raw);
@@ -191,6 +192,12 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     },
     paint: (style, words) =>
       options.marked === true ? shownWords(`<${style}>${words}</${style}>`) : words,
+    say: (said, { within = null } = {}) => {
+      const words = formatMessage(said, { quotes: false });
+      return shownWords(
+        options.marked === true && within !== null ? `<${within}>${words}</${within}>` : words,
+      );
+    },
     timings: { report: () => null },
   };
   return { ctx, printed, opened, rows, startsAsked, files };

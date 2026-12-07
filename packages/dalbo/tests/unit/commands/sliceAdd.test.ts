@@ -15,6 +15,7 @@ import {
 } from "../../helpers/sliceCommands.ts";
 import { sliceFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
 import { factId } from "../../../src/facts/store.ts";
+import { plainResult } from "../../helpers/plainError.ts";
 
 const sliceOf = (result: Awaited<ReturnType<typeof defineSlice>>) =>
   result.success ? result.data.slice : result.error.code;
@@ -79,7 +80,7 @@ describe("slice add: refusals", () => {
       ).toBe(`slice-001${letter}`);
     }
     expect(
-      await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") })),
+      plainResult(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }))),
     ).toMatchObject({
       success: false,
       error: { code: "SLICE_INVALID", message: "slice-001 has all its children already" },
@@ -112,7 +113,7 @@ describe("slice assign", () => {
       agent: CLANKER,
       note: null,
     });
-    expect(assigned).toMatchObject({
+    expect(plainResult(assigned)).toMatchObject({
       success: false,
       error: { code: "SLICE_NOT_FOUND", message: "no slice slice-009: add it before assigning it" },
     });

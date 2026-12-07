@@ -3,6 +3,7 @@ import { nodeFits } from "../../../src/commands/nodeVersion.ts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { cli } from "../../helpers/cli.ts";
 import { IN_REPO } from "../../helpers/sliceCommands.ts";
+import { plainResult } from "../../helpers/plainError.ts";
 
 /** dalbo on a Node older than the repo's `.nvmrc` asks for (slice-002a1's plan, Design 6). */
 
@@ -30,7 +31,7 @@ describe("node version", () => {
   });
 
   it("refuses an older Node, naming both, and saying nvm use", async () => {
-    expect(await nodeFits(on("24.12.0", "26\n").ctx, IN_REPO)).toEqual({
+    expect(plainResult(await nodeFits(on("24.12.0", "26\n").ctx, IN_REPO))).toEqual({
       success: false,
       error: {
         code: "NODE_TOO_OLD",

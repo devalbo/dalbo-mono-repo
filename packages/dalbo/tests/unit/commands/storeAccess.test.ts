@@ -13,6 +13,7 @@ import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../../../src
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { plainResult } from "../../helpers/plainError.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
 const OTHER_RELAY = relayAddressSchema.parse("ws://localhost:5000/");
@@ -155,7 +156,7 @@ describe("writeBoth and listEither", () => {
       const result = await withWriteStores(fake.ctx, IN_REPO, WRITE, (stores) =>
         writeBoth(stores, [sliceFact()]),
       );
-      expect(result).toEqual({
+      expect(plainResult(result)).toEqual({
         success: false,
         error: {
           code: "STORE_WRITE_FAILED",

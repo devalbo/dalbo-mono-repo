@@ -17,6 +17,7 @@ import {
   WRITE,
   workspace,
 } from "../../helpers/sliceCommands.ts";
+import { plainResult } from "../../helpers/plainError.ts";
 
 const SLICE = id("slice-001");
 
@@ -64,9 +65,9 @@ describe("slice set", () => {
     };
     const fresh = await withSlice();
     const top = set({ slice: SLICE, state: "landed-on-parent" });
-    expect(await updateSlice(fresh.ctx, IN_REPO, WRITE, top)).toEqual(refused);
+    expect(plainResult(await updateSlice(fresh.ctx, IN_REPO, WRITE, top))).toEqual(refused);
     const building = await withSlice("building");
-    expect(await updateSlice(building.ctx, IN_REPO, WRITE, top)).toEqual(refused);
+    expect(plainResult(await updateSlice(building.ctx, IN_REPO, WRITE, top))).toEqual(refused);
     expect(holdsState("landed-on-main", false)).toBe(true);
   });
 });
@@ -75,7 +76,9 @@ describe("slice set: refusals and the rest", () => {
   it("says which move it refused", async () => {
     const fake = await withSlice("building");
     expect(
-      await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "planned" })),
+      plainResult(
+        await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "planned" })),
+      ),
     ).toEqual({
       success: false,
       error: {
@@ -106,7 +109,9 @@ describe("slice set: refusals and the rest", () => {
       error: { code: "NOTHING_TO_SET" },
     });
     expect(
-      await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "building" })),
+      plainResult(
+        await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "building" })),
+      ),
     ).toMatchObject({
       success: false,
       error: { code: "SLICE_NOT_FOUND", message: "no slice slice-001: add it before setting it" },

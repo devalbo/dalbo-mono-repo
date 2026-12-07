@@ -1,13 +1,15 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { Paint, Style } from "../adapters/ports.ts";
+import type { Paint, Say, Style } from "../adapters/ports.ts";
 import type { CommandError } from "../commands/result.ts";
 import type { Signed } from "../commands/signing.ts";
 import { depthOf } from "../commands/sliceIds.ts";
 import type { BranchSeen, SliceStart, SliceView } from "../commands/sliceView.ts";
 
 /** An error as dalbo prints it: `dalbo: <CODE>: <message>`. */
-export const renderError = (error: CommandError): ShownWords =>
-  shownWords(`dalbo: ${error.code}: ${error.message}`);
+export const renderError = (error: CommandError, say: Say): ShownWords => {
+  const lead = `dalbo: ${error.code}: `;
+  return shownWords(`${lead}${say(error.message, { initialWidth: lead.length })}`);
+};
 
 /** Which stores had a fact already, said after it: none, one, or both. */
 const alreadyIn = (written: Signed["written"]): ShownWords => {

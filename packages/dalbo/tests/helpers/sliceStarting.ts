@@ -5,6 +5,7 @@ import { type StartAsked, startSlice } from "../../src/commands/sliceStart.ts";
 import { type Commit, commitSchema } from "../../src/facts/sliceSchema.ts";
 import { path, workspaceFiles } from "./fakeContext.ts";
 import { id, IN_REPO, WRITE, workspace } from "./sliceCommands.ts";
+import { plainError } from "./plainError.ts";
 
 /**
  * `slice start` on the fake, for its tests: the real plan template, a plan written from it, and a
@@ -62,5 +63,5 @@ export const refused = async (
   fields: Partial<StartAsked> = {},
 ) => {
   const result = await startSlice(fake.ctx, IN_REPO, WRITE, start(fields));
-  return result.success ? null : result.error;
+  return result.success ? null : plainError(result.error);
 };

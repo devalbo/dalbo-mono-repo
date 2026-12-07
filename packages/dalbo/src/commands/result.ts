@@ -1,3 +1,4 @@
+import { type Message, message } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { z } from "zod";
 
@@ -24,10 +25,14 @@ export const ERROR_CODES = [
 export const errorCodeSchema = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
-/** A failure: its code, and what it says to the person who ran the command. */
+/**
+ * A failure: its code, and what it says to the person who ran the command, as an Optique message
+ * (slice-002a1's plan, Design 13): what was found, the options and commands it names, and what to
+ * do, said in dalbo's styles where they're shown.
+ */
 export interface CommandError {
   readonly code: ErrorCode;
-  readonly message: ShownWords;
+  readonly message: Message;
 }
 
 export type CommandResult<T> =
@@ -36,7 +41,8 @@ export type CommandResult<T> =
 
 export const succeeded = <T>(data: T): CommandResult<T> => ({ success: true, data });
 
-export const failed = <T>(code: ErrorCode, message: ShownWords): CommandResult<T> => ({
+/** A failure, its words a message or (not moved over yet) plain words. */
+export const failed = <T>(code: ErrorCode, why: Message | ShownWords): CommandResult<T> => ({
   success: false,
-  error: { code, message },
+  error: { code, message: typeof why === "string" ? message`${why}` : why },
 });
