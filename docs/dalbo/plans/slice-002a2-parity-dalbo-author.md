@@ -9,7 +9,7 @@ on 2026-12-07, where this part was agreed; approved with slice-002's plan (amend
 think if a slice's plan is approved, subslices should be implicitly approved"). Its open rows are
 settled with devalbo before step 1.
 
-**State: generated 2026-12-07 from slice-002's amended plan; two rows open.**
+**State: generated 2026-12-07 from slice-002's amended plan; settled with devalbo the same day.**
 
 ## Why this slice
 
@@ -23,15 +23,15 @@ the backlog's item 3, built here too.
 
 ## Interview
 
-| When       | Asked                                                                                                                                                                                                                                                                                                                                                                                        | Answered, in their words                                                                                                                                                                                                         | Leads to                |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| 2026-12-05 | (slice-001) Which store is written?                                                                                                                                                                                                                                                                                                                                                          | "start writing from outset to sqlite and evolu stores simultaneously... figuring out which is a later decision"                                                                                                                  | Writes to both, as now  |
-| 2026-12-05 | (the backlog) Parity                                                                                                                                                                                                                                                                                                                                                                         | "i want parity between both stores"; "we should be able to export both DBs by content and they should be byte-wise identical"                                                                                                    | Design 1                |
-| 2026-12-05 | (the backlog, item 3) The author from the shell                                                                                                                                                                                                                                                                                                                                              | "per shell - it should be set deliberately at some point, not as a property of where stuff happens"; "if no author is set, let's refuse for now and see if there's friction"; "i don't want to always have to set --author flag" | Design 2                |
-| 2026-12-07 | Does Evolu mirror SQLite? (reads come from one store)                                                                                                                                                                                                                                                                                                                                        | "i thought we were keeping parity in all aspects for both from the outset"; "i think this should be for all commands that touch DB as fixup work for this slice"                                                                 | Design 1, every command |
-| 2026-12-07 | In 002a1, or a second round? Reading Evolu needs an author.                                                                                                                                                                                                                                                                                                                                  | "002a2 with DALBO_AUTHOR"                                                                                                                                                                                                        | This part; Design 2     |
-| open       | Each author has an Evolu database of their own, meeting others' through a relay; SQLite holds every author's facts. Without a relay, an author's Evolu lacks what others wrote, and every compare would fail. Compare against what? (a) only facts the reading author wrote; (b) require the relay, synced, before comparing; (c) compare every author's Evolu database in the store folder. |                                                                                                                                                                                                                                  | Design 1                |
-| open       | Should `dalbo relay` be needed to run dalbo at all, as (b) would make it?                                                                                                                                                                                                                                                                                                                    |                                                                                                                                                                                                                                  | Design 1                |
+| When       | Asked                                                                                                                                                                                                                                                   | Answered, in their words                                                                                                                                                                                                         | Leads to                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 2026-12-05 | (slice-001) Which store is written?                                                                                                                                                                                                                     | "start writing from outset to sqlite and evolu stores simultaneously... figuring out which is a later decision"                                                                                                                  | Writes to both, as now     |
+| 2026-12-05 | (the backlog) Parity                                                                                                                                                                                                                                    | "i want parity between both stores"; "we should be able to export both DBs by content and they should be byte-wise identical"                                                                                                    | Design 1                   |
+| 2026-12-05 | (the backlog, item 3) The author from the shell                                                                                                                                                                                                         | "per shell - it should be set deliberately at some point, not as a property of where stuff happens"; "if no author is set, let's refuse for now and see if there's friction"; "i don't want to always have to set --author flag" | Design 2                   |
+| 2026-12-07 | Does Evolu mirror SQLite? (reads come from one store)                                                                                                                                                                                                   | "i thought we were keeping parity in all aspects for both from the outset"; "i think this should be for all commands that touch DB as fixup work for this slice"                                                                 | Design 1, every command    |
+| 2026-12-07 | In 002a1, or a second round? Reading Evolu needs an author.                                                                                                                                                                                             | "002a2 with DALBO_AUTHOR"                                                                                                                                                                                                        | This part; Design 2        |
+| 2026-12-07 | Each author has an Evolu database of their own, meeting others' through a relay; SQLite holds every author's facts. Compare against what: (a) the reading author's facts; (b) the relay, synced; (c) every author's Evolu database in the store folder? | "c, compare every author's evolu db"                                                                                                                                                                                             | Design 1; no relay needed  |
+| 2026-12-07 | How the commands reach both stores                                                                                                                                                                                                                      | "and for now, we should have an implementation of the contract that calls each DB implementation of the contract"                                                                                                                | Design 1, the parity store |
 
 ## Goal
 
@@ -41,13 +41,25 @@ go on; the author comes from `DALBO_AUTHOR`, set once per shell, with `--author`
 ## Design and contracts
 
 1. **Parity, for every command that touches the stores** (`slice add`, `slice start`,
-   `slice set`, `slice assign`, `slices`): it reads both stores and compares the facts it uses,
-   by content id, as the open rows settle. A difference refuses it: `STORE_PARITY`, naming each
-   fact (its type, slice and id) in one store and not the other, then what to do on its own line
-   (running the write again fills a gap, as facts are written once by content id). Writes go to
-   both, as now, after the compare. `--store` goes from the reads: there's no store to choose.
-   The backlog's `facts compare` is this, for these commands; `facts export` and `facts copy` stay
-   in the backlog.
+   `slice set`, `slice assign`, `slices`), through **one store that keeps the contract by calling
+   each store that keeps it** (devalbo: "for now, we should have an implementation of the contract
+   that calls each DB implementation of the contract"): a parity store, implementing `FactStore`
+   as SQLite's and Evolu's do, holding SQLite and every author's Evolu database in the store
+   folder (devalbo: "c, compare every author's evolu db"). The commands open it and nothing else.
+   - **`write`** writes to SQLite, then the author's Evolu database, as now.
+   - **`list`** lists from SQLite and from every author's Evolu database, and compares by content
+     id: SQLite's facts against the union of the Evolu databases'. Equal, it returns them. A
+     difference refuses: `STORE_PARITY`, naming each fact (its type, slice and id) and where it's
+     missing, then what to do on its own line (running the write again fills a gap: facts are
+     written once by content id).
+   - **`exclusive`** is SQLite's lock, as now; **`close`** closes each.
+   - No relay is needed: the Evolu databases are read from the store folder. A relay, once
+     authors are on different machines, is a later choice.
+   - `--store` goes from the reads: there's no store to choose. The backlog's `facts compare` is
+     this, for these commands; `facts export` and `facts copy` stay in the backlog.
+   - The store contract's tests (`factStoreContract.ts`) run on the parity store too, beside
+     SQLite, Evolu and the memory store, plus its own: a fact in one store only, each way, and
+     two authors' Evolu databases.
 2. **`DALBO_AUTHOR`**, read from the environment, names the author for every command; `--author`
    overrides it. With neither, a command that touches the stores (now every one but `help` and
    `relay`) is refused: `AUTHOR_REQUIRED`, then "set DALBO_AUTHOR for this shell: export
@@ -62,8 +74,8 @@ go on; the author comes from `DALBO_AUTHOR`, set once per shell, with `--author`
 ## Implementation steps
 
 1. Design 2, `DALBO_AUTHOR`, with tests, docs and contracts.
-2. Design 1 for the writes (they read both already): the compare, `STORE_PARITY`.
-3. Design 1 for `slices`: both read, compared; `--store` gone.
+2. Design 1, the parity store, on the store contract's tests and its own.
+3. The commands moved onto it, `slices` too; `--store` gone; `STORE_PARITY` through each.
 4. Docs review (the lifecycle, the package README, AGENTS.md, the contracts), then validation and
    the closeout.
 
@@ -105,4 +117,7 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
 
 - **2026-12-07:** devalbo added it (`slice-002a2` stores in parity and dalbo_author, `jxr4ZwEl`,
   part of slice-002a). Generated by cl-albo1 from slice-002's plan, amended a fourth time.
-- **Next:** devalbo settles the two open rows; 002a1's closeout; the branch made from it; step 1.
+- **2026-12-07:** devalbo settled the two rows: "c, compare every author's evolu db"; "and for
+  now, we should have an implementation of the contract that calls each DB implementation of the
+  contract". Design 1 is a parity store.
+- **Next:** 002a1's closeout; the branch made from it; step 1.
