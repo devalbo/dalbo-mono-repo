@@ -117,12 +117,24 @@ Each command's, from `DALBO_TIMINGS`, beside 002a1's: what reading both stores c
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                                                                                      | Verified by                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Came back                                     |
+| ---- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| 1    | `6f84d7b` (begun), `aa22a37`, then this commit (docs; its hash filled in with the closeout) | `storeAccess.test.ts`: `--author` over `DALBO_AUTHOR`, `DALBO_AUTHOR` alone, neither refused (`AUTHOR_REQUIRED`, saying how to set it), a `DALBO_AUTHOR` that isn't an agent refused (`VALUE_INVALID`), a read as `DALBO_AUTHOR`'s agent; `asMeOf`: `--author` in a suggested command only when it was given. `mainWrites.test.ts`: facts signed as `DALBO_AUTHOR`, the smell's suggestion without `--author`; `--author` kept when given. `main.test.ts`: `slices` and `slice set` refused with neither. `renderSlices.test.ts`: the merged note with and without `--author`. `bin.test.ts`: the real binary with `DALBO_AUTHOR` set, read and written, and refused without; the test's environment never takes the running shell's `DALBO_AUTHOR`. `node.test.ts`: `DALBO_AUTHOR` read, empty as unset. Docs: the contracts (ALL-01, ALL-02 changed; ALL-11 to ALL-13 new; "The author"; each usage line), the package README, AGENTS.md. `pnpm check` on Node 26.14.0 | 251 tests, coverage 100%; `pnpm check` passed |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes.
+
+- **Step 1: a read refused without an author too, and the last writer gone.** Design 2 refuses
+  every command that touches the stores with no author; `slices` with SQLite needed none before,
+  so it's refused now as writes are, and `--store evolu` no longer has a refusal of its own
+  (ALL-02 becomes what `DALBO_AUTHOR` alone does). With an author always known, `slices`' fallback
+  for a suggested write, the slice's last writer (002a1's Design 16), had nothing left to do, so
+  `SliceView.writer` went. Choices made: a `DALBO_AUTHOR` that isn't an agent is refused as a
+  value dalbo can't read (`VALUE_INVALID`, as 002a1's Design 22); whether a suggestion carries
+  `--author` turns only on whether it was given (`asMeOf`), so writes and `slices` say it the same
+  way; the tests' workspace has `DALBO_AUTHOR` set, as a working shell does, and the integration
+  helper clears the running shell's so a developer's export can't change what the tests see.
 
 ## Closeout
 
@@ -144,4 +156,12 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
   is fine").
 - **2026-12-07:** devalbo, on store files deleted by mistake: "yes, facts copy in 002a2, snapshots
   and export to backlog". Design 5, `facts copy`.
-- **Next:** 002a1's closeout; the branch made from it; step 1.
+- **2026-12-07:** The branch made by devalbo from 002a1's closeout (`f419fea`); slice-002's
+  branch merged in at `fa4ed66` (`f042564`), with Design 5, `facts copy`, and the backlog's
+  snapshot and export items, renumbered 15 and 16 after 002a1's 14. 002a's closeout waits until
+  this part lands too (cl-albo1: "no closeout while a part is open").
+- **2026-12-07:** Step 1, Design 2: `DALBO_AUTHOR`, `--author` over it, every command that
+  touches the stores refused with neither, suggested commands without `--author` when
+  `DALBO_AUTHOR` named the author.
+- **Next:** before step 2, the two risks cl-albo1 named: opening another author's Evolu database,
+  and its lock while that author writes. Then step 2, `DevParityStore`.

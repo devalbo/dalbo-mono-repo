@@ -31,8 +31,9 @@ wanted next is in [the backlog](docs/requirements.md).
    [the hand-off from devalbo](archive/docs/handoff-from-devalbo.md), where the work stood at the
    move (history now: it isn't kept up to date).
 6. **Your clanker name, and what you sign as.** A clanker has a name (as `clanker-d-albo1`) and
-   signs every dalbo write with a short form of it (`--author cl-albo1`), never a generic name
-   like "claude". Ask the maintainer if you don't know yours.
+   signs every dalbo write with a short form of it (`--author cl-albo1`, or `export
+   DALBO_AUTHOR=cl-albo1` once for the shell), never a generic name like "claude". Ask the
+   maintainer if you don't know yours.
 
 ## Rules that catch agents out
 

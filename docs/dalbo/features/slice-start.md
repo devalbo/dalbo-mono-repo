@@ -1,7 +1,7 @@
 # `dalbo slice start`
 
 ```text
-dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] --author <agent>
+dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] [--author <agent>]
 ```
 
 Run once, by the maintainer, for a slice that's added and has no state yet or is `planned`. It

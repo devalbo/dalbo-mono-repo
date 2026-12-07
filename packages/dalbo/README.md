@@ -11,7 +11,9 @@ command takes over a step people and agents did by hand, or records it as it's d
 ## What it does now
 
 Slices: add them, start them, assign them, move them through their states, list them. Every write
-goes to two stores, SQLite and Evolu, signed by its author; a read comes from one.
+goes to two stores, SQLite and Evolu, signed by its author; a read comes from one. Every command
+that touches the stores runs as an author: `--author`, or `DALBO_AUTHOR`, set once per shell
+(`export DALBO_AUTHOR=cl-vk7`), and refuses with neither (slice-002a2, Design 2).
 
 ```text
 dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
@@ -22,8 +24,9 @@ dalbo slices [--state <state>] [--owner <agent>] <reads>
 dalbo relay [--port 4398]
 dalbo help
 
-writes: --author <agent> [--relay <ws url>]   to sqlite and evolu both
+writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
 reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
+author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
 states: planned backlog building landed-on-parent landed-on-main dropped
 ```
 
@@ -78,9 +81,9 @@ From the repo's root: `pnpm dalbo <command>`.
 - **Exit codes:** 0 done, 2 unable. An error prints `dalbo: <CODE>: <what's wrong>`, then what to
   do on a line of its own, indented two; what's wrong, wrapped, carries on indented four, so it
   never reads as what to do (slice-002a1, Designs 13 and 17). `slices`' notes go under their
-  slice's line the same way. A command dalbo suggests is whole: `pnpm dalbo …`, and a write's
-  `--author` the suggesting command's (for `slices`, its own `--author`, or the slice's last
-  writer; Design 16). A refusal that comes with output (a plan that couldn't be written) prints
+  slice's line the same way. A command dalbo suggests is whole: `pnpm dalbo …` (Design 16), with
+  `--author` when the suggesting command was given it and without when `DALBO_AUTHOR` named the
+  author (slice-002a2, Design 2). A refusal that comes with output (a plan that couldn't be written) prints
   the output on stdout and itself on stderr (Design 21), wrapped and colored as stderr's own
   terminal wants, so `> plan.md` leaves the refusal as it would be. A value dalbo can't read is `VALUE_INVALID`,
   naming the values it takes, or the value's rule, without the usage (Design 22). Its words are an Optique message:

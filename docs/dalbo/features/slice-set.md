@@ -1,7 +1,7 @@
 # `dalbo slice set`
 
 ```text
-dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] --author <agent>
+dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] [--author <agent>]
 ```
 
 Sets a slice's state, owner or note: a `sliceUpdate` fact; what isn't given stays as it was. A

@@ -1,7 +1,7 @@
 # `dalbo slice add`
 
 ```text
-dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] --author <agent>
+dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] [--author <agent>]
 ```
 
 Adds a slice: a `slice` fact with its name, its parent, and its plan's path if there's one. The id
