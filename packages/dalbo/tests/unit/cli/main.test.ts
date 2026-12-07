@@ -205,7 +205,7 @@ describe("dalbo's command line: slice start", () => {
   it("is followed by slices saying the branch isn't made, and asking for the commands again", async () => {
     const { fake } = await startedOne();
     expect((await cli(fake, "slices")).printed).toEqual([
-      "slice-001  planned  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-start-it.md  started, branch not made: run the git commands slice start printed",
+      "slice-001  planned  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-start-it.md  started, but branch slice-001-start-it isn't made: run the git commands below",
     ]);
     expect(fake.startsAsked.map((each) => each.branch)).toEqual([
       "slice-001-start-it",

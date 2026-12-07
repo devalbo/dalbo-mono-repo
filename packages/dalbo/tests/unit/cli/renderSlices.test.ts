@@ -5,6 +5,7 @@ import type { SliceView } from "../../../src/commands/sliceView.ts";
 import {
   atSchema,
   blobSchema,
+  branchNameSchema,
   commitSchema,
   planPathSchema,
   sliceIdSchema,
@@ -51,13 +52,23 @@ describe("renderSlices", () => {
   });
 });
 
-/** slice-003, planned, its branch as `branch` says. */
-const view = (branch: SliceView["branch"]): SliceView => ({
+const PLAN = planPathSchema.parse("docs/dalbo/plans/slice-003-start-it.md");
+
+/** slice-003, planned, started on `main` (or not, when `started` is false), its branch as `branch` says. */
+const view = (branch: SliceView["branch"], started = true): SliceView => ({
   slice: sliceIdSchema.parse("slice-003"),
   name: sliceNameSchema.parse("start it"),
   parent: null,
-  plan: planPathSchema.parse("docs/dalbo/plans/slice-003-start-it.md"),
-  started: null,
+  plan: PLAN,
+  started: started
+    ? {
+        branch: branchNameSchema.parse("slice-003-start-it"),
+        onto: branchNameSchema.parse("main"),
+        plan: PLAN,
+        planBlob: blobSchema.parse("4".repeat(40)),
+        at: atSchema.parse("2026-12-06T12:00:00.000Z"),
+      }
+    : null,
   branch,
   state: "planned",
   owner: null,
@@ -73,22 +84,26 @@ describe("renderSlices: a started slice's branch", () => {
   };
   const COMMIT = commitSchema.parse("1234567".repeat(5).padEnd(40, "0"));
 
-  it("says nothing more when it's made, and what to do when it isn't as it should be", () => {
+  it("says nothing more when it's made, or when no start is given with it", () => {
     expect(renderSlices([view({ kind: "made" })])).toBe(line);
+    expect(renderSlices([view({ kind: "not-made" }, false)])).toBe(line);
+  });
+
+  it("names the branch, what was expected and found, and what to do, when it isn't as it should be", () => {
     expect(renderSlices([view({ kind: "not-made" })])).toBe(
-      `${line}  started, branch not made: run the git commands slice start printed`,
+      `${line}  started, but branch slice-003-start-it isn't made: run the git commands below`,
     );
     expect(renderSlices([view({ kind: "no-commit" })])).toBe(
-      `${line}  started, branch has no commit of its own: run the rest of slice start's git commands`,
+      `${line}  started, but branch slice-003-start-it has no commit of its own on main: commit its plan docs/dalbo/plans/slice-003-start-it.md, as the git commands below do`,
     );
     expect(renderSlices([view({ kind: "onto-missing" })])).toBe(
-      `${line}  started, but the branch it starts on isn't there, so its first commit can't be told`,
+      `${line}  started on main, but there's no branch main now, so the first commit on slice-003-start-it can't be told: bring main back`,
     );
     expect(renderSlices([view({ kind: "other-plan", commit: COMMIT, added: [FILE] })])).toBe(
-      `${line}  started, branch holds another plan: its first commit 1234567 adds docs/dalbo/plans/other.md`,
+      `${line}  started, but the first commit on slice-003-start-it (1234567) adds docs/dalbo/plans/other.md, not its plan docs/dalbo/plans/slice-003-start-it.md`,
     );
     expect(renderSlices([view({ kind: "other-plan", commit: COMMIT, added: [] })])).toBe(
-      `${line}  started, branch holds another plan: its first commit 1234567 adds nothing`,
+      `${line}  started, but the first commit on slice-003-start-it (1234567) adds nothing, not its plan docs/dalbo/plans/slice-003-start-it.md`,
     );
   });
 });

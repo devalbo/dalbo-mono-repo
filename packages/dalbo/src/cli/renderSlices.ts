@@ -2,7 +2,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import type { CommandError } from "../commands/result.ts";
 import type { Signed } from "../commands/signing.ts";
 import { depthOf } from "../commands/sliceIds.ts";
-import type { BranchSeen, SliceView } from "../commands/sliceView.ts";
+import type { BranchSeen, SliceStart, SliceView } from "../commands/sliceView.ts";
 
 /** An error as dalbo prints it: `dalbo: <CODE>: <message>`. */
 export const renderError = (error: CommandError): ShownWords =>
@@ -25,32 +25,39 @@ export const renderSigned = (what: ShownWords, signed: Signed): ShownWords =>
     `dalbo: ${what} ${signed.id.slice(0, 8)} to sqlite and evolu${alreadyIn(signed.written)}`,
   );
 
-/** What a started slice's branch holds, when it isn't as it should be: what to do about it. */
-const branchWords = (seen: BranchSeen | null): readonly ShownWords[] => {
-  if (seen === null || seen.kind === "made") {
+/**
+ * What a started slice's branch holds, when it isn't as it should be (slice-002a1's plan, Design
+ * 4): the branch named, what was expected and what was found, and what to do, in plain words.
+ */
+const branchWords = (
+  started: SliceStart | null,
+  seen: BranchSeen | null,
+): readonly ShownWords[] => {
+  if (started === null || seen === null || seen.kind === "made") {
     return [];
   }
+  const { branch, onto, plan } = started;
   if (seen.kind === "not-made") {
-    return [shownWords("started, branch not made: run the git commands slice start printed")];
+    return [shownWords(`started, but branch ${branch} isn't made: run the git commands below`)];
   }
   if (seen.kind === "no-commit") {
     return [
       shownWords(
-        "started, branch has no commit of its own: run the rest of slice start's git commands",
+        `started, but branch ${branch} has no commit of its own on ${onto}: commit its plan ${plan}, as the git commands below do`,
       ),
     ];
   }
   if (seen.kind === "onto-missing") {
     return [
       shownWords(
-        "started, but the branch it starts on isn't there, so its first commit can't be told",
+        `started on ${onto}, but there's no branch ${onto} now, so the first commit on ${branch} can't be told: bring ${onto} back`,
       ),
     ];
   }
   const adds = seen.added.length === 0 ? "nothing" : seen.added.map((file) => file.path).join(", ");
   return [
     shownWords(
-      `started, branch holds another plan: its first commit ${seen.commit.slice(0, 7)} adds ${adds}`,
+      `started, but the first commit on ${branch} (${seen.commit.slice(0, 7)}) adds ${adds}, not its plan ${plan}`,
     ),
   ];
 };
@@ -65,7 +72,7 @@ const sliceLine = (view: SliceView): ShownWords =>
       view.name ?? "(not added)",
       ...(view.parent === null ? [] : [`part of ${view.parent}`]),
       ...(view.plan === null ? [] : [`plan ${view.plan}`]),
-      ...branchWords(view.branch),
+      ...branchWords(view.started, view.branch),
       ...(view.note === null ? [] : [`note: ${view.note}`]),
     ].join("  "),
   );
