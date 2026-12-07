@@ -163,5 +163,27 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
 - **2026-12-07:** Step 1, Design 2: `DALBO_AUTHOR`, `--author` over it, every command that
   touches the stores refused with neither, suggested commands without `--author` when
   `DALBO_AUTHOR` named the author.
-- **Next:** before step 2, the two risks cl-albo1 named: opening another author's Evolu database,
-  and its lock while that author writes. Then step 2, `DevParityStore`.
+- **2026-12-07:** The two risks before step 2, tried with the real Evolu store in a scratch folder
+  (scripts run from the package on Node 26.14.0, no relay reachable, no repo store touched):
+  - **Another author's database can only be read through Evolu, as that author.** Evolu encrypts
+    each author's file with their key: `node:sqlite`, read-only, gets "file is not a database".
+    `DevParityStore` opens each author's database with `openEvoluStore` and that author's secret
+    from `authors/`, on this machine.
+  - **A read writes nothing there.** Opened, listed and closed with no relay, the author's file
+    is byte for byte as it was (same hash, size and time).
+  - **Its lock while that author writes:** author A wrote 200 facts over 8 s (20 ms apart) while
+    6 processes opened, listed and closed A's database 8 times each: 48 reads, 12 during the
+    writes, none failed; all 200 writes landed; each read saw a consistent count partway (79 to
+    173). With no relay, a reader takes the file only briefly.
+  - **With the relay, it's different:** `openEvoluStore` syncs the group through the relay on open
+    and on close, and a sync writes into the file opened. Opening another author's database so
+    would write to it from a second process while its author may be writing, which
+    `evoluNode.ts` records as losing writes ("database is locked", 2026-12-03). So other authors'
+    databases are opened with no relay, no transport and no sync wait: read-only in effect.
+  - **Two authors' databases open at once in one process work**, each holding only its own
+    author's writes (no relay between them), as Design 1's union needs. But closing them in the
+    order they opened left the process in the store folder: `openEvoluStore` changes to the
+    folder on open and back on close, each to the folder it found. Step 2 makes that safe (closed
+    in reverse, or the folder kept once for the process).
+- **Next:** step 2, `DevParityStore`, with others' databases opened read-only in effect and the
+  working folder kept right.
