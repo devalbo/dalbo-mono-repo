@@ -34,6 +34,7 @@ the backlog's item 3, built here too.
 | 2026-12-07 | The parity store's name                                                                                                                                                                                                                                 | "store contract implementation should be called DevParityStore, since it contains links into each"                                                                                                                               | Design 1                   |
 | 2026-12-07 | With `--store` gone, how do the e2e tests run on one store? `DALBO_STORE=sqlite\|evolu\|parity`, `parity` by default?                                                                                                                                   | "yes, DALBO_STORE env var is fine"                                                                                                                                                                                               | Design 1                   |
 | 2026-12-07 | The store files may be deleted by mistake: backups, recovery?                                                                                                                                                                                           | "yes, facts copy in 002a2, snapshots and export to backlog"                                                                                                                                                                      | Design 5; the backlog      |
+| 2026-12-07 | Does `facts copy` write another author's facts into their Evolu database, with their key?                                                                                                                                                               | "facts copy should only write to its author's DB... shared groups are for multi-user writes"                                                                                                                                     | Design 5                   |
 | 2026-12-07 | How the commands reach both stores                                                                                                                                                                                                                      | "and for now, we should have an implementation of the contract that calls each DB implementation of the contract"                                                                                                                | Design 1, `DevParityStore` |
 
 ## Goal
@@ -81,8 +82,11 @@ go on; the author comes from `DALBO_AUTHOR`, set once per shell, with `--author`
    wouldn't be surprised if we occasionally delete our working DB files for this repo... we should
    make backups or think about how to recover from this"; then "yes, facts copy in 002a2,
    snapshots and export to backlog"). It writes every fact one side holds and the other doesn't,
-   each as it is, by its content id: SQLite from the Evolu databases, and each author's Evolu
-   database from SQLite for that author's facts. Nothing else is written or changed, so it copies
+   each as it is, by its content id: SQLite from the Evolu databases, and the running author's own
+   Evolu database from SQLite for their facts, never another author's (devalbo, 2026-12-07:
+   "facts copy should only write to its author's DB... shared groups are for multi-user writes").
+   A gap in another author's database is listed, with what to do: that author runs `pnpm dalbo
+   facts copy`. Nothing else is written or changed, so it copies
    and never patches (the store rule, AGENTS.md, stands). It says what it copied, a line a fact,
    and "nothing to copy" when they agree. `STORE_PARITY`'s what-to-do names it:
    `pnpm dalbo facts copy`. A deleted store folder is made again by the first command, empty;
@@ -144,4 +148,6 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
   is fine").
 - **2026-12-07:** devalbo, on store files deleted by mistake: "yes, facts copy in 002a2, snapshots
   and export to backlog". Design 5, `facts copy`.
+- **2026-12-07:** `facts copy` writes only the running author's own Evolu database (devalbo:
+  "facts copy should only write to its author's DB... shared groups are for multi-user writes").
 - **Next:** 002a1's closeout; the branch made from it; step 1.
