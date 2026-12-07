@@ -124,6 +124,7 @@ Each command's, from `DALBO_TIMINGS`, beside 002a1's: what reading both stores c
 | Step | Commit                                                                                      | Verified by                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Came back                                     |
 | ---- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
 | 1    | `6f84d7b` (begun), `aa22a37`, then this commit (docs; its hash filled in with the closeout) | `storeAccess.test.ts`: `--author` over `DALBO_AUTHOR`, `DALBO_AUTHOR` alone, neither refused (`AUTHOR_REQUIRED`, saying how to set it), a `DALBO_AUTHOR` that isn't an agent refused (`VALUE_INVALID`), a read as `DALBO_AUTHOR`'s agent; `asMeOf`: `--author` in a suggested command only when it was given. `mainWrites.test.ts`: facts signed as `DALBO_AUTHOR`, the smell's suggestion without `--author`; `--author` kept when given. `main.test.ts`: `slices` and `slice set` refused with neither. `renderSlices.test.ts`: the merged note with and without `--author`. `bin.test.ts`: the real binary with `DALBO_AUTHOR` set, read and written, and refused without; the test's environment never takes the running shell's `DALBO_AUTHOR`. `node.test.ts`: `DALBO_AUTHOR` read, empty as unset. Docs: the contracts (ALL-01, ALL-02 changed; ALL-11 to ALL-13 new; "The author"; each usage line), the package README, AGENTS.md. `pnpm check` on Node 26.14.0 | 251 tests, coverage 100%; `pnpm check` passed |
+| 2    | `ff77407`                                                                                   | `devParityStore.test.ts`: the store contract (`factStoreContract.ts`) on `DevParityStore` over real SQLite and Evolu, two and three authors with no relay; over stores in memory: a write to SQLite and the author's own Evolu only, agreement listed, each gap named each way against every author's Evolu together, the lock SQLite's, every store closed; on the real stores: a fact in SQLite alone and one in another author's Evolu alone, each `StoreParityError`'s gap; another author's database read and never written (`openEvoluReader` refuses a write), the working folder as it was after; an author with a secret and no database left out, no file made; `cl` not matched to `cl-vk7`'s database. Docs: the package README. `pnpm check` on Node 26.14.0                                                                                                                                                                                                | 266 tests, coverage 100%; `pnpm check` passed |
 
 ## What went differently from the plan, and why
 
@@ -139,6 +140,22 @@ Filled in as the work goes.
   `--author` turns only on whether it was given (`asMeOf`), so writes and `slices` say it the same
   way; the tests' workspace has `DALBO_AUTHOR` set, as a working shell does, and the integration
   helper clears the running shell's so a developer's export can't change what the tests see.
+- **Step 2: how `DevParityStore` came out.** Choices made building it, none changing Design 1:
+  - **A gap is thrown, not returned.** `FactStore.list` gives facts, so a list that finds the
+    stores apart throws `StoreParityError`, each gap with the fact's type, id, fields and where
+    it's missing (`sqlite`, or `evolu`: every author's database together). Step 3 says it as
+    `STORE_PARITY`.
+  - **A write gives SQLite's count** of written and skipped; the author's own Evolu database is
+    written after, as now. What each store took is step 3's to say, as the commands do now.
+  - **Another author's database is opened by `openEvoluReader`** (`evoluReader.ts`, out of
+    `evoluStore.ts` for its length): no relay, no sync, a write refused, as the risks before step
+    2 found it must be. It shares the Evolu store's setup (`appIn`, `listerOver`).
+  - **Found by its file's name, not its owner id.** Evolu names an author's file with an id that
+    isn't their app owner's, so `evoluFileOf` finds `dalbo-db-<author>-<22 characters>.db`; the
+    fixed length keeps `cl` from matching `cl-vk7`'s. An author with a secret and no file is left
+    out, so dalbo never makes a database for someone else.
+  - **Closed in reverse**: others, then the author's own, then SQLite, so each Evolu store's
+    change of working folder is undone in order (the risk check's finding).
 
 ## Closeout
 
@@ -191,5 +208,5 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
     in reverse, or the folder kept once for the process).
 - **2026-12-07:** `facts copy` writes only the running author's own Evolu database (devalbo:
   "facts copy should only write to its author's DB... shared groups are for multi-user writes").
-- **Next:** step 2, `DevParityStore`, with others' databases opened read-only in effect and the
-  working folder kept right.
+- **2026-12-07:** Step 2, Design 1: `DevParityStore` on the store contract and its own tests.
+- **Next:** step 3, the commands onto it; `--store` gone; `STORE_PARITY` through each.

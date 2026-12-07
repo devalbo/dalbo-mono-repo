@@ -109,7 +109,7 @@ From the repo's root: `pnpm dalbo <command>`.
 | `src/cli/` | The command line (Optique), its usage, and what it prints |
 | `src/commands/` | What each command does, through the ports, so tests run them on fakes |
 | `src/adapters/` | The ports (processes, files, `Code`, the stores, `paint`) and their Node versions; `Code` is where the code is kept, asked by intent, and `git.ts` resolves it in git, printing its one write (a slice's branch) for the maintainer |
-| `src/facts/` | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, the relay |
+| `src/facts/` | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, `DevParityStore` over both (every author's Evolu database, others' read through `evoluReader.ts`), the relay |
 | `tests/unit/`, `tests/integration/` | Unit tests on the fake context; the real binary on a store of its own |
 
 Every string is a brand (`dalbo-brands`, [`packages/brands`](../brands/README.md)), parsed where it comes in.
