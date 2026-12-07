@@ -584,7 +584,7 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-07:** devalbo: e2e "spec-driven/gherkin based, so that i am reading the step coupled
   to the commands i run when validating"; the runner approved: "good with quickpickle"
   (`quickpickle` 1.11.2); when: "yes, with 2e". Amended (the fifth part).
-- **2026-12-07:** devalbo pointed at bfg's practice doc on splitting and landing work; 2026-12-07, asked which of its practices to take up: "all".
+- **2026-12-07:** devalbo pointed at bfg's practice doc on splitting and landing work; asked which of its practices to take up: "all".
   Amended: the format pieces of 002b, c and d designed together first, one migration in 002b;
   002a2 gains the template's Affects line and Retro; the backlog its docs check, candidate and
   status notes.
