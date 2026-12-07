@@ -285,6 +285,56 @@ real git is exercised by validation, which devalbo runs. Coverage stays 100%.
    doc where they say how a slice begins; the backlog (dalbo taking over the git writes).
 6. Docs review, then validation and the closeout.
 
+**Amended, 2026-12-06: the validation's feedback fixed in slice-002a, before its closeout**
+(devalbo, 2026-12-06, running 002a's validation: "as i'm working through this verification plan,
+take all this feedback and add it to a followup/feedback/cleanup slice"; then "i meant do it as
+followup subslice for the current one... we should fix as we go"; then "(not create new one)").
+No new slice: what devalbo's run turns up is fixed on 002a's branch as steps after 6, each
+committed and recorded as the others are, and the commands run again where a fix changes them.
+Then the closeout, then the review.
+
+**Amended again, 2026-12-06: the fixes as subslice slice-002a1** (devalbo: "maybe make this list
+of fixes subslice 002a1, in case there's a 2nd round"). 002a's validation finishes as it stands
+and 002a writes its closeout; the list below is 002a1's, a part of 002a, on its own branch from
+002a's closeout, built by clanker-d-albo-vk7 and merged back into 002a's branch. Its validation
+runs the commands again with the fixes; what that run turns up is a second round, 002a2, the
+same way. Then 002a's review, over 002a with its parts merged in, and 002a merges into this
+branch. Gathered so far, added to as the run goes:
+
+- **Time each store, not the whole command** (devalbo, at validation step 4, `time pnpm dalbo
+  slices`, 1.221s: "it's probably more important to measure performance of each DB
+  instance/implementation rather than total time"). `time` counts pnpm, Node's start and module
+  loading with the work. dalbo times its own parts when asked (a flag or an environment
+  variable): each store's write and list, SQLite and Evolu apart, and the git reads; the Timings
+  come from it.
+- **A copyable block per validation step** (devalbo, during the run: "can you break the different
+  steps … into multiple code sections so i can copy/paste button each of them?"). In 002a's plan,
+  and in the template's Validation, so every slice's commands come that way.
+- **Color in the output** (devalbo, at validation step 8: "having some color in the text output
+  might help make these lines easier to parse..."). With Node's own `util.styleText`, no new
+  dependency: ids, states, the branch's state ("started, branch not made", "branch holds another
+  plan") and the maintainer's commands set apart from dalbo's own lines; none when the output
+  isn't a terminal or `NO_COLOR` is set, so tests, pipes and `--json` are unchanged.
+- **`slices`' notes say what they mean** (devalbo, at validation step 8, on "started, branch
+  holds another plan: its first commit 1f54bdd adds other.md": "i'm not sure what [it] really
+  means (what is the it in its first commit?)"). Name the branch, what was expected and what was
+  found, and what to do: "started, but the first commit on slice-002-validate-slice-start
+  (1f54bdd) adds other.md, not its plan docs/dalbo/plans/slice-002-validate-slice-start.md".
+  The same for "branch not made".
+- **The plan written into the working copy, not copied in** (devalbo, at validation step 8: "i
+  guess i thought the doc filename would match the branch w/ slug name and be created
+  automatically?"; then, asked whether dalbo writes it itself: "yeah, dalbo can create the files,
+  just not add them to git"). `slice start` writes the filled-in plan to
+  `docs/dalbo/plans/<branch>.md` in the working copy, refusing if a file is there already; the
+  maintainer's commands lose the `cp` (`git switch -c`, `git add`, `git commit`). Git writes stay
+  the maintainer's.
+- **The run on the wrong Node** (raised by cl-albo1: devalbo's shell was on Node 24.12.0, pnpm
+  warned and went on, as in slice-001's validation). The commands begin with `nvm use 26`, or
+  dalbo refuses to run on a Node older than `.nvmrc`'s. Settled: "i'm ok with dalbo refusing an older node... and OK for --title to draft the plan".
+- **A plan drafted by hand** (raised by cl-albo1: the validation drafts one with `sed` over the
+  template; devalbo asked what the `sed` does). `slice start` drafting from the template itself
+  (`--title`) would take the step over. Settled: "i'm ok with dalbo refusing an older node... and OK for --title to draft the plan".
+
 ## Validation
 
 ### 1. Automated
@@ -410,6 +460,14 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-06:** Asked whether relay messages carry a timestamp, devalbo: "just do Dec 6 (don't
   need year) and include seconds". Headers are `cl-albo1 → cl-vk7 @ Dec 6 13:12:42:`, the time
   from `date`, never guessed.
+- **2026-12-06:** devalbo, running 002a's validation, asked for its feedback to be fixed as it
+  goes, in 002a ("we should fix as we go"; "(not create new one)"). Amended: steps after 6
+  (Implementation steps). Relay messages are to be recorded by dalbo, and the backlog is
+  unordered (`docs/requirements.md`).
+- **2026-12-06:** devalbo: "maybe make this list of fixes subslice 002a1, in case there's a 2nd
+  round". Amended again: the fixes are slice-002a1's, a part of 002a.
+- **2026-12-06:** Added, read back: **slice-002a1** validation fixes (`zqn32ES4`), part of
+  slice-002a. Its plan generated by cl-albo1: `docs/dalbo/plans/slice-002a1-validation-fixes.md`.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
