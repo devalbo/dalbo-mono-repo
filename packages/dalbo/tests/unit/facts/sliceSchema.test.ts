@@ -158,12 +158,14 @@ describe("the slice's state machine", () => {
     expect(SLICE_STATES.filter((to) => !canMove(null, to))).toEqual([]);
   });
 
-  it("moves only as the table says, and never out of a landed state or dropped", () => {
+  it("moves only as the table says, and never out of a landed state", () => {
     expect(canMove("planned", "building")).toBe(true);
     expect(canMove("building", "landed-on-main")).toBe(true);
-    expect(canMove("building", "planned")).toBe(false);
+    expect(canMove("building", "planned")).toBe(true);
+    expect(canMove("dropped", "planned")).toBe(true);
+    expect(canMove("dropped", "building")).toBe(false);
     expect(canMove("building", "building")).toBe(false);
-    const final = ["landed-on-parent", "landed-on-main", "dropped"] as const;
+    const final = ["landed-on-parent", "landed-on-main"] as const;
     expect(SLICE_STATES.filter((to) => final.some((from) => canMove(from, to)))).toEqual([]);
   });
 
@@ -172,8 +174,10 @@ describe("the slice's state machine", () => {
     expect(SLICE_STATES.filter((state) => !holdsState(state, true))).toEqual([]);
   });
 
-  it("can drop a slice from every state that isn't final", () => {
-    const open = SLICE_STATES.filter((state) => SLICE_MOVES[state].length > 0);
+  it("can drop a slice from every state that isn't final, or dropped", () => {
+    const open = SLICE_STATES.filter(
+      (state) => SLICE_MOVES[state].length > 0 && state !== "dropped",
+    );
     expect(open.filter((state) => !canMove(state, "dropped"))).toEqual([]);
   });
 });

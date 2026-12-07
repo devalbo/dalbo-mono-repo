@@ -120,9 +120,16 @@ export type SliceState = Inferred<typeof sliceStateSchema>;
 /**
  * The slice's state machine, as a type (devalbo, 2026-12-05: "state machine should map to types"):
  * the states each state can move to. Every state is a key, so one left out doesn't compile, and
- * every move is to a state that is one. The landed states and `dropped` are final. A slice has no
- * state until its first `slice set --state`, which may set any state it can hold (`holdsState`).
+ * every move is to a state that is one. The landed states are final. A slice has no state until
+ * its first `slice set --state`, which may set any state it can hold (`holdsState`).
  * docs/dalbo/slice-lifecycle.md draws this table, and a test holds the drawing to it.
+ *
+ * Every move people make is allowed at once, not added one at a time as each is met (devalbo,
+ * 2026-12-07: "get all moves implemented at once rather than trickle them in"): back to planned
+ * from building, a dropped slice taken up again, and landing from planned or backlog. Some of
+ * them are smells, allowed and warned as they're made (`SMELLY_MOVES`), not refused: "as long as
+ * the transitions are captured, that can be assessed via reporting (although calling out smell as
+ * it happens could enforce better behavior)".
  *
  * A slice ends landed, named for where its work arrived: `landed-on-parent` for a subslice whose
  * work is in its parent's branch, only as done as its parent; `landed-on-main` for a slice whose
@@ -134,18 +141,35 @@ export type SliceState = Inferred<typeof sliceStateSchema>;
  * means that those states wouldn't pertain").
  */
 export const SLICE_MOVES = {
-  planned: ["backlog", "building", "dropped"],
-  backlog: ["planned", "building", "dropped"],
-  building: ["landed-on-parent", "landed-on-main", "backlog", "dropped"],
+  planned: ["backlog", "building", "landed-on-parent", "landed-on-main", "dropped"],
+  backlog: ["planned", "building", "landed-on-parent", "landed-on-main", "dropped"],
+  building: ["planned", "backlog", "landed-on-parent", "landed-on-main", "dropped"],
   "landed-on-parent": [],
   "landed-on-main": [],
-  dropped: [],
+  dropped: ["planned", "backlog"],
 } as const satisfies { readonly [S in SliceState]: readonly SliceState[] };
 
 /** A move the table holds: from a state, to one it can move to. */
 export type SliceMove = {
   readonly [S in SliceState]: readonly [S, (typeof SLICE_MOVES)[S][number]];
 }[SliceState];
+
+/**
+ * The moves allowed but smelly, warned as they're made (devalbo, 2026-12-07: "can we maintain a
+ * "smelly transitions" table on the side to hold 1 & 2 and use it for user warning?"): a slice
+ * landed without ever being `building`, from `planned` or from `backlog`. Each is a move the table
+ * holds, or it doesn't compile.
+ */
+export const SMELLY_MOVES = [
+  ["planned", "landed-on-parent"],
+  ["planned", "landed-on-main"],
+  ["backlog", "landed-on-parent"],
+  ["backlog", "landed-on-main"],
+] as const satisfies readonly SliceMove[];
+
+/** Whether the move from `from` to `to` is one `SMELLY_MOVES` holds. */
+export const isSmelly = (from: SliceState, to: SliceState): boolean =>
+  SMELLY_MOVES.some(([smellyFrom, smellyTo]) => smellyFrom === from && smellyTo === to);
 
 /** States only a subslice can be in: a slice at the top has no parent to land on. */
 export const SUBSLICE_STATES = ["landed-on-parent"] as const satisfies readonly SliceState[];

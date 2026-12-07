@@ -1,9 +1,11 @@
+import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
 import {
   holdsState,
   SLICE_MOVES,
+  SMELLY_MOVES,
   SLICE_STATES,
   type SliceState,
 } from "../../../src/facts/sliceSchema.ts";
@@ -60,7 +62,7 @@ describe("slice set", () => {
       success: false,
       error: {
         code: "SLICE_MOVE_INVALID",
-        message: "slice-001 has no parent to land on: a slice at the top lands on main",
+        message: "slice-001 has no parent to land on\na slice at the top lands on main",
       },
     };
     const fresh = await withSlice();
@@ -77,13 +79,14 @@ describe("slice set: refusals and the rest", () => {
     const fake = await withSlice("building");
     expect(
       plainResult(
-        await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "planned" })),
+        await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "building" })),
       ),
     ).toEqual({
       success: false,
       error: {
         code: "SLICE_MOVE_INVALID",
-        message: "slice-001 can't move from building to planned",
+        message:
+          "slice-001 can't move from building to building\nthe moves are drawn in docs/dalbo/slice-lifecycle.md",
       },
     });
   });
@@ -96,7 +99,7 @@ describe("slice set: refusals and the rest", () => {
       WRITE,
       set({ slice: SLICE, owner: CLANKER, note: note("over to you") }),
     );
-    expect(owned.success && owned.data.fact).toMatchObject({ state: null, owner: CLANKER });
+    expect(owned.success && owned.data.signed.fact).toMatchObject({ state: null, owner: CLANKER });
     expect(
       await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "landed-on-main" })),
     ).toMatchObject({ success: true });
@@ -114,7 +117,46 @@ describe("slice set: refusals and the rest", () => {
       ),
     ).toMatchObject({
       success: false,
-      error: { code: "SLICE_NOT_FOUND", message: "no slice slice-001: add it before setting it" },
+      error: { code: "SLICE_NOT_FOUND", message: "no slice slice-001\nadd it before setting it" },
     });
+  });
+});
+
+/** What `slice set` warns, moving `slice` from `from` (null: no state yet) to `to`, said plainly. */
+const warnedOf = async (from: SliceState | null, to: SliceState, slice = PART) => {
+  const fake = await withSlice(from, slice);
+  const done = await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice, state: to }));
+  if (!done.success) {
+    throw new Error(`${String(from)} to ${to} was refused`);
+  }
+  return done.data.warning === null ? null : formatMessage(done.data.warning, { quotes: false });
+};
+
+describe("slice set: smelly moves (Design 15)", () => {
+  it("makes each smelly move, and warns about it, saying what would have kept the record", async () => {
+    expect(await warnedOf("planned", "landed-on-parent")).toBe(
+      "slice-001a moved from planned to landed-on-parent without being building: allowed, and a smell\nnext time, dalbo slice set slice-001a --state building when its work starts",
+    );
+    for (const [from, to] of SMELLY_MOVES) {
+      expect(await warnedOf(from, to)).toContain(`moved from ${from} to ${to}`);
+    }
+  });
+
+  it("warns about no other move, nor a first state", async () => {
+    for (const from of SLICE_STATES) {
+      for (const to of SLICE_MOVES[from]) {
+        if (!SMELLY_MOVES.some(([a, b]) => a === from && b === to)) {
+          expect(await warnedOf(from, to)).toBeNull();
+        }
+      }
+    }
+    expect(await warnedOf(null, "landed-on-main")).toBeNull();
+    const owner = await updateSlice(
+      (await withSlice()).ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: PART, owner: CLANKER }),
+    );
+    expect(owner.success && owner.data.warning).toBeNull();
   });
 });

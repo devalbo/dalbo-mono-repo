@@ -1,4 +1,5 @@
 import { argument, command, constant, object, option, or } from "@optique/core";
+import type { Message } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context } from "../adapters/ports.ts";
@@ -125,6 +126,13 @@ const wrote = (ctx: Context, what: ShownWords, result: CommandResult<Signed>): n
 /** A slice's id, styled as one (Design 3). */
 const idOf = (ctx: Context, slice: SliceId): ShownWords => ctx.paint("id", shownWords(slice));
 
+/** What to know that didn't stop a command, as dalbo's note in trouble's style; or nothing. */
+const printWarning = (ctx: Context, warning: Message | null): void => {
+  if (warning !== null) {
+    ctx.print(shownWords(`dalbo: ${ctx.say(warning, { within: "trouble" })}`));
+  }
+};
+
 /** What `slice start` wrote, each fact, then where the slice starts. */
 const printStarted = (ctx: Context, slice: SliceId, started: Started): void => {
   for (const signed of started.signed) {
@@ -135,9 +143,7 @@ const printStarted = (ctx: Context, slice: SliceId, started: Started): void => {
       `dalbo: ${idOf(ctx, slice)} starts on ${started.branch}, from ${started.onto}, with ${started.plan}`,
     ),
   );
-  if (started.warning !== null) {
-    ctx.print(shownWords(`dalbo: ${ctx.say(started.warning, { within: "trouble" })}`));
-  }
+  printWarning(ctx, started.warning);
 };
 
 const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
@@ -181,11 +187,11 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
     owner: asked.owner ?? null,
     note: asked.note ?? null,
   };
-  return wrote(
-    ctx,
-    shownWords(`${idOf(ctx, slice)} set`),
-    await updateSlice(ctx, cwd, write, given),
-  );
+  return settle(ctx, await updateSlice(ctx, cwd, write, given), ({ signed, warning }) => {
+    ctx.print(renderSigned(shownWords(`${idOf(ctx, slice)} set`), signed));
+    printWarning(ctx, warning);
+    return PASSED;
+  });
 });
 
 const slicesWords = object({

@@ -40,22 +40,39 @@ stateDiagram-v2
   state "landed-on-main" as landed_on_main
   planned --> backlog
   planned --> building
+  planned --> landed_on_parent : smelly, warned
+  planned --> landed_on_main : smelly, warned
   planned --> dropped
   backlog --> planned
   backlog --> building
+  backlog --> landed_on_parent : smelly, warned
+  backlog --> landed_on_main : smelly, warned
   backlog --> dropped
+  building --> planned
+  building --> backlog
   building --> landed_on_parent : a subslice, into its parent's branch
   building --> landed_on_main : into main
-  building --> backlog
   building --> dropped
+  dropped --> planned : taken up again
+  dropped --> backlog : taken up again
   landed_on_parent --> [*]
   landed_on_main --> [*]
-  dropped --> [*]
 ```
 
 A slice just added has no state yet, so it isn't drawn: its first `slice set --state` may set any
-state it can hold. The two landed states and `dropped` are final. Setting the state a slice is
-already in isn't a move, and is refused the same way.
+state it can hold. The two landed states are final. Setting the state a slice is already in isn't
+a move, and is refused the same way.
+
+**Every move is allowed at once, not added as each is met** (devalbo, 2026-12-07: "get all moves
+implemented at once rather than trickle them in"; slice-002a1, Design 15): back to `planned` from
+`building`, a `dropped` slice taken up again, and landing from `planned` or `backlog`. **Some are
+smells, made and warned about, not refused** ("as long as the transitions are captured, that can
+be assessed via reporting (although calling out smell as it happens could enforce better
+behavior)"): landing from `planned` or `backlog`, never having been `building`. They're held in a
+table of their own, `SMELLY_MOVES`, beside `SLICE_MOVES`, and drawn "smelly, warned" above;
+`slice set` makes the move, then says it was a smell and that `building` set when work starts
+keeps the record straight. A dropped slice taken up again is `planned` or `backlog`; its branch,
+if it had one, may be gone, and `slices` doesn't look at a dropped slice's branch.
 
 **A slice ends landed, named for where its work arrived; commits and branches are merged, slices land** (devalbo, 2026-12-06: "maybe thinking of a slice as merged would be better as "landed"? would it help preserve the slice vs branch/commit distinction?"). Before that, (devalbo, 2026-12-05: "merged can imply
 complete, but also denotes for subslices that it's still at the mercy of a parent slice"; then "how

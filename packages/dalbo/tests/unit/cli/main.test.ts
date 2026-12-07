@@ -54,12 +54,14 @@ describe("dalbo's command line", () => {
     expect(
       (await cli(fake, "slice", "set", "slice-999", "--state", "building", "--author", "devalbo"))
         .printed,
-    ).toEqual(["dalbo: SLICE_NOT_FOUND: no slice slice-999: add it before setting it"]);
+    ).toEqual(["dalbo: SLICE_NOT_FOUND: no slice slice-999\n  add it before setting it"]);
     expect(
-      await cli(fake, "slice", "set", "slice-001", "--state", "planned", "--author", "devalbo"),
+      await cli(fake, "slice", "set", "slice-001", "--state", "building", "--author", "devalbo"),
     ).toEqual({
       code: 2,
-      printed: ["dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to planned"],
+      printed: [
+        "dalbo: SLICE_MOVE_INVALID: slice-001 can't move from building to building\n  the moves are drawn in docs/dalbo/slice-lifecycle.md",
+      ],
     });
   });
 });

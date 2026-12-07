@@ -56,6 +56,10 @@ From the repo's root: `pnpm dalbo <command>`.
   the two.
 - **States move as the table allows** (`SLICE_MOVES` in `src/facts/sliceSchema.ts`, drawn in
   [the slice lifecycle](../../docs/dalbo/slice-lifecycle.md)). A move it doesn't hold is refused.
+  Every move people make is in it (slice-002a1, Design 15): back to planned from building, a
+  dropped slice taken up again, landing from planned or backlog. The landings that skip
+  `building` are smells, held in `SMELLY_MOVES`: made, then warned about. Only the landed states
+  are final.
 - **The stores** are per machine, outside the repo, shared by every worktree:
   `~/.local/share/dalbo/<repo-id>/` (the repo id is the start of its first commit), holding
   `dalbo-db.sqlite` and `dalbo-db-evolu/`. `DALBO_STORE_DIR` puts them elsewhere;
