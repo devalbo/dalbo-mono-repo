@@ -28,21 +28,24 @@ const SAY_MARKED: Say = (said, { within = null } = {}) => {
   return shownWords(within === null ? words : `<${within}>${words}</${within}>`);
 };
 const ADDED = shownWords("slice-001 added");
-const signed = (sqlite: boolean, evolu: boolean) => ({
+const signed = (into: "parity" | "sqlite" | "evolu", written: boolean) => ({
   fact,
   id: factId(fact),
-  written: { sqlite, evolu },
+  into,
+  written,
 });
 
 describe("renderSigned", () => {
-  it("says which store had the fact already", () => {
+  it("says the stores it went to, both for parity, and when they had it already (002a2)", () => {
     const short = factId(fact).slice(0, 8);
-    expect(renderSigned(ADDED, signed(true, true))).toBe(
+    expect(renderSigned(ADDED, signed("parity", true))).toBe(
       `dalbo: slice-001 added ${short} to sqlite and evolu`,
     );
-    expect(renderSigned(ADDED, signed(false, true))).toMatch(/ \(already in sqlite\)$/u);
-    expect(renderSigned(ADDED, signed(true, false))).toMatch(/ \(already in evolu\)$/u);
-    expect(renderSigned(ADDED, signed(false, false))).toMatch(/ \(already in both\)$/u);
+    expect(renderSigned(ADDED, signed("parity", false))).toBe(
+      `dalbo: slice-001 added ${short} to sqlite and evolu (already there)`,
+    );
+    expect(renderSigned(ADDED, signed("sqlite", true))).toMatch(/ to sqlite$/u);
+    expect(renderSigned(ADDED, signed("evolu", false))).toMatch(/ to evolu \(already there\)$/u);
   });
 });
 

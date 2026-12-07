@@ -16,10 +16,13 @@ import {
   type StoreChoice,
 } from "../../src/adapters/ports.ts";
 import { type Blob, blobSchema, type Commit, commitSchema } from "../../src/facts/sliceSchema.ts";
-import { type DalboFacts, FACTS, type FactId } from "../../src/facts/schema.ts";
+import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
+import { factId } from "../../src/facts/store.ts";
 import { relayAddressSchema } from "../../src/facts/relay.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { memoryStore, type Row } from "./memoryStore.ts";
+import { parityOver } from "../../src/adapters/parity.ts";
+import type { Agent } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
 
@@ -37,13 +40,15 @@ export interface FakeOptions {
   /** Successive clock readings; the last repeats. */
   readonly clock?: readonly number[];
   /** A kind of store whose writes fail, as a full disk would make them. */
-  readonly failing?: StoreChoice["kind"];
+  readonly failing?: "sqlite" | "evolu";
   /** How many writes the failing store takes before it fails; none unless given. */
   readonly failAfter?: number;
   /** Folders whose files can't be written, as a read-only folder refuses them. */
   readonly readOnly?: readonly string[];
   /** Where the code is kept, as the fake `Code` answers it. */
   readonly code?: FakeCode;
+  /** `DALBO_STORE`, as a test sets it; not set (so `parity`) unless given. */
+  readonly store?: string;
   /** `DALBO_AUTHOR`, as the shell sets it; not set unless given. */
   readonly author?: string;
   /** The Node running, as `26.14.0` (the default). */
@@ -88,7 +93,11 @@ export interface Fake {
   /** Each store opened, in order. */
   readonly opened: Opened[];
   /** Each kind of store's rows, kept apart, as the real stores are. */
-  readonly rows: { readonly [K in StoreChoice["kind"]]: Map<FactId, Row<DalboFacts>> };
+  /** SQLite's rows, and Evolu's: every author's database together, as no relay keeps them apart. */
+  readonly rows: {
+    readonly sqlite: Map<FactId, Row<DalboFacts>>;
+    readonly evolu: Map<FactId, Row<DalboFacts>>;
+  };
   /** Each slice's branch `Code` was asked to make, in order. */
   readonly startsAsked: SliceStartAsked[];
   /** The files, by path, as text: those given, and those written. */
@@ -148,35 +157,42 @@ const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code => {
 const folderOrNull = (raw: string | undefined): StoreFolder | null =>
   raw === undefined ? null : storeFolderSchema.parse(raw);
 
-/** Stores in memory, each kind's rows kept apart, a failing one failing as `options` say. */
+/** Stores in memory, SQLite's rows and Evolu's kept apart, a failing one failing as `options` say. */
 const factsOver = (
   options: FakeOptions,
   rows: Fake["rows"],
   opened: Opened[],
-): Context["facts"] => ({
-  open: (folder, choice) => {
-    opened.push({ folder, choice });
-    const store = memoryStore(FACTS, rows[choice.kind], choice.author);
-    let taken = 0;
-    return Promise.resolve(
-      options.failing === choice.kind
-        ? {
-            ...store,
-            write: (facts) => {
-              taken += 1;
-              return taken > (options.failAfter ?? 0)
-                ? Promise.reject(new Error("disk full"))
-                : store.write(facts);
-            },
-          }
-        : store,
-    );
-  },
-  serveRelay: (_folder, _port, started) => {
-    started(relayAddressSchema.parse("ws://localhost:4398/"));
-    return Promise.resolve();
-  },
-});
+): Context["facts"] => {
+  const taken = { sqlite: 0, evolu: 0 };
+  const open = (kind: "sqlite" | "evolu", author: Agent) => {
+    const store = memoryStore(FACTS, rows[kind], author);
+    return options.failing === kind
+      ? {
+          ...store,
+          write: (facts: Parameters<typeof store.write>[0]) => {
+            taken[kind] += 1;
+            return taken[kind] > (options.failAfter ?? 0)
+              ? Promise.reject(new Error("disk full"))
+              : store.write(facts);
+          },
+        }
+      : store;
+  };
+  return {
+    open: (folder, choice) => {
+      opened.push({ folder, choice });
+      const { kind, author } = choice;
+      // parityOver opens parity over these; a reader reads Evolu's rows, as every author's are here.
+      return Promise.resolve(open(kind === "sqlite" ? "sqlite" : "evolu", author));
+    },
+    // Every author's Evolu rows are kept together, as no relay keeps them apart: no others to read.
+    authorsIn: () => Promise.resolve([]),
+    serveRelay: (_folder, _port, started) => {
+      started(relayAddressSchema.parse("ws://localhost:4398/"));
+      return Promise.resolve();
+    },
+  };
+};
 
 /** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
 export const fakeContext = (options: FakeOptions = {}): Fake => {
@@ -202,7 +218,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     },
     files: filesOver(files, options.readOnly),
     code: codeOver(options.code ?? {}, startsAsked),
-    facts: factsOver(options, rows, opened),
+    facts: parityOver(factsOver(options, rows, opened)),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: {
       home: path("/home/me"),
@@ -210,6 +226,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
       testStoreDir: folderOrNull(options.testStoreDir),
       node: nodeVersionSchema.parse(options.node ?? "26.14.0"),
       author: options.author === undefined ? null : envValueSchema.parse(options.author),
+      store: options.store === undefined ? null : envValueSchema.parse(options.store),
     },
     print: (words) => {
       printed.push(words);
@@ -224,6 +241,16 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     timings: { report: () => null },
   };
   return { ctx, printed, printedError, opened, rows, startsAsked, files };
+};
+
+/** A fact put in both stores' rows, as `DevParityStore` writes it, so they agree. */
+export const seedBoth = (
+  rows: Fake["rows"],
+  fact: FactOf<DalboFacts>,
+  author: Agent | null,
+): void => {
+  rows.sqlite.set(factId(fact), { fact, author });
+  rows.evolu.set(factId(fact), { fact, author });
 };
 
 /** A pnpm workspace at /repo, with a root package.json named `name` (none when null). */

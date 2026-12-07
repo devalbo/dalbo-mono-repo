@@ -22,7 +22,7 @@ import {
 import { fillPlan, type PlanText, type PlanTitle, type ShortName } from "./planFile.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signing, type SomeFacts, type SomeSigned, signAndWriteWith } from "./signing.ts";
-import { addedIds, factsInEither } from "./sliceAdd.ts";
+import { addedIds, factsIn } from "./sliceAdd.ts";
 import { parentOf } from "./sliceIds.ts";
 import { PLANS, planFor, writePlan } from "./slicePlan.ts";
 import { ENDED, firstStartOf, type SliceFacts, stateOf } from "./sliceView.ts";
@@ -248,7 +248,7 @@ export const startSlice = async (
   asked: StartAsked,
 ): Promise<CommandResult<Started>> => {
   const written = await signAndWriteWith(ctx, from, args, async (signing) => {
-    const facts = await factsInEither(signing.stores, signing.repo);
+    const facts = await factsIn(signing.store, signing.repo);
     const prepared = await prepare(ctx, signing.root, from, facts, asked, signing.asMe);
     if (!prepared.success) {
       return prepared;

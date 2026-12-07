@@ -1,3 +1,4 @@
+import { seedBoth } from "../../helpers/fakeContext.ts";
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
@@ -22,7 +23,6 @@ import {
 } from "../../helpers/sliceCommands.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
-import { factId } from "../../../src/facts/store.ts";
 
 const SLICE = id("slice-001");
 
@@ -126,7 +126,7 @@ describe("slice set: owner and note", () => {
   it("says why when a store refuses the update", async () => {
     const fake = workspace({ failing: "sqlite" });
     const added = sliceFact();
-    fake.rows.sqlite.set(factId(added), { fact: added, author: DEVALBO });
+    seedBoth(fake.rows, added, DEVALBO);
     const refused = await updateSlice(
       fake.ctx,
       IN_REPO,

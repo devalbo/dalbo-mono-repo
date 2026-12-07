@@ -30,7 +30,7 @@ describe("dalbo's command line: slice assign --owner", () => {
     await cli(fake, ...owner, "--author", "devalbo");
     expect((await cli(fake, "slices")).printed[0]).toContain("  -  clanker-d-albo-1  ");
     const bare = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
-    expect((await cli(fake, ...bare)).printed[0]).toMatch(/ \(already in both\)$/u);
+    expect((await cli(fake, ...bare)).printed[0]).toMatch(/ \(already there\)$/u);
     const both = await cli(fake, ...owner, "clanker-d-albo-2", "--author", "devalbo");
     const neither = await cli(fake, "slice", "assign", "slice-001", "--author", "devalbo");
     expect(both).toEqual({

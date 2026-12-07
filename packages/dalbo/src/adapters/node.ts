@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { factsOver } from "./facts.ts";
+import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "./git.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, timingOn } from "./timings.ts";
@@ -69,7 +70,8 @@ type VarName =
   | "TEST_DALBO_STORE_DIR"
   | "NO_COLOR"
   | "DALBO_TIMINGS"
-  | "DALBO_AUTHOR";
+  | "DALBO_AUTHOR"
+  | "DALBO_STORE";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
 const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName) => {
@@ -99,6 +101,7 @@ export const environmentFrom = (
     testStoreDir: folder("TEST_DALBO_STORE_DIR"),
     node: nodeVersionSchema.parse(process.versions.node),
     author: envValueOrNull(setIn(vars, "DALBO_AUTHOR")),
+    store: envValueOrNull(setIn(vars, "DALBO_STORE")),
   };
 };
 
@@ -132,7 +135,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
     processes,
     files: nodeFiles,
     code: gitCodeByHand(processes, print, paint),
-    facts: timing === null ? facts : timing.facts(facts),
+    facts: parityOver(timing === null ? facts : timing.facts(facts)),
     now: () => Date.now(),
     env: environmentFrom(vars),
     print,

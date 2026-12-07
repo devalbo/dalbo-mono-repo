@@ -1,9 +1,9 @@
+import { seedBoth } from "../../helpers/fakeContext.ts";
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";
 import { branchNameSchema, commitSchema } from "../../../src/facts/sliceSchema.ts";
-import { factId } from "../../../src/facts/store.ts";
 import { asked, DEVALBO, id, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
 import { sliceStartedFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
 import { MAIN_HEAD, refused, start, starting } from "../../helpers/sliceStarting.ts";
@@ -17,7 +17,7 @@ describe("slice start: a subslice", () => {
     });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     const parentStart = sliceStartedFact({ branch: "slice-001-plan-the-start" });
-    fake.rows.sqlite.set(factId(parentStart), { fact: parentStart, author: DEVALBO });
+    seedBoth(fake.rows, parentStart, DEVALBO);
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
     expect(
       await refused(fake, { slice: id("slice-001a"), onto: branchNameSchema.parse("main") }),
@@ -48,7 +48,7 @@ describe("slice start: a parent with two starts recorded", () => {
     const later = sliceStartedFact({ branch: "slice-001-later", at: "2026-12-06T09:00:00.000Z" });
     const first = sliceStartedFact({ branch: "slice-001-first" });
     for (const fact of [later, first]) {
-      fake.rows.sqlite.set(factId(fact), { fact, author: DEVALBO });
+      seedBoth(fake.rows, fact, DEVALBO);
     }
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start({ slice: id("slice-001a") }));
@@ -94,7 +94,7 @@ const warned = async (state: string) => {
     sliceUpdateFact({ state }),
   ];
   for (const fact of facts) {
-    fake.rows.sqlite.set(factId(fact), { fact, author: DEVALBO });
+    seedBoth(fake.rows, fact, DEVALBO);
   }
   const result = await startSlice(fake.ctx, IN_REPO, WRITE, start({ slice: id("slice-001a") }));
   if (!result.success) {

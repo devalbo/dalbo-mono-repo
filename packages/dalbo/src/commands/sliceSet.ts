@@ -19,7 +19,7 @@ import {
 } from "../facts/sliceSchema.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signed, signAndMaybeWrite } from "./signing.ts";
-import { addedIds, factsInEither } from "./sliceAdd.ts";
+import { addedIds, factsIn } from "./sliceAdd.ts";
 import { parentOf } from "./sliceIds.ts";
 import { stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
@@ -105,8 +105,8 @@ export const updateSlice = async (
     ctx,
     from,
     args,
-    async ({ at, asMe, repo, stores }) => {
-      const facts = await factsInEither(stores, repo);
+    async ({ at, asMe, repo, store }) => {
+      const facts = await factsIn(store, repo);
       if (!addedIds(facts).has(asked.slice)) {
         return failed(
           "SLICE_NOT_FOUND",

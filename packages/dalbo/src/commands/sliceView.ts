@@ -15,7 +15,7 @@ import type {
 } from "../facts/sliceSchema.ts";
 import { newestFirst, ofRepo } from "./factRows.ts";
 import { type CommandResult, succeeded } from "./result.ts";
-import { type ReadArgs, withReadStore } from "./storeAccess.ts";
+import { type ReadArgs, withStore } from "./storeAccess.ts";
 
 /** How a slice started (`slice start`): its branch, the one it starts on, its plan, and when. */
 export interface SliceStart {
@@ -74,7 +74,7 @@ export interface SliceFacts {
   readonly sliceStarted: readonly StoredOf<DalboFacts, "sliceStarted">[];
 }
 
-/** Lists a fact type: one store's `list`, or both stores' (`listEither`). */
+/** Lists a fact type: the store's `list`. */
 export type Lister = <T extends FactType<DalboFacts>>(
   type: T,
 ) => Promise<readonly StoredOf<DalboFacts, T>[]>;
@@ -233,10 +233,9 @@ export const listSlices = async (
   args: ReadArgs,
   filter: SliceFilter,
 ): Promise<CommandResult<readonly SliceView[]>> => {
-  const read = await withReadStore(ctx, from, args, async (store, { repo, root }) => ({
-    facts: await sliceFactsOf(store.list, repo),
-    root,
-  }));
+  const read = await withStore(ctx, from, args, async (store, { repo, root }) =>
+    succeeded({ facts: await sliceFactsOf(store.list, repo), root }),
+  );
   if (!read.success) {
     return read;
   }

@@ -5,11 +5,13 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signed, signAndWrite } from "./signing.ts";
 import { nextChildId, nextTopId, parentOf } from "./sliceIds.ts";
 import { type SliceFacts, sliceFactsOf } from "./sliceView.ts";
-import { listEither, type WriteArgs, type WriteStores } from "./storeAccess.ts";
+import type { FactStore } from "../facts/store.ts";
+import type { DalboFacts } from "../facts/schema.ts";
+import type { WriteArgs } from "./storeAccess.ts";
 
-/** This repo's slice facts in either store: so the next id is past the highest in both. */
-export const factsInEither = (stores: WriteStores, repo: Repo): Promise<SliceFacts> =>
-  sliceFactsOf((type) => listEither(stores, type), repo);
+/** This repo's slice facts in the store: both stores, agreeing, under `DevParityStore`. */
+export const factsIn = (store: FactStore<DalboFacts>, repo: Repo): Promise<SliceFacts> =>
+  sliceFactsOf(store.list, repo);
 
 /** Every slice id this repo's slice facts name: added or updated. */
 const knownIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
@@ -74,8 +76,8 @@ export const defineSlice = async (
   args: WriteArgs,
   asked: SliceAsked,
 ): Promise<CommandResult<Added>> => {
-  const signed = await signAndWrite(ctx, from, args, async ({ at, repo, stores }) => {
-    const chosen = idFor(await factsInEither(stores, repo), asked);
+  const signed = await signAndWrite(ctx, from, args, async ({ at, repo, store }) => {
+    const chosen = idFor(await factsIn(store, repo), asked);
     return chosen.success
       ? succeeded({
           type: "slice",
@@ -105,8 +107,8 @@ export const assignSlice = (
   args: WriteArgs,
   asked: AssignAsked,
 ): Promise<CommandResult<Signed>> =>
-  signAndWrite(ctx, from, args, async ({ at, asMe, repo, stores }) =>
-    addedIds(await factsInEither(stores, repo)).has(asked.slice)
+  signAndWrite(ctx, from, args, async ({ at, asMe, repo, store }) =>
+    addedIds(await factsIn(store, repo)).has(asked.slice)
       ? succeeded({
           type: "sliceUpdate",
           repo,

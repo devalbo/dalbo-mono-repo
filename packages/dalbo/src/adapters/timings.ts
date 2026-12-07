@@ -77,6 +77,7 @@ export const timingOn = (clock: Clock): Timing => {
     facts: (facts) => ({
       open: async (folder, choice) =>
         store(choice.kind, await time(`${choice.kind} open`, () => facts.open(folder, choice))),
+      authorsIn: (folder) => facts.authorsIn(folder),
       serveRelay: (folder, port, started) => facts.serveRelay(folder, port, started),
     }),
     processes: (processes) => ({

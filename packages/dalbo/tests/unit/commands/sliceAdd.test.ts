@@ -1,3 +1,4 @@
+import { seedBoth } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { listSlices } from "../../../src/commands/sliceView.ts";
@@ -14,7 +15,6 @@ import {
   workspace,
 } from "../../helpers/sliceCommands.ts";
 import { sliceFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
-import { factId } from "../../../src/facts/store.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 
 const sliceOf = (result: Awaited<ReturnType<typeof defineSlice>>) =>
@@ -26,16 +26,16 @@ describe("slice add", () => {
     const first = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     expect(first).toMatchObject({
       success: true,
-      data: { slice: "slice-001", written: { sqlite: true, evolu: true } },
+      data: { slice: "slice-001", into: "parity", written: true },
     });
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-002");
     expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([2, 2]);
   });
 
-  it("takes the next id past the highest in either store", async () => {
+  it("takes the next id past the highest in the stores", async () => {
     const fake = workspace();
     const elsewhere = sliceFact({ repo: "dalbo-mono-repo", slice: "slice-007" });
-    fake.rows.evolu.set(factId(elsewhere), { fact: elsewhere, author: CLANKER });
+    seedBoth(fake.rows, elsewhere, CLANKER);
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-008");
   });
 
@@ -43,8 +43,8 @@ describe("slice add", () => {
     const fake = workspace();
     const updated = sliceUpdateFact({ repo: "dalbo-mono-repo", slice: "slice-005" });
     const otherRepo = sliceFact({ repo: "site-devalbo-com", slice: "slice-040" });
-    fake.rows.sqlite.set(factId(updated), { fact: updated, author: CLANKER });
-    fake.rows.sqlite.set(factId(otherRepo), { fact: otherRepo, author: CLANKER });
+    seedBoth(fake.rows, updated, CLANKER);
+    seedBoth(fake.rows, otherRepo, CLANKER);
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-006");
   });
 

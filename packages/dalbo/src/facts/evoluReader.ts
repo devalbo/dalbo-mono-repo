@@ -12,7 +12,7 @@ import {
   listerOver,
 } from "./evoluStore.ts";
 import type { FactSchemas } from "./schema.ts";
-import type { Agent } from "./sliceSchema.ts";
+import { type Agent, agentSchema } from "./sliceSchema.ts";
 import type { FactStore } from "./store.ts";
 
 /** An author's Evolu database: `dalbo-db-<author>-<owner id>.db` in the Evolu store's folder. */
@@ -57,4 +57,19 @@ export const evoluFileOf = async (
     (each) => each.startsWith(prefix) && EVOLU_ID.test(each.slice(prefix.length)),
   );
   return name === undefined ? null : evoluFileSchema.parse(join(folder, name));
+};
+
+/**
+ * The authors whose Evolu database is in the folder: each with a secret and a file. An author with
+ * a secret and no file yet is left out, so dalbo never makes a database for someone else.
+ */
+export const evoluAuthorsIn = async (folder: EvoluFolder): Promise<readonly Agent[]> => {
+  const secrets = (await readdir(join(folder, "authors")).catch(() => [])).filter((name) =>
+    name.endsWith(".secret"),
+  );
+  const named = secrets.map((name) => agentSchema.parse(name.slice(0, -".secret".length)));
+  const kept = await Promise.all(
+    named.map(async (each) => ((await evoluFileOf(folder, each)) === null ? null : each)),
+  );
+  return kept.filter((each) => each !== null);
 };

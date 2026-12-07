@@ -18,7 +18,8 @@ import { planTitleSchema, shortNameSchema } from "../commands/planFile.ts";
 import { filePathSchema } from "../adapters/ports.ts";
 import type { Signed } from "../commands/signing.ts";
 import { listSlices } from "../commands/sliceView.ts";
-import { asMeOf, RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
+import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
+import { asMeOf } from "../commands/storeChoice.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relay.ts";
 import {
   type Agent,
@@ -31,7 +32,6 @@ import {
   sliceNameSchema,
   sliceStateSchema,
 } from "../facts/sliceSchema.ts";
-import { storeKindSchema } from "../facts/storeWhere.ts";
 import {
   type Handler,
   PASSED,
@@ -57,7 +57,7 @@ export const USAGE: Usage = usageSchema.parse(`usage:
   dalbo help
 
   writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
-  reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
+  reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
   author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
   states: planned backlog building landed-on-parent landed-on-main dropped`);
 
@@ -237,13 +237,12 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
 const slicesWords = object({
   state,
   owner,
-  store: valued("--store", storeKindSchema, "sqlite|evolu", "sqlite"),
   author,
   relay,
 });
 
 const runSlices = taking(slicesWords, USAGE, async (ctx, asked, cwd) => {
-  const read = { store: asked.store ?? null, ...writeOf(asked) };
+  const read = writeOf(asked);
   const filter = { state: asked.state ?? null, owner: asked.owner ?? null };
   const listed = await listSlices(ctx, cwd, read, filter);
   if (!listed.success) {

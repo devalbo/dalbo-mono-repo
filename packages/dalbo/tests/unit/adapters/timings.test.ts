@@ -1,3 +1,5 @@
+import { relayAddressSchema } from "../../../src/facts/relay.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { describe, expect, it } from "vitest";
 import {
   type Facts,
@@ -44,7 +46,11 @@ describe("dalbo's own timings", () => {
   it("time each store's open, writes, lists and close apart, and pass the rest through", async () => {
     const timing = timingOn(stepping());
     const facts: Facts = timing.facts(fakeContext().ctx.facts);
-    const store = await facts.open(FOLDER, { kind: "sqlite", author: null });
+    const store = await facts.open(FOLDER, {
+      kind: "sqlite",
+      author: agentSchema.parse("agent-a"),
+      relay: relayAddressSchema.parse("ws://localhost:9/"),
+    });
     await store.write([sliceFact()]);
     await store.write([sliceFact()]);
     expect(await store.list("slice")).toHaveLength(1);
@@ -55,6 +61,7 @@ describe("dalbo's own timings", () => {
       started.push(address);
     });
     expect(started).toEqual(["ws://localhost:4398/"]);
+    expect(await facts.authorsIn(FOLDER)).toEqual([]);
     expect(timing.timings.report()).toBe(
       [
         "dalbo: timings, in ms, 22.0 in all:",
@@ -65,7 +72,9 @@ describe("dalbo's own timings", () => {
       ].join("\n"),
     );
   });
+});
 
+describe("dalbo's own timings of processes", () => {
   it("time each process by its tool and first argument, even when it fails", async () => {
     const timing = timingOn(stepping());
     const processes = timing.processes(answering);

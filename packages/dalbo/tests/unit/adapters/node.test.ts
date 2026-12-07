@@ -73,13 +73,14 @@ describe("nodeFiles", () => {
 });
 
 describe("environmentFrom", () => {
-  it("reads home, the store overrides and DALBO_AUTHOR", () => {
+  it("reads home, the store overrides, DALBO_AUTHOR and DALBO_STORE", () => {
     expect(
       environmentFrom({
         HOME: "/home/me",
         DALBO_STORE_DIR: "/shared",
         TEST_DALBO_STORE_DIR: "/test",
         DALBO_AUTHOR: "cl-vk7",
+        DALBO_STORE: "sqlite",
       }),
     ).toEqual({
       home: "/home/me",
@@ -87,6 +88,7 @@ describe("environmentFrom", () => {
       testStoreDir: "/test",
       node: process.versions.node,
       author: "cl-vk7",
+      store: "sqlite",
     });
   });
 
@@ -97,6 +99,7 @@ describe("environmentFrom", () => {
       testStoreDir: null,
       node: process.versions.node,
       author: null,
+      store: null,
     });
   });
 

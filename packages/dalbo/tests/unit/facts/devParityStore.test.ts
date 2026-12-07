@@ -2,12 +2,11 @@ import { mkdtemp, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  devParityStore,
-  openDevParityStore,
-  StoreParityError,
-} from "../../../src/facts/devParityStore.ts";
-import { evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
+import { factsOver } from "../../../src/adapters/facts.ts";
+import { parityOver } from "../../../src/adapters/parity.ts";
+import { devParityStore, StoreParityError } from "../../../src/facts/devParityStore.ts";
+import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
 import {
   DALBO_EVOLU,
   type EvoluFolder,
@@ -28,24 +27,23 @@ const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
 const AGENT_A = agentSchema.parse("agent-a");
 const AGENT_B = agentSchema.parse("agent-b");
 
-/** A store folder's two stores, as `DevParityStore` finds them. */
+/** A store folder, and its two stores' places, as `DevParityStore` finds them. */
 const freshStores = async () => {
-  const folder = await mkdtemp(join(tmpdir(), "dalbo-parity-"));
+  const folder = storeFolderSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-parity-")));
   return {
+    folder,
     sqliteFile: sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite")),
     evoluFolder: evoluFolderSchema.parse(join(folder, "dalbo-db-evolu")),
   };
 };
 
+/** Nothing stops the tests' stores: no relay is served. */
+const NEVER = { once: () => null };
+
 const openAs =
   (stores: Awaited<ReturnType<typeof freshStores>>) =>
   (author: Agent): Promise<FactStore<DalboFacts>> =>
-    openDevParityStore({
-      schemas: { sqlite: DALBO_SQLITE, evolu: DALBO_EVOLU },
-      ...stores,
-      author,
-      relay: NO_RELAY,
-    });
+    parityOver(factsOver(NEVER)).open(stores.folder, { kind: "parity", author, relay: NO_RELAY });
 
 factStoreContract("DevParityStore", async () => openAs(await freshStores()));
 
@@ -171,6 +169,10 @@ describe("DevParityStore on the real stores: another author's database", () => {
 });
 
 describe("an author's Evolu database, found by its name", () => {
+  it("is none, for any author, in a folder no author has opened", async () => {
+    expect(await evoluAuthorsIn((await freshStores()).evoluFolder)).toEqual([]);
+  });
+
   it("is the author's own, not one whose name only begins with theirs", async () => {
     const stores = await freshStores();
     await (await evoluAlone(stores.evoluFolder, agentSchema.parse("cl-vk7"))).close();

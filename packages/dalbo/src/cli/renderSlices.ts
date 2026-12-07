@@ -21,21 +21,17 @@ import { told } from "./told.ts";
 export const renderError = (error: CommandError, say: Say): ShownWords =>
   told(say, error.message, { lead: `dalbo: ${error.code}: `, base: "" });
 
-/** Which stores had a fact already, said after it: none, one, or both. */
-const alreadyIn = (written: Signed["written"]): ShownWords => {
-  if (written.sqlite && written.evolu) {
-    return shownWords("");
-  }
-  if (!written.sqlite && !written.evolu) {
-    return shownWords(" (already in both)");
-  }
-  return shownWords(written.sqlite ? " (already in evolu)" : " (already in sqlite)");
-};
+/** The stores a fact went to, as a write's line says them: `parity` is both. */
+const STORES_SAID = {
+  parity: "sqlite and evolu",
+  sqlite: "sqlite",
+  evolu: "evolu",
+} as const satisfies Record<Signed["into"], string>;
 
 /** A write: `dalbo: slice-001 added 3m9drLmV to sqlite and evolu`, and where it was already. */
 export const renderSigned = (what: ShownWords, signed: Signed): ShownWords =>
   shownWords(
-    `dalbo: ${what} ${signed.id.slice(0, 8)} to sqlite and evolu${alreadyIn(signed.written)}`,
+    `dalbo: ${what} ${signed.id.slice(0, 8)} to ${STORES_SAID[signed.into]}${signed.written ? "" : " (already there)"}`,
   );
 
 /**

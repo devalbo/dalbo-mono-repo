@@ -2,8 +2,9 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { parityOver } from "../../../src/adapters/parity.ts";
 import { factsOver, untilStopped } from "../../../src/adapters/facts.ts";
-import type { RelayAddress } from "../../../src/facts/relay.ts";
+import { type RelayAddress, relayAddressSchema } from "../../../src/facts/relay.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
@@ -40,7 +41,8 @@ describe("factsOver", () => {
   it("opens SQLite as dalbo-db.sqlite in the folder, making the folder", async () => {
     const store = await factsOver(stopper()).open(await freshFolder(), {
       kind: "sqlite",
-      author: null,
+      author: agentSchema.parse("agent-a"),
+      relay: relayAddressSchema.parse("ws://localhost:9/"),
     });
     expect(await store.write([sliceFact()])).toEqual({ written: 1, skipped: 0 });
     await store.close();
@@ -61,5 +63,31 @@ describe("factsOver", () => {
     expect(await store.write([sliceFact()])).toEqual({ written: 1, skipped: 0 });
     await store.close();
     emit("SIGTERM");
+  });
+});
+
+describe("factsOver, under parityOver (slice-002a2)", () => {
+  it("opens parity over both, through parityOver, its facts in each (slice-002a2)", async () => {
+    const folder = await freshFolder();
+    const facts = parityOver(factsOver(stopper()));
+    const choice = {
+      author: agentSchema.parse("agent-a"),
+      relay: relayAddressSchema.parse("ws://localhost:9/"),
+    };
+    const parity = await facts.open(folder, { kind: "parity", ...choice });
+    expect(await parity.write([sliceFact()])).toEqual({ written: 1, skipped: 0 });
+    await parity.close();
+    for (const kind of ["sqlite", "evolu"] as const) {
+      const one = await facts.open(folder, { kind, ...choice });
+      expect(await one.list("slice")).toHaveLength(1);
+      await one.close();
+    }
+    expect(await facts.authorsIn(folder)).toEqual(["agent-a"]);
+    const reader = await facts.open(folder, { kind: "reader", ...choice });
+    expect(await reader.list("slice")).toHaveLength(1);
+    await reader.close();
+    await expect(factsOver(stopper()).open(folder, { kind: "parity", ...choice })).rejects.toThrow(
+      "parity is opened over the stores, by parityOver",
+    );
   });
 });
