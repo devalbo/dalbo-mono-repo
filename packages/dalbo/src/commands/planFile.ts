@@ -68,10 +68,7 @@ type Matched = Inferred<typeof matchedSchema>;
 /** The plan's first line, matched on its whole text. */
 const TITLE_LINE = /^# (?<slice>slice-[^:\s]+): (?<title>[^\r\n]*)/u;
 /** The title line, any blank lines, then the branch line's beginning. */
-/**
- * The Affects line, the first after the branch line that isn't blank (slice-002a2, step 5): what
- * the slice changes, lowest layer first. Its words are the plan's own, or still the template's.
- */
+/** The Affects line, next after the branch line (slice-002a2, step 5), its words the plan's own. */
 const AFFECTS_LINE = /^[^\r\n]*\r?\n(?:[ \t]*\r?\n)*Branch [^\r\n]*\r?\n(?:[ \t]*\r?\n)*Affects: /u;
 
 const BRANCH_LINE =
