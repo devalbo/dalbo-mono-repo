@@ -13,6 +13,7 @@ import {
   type Code,
   type FilePath,
   filePathSchema,
+  type Paint,
   type ProcessOutput,
   type Processes,
   type SliceStartAsked,
@@ -76,13 +77,15 @@ const addedFrom = (raw: ToolOutput): readonly AddedFile[] => {
 };
 
 /** The maintainer's commands that make a slice's branch and its one commit, the plan written already. */
-const commandsFor = (asked: SliceStartAsked): ShownWords =>
+const commandsFor = (asked: SliceStartAsked, paint: Paint): ShownWords =>
   shownWords(
     [
       "For the maintainer, git (from Code's by-hand implementer):",
-      `  git switch -c ${quoted(toolArgSchema.parse(asked.branch))} ${asked.onto}`,
-      `  git add ${quoted(toolArgSchema.parse(asked.planPath))}`,
-      `  git commit -m ${quoted(toolArgSchema.parse(`${asked.slice} its plan`))}`,
+      ...[
+        `  git switch -c ${quoted(toolArgSchema.parse(asked.branch))} ${asked.onto}`,
+        `  git add ${quoted(toolArgSchema.parse(asked.planPath))}`,
+        `  git commit -m ${quoted(toolArgSchema.parse(`${asked.slice} its plan`))}`,
+      ].map((line) => paint("command", shownWords(line))),
     ].join("\n"),
   );
 
@@ -192,9 +195,13 @@ const rootCommitIn = async ({ git }: Runner, cwd: FilePath): Promise<Commit> => 
 
 /**
  * `Code` in git, through the git CLI, on whatever runs processes; its write printed for the
- * maintainer through `print`.
+ * maintainer through `print`, styled as commands through `paint`.
  */
-export const gitCodeByHand = (processes: Processes, print: (words: ShownWords) => void): Code => {
+export const gitCodeByHand = (
+  processes: Processes,
+  print: (words: ShownWords) => void,
+  paint: Paint,
+): Code => {
   const runner = runnerOver(processes);
   return {
     repoIdentity: (cwd) => rootCommitIn(runner, cwd),
@@ -210,7 +217,7 @@ export const gitCodeByHand = (processes: Processes, print: (words: ShownWords) =
       return blobSchema.parse(outputOf(args, result));
     },
     startSlice: (_cwd, asked) => {
-      print(commandsFor(asked));
+      print(commandsFor(asked, paint));
       return Promise.resolve();
     },
     hasUncommitted: async (cwd) => (await runner.git(cwd, "status", "--porcelain")) !== "",

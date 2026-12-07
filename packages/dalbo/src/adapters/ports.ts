@@ -3,7 +3,15 @@ import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { RelayAddress } from "../facts/relay.ts";
 import type { DalboFacts } from "../facts/schema.ts";
-import type { Agent, Blob, BranchName, Commit, PlanPath, SliceId } from "../facts/sliceSchema.ts";
+import type {
+  Agent,
+  Blob,
+  BranchName,
+  Commit,
+  PlanPath,
+  SliceId,
+  SliceState,
+} from "../facts/sliceSchema.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder } from "../facts/storeWhere.ts";
 
@@ -154,6 +162,16 @@ export interface Environment {
   readonly testStoreDir: StoreFolder | null;
 }
 
+/**
+ * What some of dalbo's words are, for how a terminal shows them (slice-002a1's plan, Design 3): a
+ * slice's id; words a person wrote (a name, a note); dalbo saying what's wrong; a command for the
+ * maintainer; a state.
+ */
+export type Style = "id" | "free" | "trouble" | "command" | SliceState;
+
+/** Words styled as `style` says, where the output shows styles; as they are where it doesn't. */
+export type Paint = (style: Style, words: ShownWords) => ShownWords;
+
 export interface Context {
   readonly processes: Processes;
   readonly files: Files;
@@ -165,4 +183,6 @@ export interface Context {
   readonly env: Environment;
   /** Where dalbo's own words go (the terminal, or a test's buffer). */
   readonly print: (words: ShownWords) => void;
+  /** dalbo's words styled for where they go: colored on a terminal, plain elsewhere. */
+  readonly paint: Paint;
 }

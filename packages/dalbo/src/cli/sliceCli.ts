@@ -19,6 +19,7 @@ import {
   branchNameSchema,
   noteSchema,
   planPathSchema,
+  type SliceId,
   sliceIdSchema,
   sliceNameSchema,
   sliceStateSchema,
@@ -119,6 +120,9 @@ const wrote = (ctx: Context, what: ShownWords, result: CommandResult<Signed>): n
     return PASSED;
   });
 
+/** A slice's id, styled as one (Design 3). */
+const idOf = (ctx: Context, slice: SliceId): ShownWords => ctx.paint("id", shownWords(slice));
+
 const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   const write = writeOf(asked);
   if (asked.asked === "add") {
@@ -128,7 +132,7 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
       plan: asked.plan ?? null,
     };
     return settle(ctx, await defineSlice(ctx, cwd, write, given), (added) => {
-      ctx.print(renderSigned(shownWords(`${added.slice} added`), added));
+      ctx.print(renderSigned(shownWords(`${idOf(ctx, added.slice)} added`), added));
       return PASSED;
     });
   }
@@ -142,11 +146,11 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
     };
     return settle(ctx, await startSlice(ctx, cwd, write, given), (started) => {
       for (const signed of started.signed) {
-        ctx.print(renderSigned(shownWords(`${slice} ${signed.fact.type}`), signed));
+        ctx.print(renderSigned(shownWords(`${idOf(ctx, slice)} ${signed.fact.type}`), signed));
       }
       ctx.print(
         shownWords(
-          `dalbo: ${slice} starts on ${started.branch}, from ${started.onto}, with ${started.plan}`,
+          `dalbo: ${idOf(ctx, slice)} starts on ${started.branch}, from ${started.onto}, with ${started.plan}`,
         ),
       );
       return PASSED;
@@ -154,7 +158,11 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   }
   if (asked.asked === "assign") {
     const given = { slice, agent: asked.agent, note: asked.note ?? null };
-    return wrote(ctx, shownWords(`${slice} assigned`), await assignSlice(ctx, cwd, write, given));
+    return wrote(
+      ctx,
+      shownWords(`${idOf(ctx, slice)} assigned`),
+      await assignSlice(ctx, cwd, write, given),
+    );
   }
   const given = {
     slice,
@@ -162,7 +170,11 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
     owner: asked.owner ?? null,
     note: asked.note ?? null,
   };
-  return wrote(ctx, shownWords(`${slice} set`), await updateSlice(ctx, cwd, write, given));
+  return wrote(
+    ctx,
+    shownWords(`${idOf(ctx, slice)} set`),
+    await updateSlice(ctx, cwd, write, given),
+  );
 });
 
 const slicesWords = object({
@@ -180,7 +192,7 @@ const runSlices = taking(slicesWords, USAGE, async (ctx, asked, cwd) => {
   if (!listed.success) {
     return refuse(ctx, listed.error);
   }
-  ctx.print(renderSlices(listed.data));
+  ctx.print(renderSlices(listed.data, ctx.paint));
   await printStartsAgain(ctx, cwd, listed.data);
   return PASSED;
 });

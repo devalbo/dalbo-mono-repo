@@ -3,6 +3,7 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { factsOver } from "./facts.ts";
 import { gitCodeByHand } from "./git.ts";
+import { colorWanted, paintFor } from "./paint.ts";
 import { storeFolderSchema } from "../facts/storeWhere.ts";
 import {
   type Context,
@@ -58,7 +59,7 @@ export const nodeFiles: Files = {
 };
 
 /** The variables dalbo reads. */
-type VarName = "HOME" | "DALBO_STORE_DIR" | "TEST_DALBO_STORE_DIR";
+type VarName = "HOME" | "DALBO_STORE_DIR" | "TEST_DALBO_STORE_DIR" | "NO_COLOR";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
 const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName) => {
@@ -90,12 +91,16 @@ const print: Context["print"] = (words) => {
   process.stdout.write(`${words}\n`);
 };
 
-export const nodeContext = (vars: Readonly<Record<string, string | undefined>>): Context => ({
-  processes: nodeProcesses,
-  files: nodeFiles,
-  code: gitCodeByHand(nodeProcesses, print),
-  facts: factsOver(process),
-  now: () => Date.now(),
-  env: environmentFrom(vars),
-  print,
-});
+export const nodeContext = (vars: Readonly<Record<string, string | undefined>>): Context => {
+  const paint = paintFor(colorWanted(process.stdout.isTTY, setIn(vars, "NO_COLOR")));
+  return {
+    processes: nodeProcesses,
+    files: nodeFiles,
+    code: gitCodeByHand(nodeProcesses, print, paint),
+    facts: factsOver(process),
+    now: () => Date.now(),
+    env: environmentFrom(vars),
+    print,
+    paint,
+  };
+};

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ShownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import {
   type BranchStart,
   type Code,
@@ -38,6 +38,8 @@ export interface FakeOptions {
   readonly failAfter?: number;
   /** Where the code is kept, as the fake `Code` answers it. */
   readonly code?: FakeCode;
+  /** Styled words marked `<style>…</style>`, to see what's styled how; plain unless said. */
+  readonly marked?: boolean;
 }
 
 /** The state the fake `Code` answers from. */
@@ -183,6 +185,8 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     print: (words) => {
       printed.push(words);
     },
+    paint: (style, words) =>
+      options.marked === true ? shownWords(`<${style}>${words}</${style}>`) : words,
   };
   return { ctx, printed, opened, rows, startsAsked, files };
 };

@@ -1,5 +1,6 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
+import type { Paint } from "../../../src/adapters/ports.ts";
 import { renderSigned, renderSlices } from "../../../src/cli/renderSlices.ts";
 import type { SliceView } from "../../../src/commands/sliceView.ts";
 import {
@@ -7,6 +8,7 @@ import {
   blobSchema,
   branchNameSchema,
   commitSchema,
+  noteSchema,
   planPathSchema,
   sliceIdSchema,
   sliceNameSchema,
@@ -15,6 +17,9 @@ import { factId } from "../../../src/facts/store.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
 
 const fact = sliceFact();
+/** Words as they are, as on a pipe; and marked with their style, to see what's styled how. */
+const PLAIN: Paint = (_style, words) => words;
+const MARKED: Paint = (style, words) => shownWords(`<${style}>${words}</${style}>`);
 const ADDED = shownWords("slice-001 added");
 const signed = (sqlite: boolean, evolu: boolean) => ({
   fact,
@@ -48,7 +53,7 @@ describe("renderSlices", () => {
       note: null,
       at: atSchema.parse("2026-12-05T23:00:00.000Z"),
     } as const;
-    expect(renderSlices([view])).toBe("slice-005  building  -  (not added)");
+    expect(renderSlices([view], PLAIN)).toBe("slice-005  building  -  (not added)");
   });
 });
 
@@ -85,25 +90,45 @@ describe("renderSlices: a started slice's branch", () => {
   const COMMIT = commitSchema.parse("1234567".repeat(5).padEnd(40, "0"));
 
   it("says nothing more when it's made, or when no start is given with it", () => {
-    expect(renderSlices([view({ kind: "made" })])).toBe(line);
-    expect(renderSlices([view({ kind: "not-made" }, false)])).toBe(line);
+    expect(renderSlices([view({ kind: "made" })], PLAIN)).toBe(line);
+    expect(renderSlices([view({ kind: "not-made" }, false)], PLAIN)).toBe(line);
   });
 
   it("names the branch, what was expected and found, and what to do, when it isn't as it should be", () => {
-    expect(renderSlices([view({ kind: "not-made" })])).toBe(
+    expect(renderSlices([view({ kind: "not-made" })], PLAIN)).toBe(
       `${line}  started, but branch slice-003-start-it isn't made: run the git commands below`,
     );
-    expect(renderSlices([view({ kind: "no-commit" })])).toBe(
+    expect(renderSlices([view({ kind: "no-commit" })], PLAIN)).toBe(
       `${line}  started, but branch slice-003-start-it has no commit of its own on main: commit its plan docs/dalbo/plans/slice-003-start-it.md, as the git commands below do`,
     );
-    expect(renderSlices([view({ kind: "onto-missing" })])).toBe(
+    expect(renderSlices([view({ kind: "onto-missing" })], PLAIN)).toBe(
       `${line}  started on main, but there's no branch main now, so the first commit on slice-003-start-it can't be told: bring main back`,
     );
-    expect(renderSlices([view({ kind: "other-plan", commit: COMMIT, added: [FILE] })])).toBe(
+    expect(renderSlices([view({ kind: "other-plan", commit: COMMIT, added: [FILE] })], PLAIN)).toBe(
       `${line}  started, but the first commit on slice-003-start-it (1234567) adds docs/dalbo/plans/other.md, not its plan docs/dalbo/plans/slice-003-start-it.md`,
     );
-    expect(renderSlices([view({ kind: "other-plan", commit: COMMIT, added: [] })])).toBe(
+    expect(renderSlices([view({ kind: "other-plan", commit: COMMIT, added: [] })], PLAIN)).toBe(
       `${line}  started, but the first commit on slice-003-start-it (1234567) adds nothing, not its plan docs/dalbo/plans/slice-003-start-it.md`,
+    );
+  });
+});
+
+describe("renderSlices: styled", () => {
+  it("styles the id, the state, people's words and what's wrong, and nothing else", () => {
+    const noted = {
+      ...view({ kind: "not-made" }),
+      note: noteSchema.parse("waiting on review"),
+    };
+    expect(renderSlices([noted], MARKED)).toBe(
+      [
+        "<id>slice-003</id>",
+        "<planned>planned</planned>",
+        "-",
+        "<free>start it</free>",
+        "plan docs/dalbo/plans/slice-003-start-it.md",
+        "<trouble>started, but branch slice-003-start-it isn't made: run the git commands below</trouble>",
+        "note: <free>waiting on review</free>",
+      ].join("  "),
     );
   });
 });

@@ -53,6 +53,11 @@ From the repo's root: `pnpm dalbo <command>`.
 - **Evolu syncs through a relay.** `dalbo relay` serves one on port 4398; a command that opens
   Evolu with none running waits up to 5 seconds for it, then goes on.
 - **Exit codes:** 0 done, 2 unable. An error prints `dalbo: <CODE>: <message>`.
+- **Color on a terminal** (slice-002a1): slice ids bold cyan, each state its own color (planned
+  yellow, building blue, landed green, dropped gray), names and notes (people's own words) in
+  italics, what's wrong with a started branch in magenta, and the maintainer's git commands green;
+  dalbo's own lines plain. None when the output isn't a terminal (a pipe, a file, the tests) or
+  `NO_COLOR` is set. Node's `util.styleText`, in `src/adapters/paint.ts`.
 
 ## Where the code is
 
@@ -61,7 +66,7 @@ From the repo's root: `pnpm dalbo <command>`.
 | `bin/dalbo.ts` | The binary: runs the command line and exits once its output is flushed |
 | `src/cli/` | The command line (Optique), its usage, and what it prints |
 | `src/commands/` | What each command does, through the ports, so tests run them on fakes |
-| `src/adapters/` | The ports (processes, files, `Code`, the stores) and their Node versions; `Code` is where the code is kept, asked by intent, and `git.ts` resolves it in git, printing its one write (a slice's branch) for the maintainer |
+| `src/adapters/` | The ports (processes, files, `Code`, the stores, `paint`) and their Node versions; `Code` is where the code is kept, asked by intent, and `git.ts` resolves it in git, printing its one write (a slice's branch) for the maintainer |
 | `src/facts/` | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, the relay |
 | `tests/unit/`, `tests/integration/` | Unit tests on the fake context; the real binary on a store of its own |
 

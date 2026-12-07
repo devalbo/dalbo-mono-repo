@@ -1,9 +1,10 @@
-import type { ShownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { gitCodeByHand } from "../../../src/adapters/git.ts";
 import {
   fileTextSchema,
   type ProcessOutput,
+  type Paint,
   type Processes,
   type ToolArg,
   type ToolInput,
@@ -32,7 +33,7 @@ const out = (stdout: string, code = 0, stderr = ""): ProcessOutput => ({
 type Script = Readonly<Record<string, ProcessOutput>>;
 
 /** `Code` in git over scripted processes, recording each command, its stdin, and what it printed. */
-const scripted = (script: Script) => {
+const scripted = (script: Script, paint: Paint = (_style, words) => words) => {
   const seen: { readonly args: readonly ToolArg[]; readonly input: ToolInput | null }[] = [];
   const printed: ShownWords[] = [];
   const processes: Processes = {
@@ -44,9 +45,13 @@ const scripted = (script: Script) => {
         : Promise.resolve(answer);
     },
   };
-  const code = gitCodeByHand(processes, (words) => {
-    printed.push(words);
-  });
+  const code = gitCodeByHand(
+    processes,
+    (words) => {
+      printed.push(words);
+    },
+    paint,
+  );
   return { code, seen, printed };
 };
 
@@ -183,5 +188,23 @@ describe("Code in git: starting a slice, by hand", () => {
       ].join("\n"),
     ]);
     expect(seen).toEqual([]);
+  });
+
+  it("styles the commands as commands, and not the line that introduces them", async () => {
+    const { code, printed } = scripted({}, (style, words) =>
+      shownWords(`<${style}>${words}</${style}>`),
+    );
+    await code.startSlice(HERE, {
+      slice: sliceIdSchema.parse("slice-003"),
+      branch: SLICE,
+      onto: commitSchema.parse(HEAD),
+      planPath: planPathSchema.parse("docs/dalbo/plans/p.md"),
+    });
+    expect(printed[0]?.split("\n")).toEqual([
+      "For the maintainer, git (from Code's by-hand implementer):",
+      `<command>  git switch -c ${SLICE} ${HEAD}</command>`,
+      "<command>  git add docs/dalbo/plans/p.md</command>",
+      "<command>  git commit -m 'slice-003 its plan'</command>",
+    ]);
   });
 });

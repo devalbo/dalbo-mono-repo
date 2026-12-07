@@ -1,4 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
+import type { Paint, Style } from "../adapters/ports.ts";
 import type { CommandError } from "../commands/result.ts";
 import type { Signed } from "../commands/signing.ts";
 import { depthOf } from "../commands/sliceIds.ts";
@@ -62,23 +63,32 @@ const branchWords = (
   ];
 };
 
-/** One slice: id (indented by depth), state, owner, name, then its parent, plan, branch and note. */
-const sliceLine = (view: SliceView): ShownWords =>
+/** Words of a line, styled as `style` says (Design 3). */
+const painted = (paint: Paint, style: Style, text: string): ShownWords =>
+  paint(style, shownWords(text));
+
+/**
+ * One slice: id (indented by depth), state, owner, name, then its parent, plan, branch and note;
+ * the id, the state, the name and note (people's words) and what's wrong with its branch styled.
+ */
+const sliceLine = (view: SliceView, paint: Paint): ShownWords =>
   shownWords(
     [
-      `${"  ".repeat(depthOf(view.slice))}${view.slice}`,
-      view.state ?? "-",
+      `${"  ".repeat(depthOf(view.slice))}${painted(paint, "id", view.slice)}`,
+      view.state === null ? "-" : painted(paint, view.state, view.state),
       view.owner ?? "-",
-      view.name ?? "(not added)",
+      view.name === null ? "(not added)" : painted(paint, "free", view.name),
       ...(view.parent === null ? [] : [`part of ${view.parent}`]),
       ...(view.plan === null ? [] : [`plan ${view.plan}`]),
-      ...branchWords(view.started, view.branch),
-      ...(view.note === null ? [] : [`note: ${view.note}`]),
+      ...branchWords(view.started, view.branch).map((words) => paint("trouble", words)),
+      ...(view.note === null ? [] : [`note: ${painted(paint, "free", view.note)}`]),
     ].join("  "),
   );
 
 /** `dalbo slices`: a line a slice, or that there are none. */
-export const renderSlices = (views: readonly SliceView[]): ShownWords =>
+export const renderSlices = (views: readonly SliceView[], paint: Paint): ShownWords =>
   shownWords(
-    views.length === 0 ? "dalbo: no slices" : views.map((view) => sliceLine(view)).join("\n"),
+    views.length === 0
+      ? "dalbo: no slices"
+      : views.map((view) => sliceLine(view, paint)).join("\n"),
   );
