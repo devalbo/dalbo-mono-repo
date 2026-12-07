@@ -143,6 +143,191 @@ plan is missing. A second start of the same slice is refused as `SLICE_STARTED` 
 path is looked at, so `PLAN_EXISTS` is shown with a file put at the path of a slice not started
 yet; the failing write, with the plans folder made read-only for that start.
 
+#### The commands (written at step 8)
+
+From a scratch clone of this branch's head and a store of its own, so the real repo gets no
+validation branches and the shared store no facts. A block per step; each step's words say what
+should come back. On a terminal, ids, states, names and notes are colored and messages are
+wrapped to its width, so a long line may break where these words don't.
+
+**1.** A scratch clone of 002a1's branch, `main` made at its head, a store of its own. Comes back:
+nothing but pnpm's install.
+
+```sh
+nvm use 26
+SCRATCH=$(mktemp -d)
+git clone --quiet --branch slice-002a1-validation-fixes \
+  /Users/ajb/Projects/devalbo.com/dalbo-mono-repo "$SCRATCH/repo"
+cd "$SCRATCH/repo" && git branch main && pnpm install --frozen-lockfile
+export DALBO_STORE_DIR="$SCRATCH/store"
+```
+
+**2.** Design 6, only if an older Node is installed (`nvm ls`; devalbo had 24.12.0): refused
+before any store is opened, "dalbo: NODE_TOO_OLD: this is Node 24.12.0, and the repo's .nvmrc asks
+for 26", then, indented, "run nvm use, then dalbo again", exit 2.
+
+```sh
+nvm exec 24 node packages/dalbo/bin/dalbo.ts slices; echo "exit $?"
+```
+
+**3.** Designs 7, 5 and 1: add a slice and start it with `--title`, timed. Comes back: "For the
+maintainer, git (from Code's by-hand implementer):" and three commands (`git switch -c
+slice-001-validate-slice-start <main's head>`, `git add docs/dalbo/plans/slice-001-validate-slice-start.md`,
+`git commit -m 'slice-001 its plan'`), then the two fact lines, then "dalbo: slice-001 starts on
+slice-001-validate-slice-start, from main, with docs/dalbo/plans/slice-001-validate-slice-start.md";
+then, from `DALBO_TIMINGS`, "dalbo: timings, in ms, … in all:" with SQLite's and Evolu's open,
+lists and write apart, and each git command by its first word. `head` shows the plan in the
+working copy, its title and branch line filled in.
+
+```sh
+pnpm dalbo slice add --name "validate slice start" --author devalbo
+DALBO_TIMINGS=1 pnpm dalbo slice start slice-001 --title "Validate slice start" --author devalbo
+head -3 docs/dalbo/plans/slice-001-validate-slice-start.md
+```
+
+**4.** Design 4: `slices` before the commands are run, timed. Comes back: slice-001's line ending
+"started, but branch slice-001-validate-slice-start isn't made: run the git commands below", in
+magenta; the three commands again; then the timings.
+
+```sh
+DALBO_TIMINGS=1 pnpm dalbo slices
+```
+
+**5.** Run the three commands step 3 printed, here in `$SCRATCH/repo`. The plan is in the working
+copy already; nothing to copy. The clone has no `core.hooksPath`, so the commit hook doesn't run.
+
+**6.** Design 3: `slices` after, colored on the terminal, then piped through `cat` with no color.
+Comes back, twice: "slice-001 planned - validate slice start plan
+docs/dalbo/plans/slice-001-validate-slice-start.md", nothing more said, and no commands.
+
+```sh
+DALBO_TIMINGS=1 pnpm dalbo slices
+pnpm dalbo slices | cat
+```
+
+**7.** Start it again: "dalbo: SLICE_STARTED: slice-001 started already, at …, with
+docs/dalbo/plans/slice-001-validate-slice-start.md on slice-001-validate-slice-start", then,
+indented, "a slice starts once: dalbo slices says how its branch stands", exit 2.
+
+```sh
+pnpm dalbo slice start slice-001 --title "Validate slice start" --author devalbo; echo "exit $?"
+```
+
+**8.** Design 8: a plan changed before its first commit is normal. Comes back, at the end of
+slice-002's line: "plan changed since its start", plain, not magenta.
+
+```sh
+pnpm dalbo slice add --name "another plan" --author devalbo
+pnpm dalbo slice start slice-002 --title "Another plan" --author devalbo
+git switch -c slice-002-another-plan main
+echo "Changed after its start." >> docs/dalbo/plans/slice-002-another-plan.md
+git add docs/dalbo/plans/slice-002-another-plan.md && git commit -m "slice-002 its plan"
+pnpm dalbo slices
+```
+
+**9.** Design 8's other half: a first commit that doesn't add the plan's path. Comes back, at the
+end of slice-003's line: "started, but the first commit on slice-003-other-plan (<its hash>) adds
+other.md, not its plan docs/dalbo/plans/slice-003-other-plan.md".
+
+```sh
+pnpm dalbo slice add --name "other plan" --author devalbo
+pnpm dalbo slice start slice-003 --title "Other plan" --author devalbo
+git switch -c slice-003-other-plan main
+echo x > other.md && git add other.md && git commit -m "slice-003 something else"
+pnpm dalbo slices
+```
+
+**10.** Design 12: a part, started on its parent's branch, merged into it. `slice start` says
+"dalbo: slice-001a starts on slice-001a-a-part, from slice-001-validate-slice-start, with
+docs/dalbo/plans/slice-001a-a-part.md". After the merge, slice-001a's line ends "merged into
+slice-001-validate-slice-start: set its state to landed-on-parent, dalbo slice set slice-001a
+--state landed-on-parent", and no commands are printed for it.
+
+```sh
+pnpm dalbo slice add --name "a part" --parent slice-001 --author devalbo
+pnpm dalbo slice start slice-001a --title "A part" --author devalbo
+git switch -c slice-001a-a-part slice-001-validate-slice-start
+git add docs/dalbo/plans/slice-001a-a-part.md && git commit -m "slice-001a its plan"
+git switch slice-001-validate-slice-start && git merge --ff-only slice-001a-a-part
+pnpm dalbo slices
+```
+
+**11.** The state set as the note says, through `building` (a planned slice can't land
+directly). Comes back: two "set" lines, then slice-001a's line as "landed-on-parent", nothing
+more said.
+
+```sh
+pnpm dalbo slice set slice-001a --state building --author devalbo
+pnpm dalbo slice set slice-001a --state landed-on-parent --author devalbo
+pnpm dalbo slices
+```
+
+**12.** Design 10: a part started under a dropped parent goes ahead and warns. Comes back: the
+start's lines, then "dalbo: slice-003, which slice-003a is part of, is dropped" and "started all
+the same: set slice-003's state again if its work isn't over", in magenta.
+
+```sh
+pnpm dalbo slice set slice-003 --state dropped --author devalbo
+pnpm dalbo slice add --name "a late part" --parent slice-003 --author devalbo
+pnpm dalbo slice start slice-003a --title "Late part" --author devalbo
+```
+
+**13.** Design 5's `PLAN_EXISTS`: a file already at the plan's path of a slice not started yet.
+Comes back: "dalbo: PLAN_EXISTS: docs/dalbo/plans/slice-004-plan-exists-here.md is in the working
+copy already, where slice start writes the plan", then, indented, "move it aside, or give --short
+for another branch and plan", exit 2; the file as it was ("x").
+
+```sh
+pnpm dalbo slice add --name "plan exists" --author devalbo
+echo x > docs/dalbo/plans/slice-004-plan-exists-here.md
+pnpm dalbo slice start slice-004 --title "Plan exists here" --author devalbo; echo "exit $?"
+cat docs/dalbo/plans/slice-004-plan-exists-here.md
+rm docs/dalbo/plans/slice-004-plan-exists-here.md
+```
+
+**14.** Design 5's failing write: the plans folder read-only for the start. Comes back: Node's
+error, permission denied (`EACCES`) for `docs/dalbo/plans/slice-005-write-fails-here.md`, exit 1,
+and no "starts on" line: the facts were written, the plan wasn't. Then `slices`: slice-005's line
+ends "started, but branch slice-005-write-fails-here isn't made: run the git commands below", and
+under it "dalbo: slice-005's plan isn't at docs/dalbo/plans/slice-005-write-fails-here.md in the
+working copy: git add needs it there", then its commands (slice-003a's too, not made either).
+
+```sh
+pnpm dalbo slice add --name "write fails" --author devalbo
+chmod a-w docs/dalbo/plans
+pnpm dalbo slice start slice-005 --title "Write fails here" --author devalbo; echo "exit $?"
+chmod u+w docs/dalbo/plans
+pnpm dalbo slices
+```
+
+**15.** Design 11: a branch line half filled in. Comes back: "dalbo: PLAN_INVALID: the plan isn't
+the template: its branch line names slice-006 but still says <short>: it's half filled in", then,
+indented, "leave it slice-NNN-<short>, for slice start to fill in, or fill in both", exit 2.
+
+```sh
+pnpm dalbo slice add --name "half filled" --author devalbo
+sed -e 's/<title>/Half filled/' -e 's/Branch `slice-NNN-<short>`/Branch `slice-006-<short>`/' \
+  docs/dalbo/plans/TEMPLATE.md > "$SCRATCH/half.md"
+pnpm dalbo slice start slice-006 --plan-from "$SCRATCH/half.md" --author devalbo; echo "exit $?"
+```
+
+**16.** Design 14: `slice assign --owner`. Comes back: "dalbo: slice-006 assigned … to sqlite and
+evolu", slice-006's line with owner cl-vk7; then the agent given both ways, refused as words dalbo
+can't read, with the usage (its assign line "dalbo slice assign <slice> <agent> | --owner <agent>
+…"), exit 2.
+
+```sh
+pnpm dalbo slice assign slice-006 --owner cl-vk7 --author devalbo
+pnpm dalbo slices --owner cl-vk7
+pnpm dalbo slice assign slice-006 cl-vk7 --owner cl-albo1 --author devalbo; echo "exit $?"
+```
+
+**17.** Clean up. Comes back: nothing; no question about read-only files.
+
+```sh
+cd; rm -rf "$SCRATCH"; unset DALBO_STORE_DIR SCRATCH
+```
+
 ## Timings
 
 From dalbo's own timings (Design 1): each store's write and list, and `slice start`'s and
@@ -164,6 +349,10 @@ From dalbo's own timings (Design 1): each store's write and list, and `slice sta
 
 Filled in as the work goes.
 
+- **Step 8: validation's commands written at step 8, not step 7.** Validation said "written at
+  step 7"; Designs 8 to 12 and 14 were built at step 7, so the commands, which show them, came
+  after. They use `--title` for every start but one (Design 11's needs a file), so no plan is
+  drafted by hand.
 - **Step 7, Design 13: messages said unquoted, what to do on its own line, and Optique's styles
   from paint's table.** Optique quotes values by default; dalbo's say them as its words did
   before (`quotes: false`). What to do follows a `lineBreak()`, printed indented under
@@ -296,5 +485,8 @@ Reviewed with slice-002a, before 002a merges into slice-002's branch.
 - **2026-12-07:** Step 7: Design 13, refusals and `slices`' notes as Optique messages; cl-albo1:
   "Design 13 received. Designs 8–12 and 14 next; then step 8". Then Designs 8 to 12, from
   cl-albo1's review of 002a, and Design 14, `slice assign --owner`.
-- **Next:** step 8, the docs review, validation (a block per step, with Design 5's two cases),
-  and the closeout.
+- **2026-12-07:** cl-albo1 checked step 7 at `25e0b31` ("The three differences read right").
+  Step 8 begun: the docs review found nothing stale; validation's commands written, 17 steps, a
+  block each, for cl-albo1 to check before devalbo runs them.
+- **Next:** cl-albo1's check of the commands, devalbo's run, then the results, timings and the
+  closeout.
