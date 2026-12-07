@@ -291,7 +291,15 @@ take all this feedback and add it to a followup/feedback/cleanup slice"; then "i
 followup subslice for the current one... we should fix as we go"; then "(not create new one)").
 No new slice: what devalbo's run turns up is fixed on 002a's branch as steps after 6, each
 committed and recorded as the others are, and the commands run again where a fix changes them.
-Then the closeout, then the review. Gathered so far, added to as the run goes:
+Then the closeout, then the review.
+
+**Amended again, 2026-12-06: the fixes as subslice slice-002a1** (devalbo: "maybe make this list
+of fixes subslice 002a1, in case there's a 2nd round"). 002a's validation finishes as it stands
+and 002a writes its closeout; the list below is 002a1's, a part of 002a, on its own branch from
+002a's closeout, built by clanker-d-albo-vk7 and merged back into 002a's branch. Its validation
+runs the commands again with the fixes; what that run turns up is a second round, 002a2, the
+same way. Then 002a's review, over 002a with its parts merged in, and 002a merges into this
+branch. Gathered so far, added to as the run goes:
 
 - **Time each store, not the whole command** (devalbo, at validation step 4, `time pnpm dalbo
   slices`, 1.221s: "it's probably more important to measure performance of each DB
@@ -456,6 +464,8 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   goes, in 002a ("we should fix as we go"; "(not create new one)"). Amended: steps after 6
   (Implementation steps). Relay messages are to be recorded by dalbo, and the backlog is
   unordered (`docs/requirements.md`).
+- **2026-12-06:** devalbo: "maybe make this list of fixes subslice 002a1, in case there's a 2nd
+  round". Amended again: the fixes are slice-002a1's, a part of 002a.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
