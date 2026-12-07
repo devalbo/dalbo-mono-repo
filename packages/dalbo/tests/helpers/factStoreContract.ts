@@ -8,7 +8,7 @@ import { sliceFact, sliceStartedFact, sliceUpdateFact } from "./sliceFacts.ts";
 export type OpenAs = (author: Agent) => Promise<FactStore<DalboFacts>>;
 
 /** The stores the contract is run against. */
-export type StoreName = "memory" | "sqlite" | "evolu";
+export type StoreName = "memory" | "sqlite" | "evolu" | "DevParityStore";
 
 /** Gives each test fresh storage and the way to open stores on it. */
 export type Fresh = () => Promise<OpenAs>;
