@@ -1,7 +1,13 @@
-import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
+import {
+  commandLine,
+  lineBreak,
+  type Message,
+  message,
+  optionName,
+  value,
+} from "@optique/core/message";
 import { join } from "node:path";
 import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
-import type { DalboFacts, StoredOf } from "../facts/schema.ts";
 import {
   type BranchName,
   branchNameSchema,
@@ -18,7 +24,7 @@ import { type Signing, type SomeFacts, type SomeSigned, signAndWriteWith } from 
 import { addedIds, factsInEither } from "./sliceAdd.ts";
 import { parentOf } from "./sliceIds.ts";
 import { PLANS, planFor } from "./slicePlan.ts";
-import { type SliceFacts, stateOf } from "./sliceView.ts";
+import { ENDED, firstStartOf, type SliceFacts, stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 
 /**
@@ -55,6 +61,8 @@ export interface Started {
   readonly branch: BranchName;
   readonly onto: BranchName;
   readonly plan: PlanPath;
+  /** What to know about the start that didn't stop it: its parent ended (Design 10); or null. */
+  readonly warning: Message | null;
 }
 
 /** Everything a start needs, worked out and checked before anything is written. */
@@ -65,16 +73,26 @@ interface Prepared {
   readonly plan: PlanPath;
   readonly text: PlanText;
   readonly source: PlanSource;
+  readonly warning: Message | null;
 }
 
-/** A slice's first start, as a slice starts once. */
-const startOf = (
-  facts: SliceFacts,
-  slice: SliceId,
-): StoredOf<DalboFacts, "sliceStarted"> | undefined =>
-  facts.sliceStarted
-    .filter((each) => each.slice === slice)
-    .toSorted((a, b) => a.at.localeCompare(b.at))[0];
+/**
+ * A part started under a parent that's ended: said, not refused (slice-002a1's plan, Design 10;
+ * devalbo, at cl-albo1's review of 002a: "why not warn now?").
+ */
+const parentEnded = (facts: SliceFacts, slice: SliceId): Message | null => {
+  const parent = parentOf(slice);
+  if (parent === null) {
+    return null;
+  }
+  const state = stateOf(facts, parent);
+  return state === null || !ENDED.includes(state)
+    ? null
+    : message`${value(parent)}, which ${value(slice)} is part of, is ${value(state)}${lineBreak()}started all the same: set ${value(parent)}'s state again if its work isn't over`;
+};
+
+/** A slice's first start, by the one rule `slices` reads it by too (Design 9). */
+const startOf = (facts: SliceFacts, slice: SliceId) => firstStartOf(facts.sliceStarted, slice);
 
 /** The slice can be started: added, not started yet, with no state or `planned`. */
 const startable = (facts: SliceFacts, slice: SliceId): CommandResult<null> => {
@@ -85,7 +103,7 @@ const startable = (facts: SliceFacts, slice: SliceId): CommandResult<null> => {
     );
   }
   const started = startOf(facts, slice);
-  if (started !== undefined) {
+  if (started !== null) {
     return failed(
       "SLICE_STARTED",
       message`${value(slice)} started already, at ${value(started.at)}, with ${value(started.plan)} on ${value(started.branch)}${lineBreak()}a slice starts once: ${commandLine("dalbo slices")} says how its branch stands`,
@@ -172,6 +190,7 @@ const prepare = async (
     plan: planPath,
     text: fillPlan(plan.data.text, asked.slice, branch),
     source: plan.data.source,
+    warning: parentEnded(facts, asked.slice),
   });
 };
 
@@ -249,5 +268,6 @@ export const startSlice = async (
     branch: prepared.branch,
     onto: prepared.onto,
     plan: prepared.plan,
+    warning: prepared.warning,
   });
 };

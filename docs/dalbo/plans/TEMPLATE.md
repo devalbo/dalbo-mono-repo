@@ -4,7 +4,8 @@ Branch `slice-NNN-<short>`. Built by <clanker>, signing as `<short form>`. Decid
 
 How to use this template: copy it, fill in the title, and write each section from the interview;
 or give only the title, `dalbo slice start <slice> --title "<title>"`, and dalbo drafts it from here.
-Leave `slice-NNN` and `<short>` as they are: `dalbo slice start <slice> --plan-from <file>` fills
+Leave `slice-NNN` and `<short>` as they are (or fill in both: a branch line naming a slice but
+still saying `<short>` is refused): `dalbo slice start <slice> --plan-from <file>` fills
 them in with the slice's id and short name, and writes the plan to
 `docs/dalbo/plans/slice-NNN-<short>.md` for the branch's first commit. Every `##` heading stays, in order, as it's written
 here: none added, renamed or taken out (`slice start` refuses a plan whose headings aren't these).

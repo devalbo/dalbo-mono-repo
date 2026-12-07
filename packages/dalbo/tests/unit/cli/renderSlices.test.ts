@@ -23,8 +23,10 @@ const PLAIN: Paint = (_style, words) => words;
 const MARKED: Paint = (style, words) => shownWords(`<${style}>${words}</${style}>`);
 /** Messages said plainly; and marked with what they're said within. */
 const SAY: Say = (said) => shownWords(formatMessage(said, { quotes: false }));
-const SAY_MARKED: Say = (said, { within = null } = {}) =>
-  shownWords(`<${String(within)}>${formatMessage(said, { quotes: false })}</${String(within)}>`);
+const SAY_MARKED: Say = (said, { within = null } = {}) => {
+  const words = formatMessage(said, { quotes: false });
+  return shownWords(within === null ? words : `<${within}>${words}</${within}>`);
+};
 const ADDED = shownWords("slice-001 added");
 const signed = (sqlite: boolean, evolu: boolean) => ({
   fact,
@@ -95,7 +97,7 @@ describe("renderSlices: a started slice's branch", () => {
   const COMMIT = commitSchema.parse("1234567".repeat(5).padEnd(40, "0"));
 
   it("says nothing more when it's made, or when no start is given with it", () => {
-    expect(renderSlices([view({ kind: "made" })], PLAIN, SAY)).toBe(line);
+    expect(renderSlices([view({ kind: "made", changed: false })], PLAIN, SAY)).toBe(line);
     expect(renderSlices([view({ kind: "not-made" }, false)], PLAIN, SAY)).toBe(line);
   });
 
@@ -118,6 +120,30 @@ describe("renderSlices: a started slice's branch", () => {
       renderSlices([view({ kind: "other-plan", commit: COMMIT, added: [] })], PLAIN, SAY),
     ).toBe(
       `${line}  started, but the first commit on slice-003-start-it (1234567) adds nothing, not its plan docs/dalbo/plans/slice-003-start-it.md`,
+    );
+  });
+});
+
+describe("renderSlices: a plan changed, a slice merged", () => {
+  const line = "slice-003  planned  -  start it  plan docs/dalbo/plans/slice-003-start-it.md";
+
+  it("says a plan changed since its start as information, not trouble (Design 8)", () => {
+    expect(renderSlices([view({ kind: "made", changed: true })], MARKED, SAY_MARKED)).toBe(
+      "<id>slice-003</id>  <planned>planned</planned>  -  <free>start it</free>  plan docs/dalbo/plans/slice-003-start-it.md  plan changed since its start",
+    );
+  });
+
+  it("says a slice merged into the branch it started on, and the state to set (Design 12)", () => {
+    expect(renderSlices([view({ kind: "merged" })], PLAIN, SAY)).toBe(
+      `${line}  merged into main: set its state to landed-on-main, dalbo slice set slice-003 --state landed-on-main`,
+    );
+    const part = {
+      ...view({ kind: "merged" }),
+      slice: sliceIdSchema.parse("slice-003a"),
+      parent: sliceIdSchema.parse("slice-003"),
+    };
+    expect(renderSlices([part], PLAIN, SAY)).toContain(
+      "merged into main: set its state to landed-on-parent, dalbo slice set slice-003a --state landed-on-parent",
     );
   });
 });

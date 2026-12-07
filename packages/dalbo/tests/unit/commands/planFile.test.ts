@@ -159,8 +159,16 @@ describe("a plan refused by the template", () => {
     expect(refusal(written(TITLED, ["# slice-NNN", "# slice-003"]))).toBe(
       "the plan isn't the template: its title line names slice-003 and its branch line slice-NNN\nname the same slice in both, or leave both slice-NNN",
     );
-    expect(refusal(written(TITLED, ["Branch `slice-NNN", "Branch `slice-004"]))).toBe(
+    expect(refusal(written(TITLED, ["slice-NNN-<short>", "slice-004-a-plan"]))).toBe(
       "the plan isn't the template: its title line names slice-NNN and its branch line slice-004\nname the same slice in both, or leave both slice-NNN",
+    );
+  });
+});
+
+describe("a branch line half filled in", () => {
+  it("is refused: its slice named, its short name not (Design 11)", () => {
+    expect(refusal(written(TITLED, [/slice-NNN/gu, "slice-004"]))).toBe(
+      "the plan isn't the template: its branch line names slice-004 but still says <short>: it's half filled in\nleave it slice-NNN-<short>, for slice start to fill in, or fill in both",
     );
   });
 });

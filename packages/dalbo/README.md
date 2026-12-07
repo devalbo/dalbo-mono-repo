@@ -15,7 +15,7 @@ goes to two stores, SQLite and Evolu, signed by its author; a read comes from on
 
 ```text
 dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
-dalbo slice assign <slice> <agent> [--note "<text>"] <writes>
+dalbo slice assign <slice> <agent> | --owner <agent> [--note "<text>"] <writes>
 dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
 dalbo slice start <slice> --plan-from <file> | --title "<title>" [--short <name>] [--onto <branch>] <writes>
 dalbo slices [--state <state>] [--owner <agent>] <reads>
@@ -41,10 +41,19 @@ From the repo's root: `pnpm dalbo <command>`.
   the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already)
   and prints the three git commands that make the branch `slice-NNN-<short>` with the plan as its
   first commit, on `main`, or on the parent's recorded branch for a subslice (`--onto` when the
-  parent was started by hand). The maintainer runs them. `slices` says, naming the branch, when a
-  started slice's branch isn't made, has no commit of its own, its first commit doesn't add the
-  plan, or the branch it started on is gone, and what to do; then prints the commands again,
-  saying first when the plan isn't in the working copy.
+  parent was started by hand). The maintainer runs them. A plan whose branch line names a slice
+  but still says `<short>` is refused: both filled in, or neither. A part whose parent has ended
+  (dropped, or landed) starts all the same, and dalbo warns, naming the parent and its state.
+  `slices` says, naming the branch, when a started slice's branch isn't made, has no commit of its
+  own, its first commit doesn't add a file at the plan's path, or the branch it started on is
+  gone, and what to do; then prints the commands again, saying first when the plan isn't in the
+  working copy. A first commit adding the plan changed since its start is normal: said plainly,
+  "plan changed since its start". A branch with no commit of its own whose starting branch holds
+  the plan is merged: `slices` says so, with the state to set (`landed-on-parent`, or
+  `landed-on-main` at the top). One rule says which start is a slice's first, for `slice start`'s
+  check and `slices` both.
+- **`slice assign`** takes the agent after the slice, or as `--owner` as `slice set` does; one of
+  the two.
 - **States move as the table allows** (`SLICE_MOVES` in `src/facts/sliceSchema.ts`, drawn in
   [the slice lifecycle](../../docs/dalbo/slice-lifecycle.md)). A move it doesn't hold is refused.
 - **The stores** are per machine, outside the repo, shared by every worktree:

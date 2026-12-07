@@ -109,6 +109,24 @@ describe("dalbo's command line: what slices shows", () => {
   });
 });
 
+describe("dalbo's command line: slice assign --owner", () => {
+  it("assigns with --owner as with the agent given bare, and not both or neither (Design 14)", async () => {
+    const fake = fakeContext({ files: workspaceFiles() });
+    await cli(fake, ...ADD);
+    const owner = ["slice", "assign", "slice-001", "--owner", "clanker-d-albo-1"];
+    await cli(fake, ...owner, "--author", "devalbo");
+    expect((await cli(fake, "slices")).printed[0]).toContain("  -  clanker-d-albo-1  ");
+    const bare = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
+    expect((await cli(fake, ...bare)).printed[0]).toMatch(/ \(already in both\)$/u);
+    const both = await cli(fake, ...owner, "clanker-d-albo-2", "--author", "devalbo");
+    const neither = await cli(fake, "slice", "assign", "slice-001", "--author", "devalbo");
+    for (const refused of [both, neither]) {
+      expect(refused.code).toBe(2);
+      expect(refused.printed.at(-1)).toBe(USAGE);
+    }
+  });
+});
+
 describe("dalbo's command line: refusals", () => {
   it("refuses words it can't read, saying why, then the usage", async () => {
     const fake = workspace();
@@ -237,6 +255,24 @@ describe("dalbo's command line: slice start --title", () => {
     expect(started.code).toBe(0);
     expect(started.printed.at(-1)).toBe(
       "dalbo: slice-001 starts on slice-001-drafted-for-me, from main, with docs/dalbo/plans/slice-001-drafted-for-me.md",
+    );
+  });
+});
+
+describe("dalbo's command line: slice start under an ended parent", () => {
+  it("starts the part, then warns, naming the parent and its state (Design 10)", async () => {
+    const fake = workspace({
+      files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
+      code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
+    });
+    await cli(fake, ...ADD);
+    await cli(fake, ...ADD.slice(0, 4), "--parent", "slice-001", "--author", "devalbo");
+    await cli(fake, "slice", "set", "slice-001", "--state", "dropped", "--author", "devalbo");
+    const words = ["slice-001a", "--title", "A part", "--onto", "main", "--author", "devalbo"];
+    const started = await cli(fake, "slice", "start", ...words);
+    expect(started.code).toBe(0);
+    expect(started.printed.at(-1)).toBe(
+      "dalbo: slice-001, which slice-001a is part of, is dropped\nstarted all the same: set slice-001's state again if its work isn't over",
     );
   });
 });

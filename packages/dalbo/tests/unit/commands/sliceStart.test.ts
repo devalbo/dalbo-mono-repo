@@ -175,7 +175,9 @@ describe("slice start: the slice and its plan", () => {
       message:
         "the plan isn't the template: its title line names slice-007 and its branch line slice-NNN\nname the same slice in both, or leave both slice-NNN",
     });
-    const other = starting({ plan: PLAN.replaceAll("slice-NNN", "slice-007") });
+    const other = starting({
+      plan: PLAN.replaceAll("slice-NNN", "slice-007").replace("<short>`", "plan-the-start`"),
+    });
     await defineSlice(other.ctx, IN_REPO, WRITE, asked());
     expect(await refused(other)).toEqual({
       code: "PLAN_INVALID",

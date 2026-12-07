@@ -1,10 +1,11 @@
+import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";
 import { branchNameSchema, commitSchema } from "../../../src/facts/sliceSchema.ts";
 import { factId } from "../../../src/facts/store.ts";
 import { asked, DEVALBO, id, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
-import { sliceStartedFact } from "../../helpers/sliceFacts.ts";
+import { sliceStartedFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
 import { MAIN_HEAD, refused, start, starting } from "../../helpers/sliceStarting.ts";
 
 /** `slice start` on the fake, for a subslice: the branch it starts on (`sliceStarting.ts`). */
@@ -78,5 +79,41 @@ describe("slice start: a subslice whose parent was started by hand", () => {
       code: "ONTO_INVALID",
       message: "slice-001 starts on main, not develop\nleave out --onto",
     });
+  });
+});
+
+/** A start of slice-001a, its parent in `state`: what it warns, said plainly; or null. */
+const warned = async (state: string) => {
+  const fake = starting({
+    branches: { main: MAIN_HEAD, "slice-001-plan-the-start": commitSchema.parse("b".repeat(40)) },
+  });
+  await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+  await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
+  const facts = [
+    sliceStartedFact({ branch: "slice-001-plan-the-start" }),
+    sliceUpdateFact({ state }),
+  ];
+  for (const fact of facts) {
+    fake.rows.sqlite.set(factId(fact), { fact, author: DEVALBO });
+  }
+  const result = await startSlice(fake.ctx, IN_REPO, WRITE, start({ slice: id("slice-001a") }));
+  if (!result.success) {
+    throw new Error("the start was refused");
+  }
+  return result.data.warning === null
+    ? null
+    : formatMessage(result.data.warning, { quotes: false });
+};
+
+describe("slice start: a subslice whose parent has ended (Design 10)", () => {
+  it("goes ahead and warns, naming the parent and its state", async () => {
+    expect(await warned("dropped")).toBe(
+      "slice-001, which slice-001a is part of, is dropped\nstarted all the same: set slice-001's state again if its work isn't over",
+    );
+    expect(await warned("landed-on-main")).toContain("is landed-on-main");
+  });
+
+  it("says nothing more under a parent still open", async () => {
+    expect(await warned("building")).toBeNull();
   });
 });

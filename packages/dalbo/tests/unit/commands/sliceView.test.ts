@@ -133,43 +133,64 @@ describe("slices: a slice started", () => {
   });
 });
 
-describe("slices: what a started slice's branch holds", () => {
-  const START = sliceStartedFact();
-  const PLAN_BLOB = START.planBlob;
-  const COMMIT = commitSchema.parse("1".repeat(40));
-  const PARENT = commitSchema.parse("2".repeat(40));
-  const added = (path: string, blob: string = PLAN_BLOB) => ({
-    path: planPathSchema.parse(path),
-    blob: blobSchema.parse(blob),
+const START = sliceStartedFact();
+const PLAN_BLOB = START.planBlob;
+const COMMIT = commitSchema.parse("1".repeat(40));
+const PARENT = commitSchema.parse("2".repeat(40));
+const added = (path: string, blob: string = PLAN_BLOB) => ({
+  path: planPathSchema.parse(path),
+  blob: blobSchema.parse(blob),
+});
+
+/**
+ * What `slices` sees on the branch, `Code` finding `found` there, the slice in `state`, and
+ * the branch it started on holding `holding`.
+ */
+const seen = async (
+  found: BranchStart | null,
+  state: SliceState | null = "building",
+  holding: readonly string[] = [],
+) => {
+  const fake = workspace({
+    code: {
+      holding: { [START.onto]: holding },
+      ...(found === null ? {} : { starts: { [START.branch]: found } }),
+    },
   });
+  const facts = [sliceFact(), START, ...(state === null ? [] : [sliceUpdateFact({ state })])];
+  for (const fact of facts) {
+    fake.rows.sqlite.set(factId(fact), { fact, author: DEVALBO });
+  }
+  const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+  return shown.success ? shown.data[0]?.branch : undefined;
+};
 
-  /** What `slices` sees on the branch, `Code` finding `found` there, the slice in `state`. */
-  const seen = async (found: BranchStart | null, state: SliceState | null = "building") => {
-    const fake = workspace({
-      code: found === null ? {} : { starts: { [START.branch]: found } },
-    });
-    const facts = [sliceFact(), START, ...(state === null ? [] : [sliceUpdateFact({ state })])];
-    for (const fact of facts) {
-      fake.rows.sqlite.set(factId(fact), { fact, author: DEVALBO });
-    }
-    const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
-    return shown.success ? shown.data[0]?.branch : undefined;
-  };
-
-  it("is made when its first commit adds the plan with its hash, and nothing more is said", async () => {
+describe("slices: a started slice's branch made, changed or merged", () => {
+  it("is made when its first commit adds a file at the plan's path, changed or not (Design 8)", async () => {
     const began = { kind: "began", commit: COMMIT, parent: PARENT } as const;
     expect(
       await seen({ ...began, added: [added("a.md", "3".repeat(40)), added(START.plan)] }),
-    ).toEqual({
-      kind: "made",
-    });
+    ).toEqual({ kind: "made", changed: false });
     expect(await seen({ ...began, added: [added(START.plan, "3".repeat(40))] })).toEqual({
+      kind: "made",
+      changed: true,
+    });
+    expect(await seen({ ...began, added: [added("a.md")] })).toEqual({
       kind: "other-plan",
       commit: COMMIT,
-      added: [added(START.plan, "3".repeat(40))],
+      added: [added("a.md")],
     });
   });
 
+  it("is merged when it has no commit of its own and the branch it started on holds the plan (Design 12)", async () => {
+    expect(await seen({ kind: "empty" }, "building", [START.plan])).toEqual({ kind: "merged" });
+    expect(await seen({ kind: "empty" }, "building", ["other.md"])).toEqual({
+      kind: "no-commit",
+    });
+  });
+});
+
+describe("slices: a started slice's branch not as it should be", () => {
   it("says when it isn't made, has no commit, or the branch it starts on is gone", async () => {
     expect(await seen(null)).toEqual({ kind: "not-made" });
     expect(await seen({ kind: "empty" })).toEqual({ kind: "no-commit" });

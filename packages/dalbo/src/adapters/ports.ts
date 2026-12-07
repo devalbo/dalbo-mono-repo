@@ -124,6 +124,8 @@ export interface Code {
     branch: BranchName,
     onto: BranchName,
   ) => Promise<BranchStart>;
+  /** Whether `branch` holds a file at `path`: a merged part's plan, on the branch it's merged into. */
+  readonly holds: (cwd: FilePath, branch: BranchName, path: PlanPath) => Promise<boolean>;
   /** The hash `text` would have, committed; nothing is written. */
   readonly hashOf: (cwd: FilePath, text: FileText) => Promise<Blob>;
   /**

@@ -54,7 +54,8 @@ describe("the git commands again", () => {
     await printStartsAgain(fake.ctx, IN_REPO, [
       view({ kind: "not-made" }),
       view({ kind: "no-commit" }),
-      view({ kind: "made" }),
+      view({ kind: "made", changed: false }),
+      view({ kind: "merged" }),
       view({ kind: "onto-missing" }),
       view(null),
       view({ kind: "not-made" }, false),

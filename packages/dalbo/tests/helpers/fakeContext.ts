@@ -54,6 +54,8 @@ export interface FakeCode {
   readonly starts?: Readonly<Record<string, BranchStart>>;
   /** Whether the working tree has changes; none unless said. */
   readonly uncommitted?: boolean;
+  /** The files each branch holds, by its name, as `holds` finds them; none unless said. */
+  readonly holding?: Readonly<Record<string, readonly string[]>>;
 }
 
 /** The hash git gives text as a blob (SHA-1): `blob <length>\0<text>`, hashed. */
@@ -120,6 +122,7 @@ const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code => {
       }
       return Promise.resolve(branches.has(onto) ? { kind: "empty" } : { kind: "onto-missing" });
     },
+    holds: (_cwd, branch, file) => Promise.resolve((state.holding?.[branch] ?? []).includes(file)),
     hashOf: (_cwd, text) => Promise.resolve(gitBlobOf(text)),
     startSlice: (_cwd, asked) => {
       startsAsked.push(asked);

@@ -27,17 +27,20 @@ export interface SliceStart {
 }
 
 /**
- * What a started slice's branch holds, as `Code` finds it (Design §3): its first commit adding the
- * plan with its hash (`made`, and nothing more is said); not there (`not-made`); there with no
- * commit of its own (`no-commit`); its first commit anything else (`other-plan`); or the branch it
- * started on gone, so there's nothing to tell its first commit by (`onto-missing`). Not running
+ * What a started slice's branch holds, as `Code` finds it (Design §3): its first commit adding a
+ * file at the plan's path (`made`; `changed` when that file's hash isn't the start's, which is
+ * normal: slice-002a1's plan, Design 8); not there (`not-made`); there with no commit of its own
+ * (`no-commit`), or none because it's merged into the branch it started on, which holds the plan
+ * (`merged`, Design 12); its first commit not adding the plan's path (`other-plan`); or the branch
+ * it started on gone, so there's nothing to tell its first commit by (`onto-missing`). Not running
  * the git commands is the maintainer's bug, and dalbo says so (devalbo, 2026-12-06: "if i didn't
  * run the git command to get to the next place, that's a bug that happens to be my fault").
  */
 export type BranchSeen =
-  | { readonly kind: "made" }
+  | { readonly kind: "made"; readonly changed: boolean }
   | { readonly kind: "not-made" }
   | { readonly kind: "no-commit" }
+  | { readonly kind: "merged" }
   | { readonly kind: "onto-missing" }
   | { readonly kind: "other-plan"; readonly commit: Commit; readonly added: readonly AddedFile[] };
 
@@ -124,12 +127,22 @@ const groupsOf = (facts: SliceFacts): ReadonlyMap<SliceId, SliceGroup> => {
 };
 
 /**
- * How a slice started: its first start, as a slice starts once and `slice start` refuses another;
- * should two be written anyway (two stores, two machines), the first decision is the one that holds.
+ * A slice's first start, from its starts: one rule for `slice start`'s check and `slices`' view
+ * (slice-002a1's plan, Design 9; devalbo: "consolidate it!"). A slice starts once and `slice start`
+ * refuses another; should two be written anyway (two stores, two machines), the first holds.
  */
-const startOf = (starts: readonly StoredOf<DalboFacts, "sliceStarted">[]): SliceStart | null => {
-  const first = starts.toSorted(newestFirst).at(-1);
-  return first === undefined
+export const firstStartOf = (
+  starts: readonly StoredOf<DalboFacts, "sliceStarted">[],
+  slice: SliceId,
+): StoredOf<DalboFacts, "sliceStarted"> | null =>
+  starts
+    .filter((each) => each.slice === slice)
+    .toSorted(newestFirst)
+    .at(-1) ?? null;
+
+/** How a slice started, from its first start. */
+const startOf = (first: StoredOf<DalboFacts, "sliceStarted"> | null): SliceStart | null =>
+  first === null
     ? null
     : {
         branch: first.branch,
@@ -138,7 +151,6 @@ const startOf = (starts: readonly StoredOf<DalboFacts, "sliceStarted">[]): Slice
         planBlob: first.planBlob,
         at: first.at,
       };
-};
 
 /**
  * One slice, from its group: its newest definition, each field's newest update, and its start,
@@ -147,7 +159,7 @@ const startOf = (starts: readonly StoredOf<DalboFacts, "sliceStarted">[]): Slice
 const viewOf = (id: SliceId, group: SliceGroup): SliceView => {
   const [definition] = group.definitions.toSorted(newestFirst);
   const updates = group.updates.toSorted(newestFirst);
-  const started = startOf(group.starts);
+  const started = startOf(firstStartOf(group.starts, id));
   return {
     slice: id,
     name: definition?.name ?? null,
@@ -175,7 +187,7 @@ export interface SliceFilter {
 }
 
 /** The states a slice ends in: its branch may be gone, and isn't looked at. */
-const ENDED: readonly SliceState[] = ["landed-on-parent", "landed-on-main", "dropped"];
+export const ENDED: readonly SliceState[] = ["landed-on-parent", "landed-on-main", "dropped"];
 
 /** What a started slice's branch holds, from what `Code` finds on it. */
 const branchSeenOf = async (
@@ -188,14 +200,17 @@ const branchSeenOf = async (
     return { kind: "not-made" };
   }
   if (found.kind === "empty") {
-    return { kind: "no-commit" };
+    return (await ctx.code.holds(root, start.onto, start.plan))
+      ? { kind: "merged" }
+      : { kind: "no-commit" };
   }
   if (found.kind === "onto-missing") {
     return found;
   }
-  return found.added.some((file) => file.path === start.plan && file.blob === start.planBlob)
-    ? { kind: "made" }
-    : { kind: "other-plan", commit: found.commit, added: found.added };
+  const plan = found.added.find((file) => file.path === start.plan);
+  return plan === undefined
+    ? { kind: "other-plan", commit: found.commit, added: found.added }
+    : { kind: "made", changed: plan.blob !== start.planBlob };
 };
 
 /** A view with what its branch holds, when it's started and still open. */

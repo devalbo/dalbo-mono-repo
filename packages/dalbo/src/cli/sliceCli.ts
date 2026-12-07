@@ -41,7 +41,7 @@ import { renderSigned, renderSlices } from "./renderSlices.ts";
 /** The usage of the slice commands and the relay (Design §4). */
 export const USAGE: Usage = usageSchema.parse(`usage:
   dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
-  dalbo slice assign <slice> <agent> [--note "<text>"] <writes>
+  dalbo slice assign <slice> <agent> | --owner <agent> [--note "<text>"] <writes>
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
   dalbo slice start <slice> --plan-from <file> | --title "<title>" [--short <name>] [--onto <branch>] <writes>
   dalbo slices [--state <state>] [--owner <agent>] <reads>
@@ -62,6 +62,9 @@ const relay = valued("--relay", relayAddressSchema, "URL", DALBO_RELAY);
 const state = valued("--state", sliceStateSchema, "STATE", "planned");
 const owner = valued("--owner", agentSchema, "AGENT", AGENT);
 const note = valued("--note", noteSchema, "TEXT", noteSchema.parse("-"));
+
+/** `slice assign`'s words besides its agent. */
+const assignWords = { asked: constant("assign"), slice: sliceArg, note, author, relay } as const;
 
 /** A write's options, as the commands take them: none given is null. */
 const writeOf = (words: {
@@ -86,14 +89,12 @@ const sliceWords = or(
   ),
   command(
     "assign",
-    object({
-      asked: constant("assign"),
-      slice: sliceArg,
-      agent: argument(value(agentSchema, "AGENT", AGENT)),
-      note,
-      author,
-      relay,
-    }),
+    // The agent after the slice, or as `--owner` as `slice set` takes it: one of the two
+    // (slice-002a1's plan, Design 14). Two whole forms, so the slice is read first in each.
+    or(
+      object({ ...assignWords, agent: argument(value(agentSchema, "AGENT", AGENT)) }),
+      object({ ...assignWords, agent: option("--owner", value(agentSchema, "AGENT", AGENT)) }),
+    ),
   ),
   command(
     "set",
@@ -134,6 +135,9 @@ const printStarted = (ctx: Context, slice: SliceId, started: Started): void => {
       `dalbo: ${idOf(ctx, slice)} starts on ${started.branch}, from ${started.onto}, with ${started.plan}`,
     ),
   );
+  if (started.warning !== null) {
+    ctx.print(shownWords(`dalbo: ${ctx.say(started.warning, { within: "trouble" })}`));
+  }
 };
 
 const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {

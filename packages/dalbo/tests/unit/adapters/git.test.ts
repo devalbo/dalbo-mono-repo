@@ -99,6 +99,13 @@ describe("Code in git: the repo", () => {
     expect(await scripted({ [status]: out("") }).code.hasUncommitted(HERE)).toBe(false);
   });
 
+  it("says whether a branch holds a file, by the whole tree, not the folder it runs in", async () => {
+    const plan = planPathSchema.parse("docs/dalbo/plans/slice-003-some-short-name.md");
+    const asked = `ls-tree --full-tree --name-only refs/heads/main -- ${plan}`;
+    expect(await scripted({ [asked]: out(`${plan}\n`) }).code.holds(HERE, MAIN, plan)).toBe(true);
+    expect(await scripted({ [asked]: out("") }).code.holds(HERE, MAIN, plan)).toBe(false);
+  });
+
   it("hashes text as git would commit it, given on stdin, writing nothing", async () => {
     const { code, seen } = scripted({ "hash-object --stdin": out(`${BLOB}\n`) });
     expect(await code.hashOf(HERE, fileTextSchema.parse("# a plan\n"))).toBe(BLOB);
