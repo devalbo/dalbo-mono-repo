@@ -60,6 +60,37 @@ and the closeout.
 In a store of its own (`DALBO_STORE_DIR`) and, when git is touched, a scratch clone, so the real
 repo and store get no validation's facts or branches.
 
+A block per step, so each has its own copy button (devalbo, 2026-12-06: "can you break the
+different steps … into multiple code sections so i can copy/paste button each of them?"): the
+step's words as text, what to run and what should come back, then its commands in a block of their
+own. A step done by hand (running commands dalbo printed) has words and no block. The first step
+begins `nvm use 26`; timings are taken with `DALBO_TIMINGS=1`, not `time`. The last step cleans up
+with `rm -rf`, as git's objects are read-only and `rm -r` asks about each one, and unsets
+`SCRATCH` so it can't be removed again by mistake:
+
+````text
+**1.** A scratch clone of the branch and a store of its own. Comes back: nothing but pnpm's install.
+
+```sh
+nvm use 26
+SCRATCH=$(mktemp -d)
+…
+export DALBO_STORE_DIR="$SCRATCH/store"
+```
+
+**2.** … Comes back: "…".
+
+```sh
+DALBO_TIMINGS=1 pnpm dalbo …
+```
+
+**N.** Clean up.
+
+```sh
+cd; rm -rf "$SCRATCH"; unset DALBO_STORE_DIR SCRATCH
+```
+````
+
 ## Timings
 
 The store engines (a write to both, a list) and anything new the slice does, from dalbo's own

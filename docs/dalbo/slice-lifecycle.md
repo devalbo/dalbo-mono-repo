@@ -118,8 +118,8 @@ flowchart TD
   amend --> more{"More steps?"}
   differ --> more
   more -- "yes" --> step
-  more -- "no" --> review["The docs review"]
-  review --> validate["Validation, as the plan says"]
+  more -- "no" --> review["The docs review: each step's docs checked"]
+  review --> validate["Validation, as the plan says:<br/>its commands a block per step,<br/>timings from DALBO_TIMINGS"]
   validate --> closeout["The closeout, the branch's last commit"]
   closeout --> toMain{"Into main?"}
   toMain -- "no, into its parent's branch" --> asked{"Review asked for?"}
@@ -238,7 +238,7 @@ sequenceDiagram
     C->>G: the verification record, in the plan
   end
   C->>G: the docs review, the closeout
-  M->>M: validation, as the plan says
+  M->>M: validation, as the plan says: a block per step, DALBO_TIMINGS for the timings
   C->>M: the branch's head, handed off for review
   M->>G: merge into main
   M->>D: slice set slice-NNN --state landed-on-main
