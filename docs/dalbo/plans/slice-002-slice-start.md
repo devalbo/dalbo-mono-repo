@@ -330,10 +330,10 @@ branch. Gathered so far, added to as the run goes:
   the maintainer's.
 - **The run on the wrong Node** (raised by cl-albo1: devalbo's shell was on Node 24.12.0, pnpm
   warned and went on, as in slice-001's validation). The commands begin with `nvm use 26`, or
-  dalbo refuses to run on a Node older than `.nvmrc`'s. For devalbo to settle.
+  dalbo refuses to run on a Node older than `.nvmrc`'s. Settled: "i'm ok with dalbo refusing an older node... and OK for --title to draft the plan".
 - **A plan drafted by hand** (raised by cl-albo1: the validation drafts one with `sed` over the
   template; devalbo asked what the `sed` does). `slice start` drafting from the template itself
-  (`--title`) would take the step over. For devalbo to settle.
+  (`--title`) would take the step over. Settled: "i'm ok with dalbo refusing an older node... and OK for --title to draft the plan".
 
 ## Validation
 
