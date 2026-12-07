@@ -49,7 +49,7 @@ describe("dalbo's command line", () => {
     });
     expect(await cli(fake, "slice", "set", "slice-001", "--state", "building")).toEqual({
       code: 2,
-      printed: ["dalbo: AUTHOR_REQUIRED: name yourself with --author: every write says who"],
+      printed: ["dalbo: AUTHOR_REQUIRED: every write says who\n  name yourself with --author"],
     });
     expect(
       (await cli(fake, "slice", "set", "slice-999", "--state", "building", "--author", "devalbo"))
@@ -143,7 +143,9 @@ describe("dalbo's command line: refusals", () => {
     expect((await cli(fake, "relay", "--port", "0")).code).toBe(2);
     expect(await cli(fakeContext(), "relay")).toEqual({
       code: 2,
-      printed: ["dalbo: ROOT_NOT_FOUND: no pnpm-workspace.yaml at or above /repo/packages/p"],
+      printed: [
+        "dalbo: ROOT_NOT_FOUND: no pnpm-workspace.yaml at or above /repo/packages/p\n  run dalbo in the repo",
+      ],
     });
   });
 });

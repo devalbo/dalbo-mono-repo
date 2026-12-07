@@ -86,8 +86,8 @@ export const colorWanted = (terminal: boolean, noColor: string | null): boolean 
   terminal && noColor === null;
 
 /** The width to wrap messages to: a terminal's columns; none off a terminal. */
-export const widthWanted = (terminal: boolean, columns: number | undefined): number | null =>
-  terminal && columns !== undefined ? columns : null;
+export const widthWanted = (terminal: boolean, columns: number): number | null =>
+  terminal ? columns : null;
 
 /** Words styled for a terminal when `colored`; as they are when not. */
 export const paintFor =

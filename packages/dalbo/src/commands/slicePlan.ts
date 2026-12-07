@@ -1,5 +1,5 @@
+import { lineBreak, message, optionName, value } from "@optique/core/message";
 import { join, resolve } from "node:path";
-import { shownWords } from "dalbo-brands";
 import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
 import { type PlanSource, planSourceSchema } from "../facts/sliceSchema.ts";
 import {
@@ -42,7 +42,10 @@ const draftOf = async (
   const { planFrom, title } = asked;
   if (title !== null && planFrom === null) {
     return /[\r\n]/u.test(title)
-      ? failed("PLAN_INVALID", shownWords("a plan's title is one line"))
+      ? failed(
+          "PLAN_INVALID",
+          message`a plan's title is one line${lineBreak()}give ${optionName("--title")} a title with no line breaks`,
+        )
       : succeeded({
           text: planTextSchema.parse(
             template.text.replace(UNTITLED, () => `# slice-NNN: ${title}`),
@@ -53,12 +56,15 @@ const draftOf = async (
   if (planFrom === null || title !== null) {
     return failed(
       "PLAN_INVALID",
-      shownWords("give --plan-from <file> or --title <title>: one of the two"),
+      message`slice start takes ${optionName("--plan-from")} or ${optionName("--title")}${lineBreak()}give one of the two: a plan's file, or a title for dalbo to draft one`,
     );
   }
   const file = filePathSchema.parse(resolve(from, planFrom));
   if (!(await ctx.files.exists(file))) {
-    return failed("PLAN_INVALID", shownWords(`no plan at ${file}`));
+    return failed(
+      "PLAN_INVALID",
+      message`no plan at ${value(file)}${lineBreak()}give ${optionName("--plan-from")} a plan's file, or ${optionName("--title")} for dalbo to draft one`,
+    );
   }
   return succeeded({
     text: planTextSchema.parse(await ctx.files.readText(file)),
@@ -85,16 +91,22 @@ export const planFor = async (
   }
   const { slice, short, title } = read.data;
   if (slice !== null && slice !== asked.slice) {
-    return failed("PLAN_INVALID", shownWords(`the plan names ${slice}, not ${asked.slice}`));
+    return failed(
+      "PLAN_INVALID",
+      message`the plan names ${value(slice)}, not ${value(asked.slice)}${lineBreak()}start ${value(slice)} with it, or leave its id ${value("slice-NNN")}`,
+    );
   }
   if (short !== null && asked.short !== null && short !== asked.short) {
     return failed(
       "PLAN_INVALID",
-      shownWords(`the plan's short name is ${short}, not --short ${asked.short}`),
+      message`the plan's short name is ${value(short)}, not ${optionName("--short")} ${value(asked.short)}${lineBreak()}leave out ${optionName("--short")}, or leave the plan's short name ${value("<short>")}`,
     );
   }
   const chosen = asked.short ?? short ?? shortFromTitle(title);
   return chosen === null
-    ? failed("PLAN_INVALID", shownWords("the plan's title gives no short name: give --short"))
+    ? failed(
+        "PLAN_INVALID",
+        message`the plan's title gives no short name${lineBreak()}give ${optionName("--short")}`,
+      )
     : succeeded({ ...draft.data, short: chosen });
 };

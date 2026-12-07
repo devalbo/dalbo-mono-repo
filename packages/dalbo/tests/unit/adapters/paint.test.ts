@@ -16,7 +16,6 @@ describe("paint", () => {
 
   it("wraps messages to a terminal's width, and to none elsewhere", () => {
     expect(widthWanted(true, 100)).toBe(100);
-    expect(widthWanted(true, undefined)).toBeNull();
     expect(widthWanted(false, 100)).toBeNull();
   });
 

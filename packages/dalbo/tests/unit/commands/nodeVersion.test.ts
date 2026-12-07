@@ -36,7 +36,7 @@ describe("node version", () => {
       error: {
         code: "NODE_TOO_OLD",
         message:
-          "this is Node 24.12.0, and the repo's .nvmrc asks for 26: run nvm use, then dalbo again",
+          "this is Node 24.12.0, and the repo's .nvmrc asks for 26\nrun nvm use, then dalbo again",
       },
     });
   });
@@ -46,7 +46,7 @@ describe("node version", () => {
     expect(await cli(old, "slices")).toEqual({
       code: 2,
       printed: [
-        "dalbo: NODE_TOO_OLD: this is Node 24.12.0, and the repo's .nvmrc asks for 26: run nvm use, then dalbo again",
+        "dalbo: NODE_TOO_OLD: this is Node 24.12.0, and the repo's .nvmrc asks for 26\n  run nvm use, then dalbo again",
       ],
     });
     expect(old.opened).toEqual([]);

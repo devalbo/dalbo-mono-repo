@@ -1,5 +1,6 @@
+import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { join } from "node:path";
-import { defaultBranded, type Inferred, shownWords } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
 import { findRoot } from "./repoRoot.ts";
@@ -37,8 +38,6 @@ export const nodeFits = async (ctx: Context, from: FilePath): Promise<CommandRes
     ? succeeded(null)
     : failed(
         "NODE_TOO_OLD",
-        shownWords(
-          `this is Node ${ctx.env.node}, and the repo's .nvmrc asks for ${String(asked)}: run nvm use, then dalbo again`,
-        ),
+        message`this is Node ${value(ctx.env.node)}, and the repo's .nvmrc asks for ${value(String(asked))}${lineBreak()}run ${commandLine("nvm use")}, then dalbo again`,
       );
 };

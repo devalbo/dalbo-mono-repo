@@ -1,4 +1,5 @@
-import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { lineBreak, type Message, message, optionName, value } from "@optique/core/message";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type BranchName, type SliceId, sliceIdSchema } from "../facts/sliceSchema.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
@@ -113,8 +114,15 @@ export const templateHeadings = (template: PlanText): readonly PlanHeading[] => 
   return headings;
 };
 
-const invalid = <T>(why: ShownWords): CommandResult<T> =>
-  failed("PLAN_INVALID", shownWords(`the plan isn't the template: ${why}`));
+/** Where the template is, for a refusal to point at. */
+const TEMPLATE_AT = "docs/dalbo/plans/TEMPLATE.md";
+
+/** What to do about most refusals: write the plan from the template, or have dalbo draft it. */
+const FROM_TEMPLATE = message`write it from ${value(TEMPLATE_AT)}, or give ${optionName("--title")} for dalbo to draft it`;
+
+/** A plan refused as not the template's: why, then what to do (Design 13). */
+const invalid = <T>(why: Message, todo: Message = FROM_TEMPLATE): CommandResult<T> =>
+  failed("PLAN_INVALID", message`the plan isn't the template: ${why}${lineBreak()}${todo}`);
 
 /** The slice a line names: null while it says `slice-NNN`, or a failure when it's no slice id. */
 const sliceNamed = (
@@ -128,9 +136,8 @@ const sliceNamed = (
   return id.success
     ? succeeded(id.data)
     : invalid(
-        shownWords(
-          `its ${line} names ${matched}, which is neither ${SLICE_UNFILLED} nor a slice id`,
-        ),
+        message`its ${line} names ${value(matched)}, which is neither ${value(SLICE_UNFILLED)} nor a slice id`,
+        message`leave it ${value(SLICE_UNFILLED)}, for slice start to fill in, or give the slice's id`,
       );
 };
 
@@ -155,20 +162,20 @@ const headingMatches = (template: PlanHeading, found: PlanHeading): boolean => {
 const headingsDiffer = (
   expected: readonly PlanHeading[],
   found: readonly PlanHeading[],
-): ShownWords | null => {
+): Message | null => {
   for (const [index, heading] of expected.entries()) {
     const instead = found[index];
     if (instead === undefined) {
-      return shownWords(`"## ${heading}" is missing`);
+      return message`"${value(`## ${heading}`)}" is missing`;
     }
     if (!headingMatches(heading, instead)) {
-      return shownWords(`"## ${heading}" is expected where it has "## ${instead}"`);
+      return message`"${value(`## ${heading}`)}" is expected where it has "${value(`## ${instead}`)}"`;
     }
   }
   const extra = found[expected.length];
   return extra === undefined
     ? null
-    : shownWords(`"## ${extra}" comes after the template's last heading`);
+    : message`"${value(`## ${extra}`)}" comes after the template's last heading`;
 };
 
 /** The title line: the slice it names and its title, filled in. */
@@ -177,7 +184,7 @@ const readTitle = (
 ): CommandResult<{ readonly slice: SliceId | null; readonly title: PlanTitle }> => {
   const matched = TITLE_LINE.exec(plan);
   if (matched === null) {
-    return invalid(shownWords(`its first line isn't "# ${SLICE_UNFILLED}: <title>"`));
+    return invalid(message`its first line isn't "${value(`# ${SLICE_UNFILLED}: <title>`)}"`);
   }
   const parts = titleMatchSchema.parse(matched.groups);
   const slice = sliceNamed(parts.slice, "title line");
@@ -187,7 +194,10 @@ const readTitle = (
   const title = planTitleSchema.safeParse(parts.title);
   return title.success
     ? succeeded({ slice: slice.data, title: title.data })
-    : invalid(shownWords("its title isn't filled in"));
+    : invalid(
+        message`its title isn't filled in`,
+        message`put the plan's title in place of ${value("<title>")}, or give ${optionName("--title")}`,
+      );
 };
 
 /** The branch line, the first after the title that isn't blank: the slice and short name it names. */
@@ -197,9 +207,7 @@ const readBranch = (
   const matched = BRANCH_LINE.exec(plan);
   if (matched === null) {
     return invalid(
-      shownWords(
-        `the line after its title doesn't begin "Branch \`${SLICE_UNFILLED}-${SHORT_UNFILLED}\`"`,
-      ),
+      message`the line after its title doesn't begin "${value(`Branch \`${SLICE_UNFILLED}-${SHORT_UNFILLED}\``)}"`,
     );
   }
   const parts = branchMatchSchema.parse(matched.groups);
@@ -214,9 +222,8 @@ const readBranch = (
   return short.success
     ? succeeded({ slice: slice.data, short: short.data })
     : invalid(
-        shownWords(
-          `its branch line's short name, ${parts.short}, isn't lowercase words joined by hyphens`,
-        ),
+        message`its branch line's short name, ${value(parts.short)}, isn't lowercase words joined by hyphens`,
+        message`write it so (${value("plan-the-start")}), or leave it ${value(SHORT_UNFILLED)} and give ${optionName("--short")}`,
       );
 };
 
@@ -228,7 +235,10 @@ const readBranch = (
 export const readPlan = (template: PlanText, plan: PlanText): CommandResult<PlanRead> => {
   const differ = headingsDiffer(templateHeadings(template), headingsOf(linesOf(plan)));
   if (differ !== null) {
-    return invalid(shownWords(`its headings aren't the template's: ${differ}`));
+    return invalid(
+      message`its headings aren't the template's: ${differ}`,
+      message`every ${value("##")} heading of ${value(TEMPLATE_AT)}, in order, each bare or ending in one note in brackets`,
+    );
   }
   const title = readTitle(plan);
   if (!title.success) {
@@ -240,9 +250,8 @@ export const readPlan = (template: PlanText, plan: PlanText): CommandResult<Plan
   }
   if (title.data.slice !== branch.data.slice) {
     return invalid(
-      shownWords(
-        `its title line names ${title.data.slice ?? SLICE_UNFILLED} and its branch line ${branch.data.slice ?? SLICE_UNFILLED}`,
-      ),
+      message`its title line names ${value(title.data.slice ?? SLICE_UNFILLED)} and its branch line ${value(branch.data.slice ?? SLICE_UNFILLED)}`,
+      message`name the same slice in both, or leave both ${value(SLICE_UNFILLED)}`,
     );
   }
   return succeeded({ title: title.data.title, slice: title.data.slice, short: branch.data.short });

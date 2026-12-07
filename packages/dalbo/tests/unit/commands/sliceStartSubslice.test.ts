@@ -22,7 +22,7 @@ describe("slice start: a subslice", () => {
       await refused(fake, { slice: id("slice-001a"), onto: branchNameSchema.parse("main") }),
     ).toEqual({
       code: "ONTO_INVALID",
-      message: "slice-001a starts on slice-001-plan-the-start, not main",
+      message: "slice-001a starts on slice-001-plan-the-start, not main\nleave out --onto",
     });
     const result = await startSlice(
       fake.ctx,
@@ -64,7 +64,7 @@ describe("slice start: a subslice whose parent was started by hand", () => {
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
     expect(await refused(fake, { slice: id("slice-001a") })).toEqual({
       code: "ONTO_INVALID",
-      message: "slice-001 has no start recorded: give --onto <its branch>",
+      message: "slice-001 has no start recorded\ngive --onto with the branch it's on",
     });
     const onto = branchNameSchema.parse("slice-001-by-hand");
     const result = await startSlice(
@@ -76,7 +76,7 @@ describe("slice start: a subslice whose parent was started by hand", () => {
     expect(result.success && result.data.onto).toBe("slice-001-by-hand");
     expect(await refused(fake, { onto: branchNameSchema.parse("develop") })).toEqual({
       code: "ONTO_INVALID",
-      message: "slice-001 starts on main, not develop",
+      message: "slice-001 starts on main, not develop\nleave out --onto",
     });
   });
 });

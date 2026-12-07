@@ -1,3 +1,4 @@
+import { type Message, message, value, values } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Paint, Say, Style } from "../adapters/ports.ts";
 import type { CommandError } from "../commands/result.ts";
@@ -6,9 +7,14 @@ import { depthOf } from "../commands/sliceIds.ts";
 import type { BranchSeen, SliceStart, SliceView } from "../commands/sliceView.ts";
 
 /** An error as dalbo prints it: `dalbo: <CODE>: <message>`. */
+/**
+ * A refusal: `dalbo: <CODE>: ` and its message, what to do on the lines after it, indented, so
+ * they read as the refusal's and not as more output (Design 13).
+ */
 export const renderError = (error: CommandError, say: Say): ShownWords => {
   const lead = `dalbo: ${error.code}: `;
-  return shownWords(`${lead}${say(error.message, { initialWidth: lead.length })}`);
+  const said = say(error.message, { initialWidth: lead.length });
+  return shownWords(`${lead}${said.replaceAll("\n", "\n  ")}`);
 };
 
 /** Which stores had a fact already, said after it: none, one, or both. */
@@ -30,39 +36,28 @@ export const renderSigned = (what: ShownWords, signed: Signed): ShownWords =>
 
 /**
  * What a started slice's branch holds, when it isn't as it should be (slice-002a1's plan, Design
- * 4): the branch named, what was expected and what was found, and what to do, in plain words.
+ * 4): the branch named, what was expected and what was found, and what to do, in plain words; as
+ * an Optique message (Design 13), its branches, plans and commits as values.
  */
-const branchWords = (
-  started: SliceStart | null,
-  seen: BranchSeen | null,
-): readonly ShownWords[] => {
+const branchNote = (started: SliceStart | null, seen: BranchSeen | null): Message | null => {
   if (started === null || seen === null || seen.kind === "made") {
-    return [];
+    return null;
   }
   const { branch, onto, plan } = started;
   if (seen.kind === "not-made") {
-    return [shownWords(`started, but branch ${branch} isn't made: run the git commands below`)];
+    return message`started, but branch ${value(branch)} isn't made: run the git commands below`;
   }
   if (seen.kind === "no-commit") {
-    return [
-      shownWords(
-        `started, but branch ${branch} has no commit of its own on ${onto}: commit its plan ${plan}, as the git commands below do`,
-      ),
-    ];
+    return message`started, but branch ${value(branch)} has no commit of its own on ${value(onto)}: commit its plan ${value(plan)}, as the git commands below do`;
   }
   if (seen.kind === "onto-missing") {
-    return [
-      shownWords(
-        `started on ${onto}, but there's no branch ${onto} now, so the first commit on ${branch} can't be told: bring ${onto} back`,
-      ),
-    ];
+    return message`started on ${value(onto)}, but there's no branch ${value(onto)} now, so the first commit on ${value(branch)} can't be told: bring ${value(onto)} back`;
   }
-  const adds = seen.added.length === 0 ? "nothing" : seen.added.map((file) => file.path).join(", ");
-  return [
-    shownWords(
-      `started, but the first commit on ${branch} (${seen.commit.slice(0, 7)}) adds ${adds}, not its plan ${plan}`,
-    ),
-  ];
+  const adds =
+    seen.added.length === 0
+      ? message`nothing`
+      : message`${values(seen.added.map((file) => file.path))}`;
+  return message`started, but the first commit on ${value(branch)} (${value(seen.commit.slice(0, 7))}) adds ${adds}, not its plan ${value(plan)}`;
 };
 
 /** Words of a line, styled as `style` says (Design 3). */
@@ -73,8 +68,9 @@ const painted = (paint: Paint, style: Style, text: string): ShownWords =>
  * One slice: id (indented by depth), state, owner, name, then its parent, plan, branch and note;
  * the id, the state, the name and note (people's words) and what's wrong with its branch styled.
  */
-const sliceLine = (view: SliceView, paint: Paint): ShownWords =>
-  shownWords(
+const sliceLine = (view: SliceView, paint: Paint, say: Say): ShownWords => {
+  const note = branchNote(view.started, view.branch);
+  return shownWords(
     [
       `${"  ".repeat(depthOf(view.slice))}${painted(paint, "id", view.slice)}`,
       view.state === null ? "-" : painted(paint, view.state, view.state),
@@ -82,15 +78,16 @@ const sliceLine = (view: SliceView, paint: Paint): ShownWords =>
       view.name === null ? "(not added)" : painted(paint, "free", view.name),
       ...(view.parent === null ? [] : [`part of ${view.parent}`]),
       ...(view.plan === null ? [] : [`plan ${view.plan}`]),
-      ...branchWords(view.started, view.branch).map((words) => paint("trouble", words)),
+      ...(note === null ? [] : [say(note, { within: "trouble" })]),
       ...(view.note === null ? [] : [`note: ${painted(paint, "free", view.note)}`]),
     ].join("  "),
   );
+};
 
 /** `dalbo slices`: a line a slice, or that there are none. */
-export const renderSlices = (views: readonly SliceView[], paint: Paint): ShownWords =>
+export const renderSlices = (views: readonly SliceView[], paint: Paint, say: Say): ShownWords =>
   shownWords(
     views.length === 0
       ? "dalbo: no slices"
-      : views.map((view) => sliceLine(view, paint)).join("\n"),
+      : views.map((view) => sliceLine(view, paint, say)).join("\n"),
   );

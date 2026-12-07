@@ -177,7 +177,7 @@ describe("bin/dalbo.ts: refusals", { timeout: SPAWNS_MS }, () => {
     ]);
     expect(await dalbo(workspace, ["slice", "set", "slice-001", "--state", "building"])).toEqual({
       code: 2,
-      stdout: "dalbo: AUTHOR_REQUIRED: name yourself with --author: every write says who\n",
+      stdout: "dalbo: AUTHOR_REQUIRED: every write says who\n  name yourself with --author\n",
       stderr: "",
     });
     const missing = ["slice", "set", "slice-999", "--state", "building", "--author", "devalbo"];

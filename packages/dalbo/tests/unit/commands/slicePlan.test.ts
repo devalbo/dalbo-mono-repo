@@ -39,13 +39,14 @@ describe("slice start --title", () => {
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     const oneOf = {
       code: "PLAN_INVALID",
-      message: "give --plan-from <file> or --title <title>: one of the two",
+      message:
+        "slice start takes --plan-from or --title\ngive one of the two: a plan's file, or a title for dalbo to draft one",
     };
     expect(await refused(fake, { title: title("both") })).toEqual(oneOf);
     expect(await refused(fake, { planFrom: null })).toEqual(oneOf);
     expect(await refused(fake, { planFrom: null, title: title("two\nlines") })).toEqual({
       code: "PLAN_INVALID",
-      message: "a plan's title is one line",
+      message: "a plan's title is one line\ngive --title a title with no line breaks",
     });
     expect(fake.startsAsked).toEqual([]);
   });

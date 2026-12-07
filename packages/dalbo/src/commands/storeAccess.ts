@@ -1,5 +1,5 @@
+import { lineBreak, message, optionName, value } from "@optique/core/message";
 import { join } from "node:path";
-import { shownWords } from "dalbo-brands";
 import type { Context, FilePath, StoreChoice } from "../adapters/ports.ts";
 import { DALBO_RELAY, type RelayAddress } from "../facts/relay.ts";
 import type { DalboFacts, FactOf, FactType, StoredOf } from "../facts/schema.ts";
@@ -48,7 +48,7 @@ export const readChoice = (args: ReadArgs): CommandResult<StoreChoice> => {
   return args.author === null
     ? failed(
         "AUTHOR_REQUIRED",
-        shownWords("--store evolu reads as an author: name this agent with --author"),
+        message`${optionName("--store")} ${value("evolu")} reads as an author${lineBreak()}name this agent with ${optionName("--author")}`,
       )
     : succeeded({ kind: "evolu", author: args.author, relay: args.relay ?? DALBO_RELAY });
 };
@@ -86,7 +86,10 @@ export const storeWhereOf = async (
 const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FilePath>> => {
   const root = await findRoot(ctx, from);
   return root === null
-    ? failed("ROOT_NOT_FOUND", shownWords(`no pnpm-workspace.yaml at or above ${from}`))
+    ? failed(
+        "ROOT_NOT_FOUND",
+        message`no pnpm-workspace.yaml at or above ${value(from)}${lineBreak()}run dalbo in the repo`,
+      )
     : succeeded(root);
 };
 
@@ -173,7 +176,7 @@ export const withWriteStores = async <T>(
   if (me === null) {
     return failed(
       "AUTHOR_REQUIRED",
-      shownWords("name yourself with --author: every write says who"),
+      message`every write says who${lineBreak()}name yourself with ${optionName("--author")}`,
     );
   }
   const repo = await repoOf(ctx, root.data);
@@ -226,7 +229,7 @@ export const writeBoth = async (
     ...(sqlite.ok ? [] : [`sqlite didn't take them (${String(sqlite.why)})`]),
     ...(evolu.ok ? [] : [`evolu didn't take them (${String(evolu.why)})`]),
   ];
-  return failed("STORE_WRITE_FAILED", shownWords(`${failures.join("; ")}: run it again`));
+  return failed("STORE_WRITE_FAILED", message`${failures.join("; ")}${lineBreak()}run it again`);
 };
 
 /**

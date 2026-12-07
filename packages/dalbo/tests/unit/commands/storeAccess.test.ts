@@ -160,7 +160,7 @@ describe("writeBoth and listEither", () => {
         success: false,
         error: {
           code: "STORE_WRITE_FAILED",
-          message: `${failing} didn't take them (Error: disk full): run it again`,
+          message: `${failing} didn't take them (Error: disk full)\nrun it again`,
         },
       });
       const other = failing === "sqlite" ? "evolu" : "sqlite";

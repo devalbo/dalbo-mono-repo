@@ -199,7 +199,7 @@ const runSlices = taking(slicesWords, USAGE, async (ctx, asked, cwd) => {
   if (!listed.success) {
     return refuse(ctx, listed.error);
   }
-  ctx.print(renderSlices(listed.data, ctx.paint));
+  ctx.print(renderSlices(listed.data, ctx.paint, ctx.say));
   await printStartsAgain(ctx, cwd, listed.data);
   return PASSED;
 });

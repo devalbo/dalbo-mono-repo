@@ -70,7 +70,7 @@ describe("slice start: the plan in the working copy", () => {
     expect(await refused(fake)).toEqual({
       code: "PLAN_EXISTS",
       message:
-        "docs/dalbo/plans/slice-001-plan-the-start.md is in the working copy already: slice start writes the plan there",
+        "docs/dalbo/plans/slice-001-plan-the-start.md is in the working copy already, where slice start writes the plan\nmove it aside, or give --short for another branch and plan",
     });
     expect(fake.files.get(there)).toBe("someone's own\n");
     expect(fake.startsAsked).toEqual([]);
@@ -131,13 +131,14 @@ describe("slice start: the short name", () => {
     await defineSlice(own.ctx, IN_REPO, WRITE, asked());
     expect(await refused(own, { short: shortNameSchema.parse("other") })).toEqual({
       code: "PLAN_INVALID",
-      message: "the plan's short name is its-own, not --short other",
+      message:
+        "the plan's short name is its-own, not --short other\nleave out --short, or leave the plan's short name <short>",
     });
     const wordless = starting({ plan: TEMPLATE.replace("<title>", "!!!") });
     await defineSlice(wordless.ctx, IN_REPO, WRITE, asked());
     expect(await refused(wordless)).toEqual({
       code: "PLAN_INVALID",
-      message: "the plan's title gives no short name: give --short",
+      message: "the plan's title gives no short name\ngive --short",
     });
   });
 });
@@ -151,13 +152,13 @@ describe("slice start: the slice and its plan", () => {
     expect(await refused(fake)).toEqual({
       code: "SLICE_STARTED",
       message:
-        "slice-001 started already, at 2026-12-05T23:00:02.000Z, with docs/dalbo/plans/slice-001-plan-the-start.md on slice-001-plan-the-start",
+        "slice-001 started already, at 2026-12-05T23:00:02.000Z, with docs/dalbo/plans/slice-001-plan-the-start.md on slice-001-plan-the-start\na slice starts once: dalbo slices says how its branch stands",
     });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: id("slice-002"), state: "building" }));
     expect(await refused(fake, { slice: id("slice-002") })).toEqual({
       code: "SLICE_MOVE_INVALID",
-      message: "slice-002 is building: slice start takes a slice with no state or planned",
+      message: "slice-002 is building\nslice start takes a slice with no state yet, or planned",
     });
   });
 
@@ -166,18 +167,20 @@ describe("slice start: the slice and its plan", () => {
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     expect(await refused(fake, { planFrom: path("/repo/plans/none.md") })).toEqual({
       code: "PLAN_INVALID",
-      message: "no plan at /repo/plans/none.md",
+      message:
+        "no plan at /repo/plans/none.md\ngive --plan-from a plan's file, or --title for dalbo to draft one",
     });
     expect(await refused(fake)).toMatchObject({
       code: "PLAN_INVALID",
       message:
-        "the plan isn't the template: its title line names slice-007 and its branch line slice-NNN",
+        "the plan isn't the template: its title line names slice-007 and its branch line slice-NNN\nname the same slice in both, or leave both slice-NNN",
     });
     const other = starting({ plan: PLAN.replaceAll("slice-NNN", "slice-007") });
     await defineSlice(other.ctx, IN_REPO, WRITE, asked());
     expect(await refused(other)).toEqual({
       code: "PLAN_INVALID",
-      message: "the plan names slice-007, not slice-001",
+      message:
+        "the plan names slice-007, not slice-001\nstart slice-007 with it, or leave its id slice-NNN",
     });
     expect(fake.startsAsked).toEqual([]);
   });
@@ -191,13 +194,13 @@ describe("slice start: branches", () => {
     await defineSlice(taken.ctx, IN_REPO, WRITE, asked());
     expect(await refused(taken)).toEqual({
       code: "BRANCH_EXISTS",
-      message: "branch slice-001-plan-the-start is there already",
+      message: "branch slice-001-plan-the-start is there already\ngive --short for another branch",
     });
     const noMain = starting({ branches: {} });
     await defineSlice(noMain.ctx, IN_REPO, WRITE, asked());
     expect(await refused(noMain)).toEqual({
       code: "BRANCH_NOT_FOUND",
-      message: "no branch main to start on",
+      message: "no branch main to start on\nmake or fetch it, then start again",
     });
   });
 });

@@ -56,7 +56,12 @@ From the repo's root: `pnpm dalbo <command>`.
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
   is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. Outside
   a repo, or with an `.nvmrc` that isn't a number, it runs.
-- **Exit codes:** 0 done, 2 unable. An error prints `dalbo: <CODE>: <message>`.
+- **Exit codes:** 0 done, 2 unable. An error prints `dalbo: <CODE>: <what's wrong>`, then what to
+  do on the lines after it, indented (slice-002a1, Design 13). Its words are an Optique message:
+  on a terminal, what was found in bold, options in cyan and commands to run in green, the same
+  styles as the rest (one table, `src/adapters/paint.ts`), wrapped to the terminal's width; plain
+  and unwrapped elsewhere. `slice start`'s and `slices`' refusals and notes are messages so far;
+  other commands' move over as they're touched.
 - **Its own timings, when asked** (slice-002a1): with `DALBO_TIMINGS` set, a command prints after
   its output, on stderr, how long each store's open, writes, lists and close took (SQLite and
   Evolu apart), each git command by its first word, and the whole, in milliseconds. The stores and

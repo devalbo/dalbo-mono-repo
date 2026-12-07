@@ -1,5 +1,5 @@
+import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
 import { join } from "node:path";
-import { shownWords } from "dalbo-brands";
 import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
 import type { DalboFacts, StoredOf } from "../facts/schema.ts";
 import {
@@ -79,15 +79,16 @@ const startOf = (
 /** The slice can be started: added, not started yet, with no state or `planned`. */
 const startable = (facts: SliceFacts, slice: SliceId): CommandResult<null> => {
   if (!addedIds(facts).has(slice)) {
-    return failed("SLICE_NOT_FOUND", shownWords(`no slice ${slice}: add it before starting it`));
+    return failed(
+      "SLICE_NOT_FOUND",
+      message`no slice ${value(slice)}${lineBreak()}add it before starting it: ${commandLine('dalbo slice add --name "<name>"')}`,
+    );
   }
   const started = startOf(facts, slice);
   if (started !== undefined) {
     return failed(
       "SLICE_STARTED",
-      shownWords(
-        `${slice} started already, at ${started.at}, with ${started.plan} on ${started.branch}`,
-      ),
+      message`${value(slice)} started already, at ${value(started.at)}, with ${value(started.plan)} on ${value(started.branch)}${lineBreak()}a slice starts once: ${commandLine("dalbo slices")} says how its branch stands`,
     );
   }
   const state = stateOf(facts, slice);
@@ -95,9 +96,7 @@ const startable = (facts: SliceFacts, slice: SliceId): CommandResult<null> => {
     ? succeeded(null)
     : failed(
         "SLICE_MOVE_INVALID",
-        shownWords(
-          `${slice} is ${String(state)}: slice start takes a slice with no state or planned`,
-        ),
+        message`${value(slice)} is ${value(String(state))}${lineBreak()}slice start takes a slice with no state yet, or planned`,
       );
 };
 
@@ -113,13 +112,16 @@ const ontoFor = (facts: SliceFacts, asked: StartAsked): CommandResult<BranchName
     return asked.onto === null
       ? failed(
           "ONTO_INVALID",
-          shownWords(`${String(parent)} has no start recorded: give --onto <its branch>`),
+          message`${value(String(parent))} has no start recorded${lineBreak()}give ${optionName("--onto")} with the branch it's on`,
         )
       : succeeded(asked.onto);
   }
   return asked.onto === null || asked.onto === recorded
     ? succeeded(recorded)
-    : failed("ONTO_INVALID", shownWords(`${asked.slice} starts on ${recorded}, not ${asked.onto}`));
+    : failed(
+        "ONTO_INVALID",
+        message`${value(asked.slice)} starts on ${value(recorded)}, not ${value(asked.onto)}${lineBreak()}leave out ${optionName("--onto")}`,
+      );
 };
 
 /** Every check of Design §3 step 1, and the plan filled in: or the first that fails. */
@@ -144,18 +146,24 @@ const prepare = async (
   }
   const branch = branchNameSchema.parse(`${asked.slice}-${plan.data.short}`);
   if ((await ctx.code.whereWorkStarts(root, branch)) !== null) {
-    return failed("BRANCH_EXISTS", shownWords(`branch ${branch} is there already`));
+    return failed(
+      "BRANCH_EXISTS",
+      message`branch ${value(branch)} is there already${lineBreak()}give ${optionName("--short")} for another branch`,
+    );
   }
   const planPath = planPathSchema.parse(`${PLANS}/${branch}.md`);
   if (await ctx.files.exists(filePathSchema.parse(join(root, planPath)))) {
     return failed(
       "PLAN_EXISTS",
-      shownWords(`${planPath} is in the working copy already: slice start writes the plan there`),
+      message`${value(planPath)} is in the working copy already, where slice start writes the plan${lineBreak()}move it aside, or give ${optionName("--short")} for another branch and plan`,
     );
   }
   const ontoCommit = await ctx.code.whereWorkStarts(root, onto.data);
   if (ontoCommit === null) {
-    return failed("BRANCH_NOT_FOUND", shownWords(`no branch ${onto.data} to start on`));
+    return failed(
+      "BRANCH_NOT_FOUND",
+      message`no branch ${value(onto.data)} to start on${lineBreak()}make or fetch it, then start again`,
+    );
   }
   return succeeded({
     branch,
