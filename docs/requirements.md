@@ -196,6 +196,18 @@ goes.
   clanker writes the plans, the maintainer runs the writes) until dalbo does it: a `slice split`,
   after `slice start` (slice-002a).
 
+- **A parent's split changed by a subslice event, not by prose.** devalbo, 2026-12-08, on
+  decisions put in before approval in slice-002: "that probably should have been a subslice
+  event". By hand, adding decisions shifted the parts' ids: the ids are given in add order, so
+  decisions became slice-002b, and the plan had to carry a note that its earlier "002b"
+  (approval) and "002c" (roles) meant slice-002c and slice-002d. Changing a parent's split (adding
+  a part, putting it before another, dropping or reordering one) becomes a fact recorded by dalbo.
+  The fact gives the parent, the part, its place in the build order and why, in the giver's
+  words. A parent's parts are then read from dalbo (`slices --parent`, in build order), and plans
+  name parts by id. The plan only says why a part was added or moved, never which id now means
+  what. Goes with "Subslices prepped from their parent's plan" above and with decisions
+  (slice-002b): a split change is a decision of its own kind.
+
 ## Bringing back what slice-001 left in the archive
 
 Each its own slice, roughly in this order: profiles and areas; agent state; `slice link`,
