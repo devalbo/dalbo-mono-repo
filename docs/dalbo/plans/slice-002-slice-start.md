@@ -107,6 +107,34 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      facts already there, with no migration of their own.
    - slice-002 lands on `main` as one, so the format changes land together.
 
+   **Amended, 2026-12-09: one slice record with bfg-mono-repo (its slice-402), in the combined
+   design.** clanker-c7 set what bfg needs of a slice record beside ours, with six questions
+   (`bfg-mono-repo/docs/plans/slice-402/notes.md`, `61b468d6b`). devalbo, interviewed here, chose
+   from the options offered (labels quoted):
+   - **Where:** "slice-002's design": dalbo's side is written in the combined design above, and
+     bfg's slice-402 links to it.
+   - **Roles:** "Scoped grants": a grant is repo-wide or for one slice, inherited by its parts;
+     each repo names its own roles, and dalbo enforces the ones its commands use.
+   - **States:** "Add bfg's modes", "Keep planned beside", and the order "Yes":
+     `backlog`/`planned` → `design` → `plans` → `approved` → `building` ⇄ `rework` →
+     `landed-on-parent`/`landed-on-main`, `dropped` from any state that isn't final; `rework` only
+     from and back to `building`.
+   - **A plan's parts:** "One file per part": a slice holds a list of plan files, each approved by
+     its own blob hash, so `sliceStarted`'s one plan becomes a list.
+   - **Workflow types:** "maybe we need to enumerate slice workflow types (we have 2 now) and mark
+     intention at outset"; the two, "small and three-part": small, one plan and one reviewer who
+     isn't its author or requester, whose approval starts the build; three-part, three plan files,
+     each approved by its named reviewer, then the go-ahead. "Built into dalbo; fixed": `slice
+     start` records the type, and it never changes after.
+   - **The go-ahead:** "A go-ahead role": the move to `building` is refused unless the mover holds
+     it and the type's rules hold (every part approved, none changed since), each repo naming its
+     holder; the check is "dalbo's, configurable".
+   - **Callers:** "Record kind too": one name schema, each repo its own names (the `Agent` rule
+     takes `clanker-1` and `person-ajb` already); a fact records whether an agent is a person or a
+     clanker (bfg's `tooling/callers.json` can become it).
+   - **How bfg reads it:** "dalbo command, JSON": a dalbo command printing JSON, never the store
+     directly; files kept in git come at closeout.
+
    **Amended, 2026-12-06: a fifth part, the cycles tested end to end** (devalbo, 2026-12-06: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea").
    - **What it builds:** an `e2e` tier of tests, beside unit and integration, as its own moon task.
      Each test bootstraps a fresh project (a new git repo in a temporary folder, a store of its own
@@ -588,6 +616,9 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   Amended: the format pieces of 002b, c and d designed together first, one migration in 002b;
   002a2 gains the template's Affects line and Retro; the backlog its docs check, candidate and
   status notes.
+- **2026-12-09:** clanker-c7's notes for bfg's slice-402 (one slice record, `61b468d6b`) relayed;
+  devalbo interviewed on its six questions and on workflow types. Amended (Interview 1, after the
+  format pieces): bfg's needs go into the combined design, still unwritten.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
