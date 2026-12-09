@@ -135,6 +135,27 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    - **How bfg reads it:** "dalbo command, JSON": a dalbo command printing JSON, never the store
      directly; files kept in git come at closeout.
 
+   **And clanker-c7's seven points on that reading** (relayed 2026-12-09), devalbo's answers:
+   - **The three-part type's rules** (taken as stated): the assigner approves the design plan
+     before the other two are reviewed; the implementation and verification plans are written by
+     different hands, each reviewed by the other's author. So each plan file records its author.
+   - **The small type's checks** (taken as stated): the slice's requester (a role on the slice)
+     and the plan's author are both recorded, and the reviewer is neither.
+   - **A plan changed after the go-ahead:** "decision, not blocked... i think there's precedence in
+     bfg monorepo" (its `docs/principles/practices/STARTING_A_SLICE.md`, step 5: "a dialog,
+     recorded as decisions"). Before the go-ahead, a change after approval still flags and
+     blocks, as decided; once building, it's a decision recorded (slice-002b) naming the new hash,
+     with no re-approval and nothing stopped.
+   - **Owner code reviews** (bfg's slice-390 core and slice-414): "Own slice, after 002"; in the
+     backlog. The combined design leaves room for them and builds none.
+   - **The JSON command, a contract** (taken as stated): quick and offline; its schema exported
+     from dalbo's package, with a version; distinct exit codes for no such slice and an unreadable
+     store.
+   - **Branches with no slice:** "Stay outside": the record is for slices only.
+   - **Types under a parent:** "Its own type's rules": types mix freely; a part is approved with
+     its parent (the 2026-12-07 amendment) only when it adds no plan of its own, and a small part
+     with its own plan needs its own reviewer.
+
    **Amended, 2026-12-06: a fifth part, the cycles tested end to end** (devalbo, 2026-12-06: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea").
    - **What it builds:** an `e2e` tier of tests, beside unit and integration, as its own moon task.
      Each test bootstraps a fresh project (a new git repo in a temporary folder, a store of its own
