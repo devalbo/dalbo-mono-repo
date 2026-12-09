@@ -1,0 +1,27 @@
+# Reviewing a branch's code
+
+Template: review guide: code, version 3, 2026-12-09T23:48Z.
+
+<!--
+The guide for a code review (bfg-mono-repo's docs/work-items.md, "A review"), by clanker-1 and the owner of each
+area whose behaviour it changes. Written from review.md, at
+docs/dalbo/system-of-record/slices/<slice-NNN>/reviews/code/by-<reviewer>.md (docs/<branch>/ or
+other/<branch>/ for a branch with no slice).
+
+Versions (newest first; a change bumps the number and the time, and says what changed):
+- 3, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
+- 2, 2026-12-09T04:10Z: review files by-<reviewer>.md, first from-; the slice's sign-off in sign-off/, first verification/.
+- 1, 2026-12-09T03:58Z: first.
+-->
+
+Read the branch's own change against where it meets `main`, whole, with its plans. Check:
+
+1. **It builds the implementation plan,** and the design's contract holds: commands, words and
+   schemas as the design shows them.
+2. **Its verification** (verification.md in this folder): a code review includes it.
+3. **The style guide and principles:** names read plainly, no loose strings, no casts or `!`,
+   readonly fields, hooks only setting state, async kept from logic.
+4. **What it reaches:** the packages it touches and their owners; mechanical shares said as such.
+5. **Commit messages:** each one-line, by code-style-rule-29, no old version names.
+6. **The hand-off:** its risk rating, its departures (any name or word people see, changed), its
+   passing `--quick` on the pinned head.
