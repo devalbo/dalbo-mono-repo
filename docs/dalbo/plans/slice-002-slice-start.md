@@ -693,6 +693,10 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-09:** clanker-c7's seven points answered by devalbo (`780e229`); bfg's side now talks
   through clanker-1. devalbo: a JSON store in git on a records branch, and bfg's slice process by
   hand for 002's unbuilt parts. Amended (Interview 1); the system-of-record layout proposed next.
+- **2026-12-09:** clanker-1 reviewed dalbo's side of slice-402 (bfg's `731b985e2`: approved at
+  `fc3a819`, six points); devalbo answered (`b4c0be7`); clanker-1 accepted all six, bfg's reviewers
+  already writing in one shared worktree (`bfg-mono-repo-reviews`). Next: the JSON-store part's id
+  and the records worktree, then the combined format design, sent to clanker-1 to review.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
