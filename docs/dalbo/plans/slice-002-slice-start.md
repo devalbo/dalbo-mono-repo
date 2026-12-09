@@ -156,6 +156,30 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      its parent (the 2026-12-07 amendment) only when it adds no plan of its own, and a small part
      with its own plan needs its own reviewer.
 
+   **Amended, 2026-12-09: a JSON store in git, and bfg's slice process, by hand** (devalbo,
+   2026-12-09: "i think i might want to shift to another backing store, JSON files with markdown
+   files as renderings (see bfg reviews pattern) so we can dogfood this and backup docs to git";
+   then "let's start using the slice review process bfg mono repo uses, even if it has to be done
+   manually until the tooling is set up"). Asked, with the options' labels quoted:
+   - **The store:** "A third, in parity": a JSON-file `FactStore` beside SQLite and Evolu, written
+     through the parity store, held to the same contract suite.
+   - **Where:** "A dedicated records branch", checked out in "A records worktree", where dalbo
+     writes and commits; under `docs/dalbo/system-of-record/`, which holds the JSON records and
+     their renderings, plans and reviews too: "doing 1 is easier from everyone knows where to find
+     the docs perspective... and as long as hashes/branch names are documented, this should work
+     with slice branches for code". Slice branches carry code; the records name their branches
+     and hashes.
+   - **Layout:** "File per record, append-only", markdown rendered beside each, as bfg's
+     `*.md.review-log.json` (bfg's slice-390 design, answer 3); a folder per slice ("i think 1, but
+     can you show me a more detailed proposal": the proposal is to come).
+   - **When:** "A part of 002, before 002b", its id from `slice add --parent slice-002`.
+   - **bfg's process** (`bfg-mono-repo/docs/principles/practices/STARTING_A_SLICE.md`): for "All of
+     slice-002's unbuilt parts": notes, then a design, then implementation and verification plans
+     by different hands, each reviewing the other's, then the go-ahead, then decisions; or a small
+     slice, one plan and one reviewer. Who: "devalbo assigns and gives go-ahead": devalbo is
+     assigner and gives the go-ahead; cl-albo1 designs; the builder is whoever is assigned; devalbo
+     names each slice's verifier; cl-rp1 and cl-rv1 stay the reviewers before a merge.
+
    **Amended, 2026-12-06: a fifth part, the cycles tested end to end** (devalbo, 2026-12-06: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea").
    - **What it builds:** an `e2e` tier of tests, beside unit and integration, as its own moon task.
      Each test bootstraps a fresh project (a new git repo in a temporary folder, a store of its own
@@ -640,6 +664,9 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-09:** clanker-c7's notes for bfg's slice-402 (one slice record, `61b468d6b`) relayed;
   devalbo interviewed on its six questions and on workflow types. Amended (Interview 1, after the
   format pieces): bfg's needs go into the combined design, still unwritten.
+- **2026-12-09:** clanker-c7's seven points answered by devalbo (`780e229`); bfg's side now talks
+  through clanker-1. devalbo: a JSON store in git on a records branch, and bfg's slice process by
+  hand for 002's unbuilt parts. Amended (Interview 1); the system-of-record layout proposed next.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
