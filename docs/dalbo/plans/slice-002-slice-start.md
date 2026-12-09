@@ -179,6 +179,16 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      slice, one plan and one reviewer. Who: "devalbo assigns and gives go-ahead": devalbo is
      assigner and gives the go-ahead; cl-albo1 designs; the builder is whoever is assigned; devalbo
      names each slice's verifier; cl-rp1 and cl-rv1 stay the reviewers before a merge.
+   - **Built so the layout can change** (devalbo, asked "if we change the structure, how painful
+     would doing that be?", then of the three below: "yes, add those three to the notes"). The
+     JSON-store part's notes start with them as requirements:
+     1. **No paths in new records:** a record names a slice, a plan part (`design`,
+        `implementation`, `verification`, `plan`) and a blob hash; one layout module maps them to
+        files. Facts already holding a path (`sliceStarted`'s `plan`) are read as they are.
+     2. **A layout version,** in the system-of-record's README; a restructure bumps it, and dalbo
+        refuses a layout it doesn't know.
+     3. **A link check** over the hand-written docs, beside the check that rendered files match
+        their logs.
 
    **Amended, 2026-12-06: a fifth part, the cycles tested end to end** (devalbo, 2026-12-06: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea").
    - **What it builds:** an `e2e` tier of tests, beside unit and integration, as its own moon task.
