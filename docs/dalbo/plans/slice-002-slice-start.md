@@ -190,6 +190,22 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      3. **A link check** over the hand-written docs, beside the check that rendered files match
         their logs.
 
+   **And clanker-1's review of it** (bfg's recorded-reviews `731b985e2`: approved at `fc3a819`,
+   with six points; relayed 2026-12-09). devalbo's answers, labels quoted:
+   - **Per repo** (taken as stated): each repo using dalbo has its own records branch and
+     `docs/dalbo/system-of-record/`; bfg's records are written in bfg's records worktree.
+   - **To `main`:** "Merged with each landing": the records branch is merged into `main` when a
+     slice lands (the first time with `--allow-unrelated-histories`), so every worktree reads the
+     records after a landing.
+   - **Writers:** "One worktree, serialized": one log per slice; every write goes through the
+     repo's one records worktree, under dalbo's lock, so a file never has a second writer.
+   - **The assigner** (taken as stated): a role on the slice, set at inception; it approves a
+     three-part slice's design.
+   - **A layout bump:** "Migrate command, refusal names it": `dalbo records migrate` moves a repo's
+     records to the new layout in one commit; until then dalbo reads the previous layout, warns,
+     and refuses only writes, naming the command.
+   - **Branches with no slice:** not taken as clanker-1 stated it; "Stay outside" (above) stands.
+
    **Amended, 2026-12-06: a fifth part, the cycles tested end to end** (devalbo, 2026-12-06: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea").
    - **What it builds:** an `e2e` tier of tests, beside unit and integration, as its own moon task.
      Each test bootstraps a fresh project (a new git repo in a temporary folder, a store of its own
