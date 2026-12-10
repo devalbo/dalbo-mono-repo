@@ -105,6 +105,12 @@ system, and work that increases that trust is worth doing.
 It starts out mechanical, process first, so that it can be shown by experience, its events and
 facts recorded, and its value and risks measured, not imagined.
 
+**Every command and its output can advance the system a step,** with an agent in the loop: the
+output is read, and what it showed becomes the next step: a record written, a check run, a
+question raised. This session's archive went that way: each pasted output was recorded and turned
+into the next commands. So a command's output is written to be read and acted on, by a person or a
+clanker: what it did, what it recorded, and what's next.
+
 _How dalbo embodies it:_ a [candidate](concepts.md#merge-candidate)'s full check is accountable
 for what lands, not whoever asked for the merge; a [check run](concepts.md#check-run-and-task-run)
 and a [review](concepts.md#review-and-verdict) are recorded against the commit they judged. For
