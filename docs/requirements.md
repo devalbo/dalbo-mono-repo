@@ -188,6 +188,9 @@ goes.
     writes the header (the time in UTC, the branch, its head's hash), prints it for devalbo to
     carry, and records it as a fact, so every message between clankers is in the record. devalbo
     still carries every one.
+    Then: "we also need the concept of messages, which is chat between agents that could become a
+    slice". A message recorded can become a slice: `slice add --from-message <message>`, its
+    notes naming the message it came from.
 26. **Branch kinds and content, known to dalbo.** devalbo, 2026-12-10: "i think we need to classify
     "branch types" at this point since we have doc... and i guess non-doc?"; asked: "Kinds by
     name; content worked out". dalbo tells a branch's kind from its name (main, slice, candidate,
