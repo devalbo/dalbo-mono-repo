@@ -410,7 +410,7 @@ ROLES_DALBO_ENFORCES = [
 RISKS = ["low", "medium", "high"];
 VERDICTS = ["approved", "approved-with-findings", "changes-asked"];
 RUN_OUTCOMES = ["passed", "failed", "unable"];
-MERGE_STAGES = ["build", "install", "check", "record"];
+CANDIDATE_STAGES = ["build", "install", "check", "record"];
 STAGE_STATES = ["started", "passed", "failed"];
 LAND_OUTCOMES = ["landed", "refused"];
 ```
@@ -563,7 +563,7 @@ are built (bfg's slice-390; asked as an amendment in slice-003b). A hand-off at 
 ```ts
 candidate       { repo, onto: BranchName, base: Commit, message: Note, attempt: int, at }
 candidateBranch { candidate: FactRef, handOff: FactRef, order: int }
-candidateStage  { candidate: FactRef, stage: MergeStage, state: StageState,
+candidateStage  { candidate: FactRef, stage: CandidateStage, state: StageState,
                   run: FactRef | null, detail: Note | null, at }
 candidateEnded  { candidate: FactRef, outcome: "passed" | "failed", error: Note | null,
                   merge: Commit | null, record: Commit | null, at }
