@@ -335,6 +335,11 @@ alternating a number and a letter ("i only want new slice ID pattern/shape").
 
 ## Suggested, not decided
 
+- **An agent's identity when its soul is cloned.** devalbo, 2026-12-10: "since clanker agents with
+  souls can be cloned and have different histories, we have to resolve this identity management
+  at some point, but not for a while... we handle this now by each user in a repo (and kind of
+  assuming one repo per user) being trusted to only run one instance of an agent at a time". The
+  user guide's principles, "Harmony, not consensus".
 - **Commit messages start with the slice id** (`slice-NNN <what it did>`), as bfg's do, so git
   keeps which slice each commit belongs to after branches are gone. This repo's commits do so
   already, by habit.
