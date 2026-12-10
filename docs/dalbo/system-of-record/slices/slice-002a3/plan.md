@@ -31,7 +31,8 @@ slice-002a, on `slice-002a3-gherkin-integration-tests` from slice-002a at `f419f
   and its setup file isn't loaded in the other project. Coverage stays as it is, over `src/`.
 - **`packages/dalbo/moon.yml`:** `"/docs/dalbo/features/**/*"` added to the coverage task's
   inputs, beside the lifecycle doc and the template, so a change to a feature alone reruns them
-  (cl-rv1's finding 1: otherwise moon's cache passes `pnpm check` without running them).
+  (cl-rv1's finding 1: otherwise moon's cache passes `pnpm check` without running them; devalbo,
+  2026-12-10: "i am OK with a feature file change invalidating a test cache").
 - **`packages/dalbo/tests/integration/steps.ts`** (new): the fixed set of steps, on the real
   binary with `TEST_DALBO_STORE_DIR`, never real git, as `bin.test.ts` runs it (its workspace,
   spawn and relay moved to `tests/helpers/` and shared). Every step is named here; one not named
