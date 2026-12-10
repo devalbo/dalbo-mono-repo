@@ -294,6 +294,9 @@ goes.
     To investigate: whether `slice add` asks for them, where they're recorded (a fact, or the
     notes' first lines), and whether a slice without them is refused or flagged; and whether its
     reason to exist names the skein or observation it came from (items 25, 33).
+    Then: "backlog items will go through expansion phase via definition/back and forth". An item
+    is captured, then expanded by definition and back and forth, before it's a slice; the
+    expansion is its own phase, its skein the record of it.
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
 
 ## Found while drawing subslices
