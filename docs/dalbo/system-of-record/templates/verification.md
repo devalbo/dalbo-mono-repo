@@ -1,0 +1,112 @@
+# slice-NNN's verification: what shows it holds as the design says
+
+Template: verification, version 4, 2026-12-09T23:48Z.
+
+Author: <the verifier, named by the user, a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer:
+<the builder>.
+
+<!--
+The verification template (bfg-mono-repo's docs/principles/practices/STARTING_A_SLICE.md, "A plan in three"). Copy
+it to docs/dalbo/system-of-record/slices/slice-NNN/verification.md; keep the Template line above, so the plan says which
+version it started from; replace each <…>; drop this comment. Written by the slice's verifier,
+named by the user, never the one who writes the implementation plan. Reviewed by the builder, with
+docs/dalbo/system-of-record/templates/reviews/verification-plan.md as the guide. Once implementation and
+verification are underway, changes to the plans come as decisions in decisions.md, settled in
+dialog, never new rounds of review.
+
+HOW TO WRITE IT (the user's rules, 2026-12-09, all in one place):
+
+1. From the design alone, never the implementation plan: it judges whatever is built. Each check
+   names the design section it holds to, and each acceptance criterion in notes.md is shown by at
+   least one check, named, or the plan says why it can't be checked.
+
+2. Assume 100% unit coverage. The implementation brings its unit tests to 100% coverage of what it
+   adds and changes (the package's coverageMinimum). Good design puts the logic where unit tests
+   reach it, so the logic-heavy checks are the unit tests' to show. Where the plan lists behaviours
+   the design promises (a schema's refusals, an engine's cases, a service's scenarios), it lists
+   them as what the unit tests must show, never as extra tests beside them.
+
+3. Existing tests first. EXAMINE THE TESTS THAT ALREADY EXIST in the area: read them, by file, and
+   say of each whether it's leveraged as it is, extended, or replaced. An existing test that helps
+   verify, used or extended, beats a new one; nothing is built twice, and nothing that pinned the
+   old behaviour is missed.
+
+4. Only tests that add value. Each new test says what it shows that no other test does; a test
+   that adds nothing isn't planned.
+
+5. The kinds past unit, each with what it adds or why the slice needs none (TEST_PLAN.md places
+   them):
+   - Integration (and misbehaviour): for wiring and new combinations, never logic again. Wiring:
+     a configuration, a command reaching what it should. A new combination: a new implementation
+     interchangeable with the one it replaces, a new adapter connecting as the others do.
+   - Property: laws that must hold over many cases, where enumerating them wouldn't do.
+   - Conformance: the wire format against the spec's fixtures.
+   - Browser: the package's code in a real browser.
+   - Repo: what reads the real repo (its files, its settings).
+   - e2e: a site in a browser, on the dev server; new specs, or a regression run, and why.
+
+6. Affordable: no check reaches past an interface it isn't testing, and no full check, real
+   candidate or other heavy run inside a test; a command that starts one is checked at its runner.
+
+7. Say what "done" means, ending in the sign-off.
+
+Versions (newest first; a change bumps the number and the time, and says what changed):
+- 4, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
+- 3, 2026-12-09T04:14Z: its author's field, and its reviewer's, as caller ids.
+- 2, 2026-12-09T04:10Z: review files by-<reviewer>.md, first from-; the slice's sign-off in sign-off/, first verification/.
+- 1, 2026-12-09T03:58Z: first.
+-->
+
+From design.md alone, as approved at <head>.
+
+## Acceptance criteria
+
+<Each from notes.md, and the checks below that show it, or why it can't be checked.>
+
+## Unit coverage, and the kinds past it
+
+The implementation brings <package>'s unit tests to 100% coverage of what it adds and changes; the
+behaviours below marked as the unit tests' are theirs to show. Past them:
+
+- **Integration:** <wiring or a new combination, each test with what only it shows; or none, and
+  why>.
+- **Property:** <laws held over many cases, or none and why>.
+- **Conformance:** <…>.
+- **Browser:** <…>.
+- **Repo:** <…>.
+- **e2e:** <new specs, or a regression run, and why>.
+- **Misbehaviour:** <…>.
+
+## The tests already in the area, read
+
+- **Replaced:** <file: what it pins, and what takes its place>.
+- **Extended:** <file: what it gains>.
+- **Leveraged as they are:** <file: what it shows for this slice>.
+- **To read:** <files matching the search, each kept or changed>.
+
+## The schemas (the unit tests')
+
+<Each with values it takes and refuses.>
+
+## <The design's sections, one each> (the unit tests', or the kind that shows it)
+
+<Behaviours through the interfaces, each naming its design section.>
+
+## The commands
+
+<Each --help matching the design word for word; each example run printing what the design shows;
+each refusal.>
+
+## By hand, once
+
+<What a person or clanker runs by hand, and where it's recorded.>
+
+## What "done" means
+
+- Every check above built, passing on the head handed off, each shown failing once when what it
+  checks is broken.
+- Nothing regressed: the search of every test and fixture for what the slice changes, with what
+  matched run; the head's --quick; at the candidate, the full check.
+- The e2e's result named, never holding the merge.
+- The sign-off, by anyone capable and qualified to judge it, naming each run, in
+  docs/dalbo/system-of-record/slices/<slice-NNN>/reviews/sign-off/.
