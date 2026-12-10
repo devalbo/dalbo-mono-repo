@@ -203,6 +203,24 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    each landing and on demand; the repo's `archive/` becomes `reference-implementation/`, a slice of
    its own (devalbo: "how about /reference-implementation").
 
+   **Amended, 2026-12-10: every command tested in Gherkin, as integration tests; no validation by
+   hand required** (devalbo, 2026-12-10: "with this new slice review system and someone reviewing
+   the implementation and someone else reviewing the verification, i don't feel as inclined to
+   require it... but i would like integration tests of each of these commands, driven by a gherkin
+   syntax"). Asked, the options' labels quoted:
+   - **The runner, "Now, its own small part":** `quickpickle` 1.11.2 (approved 2026-12-07) in
+     vitest, a fixed set of steps (a fresh store given; `When` the literal command; `Then` what it
+     prints, its exit, what the store holds), and the contracts in `docs/dalbo/features/` as
+     `.feature` files. A part of slice-002a, so slice-002a2 takes it by merging its parent; every
+     later part adds its commands' scenarios. This moves the Gherkin forward from slice-002e.
+   - **The tier, "Integration, e2e later":** the real binary with `TEST_DALBO_STORE_DIR`, never real
+     git; slice-002e's e2e tier runs the same `.feature` files with real git, fenced off.
+   - **slice-002a2, "Its commands become Gherkin tests":** its validation's ten steps, written and
+     dry-run by cl-vk7, become its scenarios; no hand run.
+   - **By hand, "Never required, allowed":** a plan has no required "Commands devalbo runs"; the
+     verification plan and the sign-off cover it; devalbo may still run a scenario's commands,
+     reading each `Then`.
+
    **And clanker-1's review of it** (bfg's recorded-reviews `731b985e2`: approved at `fc3a819`,
    with six points; relayed 2026-12-09). devalbo's answers, labels quoted:
    - **Per repo** (taken as stated): each repo using dalbo has its own records branch and
