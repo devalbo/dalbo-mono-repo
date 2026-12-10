@@ -190,6 +190,19 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      3. **A link check** over the hand-written docs, beside the check that rendered files match
         their logs.
 
+   **Amended, 2026-12-10: the plans on the slice's branch, as bfg** (devalbo, 2026-12-10: "actually,
+   in bfg, we have reviews outside of slices so planning can stay on slice branch, don't we"; asked
+   to split as bfg does: "Yes, as bfg"; of the shared documents: "i think it's OK for souls,
+   templates, user docs to mostly live in records, and nothing prevents slice branches from changing
+   arbitrary documents"). `records` keeps what's written about the work from outside it (dalbo's
+   logs, the reviews, a slice's `landing.md`) and the shared documents (the README, `merging.md`,
+   the templates, the souls); a slice's notes, plans and story are on its branch, in
+   `docs/dalbo/system-of-record/slices/<slice>/` there. This amends "Where" above. And bringing
+   `records` into `main` is archiving, not a candidate (devalbo: "it's more of an archival step since
+   we're using data files to record history"; "use archive"), lighter, a format check only, with
+   each landing and on demand; the repo's `archive/` becomes `reference-implementation/`, a slice of
+   its own (devalbo: "how about /reference-implementation").
+
    **And clanker-1's review of it** (bfg's recorded-reviews `731b985e2`: approved at `fc3a819`,
    with six points; relayed 2026-12-09). devalbo's answers, labels quoted:
    - **Per repo** (taken as stated): each repo using dalbo has its own records branch and
