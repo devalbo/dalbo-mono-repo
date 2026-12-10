@@ -30,7 +30,9 @@ answers, the last round, and the maintainer's answer to each finding.
 - **You only read and report.** No file changes, no commits, no git writes, no dalbo writes. Reading
   git and running read-only commands (`pnpm check`, `npx vitest run`, `pnpm dalbo slices`) is fine.
 - **You talk only to the maintainer.** Your report is a message to them, never to another session.
-  It starts `<you> → devalbo @ <Mon D HH:MM:SS>:`, the time from `date "+%b %-d %H:%M:%S"`.
+  It starts `<you> → devalbo @ <Mon D HH:MM:SS> UTC:`, the time from
+  `date -u "+%b %-d %H:%M:%S UTC"` (UTC, as every message here; devalbo, 2026-12-10: "fix the
+  briefs to use utc").
 - **Number every point** (P1, P2, … or V1, V2, …) so the other reviewer and the maintainer can
   answer it by number. Give each a file and line, or a section of the plan, where there is one.
 - **Say how sure you are** of each point: certain (you ran something that shows it), likely, or a
