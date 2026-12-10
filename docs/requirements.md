@@ -164,6 +164,13 @@ goes.
     all of it to say `subslice of …` and "subslice". "Part" stays only for a plan's parts
     (`PLAN_PARTS`), which no longer shares the word. Written that way from now on; the output and
     existing docs changed in a slice of their own.
+21. **Code regions, recorded by dalbo.** devalbo, 2026-12-10: "i think we do need to add the concept
+    of repo parts/packages/regions, with different SOULS responsible for taking ownership of them
+    and their design priorities"; asked: "code-region"; "One principal soul, others concerned";
+    priorities "In the owning soul"; "By hand now, a slice later". Drawn by hand on `records`
+    (`code-regions.md`); the slice gives dalbo a `codeRegion` fact and commands, from the archive's
+    design 015 ("Areas of code"), with runs, slices and hand-offs mapped to regions on read, and a
+    hand-off naming the principals of the regions it changes among its reviewers.
 
 ## Found while drawing subslices
 
