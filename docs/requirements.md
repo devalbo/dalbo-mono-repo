@@ -267,7 +267,7 @@ goes.
     each fact (or its log), where each version's facts live in the JSON store's root, and a reader
     across versions. Goes with the JSON store (slice-002f) and the spike (item 31). The user
     guide's stores, "Versioned, not migrated".
-33. **Observations, from anywhere, and agents' own assessments of them.** devalbo, 2026-12-10: skeins
+33. **Observations, from anywhere, and agents' own assessments of them (slice-006).** devalbo, 2026-12-10: skeins
     give traceability through publishing; published work open to review, questions and better
     proposals as amendments, "so that even if side plans continue, their deviation (unfortunately,
     only through observations of deviation) might be detectable... but the ability to introduce
