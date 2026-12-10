@@ -23,14 +23,15 @@ they were found here.
 By hand, until `slice add --from-skein` (backlog item 25). From this skein, in `docs/requirements.md`
 on slice-002's branch:
 
-- **Backlog items 19 to 32:** the user guide (19), subslice (20), code regions (21), `dalbo status`
+- **Backlog items 19 to 34:** the user guide (19), subslice (20), code regions (21), `dalbo status`
   (22), `dalbo audit` (23), stories rendered (24), `dalbo slik` and skeins (25), branch kinds and
   content (26), references and mementos (27), a web frontend after the atoms (28), devalbo's BBN
   notes into the principles (29), public and private (30), the spike on Linked Data and content
-  addressing (31), versioned systems of record (32).
+  addressing (31), versioned systems of record (32), observations (33), a slice's goal and definition of done,
+  and a backlog item's expansion phase (34).
 - **Slices added from it,** by devalbo, 2026-12-10: **slice-004** (item 29, devalbo's BBN notes
-  into the principles) and **slice-005** (item 31, the spike on Linked Data and content
-  addressing).
+  into the principles) **slice-005** (item 31, the spike on Linked Data and content
+  addressing), and **slice-006** (item 33, observations and their commands).
 - **The user guide:** its principles, and the concepts slik, skein, reference, spike and code
   region; stores' "Versioned, not migrated".
 
@@ -48,6 +49,15 @@ on slice-002's branch:
 | 2026-12-10 17:23 | 5091, `09b13c2412d91ccdf01692dd3d870392d8eb38e0de0f14a4c9c0cafe72a13e86` | `d58f66254bc5b709710bb684ac13c06ac202cdd8b961bbc94fcb90ed37733d33` |
 | 2026-12-10 17:25 | 5118, `8a9d21234bb0578e72727cc66afdcddff76cfe35f4bcbb5e83a24d43f418ae08` | `040ee974b84ccaaaeac1ef9dc49a8406cfc6c894fb90b43535fae54da49b34d4` |
 | 2026-12-10 17:26 | 5156, `de62a7c438305b6e937c2792a1f2b436aafac05a9e4ab67099329457c216052e` | `b9501def922e14f250bbb61a9cbf377ccd723cbffc0d564331fe0cbe6367c28a` |
+| 2026-12-10 17:31 | 5247, `a3502af4f1bfd34b71ed80afe363eb0a128fd9b5f4a2efa701d405a1f8ec9bd1` | `0bcfeb868f3f9728cb7fdaeb4b6f3dfb3c2cd3d4c8852cef32685eadcfea3b24` |
+| 2026-12-10 17:33 | 5270, `267a8159b284a934fae10bdea885c3664cdb022e6586101e7a87eef4e2f2aac8` | `19ead323a9246a1c881d6c2ab3854fcfae08c61bb7608a15b31ed98e885266e5` |
+| 2026-12-10 17:38 | 5281, `a7f07e9436c414a894421e232266ed93ca31e6578521f99c0e0e33571722dfff` | `c163cceae08e251caadd5be98d7e174a14500a0a7c2ba62fe77e36a224cc5637` |
+| 2026-12-10 17:40 | 5303, `027896591be08a9d4167ed564fcf084f70dc05b6cb09fbe37c75dc6b38aa0852` | `9f495e7583d411b720581ace2601d91c5944e903b54b4087bd2cb37ebbcc450a` |
+| 2026-12-10 17:41 | 5344, `c1f87840bc6624729b9ba03f092833e60fb83f0129b4131ff9579982f2bde0d8` | `75c634fca2fbfbe72733a64705f902943496f87265c5d567d162eacf1a1b432f` |
+| 2026-12-10 17:43 | 5370, `05674068c976dcc67a7c898339683a99724e0a91b6ba50b4dd4ed42d9e156d5f` | `c4c3c29c99636cbfe9b7d156c11295b95bf74ffba1889566b720553ba0b2d330` |
+| 2026-12-10 17:46 | 5389, `cd061d1a702afac0d127e7c3a5cd61f03c9bd3895eca90b62cafee0bd3d1d7b7` | `bf5a6b49293232c6547efb0b9beef2617182c0a05aa243530ee030dad0bec715` |
+| 2026-12-10 17:47 | 5410, `b5142f072f66d62168f672d6bf8e1a8fcfe5d71e34c475bb3f47f8e2dbc2a001` | `ba9cb7a31fcde9de1623534573d1f4b8575841a253be635b96157b8b409c01f5` |
+| 2026-12-10 17:48 | 5439, `79a5d61a7619f61608ff5ad48af10e71bdb9cb88f6b1d80f00614eb2174b34a1` | `c80d290a0ecf0497db51b7106965d76922fef56959c5a66edd72f2a8c42cc4e8` |
 
 The session is still going, and `transcript.md` is brought up to date as it goes, a row added
 here each time: each copy of the raw data holds the earlier ones as its start. What ends the

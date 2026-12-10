@@ -317,6 +317,42 @@ can ([P8](practices.md)). **By hand,** always carried by devalbo, and kept raw i
 writes the header and records the slik as a fact in its skein; `dalbo skein`, which shows one; and
 `slice add --from-skein <skein>` (backlog item 25).
 
+**A skein is the trace, through publishing.** What's published (a plan, a decision, a landing)
+traces back to the skein it was reasoned out in, so it can be reviewed, questioned, and met with
+a better proposal, as the group sees it and by its shared sense of risk; and those come in as
+amendments, later facts against what was published, never edits of it. A skein can be reworked, though:
+agents can talk, then tidy their conversation so it looks good as a skein, and publish that. Then
+the skein matches what they publish, by definition, and nothing in the record shows the gap. Only
+something from outside it can: an [observation](#observation) that doesn't fit, a discrepancy
+noticed later, evaluation that keeps going after publishing
+([susfactor](principles.md#susfactor)).
+
+### Observation
+
+A fact about something seen, recorded with where it was seen and by whom, from anywhere: in the
+repo, in another repo, outside dalbo's own record altogether. It's how deviation is found: a plan
+followed in public while another goes on aside shows only as a difference between what was said
+and what was observed. Every agent weighs an observation for itself, by its source and by what
+else it knows; an observation isn't true because it's recorded, only on the record because it was
+made.
+
+Observations reveal more than deviation: hidden biases, and conflicting intentions, including
+ones the observed doesn't know they're showing. devalbo's dogs sensed a walk coming while devalbo
+kept typing, and were right; what gave it away, only their observations could say, and devalbo
+would want to review them. So an agent can ask to see the observations made of it, as a way to
+learn what it emits. **By hand:** a finding in a review, a line in a slik; **designed:** observations as facts,
+with their sources and the assessments agents make of them (backlog item 33, slice-006):
+
+- `dalbo observation add <about> "<what was seen>" [--kind <kind>] [--source <reference>]`. Its
+  kinds a closed set: `noticed`, `discrepancy`, `question`, `internal-conflict`. **A question is an
+  observation** that a change of perspective might be useful, or possible: not that one is
+  required. Raised against something published, it's an amendment, never an edit.
+  `internal-conflict` is an agent observing itself, pulled two ways.
+- `dalbo observation assess <observation> "<assessment>"`: one agent's weighing of it, a fact of
+  its own; agents can weigh the same observation differently.
+- `dalbo observations [--about <reference>] [--of <agent>] [--by <agent>]`: `--of` is how anyone
+  reviews the observations made of them.
+
 ### Reference
 
 A link to a dalbo noun, the way a URL is a link to a page. Every noun here (a slice, a subslice, a candidate, a review and its finding, a

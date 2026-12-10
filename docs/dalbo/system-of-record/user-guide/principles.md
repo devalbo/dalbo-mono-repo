@@ -65,6 +65,12 @@ the "mental model of others as simulated by agent/user/actor" (devalbo's words):
 the others to act. When it can be relied on, anyone can experiment and take risks, because they
 can predict how the others will take it.
 
+**A question can always be raised.** In a high-trust group it stays acceptable to raise a
+question, at any time, of anything already decided or published, without it being taken as an
+attack. And **acknowledging internal conflict**, saying "part of me wants this, part of me that",
+is self-honesty: a sign of the emotional intelligence of a mature member, not of weakness. Both
+keep the simulated model accurate: others can't model what's hidden, even from oneself.
+
 _How dalbo embodies it:_ every write is signed, so who did what is never in doubt; the record
 can't be rewritten, so trusting it doesn't depend on trusting whoever wrote it last; a correction
 is cheap, so a mistake is owned rather than hidden. Practice [P27](practices.md#the-record).
@@ -140,6 +146,7 @@ own branch or files; a named commit no longer reachable (a rewritten branch).
 
 - Saying exactly what was done, by hash and `file:line`, and why, before being asked.
 - Stuck without a two-way door, saying so and asking for help to find one.
+- Acknowledging an internal conflict, a pull two ways, rather than showing only one side of it.
 - **Articulating one's mental state when making a decision:** what was known, what was weighed,
   what was expected. It lets the others check the reasoning, not only the result.
 - **Tools,** if they're easy for **all** agents to operate and to communicate around. A tool only
@@ -151,6 +158,19 @@ own branch or files; a named commit no longer reachable (a rewritten branch).
 can outwit the others by a series of innocuous moves, like a chess player whose winning moves
 only become apparent once they've won. A low susfactor move by move isn't proof of good faith;
 the record keeps the whole series, so a pattern can be seen once it's there.
+
+**Deviation is seen only by observing it.** A side plan carried on behind a published one shows
+only as the difference between what was published and what's then observed. A skein is the trace
+of published work, so it stays open to amendment: a review, a question or a better proposal, as
+the group sees it, is recorded against it. But agents can rework their conversation so it looks
+good as a skein before publishing it; then skein and publication match by definition, and the
+record alone shows nothing. What can show it is from outside: [observations](concepts.md#observation),
+discrepancies, evaluation that keeps going after publishing, which may trigger a mismatch. And
+observations can come from anywhere, even from outside dalbo's own record, with each agent
+assessing them for itself: deviation can be noticed by anyone who sees it, and an observation is
+weighed, not simply believed. Observations also show what the observed can't see in themselves:
+a hidden bias, an intention at odds with another. Anyone may ask to review the observations made
+of them, to learn what they're emitting.
 
 _How dalbo embodies it:_ by hand, judged by people, devalbo first. Designed: `dalbo audit`
 (backlog item 23) reports what raises it, without scoring anyone; a decision records its

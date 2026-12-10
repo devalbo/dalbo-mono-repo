@@ -170,3 +170,4 @@ Each is written here as its slice designs it, and its concept first:
 | `dalbo handoff`, `handoffs`, `review`                               | [handoff](concepts.md#handoff), [review](concepts.md#review-and-verdict) | slice-003b  |
 | `dalbo candidate build`, `show`, `list`, `retry`, `abandon`, `land` | [candidate](concepts.md#merge-candidate), [landing](concepts.md#landing) | slice-003c  |
 | `dalbo slik`, `skein`; `slice add --from-skein`                     | [slik and skein](concepts.md#slik-and-skein)                             | backlog 25  |
+| `dalbo observation add`, `assess`; `observations`                   | [observation](concepts.md#observation)                                   | backlog 33  |

@@ -4773,3 +4773,334 @@ $ node packages/dalbo/bin/dalbo.ts slices --state planned
 ## cl-albo1 @ 2026-12-10 17:26:10 UTC
 
 The two slices are added: **slice-004** for the BBN notes and **slice-005** for the spike. They didn't appear under `--state planned` because a new slice starts in `backlog`. I'll put their ids in the skein now, if records isn't committed yet.
+
+## cl-albo1 @ 2026-12-10 17:26:36 UTC
+
+slice-004 and slice-005 are recorded, and the ids are written in wherever the slices are mentioned:
+
+- **The skein's README,** under "What came of it": slice-004 for item 29 and slice-005 for item 31.
+- **principles.md:** the BBN entry under "To consider" names slice-004.
+- **concepts.md:** the memento section names slice-005.
+- **Backlog items 29 and 31,** on slice-002's branch, as `77b01f6`. My first try left a stray full stop before "(slice-004)", so I fixed it in a second commit, `0777c10`, rather than amending: the history stays as it happened. `pnpm check` passes.
+
+The transcript is current, at 452 turns.
+
+Records still isn't committed, so the rest of the block is unchanged, from the main checkout:
+
+```sh
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/user-guide docs/dalbo/system-of-record/sliks docs/dalbo/system-of-record/code-regions.md docs/dalbo/system-of-record/suspected-flakes.md docs/dalbo/system-of-record/README.md docs/dalbo/system-of-record/merging.md docs/dalbo/system-of-record/templates docs/dalbo/system-of-record/souls
+git commit -m "slice-002 the user guide: principles, concepts, commands, stores, practices; sliks, this session's transcript"
+
+cd ../dalbo-mono-repo
+git switch main
+git cherry-pick d6de20c
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+pnpm check
+git switch slice-002-slice-start
+```
+
+Then paste me `git log --oneline -3 main`, and I'll write the landing record.
+
+## devalbo @ 2026-12-10 17:27:01 UTC
+
+<pasted>
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/user-guide docs/dalbo/system-of-record/sliks docs/dalbo/system-of-record/code-regions.md docs/dalbo/system-of-record/suspected-flakes.md docs/dalbo/system-of-record/README.md docs/dalbo/system-of-record/merging.md docs/dalbo/system-of-record/templates docs/dalbo/system-of-record/souls
+git commit -m "slice-002 the user guide: principles, concepts, commands, stores, practices; sliks, this session's transcript"
+
+[records 19864b2] slice-002 the user guide: principles, concepts, commands, stores, practices; sliks, this session's transcript
+ 24 files changed, 6222 insertions(+), 254 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/code-regions.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/README.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/extract-session.py
+ create mode 100644 docs/dalbo/system-of-record/suspected-flakes.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/commands.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/concepts.md
+ delete mode 100644 docs/dalbo/system-of-record/user-guide/help.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/practices.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/principles.md
+ delete mode 100644 docs/dalbo/system-of-record/user-guide/relay.md
+ delete mode 100644 docs/dalbo/system-of-record/user-guide/slice.md
+ delete mode 100644 docs/dalbo/system-of-record/user-guide/slices.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/stores.md
+</pasted>
+
+## cl-albo1 @ 2026-12-10 17:27:07 UTC
+
+Records is committed as `19864b2`. I checked: rv1's review file was left out and is still uncommitted where rv1 left it, and the merge into main is still clean. Next is step 2, from the main checkout:
+
+```sh
+cd ../dalbo-mono-repo
+git switch main
+git cherry-pick d6de20c
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+pnpm check
+git switch slice-002-slice-start
+```
+
+If `pnpm check` fails, stop there and leave main as it is. Either way, paste me `git log --oneline -3 main` and I'll write the landing record.
+
+## devalbo @ 2026-12-10 17:27:44 UTC
+
+how do we get slice 2 merged back up
+
+## cl-albo1 @ 2026-12-10 17:28:10 UTC
+
+Step 2 hasn't run yet: main is still at `b3e7f39`. Run that first; the records archive is separate and quick.
+
+Getting slice-002 itself into main by the written process (`merging.md`) has a catch. **Slice-002 isn't finished.** Its own state is `building`, and so are 002a and 002a2. 002a3 is `planned`, and 002b to 002f haven't started. Normally a slice lands once, when it's done.
+
+What its branch holds now, though, is worth having on main: the design (formats, workflows, branch kinds), the backlog, and the rules agents follow today (AGENTS.md, the conduct doc, the lifecycle). So I'd recommend an **interim landing**: land the branch as it stands, by the full process, while the slice stays `building`.
+
+1. **Handoff, by me.** I pin slice-002's head (`0777c10`; `pnpm check` passes there) and write the handoff line in a new `slices/slice-002/landing.md` on records:
+   - the branch and its full head;
+   - the check's result;
+   - risk **low**, because it's documents and data files plus one doc-comment line;
+   - that it's an interim landing.
+2. **Reviews, by rp1 and rv1,** at that pinned head, from their briefs. I write each one a slik for you to carry. I'd ask them to read the rules in force closely and the designs for coherence. formats.md stays marked as awaiting your review as assigner, and that review gates slice-003a, not this landing.
+3. **Candidate,** once both approve. You run:
+
+   ```sh
+   git worktree add --detach ../dalbo-mono-repo-candidate main
+   git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-002 <line>" <head>
+   ```
+
+   No `package.json` or lockfile changed, so no install is needed. I run `pnpm check` there and record the result.
+4. **Land.** You run `git fetch . <candidate>:main`. Main fast-forwards, and nothing else moves. There's no `slice set`, because slice-002 stays `building`.
+
+Afterwards, 002a, 002a2 and 002a3 carry on against slice-002's branch as before, and later work lands the same way.
+
+**This is a new kind of case.** None of the concepts covers an interim landing of a parent. I'd write it into the Landing concept as decided by you today, and add a backlog item so dalbo knows a landing that doesn't end a slice.
+
+If it changes during review, a new head means a new handoff and the reviewers check again, so the reviews come first and nothing touches main until they're done.
+
+Shall I write the handoff and the two review sliks for rp1 and rv1?
+
+## devalbo @ 2026-12-10 17:31:17 UTC
+
+oh, skeins should provide traceability, even with publishing, because of rationality and honest effort... if agents have conversations, rework history, and then publish, ability to review, question, propose better solutions (as perceived by group and shared assessment of risk) should be able to be amended, so that even if side plans continue, their deviation (unfortunately, only through observations of deviation) might be detectable... but the ability to introduce observations from anywhere (even outside dalbo's direct knowledgebase) might be a counter because agents can make individual assessments about those observations
+
+## cl-albo1 @ 2026-12-10 17:31:55 UTC
+
+I've written this into the guide in three places, and added backlog item 33. It's in the records worktree, after your last records commit.
+
+**1. A skein is the trace, through publishing.** This is in the "Slik, and skein" concept.
+- Anything published (a plan, a decision, a landing) traces back to the skein it was reasoned out in.
+- So it can be reviewed, questioned, or met with a better proposal, judged by the group's shared sense of risk.
+- Those come in as amendments: later facts recorded against what was published, never edits of it.
+- If agents talk, rework the history, then publish, their skein won't match what they published, and that gap is itself on the record.
+
+**2. Observation, a new concept.** It's a fact about something seen, recorded with where it was seen and who saw it. It can come from anywhere: this repo, another repo, or outside dalbo's record altogether. It's how deviation gets found. Each agent weighs an observation for itself; being recorded doesn't make it true, only on the record. Built by hand for now, as a review's finding or a line in a slik. The designed version is backlog item 33: observations as facts with their sources, and each agent's assessment as a fact of its own.
+
+**3. "Deviation is seen only by observing it"**, added under susfactor, after the chess point:
+- A side plan shows up only as the difference between what was published and what's later observed.
+- So published work stays open to amendment, with its skein as the trace.
+- Your counter cuts both ways. Anyone who sees deviation can record it, and every observation is weighed, not simply believed.
+
+The contents page links Observation. Backlog item 33 is committed on slice-002's branch as `f4a1e27`; `pnpm check` passes. It connects to `dalbo audit` (item 23), skeins (item 25), references (item 27), and slice-004's shared beliefs. Weighing observations is close to what your BBN notes do.
+
+The transcript is current, at 458 turns. All of this goes in the next records commit, along with the landing record.
+
+**Still open:**
+- **Step 2, the archive into main,** hasn't run.
+- **The interim landing of slice-002:** shall I write the handoff, and the review sliks for rp1 and rv1? That would also be the first case of this principle in use: the reviews come in as amendments to what slice-002 publishes.
+
+## devalbo @ 2026-12-10 17:33:30 UTC
+
+1 - i meant rework the history of the conversation so it "looks good for the skein"... it would, by definition, be what they publish... this is where outside observations/discrepancies/constant evaluation would hopefully trigger a mismatch
+
+## cl-albo1 @ 2026-12-10 17:33:52 UTC
+
+I had that backwards; it's corrected. A reworked skein doesn't leave a visible gap. It's made to look good and then published, so it matches what's published by definition, and the record on its own shows nothing.
+
+**Corrected, in the records worktree (not committed yet):**
+- **concepts.md, "Slik, and skein":** a skein can be reworked. Agents can tidy their conversation so it looks good as a skein, then publish that. Only something from outside the record can show the mismatch: an observation that doesn't fit, a discrepancy noticed later, or evaluation that keeps going after publishing.
+- **principles.md, "Deviation is seen only by observing it",** under susfactor, now says the same. Published work stays open to amendment through its skein, but a reworked skein is caught only from outside. The counter still cuts both ways: anyone can notice deviation, and every observation is weighed, not simply believed.
+- **Backlog item 33** now carries your correction, committed on slice-002's branch as `24b8c38`; `pnpm check` passes.
+
+This makes the "constant evaluation" in your message a real requirement, not a nice-to-have. Checking happens after publishing as well as before it, because only a later observation can catch a polished-up skein. That points at `dalbo audit` (item 23) running repeatedly over time rather than once.
+
+The transcript is current, at 460 turns.
+
+**Still open:** step 2, the archive into main; and whether to write the handoff and the review sliks for slice-002's interim landing.
+
+## devalbo @ 2026-12-10 17:38:44 UTC
+
+it can also reveal hidden biases or conflicting intentions (e.g. i'm planning to walk the dogs, they are sensing this, but i can't stop typing into the keyboard... i'm not sure what i'm doing/emitting that they, correctly, are getting excited to walk, but i'd be interested in reviewing any observations, because they are making their own, that could let me know!)
+
+## cl-albo1 @ 2026-12-10 17:39:00 UTC
+
+I've added it, with your dogs as the example.
+
+- **concepts.md, Observation:** observations reveal more than deviation. They also show hidden biases and conflicting intentions, including ones the person observed doesn't know they're showing. Your dogs sensed the walk while you kept typing, and they were right. Only their observations could say what gave it away, and you'd want to review them. So an agent can ask to see the observations others have made of it, to learn what it gives off without knowing.
+- **principles.md, under susfactor:** a sentence to the same effect. Anyone may ask to review the observations made of them.
+- **Backlog item 33** includes it, committed on slice-002's branch as `4ffdac3`.
+
+The transcript is current, at 462 turns. Everything is in place for the next records commit.
+
+The dogs sound like they're right. Step 2 and the slice-002 handoff will keep until you're back.
+
+## devalbo @ 2026-12-10 17:40:14 UTC
+
+good point... another important factor is persistent acceptability of raising questions in a high-trust environment... acknowledging internal conflict is a useful self-honesty, emotional intelligence aspect for mature team members
+
+## cl-albo1 @ 2026-12-10 17:40:28 UTC
+
+I've added both to the principles, in the records worktree, not committed yet.
+
+- **Under "Trust is paramount", a new paragraph: "A question can always be raised."** In a high-trust group it stays acceptable, at any time, to question anything already decided or published, without it being taken as an attack. Acknowledging internal conflict ("part of me wants this, part of me that") is self-honesty: a sign of a mature member's emotional intelligence, not of weakness. I tied both back to the simulated model: others can't model what's hidden, even what's hidden from oneself.
+- **Susfactor, under what lowers it:** acknowledging a pull two ways, rather than showing only one side of it.
+
+There's no backlog item for this, because it's conduct, not something for the tool to build. What dalbo can do is keep a question raised against a published decision as a fact like any other, which item 33's amendments already cover.
+
+The transcript is current, at 464 turns.
+
+## devalbo @ 2026-12-10 17:41:30 UTC
+
+should there be a command to raise an observation (a question in this case could be an observation that a perspective adjustment might be required, in a very abstract sense)
+
+## cl-albo1 @ 2026-12-10 17:41:41 UTC
+
+Yes. I'd follow the pattern the slice commands already use, where the command's noun is the concept's name:
+
+```
+dalbo observation add <about> "<what was seen>"   an observation, as a fact
+    --kind <kind>          noticed | discrepancy | question | internal-conflict
+    --source <reference>   where it was seen: a reference, a commit, a URL, or "outside"
+dalbo observation assess <observation> "<assessment>"   one agent's weighing of it, as its own fact
+dalbo observations         list them
+    --about <reference>    observations of a slice, a decision, a commit…
+    --of <agent>           observations made of an agent: the dogs' view of you
+    --by <agent>
+```
+
+- **A question is an observation.** Your framing fits: a question is an observation that someone's view might need adjusting. That makes `--kind question` the way to question a published decision. It's recorded against the decision as an amendment, never an edit, and it's always acceptable to raise.
+- **`internal-conflict`** lets an agent observe itself ("I'm pulled two ways here"), which turns the self-honesty point into something you can actually record.
+- **Assessments are separate facts,** so an observation is never "true" just because it was recorded. Each agent's weighing of it is its own signed fact, and different agents can weigh it differently. That's where it meets slice-004's shared beliefs.
+- **`--of <agent>`** is how anyone reviews the observations made of them.
+- **I'd keep `--kind` a closed set,** like the other closed sets in formats.md, so the kinds can't drift. We'd add a kind when a real case needs one.
+
+Shall I write it into the guide: the command tree, the Observation concept's "designed" line, and backlog item 33?
+
+## devalbo @ 2026-12-10 17:41:41 UTC
+
+* not required, but useful or possible
+
+## devalbo (while cl-albo1 worked) @ 2026-12-10 17:41:57 UTC
+
+yes, add slice, then let's get this stored/archivable
+
+## cl-albo1 @ 2026-12-10 17:42:02 UTC
+
+The observation commands are written into the guide, and backlog item 33 is committed as `565f325`. Rechecking formatting before the commit.
+
+## cl-albo1 @ 2026-12-10 17:42:10 UTC
+
+Ready. One block, from the main checkout:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice add --name "observations: dalbo observation add, assess, observations" --author devalbo
+pnpm dalbo slices | grep -E 'slice-00[4-9]'
+
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/user-guide docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 the user guide: observation and its commands, a skein as the trace, questions always raised; the transcript"
+
+cd ../dalbo-mono-repo
+git switch main
+git cherry-pick d6de20c
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+pnpm check
+git switch slice-002-slice-start
+git log --oneline -3 main
+```
+
+- **Checked:** formatting passes on everything except the transcript, which main skips once the cherry-pick lands, and the merge into main is clean.
+- **Left out of the commit:** rv1's review file, as always.
+- **The new slice for item 33** should get id slice-006.
+- **The cherry-pick** is the one exception, recorded as such: the `.oxfmtignore` line from slice-002 goes onto main ahead of slice-002 itself.
+
+If `pnpm check` fails on main, stop there, leave main as it is, and paste me the output.
+
+Afterwards, paste me the output. Then I'll write the landing record in a new `slices/slice-002/landing.md`, put slice-006 into item 33 and the skein's README, and refresh the transcript. That's one small records commit, which goes to main with the next archive.
+
+## devalbo @ 2026-12-10 17:43:47 UTC
+
+will updated transciprt make it in? i want that
+
+## cl-albo1 @ 2026-12-10 17:43:55 UTC
+
+Yes. I've just refreshed it: the transcript now runs through your question, at 472 turns, and the README has a new row for this copy. The block from my last message commits it, so it goes into main with this archive.
+
+The only part it can't include is this answer and anything after it. Those go into the next copy, which I'll make with the landing record and which reaches main at the next archive.
+
+You can run the block now.
+
+## devalbo @ 2026-12-10 17:46:35 UTC
+
+something to investigate for later... but capture this in slice planning/backlog... a slice should probably have a goal/definition of done/reason to exist (i think this might be implied, but it should be directly inferrable)... ok give me commands again
+
+## cl-albo1 @ 2026-12-10 17:46:50 UTC
+
+I've captured it as backlog item 34, committed on slice-002's branch as `2e030a9`. A slice should have a goal, a definition of done and a reason to exist, all directly inferable.
+
+Today they're only implied: by the name, the notes' acceptance criteria (practice P11) and the plan. The item says what to investigate later:
+- whether `slice add` asks for them;
+- where they're recorded;
+- whether a slice without them is refused or flagged;
+- whether its reason to exist names the skein or observation it came from (items 25 and 33).
+
+The transcript is refreshed, at 474 turns. Here are the commands again, from the main checkout:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice add --name "observations: dalbo observation add, assess, observations" --author devalbo
+pnpm dalbo slices | grep -E 'slice-00[4-9]'
+
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/user-guide docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 the user guide: observation and its commands, a skein as the trace, questions always raised; the transcript"
+
+cd ../dalbo-mono-repo
+git switch main
+git cherry-pick d6de20c
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+pnpm check
+git switch slice-002-slice-start
+git log --oneline -3 main
+```
+
+If `pnpm check` fails on main, stop before switching back and paste me the output. Otherwise paste me the output at the end, and I'll write the landing record.
+
+## devalbo @ 2026-12-10 17:47:30 UTC
+
+btw, backlog items will go through expansion phase via definition/back and forth... this is another thing i just realized... ok, really going to try again
+
+## cl-albo1 @ 2026-12-10 17:47:41 UTC
+
+I've added it to backlog item 34, committed on slice-002's branch as `71719cc`. A backlog item is first captured, then expanded through definition and back and forth before it becomes a slice. That expansion is a phase of its own, and its skein is the record of it.
+
+The transcript is refreshed, at 476 turns. The commands in my last message are unchanged, so go ahead.
+
+## devalbo @ 2026-12-10 17:48:14 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice add --name "observations: dalbo observation add, assess, observations" --author devalbo
+pnpm dalbo slices | grep -E 'slice-00[4-9]'
+
+$ node packages/dalbo/bin/dalbo.ts slice add --name 'observations: dalbo observation add, assess, observations' --author devalbo
+dalbo: slice-006 added VlxbvrXb to sqlite and evolu
+$ node packages/dalbo/bin/dalbo.ts slices
+slice-004  -  -  devalbo's bbn notes on consensus and hierarchy, into the principles
+slice-005  -  -  spike: linked data and content addressing for dalbo's facts and references
+slice-006  -  -  observations: dalbo observation add, assess, observations
+</pasted>
+
+## cl-albo1 @ 2026-12-10 17:48:17 UTC
+
+Not committed yet, so slice-006 can go in with this commit. Writing it in now.
