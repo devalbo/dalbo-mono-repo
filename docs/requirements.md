@@ -320,6 +320,22 @@ goes.
     waits on and what waits on it, what's blocked and by what, what's ready, and cycles, refused
     when linked; an order that contradicts its links (a subslice planned before one it waits on),
     shown as a finding. The backlog's "Needs" lines become links once it's built.
+37. **A Datalog and Prolog export, in layers.** devalbo, 2026-12-10: "can an export be created to
+    go to datalog type format for more prolog style querying?"; "should we get low level facts out
+    of our own store to support better domain reasoning and break down to primitives on export?";
+    "we don't have to store schemas in store AS facts, do we?". `dalbo facts export --format
+    prolog|datalog|souffle`, on the planned byte-identical `facts export`: sorted by fact id, the
+    format's version in its header, so an export can be hashed and cited. The store keeps whole,
+    signed acts; the export breaks them down, every primitive keeping its act's id: acts
+    (`fact(Id, Type, Author, At)`); primitives (`field(Id, Name, Value)`, the shape of Evolu's
+    `evolu_history` and of RDF); the world, read from git at export time, never copied into the
+    store (`commit`, `parent`, `ref_at`, `merge_clean`); and the schemas, read from the code
+    (`schema`, `field_of`, `written_under`). Domain concepts are rules, kept as text in git and
+    versioned, never stored as facts: `ancestor`, `blocked`, `state_as_of` (a memento),
+    `carries_over` (rp1's P17 on slice-002, a review joined to git). Export plus rules gives a
+    conclusion anyone can rerun. Null is the atom `none`. Needs a schema version recorded with
+    every fact, which nothing records yet (items 32 and 36). Engines are devalbo's to approve:
+    any Prolog (SWI-Prolog, Scryer, Trealla) reads the `.pl`; Soufflé reads tab-separated `.facts`.
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
 
 ## Found while drawing subslices
