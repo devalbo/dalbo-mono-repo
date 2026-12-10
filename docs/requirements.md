@@ -335,6 +335,13 @@ alternating a number and a letter ("i only want new slice ID pattern/shape").
 
 ## Suggested, not decided
 
+- **Agent sessions in the record.** devalbo, 2026-12-10: "i really hope this whole thread gets
+  recorded, because it's interesting how the prompts trigger the messages, which trigger more
+  prompts, which ultimately are rational and explainable". A clanker's session (the prompts and
+  what each drew) kept with the record, as a skein is, so a decision can be traced to the
+  exchange that produced it. Open: what's kept (whole transcripts hold tool output and personal
+  details), where, and who may read it. The user guide's principles, "How these principles were
+  found".
 - **An agent's identity when its soul is cloned.** devalbo, 2026-12-10: "since clanker agents with
   souls can be cloned and have different histories, we have to resolve this identity management
   at some point, but not for a while... we handle this now by each user in a repo (and kind of
