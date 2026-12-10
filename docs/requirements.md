@@ -243,6 +243,15 @@ goes.
     hashed in the record; the public document made from it saying what was left out or replaced.
     By hand now in `sliks/` (`extract-session.py`). The user guide's principles, "Public and
     read-only, ideally".
+31. **Spike: Linked Data and content addressing for dalbo's facts and references.** devalbo,
+    2026-12-10, asked for "better comparisons than REST": "maybe we need a slice to better
+    integrate linked data and content-addressed storage", then "yes, create slice spike". To find
+    out, with a small running example: a JSON-LD `@context` that makes the JSON store's facts
+    Linked Data while they stay plain JSON; what a reference looks like as a URL (item 27); naming
+    by hash where content is fixed, by name where it's a label; references "as of" a time or a
+    hash, as Memento (RFC 7089) does; and whether a Datalog-style query over the facts pays for
+    itself. A finding, not a commitment: what's kept comes in through items 27 and 25 and the
+    JSON store. The user guide's principles, "What dalbo resembles"; concepts, "Spike".
 
 ## Found while drawing subslices
 
