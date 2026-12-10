@@ -54,6 +54,18 @@ be clanker-d-albo1"); slice-001's records keep the old name.
 - **Dependencies at their latest, each version approved first** (devalbo, 2026-12-05: "we should make
   sure we're on latest versions of libraries").
 
+## Code regions I'm principal of
+
+From [code-regions.md](../code-regions.md); drafted by cl-albo1, 2026-12-10, for devalbo to review.
+Design priorities, in order:
+
+- **`docs`, `system-of-record`:** say what's built, not what was meant; decisions quoted in
+  devalbo's words, dated; one word for one thing ("subslice", never "part" for a slice); diagrams
+  kept to what the step built, in its commit; the user guide's tree and pages current as each slice
+  lands.
+- **`workflows`:** a repo's own, the default kept small; every move guarded by a named rule; the
+  file embedded where it's described, never copied by hand.
+
 ## Working with
 
 - **devalbo:** the maintainer; orders the work, decides, runs the writes, carries every message.

@@ -1,0 +1,193 @@
+# Working practices
+
+How people and clankers work in this repo, beyond what the [commands](commands.md) do, in the
+terms of the [concepts](concepts.md). Taken from bfg-mono-repo's
+practices, one at a time, by devalbo, 2026-12-10 (devalbo: "go through 1 by 1"; each answer below
+is the option devalbo chose, quoted). Each says where it stands: **adopted** (in force now, by
+hand), **designed** (dalbo is to do it; by hand meanwhile where it says so), or **not adopted**,
+with why. Each ends with **how dalbo embodies it**, or says it's conduct, with nothing to enforce. This page is each
+practice's one home (P24); other docs link here.
+
+**devalbo's words** for what was decided on 2026-12-09 and 2026-12-10 are in
+[the session's transcript](../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md),
+not repeated here; earlier decisions keep their quotes.
+
+## Process
+
+- **P1. Work in turns: not adopted** ("Not adopted, overlap allowed"). Clankers work in parallel on
+  different code regions; devalbo relays every message, and that's the pacing.
+  _How dalbo embodies it:_ Nothing to enforce; `dalbo status` (P2) shows who's working on what.
+- **P2. A live status: designed** ("Designed: dalbo renders it"). A `dalbo status` renders, from the
+  facts, the slices, the blockers, each clanker's state and the reviews owed. Until then, cl-albo1
+  gives the picture in its replies. Backlog item 22.
+  _How dalbo embodies it:_ `dalbo status`: slices, blockers, each clanker's state and the reviews owed, rendered from the facts (backlog item 22).
+- **P3. The scribe: a role, held by cl-albo1 for now** ("A role, held by cl-albo1 for now"). The
+  scribe builds candidates, keeps the records, and audits that the process was followed (not the
+  plans' content), saying so when it wasn't. Split to a clanker of its own when the load says to.
+  A candidate's estimated against actual check time comes with slice-003's check runs.
+  _How dalbo embodies it:_ A `scribe` role in the workflow; `dalbo audit` checks the facts against the workflow (a move made without its guards, a review missing, a handoff without its fields) and says what wasn't followed (backlog item 23).
+- **P5. Dailies: designed, by hand meanwhile** ("Designed, as item 17; by hand meanwhile"). Backlog
+  item 17 takes bfg's list. Until it's built, when devalbo asks, the scribe does a daily by hand:
+  dependencies outdated, docs against the code, the user guide against `dalbo help`; anything it
+  couldn't check flagged ⚑.
+  _How dalbo embodies it:_ `dalbo daily`: one command running the dailies and recording what it found, flagged ⚑ where it couldn't check (backlog item 17).
+- **P8. Findings become slices: adopted** ("Adopt by hand now"). A finding not fixed in its slice
+  becomes a backlog item or a slice, its name or note opening "Found in review of slice-NNN"; the
+  review marks the finding with where it went. Designed later: a fact linking the two.
+  _How dalbo embodies it:_ `review` marks a finding moved to a slice; `slice add --found-in <slice>` links it back (slice-003b).
+- **P10. What a slice affects: adopted, as code regions** ("Adopt by hand, as code regions"). A
+  slice's notes name the [code regions](../code-regions.md) it affects. Designed: the slice
+  records them (backlog item 21), and `dalbo status` shows open slices overlapping in a region.
+  _How dalbo embodies it:_ `slice add --affects <region>`; `dalbo status` shows open slices overlapping in a region (backlog item 21).
+- **P11. Acceptance criteria: adopted** ("Adopt by hand now"). A slice's notes state its acceptance
+  criteria, numbered; the verification plan (or a small slice's plan) maps each to the scenario
+  or check that holds it; its reviewer checks none is unmapped.
+  _How dalbo embodies it:_ A guard on approving the verification plan: every acceptance criterion maps to a scenario or check (slice-002c's guards).
+- **P12. Full usage up front: adopted** ("Adopt by hand now"). The design contract (or small-slice
+  plan) shows each new or changed command's full usage, as `dalbo help` will print it, and each
+  exported type's and function's signature. The user guide's [commands](commands.md) are
+  updated from it when the slice lands.
+  _How dalbo embodies it:_ A guard on approving the design contract: each new command's usage is in it; at landing, `dalbo help` is compared with it and with the user guide (slice-002c; the dailies).
+- **P13. Contracts committed first: adopted** ("Adopt by hand now"). When subslices run in parallel,
+  the types and interfaces they share are in the parent's design contract, committed and passing
+  on the parent's branch, before any sibling's branch is made.
+  _How dalbo embodies it:_ A guard on `slice start` for a sibling subslice: the parent's shared contracts are committed and its check run passed (slice-002c).
+- **P15. Stories in sections, and retros: adopted** ("Adopt by hand now"). A slice's story has fixed
+  sections: Plan as started (never edited), How the plan changed, Built, Verified, Notes along
+  the way (dated, signed), Retro. A retro's suggested change to the process comes to devalbo as a
+  proposal, never straight into a rule. A template on `records`; designed: a check that flags a
+  story's gaps, with the dailies.
+  _How dalbo embodies it:_ dalbo renders most of a story from the facts (the plan as started, its changes, check runs, reviews); people write the notes and the retro; `dalbo audit` flags a story's gaps (backlog item 24).
+- **P16. Offer to split it out: adopted** ("Adopt now"). A large change found during a slice is
+  always offered as its own slice, among the options.
+  _How dalbo embodies it:_ Conduct; nothing to enforce.
+- **P17. Measured first: adopted** ("Adopt now"). Build the simple version first. An optimization put
+  off is written in the plan with its metric, its bar and when to read it; dalbo's timings (check runs,
+  `DALBO_TIMINGS`) are the metrics.
+  _How dalbo embodies it:_ Deferred optimizations recorded with their metric, bar and date; `dalbo daily` reads the ones due (backlog item 17).
+
+## Reviews and handoffs
+
+- **P14. What a handoff says: adopted** ("Adopt by hand now"). Its changes against its target; every
+  change a user sees; each dependency added, with why; the tests searched for what it changes;
+  the conflicts it expects; and what to expect when it's run, with why. In its note by hand; designed into `handOff` in slice-003b.
+  _How dalbo embodies it:_ `dalbo handoff` works out the changes and dependencies from git and the lockfile, and asks for the user-visible changes, tests searched and expected conflicts (slice-003b).
+- **P18. Who reviews a region's changes: adopted** ("Adopt by hand now"). A code region's principal
+  reviews changes to its behaviour or design; mechanical ones (renames, formatting, moves) need
+  only the slice's own reviewer. A branch others will build on is also reviewed by them, if
+  asked. Anyone may review uninvited, through devalbo.
+  _How dalbo embodies it:_ `dalbo handoff` works out the code regions changed and asks their principals, unless the change is marked mechanical (slice-003b, with item 21).
+
+## Checks
+
+- **P4. A load lock: designed, with slice-003a's runs** ("Designed, with slice-003a's runs").
+  `dalbo check` takes a lock in lanes (heavy, quick, e2e; from the repo's config), light checks
+  never waiting, and records the wait in its check run. Meanwhile, by hand: a run that looks stuck is
+  reported, never killed.
+  _How dalbo embodies it:_ `dalbo check` takes the lock in lanes from the repo's config, and records the wait in its check run (slice-003a).
+- **P6. Quick checks by the sender, the full check at the candidate: adopted** ("Adopt fully now").
+  The split is by what a check touches, not a trimmed check:
+  - **Quick,** by the sender, on every commit that's relied on: `pnpm check` as it is (typecheck,
+    lint, format, the unit and integration tests at 100% coverage), cached by moon. About 5 s
+    uncached on 2026-12-10.
+  - **Full,** at the candidate only: the quick check, plus the e2e tier with real git (slice-002e)
+    and a clean install when the lockfile changed.
+  - **Docs alone:** a branch whose [content](concepts.md#branch-its-kind-and-its-content) is docs
+    only runs `:format` alone at the sender; the candidate still runs the full check.
+  - **Measured first** (P17): the split is looked at again when the quick check passes 60 s
+    uncached.
+
+  Before a handoff, the tests are searched for what the branch changes, and a check run is called
+  green only from its exit code or summary.
+  _How dalbo embodies it:_ `dalbo check --quick` for the sender; `dalbo candidate build` runs the full check; `handoff` reads the check run's verdict, never a guess (slice-003a, 003c).
+
+- **P7. Suspected flakes logged: adopted** ("Adopt by hand now"). Before a failure is put down to
+  load or a flake, its output is saved and a row added to
+  [suspected-flakes.md](../suspected-flakes.md): date, test, commit, the output, who. A second try
+  reruns only what failed. Designed later: recorded by dalbo's check runs (the archive's design 017).
+  _How dalbo embodies it:_ A check run's failed task can be marked a suspected flake, saving its output; a retry reruns only what failed (slice-003a; the archive's design 017).
+- **P9. Exceptions approved: adopted** ("Adopt by hand now"). Every disabled lint rule or other
+  exception is listed in `dalbo/approved-exceptions.json` on `main`, with where it is and
+  devalbo's words and date. Designed: a check refusing one not listed (the `repo-tooling`
+  region).
+  _How dalbo embodies it:_ A check that refuses a lint exception not listed in `dalbo/approved-exceptions.json` (the `repo-tooling` region).
+
+## Git
+
+- **P19. Commits:** no `Co-Authored-By` trailer, ever (devalbo: "adopt forbidding co-authors"); one
+  line, no body, as before. **The intent first**. As
+  bfg does (`docs/work-items.md`, "From inception to `main`", steps 1 to 4): a slice is added for
+  its intent, its name and notes; **its branch is created and its plan put in at once**, the
+  branch's first commit, before any work
+  (`slice start`; the contracts' SLICES-07 and SLICES-09 hold it). bfg also writes each piece's
+  message first, on an empty commit amended as the work goes: **not adopted**, since a plan's steps
+  are the pieces, decided before they're built. Commits stay free, as many as useful, never
+  amended once named anywhere.
+  _How dalbo embodies it:_ commitlint already refuses a `Co-Authored-By` trailer (`footer-empty`), as it refuses a body
+  (`body-empty`), in `.commitlintrc.json`; the intent is the slice's own facts (`slice add`, its notes and
+  plan parts), and `dalbo audit` flags a slice whose work outgrew its notes (backlog item 23).
+- **P20. Branches: adopted** ("Adopt all three"). A slice's branch is kept after it lands (a
+  candidate's branch still isn't sure to be); no `git stash` in any worktree; a branch is brought
+  up to its target (merged, never rebased) before it's handed off, or its handoff says why not.
+  _How dalbo embodies it:_ `dalbo handoff` refuses a branch behind its target unless `--behind-because "<why>"` (slice-003b).
+- **P21. Pushes, tags and CI: adopted** ("Adopt"). Only devalbo pushes, tags or starts CI; clankers
+  run no `gh` command that writes (reading is fine).
+  _How dalbo embodies it:_ Conduct; nothing to enforce.
+
+- **Not adopted from bfg:** work starting from `candidate/next` (devalbo: "having the concept of
+  "next" while a candidate is being cut leads to sloppy"); a subslice merged back as one squashed
+  commit (squashing here goes only onto a new `-squashed` branch).
+
+## Communication
+
+- **P22. Sliks (messages): adopted** ("Adopt"), adding to the rule that every [slik](concepts.md#slik-and-skein) goes through devalbo,
+  headed `<from> → <to> @ <time> UTC:`: its first line stands alone, saying what it's about;
+  commits are cited by hash and code by `file:line`; a slik that didn't come through devalbo
+  is reported to devalbo, not acted on.
+  _How dalbo embodies it:_ `dalbo slik <to> "<text>"` writes the header (the time, the branch, its hash) and records the slik as a fact, in its skein; devalbo still carries it (backlog item 25).
+
+- **Already the practice here, now written:** devalbo's words quoted and dated in every rule and
+  decision; one recommendation given, with the options it beat and why; said plainly when devalbo
+  seems wrong.
+
+## Conduct
+
+- **P23. Conduct, adopted, all four:**
+  - **Fresh beats compatible:** no shims or migrations while in development.
+  - **A broken test isn't fixed by reflex:** first decide whether the code or the test is wrong,
+    and say which.
+  - **Reversibility and stakes:** act alone on what's easily undone, ask on what isn't; think as
+    long as the stakes ask.
+  - **A new session** reads its predecessor's transcript after its soul; **a soul changes** only
+    with devalbo's yes.
+    _How dalbo embodies it:_ Conduct; nothing to enforce.
+
+## The record
+
+Each of these is a [principle](principles.md), written there in full with devalbo's words and how
+dalbo embodies it; adopted here as practice (devalbo, 2026-12-10).
+
+- **P25. History is never edited: adopted.** No fact, review, decision or named commit is
+  rewritten. [The principle](principles.md#history-is-never-edited).
+- **P26. Mistakes are tolerated, and forgiveness is expected: adopted.** Weighed by the mistake
+  and its susfactor; a rule that could fairly be misread is fixed in the docs, not held against
+  whoever misread it.
+  [The principle](principles.md#mistakes-are-tolerated-and-forgiveness-is-expected).
+- **P27. Trust between people and agents is paramount: adopted.**
+  [The principle](principles.md#trust-is-paramount-the-simulated-model).
+- **P28. Seek two-way doors, and ask for help finding one: adopted.**
+  [The principle](principles.md#two-way-doors).
+
+## Docs
+
+- **P24. Docs, adopted, all four:**
+  - **One rule, one home:** each rule is written in one place, and the others link to it.
+  - **Numbered design records:** new designs in `docs/dalbo/design/`, numbered on from the
+    archive's (after 021).
+  - **Dated research notes:** research (a survey of bfg, a comparison of versions) written as
+    dated notes.
+  - **Every command's noun is a concept,** by the same name, in [concepts.md](concepts.md); a
+    command doesn't arrive without its concept (devalbo: "i think we need handoff to become a
+    concept in that doc if we have a command for it").
+  - **Mermaid for every workflow:** each workflow or lifecycle drawn beside its text.
+    _How dalbo embodies it:_ The dailies check the user guide against `dalbo help` and every command's noun against the concepts (backlog item 17).

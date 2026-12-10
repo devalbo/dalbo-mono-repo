@@ -19,8 +19,8 @@ The builder, on its slice branch with nothing uncommitted:
 
 cl-albo1 adds a dated line to the slice's `landing.md`, on `records` (never on the slice's branch,
 where it would move the head it pins): the branch, the full head, the check's summary, the risk.
-That line is the hand-off. **The head is pinned:** a commit after it is a new
-hand-off.
+That line is the handoff. **The head is pinned:** a commit after it is a new
+handoff.
 
 ## 2. Review (slice-003b: `dalbo review`)
 
@@ -32,7 +32,7 @@ The reviews the slice's process asks, each at the pinned head:
 
 Each review is written in `slices/<slice>/reviews/<part>/by-<reviewer>.md` from
 `templates/reviews/review.md`, its verdict naming the head. An approval holds for that head only;
-a new hand-off asks again, unless the reviewer says nothing it read changed. Changes asked send the
+a new handoff asks again, unless the reviewer says nothing it read changed. Changes asked send the
 branch back to building.
 
 ## 3. The candidate (slice-003c: `dalbo candidate build`)

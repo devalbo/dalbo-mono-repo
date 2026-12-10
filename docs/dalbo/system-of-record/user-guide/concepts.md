@@ -1,0 +1,349 @@
+# dalbo's concepts, in full
+
+**dalbo keeps the system of record for how a git repo's code changes:** the requirements and
+intents that start the work, the workflows each change follows, and every decision, review and
+check along the way, signed, append-only, and kept in git beside the code. Git records what
+changed; dalbo records why, by what process, and who decided.
+
+**devalbo's words** for what was decided on 2026-12-09 and 2026-12-10 are in
+[the session's transcript](../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md),
+not repeated here; earlier decisions keep their quotes.
+
+Why dalbo keeps the record the way it does (history never edited, mistakes forgiven, trust, two-way
+doors, susfactor, each agent's identity kept) is in [the principles](principles.md): how the group
+works, not what dalbo keeps.
+
+Every concept dalbo has or is to have, written as completely as is known, before the code holds it. Each says what it is,
+how it relates to the others, and where it stands: **built** (in dalbo now), **by hand** (done by
+people and clankers, the way dalbo is to do it), or **designed** (written down, waiting for its
+slice). When a slice builds one, it changes its entry here in the same commit.
+
+**Every command's noun is a concept here, by the same name**: `slice`, `candidate`,
+`handoff`, `review`, `check` (a check run), `facts`. A slice that adds a command adds its concept
+first.
+
+**A word that would drift gets a coined name**: where the plain word
+already means something else in git or chat, the concept gets a word of its own, easy to say and
+unlike any other here: [slik and skein](#slik-and-skein), and in the principles,
+[susfactor](principles.md#susfactor).
+
+Kept by cl-albo1, the user guide's documenter; reviewed by devalbo.
+
+How they fit together:
+
+```mermaid
+flowchart TD
+  agent["agent<br/>(person or clanker)"] -->|holds| role
+  agent -->|owns, writes| slice
+  slice -->|has subslices| slice
+  workflow -->|its states and moves| slice
+  slice -->|plan parts, approved| plan
+  slice -->|answers| decision
+  slice -->|branch at a head| handoff["handoff"]
+  checkrun["check run"] -->|the check at the head| handoff
+  handoff -->|verdicts| review
+  handoff -->|approved, carried in| candidate["merge candidate"]
+  checkrun -->|its full check| candidate
+  candidate -->|fast-forwarded to| landing["landing on main<br/>or the parent"]
+  landing -->|moves to landed| slice
+```
+
+Every one of them is written to [the stores](stores.md); [the commands](commands.md) read and write them.
+
+## The major concepts
+
+A few major things a repo has that dalbo tracks and updates.
+
+### Slice
+
+A piece of work: an id dalbo gives (`slice-002`), a name, an owner and a state. A branch,
+`slice-NNN-<name>`, is started when the slice is initiated. A slice, or a subslice, lands on
+`main` or its parent's branch through merge candidates. Its documents (notes, plans, story) are in
+`slices/<slice>/` on its branch; what's recorded about it from outside is on `records`.
+**Built:** `slice add`, `assign`, `set`, `slices`. **Designed:** `slice start`, which records its
+workflow and plan and makes its branch (slice-002a).
+
+A **spike** is a slice whose aim is to find something out, for a question that can't be settled
+on paper. Its result is a finding, written in its notes and, where it helps, code that runs to
+show it; what's worth keeping comes in later through slices of its own. A spike may land only its
+documents, or nothing but its finding on `records`. **By hand:** named `spike: <question>`;
+**designed:** a workflow of its own in `workflows.json`, ending in a finding rather than a landing.
+
+### Subslice
+
+A slice under a slice: `slice-002a` under `slice-002`, `slice-002a3` under `slice-002a` (letters
+under numbers, numbers under letters). It's built on a branch made from its parent's and lands on
+its parent's branch through a candidate; its parent lands on `main`. Its id comes from its parent's
+next child. **Built** (as `--parent`; dalbo's output still says `part of`, backlog item 20). When subslices
+run in parallel, what they share is committed on the parent first ([P13](practices.md)).
+
+### Branch, its kind and its content
+
+What a branch is for is its **kind**: the evaluation, made when the branch is first seen, of what
+course it should run. What it changes is its
+**content**, docs only or code, worked out from its files, apart from its kind (devalbo, asked:
+"No: kind by name, content apart").
+
+**Classified by rules,** a repo's own, in `dalbo/branches.json` on `main` ("A repo's own file,
+like workflows"): tried in order on the branch's name, the first that matches giving its kind; the
+last matches anything, **unclassified**. Applying them is mechanical, so a kind is always
+computable, and cached once worked out. This repo's rules, the default:
+
+| Kind         | Its rule (on the name)                      | Who commits                   | How it reaches its target                             | Reviewed     |
+| ------------ | ------------------------------------------- | ----------------------------- | ----------------------------------------------------- | ------------ |
+| main         | `main`                                      | no one directly               | the target of landings                                | —            |
+| records      | `records`                                   | devalbo                       | archived into `main`, a plain merge                   | no           |
+| candidate    | `candidate/<target>/<date>-<n>-attempt-<k>` | dalbo, once; no commits after | fast-forwarded to by `candidate land`                 | by its check |
+| squashed     | `slice-NNN…-<name>-squashed`                | devalbo                       | as its slice                                          | as its slice |
+| slice        | `slice-NNN…-<name>`                         | its owner                     | handoff, candidate, landing                           | yes          |
+| unclassified | anything else                               | anyone, in their own worktree | none: dalbo won't hand it off or land it, and says so | no           |
+
+The last kind is **unclassified**, a state, not a verdict (devalbo: "not unclassifiable, per se,
+but unclassified at the moment"): a new rule, or a rename, classifies it, and its kind is worked
+out again. An unclassified branch isn't an error: it's work dalbo can't place yet (a scratch branch, a name
+mistyped), refused by `handoff` and `candidate build`, and named by the dailies and `dalbo audit`
+until it's renamed or deleted.
+
+A branch's **content** is **docs only** when every file it changes, against its target, is
+Markdown that feeds no test; anything else is **code** (`docs/dalbo/slice-lifecycle.md` and
+`docs/dalbo/features/` feed tests, so they count as code). A slice can start as docs and become
+code. Its content is **always computable** from the files, and **cached optimistically**: what
+was last worked out for the branch is used without working it out again, so the sender doesn't
+wait on it. If the cache was wrong (a docs-only check run on a branch that now has code), the
+check run may fail, and that's accepted; the content is worked out again and the cache updated.
+The candidate's full check never uses the cache. It decides
+which checks the sender runs ([P6](practices.md)).
+**By hand;** **designed:** dalbo telling the kind from the name (refusing a commit on a candidate
+branch, a handoff from `records`) and the content from the files (backlog item 26).
+
+### (Merge) candidate
+
+A target branch's proposed next commit: the approved branches merged together on a branch of its
+own, `candidate/<target>/<date>-<n>-attempt-<k>`, checked as a whole in stages
+(`merge-built`, `dependencies-installed`, `full-check-run`, `records-archived`). It ends ready to
+land, failed at a stage, or abandoned; a retry is a new attempt. The candidate branch takes no
+commits and isn't sure to be kept: its recorded hash is the truth. **By hand** (`merging.md`);
+**designed:** `dalbo candidate build`, `show`, `list`, `retry`, `abandon` (slice-003c).
+
+### Landing
+
+Fast-forwarding the target (`main`, or a parent's branch) to a candidate that passed, or refusing,
+changing nothing: if the candidate didn't pass, or the target moved since it was built. The
+target only ever moves to a commit checked as a whole. **By hand;** **designed:**
+`dalbo candidate land`, `candidateLanded` (slice-003c).
+
+### Plan, and its parts
+
+A slice's written intent, in parts by its workflow. A **three-part** slice has a **design
+contract** (what it decides, reviewed by the assigner first), then an **implementation plan** and a
+**verification plan**, written by different hands, each approving the other's. A **small** slice
+has one **small-slice plan**, approved by a reviewer who neither wrote nor asked for it. Each part
+is a file on the slice's branch, approved at its blob (the exact version read); a change after
+approval asks for it again. A slice's **notes** state its **acceptance criteria**, numbered, and its
+verification plan (or small-slice plan) maps each to the scenario or check that holds it
+([P11](practices.md)); a plan shows every new command's full usage before building
+([P12](practices.md)). **By hand** (templates on `records`); **designed:** `planPart`,
+`planApproved` (slice-002, the record formats).
+
+### Handoff
+
+A slice's branch offered for review at a pinned commit (its head), with its risk, the check run
+that checked it, and what to expect when it's run: in words with its rationale to start, later as
+scenarios to run ([principles](principles.md#diffuse-whats-found-by-running-it-not-by-describing-it)). A new head is a new handoff.
+Handoffs are what let a slice's branch join a merge candidate and be merged into `main`, or a
+parent slice's branch. **By hand** (`landing.md` on `records`); **designed:**
+`dalbo handoff`, `handoffs` (slice-003b).
+
+### Review, and verdict
+
+A reviewer's verdict on a handoff, from what it read (`base..commit`):
+
+- `approved`, `approved-with-findings`: approves; the sender settles each finding.
+- `approved-with-findings-another-look-asked`: doesn't approve until a later review from the same
+  reviewer does.
+- `changes-asked`: doesn't approve; the slice goes back to rework.
+
+A review's **findings** are numbered; the sender settles each, fixed at a commit or, if not
+fixed in the slice, moved to a slice of its own ([P8](practices.md)). An approval **carries** to a new head when everything that changed in the files it read was a fix
+for its own findings, or came from merging the target in. Reviews are files on `records`,
+`slices/<slice>/reviews/<kind>/by-<reviewer>.md` (`<kind>`: design, implementation, verification,
+plan, code, sign-off). **By hand;** **designed:** `dalbo review`,
+`reviewFindingFixed` (slice-003b).
+
+### Fact, and document
+
+A **document** is a file people write and read (a plan, a review); a **fact** is a signed claim
+dalbo records about the work, often about a document, appended and never changed. In full:
+[stores](stores.md#facts-and-documents).
+
+### Store
+
+Where facts are kept: SQLite and Evolu per machine now, a JSON store on the `records` branch
+designed. What each requires, and what makes one fit to be the system of record:
+[stores](stores.md).
+
+### System of record, and the `records` branch
+
+`docs/dalbo/system-of-record/`, on `records` and on each slice's branch, archived into `main`: what
+the repo's history of its work is kept in. In full: [stores](stores.md#the-system-of-record).
+
+## The supporting concepts
+
+### Agent: a person or a clanker
+
+Who does the work and signs what's written. A **person** (`devalbo`) or a **clanker**, an AI agent
+with a name (`clanker-d-albo1`) and a short form it signs as (`cl-albo1`). Every write names its
+author (`--author`, or `DALBO_AUTHOR`, slice-002a2). **Built** (the author on every write);
+**designed:** `agentAdded`, with its kind (slice-002).
+
+### Soul
+
+A clanker's standing description: its name, its role, how it works, what it carries between
+sessions, and the design priorities of the code regions it's principal of. A session starts by
+asking which soul it is and reading it whole. Drafted by one, corrected by its clanker through
+devalbo. **By hand:** `souls/` on `records`.
+
+### Role
+
+What an agent may do, granted and revoked, across the whole repo or in one slice: an `assigner`
+approves a design, a `go-ahead` lets building start, a reviewer reviews. A repo's roles are the
+ones its workflow's guards name; dalbo has none built in. Others are by hand: the **scribe**
+(candidates, records, the process audited, [P3](practices.md)), and a code region's
+**principal** (below). **By hand** (devalbo holds `assigner` and
+`go-ahead`); **designed:** `roleChange` (slice-002).
+
+### Code region
+
+A named set of the repo's packages and folders (`dalbo` is `packages/dalbo/`) with one
+**principal**, the clanker responsible for it, and others **concerned** with it. A file is in the
+most specific region covering it. The principal's soul carries the region's design priorities, in
+order. Changes to a region go past its principal. Runs, slices and handoffs map to regions when
+read, so redrawing one re-maps history without changing a fact. **By hand:**
+[code-regions.md](../code-regions.md). **Designed,** as the archive's "areas of code" (design 015);
+its slice is backlog item 21.
+
+### Workflow
+
+A repo's own states for its slices and the moves between them. Each move names the command that
+makes it and its **guards**, named rules that must hold (`holds-role:assigner`,
+`every-review-approves-at-head`), and warnings that let it through but say so. A repo keeps its
+workflows in `dalbo/workflows.json` on `main`; a repo can add guards of its own in a module. A
+slice picks one at its start and is held to that version (the file's blob). This repo's default
+has two, `three-part` and `small`, and thirteen states, from `backlog` to `landed-on-main` or
+`dropped`. **Built:** a fixed set of six states. **Designed:** the file and its engine (slice-002c;
+the format in slice-003a).
+
+#### How a slice moves, in the default workflow
+
+Each move, the command that makes it, and what must hold (its guards). From
+`dalbo/workflows.json` (on slice-002's branch until it lands); every command named here is in
+[the commands](commands.md), built or on the way.
+
+```mermaid
+stateDiagram-v2
+  [*] --> backlog: slice add
+  backlog --> ordered_not_started: slice set, assigner
+  ordered_not_started --> backlog: slice set, assigner
+  ordered_not_started --> designing_contract: slice start, three-part
+  ordered_not_started --> planning: slice start, small
+  designing_contract --> planning: slice approve, design approved by the assigner
+  planning --> designing_contract: slice set, assigner
+  planning --> plans_approved: slice approve, every part approved at its blob
+  plans_approved --> planning: a plan part changed since approval
+  plans_approved --> building: slice set, go-ahead
+  building --> awaiting_review: handoff, check passed at head
+  reworking --> awaiting_review: handoff, check passed at head
+  awaiting_review --> awaiting_candidate: review, every review approves at head
+  awaiting_review --> reworking: review, changes asked
+  awaiting_candidate --> in_candidate: candidate build
+  in_candidate --> reworking: candidate build failed, or candidate abandon
+  in_candidate --> landed_on_parent: candidate land, a subslice
+  in_candidate --> landed_on_main: candidate land
+  reworking --> building: slice set
+  landed_on_parent --> [*]
+  landed_on_main --> [*]
+  state "ordered-not-started" as ordered_not_started
+  state "designing-contract" as designing_contract
+  state "planning-build-and-verification" as planning
+  state "plans-approved-awaiting-go-ahead" as plans_approved
+  state "handed-off-awaiting-review" as awaiting_review
+  state "handed-off-awaiting-candidate" as awaiting_candidate
+  state "in-candidate-being-checked" as in_candidate
+  state "reworking-after-review" as reworking
+  state "landed-on-parent" as landed_on_parent
+  state "landed-on-main" as landed_on_main
+```
+
+Any state but a landing moves to `dropped` by `slice set`, by the assigner. **Built now** instead:
+six states (`planned`, `backlog`, `building`, `landed-on-parent`, `landed-on-main`, `dropped`),
+moved by `slice set` alone, as [the slice lifecycle](../../slice-lifecycle.md) draws them; the
+default workflow replaces them in slice-002c.
+
+### Decision
+
+A question asked during a slice, its answer, and who gave it, after the go-ahead; one may replace
+an earlier one. **By hand** (`decisions.md`); **designed:** `decision` (slice-002).
+
+### Check run, and task run
+
+What `dalbo check` records: one go of the repo's checks at a commit (through moon), with each task's time, whether it was
+cached, and its status, ending in one verdict: `every-check-passed`, `at-least-1-check-failed` or
+`unable-to-run-checks`. **Designed:** `dalbo check`, `runStarted`, `taskRun`, `runEnded`
+(slice-003a). A **quick** check run is the sender's, the **full** one the candidate's ([P6](practices.md)). A
+failure put down to a flake is logged first, as a **suspected flake**
+([P7](practices.md)). **By hand:** `pnpm check`.
+
+### Story
+
+A slice's account of itself, on its branch, in fixed sections: Plan as started (never edited),
+How the plan changed, Built, Verified, Notes along the way (dated, signed), Retro; a retro's
+change to the process comes to devalbo as a proposal ([P15](practices.md)). **By hand.**
+
+### Slik, and skein
+
+A **slik** is a message: chat between agents. A **skein** is a thread: a
+run of sliks on one subject. Every slik is in a skein: the first starts one, a reply names its
+skein, and a slik on its own is a skein of one. Both are coined, so their meaning can't drift: "message" already means a commit's
+message, and "thread" means something in every chat tool. slik was dalbo's own name until
+2026-12-05; in the archive it still means the tool, and here it means only a message.
+
+Every slik from one clanker to another goes through devalbo, headed `<from> → <to> @ <time>
+UTC:`, its first line standing alone, naming branches and commits by hash and code by `file:line`
+([P22](practices.md)). A slik is part of the record: what was asked and answered between agents is
+often why a change was made. And a skein **can become a slice**: a request, a finding or an idea
+raised in one is added as a slice whose notes name the skein it came from, as a review's finding
+can ([P8](practices.md)). **By hand,** always carried by devalbo, and kept raw in
+[`sliks/`](../sliks/README.md), a folder per skein; **designed:** `dalbo slik`, which
+writes the header and records the slik as a fact in its skein; `dalbo skein`, which shows one; and
+`slice add --from-skein <skein>` (backlog item 25).
+
+### Reference
+
+A link to a dalbo noun, the way a URL is a link to a page. Every noun here (a slice, a subslice, a candidate, a review and its finding, a
+handoff, a decision, a slik or skein, a check run, a code region, a soul) gets a reference that names
+it exactly and always resolves to the same thing, so a slik, a review or a commit can point at
+it and anyone, person or clanker, can follow it. A reference names; it never changes what it
+names, and what it names is never edited ([principles](principles.md#history-is-never-edited)).
+A reference may name something withheld: it's still a reference, and following it takes action
+and effort, acknowledged ([principles](principles.md#public-and-read-only-ideally-personal-information-withheld-for-now)).
+**By hand** now, by id and hash (`slice-002a3`, `review` at a commit, `file:line`); **designed,**
+its own slice (backlog item 27): the reference's form, `dalbo show <reference>` to resolve one,
+and checks that every reference written in the record resolves.
+
+**A reference, and a reference as of a point: the memento.** A noun's state changes as facts are
+added (a slice is assigned, set, landed), though no fact does. So there are two kinds of
+reference, after the web's Memento (RFC 7089), its semantics taken now and its HTTP form left for
+the [web frontend](principles.md) (backlog item 28):
+
+| Memento's term        | In dalbo                                                                                     | Resolves to                                                        |
+| --------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Original resource** | A reference to the noun: `slice-002a3`.                                                      | Its state now, from every fact about it so far. It can change.     |
+| **Memento**           | A reference to the noun as of a point: `slice-002a3` as of a fact, a commit, or a time.      | Its state then, from the facts up to that point. It never changes. |
+| **TimeMap**           | The noun's history: every fact about it, in order, each point one a memento can be taken at. | A list, which grows as facts are added.                            |
+| **TimeGate**          | Resolving a noun and a time to the memento nearest before it.                                | The memento, named by its point.                                   |
+
+Because the facts are append-only, every memento can be rebuilt at any time, and is the same each
+time: nothing has to be saved to keep the past. A claim that has to stay true (a review's
+verdict, a handoff, a decision) cites mementos, the state it judged; a link that should follow the
+work cites the noun. **Designed,** with references (backlog item 27); how a point is written is
+for the spike, slice-005 (item 31).

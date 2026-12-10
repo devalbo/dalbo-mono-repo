@@ -27,7 +27,9 @@ merging.md                 by hand: how a branch lands, until slice-003 builds i
 templates/                 the plans' templates, each versioned (from bfg-mono-repo's)
   notes.md  design.md  implementation.md  verification.md  plan.md  decisions.md
   reviews/                 the review form (review.md) and each kind's guide
-user-guide/                by hand: a page per top-level command, how to use it
+user-guide/                by hand: dalbo's user guide: principles, concepts, commands, stores, practices
+sliks/                     by hand: sliks and skeins kept raw, a folder per skein, until `dalbo slik`
+code-regions.md            by hand: the repo's code regions, each with its principal clanker
 souls/SOUL-<NAME>.md       by hand: each clanker's name, role and what it carries; a session's start
 store/                     the JSON store's root: its logs, and nothing else
   slices/<slice>/slice.log.json      the slice's facts, its reviews' too
@@ -40,7 +42,7 @@ roadmap.md  roles.md  agents.md      rendered from the store: every slice; the r
 slices/<slice-NNN>/        a folder per slice, flat; a part's parent is read from its id
   slice.md  decisions.md   rendered from its logs in store/
   reviews/<part>/by-<reviewer>.md   records: design, implementation, verification, plan, code, sign-off
-  landing.md               records, by hand until its slice.log.json: hand-offs, candidates, landing
+  landing.md               records, by hand until its slice.log.json: handoffs, candidates, landing
   notes.md  story.md       the slice's branch: the prompt and answers; dated entries
   design.md  implementation.md  verification.md   the slice's branch: a three-part slice's plans
   plan.md                  the slice's branch: a small slice's one plan
