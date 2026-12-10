@@ -229,7 +229,7 @@ goes.
     on it, but we need the components/atoms before we can do that". After the concepts it shows
     are built, each with a reference (item 27), and the commands over them. The user guide's
     principles, at the top.
-29. **devalbo's BBN notes, incorporated into the principles. (slice-004).** devalbo, 2026-12-10: "i think my bbn
+29. **devalbo's BBN notes, incorporated into the principles (slice-004).** devalbo, 2026-12-10: "i think my bbn
     work on shared beliefs is out there somewhere... don't bring it in, but link to it for me to
     review/consider integrating later", then "there should be slice to incorporate those bbn
     links, though"; and of the links, "it should be to the full hash version in git". site-devalbo.com's
@@ -249,7 +249,7 @@ goes.
     hashed in the record; the public document made from it saying what was left out or replaced.
     By hand now in `sliks/` (`extract-session.py`). The user guide's principles, "Public and
     read-only, ideally".
-31. **Spike: Linked Data and content addressing for dalbo's facts and references. (slice-005).** devalbo,
+31. **Spike: Linked Data and content addressing for dalbo's facts and references (slice-005).** devalbo,
     2026-12-10, asked for "better comparisons than REST": "maybe we need a slice to better
     integrate linked data and content-addressed storage", then "yes, create slice spike". To find
     out, with a small running example: a JSON-LD `@context` that makes the JSON store's facts
