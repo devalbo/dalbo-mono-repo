@@ -287,6 +287,13 @@ goes.
     "not required, but useful or possible". `dalbo observation add <about> "<text>" [--kind
     noticed|discrepancy|question|internal-conflict] [--source <reference>]`, `dalbo observation
     assess <observation> "<text>"`, `dalbo observations [--about] [--of <agent>] [--by <agent>]`.
+34. **A slice's goal, definition of done and reason to exist, directly inferable.** devalbo,
+    2026-12-10: "a slice should probably have a goal/definition of done/reason to exist (i think
+    this might be implied, but it should be directly inferrable)"; "something to investigate for
+    later". Today it's implied: the name, the notes' acceptance criteria (practice P11), the plan.
+    To investigate: whether `slice add` asks for them, where they're recorded (a fact, or the
+    notes' first lines), and whether a slice without them is refused or flagged; and whether its
+    reason to exist names the skein or observation it came from (items 25, 33).
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
 
 ## Found while drawing subslices
