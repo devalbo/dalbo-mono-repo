@@ -410,7 +410,7 @@ ROLES_DALBO_ENFORCES = [
 RISKS = ["low", "medium", "high"];
 VERDICTS = ["approved", "approved-with-findings", "changes-asked"];
 RUN_OUTCOMES = ["passed", "failed", "unable"];
-CANDIDATE_STAGES = ["build", "install", "check", "record"];
+CANDIDATE_STAGES = ["merge-built", "dependencies-installed", "full-check-run", "records-archived"];
 STAGE_STATES = ["started", "passed", "failed"];
 LAND_OUTCOMES = ["landed", "refused"];
 ```
@@ -442,7 +442,7 @@ erDiagram
   handOff ||--o{ review : "a verdict at the head"
   candidate ||--|{ candidateBranch : "in order"
   handOff ||--o{ candidateBranch : "taken by"
-  candidate ||--o{ candidateStage : "build, install, check, record"
+  candidate ||--o{ candidateStage : "merge-built, dependencies-installed, full-check-run, records-archived"
   runStarted |o--o{ candidateStage : "the check stage's run"
   candidate ||--o| candidateEnded : "passed or failed"
   candidate |o--o{ landing : "landed or refused"
@@ -566,7 +566,7 @@ candidateBranch { candidate: FactRef, handOff: FactRef, order: int }
 candidateStage  { candidate: FactRef, stage: CandidateStage, state: StageState,
                   run: FactRef | null, detail: Note | null, at }
 candidateEnded  { candidate: FactRef, outcome: "passed" | "failed", error: Note | null,
-                  merge: Commit | null, record: Commit | null, at }
+                  merge: Commit | null, records: Commit | null, at }   // records: the records head archived
 landing         { repo, candidate: FactRef | null, outcome: "landed" | "refused",
                   error: Note | null, target: Commit | null, at }
 ```
@@ -596,12 +596,11 @@ sequenceDiagram
     S->>S: state handed-off-awaiting-candidate
     C->>D: the candidate's commands
     D->>S: dalbo candidate: candidate, candidateBranch per hand-off, state in-candidate-being-checked
-    S->>S: candidateStage build, install, check (a run), record
+    S->>S: candidateStage merge-built, dependencies-installed, full-check-run (a run), records-archived
     alt passed
       S->>S: candidateEnded passed (merge, record)
       D->>S: dalbo land: landing landed (target)
       D->>S: sliceUpdate landed-on-main or landed-on-parent
-      D->>S: the records archived into main, with the landing
     else failed
       S->>S: candidateEnded failed (error)
       S-->>B: state reworking-after-review: fixed on the branch, never in the target
@@ -609,21 +608,32 @@ sequenceDiagram
   end
 ```
 
-A candidate's stages, each `candidateStage` a start, then a pass or a failure:
+A candidate's stages, each `candidateStage` a start, then a pass or a failure (devalbo, 2026-12-10,
+asked to name them verbosely and to archive the records in place of bfg's record commit: "yes,
+verbose names and records-archived"):
 
 ```mermaid
 stateDiagram-v2
-  [*] --> build: the merge built as git objects, branch by branch
-  build --> install: only where a lockfile or package.json changed
-  build --> check
-  install --> check
-  check --> record: the full check passed (its run named)
-  record --> [*]: candidateEnded passed
-  build --> failed: a conflict, naming branch and files
-  install --> failed
-  check --> failed
+  state "merge-built" as built
+  state "dependencies-installed" as installed
+  state "full-check-run" as checked
+  state "records-archived" as archived
+  [*] --> built: the merge built as git objects, branch by branch
+  built --> installed: only where a lockfile or package.json changed
+  built --> checked
+  installed --> checked
+  checked --> archived: the full check passed (its run named)
+  archived --> [*]: candidateEnded passed
+  built --> failed: a conflict, naming branch and files
+  installed --> failed
+  checked --> failed
+  archived --> failed: the records conflict
   failed --> [*]: candidateEnded failed
 ```
+
+`records-archived` takes the place of bfg's record commit: the candidate merges the `records`
+branch in, its own log to that point with it, so what lands carries its record. Its last facts
+(`candidateEnded`, the `landing`) are written after, and reach `main` with the next archiving.
 
 ### Where each fact is kept in the JSON store (slice-002f)
 
