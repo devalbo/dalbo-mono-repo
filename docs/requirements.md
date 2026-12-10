@@ -146,6 +146,12 @@ goes.
     - **Docs against code:** the lists a doc keeps by hand (closed sets, codes, commands, the
       contracts' entries) checked against the code, findings to the doc's owner, never a failed
       day (from bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`); devalbo, 2026-12-07, asked which of its practices to take up: "all").
+18. **Several slices added in one command.** devalbo, 2026-12-10, after adding slice-003's three
+    parts one command at a time, each id read back before the next: "it might be nice to have a
+    "multi add" type of command where i can give list of slice names". `slice add` taking a list
+    of names (under one `--parent`, or none), each added in the order given, with its id from the
+    scheme, and every id printed back, so the next command can name them without a guess. One
+    write: all added, or none.
 
 ## Found while drawing subslices
 
