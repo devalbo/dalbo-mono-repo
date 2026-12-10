@@ -462,6 +462,7 @@ erDiagram
   runStarted ||--o{ taskRun : "its tasks"
   runStarted |o--o{ handOff : "the check at the head"
   handOff ||--o{ review : "a verdict at the head"
+  review ||--o{ reviewFindingFixed : "a finding fixed at a commit"
   candidate ||--|{ candidateBranch : "in order"
   handOff ||--o{ candidateBranch : "taken by"
   candidate ||--o{ candidateStage : "merge-built, dependencies-installed, full-check-run, records-archived"
@@ -579,47 +580,60 @@ Dropped from the archive: `pid`, `source` (moon's own runs aren't recorded); `ta
 ```ts
 handOff { repo, slice, branch: BranchName, head: Commit, risk: Risk,
           check: FactRef | null, note: Note | null, at }   // check null: docs only
-review  { handOff: FactRef, commit: Commit, verdict: Verdict, note: Note | null, at }
+review             { handOff: FactRef, base: Commit, commit: Commit, verdict: Verdict,
+                     note: Note | null, at }   // read: base..commit
+reviewFindingFixed { review: FactRef, finding: int, fixedAt: Commit, at }   // by the sender
 ```
 
-A `review` is its author's; a newer one from the same author on the same hand-off replaces it. The
-words of a review (its findings) are its file, `reviews/<part>/by-<reviewer>.md`, until review logs
-are built (bfg's slice-390; asked as an amendment in slice-003b). A hand-off at a new head is a new
-`handOff`; whether an approval carries across is slice-003b's to ask (bfg's slice-414).
+A `review` is its author's; a newer one from the same author on the same hand-off replaces it. What
+it read is `base..commit`, `base` where the branch meets its target. The words of a review (its
+findings, numbered) are its file, `reviews/<part>/by-<reviewer>.md`, until review logs are built
+(bfg's slice-390; asked as an amendment in slice-003b); a finding fixed is a `reviewFindingFixed`,
+by the sender, naming the commit that fixed it.
 
 The verdicts are bfg's four (devalbo, 2026-12-10: "add bfg's fourth verdict"; bfg-mono-repo's
-review template, version 4): `approved` and `approved-with-findings` stand, the sender marking each
-finding as it settles, with no new round; `approved-with-findings-another-look-asked` stands too, but
-its reviewer reads again once the findings are settled, so `every-review-approves-at-head` holds
-only once a later review from them approves; `changes-asked` sends the slice to
-`reworking-after-review`.
+review template, version 4):
+
+- `approved` and `approved-with-findings` approve. The sender settles each finding, and the
+  approval carries to the head with the fixes (below), with no new round.
+- `approved-with-findings-another-look-asked` doesn't approve yet: its reviewer reads again once the
+  findings are settled, and only a later review from them that approves counts.
+- `changes-asked` doesn't approve, and sends the slice to `reworking-after-review`.
+
+**An approval carries to a new head** (devalbo, 2026-12-10, asked whether to decide it now: "Decide
+now: carry"; bfg's slice-414). A hand-off at a new head is a new `handOff`. A review that approved
+the old head (`approved`, `approved-with-findings`) counts at the new one when, in the files it read
+(those `base..commit` changed), every change between the two heads is in a commit named by a
+`reviewFindingFixed` of that review, or comes from merging the target in. Anything else it read
+that changed, and it doesn't carry: that reviewer is asked again. Worked out when read, never copied
+into a new fact. `every-review-approves-at-head` counts carried approvals.
 
 **Candidates (slice-003c), from `mergeAttempt`, `mergeStage`, `mergeEnded`, `mergeLanded`:**
 
 ```ts
-candidate       { repo, onto: BranchName, base: Commit, message: Note, attempt: int,
-                  retryOf: FactRef | null, at }   // retryOf: the candidate retried
+candidate       { repo, onto: BranchName, base: Commit, message: Note,
+                  retryOf: FactRef | null, at }   // retryOf: the candidate retried; the attempt's number is worked out from it
 candidateBranch { candidate: FactRef, handOff: FactRef, order: int }
 candidateStage  { candidate: FactRef, stage: CandidateStage, progress: CandidateStageProgress,
                   run: FactRef | null, detail: Note | null, at }
 candidateEnded  { candidate: FactRef, outcome: CandidateOutcome, error: Note | null,
                   merge: Commit | null, records: Commit | null, at }   // records: the records head archived
-candidateLanded { repo, candidate: FactRef, outcome: CandidateLandingOutcome,
-                  error: Note | null, target: Commit | null, at }
+candidateLanded { candidate: FactRef, outcome: CandidateLandingOutcome,
+                  error: Note | null, targetNowAt: Commit, at }   // the candidate's commit, or unchanged if refused
 ```
 
 **The `dalbo candidate` commands** (devalbo, 2026-12-10: "we might want a set of "candidate"
 commands, one of which is land"; then "build, show and list, retry, abandon", and
 "candidateLanded, verbose"); their full usage is slice-003c's design:
 
-| Command                               | What it does                                                                    | Writes                                                             |
-| ------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `dalbo candidate build <branch>...`   | builds the merge onto the target, runs its stages                               | `candidate`, `candidateBranch`, `candidateStage`, `candidateEnded` |
-| `dalbo candidate show [<candidate>]`  | one candidate in full: its branches, stages and outcome                         | nothing                                                            |
-| `dalbo candidate list`                | every candidate, newest first, with its outcome                                 | nothing                                                            |
-| `dalbo candidate retry <candidate>`   | a new attempt, rerunning from the stage that failed (`retryOf` names the first) | as `build`                                                         |
-| `dalbo candidate abandon <candidate>` | gives up a candidate that won't land; its slices go to `reworking-after-review` | `candidateEnded` `abandoned-will-not-land`                         |
-| `dalbo candidate land <candidate>`    | fast-forwards the target to a passed candidate, or refuses, changing nothing    | `candidateLanded`                                                  |
+| Command                               | What it does                                                                                                        | Writes                                                             |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `dalbo candidate build <branch>...`   | builds the merge onto the target, runs its stages                                                                   | `candidate`, `candidateBranch`, `candidateStage`, `candidateEnded` |
+| `dalbo candidate show [<candidate>]`  | one candidate in full: its branches, stages and outcome                                                             | nothing                                                            |
+| `dalbo candidate list`                | every candidate, newest first, with its outcome                                                                     | nothing                                                            |
+| `dalbo candidate retry <candidate>`   | a new attempt, rerunning from the stage that failed (`retryOf` names the first); it writes no stage before that one | as `build`                                                         |
+| `dalbo candidate abandon <candidate>` | gives up a candidate that won't land; its slices go to `reworking-after-review`                                     | `candidateEnded` `abandoned-will-not-land`                         |
+| `dalbo candidate land <candidate>`    | fast-forwards the target to a passed candidate, or refuses, changing nothing                                        | `candidateLanded`                                                  |
 
 `onto` is `main` or a parent's branch: a part lands on its parent through a candidate too. Each
 branch is a `candidateBranch` naming its hand-off, so the tip is the hand-off's head. A refusal
@@ -693,7 +707,7 @@ branch in, its own log to that point with it, so what lands carries its record. 
 | `roleChange` with a slice                                                                      | the slice's `slice.log.json`                                 |
 | `roleChange` without one; `agentAdded`                                                         | `roles/roles.log.json`; `agents/agents.log.json`             |
 | `decision`                                                                                     | `slices/<slice>/decisions.log.json`                          |
-| `review`                                                                                       | its hand-off's slice's `slice.log.json`                      |
+| `review`, `reviewFindingFixed`                                                                 | its hand-off's slice's `slice.log.json`                      |
 | `runStarted`, `runEnded`, `taskRun`                                                            | `runs/<yyyy-mm-dd>.log.json`, by the run's start             |
 | `candidate…`, `candidateLanded`                                                                | `candidates/<yyyy-mm-dd>.log.json`, by the candidate's start |
 
@@ -721,7 +735,7 @@ flowchart LR
 | Part       | Builds                                                                                                                                                                                                                                                                                                | Needs first        |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | slice-003a | **The format release:** the field kinds, the brands, the closed sets, states as `StateName`s read from `dalbo/workflows.json` (the default shipped, its moves checked, no guards yet), every fact above, and one migration for SQLite and Evolu; then `dalbo all`, `runs`, `verdict` on the run facts | slice-002a2 landed |
-| slice-003b | `handoff`, `handoffs`, `review` on `handOff`, `review`                                                                                                                                                                                                                                                | 003a               |
+| slice-003b | `handoff`, `handoffs`, `review` on `handOff`, `review`, `reviewFindingFixed`; approvals carried                                                                                                                                                                                                       | 003a               |
 | slice-003c | the `dalbo candidate` commands (build, show, list, retry, abandon, land) on the candidate facts                                                                                                                                                                                                       | 003b               |
 | slice-002f | the JSON store, in parity; the layout module; renderings; `records migrate`; the link check                                                                                                                                                                                                           | 003a               |
 | slice-002b | `decide`, `decisions`                                                                                                                                                                                                                                                                                 | 002f               |
@@ -770,4 +784,7 @@ flowchart LR
 6. Runs and candidates logged by day in the JSON store, not by slice.
 7. The archive's `rejected` verdict dropped; bfg's four verdicts taken.
 8. A workflow's version is its file's blob, recorded at a slice's start, and the slice held to it.
-9. The guards the default names, and who holds `assigner` for `backlog` → `ordered-not-started` and `dropped`.
+9. The guards the default names, and who holds `assigner` for `backlog` → `ordered-not-started` and
+   `dropped`.
+10. An approval's carrying worked out from `base`, the files read, and `reviewFindingFixed`; a
+    merge of the target in never stops it.
