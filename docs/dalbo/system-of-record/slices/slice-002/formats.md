@@ -99,16 +99,20 @@ a slice's work, like code.
 // dalbo/workflows.json, its schema (every object strict)
 Workflows {
   format: 1,
-  states: StateName[],                       // every state, in order
-  final: StateName[],                        // no moves out
-  moves: { from: StateName, to: StateName,
-           by: MoveName,                      // what makes it: "slice start", "dalbo handoff", "slice set"...
-           guards: GuardName[] }[],           // each must pass, in order; the first refusal is the answer
+  about: Note,                                  // what the file is, for people
+  states: StateName[],                          // every state, in order
+  final: StateName[],                           // no moves out
+  added: StateName[],                           // the states slice add may put a slice in
+  moves: { from: StateName[],                   // one move from several states, as into dropped
+           to: StateName,
+           by: MoveName,                         // what makes it: "slice start", "dalbo handoff", "slice set"...
+           workflow: WorkflowName | null,        // null: every workflow
+           guards: GuardName[],                  // each must pass, in order; the first refusal is the answer
+           warnings: GuardName[] }[],            // checked, said, never refusing
   workflows: { [name: WorkflowName]: {
-           start: StateName,                  // where slice start puts it
-           parts: PlanPart[],                 // the plan parts it needs
-           skips: StateName[] } },            // states it never enters
-  guardModule: string | null,                 // a repo's own guards: a module path, from the root
+           start: StateName,                     // where slice start puts it
+           parts: PlanPart[] } },                // the plan parts it needs
+  guardModule: string | null,                   // a repo's own guards: a module path, from the root
 }
 ```
 
@@ -124,36 +128,227 @@ type Guard = (
 ```
 
 dalbo's guards, for the default: `holds-role:<role>` (the mover holds it, on the slice or the repo),
-`design-approved-by-assigner`, `every-part-approved-at-its-blob`, `plans-by-different-authors`,
-`reviewer-not-author-or-requester`, `handed-off-at-head`, `every-review-approves-at-head`,
-`candidate-passed`, `no-open-part` (a warning, never a refusal: devalbo, 2026-12-06). A repo's guard
+`design-approved-by-assigner`, `plans-by-different-authors`, `each-plan-approved-by-the-others-author`,
+`reviewer-not-author-or-requester`, `every-part-approved-at-its-blob`,
+`a-part-changed-since-approval`, `check-passed-at-head`, `every-review-approves-at-head`,
+`a-review-asks-changes`, `candidate-failed`, `candidate-passed`, `has-parent`; and `no-open-part`, a
+warning, never a refusal (devalbo, 2026-12-06). A repo's guard
 runs inside dalbo, so a `guardModule` is the repo's code, reviewed like any.
 
-**The default** (this repo's), drawn below; each move's guards in its label:
+**The default** is this repo's own file, [`dalbo/workflows.json`](../../../../../dalbo/workflows.json),
+the contract slice-003a ships and slice-002c's guards run on. Its contents are embedded below; the
+copy is kept equal to the file by slice-002f's check that renderings match their sources (until
+then, by hand: a change to the file is copied here in the same commit). Every condition is a named
+guard, so it's tested by name and a repo can swap it:
 
-| From                               | To                                       | By                           | Guards                                                                                                |
-| ---------------------------------- | ---------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| (new)                              | `backlog`, `ordered-not-started`         | `slice add`                  | none                                                                                                  |
-| `backlog`                          | `ordered-not-started`                    | `slice set`                  | `holds-role:assigner`                                                                                 |
-| `ordered-not-started`              | `designing-contract`                     | `slice start`                | the workflow is three-part                                                                            |
-| `ordered-not-started`              | `planning-build-and-verification`        | `slice start`                | the workflow is small                                                                                 |
-| `designing-contract`               | `planning-build-and-verification`        | `slice approve`              | `design-approved-by-assigner`                                                                         |
-| `planning-build-and-verification`  | `plans-approved-awaiting-go-ahead`       | `slice approve`              | `every-part-approved-at-its-blob`, `plans-by-different-authors` or `reviewer-not-author-or-requester` |
-| `plans-approved-awaiting-go-ahead` | `planning-build-and-verification`        | a part changed               | none                                                                                                  |
-| `plans-approved-awaiting-go-ahead` | `building`                               | `slice set` (go-ahead)       | `holds-role:go-ahead`, `every-part-approved-at-its-blob`                                              |
-| `building`                         | `handed-off-awaiting-review`             | `dalbo handoff`              | `handed-off-at-head` (its check passed there)                                                         |
-| `handed-off-awaiting-review`       | `handed-off-awaiting-candidate`          | `dalbo review`               | `every-review-approves-at-head`                                                                       |
-| `handed-off-awaiting-review`       | `reworking-after-review`                 | `dalbo review`               | a review asks changes                                                                                 |
-| `handed-off-awaiting-candidate`    | `in-candidate-being-checked`             | `dalbo candidate`            | `every-review-approves-at-head`                                                                       |
-| `in-candidate-being-checked`       | `reworking-after-review`                 | `dalbo candidate`            | the candidate failed                                                                                  |
-| `in-candidate-being-checked`       | `landed-on-parent`, `landed-on-main`     | `dalbo land`                 | `candidate-passed`, `no-open-part`                                                                    |
-| `reworking-after-review`           | `building`, `handed-off-awaiting-review` | `slice set`, `dalbo handoff` | as above                                                                                              |
-| any but the final                  | `dropped`                                | `slice set`                  | `holds-role:assigner`                                                                                 |
+<!-- embedded from dalbo/workflows.json; never edited here -->
 
-Its workflows: `three-part` (start `designing-contract`, parts design, implementation,
-verification) and `small` (start `planning-build-and-verification`, part plan, skips
-`designing-contract`). Until a command exists, devalbo makes its move with `slice set --state`, and
-the guards are checked by hand.
+```json
+{
+  "format": 1,
+  "about": "dalbo-mono-repo's slice workflows, dalbo's default (docs/dalbo/system-of-record/slices/slice-002/formats.md, 'Workflows'). Changed by a slice, like code.",
+  "states": [
+    "backlog",
+    "ordered-not-started",
+    "designing-contract",
+    "planning-build-and-verification",
+    "plans-approved-awaiting-go-ahead",
+    "building",
+    "handed-off-awaiting-review",
+    "handed-off-awaiting-candidate",
+    "in-candidate-being-checked",
+    "reworking-after-review",
+    "landed-on-parent",
+    "landed-on-main",
+    "dropped"
+  ],
+  "final": ["landed-on-parent", "landed-on-main", "dropped"],
+  "added": ["backlog", "ordered-not-started"],
+  "moves": [
+    {
+      "from": ["backlog"],
+      "to": "ordered-not-started",
+      "by": "slice set",
+      "workflow": null,
+      "guards": ["holds-role:assigner"],
+      "warnings": []
+    },
+    {
+      "from": ["ordered-not-started"],
+      "to": "backlog",
+      "by": "slice set",
+      "workflow": null,
+      "guards": ["holds-role:assigner"],
+      "warnings": []
+    },
+    {
+      "from": ["ordered-not-started"],
+      "to": "designing-contract",
+      "by": "slice start",
+      "workflow": "three-part",
+      "guards": [],
+      "warnings": []
+    },
+    {
+      "from": ["ordered-not-started"],
+      "to": "planning-build-and-verification",
+      "by": "slice start",
+      "workflow": "small",
+      "guards": [],
+      "warnings": []
+    },
+    {
+      "from": ["designing-contract"],
+      "to": "planning-build-and-verification",
+      "by": "slice approve",
+      "workflow": "three-part",
+      "guards": ["design-approved-by-assigner"],
+      "warnings": []
+    },
+    {
+      "from": ["planning-build-and-verification"],
+      "to": "designing-contract",
+      "by": "slice set",
+      "workflow": "three-part",
+      "guards": ["holds-role:assigner"],
+      "warnings": []
+    },
+    {
+      "from": ["planning-build-and-verification"],
+      "to": "plans-approved-awaiting-go-ahead",
+      "by": "slice approve",
+      "workflow": "three-part",
+      "guards": [
+        "plans-by-different-authors",
+        "each-plan-approved-by-the-others-author",
+        "every-part-approved-at-its-blob"
+      ],
+      "warnings": []
+    },
+    {
+      "from": ["planning-build-and-verification"],
+      "to": "plans-approved-awaiting-go-ahead",
+      "by": "slice approve",
+      "workflow": "small",
+      "guards": ["reviewer-not-author-or-requester", "every-part-approved-at-its-blob"],
+      "warnings": []
+    },
+    {
+      "from": ["plans-approved-awaiting-go-ahead"],
+      "to": "planning-build-and-verification",
+      "by": "a plan part set",
+      "workflow": null,
+      "guards": ["a-part-changed-since-approval"],
+      "warnings": []
+    },
+    {
+      "from": ["plans-approved-awaiting-go-ahead"],
+      "to": "building",
+      "by": "slice set",
+      "workflow": null,
+      "guards": ["holds-role:go-ahead", "every-part-approved-at-its-blob"],
+      "warnings": []
+    },
+    {
+      "from": ["building", "reworking-after-review"],
+      "to": "handed-off-awaiting-review",
+      "by": "dalbo handoff",
+      "workflow": null,
+      "guards": ["check-passed-at-head"],
+      "warnings": []
+    },
+    {
+      "from": ["handed-off-awaiting-review"],
+      "to": "handed-off-awaiting-candidate",
+      "by": "dalbo review",
+      "workflow": null,
+      "guards": ["every-review-approves-at-head"],
+      "warnings": []
+    },
+    {
+      "from": ["handed-off-awaiting-review"],
+      "to": "reworking-after-review",
+      "by": "dalbo review",
+      "workflow": null,
+      "guards": ["a-review-asks-changes"],
+      "warnings": []
+    },
+    {
+      "from": ["handed-off-awaiting-candidate"],
+      "to": "in-candidate-being-checked",
+      "by": "dalbo candidate",
+      "workflow": null,
+      "guards": ["every-review-approves-at-head"],
+      "warnings": []
+    },
+    {
+      "from": ["in-candidate-being-checked"],
+      "to": "reworking-after-review",
+      "by": "dalbo candidate",
+      "workflow": null,
+      "guards": ["candidate-failed"],
+      "warnings": []
+    },
+    {
+      "from": ["in-candidate-being-checked"],
+      "to": "landed-on-parent",
+      "by": "dalbo land",
+      "workflow": null,
+      "guards": ["candidate-passed", "has-parent"],
+      "warnings": ["no-open-part"]
+    },
+    {
+      "from": ["in-candidate-being-checked"],
+      "to": "landed-on-main",
+      "by": "dalbo land",
+      "workflow": null,
+      "guards": ["candidate-passed"],
+      "warnings": ["no-open-part"]
+    },
+    {
+      "from": ["reworking-after-review"],
+      "to": "building",
+      "by": "slice set",
+      "workflow": null,
+      "guards": [],
+      "warnings": []
+    },
+    {
+      "from": [
+        "backlog",
+        "ordered-not-started",
+        "designing-contract",
+        "planning-build-and-verification",
+        "plans-approved-awaiting-go-ahead",
+        "building",
+        "handed-off-awaiting-review",
+        "handed-off-awaiting-candidate",
+        "in-candidate-being-checked",
+        "reworking-after-review"
+      ],
+      "to": "dropped",
+      "by": "slice set",
+      "workflow": null,
+      "guards": ["holds-role:assigner"],
+      "warnings": []
+    }
+  ],
+  "workflows": {
+    "three-part": {
+      "start": "designing-contract",
+      "parts": ["design", "implementation", "verification"]
+    },
+    "small": {
+      "start": "planning-build-and-verification",
+      "parts": ["plan"]
+    }
+  },
+  "guardModule": null
+}
+```
+
+Until a command exists, devalbo makes its move with `slice set --state`, and the guards are checked
+by hand.
 
 **Version 1's states:** `planned` is read as `ordered-not-started`; nothing is rewritten. A move
 recorded at version 1 (`planned` straight to `building`, `building` back to `backlog`) stays read as
@@ -181,7 +376,7 @@ stateDiagram-v2
   planning --> approved: every-part-approved-at-its-blob
   approved --> planning: a part changed
   approved --> building: the go-ahead, holds-role go-ahead
-  building --> handedReview: dalbo handoff, handed-off-at-head
+  building --> handedReview: dalbo handoff, check-passed-at-head
   handedReview --> handedCandidate: every-review-approves-at-head
   handedReview --> rework: changes asked
   handedCandidate --> candidate: dalbo candidate
