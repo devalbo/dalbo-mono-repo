@@ -228,7 +228,9 @@ goes.
 29. **devalbo's BBN notes, incorporated into the principles.** devalbo, 2026-12-10: "i think my bbn
     work on shared beliefs is out there somewhere... don't bring it in, but link to it for me to
     review/consider integrating later", then "there should be slice to incorporate those bbn
-    links, though". site-devalbo.com's `ideas/notes/`, summer 2026, on consensus and hierarchy:
+    links, though"; and of the links, "it should be to the full hash version in git". site-devalbo.com's
+    [`ideas/notes/`](https://github.com/devalbo/site-devalbo.com/tree/a5ae36745fa0966968fa714c1780f65207eec12e/ideas/notes)
+    at `a5ae36745fa0966968fa714c1780f65207eec12e`, summer 2026, on consensus and hierarchy:
     BBN-FEDERATED-CANONS, CRYPTO-WITHOUT-CONSENSUS, WITNESS-CASCADE, BBN-WITNESS-FEDERATION, from
     BBN-INDEX and BBN-PRINCIPLES. Read against the user guide's principles (harmony, accountability,
     cases, reference); what fits is brought in, quoted and linked, and what conflicts is raised
