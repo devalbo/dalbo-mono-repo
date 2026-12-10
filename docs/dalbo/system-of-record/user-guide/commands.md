@@ -58,6 +58,10 @@ dalbo
 
 ## What every command shares
 
+- **Typed before it's built.** In a Claude Code session, `/dalbo <command>` runs any command
+  here: dalbo's own if it has it; if not, a clanker does it by hand as this page designs it, says
+  so, and logs it in [`by-hand.md`](../by-hand.md), so the commands asked for most show what to
+  build next (backlog item 35).
 - **Writes are signed.** A write needs `--author <agent>`: a person's name (`devalbo`), or a
   clanker's short form (`cl-albo1`). It's written to every [store](stores.md), a line a fact.
 - **Reads come from one store,** SQLite unless `--store evolu` (which reads as an `--author`).

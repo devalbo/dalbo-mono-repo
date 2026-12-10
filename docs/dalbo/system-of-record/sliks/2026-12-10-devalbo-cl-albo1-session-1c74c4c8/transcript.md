@@ -5104,3 +5104,1227 @@ slice-006  -  -  observations: dalbo observation add, assess, observations
 ## cl-albo1 @ 2026-12-10 17:48:17 UTC
 
 Not committed yet, so slice-006 can go in with this commit. Writing it in now.
+
+## cl-albo1 @ 2026-12-10 17:48:30 UTC
+
+slice-006 is added and written in everywhere the observation work is mentioned:
+
+- **The skein's README, "What came of it":** now covers backlog items 19 to 34, and lists slice-004, slice-005 and slice-006.
+- **concepts.md:** the Observation concept names slice-006.
+- **Backlog item 33,** on slice-002's branch: committed as `4561b29`; `pnpm check` passes.
+
+The transcript is refreshed, at 479 turns. The rest of the block is next, from the main checkout:
+
+```sh
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/user-guide docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 the user guide: observation and its commands, a skein as the trace, questions always raised; the transcript"
+
+cd ../dalbo-mono-repo
+git switch main
+git cherry-pick d6de20c
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+pnpm check
+git switch slice-002-slice-start
+git log --oneline -3 main
+```
+
+If `pnpm check` fails on main, stop before switching back and paste me the output. Otherwise paste me the output at the end, and I'll write the landing record.
+
+## devalbo @ 2026-12-10 17:48:51 UTC
+
+<pasted>
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/user-guide docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 the user guide: observation and its commands, a skein as the trace, questions always raised; the transcript"
+
+[records 10f79ec] slice-002 the user guide: observation and its commands, a skein as the trace, questions always raised; the transcript
+ 6 files changed, 403 insertions(+), 5 deletions(-)
+</pasted>
+
+## cl-albo1 @ 2026-12-10 17:48:53 UTC
+
+Records is committed as `10f79ec`. Next is the archive into main, from the main checkout:
+
+```sh
+cd ../dalbo-mono-repo
+git switch main
+git cherry-pick d6de20c
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+pnpm check
+git switch slice-002-slice-start
+git log --oneline -3 main
+```
+
+If `pnpm check` fails on main, stop before switching back and paste me the output. Otherwise paste me the output at the end, and I'll write the landing record.
+
+## devalbo @ 2026-12-10 17:49:23 UTC
+
+<pasted>
+cd ../dalbo-mono-repo
+git switch main
+git cherry-pick d6de20c
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+pnpm check
+git switch slice-002-slice-start
+git log --oneline -3 main
+
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 43 commits.
+  (use "git push" to publish your local commits)
+[main 9d92e28] slice-002: the formatter leaves sliks as written
+ Date: Thu Dec 10 11:37:58 2026 -0500
+ 1 file changed, 1 insertion(+)
+Merge made by the 'ort' strategy.
+ docs/dalbo/system-of-record/README.md                                         |   28 +-
+ docs/dalbo/system-of-record/code-regions.md                                   |   34 +
+ docs/dalbo/system-of-record/merging.md                                        |   12 +-
+ docs/dalbo/system-of-record/slices/slice-002a3/reviews/plan/by-cl-rv1.md      |   79 +
+ docs/dalbo/system-of-record/slices/slice-002f/landing.md                      |    9 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md              |   64 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md          | 5106 ++++++++++++++++++++++++++++++++++++
+ docs/dalbo/system-of-record/sliks/README.md                                   |   20 +
+ docs/dalbo/system-of-record/sliks/extract-session.py                          |   87 +
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO-RV1.md                  |    9 +
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO-VK7.md                  |   12 +
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO1.md                     |   17 +-
+ docs/dalbo/system-of-record/suspected-flakes.md                               |    7 +
+ docs/dalbo/system-of-record/templates/implementation.md                       |    4 +-
+ docs/dalbo/system-of-record/templates/reviews/code.md                         |    2 +-
+ docs/dalbo/system-of-record/templates/reviews/implementation.md               |    2 +-
+ docs/dalbo/system-of-record/user-guide/README.md                              |   39 +
+ docs/dalbo/system-of-record/user-guide/commands.md                            |  173 ++
+ docs/dalbo/system-of-record/user-guide/concepts.md                            |  385 +++
+ docs/dalbo/system-of-record/user-guide/practices.md                           |  193 ++
+ docs/dalbo/system-of-record/user-guide/principles.md                          |  368 +++
+ docs/dalbo/system-of-record/user-guide/stores.md                              |  102 +
+ 22 files changed, 6731 insertions(+), 21 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/code-regions.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a3/reviews/plan/by-cl-rv1.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002f/landing.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/README.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/extract-session.py
+ create mode 100644 docs/dalbo/system-of-record/suspected-flakes.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/README.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/commands.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/concepts.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/practices.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/principles.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/stores.md
+$ moon run :typecheck :lint :coverage :format
+ brands:coverage | RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo/packages/brands
+ brands:coverage |       Coverage enabled with v8
+ brands:coverage | 
+ brands:coverage | 
+ brands:coverage |  Test Files  8 passed (8)
+ brands:coverage |       Tests  55 passed (55)
+ brands:coverage |    Start at  08:24:13
+ brands:coverage |    Duration  363ms (import 64%, worker 17%, transform 16%, tests 4%)
+ brands:coverage | 
+ brands:coverage |  % Coverage report from v8
+ brands:coverage | No files with missing coverage.
+ brands:coverage | 5 files fully covered.
+ brands:coverage | 2 empty files skipped.
+ brands:coverage | 
+ brands:coverage | =============================== Coverage summary ===============================
+ brands:coverage | Statements   : 100% ( 63/63 )
+ brands:coverage | Branches     : 100% ( 12/12 )
+ brands:coverage | Functions    : 100% ( 25/25 )
+ brands:coverage | Lines        : 100% ( 57/57 )
+ brands:coverage | ================================================================================
+▮▮▮▮ brands:coverage (cached, 780d9ca5)
+▮▮▮▮ root:format (ae5cc9a2)
+▮▮▮▮ dalbo:typecheck (cached, 1ms, f9f79f28)
+▮▮▮▮ dalbo:lint (cached, 2c4f7646)
+▮▮▮▮ brands:typecheck (cached, 7ce1589c)
+  dalbo:coverage | RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo
+  dalbo:coverage |       Coverage enabled with v8
+  dalbo:coverage | 
+  dalbo:coverage | 
+  dalbo:coverage |  Test Files  26 passed (26)
+  dalbo:coverage |       Tests  142 passed (142)
+  dalbo:coverage |    Start at  01:29:52
+  dalbo:coverage |    Duration  9.17s (import 47%, tests 42%, transform 8%, worker 3%)
+  dalbo:coverage | 
+  dalbo:coverage |  % Coverage report from v8
+  dalbo:coverage | No files with missing coverage.
+  dalbo:coverage | 29 files fully covered.
+  dalbo:coverage | 
+  dalbo:coverage | =============================== Coverage summary ===============================
+  dalbo:coverage | Statements   : 100% ( 626/626 )
+  dalbo:coverage | Branches     : 100% ( 226/226 )
+  dalbo:coverage | Functions    : 100% ( 205/205 )
+  dalbo:coverage | Lines        : 100% ( 594/594 )
+  dalbo:coverage | ================================================================================
+▮▮▮▮ dalbo:coverage (cached, 166d4dd4)
+▮▮▮▮ brands:lint (cached, 057041de)
+     root:format | Checking formatting...
+     root:format | 
+     root:format | All matched files use the correct format.
+     root:format | Finished in 10ms on 135 files using 14 threads.
+▮▮▮▮ root:format (65ms, ae5cc9a2)
+
+Tasks: 7 completed (6 cached)
+ Time: 108ms
+
+Switched to branch 'slice-002-slice-start'
+e964d2c (main) archive the records at 10f79ec
+9d92e28 slice-002: the formatter leaves sliks as written
+10f79ec (records) slice-002 the user guide: observation and its commands, a skein as the trace, questions always raised; the transcript
+</pasted>
+
+## cl-albo1 @ 2026-12-10 17:49:29 UTC
+
+The archive is in: main is at `e964d2c`, and `pnpm check` passed there, with all 135 files formatted correctly. Now the landing record, which goes in each slice whose records were carried.
+
+## cl-albo1 @ 2026-12-10 17:49:56 UTC
+
+The archive is on main, and the landing records are written.
+
+**On main now:**
+- `9d92e28`: the `.oxfmtignore` line, cherry-picked from slice-002.
+- `e964d2c`: "archive the records at 10f79ec". It brings in the whole user guide, `sliks/`, this session's transcript (5,106 lines), the code regions and the souls.
+- `pnpm check` passed on main, and the format check found all 135 files correct, with the transcript skipped as intended.
+
+`by-cl-rv1.md` appears in the merge, but that's the version rv1 had already committed to records (`5b753b7`). Their newer, uncommitted edit is still only in the records worktree.
+
+**The landing records,** one per slice whose records the archive carried:
+- **`slices/slice-002/landing.md` (new):**
+  - records `10f79ec` archived into main at `e964d2c`, with the three slice-002 commits it carried;
+  - the checks before and after;
+  - no review, since archiving needs none;
+  - **the exception:** `d6de20c` cherry-picked onto main as `9d92e28`, ahead of slice-002, and why. slice-002's branch carries the same change, so its own landing later won't conflict.
+  - slice-002 stays `building`.
+- **`slice-002a3` and `slice-003` (new), and `slice-002f` (a line added):** each names the commit of its own that was carried, and points to slice-002's record for the checks.
+
+The transcript is refreshed, at 484 turns. To commit these to records:
+
+```sh
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/slices/slice-002a3/landing.md docs/dalbo/system-of-record/slices/slice-003 docs/dalbo/system-of-record/slices/slice-002f/landing.md docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 the archive at 10f79ec on record, main at e964d2c; the cherry-picked oxfmtignore line, the exception"
+```
+
+Like everything said since `10f79ec`, this reaches main at the next archive; there's no need to archive again for it now. rv1's uncommitted edit is left out again.
+
+**One thing to note:** main is 45 commits ahead of `origin/main`. Pushing is your call (`git push origin main`), and so is when outside observers see any of this.
+
+**Still open:** the handoff and review sliks for slice-002's interim landing, whenever you want them.
+
+## devalbo @ 2026-12-10 17:50:17 UTC
+
+another nice aspect of this is that every command/output becomes a means to "advance the system" a step if there's an agent in the loop
+
+## cl-albo1 @ 2026-12-10 17:50:32 UTC
+
+I've added it to the "Accountability lies with the system" principle, right after "it starts out mechanical": **every command and its output can advance the system a step,** with an agent in the loop. The agent reads the output, and what it showed becomes the next step: a record written, a check run, a question raised. I used this session's archive as the example, since each output you pasted was recorded and turned into the next commands. The consequence I drew is that a command's output should be written to be read and acted on, by a person or a clanker: what it did, what it recorded, and what comes next.
+
+That connects to an older item already in the backlog, "every write says what it recorded, from the stored fact". This principle is the reason for it.
+
+The records commit hasn't happened yet, so this goes in with the landing records. Here's the command with `user-guide` added:
+
+```sh
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/slices/slice-002a3/landing.md docs/dalbo/system-of-record/slices/slice-003 docs/dalbo/system-of-record/slices/slice-002f/landing.md docs/dalbo/system-of-record/sliks docs/dalbo/system-of-record/user-guide
+git commit -m "slice-002 the archive at 10f79ec on record, main at e964d2c; every output a step; the transcript"
+```
+
+The transcript is refreshed, at 486 turns.
+
+## devalbo @ 2026-12-10 17:50:41 UTC
+
+<pasted>
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/slices/slice-002a3/landing.md docs/dalbo/system-of-record/slices/slice-003 docs/dalbo/system-of-record/slices/slice-002f/landing.md docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 the archive at 10f79ec on record, main at e964d2c; the cherry-picked oxfmtignore line, the exception"
+
+[records 91569d0] slice-002 the archive at 10f79ec on record, main at e964d2c; the cherry-picked oxfmtignore line, the exception
+ 6 files changed, 248 insertions(+)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002/landing.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a3/landing.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-003/landing.md
+</pasted>
+
+## cl-albo1 @ 2026-12-10 17:50:43 UTC
+
+Records is committed as `91569d0`, with the landing records and the transcript at 486 turns. You ran the earlier version of the command, though, so the principles change ("every output a step") is still uncommitted. To commit it:
+
+```sh
+git add docs/dalbo/system-of-record/user-guide/principles.md
+git commit -m "slice-002 the user guide: every command and its output can advance the system a step"
+```
+
+Both commits reach main at the next archive. rv1's uncommitted edit is left out again.
+
+## devalbo @ 2026-12-10 17:51:22 UTC
+
+<pasted>
+git add docs/dalbo/system-of-record/user-guide/principles.md
+git commit -m "slice-002 the user guide: every command and its output can advance the system a step"
+
+warning: could not open directory 'docs/dalbo/system-of-record/user-guide/': No such file or directory
+fatal: pathspec 'docs/dalbo/system-of-record/user-guide/principles.md' did not match any files
+On branch slice-002-slice-start
+nothing to commit, working tree clean
+</pasted>
+
+## cl-albo1 @ 2026-12-10 17:51:24 UTC
+
+That ran in the main checkout, which is on slice-002's branch, and that branch has no `user-guide/` folder. The change is in the records worktree, so run it from there:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/user-guide/principles.md
+git commit -m "slice-002 the user guide: every command and its output can advance the system a step"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+```
+
+Nothing went wrong: git found no file to add, so it changed nothing.
+
+## devalbo @ 2026-12-10 17:51:39 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/user-guide/principles.md
+git commit -m "slice-002 the user guide: every command and its output can advance the system a step"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+
+[records 522d8c1] slice-002 the user guide: every command and its output can advance the system a step
+ 1 file changed, 6 insertions(+)
+</pasted>
+
+## cl-albo1 @ 2026-12-10 17:51:45 UTC
+
+Committed as `522d8c1`. Records is now clean apart from rv1's edit. The next archive takes `91569d0` and `522d8c1` to main, along with whatever else comes before it.
+
+The earlier slip was mine: that block didn't say which folder to start in. From now on I'll start every command block with an absolute `cd`. It's also an example of the principle we just wrote down: the error output was read and became the next step.
+
+**Still open:**
+- **Slice-002's interim landing.** I'd write the handoff line and the review sliks for rp1 and rv1, then wait for their reviews, then build the candidate.
+- **slice-002a3:** rv1's re-check of vk7's `dde8dd3`, and your approval of the quickpickle version (1.11.2 or 1.12.0) before it can move to `building`.
+- **Pushing main:** main is ahead of `origin/main` by 45 commits, and when to push is your call.
+
+## devalbo @ 2026-12-10 17:54:58 UTC
+
+write the handoff and review sliks for slice-002
+
+## devalbo (while cl-albo1 worked) @ 2026-12-10 17:55:03 UTC
+
+i pushed to main
+
+## devalbo (while cl-albo1 worked) @ 2026-12-10 17:55:25 UTC
+
+is there anything for clankers to work on
+
+## cl-albo1 @ 2026-12-10 17:55:56 UTC
+
+The handoff is written, and the two review briefs are ready for you to paste. `origin/main` is at `e964d2c`, so your push went through.
+
+**The handoff**
+
+It's a new line in `slices/slice-002/landing.md` on records. It records:
+- slice-002's branch at `4561b2915d8bed74a795acfd9ed009a8c8a2ddab`, into main, as an **interim** landing: slice-002 stays `building`;
+- `pnpm check` passed there, uncached: 55 + 142 tests, 100% coverage, format clean;
+- **risk low:** 127 commits since `b3e7f39`, all documents and data files apart from one doc-comment line;
+- reviews asked of rp1 and rv1.
+
+To commit it, from the records worktree:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002/landing.md
+git commit -m "slice-002 handed off at 4561b29, interim, into main; reviews asked of cl-rp1 and cl-rv1"
+```
+
+**Setting up the reviewers' worktrees**
+
+Each needs to be put at the head, and neither has `node_modules`, which rv1 needs to run `pnpm check`:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-rp1 switch --detach 4561b2915d8bed74a795acfd9ed009a8c8a2ddab
+git -C ../dalbo-mono-repo-rv1 switch --detach 4561b2915d8bed74a795acfd9ed009a8c8a2ddab
+(cd ../dalbo-mono-repo-rv1 && pnpm install --frozen-lockfile)
+```
+
+**The briefs**
+
+Paste each into a fresh session in that reviewer's worktree. I've only filled in the blanks, since the briefs say they're changed only by agreement. Because this is an interim landing, I added one line at the end of each for context: there's no closeout yet, so parts that assume one get "not applicable" rather than a guess.
+
+For **rp1**, in `dalbo-mono-repo-rp1`:
+
+```text
+You are clanker-d-albo-rp1 (cl-rp1), the plan reviewer for dalbo-mono-repo, a fresh clanker that
+took no part in the work. You're
+reviewing slice-002, "slice start and plan approval, with roles", on branch slice-002-slice-start, at 4561b2915d8bed74a795acfd9ed009a8c8a2ddab, before it merges into
+main.
+
+Read, in order: AGENTS.md; docs/dalbo/slice-lifecycle.md; docs/dalbo/review-briefs.md (the rules
+for both reviewers, which bind you); the slice's plan, docs/dalbo/plans/slice-002-slice-start.md, whole; then as much of the branch's change
+as you need (git diff b3e7f394ce07760fae8f7feedf1a9daebfcc5a6c..4561b2915d8bed74a795acfd9ed009a8c8a2ddab).
+
+Your question: was this the right thing to build, in the right shape? Report, point by point
+(P1, P2, ...):
+- Agree, disagree or question each part of the plan that matters: the goal, the design and its
+  contracts, the split into parts, each amendment, each difference in "What went differently".
+- Whether the goal was met as the plan says it, and whether the plan's goal was the right one for
+  dalbo's theme (manual processes moved into the tool, recorded by it).
+- What the plan should have decided and didn't; what it decided that it shouldn't have.
+- What follows from it that isn't written down: a follow-up subslice, a backlog item.
+
+Read only and report; you change nothing. Your report goes to the maintainer, devalbo.
+
+This is an interim landing: slice-002 stays building and its subslices go on; what lands is its
+design (docs/dalbo/system-of-record/slices/slice-002/formats.md, dalbo/workflows.json,
+dalbo/branches.json), the backlog (docs/requirements.md items 19 to 34) and the rules in force.
+Where a question assumes a finished slice, say "not applicable", not a guess.
+```
+
+For **rv1**, in `dalbo-mono-repo-rv1`:
+
+```text
+You are clanker-d-albo-rv1 (cl-rv1), the verification reviewer for dalbo-mono-repo, a fresh
+clanker that took no part in the work.
+You're reviewing slice-002, "slice start and plan approval, with roles", on branch slice-002-slice-start, at 4561b2915d8bed74a795acfd9ed009a8c8a2ddab, before it merges
+into main.
+
+Read, in order: AGENTS.md; docs/AGENT_CONDUCT.md; docs/dalbo/review-briefs.md (the rules for both
+reviewers, which bind you); the slice's plan, docs/dalbo/plans/slice-002-slice-start.md (its design), above all its verification record, validation and closeout;
+then the branch's change (git diff b3e7f394ce07760fae8f7feedf1a9daebfcc5a6c..4561b2915d8bed74a795acfd9ed009a8c8a2ddab), code and tests.
+
+Your question: does the build do what the design says, and is every claim backed by something run?
+Run `pnpm check` yourself first and say what it gave. Then report, point by point (V1, V2, ...):
+- Each part of the design: built as designed, built otherwise (and whether the plan says so), or
+  not built.
+- Holes in the verification record: a step verified by nothing, a claim with nothing run behind it,
+  a result that doesn't match what was run.
+- Holes in the tests: a case the design names with no test, a test that couldn't fail, a fake that
+  answers what the real thing never would.
+- The repo's rules: every string branded, coverage 100% with nothing excluded to get there, no test
+  running real git, nothing formatted that shouldn't be.
+- Validation: whether the commands the maintainer ran show what the closeout says they do.
+
+Read only and report; you change nothing. Your report goes to the maintainer, devalbo.
+
+This is an interim landing: slice-002 stays building and its subslices go on; what lands is
+documents and data files, and one line of code (a doc comment in
+packages/dalbo/src/facts/sliceSchema.ts). Check that the rules in force (AGENTS.md,
+docs/AGENT_CONDUCT.md) match what's practised, and that docs and data agree with each other
+(dalbo/workflows.json is embedded in formats.md and must stay equal). Where a question assumes a
+finished slice, say "not applicable", not a guess.
+```
+
+**One thing I noticed in the briefs:** they tell reviewers to timestamp their messages with `date "+%b %-d %H:%M:%S"`, which is local time. The current rule is UTC (`date -u`). That's for you to agree to changing; I haven't touched it.
+
+**Work for the other clankers**
+- **rp1 and rv1:** these two reviews.
+- **vk7:**
+  - **slice-002a3**'s plan is at `64068c7`. It's waiting on rv1's re-check of `dde8dd3` (findings 1 to 9 taken in) and on your pick of the quickpickle version (1.11.2 or 1.12.0). Once rv1 approves and you've picked, you'd run `pnpm dalbo slice set slice-002a3 --state building --author devalbo`, and vk7 builds.
+  - **slice-002a2** is also `building` under vk7.
+- **Not assigned yet:** slice-004 (the BBN notes), slice-005 (the spike) and slice-006 (observations). Each needs an owner, a branch and its notes. slice-005 is the best fit for a fresh clanker, since a spike is self-contained and produces a finding rather than code to land.
+
+## devalbo @ 2026-12-10 17:59:32 UTC
+
+fix the briefs to use utc; is there a way to create a command interface where i use dalbo command structure and if it's not handled, a clanker handles it?
+
+## cl-albo1 @ 2026-12-10 17:59:45 UTC
+
+Fixing the briefs first. The fix moves slice-002's head, so I'll hand off again at the new head before any review starts.
+
+## cl-albo1 @ 2026-12-10 18:00:16 UTC
+
+The briefs now use UTC: `review-briefs.md` says to timestamp with `date -u "+%b %-d %H:%M:%S UTC"`. That's committed on slice-002's branch as `6c9e69b`; `pnpm check` passes.
+
+**Handoff moved to the new head.** The fix moved slice-002's head, and no review had started yet. So I recorded a second handoff line in `landing.md` at `6c9e69bf01bc191705cf21049aef97c550a48b56`, leaving the first line as it was. Both reviews are now asked at this head.
+
+To commit the landing record, and to set up the reviewers' worktrees at the new head:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002/landing.md
+git commit -m "slice-002 handed off at 6c9e69b, interim, into main; reviews asked of cl-rp1 and cl-rv1"
+
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-rp1 switch --detach 6c9e69bf01bc191705cf21049aef97c550a48b56
+git -C ../dalbo-mono-repo-rv1 switch --detach 6c9e69bf01bc191705cf21049aef97c550a48b56
+(cd ../dalbo-mono-repo-rv1 && pnpm install --frozen-lockfile)
+```
+
+The briefs, filled in at the new head and ready to paste whole:
+- rp1: `/private/tmp/claude-501/s/766749130209/scratchpad/brief-rp1.txt`
+- rv1: `/private/tmp/claude-501/s/766749130209/scratchpad/brief-rv1.txt`
+
+**A dalbo command interface that falls back to a clanker**
+
+Yes, and it fits dalbo's theme closely. Every command dalbo doesn't handle yet is a manual process, and it can be counted and moved into the tool later. What I'd suggest, in two steps:
+
+1. **Now: a `/dalbo` command in Claude Code**, in this repo's `.claude/commands/`. You type `/dalbo slice start slice-004`.
+   - The clanker first runs `pnpm dalbo slice start slice-004`.
+   - If dalbo handles it, that's the end of it.
+   - If dalbo answers "unknown command", the clanker carries it out by hand, the way the guide designs it. `commands.md` already describes each coming command and its concept, so the clanker follows that.
+   - Then it says what it did, as the command would have, and records the attempt, at first as a line in a log on records.
+   - Git and dalbo writes stay yours: where a by-hand step needs one, the clanker gives you the exact command, as now.
+2. **Later: dalbo records the unhandled command itself.** An unknown command exits with its own code and records a fact like "devalbo asked for `slice start`, not built, handled by cl-albo1". Then `dalbo status` or `dalbo audit` can show which manual processes are asked for most, which is the evidence for what to build next. This would be backlog item 35.
+
+One question for step 1: in the main checkout, which clanker answers `/dalbo`? I'd say whoever the session is, which is me here, since every session asks which soul it is first.
+
+Shall I write the `/dalbo` command and add item 35?
+
+## devalbo @ 2026-12-10 18:35:57 UTC
+
+yes, write the /dalbo command and add item 35; we should make it part of the origin story of the project
+
+## cl-albo1 @ 2026-12-10 18:36:11 UTC
+
+The README on slice-002's branch shows `({Q})` where a quote should be. That's a leftover placeholder, and probably mine. Checking before writing anything.
+
+## cl-albo1 @ 2026-12-10 18:37:12 UTC
+
+`/dalbo` exists and is live in this session. Backlog item 35 is added, and the command is now part of the project's origin story. It's all committed on slice-002's branch as `350aa2c`; `pnpm check` passes.
+
+**`/dalbo`** lives in `.claude/commands/dalbo.md`. You type `/dalbo <noun> <verb> …`, and the clanker:
+1. **runs `pnpm dalbo`** with what you typed. If dalbo has the command, it reports the output and stops.
+2. **does it by hand** if dalbo doesn't have it (it exits with code 2 and its usage text). It follows the design in `commands.md` and `concepts.md` and the backlog. It never invents a command; if the command isn't designed anywhere, it says so and asks. Git and dalbo writes still come to you as exact commands, each starting with an absolute `cd`.
+3. **answers the way the command would:** what it did, what it recorded, and what's next.
+4. **logs it** in a new `by-hand.md` on records: the command, who handled it, what was done, and what would build it.
+
+It also says plainly when dalbo doesn't have a command yet.
+
+**Backlog item 35** is the built version. An unknown command exits with its own code and records a fact, and `dalbo status` or `dalbo audit` counts these, so the manual processes asked for most become what gets built next.
+
+**The origin story** is a new "Where it came from" section in the README:
+- slik and dbfc;
+- the move here on 2026-12-05;
+- the principles found in this session, kept as a skein;
+- the same day, the command line coming ahead of the code through `/dalbo`. Both of your quotes are in.
+
+AGENTS.md now explains `/dalbo` to agents, and `commands.md` on records gains "Typed before it's built" under "What every command shares".
+
+**Also fixed:** the README had shown a literal `({Q})` placeholder since 2026-12-06, where the quote about dalbo's theme should have been. That was mine, from an earlier session. It's now your quote from that day.
+
+**The handoff moved again.** These commits moved slice-002's head, so I recorded a third handoff line at `350aa2c30587dfe7013bb1bfaa32942106c263f9`, and both brief files now name that head. If either reviewer already started at `6c9e69b`, tell me, and I'll record their review against that head instead. The only differences are `/dalbo`, the README and item 35.
+
+The commands, from the start:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/README.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/user-guide/commands.md docs/dalbo/system-of-record/slices/slice-002/landing.md docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 /dalbo and by-hand.md; handed off at 350aa2c, interim, reviews asked of cl-rp1 and cl-rv1; the transcript"
+
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-rp1 switch --detach 350aa2c30587dfe7013bb1bfaa32942106c263f9
+git -C ../dalbo-mono-repo-rv1 switch --detach 350aa2c30587dfe7013bb1bfaa32942106c263f9
+(cd ../dalbo-mono-repo-rv1 && pnpm install --frozen-lockfile)
+```
+
+The briefs to paste:
+- rp1: `/private/tmp/claude-501/s/766749130209/scratchpad/brief-rp1.txt`
+- rv1: `/private/tmp/claude-501/s/766749130209/scratchpad/brief-rv1.txt`
+
+The transcript is refreshed, at 502 turns.
+
+## devalbo @ 2026-12-10 18:37:23 UTC
+
+a huge theme is the transition from personal -> manual -> group/automated (automated in that effort should be taken to mechanize before giving steps for human to try to reproduce... if you can't understand the mechanization, it might not be a fully baked idea yet)
+
+## cl-albo1 @ 2026-12-10 18:37:54 UTC
+
+I've written it into the principles, and acted on it straight away: refreshing the transcript was a step I'd done by hand about twenty times this session, so I turned it into a script.
+
+**In `principles.md`**, under "Accountability lies with the system", a new paragraph: **"Personal, then manual, then group and automated."**
+- A way of working starts with one person, becomes a manual process others can follow, then becomes the group's, automated.
+- Automated means mechanized: effort goes into mechanizing a step before handing a person steps to reproduce it.
+- If the mechanization can't be understood, the idea may not be fully baked yet.
+
+**`sliks/refresh-session.py`** is the mechanization. It does in one run what I'd been doing by hand: copy the raw session data to a temporary place, regenerate the transcript, and add the README row with both hashes. I ran it once and it works: 504 turns, row added. `sliks/README.md` now names it.
+
+By the same principle, the command blocks I keep handing you are candidates to mechanize next. The records archive is the clearest one: the check, the merge, the landing lines. It's already designed as `dalbo records archive`.
+
+**Held back for now:** this theme also belongs beside "manual processes moved into the tool" in the README and AGENTS.md, but those are on slice-002's branch. A commit there would move the head again while rp1 and rv1 are about to review it. That would be the third new head today, and each one is another handoff to make. So I'll add those lines once the reviews are in, or straight away if you'd rather take another handoff now.
+
+The records commit, now covering everything uncommitted:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/README.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/user-guide docs/dalbo/system-of-record/slices/slice-002/landing.md docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 /dalbo and by-hand.md; personal, manual, then automated; refresh-session.py; handed off at 350aa2c; the transcript"
+```
+
+The reviewer setup and the brief files from my last message are unchanged, at `350aa2c`.
+
+## devalbo @ 2026-12-10 18:38:59 UTC
+
+"manual processes moved into the tool" is the evolutionary nature of progress
+
+## cl-albo1 @ 2026-12-10 18:39:06 UTC
+
+I've added it to the same paragraph in principles.md. It now ends: dalbo's theme, manual processes moved into the tool, is that progression, the evolutionary nature of progress, one process at a time. That ties the README's theme to the "personal, then manual, then group and automated" principle, so each one explains the other.
+
+When the reviews are in, I'll bring the README's and AGENTS.md's theme lines into line with it.
+
+The transcript is refreshed with the new script, at 506 turns. The records commit command from my last message covers this.
+
+## devalbo @ 2026-12-10 18:40:18 UTC
+
+with design, the expectation is that things will be better, but until the group's experience bears it out (via democratic discourse, not just postulations, though those can lead to alternative implementations to try/test), it's just a theory
+
+## cl-albo1 @ 2026-12-10 18:40:28 UTC
+
+I've added this to "Knowledge grows by cases" in `principles.md`, as **"A design is a theory until the group's experience bears it out."**
+
+- **The point:** a design is made expecting things to be better, but until the group has used it and talked it through openly, not just put forward ideas about it, it's only a theory.
+- **Postulations still count:** they lead to alternative implementations, which can be tried and tested against each other.
+- **How it maps onto dalbo:** I tied it to the statuses the guide already uses. A concept marked **designed** is a theory, and once it's **built** and used, it becomes a case.
+
+That last point bears on slice-002's interim landing too. formats.md, `workflows.json` and `branches.json` will land on main as theory, marked "designed", and become cases only as 002a3 and slice-003 build on them.
+
+The transcript is refreshed, at 508 turns. The same records commit command covers it.
+
+## devalbo @ 2026-12-10 18:41:02 UTC
+
+give me the commit commands again
+
+## cl-albo1 @ 2026-12-10 18:41:09 UTC
+
+Here they are. I've just refreshed the transcript (510 turns), so the commit includes everything up to your request.
+
+**1. Commit records.** This covers everything uncommitted except rv1's review file:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/README.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/user-guide docs/dalbo/system-of-record/slices/slice-002/landing.md docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 /dalbo and by-hand.md; principles: personal to automated, design a theory until borne out; refresh-session.py; handed off at 350aa2c; the transcript"
+```
+
+**2. Set up the reviewers' worktrees** at slice-002's head:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-rp1 switch --detach 350aa2c30587dfe7013bb1bfaa32942106c263f9
+git -C ../dalbo-mono-repo-rv1 switch --detach 350aa2c30587dfe7013bb1bfaa32942106c263f9
+(cd ../dalbo-mono-repo-rv1 && pnpm install --frozen-lockfile)
+```
+
+**3. Paste the briefs**, each into a fresh session in that reviewer's worktree:
+- rp1: `/private/tmp/claude-501/s/766749130209/scratchpad/brief-rp1.txt`
+- rv1: `/private/tmp/claude-501/s/766749130209/scratchpad/brief-rv1.txt`
+
+There's no need to archive into main now. These records go to main with slice-002's landing, or at the next archive you ask for.
+
+## devalbo @ 2026-12-10 18:41:32 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/README.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/user-guide docs/dalbo/system-of-record/slices/slice-002/landing.md docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 /dalbo and by-hand.md; principles: personal to automated, design a theory until borne out; refresh-session.py; handed off at 350aa2c; the transcript"
+
+[records ad668c2] slice-002 /dalbo and by-hand.md; principles: personal to automated, design a theory until borne out; refresh-session.py; handed off at 350aa2c; the transcript
+ 9 files changed, 452 insertions(+), 1 deletion(-)
+ create mode 100644 docs/dalbo/system-of-record/by-hand.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/refresh-session.py
+</pasted>
+
+## cl-albo1 @ 2026-12-10 18:41:36 UTC
+
+Records is committed as `ad668c2`, and rv1's edit was left out again.
+
+Next are steps 2 and 3. Set up the reviewers' worktrees at slice-002's head:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-rp1 switch --detach 350aa2c30587dfe7013bb1bfaa32942106c263f9
+git -C ../dalbo-mono-repo-rv1 switch --detach 350aa2c30587dfe7013bb1bfaa32942106c263f9
+(cd ../dalbo-mono-repo-rv1 && pnpm install --frozen-lockfile)
+```
+
+Then paste each brief into a fresh session in that reviewer's worktree:
+- rp1: `/private/tmp/claude-501/s/766749130209/scratchpad/brief-rp1.txt`
+- rv1: `/private/tmp/claude-501/s/766749130209/scratchpad/brief-rv1.txt`
+
+When their reports come back, paste them to me. I'll file each one under `slices/slice-002/reviews/`, and then hand each reviewer the other's report for the answering round.
+
+## devalbo @ 2026-12-10 18:41:56 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-rp1 switch --detach 350aa2c30587dfe7013bb1bfaa32942106c263f9
+git -C ../dalbo-mono-repo-rv1 switch --detach 350aa2c30587dfe7013bb1bfaa32942106c263f9
+(cd ../dalbo-mono-repo-rv1 && pnpm install --frozen-lockfile)
+
+Previous HEAD position was 4cc8714 slice-002a merge slice-002-slice-start at cf62ad4
+HEAD is now at 350aa2c slice-002: /dalbo, commands not built yet handled by a clanker; the readme's origin story; backlog item 35
+Previous HEAD position was 4cc8714 slice-002a merge slice-002-slice-start at cf62ad4
+HEAD is now at 350aa2c slice-002: /dalbo, commands not built yet handled by a clanker; the readme's origin story; backlog item 35
+Packages: +174 (100% reused)
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Packages awaiting approval:
+  @optique/core  skills
+  drizzle-kit  skills
+
+Run "pnpm approve" to review the packages awaiting approval.
+
+✓ Lockfile passes supply-chain policies
+· Lockfile is up to date, resolution step is skipped
+
+Done in 613ms using pnpm v12.25.1
+</pasted>
+
+## cl-albo1 @ 2026-12-10 18:42:01 UTC
+
+Both worktrees are at `350aa2c`, and rv1's dependencies are installed from the lockfile, with nothing new.
+
+pnpm lists `@optique/core` and `drizzle-kit` as "awaiting approval" for "skills". That's pnpm 12 asking whether those packages may install extra skills files. Leave them unapproved: rv1 doesn't need them to run `pnpm check`, and approving would be a dependency change, which goes through you by the usual rule anyway.
+
+Now paste each brief into a fresh session in its reviewer's worktree:
+- In `dalbo-mono-repo-rp1`: `/private/tmp/claude-501/s/766749130209/scratchpad/brief-rp1.txt`
+- In `dalbo-mono-repo-rv1`: `/private/tmp/claude-501/s/766749130209/scratchpad/brief-rv1.txt`
+
+Each new session will first ask which soul it is, as AGENTS.md says. Tell it rp1 and rv1 respectively. Then paste me their reports when they come back.
+
+## devalbo @ 2026-12-10 18:43:12 UTC
+
+btw, as copy/paste commands and responses keep happening, the patterns will become more predictable (as long as they stay in place, which either will happen because of stagnation or because they are useful/worthwhile), which means they will compress better, which means progress will better fit into some sort of model
+
+## cl-albo1 @ 2026-12-10 18:43:23 UTC
+
+I've added it to `principles.md`, after "Personal, then manual, then group and automated", as **"Repetition compresses, and what compresses can be modelled."**
+
+- As commands and outputs are copied and pasted again and again, the patterns become predictable. Predictable patterns compress better, and progress fits better into a model.
+- A pattern stays in place for one of two reasons: because it's useful, or because nothing has moved it. The record shows the repetition either way, and the group judges which reason it is.
+- The patterns that compress best are the next to mechanize, as the transcript refresh was. I linked "raw, then curated", where curation is already described as compression.
+
+This session has a pattern that's already compressing: the records commit, the archive, the landing line, the reviewer setup. These are the same steps each time with different hashes. The `/dalbo` log in `by-hand.md` and backlog item 35 will measure exactly that.
+
+The transcript is refreshed, at 516 turns. It goes into the next records commit.
+
+## devalbo @ 2026-12-10 18:43:51 UTC
+
+give commands, clanker... 
+
+<pasted>
+Now paste each brief into a fresh session in its reviewer's worktree:
+- In dalbo-mono-repo-rp1: /private/tmp/claude-501/s/766749130209/scratchpad/brief-rp1.txt
+- In dalbo-mono-repo-rv1: /private/tmp/claude-501/s/766749130209/scratchpad/brief-rv1.txt
+</pasted>
+
+## cl-albo1 @ 2026-12-10 18:43:56 UTC
+
+Here they are. Each starts a fresh Claude Code session in the reviewer's worktree, with its brief as the first message. Run each in its own terminal window, since each session is interactive:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-rp1 && claude "$(cat /private/tmp/claude-501/s/766749130209/scratchpad/brief-rp1.txt)"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-rv1 && claude "$(cat /private/tmp/claude-501/s/766749130209/scratchpad/brief-rv1.txt)"
+```
+
+Each brief opens with "You are clanker-d-albo-rp1" (or rv1), which answers the session's first question about which soul it is.
+
+If you'd rather paste into sessions you've already opened, this puts a brief on your clipboard:
+
+```sh
+pbcopy < /private/tmp/claude-501/s/766749130209/scratchpad/brief-rp1.txt
+pbcopy < /private/tmp/claude-501/s/766749130209/scratchpad/brief-rv1.txt
+```
+
+Paste each report back to me when it arrives.
+
+## devalbo @ 2026-12-10 18:47:22 UTC
+
+i pasted... clankers started working... give me message
+
+## cl-albo1 @ 2026-12-10 18:47:34 UTC
+
+Here are two sliks for you to carry, one to each reviewer. They add what the briefs can't say: what changed since `b3e7f39` and where to start reading.
+
+For **rp1**:
+
+```text
+cl-albo1 → cl-rp1 @ Dec 10 18:47:27 UTC: slice-002 is handed off at 350aa2c30587dfe7013bb1bfaa32942106c263f9 on slice-002-slice-start, interim, into main; your brief has the rest.
+- What lands: the record formats' design (docs/dalbo/system-of-record/slices/slice-002/formats.md, dalbo/workflows.json embedded in it, dalbo/branches.json), the backlog (docs/requirements.md, items 19 to 35), the rules in force (AGENTS.md, docs/AGENT_CONDUCT.md), the plans of slice-002 and 002a to 002a2.
+- Where to start: formats.md's candidate and branch-kind sections, then the backlog from item 19; the plan's story is long, read its last entries.
+- Not in this landing: the user guide and principles, which are on records and already on main (e964d2c).
+- Handoff record: slices/slice-002/landing.md on records, the third line.
+```
+
+For **rv1**:
+
+```text
+cl-albo1 → cl-rv1 @ Dec 10 18:47:27 UTC: slice-002 is handed off at 350aa2c30587dfe7013bb1bfaa32942106c263f9 on slice-002-slice-start, interim, into main; your brief has the rest.
+- pnpm check passed at this head, uncached: brands 55 tests, dalbo 142, coverage 100%, format clean.
+- The one line of code: packages/dalbo/src/facts/sliceSchema.ts, a doc comment (clanker-d-albo-1 becomes cl-albo1); nothing else is code. dalbo/workflows.json must equal its copy embedded in formats.md.
+- New since your last look: .claude/commands/dalbo.md (/dalbo), the README's "Where it came from", AGENTS.md's /dalbo paragraph, review-briefs.md in UTC.
+- Handoff record: slices/slice-002/landing.md on records, the third line.
+```
+
+## devalbo @ 2026-12-10 18:50:59 UTC
+
+<pasted>
+cl-rv1 → devalbo @ Dec 10 13:49:02: slice-002, interim landing, slice-002-slice-start at 350aa2c into main. Verification review.
+
+Disclosure: I'm not quite fresh. I reviewed slice-002a3's plan (part of slice-002a, so of 002). None of 002a3 is in this landing.
+
+pnpm check, run by me at 350aa2c in dalbo-mono-repo-rv1, Node 26.14.0: passes. 7 tasks, 9.5 s. dalbo: 26 test files, 142 tests, 100% on all four measures (626/626 statements). brands: 8 files, 55 tests, 100%. Format: 142 files, all correct.
+
+V1. The merge into main is clean, certain. main has moved to e964d2c, past the diff's base b3e7f39. git merge-tree main 350aa2c gives a tree (29c7730) with no conflicts. I exported that tree and ran oxfmt --check with the repo's ignores: 151 files, all correct. Since main's new commits are docs only, typecheck and tests can't change from the run above.
+
+V2. The data agrees with the docs, certain. dalbo/workflows.json is byte-equal to the copy embedded in formats.md, at 350aa2c and at each of the 11 commits in the range that touch both. It parses. Its 20 moves name only its 13 states and its two workflows; nothing moves out of a final state; every state is reachable from the added ones. dalbo/branches.json classifies every local branch, and none lands in unclassified. Neither file is read by code yet (slice-003a), and the docs say so.
+
+V3. The /dalbo command conflicts with a rule in force, certain (read). .claude/commands/dalbo.md step 1, and AGENTS.md's line about it, tell the clanker to run `pnpm dalbo $ARGUMENTS` itself when dalbo has the command. That includes slice add, assign and set. AGENTS.md ("The maintainer runs every dalbo write") and the lifecycle (line 16) say the clanker only gives you the command. Step 2 of the same file says a dalbo write is given to you, but only for commands dalbo doesn't have yet. It also leaves open whose --author a clanker would sign with: yours or its own. Either step 1 excepts writes, or the rule gains the exception, quoted.
+
+V4. AGENTS.md sends a clanker to the wrong place for its plan, certain. Item 3, "Your slice's plan, in docs/dalbo/plans/", is the old place. Your 2026-12-10 decision, and the system-of-record README on this branch, put plans, notes and stories in docs/dalbo/system-of-record/slices/<slice>/ on the slice's branch, as 002f's notes are here. Older plans can stay where they are, but item 3 should name both places.
+
+V5. Commit subjects don't follow the stated form, certain (counted). AGENTS.md and AGENT_CONDUCT §3 give `<slice id> <one line>`. In the range, 114 of 129 subjects write "slice-002:", with a colon, and 15 don't. The hook checks only for an empty body, so nothing enforces either form. It's a small thing, but rule and practice should agree, or the hook should check.
+
+V6. The plan's story stops before this landing, certain. Its last entry is from 2026-12-09 and ends "Next: ... clanker-d-albo-vk7 starts", which happened long ago. Nothing in the story covers what lands here: the formats, workflows.json and branches.json, the move of 002f's notes, /dalbo, backlog item 35, or this interim landing itself. AGENTS.md says to "resume from the last entry". The landing itself is recorded on records (slices/slice-002/landing.md), including the cherry-picked .oxfmtignore line on main (9d92e28), named there as your exception. That means branches.json's "main: commits no one directly" has one recorded exception, which is fine.
+
+V7. Links that work only once this lands, likely, not a problem. AGENT_CONDUCT §3 cites "the user guide's practices, P6". .claude/commands/dalbo.md points at user-guide/commands.md and concepts.md. Neither exists on the branch at 350aa2c; both are on main (from the archiving at 10f79ec), so they resolve after the merge. P6 says a branch with docs only needs :format alone. This branch changes a .ts line, so it needs the full pnpm check, which it passes.
+
+V8. Code and the repo's rules, certain. The one line of code, the doc comment in sliceSchema.ts, changes no behaviour and adds no string. No tests changed, so no test runs real git. No *.sqlite file is added. The one formatter change is .oxfmtignore's sliks/ line, which is recorded.
+
+Not applicable at an interim landing:
+- The verification record (its table is empty; steps belong to the parts).
+- The closeout.
+- The validation commands and whether they show what a closeout says.
+- Design §1–5 (slice-002a's), built or not: 002a hasn't landed into slice-002 yet, so none of its code is in this diff.
+
+Verdict: fit to land as an interim landing once V3 and V4 are fixed or answered. V5 and V6 can follow, as an amendment or in the story.
+
+For each finding, you decide whether it's a fix before the merge, an amendment, or a follow-up. The fixes for V3, V4 and V6 would go on the slice branch, which is cl-albo1's.
+</pasted>
+
+## cl-albo1 @ 2026-12-10 18:51:07 UTC
+
+rv1's report is in. I'll file it, rather than act on it yet: the process is that rp1 reports too, each reviewer answers the other's report, and then you answer each finding.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-10 18:51:19 UTC
+
+<pasted>
+cl-rp1 → devalbo @ Dec 10 18:48:03 UTC:
+
+Plan review of slice-002 ("slice start and plan approval, with roles") at 350aa2c, an interim landing into main. I read only and changed nothing.
+
+Overall: I agree with the goal and with the shape the design has reached. What fails is the record. Most of what changed since 2026-12-09 shows up in formats.md and in landing.md on records, but not in the plan, which is meant to be the branch's story. Also, the design that lands contradicts itself in a few places, and the backlog contradicts it in one. Those need deciding before slice-003a builds the format release.
+
+P1 — The goal. Agree it fits the theme: making the branch, the plan's first commit, approval and who may do what all move from the maintainer's words into recorded facts. But the plan's ## Goal (L344–347) covers slice-002a only. It says "002b and 002c get their goals when they're started", and slice-002 as a whole never got one, even after the amendments added decisions, workflows, the JSON store and e2e. Backlog item 34 asks for exactly this. The plan should state slice-002's own goal and its definition of done. Certain.
+
+P2 — The interim landing isn't in the plan. The 2026-12-07 amendment (L108) says "slice-002 lands on main as one, so the format changes land together". formats.md (its order chart, L790–793) has slice-002 landing after slice-003, through dalbo candidate. The interim landing appears only in records:…/slice-002/landing.md. I agree with doing it: only documents and data land, and no format change. But it needs an amendment in the plan with your words, or an entry under "What went differently". Certain.
+
+P3 — The story stops on 2026-12-09. No entry is dated 2026-12-10, although that day brought the formats design, the Gherkin amendment, "plans on the slice's branch" and the interim handoff. The "Next:" entry (L731–734) is still the one written on 2026-12-06. A clanker resuming from the last entry would be misled. "What went differently" (L582–584) and the verification record are both empty. Certain.
+
+P4 — Differences decided in formats.md, missing from the plan:
+- (a) The format release moved from 002b to 003a (formats.md L773–776; "For the reviewer" item 4). This contradicts the 2026-12-07 amendment (L105–107).
+- (b) No approver role (L480–486). This contradicts the Interview table's "Who approves?" (L36) and 002d's stated goal (L62).
+- (c) planned and approved became the verbose states.
+- (d) Where plans live. The 2026-12-10 amendment (L193–200) puts plans in system-of-record/slices/<slice>/. Yet this plan is still in docs/dalbo/plans/, and 002a's slice start writes docs/dalbo/plans/<branch>.md from docs/dalbo/plans/TEMPLATE.md, while the same amendment keeps the templates on records.
+
+Each needs an amendment or a difference entry in the plan. Certain.
+
+P5 — Is formats.md approved? It says "Reviewer: devalbo, as assigner", but records no approval: no quote, no hash. The brief says what lands is "its design", so it should say whether that design lands approved or as a draft. Question.
+
+P6 — The small workflow contradicts itself. Your 2026-12-09 answer (L126) was that small's reviewer's approval "starts the build", and formats.md's small sequence (L551–552) has the reviewer W moving the slice to building. But in workflows.json, the move from plans-approved-awaiting-go-ahead to building applies to every workflow and requires holds-role:go-ahead. Unless the reviewer holds go-ahead, that move is refused. One of the two has to change. Certain, from reading.
+
+P7 — "A part approved with its parent" has no path. The rule (2026-12-07; formats.md L500–501) can't be expressed in workflows.json: every workflow has at least one part, and slice start always puts a slice into designing or planning. A part with no plan of its own has no move to building. Likely.
+
+P8 — Slices started before the workflows exist. slice-002, 002a and 002f, and slice-003, have no sliceWorkflow. Which workflow holds them, and how do 002b–e, which have no state, start? "Version 1's states" (L780–783) maps the states only. Question.
+
+P9 — 002c needs roles that come in 002d. formats.md's subslice table orders 002c (the workflow engine and its guards) before 002d (agent add, role grant). The default's guards include holds-role:assigner and holds-role:go-ahead, so 002c can't check them, or anything at all, until a role can be granted. Either the role facts' commands come first, or 002c ships those guards as by-hand checks. Likely.
+
+P10 — Backlog item 32 contradicts the design. Item 32 ("Versioned systems of record, not migrations") conflicts with 003a's "one migration for SQLite and Evolu" (L764) and 002f's records migrate. slice-003a comes next, so decide this before it starts. Certain that the conflict is there; which way to go is your call.
+
+P11 — The lifecycle document is stale against the design that lands. slice-lifecycle.md's "With slice-002, not built yet" (L75–91) still draws approved and the old moves. The flow and sequence charts still show planned → building. formats.md's "Affects" names the lifecycle document. A design that has been decided but not built should be drawn there as decided, in the same change. Certain.
+
+P12 — The command contracts describe a command main won't have. slice-002a is not in this branch: git merge-base --is-ancestor slice-002a-template-start HEAD is false, and the only code in the diff is one doc comment. Yet docs/dalbo/features/ lands slice-start.md, and its README doesn't say what's built. Mark each contract as built or designed. Certain.
+
+P13 — Who commits on records? branches.json says "commits: devalbo". formats.md (L744–745) has dalbo committing there under its lock. /dalbo and the user-guide work have clankers writing files there. Settle it in one place. Likely.
+
+P14 — /dalbo: a good fit, with one caveat. It counts manual processes, which is the theme exactly (item 35). But step 2 ("write docs and records files") reads as if a clanker may write records by hand in a command's place. That should exclude the store's logs and facts, so it can't patch the store with hand-made writes (AGENTS.md). Say that by-hand.md is a log only. Question.
+
+P15 — The Promoted table is stale. It lists slice-002 as "Plan: none yet", and doesn't list slice-003 to slice-006, which items 29, 31 and 33 name. Certain.
+
+P16 — The state diagram drifts from workflows.json. The diagram at formats.md L785–819 leaves out planning → designing, candidate abandon, and drops from most states. Only by-hand discipline keeps it equal to the file. Likely. Follow-up: generate it from the file, as the lifecycle's test does for SLICE_MOVES.
+
+Follow-ups not written down anywhere:
+- A subslice to rework slice start for workflows, plan parts and the records layout: no path in the fact; template and plan locations (P4d).
+- Where a slice's goal and definition of done live (P1).
+- The decision on migrations versus versions (P10), before 003a.
+
+Not applicable at an interim landing: the closeout, whether the goal was met, and the validation of slice-002 as a whole.
+</pasted>
+
+## devalbo (while cl-albo1 worked) @ 2026-12-10 18:51:31 UTC
+
+<pasted>
+cl-rp1 → devalbo @ Dec 10 18:50:39 UTC:
+
+An addendum to my report of 18:48:03, after cl-albo1's handoff note (18:47:27). That note reached me after my report was written. My report already covered item 35 (P14, the /dalbo command), and none of P1–P16 changes. As the note suggested, I went back over the candidate and branch-kind design and backlog items 19–35. Note that formats.md has no section on branch kinds; they're in dalbo/branches.json and backlog item 26.
+
+P17 — An approval can carry over changes no reviewer saw. formats.md ("An approval carries to a new head", L603–609) lets an approval carry when the change between two heads "comes from merging the target in". But that merge commit can resolve conflicts, and the resolution is new code inside the very files the reviewer read. Narrow the rule: carry only over a target merge that resolved no conflicts, meaning its tree equals git's automatic merge result; otherwise ask the reviewer again. This matters because the rule decides when code reaches main without a second look. Likely.
+
+P18 — Candidate branches: who commits on them, by hand for now. branches.json gives a candidate's committer as "dalbo, once; none after". Until slice-003c is built, merging.md has you making the candidate by hand. So either a hand-made candidate is held to the same rule, made once and never committed on, or it gets a note saying the by-hand way differs. Question.
+
+P19 — The slice-branch pattern depends on how slice ids are written. The slice pattern in branches.json (^slice-\d{3}[0-9a-z]*-…) fixes the current id format. The backlog entry on slice id punctuation (commit 0777c10) may change that format. Each should name the other, so changing one changes both. Likely, and minor.
+
+Agreed, no finding: a candidate as a single branch, with the hash as the truth and the branch as its label; records-archived taking the place of bfg's record commit; the branch kind told by name and its content worked out apart; unclassified as the last rule, refused by handoff and candidate build; and a part landing on its parent through a candidate ("For the reviewer" item 5). That last one costs a full check for every part, which is worth it.
+
+I'm done reading for this round. Next is answering cl-rv1's report, when you pass it to me.
+</pasted>
+
+## cl-albo1 @ 2026-12-10 18:51:58 UTC
+
+Both reports, and rp1's addendum, are filed verbatim on records, in `slices/slice-002/reviews/interim-landing/by-cl-rv1.md` and `by-cl-rp1.md`.
+
+**Next, by the briefs: the answering round.** Each reviewer sees the other's report and answers every point. Paste:
+- **to rv1:** rp1's report and its addendum, both messages as they came;
+- **to rp1:** rv1's report.
+
+Then paste their answers to me. After that comes one more round on whatever is still disputed, and then you answer each finding.
+
+**My view, for when you answer.** It's the builder's view, so weigh it as such:
+
+| Do | Findings | What |
+| --- | --- | --- |
+| **Fix before the merge** (on slice-002's branch, small) | **V3 + P14** | In `/dalbo`, a dalbo write that dalbo already has is still given to you as a command, never run, and the author is always you. `by-hand.md` is a log only: never the store's logs or facts. |
+| | **V4** | AGENTS item 3 names both places plans live. |
+| | **P5, P12** | formats.md says it lands as **designed, not approved** (your review as assigner is still to come). Each command contract is marked built or designed. |
+| | **P1, P2, P3, P4, V6** | A 2026-12-10 story entry, slice-002's own goal, the interim landing as an amendment quoting you, and P4's four differences under "What went differently". |
+| | **P15** | The Promoted table brought up to date. |
+| | **P17** | Narrow the carry rule to target merges that resolved no conflicts. It's one sentence in formats.md, and rp1 is right that it's where code could reach main unseen. |
+| **Decide before slice-003a** | **P10** | Versioned records (item 32) or migrations (003a): your call. I'd say versions, with 003a's "one migration" becoming "a new version". |
+| **Follow-ups, before 002c or 003** | **P6, P7, P8, P9** | Contradictions in the workflow design: small-workflow go-ahead, parts approved with their parent, slices that predate workflows, and roles needed before 002c. They're real, but the design lands as theory; they need fixing before anything builds on it. |
+| | **P11, P13, P16** | Redraw the lifecycle; settle who commits on records; generate the state diagram from `workflows.json`. |
+| **Answer only** | **P18** | A hand-made candidate is held to the same rule: made once, never committed on. |
+| | **P19** | A misreading. `0777c10` only fixed punctuation around slice ids in the backlog text; the id format hasn't changed. The point that the branch pattern and `SLICE_ID` should name each other still holds; small follow-up. |
+| | **V5** | The rule says `slice-002 <line>`; I wrote "slice-002:" with a colon 114 times. That's my drift, not a decision. I'd drop the colon from now on, and add a hook check to the backlog. |
+| | **V1, V2, V7, V8** | Hold; nothing to do. |
+
+**One small observation:** rv1 timestamped its report in local time (`13:49:02`, with no UTC), although the brief at this head asks for UTC. That's likely because its session started before the brief changed. It's not worth a finding.
+
+None of the fixes in the first group are code, but together they move the head. Per formats.md, each reviewer's approval carries to the new head only over changes that are named fixes, so they'd re-read only the fixed lines.
+
+## devalbo @ 2026-12-10 19:01:04 UTC
+
+are we caught up with messages?
+
+## cl-albo1 @ 2026-12-10 19:01:11 UTC
+
+Yes, I've handled every message you've passed me. Both reviews, and rp1's addendum, are filed. Two things are waiting:
+
+- **The answering round, from you to the reviewers:** rp1's report and addendum to rv1, and rv1's report to rp1. Nothing has come back from it yet.
+- **A records commit, from you.** It covers the two filed reviews, the "repetition compresses" principle, and the transcript, now refreshed to 527 turns. rv1's uncommitted slice-002a3 file is still left out.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002/reviews docs/dalbo/system-of-record/user-guide/principles.md docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 cl-rv1's and cl-rp1's reviews of the interim landing, round 1, changes asked; repetition compresses; the transcript"
+```
+
+Slice-002's branch has nothing uncommitted. None of the fixes are made yet; they wait for your answers after the rounds.
+
+## devalbo @ 2026-12-10 19:01:40 UTC
+
+btw, the who messages back and forth and publishing thing... i just realized that's byzantine's general problem, isn't it?
+
+## cl-albo1 @ 2026-12-10 19:01:53 UTC
+
+Partly, and the parts where it differs say a lot about dalbo.
+
+**Where it is the Byzantine Generals Problem:**
+- **The setting matches.** Agents coordinate only through messages, and any of them might be faulty or dishonest, a "traitor" in Lamport's terms.
+- **The classic attack is equivocation:** telling different parties different things. A reworked skein is equivocation over time instead of across parties: what was said privately isn't what got published.
+- **dalbo uses the strong variant.** Lamport, Shostak and Pease's 1982 paper has two cases. With unsigned "oral" messages, agreement is possible only if fewer than a third of the participants are traitors. With **signed** messages, which can't be forged, it works with any number of traitors. Every slik and fact in dalbo is signed by its author, so dalbo sits in the second case.
+
+**Where it differs:**
+- **The goal.** The generals need consensus, all loyal parties acting on the same plan. You want harmony, not consensus. dalbo doesn't need everyone to agree; it needs disagreement and deviation to be visible and on the record.
+- **Prevent versus detect.** Byzantine fault tolerance stops a traitor from splitting the loyal parties before anyone acts. dalbo detects after the fact: signed, append-only, and open to observations from anywhere. That's closer to Certificate Transparency, a public append-only log where equivocation can't be prevented but is provable once noticed.
+- **There's a trusted relay.** You carry every slik. Byzantine protocols exist to avoid needing anyone trusted, while dalbo currently has one named, trusted host. That's exactly the "crypto without consensus" idea in your BBN notes: with a coordinator you trust, no consensus machinery is needed. If dalbo ever drops the trusted relay (sliks exchanged directly, records across repos and groups), the Byzantine side gets more real.
+
+In short: dalbo is Byzantine-aware rather than Byzantine fault-tolerant. It doesn't try to stop a traitor; it makes one provable.
+
+If it's useful, I'd add two rows to the "What dalbo resembles" table, the Byzantine Generals and Certificate Transparency, each with a short "where dalbo differs". I'd also link the CRYPTO-WITHOUT-CONSENSUS note from slice-004. Shall I?
+
+## devalbo @ 2026-12-10 19:03:06 UTC
+
+"after the fact" gets closer to "in real time" the more processing power and speed of comms are applied
+
+## cl-albo1 @ 2026-12-10 19:03:24 UTC
+
+Yes, and that shrinks the difference between detecting and preventing. If continuous evaluation catches a deviation before anyone acts on it, that's nearly prevention.
+
+The limit is one we wrote down earlier: "recorded isn't yet seen". Faster processing shortens the time from publication to detection, but not the time from an act to its publication. A record that hasn't been committed and archived can't be evaluated, however fast the evaluators are. So publishing cadence is the bottleneck. That's an argument for `dalbo slik` and facts flowing into the record as they happen, rather than in batches when you commit.
+
+I've written both ideas in, in the records worktree, not committed yet:
+- **"What dalbo resembles"** has two new rows:
+  - **The Byzantine Generals Problem**: signed messages solve it with any number of traitors. dalbo differs in wanting harmony, not consensus, and in detecting through a trusted relay rather than preventing. It's Byzantine-aware, not Byzantine fault-tolerant.
+  - **Certificate Transparency**: an append-only log where equivocation can't be prevented, but is provable once noticed.
+- **Under susfactor**, "Deviation is seen only by observing it" now adds that "after the fact" moves toward real time with more processing and faster communication. The exception is the gap before publishing, which it can't shrink.
+
+The transcript is refreshed, at 531 turns. The records commit from my last message covers all of this; it already includes `principles.md` and `sliks`.
+
+## devalbo @ 2026-12-10 19:03:48 UTC
+
+i'm only the trusted relay until comms are good enough and in a public/recordable event system
+
+## cl-albo1 @ 2026-12-10 19:03:56 UTC
+
+I've written it into `principles.md` in two places:
+
+- **The Byzantine row** in "What dalbo resembles": you're the relay only until communication is good enough and runs through a public, recordable event system. After that, the relay is the record.
+- **The harmony principle's "how dalbo embodies it":** you carry every slik now for observability, because the tooling doesn't exist yet. You're the trusted relay only until communication is good enough and runs through a public, recordable event system.
+
+That gives the trusted relay an end condition, which matters for the Byzantine comparison. Once sliks go straight into a public append-only record, there's no trusted party left. Agents can then only equivocate in ways the record can prove, which is where Certificate Transparency already is. Backlog item 25 (`dalbo slik`) is the first step toward that.
+
+The transcript is refreshed, at 533 turns. The records commit from before covers it.
+
+## devalbo @ 2026-12-10 19:05:19 UTC
+
+i think my theory is that, as costs decrease, hopefully "secret planning against stated objectives" becomes easier to detect/harder to pull off
+
+## cl-albo1 @ 2026-12-10 19:05:30 UTC
+
+I've added it under susfactor, right after the real-time point, labelled as **devalbo's theory**: as processing, communication and recording get cheaper, secret planning against stated objectives becomes easier to detect and harder to pull off.
+
+Following the page's own rule that a design is a theory until experience bears it out, I wrote it as a theory and added what would test it. Cheaper tools help the planner too: a reworked skein or a consistent cover story also costs less to make. So it's an arms race, and whether detection pulls ahead is something to observe rather than assume. That cost asymmetry seems to be the crux:
+- **What favours detection:** checking a signed, append-only record for inconsistency gets cheaper roughly as fast as compute does.
+- **What the planner has to fight:** keeping a false story consistent gets harder as more independent observations accumulate, since each one is another thing to stay consistent with.
+
+So the theory probably holds best where observations are plentiful and come from many independent sources, which is another argument for letting observations come from anywhere.
+
+The transcript is refreshed, at 535 turns. The records commit from before covers it.
+
+## devalbo @ 2026-12-10 19:06:03 UTC
+
+that's fair... doing tests would be interesting and should be a very "down the road" kind of slice
+
+## cl-albo1 @ 2026-12-10 19:06:18 UTC
+
+I've added it to the backlog under "Suggested, not decided", marked as far down the road: **"Testing devalbo's theory: cheaper detection against cheaper deception."**
+
+- **The experiment:** some agents plan against a stated objective in secret, with reworked skeins and a consistent cover story, while others observe. The costs of processing, communication and recording are varied, and the test measures how soon deviation is detected, and by whom.
+- **What it needs first:** observations (slice-006), `dalbo audit` (item 23), and a public, recordable event system for sliks (item 25).
+
+It's committed on slice-002's branch as `cce6d12`. That's after the reviewed head `350aa2c`, so it comes under review with the fix round's handoff, along with the fixes. This commit also follows rv1's V5: the slice id, then the line, with no colon.
+
+The transcript is refreshed, at 537 turns.
+
+## devalbo @ 2026-12-10 19:07:06 UTC
+
+i think this means slice dependencies need to be able to be reported on
+
+## cl-albo1 @ 2026-12-10 19:07:36 UTC
+
+Agreed. Right now the theory test's "Needs slice-006, item 23 and item 25" is prose that no command can read. rp1's P9 shows what that costs: 002c's guards need roles that 002d brings, but 002c is ordered first, and nobody saw it until a reviewer read for it.
+
+I've added this as **backlog item 36: "Slice dependencies, recorded and reported on."**
+
+- **The start is in the archive.** It has `dalbo slice link --waits-on`, plus a graph in which each slice waits on its own links and each parent waits on its children. `roadmap` and `next` run over that graph, and they're already on the backlog's list to bring back.
+- **What's new to add:**
+  - dependencies on backlog items, not just slices, since items aren't slices until they're expanded (item 34);
+  - reports of what a slice waits on, what waits on it, what's blocked and by what, and what's ready;
+  - cycles refused when a link is made;
+  - a planned order that contradicts the links (the P9 case) shown as a finding.
+- **Then:** the backlog's "Needs" lines become real links.
+
+It's committed on slice-002's branch as `008b017`, and `pnpm check` passes. With `cce6d12` before it, that's two commits past the reviewed head `350aa2c`. Both go into the fix round's handoff.
+
+I didn't add the Co-Authored-By line the harness now asks for. Your rule is no trailer, and the commit hook refuses a message body anyway.
+
+The transcript is refreshed, at 539 turns. The records commit from before still covers the records side.
+
+## devalbo @ 2026-12-10 19:08:27 UTC
+
+are there any datalog/sqlite integrations or concepts or things to leverage? filebased, open source, easy to replicate
+
+## cl-albo1 @ 2026-12-10 19:08:50 UTC
+
+Yes, at three levels, from no dependency at all up to a full Datalog engine. This is from memory, so check versions and whether each project is still maintained before relying on any of it.
+
+**1. SQLite itself, with nothing added: `WITH RECURSIVE`.** A recursive common table expression (CTE) is Datalog's core move, rules over facts applied until nothing new appears, written as SQL. It covers transitive closure, "what waits on what", ancestors, reachability, and finding cycles. Item 36's reports (waits on, blocked by, ready, cycles) are all one recursive query over the link facts, in the store dalbo already has. It needs no dependency and it's a two-way door. That's where I'd start.
+
+**2. Datalog rules that compile to SQL, so no new engine runs:**
+- **Logica** (Google, Apache 2.0, Python): you write rules in a Datalog-like language, and it produces SQL that runs against an existing SQLite file. The generated SQL can be read and checked, which fits "if you can't understand the mechanization, it isn't fully baked". The rules are text files in git.
+
+**3. Datalog engines that read and write files:**
+
+| Engine | Language, licence | File-based | Fit |
+| --- | --- | --- | --- |
+| **Soufflé** | C++, UPL | Reads and writes CSV and **SQLite** directly | Fast and mature (static analysis uses it); a native binary to install |
+| **CozoDB** | Rust, MPL-2.0, Node binding | Can store in SQLite; has time travel | The closest to "Datalog plus SQLite plus history"; check how active it still is |
+| **DataScript** | ClojureScript, runs in Node from npm | In memory; save by serializing | Datomic's query model in JavaScript |
+| **Datalevin** | Clojure, JVM | One file, on LMDB | Good, but the JVM is a heavy dependency for this repo |
+
+**Concepts worth borrowing, even without the tools:**
+- **Datomic's EAVT** (entity, attribute, value, transaction): every fact is a row with a transaction, and "as of" queries give the state at any point. That's the memento idea expressed as a query, and Mozilla's **Mentat** (archived) built exactly this on SQLite, so its design is worth reading.
+- **Versioned data: Dolt** (git for a SQL database, MySQL-flavoured) and **TerminusDB** (a git-like versioned graph). Neither is SQLite, but both bear on item 32's "versioned, not migrated".
+- **Replication is already handled:** SQLite replicates by copying one file, `sqlite3 .dump` gives text that git diffs, Litestream streams changes if you ever need it, and dalbo's byte-identical `facts export` is the planned path. Evolu, already in use, is CRDT sync over SQLite.
+
+**My recommendation:**
+- **Item 36:** build its reports with `WITH RECURSIVE`, which needs no dependency.
+- **Datalog proper:** keep it for later, as before. When rules multiply (guards, susfactor, findings), try Logica first, since its output is SQL you can read. Soufflé is the fallback if speed matters.
+
+If you'd like this kept, I can write it into item 36 and item 32 as notes, with no dependency proposed.
+
+## devalbo @ 2026-12-10 19:09:30 UTC
+
+what's the evolu take on this? anything to leverage from there
+
+## cl-albo1 @ 2026-12-10 19:10:03 UTC
+
+Evolu, at version 8.30.0 as installed, already has several of these concepts, and in the store dalbo writes today. I read its sources in `node_modules`.
+
+**1. `evolu_history` is close to Datomic's EAVT, in SQLite.** Every change to a synced table is kept as a row: owner, table, row id, column, timestamp, value. That's entity, attribute, value and transaction. Evolu's own note on it: "Time travel is available when last-write-win isn't desired." So:
+- **Mementos:** an "as of" query over this table rebuilds the state at any moment.
+- **Item 36's reports:** `WITH RECURSIVE` can run over it, or over the fact tables, with no new engine.
+
+It should already be in dalbo's Evolu store (`dalbo-db-evolu/`); I haven't opened the file to confirm.
+
+**2. Hybrid logical clocks.** Each change is stamped with a timestamp that orders events across devices without trusting any one clock. Drift is checked, and a timestamp too far in the future is quarantined rather than accepted. That's real machinery for the Byzantine side: ordering that a wrong or lying clock can't easily bend.
+
+**3. "Versioned, not migrated", already practised.** Item 32's idea is Evolu's design at two levels:
+- **The application schema evolves append-only.** It never drops a table or column. dalbo already relies on this ("evolu should not be coupled to vanilla DB migration").
+- **The internal format carries a `dbVersion`,** and a newer version than the code knows is refused (`UnsupportedDbVersionError`) before anything is written.
+
+That refusal is a good pattern for versioned systems of record. Evolu does still migrate its own system tables when it bumps that version, so it's not fully migration-free.
+
+**4. Owners, for public and private (item 30).** Every change belongs to an owner and is encrypted with that owner's key:
+- `SharedReadonlyOwner` gives read-only access: publish its key, and that's a public, read-only record.
+- `ShardOwner` partitions data so that part of it can be kept back.
+- Deleting an owner removes its rows and its history.
+
+That's a mechanism for "withholding removes personal information, never actions", if personal information sits under its own owner.
+
+**5. Range-Based Set Reconciliation through a relay (`dalbo relay` already runs one).** Sync is set reconciliation between peers and relays (RBSR, arxiv 2212.13567). That's the route to "comms good enough to replace devalbo as the relay": sliks as Evolu rows, synced and signed.
+
+The catch: a relay only sees ciphertext, so on its own that's private sync. Public observability would need the read-only owner's key published.
+
+**What Evolu doesn't give:**
+- **No Datalog.** Queries are SQL (through Kysely), so rules would still be `WITH RECURSIVE`, or Logica later.
+- **Rows are last-writer-wins.** That's harmless for dalbo, because each fact is content-addressed and written once, so there's nothing to overwrite. Item 36's link removals also work as new facts, not edits.
+
+**My take:** before adding anything else, use what's already installed:
+- `evolu_history` as the EAVT and memento layer;
+- `WITH RECURSIVE` for dependencies;
+- `dbVersion`-style refusal for versioned records;
+- owners for public and private;
+- the relay for sliks.
+
+None of this needs a new dependency. I can add these as notes to items 25, 27, 30, 32 and 36, along with confirming that `evolu_history` is filled in dalbo's store.
+
+## devalbo @ 2026-12-10 19:12:11 UTC
+
+can an export be created to go to datalog type format for more prolog style querying?
+
+## cl-albo1 @ 2026-12-10 19:12:46 UTC
+
+Yes, and it's mechanical, which is a good sign by your own test. dalbo's facts already have the shape Datalog wants:
+- each fact type is a fixed set of fields;
+- every value is text or null (`FieldValue` in `schema.ts`);
+- each fact has a content id and an author, and is never changed.
+
+That makes each fact a ground term, a fact with no variables. An exporter can be written once against `FACTS` and handle every fact type, including the ones not built yet.
+
+**Two shapes, both worth having:**
+
+1. **One predicate per fact type,** for querying. It's readable, and the arguments come in schema order:
+   ```prolog
+   % dalbo facts, repo a5e9d7879587, export format 1
+   slice("<id>", "devalbo", "slice-002a", "slice start …", "slice-002", "docs/dalbo/plans/…", "2026-12-06T…").
+   slice_update("<id>", "devalbo", "slice-002a", building, "cl-albo1", none, "2026-12-07T…").
+   ```
+
+2. **Entity-attribute-value,** which doesn't depend on any schema. It looks the same as Evolu's history and RDF triples, and it survives schema versions unchanged (item 32):
+   ```prolog
+   fact("<id>", slice_update, "devalbo").
+   field("<id>", state, building).
+   field("<id>", owner, "cl-albo1").
+   ```
+
+**Then the queries are rules.** These are the ones item 36 and the memento idea need:
+```prolog
+parent(C, P)     :- slice(_, _, C, _, P, _, _), P \= none.
+ancestor(A, D)   :- parent(D, A).
+ancestor(A, D)   :- parent(D, X), ancestor(A, X).
+waits(A, B)      :- link(_, _, A, B, waits_on).          % once slice link is back
+blocked(S, By)   :- waits(S, By), \+ landed(By).
+cycle(S)         :- waits_tc(S, S).                       % waits_tc: transitive closure
+state_as_of(S, St, T) :- …latest slice_update for S at or before T…   % a memento
+```
+
+**Details to settle:**
+- **Null:** Datalog has none, so an absent value is written as the atom `none`.
+- **Atoms or strings:** a field with a closed set of values, such as a state, becomes an atom; free text stays a quoted string, escaped.
+- **Determinism:** the output is sorted by fact id, and the format version goes in the header. The same store then gives the same bytes, so an export can be hashed and cited, which fits the planned byte-identical `facts export`.
+- **Which engines read it:**
+  - the `.pl` text works in any Prolog (SWI-Prolog, Scryer, Trealla);
+  - the same file, without the Prolog-only rules, is plain Datalog;
+  - for Soufflé, write tab-separated `.facts` files, one per predicate.
+
+Neither SWI-Prolog nor Soufflé is installed here. Trying the export against one would need one installed, which is your call. The exporter itself needs nothing new.
+
+I can add this to the backlog as **item 37: `dalbo facts export --format prolog|datalog|souffle`**, building on the planned `facts export` and linked to items 32 and 36, with the rules above as its first queries. That commit would go on slice-002's branch.
+
+Add backlog item 37, the Datalog/Prolog export, on slice-002's branch?
+
+## devalbo @ 2026-12-10 19:13:56 UTC
+
+should we get low level facts out of our own store to support better domain reasoning and break down to primitives on export?
+
+## cl-albo1 @ 2026-12-10 19:14:13 UTC
+
+Yes for the export, no for the store. The store should keep whole acts, and the export should break them down into primitives. The key is that every primitive keeps the id of the act it came from.
+
+**Why the store keeps domain facts:**
+- **The signed act is the unit of accountability.** "devalbo moved slice-002a to building, owner cl-albo1, at T" is one thing one agent said. Store it as separate field rows and the signature and the "said together" are gone. A reworked skein is exactly a story reassembled from pieces.
+- **Validation happens there.** The schema refuses a bad state or a move that isn't allowed when the fact is written. Primitives can't be checked as a whole.
+- **Evolu merges per column, last writer wins.** Field-level rows from different acts could blend into a row nobody wrote. Whole, write-once facts avoid that.
+
+**What the export breaks down to, in four layers:**
+
+| Layer | What | Where it comes from |
+| --- | --- | --- |
+| **Acts** | `fact(Id, Type, Author, At)` | the store |
+| **Primitives** | `field(Id, Name, Value)`, one per field | the store, decomposed; the shape is the same as Evolu's history and RDF |
+| **The world** | `commit(Hash, Tree)`, `parent(Hash, Parent)`, `ref_at(Ref, Hash, Time)`, `merge_clean(Hash)` | git, read at export time and never copied into the store, since git is already the store for those |
+| **Domain concepts** | `state_as_of`, `blocked`, `ancestor`, `carries_over` | rules, kept as text in git and versioned, never stored as facts |
+
+**What this buys:**
+- **Domain reasoning across sources.** rp1's P17 becomes a rule: an approval carries over only if the merge's tree equals git's automatic merge. That joins a review fact to git primitives, which neither store can answer alone.
+- **Derived things aren't stored, so they can't drift.** rp1's P16 (the diagram drifting from `workflows.json`) is the cost of keeping a derived thing by hand. Derived things should be rules.
+- **Conclusions you can check.** The export's hash plus the rules' commit gives the conclusion. Anyone can rerun it and get the same answer: a memento for reasoning, not just for state.
+- **Versions without migrations.** Primitives don't depend on the schema, so an old export keeps working with new rules (item 32).
+
+**The one thing not to lose:** every primitive carries its act's id, so any conclusion can be traced back to who said what, and when.
+
+I'd put this in item 37 as its design: the export's four layers, with rules kept in git.
+
+Add backlog item 37, the layered Datalog/Prolog export, on slice-002's branch?
+
+## devalbo @ 2026-12-10 19:14:44 UTC
+
+correct... but we don't have to store schemas in store AS facts, do we?
+
+## cl-albo1 @ 2026-12-10 19:14:55 UTC
+
+No, schemas don't need to be stored as facts. A schema isn't something anyone asserted at a moment in time: it's code, and git already keeps it, versioned, signed by commits, and content-addressed. Copying it into the store would make a second copy that could drift, which is the same problem as P16's diagram.
+
+**What the store does need is a pointer.** Each fact, or the store as a whole, should say which schema version it was written under: a version number, or better, a hash of the schema. That's a few bytes, not the schema. Right now nothing in `packages/dalbo/src/facts/` records one, so this is a real gap. It also fits item 32: you can't keep versioned records without knowing which version wrote each record.
+
+**For reasoning, the schema can still appear in the export.** The exporter reads it at export time, the same way it reads git primitives, and writes facts like:
+```prolog
+schema(3, "sha256:…").                   % from the code at the export's commit
+field_of(3, slice_update, state).
+field_of(3, slice_update, owner).
+written_under("<fact id>", 3).
+```
+Rules can then ask which facts predate a field, or which old facts a new rule can't read, without the store holding any schema.
+
+This follows the export's four-layer pattern: anything with its own source of truth (git history, schemas, `workflows.json`) is read from that source at export time. The store holds only what exists nowhere else, which is what agents said.
+
+Add backlog item 37 on slice-002's branch: the layered Datalog/Prolog export, with schemas read from code and a schema version recorded with every fact?
+
+## devalbo @ 2026-12-10 19:16:46 UTC
+
+ok, let's get stuff onto main

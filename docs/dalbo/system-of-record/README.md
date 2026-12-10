@@ -28,6 +28,7 @@ templates/                 the plans' templates, each versioned (from bfg-mono-r
   notes.md  design.md  implementation.md  verification.md  plan.md  decisions.md
   reviews/                 the review form (review.md) and each kind's guide
 user-guide/                by hand: dalbo's user guide: principles, concepts, commands, stores, practices
+by-hand.md                 by hand: commands asked through /dalbo that dalbo doesn't have yet
 sliks/                     by hand: sliks and skeins kept raw, a folder per skein, until `dalbo slik`
 code-regions.md            by hand: the repo's code regions, each with its principal clanker
 souls/SOUL-<NAME>.md       by hand: each clanker's name, role and what it carries; a session's start

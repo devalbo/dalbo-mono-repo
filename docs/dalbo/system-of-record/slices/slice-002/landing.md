@@ -1,0 +1,39 @@
+# slice-002's way to `main`: hand-offs, candidates, landing, archivings
+
+By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
+
+- **2026-12-10, archived:** `records` at `10f79ec` into `main`, which is at `e964d2c`. Carried for
+  slice-002: `7615ddf` (the user guide started), `19864b2` (the user guide: principles, concepts,
+  commands, stores, practices; `sliks/` and this session's transcript), `10f79ec` (observation and
+  its commands; the transcript brought up to date). Checked first: the formatter's check over the
+  system of record, clean but for the transcript, which is kept as written; a trial merge, no
+  conflicts. On `main` after: `pnpm check` passed, the format check 135 files clean. No review
+  (archiving needs none).
+  **An exception, by devalbo's call:** `d6de20c`, slice-002's one-line `.oxfmtignore` change (the
+  formatter leaves `docs/dalbo/system-of-record/sliks/` as written), cherry-picked onto `main` as
+  `9d92e28` ahead of slice-002 itself, so the transcript, kept unformatted, didn't fail `main`'s
+  format check. slice-002's branch carries the same change, so its landing won't conflict.
+  slice-002 itself stays `building`; its branch lands later, by handoff, reviews and candidate.
+- **2026-12-10, handed off, interim:** `slice-002-slice-start` at
+  `4561b2915d8bed74a795acfd9ed009a8c8a2ddab`, into `main`, as an interim landing: slice-002 stays
+  `building`, its subslices go on (devalbo, 2026-12-10, of the stated process: "i think i'm going
+  to have to trust the clanker to adhere to the stated process ideals and maintain them until
+  we've got dalbo to a \"good enough\" point"; then "write the handoff and review sliks for
+  slice-002"). `pnpm check` passed there, uncached: 7 tasks in 4.8s; brands 55 tests and dalbo 142
+  tests passed, coverage 100%; the format check clean. **Risk low:** 127 commits from `b3e7f39`,
+  documents and data files, and one line of code, a doc comment in `sliceSchema.ts`. What it
+  changes: the record formats' design (`formats.md`, `dalbo/workflows.json`, `dalbo/branches.json`,
+  none read by code yet); the backlog, items 19 to 34; the command contracts in
+  `docs/dalbo/features/`; the plans of slice-002, 002a, 002a1 and 002a2, the reviewers' briefs and
+  the lifecycle; the rules in force (`AGENTS.md`, `docs/AGENT_CONDUCT.md`, both READMEs);
+  `.oxfmtignore`, already on `main` as `9d92e28`. Tests searched: none name the doc comment;
+  nothing else is code. Reviews asked: cl-rp1 and cl-rv1, at this head.
+- **2026-12-10, handed off again, interim, before any review began:** at
+  `6c9e69bf01bc191705cf21049aef97c550a48b56`, one commit on: the reviewers' briefs give the time
+  in UTC (devalbo, 2026-12-10: "fix the briefs to use utc"). `pnpm check` passed there. Everything
+  else as the line above; the reviews are asked at this head instead.
+- **2026-12-10, handed off again, interim, before any review began:** at
+  `350aa2c30587dfe7013bb1bfaa32942106c263f9`, two commits on: the reviewers' briefs in UTC (`6c9e69b`), and
+  `/dalbo`, a Claude Code command that runs dalbo or, for a command not built yet, has a clanker do
+  it by hand and log it; the README's origin story and its `{Q}` placeholder replaced by the quote;
+  backlog item 35 (`350aa2c`). `pnpm check` passed there. The reviews are asked at this head.
