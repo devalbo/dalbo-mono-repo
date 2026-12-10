@@ -18,6 +18,13 @@ wanted next is in [the backlog](docs/requirements.md).
 
 ## At the start of work
 
+0. **Which soul are you? Ask before anything else.** The working directory doesn't say: every
+   clanker's session may start in the main checkout. List the souls, each clanker's name, role and
+   what it carries, on the `records` branch (`git ls-tree --name-only records
+   docs/dalbo/system-of-record/souls/`, or `../dalbo-mono-repo-records/docs/dalbo/system-of-record/souls/`),
+   ask devalbo which you are, and read it whole (devalbo, 2026-12-09, asked whether a new session
+   asks which soul to assume: "Yes, ask first"). A soul is a starting point: what you learn that
+   belongs in it goes to devalbo as a correction.
 1. **[docs/AGENT_CONDUCT.md](docs/AGENT_CONDUCT.md)**, whole: how agents work here. Its git rules
    (§3), dependency rule (§10) and slices and plans (§13) are the ones most often needed.
 2. **[docs/dalbo/slice-lifecycle.md](docs/dalbo/slice-lifecycle.md)**: how a slice goes, from the
@@ -30,9 +37,9 @@ wanted next is in [the backlog](docs/requirements.md).
    (the design records in `design/`, read 001 first; 019 is the move into this repo), and
    [the hand-off from devalbo](archive/docs/handoff-from-devalbo.md), where the work stood at the
    move (history now: it isn't kept up to date).
-6. **Your clanker name, and what you sign as.** A clanker has a name (as `clanker-d-albo1`) and
-   signs every dalbo write with a short form of it (`--author cl-albo1`), never a generic name
-   like "claude". Ask the maintainer if you don't know yours.
+6. **Your clanker name, and what you sign as,** from your soul. A clanker has a name (as
+   `clanker-d-albo1`) and signs every dalbo write with a short form of it (`--author cl-albo1`),
+   never a generic name like "claude".
 
 ## Rules that catch agents out
 
