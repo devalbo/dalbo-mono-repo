@@ -105,6 +105,13 @@ system, and work that increases that trust is worth doing.
 It starts out mechanical, process first, so that it can be shown by experience, its events and
 facts recorded, and its value and risks measured, not imagined.
 
+**Personal, then manual, then group and automated.** A way of working starts with one person,
+becomes a manual process others can follow, then the group's, automated. Automated means
+mechanized: effort goes into mechanizing a step before handing a person steps to try to reproduce
+it. And if the mechanization can't be understood, the idea may not be fully baked yet.
+dalbo's theme, manual processes moved into the tool, is that progression: the evolutionary nature
+of progress, one process at a time.
+
 **Every command and its output can advance the system a step,** with an agent in the loop: the
 output is read, and what it showed becomes the next step: a record written, a check run, a
 question raised. This session's archive went that way: each pasted output was recorded and turned
@@ -243,6 +250,12 @@ and the search space change, new things become possible, and what's discovered h
 integrated back into the group, the population. A rule is written when a case calls for it, and
 refined when a later case shows it unclear; earlier cases stay, and are the reasons the rule
 reads as it does.
+
+**A design is a theory until the group's experience bears it out.** It's made expecting things to
+be better, but until the group has used it, and said so, in open discussion, not only in
+postulations, it's just a theory. Postulations still count: they lead to alternative
+implementations, to try and to test against each other. So a concept marked **designed** is a
+theory; **built** and used, it becomes a case.
 
 _How dalbo embodies it:_ every rule and decision cites devalbo's words, dated, the case it came
 from; a misread rule is a new case, and the docs are made clearer
