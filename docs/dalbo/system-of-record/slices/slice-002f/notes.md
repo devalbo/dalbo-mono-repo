@@ -85,9 +85,12 @@ All in `packages/dalbo`, on `main` unless named:
     "you're going to plan work and manage candidates/merges for me, like always... we're going to
     handoff implementation work to clanker-d-albo-vk7").
 
+12. **The verifier:** "we'll use clanker-d-albo-rv1 as default verifier" (devalbo, 2026-12-09): cl-rv1
+    writes the verification plan and reviews the implementation plan, and cl-vk7 reviews the
+    verification plan.
+
 ## Open
 
-- **The verifier,** named by devalbo; not cl-vk7, who writes the implementation plan.
 - **Its type:** three-part, as it changes a saved format (a contract), unless devalbo says small.
 - **Where the combined format design goes:** slice-002's design here, the parent's contract for
   002b, c, d and f, with slice-002's existing plan moved in; or the plan on `slice-002-slice-start`

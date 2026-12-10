@@ -17,6 +17,7 @@ templates/                 the plans' templates, each versioned (from bfg-mono-r
   reviews/                 the review form (review.md) and each kind's guide
 agents/                    agents.log.json, agents.md: each agent, a person or a clanker
 roles/                     roles.log.json, roles.md: roles granted to the whole repo, and revoked
+souls/SOUL-<NAME>.md       by hand: each clanker's name, role and what it carries; a session's start
 slices/<slice-NNN>/        a folder per slice, flat; a part's parent is read from its id
   slice.log.json  slice.md the slice's record, and its rendering
   notes.md                 the prompt, the answers, what exists, the acceptance criteria
@@ -45,12 +46,18 @@ don't exist yet, and plans, stories and reviews are written by hand, from the te
 
 ## The process, by hand for now
 
+**ALL COMMUNICATION GOES THROUGH devalbo, WHO SENDS EVERY MESSAGE FROM CLANKER TO CLANKER** (devalbo,
+2026-12-09: "ALL COMMUNICATION GOES THROUGH ME!!! I SEND ALL MESSAGES FROM CLANKER TO CLANKER!!!").
+A review, a plan or a reply for another clanker is committed here by devalbo, then passed on by
+devalbo as a message naming the file and the commit.
+
 bfg-mono-repo's `docs/principles/practices/STARTING_A_SLICE.md`: notes, then a design reviewed by
 the assigner, then implementation and verification plans by different hands, each reviewing the
 other's, then the go-ahead, then decisions; or, for a small slice, one plan and one reviewer who is
 neither its author nor its requester. Here devalbo assigns, names each slice's verifier and gives
 the go-ahead; clanker-d-albo1 (`cl-albo1`) designs and runs candidates and merges;
-clanker-d-albo-vk7 (`cl-vk7`) builds.
+clanker-d-albo-vk7 (`cl-vk7`) builds; clanker-d-albo-rv1 (`cl-rv1`) verifies, by default (devalbo,
+2026-12-09: "we'll use clanker-d-albo-rv1 as default verifier").
 
 The templates still name bfg-mono-repo's docs where dalbo-mono-repo has none of its own
 (STARTING_A_SLICE.md, work-items.md, TEST_PLAN.md, code-style rules).
