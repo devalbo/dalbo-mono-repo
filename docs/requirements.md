@@ -225,6 +225,14 @@ goes.
     on it, but we need the components/atoms before we can do that". After the concepts it shows
     are built, each with a reference (item 27), and the commands over them. The user guide's
     principles, at the top.
+29. **devalbo's BBN notes, incorporated into the principles.** devalbo, 2026-12-10: "i think my bbn
+    work on shared beliefs is out there somewhere... don't bring it in, but link to it for me to
+    review/consider integrating later", then "there should be slice to incorporate those bbn
+    links, though". site-devalbo.com's `ideas/notes/`, summer 2026, on consensus and hierarchy:
+    BBN-FEDERATED-CANONS, CRYPTO-WITHOUT-CONSENSUS, WITNESS-CASCADE, BBN-WITNESS-FEDERATION, from
+    BBN-INDEX and BBN-PRINCIPLES. Read against the user guide's principles (harmony, accountability,
+    cases, reference); what fits is brought in, quoted and linked, and what conflicts is raised
+    with devalbo. Linked now under the principles' "To consider".
 
 ## Found while drawing subslices
 
