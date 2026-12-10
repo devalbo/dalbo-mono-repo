@@ -233,6 +233,16 @@ goes.
     BBN-INDEX and BBN-PRINCIPLES. Read against the user guide's principles (harmony, accountability,
     cases, reference); what fits is brought in, quoted and linked, and what conflicts is raised
     with devalbo. Linked now under the principles' "To consider".
+30. **Public and private: what's personal, and what's withheld.** devalbo, 2026-12-10: "ideally,
+    everything can be public, read-only (transparency, accountability, trustworthiness, impacts
+    expectation of immutability, but we're underway in an imperfect system, so risk of sharing
+    \"personal info\" is high enough to keep info withdrawn)"; "i'm really trying to force
+    assholes to reveal themselves by behavior and recorded actions, so society can decide if
+    they're actually an asshole or i'm wrong". What counts as personal; that withholding takes
+    out personal information, never actions; a withheld original kept where it was captured,
+    hashed in the record; the public document made from it saying what was left out or replaced.
+    By hand now in `sliks/` (`extract-session.py`). The user guide's principles, "Public and
+    read-only, ideally".
 
 ## Found while drawing subslices
 
