@@ -25,7 +25,13 @@ slice-003's notes; here, what each means for the facts.
 1. **Roles, "Scoped grants":** a role is granted to the whole repo or on one slice, inherited by its
    parts. Rejected: repo-wide only; per slice only. → `roleChange`, with `slice` nullable.
 2. **States, "Add bfg's modes", "Keep planned beside", the order "Yes":** → `SLICE_STATES` gains
-   `design`, `plans`, `approved`, `rework`; `SLICE_MOVES` below.
+   bfg's modes, then (devalbo, 2026-12-10, asked what to call them: "this is one place where adding
+   some verbosity might help"; then "there's a missing state between building and landed", and of
+   the two offered, "Two states", moved "The commands, as they act") named for what's happening in
+   each: `ordered-not-started` (version 1's `planned`), `designing-contract`,
+   `planning-build-and-verification`, `plans-approved-awaiting-go-ahead`,
+   `handed-off-awaiting-review`, `in-candidate-being-checked`, `reworking-after-review`;
+   `SLICE_MOVES` below.
 3. **Plan parts, "One file per part":** each approved by its own blob hash. → `planPart`,
    `planApproved`, by part and blob, no path.
 4. **Workflow types, "Built into dalbo; fixed", the two "small and three-part":** → `sliceWorkflow`,
@@ -76,24 +82,42 @@ Label; // a free label that isn't prose: a machine, a worktree's folder name
 ```ts
 SLICE_STATES = [
   "backlog",
-  "planned",
-  "design",
-  "plans",
-  "approved",
+  "ordered-not-started",
+  "designing-contract",
+  "planning-build-and-verification",
+  "plans-approved-awaiting-go-ahead",
   "building",
-  "rework",
+  "handed-off-awaiting-review",
+  "in-candidate-being-checked",
+  "reworking-after-review",
   "landed-on-parent",
   "landed-on-main",
   "dropped",
 ];
 SLICE_MOVES = {
-  backlog: ["planned", "design", "dropped"],
-  planned: ["backlog", "design", "dropped"],
-  design: ["plans", "backlog", "dropped"],
-  plans: ["approved", "design", "dropped"],
-  approved: ["building", "plans", "dropped"],
-  building: ["rework", "landed-on-parent", "landed-on-main", "dropped"],
-  rework: ["building", "dropped"],
+  backlog: ["ordered-not-started", "dropped"],
+  "ordered-not-started": [
+    "backlog",
+    "designing-contract",
+    "planning-build-and-verification",
+    "dropped",
+  ],
+  "designing-contract": ["planning-build-and-verification", "dropped"],
+  "planning-build-and-verification": [
+    "plans-approved-awaiting-go-ahead",
+    "designing-contract",
+    "dropped",
+  ],
+  "plans-approved-awaiting-go-ahead": ["building", "planning-build-and-verification", "dropped"],
+  building: ["handed-off-awaiting-review", "dropped"],
+  "handed-off-awaiting-review": ["in-candidate-being-checked", "reworking-after-review", "dropped"],
+  "in-candidate-being-checked": [
+    "landed-on-parent",
+    "landed-on-main",
+    "reworking-after-review",
+    "dropped",
+  ],
+  "reworking-after-review": ["building", "handed-off-awaiting-review", "dropped"],
   "landed-on-parent": [],
   "landed-on-main": [],
   dropped: [],
@@ -120,41 +144,57 @@ STAGE_STATES = ["started", "passed", "failed"];
 LAND_OUTCOMES = ["landed", "refused"];
 ```
 
-`building` no longer moves back to `backlog`: a slice set aside while building is `dropped`, or
-`rework` waiting. Facts at version 1 (`planned` straight to `building`, say) stay read as written;
-the moves table judges new moves only.
+**Who moves a slice, and how:** the commands, as they act ("The commands, as they act"):
+`slice start` to `designing-contract` (three-part) or `planning-build-and-verification` (small);
+the design's approval to `planning-build-and-verification`; the last part's approval to
+`plans-approved-awaiting-go-ahead`; the go-ahead to `building`; `dalbo handoff` to
+`handed-off-awaiting-review`; `dalbo candidate` to `in-candidate-being-checked`; a review asking
+changes, or a failed candidate, to `reworking-after-review`; `dalbo land` to a landed state. Each is a
+`sliceUpdate`, signed. Until a command exists, devalbo runs `slice set --state` at that step.
 
-The states and their moves, as `SLICE_MOVES` has them (every state may also move to `dropped`, left
-out here but for the edges that matter; the landed states and `dropped` are final):
+**Version 1's states:** `planned` is read as `ordered-not-started`; nothing is rewritten. A move
+recorded at version 1 (`planned` straight to `building`, `building` back to `backlog`) stays read as
+written; the table judges new moves only. `building` no longer moves back to `backlog`: set aside,
+it's `dropped`; sent back, it's `reworking-after-review`.
+
+The states and their moves (every state but the final ones may also move to `dropped`, drawn only
+from `building`):
 
 ```mermaid
 stateDiagram-v2
+  state "ordered-not-started" as ordered
+  state "designing-contract" as designing
+  state "planning-build-and-verification" as planning
+  state "plans-approved-awaiting-go-ahead" as approved
+  state "handed-off-awaiting-review" as handed
+  state "in-candidate-being-checked" as candidate
+  state "reworking-after-review" as rework
+  state "landed-on-parent" as onParent
+  state "landed-on-main" as onMain
   [*] --> backlog: slice add
-  [*] --> planned: slice add
-  backlog --> planned
-  planned --> backlog
-  backlog --> design
-  planned --> design: slice start (notes written)
-  design --> plans: the design approved by the assigner
-  plans --> design: the design reopened
-  plans --> approved: every plan part approved at its blob
-  approved --> plans: a part changed after approval
-  approved --> building: the go-ahead (a go-ahead holder, the workflow's rules hold)
-  building --> rework: changes asked, a candidate failed
-  rework --> building
-  building --> landed_on_parent: a part, through a candidate onto its parent
-  building --> landed_on_main: through a candidate onto main
+  [*] --> ordered: slice add
+  backlog --> ordered: ordered by devalbo
+  ordered --> backlog
+  ordered --> designing: slice start, three-part
+  ordered --> planning: slice start, small
+  designing --> planning: the design approved by the assigner
+  planning --> designing: the design reopened
+  planning --> approved: every plan part approved at its blob
+  approved --> planning: a part changed after approval
+  approved --> building: the go-ahead
+  building --> handed: dalbo handoff, at a pinned head
+  handed --> candidate: every review asked approves, dalbo candidate
+  handed --> rework: a review asks changes
+  candidate --> rework: the candidate fails
+  rework --> building: more work
+  rework --> handed: handed off again, at a new head
+  candidate --> onParent: dalbo land, a part onto its parent
+  candidate --> onMain: dalbo land, onto main
   building --> dropped
-  rework --> dropped
-  landed_on_parent --> [*]
-  landed_on_main --> [*]
+  onParent --> [*]
+  onMain --> [*]
   dropped --> [*]
-  state "landed-on-parent" as landed_on_parent
-  state "landed-on-main" as landed_on_main
 ```
-
-A small slice goes the same way, its one `plan` the only part, and its reviewer's approval of it
-the go-ahead's check.
 
 ### The facts, by who builds them
 
@@ -231,10 +271,10 @@ sequenceDiagram
   participant V as cl-rv1 (verifier)
   participant R as dalbo's records
   D->>R: slice add, roleChange: assigner, requester, designer, builder, verifier on the slice
-  D->>R: slice start, sliceWorkflow three-part, state design
+  D->>R: slice start, sliceWorkflow three-part, state designing-contract
   A->>R: planPart design (author cl-albo1)
   D->>R: planApproved design (the assigner, first)
-  D->>R: state plans
+  D->>R: state planning-build-and-verification
   par the two plans, by different hands
     B->>R: planPart implementation (author cl-vk7)
   and
@@ -242,7 +282,7 @@ sequenceDiagram
   end
   V->>R: planApproved implementation (the other's author)
   B->>R: planApproved verification (the other's author)
-  D->>R: state approved
+  D->>R: state plans-approved-awaiting-go-ahead
   D->>R: state building (go-ahead: every part approved at its latest blob)
   Note over B,V: from here, a change to a plan is a dialog, not a round of approval
   B->>R: decision (part, new blob), the giver's words
@@ -258,9 +298,9 @@ sequenceDiagram
   participant W as the reviewer (neither)
   participant R as dalbo's records
   Q->>R: slice add, roleChange requester
-  P->>R: slice start, sliceWorkflow small, planPart plan
+  P->>R: slice start, sliceWorkflow small, state planning-build-and-verification, planPart plan
   W->>R: planApproved plan (refused if the reviewer wrote it or asked for it)
-  W->>R: state building
+  W->>R: state plans-approved-awaiting-go-ahead, then building
 ```
 
 **Decisions (slice-002b):**
@@ -329,13 +369,13 @@ sequenceDiagram
   actor D as devalbo
   participant S as dalbo's records
   B->>S: dalbo all at the head: runStarted, taskRun..., runEnded passed
-  B->>S: dalbo handoff: handOff (branch, head, risk, check)
+  B->>S: dalbo handoff: handOff (branch, head, risk, check), state handed-off-awaiting-review
   Rv->>S: dalbo review: review at the head (into main)
   alt changes asked
-    S-->>B: rework, then a new head and a new handOff
+    S-->>B: state reworking-after-review, then a new head and a new handOff
   else approved
     C->>D: the candidate's commands
-    D->>S: dalbo candidate: candidate, candidateBranch per hand-off
+    D->>S: dalbo candidate: candidate, candidateBranch per hand-off, state in-candidate-being-checked
     S->>S: candidateStage build, install, check (a run), record
     alt passed
       S->>S: candidateEnded passed (merge, record)
@@ -344,7 +384,7 @@ sequenceDiagram
       D->>S: the records archived into main, with the landing
     else failed
       S->>S: candidateEnded failed (error)
-      S-->>B: rework: fixed on the branch, never in the target
+      S-->>B: state reworking-after-review: fixed on the branch, never in the target
     end
   end
 ```
@@ -444,7 +484,7 @@ flowchart LR
 
 1. Field kinds widened to integer and boolean, not lists (above).
 2. No go-ahead fact: the signed move to `building` is the record.
-3. `building` → `backlog` removed; set aside is `dropped` or `rework`.
+3. `building` → `backlog` removed; set aside is `dropped`, sent back is `reworking-after-review`.
 4. The format release moves from 002b to 003a, the first part built.
 5. A part lands on its parent through a candidate, as onto `main`.
 6. Runs and candidates logged by day in the JSON store, not by slice.
