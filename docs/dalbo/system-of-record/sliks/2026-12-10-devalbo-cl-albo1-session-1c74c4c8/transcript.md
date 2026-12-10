@@ -5104,3 +5104,215 @@ slice-006  -  -  observations: dalbo observation add, assess, observations
 ## cl-albo1 @ 2026-12-10 17:48:17 UTC
 
 Not committed yet, so slice-006 can go in with this commit. Writing it in now.
+
+## cl-albo1 @ 2026-12-10 17:48:30 UTC
+
+slice-006 is added and written in everywhere the observation work is mentioned:
+
+- **The skein's README, "What came of it":** now covers backlog items 19 to 34, and lists slice-004, slice-005 and slice-006.
+- **concepts.md:** the Observation concept names slice-006.
+- **Backlog item 33,** on slice-002's branch: committed as `4561b29`; `pnpm check` passes.
+
+The transcript is refreshed, at 479 turns. The rest of the block is next, from the main checkout:
+
+```sh
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/user-guide docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 the user guide: observation and its commands, a skein as the trace, questions always raised; the transcript"
+
+cd ../dalbo-mono-repo
+git switch main
+git cherry-pick d6de20c
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+pnpm check
+git switch slice-002-slice-start
+git log --oneline -3 main
+```
+
+If `pnpm check` fails on main, stop before switching back and paste me the output. Otherwise paste me the output at the end, and I'll write the landing record.
+
+## devalbo @ 2026-12-10 17:48:51 UTC
+
+<pasted>
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/user-guide docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 the user guide: observation and its commands, a skein as the trace, questions always raised; the transcript"
+
+[records 10f79ec] slice-002 the user guide: observation and its commands, a skein as the trace, questions always raised; the transcript
+ 6 files changed, 403 insertions(+), 5 deletions(-)
+</pasted>
+
+## cl-albo1 @ 2026-12-10 17:48:53 UTC
+
+Records is committed as `10f79ec`. Next is the archive into main, from the main checkout:
+
+```sh
+cd ../dalbo-mono-repo
+git switch main
+git cherry-pick d6de20c
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+pnpm check
+git switch slice-002-slice-start
+git log --oneline -3 main
+```
+
+If `pnpm check` fails on main, stop before switching back and paste me the output. Otherwise paste me the output at the end, and I'll write the landing record.
+
+## devalbo @ 2026-12-10 17:49:23 UTC
+
+<pasted>
+cd ../dalbo-mono-repo
+git switch main
+git cherry-pick d6de20c
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+pnpm check
+git switch slice-002-slice-start
+git log --oneline -3 main
+
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 43 commits.
+  (use "git push" to publish your local commits)
+[main 9d92e28] slice-002: the formatter leaves sliks as written
+ Date: Thu Dec 10 11:37:58 2026 -0500
+ 1 file changed, 1 insertion(+)
+Merge made by the 'ort' strategy.
+ docs/dalbo/system-of-record/README.md                                         |   28 +-
+ docs/dalbo/system-of-record/code-regions.md                                   |   34 +
+ docs/dalbo/system-of-record/merging.md                                        |   12 +-
+ docs/dalbo/system-of-record/slices/slice-002a3/reviews/plan/by-cl-rv1.md      |   79 +
+ docs/dalbo/system-of-record/slices/slice-002f/landing.md                      |    9 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md              |   64 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md          | 5106 ++++++++++++++++++++++++++++++++++++
+ docs/dalbo/system-of-record/sliks/README.md                                   |   20 +
+ docs/dalbo/system-of-record/sliks/extract-session.py                          |   87 +
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO-RV1.md                  |    9 +
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO-VK7.md                  |   12 +
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO1.md                     |   17 +-
+ docs/dalbo/system-of-record/suspected-flakes.md                               |    7 +
+ docs/dalbo/system-of-record/templates/implementation.md                       |    4 +-
+ docs/dalbo/system-of-record/templates/reviews/code.md                         |    2 +-
+ docs/dalbo/system-of-record/templates/reviews/implementation.md               |    2 +-
+ docs/dalbo/system-of-record/user-guide/README.md                              |   39 +
+ docs/dalbo/system-of-record/user-guide/commands.md                            |  173 ++
+ docs/dalbo/system-of-record/user-guide/concepts.md                            |  385 +++
+ docs/dalbo/system-of-record/user-guide/practices.md                           |  193 ++
+ docs/dalbo/system-of-record/user-guide/principles.md                          |  368 +++
+ docs/dalbo/system-of-record/user-guide/stores.md                              |  102 +
+ 22 files changed, 6731 insertions(+), 21 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/code-regions.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a3/reviews/plan/by-cl-rv1.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002f/landing.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/README.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/extract-session.py
+ create mode 100644 docs/dalbo/system-of-record/suspected-flakes.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/README.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/commands.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/concepts.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/practices.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/principles.md
+ create mode 100644 docs/dalbo/system-of-record/user-guide/stores.md
+$ moon run :typecheck :lint :coverage :format
+ brands:coverage | RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo/packages/brands
+ brands:coverage |       Coverage enabled with v8
+ brands:coverage | 
+ brands:coverage | 
+ brands:coverage |  Test Files  8 passed (8)
+ brands:coverage |       Tests  55 passed (55)
+ brands:coverage |    Start at  08:24:13
+ brands:coverage |    Duration  363ms (import 64%, worker 17%, transform 16%, tests 4%)
+ brands:coverage | 
+ brands:coverage |  % Coverage report from v8
+ brands:coverage | No files with missing coverage.
+ brands:coverage | 5 files fully covered.
+ brands:coverage | 2 empty files skipped.
+ brands:coverage | 
+ brands:coverage | =============================== Coverage summary ===============================
+ brands:coverage | Statements   : 100% ( 63/63 )
+ brands:coverage | Branches     : 100% ( 12/12 )
+ brands:coverage | Functions    : 100% ( 25/25 )
+ brands:coverage | Lines        : 100% ( 57/57 )
+ brands:coverage | ================================================================================
+▮▮▮▮ brands:coverage (cached, 780d9ca5)
+▮▮▮▮ root:format (ae5cc9a2)
+▮▮▮▮ dalbo:typecheck (cached, 1ms, f9f79f28)
+▮▮▮▮ dalbo:lint (cached, 2c4f7646)
+▮▮▮▮ brands:typecheck (cached, 7ce1589c)
+  dalbo:coverage | RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo
+  dalbo:coverage |       Coverage enabled with v8
+  dalbo:coverage | 
+  dalbo:coverage | 
+  dalbo:coverage |  Test Files  26 passed (26)
+  dalbo:coverage |       Tests  142 passed (142)
+  dalbo:coverage |    Start at  01:29:52
+  dalbo:coverage |    Duration  9.17s (import 47%, tests 42%, transform 8%, worker 3%)
+  dalbo:coverage | 
+  dalbo:coverage |  % Coverage report from v8
+  dalbo:coverage | No files with missing coverage.
+  dalbo:coverage | 29 files fully covered.
+  dalbo:coverage | 
+  dalbo:coverage | =============================== Coverage summary ===============================
+  dalbo:coverage | Statements   : 100% ( 626/626 )
+  dalbo:coverage | Branches     : 100% ( 226/226 )
+  dalbo:coverage | Functions    : 100% ( 205/205 )
+  dalbo:coverage | Lines        : 100% ( 594/594 )
+  dalbo:coverage | ================================================================================
+▮▮▮▮ dalbo:coverage (cached, 166d4dd4)
+▮▮▮▮ brands:lint (cached, 057041de)
+     root:format | Checking formatting...
+     root:format | 
+     root:format | All matched files use the correct format.
+     root:format | Finished in 10ms on 135 files using 14 threads.
+▮▮▮▮ root:format (65ms, ae5cc9a2)
+
+Tasks: 7 completed (6 cached)
+ Time: 108ms
+
+Switched to branch 'slice-002-slice-start'
+e964d2c (main) archive the records at 10f79ec
+9d92e28 slice-002: the formatter leaves sliks as written
+10f79ec (records) slice-002 the user guide: observation and its commands, a skein as the trace, questions always raised; the transcript
+</pasted>
+
+## cl-albo1 @ 2026-12-10 17:49:29 UTC
+
+The archive is in: main is at `e964d2c`, and `pnpm check` passed there, with all 135 files formatted correctly. Now the landing record, which goes in each slice whose records were carried.
+
+## cl-albo1 @ 2026-12-10 17:49:56 UTC
+
+The archive is on main, and the landing records are written.
+
+**On main now:**
+- `9d92e28`: the `.oxfmtignore` line, cherry-picked from slice-002.
+- `e964d2c`: "archive the records at 10f79ec". It brings in the whole user guide, `sliks/`, this session's transcript (5,106 lines), the code regions and the souls.
+- `pnpm check` passed on main, and the format check found all 135 files correct, with the transcript skipped as intended.
+
+`by-cl-rv1.md` appears in the merge, but that's the version rv1 had already committed to records (`5b753b7`). Their newer, uncommitted edit is still only in the records worktree.
+
+**The landing records,** one per slice whose records the archive carried:
+- **`slices/slice-002/landing.md` (new):**
+  - records `10f79ec` archived into main at `e964d2c`, with the three slice-002 commits it carried;
+  - the checks before and after;
+  - no review, since archiving needs none;
+  - **the exception:** `d6de20c` cherry-picked onto main as `9d92e28`, ahead of slice-002, and why. slice-002's branch carries the same change, so its own landing later won't conflict.
+  - slice-002 stays `building`.
+- **`slice-002a3` and `slice-003` (new), and `slice-002f` (a line added):** each names the commit of its own that was carried, and points to slice-002's record for the checks.
+
+The transcript is refreshed, at 484 turns. To commit these to records:
+
+```sh
+cd ../dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/slices/slice-002a3/landing.md docs/dalbo/system-of-record/slices/slice-003 docs/dalbo/system-of-record/slices/slice-002f/landing.md docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 the archive at 10f79ec on record, main at e964d2c; the cherry-picked oxfmtignore line, the exception"
+```
+
+Like everything said since `10f79ec`, this reaches main at the next archive; there's no need to archive again for it now. rv1's uncommitted edit is left out again.
+
+**One thing to note:** main is 45 commits ahead of `origin/main`. Pushing is your call (`git push origin main`), and so is when outside observers see any of this.
+
+**Still open:** the handoff and review sliks for slice-002's interim landing, whenever you want them.
+
+## devalbo @ 2026-12-10 17:50:17 UTC
+
+another nice aspect of this is that every command/output becomes a means to "advance the system" a step if there's an agent in the loop
