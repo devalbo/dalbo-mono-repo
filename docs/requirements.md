@@ -282,6 +282,11 @@ goes.
     Then: observations can also reveal "hidden biases or conflicting intentions", even ones the
     observed doesn't know they show (devalbo's dogs, sensing a walk): an agent can review the
     observations made of it.
+    Then, asked whether there should be a command: "a question in this case could be an
+    observation that a perspective adjustment might be required, in a very abstract sense", then
+    "not required, but useful or possible". `dalbo observation add <about> "<text>" [--kind
+    noticed|discrepancy|question|internal-conflict] [--source <reference>]`, `dalbo observation
+    assess <observation> "<text>"`, `dalbo observations [--about] [--of <agent>] [--by <agent>]`.
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
 
 ## Found while drawing subslices
