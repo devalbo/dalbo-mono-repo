@@ -199,6 +199,12 @@ goes.
     having to check for a run, which could fail because it was wrong, but that's OK... and then
     the cache would be updated". The content is cached per branch, used without recomputing, and
     corrected when a check run shows it wrong; the candidate's full check never uses it.
+    Then: "branch kind is based on initial evaluation of how it should run its course... and there
+    should be classification rules that can be mechanically applied on a branch to classify it,
+    with a final unclassifiable classification"; asked: "No: kind by name, content apart"; "A
+    repo's own file, like workflows". The rules and kinds are `dalbo/branches.json` on `main`,
+    this repo's the default: tried in order on the name, the last `unclassifiable`, which
+    `handoff` and `candidate build` refuse.
 
 ## Found while drawing subslices
 
