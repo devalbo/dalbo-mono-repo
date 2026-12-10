@@ -124,11 +124,70 @@ LAND_OUTCOMES = ["landed", "refused"];
 `rework` waiting. Facts at version 1 (`planned` straight to `building`, say) stay read as written;
 the moves table judges new moves only.
 
+The states and their moves, as `SLICE_MOVES` has them (every state may also move to `dropped`, left
+out here but for the edges that matter; the landed states and `dropped` are final):
+
+```mermaid
+stateDiagram-v2
+  [*] --> backlog: slice add
+  [*] --> planned: slice add
+  backlog --> planned
+  planned --> backlog
+  backlog --> design
+  planned --> design: slice start (notes written)
+  design --> plans: the design approved by the assigner
+  plans --> design: the design reopened
+  plans --> approved: every plan part approved at its blob
+  approved --> plans: a part changed after approval
+  approved --> building: the go-ahead (a go-ahead holder, the workflow's rules hold)
+  building --> rework: changes asked, a candidate failed
+  rework --> building
+  building --> landed_on_parent: a part, through a candidate onto its parent
+  building --> landed_on_main: through a candidate onto main
+  building --> dropped
+  rework --> dropped
+  landed_on_parent --> [*]
+  landed_on_main --> [*]
+  dropped --> [*]
+  state "landed-on-parent" as landed_on_parent
+  state "landed-on-main" as landed_on_main
+```
+
+A small slice goes the same way, its one `plan` the only part, and its reviewer's approval of it
+the go-ahead's check.
+
 ### The facts, by who builds them
 
 Every fact is a strict object. Who wrote it is the store's author for it, never a field, unless the
 words are someone else's. Every `slice` field is a `SliceId`; every `repo` a `Repo`; every `at` a
 `FactTime`, UTC.
+
+How the facts name each other: a slice by its id, any other fact by its `FactRef` (its content id).
+Who wrote each is the store's author, not drawn.
+
+```mermaid
+erDiagram
+  slice ||--o{ sliceUpdate : "state and owner"
+  slice ||--o| sliceStarted : "its branch and first plan"
+  slice ||--o| sliceWorkflow : "small or three-part, once"
+  slice ||--o{ planPart : "each part's blob, by its author"
+  planPart ||--o{ planApproved : "approved at that blob"
+  slice ||--o{ decision : "after the go-ahead"
+  decision |o--o| decision : "replaces"
+  slice ||--o{ roleChange : "roles on the slice"
+  agentAdded ||--o{ roleChange : "granted to"
+  slice ||--o{ handOff : "a branch at a head"
+  runStarted ||--o| runEnded : "how it ended"
+  runStarted ||--o{ taskRun : "its tasks"
+  runStarted |o--o{ handOff : "the check at the head"
+  handOff ||--o{ review : "a verdict at the head"
+  candidate ||--|{ candidateBranch : "in order"
+  handOff ||--o{ candidateBranch : "taken by"
+  candidate ||--o{ candidateStage : "build, install, check, record"
+  runStarted |o--o{ candidateStage : "the check stage's run"
+  candidate ||--o| candidateEnded : "passed or failed"
+  candidate |o--o{ landing : "landed or refused"
+```
 
 **Who's who (slice-002d):**
 
@@ -160,6 +219,49 @@ planApproved  { repo, slice, part: PlanPart, blob: Blob, commit: Commit, at }
 - The move to `building`, by a `go-ahead` holder, refused unless every part's latest `planPart` has a
   `planApproved` at its blob. Before the go-ahead, a part changed after approval blocks it; after,
   it's a `decision`.
+
+The three-part workflow, by hand until slice-002c builds it, each arrow a fact or a commit:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor D as devalbo (assigner, go-ahead)
+  participant A as cl-albo1 (designer)
+  participant B as cl-vk7 (builder)
+  participant V as cl-rv1 (verifier)
+  participant R as dalbo's records
+  D->>R: slice add, roleChange: assigner, requester, designer, builder, verifier on the slice
+  D->>R: slice start, sliceWorkflow three-part, state design
+  A->>R: planPart design (author cl-albo1)
+  D->>R: planApproved design (the assigner, first)
+  D->>R: state plans
+  par the two plans, by different hands
+    B->>R: planPart implementation (author cl-vk7)
+  and
+    V->>R: planPart verification (author cl-rv1)
+  end
+  V->>R: planApproved implementation (the other's author)
+  B->>R: planApproved verification (the other's author)
+  D->>R: state approved
+  D->>R: state building (go-ahead: every part approved at its latest blob)
+  Note over B,V: from here, a change to a plan is a dialog, not a round of approval
+  B->>R: decision (part, new blob), the giver's words
+```
+
+The small workflow, one plan and one reviewer, whose approval is the go-ahead's check:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Q as the requester
+  participant P as the plan's author
+  participant W as the reviewer (neither)
+  participant R as dalbo's records
+  Q->>R: slice add, roleChange requester
+  P->>R: slice start, sliceWorkflow small, planPart plan
+  W->>R: planApproved plan (refused if the reviewer wrote it or asked for it)
+  W->>R: state building
+```
 
 **Decisions (slice-002b):**
 
@@ -215,6 +317,54 @@ branch is a `candidateBranch` naming its hand-off, so the tip is the hand-off's 
 before the tips are read is a `candidateEnded` with no `candidateBranch`. Renamed from `merge…`:
 commits merge; slices land (devalbo, 2026-12-06).
 
+A slice's way to its target, in swimlanes: who does each step, and the fact it leaves. Until
+slice-003 is built, each step is `merging.md`'s by hand; devalbo runs every git write.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as builder (cl-vk7)
+  participant C as cl-albo1
+  participant Rv as reviewers (cl-rp1, cl-rv1)
+  actor D as devalbo
+  participant S as dalbo's records
+  B->>S: dalbo all at the head: runStarted, taskRun..., runEnded passed
+  B->>S: dalbo handoff: handOff (branch, head, risk, check)
+  Rv->>S: dalbo review: review at the head (into main)
+  alt changes asked
+    S-->>B: rework, then a new head and a new handOff
+  else approved
+    C->>D: the candidate's commands
+    D->>S: dalbo candidate: candidate, candidateBranch per hand-off
+    S->>S: candidateStage build, install, check (a run), record
+    alt passed
+      S->>S: candidateEnded passed (merge, record)
+      D->>S: dalbo land: landing landed (target)
+      D->>S: sliceUpdate landed-on-main or landed-on-parent
+      D->>S: the records archived into main, with the landing
+    else failed
+      S->>S: candidateEnded failed (error)
+      S-->>B: rework: fixed on the branch, never in the target
+    end
+  end
+```
+
+A candidate's stages, each `candidateStage` a start, then a pass or a failure:
+
+```mermaid
+stateDiagram-v2
+  [*] --> build: the merge built as git objects, branch by branch
+  build --> install: only where a lockfile or package.json changed
+  build --> check
+  install --> check
+  check --> record: the full check passed (its run named)
+  record --> [*]: candidateEnded passed
+  build --> failed: a conflict, naming branch and files
+  install --> failed
+  check --> failed
+  failed --> [*]: candidateEnded failed
+```
+
 ### Where each fact is kept in the JSON store (slice-002f)
 
 | Fact                                                                                           | Log                                                          |
@@ -229,6 +379,22 @@ commits merge; slices land (devalbo, 2026-12-06).
 
 A log is a JSON array, one fact per element with its type, id, author and fields, appended to,
 never rewritten. A fact whose log can't be told (a `taskRun` with no run) goes to its day's log.
+
+One write, three stores in parity; the JSON store's log lives on `records`, committed in its one
+worktree, under the lock:
+
+```mermaid
+flowchart LR
+  cmd["a dalbo command<br/>(signed: DALBO_AUTHOR or --author)"] --> parity["the parity store"]
+  parity --> sqlite[("SQLite<br/>~/.local/share/dalbo/&lt,repo-id&gt,/")]
+  parity --> evolu[("Evolu<br/>beside it")]
+  parity --> json["the JSON store"]
+  json --> layout["the layout module<br/>(slice, part, blob → file)"]
+  layout --> logs["*.log.json, appended<br/>in dalbo-mono-repo-records"]
+  logs --> render["renderings beside them<br/>(*.md, never edited)"]
+  logs --> commit["one commit a write, on records"]
+  commit --> archive["archived into main<br/>with each landing, or on demand"]
+```
 
 ## The sub-slices' contracts
 
@@ -247,6 +413,23 @@ slice-003a builds the format release because it's built first: one migration, be
 behaviour, every fact's schema in it, so no later part changes the stores (the amendment of
 2026-12-07, its "002b builds all three facts' schemas and one migration", moved to the first part
 built).
+
+The order, each arrow "needs first":
+
+```mermaid
+flowchart LR
+  a2["slice-002a2<br/>stores in parity"] --> a3a["slice-003a<br/>format release, checks"]
+  a3a --> a3b["slice-003b<br/>hand-off, review"]
+  a3b --> a3c["slice-003c<br/>candidate, land"]
+  a3a --> f["slice-002f<br/>the JSON store"]
+  f --> b["slice-002b<br/>decisions"]
+  b --> c["slice-002c<br/>approval, workflows"]
+  c --> d["slice-002d<br/>roles"]
+  d --> e["slice-002e<br/>end to end"]
+  a3c --> land3(["slice-003 lands on main"])
+  e --> land2(["slice-002 lands on main,<br/>through dalbo candidate"])
+  land3 --> land2
+```
 
 ## Affects
 
