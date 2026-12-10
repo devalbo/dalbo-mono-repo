@@ -267,6 +267,16 @@ goes.
     each fact (or its log), where each version's facts live in the JSON store's root, and a reader
     across versions. Goes with the JSON store (slice-002f) and the spike (item 31). The user
     guide's stores, "Versioned, not migrated".
+33. **Observations, from anywhere, and agents' own assessments of them.** devalbo, 2026-12-10: skeins
+    give traceability through publishing; published work open to review, questions and better
+    proposals as amendments, "so that even if side plans continue, their deviation (unfortunately,
+    only through observations of deviation) might be detectable... but the ability to introduce
+    observations from anywhere (even outside dalbo's direct knowledgebase) might be a counter
+    because agents can make individual assessments about those observations". An observation as a
+    fact: what was seen, where, by whom, its source (in or outside the record); each agent's
+    assessment of it as a fact of its own; amendments to published work as later facts. Goes with
+    `dalbo audit` (item 23), skeins (item 25), references (item 27) and slice-004 (shared beliefs).
+    The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
 
 ## Found while drawing subslices
 
