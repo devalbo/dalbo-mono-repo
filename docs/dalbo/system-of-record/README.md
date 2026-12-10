@@ -27,6 +27,7 @@ merging.md                 by hand: how a branch lands, until slice-003 builds i
 templates/                 the plans' templates, each versioned (from bfg-mono-repo's)
   notes.md  design.md  implementation.md  verification.md  plan.md  decisions.md
   reviews/                 the review form (review.md) and each kind's guide
+user-guide/                by hand: a page per top-level command, how to use it
 souls/SOUL-<NAME>.md       by hand: each clanker's name, role and what it carries; a session's start
 store/                     the JSON store's root: its logs, and nothing else
   slices/<slice>/slice.log.json      the slice's facts, its reviews' too
