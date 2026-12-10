@@ -276,6 +276,9 @@ goes.
     fact: what was seen, where, by whom, its source (in or outside the record); each agent's
     assessment of it as a fact of its own; amendments to published work as later facts. Goes with
     `dalbo audit` (item 23), skeins (item 25), references (item 27) and slice-004 (shared beliefs).
+    Then, of reworked skeins: "i meant rework the history of the conversation so it \"looks good
+    for the skein\"... it would, by definition, be what they publish... this is where outside
+    observations/discrepancies/constant evaluation would hopefully trigger a mismatch".
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
 
 ## Found while drawing subslices
