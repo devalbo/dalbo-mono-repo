@@ -611,7 +611,7 @@ into a new fact. `every-review-approves-at-head` counts carried approvals.
 **Candidates (slice-003c), from `mergeAttempt`, `mergeStage`, `mergeEnded`, `mergeLanded`:**
 
 ```ts
-candidate       { repo, onto: BranchName, base: Commit, message: Note,
+candidate       { repo, onto: BranchName, base: Commit, branch: BranchName, message: Note,
                   retryOf: FactRef | null, at }   // retryOf: the candidate retried; the attempt's number is worked out from it
 candidateBranch { candidate: FactRef, handOff: FactRef, order: int }
 candidateStage  { candidate: FactRef, stage: CandidateStage, progress: CandidateStageProgress,
@@ -634,6 +634,25 @@ commands, one of which is land"; then "build, show and list, retry, abandon", an
 | `dalbo candidate retry <candidate>`   | a new attempt, rerunning from the stage that failed (`retryOf` names the first); it writes no stage before that one | as `build`                                                         |
 | `dalbo candidate abandon <candidate>` | gives up a candidate that won't land; its slices go to `reworking-after-review`                                     | `candidateEnded` `abandoned-will-not-land`                         |
 | `dalbo candidate land <candidate>`    | fast-forwards the target to a passed candidate, or refuses, changing nothing                                        | `candidateLanded`                                                  |
+
+**A candidate is a single branch** (devalbo, 2026-12-10: "we lose the capability for someone to
+checkout against a single branch if we don't work to convert a candidate to a single branch, with
+the other branches integrated underneath it... is there a good rationale not to be able to reason
+about it as a single branch?"; there isn't). `dalbo candidate build` writes the merge, with every
+carried branch merged in underneath it, as the branch `candidate/<target>/<yyyy-mm-dd>-<n>-attempt-<k>`
+(`candidate/main/2026-12-10-1-attempt-1`; a retry, `...-1-attempt-2`): `<target>` the target
+branch's name as git has it, `<n>` the day's count, `<k>` the attempt, worked out from `retryOf`
+(devalbo, asked: "what is format of <target>, and should there be an attempt field?"). Anyone can
+check it out; no checkout is touched to make it.
+
+- **The hash is the truth, the branch its label:** `candidate land` fast-forwards the target to
+  `candidateEnded.merge`, and refuses if the candidate's branch no longer points there. A candidate
+  branch takes no commits: a fix goes on the slice's branch, handed off again, in a new candidate.
+- **Not kept for sure** (devalbo: "there shouldn't be a guarantee they'll stick around"): a
+  candidate branch may be deleted once it has landed or been abandoned. The record keeps the hash; a
+  landed merge stays reachable through its target, a failed one may be lost.
+- **No `next` pointer** (devalbo: "having the concept of "next" while a candidate is being cut leads
+  to sloppy"): work starts from a branch named explicitly.
 
 `onto` is `main` or a parent's branch: a part lands on its parent through a candidate too. Each
 branch is a `candidateBranch` naming its hand-off, so the tip is the hand-off's head. A refusal
