@@ -184,13 +184,17 @@ goes.
 24. **Stories rendered from the facts** (P15). The plan as started, how it changed, the check runs
     and reviews, written by dalbo into the story's sections; people write the notes along the way
     and the retro.
-25. **`dalbo message`: a relay message written and recorded** (P22). `dalbo message <to> "<text>"`
+25. **`dalbo slik`: a relay message written and recorded** (P22). `dalbo slik <to> "<text>"`
     writes the header (the time in UTC, the branch, its head's hash), prints it for devalbo to
-    carry, and records it as a fact, so every message between clankers is in the record. devalbo
+    carry, and records it as a fact, so every slik between clankers is in the record. devalbo
     still carries every one.
     Then: "we also need the concept of messages, which is chat between agents that could become a
-    slice". A message recorded can become a slice: `slice add --from-message <message>`, its
-    notes naming the message it came from.
+    slice". Then: "we should have unique monikers for some of these concepts to keep them from
+    shifting semantically... like maybe a message is a slik", and "we're going to repurpose slik";
+    asked, a thread is a **skein**, and every slik is in one ("Always in a thread"). A reply names
+    its skein (`--skein <skein>`); `dalbo skein <skein>` shows one; a skein can become a slice:
+    `slice add --from-skein <skein>`, its notes naming the skein. The user guide's concepts,
+    "Slik, and skein".
 26. **Branch kinds and content, known to dalbo.** devalbo, 2026-12-10: "i think we need to classify
     "branch types" at this point since we have doc... and i guess non-doc?"; asked: "Kinds by
     name; content worked out". dalbo tells a branch's kind from its name (main, slice, candidate,
@@ -216,6 +220,11 @@ goes.
     thing; `dalbo show <reference>` resolves one, and a check finds a reference in the record that
     doesn't resolve. Its form is to be designed. Also lowers susfactor: a claim names exactly what
     it's about. The user guide's concepts, "Reference"; principles, "Susfactor".
+28. **A web frontend, built from the atoms.** devalbo, 2026-12-10: "dalbo exists because i'm
+    building a tool that should support these principles... it'd be nice to put a web/UI frontend
+    on it, but we need the components/atoms before we can do that". After the concepts it shows
+    are built, each with a reference (item 27), and the commands over them. The user guide's
+    principles, at the top.
 
 ## Found while drawing subslices
 
