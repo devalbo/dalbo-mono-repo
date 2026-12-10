@@ -720,6 +720,14 @@ branch in, its own log to that point with it, so what lands carries its record. 
 
 ### Where each fact is kept in the JSON store (slice-002f)
 
+**The store is rooted in one directory,** `docs/dalbo/system-of-record/store/`, and holds nothing
+but its logs (devalbo, 2026-12-10: "for the JSON store, let's require it to be rooted in a single
+directory in the repo"; then, of where: "docs/dalbo/system-of-record/store/"). Its renderings are
+written for people outside it, into the system of record beside the documents they go with ("With
+the docs"): a slice's `slice.md` and `decisions.md` in `slices/<slice>/` beside its plans,
+`roadmap.md`, `roles.md` and `agents.md` at the top. Each names the log it's rendered from. Paths
+below are from the store's root.
+
 | Fact                                                                                           | Log                                                          |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `slice`, `sliceUpdate`, `sliceStarted`, `sliceWorkflow`, `planPart`, `planApproved`, `handOff` | `slices/<slice>/slice.log.json`                              |
@@ -733,8 +741,8 @@ branch in, its own log to that point with it, so what lands carries its record. 
 A log is a JSON array, one fact per element with its type, id, author and fields, appended to,
 never rewritten. A fact whose log can't be told (a `taskRun` with no run) goes to its day's log.
 
-One write, three stores in parity; the JSON store's log lives on `records`, committed in its one
-worktree, under the lock:
+One write, three stores in parity; the JSON store's root, `store/`, lives on `records`, committed in
+its one worktree, under the lock:
 
 ```mermaid
 flowchart LR
@@ -743,8 +751,8 @@ flowchart LR
   parity --> evolu[("Evolu<br/>beside it")]
   parity --> json["the JSON store"]
   json --> layout["the layout module<br/>(slice, part, blob → file)"]
-  layout --> logs["*.log.json, appended<br/>in dalbo-mono-repo-records"]
-  logs --> render["renderings beside them<br/>(*.md, never edited)"]
+  layout --> logs["store/**/*.log.json, appended<br/>in dalbo-mono-repo-records"]
+  logs --> render["renderings, outside store/<br/>beside the docs (*.md, never edited)"]
   logs --> commit["one commit a write, on records"]
   commit --> archive["archived into main<br/>with each landing, or on demand"]
 ```
