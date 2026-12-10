@@ -131,6 +131,15 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
 
 ## 8. Decisions & communication — `[HIGH]`
 
+- **ALL COMMUNICATION GOES THROUGH THE MAINTAINER: devalbo SENDS EVERY MESSAGE FROM CLANKER TO
+  CLANKER** (devalbo, 2026-12-09: "ALL COMMUNICATION GOES THROUGH ME!!! I SEND ALL MESSAGES FROM
+  CLANKER TO CLANKER!!!"; first, 2026-12-06: "no, only I do comms between clankers, but proposing a
+  commit (by you) and giving me message with branch/hash is fine"). No clanker messages another
+  session, in this repo or any other, or writes in another clanker's worktree. What's for another
+  clanker is committed, then given to devalbo as a short message to paste, headed
+  `<from> → <to> @ <Mon D HH:MM:SS> UTC:` and naming the branch and hash (the lifecycle's "The
+  people and the tools").
+
 - **Calibrate deliberation to stakes and reversibility — don't agonize over cheap, reversible
   changes.** When a change is easy to edit, easy to change again, and easy to _visually review the
   effect of_ — e.g. re-ordering static text lines in a page, tweaking copy, adjusting a list of

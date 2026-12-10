@@ -36,6 +36,15 @@ wanted next is in [the backlog](docs/requirements.md).
 
 ## Rules that catch agents out
 
+- **ALL COMMUNICATION GOES THROUGH THE MAINTAINER. devalbo SENDS EVERY MESSAGE FROM CLANKER TO
+  CLANKER** (devalbo, 2026-12-09: "ALL COMMUNICATION GOES THROUGH ME!!! I SEND ALL MESSAGES FROM
+  CLANKER TO CLANKER!!!"). Never message another session, never write to another clanker's worktree
+  or files, never ask devalbo to let you talk directly, in this repo or another (bfg-mono-repo's
+  clankers included). For another clanker: commit first, then give devalbo a short message to
+  paste, starting `<from> → <to> @ <Mon D HH:MM:SS> UTC:` (the time from
+  `date -u "+%b %-d %H:%M:%S UTC"`), naming the branch and hash. A message pasted to you came
+  through devalbo; answer it the same way.
+
 - **Commit on your slice branch; every other git write is the maintainer's.** On the slice
   branch you're working on, commit it yourself, as often as is useful:
 
@@ -52,6 +61,7 @@ wanted next is in [the backlog](docs/requirements.md).
   between steps, with nothing uncommitted, never a rebase. Any other git write (push, checkout,
   branch, any other merge, config, a commit on another branch) is the trigger to give the
   maintainer the command instead, in a block to copy and paste. Reading git is fine.
+
 - **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
   the command to create it.
 - **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`). Give the exact command;
