@@ -188,6 +188,13 @@ goes.
     writes the header (the time in UTC, the branch, its head's hash), prints it for devalbo to
     carry, and records it as a fact, so every message between clankers is in the record. devalbo
     still carries every one.
+26. **Branch kinds and content, known to dalbo.** devalbo, 2026-12-10: "i think we need to classify
+    "branch types" at this point since we have doc... and i guess non-doc?"; asked: "Kinds by
+    name; content worked out". dalbo tells a branch's kind from its name (main, slice, candidate,
+    records, squashed) and holds each to its rules (no commit on a candidate branch, no handoff
+    from `records`), and works out its content (docs only, or code) from the files it changes,
+    for which checks the sender runs (practice P6). The user guide's concepts, "Branch, its kind
+    and its content".
 
 ## Found while drawing subslices
 
