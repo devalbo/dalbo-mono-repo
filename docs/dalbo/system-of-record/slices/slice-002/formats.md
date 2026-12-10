@@ -78,7 +78,7 @@ Reused: `Repo`, `SliceId`, `Agent`, `SliceName`, `Note`, `FactTime` (`sliceSchem
 
 ```ts
 FactRef; // a fact's id, as factId gives it, naming another fact
-RoleName; // lowercase letters and dashes, 1–30: a repo names its own roles
+RoleName; // lowercase letters and dashes, 1–30: a repo's own; none built into dalbo
 TaskName; // a moon target's project and task, `dalbo:coverage`
 Label; // a free label that isn't prose: a machine, a worktree's folder name
 StateName; // lowercase letters, digits and dashes, 1–60: a state a repo's workflow defines
@@ -397,16 +397,6 @@ stateDiagram-v2
 PLAN_PARTS = ["plan", "design", "implementation", "verification"];
 AGENT_KINDS = ["person", "clanker"];
 ROLE_ACTIONS = ["grant", "revoke"];
-ROLES_DALBO_ENFORCES = [
-  "approver",
-  "go-ahead",
-  "assigner",
-  "requester",
-  "designer",
-  "builder",
-  "verifier",
-  "reviewer",
-];
 RISKS = ["low", "medium", "high"];
 VERDICTS = [
   "approved",
@@ -459,6 +449,13 @@ erDiagram
 agentAdded  { repo, agent: Agent, kind: "person" | "clanker", at }
 roleChange  { repo, role: RoleName, agent: Agent, slice: SliceId | null, action: "grant" | "revoke", at }
 ```
+
+**Roles are a repo's own** (devalbo, 2026-12-10: "remove ROLES_DALBO_ENFORCES"): dalbo has no list
+of roles. The ones that count are those a workflow's guards name, `holds-role:<role>` and the guards
+that read roles (`design-approved-by-assigner`, `reviewer-not-author-or-requester`); in the default,
+`assigner`, `go-ahead` and `requester`. Any other name may be granted, as a label of who's who, and
+nothing checks it. slice-002's first `approver` is gone: who approves each plan part is the
+workflow's guards' to say.
 
 Only a person adds an agent ("only people should create profiles, not clankers", devalbo,
 2026-12-05, carried over). The first `roleChange` in a store with none is free; after, only a holder
