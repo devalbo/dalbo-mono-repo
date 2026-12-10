@@ -190,11 +190,11 @@
   "workflows": {
     "three-part": {
       "start": "designing-contract",
-      "parts": ["design", "implementation", "verification"]
+      "parts": ["design-contract", "implementation-plan", "verification-plan"]
     },
     "small": {
       "start": "planning-build-and-verification",
-      "parts": ["plan"]
+      "parts": ["small-slice-plan"]
     }
   },
   "guardModule": null

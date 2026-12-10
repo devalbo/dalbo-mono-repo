@@ -336,11 +336,11 @@ guard, so it's tested by name and a repo can swap it:
   "workflows": {
     "three-part": {
       "start": "designing-contract",
-      "parts": ["design", "implementation", "verification"]
+      "parts": ["design-contract", "implementation-plan", "verification-plan"]
     },
     "small": {
       "start": "planning-build-and-verification",
-      "parts": ["plan"]
+      "parts": ["small-slice-plan"]
     }
   },
   "guardModule": null
@@ -394,7 +394,7 @@ stateDiagram-v2
 ### Closed sets
 
 ```ts
-PLAN_PARTS = ["plan", "design", "implementation", "verification"];
+PLAN_PARTS = ["small-slice-plan", "design-contract", "implementation-plan", "verification-plan"];
 AGENT_KINDS = ["person", "clanker"];
 ROLE_ACTIONS = ["grant", "revoke"];
 RISKS = ["low", "medium", "high"];
@@ -404,11 +404,22 @@ VERDICTS = [
   "approved-with-findings-another-look-asked",
   "changes-asked",
 ];
-RUN_OUTCOMES = ["passed", "failed", "unable"];
+CHECK_RUN_OUTCOMES = ["every-check-passed", "at-least-1-check-failed", "unable-to-run-checks"];
 CANDIDATE_STAGES = ["merge-built", "dependencies-installed", "full-check-run", "records-archived"];
-STAGE_STATES = ["started", "passed", "failed"];
+CANDIDATE_STAGE_PROGRESS = [
+  "stage-started",
+  "stage-passed",
+  "stage-failed-candidate-stopped",
+  "stage-skipped-not-needed",
+];
 LAND_OUTCOMES = ["landed", "refused"];
 ```
+
+The closed sets named for what they hold (devalbo, 2026-12-10: "we need to be more verbose"; then
+"yes, rename STAGE_STATES; CHECK_RUN_OUTCOMES is pretty good, but 2nd should be
+"at-least-1-check-failed"... PLAN_PARTS is better now"). A stage's progress records each of
+`merge-built`, `dependencies-installed`, `full-check-run` and `records-archived` starting, then
+passing, failing (the candidate stops there), or skipped when it isn't needed (no lockfile changed).
 
 ### The facts, by who builds them
 
@@ -475,7 +486,7 @@ planApproved  { repo, slice, part: PlanPart, blob: Blob, commit: Commit, at }
   plan's writer isn't always who records it.
 - `planApproved` by its author, on one part at one blob, at the records commit read. Refused where
   the workflow says so: small, the reviewer is neither the plan's author nor a `requester`;
-  three-part, `design` by an `assigner` before the others, `implementation` and `verification` by
+  three-part, `design-contract` by an `assigner` before the others, `implementation-plan` and `verification-plan` by
   different authors, each approved by the other's author.
 - The move to `building`, by a `go-ahead` holder, refused unless every part's latest `planPart` has a
   `planApproved` at its blob. Before the go-ahead, a part changed after approval blocks it; after,
@@ -493,16 +504,16 @@ sequenceDiagram
   participant R as dalbo's records
   D->>R: slice add, roleChange: assigner, requester, designer, builder, verifier on the slice
   D->>R: slice start, sliceWorkflow three-part, state designing-contract
-  A->>R: planPart design (author cl-albo1)
-  D->>R: planApproved design (the assigner, first)
+  A->>R: planPart design-contract (author cl-albo1)
+  D->>R: planApproved design-contract (the assigner, first)
   D->>R: state planning-build-and-verification
   par the two plans, by different hands
-    B->>R: planPart implementation (author cl-vk7)
+    B->>R: planPart implementation-plan (author cl-vk7)
   and
-    V->>R: planPart verification (author cl-rv1)
+    V->>R: planPart verification-plan (author cl-rv1)
   end
-  V->>R: planApproved implementation (the other's author)
-  B->>R: planApproved verification (the other's author)
+  V->>R: planApproved implementation-plan (the other's author)
+  B->>R: planApproved verification-plan (the other's author)
   D->>R: state plans-approved-awaiting-go-ahead
   D->>R: state building (go-ahead: every part approved at its latest blob)
   Note over B,V: from here, a change to a plan is a dialog, not a round of approval
@@ -519,8 +530,8 @@ sequenceDiagram
   participant W as the reviewer (neither)
   participant R as dalbo's records
   Q->>R: slice add, roleChange requester
-  P->>R: slice start, sliceWorkflow small, state planning-build-and-verification, planPart plan
-  W->>R: planApproved plan (refused if the reviewer wrote it or asked for it)
+  P->>R: slice start, sliceWorkflow small, state planning-build-and-verification, planPart small-slice-plan
+  W->>R: planApproved small-slice-plan (refused if the reviewer wrote it or asked for it)
   W->>R: state plans-approved-awaiting-go-ahead, then building
 ```
 
@@ -538,7 +549,7 @@ go-ahead. Never edited: a changed mind is a new decision naming the one it `repl
 
 ```ts
 runStarted { repo, commit: Commit, targets: Note, force: boolean, machine: Label, worktree: Label, at }
-runEnded   { run: FactRef, outcome: "passed" | "failed" | "unable", error: Note | null,
+runEnded   { run: FactRef, outcome: CheckRunOutcome, error: Note | null,
              tasks: int, cached: int, savedMs: int | null, at }
 taskRun    { repo, run: FactRef | null, task: TaskName, commit: Commit, ms: int, cached: boolean,
              status: Label, startedAt: FactTime | null, at }
@@ -572,7 +583,7 @@ only once a later review from them approves; `changes-asked` sends the slice to
 ```ts
 candidate       { repo, onto: BranchName, base: Commit, message: Note, attempt: int, at }
 candidateBranch { candidate: FactRef, handOff: FactRef, order: int }
-candidateStage  { candidate: FactRef, stage: CandidateStage, state: StageState,
+candidateStage  { candidate: FactRef, stage: CandidateStage, progress: CandidateStageProgress,
                   run: FactRef | null, detail: Note | null, at }
 candidateEnded  { candidate: FactRef, outcome: "passed" | "failed", error: Note | null,
                   merge: Commit | null, records: Commit | null, at }   // records: the records head archived
