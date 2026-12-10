@@ -1,7 +1,7 @@
 # Merging, by hand until slice-003 is built
 
 How a slice's branch reaches its parent's branch or `main` in this repo, until `dalbo all`,
-`dalbo handoff`, `dalbo review`, `dalbo candidate` and `dalbo land` (slice-003) do it. Each step is
+`dalbo handoff`, `dalbo review`, `dalbo candidate build` and `dalbo candidate land` (slice-003) do it. Each step is
 the one a command will take, so the command replaces exactly it (devalbo, 2026-12-09, asked about
 merges until it's built: "By hand, the same steps"). Who: devalbo runs every git write and dalbo
 write; cl-albo1 runs the checks, keeps the record and writes the commands; the builder hands off.
@@ -19,8 +19,8 @@ The builder, on its slice branch with nothing uncommitted:
 
 cl-albo1 adds a dated line to the slice's `landing.md`, on `records` (never on the slice's branch,
 where it would move the head it pins): the branch, the full head, the check's summary, the risk.
-That line is the hand-off. **The head is pinned:** a commit after it is a new
-hand-off.
+That line is the handoff. **The head is pinned:** a commit after it is a new
+handoff.
 
 ## 2. Review (slice-003b: `dalbo review`)
 
@@ -32,10 +32,10 @@ The reviews the slice's process asks, each at the pinned head:
 
 Each review is written in `slices/<slice>/reviews/<part>/by-<reviewer>.md` from
 `templates/reviews/review.md`, its verdict naming the head. An approval holds for that head only;
-a new hand-off asks again, unless the reviewer says nothing it read changed. Changes asked send the
+a new handoff asks again, unless the reviewer says nothing it read changed. Changes asked send the
 branch back to building.
 
-## 3. The candidate (slice-003c: `dalbo candidate`)
+## 3. The candidate (slice-003c: `dalbo candidate build`)
 
 When every review asked has approved, cl-albo1 gives devalbo the commands. The candidate is built in
 a worktree of its own, never in main's folder or a clanker's:
@@ -54,7 +54,7 @@ goes in the slice's `landing.md`: the candidate's commit, each check's summary, 
 earlier try failed. **A failure is never patched in the target:** fixed on the branch and handed off
 again.
 
-## 4. Land (slice-003c: `dalbo land`)
+## 4. Land (slice-003c: `dalbo candidate land`)
 
 When the candidate's check passes, devalbo fast-forwards the target to it, without a checkout and
 refusing anything but a fast-forward:

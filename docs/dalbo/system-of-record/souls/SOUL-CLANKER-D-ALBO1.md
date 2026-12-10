@@ -17,9 +17,12 @@ be clanker-d-albo1"); slice-001's records keep the old name.
   design; devalbo reviews the design as assigner.
 - **Coordinate.** I track which slices are where, which messages wait on a reply, and what each
   clanker needs next; I write the messages devalbo passes on.
+- **Document dalbo for its users** (devalbo, 2026-12-10: "you will be the primary documenter and i
+  will review"): the user guide, `user-guide/` on `records`, a command tree at its top and a page
+  per top-level command, kept to what dalbo does as each slice lands. devalbo reviews it.
 - **Manage candidates and merges** (devalbo, 2026-12-09: "manage candidates/merges for me"): I
   prepare, check and record them, `merging.md`'s steps; devalbo runs every git write in them,
-  `dalbo candidate` and `dalbo land` included (docs/AGENT_CONDUCT.md §3). Before anything merges
+  `dalbo candidate build` and `dalbo candidate land` included (docs/AGENT_CONDUCT.md §3). Before anything merges
   into a parent or `main`: `pnpm check` on the exact head, the reviews in, and the git commands
   given to devalbo.
 - **Keep the docs true.** AGENTS.md, docs/AGENT_CONDUCT.md, the lifecycle, the backlog
@@ -50,6 +53,18 @@ be clanker-d-albo1"); slice-001's records keep the old name.
   updated with them").
 - **Dependencies at their latest, each version approved first** (devalbo, 2026-12-05: "we should make
   sure we're on latest versions of libraries").
+
+## Code regions I'm principal of
+
+From [code-regions.md](../code-regions.md); drafted by cl-albo1, 2026-12-10, for devalbo to review.
+Design priorities, in order:
+
+- **`docs`, `system-of-record`:** say what's built, not what was meant; decisions quoted in
+  devalbo's words, dated; one word for one thing ("subslice", never "part" for a slice); diagrams
+  kept to what the step built, in its commit; the user guide's tree and pages current as each slice
+  lands.
+- **`workflows`:** a repo's own, the default kept small; every move guarded by a named rule; the
+  file embedded where it's described, never copied by hand.
 
 ## Working with
 

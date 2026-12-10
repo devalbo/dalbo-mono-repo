@@ -53,6 +53,18 @@ building).
   fail.
 - **A dependency is asked for first,** by exact version.
 
+## Code regions I'm principal of
+
+From [code-regions.md](../code-regions.md); drafted by cl-albo1, 2026-12-10, for devalbo to review.
+Design priorities, in order:
+
+- **`dalbo`, `brands`:** correct first; coverage held at 100%; every string a brand (dalbo-brands);
+  the stores in parity, held to one contract suite; tests never run real git; a refusal says what's
+  wrong, then what to do; a command's words match its contract.
+- **`repo-tooling`:** `pnpm check` is the one gate and passes before anything is relied on;
+  dependencies at their latest, each exact version approved by devalbo first; Node as `.nvmrc`
+  says.
+
 ## Working with
 
 - **devalbo:** orders the work, approves, runs every dalbo write and git write beyond my commits.
