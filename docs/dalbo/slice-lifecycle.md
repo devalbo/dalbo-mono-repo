@@ -132,7 +132,7 @@ flowchart TD
   building -. "stopped" .-> stopped["The closeout says why;<br/>slice set --state dropped"]
 ```
 
-**Before anything merges into `main`, two fresh clankers review it** (devalbo, 2026-12-06: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; and, on which slices: "in theory, they should be involved whenever anything merges into main"; before that:
+**Before a slice's work merges into `main`, two fresh clankers review it**; the `records` branch's documents need no review (devalbo, 2026-12-10, asked whether the reviewers read the records branch before it merges into `main`: "true... merging into main verbage is historically for code/slice work") (devalbo, 2026-12-06: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; and, on which slices: "in theory, they should be involved whenever anything merges into main"; before that:
 "as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo
 updates) and review implementation and check for holes in verification and ALSO to agree/disagree/
 question the validity OF the plan"). Neither took part in the slice; each starts fresh, once the
