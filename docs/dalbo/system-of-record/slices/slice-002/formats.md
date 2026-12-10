@@ -408,7 +408,12 @@ ROLES_DALBO_ENFORCES = [
   "reviewer",
 ];
 RISKS = ["low", "medium", "high"];
-VERDICTS = ["approved", "approved-with-findings", "changes-asked"];
+VERDICTS = [
+  "approved",
+  "approved-with-findings",
+  "approved-with-findings-another-look-asked",
+  "changes-asked",
+];
 RUN_OUTCOMES = ["passed", "failed", "unable"];
 CANDIDATE_STAGES = ["merge-built", "dependencies-installed", "full-check-run", "records-archived"];
 STAGE_STATES = ["started", "passed", "failed"];
@@ -557,6 +562,13 @@ A `review` is its author's; a newer one from the same author on the same hand-of
 words of a review (its findings) are its file, `reviews/<part>/by-<reviewer>.md`, until review logs
 are built (bfg's slice-390; asked as an amendment in slice-003b). A hand-off at a new head is a new
 `handOff`; whether an approval carries across is slice-003b's to ask (bfg's slice-414).
+
+The verdicts are bfg's four (devalbo, 2026-12-10: "add bfg's fourth verdict"; bfg-mono-repo's
+review template, version 4): `approved` and `approved-with-findings` stand, the sender marking each
+finding as it settles, with no new round; `approved-with-findings-another-look-asked` stands too, but
+its reviewer reads again once the findings are settled, so `every-review-approves-at-head` holds
+only once a later review from them approves; `changes-asked` sends the slice to
+`reworking-after-review`.
 
 **Candidates (slice-003c), from `mergeAttempt`, `mergeStage`, `mergeEnded`, `mergeLanded`:**
 
@@ -718,6 +730,6 @@ flowchart LR
 4. The format release moves from 002b to 003a, the first part built.
 5. A part lands on its parent through a candidate, as onto `main`.
 6. Runs and candidates logged by day in the JSON store, not by slice.
-7. The archive's `rejected` verdict dropped; bfg's three verdicts taken.
+7. The archive's `rejected` verdict dropped; bfg's four verdicts taken.
 8. A workflow's version is its file's blob, recorded at a slice's start, and the slice held to it.
 9. The guards the default names, and who holds `assigner` for `backlog` → `ordered-not-started` and `dropped`.
