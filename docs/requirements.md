@@ -258,6 +258,15 @@ goes.
     hash, as Memento (RFC 7089) does; and whether a Datalog-style query over the facts pays for
     itself. A finding, not a commitment: what's kept comes in through items 27 and 25 and the
     JSON store. The user guide's principles, "What dalbo resembles"; concepts, "Spike".
+32. **Versioned systems of record, not migrations.** devalbo, 2026-12-10: "i think what's going to
+    need to happen is to have versioned \"mechanical systems of record\" to handle different
+    versions of our software so that we can evolve/replace formats without having to do
+    migrations, at least until we get to a point where schema/artifact rentention volatility
+    becomes pretty stable". Each format version's facts kept as written, read by the version that
+    wrote them; a new format is a new version beside the old. To design: the version named in
+    each fact (or its log), where each version's facts live in the JSON store's root, and a reader
+    across versions. Goes with the JSON store (slice-002f) and the spike (item 31). The user
+    guide's stores, "Versioned, not migrated".
 
 ## Found while drawing subslices
 
