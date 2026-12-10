@@ -24,23 +24,25 @@ Code stays on the slice's branch; the records name branches and commits by name 
 ```
 README.md                  this file, by hand: the layout and its version
 merging.md                 by hand: how a branch lands, until slice-003 builds it
-roadmap.md                 rendered: every slice, its state, type, who's who, its branch and head
 templates/                 the plans' templates, each versioned (from bfg-mono-repo's)
   notes.md  design.md  implementation.md  verification.md  plan.md  decisions.md
   reviews/                 the review form (review.md) and each kind's guide
-agents/                    agents.log.json, agents.md: each agent, a person or a clanker
-runs/<yyyy-mm-dd>.log.json      the check runs of a day (slice-003a)
-candidates/<yyyy-mm-dd>.log.json  the candidates and landings of a day (slice-003c)
-roles/                     roles.log.json, roles.md: roles granted to the whole repo, and revoked
 souls/SOUL-<NAME>.md       by hand: each clanker's name, role and what it carries; a session's start
+store/                     the JSON store's root: its logs, and nothing else
+  slices/<slice>/slice.log.json      the slice's facts, its reviews' too
+  slices/<slice>/decisions.log.json  its decisions after the go-ahead
+  runs/<yyyy-mm-dd>.log.json         the check runs of a day (slice-003a)
+  candidates/<yyyy-mm-dd>.log.json   the candidates and their landings of a day (slice-003c)
+  roles/roles.log.json               roles granted to the whole repo, and revoked
+  agents/agents.log.json             each agent, a person or a clanker
+roadmap.md  roles.md  agents.md      rendered from the store: every slice; the roles; the agents
 slices/<slice-NNN>/        a folder per slice, flat; a part's parent is read from its id
-  slice.log.json  slice.md   records: the slice's record, and its rendering
-  decisions.log.json         records: decisions after the go-ahead (decisions.md rendered beside it)
+  slice.md  decisions.md   rendered from its logs in store/
   reviews/<part>/by-<reviewer>.md   records: design, implementation, verification, plan, code, sign-off
-  landing.md                 records, by hand until slice.log.json: its hand-offs, candidates, landing
-  notes.md  story.md         the slice's branch: the prompt and answers; dated entries
+  landing.md               records, by hand until its slice.log.json: hand-offs, candidates, landing
+  notes.md  story.md       the slice's branch: the prompt and answers; dated entries
   design.md  implementation.md  verification.md   the slice's branch: a three-part slice's plans
-  plan.md                    the slice's branch: a small slice's one plan
+  plan.md                  the slice's branch: a small slice's one plan
 ```
 
 Until slice-002f builds the JSON store, nothing here is rendered: the logs and their renderings
@@ -48,6 +50,9 @@ don't exist yet, and plans, stories and reviews are written by hand, from the te
 
 ## Rules
 
+- **The store has one root,** `store/`, holding its logs and nothing else (devalbo, 2026-12-10:
+  "for the JSON store, let's require it to be rooted in a single directory in the repo"); its
+  renderings are written outside it, beside the documents they go with.
 - **Rendered files are never edited.** Each begins with a comment naming the log it's rendered
   from; a check renders again and compares.
 - **Logs are appended to, never rewritten.** A wrong record is answered by a later one, or the

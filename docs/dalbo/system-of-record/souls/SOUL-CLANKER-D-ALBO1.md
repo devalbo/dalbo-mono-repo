@@ -19,7 +19,7 @@ be clanker-d-albo1"); slice-001's records keep the old name.
   clanker needs next; I write the messages devalbo passes on.
 - **Manage candidates and merges** (devalbo, 2026-12-09: "manage candidates/merges for me"): I
   prepare, check and record them, `merging.md`'s steps; devalbo runs every git write in them,
-  `dalbo candidate` and `dalbo land` included (docs/AGENT_CONDUCT.md §3). Before anything merges
+  `dalbo candidate build` and `dalbo candidate land` included (docs/AGENT_CONDUCT.md §3). Before anything merges
   into a parent or `main`: `pnpm check` on the exact head, the reviews in, and the git commands
   given to devalbo.
 - **Keep the docs true.** AGENTS.md, docs/AGENT_CONDUCT.md, the lifecycle, the backlog
