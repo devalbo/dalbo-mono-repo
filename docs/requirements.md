@@ -152,6 +152,12 @@ goes.
     of names (under one `--parent`, or none), each added in the order given, with its id from the
     scheme, and every id printed back, so the next command can name them without a guess. One
     write: all added, or none.
+19. **A user guide, a page per top-level command.** devalbo, 2026-12-10, looking for a list of every
+    dalbo command: "do we have user guide section of top level commands?"; then "yes, and let's get
+    one started (not complete) with what we have so far right away". Started by hand on `records`,
+    in `docs/dalbo/system-of-record/user-guide/`. Wanted: each slice that adds or changes a command
+    updates its page, and later the pages' examples come from the `.feature` files (slice-002a3),
+    so a page can't say what the tests don't.
 
 ## Found while drawing subslices
 
