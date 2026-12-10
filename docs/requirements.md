@@ -307,6 +307,19 @@ goes.
     not built), and the clanker's handling as a fact against it; `dalbo status` or `dalbo audit`
     counting them, the manual processes most asked for, as what to build next. The README's
     "Where it came from".
+36. **Slice dependencies, recorded and reported on.** devalbo, 2026-12-10, on the theory test's
+    "Needs observations (slice-006), `dalbo audit` (item 23) and … (item 25)": "i think this means
+    slice dependencies need to be able to be reported on". Today a dependency is a line of prose
+    ("Needs …", "after slice-003a", "before 002c"), which no command can read: rp1's P9 on
+    slice-002 (002c's guards need the roles 002d brings, ordered the other way) is one nobody saw
+    until a reviewer read for it. The archive has the start: `dalbo slice link --waits-on`, and a
+    graph in which each slice waits on its own links and each parent on its children
+    (`archive/dalbo/src/commands/sliceGraph.ts`), with `roadmap` and `next` over it (in "Bringing
+    back what slice-001 left in the archive", below). To add: a dependency on a backlog item, not
+    only a slice (until an item becomes a slice, item 34's expansion phase); reports of what a slice
+    waits on and what waits on it, what's blocked and by what, what's ready, and cycles, refused
+    when linked; an order that contradicts its links (a subslice planned before one it waits on),
+    shown as a finding. The backlog's "Needs" lines become links once it's built.
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
 
 ## Found while drawing subslices
