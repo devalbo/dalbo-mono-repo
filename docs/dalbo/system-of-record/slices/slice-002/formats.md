@@ -35,7 +35,13 @@ slice-003's notes; here, what each means for the facts.
 3. **Plan parts, "One file per part":** each approved by its own blob hash. → `planPart`,
    `planApproved`, by part and blob, no path.
 4. **Workflow types, "Built into dalbo; fixed", the two "small and three-part":** → `sliceWorkflow`,
-   written once.
+   written once. **Then amended** (devalbo, 2026-12-10: "i realize each repo should probably be
+   defining its own states/workflow, but we need a default for this one... but the workflow should
+   be pluggable for these transition guards"): a repo defines its own states, moves and workflows
+   in a file on `main` ("A file in the repo, on main"); small and three-part are "Two workflows in
+   the default", this repo's; a move's guards are dalbo's, named, or a repo's own ("Both"). Built
+   "The format in 003a, the engine in 002c". And `handed-off-awaiting-candidate` inserted ("let's
+   insert handed-off-awaiting-candidate as another state").
 5. **The go-ahead, "A go-ahead role", the check "dalbo's, configurable":** → the move to `building`,
    refused unless its author holds `go-ahead` and the workflow's rules hold. No fact of its own: the
    `sliceUpdate` is the record, signed.
@@ -75,54 +81,124 @@ FactRef; // a fact's id, as factId gives it, naming another fact
 RoleName; // lowercase letters and dashes, 1–30: a repo names its own roles
 TaskName; // a moon target's project and task, `dalbo:coverage`
 Label; // a free label that isn't prose: a machine, a worktree's folder name
+StateName; // lowercase letters, digits and dashes, 1–60: a state a repo's workflow defines
+WorkflowName; // the same: a workflow a repo's file defines (small, three-part)
+GuardName; // dalbo's own (every-part-approved) or a repo's, as repo:<name>
+```
+
+### Workflows: each repo's own, this repo's the default
+
+A repo's states, its moves, each move's guards, and its workflows are defined in one file on `main`,
+`dalbo/workflows.json` at the repo's root, schema-checked when dalbo reads it. dalbo ships this
+repo's as the default, used where a repo has none. A slice's state is a `StateName` the file
+defines, no longer a list in dalbo's code; a slice records the workflow it started under and the
+file's blob then (`sliceWorkflow`), and is held to that version to the end. A change to the file is
+a slice's work, like code.
+
+```ts
+// dalbo/workflows.json, its schema (every object strict)
+Workflows {
+  format: 1,
+  states: StateName[],                       // every state, in order
+  final: StateName[],                        // no moves out
+  moves: { from: StateName, to: StateName,
+           by: MoveName,                      // what makes it: "slice start", "dalbo handoff", "slice set"...
+           guards: GuardName[] }[],           // each must pass, in order; the first refusal is the answer
+  workflows: { [name: WorkflowName]: {
+           start: StateName,                  // where slice start puts it
+           parts: PlanPart[],                 // the plan parts it needs
+           skips: StateName[] } },            // states it never enters
+  guardModule: string | null,                 // a repo's own guards: a module path, from the root
+}
+```
+
+**Guards** ("Both"): dalbo's own, each named and tested, and a repo's, named `repo:<name>`,
+exported from its `guardModule`. A guard reads the slice's facts, never writes, and passes or
+refuses with a code and its words:
+
+```ts
+type Guard = (
+  move: { slice: SliceId; from: StateName; to: StateName; by: Agent },
+  facts: SliceFacts,
+) => { pass: true } | { pass: false; code: GuardCode; words: Note };
+```
+
+dalbo's guards, for the default: `holds-role:<role>` (the mover holds it, on the slice or the repo),
+`design-approved-by-assigner`, `every-part-approved-at-its-blob`, `plans-by-different-authors`,
+`reviewer-not-author-or-requester`, `handed-off-at-head`, `every-review-approves-at-head`,
+`candidate-passed`, `no-open-part` (a warning, never a refusal: devalbo, 2026-12-06). A repo's guard
+runs inside dalbo, so a `guardModule` is the repo's code, reviewed like any.
+
+**The default** (this repo's), drawn below; each move's guards in its label:
+
+| From                               | To                                       | By                           | Guards                                                                                                |
+| ---------------------------------- | ---------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| (new)                              | `backlog`, `ordered-not-started`         | `slice add`                  | none                                                                                                  |
+| `backlog`                          | `ordered-not-started`                    | `slice set`                  | `holds-role:assigner`                                                                                 |
+| `ordered-not-started`              | `designing-contract`                     | `slice start`                | the workflow is three-part                                                                            |
+| `ordered-not-started`              | `planning-build-and-verification`        | `slice start`                | the workflow is small                                                                                 |
+| `designing-contract`               | `planning-build-and-verification`        | `slice approve`              | `design-approved-by-assigner`                                                                         |
+| `planning-build-and-verification`  | `plans-approved-awaiting-go-ahead`       | `slice approve`              | `every-part-approved-at-its-blob`, `plans-by-different-authors` or `reviewer-not-author-or-requester` |
+| `plans-approved-awaiting-go-ahead` | `planning-build-and-verification`        | a part changed               | none                                                                                                  |
+| `plans-approved-awaiting-go-ahead` | `building`                               | `slice set` (go-ahead)       | `holds-role:go-ahead`, `every-part-approved-at-its-blob`                                              |
+| `building`                         | `handed-off-awaiting-review`             | `dalbo handoff`              | `handed-off-at-head` (its check passed there)                                                         |
+| `handed-off-awaiting-review`       | `handed-off-awaiting-candidate`          | `dalbo review`               | `every-review-approves-at-head`                                                                       |
+| `handed-off-awaiting-review`       | `reworking-after-review`                 | `dalbo review`               | a review asks changes                                                                                 |
+| `handed-off-awaiting-candidate`    | `in-candidate-being-checked`             | `dalbo candidate`            | `every-review-approves-at-head`                                                                       |
+| `in-candidate-being-checked`       | `reworking-after-review`                 | `dalbo candidate`            | the candidate failed                                                                                  |
+| `in-candidate-being-checked`       | `landed-on-parent`, `landed-on-main`     | `dalbo land`                 | `candidate-passed`, `no-open-part`                                                                    |
+| `reworking-after-review`           | `building`, `handed-off-awaiting-review` | `slice set`, `dalbo handoff` | as above                                                                                              |
+| any but the final                  | `dropped`                                | `slice set`                  | `holds-role:assigner`                                                                                 |
+
+Its workflows: `three-part` (start `designing-contract`, parts design, implementation,
+verification) and `small` (start `planning-build-and-verification`, part plan, skips
+`designing-contract`). Until a command exists, devalbo makes its move with `slice set --state`, and
+the guards are checked by hand.
+
+**Version 1's states:** `planned` is read as `ordered-not-started`; nothing is rewritten. A move
+recorded at version 1 (`planned` straight to `building`, `building` back to `backlog`) stays read as
+written; the file judges new moves only. `building` no longer moves back to `backlog`: set aside,
+it's `dropped`; sent back, it's `reworking-after-review`.
+
+```mermaid
+stateDiagram-v2
+  state "ordered-not-started" as ordered
+  state "designing-contract" as designing
+  state "planning-build-and-verification" as planning
+  state "plans-approved-awaiting-go-ahead" as approved
+  state "handed-off-awaiting-review" as handedReview
+  state "handed-off-awaiting-candidate" as handedCandidate
+  state "in-candidate-being-checked" as candidate
+  state "reworking-after-review" as rework
+  state "landed-on-parent" as onParent
+  state "landed-on-main" as onMain
+  [*] --> backlog: slice add
+  [*] --> ordered: slice add
+  backlog --> ordered: holds-role assigner
+  ordered --> designing: slice start, three-part
+  ordered --> planning: slice start, small
+  designing --> planning: design-approved-by-assigner
+  planning --> approved: every-part-approved-at-its-blob
+  approved --> planning: a part changed
+  approved --> building: the go-ahead, holds-role go-ahead
+  building --> handedReview: dalbo handoff, handed-off-at-head
+  handedReview --> handedCandidate: every-review-approves-at-head
+  handedReview --> rework: changes asked
+  handedCandidate --> candidate: dalbo candidate
+  candidate --> rework: the candidate failed
+  rework --> building: more work
+  rework --> handedReview: handed off again, a new head
+  candidate --> onParent: dalbo land, candidate-passed
+  candidate --> onMain: dalbo land, candidate-passed
+  building --> dropped
+  onParent --> [*]
+  onMain --> [*]
+  dropped --> [*]
 ```
 
 ### Closed sets
 
 ```ts
-SLICE_STATES = [
-  "backlog",
-  "ordered-not-started",
-  "designing-contract",
-  "planning-build-and-verification",
-  "plans-approved-awaiting-go-ahead",
-  "building",
-  "handed-off-awaiting-review",
-  "in-candidate-being-checked",
-  "reworking-after-review",
-  "landed-on-parent",
-  "landed-on-main",
-  "dropped",
-];
-SLICE_MOVES = {
-  backlog: ["ordered-not-started", "dropped"],
-  "ordered-not-started": [
-    "backlog",
-    "designing-contract",
-    "planning-build-and-verification",
-    "dropped",
-  ],
-  "designing-contract": ["planning-build-and-verification", "dropped"],
-  "planning-build-and-verification": [
-    "plans-approved-awaiting-go-ahead",
-    "designing-contract",
-    "dropped",
-  ],
-  "plans-approved-awaiting-go-ahead": ["building", "planning-build-and-verification", "dropped"],
-  building: ["handed-off-awaiting-review", "dropped"],
-  "handed-off-awaiting-review": ["in-candidate-being-checked", "reworking-after-review", "dropped"],
-  "in-candidate-being-checked": [
-    "landed-on-parent",
-    "landed-on-main",
-    "reworking-after-review",
-    "dropped",
-  ],
-  "reworking-after-review": ["building", "handed-off-awaiting-review", "dropped"],
-  "landed-on-parent": [],
-  "landed-on-main": [],
-  dropped: [],
-};
-WORKFLOWS = ["small", "three-part"];
 PLAN_PARTS = ["plan", "design", "implementation", "verification"];
 AGENT_KINDS = ["person", "clanker"];
 ROLE_ACTIONS = ["grant", "revoke"];
@@ -142,58 +218,6 @@ RUN_OUTCOMES = ["passed", "failed", "unable"];
 MERGE_STAGES = ["build", "install", "check", "record"];
 STAGE_STATES = ["started", "passed", "failed"];
 LAND_OUTCOMES = ["landed", "refused"];
-```
-
-**Who moves a slice, and how:** the commands, as they act ("The commands, as they act"):
-`slice start` to `designing-contract` (three-part) or `planning-build-and-verification` (small);
-the design's approval to `planning-build-and-verification`; the last part's approval to
-`plans-approved-awaiting-go-ahead`; the go-ahead to `building`; `dalbo handoff` to
-`handed-off-awaiting-review`; `dalbo candidate` to `in-candidate-being-checked`; a review asking
-changes, or a failed candidate, to `reworking-after-review`; `dalbo land` to a landed state. Each is a
-`sliceUpdate`, signed. Until a command exists, devalbo runs `slice set --state` at that step.
-
-**Version 1's states:** `planned` is read as `ordered-not-started`; nothing is rewritten. A move
-recorded at version 1 (`planned` straight to `building`, `building` back to `backlog`) stays read as
-written; the table judges new moves only. `building` no longer moves back to `backlog`: set aside,
-it's `dropped`; sent back, it's `reworking-after-review`.
-
-The states and their moves (every state but the final ones may also move to `dropped`, drawn only
-from `building`):
-
-```mermaid
-stateDiagram-v2
-  state "ordered-not-started" as ordered
-  state "designing-contract" as designing
-  state "planning-build-and-verification" as planning
-  state "plans-approved-awaiting-go-ahead" as approved
-  state "handed-off-awaiting-review" as handed
-  state "in-candidate-being-checked" as candidate
-  state "reworking-after-review" as rework
-  state "landed-on-parent" as onParent
-  state "landed-on-main" as onMain
-  [*] --> backlog: slice add
-  [*] --> ordered: slice add
-  backlog --> ordered: ordered by devalbo
-  ordered --> backlog
-  ordered --> designing: slice start, three-part
-  ordered --> planning: slice start, small
-  designing --> planning: the design approved by the assigner
-  planning --> designing: the design reopened
-  planning --> approved: every plan part approved at its blob
-  approved --> planning: a part changed after approval
-  approved --> building: the go-ahead
-  building --> handed: dalbo handoff, at a pinned head
-  handed --> candidate: every review asked approves, dalbo candidate
-  handed --> rework: a review asks changes
-  candidate --> rework: the candidate fails
-  rework --> building: more work
-  rework --> handed: handed off again, at a new head
-  candidate --> onParent: dalbo land, a part onto its parent
-  candidate --> onMain: dalbo land, onto main
-  building --> dropped
-  onParent --> [*]
-  onMain --> [*]
-  dropped --> [*]
 ```
 
 ### The facts, by who builds them
@@ -243,7 +267,7 @@ of the role grants it (slice-002's plan, carried from slice-001). A slice role h
 **A slice's workflow and plans (slice-002c):**
 
 ```ts
-sliceWorkflow { repo, slice, workflow: "small" | "three-part", at }
+sliceWorkflow { repo, slice, workflow: WorkflowName, workflows: Blob, at }   // workflows: the file's blob at start
 planPart      { repo, slice, part: PlanPart, blob: Blob, author: Agent, at }
 planApproved  { repo, slice, part: PlanPart, blob: Blob, commit: Commit, at }
 ```
@@ -374,6 +398,7 @@ sequenceDiagram
   alt changes asked
     S-->>B: state reworking-after-review, then a new head and a new handOff
   else approved
+    S->>S: state handed-off-awaiting-candidate
     C->>D: the candidate's commands
     D->>S: dalbo candidate: candidate, candidateBranch per hand-off, state in-candidate-being-checked
     S->>S: candidateStage build, install, check (a run), record
@@ -438,16 +463,16 @@ flowchart LR
 
 ## The sub-slices' contracts
 
-| Part       | Builds                                                                                                                                                                               | Needs first        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
-| slice-003a | **The format release:** the field kinds, the brands, the closed sets, every fact above, and one migration for SQLite and Evolu; then `dalbo all`, `runs`, `verdict` on the run facts | slice-002a2 landed |
-| slice-003b | `handoff`, `handoffs`, `review` on `handOff`, `review`                                                                                                                               | 003a               |
-| slice-003c | `candidate`, `land` on the candidate facts                                                                                                                                           | 003b               |
-| slice-002f | the JSON store, in parity; the layout module; renderings; `records migrate`; the link check                                                                                          | 003a               |
-| slice-002b | `decide`, `decisions`                                                                                                                                                                | 002f               |
-| slice-002c | `slice approve`, workflows, plan parts, the go-ahead's check, the new states and moves                                                                                               | 002b               |
-| slice-002d | `agent add`, `role grant`, `role revoke`, and roles enforced                                                                                                                         | 002c               |
-| slice-002e | the e2e tier, every part's cycle                                                                                                                                                     | 002d               |
+| Part       | Builds                                                                                                                                                                                                                                                                                                | Needs first        |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| slice-003a | **The format release:** the field kinds, the brands, the closed sets, states as `StateName`s read from `dalbo/workflows.json` (the default shipped, its moves checked, no guards yet), every fact above, and one migration for SQLite and Evolu; then `dalbo all`, `runs`, `verdict` on the run facts | slice-002a2 landed |
+| slice-003b | `handoff`, `handoffs`, `review` on `handOff`, `review`                                                                                                                                                                                                                                                | 003a               |
+| slice-003c | `candidate`, `land` on the candidate facts                                                                                                                                                                                                                                                            | 003b               |
+| slice-002f | the JSON store, in parity; the layout module; renderings; `records migrate`; the link check                                                                                                                                                                                                           | 003a               |
+| slice-002b | `decide`, `decisions`                                                                                                                                                                                                                                                                                 | 002f               |
+| slice-002c | `slice approve`, plan parts, the workflow engine: dalbo's guards, a repo's `guardModule`, each move's guards checked                                                                                                                                                                                  | 002b               |
+| slice-002d | `agent add`, `role grant`, `role revoke`, and roles enforced                                                                                                                                                                                                                                          | 002c               |
+| slice-002e | the e2e tier, every part's cycle                                                                                                                                                                                                                                                                      | 002d               |
 
 slice-003a builds the format release because it's built first: one migration, before any part's
 behaviour, every fact's schema in it, so no later part changes the stores (the amendment of
@@ -489,3 +514,5 @@ flowchart LR
 5. A part lands on its parent through a candidate, as onto `main`.
 6. Runs and candidates logged by day in the JSON store, not by slice.
 7. The archive's `rejected` verdict dropped; bfg's three verdicts taken.
+8. A workflow's version is its file's blob, recorded at a slice's start, and the slice held to it.
+9. The guards the default names, and who holds `assigner` for `backlog` → `ordered-not-started` and `dropped`.
