@@ -276,7 +276,7 @@ guard, so it's tested by name and a repo can swap it:
     {
       "from": ["handed-off-awaiting-candidate"],
       "to": "in-candidate-being-checked",
-      "by": "dalbo candidate",
+      "by": "dalbo candidate build",
       "workflow": null,
       "guards": ["every-review-approves-at-head"],
       "warnings": []
@@ -284,15 +284,23 @@ guard, so it's tested by name and a repo can swap it:
     {
       "from": ["in-candidate-being-checked"],
       "to": "reworking-after-review",
-      "by": "dalbo candidate",
+      "by": "dalbo candidate build",
       "workflow": null,
       "guards": ["candidate-failed"],
       "warnings": []
     },
     {
       "from": ["in-candidate-being-checked"],
+      "to": "reworking-after-review",
+      "by": "dalbo candidate abandon",
+      "workflow": null,
+      "guards": ["holds-role:assigner"],
+      "warnings": []
+    },
+    {
+      "from": ["in-candidate-being-checked"],
       "to": "landed-on-parent",
-      "by": "dalbo land",
+      "by": "dalbo candidate land",
       "workflow": null,
       "guards": ["candidate-passed", "has-parent"],
       "warnings": ["no-open-part"]
@@ -300,7 +308,7 @@ guard, so it's tested by name and a repo can swap it:
     {
       "from": ["in-candidate-being-checked"],
       "to": "landed-on-main",
-      "by": "dalbo land",
+      "by": "dalbo candidate land",
       "workflow": null,
       "guards": ["candidate-passed"],
       "warnings": ["no-open-part"]
@@ -379,12 +387,12 @@ stateDiagram-v2
   building --> handedReview: dalbo handoff, check-passed-at-head
   handedReview --> handedCandidate: every-review-approves-at-head
   handedReview --> rework: changes asked
-  handedCandidate --> candidate: dalbo candidate
-  candidate --> rework: the candidate failed
+  handedCandidate --> candidate: dalbo candidate build
+  candidate --> rework: the candidate failed, or abandoned
   rework --> building: more work
   rework --> handedReview: handed off again, a new head
-  candidate --> onParent: dalbo land, candidate-passed
-  candidate --> onMain: dalbo land, candidate-passed
+  candidate --> onParent: dalbo candidate land, candidate-passed
+  candidate --> onMain: dalbo candidate land, candidate-passed
   building --> dropped
   onParent --> [*]
   onMain --> [*]
@@ -412,7 +420,15 @@ CANDIDATE_STAGE_PROGRESS = [
   "stage-failed-candidate-stopped",
   "stage-skipped-not-needed",
 ];
-LAND_OUTCOMES = ["landed", "refused"];
+CANDIDATE_OUTCOMES = [
+  "full-check-passed-ready-to-land",
+  "failed-at-a-stage",
+  "abandoned-will-not-land",
+];
+CANDIDATE_LANDING_OUTCOMES = [
+  "target-fast-forwarded-to-candidate",
+  "landing-refused-target-unchanged",
+];
 ```
 
 The closed sets named for what they hold (devalbo, 2026-12-10: "we need to be more verbose"; then
@@ -451,7 +467,7 @@ erDiagram
   candidate ||--o{ candidateStage : "merge-built, dependencies-installed, full-check-run, records-archived"
   runStarted |o--o{ candidateStage : "the check stage's run"
   candidate ||--o| candidateEnded : "passed or failed"
-  candidate |o--o{ landing : "landed or refused"
+  candidate ||--o{ candidateLanded : "landed or refused"
 ```
 
 **Who's who (slice-002d):**
@@ -581,15 +597,29 @@ only once a later review from them approves; `changes-asked` sends the slice to
 **Candidates (slice-003c), from `mergeAttempt`, `mergeStage`, `mergeEnded`, `mergeLanded`:**
 
 ```ts
-candidate       { repo, onto: BranchName, base: Commit, message: Note, attempt: int, at }
+candidate       { repo, onto: BranchName, base: Commit, message: Note, attempt: int,
+                  retryOf: FactRef | null, at }   // retryOf: the candidate retried
 candidateBranch { candidate: FactRef, handOff: FactRef, order: int }
 candidateStage  { candidate: FactRef, stage: CandidateStage, progress: CandidateStageProgress,
                   run: FactRef | null, detail: Note | null, at }
-candidateEnded  { candidate: FactRef, outcome: "passed" | "failed", error: Note | null,
+candidateEnded  { candidate: FactRef, outcome: CandidateOutcome, error: Note | null,
                   merge: Commit | null, records: Commit | null, at }   // records: the records head archived
-landing         { repo, candidate: FactRef | null, outcome: "landed" | "refused",
+candidateLanded { repo, candidate: FactRef, outcome: CandidateLandingOutcome,
                   error: Note | null, target: Commit | null, at }
 ```
+
+**The `dalbo candidate` commands** (devalbo, 2026-12-10: "we might want a set of "candidate"
+commands, one of which is land"; then "build, show and list, retry, abandon", and
+"candidateLanded, verbose"); their full usage is slice-003c's design:
+
+| Command                               | What it does                                                                    | Writes                                                             |
+| ------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `dalbo candidate build <branch>...`   | builds the merge onto the target, runs its stages                               | `candidate`, `candidateBranch`, `candidateStage`, `candidateEnded` |
+| `dalbo candidate show [<candidate>]`  | one candidate in full: its branches, stages and outcome                         | nothing                                                            |
+| `dalbo candidate list`                | every candidate, newest first, with its outcome                                 | nothing                                                            |
+| `dalbo candidate retry <candidate>`   | a new attempt, rerunning from the stage that failed (`retryOf` names the first) | as `build`                                                         |
+| `dalbo candidate abandon <candidate>` | gives up a candidate that won't land; its slices go to `reworking-after-review` | `candidateEnded` `abandoned-will-not-land`                         |
+| `dalbo candidate land <candidate>`    | fast-forwards the target to a passed candidate, or refuses, changing nothing    | `candidateLanded`                                                  |
 
 `onto` is `main` or a parent's branch: a part lands on its parent through a candidate too. Each
 branch is a `candidateBranch` naming its hand-off, so the tip is the hand-off's head. A refusal
@@ -615,11 +645,11 @@ sequenceDiagram
   else approved
     S->>S: state handed-off-awaiting-candidate
     C->>D: the candidate's commands
-    D->>S: dalbo candidate: candidate, candidateBranch per hand-off, state in-candidate-being-checked
+    D->>S: dalbo candidate build: candidate, candidateBranch per hand-off, state in-candidate-being-checked
     S->>S: candidateStage merge-built, dependencies-installed, full-check-run (a run), records-archived
     alt passed
       S->>S: candidateEnded passed (merge, record)
-      D->>S: dalbo land: landing landed (target)
+      D->>S: dalbo candidate land: candidateLanded target-fast-forwarded-to-candidate
       D->>S: sliceUpdate landed-on-main or landed-on-parent
     else failed
       S->>S: candidateEnded failed (error)
@@ -653,7 +683,7 @@ stateDiagram-v2
 
 `records-archived` takes the place of bfg's record commit: the candidate merges the `records`
 branch in, its own log to that point with it, so what lands carries its record. Its last facts
-(`candidateEnded`, the `landing`) are written after, and reach `main` with the next archiving.
+(`candidateEnded`, the `candidateLanded`) are written after, and reach `main` with the next archiving.
 
 ### Where each fact is kept in the JSON store (slice-002f)
 
@@ -665,7 +695,7 @@ branch in, its own log to that point with it, so what lands carries its record. 
 | `decision`                                                                                     | `slices/<slice>/decisions.log.json`                          |
 | `review`                                                                                       | its hand-off's slice's `slice.log.json`                      |
 | `runStarted`, `runEnded`, `taskRun`                                                            | `runs/<yyyy-mm-dd>.log.json`, by the run's start             |
-| `candidate…`, `landing`                                                                        | `candidates/<yyyy-mm-dd>.log.json`, by the candidate's start |
+| `candidate…`, `candidateLanded`                                                                | `candidates/<yyyy-mm-dd>.log.json`, by the candidate's start |
 
 A log is a JSON array, one fact per element with its type, id, author and fields, appended to,
 never rewritten. A fact whose log can't be told (a `taskRun` with no run) goes to its day's log.
@@ -692,7 +722,7 @@ flowchart LR
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | slice-003a | **The format release:** the field kinds, the brands, the closed sets, states as `StateName`s read from `dalbo/workflows.json` (the default shipped, its moves checked, no guards yet), every fact above, and one migration for SQLite and Evolu; then `dalbo all`, `runs`, `verdict` on the run facts | slice-002a2 landed |
 | slice-003b | `handoff`, `handoffs`, `review` on `handOff`, `review`                                                                                                                                                                                                                                                | 003a               |
-| slice-003c | `candidate`, `land` on the candidate facts                                                                                                                                                                                                                                                            | 003b               |
+| slice-003c | the `dalbo candidate` commands (build, show, list, retry, abandon, land) on the candidate facts                                                                                                                                                                                                       | 003b               |
 | slice-002f | the JSON store, in parity; the layout module; renderings; `records migrate`; the link check                                                                                                                                                                                                           | 003a               |
 | slice-002b | `decide`, `decisions`                                                                                                                                                                                                                                                                                 | 002f               |
 | slice-002c | `slice approve`, plan parts, the workflow engine: dalbo's guards, a repo's `guardModule`, each move's guards checked                                                                                                                                                                                  | 002b               |

@@ -130,7 +130,7 @@
     {
       "from": ["handed-off-awaiting-candidate"],
       "to": "in-candidate-being-checked",
-      "by": "dalbo candidate",
+      "by": "dalbo candidate build",
       "workflow": null,
       "guards": ["every-review-approves-at-head"],
       "warnings": []
@@ -138,15 +138,23 @@
     {
       "from": ["in-candidate-being-checked"],
       "to": "reworking-after-review",
-      "by": "dalbo candidate",
+      "by": "dalbo candidate build",
       "workflow": null,
       "guards": ["candidate-failed"],
       "warnings": []
     },
     {
       "from": ["in-candidate-being-checked"],
+      "to": "reworking-after-review",
+      "by": "dalbo candidate abandon",
+      "workflow": null,
+      "guards": ["holds-role:assigner"],
+      "warnings": []
+    },
+    {
+      "from": ["in-candidate-being-checked"],
       "to": "landed-on-parent",
-      "by": "dalbo land",
+      "by": "dalbo candidate land",
       "workflow": null,
       "guards": ["candidate-passed", "has-parent"],
       "warnings": ["no-open-part"]
@@ -154,7 +162,7 @@
     {
       "from": ["in-candidate-being-checked"],
       "to": "landed-on-main",
-      "by": "dalbo land",
+      "by": "dalbo candidate land",
       "workflow": null,
       "guards": ["candidate-passed"],
       "warnings": ["no-open-part"]
