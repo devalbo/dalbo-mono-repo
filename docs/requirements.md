@@ -195,6 +195,10 @@ goes.
     from `records`), and works out its content (docs only, or code) from the files it changes,
     for which checks the sender runs (practice P6). The user guide's concepts, "Branch, its kind
     and its content".
+    Then: "branch types should always be computable, but could be cached optimistically to avoid
+    having to check for a run, which could fail because it was wrong, but that's OK... and then
+    the cache would be updated". The content is cached per branch, used without recomputing, and
+    corrected when a check run shows it wrong; the candidate's full check never uses it.
 
 ## Found while drawing subslices
 
