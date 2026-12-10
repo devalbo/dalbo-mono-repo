@@ -279,6 +279,9 @@ goes.
     Then, of reworked skeins: "i meant rework the history of the conversation so it \"looks good
     for the skein\"... it would, by definition, be what they publish... this is where outside
     observations/discrepancies/constant evaluation would hopefully trigger a mismatch".
+    Then: observations can also reveal "hidden biases or conflicting intentions", even ones the
+    observed doesn't know they show (devalbo's dogs, sensing a walk): an agent can review the
+    observations made of it.
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
 
 ## Found while drawing subslices
