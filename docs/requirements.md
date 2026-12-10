@@ -218,7 +218,11 @@ goes.
     noun (slice, subslice, candidate, review and finding, handoff, decision, message, check run,
     code region, soul) gets a reference that names it exactly and always resolves to the same
     thing; `dalbo show <reference>` resolves one, and a check finds a reference in the record that
-    doesn't resolve. Its form is to be designed. Also lowers susfactor: a claim names exactly what
+    doesn't resolve. Its form is to be designed. devalbo, 2026-12-10, of Memento (RFC 7089): "the http part is
+    good from a browser perspective, but capturing semantics early is key". Two kinds: a reference
+    to the noun (its state now) and a memento (its state as of a fact, commit or time, never
+    changing), with the noun's history as its TimeMap; mementos rebuilt from the facts, not saved.
+    The user guide's concepts, "Reference". Also lowers susfactor: a claim names exactly what
     it's about. The user guide's concepts, "Reference"; principles, "Susfactor".
 28. **A web frontend, built from the atoms.** devalbo, 2026-12-10: "dalbo exists because i'm
     building a tool that should support these principles... it'd be nice to put a web/UI frontend
