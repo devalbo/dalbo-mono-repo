@@ -113,6 +113,10 @@ pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
 ```
 
+In a Claude Code session, devalbo may type `/dalbo <command>` for any dalbo command, built or
+not: run it if dalbo has it, otherwise do it by hand as `commands.md` designs it and log it in
+`docs/dalbo/system-of-record/by-hand.md` on `records` (`.claude/commands/dalbo.md`).
+
 dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result alone.
 
 From `packages/dalbo`:

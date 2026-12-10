@@ -297,6 +297,16 @@ goes.
     Then: "backlog items will go through expansion phase via definition/back and forth". An item
     is captured, then expanded by definition and back and forth, before it's a slice; the
     expansion is its own phase, its skein the record of it.
+35. **Commands not built yet, handled by a clanker, and counted.** devalbo, 2026-12-10: "is there a
+    way to create a command interface where i use dalbo command structure and if it's not
+    handled, a clanker handles it?"; then "yes, write the /dalbo command and add item 35; we should
+    make it part of the origin story of the project". By hand now: `/dalbo <command>` in Claude
+    Code (`.claude/commands/dalbo.md`) runs `pnpm dalbo` and, when dalbo doesn't have the command,
+    a clanker does it as `commands.md` designs it and logs it in `by-hand.md` on `records`. To
+    build: an unknown command exits with its own code and records a fact (who asked, the command,
+    not built), and the clanker's handling as a fact against it; `dalbo status` or `dalbo audit`
+    counting them, the manual processes most asked for, as what to build next. The README's
+    "Where it came from".
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
 
 ## Found while drawing subslices
