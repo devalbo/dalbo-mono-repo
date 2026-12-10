@@ -209,6 +209,13 @@ goes.
     this repo's the default: tried in order on the name, the last `unclassified`, which
     `handoff` and `candidate build` refuse.
     Then, of the last: "not unclassifiable, per se, but unclassified at the moment".
+27. **References: a link to every dalbo noun.** devalbo, 2026-12-10: "we need the idea of links to
+    dalbo nouns (kind of like URLs, this concept of referencability should become a slice)". Every
+    noun (slice, subslice, candidate, review and finding, handoff, decision, message, check run,
+    code region, soul) gets a reference that names it exactly and always resolves to the same
+    thing; `dalbo show <reference>` resolves one, and a check finds a reference in the record that
+    doesn't resolve. Its form is to be designed. Also lowers susfactor: a claim names exactly what
+    it's about. The user guide's concepts, "Reference"; principles, "Susfactor".
 
 ## Found while drawing subslices
 
