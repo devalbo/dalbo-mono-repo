@@ -1,5 +1,12 @@
 # For agents
 
+**dalbo keeps the system of record for how a git repo's code changes:** the requirements and
+intents that start the work, the workflows each change follows, and every decision, review and
+check along the way, signed, append-only, and kept in git beside the code. Git records what
+changed; dalbo records why, by what process, and who decided (devalbo, 2026-12-10: "what we're
+really trying to do here is to create the system of record about the workflows and requirements
+that drive changes in git repos", then "(at least code changes)").
+
 What a coding agent working in dalbo-mono-repo reads first. People should start at the
 [README](README.md).
 
@@ -8,7 +15,7 @@ one verdict, and a store of facts that agents coordinate through: runs, slices a
 hand-offs and reviews, beliefs, profiles, areas of code, slots. It was `slik` (and `dbfc`) in
 devalbo's repo until 2026-12-05; this repo started fresh then, so that history is devalbo's.
 
-**Its theme is moving manual processes into the tool, recorded by it** (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). When you
+**It gets there by moving manual processes into the tool, recorded by it** (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). When you
 do something by hand (make a branch, quote an approval, write a decision down), that's a step
 dalbo is meant to take over: say so, and it goes to the backlog.
 
