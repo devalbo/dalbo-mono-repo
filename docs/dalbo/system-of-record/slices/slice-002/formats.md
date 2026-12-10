@@ -54,8 +54,8 @@ slice-003's notes; here, what each means for the facts.
    JSON store's layout module maps a slice and a part to files.
 10. **No-slice branches, "Stay outside":** → `handOff.slice` is required.
 11. **Owner code reviews, "Own slice, after 002":** → none here; `review` leaves room (a verdict on a
-    hand-off at a commit).
-12. **slice-003, "Archive's, bfg's as amendments":** → the archive's run, hand-off and merge facts,
+    handoff at a commit).
+12. **slice-003, "Archive's, bfg's as amendments":** → the archive's run, handoff and merge facts,
     branded, their lists split into facts of their own.
 
 ## The contract
@@ -575,7 +575,7 @@ taskRun    { repo, run: FactRef | null, task: TaskName, commit: Commit, ms: int,
 Dropped from the archive: `pid`, `source` (moon's own runs aren't recorded); `taskCount` and `smell`
 (with the smells, later); `owner` (the author).
 
-**Hand-offs and reviews (slice-003b), from `handOff` and `verdict`:**
+**Handoffs and reviews (slice-003b), from `handOff` and `verdict`:**
 
 ```ts
 handOff { repo, slice, branch: BranchName, head: Commit, risk: Risk,
@@ -585,7 +585,7 @@ review             { handOff: FactRef, base: Commit, commit: Commit, verdict: Ve
 reviewFindingFixed { review: FactRef, finding: int, fixedAt: Commit, at }   // by the sender
 ```
 
-A `review` is its author's; a newer one from the same author on the same hand-off replaces it. What
+A `review` is its author's; a newer one from the same author on the same handoff replaces it. What
 it read is `base..commit`, `base` where the branch meets its target. The words of a review (its
 findings, numbered) are its file, `reviews/<part>/by-<reviewer>.md`, until review logs are built
 (bfg's slice-390; asked as an amendment in slice-003b); a finding fixed is a `reviewFindingFixed`,
@@ -601,7 +601,7 @@ review template, version 4):
 - `changes-asked` doesn't approve, and sends the slice to `reworking-after-review`.
 
 **An approval carries to a new head** (devalbo, 2026-12-10, asked whether to decide it now: "Decide
-now: carry"; bfg's slice-414). A hand-off at a new head is a new `handOff`. A review that approved
+now: carry"; bfg's slice-414). A handoff at a new head is a new `handOff`. A review that approved
 the old head (`approved`, `approved-with-findings`) counts at the new one when, in the files it read
 (those `base..commit` changed), every change between the two heads is in a commit named by a
 `reviewFindingFixed` of that review, or comes from merging the target in. Anything else it read
@@ -655,7 +655,7 @@ check it out; no checkout is touched to make it.
   to sloppy"): work starts from a branch named explicitly.
 
 `onto` is `main` or a parent's branch: a part lands on its parent through a candidate too. Each
-branch is a `candidateBranch` naming its hand-off, so the tip is the hand-off's head. A refusal
+branch is a `candidateBranch` naming its handoff, so the tip is the handoff's head. A refusal
 before the tips are read is a `candidateEnded` with no `candidateBranch`. Renamed from `merge…`:
 commits merge; slices land (devalbo, 2026-12-06).
 
@@ -678,7 +678,7 @@ sequenceDiagram
   else approved
     S->>S: state handed-off-awaiting-candidate
     C->>D: the candidate's commands
-    D->>S: dalbo candidate build: candidate, candidateBranch per hand-off, state in-candidate-being-checked
+    D->>S: dalbo candidate build: candidate, candidateBranch per handoff, state in-candidate-being-checked
     S->>S: candidateStage merge-built, dependencies-installed, full-check-run (a run), records-archived
     alt passed
       S->>S: candidateEnded passed (merge, record)
@@ -734,7 +734,7 @@ below are from the store's root.
 | `roleChange` with a slice                                                                      | the slice's `slice.log.json`                                 |
 | `roleChange` without one; `agentAdded`                                                         | `roles/roles.log.json`; `agents/agents.log.json`             |
 | `decision`                                                                                     | `slices/<slice>/decisions.log.json`                          |
-| `review`, `reviewFindingFixed`                                                                 | its hand-off's slice's `slice.log.json`                      |
+| `review`, `reviewFindingFixed`                                                                 | its handoff's slice's `slice.log.json`                       |
 | `runStarted`, `runEnded`, `taskRun`                                                            | `runs/<yyyy-mm-dd>.log.json`, by the run's start             |
 | `candidate…`, `candidateLanded`                                                                | `candidates/<yyyy-mm-dd>.log.json`, by the candidate's start |
 
@@ -780,7 +780,7 @@ The order, each arrow "needs first":
 ```mermaid
 flowchart LR
   a2["slice-002a2<br/>stores in parity"] --> a3a["slice-003a<br/>format release, checks"]
-  a3a --> a3b["slice-003b<br/>hand-off, review"]
+  a3a --> a3b["slice-003b<br/>handoff, review"]
   a3b --> a3c["slice-003c<br/>candidate, land"]
   a3a --> f["slice-002f<br/>the JSON store"]
   f --> b["slice-002b<br/>decisions"]
