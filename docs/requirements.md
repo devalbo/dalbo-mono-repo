@@ -171,6 +171,23 @@ goes.
     (`code-regions.md`); the slice gives dalbo a `codeRegion` fact and commands, from the archive's
     design 015 ("Areas of code"), with runs, slices and hand-offs mapped to regions on read, and a
     hand-off naming the principals of the regions it changes among its reviewers.
+22. **`dalbo status`: what's going on, from the facts** (practice P2, "Designed: dalbo renders it";
+    P10). The slices and their states, the blockers, each clanker's state (idle, building,
+    handed off, in review, paused), the reviews owed, and open slices overlapping in a code region.
+    devalbo, 2026-12-10, taking bfg-mono-repo's practices one at a time, then: "i would like some of
+    these conventions/practices to be embodied in how the tool itself works and the working
+    practices it enables and supports". How each practice is embodied: the user guide's
+    `practices.md` on `records`.
+23. **`dalbo audit`: the process checked against the facts** (P3, the scribe; P15). A move made
+    without its guards, a review missing, a handoff without its fields, a story with gaps: each
+    said, with the fact it's about. The scribe role runs it.
+24. **Stories rendered from the facts** (P15). The plan as started, how it changed, the check runs
+    and reviews, written by dalbo into the story's sections; people write the notes along the way
+    and the retro.
+25. **`dalbo message`: a relay message written and recorded** (P22). `dalbo message <to> "<text>"`
+    writes the header (the time in UTC, the branch, its head's hash), prints it for devalbo to
+    carry, and records it as a fact, so every message between clankers is in the record. devalbo
+    still carries every one.
 
 ## Found while drawing subslices
 
