@@ -418,6 +418,15 @@ alternating a number and a letter ("i only want new slice ID pattern/shape").
 
 ## Suggested, not decided
 
+- **Testing devalbo's theory: cheaper detection against cheaper deception.** Far down the road.
+  devalbo, 2026-12-10: "as costs decrease, hopefully \"secret planning against stated
+  objectives\" becomes easier to detect/harder to pull off"; then "doing tests would be
+  interesting and should be a very \"down the road\" kind of slice". Experiments in which some
+  agents plan against a stated objective in secret (reworked skeins, consistent cover) while
+  others observe, at varying costs of processing, communication and recording, measuring how soon
+  deviation is detected and by whom. Needs observations (slice-006), `dalbo audit` (item 23) and
+  a public, recordable event system for sliks (item 25). The user guide's principles,
+  "Susfactor".
 - **Agent sessions in the record.** devalbo, 2026-12-10: "i really hope this whole thread gets
   recorded, because it's interesting how the prompts trigger the messages, which trigger more
   prompts, which ultimately are rational and explainable". A clanker's session (the prompts and
