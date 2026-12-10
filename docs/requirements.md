@@ -158,6 +158,12 @@ goes.
     in `docs/dalbo/system-of-record/user-guide/`. Wanted: each slice that adds or changes a command
     updates its page, and later the pages' examples come from the `.feature` files (slice-002a3),
     so a page can't say what the tests don't.
+20. **"Subslice", never "part", for a slice under a slice.** devalbo, 2026-12-10: "we're going to
+    need to try to use slices/subslices to keep terminology consistent". dalbo's output says
+    `part of slice-002a` (`slices`), and the docs, plans, contracts and record formats say "part";
+    all of it to say `subslice of …` and "subslice". "Part" stays only for a plan's parts
+    (`PLAN_PARTS`), which no longer shares the word. Written that way from now on; the output and
+    existing docs changed in a slice of their own.
 
 ## Found while drawing subslices
 
