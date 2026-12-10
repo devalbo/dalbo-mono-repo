@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "about": "This repo's branch kinds and the rules that classify a branch. The rules are tried in order on the branch's name; the first that matches gives its kind; the last always matches, unclassifiable. A branch's content (docs only, or code) is apart from its kind, worked out from its files (the user guide's concepts, \"Branch, its kind and its content\"; backlog item 26).",
+  "about": "This repo's branch kinds and the rules that classify a branch. The rules are tried in order on the branch's name; the first that matches gives its kind; the last always matches, unclassified. A branch's content (docs only, or code) is apart from its kind, worked out from its files (the user guide's concepts, \"Branch, its kind and its content\"; backlog item 26).",
   "rules": [
     { "name": "main", "kind": "main" },
     { "name": "records", "kind": "records" },
@@ -10,7 +10,7 @@
     },
     { "pattern": "^slice-\\d{3}[0-9a-z]*-[a-z0-9-]+-squashed$", "kind": "squashed" },
     { "pattern": "^slice-\\d{3}[0-9a-z]*-[a-z0-9-]+$", "kind": "slice" },
-    { "pattern": ".*", "kind": "unclassifiable" }
+    { "pattern": ".*", "kind": "unclassified" }
   ],
   "kinds": {
     "main": {
@@ -43,8 +43,8 @@
       "reaches": "as its slice",
       "reviewed": true
     },
-    "unclassifiable": {
-      "about": "No rule but the last matched: dalbo can't say what course it runs.",
+    "unclassified": {
+      "about": "No rule but the last matched: not classified at the moment. A new rule, or a rename, classifies it.",
       "commits": "anyone, in their own worktree",
       "reaches": null,
       "reviewed": false

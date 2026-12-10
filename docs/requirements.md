@@ -203,8 +203,9 @@ goes.
     should be classification rules that can be mechanically applied on a branch to classify it,
     with a final unclassifiable classification"; asked: "No: kind by name, content apart"; "A
     repo's own file, like workflows". The rules and kinds are `dalbo/branches.json` on `main`,
-    this repo's the default: tried in order on the name, the last `unclassifiable`, which
+    this repo's the default: tried in order on the name, the last `unclassified`, which
     `handoff` and `candidate build` refuse.
+    Then, of the last: "not unclassifiable, per se, but unclassified at the moment".
 
 ## Found while drawing subslices
 
