@@ -541,6 +541,24 @@ goes.
     choosing for them silently. Reconciliation across trackers, a feature of its own later; the
     spike designs for it, and for showing the disagreement now.
 
+48. **Safe mode: dalbo prints its git writes for a person to run.** devalbo, 2026-12-11: "so
+    running "/dalbo records archive" should print the commands i should run when running in "safe"
+    mode... actually, this way of running where writes are manual should be a feature of this, at
+    least for git-backed filesystem implementation (stores can be free to ignore this) to help
+    people learn/test/trust the implementation". Every command that writes git (`records archive`,
+    `candidate build` and `land`, `slice start`'s branch, the JSON store's commits on `records`,
+    slice-002f) can, instead of writing, print the exact commands it would run, in order, each
+    block starting with an absolute `cd`, each with a line saying what it does, and stop. The
+    person runs them; then the same command with `--check` reads what happened (the refs, the
+    tree, the check), says whether it's what was printed, and records the fact, so the record is
+    the same whoever ran the git. Chosen per repo at `dalbo init` (item 42), or per shell or per
+    command; on by default where dalbo is new to a repo. A store that isn't git-backed (SQLite,
+    Evolu) may ignore it and write. The way trust is earned, the principle's personal, then
+    manual, then automated, made a setting: printed, then run on a yes, then run. It's how
+    clankers work here now, by hand: every git write given to the maintainer as a block to paste.
+
+## Found while drawing subslices
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
