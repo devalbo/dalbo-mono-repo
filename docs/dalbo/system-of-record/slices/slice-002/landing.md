@@ -100,3 +100,17 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   the same change at `93fbecf`, so its landing won't conflict; cherry-picking `93fbecf` onto `main`
   would have (a trial merge said so: the skill isn't on `main`, and `/dalbo` differs there).
 - 2026-12-11, **archived:** `records` at `30cce69` into `main`, as `9fd902c`, then `main`'s three pointers to the guide's new place (`/dalbo`, the README, backlog item 19) as `8c71e38`, from a patch made against `main` (the exception recorded above), and pushed. Checked first: a trial merge, clean, the patch applied on it, the format check 162 files clean; on `main` after, `pnpm check` passed (7 tasks, 6 cached; format fresh, 162 files). No review (archiving needs none). Carried for slice-002: the user guide moved to `docs/guide/`, its layers; the backlog's design notes in the guide; the dailies begun; the roadmap fixed; the transcript.
+- 2026-12-11, **archived:** `records` at `1706f35` (with `4a45158`) into `main`, as `cbd6e3e`, and pushed. On `main` after, `pnpm check` passed (7 tasks, 6 cached; format fresh, 163 files). No review (archiving needs none). Carried for slice-002: slice-002f folded into 003a; the guide's principles (done and working as expected, a change changes only what it says, subsystems, names, deception, Ostrom by default); the templates' surprising changes; the transcript.
+- 2026-12-11, **handed off, interim, a second time:** `slice-002-slice-start` at
+  `86cfcf9f9889b3853a472875f6363873f3a0ab60`, into `main`, documents only (devalbo: "let's get
+  stuff on main"): 76 commits since `4c95196`, the first interim landing's approved head, and a
+  merge of `main` at `cbd6e3e` (the guide's pointers kept as the branch has them; the merge into
+  `main` is clean after it). `pnpm check` passed there (7 tasks, 6 cached). **Risk low:** no code;
+  the backlog, items 36 to 51 and notes on 4, 23 and 43; the dalbo-init skill
+  (`packages/dalbo/skills/dalbo-init/SKILL.md`, a markdown file); `/dalbo`, AGENTS.md, the README;
+  slice-002f folded into 003a (the plan amended, formats.md, `branches.json`); the lifecycle's
+  branch at pick-up; the verification brief's surprising changes. Reviews asked: cl-rp1 and
+  cl-rv1, reading what the landing adds to `main`, `git diff main 86cfcf9` (11 files, the records
+  and the guide already on `main` by archive).
+  Pinned at `86cfcf9`, one commit past `f027389` (backlog item 23, merge conflicts as a process
+  smell), before any review began.
