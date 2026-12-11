@@ -35,6 +35,7 @@ goes.
 | slice-004 | devalbo's bbn notes on consensus and hierarchy, into the principles                                                                                           | none yet; item 29                                                                                                  | 2026-12-10                                        |
 | slice-005 | spike: linked data and content addressing for dalbo's facts and references                                                                                    | none yet; item 31                                                                                                  | 2026-12-10                                        |
 | slice-006 | observations: dalbo observation add, assess, observations                                                                                                     | none yet; item 33                                                                                                  | 2026-12-10                                        |
+| slice-007 | spike: a slice mapped one to one to another tracker's issue                                                                                                   | none yet; item 47                                                                                                  | 2026-12-11, `q8NG5tM8`                            |
 
 ## Next
 
@@ -554,7 +555,7 @@ goes.
     history reads the same across a rename. The feedback that drives a rename: what's typed and
     refused, and what's asked by hand through `/dalbo` (items 4, 35), counted, the near misses
     shown (as "Did you mean `--state`?" is now).
-47. **Spike: a slice mapped one to one to an issue in another tracker.** devalbo, 2026-12-11:
+47. **Spike: a slice mapped one to one to an issue in another tracker** (slice-007). devalbo, 2026-12-11:
     "we need to be cognizant there are other issue tracking systems out there and be able to map a
     slice 1 to 1 to issues from other systems... we need a spike to design/consider this". A
     spike, ending in a finding and a design, not a landing. Its questions: which trackers first
