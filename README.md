@@ -26,6 +26,10 @@ pnpm dalbo help
 Needs Node 26 or later and pnpm 12. Agents: start at [AGENTS.md](AGENTS.md). What's wanted next:
 [the backlog](docs/requirements.md).
 
+**Starting another repo this way?** The way of working, on one page:
+[Starting a repo this way](docs/dalbo/system-of-record/user-guide/starting-a-repo.md), on the
+`records` branch and archived into `main`.
+
 ## Where it came from
 
 It was `slik`, and `dbfc` before that, inside devalbo's site repo; it moved here on 2026-12-05,
