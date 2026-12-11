@@ -355,8 +355,10 @@ goes.
     the slices blocked by it; `dalbo slices --blocking <slice>`, the slices blocking it, each
     filter combining with `--state` and `--owner`; `--deep` following the graph all the way. The
     link the same: `dalbo slice link <slice> --blockedby <slice|item>` (the archive's
-    `--waits-on`). `needs` is the explicit word, the same as `blockedby` (`slice needs`, `slices
-    --needs`). For 002a3 today: `slice blockedby 002a3` is 002a1; `slice blocking 002a3`, 002a,
+    `--waits-on`). `needs` and `neededby` are the explicit words, the same as `blockedby` and `blocking` (`slice
+    needs`, `slices --needs`; `slice neededby`, `slices --neededby`; devalbo, 2026-12-11, asked
+    the converse of needs: "yes, neededby, unless there's a converse to waitson", whose only
+    natural one, `awaitedby`, isn't a better pair). For 002a3 today: `slice blockedby 002a3` is 002a1; `slice blocking 002a3`, 002a,
     002a2 and 002e; `slices --blockedby 002a1`, 002a3 among them. How it got here, the same day:
     `waits`, then devalbo's "how about waitson?"; "blockedby" for the inverse; "i guess we should
     re-evaluate waitson and blockedby together since they are a paired relationship", choosing
