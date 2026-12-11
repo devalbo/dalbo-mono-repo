@@ -1,7 +1,7 @@
 # Merging, by hand until slice-003 is built
 
 How a slice's branch reaches its parent's branch or `main` in this repo, until `dalbo all`,
-`dalbo handoff`, `dalbo review`, `dalbo candidate` and `dalbo land` (slice-003) do it. Each step is
+`dalbo handoff`, `dalbo review`, `dalbo candidate build` and `dalbo candidate land` (slice-003) do it. Each step is
 the one a command will take, so the command replaces exactly it (devalbo, 2026-12-09, asked about
 merges until it's built: "By hand, the same steps"). Who: devalbo runs every git write and dalbo
 write; cl-albo1 runs the checks, keeps the record and writes the commands; the builder hands off.
@@ -19,8 +19,8 @@ The builder, on its slice branch with nothing uncommitted:
 
 cl-albo1 adds a dated line to the slice's `landing.md`, on `records` (never on the slice's branch,
 where it would move the head it pins): the branch, the full head, the check's summary, the risk.
-That line is the hand-off. **The head is pinned:** a commit after it is a new
-hand-off.
+That line is the handoff. **The head is pinned:** a commit after it is a new
+handoff.
 
 ## 2. Review (slice-003b: `dalbo review`)
 
@@ -32,16 +32,17 @@ The reviews the slice's process asks, each at the pinned head:
 
 Each review is written in `slices/<slice>/reviews/<part>/by-<reviewer>.md` from
 `templates/reviews/review.md`, its verdict naming the head. An approval holds for that head only;
-a new hand-off asks again, unless the reviewer says nothing it read changed. Changes asked send the
+a new handoff asks again, unless the reviewer says nothing it read changed. Changes asked send the
 branch back to building.
 
-## 3. The candidate (slice-003c: `dalbo candidate`)
+## 3. The candidate (slice-003c: `dalbo candidate build`)
 
 When every review asked has approved, cl-albo1 gives devalbo the commands. The candidate is built in
 a worktree of its own, never in main's folder or a clanker's:
 
 ```sh
 git worktree add --detach ../dalbo-mono-repo-candidate <target branch>    # once; after, git -C ../dalbo-mono-repo-candidate switch --detach <target branch>
+pnpm --dir ../dalbo-mono-repo-candidate install                            # before the merge: the commit-msg hook runs commitlint from node_modules
 git -C ../dalbo-mono-repo-candidate merge --no-ff -m "<slice> <one line>" <head>
 ```
 
@@ -54,7 +55,7 @@ goes in the slice's `landing.md`: the candidate's commit, each check's summary, 
 earlier try failed. **A failure is never patched in the target:** fixed on the branch and handed off
 again.
 
-## 4. Land (slice-003c: `dalbo land`)
+## 4. Land (slice-003c: `dalbo candidate land`)
 
 When the candidate's check passes, devalbo fast-forwards the target to it, without a checkout and
 refusing anything but a fast-forward:
@@ -77,8 +78,23 @@ whenever devalbo asks between them ("With each landing, and on demand"). Only do
 it's lighter than a candidate ("Lighter: format check only"): no candidate worktree, no install, no
 full check.
 
-1. **Checked:** cl-albo1 runs, in the records worktree, the formatter's check over
-   `docs/dalbo/system-of-record/`, and reads its links until the link check exists (slice-002f).
+**Records are committed at checkpoints, not as they're written** (devalbo, 2026-12-11: "i think the
+pattern for a while is going to be i do fits of development or pass off jobs to clankers, then get
+to a point where i commit things to main... constantly committing to git for record-keeping is not
+going to be a thing"). cl-albo1 keeps the records' files current in the records worktree, as things
+happen, and gives devalbo one commit for them at a checkpoint: when devalbo asks, before a
+candidate or an archive, or when a clanker has to read something from `records`. Until dalbo's
+json store writes the records itself (slice-003a).
+
+**The user guide is folded into `main` regularly, with the records** (devalbo, 2026-12-11: "the
+guide should be part of what gets folded into main regularly"): `main`'s copy is the one that's
+installed with dalbo, and that `dalbo-init` points at, so an archive comes at least with each
+daily, not only with each landing.
+
+1. **Checked:** cl-albo1 runs the formatter's check over `docs/dalbo/system-of-record/` with
+   `main`'s formatter config (`.oxfmtrc.json` and `.oxfmtignore`, which `records` doesn't have: run
+   from the records worktree, oxfmt finds no config and checks against its defaults), and reads
+   its links until the link check exists (slice-003a).
 2. **Merged,** by devalbo, in the main checkout, with nothing uncommitted there, then switched back
    (devalbo, 2026-12-10: "why can't we just use merge command to pull into main?"):
 

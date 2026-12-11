@@ -1,0 +1,119 @@
+# dalbo's stores
+
+Where dalbo keeps what it records, what each store needs, and what makes one fit to be the system
+of record. The
+[concepts](concepts.md) say what's recorded; the [commands](commands.md) write and read it.
+
+**devalbo's words** for what was decided on 2026-12-09 and 2026-12-10 are in
+[the session's transcript](../dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md),
+not repeated here; earlier decisions keep their quotes.
+
+## Facts, and documents
+
+Two kinds of record. A **document** is a file people write and read: a plan, a review, a soul, this
+guide. A **fact** is a signed claim dalbo records about the work, often about a document: who
+approved which blob (the exact version) of which plan, which handoff a review is of. A fact is
+appended, never changed, and its id comes from its content, so the same fact written twice is one
+fact. Documents are kept in git; facts in the stores. **Built:** the slice facts. **Designed:** the
+rest (slice-002's record formats).
+
+## The stores
+
+**The order they're brought along in: git and files first, then plain SQLite, then Evolu**
+(devalbo, 2026-12-11: "for now, our store is git/FS, and as we implement, we are going to progress
+git/FS backed, vaniall sqlite, and evolu store/service implementations"). Today the record that's
+relied on is git and files: the documents on `records`, kept by hand, and the commands' writes given
+to a person to run (safe mode, backlog item 48). SQLite and Evolu are built, written together on
+every command; the git-backed JSON store is designed (slice-003a, with the format release). Each is an implementation of one
+contract, chosen at `dalbo init` (backlog items 42, 43).
+
+**Where the git and files store lives, two ways, chosen at `dalbo init`:** a folder of its own in
+the project's repo, on its own branch, folded into `main` often (as `records` is in this repo); or a
+repo only for dalbo, which can hold the records of many code repos, each pointing at it. Either is
+readable by whoever reads the code, and held to the code's checks (devalbo, 2026-12-11, backlog
+item 43). Writers take turns, through a lock file in the store's root, and readers never wait;
+across machines, through git's own fetch, merge and push. Git's practices are recommended against
+the risks: the records protected from force-pushes, merges rather than squashes for what the
+records cite. **Designed;** by hand here, the first way.
+
+Every store holds the same facts, written together and read from one, and is held to one contract
+suite (the stores in parity, slice-002a2). A command writes to all of them and prints a line a
+fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`. A read comes from one: SQLite, unless
+`--store evolu`.
+
+- **SQLite** and **Evolu,** **built:** per machine, outside the repo, shared by every worktree:
+  `~/.local/share/dalbo/<repo-id>/` (`dalbo-db.sqlite`, `dalbo-db-evolu/`; the repo id is the start
+  of its first commit). `DALBO_STORE_DIR` puts them elsewhere; `TEST_DALBO_STORE_DIR` is the folder
+  itself, for tests of the real binary, with no git asked.
+- **JSON,** **designed** (slice-003a): a log per slice, per day of check runs and of candidates,
+  and for roles and agents, under one root, `store/`, on the `records` branch; nothing else is in
+  `store/`. Renderings for people (`slice.md`, `roadmap.md`) are written outside it, beside the
+  documents they go with.
+
+## What a store requires
+
+| Store           | Where it lives                                    | What it needs running                                                                     | Who may write, and how                                                 | Kept safe by                                                                                | Shared with                                       |
+| --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| SQLite          | a file per machine, outside the repo              | nothing                                                                                   | any command, signed; one writer at a time                              | nothing yet: lost with the machine; refilled from another store (`facts copy`, slice-002a2) | no one                                            |
+| Evolu           | a folder per machine, outside the repo            | a relay to sync through (`dalbo relay`); without one, it waits 5 s, then goes on unsynced | any command, signed                                                    | its other replicas, through the relay                                                       | the machines it syncs with                        |
+| JSON (designed) | `store/` on the `records` branch, in one worktree | git, and the `records` worktree checked out                                               | any command, signed, under a lock, serialized; the commit is devalbo's | git: every version, pushed where devalbo pushes                                             | everyone with the repo, once archived into `main` |
+
+## The relay: what Evolu needs
+
+Evolu syncs its replicas through a relay; nothing else needs one. `dalbo relay` serves it:
+
+```sh
+pnpm dalbo relay [--port 4398]
+```
+
+It runs until it's stopped. A command that opens Evolu with no relay running waits up to 5 seconds
+for one, then goes on without syncing. A command can name another relay with `--relay <ws url>`.
+No contract yet.
+
+## When a store goes wrong
+
+A store that's wrong is **restarted, never patched**: moved aside, and refilled from another store
+(`dalbo facts copy`, slice-002a2), never fixed with facts written by hand.
+
+## The system of record
+
+**Immutability isn't negotiable,** and mistakes are forgiven: a correction is a later fact, never
+an edit. Why, and what it asks of people and agents, is in
+[the principles](principles.md#history-is-never-edited).
+
+For a system of record, what matters is that a store is **append-only** (a fact is never changed;
+a wrong store is restarted, never patched), **signed** (every fact names its author), **in git**
+(history, review and backup come with the repo), and **readable without dalbo** (JSON, with
+renderings beside it). Only the JSON store is all four; the others are working copies, kept in
+parity with it.
+
+The facts are the raw form, kept for whoever comes later; a rendering is a curation of them, for
+an audience it names ([raw, then curated](principles.md#raw-then-curated-organized-for-whoever-comes-later)).
+
+`docs/dalbo/system-of-record/` is one folder in two kinds of branch:
+
+- **On `records`,** in its own worktree (`dalbo-mono-repo-records`): the JSON store's logs and
+  their renderings, the reviews, and the shared documents (templates, souls, the code regions, this
+  guide). Writing there never moves a head under review.
+- **On each slice's branch:** that slice's own documents (notes, plans, story), in
+  `slices/<slice>/`, reviewed at a pinned head and landing with the work.
+
+**Archiving** merges `records` into `main`, with a plain merge, with each landing or when devalbo
+asks. **By hand** ([merging.md](../dalbo/system-of-record/merging.md)); **designed:** `records-archived`, a candidate's
+last stage (slice-003c). The layout is the system of record's [README](../dalbo/system-of-record/README.md).
+
+## Versioned, not migrated
+
+Each version of dalbo's record formats is a mechanical system of record of its own, kept as it was
+written. A new format is a new version beside the old, not a migration of the old: the old facts
+stay in the format they were signed in, read by the version that wrote them, so formats can evolve
+or be replaced without rewriting history. This holds until how much the schemas, and what's
+retained, change settles down; migrating may make sense then, not before. See the session's
+transcript for devalbo's words (2026-12-10).
+
+It's [history is never edited](principles.md#history-is-never-edited) applied to formats: a
+migration rewrites every fact it touches, and a fact's id comes from its content, so a migrated
+fact is a different fact. And it's [raw, then curated](principles.md#raw-then-curated-organized-for-whoever-comes-later):
+each version's facts are raw; a view across versions is a curation built from them. **Designed**
+(backlog item 32): how a version is named and recorded with each fact, where each version's
+facts live, and how a reader brings several versions together.

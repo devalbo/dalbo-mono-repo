@@ -45,7 +45,7 @@ by entry, and who does each.>
 <Each doc that names what changes, whose it is, and whether it's changed in the branch or sent to
 its owner.>
 
-## Before hand-off
+## Before handoff
 
-<The search of every test and fixture for what it changes; main merged in; --quick; the hand-off's
+<The search of every test and fixture for what it changes; main merged in; --quick; the handoff's
 risk and who it asks.>

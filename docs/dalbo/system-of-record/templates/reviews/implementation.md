@@ -25,4 +25,4 @@ Read implementation.md whole, against design.md as approved. Check:
 5. **Rollout and one-time steps:** who does each, in which folder, and what happens to what's in
    flight.
 6. **Words in docs:** every doc naming what changes, whose it is, changed here or sent to its owner.
-7. **Before hand-off:** the test search, main merged in, `--quick`, the risk and who it asks.
+7. **Before handoff:** the test search, main merged in, `--quick`, the risk and who it asks.
