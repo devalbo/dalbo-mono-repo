@@ -518,6 +518,20 @@ goes.
     history reads the same across a rename. The feedback that drives a rename: what's typed and
     refused, and what's asked by hand through `/dalbo` (items 4, 35), counted, the near misses
     shown (as "Did you mean `--state`?" is now).
+47. **Spike: a slice mapped one to one to an issue in another tracker.** devalbo, 2026-12-11:
+    "we need to be cognizant there are other issue tracking systems out there and be able to map a
+    slice 1 to 1 to issues from other systems... we need a spike to design/consider this". A
+    spike, ending in a finding and a design, not a landing. Its questions: which trackers first
+    (GitHub Issues, GitLab, Jira, Linear, and what they share); the mapping's identity, an issue's
+    key kept on its slice, unique each way; which side holds what (dalbo's record is signed and
+    append-only, a tracker's is edited in place), and what moves each way, imported, exported or
+    kept in step; states mapped to a repo's workflow (`dalbo/workflows.json`), a tracker's open
+    and closed, and its own workflows; dependencies (GitHub's and Jira's "blocked by", Linear's
+    "blocks", read into item 36's `--blockedby`); assignees to agents (item 42's identities);
+    comments and reviews, and whether any become facts; subslices against sub-issues and epics;
+    what happens when a tracker changes something dalbo has recorded. Close to item 42's repo
+    underway (open issues as suggested slices), item 27's references (an issue's URL as one), and
+    item 31's spike (slice-005), on identity and content addressing.
 
 ## Found while drawing subslices
 
