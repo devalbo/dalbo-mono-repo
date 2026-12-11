@@ -245,6 +245,24 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    reviewed by cl-rp1 and cl-rv1 as any landing; the slice stays `building`, and lands as one when
    its parts do. Recorded in `landing.md` on `records`.
 
+   **Amended, 2026-12-11: a retro, slice-002's last subslice** (devalbo, 2026-12-11: "the final
+   subslice for slice 2 should be a retro about what happened, including how problems were
+   detected/brought to light, what changed over time, what could have been done better (and what
+   could have been known when to prevent things going worse)"). After 002a to 002e have landed and
+   before slice-002's whole review (practice P36), a subslice that builds nothing: a retro of the
+   slice, from its record (the plans and their amendments, the reviews and their findings, the
+   `landing.md` lines, the `Fits:` and `Strains:` lines, the by-hand log, the session transcripts):
+   - **how each problem came to light:** by a review, a check, a by-hand run, a scenario run for the
+     first time, a reader, or the maintainer, and how long after it was made;
+   - **what changed over time:** the process, the design, the names, the order, each with when and
+     why;
+   - **what could have been done better;**
+   - **what could have been known, and when,** to stop a problem growing: the signal that was
+     there, where it was, and what would have caught it sooner (a check, a practice, a question
+     asked earlier).
+     Its proposals for the process come to devalbo as proposals (practice P15), and what's adopted
+     goes to the backlog or the guide. slice-002's definition of done gains it: the retro landed.
+
    **Amended, 2026-12-11: slice-002f folded into slice-003a** (devalbo, 2026-12-11, asked whether the git and files store (slice-002f) moves ahead of slice-003a, folds into it, or stays: "i am ok with folding it in"). The JSON store, slice-002's
    part until now, is built in slice-003a with the format release; slice-002f is dropped, its
    notes and story kept; slice-002b needs slice-003a in its place. slice-002's parts are 002a to
