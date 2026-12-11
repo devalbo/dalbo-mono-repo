@@ -430,10 +430,16 @@ goes.
     of another kind exports the same bytes back. This changes how parity is had (below,
     "Bringing back what slice-001 left in the archive"; slice-002a2): today one command writes to
     SQLite and Evolu both, the CLI holding them in step; under this item each store is written on
-    its own, and their agreement is checked, never arranged. Needs item 15's export, an import,
-    and a schema version on every fact (items 32 and 36). Until then, slice-002a2's
-    `DevParityStore` (one store calling SQLite's and Evolu's, comparing them on every command;
-    devalbo, 2026-12-07: "for now") is the interim mechanism this replaces; 002a2 goes on unchanged.
+    its own, and their agreement is checked, never arranged, except inside the pair (below), which
+    is itself one store. Needs item 15's export, an import,
+    and a schema version on every fact (items 32 and 36). **One of the stores is a pair** (devalbo,
+    2026-12-11: "i think one of the store implementations should be that wrapper that takes 2
+    stores and writes to them both and checks for equivalence, but as a single store"): a store
+    that keeps the contract by holding two others, writing each fact to both and checking that they
+    agree, and is chosen at init like any other. The two inside it stay unaware of each other; only
+    the pair knows both. slice-002a2's `DevParityStore` (SQLite's and Evolu's, compared on every
+    command) is its first form, so 002a2 goes on unchanged; later it takes any two stores, not
+    only those two.
 44. **`dalbo slice show <slice>`: one slice at a glance.** devalbo, 2026-12-11, asked "what is 2a2
     plan?", answered by cl-albo1 reading the plan off its branch by hand: "there should be a dalbo
     command for me to see that quickly". One screen, from the store and the plan file read off the
