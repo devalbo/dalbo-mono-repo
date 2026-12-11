@@ -69,6 +69,14 @@ goes.
    of it, its answer as output, against the refused one (replacing `by-hand.md` on `records`).
    The output kept as printed, so it can be shown again exactly; a later read of the same thing
    can be compared to it (item 11's replay, reads included).
+   **Kept so it compresses** (devalbo, 2026-12-11, of the printed blocks' ids: "depending on how
+   we record command history, this will help with compressability (or could, at least)"; the
+   principles' "repetition compresses"): an invocation recorded as its catalog entry's id and its
+   arguments (item 49), not its text, so the same command run again is the same few fields; a
+   printed block as the command that printed it, its arguments and the store's root, not the
+   shell lines, which are made from them; a block that repeats one before it, by its id (item 48)
+   and what differed. The history's repetitions, checkpoints and archives above all, become a
+   pattern and its instances, which is what a model of the work can fit.
 5. **A store restart command.** devalbo: "having restart command would be good". Moves both stores
    (`dalbo-db.sqlite`, `dalbo-db-evolu/`) aside under a dated folder in the store folder, never
    deletes them, leaves the archive's `facts.sqlite` alone, refuses while a relay serves the store,
