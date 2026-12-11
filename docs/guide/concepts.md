@@ -382,6 +382,40 @@ with their sources and the assessments agents make of them (backlog item 33, sli
 - `dalbo observations [--about <reference>] [--of <agent>] [--by <agent>]`: `--of` is how anyone
   reviews the observations made of them.
 
+### Retention: kept, temporary, and rederivable
+
+Not everything made is worth keeping (devalbo, 2026-12-11: "the concept of a "temporary message"
+might be worth calling out, because some artifacts are large and might not be considered worth
+saving (especially if it can be rederived)... this could be important with respect to
+messaging/referencability/archival costs/decision making, and offerings by different parties to
+share in load somehow (contribute funding/disk space/whatever) based on their perceived value of
+the artifact that might be disposed of (like, maybe i'd be willing to offer disk space to never
+have a merge squash happen)"). Each artifact, a message, a log, a run's output, a branch's history,
+says how long it's kept:
+
+- **Kept:** in the record, for good.
+- **Temporary:** kept until a stated time or event, then let go. cl-rv1's check logs, in a
+  scratchpad, are temporary; its 002a2 validation log was copied to `records` and kept.
+- **Rederivable:** not kept, because it can be made again: the command and its inputs are kept
+  instead, with what's expected to differ (a time, a timing, a flake) said. A check's log, rerun at
+  the same commit.
+
+A reference to something temporary says so, and once it's gone resolves to a **tombstone**: what it
+was (its id, hash and size), when it went, why, and who let it go; so a reference never just
+dangles, and a decision made on it can still be read. Keeping or letting go is a decision weighed
+like any other, cost against the value the group sees in it, and recorded.
+
+**Offers to keep.** Whoever values an artifact more than its keeping costs can offer to carry that
+cost: disk, hosting, funding. The offer is recorded, who offered what and for how long, and the
+artifact is kept while it holds, as a content-addressed file is kept while someone pins it (IPFS's
+pinning; Software Heritage keeps the world's source history on that bargain). devalbo's example:
+offering disk so that history is never squashed. A commons provisioned by those who use it, as
+Ostrom's are.
+
+**By hand:** temporary things named as such in messages, copied to `records` where worth keeping.
+**Designed:** retention on every artifact, tombstones, and recorded offers (backlog item 52, to be
+written on slice-002's branch once its second interim landing is in).
+
 ### Reference
 
 A link to a dalbo noun, the way a URL is a link to a page. Every noun here (a slice, a subslice, a candidate, a review and its finding, a

@@ -639,6 +639,30 @@ commons that last (_Governing the Commons_, 1990), as this group's starting poin
 
 Kept until something better is found, or a problem with one is, and either is recorded here.
 
+## The costs of working this way
+
+Every way of working has costs, and this one's are said, not hidden (devalbo, 2026-12-11: "this
+should be marked as one of the "costs" of working this way... timeliness/shared views require
+improved coordination across agents"). Kept here as they're found, each with what eases it.
+
+- **Timeliness, and shared views.** Messages are carried by a person, at a person's speed, while
+  the clankers they're between go on working; a correction can arrive after what it corrects, or
+  be run first, and agents act on different views of the same state. Found 2026-12-11: a
+  hand-off re-pinned while the block naming the old head was on its way, and run as it was; a
+  verdict crossing the message that asked for it. It's the same kind of thing as a merge
+  conflict, two writers on different views. _Eased by:_ what's been sent is frozen until its
+  answer comes back; a block says the state it expects and refuses without it; a block replaced
+  says so by id ("w3 replaces w2"); a correction is a new message referring to the old, never an
+  edit of it; what's sent is numbered, so a gap or a reordering shows; `--check` after a block
+  runs (backlog items 25, 48). Better coordination across agents, in the end, is the tool's:
+  messages through dalbo itself (`dalbo slik`, item 25), each with the state it was sent at.
+- **Verbosity.** Manual means verbose to start: every write given as a block to paste, every
+  decision quoted. _Eased by:_ repetition compressing into commands, a slice at a time.
+- **Formatting, and the code's checks on the record.** Records held to the code's checks cost a
+  formatting step. _Eased by:_ constraints being easier to relax later than to impose.
+- **A person in every loop.** Every git and dalbo write waits for the maintainer. _Eased by:_ safe
+  mode's trust ladder (item 48), printed, then run on a yes, then run.
+
 ## What dalbo resembles
 
 A first pass at the ideas dalbo descends from, each with what it shares and where dalbo differs
