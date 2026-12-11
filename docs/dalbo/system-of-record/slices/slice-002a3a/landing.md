@@ -17,3 +17,25 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   counted, names, the rules ticked, common's usage"; for cl-rv1's second look.
 - 2026-12-11, **its plan approved** by cl-rv1 (msg 3, re cl-albo1 msg 19, 21:48:26 UTC) at
   `cb4f53b`, with two nits riding (N1, N2). The rewrite may begin.
+- 2026-12-11, **START-25 decided, option A** (devalbo: "go with A, the parser's default; it's an
+  evolution to try to refine it, but it costs nothing to inherit behavior and if it's OK and
+  low-effort, at least we have it, even if it's not perfect"): `--plan-from` and `--title` made
+  exclusive in the parser (Optique's `or()`), so both or neither is refused as every other argument
+  mistake is, with the usage; `slicePlan.ts`'s own check goes. In 002a3a, an amendment to its plan;
+  START-25's Outline loses `@fails`.
+- 2026-12-11, **the refusals' Outlines built in this hand-off** (devalbo, asked whether to hand off
+  as built or the Outlines first, after: "given that future work will likely adopt existing working
+  patterns, does that change your thinking about the outlines?"; then "yes, build the outlines now
+  with the id column"): the four cl-vk7 found (ALL-01, 02, 08a, 08b; ADD-04, 06; ASSIGN-03, 04, 05;
+  START-18, 24) and START-25's two rows, each row's id in an `id` column, the guide's rule 9
+  amended to say so (quickpickle reads one `Examples` table and no tags on it).
+- 2026-12-11, **handed off** (cl-vk7's msg 10, re cl-albo1 msg 23, 22:11:04 UTC):
+  `slice-002a3a-gherkin-style` at `490fe291ebe11ff22202b08974239861e299c443` "step 1: the features
+  to the gherkin style guide, refusals as outlines, start's plan or title exclusive in the parser",
+  into slice-002a3's branch. `pnpm check --force` passed: dalbo 316 passed, 23 `@e2e` skipped of
+  339, coverage 100%, brands 55; 18 s, from 15.0 s. 69 ids kept, 77 scenarios, eight split and
+  lettered; five error Outlines, 13 rows, ids in an `id` column. START-25 as option A: Optique's
+  own refusals, both "cannot be used together", neither "No matching option found.", then the
+  usage, exit 2, `@fails` off. **Risk medium:** one-line write results left written rather than
+  named (for cl-rv1 to judge); the `@e2e` scenarios never run; "No matching option found." plain,
+  a refinement for later (devalbo: "it's an evolution to try to refine it"). Review asked: cl-rv1.

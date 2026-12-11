@@ -11,11 +11,34 @@ Its starting point is the Gherkin community's own advice: Seb Rose and Gáspár 
 and Cucumber's "Writing better Gherkin". Where dalbo's needs differ (a contract's words are exact),
 this page says so.
 
+## A scenario is an acceptance criterion
+
+Each scenario is written so it's enough to see the behaviour for oneself (devalbo, 2026-12-11: "my
+acceptance criteria would be enough info to reproduce test context, copy paste setup to get into
+error state, then specific command(s) to demonstrate error and a description of outcome (not too
+detailed, but if details are desired, they can be defined externally and linked to... same for
+setup, if you get long, use some sort of external text file)"):
+
+- **The context,** enough to reproduce it: the `Background` and the `Given`s, stating the situation.
+- **The set-up, to copy and paste** into that state: each `Given` a step anyone can run, and a long
+  set-up kept in a file of its own, named and linked (as `{{name}}` texts are, rule 4).
+- **The command or commands** that show the behaviour: the `When`, spelled out.
+- **The outcome, described,** not too detailed: the `Then`s say what happens; when the exact words
+  matter, they're a named text in a file of their own, linked, not pasted into every scenario.
+
+The same four make a good report of something wrong, by hand or as an observation (slice-006): the
+context, the set-up to paste, the command, and the outcome against the one expected.
+
 ## The rules
 
 1. **One behaviour per scenario.** A scenario has one `When`, and its `Then`s check what that one
    action did. Two actions to check are two scenarios; the same action over several inputs is a
-   `Scenario Outline` with an `Examples` table, one row each.
+   `Scenario Outline` with an `Examples` table, one row each. **Error cases, above all, as an Outline** (devalbo, 2026-12-11: "also, for errors
+   at least, scenario outlines are good ways to demonstrate expected error cases/conditions"): the
+   ways a command is refused are one behaviour with many inputs, so they're one `Scenario Outline`,
+   a row of `Examples` each (the input, the code, what it says to do, the exit), the table itself
+   the list of every error condition, easy to read whole and to add to. A row whose outcome needs
+   different steps is a scenario of its own.
 2. **Steps say what, not how.** A `Given` states the situation (`Given slice-001 has been added`),
    not the commands that make it (`Given I have run "pnpm dalbo slice add …"`); the step
    definition knows how. The one command a scenario is about is spelled out in its `When`, since
@@ -44,6 +67,12 @@ this page says so.
    across rewrites; `@e2e` for what needs real git (skipped until slice-002e); `@designed` for a
    command designed and not built, `@by-hand` for one done by hand (both skipped until the code is
    there); `@fails`, with a comment saying why and who decides, for what the code doesn't yet do.
+   **In an Outline, a row's id is a column** (devalbo, 2026-12-11: "yes, build the outlines now
+   with the id column"): quickpickle 1.11.2 reads only an Outline's first `Examples` table and
+   ignores tags on `Examples` (cl-vk7's msg 9), so a row carries its contract id in a column named
+   `id`, the table's first, and the Outline's own tag names the group (`@START-25` on an Outline
+   whose rows are `START-25a` and `START-25b`). One `Examples` table an Outline. A row that needs
+   `@e2e` or `@fails` can't carry it, so it stays a scenario of its own.
 10. **Written before the code, when it can be** (devalbo, 2026-12-11: "we can start with
     gherkin/feature files, even if we don't have code to back it up"): a command's scenarios are
     written when it's designed, tagged `@designed`, and run once it's built.

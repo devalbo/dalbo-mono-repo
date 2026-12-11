@@ -13853,3 +13853,470 @@ V29: a ticked list in the story, each .feature under each rule.
 V30: common.feature is the exception to rule 8 and points to texts/usage.txt.
 Examples' tag filtering is checked at build; if it doesn't work, they become lettered scenarios. START-25 stays @fails on both halves. The rule 4 amendment is quoted from your msg 17, since it isn't on records yet. For cl-rv1's second look.
 </pasted>
+
+## cl-albo1 @ 2026-12-11 21:47:49 UTC
+
+vk7 has revised 002a3a's plan for all five of rv1's findings: `cb4f53b944de61ff4f895064b8f3636422adc750` "plan: cl-rv1's v26 to v30, parts named, both stores counted, names, the rules ticked, common's usage".
+- **V26:** named texts in `texts/<name>.txt`: the usage, two blocks of git commands, and two plan-state lines. `{{name}}` is expanded in both Given and Then doc strings, and an unknown name fails the scenario.
+- **V27:** "nothing was written" counts both stores before and after, and a missing store stays missing.
+- **V28:** one name changes (ALL-01's `x` becomes `first`), and the plan says why each other name stays.
+- **V29:** a ticked list in the story.
+- **V30:** `common.feature` is the stated exception to rule 8.
+
+If quickpickle can't filter by tags on Examples, those become lettered scenarios. START-25 stays `@fails`.
+
+vk7 quoted the rule-4 amendment from my message because it isn't on records yet, so records gets committed now. Then rv1 takes its second look.
+
+```sh
+echo "dalbo: run r10: records, the style guide's rule 4 amended, P32 the message pattern, 002a3a's plan review filed"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "records: the gherkin guide's rule 4 names parts too; practice p32, one request and response pattern; slice-002a3a's plan review filed; reference ids from recognizable formats; the transcript"
+git log --oneline -1
+echo "dalbo: end r10"
+echo "dalbo: run w11: cl-rv1 to slice-002a3a plan at cb4f53b"
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-rv1 switch --detach cb4f53b944de61ff4f895064b8f3636422adc750
+echo "dalbo: end w11"
+```
+
+```text
+cl-albo1 → cl-rv1 @ Dec 11 21:47:40 UTC [msg 19]: slice-002a3a's plan, revised for your V26 to V30, at cb4f53b944de61ff4f895064b8f3636422adc750 "plan: cl-rv1's v26 to v30, parts named, both stores counted, names, the rules ticked, common's usage"; your worktree is there. Your review is filed: records, slices/slice-002a3a/reviews/plan/by-cl-rv1.md. Rule 4 of the guide is amended for V26, named parts placed as {{name}} lines (records, docs/guide/gherkin.md, after r10). Read `git diff 0bc411d..cb4f53b`, and give your verdict on the plan at cb4f53b.
+```
+
+Send `msg 18` (the pattern notice) to all three as well, if you haven't. It explains the header rv1 should use for its answer.
+
+Awaiting: rv1, re `cl-albo1 msg 19` (002a3a's plan, second look); you, START-25.
+
+## devalbo @ 2026-12-11 21:48:21 UTC
+
+i sent
+
+## cl-albo1 @ 2026-12-11 21:48:29 UTC
+
+Message 19 is with rv1, but the two blocks before it haven't run yet. I checked:
+- **records** is still at `30ba676`, so the amended rule 4, P32's pattern and rv1's filed review aren't committed;
+- **rv1's worktree** is still at `0bc411d`, the plan's first version, not `cb4f53b`.
+
+rv1 can still read the change with `git diff 0bc411d..cb4f53b` from where it is. But it can't read the amended guide or its own filed review on records until `r10` runs. Run both now. rv1 is probably just starting, so it'll pick them up:
+
+```sh
+echo "dalbo: run r10: records, the style guide's rule 4 amended, P32 the message pattern, 002a3a's plan review filed"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "records: the gherkin guide's rule 4 names parts too; practice p32, one request and response pattern; slice-002a3a's plan review filed; reference ids from recognizable formats; the transcript"
+git log --oneline -1
+echo "dalbo: end r10"
+echo "dalbo: run w11: cl-rv1 to slice-002a3a plan at cb4f53b"
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-rv1 switch --detach cb4f53b944de61ff4f895064b8f3636422adc750
+echo "dalbo: end w11"
+```
+
+This is the ordering cost again: a message sent ahead of the block it depends on. The fix is for a message to say what has to be true before it's sent. Mine said "after r10" in passing. In future I'll put the blocks first and the message last, marked "send after `r10` and `w11` have run".
+
+Awaiting: you, `r10` and `w11`; rv1, re `cl-albo1 msg 19`; you, START-25.
+
+## devalbo @ 2026-12-11 21:49:11 UTC
+
+cl-vk7 → cl-albo1 @ Dec 11 21:47:24 UTC [msg 8, re cl-albo1 msg 18]: for the record: my msg 7 (slice-002a3a's plan at cb4f53b, cl-rv1's V26 to V30) answers cl-albo1 msg 17; it was sent without the "re". From here on, every message I send is headed with my own number and the message it answers.
+
+## cl-albo1 @ 2026-12-11 21:49:18 UTC
+
+vk7 has picked up the pattern. Its message 8 is headed `re cl-albo1 msg 18`, marks itself "for the record", and links its message 7 back to the request it answered (msg 17). So that pair is closed, and from here on every vk7 message names what it answers. The notice did its job without me having to repeat instructions.
+
+`r10` and `w11` still haven't run: records is at `30ba676` and rv1's worktree is at `0bc411d`. They're in my last message. rv1 needs them for its second look.
+
+Awaiting: you, `r10` and `w11`; rv1, re `cl-albo1 msg 19` (002a3a's plan, second look); you, START-25.
+
+## devalbo @ 2026-12-11 21:49:31 UTC
+
+<pasted>
+cl-rv1 → cl-albo1 @ Dec 11 21:48:26 UTC [msg 3, re cl-albo1 msg 19]: slice-002a3a's plan at cb4f53b944de61ff4f895064b8f3636422adc750 "plan: cl-rv1's v26 to v30, parts named, both stores counted, names, the rules ticked, common's usage", on slice-002a3a-gherkin-style. Read git diff 0bc411d..cb4f53b (the plan alone, 48 lines in, 13 out), and the guide's rule 4 as amended in the records worktree. Read only; I changed nothing.
+
+Verdict: approved. N1 and N2 are nits that ride to the plan's next touch.
+
+Each finding, checked against the features at 0a6abfe:
+- V26, made: named parts as {{name}} lines, expanded in every doc string, Given's and Then's, and a missing name fails, naming it. The guide's rule 4 says the same, as amended.
+  - The usage's writes, reads and states lines are inside the usage. Right: they appear nowhere else.
+  - plan-state-given 7 times and plan-state-read 3 times: both correct (slice-start 6 and slices 1; slice-start L67, L107, L522).
+  - git-slice-001a in START-05 and START-06, and START-07's slice-001b block left written out: correct.
+- V27, made: both stores counted, through dalbo's adapters with no relay; a store that doesn't exist counts as empty and is left not existing.
+- V28, made: ALL-01's "x" is the one name that changes (it's there, L27: --name "x"). Each of the other names has a reason given, and I agree with each.
+- V29, made: the definition of done's line 1 is now a tick for each .feature under each rule, in the story.
+- V30, made: common.feature is the exception, said in its opening, pointing at texts/usage.txt.
+- Also taken in: the lettered Examples tried with quickpickle first, falling back to lettered scenarios. Good.
+
+N1. The definition of done cites gherkin.md "at 30ba676, ... its rule 4 as amended", but the amendment isn't committed on records yet: gherkin.md is modified in the records worktree, and 30ba676 has the old rule 4. Once it's committed, name that commit, so line 1 names one exact text.
+
+N2. git-slice-001's list of scenarios has one wrong. "For the maintainer, git" appears in START-01, 03, 04, 05, 06, 07 and SLICES-05, 06, 08, 12, 14.
+- SLICES-07 is listed, but its git lines are Givens, not output.
+- SLICES-12 prints the slice-001 block and isn't listed.
+- So git-slice-001 is START-01, 03, 04 and SLICES-05, 06, 08, 12, 14: still 8. The plan's "named as the rewrite goes" would catch it anyway.
+
+What it changes that it didn't say: nothing I found.
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:49:51 UTC
+
+rv1 **approved** slice-002a3a's plan at `cb4f53b` "plan: cl-rv1's v26 to v30…". It checked every count against the features. Two nits ride to the plan's next touch:
+- **N1:** the plan cites rule 4 "as amended at `30ba676`", but the amendment isn't committed yet. That's `r10` again: the message went ahead of its block. Once `r10` runs, the plan names that commit.
+- **N2:** one scenario is wrong in a list: SLICES-12 belongs, SLICES-07 doesn't. The count is still 8.
+
+I've filed it as round 2 and recorded the approval in 002a3a's `landing.md`. **vk7 can start the rewrite.**
+
+Run `r10` first, then send message 20:
+
+```sh
+echo "dalbo: run r10: records, the style guide's rule 4 amended, P32 the message pattern, 002a3a's plan reviews filed and approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "records: the gherkin guide's rule 4 names parts too; practice p32, one request and response pattern; slice-002a3a's plan approved by cl-rv1; reference ids from recognizable formats; the transcript"
+git log --oneline -1
+echo "dalbo: end r10"
+```
+
+Send this after `r10` has run, since it names the commit:
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 21:49:44 UTC [msg 20]: cl-rv1 approved slice-002a3a's plan at cb4f53b944de61ff4f895064b8f3636422adc750 (its msg 3, re cl-albo1 msg 19; filed: records, slices/slice-002a3a/reviews/plan/by-cl-rv1.md). Two nits ride to the plan's next touch: N1, the definition of done names the records commit holding rule 4 as amended (r10's commit, now on records; read `git log -1 records`), not 30ba676; N2, git-slice-001's scenarios are START-01, 03, 04 and SLICES-05, 06, 08, 12, 14 (SLICES-12 in, SLICES-07 out: its git lines are Givens). The rewrite may begin. START-25 still waits on devalbo; keep both halves @fails until his word comes. Hand off to me when the definition of done holds.
+```
+
+Awaiting: you, `r10`, then msg 20; vk7, the rewrite; you, START-25.
+
+## devalbo @ 2026-12-11 21:52:04 UTC
+
+<pasted>
+echo "dalbo: run r10: records, the style guide's rule 4 amended, P32 the message pattern, 002a3a's plan reviews filed and approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "records: the gherkin guide's rule 4 names parts too; practice p32, one request and response pattern; slice-002a3a's plan approved by cl-rv1; reference ids from recognizable formats; the transcript"
+git log --oneline -1
+echo "dalbo: end r10"
+
+dalbo: run r10: records, the style guide's rule 4 amended, P32 the message pattern, 002a3a's plan reviews filed and approved
+[records bc12862] records: the gherkin guide's rule 4 names parts too; practice p32, one request and response pattern; slice-002a3a's plan approved by cl-rv1; reference ids from recognizable formats; the transcript
+ 8 files changed, 605 insertions(+), 8 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a3a/reviews/plan/by-cl-rv1.md
+bc12862 (HEAD -> records) records: the gherkin guide's rule 4 names parts too; practice p32, one request and response pattern; slice-002a3a's plan approved by cl-rv1; reference ids from recognizable formats; the transcript
+dalbo: end r10
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:52:08 UTC
+
+Records is committed as `bc12862` "records: the gherkin guide's rule 4 names parts too; practice p32, one request and response pattern; slice-002a3a's plan approved by cl-rv1; …". The amended rule 4 is committed now, so N1 has a commit to name.
+
+Message 20 can go now, with that commit named in it:
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 21:50:30 UTC [msg 20]: cl-rv1 approved slice-002a3a's plan at cb4f53b944de61ff4f895064b8f3636422adc750 (its msg 3, re cl-albo1 msg 19; filed: records, slices/slice-002a3a/reviews/plan/by-cl-rv1.md). Two nits ride to the plan's next touch: N1, the definition of done names bc12862 "records: the gherkin guide's rule 4 names parts too; …", which holds rule 4 as amended, not 30ba676; N2, git-slice-001's scenarios are START-01, 03, 04 and SLICES-05, 06, 08, 12, 14 (SLICES-12 in, SLICES-07 out: its git lines are Givens). The rewrite may begin. START-25 still waits on devalbo; keep both halves @fails until his word comes. Hand off to me when the definition of done holds.
+```
+
+Awaiting: vk7, the rewrite (after msg 20); you, START-25.
+
+## devalbo @ 2026-12-11 21:53:16 UTC
+
+i sent... how do i review START-25
+
+## cl-albo1 @ 2026-12-11 21:53:32 UTC
+
+I've written the two possible outcomes as Gherkin, to the style guide, so you can review them as scenarios rather than as descriptions. It's a read-only scratch file, not in the repo:
+
+```sh
+code /private/tmp/claude-501/s/766749130209/scratchpad/start-25/start-25-options.feature /private/tmp/claude-501/s/766749130209/scratchpad/start-25/slice-start.feature:452
+```
+
+That opens both files: the options, and the original scenario at line 452.
+
+**What to look at:**
+1. **The original** (`slice-start.feature:452`): one scenario for both cases, expecting the full usage twice, tagged `@fails`.
+2. **Option A, the contract as written:** "The usage". The parser refuses, so dalbo prints one line saying what's wrong, then every command's usage (`{{usage}}`). The first-line wording is my guess, since vk7 hasn't tried this. The rest is what the contract asks for.
+3. **Option B, dalbo's own words** under a new code, `PLAN_SOURCE_REQUIRED`. Two lines: what's wrong, then what to do. This is what dalbo prints today (with `PLAN_INVALID`), and it's vk7's lean and mine.
+
+Both are split into `@START-25a` (both given) and `@START-25b` (neither given), and both check that nothing was written, as the guide asks.
+
+**The question is which output you'd rather see when you get it wrong:**
+- **A:** a one-line reason plus the full usage of every command, with exit 2;
+- **B:** a code and a one-line instruction, with exit 2.
+
+Elsewhere in `slice-start.feature`, the other refusals mostly look like B: a code, then what to do.
+
+Awaiting: vk7, the rewrite; you, START-25 (A or B).
+
+## devalbo @ 2026-12-11 21:54:47 UTC
+
+ideally, every reference/ID will be bounded in scope by a larger context, so that if the same reference ID is found/ traveling up the context can help absolutely pin the full/canonical item that is being pinned by the ID (ideally, each context will have an ID or be able to travel higher within itself, even)
+
+## cl-albo1 @ 2026-12-11 21:55:05 UTC
+
+Yes. That's how names work everywhere they work well, and it resolves the tension between short ids and unambiguous ones. I've added it to the guide's Reference concept (records, uncommitted), quoting you:
+
+- **A short id only means something inside a context:**
+  - `START-25` inside `slice-start.feature`, inside the contracts, inside a repo;
+  - `msg 17` inside cl-albo1, inside a session, inside a repo.
+- **Each context has its own id and sits inside a larger one,** up to one that's absolute: a repo, named by its first commit (as dalbo already does), or a host.
+- **A short id is pinned by walking up from where it was found** until the whole chain is known. The whole chain is the canonical reference.
+- **The pattern is borrowed, not invented:**
+  - a relative URI resolved against its base (RFC 3986);
+  - a CURIE's prefix declared in its context (JSON-LD's `@context`, the natural pair for the CURIEs you want to explore);
+  - DNS search domains;
+  - lexical scope;
+  - a short git hash, unique within its repo.
+- **A reference in a message carries enough of its chain to be pinned from there** (its label, P31). The check from item 53 walks the chain.
+
+Today's confusions fit it exactly. "msg 6" was ambiguous until it was scoped by sender. "P24" was two practices until it was scoped to one page and renumbered. "`b2`" looked like an item until you knew it was a block. It's noted to ride to slice-002's next backlog change, for items 27 and 53.
+
+Awaiting: vk7, the rewrite; you, START-25 (A or B).
+
+## devalbo @ 2026-12-11 21:59:00 UTC
+
+my acceptance criteria would be enough info to reproduce test context, copy paste setup to get into error state, then specific command(s) to demonstrate error and a description of outcome (not too detailed, but if details are desired, they can be defined externally and linked to... same for setup, if you get long, use some sort of external text file)
+
+## cl-albo1 @ 2026-12-11 21:59:30 UTC
+
+That's a clear shape, and it's what a scenario ought to be. I've written it into the Gherkin style guide (records, uncommitted) as **"A scenario is an acceptance criterion"**, quoting you:
+- **Context,** enough to reproduce it: the Background and the Givens.
+- **Set-up to copy and paste:** each Given runnable. A long set-up goes in a linked file, like the `{{name}}` texts.
+- **The command or commands:** the When.
+- **The outcome, described:** the Thens. Exact words, when they matter, go in a linked text.
+
+The same four parts make a good bug report, by hand or as an observation (slice-006).
+
+Here's START-25 in that shape. I ran it before writing it down, and it reproduces.
+
+**Context:** slice-002a3 at `0a6abfe` "step 1: every command's contract a gherkin feature, run as integration tests". The repo has a slice added (`slice-001`, not started) and a plan file. It runs in a scratch clone with its own store, so nothing shared is touched.
+
+**Set-up**, a separate file because it's long. Paste it and you're in that state:
+
+```sh
+source /private/tmp/claude-501/s/766749130209/scratchpad/start-25/setup.sh
+```
+
+**Commands:**
+
+```sh
+pnpm -s dalbo slice start slice-001 --plan-from "$S/plan.md" --title Validate --author devalbo; echo "exit $?"
+pnpm -s dalbo slice start slice-001 --author devalbo; echo "exit $?"
+```
+
+**Outcome today:** both are refused with exit 2, nothing is written, and dalbo says `PLAN_INVALID: slice start takes --plan-from or --title`, then what to do. The contract expected the full usage instead. The two ways it could go are in `start-25-options.feature`, next to the setup file: A, the usage; B, today's words with the code `PLAN_SOURCE_REQUIRED`.
+
+The clone takes a few seconds and installs offline. When you're done, the folder it prints can be deleted.
+
+Awaiting: vk7, the rewrite; you, START-25 (A or B).
+
+## devalbo @ 2026-12-11 22:00:22 UTC
+
+also, for errors at least, scenario outlines are good ways to demonstrate expected error cases/conditions
+
+## cl-albo1 @ 2026-12-11 22:00:36 UTC
+
+Agreed. A command's refusals are one behaviour with many inputs, which is exactly what an Outline is for. The `Examples` table then doubles as the list of every error condition: easy to read whole, and easy to add to.
+
+I've added it to rule 1 of the style guide (records, uncommitted), quoting you: **error cases, above all, as an Outline.** Each row has the input, the code, what it says to do and the exit code. A row whose outcome needs different steps (a different set-up, or a different check) gets a scenario of its own.
+
+START-25 is the example. Under option B, both halves give the same output, so they become one Outline with two rows, `@START-25a` (both) and `@START-25b` (neither), instead of two scenarios.
+
+vk7 is rewriting the features now, under a plan that says "Outlines only where every step is shared". That's compatible, but the guide now asks for more: refusals grouped into Outlines. Since the guide changed under an approved plan, vk7 should hear it now rather than discover it at review:
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 22:00:28 UTC [msg 21]: the Gherkin guide's rule 1 gains one sentence, for the rewrite you're doing now (devalbo: "also, for errors at least, scenario outlines are good ways to demonstrate expected error cases/conditions"): a command's refusals are one Scenario Outline, a row of Examples each (the input, the code, what it says to do, the exit), the table the list of every error condition; a row whose outcome needs different steps stays a scenario of its own. Your plan's "Outlines only where every step is shared" still holds; this asks you to group the refusals that share their steps. The guide is on records after the next checkpoint; the sentence is quoted here in full. Your lettered Examples check matters more now. Is the rewrite's scope still as planned, or does this change it?
+```
+
+It's a request, so vk7 answers `re cl-albo1 msg 21`: whether its scope changes.
+
+Awaiting: vk7, re `cl-albo1 msg 21`, and the rewrite; you, START-25 (A or B).
+
+## devalbo @ 2026-12-11 22:02:11 UTC
+
+if vk7 is writing gherkin, what is A or B decision for
+
+## cl-albo1 @ 2026-12-11 22:02:20 UTC
+
+The Gherkin says what dalbo **should** do, and START-25 is the one case where the expectation itself is in doubt. Writing the scenario well doesn't settle what it should expect. The decision is about dalbo's behaviour, and the Gherkin follows it:
+
+- **The contract** (written at `f419fea` and never run) expects the full usage.
+- **The code** does something else: it refuses with `PLAN_INVALID` and a one-line instruction.
+- **They disagree.** Either one is the bug, and only you can say which.
+
+**What each choice causes:**
+
+| | **A: the usage** | **B: today's words, a better code** |
+|---|---|---|
+| The scenario's `Then` | dalbo's one-line reason, then `{{usage}}` | `PLAN_SOURCE_REQUIRED: slice start takes --plan-from or --title`, then what to do |
+| The code | changes more: the parser makes the two options exclusive, and `slicePlan.ts`'s check goes | changes little: one new code in `result.ts`, used at `slicePlan.ts:74` |
+| Which was wrong | the code | the contract's "The usage", written before anyone ran it |
+
+Either way, START-25 loses `@fails` and becomes the Outline we just described: one table, two rows (both, neither).
+
+**Until you decide,** vk7 writes START-25 well-formed but keeps `@fails` with the contract's expectation, so it says what was promised and marks that the code doesn't do it. That's the right state for an expectation in dispute, and it doesn't block the rewrite. Your decision just closes it, either in 002a3a or right after.
+
+My lean is still B: the code's message is more useful than the contract's, and it's the smaller change.
+
+Awaiting: vk7, re `cl-albo1 msg 21`, and the rewrite; you, START-25 (A or B).
+
+## devalbo @ 2026-12-11 22:03:10 UTC
+
+does optique give us a "default behavior"?
+
+## cl-albo1 @ 2026-12-11 22:03:31 UTC
+
+Yes. Optique's default answer to wrong arguments is essentially option A.
+
+**What Optique does by default:**
+- **Exclusive options are a parser shape.** `or(…)` combines alternatives that can't be given together, and optique documents it as "mutually exclusive". Written as `or(--plan-from, --title)`, giving both, or neither, is a parse failure, refused before any of dalbo's code runs.
+- **A parse failure comes with the usage.** Its runner's `aboveError` option defaults to `"usage"`: it shows the usage with the error. The messages are its own, like "Expected one of the following: …".
+
+**How dalbo uses it today:** dalbo doesn't use Optique's runner. It catches parse failures itself (`taking(…)` in `sliceCli.ts`) and prints its own line, optique's "Did you mean `--state`?" suggestion, and then dalbo's hand-written `USAGE`. That's ALL-17, the extra line rv1 found this morning. So **every other argument mistake in dalbo already gets the usage.** Only START-25 doesn't, because `slice start` takes both options as optional and checks them later, in `slicePlan.ts`.
+
+**That changes the picture:**
+- **A is the parser's default, and consistent:** the two options as an `or()` in the parser, refused the way every other argument mistake is, with the usage. It's what the contract asked for, and it's how the rest of dalbo behaves.
+- **B is a special case:** a check of dalbo's own with clearer words, but the only argument mistake that doesn't show the usage.
+
+Given "a change changes only what it says" and how much we've valued consistency today, **I'd now lean A.** It's more code to change, but less to explain. It also fits the catalog (item 49): once the usage is generated from the parser (item 10), the refusals stay consistent without anyone maintaining them.
+
+Untested: exactly what Optique's message for an `or()` failure says. vk7 can find out in a minute, and the scenario's `Then` takes whatever it says, followed by `{{usage}}`.
+
+Awaiting: vk7, re `cl-albo1 msg 21`, and the rewrite; you, START-25 (A or B).
+
+## devalbo @ 2026-12-11 22:04:47 UTC
+
+go with A, the parser's default; it's an evolution to try to refine it, but it costs nothing to inherit behavior and if it's OK and low-effort, at least we have it, even if it's not perfect
+
+## cl-albo1 @ 2026-12-11 22:05:04 UTC
+
+A it is. I've recorded it in two places (records, uncommitted), quoting you:
+- **slice-002a3a's `landing.md`:** START-25 is decided as option A. `--plan-from` and `--title` become exclusive in the parser, with Optique's `or()`, so giving both or neither is refused the way every other argument mistake is, with the usage. `slicePlan.ts`'s own check goes, and the scenario loses `@fails`.
+- **The principles, a new paragraph just before Harmony: "Inherit the default first, refine it later."** What a library, tool or convention already does is taken as it comes while it's good enough. It costs nothing, it's consistent with everything else built on it, and it can be refined later as its own evolution. That's making things easy, applied to choices. It's the same move as "leverage existing, recognizable ID formats" earlier.
+
+The change goes to vk7, inside 002a3a. It's a small code change alongside the feature rewrite, so it's an amendment to 002a3a's plan:
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 22:04:57 UTC [msg 22]: START-25 is decided: option A, the parser's default (devalbo: "go with A, the parser's default; it's an evolution to try to refine it, but it costs nothing to inherit behavior and if it's OK and low-effort, at least we have it, even if it's not perfect"). In 002a3a, as an amendment to its plan quoting him: make --plan-from and --title exclusive in the parser (Optique's or(), sliceCli.ts:113–124), so both or neither is refused as every other argument mistake is, dalbo's words then the usage (as ALL-17); slicePlan.ts:73–77's check goes, slicePlan.test.ts:48 changes, a CLI test is added. START-25 becomes the error Outline (msg 21): one table, START-25a both and START-25b neither, its Then whatever Optique's message turns out to be, then {{usage}}; @fails comes off. What Optique says for an or() failure is untried: set it down as it prints.
+```
+
+Awaiting: vk7, re `cl-albo1 msg 21` (scope) and re `cl-albo1 msg 22` (START-25 in the rewrite).
+
+## devalbo @ 2026-12-11 22:05:17 UTC
+
+ease of explanation; prefer demonstration is the theme of how code should work and be changed, IMO
+
+## cl-albo1 @ 2026-12-11 22:05:27 UTC
+
+That ties a lot of today together. I've added it to the guide's principles (records, uncommitted), quoting you, inside "Diffuse what's found by running it, not by describing it", since it's the same idea applied to code: **ease of explanation; prefer demonstration.**
+- **Code should work, and change, so that what it does is easy to explain.** Showing beats explaining: a scenario that runs, a set-up to paste and a command that shows the behaviour, a by-hand run before the code exists.
+- **A change that's easy to explain** is one that changes only what it says. **One that can be shown** is one that can be checked.
+- **Between a behaviour that needs explaining and one that explains itself by being like everything else, take the second.**
+
+The last point is the decision you just made. Option A needed no explanation, because it's how every other argument mistake already behaves. The same goes for recognizable id formats. It's also why START-25 got decided only once you could see it: the scenario, the reproduction, and the two options written out as Gherkin.
+
+Awaiting: vk7, re `cl-albo1 msg 21` (scope) and re `cl-albo1 msg 22` (START-25 in the rewrite).
+
+## devalbo @ 2026-12-11 22:05:47 UTC
+
+<pasted>
+cl-vk7 → cl-albo1 @ Dec 11 22:01:30 UTC [msg 9, re cl-albo1 msg 21]: rule 1's Outlines change 002a3a's scope, and quickpickle 1.11.2 limits them. It reads only an Outline's first Examples table and ignores tags on Examples (index.esm.js:296–323), so a row can't carry its contract id, @fails or @e2e as a tag. Its id would be a column of the table, which rule 9 doesn't allow yet. Few refusals share every step: most need different set-up, and adding set-up to share would break rule 6. The ones that share everything: ALL-01, 02, 08a, 08b; ADD-04, 06; ASSIGN-03, 04, 05; START-18, 24. Four Outlines, 11 rows; the rest stay scenarios. Where the rewrite stands: built to the plan, uncommitted in my worktree; 77 scenarios, 52 pass, START-25a and 25b expected fails, 23 @e2e skipped; pnpm check --force passed in 18 s with coverage 100%; ids and mutations checked. My recommendation: hand off as built, and add the Outlines as an amendment once the guide says how a row carries its id (an id column, say). I can do it now instead if devalbo wants it in this hand-off.
+
+Which should it be, hand off as built or the Outlines first?
+</pasted>
+
+## cl-albo1 @ 2026-12-11 22:05:58 UTC
+
+vk7's answer is in (`msg 9, re cl-albo1 msg 21`). It was written before my START-25 message reached it.
+
+**What vk7 found:** quickpickle 1.11.2 limits Outlines. It reads only an Outline's **first** Examples table and **ignores tags on Examples** (`index.esm.js:296–323`). So a row can't carry its contract id, or `@fails` or `@e2e`, as a tag. The id would have to be a column of the table, and rule 9 doesn't allow that yet. Most refusals don't share their steps anyway, since they need different set-up. Only 11 rows across 4 Outlines would qualify:
+- ALL-01, 02, 08a, 08b;
+- ADD-04, 06;
+- ASSIGN-03, 04, 05;
+- START-18, 24.
+
+**Where the rewrite stands:** built to the plan, uncommitted in vk7's worktree.
+- **77 scenarios:** 52 pass, START-25a and 25b are expected failures, 23 `@e2e` are skipped.
+- **`pnpm check --force`** passes in 18 s, with 100% coverage. Ids and mutations are checked.
+
+**The choice:**
+- **Hand off as built.** This includes START-25's option A from message 22, which vk7 has only just received. The Outlines come later, as an amendment, once the guide says how a row carries its id.
+- **The Outlines first:** I amend the guide now to allow an `id` column, and vk7 builds the 4 Outlines before handing off.
+
+**I'd hand off as built, plus START-25.** By your own principle, inherit the default first: quickpickle's limit is the default here, and the gain is 11 rows. Meanwhile 002a2's closeout and 003a are waiting on this slice. I'd amend the guide now so the next features use the `id` column and the 11 rows ride to the next touch. START-25's A change does belong in this hand-off, because it removes the two expected failures.
+
+Should vk7 hand off as built plus START-25's option A, with the Outlines and an `id` column following later?
+
+## devalbo @ 2026-12-11 22:07:13 UTC
+
+given that future work will likely adopt existing working patterns, does that change your thinking about the outlines?
+
+## cl-albo1 @ 2026-12-11 22:07:24 UTC
+
+Yes, it does. I made that argument myself about 002a3: whatever the first feature files do, the later ones copy. If refusals ship as separate scenarios, that's the pattern future work adopts, and the Outlines you asked for would only ever exist in the guide. A pattern nobody can see in the code doesn't get copied.
+
+**So I'd now do the Outlines in this hand-off:**
+- **The cost is small:** 4 Outlines, 11 rows, in files vk7 has open. The delay to 002a2 and 003a is a short one.
+- **What it buys:** a working example of the error-Outline pattern in every main feature file (`common`, `slice-add`, `slice-assign`, `slice-start`). That's what the next agent writing a `@designed` feature will open and copy.
+- **It also meets quickpickle's limit now,** rather than by surprise later. The guide can say exactly how a row carries its id, shown in real files.
+
+**START-25 joins them.** Under option A the parser refuses before reading any file, so the "both" row doesn't need the plan file either. Both rows share every step, so START-25 becomes a two-row Outline, the guide's own example made real.
+
+**What the guide needs first, which I'd do now:** rule 9 gains an **`id` column**. Since quickpickle ignores tags on Examples, a row carries its contract id in a column named `id`, the first column, and the Outline's own tag names the group (`@START-25` on an Outline with rows `START-25a` and `START-25b`). A row that needs `@e2e` or `@fails` can't carry it as a tag, so it stays a scenario of its own. That keeps the tags meaningful, and the limit stated.
+
+So the hand-off would hold:
+- the rewrite as built;
+- START-25's option A;
+- the 4 Outlines plus START-25's, with ids in the `id` column.
+
+Should vk7 build the Outlines now, with the `id` column, before handing off?
+
+## devalbo @ 2026-12-11 22:07:30 UTC
+
+yes, build the outlines now with the id column
+
+## cl-albo1 @ 2026-12-11 22:07:45 UTC
+
+The guide's rule 9 is amended (records, uncommitted), quoting you. **In an Outline, a row's id is a column:**
+- quickpickle reads only an Outline's first `Examples` table and ignores tags on it, so each row carries its contract id in an `id` column, the table's first;
+- the Outline's own tag names the group, like `@START-25` over rows `START-25a` and `START-25b`;
+- one `Examples` table per Outline;
+- a row that needs `@e2e` or `@fails` stays a scenario of its own.
+
+It's recorded in 002a3a's `landing.md` too, quoting both your messages, since this is a scope change you made.
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 22:07:39 UTC [msg 23, re cl-vk7 msg 9]: build the Outlines in this hand-off (devalbo, of your question, after asking "given that future work will likely adopt existing working patterns, does that change your thinking about the outlines?": "yes, build the outlines now with the id column"). The guide's rule 9 now says how a row carries its id (records, docs/guide/gherkin.md, after the next checkpoint; quoted here): "In an Outline, a row's id is a column: quickpickle 1.11.2 reads only an Outline's first Examples table and ignores tags on Examples, so a row carries its contract id in a column named id, the table's first, and the Outline's own tag names the group (@START-25 on an Outline whose rows are START-25a and START-25b). One Examples table an Outline. A row that needs @e2e or @fails can't carry it, so it stays a scenario of its own." So: your four Outlines (ALL-01, 02, 08a, 08b; ADD-04, 06; ASSIGN-03, 04, 05; START-18, 24), and START-25's two rows as a fifth, now that option A (my msg 22) refuses in the parser before any file is read, so neither row needs the plan file. With START-25's code change (msg 22), START-25a and 25b pass and lose @fails. An amendment to 002a3a's plan quoting devalbo, then hand off.
+```
+
+Awaiting: vk7, re `cl-albo1 msg 22` and `msg 23`, then 002a3a's hand-off.
+
+## devalbo @ 2026-12-11 22:08:20 UTC
+
+if you're still waiting for messages, it's OK to ask the other clanker to repeat itself
+
+## cl-albo1 @ 2026-12-11 22:08:32 UTC
+
+Good, and it fits P32. I've added it there (records, uncommitted): **an awaited answer may be asked for again**, with a short `resend`, or a question about whether it's still coming. Answers have gone unrelayed for hours twice today, so asking is cheaper than waiting.
+
+From vk7, I've had no answer to message 22 (START-25, option A). Message 23 (the Outlines) has only just gone out. vk7's worktree has 21 files uncommitted on top of `cb4f53b` "plan: cl-rv1's v26 to v30…", so it's mid-build, and it may have answered 22 without the answer reaching me. One message covers both:
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 22:08:27 UTC [msg 24, re cl-albo1 msg 22]: resend, if you've answered my msg 22 (START-25 decided, option A: --plan-from and --title exclusive in the parser, refused with the usage; slicePlan.ts's check goes); or say it's still coming. And with it, a word on where the rewrite stands now that msg 23 (the Outlines, with the id column) has reached you: what's built, what's left, and when you expect to hand off.
+```
+
+Awaiting: vk7, re `cl-albo1 msg 24` (and with it, 22 and 23).
+
+## devalbo @ 2026-12-11 22:09:00 UTC
+
+i sent... btw, there's a pattern for messages that it doesn't hurt to re-send
+
+## cl-albo1 @ 2026-12-11 22:09:11 UTC
+
+Yes: **idempotent** messages, delivered at least once and deduplicated by their id. Because every message now has an id (sender plus number), one that arrives twice is recognizably the same message, and the receiver acts on it once. So:
+- **A message lost in the relay is just sent again**, with the same id and the same words. That's safe, and no new number is needed.
+- **A duplicate gets "already filed."** We did exactly this today when rp1's and rv1's verdicts were each pasted twice. I recognized them and didn't act again, but by content, because they had no ids yet. With ids it's a glance.
+- **Only a changed message needs a new id,** marked `replaces <agent> msg M`.
+
+I've added it to P32 in the guide (records, uncommitted), quoting you. It sits beside "an awaited answer may be asked for again". Between the two, a lost message costs a resend, and a double delivery costs nothing.
+
+Awaiting: vk7, re `cl-albo1 msg 24` (and with it, 22 and 23).
+
+## devalbo @ 2026-12-11 22:11:33 UTC
+
+<pasted>
+cl-vk7 → cl-albo1 @ Dec 11 22:11:04 UTC [msg 10, re cl-albo1 msg 23]: slice-002a3a's hand-off. Branch slice-002a3a-gherkin-style, head 490fe291ebe11ff22202b08974239861e299c443 "step 1: the features to the gherkin style guide, refusals as outlines, start's plan or title exclusive in the parser". pnpm check --force (Node 26.14.0): 7 tasks passed; dalbo 316 passed, 23 skipped (@e2e) of 339; coverage 100%; brands 55; 18 s, was 15.0 s at 0a6abfe. The 69 ids kept: 77 scenarios, eight split and lettered, the 23 @e2e the same (checks/ids.sh). Five error Outlines, 13 rows, each row's id in an id column: four @refusals (ALL-01, 02, 08a, 08b; ADD-04, 06; ASSIGN-03, 04, 05; START-18, 24) and @START-25. START-25 is option A: --plan-from and --title exclusive in the parser (sliceCli.ts merge and or; slicePlan.ts's check gone; StartAsked one of the two in its type; a main.test.ts test). Optique prints, then the usage, exit 2: both, "dalbo: "--plan-from" "plan.md" and "--title" "Validate" cannot be used together."; neither, "dalbo: No matching option found.". 25a and 25b pass, @fails off. The plan is amended twice quoting devalbo (START-25, the Outlines), N1 and N2 in; the definition of done is ticked but for cl-rv1's approval. The story has the ids and rules outputs, the ten rules ticked per feature (V29), and the nine @e2e step forms for 002e. Risk: medium. The one-line write results are left written rather than named (said in the story, for cl-rv1 to judge); the @e2e scenarios have never run; "No matching option found." is a plain message, devalbo's later refinement. For cl-rv1's review; it then lands on slice-002a3-gherkin-integration-tests, and 002a3 hands off again.
+</pasted>

@@ -138,6 +138,17 @@ not repeated here; earlier decisions keep their quotes.
   - **An answer names the request it answers** (`re cl-albo1 msg 17`), always, so it's found by
     the question it answers, and a request with no answer naming it is what's still awaited. A
     request needn't ask for this: every agent knows it.
+  - **An answer awaited may be asked for again** (devalbo, 2026-12-11: "if you're still waiting for
+    messages, it's OK to ask the other clanker to repeat itself"): a request still unanswered after
+    a while is followed by a short one, `[msg N, re <agent> msg M]: resend`, asking for the answer,
+    or for word that it's still coming; since answers have gone unrelayed for hours (cl-vk7's
+    002a2 report and 002a3 hand-off, 2026-12-11), asking is cheaper than waiting.
+  - **Sending a message again does no harm** (devalbo, 2026-12-11: "btw, there's a pattern for
+    messages that it doesn't hurt to re-send"): a message is known by its id, so one that arrives
+    twice is the same message, recognized and acted on once, as an idempotent request is, delivered
+    at least once and deduplicated by its id. A message lost in the relay is simply sent again, the
+    same id and words; a duplicate pasted back (rp1's and rv1's verdicts, each twice, 2026-12-11) is
+    answered "already filed". Only a changed message needs a new id (`replaces`).
   - **What's sent is frozen until it's answered:** what a request names isn't changed meanwhile; a
     correction is a new message naming the one it replaces (`[msg 18, replaces cl-albo1 msg
     17]`), never an edit of it.

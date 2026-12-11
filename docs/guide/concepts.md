@@ -442,6 +442,21 @@ CURIEs are the first to explore (devalbo, 2026-12-11: "i am OK with exploring CU
 point"), as a question for slice-005's spike or item 27's slice, whichever comes first; not yet
 decided.
 
+**Every reference is scoped, and resolved by walking up** (devalbo, 2026-12-11: "ideally, every
+reference/ID will be bounded in scope by a larger context, so that if the same reference ID is
+found/ traveling up the context can help absolutely pin the full/canonical item that is being pinned
+by the ID (ideally, each context will have an ID or be able to travel higher within itself,
+even)"). A short id means something only inside a context: `START-25` inside
+`slice-start.feature`, inside the contracts, inside a repo; `msg 17` inside cl-albo1, inside a
+session, inside a repo. Each context has an id of its own, and sits inside a larger one, up to one
+that's absolute (a repo, named by its first commit; a host). So a short id found anywhere is pinned
+by walking up from where it was found until the full chain is known, and the full chain is the
+canonical reference. The patterns already exist and are borrowed: a relative URI resolved against
+its base (RFC 3986), a CURIE's prefix declared in its context (JSON-LD's `@context`), a DNS name
+completed by its search domains, a variable found by lexical scope, a short git hash unique within
+its repo. A reference written in a message carries enough of its chain to be pinned from there (the
+label beside it, P31), and a check walks the chain (item 53's).
+
 **A reference, and a reference as of a point: the memento.** A noun's state changes as facts are
 added (a slice is assigned, set, landed), though no fact does. So there are two kinds of
 reference, after the web's Memento (RFC 7089), its semantics taken now and its HTTP form left for

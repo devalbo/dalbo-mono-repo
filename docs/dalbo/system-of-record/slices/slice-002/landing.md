@@ -187,3 +187,7 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
 - 2026-12-11, **riding on the next change to `dalbo-work` and AGENTS.md** (P29): a message that
   expects an answer asks for it by its own id, and the answer's header names it (`[msg 7, re
   cl-albo1 msg 17]`); practice P32 has it now.
+- 2026-12-11, **riding on slice-002's backlog** (P29), items 27 and 53: every reference scoped by an
+  enclosing context with an id of its own, up to an absolute one, and pinned by walking up (devalbo:
+  "ideally, every reference/ID will be bounded in scope by a larger context"); the guide's concepts,
+  "Reference".

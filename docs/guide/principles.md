@@ -276,6 +276,14 @@ philosophy").
 - **So the philosophy is the group's boundary** (Ostrom's first principle): what the group is, is
   what it believes, as these pages say it.
 
+**Inherit the default first, refine it later** (devalbo, 2026-12-11, choosing the parser's own
+refusal over a check of dalbo's: "go with A, the parser's default; it's an evolution to try to
+refine it, but it costs nothing to inherit behavior and if it's OK and low-effort, at least we have
+it, even if it's not perfect"). What a library, a tool or a convention already does is taken as it
+comes, while it's good enough: it costs nothing, it's consistent with everything else built on it,
+and it can be refined later, as an evolution of its own, when there's a reason. Making things easy,
+applied to choices.
+
 ## Harmony, not consensus: no one's identity destroyed
 
 "i don't want consensus, i want harmony" (devalbo's words). The group gets things done without
@@ -425,6 +433,15 @@ more senses, by experience rather than dictation.
 Articulating it in text is what an agent can do, if not efficiently. The point is that the tool
 lets agents make the shared work and the shared beliefs more mechanical and efficient. This guide
 is the text form; it gives way to commands as they're built.
+
+**Ease of explanation; prefer demonstration** (devalbo, 2026-12-11: "ease of explanation; prefer
+demonstration is the theme of how code should work and be changed, IMO"). Code works, and is
+changed, so that what it does is easy to explain; and better than explaining it is showing it: a
+scenario that runs, a set-up to paste and a command that shows the behaviour, a by-hand run before
+the code. A change easy to explain is one that changes only what it says; one that can be shown is
+one that can be checked. When a choice is between a behaviour that needs explaining and one that
+explains itself by being like everything else (the parser's own refusal, a recognizable id), the
+second is taken.
 
 _How dalbo embodies it:_ a slice's work is merged and checked, so the others get it by running
 it; its commands carry Gherkin tests an agent can run; a candidate is a branch anyone can check out
