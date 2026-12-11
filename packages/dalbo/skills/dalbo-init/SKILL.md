@@ -31,6 +31,35 @@ into main regularly"), so `main`'s copy is the guide to work from. It isn't inst
 reads it from dalbo-mono-repo's `main` (on GitHub, or a clone), until the package carries a copy
 (backlog item 42; cl-rp1's P29 and cl-rv1's V13 on slice-002's second interim landing).
 
+## First: is dalbo a fit here?
+
+Before anything is set up, find where this repo and its people align with what dalbo is for, and
+where they don't (devalbo, 2026-12-11: "dalbo-init skill should require finding alignment between
+repo/authors and benefits of dalbo, otherwise dalbo should warn integrator it's probably not a good
+fit"). Ask, don't assume; read the repo and its history to ask well.
+
+**What dalbo gives:** a record of why the code changed, by what process and who decided, beside
+the code; work in slices, planned and reviewed by peers; manual steps moved into the tool one at a
+time; agents, people and clankers, working together through one maintainer and a shared record;
+the way of working below.
+
+**What it costs** (the guide's principles, "The costs of working this way"): verbosity to start;
+a person in every write; a formatting step and the code's checks on the record; messages carried
+at a person's speed.
+
+**Signs it fits:** more than one agent works on the repo, or will; decisions get lost, or re-made;
+reviews matter; the history of why is worth keeping; people want to work this way, as a philosophy
+they share (the principles, "A group's fitness, from its philosophy").
+
+**Signs it doesn't:** one person working alone who wants none of the record; a throwaway or
+prototype repo; a team whose process lives in another tool it won't leave (though slice-007, a
+slice in another tracker, is meant to soften that); no appetite for the costs above.
+
+**If it doesn't fit, say so plainly**: that dalbo is probably not a good fit, which signs said so,
+and what it would cost them; then stop, unless they choose to go on. Their choice, and the reasons,
+are the first thing recorded. A fit found is recorded too: what they want from dalbo is what it's
+judged against later.
+
 ## The pattern: the guide first, then by hand, then the tool
 
 1. **The user guide is written as the tool is to be, marked as it is.** Every command and concept
@@ -124,5 +153,5 @@ commands in one block to copy.
 
 ## Done when
 
-The maintainer can type `/dalbo slices` and get an answer; the guide, the backlog and `AGENTS.md`
+Whether dalbo fits was asked first, and the answer recorded. The maintainer can type `/dalbo slices` and get an answer; the guide, the backlog and `AGENTS.md`
 exist and agree; and the first daily is written.

@@ -524,7 +524,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     the package carries a copy of the user guide (`docs/guide/`), so a repo bringing dalbo in has the
     guide the skill bootstraps from without reading dalbo-mono-repo's `main` (cl-rp1's nit on
     slice-002's second interim landing, riding here: the skill promises it).
-    It brings dalbo in with the way of working the shipped skill `dalbo-init` sets out
+    It asks first whether dalbo fits: where the repo and its people align with what dalbo is for,
+    and, where they don't, it warns that it's probably not a good fit, and stops unless they choose
+    to go on, the choice recorded (devalbo, 2026-12-11: "dalbo-init skill should require finding
+    alignment between repo/authors and benefits of dalbo, otherwise dalbo should warn integrator
+    it's probably not a good fit"). It brings dalbo in with the way of working the shipped skill `dalbo-init` sets out
     (`packages/dalbo/skills/dalbo-init/`; devalbo: "put it in the skill we ship"), `/dalbo` and the
     user guide included, so a repo has every command from the start, by hand until built ("in
     theory, we can bootstrap dalbo with its own user guide") (devalbo, 2026-12-11: "i like this pattern and would like to use it in
