@@ -34,7 +34,7 @@ the skill dalbo ships, [dalbo-init](packages/dalbo/skills/dalbo-init/SKILL.md).
 It was `slik`, and `dbfc` before that, inside devalbo's site repo; it moved here on 2026-12-05,
 and was promoted into `packages/` a slice at a time.
 
-On 2026-12-10 it got its system of record's [principles](docs/dalbo/system-of-record/user-guide/principles.md),
+On 2026-12-10 it got its system of record's [principles](docs/guide/principles.md),
 in one conversation between devalbo and cl-albo1, kept whole as a skein in
 [`sliks/`](docs/dalbo/system-of-record/sliks/README.md). The same day, its command line came
 ahead of its code: devalbo types any dalbo command through `/dalbo`, built or not (devalbo: "is

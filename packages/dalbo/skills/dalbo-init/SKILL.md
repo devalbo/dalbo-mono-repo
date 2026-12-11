@@ -25,7 +25,7 @@ brought in, and what came before stays git's alone.
 bootstrap dalbo with its own user guide"). The guide says what every command does, built or not;
 with `/dalbo` and a clanker, a repo has every command from the day dalbo comes in, done by hand
 where the code isn't there yet, and each one taken over by the tool a slice at a time. The guide is
-dalbo-mono-repo's `docs/dalbo/system-of-record/user-guide/`, kept on its `records` branch and
+dalbo-mono-repo's `docs/guide/`, written on its `records` branch and
 folded into `main` regularly (devalbo, 2026-12-11: "the guide should be part of what gets folded
 into main regularly"), so `main`'s copy, the one installed with dalbo, is the guide to work from.
 
@@ -83,8 +83,8 @@ commands in one block to copy.
 
 1. **The `/dalbo` command:** `.claude/commands/dalbo.md`, from dalbo-mono-repo's, pointed at this
    repo's guide and backlog.
-2. **The `records` branch:** `user-guide/` (this repo's commands and concepts, marked as they
-   stand), `souls/`, `by-hand.md`, `dailies/`, `roadmap.md`, and a worktree of its own for it.
+2. **The user guide,** `docs/guide/` (this repo's commands and concepts, marked as they stand),
+   written on the `records` branch and folded into `main` daily; **the `records` branch:** `souls/`, `by-hand.md`, `dailies/`, `roadmap.md`, and a worktree of its own for it.
 3. **`AGENTS.md`:** which soul you are, asked first; all communication through the maintainer;
    commits on your own slice branch only; dependencies asked for, with their exact versions.
 4. **A backlog** (`docs/requirements.md`): each item with the maintainer's words quoted, and what
