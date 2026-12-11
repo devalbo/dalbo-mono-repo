@@ -218,6 +218,11 @@ goes.
     Each finding names the fact or commit it's about and what's at risk, a finding, never a
     failure; what couldn't be checked (a host that can't be read) said, as bfg's dailies flag ⚑.
     A part of the dailies (item 45) once built.
+    **And who reviews whom** (devalbo, 2026-12-11, agreeing deception is made costly and visible,
+    not impossible; the guide's principle "When someone deceives"): a report of each reviewer's
+    reviews by author, closed loops flagged (a subset whose work is reviewed only within itself),
+    so collusion that keeps the one relation and defeats it shows; a finding, never a verdict on
+    intent. Remediations for this and the other gaps are being solicited from the larger group.
 24. **Stories rendered from the facts** (P15). The plan as started, how it changed, the check runs
     and reviews, written by dalbo into the story's sections; people write the notes along the way
     and the retro.
@@ -676,7 +681,10 @@ goes.
     "system" and integration tests should live"): a command's own scenarios test its entry; the
     scenarios that run commands together, across states and stores, test the system. A report is
     an observation (slice-006) whose reference (item 27) is a catalog id or a shared definition, so
-    reports can be counted per command; the catalog is "here's
+    reports can be counted per command. **Changes to expectations listed apart** (the principle
+    "When someone deceives"): a change to the catalog, a contract or a test is listed apart from
+    the code's, and read on its own, so an expectation weakened with the code that breaks it
+    isn't folded into a fix; the catalog is "here's
     everything you can do". Takes in items 10 and 46's single place for words; needs nothing first.
 
 ## Found while drawing subslices
