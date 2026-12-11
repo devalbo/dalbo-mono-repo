@@ -114,3 +114,10 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   and the guide already on `main` by archive).
   Pinned at `86cfcf9`, one commit past `f027389` (backlog item 23, merge conflicts as a process
   smell), before any review began.
+- 2026-12-11, **the second interim landing's reviews:** cl-rp1 approved with findings (P26 to P30),
+  cl-rv1 asked changes (V12 to V15; V16 to V18 to follow); both filed in
+  `reviews/interim-landing-2/`. **Handed off again** at
+  `32aa84a333d4bf73a9ccda554ed57d63adbbf1e9`, one commit on `86cfcf9` making P26 to P29 and V12 to
+  V16; the merge into `main` clean, `pnpm check` passed. The hand-off's description, corrected
+  (cl-rv1's V18): item 43 is new, not a note; item 27 gains a noun, the invocation; item 32's JSON
+  store moves to 003a; the Promoted table gains slice-007. Both reviewers read `86cfcf9..32aa84a`.
