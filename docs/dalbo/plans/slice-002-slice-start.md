@@ -262,6 +262,8 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      asked earlier).
      Its proposals for the process come to devalbo as proposals (practice P15), and what's adopted
      goes to the backlog or the guide. slice-002's definition of done gains it: the retro landed.
+     Added as **slice-002g** (fact `0M9vs6rV`, by devalbo, 2026-12-11), unassigned, no branch until
+     its work starts.
 
    **Amended, 2026-12-11: slice-002f folded into slice-003a** (devalbo, 2026-12-11, asked whether the git and files store (slice-002f) moves ahead of slice-003a, folds into it, or stays: "i am ok with folding it in"). The JSON store, slice-002's
    part until now, is built in slice-003a with the format release; slice-002f is dropped, its
