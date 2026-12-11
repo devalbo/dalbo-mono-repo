@@ -58,6 +58,16 @@ goes.
    facts it wrote; `dalbo log`. Design: the archive's `dalbo/docs/design/021-command-log.md`.
    devalbo: "only commands which could update state (it's OK to skip reads)"; "let's not cap right
    now".
+   **Now every invocation, reads too, and its output, kept in dalbo itself** (devalbo,
+   2026-12-11, after `/dalbo slice show 2a2` was answered by hand: "it would be great to record
+   these command invocations (literally inside dalbo itself) and the outputs as part of dalbo
+   itself"). This widens the earlier "OK to skip reads": a read is logged as a fact too, with what
+   it showed, so what someone saw when they decided is on record beside the decision. Three kinds,
+   one log: a command dalbo ran (its arguments, author, exit code, output, the facts it wrote, or
+   none); a command dalbo doesn't have, refused (item 35's fact); and a clanker's by-hand handling
+   of it, its answer as output, against the refused one (replacing `by-hand.md` on `records`).
+   The output kept as printed, so it can be shown again exactly; a later read of the same thing
+   can be compared to it (item 11's replay, reads included).
 5. **A store restart command.** devalbo: "having restart command would be good". Moves both stores
    (`dalbo-db.sqlite`, `dalbo-db-evolu/`) aside under a dated folder in the store folder, never
    deletes them, leaves the archive's `facts.sqlite` alone, refuses while a relay serves the store,
