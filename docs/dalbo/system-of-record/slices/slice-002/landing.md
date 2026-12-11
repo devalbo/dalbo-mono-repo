@@ -184,3 +184,6 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   reference ids borrowed from recognizable formats, not invented (devalbo: "when it comes to
   reference IDs, we should leverage existing, recognizable ID formats"): CURIE and IRI, URN, git's
   SHAs, CID, ISO 8601, ULID or UUIDv7, as the guide's concepts ("Reference") lists them.
+- 2026-12-11, **riding on the next change to `dalbo-work` and AGENTS.md** (P29): a message that
+  expects an answer asks for it by its own id, and the answer's header names it (`[msg 7, re
+  cl-albo1 msg 17]`); practice P32 has it now.

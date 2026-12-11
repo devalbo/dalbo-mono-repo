@@ -119,13 +119,33 @@ not repeated here; earlier decisions keep their quotes.
   it contains are a great attack vector"). _How dalbo embodies it:_ safe mode prints its blocks
   this way, each block's id a reference (backlog item 48); a check of references against their
   labels (the principles' "When someone deceives", gap 4).
-- **P32. What's sent is frozen; corrections are appended; messages are numbered: adopted.** Once a
-  block or message has gone to the maintainer, what it names isn't changed until its answer comes
-  back; a correction is a new message naming the one it replaces ("w3 replaces w2"), never an edit
-  of it; a clanker numbers what it sends ("[msg 5]"), so a gap or a reordering shows (devalbo,
-  2026-12-11: "timeliness/shared views require improved coordination across agents"; the
-  principles' "The costs of working this way"). _How dalbo embodies it:_ by hand; messages through
-  dalbo, each with the state it was sent at (backlog item 25).
+- **P32. Messages: one request and response pattern, every agent's: adopted** (devalbo,
+  2026-12-11: "timeliness/shared views require improved coordination across agents"; "if we're
+  expecting a message response, it might be better to ask for a message ID in the response to make
+  it easier to find due to expected value"; "it'd be OK to define a request/response pattern all
+  agents know about rather than be presecriptive per message"). Every message, carried by the
+  maintainer, is headed
+
+  ```text
+  <from> → <to> @ <Mon D HH:MM:SS> UTC [msg N]:            a request, or a notice
+  <from> → <to> @ <Mon D HH:MM:SS> UTC [msg N, re <agent> msg M]:   an answer
+  ```
+
+  - **Its id is its sender and its number** (`cl-albo1 msg 17`): each agent numbers what it sends,
+    from 1, so a gap or a reordering shows.
+  - **A request** asks for something back; **a notice** doesn't, and says so in its first words
+    ("for the record: …"). Any message that isn't a notice is a request.
+  - **An answer names the request it answers** (`re cl-albo1 msg 17`), always, so it's found by
+    the question it answers, and a request with no answer naming it is what's still awaited. A
+    request needn't ask for this: every agent knows it.
+  - **What's sent is frozen until it's answered:** what a request names isn't changed meanwhile; a
+    correction is a new message naming the one it replaces (`[msg 18, replaces cl-albo1 msg
+    17]`), never an edit of it.
+
+  _How dalbo embodies it:_ by hand; messages through dalbo, each with its id, what it answers or
+  replaces, and the state it was sent at, and "Awaiting" from the requests unanswered (backlog
+  items 25, 44).
+
 - **P33. The tool re-evaluated as it's used: adopted.** At each step, an agent notes where dalbo fits
   the repo's working practices and where it strains against them, on lines of a fixed form so they
   can be read in later: `Fits: <what, where>` and `Strains: <what, where, what it cost>`, in the

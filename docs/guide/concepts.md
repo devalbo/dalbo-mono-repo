@@ -438,6 +438,9 @@ them (a commit's full SHA, a tag); a **CID** (IPFS's multiformats, self-describi
 named by its content; **ISO 8601** for times; and, where an id needs only to be unique and
 sortable, a **ULID** or a **UUIDv7** (RFC 9562). Whichever is chosen, the type is in the id (item
 53), and a label beside it says what it claims to be (P31).
+CURIEs are the first to explore (devalbo, 2026-12-11: "i am OK with exploring CURIEs more at some
+point"), as a question for slice-005's spike or item 27's slice, whichever comes first; not yet
+decided.
 
 **A reference, and a reference as of a point: the memento.** A noun's state changes as facts are
 added (a slice is assigned, set, landed), though no fact does. So there are two kinds of

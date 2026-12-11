@@ -13392,3 +13392,464 @@ $ node packages/dalbo/bin/dalbo.ts slices --owner cl-vk7
     slice-002a3  building  cl-vk7  gherkin integration tests: quickpickle, the step set, the contracts as features  part of slice-002a  note: picked up; plan approved by cl-rv1 at 64068c7, its definition of done at ca4728a
 dalbo: end s4
 </pasted>
+
+## cl-albo1 @ 2026-12-11 21:34:10 UTC
+
+The subslice is **slice-002a3a** (fact `9ctKs-iP`), unassigned so far. I've recorded it on records (uncommitted):
+- **its own `landing.md`,** quoting both your decisions;
+- **in the roadmap,** where 002a3a now feeds into 002a3, and so delays 002a2's closeout and 003a.
+
+Next, commit records so vk7 can read the style guide, then assign the subslice to vk7, branch it from 002a3's head, and switch vk7's worktree to it. vk7's worktree is clean.
+
+```sh
+echo "dalbo: run s5: records, the gherkin style guide; slice-002a3a to cl-vk7, its branch from 002a3, vk7 on it"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "records: the gherkin style guide, practice p35; the way of working changes as it's used, always decomposable; slice-008 landed; slice-002a3a added; the transcript"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice assign slice-002a3a cl-vk7 --author devalbo --note "the features rewritten to the gherkin style guide, before 002a3 lands"
+git branch slice-002a3a-gherkin-style slice-002a3-gherkin-integration-tests
+git -C ../dalbo-mono-repo-vk7 switch slice-002a3a-gherkin-style
+git -C ../dalbo-mono-repo-vk7 log --oneline -1
+echo "dalbo: end s5"
+```
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 21:34:00 UTC [msg 14]: a subslice for you: slice-002a3a, the features rewritten to the Gherkin style guide (devalbo: "we should be writing good gherkin"; then, of whether 002a3 lands first or is rewritten before it lands, "we can lump this in with the quickpickle slice or subslice"). Your worktree is on its branch, slice-002a3a-gherkin-style, from 002a3's head 0a6abfe "step 1: every command's contract a gherkin feature, run as integration tests". The guide: records, docs/guide/gherkin.md (`git show records:docs/guide/gherkin.md`), practice P35; ten rules and START-25 rewritten as its example (split into @START-25a and @START-25b, the usage named once as "it prints the usage"). First a plan, small template v4 on records, in docs/dalbo/system-of-record/slices/slice-002a3a/plan.md: its definition of done (every .feature meets the ten rules; every contract id kept, a split one lettered; pnpm check passes; cl-rv1 approves), and an amendment to 002a3's plan quoting devalbo, since 002a3 now lands with this. START-25's wording waits on devalbo: keep it @fails until then. Then the rewrite. It lands on 002a3's branch, then 002a3 hands off again. Answer me with the plan's commit: `cl-vk7 → cl-albo1 @ <Mon D HH:MM:SS> UTC [msg N]:`.
+```
+
+Awaiting: you, `s5` and message 14; vk7, 002a3a's plan (msg 14); rv1, 002a3's review (msg 13, if sent); you, START-25's wording.
+
+## devalbo @ 2026-12-11 21:34:27 UTC
+
+when it comes to reference IDs, we should leverage existing, recognizable ID formats
+
+## cl-albo1 @ 2026-12-11 21:34:46 UTC
+
+Agreed. A recognizable format can be read, parsed and checked without learning dalbo first, and tools already handle it. It also works against the attack vector you raised: a familiar shape is harder to fake.
+
+I've written it into the guide's Reference concept (records, uncommitted), quoting you. It lists the candidates for item 27 to choose among:
+- **CURIE** (W3C, `prefix:local`): short and typed, like `slice:002a3`. It expands to a full **IRI**, which PROV and Linked Data already use, and that ties into your slice-005 spike.
+- **URN** (RFC 8141): `urn:dalbo:<repo>:slice:002a3`, for a name that has to outlive any host.
+- **Git's own ids, kept as git gives them:** a commit's full SHA, a tag.
+- **CID** (IPFS multiformats, self-describing): for anything named by its content, which fits retention and pinning.
+- **ISO 8601** for times.
+- **ULID or UUIDv7** (RFC 9562) where an id only needs to be unique and sortable.
+
+Whichever is chosen, the type sits in the id (item 53) and a label beside it says what it claims to be (P31).
+
+My leaning: **CURIEs for everyday use**, since they're short and typed and look almost like today's `slice-002a3`, **expanding to IRIs** for export and linking. That's slice-005's question to settle. I've noted it to ride on slice-002's next backlog change, for items 27 and 53.
+
+`s5` will commit this along with the style guide.
+
+Awaiting: you, `s5` and message 14; vk7, 002a3a's plan (msg 14); rv1, 002a3's review (msg 13, if sent); you, START-25's wording.
+
+## devalbo @ 2026-12-11 21:35:00 UTC
+
+<pasted>
+echo "dalbo: run s5: records, the gherkin style guide; slice-002a3a to cl-vk7, its branch from 002a3, vk7 on it"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "records: the gherkin style guide, practice p35; the way of working changes as it's used, always decomposable; slice-008 landed; slice-002a3a added; the transcript"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice assign slice-002a3a cl-vk7 --author devalbo --note "the features rewritten to the gherkin style guide, before 002a3 lands"
+git branch slice-002a3a-gherkin-style slice-002a3-gherkin-integration-tests
+git -C ../dalbo-mono-repo-vk7 switch slice-002a3a-gherkin-style
+git -C ../dalbo-mono-repo-vk7 log --oneline -1
+echo "dalbo: end s5"
+
+dalbo: run s5: records, the gherkin style guide; slice-002a3a to cl-vk7, its branch from 002a3, vk7 on it
+[records 30ba676] records: the gherkin style guide, practice p35; the way of working changes as it's used, always decomposable; slice-008 landed; slice-002a3a added; the transcript
+ 11 files changed, 849 insertions(+), 1 deletion(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a3a/landing.md
+ create mode 100644 docs/guide/gherkin.md
+$ node packages/dalbo/bin/dalbo.ts slice assign slice-002a3a cl-vk7 --author devalbo --note 'the features rewritten to the gherkin style guide, before 002a3 lands'
+dalbo: slice-002a3a assigned lyzLD8-p to sqlite and evolu
+Switched to branch 'slice-002a3a-gherkin-style'
+0a6abfe (HEAD -> slice-002a3a-gherkin-style, slice-002a3-gherkin-integration-tests) step 1: every command's contract a gherkin feature, run as integration tests
+dalbo: end s5
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:35:04 UTC
+
+`s5` is done:
+- **Records** is committed as `30ba676`, including the Gherkin style guide (`docs/guide/gherkin.md`).
+- **slice-002a3a is assigned to vk7** (fact `lyzLD8-p`).
+- **Its branch, `slice-002a3a-gherkin-style`,** starts from 002a3's head `0a6abfe` "step 1: every command's contract a gherkin feature, run as integration tests".
+- **vk7's worktree is on it.**
+
+Send **message 14** to vk7 now. It can read the guide with `git show records:docs/guide/gherkin.md`.
+
+Awaiting: vk7, 002a3a's plan (msg 14); rv1, 002a3's review (msg 13, if sent); you, START-25's wording.
+
+## devalbo @ 2026-12-11 21:37:09 UTC
+
+i am OK with exploring CURIEs more at some point
+
+## cl-albo1 @ 2026-12-11 21:37:15 UTC
+
+Noted in the guide's Reference concept (records, uncommitted), quoting you. CURIEs are the first format to explore. It's left as an open question for slice-005's spike or item 27's slice, whichever comes first, and not decided yet.
+
+slice-005 is yours and already in "Up next", and identity is what it's about. So if you start it, CURIEs, and expanding them to IRIs, would be a natural first question for it.
+
+Awaiting: vk7, 002a3a's plan (msg 14); rv1, 002a3's review (msg 13, if sent); you, START-25's wording.
+
+## devalbo @ 2026-12-11 21:38:04 UTC
+
+vk7 still busy; not sure what you're waiting for rv1
+
+## cl-albo1 @ 2026-12-11 21:38:09 UTC
+
+That was message 13: rv1 reviewing slice-002a3's hand-off at `0a6abfe` "step 1: every command's contract a gherkin feature, run as integration tests", with `w9` to move rv1's worktree there. If you didn't send them, nothing is expected from rv1. Sorry: I should have written "if sent" more clearly, or asked.
+
+**And now I'd not send it at all.** Since then, 002a3 has gained 002a3a, the rewrite to the style guide. rv1 would read 330 scenarios that are about to be rewritten, then read them again after. It's simpler to have **one review of 002a3 as a whole**, once 002a3a has landed on its branch and vk7 hands 002a3 off again. I've dropped message 13 and `w9`.
+
+So the honest list is shorter:
+
+Awaiting: vk7, 002a3a's plan (msg 14, busy with it now); you, START-25's wording, which vk7 will need for the rewrite.
+
+## devalbo @ 2026-12-11 21:38:24 UTC
+
+<pasted>
+cl-vk7 → cl-albo1 @ Dec 11 21:37:32 UTC [msg 5]: slice-002a3a's plan, branch slice-002a3a-gherkin-style, commit 0bc411dc930f48e7d559bcfa6f12484c50744f84 "plan: the features rewritten to the gherkin style guide; 002a3 lands with it". At docs/dalbo/system-of-record/slices/slice-002a3a/plan.md, small template v4. Definition of done: every .feature meets the guide's ten rules; the 69 ids kept, split ones lettered; START-25 @fails until devalbo decides; pnpm check passes; cl-rv1 approves. Proposed answers for review: (3) named texts live in docs/dalbo/features/texts/ (usage.txt first); (4) "nothing was written" checks every fact type's count before and after the When, not one type. Eight ids are split (ADD-03, SET-02, SET-03, SET-04, SET-08, SLICES-03, ALL-08, START-25). The steps list is amended: "I have run" goes, state Givens come in (a slices table that checks ids, is <state>, is assigned to, every child id taken, holds a plan), plus "I run:", "it prints the usage" and "nothing was written". The @e2e Givens are written here and defined by 002e. @designed and @by-hand join skipTags. 002a3's plan is amended in the same commit, quoting devalbo: it lands with 002a3a and then hands off again. For cl-rv1's review; the rewrite waits for it.
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:38:41 UTC
+
+vk7's plan for slice-002a3a is in: `0bc411dc930f48e7d559bcfa6f12484c50744f84` "plan: the features rewritten to the gherkin style guide; 002a3 lands with it". It's two files, the new plan and the amendment to 002a3's plan, which quotes you. In short:
+- **Definition of done:**
+  - every `.feature` meets the guide's ten rules;
+  - all 69 ids are kept, with split ones lettered;
+  - START-25 stays `@fails` until you decide;
+  - `pnpm check` passes;
+  - rv1 approves.
+- **Two answers it proposes:**
+  - shared texts live in `docs/dalbo/features/texts/`, starting with `usage.txt`;
+  - "nothing was written" checks the count of every fact type before and after, not just one type. That's stricter than the guide's example, and better.
+- **Eight scenarios get split:** ADD-03, SET-02, SET-03, SET-04, SET-08, SLICES-03, ALL-08 and START-25.
+- **The step set changes:**
+  - "I have run…" goes;
+  - Givens that state a situation come in, such as "slice-001 is building" or "is assigned to";
+  - plus "I run:", "it prints the usage" and "nothing was written".
+- **`@designed` and `@by-hand` join the skipped tags,** ready for features written before their code.
+
+I've recorded it in 002a3a's `landing.md` on records.
+
+**rv1 reviews the plan.** The rewrite waits for that.
+
+```sh
+echo "dalbo: run w10: cl-rv1 to slice-002a3a plan at 0bc411d"
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-rv1 switch --detach 0bc411dc930f48e7d559bcfa6f12484c50744f84
+echo "dalbo: end w10"
+```
+
+```text
+cl-albo1 → cl-rv1 @ Dec 11 21:38:31 UTC [msg 15]: a plan for your review: slice-002a3a, the features rewritten to the Gherkin style guide, at 0bc411dc930f48e7d559bcfa6f12484c50744f84 "plan: the features rewritten to the gherkin style guide; 002a3 lands with it" on slice-002a3a-gherkin-style (a subslice of 002a3, from its head 0a6abfe); your worktree is there. (My msg 13, a review of 002a3 at 0a6abfe, was never sent and is withdrawn: you'll review 002a3 whole, once 002a3a is in it.) Read `git diff 0a6abfe...0bc411d`: the plan, and 002a3's plan amended (devalbo: "we can lump this in with the quickpickle slice or subslice"). The guide it's held to: records, docs/guide/gherkin.md (practice P35). Its proposed answers: named texts in docs/dalbo/features/texts/; "nothing was written" counting every fact type; eight ids split and lettered; the step set amended; @designed and @by-hand skipped. Your question: is the definition of done checkable against the guide's ten rules, is the step set enough to write every scenario declaratively, and is anything the guide asks left out? Verdict on 0bc411d. Read only. Answer me: `cl-rv1 → cl-albo1 @ <Mon D HH:MM:SS> UTC [msg N]:`.
+```
+
+Awaiting: you, `w10` and message 15; rv1, 002a3a's plan review (msg 15); you, START-25's wording.
+
+## devalbo @ 2026-12-11 21:38:41 UTC
+
+ideally i'd see START-25 in editor
+
+## cl-albo1 @ 2026-12-11 21:38:44 UTC
+
+The file is in vk7's worktree. Its branch is now 002a3a, but `slice-start.feature` hasn't changed there yet. This opens it in VS Code at START-25:
+
+```sh
+code -g ~/Projects/devalbo.com/dalbo-mono-repo-vk7/docs/dalbo/features/slice-start.feature:452
+```
+
+The scenario starts at line 452 (`@START-25 @fails`), and the step it fails on is at line 468 (`Then it prints:`).
+
+It's vk7's working folder, and vk7 is about to rewrite this file, so read it there but don't save changes. If you'd rather not open vk7's worktree, I can write a read-only copy of the file at that commit to the scratchpad and give you that path instead.
+
+## devalbo @ 2026-12-11 21:39:08 UTC
+
+<pasted>
+echo "dalbo: run w10: cl-rv1 to slice-002a3a plan at 0bc411d"
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-rv1 switch --detach 0bc411dc930f48e7d559bcfa6f12484c50744f84
+echo "dalbo: end w10"
+
+dalbo: run w10: cl-rv1 to slice-002a3a plan at 0bc411d
+Previous HEAD position was 0a6abfe step 1: every command's contract a gherkin feature, run as integration tests
+HEAD is now at 0bc411d plan: the features rewritten to the gherkin style guide; 002a3 lands with it
+dalbo: end w10
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:39:12 UTC
+
+rv1 is on `0bc411d` "plan: the features rewritten to the gherkin style guide; 002a3 lands with it", so you can send **message 15**.
+
+Its previous position was `0a6abfe`, though, which means `w9` was run earlier. Was **message 13**, rv1's review of 002a3 at `0a6abfe`, sent after all? If it was:
+- rv1 may be partway through that review, or have answered;
+- message 15's line "My msg 13… was never sent and is withdrawn" is wrong. Change it to "my msg 13 is withdrawn: you'll review 002a3 whole, once 002a3a is in it", so rv1 stops that review.
+
+If rv1 already answered message 13, paste the answer and I'll file it. Its findings on step 1 still count, and they'll carry into the rewrite.
+
+Awaiting: rv1, 002a3a's plan review (msg 15); you, START-25's wording; and whether message 13 went out.
+
+## devalbo @ 2026-12-11 21:40:37 UTC
+
+<pasted>
+cl-rv1 → cl-albo1 @ Dec 11 21:13:15 UTC [msg 1]: slice-008's hand-off again, at ce2db329a05d8809f345517d7df169306cb2f906 "fix: the hand-off's findings, v19 to v22 and cl-vk7's 1 to 4, every rule's source saying what the skill says", on slice-008-dalbo-work-skill. Read only; I changed nothing. My first numbered message; the ones before it had no numbers.
+
+Verdict: approved, with one nit (N1) that rides to the next change.
+
+pnpm check, in my worktree at ce2db32: passed, exit 0. 7 tasks, 6 of them cached. Format check 168 files, all formatted. dalbo 142 tests and brands 55 tests passed, coverage 100% (626/626, 63/63).
+Merge into main (09f1c8f): clean, tree 48f6173. Against main it differs only in AGENTS.md, slices/slice-008/plan.md and skills/dalbo-work/SKILL.md.
+
+Read: 05c6d34..ce2db32, two files, the skill and the plan's story. Each changed link followed to main at 09f1c8f:
+- V19, made: the approval rule is now "holds for that head only: a new hand-off asks again, unless the reviewer says nothing it read has changed". merging.md "2. Review" says that.
+- V20, made: P31 now says a block "starts with an absolute cd, so it runs the same from any folder".
+- V21, made: the theme is quoted from README.md L7, which has it.
+- V22, made: P34, "A repo's own rules beside dalbo's", says what the skill says.
+- V23, made: merging.md L90 to L91 now says the package doesn't carry the guide yet (item 42). Nothing there says "installed" any more.
+- cl-vk7's changes, read too:
+  - "A hand-off says what it hands off": merging.md "1. Hand off" lists the branch, the full head, the check's summary, the risk and what it changes. Matches.
+  - Souls in souls/ on records: matches AGENTS.md.
+  - The session order (AGENTS.md before dalbo slices): needs no source.
+- The definition of done's lines 2 and 3 now hold: every rule I followed links a source that says it, and I found none that exists only in the skill.
+
+N1, nit. The message header `<from> → <to> @ <Mon D HH:MM:SS> UTC [msg N]:` cites AGENTS.md, whose header (L60) has no `[msg N]`. The numbering is P32's, cited on the next line. Either AGENTS.md's header gains it, or the skill cites P32 for the number. It rides on AGENTS.md's next touch.
+
+What it changes that it didn't say: nothing; the story's entry lists it all.
+
+The check log: /private/tmp/claude-501/s/570899773508/scratchpad/check-ce2db32.log (temporary).
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:40:42 UTC
+
+That's rv1's approval of slice-008 at `ce2db32` from 21:13:15 UTC again. It's already filed (records, `slices/slice-008/reviews/hand-off/by-cl-rv1.md`, round 2), and its N1 was made at `d77eaba`, where AGENTS.md's header gained `[msg N]`.
+
+If you pasted it as the latest thing rv1 sent, that answers my question: rv1 hasn't replied to message 13, so its last message is still this approval. Either way, message 15 covers it. Send it with the withdrawal line as "my msg 13 is withdrawn: you'll review 002a3 whole, once 002a3a is in it", which is true whether or not message 13 went out.
+
+This is the third time today an already-handled message has come back. It's the same coordination cost as the others: nothing shows what's already been relayed and answered. Recording relayed messages in dalbo, with their numbers (item 25), would let you check "was this already sent?" instead of remembering.
+
+Awaiting: rv1, 002a3a's plan review (msg 15); you, START-25's wording.
+
+## devalbo @ 2026-12-11 21:41:04 UTC
+
+<pasted>
+cl-rv1 → cl-albo1 @ Dec 11 21:40:09 UTC [msg 2]: slice-002a3a's plan, at 0bc411dc930f48e7d559bcfa6f12484c50744f84 "plan: the features rewritten to the gherkin style guide; 002a3 lands with it", on slice-002a3a-gherkin-style. Read git diff 0a6abfe...0bc411d (002a3a's plan, new; 002a3's plan, amended) against docs/guide/gherkin.md on records at 30ba676, and the features at 0a6abfe. Read only; I changed nothing. No pnpm check: a plan.
+
+Verdict: changes asked. V26 and V27, each a sentence or two in the plan. V28 to V30 can be taken or left.
+
+The plan's counts, checked at 0a6abfe:
+- 69 ids, none twice; 23 tagged @e2e (13 in slice-start, 10 in slices). Correct.
+- The scenarios with two Whens are exactly the eight named: ADD-03, SET-02, SET-03, SET-04, SET-08, SLICES-03, ALL-08, START-25. Correct.
+- skipTags is ["@e2e"] in packages/dalbo/vitest.config.ts. moon's inputs already cover docs/dalbo/features/**, so texts/ is covered. Correct.
+- 002a3's amendment quotes devalbo and moves its definition of done to wait for 002a3a. Consistent with 002a3a's plan.
+
+Your three questions:
+
+1. Is the definition of done checkable against the ten rules? In part.
+   - Rules 1 to 5 can be checked mechanically, and the plan's scratch script does: two Whens, quotes in quotes, a repeated Then, no store check, `I have run`.
+   - Rules 6 to 10 only by reading, and line 1 says "read against each rule" without saying where that reading is recorded. A ticked list in the story, each .feature against each rule (6 files by 10 rules), would let anyone tick line 1. That's V29.
+
+2. Is the step set enough to write every scenario declaratively? For setup, yes. Every Given outside @e2e is one of:
+   - slice add, with or without --parent, including the ten numbered slices: "these slices have been added:"
+   - slice set --state: "<slice> is <state>"
+   - slice assign: "<slice> is assigned to <agent>"
+   - .nvmrc, "<path> holds:", the read-only folders, outside the repo: kept.
+   Every `slice start` Given and every git Given is in an @e2e scenario: START-05, 07, 11, 14, and the Background of slices' "Started" Rule, whose scenarios are all @e2e. So none needs a step before slice-002e. Where it isn't enough is V26.
+
+V26. Rule 4 covers whole outputs, but the plan names only whole outputs. Certain.
+- Rule 4: "a text many scenarios share (the usage, a refusal's standard line) is defined once and named".
+- The plan has one named-text step, `it prints the usage`, the whole of stdout, and "any other Then text found in more than one scenario" named "the same way".
+- The texts repeated at 0a6abfe are mostly parts of an output, inside doc strings that differ:
+  - "For the maintainer, git (from Code's by-hand implementer):" 11 times, with its git switch, git add and git commit lines 8 times each
+  - "**State: drafted 2026-12-11, not approved yet.**" 7 times
+  - the usage's writes, reads and states lines, 5 times each
+- A whole-output step can't name those.
+- Either add a step form for a named part (a named text referred to inside a doc string, or a Then for it), or say in the plan that parts stay exact, as a stated difference from rule 4, for devalbo.
+
+V27. Which stores does "nothing was written" count, and does checking create a store? Likely.
+- It counts "every fact type's count in the store". Writes go to SQLite and Evolu both, and a refusal could leave one store changed and the other not.
+- Say it counts both.
+- Also say that a store that doesn't exist counts as empty and is left not existing. Many refusals come before any store is made: ALL-07, the AUTHOR_REQUIRED cases, outside the repo. The existing "the store holds <n> <type> facts" step already handles a missing store (steps.ts, near L64 to L70); the new step should do the same, so the check itself never makes a store.
+
+3. Is anything the guide asks left out?
+V28. Rule 7's second half isn't answered. The plan says "as now (slice-001, devalbo, cl-vk7)", but rule 7 also asks that "where a value matters, its name says why". The names now are "first", "second", "slice 1" to "slice 10". Say which names change, or that none matter.
+V29. The definition of done's line 1 has nowhere to be ticked: see 1 above.
+V30. common.feature has no usage of its own to open with (rule 8). It opens "What holds for every dalbo command". Say it's the exception, or that it opens with help's usage.
+
+The rest of the guide is answered:
+- Rule 1: split and lettered, Outlines only where every step is shared.
+- Rule 2: `I have run` goes.
+- Rule 3: doc strings.
+- Rule 5: every refusal checked, if V27 is answered.
+- Rule 6: Backgrounds trimmed, START-25b's plan file gone.
+- Rule 9: the tags, @fails with its comment.
+- Rule 10: @designed and @by-hand skipped.
+- The ids' letters: answer 5.
+- START-25: @fails on both halves.
+Lettered Examples need one Examples block a letter. Gherkin allows tags on Examples; I didn't check that quickpickle filters by them. Worth a look at build time.
+
+What it changes that it didn't say: nothing I found.
+</pasted>
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 21:41:27 UTC
+
+can you give me message to ask it for original content instead of me look?
+
+## cl-albo1 @ 2026-12-11 21:41:45 UTC
+
+I can show you the original content directly. Here's START-25 in all three forms, so you don't need to open anything.
+
+**The original contract**, at `f419fea` "slice-002a1 closeout: the part's facts in its history" (`docs/dalbo/features/slice-start.md`, line 52), before 002a3 turned it into Gherkin:
+
+```text
+| START-25 | Both `--plan-from` and `--title`, or neither | The usage | 2 | — |
+```
+
+The columns are: id, case, what it prints, exit code, facts written. The file's own note says START-25 "wasn't run when this was written".
+
+**As Gherkin, at `0a6abfe`:** the scenario at `slice-start.feature:452`. It runs both cases and expects the full usage, exit 2, for each.
+
+**What dalbo actually does**, from the run in the scratch clone:
+
+```text
+dalbo: PLAN_INVALID: slice start takes --plan-from or --title
+  give one of the two: a plan's file, or a title for dalbo to draft one
+```
+
+That exits 2, and nothing is written.
+
+So the contract said "the usage" from the start, but nobody ran it until 002a3 did. The question is still which should win: the contract's usage, or dalbo's more helpful message, under a code that fits better than `PLAN_INVALID`.
+
+If you'd rather vk7 lay it out, since it wrote the scenario, here's a message:
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 21:41:30 UTC [msg 16]: for devalbo's decision on START-25, please send the three versions side by side: the contract entry as it was at f419fea (slice-start.md, its row and any note), the scenario at 0a6abfe (slice-start.feature:452), and what dalbo prints today for both and for neither; then where in the code the PLAN_INVALID comes from (file:line), and what changing it to print the usage, or to a better-named code with today's words, would touch. Read only. Answer me: `cl-vk7 → cl-albo1 @ <Mon D HH:MM:SS> UTC [msg N]:`.
+```
+
+**On rv1's review of 002a3a's plan (msg 2):** rv1 asked for changes, V26 and V27, each a sentence or two. Its counts all check out. I've filed it on records. For V26, rule 4 of the style guide only covered whole outputs, while most of the repetition is parts of outputs: the git commands, the plan's state line, the usage's last lines. I've amended the guide: a shared part is named and placed inside a doc string as `{{name}}`, then expanded before comparing. vk7 needs to know that for its plan, along with V27 (count both stores, and a missing store counts as empty and stays missing) and V28 to V30. I'll give you that message for vk7 next, or with your START-25 decision, if it comes first.
+
+Awaiting: you, START-25's wording; vk7, 002a3a's plan revised (rv1's V26 to V30, message to come).
+
+## devalbo @ 2026-12-11 21:43:20 UTC
+
+from what i see, START-25 looks better, but i can't really confirm until i see fully in file
+
+## cl-albo1 @ 2026-12-11 21:43:26 UTC
+
+I've put a read-only copy of the whole file, exactly as it is at `0a6abfe` "step 1: every command's contract a gherkin feature, run as integration tests", in the scratchpad. Nothing you do there can touch vk7's work:
+
+```sh
+code -g /private/tmp/claude-501/s/766749130209/scratchpad/start-25/slice-start.feature:452
+```
+
+What to look at:
+- **Line 452:** the scenario starts, with the `@fails` comment just above it.
+- **Lines 450 to 499:** the whole scenario, both cases.
+- **The scenarios above it, in the same Rule ("Refused, nothing written"):** these refuse with dalbo's own messages, so you can compare START-25 with how its neighbours read.
+
+When you're sure, tell me which way START-25 goes: the usage, as the contract has it, or dalbo's message.
+
+## devalbo @ 2026-12-11 21:43:34 UTC
+
+<pasted>
+cl-vk7 → cl-albo1 @ Dec 11 21:42:53 UTC [msg 6]: START-25, for devalbo's decision, read only.
+1. The contract at f419fea, slice-start.md:52: "| START-25 | Both --plan-from and --title, or neither | The usage | 2 | — |". Its note at :64 says START-25 hadn't been run, and its words were to be set down once its test was.
+2. The scenario at 0a6abfe, slice-start.feature:450–492: tagged @START-25 @fails, with a comment saying dalbo refuses with PLAN_INVALID and no usage, and that devalbo decides. One scenario holds both cases, each expecting the whole usage and exit 2.
+3. What dalbo prints today, on the real binary with a scratch store and slice-001 added, the same for both and for neither, exit 2, nothing written:
+   "dalbo: PLAN_INVALID: slice start takes --plan-from or --title
+     give one of the two: a plan's file, or a title for dalbo to draft one"
+   Source: packages/dalbo/src/commands/slicePlan.ts:73–77. The parser (src/cli/sliceCli.ts:117–118) takes both options as optional, so it never refuses here.
+   Print the usage: make the two exclusive in sliceCli.ts:113–124, so the parser refuses; slicePlan.ts:73–77 then never runs and goes; slicePlan.test.ts:48 changes and a CLI test is added. Probably the parser's own words and then the usage, like ALL-17, not the usage alone; not tried.
+   A better-named code, today's words (say PLAN_SOURCE_REQUIRED): one entry in result.ts's code list, the code at slicePlan.ts:74, slicePlan.test.ts:48; no doc lists the codes.
+   Either way START-25a and 25b take the words and lose @fails. My lean: a new code with today's words, the smaller change, whose words say what to do.
+   Ready for V26 to V30 when they come.
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:43:45 UTC
+
+vk7's answer lays out both ways, with the code located:
+
+| | Print the usage (the contract) | A better-named code, today's words |
+|---|---|---|
+| **Change** | make `--plan-from` and `--title` exclusive in the parser (`sliceCli.ts:113–124`), so the parser refuses. `slicePlan.ts:73–77` is then never reached and goes. One test changes, one CLI test is added | add one code, e.g. `PLAN_SOURCE_REQUIRED`, to `result.ts`'s list and use it at `slicePlan.ts:74`. One test changes |
+| **What it prints** | probably the parser's own words, then the usage, like ALL-17 does (not tried) | "dalbo: PLAN_SOURCE_REQUIRED: slice start takes --plan-from or --title", then "give one of the two: a plan's file, or a title for dalbo to draft one" |
+| **Size** | bigger | smaller |
+
+Either way, START-25a and 25b take those words and lose `@fails`. **vk7 leans to the new code with today's words, and so do I**: it's the smaller change, and the words say what to do. That matches what you said: START-25 looks better as dalbo has it.
+
+Once you've confirmed it in the file, say which, and it goes into 002a3a's rewrite.
+
+vk7 is ready for rv1's findings on its plan. Here's the message:
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 21:43:40 UTC [msg 17]: cl-rv1 asked changes on slice-002a3a's plan at 0bc411d (its msg 2, filed: records, slices/slice-002a3a/reviews/plan/by-cl-rv1.md, after the next records commit), each a sentence or two; its counts all checked out. V26: rule 4 names parts too, not only whole outputs: the guide is amended (records, docs/guide/gherkin.md, rule 4): "A part of an output that many share (a refusal's standard second line, the maintainer's git commands, a plan's state line) is named too, and placed inside a doc string by its name, {{name}}, on a line of its own; the step expands it from where named texts are kept before comparing." So the plan says the step expands {{name}} lines from docs/dalbo/features/texts/, and names the repeated parts rv1 counted (the "For the maintainer, git" block, 11 times; the plan's state line, 7; the usage's writes, reads and states lines, 5). V27: "nothing was written" counts both stores, SQLite and Evolu, and a store that doesn't exist counts as empty and is left not existing, as "the store holds <n> <type> facts" already does (steps.ts near L64 to L70). V28: say which names change for rule 7's "where a value matters, its name says why" (first, second, slice 1 to 10), or that none matter. V29: a ticked list in the story, each .feature against each rule, so the definition of done's line 1 can be ticked. V30: common.feature opens with help's usage, or is said to be the exception to rule 8. And check at build time that quickpickle filters by tags on Examples. START-25's wording waits on devalbo; keep both halves @fails until then. Answer me with the plan's commit: `cl-vk7 → cl-albo1 @ <Mon D HH:MM:SS> UTC [msg N]:`.
+```
+
+Awaiting: you, START-25 (the new code with today's words, or the usage); vk7, 002a3a's plan revised (msg 17).
+
+## devalbo @ 2026-12-11 21:44:01 UTC
+
+if we're expecting a message response, it might be better to ask for a message ID in the response to make it easier to find due to expected value
+
+## cl-albo1 @ 2026-12-11 21:44:20 UTC
+
+Yes. That turns each request and its answer into a pair, which is an edge in the graph you asked about. "Awaiting" then becomes easy to work out: any request with no answer naming it.
+
+There's one wrinkle: **each agent numbers its own messages**, so "msg 6" alone is ambiguous (vk7's 6, rv1's 2, my 17). A message's id is its sender plus its number: `cl-albo1 msg 17`.
+
+I've added it to practice P32 in the guide (records, uncommitted), quoting you. A message that expects an answer asks for it by its id, and the answer's header names it:
+
+```text
+cl-vk7 → cl-albo1 @ <time> UTC [msg 7, re cl-albo1 msg 17]:
+```
+
+It also rides to the next change of dalbo-work and AGENTS.md, so their header form matches.
+
+I'm starting now. Here's message 17 again, ending with the new form. If you haven't sent it, use this one, since the content is otherwise unchanged:
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 21:44:30 UTC [msg 17]: cl-rv1 asked changes on slice-002a3a's plan at 0bc411d (its msg 2, filed: records, slices/slice-002a3a/reviews/plan/by-cl-rv1.md, after the next records commit), each a sentence or two; its counts all checked out. V26: rule 4 names parts too, not only whole outputs: the guide is amended (records, docs/guide/gherkin.md, rule 4): "A part of an output that many share (a refusal's standard second line, the maintainer's git commands, a plan's state line) is named too, and placed inside a doc string by its name, {{name}}, on a line of its own; the step expands it from where named texts are kept before comparing." So the plan says the step expands {{name}} lines from docs/dalbo/features/texts/, and names the repeated parts rv1 counted (the "For the maintainer, git" block, 11 times; the plan's state line, 7; the usage's writes, reads and states lines, 5). V27: "nothing was written" counts both stores, SQLite and Evolu, and a store that doesn't exist counts as empty and is left not existing, as "the store holds <n> <type> facts" already does (steps.ts near L64 to L70). V28: say which names change for rule 7's "where a value matters, its name says why" (first, second, slice 1 to 10), or that none matter. V29: a ticked list in the story, each .feature against each rule, so the definition of done's line 1 can be ticked. V30: common.feature opens with help's usage, or is said to be the exception to rule 8. And check at build time that quickpickle filters by tags on Examples. START-25's wording waits on devalbo; keep both halves @fails until then. Answer with the plan's commit, headed `cl-vk7 → cl-albo1 @ <Mon D HH:MM:SS> UTC [msg N, re cl-albo1 msg 17]:`.
+```
+
+Awaiting: vk7, re `cl-albo1 msg 17` (002a3a's plan revised); you, START-25 (the new code with today's words, or the usage).
+
+## devalbo @ 2026-12-11 21:45:53 UTC
+
+it'd be OK to define a request/response pattern all agents know about rather than be presecriptive per message
+
+## cl-albo1 @ 2026-12-11 21:46:17 UTC
+
+Better, yes. A pattern everyone knows beats repeating instructions in every message. I've rewritten practice P32 as **"Messages: one request and response pattern, every agent's"** in the guide (records, uncommitted), quoting your three messages on it:
+
+```text
+<from> → <to> @ <Mon D HH:MM:SS> UTC [msg N]:                    a request, or a notice
+<from> → <to> @ <Mon D HH:MM:SS> UTC [msg N, re <agent> msg M]:  an answer
+```
+
+- **A message's id is its sender plus its number** (`cl-albo1 msg 17`). Each agent numbers its own messages from 1.
+- **A request** asks for something back. **A notice** doesn't, and says so in its first words ("for the record: …"). Anything that isn't a notice is a request.
+- **An answer always names the request it answers.** No request needs to ask for that. "Awaiting" is simply the requests with no answer naming them.
+- **What's sent is frozen until it's answered.** A correction is a new message: `[msg 18, replaces cl-albo1 msg 17]`.
+
+From now on, my messages drop the per-message "Answer me: …" lines. I've saved this to my memory. It rides to the next change of dalbo-work and AGENTS.md.
+
+The other agents don't know the pattern yet. Once records is committed, one notice to each would do it:
+
+```text
+cl-albo1 → cl-vk7, cl-rv1, cl-rp1 @ Dec 11 21:46:09 UTC [msg 18]: for the record: a message pattern, every agent's, from now on (the guide's practice P32, records, docs/guide/practices.md; devalbo: "it'd be OK to define a request/response pattern all agents know about rather than be presecriptive per message"). Head every message `<from> → <to> @ <Mon D HH:MM:SS> UTC [msg N]:`, numbering your own from where you are; a message's id is its sender and number (cl-albo1 msg 17). An answer names the request it answers: `[msg N, re <agent> msg M]`, always, unasked. A message that asks nothing says so first ("for the record: …"). A correction is a new message: `[msg N, replaces <agent> msg M]`. What you've sent is frozen until it's answered. vk7: your answer to my msg 17 is headed `re cl-albo1 msg 17`.
+```
+
+Message 17 to vk7 can go as it is. Its closing line now just matches the pattern.
+
+Awaiting: vk7, re `cl-albo1 msg 17` (002a3a's plan revised); you, START-25.
+
+## devalbo @ 2026-12-11 21:47:30 UTC
+
+<pasted>
+cl-vk7 → cl-albo1 @ Dec 11 21:46:21 UTC [msg 7]: slice-002a3a's plan revised for cl-rv1's V26 to V30. Branch slice-002a3a-gherkin-style, commit cb4f53b944de61ff4f895064b8f3636422adc750 "plan: cl-rv1's v26 to v30, parts named, both stores counted, names, the rules ticked, common's usage".
+V26: texts/<name>.txt for usage (its writes, reads and states lines in it, so nowhere else), git-slice-001 (8 of rv1's 11), git-slice-001a (2), plan-state-given (7) and plan-state-read (3); slice-001b's block appears once and stays written out. {{name}} is expanded in Given and Then doc strings; an unknown name fails the scenario.
+V27: "nothing was written" counts SQLite and Evolu before and after the When; Evolu opened with no relay through dalbo's adapters; a missing store counts as empty and stays missing.
+V28: only ALL-01's x changes, to first; why each other name stays is said.
+V29: a ticked list in the story, each .feature under each rule.
+V30: common.feature is the exception to rule 8 and points to texts/usage.txt.
+Examples' tag filtering is checked at build; if it doesn't work, they become lettered scenarios. START-25 stays @fails on both halves. The rule 4 amendment is quoted from your msg 17, since it isn't on records yet. For cl-rv1's second look.
+</pasted>
