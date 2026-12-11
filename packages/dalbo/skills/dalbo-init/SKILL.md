@@ -90,6 +90,9 @@ into main regularly"), so `main`'s copy, the one installed with dalbo, is the gu
   works through shared names; a rename is a cache invalidation, everyone holding the old name
   told. Names grow from shared experience: something new is described in words already shared,
   as a difference from what's known, until others have lived it too; then it's named.
+- **Deception made costly and visible, not impossible:** claims recorded with who made them and
+  what checked them; intent judged by people, never by the tool; accusations recorded and
+  answered too, so the group doesn't tip into suspecting everyone.
 - **Words are cheap to change:** command words are constants, renamed from what people type; one
   grammar, the same word for a command and its filter.
 
