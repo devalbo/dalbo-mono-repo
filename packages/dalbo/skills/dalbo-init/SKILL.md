@@ -59,6 +59,10 @@ into main regularly"), so `main`'s copy, the one installed with dalbo, is the gu
   integration tests live), the contracts (case by case), the code (tied to the catalog by its
   constants), and the other requirements (how well: security, performance). A functional bug
   names a catalog entry, or a shared definition one points to.
+- **Done, and working as expected:** a slice's acceptance criteria are its definition of done; the
+  full regression suite, every level of test run together, is the definition of working as
+  expected. Only what's expected can be wrong: a report that something is wrong starts by finding,
+  or writing, the expectation it breaks.
 - **One maintainer carries every message** between agents; none talk directly, nor write to
   another's worktree. A message is headed `<from> → <to> @ <Mon D HH:MM:SS> UTC:` and names the
   branch and commit.
