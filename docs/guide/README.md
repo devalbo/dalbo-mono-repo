@@ -36,7 +36,9 @@ integration tests should live"; "the breakdown/layers should be part of intro do
    be and marked as it is. Documentation that can be read two ways is a bug here.
 3. **The shared definitions: the system.** What no one command owns: the workflow's states and
    moves (`dalbo/workflows.json`), the [concepts](concepts.md), the record formats, the stores
-   agreeing. Where commands meet, and where the integration tests live.
+   agreeing. Where commands meet, and where the integration tests live. Some of the system is hidden, a
+   coupling no one wrote down; a slice's verification finds it as a change it didn't say it
+   makes, and it's written in here ([principles](principles.md#a-change-changes-only-what-it-says)).
 4. **The contracts: exactly how, case by case.** Each command's cases
    ([the contracts](../dalbo/features/README.md)), becoming Gherkin scenarios (slice-002a3): a
    command's own scenarios test its entry; scenarios that run commands together test the system.
@@ -48,6 +50,19 @@ integration tests should live"; "the breakdown/layers should be part of intro do
 
 A functional bug names a catalog entry, or a shared definition one points to, and quotes what its
 documentation leads one to expect.
+
+**Done, and working as expected, are two definitions** (devalbo, 2026-12-11: "acceptance criteria
+are the "definition of done"... a full regression suite with all levels of test integrated is the
+"definition of working as expected" - if you don't have an expectation, it can't be violated or
+"wrong""). A slice's acceptance criteria, its definition of done, say when that slice's work is
+finished. The regression suite, every level of test run together (each command's scenarios, the
+system's across commands, the end to end), says that dalbo as a whole still does what's expected
+of it. **The regression suite is the expectations, integrated over time** ("regression
+suites are the expectations, integrated over time"): each slice's done adds its expectations to it,
+and none leaves unless one is changed on purpose, so the suite is everything dalbo has been
+expected to do, still checked. And only what's expected can be wrong: an expectation not written down in the catalog, the
+guide, a shared definition or a test can't be violated, so the first step of a report that something
+is wrong is to find, or write, the expectation it breaks.
 
 ## Contents
 

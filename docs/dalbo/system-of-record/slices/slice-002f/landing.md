@@ -10,3 +10,10 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
 - **2026-12-10, archived:** `records` at `10f79ec` into `main`, which is at `e964d2c`, carrying
   `8837310`, this file's first line. No review (archiving). The record of slice-002's archive gives
   the checks.
+- 2026-12-11, **folded into slice-003a; dropped, never branched** (devalbo, asked whether the git
+  and files store moves ahead of slice-003a, folds into it, or stays: "i am ok with folding it
+  in"). Its work is built with the format release, in 003a; its notes and story stay, on
+  slice-002's branch, as 003a's starting point. Amended in slice-002's plan and formats.md at
+  `9c7fa0a`.
+- 2026-12-11, **set `dropped` in the store**, fact `sQGb7MNR`, by devalbo, its note: "folded into
+  slice-003a: the JSON store with the format release (devalbo, 2026-12-11)".

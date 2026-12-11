@@ -24,7 +24,7 @@ rest (slice-002's record formats).
 git/FS backed, vaniall sqlite, and evolu store/service implementations"). Today the record that's
 relied on is git and files: the documents on `records`, kept by hand, and the commands' writes given
 to a person to run (safe mode, backlog item 48). SQLite and Evolu are built, written together on
-every command; the git-backed JSON store is designed (slice-002f). Each is an implementation of one
+every command; the git-backed JSON store is designed (slice-003a, with the format release). Each is an implementation of one
 contract, chosen at `dalbo init` (backlog items 42, 43).
 
 **Where the git and files store lives, two ways, chosen at `dalbo init`:** a folder of its own in
@@ -45,7 +45,7 @@ fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`. A read comes from o
   `~/.local/share/dalbo/<repo-id>/` (`dalbo-db.sqlite`, `dalbo-db-evolu/`; the repo id is the start
   of its first commit). `DALBO_STORE_DIR` puts them elsewhere; `TEST_DALBO_STORE_DIR` is the folder
   itself, for tests of the real binary, with no git asked.
-- **JSON,** **designed** (slice-002f): a log per slice, per day of check runs and of candidates,
+- **JSON,** **designed** (slice-003a): a log per slice, per day of check runs and of candidates,
   and for roles and agents, under one root, `store/`, on the `records` branch; nothing else is in
   `store/`. Renderings for people (`slice.md`, `roadmap.md`) are written outside it, beside the
   documents they go with.

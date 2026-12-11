@@ -1,6 +1,6 @@
 # slice-NNN's verification: what shows it holds as the design says
 
-Template: verification, version 4, 2026-12-09T23:48Z.
+Template: verification, version 5, 2026-12-11T16:45Z.
 
 Author: <the verifier, named by the user, a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer:
 <the builder>.
@@ -101,6 +101,16 @@ each refusal.>
 
 <What a person or clanker runs by hand, and where it's recorded.>
 
+## What it changes that it didn't say
+
+<Found by reading the whole change against what the plan says it changes (devalbo, 2026-12-11: "part of verification/validation analysis should be to capture these "maintenance" type of "surprising" changes"; principles, "A change changes only what it says"): every other
+difference a user, a clanker, a script or another repo could notice. A command's output worded
+otherwise or a line added (as "Did you mean `--state`?" was, in slice-002a2's validation), a
+refusal's code, an option's default, a file moved, a dependency bumped, a check made stricter.
+For each: who it touches, and how they're told: a message relayed, a line in the hand-off and the
+daily, or a deprecation warning the software gives. None found is said, with how it was looked
+for.>
+
 ## What "done" means
 
 - Every check above built, passing on the head handed off, each shown failing once when what it
@@ -108,5 +118,6 @@ each refusal.>
 - Nothing regressed: the search of every test and fixture for what the slice changes, with what
   matched run; the head's --quick; at the candidate, the full check.
 - The e2e's result named, never holding the merge.
+- Every change it didn't say it makes, listed above, each told to whoever it touches.
 - The sign-off, by anyone capable and qualified to judge it, naming each run, in
   docs/dalbo/system-of-record/slices/<slice-NNN>/reviews/sign-off/.

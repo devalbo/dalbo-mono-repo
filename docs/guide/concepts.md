@@ -244,6 +244,13 @@ read, so redrawing one re-maps history without changing a fact. **By hand:**
 [code-regions.md](../dalbo/system-of-record/code-regions.md). **Designed,** as the archive's "areas of code" (design 015);
 its slice is backlog item 21.
 
+A region is meant to be a subsystem: where changes along one axis happen, bounded by where their
+surprises stop, its couplings written at its edge as contracts (devalbo, 2026-12-11, "subsystems
+are definable along the axes of intentional change and where surprises can be limited to";
+[principles](principles.md#a-change-changes-only-what-it-says)). A slice's surprise that crosses
+a region's edge is a finding about the region: its line is in the wrong place, or a contract is
+missing.
+
 ### Workflow
 
 A repo's own states for its slices and the moves between them. Each move names the command that

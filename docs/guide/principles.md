@@ -351,6 +351,42 @@ it; its commands carry Gherkin tests an agent can run; a candidate is a branch a
 and run. A [handoff](concepts.md#handoff) says what to expect when it's run, in words and with its
 rationale to start, later as scenarios to run.
 
+## A change changes only what it says
+
+It's always implied that a change leaves current behavior as it was, except in the way it
+describes (devalbo, 2026-12-11: "it's always implied that a change should not alter current
+behavior, except in the way described... any deviations or unrelated changes should have been
+captured and relayed to relevant parties (or at least posted publicly... hence deprecation
+warnings) - this is to accommodate for agents moving at human speed (vs clanker)"). Anything else a
+change does, a deviation or something unrelated, is captured and told to whoever it touches, or at
+least posted where anyone can see it: a deprecation warning is that, said by the software itself.
+The reason is speed: clankers read a change as it lands; people don't, and shouldn't have to. What
+an agent working at human speed relied on yesterday still holds today, unless it was told.
+
+What such a change finds is the system itself (devalbo, 2026-12-11: "these types of coupling are
+the definition of the system, but the parts that are hidden beneath the multi-dimensional surface
+(at least along the axis of the change the slice defines)"). A slice changes things along one
+axis, the one it describes; a surprise elsewhere is a coupling that axis couldn't see. So each one
+found is made visible: written into a shared definition, or a test of the system, so the next
+change along any axis meets it as an expectation, not a surprise.
+
+And subsystems are found the same way ("and subsystems are definable along the axes of
+intentional change and where surprises can be limited to... speaks to domains/composability"): a
+subsystem is where changes along an axis are meant to happen, bounded by where their surprises stop.
+Its boundary is the line its couplings are written at, as a contract; inside, it may change freely
+along its axis; outside, nothing is surprised. That's a domain, and what makes parts composable:
+couplings kept explicit at the boundary, so parts can be put together, or replaced, without
+discovering each other again. dalbo's [code regions](concepts.md#code-region), each with a
+principal and its design priorities, are drawn along those lines; a surprise that crosses one says
+the line is in the wrong place, or a contract is missing.
+
+_How dalbo embodies it:_ a slice's verification looks for what its change does that it didn't say,
+and lists each with who it touches and how they're told (the verification and plan templates; the
+verification reviewer's brief); a hand-off says what its branch changes; a plan's "What went differently
+from the plan, and why" catches the deviations; the regression suite holds every expectation
+until one is changed on purpose; a renamed command keeps its old word as an alias that says the
+new one (backlog item 46); the dailies post what changed since the last (item 45).
+
 ## What dalbo resembles
 
 A first pass at the ideas dalbo descends from, each with what it shares and where dalbo differs
