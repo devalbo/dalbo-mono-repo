@@ -273,7 +273,8 @@ goes.
     to the noun (its state now) and a memento (its state as of a fact, commit or time, never
     changing), with the noun's history as its TimeMap; mementos rebuilt from the facts, not saved.
     The user guide's concepts, "Reference". Also lowers susfactor: a claim names exactly what
-    it's about. The user guide's concepts, "Reference"; principles, "Susfactor".
+    it's about. The user guide's concepts, "Reference"; principles, "Susfactor". And every id's shape
+    decided with the reference's form: one pattern, the type readable in the id (item 53).
 28. **A web frontend, built from the atoms.** devalbo, 2026-12-10: "dalbo exists because i'm
     building a tool that should support these principles... it'd be nice to put a web/UI frontend
     on it, but we need the components/atoms before we can do that". After the concepts it shows
@@ -464,7 +465,10 @@ goes.
     first. Safe to repeat: it reads what's there and says so. Then, as each is built: the repo's
     workflow (`dalbo/workflows.json`, recorded at slice-002c's engine), the records branch
     (slice-003a), the commit hooks (a git write: given to the maintainer as a command). Needs
-    `agent add` (slice-002d); the archive's skill becomes the guide for what init can't do itself.
+    `agent add` (slice-002d); the archive's skill becomes the guide for what init can't do itself. And
+    the package carries a copy of the user guide (`docs/guide/`), so a repo bringing dalbo in has the
+    guide the skill bootstraps from without reading dalbo-mono-repo's `main` (cl-rp1's nit on
+    slice-002's second interim landing, riding here: the skill promises it).
     It brings dalbo in with the way of working the shipped skill `dalbo-init` sets out
     (`packages/dalbo/skills/dalbo-init/`; devalbo: "put it in the skill we ship"), `/dalbo` and the
     user guide included, so a repo has every command from the start, by hand until built ("in
@@ -716,6 +720,47 @@ goes.
     block's id for `--check` (item 48). A suggestion reads the store; it never writes. `/dalbo`
     in Claude Code has no completion of its own; a clanker answering it resolves a partial id
     the same way, and says which it chose.
+
+52. **Retention: kept, temporary, rederivable; tombstones; offers to keep.** devalbo, 2026-12-11:
+    "the concept of a "temporary message" might be worth calling out, because some artifacts are
+    large and might not be considered worth saving (especially if it can be rederived)... this
+    could be important with respect to messaging/referencability/archival costs/decision making,
+    and offerings by different parties to share in load somehow (contribute funding/disk
+    space/whatever) based on their perceived value of the artifact that might be disposed of (like,
+    maybe i'd be willing to offer disk space to never have a merge squash happen)". Every artifact
+    says how long it's kept: kept, temporary (until a time or an event), or rederivable (its
+    command and inputs kept instead, with what's expected to differ). A reference to a temporary
+    one says so, and once it's gone resolves to a tombstone (its id, hash and size, when it went,
+    why, who let it go). Keeping or letting go a decision, recorded. An offer to keep (disk,
+    hosting, funding), recorded with who offered what for how long, keeps an artifact while it
+    holds, as content is pinned (slice-005's content addressing makes it anyone's to pin). The
+    guide's concepts, "Retention". Written here riding on item 53's change (practice P24).
+53. **Nits: the group's commons of nice-to-haves.** devalbo, 2026-12-11: "i like that nits are
+    riding as "todos" in next time to be touched... i think that's a cost-cognizant behavior";
+    then "it's like a group level concern backlog that's a "nice to have" that rides with when
+    someone next touches a certain item... means that a conscientious member might alwasy (if it's
+    easy enough) check to see if they can be helpful when they start a change... other
+    conscientious members might, if they have bandwidth, look for easy items to clear up that
+    backlog"; asked for commands, then "yes, record nit thing to backlog". By one grammar (item
+    36): `dalbo nit add <thing> --note "<text>" [--from <finding>] [--size small|medium]`, a nit
+    riding on a thing; `nit take <nit>`, an offer to do it, shown to others, lapsing if not done;
+    `nit clear <nit> --in <commit>`, made, by the signer; `nit drop <nit> --note "<why>"`, no
+    longer applies, kept as a tombstone. `dalbo nits`, every open nit, easiest first, with `--on
+    <thing>`, `--touching <slice>` (what the slice's plan says it changes), `--size small`,
+    `--raisedby` and `--clearedby <agent>`, `--taken`, `--cleared`, `--dropped`. Shown unasked:
+    `slice start` prints the nits riding on what the slice will change; a hand-off lists those it
+    cleared, and its review checks them; `slice show` and the daily (added, cleared, by whom); a
+    review finding marked a nit becomes a `nit add`. Not done, on purpose: no assignment (no one
+    owes a nit), no deadlines, no deletion. The guide's practices, P24. **What `<thing>` is, and
+    every id's shape, nailed down with it** (devalbo: "i feel like we'll need to nail down <thing>
+    better at some point (we might want to be opinionated about IDs since types matter and they'll
+    be shown a lot, so we should make the patterns consistent so people can learn them/leverage
+    them)"): a nit rides on anything that has a reference (item 27), so `<thing>` is a reference,
+    its type in it; and dalbo is opinionated about every id: one pattern for all types, the type
+    readable in the id itself (as `slice-002a` says it's a slice), consistent enough that people
+    learn it once and can tell a nit from a fact, a block or a slice at a glance. Today's ids
+    differ by type with no rule (`slice-002a`, a fact's `q8NG5tM8`, a printed block's `d1`, a
+    finding's `P26`); the rule is designed with item 27's references, and every id moves to it.
 
 ## Found while drawing subslices
 
