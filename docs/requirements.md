@@ -610,6 +610,14 @@ goes.
     shell that doesn't take `#` as a comment when pasted (zsh, by default) runs them, as devalbo's
     did on the first marked block, 2026-12-11 ("zsh: command not found: #", and an apostrophe in a
     comment opening a string); an echo runs harmlessly and leaves the marker in the scrollback.
+    **Each printed block has a short id, and the id is a reference** (devalbo, 2026-12-11, after
+    asking "what was w1" and "what was d1" of the blocks cl-albo1 had marked by hand: "oh, in
+    theory these commands could be given short ids for referencibility"): dalbo gives the id, short
+    and unique in the repo (as a slice's is), and records the block under it in the invocation log
+    (item 4), with what it was for, when it was printed, and later what `--check <id>` found; so
+    "what was d1" is a read (`dalbo log d1`), and the id is one of item 27's references, citable
+    from a message, a plan or a daily. By hand until then: cl-albo1 names them (`r1`, `a2`, `w1`,
+    `s1`, `d1`), unique within a session only.
 
 49. **The command catalog: every command, defined once, at the level of what it means.** devalbo,
     2026-12-11: "do we have a data structure that holds all commands, subcommands, and associated
