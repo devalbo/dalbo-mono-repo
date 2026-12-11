@@ -42,6 +42,7 @@ a worktree of its own, never in main's folder or a clanker's:
 
 ```sh
 git worktree add --detach ../dalbo-mono-repo-candidate <target branch>    # once; after, git -C ../dalbo-mono-repo-candidate switch --detach <target branch>
+pnpm --dir ../dalbo-mono-repo-candidate install                            # before the merge: the commit-msg hook runs commitlint from node_modules
 git -C ../dalbo-mono-repo-candidate merge --no-ff -m "<slice> <one line>" <head>
 ```
 
@@ -77,8 +78,10 @@ whenever devalbo asks between them ("With each landing, and on demand"). Only do
 it's lighter than a candidate ("Lighter: format check only"): no candidate worktree, no install, no
 full check.
 
-1. **Checked:** cl-albo1 runs, in the records worktree, the formatter's check over
-   `docs/dalbo/system-of-record/`, and reads its links until the link check exists (slice-002f).
+1. **Checked:** cl-albo1 runs the formatter's check over `docs/dalbo/system-of-record/` with
+   `main`'s formatter config (`.oxfmtrc.json` and `.oxfmtignore`, which `records` doesn't have: run
+   from the records worktree, oxfmt finds no config and checks against its defaults), and reads
+   its links until the link check exists (slice-002f).
 2. **Merged,** by devalbo, in the main checkout, with nothing uncommitted there, then switched back
    (devalbo, 2026-12-10: "why can't we just use merge command to pull into main?"):
 

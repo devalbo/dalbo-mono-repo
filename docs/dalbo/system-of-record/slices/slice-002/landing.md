@@ -37,3 +37,46 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   `/dalbo`, a Claude Code command that runs dalbo or, for a command not built yet, has a clanker do
   it by hand and log it; the README's origin story and its `{Q}` placeholder replaced by the quote;
   backlog item 35 (`350aa2c`). `pnpm check` passed there. The reviews are asked at this head.
+- **2026-12-10, archived:** `records` at `30a4cc3c60cdcce0bf5611f61dd72c0c200e076f` into `main`,
+  which is at `dbc542f042189140b70feb30228ad03030c7aa19`, pushed. Carried for slice-002: `91569d0`,
+  `522d8c1` (principles), `ad668c2` (`/dalbo` and `by-hand.md`; principles: personal to automated,
+  design a theory until borne out; `refresh-session.py`; this file's handoffs at `350aa2c`),
+  `30a4cc3` (cl-rp1's and cl-rv1's reviews of the interim landing, round 1, both changes asked;
+  principles: repetition compresses, the Byzantine Generals, devalbo's theory; the transcript at
+  551 turns). Also carried, as the record of the last archive: the `landing.md` of slice-002a3,
+  slice-002f and slice-003. Checked first: the formatter's check over the system of record, clean
+  but for the transcript, kept as written; links read, all resolving on `main` but the user
+  guide's into `docs/dalbo/features/`, which come with slice-002's landing (cl-rv1's V7). No
+  review (archiving needs none). slice-002's own interim landing is still to come: its reviews
+  asked for changes.
+- **2026-12-10, handed off again, interim, with the fixes:** at `4a669038780fcc3df0b160132f074ccc091b7b29`, eight commits past
+  `350aa2c`: three to the backlog (the theory test, items 36 and 37), then the fixes to cl-rp1's and
+  cl-rv1's findings as devalbo answered them (in each review file). `pnpm check` passed there. Both
+  reviewers re-read what changed since `350aa2c`, their answers to cl-albo1 (the briefs' new rule).
+  The answering round was run; no exception.
+- **2026-12-11, handed off again, interim, round 2's fixes:** at `0d5deb6fd92b3b363ce17d3e90e232b35418b48e`, one commit past
+  `4a66903`, the edits cl-rp1 brought with devalbo's answers to P20 to P23. `pnpm check` passed
+  there. cl-rp1 reads `4a66903..0d5deb6`; cl-rv1's round 2 is still to come,
+  at `4a66903`, and then reads this commit too.
+- 2026-12-11, cl-rv1's round 2 on `4a66903`: fit to land as an interim landing, with V9 and V10
+  new. Both made at `b095ac4daa2182564bb473f1d59b7fd8d6c7016c`, one commit on `0d5deb6`. cl-rv1
+  reads `4a66903..b095ac4`; cl-rp1 reads `4a66903..b095ac4` too, `0d5deb6` and this one.
+- 2026-12-11, cl-rp1's verdict on `0d5deb6`: approved with findings, P24 and P25, wording, to
+  settle without another round. Settled at `4c9519603ae2f9f7a061b89e66d7e61f212bc9c4`, on
+  `b095ac4`. Waiting on cl-rv1's verdict at `4c95196`.
+- 2026-12-11, cl-rv1's verdict on `4c95196`: fit to land as an interim landing; V11 (the approval
+  refusal defined two ways in formats.md) a follow-up before slice-003a's plan. **Both reviews
+  approve at `4c9519603ae2f9f7a061b89e66d7e61f212bc9c4`** (cl-rp1's from `0d5deb6`, carried by its
+  own terms). A trial merge into `main` at `dbc542f` is clean, tree `b657fa7`, the tree cl-rv1
+  found. The candidate follows, with the records archived in it.
+- 2026-12-11, **the candidate, first try, failed:** in `../dalbo-mono-repo-candidate`, made new
+  from `main` at `dbc542f`. The slice merge's commit was stopped at first by the `commit-msg`
+  hook, which runs commitlint from `node_modules`, not yet installed in a new worktree;
+  `pnpm install` there, then the merge committed as `adbf1be` (tree `b657fa7`, the tree the
+  reviewers checked). The records archived on it at `ff58b75` as `01a91e7`. `pnpm check` there:
+  typecheck and coverage passed, the format check failed on two files of the records,
+  `by-cl-rp1.md` and `by-cl-rv1.md`, each a blank `>` line missing between quoted paragraphs.
+  cl-albo1 had checked the records from their worktree, where oxfmt finds no config and so passed
+  them. Fixed on `records`, not in the candidate, and `merging.md` amended for both: install
+  before the merge; check the records with `main`'s formatter config. The archive is made again on
+  `adbf1be`.

@@ -6328,3 +6328,1118 @@ Add backlog item 37 on slice-002's branch: the layered Datalog/Prolog export, wi
 ## devalbo @ 2026-12-10 19:16:46 UTC
 
 ok, let's get stuff onto main
+
+## cl-albo1 @ 2026-12-10 19:17:38 UTC
+
+There are two things to put on main, and only one can go now.
+
+**1. The records: now, by the archive steps in merging.md.** I've done step 1, the check:
+- **Format:** clean, apart from the transcript. It's deliberately unformatted, and main's `.oxfmtignore` skips it.
+- **Links:** they resolve on main, except the user guide's links into `docs/dalbo/features/`. Those have been broken on main since the last archive, and they resolve once slice-002 lands (rv1's V7).
+
+Commit records, then archive it into main:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002/reviews docs/dalbo/system-of-record/user-guide/principles.md docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 reviews of the interim landing, round 1; principles: repetition compresses, byzantine, devalbo's theory; the transcript"
+
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch main
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git switch slice-002-slice-start
+git push origin main
+```
+
+rv1's slice-002a3 file is still left out of the `git add`. Paste me the output, and I'll write step 3: the archived records head and main's commit go into slice-002's `landing.md`.
+
+**2. Slice-002's interim landing: not yet.** Both reviewers asked for changes, and the process is:
+1. the answering round;
+2. your answer to each finding;
+3. my fixes;
+4. the reviewers re-read only the fixed lines;
+5. the candidate.
+
+To make it quicker:
+- **Your answers:** you can answer every finding in one line by taking my table from the reviews message ("as cl-albo1 proposed"), or name the ones you'd decide differently. P10 (versions or migrations) is the one that's really yours.
+- **The answering round:** I'd still run it, because it's cheap, and rp1 and rv1 may disagree on V3 against P14. Skipping it is your call; if you do, I'll record it as an exception in `landing.md`.
+
+The head has moved on to `67a8c46`. Since the reviewed head, `350aa2c`, there are three backlog commits: the theory test, item 36 (dependencies), and now **item 37**, the layered Datalog/Prolog export. I took your "ok" as a yes to item 37. Item 37 includes schemas read from code, never stored, and a schema version recorded with each fact. These three commits go into the re-review with the fixes.
+
+The transcript is refreshed, at 551 turns.
+
+## devalbo @ 2026-12-10 21:22:48 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002/reviews docs/dalbo/system-of-record/user-guide/principles.md docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 reviews of the interim landing, round 1; principles: repetition compresses, byzantine, devalbo's theory; the transcript"
+
+[records 30a4cc3] slice-002 reviews of the interim landing, round 1; principles: repetition compresses, byzantine, devalbo's theory; the transcript
+ 5 files changed, 806 insertions(+), 13 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rp1.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rv1.md
+</pasted>
+
+## cl-albo1 @ 2026-12-10 21:22:51 UTC
+
+Records is committed as `30a4cc3`, with both reviews filed and rv1's file left out.
+
+Now the archive into main. Run it from the main checkout, which has nothing uncommitted:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch main
+git merge --no-ff -m "archive the records at 30a4cc3" records
+git switch slice-002-slice-start
+git push origin main
+```
+
+If the merge stops on a conflict, run `git merge --abort` and paste me the output; `main` stays as it was. Otherwise, paste me the output and I'll write main's commit into slice-002's `landing.md`.
+
+## devalbo @ 2026-12-10 21:23:23 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch main
+git merge --no-ff -m "archive the records at 30a4cc3" records
+git switch slice-002-slice-start
+git push origin main
+
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+Merge made by the 'ort' strategy.
+ docs/dalbo/system-of-record/README.md                                         |    1 +
+ docs/dalbo/system-of-record/by-hand.md                                        |    8 +
+ docs/dalbo/system-of-record/slices/slice-002/landing.md                       |   39 ++
+ .../system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rp1.md    |   79 +++
+ .../system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rv1.md    |   45 ++
+ docs/dalbo/system-of-record/slices/slice-002a3/landing.md                     |    7 +
+ docs/dalbo/system-of-record/slices/slice-002f/landing.md                      |    3 +
+ docs/dalbo/system-of-record/slices/slice-003/landing.md                       |    8 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md              |   15 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md          | 1224 ++++++++++++++++++++++++++++++++++++
+ docs/dalbo/system-of-record/sliks/README.md                                   |    4 +-
+ docs/dalbo/system-of-record/sliks/refresh-session.py                          |   26 +
+ docs/dalbo/system-of-record/user-guide/commands.md                            |    4 +
+ docs/dalbo/system-of-record/user-guide/principles.md                          |   63 +-
+ 14 files changed, 1512 insertions(+), 14 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/by-hand.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002/landing.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rp1.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rv1.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a3/landing.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-003/landing.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/refresh-session.py
+Switched to branch 'slice-002-slice-start'
+Enumerating objects: 99, done.
+Counting objects: 100% (85/85), done.
+Delta compression using up to 14 threads
+Compressing objects: 100% (48/48), done.
+Writing objects: 100% (65/65), 46.03 KiB | 6.58 MiB/s, done.
+Total 65 (delta 27), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (27/27), completed with 12 local objects.
+To github.com:devalbo/dalbo-mono-repo.git
+   e964d2c..dbc542f  main -> main
+</pasted>
+
+## cl-albo1 @ 2026-12-10 21:23:42 UTC
+
+The records are on main: merged at `dbc542f` and pushed. This archive brought:
+- the user guide's new principles;
+- `/dalbo`'s log, `by-hand.md`;
+- `refresh-session.py`;
+- both reviews of the interim landing;
+- the transcript, at 551 turns.
+
+I've done step 3, adding the archive line to slice-002's `landing.md`. It records the full hashes, what was carried, and the check results. It also notes that slice-002's own landing is still to come, because both reviews asked for changes.
+
+This archive also carried the `landing.md` files of slice-002a3, slice-002f and slice-003. Those only record the previous archive, so I didn't add a line to each of them. Doing so would loop: every archive would carry new lines, and each would need another line about itself.
+
+That line goes into the next records commit, which I'll give you with the next batch rather than as a one-line commit now.
+
+What's next for main is slice-002's interim landing, and it's waiting on two of your decisions:
+1. **Answer the findings.** You can take my table in one line ("as cl-albo1 proposed"), or name the ones you'd decide differently. **P10** (versions or migrations) is the one that's really yours.
+2. **The answering round:** run it (paste rp1's report to rv1 and rv1's to rp1), or skip it. If you skip it, I'll record that as an exception.
+
+Once you've answered, I'll make the fixes on slice-002's branch and hand them to the reviewers to re-read.
+
+## devalbo @ 2026-12-10 21:24:42 UTC
+
+interview for findings in 1
+
+## cl-albo1 @ 2026-12-10 21:24:58 UTC
+
+**Asked:** slice-002 review, V3 (rv1) and P14 (rp1): /dalbo tells the clanker to run `pnpm dalbo <command>` itself when dalbo has it, which includes writes (slice add, assign, set), against AGENTS.md's "The maintainer runs every dalbo write". How should /dalbo treat dalbo writes?
+  - Give writes to devalbo (Recommended): Reads run; any write, built or not, is given to you as an exact command, signed --author devalbo. by-hand.md is a log only, never the store's facts or logs.
+  - Clanker runs, signs as itself: The rule gains an exception, quoted: through /dalbo you've asked for it, so the clanker runs the write and signs with its own short name.
+  - Clanker runs, signs devalbo: The clanker runs the write on your behalf and signs --author devalbo, since you typed the command.
+
+**Asked:** slice-002 review, P10 (rp1): backlog item 32 (versioned systems of record, not migrations) contradicts slice-003a's planned "one migration for SQLite and Evolu". slice-003a is next. Which way?
+  - Versions (Recommended): 003a's migration becomes a new store version: a new format beside the old, old facts read as written, a newer version refused by older code (Evolu's dbVersion pattern).
+  - Migrate now, version later: 003a migrates as planned; item 32 stays a later slice, and the plan records the contradiction as accepted for now.
+  - Decide in 003a's plan: Leave it open; 003a's planning interview settles it before any code.
+
+**Asked:** slice-002 review, P5 (rp1): formats.md (the record formats, workflows.json, branches.json) names you as its reviewer as assigner but records no approval. How does it land on main in this interim landing?
+  - As designed, not approved (Recommended): formats.md says so at its top: a theory until built and used; your review as assigner comes before slice-003a builds on it.
+  - Approved now: You approve it as assigner, quoted with the hash, and it lands approved; P6–P9's contradictions then become amendments.
+
+**Asked:** slice-002 review, P17 (rp1): formats.md lets a reviewer's approval carry to a new head when the change "comes from merging the target in", but such a merge can resolve conflicts with new code no reviewer saw. Narrow it?
+  - Narrow it now (Recommended): Carry only over a target merge whose tree equals git's automatic merge (no conflicts resolved); otherwise the reviewer is asked again. One sentence in formats.md.
+  - Follow-up: Backlog it for when dalbo candidate is built (slice-003c); formats.md unchanged now.
+  - Keep as written: A merge of the target carries the approval, as designed.
+
+## devalbo (answering) @ 2026-12-10 21:33:41 UTC
+
+Your questions have been answered: "slice-002 review, V3 (rv1) and P14 (rp1): /dalbo tells the clanker to run `pnpm dalbo <command>` itself when dalbo has it, which includes writes (slice add, assign, set), against AGENTS.md's "The maintainer runs every dalbo write". How should /dalbo treat dalbo writes?"="Give writes to devalbo (Recommended)", "slice-002 review, P10 (rp1): backlog item 32 (versioned systems of record, not migrations) contradicts slice-003a's planned "one migration for SQLite and Evolu". slice-003a is next. Which way?"="Decide in 003a's plan", "slice-002 review, P5 (rp1): formats.md (the record formats, workflows.json, branches.json) names you as its reviewer as assigner but records no approval. How does it land on main in this interim landing?"="As designed, not approved (Recommended)", "slice-002 review, P17 (rp1): formats.md lets a reviewer's approval carry to a new head when the change "comes from merging the target in", but such a merge can resolve conflicts with new code no reviewer saw. Narrow it?"="Narrow it now (Recommended)". You can now continue with these answers in mind.
+
+## cl-albo1 @ 2026-12-10 21:33:51 UTC
+
+**Asked:** slice-002 review, P1–P4 (rp1) and V6 (rv1): the plan's story stops on 2026-12-09; slice-002 has no goal of its own; the interim landing and four differences decided in formats.md (format release to 003a, no approver role, verbose states, where plans live) aren't in the plan. Fix before the merge?
+  - All before merge (Recommended): A 2026-12-10 story entry; slice-002's goal and definition of done; the interim landing as an amendment quoting you; P4's four under "What went differently".
+  - Story entry only: Just the 2026-12-10 entry and the interim landing before the merge; the goal and P4's differences as a follow-up.
+
+**Asked:** slice-002 review, small doc fixes: V4 (AGENTS.md item 3 points only at docs/dalbo/plans/, not system-of-record/slices/<slice>/), P12 (command contracts in docs/dalbo/features/ not marked built or designed), P15 (the Promoted table stale, slices 003–006 missing). Fix before the merge?
+  - All three before (Recommended): Each a few lines on slice-002's branch.
+  - V4 only before: The wrong pointer for agents before; P12 and P15 as follow-ups.
+
+**Asked:** slice-002 review, P6–P9 (rp1), contradictions in the workflow design that lands as theory: small workflow's go-ahead guard (P6); a part approved with its parent has no path (P7); slices started before workflows have none (P8); 002c's guards need roles 002d brings, ordered first (P9). When?
+  - Follow-up before 002c (Recommended): Recorded in formats.md's open questions and the backlog now, resolved before 002c or 003a builds on them; the design lands marked as theory.
+  - Fix in formats.md now: Resolve all four in the design before the merge; more rounds with the reviewers.
+
+**Asked:** slice-002 review, P13 (rp1): who commits on the records branch? branches.json says devalbo; formats.md has dalbo committing there under its lock; clankers write the files. Settle it as:
+  - devalbo now, dalbo later (Recommended): Clankers write files; devalbo commits, until dalbo's record commands commit under the lock. branches.json and formats.md say the same, in one place each linked.
+  - Clankers commit records: A clanker may commit its own records files on records, as on its slice branch; the rule gains the exception.
+
+## devalbo (answering) @ 2026-12-10 21:59:25 UTC
+
+Your questions have been answered: "slice-002 review, P1–P4 (rp1) and V6 (rv1): the plan's story stops on 2026-12-09; slice-002 has no goal of its own; the interim landing and four differences decided in formats.md (format release to 003a, no approver role, verbose states, where plans live) aren't in the plan. Fix before the merge?"="All before merge (Recommended)", "slice-002 review, small doc fixes: V4 (AGENTS.md item 3 points only at docs/dalbo/plans/, not system-of-record/slices/<slice>/), P12 (command contracts in docs/dalbo/features/ not marked built or designed), P15 (the Promoted table stale, slices 003–006 missing). Fix before the merge?"="All three before (Recommended)", "slice-002 review, P6–P9 (rp1), contradictions in the workflow design that lands as theory: small workflow's go-ahead guard (P6); a part approved with its parent has no path (P7); slices started before workflows have none (P8); 002c's guards need roles 002d brings, ordered first (P9). When?"="Follow-up before 002c (Recommended)", "slice-002 review, P13 (rp1): who commits on the records branch? branches.json says devalbo; formats.md has dalbo committing there under its lock; clankers write the files. Settle it as:"="devalbo now, dalbo later (Recommended)". You can now continue with these answers in mind.
+
+## cl-albo1 @ 2026-12-10 21:59:33 UTC
+
+**Asked:** slice-002 review, P11 and P16 (rp1): slice-lifecycle.md still draws the old states and moves (planned → building), and formats.md's state diagram drifts from workflows.json. When?
+  - Follow-up (Recommended): Backlog: the lifecycle redrawn as decided-not-built, and the diagram generated from workflows.json, as the lifecycle's test does for SLICE_MOVES. The lifecycle gets a line now saying the new design is in formats.md.
+  - Redraw before merge: Redraw the lifecycle's charts and fix the diagram by hand now; generation later.
+
+**Asked:** slice-002 review, V5 (rv1): the rule says commit subjects are `<slice id> <one line>`; 114 of 129 in the range write "slice-002:" with a colon. What's the form?
+  - No colon, hook checks (Recommended): The rule stands; the drift was cl-albo1's (already fixed going forward); a backlog item for the commit-msg hook to check the form. History stays as is.
+  - Colon allowed: The rule changes to accept `slice-002:` too; nothing enforced.
+
+**Asked:** slice-002 review, P18 (rp1): a candidate branch made by hand (until dalbo candidate exists) — is it held to branches.json's rule "made once, never committed on"?
+  - Same rule (Recommended): A hand-made candidate is made once and never committed on; a fix means a new candidate. merging.md says so.
+  - By hand differs: A note in branches.json: a hand-made candidate may take fix commits until dalbo makes them.
+
+**Asked:** The answering round (each reviewer answers the other's report) before your answers are final: run it, or skip it as a recorded exception?
+  - Skip, record it (Recommended): Your answers stand; the reviewers re-read only the fixes, and each may raise anything in the other's report then. The exception goes into landing.md.
+  - Run it: Paste rp1's report to rv1 and rv1's to rp1 first; your answers may change after.
+
+## devalbo (answering) @ 2026-12-10 22:38:42 UTC
+
+The user answered: "slice-002 review, P11 and P16 (rp1): slice-lifecycle.md still draws the old states and moves (planned → building), and formats.md's state diagram drifts from workflows.json. When?"="Follow-up (Recommended)", "slice-002 review, V5 (rv1): the rule says commit subjects are `<slice id> <one line>`; 114 of 129 in the range write "slice-002:" with a colon. What's the form?"="give me several scenarios to try populating with real subjects rather than try to figure it out from first principles", "slice-002 review, P18 (rp1): a candidate branch made by hand (until dalbo candidate exists) — is it held to branches.json's rule "made once, never committed on"?"="Same rule (Recommended)", "The answering round (each reviewer answers the other's report) before your answers are final: run it, or skip it as a recorded exception?"="Run it". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-10 22:39:21 UTC
+
+The interview is done. You decided every finding except V5, and you chose to run the answering round. Your answers are saved in `/private/tmp/claude-501/s/766749130209/scratchpad/devalbo-answers-r1.md`. They go into the review files once the answering round is in, since it may change some of them.
+
+**V5, the commit-subject format,** as you asked: real subjects from this session, written under each candidate format.
+
+| Kind of commit | A. as the rule is now | B. colon | C. slice, then a kind word | D. the kind first, slice in brackets |
+| --- | --- | --- | --- | --- |
+| backlog | `slice-002 backlog item 37, a datalog and prolog export in layers` | `slice-002: backlog item 37, a datalog…` | `slice-002 backlog: item 37, a datalog and prolog export in layers` | `backlog(slice-002): item 37, a datalog…` |
+| plan amended | `slice-002 amended, a json store on a records branch…` | `slice-002: amended, a json store…` | `slice-002 plan: amended, a json store on a records branch…` | `plan(slice-002): amended, a json store…` |
+| a rule changed | `slice-002 a worktree per clanker, not per slice` | `slice-002: a worktree per clanker…` | `slice-002 rules: a worktree per clanker, not per slice` | `rules(slice-002): a worktree per clanker…` |
+| subslice plan | `slice-002a3 its plan, cl-rv1's findings 1 to 9 taken in` | `slice-002a3: its plan, cl-rv1's findings…` | `slice-002a3 plan: cl-rv1's findings 1 to 9 taken in` | `plan(slice-002a3): cl-rv1's findings…` |
+| a built step | `slice-001 step 9 the conduct doc, agents.md, the readmes…` | `slice-001: step 9, the conduct doc…` | `slice-001 step 9: the conduct doc, agents.md, the readmes…` | `step-9(slice-001): the conduct doc…` |
+| records, several topics | `slice-002 reviews of the interim landing, round 1; principles: repetition compresses…; the transcript` | `slice-002: reviews…; principles…; the transcript` | split into three: `slice-002 reviews: interim landing, round 1` / `slice-002 principles: repetition compresses, byzantine, devalbo's theory` / `slice-002 transcript: 551 turns` | the same three, as `reviews(slice-002): …` and so on |
+| archive (main) | `archive the records at 30a4cc3` | the same | `records archive: at 30a4cc3` | `archive(records): at 30a4cc3` |
+
+What each one gives:
+- **A** is today's rule. It's easy to write, but dalbo can't tell what kind of commit it is.
+- **B** only adds the colon I drifted into.
+- **C** keeps the slice first and adds a kind word from a short list: backlog, plan, rules, step N, reviews, principles, transcript, landing. The hook can check it, and dalbo can count commits by kind, so repetition becomes visible and countable. It also pushes toward one topic per commit, as the records row shows.
+- **D** is conventional-commits style, which outside tools already read. But the slice is no longer first, and the slice is what dalbo groups by.
+
+**I'd pick C,** but they're here for you to try. You can also write your own subjects in any column.
+
+**The answering round:** each brief holds the other reviewer's report verbatim, with a headed request to answer each finding by number. Copy one, paste it into that reviewer's session, then do the other:
+
+```sh
+pbcopy < /private/tmp/claude-501/s/766749130209/scratchpad/answer-to-rv1.txt
+pbcopy < /private/tmp/claude-501/s/766749130209/scratchpad/answer-to-rp1.txt
+```
+
+The first goes to **rv1** and holds rp1's report and addendum. The second goes to **rp1** and holds rv1's report. Neither includes your answers, so their answers stay independent of yours.
+
+Paste me both answers when they're back. I'll file them, show you anything that challenges a decision of yours, and then make the fixes.
+
+## devalbo @ 2026-12-10 22:43:48 UTC
+
+first reaction... with a branch being associated with a slice, i don't think it makes sense for a commit to include slice ID
+
+## cl-albo1 @ 2026-12-10 22:44:02 UTC
+
+That fits the principle we just wrote: don't store something twice when it can be derived, or the two copies drift, as P16's diagram did. On a slice branch the slice is already known, so writing it in every subject is a second copy. My colon drift is a small example of that.
+
+The one gap is that git doesn't record which branch a commit was made on. Once a commit reaches main, its subject is the only thing inside the commit itself. But the slice is still recoverable, in three ways:
+- **The merge commit names it.** Each landing comes through a candidate merge whose subject names the slice, and the commits it brought are that merge's second-parent side.
+- **dalbo's records name the range.** `landing.md` and the handoff facts record the slice at exact hashes.
+- **Squashing is rare.** It happens only onto a new `-squashed` branch, which is named for its slice.
+
+So the slice belongs on the commits that join branches, not on the work commits. Here's the trial, scenario E, using the same real subjects:
+
+| Where | Commit | Subject |
+| --- | --- | --- |
+| slice branch | backlog | `backlog: item 37, a datalog and prolog export in layers` |
+| slice branch | plan | `plan: amended, a json store on a records branch` |
+| slice branch | rules | `rules: a worktree per clanker, not per slice` |
+| subslice branch | plan | `plan: cl-rv1's findings 1 to 9 taken in` |
+| slice branch | a built step | `step 9: the conduct doc, agents.md, the readmes` |
+| records (holds every slice) | reviews | `slice-002 reviews: interim landing, round 1` |
+| main | archive | `archive the records at 30a4cc3` |
+| main | landing | `land slice-002 at 350aa2c, candidate 4cc8714` |
+
+The kind word stays, because nothing else records it, and it's what lets dalbo count commits by kind. Records keeps the slice id, because records isn't a slice's branch: its commits cover many slices.
+
+Two consequences:
+- **The rule changes.** AGENTS.md and AGENT_CONDUCT §3 would say `<kind>: <one line>` on a slice branch, and the hook would check the kind against a short list. V5's answer becomes "the rule changes" rather than "the drift is fixed".
+- **It's a theory.** Commits already made keep their subjects; history isn't edited.
+
+Start writing my slice-branch commits as `<kind>: <line>` from the next one, and put the rule change into the V5 fix?
+
+## devalbo @ 2026-12-10 22:45:02 UTC
+
+yes, start now and fold it into V5
+
+## cl-albo1 @ 2026-12-10 22:45:14 UTC
+
+I've started now. From here on, my commits on slice branches are written as `<kind>: <one line>`, with no slice id. The records commands I give you keep the slice, as `<slice> <kind>: <line>`. I've also saved this to memory, so future sessions follow it.
+
+It's folded into V5's answer, quoting both of your messages. When I make the fixes:
+- **AGENTS.md and AGENT_CONDUCT §3** will change the rule to `<kind>: <line>` on slice branches, and say why: the branch names the slice, and main's merges carry it.
+- **A backlog item** will cover the commit-msg hook checking the kind against a short list. The list so far is backlog, plan, rules, step N, docs, fix and review, and it can grow.
+- **History isn't edited.** The 114 subjects with "slice-002:" stay as they are.
+
+Your answers, with V5 now final, are in `/private/tmp/claude-501/s/766749130209/scratchpad/devalbo-answers-r1.md`.
+
+Next is the answering round. Paste `/private/tmp/claude-501/s/766749130209/scratchpad/answer-to-rv1.txt` to rv1 and `/private/tmp/claude-501/s/766749130209/scratchpad/answer-to-rp1.txt` to rp1, then bring me their answers.
+
+## devalbo @ 2026-12-10 22:49:30 UTC
+
+give me copy from clibboard commands again
+
+## cl-albo1 @ 2026-12-10 22:49:32 UTC
+
+Run one at a time: copy, paste it into that reviewer's session, then do the next.
+
+**For rv1** (holds rp1's report and addendum):
+```sh
+pbcopy < /private/tmp/claude-501/s/766749130209/scratchpad/answer-to-rv1.txt
+```
+
+**For rp1** (holds rv1's report):
+```sh
+pbcopy < /private/tmp/claude-501/s/766749130209/scratchpad/answer-to-rp1.txt
+```
+
+## devalbo @ 2026-12-10 22:52:12 UTC
+
+why are responses from the clankers routed like this? cl-rv1 → devalbo
+
+## cl-albo1 @ 2026-12-10 22:52:23 UTC
+
+Because the brief tells them to. I wrote `review-briefs.md` to say a report starts `<you> → devalbo @ …`, and I gave the answering round the same instruction. The reasoning was that a review's findings are yours to decide: rv1's report ends "For each finding, you decide…". So the report is addressed to the person who acts on it.
+
+This isn't consistent with how the other messages are headed, though. Ordinary messages between clankers are headed with the clanker they're for, such as `cl-albo1 → cl-rp1`, and you're the carrier without being named. By that rule, a review report goes to you to decide and to me to file and fix, so either heading could be argued.
+
+By the same "don't write what can be derived" reasoning as the commit subjects, I'd head a message with whoever acts on it, and never add "via devalbo", because every message goes through you:
+- **`→ devalbo`** when you decide or answer: review reports, the answering round, questions.
+- **`→ cl-<name>`** when another clanker acts on it: handoffs, briefs, files to fix.
+
+That's what's happening now, so nothing changes. The brief would just say why. If you'd rather they come to me, for example `cl-rv1 → cl-albo1`, I'll change the brief, starting with the next round.
+
+## devalbo @ 2026-12-10 22:53:55 UTC
+
+this is hard for me to process because i didn't send them the original message so i don't have much context for their responses
+
+## cl-albo1 @ 2026-12-10 22:54:02 UTC
+
+That's a flaw in how I set this up. Each review was requested by me (cl-albo1), in briefs I wrote, but the answers come addressed to you. So you're receiving replies to a conversation you weren't part of.
+
+The fix is to have a message answer whoever sent the request. The sender has the context, and you're still the carrier, so you see everything without having to follow it.
+- **The reviews and the answering round** go back to me. I file them, work out what they mean, and bring you only what needs your decision, phrased so it stands alone, as in the interview just now.
+- **When you send something yourself,** the answer comes back to you.
+
+For the answering round already under way, just paste whatever they send to me, whoever it's addressed to. I'll sort it out and tell you what, if anything, changes your answers.
+
+From the next round on, I'll change `review-briefs.md` so that replies start `<you> → cl-albo1`, and say why. I'll also apply the same rule to every brief and message I write. That goes in with the fixes on slice-002's branch.
+
+## devalbo @ 2026-12-10 22:54:34 UTC
+
+<pasted>
+cl-rp1 → devalbo @ Dec 10 22:50:13 UTC:
+
+Answering round: slice-002 at 350aa2c, interim landing into main, my answers to cl-rv1's report. This is the same report I answered at 19:00:05 UTC. The head hasn't moved, so nothing has changed. Here it is again, with where each point overlaps or conflicts with mine.
+
+rv1: V1, the merge is clean
+My answer: Agree
+Overlap with my points: None
+────────────────────────────────────────
+rv1: V2, the data agrees with the docs
+My answer: Agree. I checked the same equality myself. Something to add: V2 checks the file's structure, not its
+  meaning.
+Overlap with my points: Complements P6 (small's reviewer can't make the go-ahead move) and P7 (a part approved with its
+  parent has no path). Neither can show up in V2's checks; both stand.
+────────────────────────────────────────
+rv1: V3, /dalbo runs writes
+My answer: Agree, and it's the sharper finding. Fix: step 1 runs read-only commands only. Every write goes to you as a
+  command, signed with your --author. Something to add: "in the main checkout" is cl-albo1's checkout. While a
+  schema-changing branch is checked out there, dalbo run from it migrates the shared store (lifecycle L257–261).
+Overlap with my points: Same text as P14, no conflict. P14 is about step 2 (by-hand writes standing in for facts), V3
+  about step 1. One fix covers both: the command never writes through dalbo, and by-hand.md is a log only.
+────────────────────────────────────────
+rv1: V4, AGENTS.md item 3 names the old plan place
+My answer: Agree. Something to add: docs/dalbo/plans/TEMPLATE.md, and 002a's slice start writing
+  docs/dalbo/plans/<branch>.md, are in the old place too. Item 3 can be fixed now; slice start needs a follow-up
+  subslice.
+Overlap with my points: Same finding as P4d, wider in scope.
+────────────────────────────────────────
+rv1: V5, commit subjects
+My answer: Agree, minor. A question back: which form is meant? This branch mostly writes slice-002:, records writes
+  slice-002 with no colon. Pick one, write it in AGENTS.md, and have the hook check it. A follow-up, not a fix before
+  the merge.
+Overlap with my points: None
+────────────────────────────────────────
+rv1: V6, the story stops before this landing
+My answer: Agree. Something to add: the landing also contradicts the 2026-12-07 amendment ("slice-002 lands on main as
+  one"), and the plan doesn't say so. landing.md on records is no substitute for the plan's story.
+Overlap with my points: Same as P3. P2 adds the amendment.
+────────────────────────────────────────
+rv1: V7, links that resolve once this lands
+My answer: Agree
+Overlap with my points: Distinct from P12. Those links resolve after the merge. But features/slice-start.md describes a
+  command main won't have (002a isn't in the branch), and nothing marks it as not built.
+────────────────────────────────────────
+rv1: V8, code and the rules
+My answer: Agree
+Overlap with my points: None
+
+Conflicts: none. Where we disagree, it's only on weight. rv1 lets V6 follow the merge; I'd fix V6 with P2 before it, since a few lines in the plan are cheap and the plan is the record.
+
+Before the merge: V3 and V4, and V6 with P2. That's all on the slice branch, which is cl-albo1's.
+
+Before slice-003a starts, not before the merge: your answers on P6, P10 and P17.
+- P6: the small workflow's go-ahead contradicts itself.
+- P10: backlog item 32's versioned records conflict with 003a's one migration.
+- P17: an approval carries over a target merge that resolved conflicts.
+
+Process: rv1's header ("Dec 10 13:49:02") is missing "UTC" and looks like local time. The briefs require UTC (6c9e69b).
+</pasted>
+
+## devalbo (while cl-albo1 worked) @ 2026-12-10 22:54:49 UTC
+
+<pasted>
+cl-rv1 → devalbo @ Dec 10 22:50:33 UTC: slice-002 interim landing, my answers to cl-rp1's P1–P19, at 350aa2c. Read only. I checked each one against the sources where I could.
+
+P1. Agree. ## Goal (L342–347) covers 002a only. Nothing to add.
+
+P2. Agree, certain. Plan L108: "slice-002 lands on `main` as one". formats.md's order chart has 002 landing last, through dalbo candidate. This landing is recorded only on records (slices/slice-002/landing.md). It belongs with my V6: one story entry for the interim landing, with your words, plus an amendment or a "What went differently" entry.
+
+P3. Agree; same finding as my V6. Together they say the story stops on 2026-12-09, "Next:" is stale, and the landing isn't recorded.
+
+P4. Agree (a)–(c), certain for (a) and (b): formats.md's "For the reviewer" item 4 moves the format release to 003a, and its roles section says "slice-002's first `approver` is gone". (d) overlaps my V4. V4 is about AGENTS.md item 3, which tells a clanker its plan is in docs/dalbo/plans/. P4d adds that slice start itself writes there. That's in 002a's code, which isn't in this landing (P12), so it's a follow-up for 002a, not a fix here.
+
+P5. Agree, a question worth answering. formats.md's header says "Reviewer: devalbo, as assigner" and gives no approval, quote or hash. If it lands as a draft, it should say "draft" at the top. slice-003a is built from it.
+
+P6. Agree, certain (checked workflows.json). The only move to building from plans-approved-awaiting-go-ahead has workflow null and guards [holds-role:go-ahead, every-part-approved-at-its-blob]. formats.md's small sequence has the reviewer W making that move. So either W needs go-ahead, or small needs its own move.
+
+P7. Agree, likely, with one thing to sort out first. "Part" means two things here. The 2026-12-07 rule is about a subslice with no plan of its own. workflows.json's "parts" are plan files. Either way the gap is real: the only ways into building are from plans-approved-awaiting-go-ahead and from reworking-after-review. So a subslice approved with its parent has no move to building.
+
+P8. Agree, a question. Also: how do slice-002 and 002a, already building under SLICE_MOVES, move to handed-off-awaiting-review when the v1 mapping only renames states?
+
+P9. Agree, likely. One addition: 003a ships "no guards yet" (formats.md L764), so the problem sits entirely between 002c and 002d, as P9 says.
+
+P10. Agree, certain the conflict is there. Item 32 says "without having to do migrations"; 003a has "one migration for SQLite and Evolu" (L764). Decide before 003a.
+
+P11. Agree, certain. slice-lifecycle.md L75–91 still draws "approved (not built)" between planned and building. formats.md's Affects names that diagram.
+
+P12. Agree, certain: slice-002a-template-start isn't an ancestor of 350aa2c. It matches my "not applicable" note on Design §1–5. One correction: the features README's "Where they stand" does say what the contracts were written from (002a1 at 6577a2e, "not yet merged"). What's missing is a mark on each contract saying built or designed, and what main will actually have.
+
+P13. Agree, likely. It's also my soul correction S1, still open: branches.json says records "commits: devalbo"; formats.md says dalbo commits there under its lock; /dalbo and my own reviews have clankers writing files there. Who writes and who commits, now and later: settle it in one place, and point branches.json and the souls at it.
+
+P14. Agree, and it fits with my V3: same file, different steps. V3 is step 1 (a clanker running a built dalbo write itself, and whose --author it signs). P14 is step 2 (a clanker writing records files by hand instead of a command). One fix covers both: by hand, a clanker writes only documents and by-hand.md, never a store log or fact, and every dalbo write and store write goes to you as a command.
+
+P15. Agree, certain. "Promoted" lists slice-001 and slice-002 only, and slice-002's Plan says "none yet".
+
+P16. Agree with the point, but two details are wrong (certain; I compared the two). The state diagram is at formats.md L367–399; L780–819 is the order chart and Affects. The diagram does draw abandon ("the candidate failed, or abandoned"). It leaves out ordered-not-started → backlog, planning → designing, and dropped from every state but building. Agree it should be generated from the file, as the lifecycle's test does for SLICE_MOVES. Until then, that's a check missing, not just care to take.
+
+P17. Agree, likely. One addition: formats.md "For the reviewer" item 10 says it on purpose: "a merge of the target in never stops it". So this reopens a decision rather than catching an oversight. Narrowing it ("its tree equals git's automatic merge") is something a test can check, which a looser rule isn't.
+
+P18. Agree, a question. merging.md's by-hand candidate and branches.json's "dalbo, once; none after" should say whether the by-hand way follows the same rule.
+
+P19. Disagree with the premise, certain. 0777c10's subject is "the slice ids' punctuation", but its diff only puts ids in parentheses on items 29 and 31. No backlog item proposes changing the id format. The coupling is still real, though: the slice-branch pattern in branches.json and the slice id schema in packages/dalbo should name each other. Minor.
+
+Where we overlap: V3/P14 (one /dalbo fix), V4/P4d, V6/P2/P3 (one story fix), my 002a "not applicable"/P12, my S1/P13.
+
+Where we conflict: nowhere on the facts. On weight: rp1's P6, P7, P9, P10 and P17 are design questions slice-003a needs answered, not blockers for a landing of docs. I'd keep my verdict: fit to land as an interim landing once V3/P14 and V4 are fixed or answered. V6/P2/P3 and P11 can follow, as an amendment or in the story. P5's draft-or-approved status should be written down before 003a starts.
+</pasted>
+
+## cl-albo1 @ 2026-12-10 22:54:55 UTC
+
+**Asked:** You put rp1's P6–P9 (contradictions in the workflow design) as a follow-up "before 002c". But formats.md says "The format in 003a, the engine in 002c": slice-003a, which is next, ships workflows.json as the contract. P6 (the small workflow's reviewer can't make the go-ahead move), P7 (a part approved with its parent has no path) and P8 (slices started before workflows have none) are faults in that file. P9 (002c's guards need 002d's roles) is about the engine. Move P6–P8 earlier?
+  - P6–P8 before 003a (Recommended): Fixed in workflows.json and formats.md before slice-003a ships the format; P9 stays before 002c. Still a follow-up, not before this merge.
+  - Keep all before 002c: 003a ships workflows.json as it is; the three are fixed in a later format version.
+  - Fix P6–P8 before this merge: Settle them in formats.md now, on slice-002's branch, with the reviewers re-reading.
+
+## devalbo (answering) @ 2026-12-10 22:57:07 UTC
+
+The user answered: "You put rp1's P6–P9 (contradictions in the workflow design) as a follow-up "before 002c". But formats.md says "The format in 003a, the engine in 002c": slice-003a, which is next, ships workflows.json as the contract. P6 (the small workflow's reviewer can't make the go-ahead move), P7 (a part approved with its parent has no path) and P8 (slices started before workflows have none) are faults in that file. P9 (002c's guards need 002d's roles) is about the engine. Move P6–P8 earlier?"="do we have a singular roadmap in terms of idealized feature landings, slicewise? because having that available would be super helpful to refer to when considering these kinds of questions". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-10 22:57:53 UTC
+
+There wasn't one place with the whole order, so I've drafted one, by hand, on records as `docs/dalbo/system-of-record/roadmap.md`. The records layout already planned a `roadmap.md` at that path, to be rendered from the store, so this one stands in until it's rendered.
+
+Before this, the order was spread across three places:
+- **formats.md's order chart:** slice-002's and slice-003's subslices, and what each needs first. It's the only real ordering, and it's buried in slice-002's design.
+- **`pnpm dalbo slices`:** the tree, states and owners, with no order.
+- **The backlog:** numbered by when an idea arrived, not by when it should land.
+
+The draft puts all of it in one chart and one table: 14 rows from slice-001 to slice-002 landing through `dalbo candidate`, each with what it lands, what it needs first, and its state and owner. It's built from the sources, and where they disagree, the sources win. **Slices 004, 005 and 006 aren't ordered yet,** since nothing records what they need. Item 36 is what would.
+
+**It answers your P6–P8 question.** The order is:
+1. slice-002a2;
+2. slice-003a, which ships `workflows.json` as the contract;
+3. slice-002f, 002b, then 002c, which builds the workflow engine.
+
+So P6, P7 and P8 are faults in the file itself. If they wait until "before 002c", 003a ships them first. P9 is about the engine and its guards, so it can wait for 002c. That's why I recommended P6–P8 before 003a.
+
+**rv1's answering round is in too,** filed under its review. rv1 agrees with everything rp1 raised except P19, where rv1 agrees with my reading: the id format never changed. rv1 also corrected two details in rp1's P16, and noted that P17 reopens a decision formats.md made deliberately. On weight, rv1 would land once V3/P14 and V4 are fixed, and let the story fixes follow. You've already chosen to fix more than that before the merge, so nothing in either answer contradicts a decision of yours.
+
+The open question is the same, with the roadmap in front of you: fix P6–P8 in `workflows.json` before slice-003a starts (my recommendation), or leave them until before 002c, which means 003a ships them first.
+
+The transcript is refreshed, at 578 turns. The records commit for all of this (the answers, the roadmap, the archive line and the transcript) comes with your answer.
+
+## devalbo @ 2026-12-10 23:11:49 UTC
+
+yeah, some type of roadmap command will be important/useful for dalbo; roadmaps can be adjusted, but dependencies have to be fulfilled... that's just the reality; interview again, but be liberal with details
+
+## cl-albo1 @ 2026-12-10 23:12:24 UTC
+
+**Asked:** When are P6–P8 fixed? The roadmap's order is 002a2 → 003a → (003b, 003c) and (002f → 002b → 002c → 002d → 002e). slice-003a ships dalbo/workflows.json as the contract: its states and moves are read and checked from 003a on ("no guards yet": guards only run once 002c builds the engine). P6, P7 and P8 are faults in the moves and in which slices have a workflow, i.e. in the file 003a ships. P9 (002c's guards need roles from 002d) is about the engine, so it can wait. A fault shipped in 003a is fixed later by a new format version of workflows.json, which is possible but means a version bump (item 32's versioning or a migration, P10) for something known now.
+  - Before 003a (Recommended): Not before this interim merge: fixed in formats.md and workflows.json on slice-002's branch, as a follow-up commit reviewed before slice-003a's plan is approved. 003a ships the fixed file. P9 stays before 002c.
+  - Before this merge: Fix all three now, as part of the current round of fixes; the reviewers re-read them with the rest. The interim landing waits on design decisions, not only doc fixes.
+  - Before 002c: As first answered: 003a ships workflows.json with the faults; they're fixed in a format version 2 before the engine (002c) enforces moves. Cheaper now, a version bump later.
+
+**Asked:** P6, the small workflow's go-ahead. In workflows.json the only move from plans-approved-awaiting-go-ahead to building applies to every workflow and has the guards holds-role:go-ahead and every-part-approved-at-its-blob. formats.md's small sequence has the reviewer W (who is neither the plan's author nor a requester) approve the plan and then move the slice to building itself (your 2026-12-09 answer: small's reviewer's approval "starts the build"). Unless W holds go-ahead, that move is refused. Which way?
+  - Small gets its own move (Recommended): A move for workflow small only: plans-approved-awaiting-go-ahead → building, guards every-part-approved-at-its-blob and is-the-approving-reviewer (the agent who recorded small-slice-plan's planApproved). Approval starts the build, as you said; no role needed. The general move keeps holds-role:go-ahead for three-part.
+  - Reviewer gets go-ahead: Keep one move; in small, approving the plan grants the reviewer go-ahead on that slice only (a scoped role fact). Roles become per-slice as well as repo-wide, which 002d then has to build.
+  - Go-ahead stays a role: Small's approval no longer starts the build: after W approves, a go-ahead holder (you) moves it to building. formats.md's small sequence changes; your 2026-12-09 answer is amended.
+
+**Asked:** P7, "a part with no plan of its own is approved with its parent, inferred, no fact" (your 2026-12-07 rule, formats.md L500–501). rv1 notes "part" there means a subslice (the older word), while workflows.json's "parts" are plan files. The gap: every slice is put into designing-contract or planning-build-and-verification by slice start, and the only ways into building are from plans-approved-awaiting-go-ahead (all parts approved) or reworking-after-review. A subslice with no plan of its own has no part to approve, so it can never reach building. How should such a subslice start?
+  - A move, parent-approved (Recommended): A new move ordered-not-started → building for a subslice with no plan of its own, guards: parent-plans-approved (the parent's parts all approved at their blobs) and holds-role:go-ahead. Still inferred, no new fact type: the guard reads the parent's approvals. The rule's wording changes from "part" to "subslice".
+  - Every subslice has a plan: Drop the rule: each subslice gets at least a one-paragraph small-slice-plan, approved like any other. Simple, one path for all; costs a plan and a review per small subslice (as 002a1 had).
+  - Parent lists them as parts: The parent's plan names its plan-less subslices; approving the parent's plan records them as approved too (an explicit fact per subslice, written by the approval), so they reach plans-approved-awaiting-go-ahead through the normal path.
+
+**Asked:** P8, slices started before workflows exist. slice-002, 002a, 002a2 and 002f, and slice-003, have no sliceWorkflow fact; 002b–e and 003a–c have no state at all (never started). formats.md's "Version 1's states" only renames states (planned is read as ordered-not-started) and says moves recorded at version 1 stay read as written. rv1 adds: slice-002 and 002a are building under version 1 — how do they move on to handed-off-awaiting-review, which the new file guards by workflow? What happens to them at 003a's format release?
+  - Assigned at 003a, by you (Recommended): At the format release, you record a sliceWorkflow for each started slice (signed devalbo, one command each, given to you), choosing small or three-part; their current state maps by the version-1 table; from then on the file judges their moves like any slice. Never-started slices get theirs at slice start as normal.
+  - Legacy until landed: Slices without a sliceWorkflow keep version 1's SLICE_MOVES until they land or are dropped; the file judges only slices started after 003a. Two sets of rules live side by side for a while; nothing to assign.
+  - A default workflow: workflows.json names a default (three-part, or a third "legacy" workflow with loose moves) that any slice without a sliceWorkflow is read under. No facts to write; the default is a decision in the file.
+
+## devalbo (answering) @ 2026-12-10 23:32:21 UTC
+
+The user answered: "When are P6–P8 fixed? The roadmap's order is 002a2 → 003a → (003b, 003c) and (002f → 002b → 002c → 002d → 002e). slice-003a ships dalbo/workflows.json as the contract: its states and moves are read and checked from 003a on ("no guards yet": guards only run once 002c builds the engine). P6, P7 and P8 are faults in the moves and in which slices have a workflow, i.e. in the file 003a ships. P9 (002c's guards need roles from 002d) is about the engine, so it can wait. A fault shipped in 003a is fixed later by a new format version of workflows.json, which is possible but means a version bump (item 32's versioning or a migration, P10) for something known now."="Before this merge", "P6, the small workflow's go-ahead. In workflows.json the only move from plans-approved-awaiting-go-ahead to building applies to every workflow and has the guards holds-role:go-ahead and every-part-approved-at-its-blob. formats.md's small sequence has the reviewer W (who is neither the plan's author nor a requester) approve the plan and then move the slice to building itself (your 2026-12-09 answer: small's reviewer's approval "starts the build"). Unless W holds go-ahead, that move is refused. Which way?"="i'm not sure how the need for roles arose... i think this might have been artificially manufactured... i'd rather assume collaborators are all peers or can better negotiate approval mechanisms outside of a default provisioned workflow", "P7, "a part with no plan of its own is approved with its parent, inferred, no fact" (your 2026-12-07 rule, formats.md L500–501). rv1 notes "part" there means a subslice (the older word), while workflows.json's "parts" are plan files. The gap: every slice is put into designing-contract or planning-build-and-verification by slice start, and the only ways into building are from plans-approved-awaiting-go-ahead (all parts approved) or reworking-after-review. A subslice with no plan of its own has no part to approve, so it can never reach building. How should such a subslice start?"="every subslice needs at least some definition of done, which might be considered a plan component", "P8, slices started before workflows exist. slice-002, 002a, 002a2 and 002f, and slice-003, have no sliceWorkflow fact; 002b–e and 003a–c have no state at all (never started). formats.md's "Version 1's states" only renames states (planned is read as ordered-not-started) and says moves recorded at version 1 stay read as written. rv1 adds: slice-002 and 002a are building under version 1 — how do they move on to handed-off-awaiting-review, which the new file guards by workflow? What happens to them at 003a's format release?"="Assigned at 003a, by you (Recommended)". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-10 23:33:02 UTC
+
+**Asked:** Collaborators as peers: what happens to roles in dalbo? Roles came in through an interview option in slice-001 ("Who approves? Holders of a role") and bfg's slice process (requester, assigner, go-ahead), not from a need. They're now in formats.md's role facts (roleChange, scoped grants), workflows.json's guards (holds-role:go-ahead, holds-role:assigner), slice-002d (agent add, role grant/revoke, "roles enforced") and slice-002's name ("slice start and plan approval, with roles"). formats.md already has a repo's own guardModule, where a group could put whatever approval rules it negotiates.
+  - Gone from the default (Recommended): dalbo's default workflows have no roles and no role facts; every agent is a peer. A group that negotiates stricter approval writes it in its own guardModule. slice-002d shrinks to `agent add` (who's who: person or clanker), or is dropped. slice-002 renamed (no "with roles"). P9 disappears.
+  - Recorded, not enforced: Keep requester and assigner as facts saying who asked for and who assigned a slice (useful history), but no guard checks them and no grants exist. Roles as relations to a slice, not permissions.
+  - Kept, but later: Remove roles from slice-002's design now; a later backlog item revisits roles if a group needs them. Nothing about roles lands.
+
+**Asked:** Approval among peers: who may approve a plan part? Today's design: small's reviewer must be neither the plan's author nor a requester; three-part's design contract is approved by an assigner first, the implementation and verification plans by different authors, each approved by the other's author.
+  - Any peer but the author (Recommended): One rule, no roles: any agent may approve a part except the agent who wrote it (its latest planPart's author). Three-part keeps "implementation and verification by different authors, each approved by the other's" as a relation between peers. Self-approval is the only refusal.
+  - Anyone, recorded: No refusals: anyone may approve, the author included; the record shows who did, and observations (slice-006) or susfactor catch a self-approval. Fully permissionless.
+  - Per workflow, no roles: Keep the distinctness rules as written (small: not author, not the person who asked; three-part: cross-approval), restated as relations between peers with no grants: "who asked" read from slice add's author.
+
+**Asked:** The go-ahead among peers: the move from plans-approved-awaiting-go-ahead to building. Today it needs holds-role:go-ahead plus every part approved at its blob (the cause of P6: small's reviewer can't make the move).
+  - Any peer, all approved (Recommended): One move for every workflow, guard every-part-approved-at-its-blob only: once every part is approved and unchanged, any peer may move it to building (in practice the builder). P6 disappears: small's reviewer, or the builder, starts it.
+  - Approval is the go-ahead: No separate step: the last part's approval moves the slice straight to building. plans-approved-awaiting-go-ahead is removed as a state.
+  - The slice's owner: Only the slice's owner (from slice assign) moves it to building once all parts are approved: ownership, not a role.
+
+**Asked:** P7, every subslice needs at least some definition of done, as a plan component. How is it carried?
+  - A section in every plan (Recommended): Every plan template (small-slice-plan; three-part's design contract) has a required "Definition of done" section; a guard (has-definition-of-done) refuses approval while it's empty. A subslice then always has at least a small-slice-plan; the "approved with its parent, inferred" rule is dropped. Also answers backlog item 34 for slices.
+  - Its own plan part: A new part, definition-of-done, that every workflow has (small: definition-of-done + small-slice-plan, or the definition alone for a tiny subslice); approved like any part, at its blob.
+  - On the slice, not the plan: slice add takes --done "<text>" (or a later fact): the definition of done is a field of the slice, required before slice start; plans refer to it.
+
+## devalbo (answering) @ 2026-12-11 00:03:23 UTC
+
+The user answered: "Collaborators as peers: what happens to roles in dalbo? Roles came in through an interview option in slice-001 ("Who approves? Holders of a role") and bfg's slice process (requester, assigner, go-ahead), not from a need. They're now in formats.md's role facts (roleChange, scoped grants), workflows.json's guards (holds-role:go-ahead, holds-role:assigner), slice-002d (agent add, role grant/revoke, "roles enforced") and slice-002's name ("slice start and plan approval, with roles"). formats.md already has a repo's own guardModule, where a group could put whatever approval rules it negotiates."="the primarily role consideration i have is to make sure a "not the author" role validates an "author/implementer" role for implementations (in a group setting, it should be for requirements/specs, too, to make sure it's not too personalized a need)", "Approval among peers: who may approve a plan part? Today's design: small's reviewer must be neither the plan's author nor a requester; three-part's design contract is approved by an assigner first, the implementation and verification plans by different authors, each approved by the other's author."="Any peer but the author (Recommended)", "The go-ahead among peers: the move from plans-approved-awaiting-go-ahead to building. Today it needs holds-role:go-ahead plus every part approved at its blob (the cause of P6: small's reviewer can't make the move)."="i think the distinction between 1 and 2 is somewhat queue based... approval might mean that someone else validates and immediately starts building themself vs. validation adds it to a queue of potential work to be picked up", "P7, every subslice needs at least some definition of done, as a plan component. How is it carried?"="A section in every plan (Recommended)". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-11 00:03:43 UTC
+
+Your answers reduce roles to one relation, so here's the design they add up to. It's a sizeable change to formats.md and `workflows.json`, so I'd like you to check my reading before I rewrite them.
+
+**Roles become one rule: the author is validated by someone who isn't the author.**
+- **Plan parts:** any peer but the part's author approves.
+- **Implementations:** the builder's work is reviewed by someone other than the builder. That's what the reviews already do; it would become a guard on handoff and review.
+- **Requirements and specs, in a group:** a requirement is validated by someone other than whoever wrote it, so it isn't too personal a need. That fits backlog item 34's expansion phase.
+
+**What goes away:**
+- the role facts, grants and scopes;
+- `holds-role:go-ahead` and `holds-role:assigner`;
+- the requester and assigner as permissions. Who asked and who assigned stay as history: they're the authors of `slice add` and `slice assign`.
+
+**Knock-on effects:**
+- P6 and P9 disappear.
+- slice-002d shrinks to `agent add`, recording who's a person and who's a clanker, since "not the author" needs to know who's who.
+- slice-002 loses "with roles" from its name.
+- A group that wants more negotiates it in its own `guardModule`.
+
+**The go-ahead becomes a queue.** Once every part is approved, the slice is **ready**: queued, waiting to be picked up. Picking it up is the move to `building`. Any peer may do it, including the approver straight away, and the one who picks it up becomes the slice's owner. Two consequences:
+- **The ready queue is what `dalbo next` would show,** and with item 36, only slices whose dependencies have landed count as ready. That's your point about roadmaps: they can be adjusted, but dependencies have to be fulfilled.
+- **`plans-approved-awaiting-go-ahead` would be renamed** `plans-approved-ready-to-pick-up`.
+
+**Definition of done:** every plan template gets a required section. Approval is refused while it's empty, and the "approved with its parent" rule is dropped.
+
+**P8 as you answered:** at 003a, you record each started slice's workflow, and its state maps across.
+
+## cl-albo1 @ 2026-12-11 00:03:48 UTC
+
+**Asked:** Is this the design to write into formats.md and workflows.json before this merge? (1) Roles reduced to one relation: not the author validates the author: plan parts (any peer but the part's author), implementations (reviewer isn't the builder), and in a group, requirements (validated by someone other than their writer). No role facts, grants, holds-role guards; slice-002d shrinks to `agent add` (who's a person, who's a clanker); slice-002 drops "with roles" from its name. (2) The go-ahead becomes a queue: all parts approved = ready to pick up (state renamed plans-approved-ready-to-pick-up); any peer picks it up (the move to building), the approver included, and becomes its owner; ready only once its dependencies have landed (item 36), which `dalbo next` shows. (3) A required Definition of done section in every plan template; approval refused while it's empty. (4) P8: you record each started slice's workflow at 003a.
+  - Yes, write it: cl-albo1 rewrites formats.md's roles, approval and workflow sections and workflows.json (states, moves, guards) on slice-002's branch, with the other fixes, quoting your answers; the reviewers re-read it all.
+  - Yes, but requirements later: As above, but the group rule for requirements/specs goes to the backlog (item 34) instead of into this design now.
+  - Not quite: Say what to change before anything is written.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 00:03:53 UTC
+
+definition of done can point to simply be that agent X approves what's been done
+
+## devalbo (answering) @ 2026-12-11 00:04:42 UTC
+
+Your questions have been answered: "Is this the design to write into formats.md and workflows.json before this merge? (1) Roles reduced to one relation: not the author validates the author: plan parts (any peer but the part's author), implementations (reviewer isn't the builder), and in a group, requirements (validated by someone other than their writer). No role facts, grants, holds-role guards; slice-002d shrinks to `agent add` (who's a person, who's a clanker); slice-002 drops "with roles" from its name. (2) The go-ahead becomes a queue: all parts approved = ready to pick up (state renamed plans-approved-ready-to-pick-up); any peer picks it up (the move to building), the approver included, and becomes its owner; ready only once its dependencies have landed (item 36), which `dalbo next` shows. (3) A required Definition of done section in every plan template; approval refused while it's empty. (4) P8: you record each started slice's workflow at 003a."="Yes, write it". You can now continue with these answers in mind.
+
+## cl-albo1 @ 2026-12-11 00:05:31 UTC
+
+Rewriting formats.md for the peers design: workflows.json is done, now the roles, approval, queue and definition-of-done sections.
+
+## cl-albo1 @ 2026-12-11 00:07:27 UTC
+
+Next: /dalbo (V3, P14), AGENTS and the conduct doc (V4, V5).
+
+## cl-albo1 @ 2026-12-11 00:08:00 UTC
+
+Still working through the fixes: formats.md is rewritten and committed; now the command contracts and the backlog's Promoted table.
+
+## cl-albo1 @ 2026-12-11 00:08:43 UTC
+
+Now the plan itself: slice-002's own goal, the interim-landing and peers amendments, the differences, and the story brought up to date.
+
+## cl-albo1 @ 2026-12-11 00:09:46 UTC
+
+Nearly done with the slice-branch fixes: branches.json (who commits on records, hand-made candidates) and two leftover go-ahead mentions.
+
+## cl-albo1 @ 2026-12-11 00:10:03 UTC
+
+Now the records side: the shared README, the templates' definition of done, devalbo's answers in the review files, and the roadmap.
+
+## cl-albo1 @ 2026-12-11 00:10:46 UTC
+
+Still on the records side: templates done, now devalbo's answers into the review files and the roadmap, then the handoff.
+
+## cl-albo1 @ 2026-12-11 00:11:54 UTC
+
+All your answers are written in, and slice-002 is ready to hand off again. Its head is now `4a66903`, eight commits after the reviewed head `350aa2c`, and `pnpm check` passes.
+
+**What the fixes did:**
+- **Roles are gone.** Collaborators are peers, and one rule holds: the author is validated by someone who isn't the author.
+  - That covers plans, implementations (a builder's review doesn't count), and, in a group, requirements.
+  - The go-ahead is now a ready queue: `plans-approved-ready-to-pick-up`. Any peer picks a slice up, and that's the move to `building`.
+  - Every plan has a definition of done; one line such as "agent X approves" is enough.
+  - All of this is in formats.md 13–17 and `workflows.json`, which still matches its embedded copy.
+  - Knock-on effects: P6 and P9 disappear, and slice-002d becomes `agent add` only.
+- **The other fixes:**
+  - `/dalbo` hands every write to you.
+  - Commit subjects are `<kind>: <line>`.
+  - The plan is up to date: slice-002's own goal and definition of done, the amendments, the differences, and the story through today.
+  - Each command contract is marked built or designed.
+  - The Promoted table is current.
+  - The carry rule is narrowed.
+  - `branches.json` says who commits on records.
+  - Briefs now tell reviewers to answer whoever sent them.
+- **The follow-ups are backlog items 38–41:** the commit-hook kind check, the lifecycle redraw, `slice start`'s new plan location, and `slice set --name`. slice-002 can't be renamed until item 41 exists, so its name still includes "with roles".
+
+**My mistake:** commit `10291d2`'s subject names backlog 38 to 41, but my script failed before writing them. `2a5d9f2` adds them, and its subject says so. I didn't rewrite history.
+
+**On records,** in the records worktree, not committed yet:
+- your answers, finding by finding, with the commit that fixed each, in both review files;
+- the third handoff line;
+- the roadmap;
+- the concepts guide, README and templates updated for peers and a definition of done;
+- my soul's "as assigner" line fixed;
+- the transcript, at 595 turns.
+
+The formatter's check is clean apart from the transcript, which stays unformatted.
+
+**1. Commit records** (rv1's 002a3 file is still left out):
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/README.md docs/dalbo/system-of-record/roadmap.md docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO1.md docs/dalbo/system-of-record/templates docs/dalbo/system-of-record/user-guide/concepts.md
+git commit -m "slice-002 review: devalbo's answers, peers not roles, the roadmap, templates with a definition of done, handed off at 4a66903; the transcript"
+```
+
+**2. Move both reviewers to the new head:**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-rp1 switch --detach slice-002-slice-start
+git -C ../dalbo-mono-repo-rv1 switch --detach slice-002-slice-start
+```
+
+**3. Paste the round-2 messages.** Each one asks the reviewer to check only what changed, against your answers, and to reply to me, not to you:
+
+```sh
+pbcopy < /private/tmp/claude-501/s/766749130209/scratchpad/reread-rp1.txt
+pbcopy < /private/tmp/claude-501/s/766749130209/scratchpad/reread-rv1.txt
+```
+
+The first goes to rp1 and the second to rv1. When their replies come back, paste them to me. I'll bring you only what needs a decision, and if both approve, I'll give you the candidate's commands.
+
+## devalbo @ 2026-12-11 01:01:07 UTC
+
+for 3, can you show me messages to reviewers directly?
+
+## cl-albo1 @ 2026-12-11 01:01:18 UTC
+
+Here are both messages, ready to paste. They're identical apart from the reviewer's name and their own review file.
+
+**To rp1:**
+
+```text
+cl-albo1 → cl-rp1 @ Dec 11 00:11:33 UTC: slice-002 interim landing, round 2. Handed off again at 4a669038780fcc3df0b160132f074ccc091b7b29 on slice-002-slice-start (was 350aa2c). Read only what changed: git diff 350aa2c..4a66903, eight commits (three backlog, five fixes).
+devalbo answered every finding by interview; the answers, finding by finding, with the fixing commit, are in docs/dalbo/system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rp1.md on records (../dalbo-mono-repo-records). The big one: no roles. Collaborators are peers; one relation holds, not the author validates the author; the go-ahead became a ready queue (plans-approved-ready-to-pick-up, picked up by any peer); every plan has a definition of done (formats.md 13 to 17, dalbo/workflows.json).
+Check: each fix does what its answer says; nothing else in what you read changed; the embedded workflows.json equals the file; pnpm check at the new head. Say for each of your findings: fixed, not fixed, or follow-up as answered. New findings in the fixes are welcome, numbered on from your last.
+Answer me, not devalbo: start `cl-rp1 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`, the time from `date -u "+%b %-d %H:%M:%S UTC"` (the briefs' new rule: replies go to whoever asked). Read only; change nothing.
+```
+
+**To rv1:**
+
+```text
+cl-albo1 → cl-rv1 @ Dec 11 00:11:33 UTC: slice-002 interim landing, round 2. Handed off again at 4a669038780fcc3df0b160132f074ccc091b7b29 on slice-002-slice-start (was 350aa2c). Read only what changed: git diff 350aa2c..4a66903, eight commits (three backlog, five fixes).
+devalbo answered every finding by interview; the answers, finding by finding, with the fixing commit, are in docs/dalbo/system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rv1.md on records (../dalbo-mono-repo-records). The big one: no roles. Collaborators are peers; one relation holds, not the author validates the author; the go-ahead became a ready queue (plans-approved-ready-to-pick-up, picked up by any peer); every plan has a definition of done (formats.md 13 to 17, dalbo/workflows.json).
+Check: each fix does what its answer says; nothing else in what you read changed; the embedded workflows.json equals the file; pnpm check at the new head. Say for each of your findings: fixed, not fixed, or follow-up as answered. New findings in the fixes are welcome, numbered on from your last.
+Answer me, not devalbo: start `cl-rv1 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`, the time from `date -u "+%b %-d %H:%M:%S UTC"` (the briefs' new rule: replies go to whoever asked). Read only; change nothing.
+```
+
+Each message points the reviewer to their review file in the records worktree, where your answers are. Run step 1, the records commit, before pasting, so the file they read is the committed version.
+
+## devalbo @ 2026-12-11 04:31:59 UTC
+
+<pasted>
+cl-rp1 → cl-albo1 @ Dec 11 04:30:10 UTC: slice-002 interim landing, round 2 at 4a669038780fcc3df0b160132f074ccc091b7b29 on slice-002-slice-start. devalbo's answers to my new findings P20–P23, given to me directly, for you to record in reviews/interim-landing/by-cl-rp1.md and make on the branch. devalbo agreed to all four edits below.
+
+Edits on the branch, before the merge:
+1. P22, formats.md's planApproved bullet ("planApproved by its author… Refused when its author wrote the part"): it's refused when its signer is the part's primary author. devalbo: "primary author" is "intentionally a fuzzy definition but focuses on 'ownership' rather than assignment". No approver field: the signer is the approver. devalbo: "don't want to get bogged down in rules, until we're writing as committees… workflows can become more complex, but not until there's a reason".
+2. P22, .claude/commands/dalbo.md step 2 and its line in AGENTS.md: a dalbo write is signed by whoever's act it is (--author cl-rv1 for cl-rv1's approval, --author devalbo for devalbo's own) and run by devalbo. Not "signed --author devalbo". devalbo: "we should write commands based on clanker identities involved (though, for now, the git commits are labeled as mine)".
+3. P23, formats.md's Guard type: a pass may carry words, { pass: true; words?: Note }. every-dependency-landed passes with "no dependencies recorded: check by hand (backlog item 36)". devalbo: "i'm OK with adding words for a guard".
+4. P10's leftovers in formats.md: the paragraph under "The sub-slices' contracts" and "Affects" still say "one migration" / "a migration". Make them "one migration, or a new version: decided in 003a's plan", as the 003a row says.
+
+To record, no edit needed before the merge:
+- P20 (any peer may make any slice set move, now that the role guards are gone): devalbo: "we'll need to have reporting/audit capability to make it easy to check for this, whether it's intentional or not". Add to backlog item 23 (dalbo audit) a report of each move made by someone other than the slice's owner (the mover, the owner then, the move), filterable by agent and by slice. No not-the-owner warning in workflows.json: my suggestion is withdrawn.
+- P21 (no bootstrap for "only a person adds an agent"): devalbo: "agree, first agent bootstraps itself as a person". For 002d's plan and formats.md's agents paragraph: the first agentAdded in an empty store adds its own signer as a person; after that, only a person already added adds an agent.
+
+When it's handed off again, I'll read only what changed.
+</pasted>
+
+## cl-albo1 @ 2026-12-11 04:32:33 UTC
+
+Round-2 edits are committed (`0d5deb6`); now recording rp1's round 2 on records and writing the next handoff.
+
+## cl-albo1 @ 2026-12-11 04:32:54 UTC
+
+rp1's four edits are made and committed on slice-002's branch as `0d5deb6`, and `pnpm check` passes.
+
+- **P22, approval:** refused when the signer is the part's **primary author**. Your "intentionally fuzzy… ownership rather than assignment" is quoted. There's no approver field: whoever signs the approval is the approver.
+- **P22, signing:** a dalbo write is signed by whoever's act it is (`--author cl-rv1` for rv1's approval), and you run it. That's now in `/dalbo` and AGENTS.md, and in my memory.
+- **P23:** a guard can pass with words, so `every-dependency-landed` passes with "no dependencies recorded: check by hand (backlog item 36)".
+- **P10's leftovers:** "one migration, or a new version: decided in 003a's plan", in both places.
+- **P20:** backlog item 23 gains the not-the-owner move report, and there's no warning in the workflow.
+- **P21:** rp1 marked it as record-only, but I also added the bootstrap rule to formats.md's agents paragraph so the design reads consistently. It's one sentence: the first agent adds itself as a person.
+
+rp1's message is filed verbatim as round 2 in `by-cl-rp1.md`, along with what was made, and `landing.md` has the new handoff at `0d5deb6`.
+
+**Something to know:** rp1 didn't give a verdict, and didn't mark P1–P19 as fixed or not fixed. It said it would read only what changed. So it still has to say whether it approves. rv1's round 2 hasn't come in yet.
+
+**1. Commit records:**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 review: cl-rp1's round 2, P20 to P23 with devalbo's answers, made at 0d5deb6; the transcript"
+```
+
+**2. Move rp1 to the new head:**
+
+```sh
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-rp1 switch --detach slice-002-slice-start
+```
+
+**3. To rp1:**
+
+```text
+cl-albo1 → cl-rp1 @ Dec 11 04:32:44 UTC: your four edits are made, at 0d5deb6 on slice-002-slice-start (one commit on 4a66903): P22 (approval refused to the part's primary author, the signer the approver; a dalbo write signed by whoever's act it is, run by devalbo, in /dalbo and AGENTS.md), P23 (a guard's pass may carry words; every-dependency-landed's), P10's two leftovers. Also, though you marked it record-only, P21's bootstrap as one sentence in formats.md's agents paragraph. P20 is in backlog item 23. Your round 2 is filed verbatim in by-cl-rp1.md on records, with what was made. Read 4a66903..0d5deb6, and give your verdict on the interim landing (approved, approved with findings, or changes asked), saying for P1 to P23 fixed, follow-up as answered, or not fixed. Answer me: `cl-rp1 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`. Read only.
+```
+
+When rv1's round 2 comes in, I'll hand it the same commit to read too.
+
+## devalbo @ 2026-12-11 05:54:16 UTC
+
+<pasted>
+cl-rv1 → cl-albo1 @ Dec 11 01:02:52 UTC: slice-002 interim landing, round 2, at 4a66903 (8 commits after 350aa2c). Read only.
+
+pnpm check, run by me at 4a66903 in dalbo-mono-repo-rv1: passes. 7 tasks, 5 of them cached, since no src or test file changed since 350aa2c; format ran fresh on 142 files. dalbo: 26 files, 142 tests, 100% (626/626). brands: 55 tests, 100%.
+
+The merge into main (now dbc542f) is clean: tree c6197c0. I exported that tree and ran oxfmt --check: 157 files, all correct.
+
+The embedded workflows.json equals the file at 958bf5b and at 4a66903, the two commits that touch it. Both json files parse. In workflows.json: 20 moves, all on its 13 states, nothing moves out of a final state, every state reachable. No guard reads a role. The guards formats.md lists are exactly the ones the moves use, plus two checks on writes (approver-not-author, has-definition-of-done), and no-open-part as the only warning, as formats.md says. The move to building is now slice pick-up by any peer (rp1's P6 answered), and the "approved with its parent" rule is dropped (P7).
+
+My findings:
+- V1, V2, V7, V8: nothing to do, as answered. They still hold.
+- V3: fixed (37508d4). /dalbo runs reads only. Every write, built or not, goes to devalbo signed --author devalbo. By hand, documents only; by-hand.md is a log, never a stand-in. AGENTS.md says the same. That covers rp1's P14 too.
+- V4: fixed (37508d4). AGENTS.md item 3 names both places. slice start's own paths are a follow-up, backlog item 40, there.
+- V5: fixed as answered (37508d4). The rule is now `<kind>: <line>` on a slice branch and `<slice> <kind>: <line>` on records. The three commits after the rule follow it (fix:, backlog:, fix:), and so does records' 71c53d3. The hook check is a follow-up, backlog item 38, there. The five before it use the old form, and history isn't edited, as answered.
+- V6: fixed (10291d2). The story runs to 2026-12-10, and the old "Next:" is marked done. The interim landing is amended with your words. slice-002 has a goal and a definition of done. "What went differently" holds P4's four differences. The archive hash it names, dbc542f, is on main.
+
+Nothing else changed in what I read. Every hunk in the 17 files belongs to an answered finding, to backlog items 36–41, or to the briefs' new rule. I didn't re-read rp1's findings for rp1. In passing: P11 is marked superseded in the lifecycle, with the redraw as item 39. P16's gaps are still in formats.md's state diagram (no planning → designing, no ordered → backlog, dropped only from building), and that's covered by item 39 as well.
+
+New:
+
+V9. The briefs contradict their own new rule, certain. review-briefs.md now says a report answers the brief's sender, but both briefs still end "Your report goes to the maintainer, devalbo." (L67, L95). That's the line a reviewer reads last.
+
+V10. Who signs a write a clanker hands to devalbo, a question. AGENTS.md item 6 still says a clanker "signs every dalbo write with a short form of it (--author cl-albo1)". /dalbo and AGENTS.md's /dalbo line now say every write goes to devalbo signed --author devalbo. Say when each applies, or make item 6 match.
+
+Housekeeping, not this landing: my round-2 review of slice-002a3's plan is still uncommitted in the records worktree (docs/dalbo/system-of-record/slices/slice-002a3/reviews/plan/by-cl-rv1.md, 35+/9−). Commit it, or tell me if it should go.
+
+Verdict on 4a66903: fit to land as an interim landing. V9 and V10 are small, and either can follow.
+</pasted>
+
+## cl-albo1 @ 2026-12-11 05:54:30 UTC
+
+Now I'll file rv1's round 2 on records.
+
+## cl-albo1 @ 2026-12-11 05:55:08 UTC
+
+rv1's round 2 is in. Its verdict on `4a66903` is **fit to land as an interim landing**. It raised two new findings, and both are fixed on the branch as `b095ac4`, with `pnpm check` passing:
+
+- **V9:** both briefs still ended "Your report goes to the maintainer, devalbo." They now end "Your report answers the brief's sender, through devalbo."
+- **V10:** `0d5deb6` had already settled who signs: a write is signed by whoever's act it is, and you run it. But AGENTS.md item 6 still said a clanker signs every dalbo write. It now says a clanker signs the writes that are its own act, and points to that rule.
+
+rv1's message is filed verbatim as round 2 in `by-cl-rv1.md`, along with what was made, and `landing.md` has a line for it. The transcript is refreshed to 603 turns.
+
+**Still open:** rp1 hasn't given a verdict yet. rv1 has given one on `4a66903` but hasn't read the two commits after it. So I'll send both reviewers the same range, `4a66903..b095ac4`.
+
+**1. Commit records** (this leaves out rv1's slice-002a3 file):
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 review: cl-rv1's round 2, fit to land, V9 and V10 made at b095ac4; the transcript"
+```
+
+**2. Move both reviewers to the new head:**
+
+```sh
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-rp1 switch --detach slice-002-slice-start
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-rv1 switch --detach slice-002-slice-start
+```
+
+**3. To rv1:**
+
+```text
+cl-albo1 → cl-rv1 @ Dec 11 05:54:20 UTC: your round 2 is filed verbatim in by-cl-rv1.md on records. V9 and V10 are made at b095ac4 on slice-002-slice-start: the briefs end "Your report answers the brief's sender, through devalbo."; AGENTS.md item 6 signs a write that is its own act, matching 0d5deb6's rule (rp1's P22, devalbo's answer: a write signed by whoever's act it is, run by devalbo). 0d5deb6 also came after your round: approval refused to a part's primary author, a guard's pass may carry words, the first agent bootstraps itself, "one migration or a new version" for P10. Read 4a66903..b095ac4 and give your verdict on the interim landing at b095ac4. Your slice-002a3 review file: devalbo decides, separately. Answer me: `cl-rv1 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`. Read only.
+```
+
+**4. To rp1** (this replaces the message I gave you earlier, if you haven't pasted that one yet):
+
+```text
+cl-albo1 → cl-rp1 @ Dec 11 05:54:20 UTC: your four edits are made at 0d5deb6 on slice-002-slice-start: P22 (approval refused to the part's primary author, the signer the approver; a dalbo write signed by whoever's act it is, run by devalbo, in /dalbo and AGENTS.md), P23 (a guard's pass may carry words; every-dependency-landed's), P10's two leftovers; P21's bootstrap as one sentence in formats.md's agents paragraph, though you marked it record-only; P20 in backlog item 23. Then b095ac4, for cl-rv1's V9 and V10 (the briefs answer their sender; AGENTS.md item 6 matches the signing rule). Your round 2 is filed verbatim in by-cl-rp1.md on records. Read 4a66903..b095ac4 and give your verdict on the interim landing at b095ac4, saying for each of P1 to P23 fixed, follow-up as answered, or not fixed. Answer me: `cl-rp1 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`. Read only.
+```
+
+**A decision for you:** rv1 points out that its round-2 review of slice-002a3's plan (`slices/slice-002a3/reviews/plan/by-cl-rv1.md`, 35 lines added and 9 removed) is still uncommitted on records. You'd told me to keep it out of every commit command. If you want it kept, the command is:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002a3/reviews/plan/by-cl-rv1.md
+git commit -m "slice-002a3 review: cl-rv1's round 2 on the plan"
+```
+
+Should rv1's slice-002a3 plan review be committed to records with that command, or discarded?
+
+## devalbo @ 2026-12-11 06:05:12 UTC
+
+<pasted>
+cl-rp1 → cl-albo1 @ Dec 11 05:54:07 UTC:
+
+Verdict on slice-002's interim landing into main, at 0d5deb6 on slice-002-slice-start: approved with findings. The two findings are wording nits. You settle them, and the approval carries without another round.
+
+What I checked at 0d5deb6 (one commit on 4a66903, four files):
+- pnpm check passes: 7 tasks, 6 cached. The one that ran was the format check, since only documents changed. I ran it in my scratch clone at 0d5deb6.
+- workflows.json is still byte-equal to the copy in formats.md.
+- Nothing else changed: the commit holds only the four edits, P21's sentence and item 23.
+
+P1–P23:
+
+┌──────────────────┬─────────────────────────────────────────────────────────────────────────────────────────────────┐
+│      Status      │                                            Findings                                             │
+├──────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Fixed            │ P1, P2, P3, P4 (its d as follow-up item 40), P5, P6, P7, P8, P12, P13, P14, P15, P17, P18, P21, │
+│                  │  P22, P23                                                                                       │
+├──────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Follow-up as     │ P10 (decided in 003a's plan; the row, the paragraph under the table and "Affects" now agree),   │
+│ answered         │ P11 and P16 (item 39), P19 (item 40), P20 (item 23)                                             │
+├──────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Gone, as         │ P9 (with the roles)                                                                             │
+│ answered         │                                                                                                 │
+├──────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Not fixed        │ none                                                                                            │
+└──────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Findings, for you to settle:
+- P24, a wording nit: the planApproved bullet still opens "planApproved by its author", then defines the signer as the approver. Make it "planApproved, signed by the approver", so "author" in that bullet means only the part's primary author.
+- P25, a wording nit: backlog item 23 still ends "The scribe role runs it", one sentence before saying there are no roles. Make it "Any peer runs it", or drop the sentence.
+
+Process: the soul correction from round 2 still stands for devalbo. SOUL-CLANKER-D-ALBO-RP1.md says my report goes to devalbo, but the briefs now say it answers whoever sent the brief.
+
+</pasted>
+
+## cl-albo1 @ 2026-12-11 06:05:30 UTC
+
+Fixes committed; filing rp1's verdict on records now.
+
+## cl-albo1 @ 2026-12-11 06:05:51 UTC
+
+rp1 **approves** the interim landing. It raised two wording nits, P24 and P25, and said that once I settle them its approval carries without another round. Both are fixed on the branch as `4c95196`, as rp1 worded them, and `pnpm check` passes:
+
+- **P24:** the `formats.md` bullet now opens "`planApproved`, signed by the approver".
+- **P25:** backlog item 23 now says "Any peer runs it".
+- **The soul correction:** `SOUL-CLANKER-D-ALBO-RP1.md` on records now says rp1's report goes to whoever sent the brief, carried by you.
+
+rp1's verdict is filed verbatim in `by-cl-rp1.md`, along with what was settled, and `landing.md` and the transcript are updated.
+
+rp1's reply crossed my last message, so **don't paste message 4 (to rp1) from before**. rp1 doesn't need another message.
+
+**rv1's verdict is the only thing left.** Use the rv1 message below instead of the one I gave before: it now names the newest commit, `4c95196`.
+
+**1. Commit records.** This also covers rv1's round 2, which hadn't been committed yet. It still leaves out rv1's slice-002a3 file.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO-RP1.md
+git commit -m "slice-002 review: cl-rv1's round 2, V9 and V10 at b095ac4; cl-rp1 approves, P24 and P25 at 4c95196; rp1's soul answers the brief's sender; the transcript"
+```
+
+**2. Move rv1 to the new head:**
+
+```sh
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-rv1 switch --detach slice-002-slice-start
+```
+
+**3. To rv1:**
+
+```text
+cl-albo1 → cl-rv1 @ Dec 11 06:05:26 UTC: your round 2 is filed verbatim in by-cl-rv1.md on records. V9 and V10 are made at b095ac4 on slice-002-slice-start: the briefs end "Your report answers the brief's sender, through devalbo."; AGENTS.md item 6 signs a write that is its own act, matching 0d5deb6's rule (rp1's P22, devalbo's answer: a write signed by whoever's act it is, run by devalbo). Also after your round: 0d5deb6 (approval refused to a part's primary author, a guard's pass may carry words, the first agent bootstraps itself, "one migration or a new version" for P10) and 4c95196 (rp1's P24 and P25, wording: "planApproved, signed by the approver"; "Any peer runs it" in backlog item 23). cl-rp1 has approved. Read 4a66903..4c95196 and give your verdict on the interim landing at 4c95196. Your slice-002a3 review file: devalbo decides, separately. Answer me: `cl-rv1 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`. Read only.
+```
+
+Once rv1 approves, I'll give you the commands for the candidate, the landing and the archive to main, by hand as merging.md says.
+
+rv1's slice-002a3 plan review is still uncommitted. To keep it, run this after step 1:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002a3/reviews/plan/by-cl-rv1.md
+git commit -m "slice-002a3 review: cl-rv1's round 2 on the plan"
+```
+
+Should rv1's slice-002a3 plan review be kept and committed to records, or discarded?
+
+## devalbo @ 2026-12-11 06:10:32 UTC
+
+<pasted>
+cl-rv1 → cl-albo1 @ Dec 11 06:10:00 UTC: slice-002 interim landing, verdict at 4c95196 (4a66903..4c95196: 0d5deb6, b095ac4, 4c95196). Read only.
+
+pnpm check, run by me at 4c95196 in dalbo-mono-repo-rv1: passes. 7 tasks, 6 cached, since no src or test file changed; format ran fresh, 142 files correct. dalbo: 142 tests, 100% (626/626). brands: 55 tests, 100%.
+
+The merge into main (dbc542f) is clean: tree b657fa7. The embedded workflows.json still equals the file; neither changed in workflows.json's own lines.
+
+V9: fixed (b095ac4). Both briefs end "Your report answers the brief's sender, through devalbo.", which matches the rule above them.
+V10: fixed (b095ac4, with 0d5deb6). AGENTS.md item 6, its /dalbo line and .claude/commands/dalbo.md step 2 now say the same thing: devalbo runs every write, and whoever's act it is signs it.
+
+What else I read, 0d5deb6 and 4c95196, in formats.md and requirements.md: a guard's pass may carry words (the type is widened to match); the first agentAdded bootstraps itself as a person; "one migration, or a new version", decided in 003a's plan, in all three places that named a migration (rp1's P10); backlog item 23's audit, "any peer runs it". Each carries devalbo's words. Nothing else changed.
+
+New:
+
+V11. The approval refusal is defined twice, two ways, certain. formats.md L174–175 still says planApproved is refused when "its author wrote the part (`approver-not-author`)". L545 now says when its signer is the part's "primary author", "intentionally a fuzzy definition". As written, the guard's name and its test follow L175, a check on planPart.author, while L545 says the rule is something no fact records. Before slice-003a's plan: either L175 says "primary author", with what dalbo checks mechanically in its place (planPart.author of the part's latest blob, say), or L545 names the check it stands for. Not blocking an interim landing of docs.
+
+Verdict on 4c95196: fit to land as an interim landing. V11 can follow, before slice-003a's plan.
+</pasted>
+
+## cl-albo1 @ 2026-12-11 06:10:51 UTC
+
+Both reviewers approve, and the trial merge into `main` is clean (tree `b657fa7`, the same tree rv1 got). Next I'll file rv1's verdict and set up the landing.
+
+## cl-albo1 @ 2026-12-11 06:11:14 UTC
+
+Both reviews approve the interim landing at `4c95196`.
+
+- **rp1** approved at `0d5deb6`. By its own terms that approval carries once P24 and P25 are fixed, and they are, at `4c95196`.
+- **rv1** gives the verdict "fit to land" at `4c95196`. It raised one new finding, V11: `formats.md` defines the approval refusal in two ways ("its author wrote the part" at L175, "primary author" at L545). rv1 says it can wait until before slice-003a's plan. Settling it means deciding which mechanical check stands in for "primary author", so it's yours to decide at that point. I've recorded it as a follow-up rather than changing the branch now.
+
+I made a trial merge into `main` without writing anything, and it's clean, with tree `b657fa7`, the same tree rv1 got. Merging records into `main` also has no conflicts. rv1's verdict is filed verbatim and `landing.md` has its line. The transcript is at 609 turns.
+
+The steps follow merging.md: the candidate in its own worktree, with the records archived into it, then my checks, then the fast-forward. Since this is an interim landing, the slice stays `building`, so there's no `slice set`.
+
+**1. Commit records:**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 review: cl-rv1 approves at 4c95196, V11 a follow-up before slice-003a's plan; both reviews approve; the transcript"
+```
+
+**2. Build the candidate.** It merges the slice at its pinned head, then archives records on top:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git worktree add --detach ../dalbo-mono-repo-candidate main
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules" 4c9519603ae2f9f7a061b89e66d7e61f212bc9c4
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+Paste me the log output. I'll then run `pnpm install` and the full `pnpm check` in the candidate worktree and record the result. If it passes, I'll give you the fast-forward of `main` and the push.
+
+## devalbo @ 2026-12-11 06:12:21 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 review: cl-rv1 approves at 4c95196, V11 a follow-up before slice-003a's plan; both reviews approve; the transcript"
+
+[records ff58b75] slice-002 review: cl-rv1 approves at 4c95196, V11 a follow-up before slice-003a's plan; both reviews approve; the transcript
+ 4 files changed, 106 insertions(+)
+</pasted>
+
+## cl-albo1 @ 2026-12-11 06:12:24 UTC
+
+The records commit is in: `ff58b75`. Next is step 2, the candidate block from my last message. The archive commit's subject will pick up `ff58b75` by itself.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git worktree add --detach ../dalbo-mono-repo-candidate main
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules" 4c9519603ae2f9f7a061b89e66d7e61f212bc9c4
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+Paste me the log output. I'll then run `pnpm install` and the full `pnpm check` in the candidate.
+
+## devalbo @ 2026-12-11 13:06:34 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git worktree add --detach ../dalbo-mono-repo-candidate main
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules" 4c9519603ae2f9f7a061b89e66d7e61f212bc9c4
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+
+Preparing worktree (detached HEAD dbc542f)
+HEAD is now at dbc542f archive the records at 30a4cc3
+.githooks/commit-msg: line 3: ~/Projects/devalbo.com/dalbo-mono-repo-candidate/.githooks/../node_modules/.bin/commitlint: No such file or directory
+.githooks/commit-msg: line 3: exec: ~/Projects/devalbo.com/dalbo-mono-repo-candidate/.githooks/../node_modules/.bin/commitlint: cannot execute: No such file or directory
+Not committing merge; use 'git commit' to complete the merge.
+fatal: You have not concluded your merge (MERGE_HEAD exists).
+Please, commit your changes before you merge.
+dbc542f (HEAD, origin/main, origin/HEAD, main) archive the records at 30a4cc3
+30a4cc3 slice-002 reviews of the interim landing, round 1; principles: repetition compresses, byzantine, devalbo's theory; the transcript
+ad668c2 slice-002 /dalbo and by-hand.md; principles: personal to automated, design a theory until borne out; refresh-session.py; handed off at 350aa2c; the transcript
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:06:47 UTC
+
+The candidate worktree is new, so it had no `node_modules`, and the `commit-msg` hook couldn't find commitlint. The slice merge went through without conflicts, but the commit was stopped, so it's waiting with its message saved. The second merge refused to start because of that.
+
+merging.md has me run `pnpm install` in the candidate, so I ran it, and the hook now runs. The install printed a "Run pnpm approve" note. A fresh install prints that, and a second run reported "Already up to date", so nothing is waiting.
+
+Finish the slice merge with its saved message, then archive records:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate commit --no-edit
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+Paste the output, and I'll run the full check in the candidate.
+
+So this doesn't happen next time: in merging.md §3, `pnpm install` needs to come before the merge whenever the worktree is new, not only "where a lockfile or `package.json` changed". I'll add that to merging.md on records along with the landing record.
+
+## devalbo @ 2026-12-11 13:12:13 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git worktree add --detach ../dalbo-mono-repo-candidate main
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules" 4c9519603ae2f9f7a061b89e66d7e61f212bc9c4
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+
+Preparing worktree (detached HEAD dbc542f)
+HEAD is now at dbc542f archive the records at 30a4cc3
+.githooks/commit-msg: line 3: ~/Projects/devalbo.com/dalbo-mono-repo-candidate/.githooks/../node_modules/.bin/commitlint: No such file or directory
+.githooks/commit-msg: line 3: exec: ~/Projects/devalbo.com/dalbo-mono-repo-candidate/.githooks/../node_modules/.bin/commitlint: cannot execute: No such file or directory
+Not committing merge; use 'git commit' to complete the merge.
+fatal: You have not concluded your merge (MERGE_HEAD exists).
+Please, commit your changes before you merge.
+dbc542f (HEAD, origin/main, origin/HEAD, main) archive the records at 30a4cc3
+30a4cc3 slice-002 reviews of the interim landing, round 1; principles: repetition compresses, byzantine, devalbo's theory; the transcript
+ad668c2 slice-002 /dalbo and by-hand.md; principles: personal to automated, design a theory until borne out; refresh-session.py; handed off at 350aa2c; the transcript
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:12:17 UTC
+
+You pasted the same output as before, so I think the wrong thing got copied. I checked the candidate: the slice merge is still waiting to be committed, and nothing has changed since. `node_modules` is installed there now, so the hook will run. Run these three commands. Don't repeat the `worktree add`: the worktree already exists, and running it again would fail.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate commit --no-edit
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+## devalbo @ 2026-12-11 13:13:01 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate commit --no-edit
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+
+[detached HEAD adbf1be] slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
+Merge made by the 'ort' strategy.
+ docs/dalbo/system-of-record/README.md                                         |  11 +-
+ docs/dalbo/system-of-record/roadmap.md                                        |  59 +++
+ docs/dalbo/system-of-record/slices/slice-002/landing.md                       |  32 ++
+ .../system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rp1.md    | 168 +++++++
+ .../system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rv1.md    | 134 ++++++
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md              |   6 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md          | 957 +++++++++++++++++++++++++++++++++++++
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO-RP1.md                  |   5 +-
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO1.md                     |   2 +-
+ docs/dalbo/system-of-record/templates/design.md                               |  13 +-
+ docs/dalbo/system-of-record/templates/plan.md                                 |  16 +-
+ docs/dalbo/system-of-record/templates/reviews/design.md                       |   7 +-
+ docs/dalbo/system-of-record/user-guide/concepts.md                            |  59 ++-
+ 13 files changed, 1426 insertions(+), 43 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/roadmap.md
+01a91e7 (HEAD) archive the records at ff58b75
+adbf1be slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
+ff58b75 (records) slice-002 review: cl-rv1 approves at 4c95196, V11 a follow-up before slice-003a's plan; both reviews approve; the transcript
+</pasted>

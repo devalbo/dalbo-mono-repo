@@ -135,11 +135,13 @@ target only ever moves to a commit checked as a whole. **By hand;** **designed:*
 ### Plan, and its parts
 
 A slice's written intent, in parts by its workflow. A **three-part** slice has a **design
-contract** (what it decides, reviewed by the assigner first), then an **implementation plan** and a
-**verification plan**, written by different hands, each approving the other's. A **small** slice
-has one **small-slice plan**, approved by a reviewer who neither wrote nor asked for it. Each part
-is a file on the slice's branch, approved at its blob (the exact version read); a change after
-approval asks for it again. A slice's **notes** state its **acceptance criteria**, numbered, and its
+contract** (what it decides, approved first, by any peer but its author), then an **implementation
+plan** and a **verification plan**, written by different hands, each approving the other's. A
+**small** slice has one **small-slice plan**, approved by a peer who didn't write it. Every plan
+has a **definition of done**, one line at least, as "agent X approves what's been done"; approval
+is refused while it's empty. Each part is a file on the slice's branch, approved at its blob (the
+exact version read); a change after approval asks for it again. Every part approved, the slice is
+**ready**, in a queue: any peer **picks it up** and builds it, the approver included. A slice's **notes** state its **acceptance criteria**, numbered, and its
 verification plan (or small-slice plan) maps each to the scenario or check that holds it
 ([P11](practices.md)); a plan shows every new command's full usage before building
 ([P12](practices.md)). **By hand** (templates on `records`); **designed:** `planPart`,
@@ -203,14 +205,21 @@ sessions, and the design priorities of the code regions it's principal of. A ses
 asking which soul it is and reading it whole. Drafted by one, corrected by its clanker through
 devalbo. **By hand:** `souls/` on `records`.
 
-### Role
+### Peers, and the one relation
 
-What an agent may do, granted and revoked, across the whole repo or in one slice: an `assigner`
-approves a design, a `go-ahead` lets building start, a reviewer reviews. A repo's roles are the
-ones its workflow's guards name; dalbo has none built in. Others are by hand: the **scribe**
-(candidates, records, the process audited, [P3](practices.md)), and a code region's
-**principal** (below). **By hand** (devalbo holds `assigner` and
-`go-ahead`); **designed:** `roleChange` (slice-002).
+dalbo has no roles: every agent is a peer (devalbo, 2026-12-10, in slice-002's reviews: "i'd rather
+assume collaborators are all peers or can better negotiate approval mechanisms outside of a default
+provisioned workflow"; formats.md 13). It holds one relation: **not the author validates the
+author.** A plan part is approved by a peer who didn't write it; an implementation is reviewed by
+someone other than its builder; in a group, a requirement is validated by someone other than its
+writer, so it isn't too personal a need. Who asked for a slice and who assigned it are history, the
+authors of `slice add` and `slice assign`, never permissions. A group that negotiates more writes
+it as guards of its own. What agents do by agreement, not by permission: the **scribe**
+(candidates, records, the process audited, [P3](practices.md)), and a code region's **principal**
+(below). **By hand** (for now devalbo runs every dalbo write); **designed:** the relation as
+guards (slice-002c), and `agentAdded`, who's a person and who's a clanker (slice-002d). Roles, as
+first designed, came in through an interview's options and bfg's process, not from a need: [the
+transcript](../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md).
 
 ### Code region
 
@@ -225,7 +234,7 @@ its slice is backlog item 21.
 ### Workflow
 
 A repo's own states for its slices and the moves between them. Each move names the command that
-makes it and its **guards**, named rules that must hold (`holds-role:assigner`,
+makes it and its **guards**, named rules that must hold (`every-part-approved-at-its-blob`,
 `every-review-approves-at-head`), and warnings that let it through but say so. A repo keeps its
 workflows in `dalbo/workflows.json` on `main`; a repo can add guards of its own in a module. A
 slice picks one at its start and is held to that version (the file's blob). This repo's default
@@ -242,18 +251,18 @@ Each move, the command that makes it, and what must hold (its guards). From
 ```mermaid
 stateDiagram-v2
   [*] --> backlog: slice add
-  backlog --> ordered_not_started: slice set, assigner
-  ordered_not_started --> backlog: slice set, assigner
+  backlog --> ordered_not_started: slice set
+  ordered_not_started --> backlog: slice set
   ordered_not_started --> designing_contract: slice start, three-part
   ordered_not_started --> planning: slice start, small
-  designing_contract --> planning: slice approve, design approved by the assigner
-  planning --> designing_contract: slice set, assigner
-  planning --> plans_approved: slice approve, every part approved at its blob
-  plans_approved --> planning: a plan part changed since approval
-  plans_approved --> building: slice set, go-ahead
+  designing_contract --> planning: slice approve, design contract approved at its blob
+  planning --> designing_contract: slice set
+  planning --> ready: slice approve, every part approved at its blob, by not its author
+  ready --> planning: a plan part changed since approval
+  ready --> building: slice pick-up, by any peer, what it needs first landed
   building --> awaiting_review: handoff, check passed at head
   reworking --> awaiting_review: handoff, check passed at head
-  awaiting_review --> awaiting_candidate: review, every review approves at head
+  awaiting_review --> awaiting_candidate: review, every review approves at head, by not the builder
   awaiting_review --> reworking: review, changes asked
   awaiting_candidate --> in_candidate: candidate build
   in_candidate --> reworking: candidate build failed, or candidate abandon
@@ -265,7 +274,7 @@ stateDiagram-v2
   state "ordered-not-started" as ordered_not_started
   state "designing-contract" as designing_contract
   state "planning-build-and-verification" as planning
-  state "plans-approved-awaiting-go-ahead" as plans_approved
+  state "plans-approved-ready-to-pick-up" as ready
   state "handed-off-awaiting-review" as awaiting_review
   state "handed-off-awaiting-candidate" as awaiting_candidate
   state "in-candidate-being-checked" as in_candidate
@@ -274,14 +283,14 @@ stateDiagram-v2
   state "landed-on-main" as landed_on_main
 ```
 
-Any state but a landing moves to `dropped` by `slice set`, by the assigner. **Built now** instead:
+Any state but a landing moves to `dropped` by `slice set`, by any peer. **Built now** instead:
 six states (`planned`, `backlog`, `building`, `landed-on-parent`, `landed-on-main`, `dropped`),
 moved by `slice set` alone, as [the slice lifecycle](../../slice-lifecycle.md) draws them; the
 default workflow replaces them in slice-002c.
 
 ### Decision
 
-A question asked during a slice, its answer, and who gave it, after the go-ahead; one may replace
+A question asked during a slice, its answer, and who gave it, after it's picked up; one may replace
 an earlier one. **By hand** (`decisions.md`); **designed:** `decision` (slice-002).
 
 ### Check run, and task run
