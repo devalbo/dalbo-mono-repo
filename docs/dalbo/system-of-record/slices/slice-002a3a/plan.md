@@ -12,7 +12,9 @@ slice-002a3 hands off again with it (slice-002a3's plan, amended).
 ## Definition of done
 
 - [ ] Every `.feature` in `docs/dalbo/features/` meets the ten rules of the Gherkin style guide
-      (`docs/guide/gherkin.md` on `records` at `30ba676`, practice P35), read against each rule.
+      (`docs/guide/gherkin.md` on `records` at `30ba676`, practice P35, its rule 4 as amended
+      after cl-rv1's V26), read against each rule: the story's list, a tick for each `.feature`
+      under each rule (cl-rv1's V29).
 - [ ] Every contract id is kept: the 69 ids at `0a6abfe` are there after, each once, and an id
       split into scenarios is lettered (`@START-25a`, `@START-25b`), none left unlettered beside
       its letters.
@@ -31,26 +33,52 @@ quickpickle slice or subslice". The guide's example is START-25, rewritten.
   - **Rule 1, one `When` a scenario:** the eight that have two are split, each half lettered:
     ADD-03, SET-02, SET-03, SET-04, SET-08, SLICES-03, ALL-08, START-25 (as the guide's example).
     A `Scenario Outline` only where its rows share every step, each row's `Examples` tagged with
-    its letter.
+    its letter, once it's checked at build time that quickpickle filters by tags on `Examples` (a
+    tagged `Examples` run alone, and skipped by `skipTags`); if it doesn't, they're lettered
+    scenarios instead.
   - **Rule 2, Givens say what:** `Given I have run "<command>"` goes. The situation is stated
     (the steps below), and the step knows the command.
   - **Rule 3, no quotes in quotes:** a `When` whose command holds quotes takes it in a doc string
     (`When I run:`); one without stays on the line (`When I run "pnpm dalbo slices"`).
-  - **Rule 4, shared texts named once:** the usage (ALL-05, ALL-06, ALL-07, START-25a, START-25b)
-    becomes `Then it prints the usage`, its text in one file beside the features,
-    `docs/dalbo/features/texts/usage.txt`. Any other `Then` text found in more than one scenario is
-    named the same way, and listed in the story.
+  - **Rule 4, shared texts and parts named once** (the guide's rule 4, amended after cl-rv1's
+    V26: "A part of an output that many share (a refusal's standard second line, the maintainer's
+    git commands, a plan's state line) is named too, and placed inside a doc string by its name,
+    {{name}}, on a line of its own; the step expands it from where named texts are kept before
+    comparing"). Each named text is a file in `docs/dalbo/features/texts/`, `<name>.txt`:
+    - `usage`: the whole usage (ALL-05, ALL-06, ALL-07, START-25a, START-25b), as `Then it prints
+      the usage`. Its writes, reads and states lines, which cl-rv1 counted five times, are in it,
+      so they're named with it and appear nowhere else.
+    - `git-slice-001`: the "For the maintainer, git" block for `slice-001-validate-slice-start`,
+      its heading and three commands (START-01, START-03, START-04, SLICES-05 to SLICES-08,
+      SLICES-14: 8 of cl-rv1's 11); `git-slice-001a`: the same for `slice-001a-a-part` (START-05,
+      START-06). START-07's, for `slice-001b`, is its only one and stays written out.
+    - `plan-state-given`: a plan's state line as a scenario gives it, `**State: drafted
+      2026-12-11, not approved yet.**` (7); `plan-state-read`: as it's read back, drafted `…` (3).
+    - Any other text or part found in two or more scenarios as the rewrite goes, named the same
+      way and listed in the story.
+      A `{{name}}` line is expanded in every doc string a step takes, a `Given`'s (a file written)
+      and a `Then`'s (an output or a file compared), before anything else; a name with no file fails
+      the scenario, naming it.
   - **Rule 5, every Rule's outcome checked:** a scenario that's refused checks that nothing was
     written, by a new step (below).
   - **Rule 6, only the set-up used:** a `Background` holds only what every scenario under it
     needs (slice-start's short template moves to where it's read); a file a scenario never reads
     isn't written (START-25b's plan). Ids that the contract's words print are kept, so the slices
     added before them stay, in one step.
-  - **Rule 7, real data:** as now (`slice-001`, `devalbo`, `cl-vk7`); `frobnicate` and `nonsense`
-    stay as what they are, a command and a value dalbo doesn't have.
+  - **Rule 7, real data, the names saying why** (cl-rv1's V28): one name changes, ALL-01's `x`,
+    which becomes `first`. The rest say why already, and stay: `first` to `sixth` say a slice's
+    order, which is what its id follows; `slice 1` to `slice 10` (SLICES-02) say the number each
+    is listed at, the point of that entry being `slice-010` after `slice-009`; `a part`,
+    `another` and `one more` say a part, a second part, and one past the last id; `part a` to
+    `part z` (ADD-05) say the child id each takes; titles `Validate slice start` (the short name
+    `validate-slice-start` comes from it), `!!!` (no letters or digits), `Mine`, `Taken`,
+    `Another`, `Third` say their role; `frobnicate` and `nonsense` are a command and a value
+    dalbo doesn't have; `devalbo`, `cl-vk7`, `cl-albo1` are real agents.
   - **Rule 8, a Feature opens with its usage and what it does:** as now; each Feature gets
     `Rule:`s by outcome (as slice-start's are: done, refused and nothing written), each with a
-    sentence of why.
+    sentence of why. `common.feature` is the exception, said in its opening (cl-rv1's V30): it's
+    no one command's, so its usage is `dalbo help`'s, the whole usage, and that is the named text
+    `texts/usage.txt`; it points there rather than writing it out a second time.
   - **Rule 9, tags:** as fixed. `@fails` keeps its comment, saying why and that devalbo decides.
   - **Rule 10, written before the code:** nothing designed and unbuilt is in these features yet;
     `@designed` and `@by-hand` are added to quickpickle's `skipTags`
@@ -71,8 +99,11 @@ quickpickle slice or subslice". The guide's example is START-25, rewritten.
     read.
   - `I run:` with the command in a doc string.
   - `it prints the usage`: stdout is `texts/usage.txt`, exactly.
-  - `nothing was written`: every fact type's count in the store is what it was just before the
-    `When`.
+  - `nothing was written`: every fact type's count in both stores, SQLite and Evolu, is what it
+    was just before the `When` (cl-rv1's V27). Evolu is read through dalbo's own store adapters,
+    each author's database in the store folder opened with no relay, which reads without writing
+    (slice-002a2's risks, tried 2026-12-07). A store that doesn't exist counts as empty and is
+    left not existing, as `the store holds <n> <fact type> facts` does for SQLite.
   - **For the `@e2e` scenarios, written here, defined by slice-002e** (skipped here, so never
     called): `<slice> has been started with the title "<title>"`, `<slice>'s branch has been made
     with its plan committed`, `<slice>'s branch has been made with no commit of its own`,
@@ -114,7 +145,8 @@ quickpickle slice or subslice". The guide's example is START-25, rewritten.
 - **The ids:** the ids at `0a6abfe` and after, compared by a command whose output goes in the
   story, as slice-002a3's: the same 69, a lettered id counted as its base, each base either once
   unlettered or two or more times lettered, none twice; the `@e2e` ones the same 23.
-- **The ten rules:** each `.feature` read against each rule by cl-vk7, then cl-rv1. What can be
+- **The ten rules:** each `.feature` read against each rule by cl-vk7, then cl-rv1, the reading
+  a ticked list in the story, a line for each `.feature` under each rule (cl-rv1's V29). What can be
   found mechanically is found by a scratch script, its output in the story: a scenario with two
   `When`s, a step's quoted text holding a quote, a `Then` doc string repeated across scenarios, a
   refused scenario with no store check, `I have run` anywhere.
@@ -130,4 +162,7 @@ by its old step words would break; none does (searched: `tests/`).
 ## The story so far
 
 - **2026-12-11:** cl-albo1 (msg 14): a subslice for cl-vk7, from slice-002a3's head; devalbo made
-  the branch and switched cl-vk7's worktree to it. Planned here.
+  the branch and switched cl-vk7's worktree to it. Planned here, committed at `0bc411d`.
+- **2026-12-11:** cl-rv1 asked changes (its msg 2; on `records`,
+  `slices/slice-002a3a/reviews/plan/by-cl-rv1.md`), its counts all checked: V26 to V30, taken in
+  here, with the guide's rule 4 amended on `records` for V26.
