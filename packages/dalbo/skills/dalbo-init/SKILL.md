@@ -86,6 +86,9 @@ into main regularly"), so `main`'s copy, the one installed with dalbo, is the gu
   target.
 - **Decisions quoted:** the maintainer's words, dated, beside what they decided.
 - **Dailies:** once a day, what changed since the last one, a changelog first.
+- **Names define, and names are shared:** a thing named exactly can be reasoned about; a group
+  works through shared names; a rename is a cache invalidation, everyone holding the old name
+  told.
 - **Words are cheap to change:** command words are constants, renamed from what people type; one
   grammar, the same word for a command and its filter.
 
