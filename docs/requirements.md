@@ -433,9 +433,9 @@ goes.
     workflow (`dalbo/workflows.json`, recorded at slice-002c's engine), the records branch
     (slice-002f), the commit hooks (a git write: given to the maintainer as a command). Needs
     `agent add` (slice-002d); the archive's skill becomes the guide for what init can't do itself.
-    It sets the repo up in the way of working the user guide's "Starting a repo this way" lists,
-    `/dalbo` included (devalbo, 2026-12-11: "i like this pattern and would like to use it in most
-    of my repos").
+    It brings dalbo in with the way of working the user guide's "Bringing dalbo into a repo"
+    lists, `/dalbo` included (devalbo, 2026-12-11: "i like this pattern and would like to use it in
+    most of my repos"; "it's not starting a repo... it's on first dalbo integration with a repo").
     **Onto a repo already underway, too** (devalbo, 2026-12-11: "i also want this command to be
     able to patched onto repos that are already active/underway"; bfg-mono-repo is the first such).
     There, init records where dalbo's record starts (the commit it was run at): what came before is

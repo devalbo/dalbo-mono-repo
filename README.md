@@ -26,8 +26,8 @@ pnpm dalbo help
 Needs Node 26 or later and pnpm 12. Agents: start at [AGENTS.md](AGENTS.md). What's wanted next:
 [the backlog](docs/requirements.md).
 
-**Starting another repo this way?** The way of working, on one page:
-[Starting a repo this way](docs/dalbo/system-of-record/user-guide/starting-a-repo.md), on the
+**Bringing dalbo into another repo?** The way of working, on one page:
+[Bringing dalbo into a repo](docs/dalbo/system-of-record/user-guide/bringing-dalbo-in.md), on the
 `records` branch and archived into `main`.
 
 ## Where it came from
