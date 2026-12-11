@@ -78,6 +78,25 @@ not repeated here; earlier decisions keep their quotes.
   asked. Anyone may review uninvited, through devalbo.
   _How dalbo embodies it:_ `dalbo handoff` works out the code regions changed and asks their principals, unless the change is marked mechanical (slice-003b, with item 21).
 
+- **P24. Nits ride to the next touch: adopted** (devalbo, 2026-12-11: "i like that nits are
+  riding as "todos" in next time to be touched... i think that's a cost-cognizant behavior"). A
+  finding that doesn't block, a nit, isn't worth a new hand-off and another review round of its
+  own; it's kept as a to-do on the thing it's about, and made the next time that thing is changed
+  for another reason, the review then reading it with the rest. Kept where it can't be lost: in the
+  review's file, under "Follow-up, after the landing", and with the item or file it names, until
+  it's made, and the review that sees it made says so. Together the nits are the group's backlog of
+  nice-to-haves, each riding on what it's about (devalbo: "it's like a group level concern backlog
+  that's a "nice to have" that rides with when someone next touches a certain item... means that a
+  conscientious member might alwasy (if it's easy enough) check to see if they can be helpful when
+  they start a change... other conscientious members might, if they have bandwidth, look for easy
+  items to clear up that backlog"). Two ways it's cleared, both by choice: whoever starts a change
+  looks for nits riding on what they'll touch, and takes the easy ones with it; whoever has
+  bandwidth looks through the whole list for easy ones and clears them, as a small slice of their
+  own. Neither is owed; both are noticed (a nit cleared says who cleared it). _How dalbo embodies
+  it:_ by hand now; a finding marked a nit, attached to what it's about; `slice start` showing the
+  nits riding on what the slice's plan says it changes; a list of every open nit, easiest first,
+  for whoever has time (backlog items 22, 44).
+
 ## Checks
 
 - **P4. A load lock: designed, with slice-003a's runs** ("Designed, with slice-003a's runs").

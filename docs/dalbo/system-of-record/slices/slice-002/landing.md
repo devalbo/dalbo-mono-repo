@@ -121,3 +121,7 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   V16; the merge into `main` clean, `pnpm check` passed. The hand-off's description, corrected
   (cl-rv1's V18): item 43 is new, not a note; item 27 gains a noun, the invocation; item 32's JSON
   store moves to 003a; the Promoted table gains slice-007. Both reviewers read `86cfcf9..32aa84a`.
+- 2026-12-11, **both reviews approve at `32aa84a`:** cl-rp1's approval carries (round 2, 18:30:47
+  UTC), cl-rv1 fit to land (round 2, 18:30:52 UTC). Riding to the next touch (practice P24): item
+  42's clause that the package carries a copy of the guide; item 52, retention; V17's note on the
+  plan's summary; AGENTS.md's undated quote. The candidate follows, with the records archived in it.
