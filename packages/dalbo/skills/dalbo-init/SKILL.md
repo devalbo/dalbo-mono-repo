@@ -24,8 +24,10 @@ brought in, and what came before stays git's alone.
 **dalbo can be bootstrapped from its own user guide** (devalbo, 2026-12-11: "in theory, we can
 bootstrap dalbo with its own user guide"). The guide says what every command does, built or not;
 with `/dalbo` and a clanker, a repo has every command from the day dalbo comes in, done by hand
-where the code isn't there yet, and each one taken over by the tool a slice at a time. So the guide
-comes in with this skill, before any of dalbo's code is relied on.
+where the code isn't there yet, and each one taken over by the tool a slice at a time. The guide is
+dalbo-mono-repo's `docs/dalbo/system-of-record/user-guide/`, kept on its `records` branch and
+folded into `main` regularly (devalbo, 2026-12-11: "the guide should be part of what gets folded
+into main regularly"), so `main`'s copy, the one installed with dalbo, is the guide to work from.
 
 ## The pattern: the guide first, then by hand, then the tool
 
