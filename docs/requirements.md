@@ -531,7 +531,15 @@ goes.
     comments and reviews, and whether any become facts; subslices against sub-issues and epics;
     what happens when a tracker changes something dalbo has recorded. Close to item 42's repo
     underway (open issues as suggested slices), item 27's references (an issue's URL as one), and
-    item 31's spike (slice-005), on identity and content addressing.
+    item 31's spike (slice-005), on identity and content addressing. **And more than one tracker
+    at once, out of step** (devalbo, 2026-12-11: "we ALSO need to recognize that a slice might map
+    to MORE THAN ONE issue tracking system and be out of alignment, so tooling should be able to
+    account for that (reconciliation across trackers might need to become a feature down the
+    road)"): a slice may be one issue in each of several trackers, so "one to one" is per tracker;
+    each mapping kept on its own, with when it was last read; where the trackers and dalbo disagree
+    (a state, an assignee, a dependency), dalbo says so, and records what each said and when, never
+    choosing for them silently. Reconciliation across trackers, a feature of its own later; the
+    spike designs for it, and for showing the disagreement now.
 
 ## Found while drawing subslices
 
