@@ -388,6 +388,13 @@ goes.
     workflow (`dalbo/workflows.json`, recorded at slice-002c's engine), the records branch
     (slice-002f), the commit hooks (a git write: given to the maintainer as a command). Needs
     `agent add` (slice-002d); the archive's skill becomes the guide for what init can't do itself.
+    **Onto a repo already underway, too** (devalbo, 2026-12-11: "i also want this command to be
+    able to patched onto repos that are already active/underway"; bfg-mono-repo is the first such).
+    There, init records where dalbo's record starts (the commit it was run at): what came before is
+    git's alone, and dalbo doesn't invent facts for it. What's in flight it reads, and suggests,
+    for the maintainer to approve: the open branches as slices (with their owners, if known), the
+    people and clankers already working. Nothing in the repo moves for it: branch names, commit
+    subjects and work in progress stay as they are, and dalbo's rules apply from the start on.
 
 ## Found while drawing subslices
 
