@@ -62,7 +62,7 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
       code: 0,
       printed: [
         `dalbo: slice slice-009 ${short(nobodys)} isn't in evolu, and has no author, so no Evolu database takes it\n  start the stores again, as a store gone wrong is`,
-        `dalbo: sliceUpdate slice-001 ${short(theirs)} isn't in evolu, and it's cl-albo1's\n  cl-albo1 copies it: pnpm dalbo facts copy`,
+        `dalbo: sliceUpdate slice-001 ${short(theirs)} isn't in evolu, and it's cl-albo1's\n  cl-albo1 copies it: pnpm dalbo facts copy --author cl-albo1`,
       ],
     });
     expect(fake.rows.evolu.size).toBe(0);

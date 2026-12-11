@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../src/adapters/facts.ts";
 import { parityOver } from "../../../src/adapters/parity.ts";
-import { devParityStore, StoreParityError, whyOf } from "../../../src/facts/devParityStore.ts";
+import { devParityStore, StoreParityError } from "../../../src/facts/devParityStore.ts";
+import { whyOf } from "../../../src/facts/storeWriteError.ts";
 import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
 import {

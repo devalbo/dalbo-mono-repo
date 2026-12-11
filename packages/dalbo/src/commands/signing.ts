@@ -51,18 +51,19 @@ export interface SignedWith<E> {
   readonly extra: E;
 }
 
-/** Where facts are written: the store, and which it is. */
+/** Where facts are written: the store, which it is, and what a suggested command takes to run as its writer. */
 interface Into {
   readonly store: FactStore<DalboFacts>;
   readonly kind: StoreKind;
+  readonly asMe: ShownWords;
 }
 
 /** One fact, written to the store, as signed; or why the store refused it. */
 const writeOne = async (
-  { store, kind }: Into,
+  { store, kind, asMe }: Into,
   fact: FactOf<DalboFacts>,
 ): Promise<CommandResult<Signed>> => {
-  const written = await writeTo(store, [fact]);
+  const written = await writeTo(store, [fact], asMe);
   return written.success
     ? succeeded({ fact, id: factId(fact), into: kind, written: written.data.written > 0 })
     : written;
@@ -107,7 +108,7 @@ export const signAndWriteWith = <E>(
       if (!made.success) {
         return made;
       }
-      const signed = await writeAll({ store, kind }, made.data.facts);
+      const signed = await writeAll({ store, kind, asMe }, made.data.facts);
       return signed.success ? succeeded({ signed: signed.data, extra: made.data.extra }) : signed;
     }),
   );
@@ -145,7 +146,7 @@ export const signAndMaybeWrite = <E>(
       if (facts === null) {
         return succeeded({ signed: null, extra });
       }
-      const signed = await writeAll({ store, kind }, facts);
+      const signed = await writeAll({ store, kind, asMe }, facts);
       return signed.success ? succeeded({ signed: signed.data, extra }) : signed;
     }),
   );

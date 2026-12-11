@@ -2,7 +2,8 @@ import { lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
 import type { Context, FilePath } from "../adapters/ports.ts";
-import { type ParityGap, StoreParityError, whyOf } from "../facts/devParityStore.ts";
+import { type ParityGap, StoreParityError } from "../facts/devParityStore.ts";
+import { StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
 import { DALBO_RELAY, type RelayAddress } from "../facts/relay.ts";
 import type { DalboFacts, FactOf } from "../facts/schema.ts";
 import type { Agent, Repo } from "../facts/sliceSchema.ts";
@@ -109,13 +110,24 @@ const gapWords = ({ type, id, fact, missingFrom }: ParityGap): string =>
   `${type} ${String(fact.slice)} ${id.slice(0, 8)} isn't in ${missingFrom}`;
 
 /**
- * The stores differ: each fact one holds and the other doesn't, then what to do: copy them over
- * (slice-002a2, Designs 1 and 5).
+ * Who copies a gap closed: anyone, into SQLite; into Evolu, only the fact's author, since
+ * `facts copy` writes no other author's database (Design 5). A fact with no author is the runner's
+ * to try, and `facts copy` says what then.
  */
-const parityRefusal = (error: StoreParityError): CommandResult<never> =>
+const copierOf = (writer: Writer, { author, missingFrom }: ParityGap): string =>
+  missingFrom === "sqlite" || author === null || author === writer.me
+    ? `pnpm dalbo facts copy${writer.asMe}`
+    : `pnpm dalbo facts copy --author ${author}`;
+
+/**
+ * The stores differ: each fact one holds and the other doesn't, then what to do: copy them over,
+ * each by whoever can (slice-002a2, Designs 1 and 5; cl-rv1's validation, 2026-12-11: the copy
+ * once named only, so another author's gap sent the runner round in a circle).
+ */
+const parityRefusal = (error: StoreParityError, writer: Writer): CommandResult<never> =>
   failed(
     "STORE_PARITY",
-    message`the stores differ: ${error.gaps.map(gapWords).join("; ")}${lineBreak()}copy what each is missing: pnpm dalbo facts copy`,
+    message`the stores differ: ${error.gaps.map(gapWords).join("; ")}${lineBreak()}copy what each is missing: ${[...new Set(error.gaps.map((gap) => copierOf(writer, gap)))].join(", then ")}`,
   );
 
 /** Where a command runs and as whom: its writer, its store folder, and its relay. */
@@ -177,26 +189,31 @@ export const withStore = async <T>(
     return await using(await ctx.facts.open(folder, choice), (store) => body(store, writer));
   } catch (error) {
     if (error instanceof StoreParityError) {
-      return parityRefusal(error);
+      return parityRefusal(error, writer);
     }
     throw error;
   }
 };
 
 /**
- * Writes the facts to the store. A failure says which store didn't take them; what was taken
- * stays, and `facts copy` fills what one store missed (Design 5).
+ * Writes the facts to the store. A failure says which store didn't take them, and what to do: once
+ * SQLite has taken them and Evolu hasn't, copying them over completes the write, so running it again
+ * would make another (cl-rv1's validation, 2026-12-11); a write SQLite, or the one store opened,
+ * didn't take wasn't written, so it's run again (Design 5).
  */
 export const writeTo = async (
   store: FactStore<DalboFacts>,
   facts: readonly FactOf<DalboFacts>[],
+  asMe: ShownWords,
 ): Promise<CommandResult<Written>> => {
   try {
     return succeeded(await store.write(facts));
   } catch (error) {
     return failed(
       "STORE_WRITE_FAILED",
-      message`${whyOf(error)}${lineBreak()}copy what's missing, then run it again: pnpm dalbo facts copy`,
+      error instanceof StoreWriteError && error.store === "evolu"
+        ? message`${whyOf(error)}${lineBreak()}sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy${asMe}`
+        : message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
     );
   }
 };

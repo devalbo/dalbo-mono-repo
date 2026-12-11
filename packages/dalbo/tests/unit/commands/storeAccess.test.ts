@@ -5,10 +5,12 @@ import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../../../src
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { factId } from "../../../src/facts/store.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
 const OTHER_RELAY = relayAddressSchema.parse("ws://localhost:5000/");
+const OTHER = agentSchema.parse("cl-b");
 const IN_REPO = path("/repo/packages/p");
 const WRITE = { author: ME, relay: null } as const;
 const nothing = () => Promise.resolve(succeeded(null));
@@ -96,7 +98,29 @@ describe("withStore: stores that differ", () => {
       success: false,
       error: {
         code: "STORE_PARITY",
-        message: `the stores differ: slice slice-001 ${[...fake.rows.sqlite.keys()][0]?.slice(0, 8) ?? ""} isn't in evolu\ncopy what each is missing: pnpm dalbo facts copy`,
+        message: `the stores differ: slice slice-001 ${[...fake.rows.sqlite.keys()][0]?.slice(0, 8) ?? ""} isn't in evolu\ncopy what each is missing: pnpm dalbo facts copy --author clanker-d-albo-1`,
+      },
+    });
+  });
+
+  it("names who copies each gap: anyone into SQLite, only its author into Evolu (cl-rv1's validation)", async () => {
+    const fake = inWorkspace({ author: "devalbo" });
+    const theirs = sliceFact({ slice: "slice-002" });
+    const evoluOnly = sliceFact({ slice: "slice-003" });
+    fake.rows.sqlite.set(factId(theirs), { fact: theirs, author: OTHER });
+    fake.rows.evolu.set(factId(evoluOnly), { fact: evoluOnly, author: OTHER });
+    const listed = await withStore(
+      fake.ctx,
+      IN_REPO,
+      { author: null, relay: null },
+      async (store) => succeeded(await store.list("slice")),
+    );
+    const short = (fact: typeof theirs) => factId(fact).slice(0, 8);
+    expect(plainResult(listed)).toEqual({
+      success: false,
+      error: {
+        code: "STORE_PARITY",
+        message: `the stores differ: slice slice-002 ${short(theirs)} isn't in evolu; slice slice-003 ${short(evoluOnly)} isn't in sqlite\ncopy what each is missing: pnpm dalbo facts copy --author cl-b, then pnpm dalbo facts copy`,
       },
     });
   });
@@ -109,18 +133,24 @@ describe("withStore: stores that differ", () => {
 });
 
 describe("writeTo", () => {
-  it.each(["sqlite", "evolu"] as const)(
-    "names %s when it fails under parity, and keeps what SQLite took before it",
-    async (failing) => {
+  it.each([
+    ["sqlite", "they weren't written: run it again"],
+    [
+      "evolu",
+      "sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy --author clanker-d-albo-1",
+    ],
+  ] as const)(
+    "names %s when it fails under parity, keeps what SQLite took before it, and says what then",
+    async (failing, then) => {
       const fake = inWorkspace({ failing });
-      const result = await withStore(fake.ctx, IN_REPO, WRITE, (store) =>
-        writeTo(store, [sliceFact()]),
+      const result = await withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) =>
+        writeTo(store, [sliceFact()], asMe),
       );
       expect(plainResult(result)).toEqual({
         success: false,
         error: {
           code: "STORE_WRITE_FAILED",
-          message: `${failing} didn't take them (disk full)\ncopy what's missing, then run it again: pnpm dalbo facts copy`,
+          message: `${failing} didn't take them (disk full)\n${then}`,
         },
       });
       expect(fake.rows.sqlite.size).toBe(failing === "sqlite" ? 0 : 1);

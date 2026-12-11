@@ -6,18 +6,18 @@ import {
   factTypeNameSchema,
   type StoredOf,
 } from "./schema.ts";
+import type { Agent } from "./sliceSchema.ts";
 import type { FactStore } from "./store.ts";
-
-/** Where a fact is missing: SQLite, or every author's Evolu database. */
-export type MissingFrom = "sqlite" | "evolu";
+import { type MissingFrom, StoreWriteError } from "./storeWriteError.ts";
 
 /**
- * A fact one side holds and the other doesn't: its type and id, its fields as stored, and where it
- * isn't.
+ * A fact one side holds and the other doesn't: its type, id and author, its fields as stored, and
+ * where it isn't.
  */
 export interface ParityGap {
   readonly type: FactTypeName;
   readonly id: FactId;
+  readonly author: Agent | null;
   readonly fact: Readonly<Record<string, unknown>>;
   readonly missingFrom: MissingFrom;
 }
@@ -53,6 +53,7 @@ const gapsIn = <S extends FactSchemas<S>, T extends FactType<S>>(
   const gap = (fact: StoredOf<S, T>, missingFrom: MissingFrom): ParityGap => ({
     type: name,
     id: fact.id,
+    author: fact.author,
     fact,
     missingFrom,
   });
@@ -62,14 +63,10 @@ const gapsIn = <S extends FactSchemas<S>, T extends FactType<S>>(
   ];
 };
 
-/** Why something failed, in its own words: an error's message, or what was thrown. */
-export const whyOf = (thrown: unknown): string =>
-  thrown instanceof Error ? thrown.message : String(thrown);
-
 /** A store's write, its failure saying which store it was. */
 const saying = <T>(store: MissingFrom, writing: Promise<T>): Promise<T> =>
   writing.catch((thrown: unknown) => {
-    throw new Error(`${store} didn't take them (${whyOf(thrown)})`);
+    throw new StoreWriteError(store, thrown);
   });
 
 /**

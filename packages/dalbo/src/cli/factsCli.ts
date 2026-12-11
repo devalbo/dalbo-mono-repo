@@ -6,11 +6,14 @@ import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
 import { type Handler, PASSED, settle, taking } from "./args.ts";
 import { author, printWarning, relay, USAGE, writeOf } from "./sliceCli.ts";
 
-/** A fact another author's Evolu database lacks, and who's to copy it there. */
+/**
+ * A fact another author's Evolu database lacks, and who's to copy it there: the command names them,
+ * since run as anyone else it copies nothing (cl-rv1's validation, 2026-12-11).
+ */
 const leftWords = ({ type, slice, id, author: by }: CopyDone["left"][number]): Message =>
   by === null
     ? message`${type} ${value(slice)} ${id.slice(0, 8)} isn't in evolu, and has no author, so no Evolu database takes it${lineBreak()}start the stores again, as a store gone wrong is`
-    : message`${type} ${value(slice)} ${id.slice(0, 8)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine("pnpm dalbo facts copy")}`;
+    : message`${type} ${value(slice)} ${id.slice(0, 8)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(`pnpm dalbo facts copy --author ${by}`)}`;
 
 /** What `facts copy` did: a line a fact copied, then each left for its author; or nothing to copy. */
 const printCopied = (ctx: Context, done: CopyDone): number => {
