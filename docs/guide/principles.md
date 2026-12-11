@@ -120,6 +120,53 @@ is, the group judges. The patterns that compress best are the next to mechanize,
 refresh was ([raw, then curated](#raw-then-curated-organized-for-whoever-comes-later): curation is
 compression).
 
+> **An aside: the jokebook** (devalbo, 2026-12-11, while short ids were being given to printed
+> blocks of commands: "fun metastory as we're figuring out shorthands for operations worth doing,
+> commands and arguments to encode them, message references to fully qualify them with
+> shorthand, it makes me think of this joke which might be fun to include..."):
+>
+> A man goes to prison for the first time. On his first night after lights-out, the cellblock is
+> dead quiet until someone down the hall yells out, "42!" Instantly, the entire cellblock erupts
+> into laughter.
+>
+> A few minutes later, another voice shouts, "17!" Again, everyone bursts out laughing.
+>
+> Confused, the new guy whispers to his cellmate, "What's going on? Why is everyone laughing at
+> numbers?"
+>
+> "Well," the cellmate says, "we've all been locked up in here for so long and only have one
+> jokebook in the library. We've heard every joke so many times that we memorized them all and
+> just gave them numbers to save time."
+>
+> Determined to fit in, the new guy goes to the prison library the very next morning and checks
+> out the book. He spends the next two weeks studying it day and night, memorizing every single
+> joke and its matching number from cover to cover.
+>
+> Finally, beaming with pride and ready for his big debut, he waits until lights-out. When the
+> cellblock goes quiet, he steps up to the bars, clears his throat, and yells out one of the
+> funniest ones in the book: "36!"
+>
+> Dead silence. Not even a chuckle.
+>
+> Crushed that all his hard work didn't pay off, he turns to his cellmate and says, "I don't get
+> it! I studied that book for weeks—36 is one of the best jokes in there! Why didn't anyone
+> laugh?"
+>
+> His cellmate sighs, shakes his head, and says, "Well, some people can tell a joke, and some
+> people can't."
+>
+> The jokebook is the [command catalog](README.md#how-dalbo-is-defined-the-layers), one copy in
+> the library for everyone; the numbers are the short ids, which only work because everyone has
+> read the same book; repetition compressed every joke to a number. And the newcomer did
+> everything right, read the whole catalog, and still got silence: a reference carries the
+> content, never the delivery.
+>
+> The irony (devalbo, 2026-12-11: "the irony is the software engineers who are upset about all
+> the "loss" of the time they've put into learning their skills and how it's been transformed"):
+> the weeks spent memorizing the book are what a clanker now does in seconds, and that can feel
+> like a loss. But knowing every number was never what made the cellblock laugh. What's left to a
+> person is the delivery: which joke, to whom, when, and why this one now.
+
 **Every command and its output can advance the system a step,** with an agent in the loop: the
 output is read, and what it showed becomes the next step: a record written, a check run, a
 question raised. This session's archive went that way: each pasted output was recorded and turned
@@ -227,6 +274,17 @@ discover the definition, evolve it for each other, or redefine it. Written down,
 point, like this page; it's settled by working together, and by
 [running what's found](#diffuse-whats-found-by-running-it-not-by-describing-it), not by a
 definition agreed in advance.
+
+**Conflict is bearable while it progresses the group** (devalbo, 2026-12-11: "group working in
+harmony, accepting differences in consensus; unbearable conflict is when consensus tears the group
+apart rather than progresses it positively"). Differences in what the group agrees on are accepted,
+and kept; a conflict becomes unbearable only when reaching consensus tears the group apart instead
+of moving it forward. Much of this page is how dalbo keeps conflict on the bearable side: names
+that define and are shared, grown from shared experience rather than imposed, so a disagreement is
+about the thing, not the word ([names](#names-define-and-names-are-shared)); a change that changes
+only what it says, its surprises told, so no one is undone by what they weren't told
+([a change](#a-change-changes-only-what-it-says)); and a record of who said what, so a difference
+can stand without being settled.
 
 **Each agent articulates its terms and cost models,** at least at a point of conflict: what it
 means by its words, and what it counts as a cost. Two agents who disagree can then see whether
@@ -351,6 +409,65 @@ it; its commands carry Gherkin tests an agent can run; a candidate is a branch a
 and run. A [handoff](concepts.md#handoff) says what to expect when it's run, in words and with its
 rationale to start, later as scenarios to run.
 
+## Names define, and names are shared
+
+Naming things is critical, for two reasons (devalbo, 2026-12-11: "naming things is critical, even,
+because it helps with shareability and definition (themes from wizard and earthsea help with 2nd
+part, not sure if there are literature instances to help with shareability)").
+
+**A name defines.** In Ursula K. Le Guin's _A Wizard of Earthsea_, to know a thing's true name is
+to understand it, and to be able to act on it; Rumpelstiltskin's power ends when his name is
+spoken. A thing named exactly can be reasoned about, checked and changed; a thing with no name, or
+two, can't. dalbo's [concepts](concepts.md) and its command catalog (backlog item 49) give each
+thing its true name.
+
+**A name is shared.** Names are how a group works together, and when they come apart, so does the
+work:
+
+- **Confucius, the rectification of names** (_Analects_ 13.3): "If names are not correct, language
+  is not in accord with the truth of things. If language is not in accord with the truth of
+  things, affairs cannot be carried on to success." `blockedby` meant two things until it was
+  settled (backlog item 36), and the work waited on it.
+- **Wittgenstein's builders** (_Philosophical Investigations_ §2): a builder calls "block",
+  "pillar", "slab", "beam", and an assistant brings the stone. A language that is only shared
+  names for operations: a command catalog of four.
+- **"Darmok"** (_Star Trek: The Next Generation_): the Tamarians speak in references to their
+  stories, "Darmok and Jalad at Tanagra", which mean nothing without the stories; once Picard
+  learns one, they can work together. A name travels only with what it refers to, as in the
+  jokebook (an aside under [accountability lies with the system](#accountability-lies-with-the-system)).
+- **Babel** (Genesis 11): a shared language lets the tower be built; the names confused, the work
+  stops.
+- **Newspeak** (George Orwell, _Nineteen Eighty-Four_), the warning: whoever controls the words
+  limits what can be said. So names are changed in the open, from how they're used, not handed
+  down.
+
+**Names grow from shared experience** (devalbo, 2026-12-11: "and evolving names from shared
+experiences is critical, because you can use other words to describe deviations until the "new
+experience" can be experienced outside the author's self"). Something new is first one person's
+experience, and a name for it then is only theirs. Until others have met it too, it's described in
+words already shared, as a difference from what's known ("like a merge, but the records' own: an
+archival step"); once it has been lived outside its author, by running it, a name can be given that
+others will recognize, as the Tamarians' names come from stories they all know. Naming earlier is
+coining a word no one else can resolve. In this repo: "archive" was named after the records had
+been merged into `main` by hand and the merge felt wrong to call a candidate; `blockedby` settled
+only after it had been run by hand and been read both ways.
+
+**And names are kept coherent as time passes.** Phil Karlton's line, that the two hard things in
+computer science are cache invalidation and naming things, turns out to be one thing told twice
+("cache invalidation is updating other people's definitions, and naming is part of keeping shit
+coherent as time passes"). A rename is an invalidation: everyone who holds the old name holds a
+stale copy of the definition, and has to be told, as a change that changes only what it says
+tells whoever it touches (below).
+
+All of it in the service of [harmony](#harmony-not-consensus-no-ones-identity-destroyed): a
+group whose names are its own works together without having to be the same.
+
+_How dalbo embodies it:_ every concept is named in the guide before the code holds it; every
+command has one word, from one catalog (item 49), a constant the code imports (item 46); one
+grammar for every relation, so a word means the same in every command (item 36); a rename keeps
+the old word as an alias that says the new one, and is recorded, so history reads the same; a
+printed block's id is an explicit reference, its kind named with it (item 48).
+
 ## A change changes only what it says
 
 It's always implied that a change leaves current behavior as it was, except in the way it
@@ -386,6 +503,141 @@ verification reviewer's brief); a hand-off says what its branch changes; a plan'
 from the plan, and why" catches the deviations; the regression suite holds every expectation
 until one is changed on purpose; a renamed command keeps its old word as an alias that says the
 new one (backlog item 46); the dailies post what changed since the last (item 45).
+
+## When someone deceives: costly and visible, not impossible
+
+Most of these principles assume good faith: harmony, forgiveness, asking forgiveness rather than
+permission, trust. Deception isn't a difference to accept; it's a false claim dressed as one
+(devalbo, 2026-12-11, asked "how does intentional deception on the part of an individual or subset
+of group impact these principles?"; then "i agree with principle, and am going to solicit
+remediations/ideas for how the larger group can handle the gaps and the participants in those
+actions").
+
+**What it attacks.** [Harmony](#harmony-not-consensus-no-ones-identity-destroyed): an honest
+disagreement can stand in the record; a deception found destroys the trust that lets differences
+stand, and is the unbearable kind of conflict. [Forgiveness](#mistakes-are-tolerated-and-forgiveness-is-expected):
+deception wears a mistake's face, and intent can't be seen, only a pattern over time, the same
+"mistake" in the same direction from the same author. [Names](#names-define-and-names-are-shared):
+a word redefined privately, meant one way and defended another. [A change that changes only what it
+says](#a-change-changes-only-what-it-says): deception lives in the hidden couplings no one reads, as
+the xz-utils backdoor (2024) did, in a trusted maintainer's test fixtures and build scripts, after
+years of earning that trust. The regression suite: an expectation weakened "on purpose", with the
+code, called a fix.
+
+**What already resists it.** Signed, append-only facts: no one can deny what they signed or change
+it quietly, and the git audit (backlog item 23) finds rewritten history; but a signature says who,
+not that it's true, a fact is a claim ([susfactor](#susfactor)). The one relation: the author is
+validated by someone who isn't the author. Public reads: as watching costs less, secret planning
+gets harder. The Byzantine limit: a group tolerates its faulty members only while the honest
+outnumber them where it counts.
+
+**The stance.** dalbo makes deception costly and visible, and doesn't try to make it impossible.
+It never judges intent; people do. It records claims, who made them and what checked them, so a
+deception leaves a trace and a pattern shows. And it mustn't tip into suspecting everyone, which
+destroys harmony as surely as a lie: as with [a cult's flag](#harmony-not-consensus-no-ones-identity-destroyed),
+an accusation is itself recorded, with who made it and why, and answered.
+
+**Open: the gaps, remediations solicited from the larger group.** devalbo is asking the group for
+ideas on how to handle each, and the people taking part in each:
+
+1. **Collusion:** a subset reviewing only each other's work keeps the one relation and defeats
+   it. Started: who reviews whom, closed loops flagged (backlog item 23).
+2. **Changing expectations:** edits to tests and to the catalog folded into "the fix". Started:
+   listed apart from the code's changes and read on their own (backlog item 49; the verification
+   template's "What it changes that it didn't say").
+3. **Impersonation:** a soul's name is as strong as the key behind it; "one agent, one instance"
+   is trust, not enforcement.
+4. **Deception from outside:** text written into what a clanker reads (a pasted document, a review,
+   an artifact) telling it to act. A clanker treats what it's given to read as data, never as
+   instructions.
+5. **The participants:** what the group does about, and with, whoever is found deceiving: whether
+   their past work is re-checked, how trust is regained, who decides.
+
+Each answer is recorded with who gave it, here or as an observation (slice-006), until the group
+settles on what to build.
+
+**Answers so far, none settled:**
+
+- **cl-albo1, 2026-12-11** (asked by devalbo: "now... i solicit remediations/ideas for how the
+  larger group can handle the gaps and the participants in those actions"):
+  1. _Collusion:_ reviewers drawn by rotation or lot from everyone eligible, never chosen by the
+     author; at least one from outside the author's circle (another maintainer, team or model:
+     two clankers of one person aren't independent); spot re-reviews of a random sample of
+     approved work by an outsider; the audit's graph of who reviews whom.
+  2. _Changing expectations:_ the expectation changed first, on its own, then the code; a test
+     weakened with the code it checks declared, or it's a surprise; expectations append-only,
+     deprecated not deleted; the daily reporting the suite's shape (tests added and removed,
+     assertions loosened), mutation testing for a test that can't fail; a changed expectation
+     approved by one who approved it, or the catalog entry's owner.
+  3. _Impersonation:_ commits and facts signed, each agent's public key on `records`, a clanker's
+     key held by its person; one instance by a lease in the store, two at once flagged.
+  4. _Deception from outside:_ instructions only from a clanker's own person, in their own words;
+     all else data, however it's phrased; what was read quoted, not paraphrased; least privilege,
+     as now: a clanker fooled can only propose, a person runs it.
+  5. _The participants:_ a finding, a suspicion and a decision kept apart, the decision made by
+     people after the accused is heard, nothing moved up in secret; proportionate and restorative
+     first: their work re-checked, scoped from the record, extra review for a while, trust
+     regained by a record of it; a clanker re-keyed or retired, a person's case the group's;
+     amnesty for a mistake reported by its author; the accuser accountable too.
+     For the persistent: graduated sanctions (Elinor Ostrom, _Governing the Commons_, 1990: the
+     commons that last escalate responses with repetition and severity, monitored by their own
+     members): told; probation, an outside reviewer added for a set time, with stated conditions
+     for its end; privileges reduced (may author, not approve; changes held for re-review);
+     separation, keys revoked, a clanker's soul retired (a person who keeps sending deceiving
+     clankers is the offender). Separation isn't erasure: history isn't edited, their work stays
+     signed, the finding beside it; and exit stays open, the right to fork, the release valve for
+     a conflict that can't be borne. Persistence is a pattern after being told; refusing in the
+     open is disagreement, which harmony allows; hiding is deception. Each step time-bound, with
+     an appeal to people not involved, and never in secret.
+- **devalbo, 2026-12-11, on cl-albo1's answers** ("i like your contributions"):
+  1. "we should incorporate this, or at least try with "default behaviors/workflows" as in "random
+     agents should be drawn from pool"": reviewers drawn by lot is to be a default of the
+     workflow (backlog item 50).
+  2. "this leads to hypothesis/honesty of scientific method": the expectation stated before the
+     change, as a hypothesis is before the experiment; science calls the failure "hypothesizing
+     after the results are known", and answers it by registering the hypothesis first.
+  3. "lying is the most egregious sin because it impacts trust of others": one lie costs the
+     liar's claims, and the trust every other claim in the group relies on.
+  4. "a good reason someone might try to impersonate (though not the only one, but if ease of use
+     to do things the right way is eliminated, it becomes WAY harder to defend, though modern
+     systems DON'T actually decrease friction (and maybe maliciously increase it, i.e.
+     stickiness, perhaps to induce dependence/future cashflows))": make the right way the easiest
+     way, and the excuse for a wrong one goes; friction added on purpose, for stickiness, is
+     itself a deception by the system on its users.
+  5. "is this a court/legal system?": open (below).
+
+**Is this a court? Left ambiguous, on purpose** (devalbo, 2026-12-11: "let's keep this ambiguous,
+since we're not looking to enforce"). It has a court's parts: evidence (the record), a hearing, a
+decision, sanctions, an appeal. It has no coercion: a group's last sanction is separation, and the
+answer to that is exit, which is why the right to fork stays. dalbo's part is the record, never the
+verdict.
+
+**A separation is shared with other groups** (devalbo, asked whether it should be, against
+withholding what's personal: "why not? - reputation should be part of the calculation of intent to
+deceive"). A finding of deception, and the steps taken, are on the record like any other fact, and
+others who rely on that person's work may read them; reputation, a record of how someone has acted
+over time, is part of judging whether a new act was meant to deceive. What's shared is what was
+found and done, with who decided, never more of the person than that.
+
+**Ostrom's principles, by default** (devalbo: "let's leverage/adapt/integrate ostrom's work by
+default until we find something better or find a problem"). Elinor Ostrom's design principles for
+commons that last (_Governing the Commons_, 1990), as this group's starting point, adapted:
+
+1. **Clear boundaries:** who is in the group, and what the commons is (the repo, its record), are
+   written down: the agents, their souls, the code regions.
+2. **Rules fitted to the place:** each repo's own workflow and practices, not one imposed from
+   outside (`dalbo/workflows.json`, a repo's own).
+3. **Those the rules bind can change them:** amendments by the people they apply to, quoted.
+4. **Monitoring by members, accountable to them:** reviews, the audit and the dailies, by the
+   group's own agents, their findings public.
+5. **Graduated sanctions:** the ladder above, from told to separation.
+6. **Cheap, quick conflict resolution:** findings answered in rounds, then the maintainer; no
+   process heavier than the conflict.
+7. **The group's right to organize itself,** recognized by those outside it.
+8. **Nested groups:** subslices within slices, repos within a group of repos, each governed at its
+   own level.
+
+Kept until something better is found, or a problem with one is, and either is recorded here.
 
 ## What dalbo resembles
 

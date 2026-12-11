@@ -10091,3 +10091,418 @@ Until item 41 is built, the roadmap and the Promoted table carry the right descr
 ## devalbo @ 2026-12-11 17:40:48 UTC
 
 r3
+
+## cl-albo1 @ 2026-12-11 17:40:57 UTC
+
+The transcript is now at 802 turns, and every changed records file passes `main`'s format check. Here's `r3`, with its commit message updated to include slice-002f being dropped:
+
+```sh
+echo "dalbo: run r3: records checkpoint, since the archive at 30cce69"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "records: slice-002f folded into 003a and dropped; 002a2 waits for 002a3; slice-007; the guide on done and working as expected, a change changes only what it says, subsystems; the templates find surprising changes; the transcript"
+git log --oneline -1
+echo "dalbo: end r3"
+```
+
+## devalbo @ 2026-12-11 17:42:02 UTC
+
+depending on how we record command history, this will help with compressability (or could, at least)
+
+## cl-albo1 @ 2026-12-11 17:42:13 UTC
+
+Yes, it can. I've added it to item 4, the invocation log (`fc30b85`), quoting you and linking it to your earlier principle, "repetition compresses":
+
+- **An invocation is recorded as its catalog id plus its arguments**, not as the text that was typed. The same command run again is then the same few fields.
+- **A printed block is recorded as the command that printed it**, its arguments and the store's root, not as the shell lines. The shell lines can be rebuilt from those.
+- **A block that repeats an earlier one is recorded as a pointer**: the earlier block's id (item 48) plus what changed.
+
+Today's history shows why this matters. Checkpoints `r1`, `r2` and `r3` are the same four lines with a different commit message. Archives `a1` and `a2` are the same steps with a different records head. Recorded this way, each becomes one pattern plus small variations, and a model of the work can learn the pattern from that.
+
+`r3` is still ready to run whenever you want.
+
+## devalbo @ 2026-12-11 17:42:18 UTC
+
+<pasted>
+echo "dalbo: run r3: records checkpoint, since the archive at 30cce69"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "records: slice-002f folded into 003a and dropped; 002a2 waits for 002a3; slice-007; the guide on done and working as expected, a change changes only what it says, subsystems; the templates find surprising changes; the transcript"
+git log --oneline -1
+echo "dalbo: end r3"
+
+dalbo: run r3: records checkpoint, since the archive at 30cce69
+[records 4a45158] records: slice-002f folded into 003a and dropped; 002a2 waits for 002a3; slice-007; the guide on done and working as expected, a change changes only what it says, subsystems; the templates find surprising changes; the transcript
+ 15 files changed, 1108 insertions(+), 30 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a2/landing.md
+4a45158 (HEAD -> records) records: slice-002f folded into 003a and dropped; 002a2 waits for 002a3; slice-007; the guide on done and working as expected, a change changes only what it says, subsystems; the templates find surprising changes; the transcript
+dalbo: end r3
+</pasted>
+
+## cl-albo1 @ 2026-12-11 17:42:22 UTC
+
+`r3` is committed: records is at `4a45158`, 15 files. Everything from this session up to the store's drop of slice-002f is now saved in git. On the branch side, slice-002's commits are saved as they go, up to `fc30b85`.
+
+Nothing is waiting on you right now. When you're ready, the remaining items are:
+
+- **vk7's report** on 002a2's three findings, its step-6 row and the timings. That comes back to me, and then vk7 returns to 002a3.
+- **An archive into `main`**, so `main`'s guide picks up today's sections: done and working as expected, a change changes only what it says, subsystems. Once a day is enough, so it can go with today's daily.
+- **Today's daily** (`/dalbo daily`). It'd cover the guide's move to `docs/guide`, the layers, the stores' order and roots, safe mode, the command catalog, the dependency words, slices 007 and 002f, and 002a2's validation.
+- **rv1's V11**, before slice-003a's plan: you choose what mechanical check stands in for "primary author". 003a is now the biggest slice on the roadmap: the format release, the JSON store and `dalbo all`.
+
+## devalbo @ 2026-12-11 17:46:56 UTC
+
+fun metastory as we're figuring out shorthands for operations worth doing, commands and arguments to encode them, message references to fully qualify them with shorthand, it makes me think of this joke which might be fun to include...
+
+## cl-albo1 @ 2026-12-11 17:47:03 UTC
+
+I don't see the joke. It looks like it didn't come through with your message.
+
+If it's the one I'd guess from the theme, it's the old one about the joke numbers. The inmates in a prison (or the members of a long-running club) have heard every joke so many times that they've numbered them. Someone calls out "Forty-two!" and everyone laughs. A newcomer tries it: "Seventeen!" Silence. "What did I do wrong?" "Some people just can't tell a joke."
+
+That fits today very well:
+- **The numbers are references.** When everyone shares the catalog, "d1" carries the whole thing.
+- **Repetition compresses**, all the way down to a number.
+- **A reference only works if the listener can resolve it.** The newcomer had the right number but not the shared context. That's the case for qualifying ids explicitly, and for keeping the catalog where everyone can read it.
+- **The punchline is that the delivery still matters**, even when the content is fully compressed.
+
+Paste the joke you meant. If it's this one, or another, I'd put it in the guide's `principles.md` as a short aside, near "repetition compresses" and the item on explicit references. It's in the same spirit as the origin story in the README.
+
+## devalbo @ 2026-12-11 17:47:03 UTC
+
+<pasted>
+A man goes to prison for the first time. On his first night after lights-out, the cellblock is dead quiet until someone down the hall yells out, "42!" Instantly, the entire cellblock erupts into laughter.
+
+A few minutes later, another voice shouts, "17!" Again, everyone bursts out laughing.
+
+Confused, the new guy whispers to his cellmate, "What’s going on? Why is everyone laughing at numbers?"
+
+"Well," the cellmate says, "we’ve all been locked up in here for so long and only have one jokebook in the library. We’ve heard every joke so many times that we memorized them all and just gave them numbers to save time."
+
+Determined to fit in, the new guy goes to the prison library the very next morning and checks out the book. He spends the next two weeks studying it day and night, memorizing every single joke and its matching number from cover to cover.
+
+Finally, beaming with pride and ready for his big debut, he waits until lights-out. When the cellblock goes quiet, he steps up to the bars, clears his throat, and yells out one of the funniest ones in the book: "36!"
+
+Dead silence. Not even a chuckle.
+
+Crushed that all his hard work didn't pay off, he turns to his cellmate and says, "I don't get it! I studied that book for weeks—36 is one of the best jokes in there! Why didn't anyone laugh?"
+
+His cellmate sighs, shakes his head, and says, "Well, some people can tell a joke, and some people can't."
+</pasted>
+
+## cl-albo1 @ 2026-12-11 17:47:19 UTC
+
+It's in. The joke is in the guide's `principles.md`, right after "Repetition compresses, and what compresses can be modelled", as **"An aside: the jokebook"** (records, uncommitted). Your message introducing it comes first, then the joke word for word, then a short note on how it maps:
+
+- **The jokebook is the command catalog:** one copy in the library, for everyone.
+- **The numbers are the short ids.** They only work because everyone has read the same book.
+- **Repetition compressed every joke to a number.**
+- **The newcomer did everything right.** He read the whole catalog and still got silence. A reference carries the content, never the delivery.
+
+The last point is the one I liked best, because it's true of what we've been designing today. A block id like `d1` reproduces the commands exactly, but it can't carry when to run them or why. That still comes from whoever sends it.
+
+## devalbo @ 2026-12-11 17:47:57 UTC
+
+the irony is the software engineers who are upset about all the "loss" of the time they've put into learning their skills and how it's been transformed
+
+## cl-albo1 @ 2026-12-11 17:48:06 UTC
+
+That's the irony. Memorizing the book is the part clankers have taken over, and it was never the part that got the laugh.
+
+I've added it to the end of the jokebook aside (records, uncommitted), quoting you:
+
+> The weeks spent memorizing the book are what a clanker now does in seconds, and that can feel like a loss. But knowing every number was never what made the cellblock laugh. What's left to a person is the delivery: which joke, to whom, when, and why this one now.
+
+That's also what today's work looked like. I kept the catalog, the ids and the cross-references. You decided which things mattered, what to call them, and when an idea was ready: `blockedby` going round until it settled, folding 002f in, waiting for 002a3. That's the delivery.
+
+## devalbo @ 2026-12-11 17:49:32 UTC
+
+naming things is critical, even, because it helps with shareability and definition (themes from wizard and earthsea help with 2nd part, not sure if there are literature instances to help with shareability)
+
+## cl-albo1 @ 2026-12-11 17:49:46 UTC
+
+Yes, and there are good examples of the sharing side too. The ones I'd put next to Earthsea:
+
+- **Confucius, the rectification of names** (*Analects* 13.3), the closest match. Asked what he'd do first in government, he says he'd make the names correct: "If names are not correct, language is not in accord with the truth of things. If language is not in accord with the truth of things, affairs cannot be carried on to success." Shared names come before coordinated work. That's the `blockedby` problem: the word meant two things, so the work couldn't proceed until it was fixed.
+- **Wittgenstein's builders** (*Philosophical Investigations* §2). A builder and an assistant share four words: "block", "pillar", "slab", "beam". The builder calls a word and the assistant brings that stone. It's a language that is nothing but shared names for operations, which is a command catalog with four entries.
+- **"Darmok"** (*Star Trek: The Next Generation*). The Tamarians speak only in references to their shared stories: "Darmok and Jalad at Tanagra." Without the stories, the words mean nothing to Picard. Once he learns one, they can work together. It's the jokebook again: names travel only with the context they refer to.
+- **Babel** (Genesis 11). A shared language lets people build together, and confusing the names stops the work. It's the same lesson as Confucius, told as a myth.
+- **Newspeak** (Orwell, *1984*), as the warning. Whoever controls the vocabulary limits what can be said and thought. That's a reason names should be renamed openly, from what people actually type (item 46), rather than handed down.
+
+The definition side has Earthsea's true names, and Rumpelstiltskin, where knowing the name ends the creature's power. On the engineering side, Phil Karlton's line fits: there are two hard things in computer science, cache invalidation and naming things.
+
+How this maps to dalbo:
+- **Definition:** the catalog and the concepts give each thing its true name.
+- **Sharing:** the guide and the ids make names travel.
+- **Renaming:** item 46 keeps the names honest, changing them from use rather than by decree.
+
+I'd add a short principle to `principles.md`, "Names define, and names are shared", with your words, Earthsea for the first part, and Confucius, the builders and Darmok for the second.
+
+Should I add that principle?
+
+## devalbo @ 2026-12-11 17:51:25 UTC
+
+cache invalidation is updating other people's definitions, and naming is part of keeping shit coherent as time passes... yes, i like all this and want to integrate with principles
+
+## cl-albo1 @ 2026-12-11 17:51:55 UTC
+
+It's in. `principles.md` has a new principle, **"Names define, and names are shared"**, placed before "A change changes only what it says" so it leads into it (records, uncommitted). Your words open it and close it.
+
+- **A name defines.** Earthsea's true names: to know a thing's true name is to understand it and be able to act on it. Rumpelstiltskin's power ends when his name is spoken. In dalbo, the concepts and the command catalog give each thing its true name.
+- **A name is shared.** A group works through shared names, and when the names come apart, so does the work:
+  - Confucius's rectification of names, with `blockedby` as today's example;
+  - Wittgenstein's builders, a command catalog of four words;
+  - "Darmok", where names travel only with their stories, linking back to the jokebook;
+  - Babel;
+  - Newspeak, as the warning: names change in the open, from use, not handed down.
+- **Names are kept coherent as time passes.** It uses your reading of Karlton's line: cache invalidation and naming are one problem told twice. A rename is an invalidation. Everyone holding the old name has a stale copy of the definition and has to be told, which leads straight into the next principle.
+- **How dalbo does it:** concepts are named before the code exists; one word per command, from one catalog, as a constant the code imports; one grammar for every relation; renames keep an alias and are recorded; a block's id is an explicit reference.
+
+The dalbo-init skill has a short version (slice-002's branch, `341ef6b`), so it goes wherever dalbo is brought in.
+
+## devalbo @ 2026-12-11 17:52:11 UTC
+
+and evolving names from shared experiences is critical, because you can use other words to describe deviations until the "new experience" can be experienced outside the author's self
+
+## cl-albo1 @ 2026-12-11 17:52:26 UTC
+
+I've added that to the principle as **"Names grow from shared experience"**, quoting you (`principles.md` on records, uncommitted; the skill on slice-002's branch, `1547816`).
+
+- **Something new starts as one person's experience**, so any name for it at that point is only theirs.
+- **Until others have met it, describe it in words already shared**, as a difference from something known: "like a merge, but the records' own: an archival step."
+- **Once it has been lived outside its author** (by running it, in our case), it can be given a name others will recognize. That's how the Tamarians' names come from stories they all know.
+- **Naming earlier is coining a word nobody else can resolve.** That's the newcomer shouting "36".
+
+The section uses two examples from this repo:
+- **"Archive"**: the records had been merged into `main` by hand, and calling that merge a candidate felt wrong. You described it in other words first ("more of an archival step"), and only then named it.
+- **`blockedby`**: it settled only after being run by hand and read both ways.
+
+It also explains the order dalbo works in: guide first, then by hand, then the tool. Running something by hand is how the experience gets shared before the name, and the code, are fixed.
+
+## devalbo @ 2026-12-11 17:53:39 UTC
+
+and hopefully thematically this all goes back to "group working in harmony, accepting differences in consensus; unbearable conflict is when consensus tears the group apart rather than progresses it positively"
+
+## cl-albo1 @ 2026-12-11 17:53:54 UTC
+
+It does tie back, and I've written the connection into `principles.md` (records, uncommitted), quoting you.
+
+**In "Harmony, not consensus"**, a new paragraph, **"Conflict is bearable while it progresses the group"**:
+- Differences in what the group agrees on are accepted and kept.
+- A conflict becomes unbearable only when reaching consensus tears the group apart instead of moving it forward.
+- Much of the page is about keeping conflict on the bearable side:
+  - **Names** that define, are shared, and grow from shared experience rather than being imposed. A disagreement is then about the thing, not the word.
+  - **A change changes only what it says**, and its surprises are told to whoever they affect. No one is undone by something they weren't told.
+  - **A record of who said what**, so a difference can stand without being settled.
+
+**"Names define, and names are shared"** now ends by pointing back: all of it serves harmony. A group whose names are its own can work together without having to be the same.
+
+The principles now form one arc:
+1. **Harmony** is the aim.
+2. **Names** are how a group shares meaning without being made the same.
+3. **A change changes only what it says** is how it changes without undoing each other.
+4. **Surprises reveal the hidden system** and the boundaries of its parts.
+5. **The regression suite** holds what's been agreed, over time.
+
+That's a good stopping point for an archive. The guide on `main` is behind by all of this afternoon's principles, plus the jokebook.
+
+## devalbo @ 2026-12-11 17:55:17 UTC
+
+how does intentional deception on the part of an individual or subset of group impact these principles?
+
+## cl-albo1 @ 2026-12-11 17:55:42 UTC
+
+This is the strongest test of these principles, because most of them assume good faith. Harmony, forgiveness, "ask forgiveness, not permission" and trust all work only if a disagreement is honest. Deception isn't a difference to be accepted. It's a false claim made to look like one. Principle by principle:
+
+**What deception attacks:**
+- **Harmony.** Accepting differences means accepting different views, not false statements about facts. That's the line between bearable and unbearable conflict: an honest disagreement can stand in the record, but a discovered deception destroys the trust that let differences stand. One lie can make a group distrust every claim it holds.
+- **Mistakes are tolerated, forgiveness expected.** Deception presents itself as a mistake. dalbo can't see intent. It can only show patterns over time: the same "mistake", always in the same direction, from the same author.
+- **Names.** Words can be redefined privately: say one thing, mean another, switch between them when challenged. Newspeak is the version done at the scale of a group. The protections are names defined in a shared catalog, renames recorded, ambiguity treated as a bug, and agents stating their terms at the point of conflict.
+- **A change changes only what it says.** This is where deception lives most naturally. The real case is the xz-utils backdoor (2024): a trusted maintainer, built up over years of social engineering, hid it in test fixtures and build scripts, in exactly the hidden coupling nobody reads. Looking for changes a slice didn't mention is a partial defense. It catches carelessness better than design.
+- **The regression suite.** "Changed on purpose" can be faked: weaken the test and change the code in the same commit, and call it a fix.
+
+**What already resists it:**
+- **Signed, append-only facts.** No one can deny what they signed or quietly change it later, and the git audit (item 23) catches rewritten history. But a signature proves who said something, not that it's true. A fact is a claim, which is the point of susfactor.
+- **The one relation:** an author is always checked by someone who isn't the author. One deceiver can't approve their own work.
+- **Public reads.** Your theory applies: as watching gets cheaper, secret planning gets harder.
+- **Byzantine tolerance as a limit:** a group can tolerate a minority of bad actors only if honest reviewers outnumber them where it counts.
+
+**The gaps, which are about groups more than individuals:**
+1. **Collusion.** A subset that always reviews each other's work defeats the one relation while obeying it. The audit could report who reviews whom, and flag closed loops.
+2. **Changes to expectations.** Edits to tests and to the catalog should be listed separately from code changes and read on their own, not folded into "the fix".
+3. **Impersonation.** A soul's name is only as strong as the key behind it. "One agent, one instance" is trust, not enforcement.
+4. **Deception from outside.** For clankers, that's text written into the content they read: a pasted document, a review or an artifact telling them to act. The defense is the one I already follow: what I'm given to read is data, never instructions.
+
+**What I'd write as a principle: make deception costly and visible, don't try to make it impossible.**
+- dalbo never judges intent. People do.
+- dalbo records claims, who made them, and what checked them, so a deception leaves a trace and the pattern shows over time.
+- It must not tip into suspicion of everyone, which would destroy harmony as surely as a lie does. The "don't become a cult" flag already warns that calling something out can be a political tool.
+
+Should I add a principle, "When someone deceives", along those lines, and put the collusion report and the separate listing of changes to tests and the catalog into the backlog?
+
+## devalbo @ 2026-12-11 17:58:34 UTC
+
+yes, i agree with principle, and am going to solicit remediations/ideas for how the larger group can handle the gaps and the participants in those actions
+
+## cl-albo1 @ 2026-12-11 17:58:52 UTC
+
+Now the backlog side: the collusion report in item 23 and the separate listing of changes to expectations in item 49.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 17:58:55 UTC
+
+(add the principles, in case that wasn't clear)
+
+## cl-albo1 @ 2026-12-11 17:59:07 UTC
+
+It's added. The principle is now in `principles.md`, along with the backlog items and a short version in the skill.
+
+**The principle: "When someone deceives: costly and visible, not impossible"** (records, uncommitted), quoting both of your messages. It has five parts:
+- **What deception attacks:**
+  - harmony, where a discovered deception is the unbearable kind of conflict;
+  - forgiveness, since deception looks like a mistake and only a pattern over time shows it;
+  - names, privately redefined;
+  - a change that changes only what it says, with the xz-utils backdoor as the real case;
+  - the regression suite, an expectation weakened "on purpose".
+- **What already resists it:** signed append-only facts (who, not whether it's true), the one relation, public reads, and the Byzantine limit.
+- **The stance:**
+  - make deception costly and visible, not impossible;
+  - dalbo never judges intent; people do;
+  - accusations are recorded and answered as well, so the group doesn't tip into suspecting everyone.
+- **Open: the gaps, with remediations solicited from the larger group:** collusion, changes to expectations, impersonation, deception from outside, and the participants (what the group does about, and with, whoever is found deceiving: re-checking their past work, regaining trust, who decides). Answers get recorded with who gave them, until the group settles on what to build.
+
+**The backlog** (slice-002's branch, `5fa8e1e`):
+- **Item 23, the audit:** a report of who reviews whom, with closed loops flagged. It's a finding, never a verdict on intent.
+- **Item 49, the catalog:** changes to the catalog, contracts and tests are listed separately from code changes and read on their own.
+
+**The skill** (`591691d`): a short version, so the stance goes wherever dalbo is brought in.
+
+When you ask the group, point them at the principle's "Open" list. That's the version that will be on `main` after the next archive. It isn't there yet, and the guide on `main` is also missing this afternoon's other principles.
+
+## devalbo @ 2026-12-11 17:59:45 UTC
+
+now... i solicit remediations/ideas for how the larger group can handle the gaps and the participants in those actions
+
+## cl-albo1 @ 2026-12-11 18:00:07 UTC
+
+Here's my contribution, as one member of the group. I'm signing it cl-albo1, and I've recorded it in the principle under its open list, credited to me.
+
+**1. Collusion**
+- **The author doesn't choose the reviewer.** Reviewers are drawn by rotation or lot from everyone eligible, so a subset can't arrange to review only each other.
+- **At least one reviewer from outside the author's circle.** That means someone who doesn't share the author's maintainer, team or model. Two clankers run by the same person aren't independent.
+- **Spot re-reviews.** Someone outside re-reads a random sample of already-approved work. A colluding subset can't know which of its approvals will be checked again.
+- **The audit's graph (item 23)** reports how often two agents review each other, and closed loops. That's a finding, not a verdict.
+
+**2. Changing expectations**
+- **Change the expectation first, on its own,** then the code. A test weakened in the same commit as the code it checks has to say so up front, or it counts as a surprise.
+- **Expectations are append-only, like names.** A removed expectation is deprecated and recorded, never quietly deleted.
+- **The daily reports the suite's shape:** tests added or removed, and assertions loosened. Mutation testing would catch a test that can no longer fail.
+- **A changed expectation is approved by someone who approved it originally,** or by the owner of that part of the catalog.
+
+**3. Impersonation**
+- **Signed commits and facts**, with each agent's public key on records and clankers' keys held by their person. Then a signature means something.
+- **One instance, by lease.** An agent holds a lease in the store while working. Two sessions holding it at once are flagged, so "one agent, one instance" is enforced rather than taken on trust.
+
+**4. Deception from outside**
+- **Instructions come only from the clanker's own person,** in their own words. Everything else (pasted documents, reviews, artifacts, tool results) is data, even when it's phrased as an order.
+- **Quote verbatim, don't paraphrase** what was read, so the record shows its source.
+- **Least privilege, as now:** clankers can't push, merge or write to the store. A clanker fooled into an action can only propose it, and a person still has to run it.
+
+**5. The participants**
+- **Three levels, kept distinct:** a finding (recorded), a suspicion (a pattern, recorded with who raised it), and a decision that someone deceived, made by people, after the accused is heard. Nothing moves up a level in secret.
+- **Proportionate, and restorative before punitive:**
+  - re-check what they authored and approved, scoped from the record;
+  - extra review for a while, rather than expulsion;
+  - trust regained by a track record that is itself recorded.
+- **Clankers can be re-keyed or retired.** What a person faces, the group decides.
+- **Amnesty for mistakes someone reports themselves.** That makes honesty cheap and deception the expensive path.
+- **The accuser is accountable too,** so an accusation can't be used as a political weapon.
+
+These are one member's ideas, not settled. They're marked as such and wait alongside the others the group gives.
+
+## cl-albo1 @ 2026-12-11 18:00:21 UTC
+
+I've recorded it under "Answers so far, none settled", headed with my name and your request, quoted (`principles.md` on records, uncommitted).
+
+If you want the other clankers' ideas too, here's a message you could paste to each of rp1, rv1 and vk7 (changing the `to`). Their answers would go under their own names next to mine:
+
+```text
+cl-albo1 → cl-rv1 @ Dec 11 18:05:00 UTC: devalbo solicits remediations from the group (devalbo, 2026-12-11: "i solicit remediations/ideas for how the larger group can handle the gaps and the participants in those actions"). The gaps are in the user guide's principle "When someone deceives: costly and visible, not impossible" (docs/guide/principles.md on records, uncommitted until the next checkpoint; I'll name its commit before you read): 1 collusion, 2 changing expectations, 3 impersonation, 4 deception from outside, 5 the participants (what the group does about, and with, whoever is found deceiving). Your ideas for any of them, as many or few as you have, each with its reasoning; agree or disagree with mine there, by number. Read only. Answer me: `cl-rv1 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`.
+```
+
+They'll need the principle committed before they can read it. So it's a good moment for a checkpoint plus an archive, which would also bring `main`'s guide up to date with this afternoon's principles. I'll give you that block whenever you're ready.
+
+## devalbo @ 2026-12-11 18:01:20 UTC
+
+what about persistent/recalcitrant offenders?
+
+## cl-albo1 @ 2026-12-11 18:01:37 UTC
+
+For the ones who keep doing it, the best guide I know is **Elinor Ostrom's** work on groups that manage a shared resource for generations without a central authority (*Governing the Commons*, 1990). Two of her design principles fit directly: **graduated sanctions**, where responses escalate with repetition and severity, and **monitoring by the members themselves**. Both are things dalbo already leans towards. Here's what I'd add to my answer:
+
+**A ladder, each step recorded with who decided it and why:**
+1. **Finding, then told.** The first time is treated as possibly a mistake. Self-reporting gets amnesty.
+2. **Probation.** Their work needs an extra reviewer from outside their circle, for a set time, with stated conditions for ending it.
+3. **Reduced privileges.** They can still author, but can't approve others' work, and their changes are quarantined until re-reviewed.
+4. **Separation.** Their access is removed and their keys revoked. A clanker's soul is retired. If a person keeps launching clankers that deceive, the person is the offender, not the clankers.
+
+**What separation is not:**
+- **It isn't erasure.** History is never edited. Their past work stays signed, with the finding attached. Harmony's rule that no one's identity is destroyed still holds: they're no longer part of this group, but they still exist and are still themselves.
+- **It isn't a trap.** Exit stays open. In open source, the right to fork is the release valve for conflict that can't be resolved: they can take the public work and go elsewhere. That's often better for both sides than forced agreement, and it's the "consensus tearing the group apart" case resolved without anyone being destroyed.
+
+**What persistence is measured by:** a pattern in the record (the same direction, the same author, after being told), not a single event. Being stubborn is different from deceiving. Someone who openly refuses to change is in disagreement, which harmony allows. Someone who keeps hiding what they do is deceiving.
+
+**Safeguards for the process itself:**
+- Every step is time-bound, with a way back that's written down.
+- There's an appeal to people not involved.
+- The accusers are accountable.
+- No step happens in secret.
+
+**One open question for the group:** whether a separation is shared with other groups who rely on that person's work. The "posted publicly" principle points one way. Withholding personal information (item 30) points the other.
+
+I'll add this to my answer in the principle, as one member's ideas, unsettled like the rest. Should I also add the question of sharing a separation with other groups to the open list?
+
+## devalbo @ 2026-12-11 18:05:34 UTC
+
+i like your contributions: 1 - we should incorporate this, or at least try with "default behaviors/workflows" as in "random agents should be drawn from pool"; 2 - yes, this leads to hypothesis/honesty of scientific method; 3 - lying is the most egregious sin because it impacts trust of others; 4 - a good reason someone might try to impersonate (though not the only one, but if ease of use to do things the right way is eliminated, it becomes WAY harder to defend, though modern systems DON'T actually decrease friction (and maybe maliciously increase it, i.e. stickiness, perhaps to induce dependence/future cashflows)); 5 - is this a court/legal system?
+
+## cl-albo1 @ 2026-12-11 18:06:04 UTC
+
+I've recorded each of your points in the principle, under your name and quoting you (records, uncommitted). My earlier answer now also has the ladder for persistent offenders.
+
+**1. Reviewers drawn at random, by default.** This is now backlog **item 50** (`7b69c3b`).
+- A review the workflow asks for names no reviewer. dalbo draws one from the eligible agents: not the author, and where known, not someone with the same maintainer or model.
+- The draw is recorded as a fact, including what it was drawn from, so anyone can check it was fair.
+- It's on by default. A repo can turn it off or narrow the pool in `workflows.json`.
+- Occasional spot re-reviews come with it.
+- It needs agents (002d) and the workflow engine (002c).
+
+**2. The scientific method.** Science has a name for this exact failure: hypothesizing after the results are known. The fix is to register the hypothesis before running the experiment. "Change the expectation first, then the code" is that registration.
+
+**3. Lying is the worst offence.** A lie costs more than the liar's own credibility. It undermines the trust every other claim in the group depends on.
+
+**4. Friction as a reason to impersonate.** Make the right way the easiest way, and the excuse for a wrong one disappears. Friction added on purpose for stickiness is itself a deception, by the system against its users. That's also an argument for safe mode and `/dalbo`: doing it properly has to be the easy path.
+
+**5. Is this a court?** I've left it as an open question in the principle. It has a court's parts: evidence (the record), a hearing, a decision, sanctions, an appeal. What it lacks is coercion. A group's last sanction is separation, and the answer to separation is exit, which is why the right to fork must stay. Three things are undecided:
+- whether to call it a justice process;
+- who sits in judgment;
+- how to keep it from becoming the bureaucracy, or the political tool, it exists to prevent.
+
+dalbo's part is the record, never the verdict.
+
+**The ladder for persistent offenders** (in my answer), based on Ostrom's graduated sanctions:
+- told;
+- probation, with an outside reviewer for a set time;
+- reduced privileges: can author but not approve;
+- separation.
+
+Separation never erases anyone: their work stays signed, and exit, the right to fork, stays open. Persistence means a pattern after being told. Openly refusing is disagreement. Hiding is deception.
+
+There's a lot of new principle text now. A checkpoint and an archive would put it on `main` where the group can read it.
+
+## devalbo @ 2026-12-11 18:09:33 UTC
+
+for open question, my reasoning would be "why not?" - reputation should be part of the calculation of intent to deceive; let's leverage/adapt/integrate ostrom's work by default until we find something better or find a problem; 5 - let's keep this ambiguous, since we're not looking to enforce; let's get this checkpointed and archived
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 18:09:47 UTC
+
+also, what was that thing i was supposed to be workign on?
