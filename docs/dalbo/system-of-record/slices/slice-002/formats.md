@@ -178,7 +178,7 @@ runs inside dalbo, so a `guardModule` is the repo's code, reviewed like any.
 
 **The default** is this repo's own file, [`dalbo/workflows.json`](../../../../../dalbo/workflows.json),
 the contract slice-003a ships and slice-002c's guards run on. Its contents are embedded below; the
-copy is kept equal to the file by slice-002f's check that renderings match their sources (until
+copy is kept equal to the file by slice-003a's check that renderings match their sources (until
 then, by hand: a change to the file is copied here in the same commit). Every condition is a named
 guard, so it's tested by name and a repo can swap it:
 
@@ -771,7 +771,7 @@ stateDiagram-v2
 branch in, its own log to that point with it, so what lands carries its record. Its last facts
 (`candidateEnded`, the `candidateLanded`) are written after, and reach `main` with the next archiving.
 
-### Where each fact is kept in the JSON store (slice-002f)
+### Where each fact is kept in the JSON store (slice-003a; slice-002f's, folded in)
 
 **The store is rooted in one directory,** `docs/dalbo/system-of-record/store/`, and holds nothing
 but its logs (devalbo, 2026-12-10: "for the JSON store, let's require it to be rooted in a single
@@ -796,7 +796,7 @@ never rewritten. A fact whose log can't be told (a `taskRun` with no run) goes t
 One write, three stores in parity; the JSON store's root, `store/`, lives on `records`, committed in
 its one worktree, under the lock. **Who commits on `records`** (devalbo, 2026-12-10, of cl-rp1's
 P13: "devalbo now, dalbo later"): now, clankers write documents there and devalbo commits; once
-slice-002f is built, dalbo commits its own writes under the lock. A store's logs are only ever
+slice-003a is built, dalbo commits its own writes under the lock. A store's logs are only ever
 dalbo's to write, never a clanker's by hand. `dalbo/branches.json` points here.
 
 ```mermaid
@@ -814,16 +814,15 @@ flowchart LR
 
 ## The sub-slices' contracts
 
-| Part       | Builds                                                                                                                                                                                                                                                                                                                                                                                                                        | Needs first        |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| slice-003a | **The format release:** the field kinds, the brands, the closed sets, states as `StateName`s read from `dalbo/workflows.json` (the default shipped, its moves checked, no guards yet), every fact above, the stores' change (one migration, or a new version: decided in 003a's plan, cl-rp1's P10), a `sliceWorkflow` for each started slice, recorded by devalbo (16); then `dalbo all`, `runs`, `verdict` on the run facts | slice-002a2 landed |
-| slice-003b | `handoff`, `handoffs`, `review` on `handOff`, `review`, `reviewFindingFixed`; approvals carried                                                                                                                                                                                                                                                                                                                               | 003a               |
-| slice-003c | the `dalbo candidate` commands (build, show, list, retry, abandon, land) on the candidate facts                                                                                                                                                                                                                                                                                                                               | 003b               |
-| slice-002f | the JSON store, in parity; the layout module; renderings; `records migrate`; the link check                                                                                                                                                                                                                                                                                                                                   | 003a               |
-| slice-002b | `decide`, `decisions`                                                                                                                                                                                                                                                                                                                                                                                                         | 002f               |
-| slice-002c | `slice approve`, `slice pick-up`, plan parts, the workflow engine: dalbo's guards, a repo's `guardModule`, each move's guards checked                                                                                                                                                                                                                                                                                         | 002b               |
-| slice-002d | `agent add`: who's a person, who's a clanker; no roles (13)                                                                                                                                                                                                                                                                                                                                                                   | 002c               |
-| slice-002e | the e2e tier, every part's cycle                                                                                                                                                                                                                                                                                                                                                                                              | 002d               |
+| Part       | Builds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Needs first        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| slice-003a | **The format release:** **with the JSON store** (slice-002f's, folded in: the store, in parity; the layout module; renderings; `records migrate`; the link check); the field kinds, the brands, the closed sets, states as `StateName`s read from `dalbo/workflows.json` (the default shipped, its moves checked, no guards yet), every fact above, the stores' change (one migration, or a new version: decided in 003a's plan, cl-rp1's P10), a `sliceWorkflow` for each started slice, recorded by devalbo (16); then `dalbo all`, `runs`, `verdict` on the run facts | slice-002a2 landed |
+| slice-003b | `handoff`, `handoffs`, `review` on `handOff`, `review`, `reviewFindingFixed`; approvals carried                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 003a               |
+| slice-003c | the `dalbo candidate` commands (build, show, list, retry, abandon, land) on the candidate facts                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 003b               |
+| slice-002b | `decide`, `decisions`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 002f               |
+| slice-002c | `slice approve`, `slice pick-up`, plan parts, the workflow engine: dalbo's guards, a repo's `guardModule`, each move's guards checked                                                                                                                                                                                                                                                                                                                                                                                                                                    | 002b               |
+| slice-002d | `agent add`: who's a person, who's a clanker; no roles (13)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 002c               |
+| slice-002e | the e2e tier, every part's cycle                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 002d               |
 
 slice-003a builds the format release because it's built first: one migration, or a new version
 (decided in 003a's plan), before any part's
@@ -831,15 +830,16 @@ behaviour, every fact's schema in it, so no later part changes the stores (the a
 2026-12-07, its "002b builds all three facts' schemas and one migration", moved to the first part
 built).
 
+**slice-002f is folded into slice-003a** (devalbo, 2026-12-11, asked whether the git and files store (slice-002f) moves ahead of slice-003a, folds into it, or stays: "i am ok with folding it in"): the format release ships with the store that keeps the record, git and files first (backlog item 43's order); slice-002f is dropped, its notes and story kept.
+
 The order, each arrow "needs first":
 
 ```mermaid
 flowchart LR
-  a2["slice-002a2<br/>stores in parity"] --> a3a["slice-003a<br/>format release, checks"]
+  a2["slice-002a2<br/>stores in parity"] --> a3a["slice-003a<br/>format release, the JSON store, checks"]
   a3a --> a3b["slice-003b<br/>handoff, review"]
   a3b --> a3c["slice-003c<br/>candidate, land"]
-  a3a --> f["slice-002f<br/>the JSON store"]
-  f --> b["slice-002b<br/>decisions"]
+  a3a --> b["slice-002b<br/>decisions"]
   b --> c["slice-002c<br/>approval, workflows"]
   c --> d["slice-002d<br/>agents"]
   d --> e["slice-002e<br/>end to end"]

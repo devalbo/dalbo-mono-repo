@@ -294,7 +294,7 @@ goes.
     becomes pretty stable". Each format version's facts kept as written, read by the version that
     wrote them; a new format is a new version beside the old. To design: the version named in
     each fact (or its log), where each version's facts live in the JSON store's root, and a reader
-    across versions. Goes with the JSON store (slice-002f) and the spike (item 31). The user
+    across versions. Goes with the JSON store (slice-003a) and the spike (item 31). The user
     guide's stores, "Versioned, not migrated".
 33. **Observations, from anywhere, and agents' own assessments of them (slice-006).** devalbo, 2026-12-10: skeins
     give traceability through publishing; published work open to review, questions and better
@@ -442,7 +442,7 @@ goes.
     P21), so the bootstrap is a command that says so, not a side effect of whichever write comes
     first. Safe to repeat: it reads what's there and says so. Then, as each is built: the repo's
     workflow (`dalbo/workflows.json`, recorded at slice-002c's engine), the records branch
-    (slice-002f), the commit hooks (a git write: given to the maintainer as a command). Needs
+    (slice-003a), the commit hooks (a git write: given to the maintainer as a command). Needs
     `agent add` (slice-002d); the archive's skill becomes the guide for what init can't do itself.
     It brings dalbo in with the way of working the shipped skill `dalbo-init` sets out
     (`packages/dalbo/skills/dalbo-init/`; devalbo: "put it in the skill we ship"), `/dalbo` and the
@@ -471,7 +471,7 @@ goes.
     2026-12-11: "we need to support multiple stores simultaneously (unaware of each other, but
     should be able to test for equivalence via imports/exports)". Each store is an implementation
     behind one interface, and decides when and where a slice's history is kept (SQLite outside
-    the repo; Evolu, synced; the json store on `records`, in git, slice-002f), so where a plan
+    the repo; Evolu, synced; the json store on `records`, in git, slice-003a), so where a plan
     lives before its slice has a branch is the store's to say, not the lifecycle's. A repo keeps
     the stores chosen at init (item 42), one or several. No store knows of another: none reads,
     writes to or waits on another. Equivalence is a test, not a mechanism: each store's
@@ -584,7 +584,7 @@ goes.
     least for git-backed filesystem implementation (stores can be free to ignore this) to help
     people learn/test/trust the implementation". Every command that writes git (`records archive`,
     `candidate build` and `land`, `slice start`'s branch, the JSON store's commits on `records`,
-    slice-002f) can, instead of writing, print the exact commands it would run, in order, each
+    slice-003a) can, instead of writing, print the exact commands it would run, in order, each
     block starting with an absolute `cd`, each with a line saying what it does, and stop. The
     person runs them; then the same command with `--check` reads what happened (the refs, the
     tree, the check), says whether it's what was printed, and records the fact, so the record is
@@ -597,7 +597,7 @@ goes.
     of a records checkpoint's block: "so cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records
     defines the store... git add -A docs / git commit -m … commands are the service
     implementation"): the `cd` names the store's root, and the `git add` and `git commit` are its
-    write, the commit its transaction. So slice-002f's store can be built as the commands it would
+    write, the commit its transaction. So slice-003a's store can be built as the commands it would
     run, printed in safe mode and run otherwise, one implementation either way; the by-hand blocks
     given to devalbo today are that store, run by a person.
     **What's printed is easy to find among other text** (devalbo, 2026-12-11: "it would be good
