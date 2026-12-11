@@ -346,22 +346,28 @@ goes.
     important/useful for dalbo; roadmaps can be adjusted, but dependencies have to be fulfilled...
     that's just the reality"): the order can change, a dependency can't be skipped. By hand until
     then: `docs/dalbo/system-of-record/roadmap.md` on `records`. `dalbo next`, the queue of slices
-    ready to pick up whose dependencies have landed (formats.md 14). **One slice's dependencies, as
-    `slices` filters** (a dependency's answer is a set of slices, so it's `slices`, which lists, not
-    `slice`, which acts on one): `dalbo slices --blocking <slice>`, the slices `<slice>` waits on;
-    `dalbo slices --blocked-by <slice>`, the slices waiting on it. Each combines with `--state` and
-    `--owner`, a line a slice as `slices` prints; `--deep` follows the graph all the way, and says
-    of each slice blocked whether `<slice>` is all that's left in its way. Said plainly, too, as
-    the same filters: `dalbo slices blocking <slice>` and `dalbo slices blockedby <slice>`. The
-    link reads the same way: `dalbo slice link <slice> --blocked-by <slice|item>` (the archive's
-    `--waits-on`), after which `slices blockedby <it>` lists `<slice>`. devalbo, 2026-12-11, asked
-    `waits`, then: "how about waitson?"; for the inverse, "blockedby"; then "i guess we should
+    ready to pick up whose dependencies have landed (formats.md 14). **One slice's dependencies, by one
+    grammar and one set of words.** The rule: in `slice <verb> <slice>` the slice named is the
+    subject; in `slices --<filter> <value>` the slices listed are. So a relation's word means the
+    same in each, a property of its subject, as GitHub's and Jira's "blocked by" does, and a
+    command and its filter share the word, spelled alike: `dalbo slice blockedby <slice>`, what it
+    waits on; `dalbo slice blocking <slice>`, what waits on it; `dalbo slices --blockedby <slice>`,
+    the slices blocked by it; `dalbo slices --blocking <slice>`, the slices blocking it, each
+    filter combining with `--state` and `--owner`; `--deep` following the graph all the way. The
+    link the same: `dalbo slice link <slice> --blockedby <slice|item>` (the archive's
+    `--waits-on`). `needs` is the explicit word, the same as `blockedby` (`slice needs`, `slices
+    --needs`). For 002a3 today: `slice blockedby 002a3` is 002a1; `slice blocking 002a3`, 002a,
+    002a2 and 002e; `slices --blockedby 002a1`, 002a3 among them. How it got here, the same day:
+    `waits`, then devalbo's "how about waitson?"; "blockedby" for the inverse; "i guess we should
     re-evaluate waitson and blockedby together since they are a paired relationship", choosing
-    `slice blockedby` / `slice blocks`; then "should it be a "slices" command since it is a subset
-    of all slices?", and "yes, make them slices filters, but i also like the naive "slices
-    blockedby" and "slices blocks"... but that makes me think maybe "slices blocking" instead for
-    the 2nd one". Under `slices`, the words read as English: "slices blocked by 002a3" wait on it,
-    "slices blocking 002a3" are what it waits on. `slice show` (item 44) carries both.
+    `slice blockedby` / `slice blocks`; "should it be a "slices" command since it is a subset of
+    all slices?", then "yes, make them slices filters, but i also like the naive "slices blockedby"
+    and "slices blocks"... but that makes me think maybe "slices blocking" instead for the 2nd one";
+    asked to "think deeper... cite cases of contradictory definition of blockedby" (six, among them
+    `blockedby` meaning both directions in three commits, and `slices blockedby X` against
+    `slice show X`'s "Blocked by"); "this is where needs is a more explicit term, though i do
+    personally like the term block"; and "i don't know that there's a great reason to keep
+    commands and filter terms different". `slice show` (item 44) carries both.
 37. **A Datalog and Prolog export, in layers.** devalbo, 2026-12-10: "can an export be created to
     go to datalog type format for more prolog style querying?"; "should we get low level facts out
     of our own store to support better domain reasoning and break down to primitives on export?";
