@@ -56,6 +56,10 @@ reads it from dalbo-mono-repo's `main` (on GitHub, or a clone), until the packag
 
 ## The rest of the way of working
 
+- **A group's fitness, from its philosophy:** this group's criterion is making things easy, so
+  its work is ordered by what makes the work after it take less effort. A group writes its own
+  philosophy, starts from one member, and grows by attracting those who share it; its criterion
+  can change, in the open.
 - **Defined in layers:** a command catalog (what's possible, checked with no code), the guide
   (what each command means), the shared definitions (the system: states, concepts, formats, where
   integration tests live), the contracts (case by case), the code (tied to the catalog by its
