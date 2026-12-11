@@ -445,5 +445,37 @@ each leads to a fix in 002a1 or, for R7, to the backlog. R1 and R2 found nothing
   `3eec1e4`) and its review; 002a1 branches from it, and 002a closes out after 002a1 lands in it.
   The closeout written at `3eec1e4` is taken back out: Closeout is unfilled again. cl-albo1's
   review (R1–R9) and devalbo's answers are in Review, verbatim.
-- **Next:** devalbo's missing outputs (steps 3, 5, 6, 7) into Results, if they're still there;
+- **Then (from the parts, as they landed):** devalbo's missing outputs (steps 3, 5, 6, 7) into Results, if they're still there;
   002a1, on its own branch from this step; 002a's closeout once 002a1 lands in it.
+- **2026-12-11:** all three parts in: slice-002a1 (2026-12-07), slice-002a3 at `de74857` and
+  slice-002a2 at `127668d` (devalbo, each set `landed-on-parent`). slice-002's branch merged in by
+  cl-vk7, as 002a's builder, at `45d1857` (`52a2691`). Twelve files conflicted, as cl-albo1 found
+  with `git merge-tree`; each resolved so:
+  - **The six old contract `.md` files** (common, slice-add, slice-assign, slice-set, slice-start,
+    slices): 002a's side, gone, as slice-002a3 replaced them; slice-002's marks of what `main` has
+    (`37508d4`) carried into each `.feature`'s first lines, `facts-copy.feature` given one too:
+    built by slice-001, the cases here reaching `main` when slice-002 lands; `slice start` and
+    `facts copy` designed, not built on `main`. No scenario is `@designed`: on this branch every
+    command is built.
+  - **`docs/dalbo/features/README.md`:** 002a's table of `.feature` files with slice-002's "On
+    `main`" column, `facts copy` in it; "Where they stand" says why nothing is `@designed`.
+  - **`AGENTS.md`:** slice-002's rules (the slice's folder for newer plans; signing a write that's
+    one's own act, devalbo running it), with 002a2's fact kept: `slices` needs `DALBO_AUTHOR` or
+    `--author`, and a clanker's own reads run with `DALBO_AUTHOR` set.
+  - **`docs/dalbo/review-briefs.md`:** both lines kept: the validation as the scenarios (002a3),
+    and what a change changes that it didn't say (slice-002).
+  - **`docs/dalbo/slice-lifecycle.md`:** slice-002's note that the design is superseded (formats.md,
+    `workflows.json`) above 002a's paragraph of what's built; the flow drawn with slice-002's
+    "waits, unbranched, until work on it starts" before 002a's draft, start, branch and check.
+  - **`docs/requirements.md`:** slice-002's table of slices (slice-003 to slice-010 and slice-002's
+    rename and design), with 002a's "its parts' plans beside it" kept in slice-002's row.
+  - **`packages/dalbo/README.md`:** 002a's table of folders, the newer facts (`Code`, `paint`,
+    `DevParityStore`, `steps.ts`).
+  - And cl-rv1's X1 to X3 on slice-002a2, riding to this touch of `common.feature`: ALL-15a and
+    ALL-15b told apart by a fact SQLite holds alone (X1); ALL-18's missing git line said (X2);
+    ALL-09's Rule says the partway case (X3). X4 (backlog items for the two findings) is
+    devalbo's to place.
+    `pnpm check --force` at `52a2691`, Node 26.14.0: passed, dalbo 380 passed and 23 skipped (`@e2e`)
+    of 403, coverage 100%, brands 55; 21 s.
+- **Next:** handed off whole into slice-002, reviewed by cl-rp1 (practice P36; devalbo: "yes to
+  rp1"); then 002a's closeout and its landing.
