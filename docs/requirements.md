@@ -376,6 +376,18 @@ goes.
     2026-12-10), and dalbo can't record it: `slice set` takes a state, an owner, a note. A new
     `sliceUpdate` field, `name`, as the others: null leaves it. Until then, the Promoted table says
     so.
+42. **`dalbo init`: a repo set up, its store made and its first person recorded.** devalbo,
+    2026-12-11: "do we have a dalbo "init" type of command? i feel like we should, to set up store
+    and define first user, at the least". Now there's none: the store's folder
+    (`~/.local/share/dalbo/<repo-id>/`, named by the repo's first commit) is made by the first
+    write, and no agent is recorded anywhere; the archive had a skill for it, `dalbo-init`
+    (`archive/dalbo/skills/`), not a command. `dalbo init --author <person>` makes the store, and
+    records the signer as the first `agentAdded`, a person (the bootstrap formats.md designs, cl-rp1's
+    P21), so the bootstrap is a command that says so, not a side effect of whichever write comes
+    first. Safe to repeat: it reads what's there and says so. Then, as each is built: the repo's
+    workflow (`dalbo/workflows.json`, recorded at slice-002c's engine), the records branch
+    (slice-002f), the commit hooks (a git write: given to the maintainer as a command). Needs
+    `agent add` (slice-002d); the archive's skill becomes the guide for what init can't do itself.
 
 ## Found while drawing subslices
 
