@@ -6,7 +6,7 @@ check along the way, signed, append-only, and kept in git beside the code. Git r
 changed; dalbo records why, by what process, and who decided.
 
 **devalbo's words** for what was decided on 2026-12-09 and 2026-12-10 are in
-[the session's transcript](../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md),
+[the session's transcript](../dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md),
 not repeated here; earlier decisions keep their quotes.
 
 Why dalbo keeps the record the way it does (history never edited, mistakes forgiven, trust, two-way
@@ -19,7 +19,7 @@ people and clankers, the way dalbo is to do it), or **designed** (written down, 
 slice). When a slice builds one, it changes its entry here in the same commit.
 
 **Every command's noun is a concept here, by the same name**: `slice`, `candidate`,
-`handoff`, `review`, `check` (a check run), `facts`. A slice that adds a command adds its concept
+`handoff`, `review`, `runs` (a check run, made by `all`), `facts`. A slice that adds a command adds its concept
 first.
 
 **A word that would drift gets a coined name**: where the plain word
@@ -33,7 +33,6 @@ How they fit together:
 
 ```mermaid
 flowchart TD
-  agent["agent<br/>(person or clanker)"] -->|holds| role
   agent -->|owns, writes| slice
   slice -->|has subslices| slice
   workflow -->|its states and moves| slice
@@ -68,6 +67,15 @@ on paper. Its result is a finding, written in its notes and, where it helps, cod
 show it; what's worth keeping comes in later through slices of its own. A spike may land only its
 documents, or nothing but its finding on `records`. **By hand:** named `spike: <question>`;
 **designed:** a workflow of its own in `workflows.json`, ending in a finding rather than a landing.
+
+A slice can be **blocked by** another, or by a backlog item: it **needs** that one landed first.
+The other way, it's **blocking** them, **needed by** them. Each word is a property of the slice it's
+said of, as on GitHub and Jira: 002a3 is blocked by 002a1; 002a1 is blocking 002a3. An order can
+change, but a dependency can't be skipped (devalbo, 2026-12-10: "roadmaps can be adjusted, but
+dependencies have to be fulfilled... that's just the reality"). **By hand:** written in plans and
+in [the roadmap](../dalbo/system-of-record/roadmap.md)'s "Needs first", and answered through `/dalbo slice blockedby`;
+**designed:** `slice link --blockedby`, `slice blockedby`, `blocking`, `needs`, `neededby`, and the
+same words as `slices` filters (backlog item 36).
 
 ### Subslice
 
@@ -198,6 +206,11 @@ with a name (`clanker-d-albo1`) and a short form it signs as (`cl-albo1`). Every
 author (`--author`, or `DALBO_AUTHOR`, slice-002a2). **Built** (the author on every write);
 **designed:** `agentAdded`, with its kind (slice-002).
 
+The word is W3C PROV's, the provenance standard: a `prov:Agent`, a person a `prov:Person`, a
+clanker a `prov:SoftwareAgent` (devalbo, 2026-12-11: "keep agent, note the PROV mapping in item
+37"). Where a page first says "agent", it says "a person or a clanker", since alone the word is
+often read as an AI agent. **Designed:** the export to PROV, backlog item 37.
+
 ### Soul
 
 A clanker's standing description: its name, its role, how it works, what it carries between
@@ -219,7 +232,7 @@ it as guards of its own. What agents do by agreement, not by permission: the **s
 (below). **By hand** (for now devalbo runs every dalbo write); **designed:** the relation as
 guards (slice-002c), and `agentAdded`, who's a person and who's a clanker (slice-002d). Roles, as
 first designed, came in through an interview's options and bfg's process, not from a need: [the
-transcript](../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md).
+transcript](../dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md).
 
 ### Code region
 
@@ -228,7 +241,7 @@ A named set of the repo's packages and folders (`dalbo` is `packages/dalbo/`) wi
 most specific region covering it. The principal's soul carries the region's design priorities, in
 order. Changes to a region go past its principal. Runs, slices and handoffs map to regions when
 read, so redrawing one re-maps history without changing a fact. **By hand:**
-[code-regions.md](../code-regions.md). **Designed,** as the archive's "areas of code" (design 015);
+[code-regions.md](../dalbo/system-of-record/code-regions.md). **Designed,** as the archive's "areas of code" (design 015);
 its slice is backlog item 21.
 
 ### Workflow
@@ -285,7 +298,7 @@ stateDiagram-v2
 
 Any state but a landing moves to `dropped` by `slice set`, by any peer. **Built now** instead:
 six states (`planned`, `backlog`, `building`, `landed-on-parent`, `landed-on-main`, `dropped`),
-moved by `slice set` alone, as [the slice lifecycle](../../slice-lifecycle.md) draws them; the
+moved by `slice set` alone, as [the slice lifecycle](../dalbo/slice-lifecycle.md) draws them; the
 default workflow replaces them in slice-002c.
 
 ### Decision
@@ -295,9 +308,9 @@ an earlier one. **By hand** (`decisions.md`); **designed:** `decision` (slice-00
 
 ### Check run, and task run
 
-What `dalbo check` records: one go of the repo's checks at a commit (through moon), with each task's time, whether it was
+What `dalbo all` records: one go of the repo's checks at a commit (through moon), with each task's time, whether it was
 cached, and its status, ending in one verdict: `every-check-passed`, `at-least-1-check-failed` or
-`unable-to-run-checks`. **Designed:** `dalbo check`, `runStarted`, `taskRun`, `runEnded`
+`unable-to-run-checks`. **Designed:** `dalbo all` (with `runs` and `verdict`), `runStarted`, `taskRun`, `runEnded`
 (slice-003a). A **quick** check run is the sender's, the **full** one the candidate's ([P6](practices.md)). A
 failure put down to a flake is logged first, as a **suspected flake**
 ([P7](practices.md)). **By hand:** `pnpm check`.
@@ -322,7 +335,7 @@ UTC:`, its first line standing alone, naming branches and commits by hash and co
 often why a change was made. And a skein **can become a slice**: a request, a finding or an idea
 raised in one is added as a slice whose notes name the skein it came from, as a review's finding
 can ([P8](practices.md)). **By hand,** always carried by devalbo, and kept raw in
-[`sliks/`](../sliks/README.md), a folder per skein; **designed:** `dalbo slik`, which
+[`sliks/`](../dalbo/system-of-record/sliks/README.md), a folder per skein; **designed:** `dalbo slik`, which
 writes the header and records the slik as a fact in its skein; `dalbo skein`, which shows one; and
 `slice add --from-skein <skein>` (backlog item 25).
 

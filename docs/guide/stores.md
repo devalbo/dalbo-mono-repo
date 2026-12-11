@@ -5,7 +5,7 @@ of record. The
 [concepts](concepts.md) say what's recorded; the [commands](commands.md) write and read it.
 
 **devalbo's words** for what was decided on 2026-12-09 and 2026-12-10 are in
-[the session's transcript](../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md),
+[the session's transcript](../dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md),
 not repeated here; earlier decisions keep their quotes.
 
 ## Facts, and documents
@@ -18,6 +18,23 @@ fact. Documents are kept in git; facts in the stores. **Built:** the slice facts
 rest (slice-002's record formats).
 
 ## The stores
+
+**The order they're brought along in: git and files first, then plain SQLite, then Evolu**
+(devalbo, 2026-12-11: "for now, our store is git/FS, and as we implement, we are going to progress
+git/FS backed, vaniall sqlite, and evolu store/service implementations"). Today the record that's
+relied on is git and files: the documents on `records`, kept by hand, and the commands' writes given
+to a person to run (safe mode, backlog item 48). SQLite and Evolu are built, written together on
+every command; the git-backed JSON store is designed (slice-002f). Each is an implementation of one
+contract, chosen at `dalbo init` (backlog items 42, 43).
+
+**Where the git and files store lives, two ways, chosen at `dalbo init`:** a folder of its own in
+the project's repo, on its own branch, folded into `main` often (as `records` is in this repo); or a
+repo only for dalbo, which can hold the records of many code repos, each pointing at it. Either is
+readable by whoever reads the code, and held to the code's checks (devalbo, 2026-12-11, backlog
+item 43). Writers take turns, through a lock file in the store's root, and readers never wait;
+across machines, through git's own fetch, merge and push. Git's practices are recommended against
+the risks: the records protected from force-pushes, merges rather than squashes for what the
+records cite. **Designed;** by hand here, the first way.
 
 Every store holds the same facts, written together and read from one, and is held to one contract
 suite (the stores in parity, slice-002a2). A command writes to all of them and prints a line a
@@ -82,8 +99,8 @@ an audience it names ([raw, then curated](principles.md#raw-then-curated-organiz
   `slices/<slice>/`, reviewed at a pinned head and landing with the work.
 
 **Archiving** merges `records` into `main`, with a plain merge, with each landing or when devalbo
-asks. **By hand** ([merging.md](../merging.md)); **designed:** `records-archived`, a candidate's
-last stage (slice-003c). The layout is the system of record's [README](../README.md).
+asks. **By hand** ([merging.md](../dalbo/system-of-record/merging.md)); **designed:** `records-archived`, a candidate's
+last stage (slice-003c). The layout is the system of record's [README](../dalbo/system-of-record/README.md).
 
 ## Versioned, not migrated
 

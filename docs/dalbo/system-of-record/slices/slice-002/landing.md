@@ -92,3 +92,10 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   `ea8d37a`, archived. slice-002 stays `building` (no `slice set`), its subslices go on; it lands
   as one when its parts do. Follow-ups carried: cl-rv1's V11 before slice-003a's plan; backlog
   items 23, 36, 38 to 41, as answered.
+- 2026-12-11, **the user guide moved to `docs/guide/`** (devalbo: "yes, move it to docs/guide
+  before the archive"), on `records`, archived into `main` with the next archive. **An exception,
+  by devalbo's call, as `9d92e28` was:** the three pointers to it on `main` (`/dalbo`, the README,
+  backlog item 19) changed on `main` itself, from a patch cl-albo1 made against `main`, in the same
+  sitting as the archive, so `main` never points at a guide that's gone. slice-002's branch makes
+  the same change at `93fbecf`, so its landing won't conflict; cherry-picking `93fbecf` onto `main`
+  would have (a trial merge said so: the skill isn't on `main`, and `/dalbo` differs there).
