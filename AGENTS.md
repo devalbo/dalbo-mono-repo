@@ -46,8 +46,9 @@ wanted next is in [the backlog](docs/requirements.md).
    [the hand-off from devalbo](archive/docs/handoff-from-devalbo.md), where the work stood at the
    move (history now: it isn't kept up to date).
 6. **Your clanker name, and what you sign as,** from your soul. A clanker has a name (as
-   `clanker-d-albo1`) and signs every dalbo write with a short form of it (`--author cl-albo1`),
-   never a generic name like "claude".
+   `clanker-d-albo1`) and signs every dalbo write that is its own act with a short form of it
+   (`--author cl-albo1`), never a generic name like "claude". devalbo runs the write; whoever's act
+   it is signs it (below, under Running things).
 
 ## Rules that catch agents out
 

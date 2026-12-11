@@ -64,7 +64,7 @@ Your question: was this the right thing to build, in the right shape? Report, po
 - What the plan should have decided and didn't; what it decided that it shouldn't have.
 - What follows from it that isn't written down: a follow-up subslice, a backlog item.
 
-Read only and report; you change nothing. Your report goes to the maintainer, devalbo.
+Read only and report; you change nothing. Your report answers the brief's sender, through devalbo.
 ```
 
 ## The verification reviewer
@@ -92,5 +92,5 @@ Run `pnpm check` yourself first and say what it gave. Then report, point by poin
   running real git, nothing formatted that shouldn't be.
 - Validation: whether the commands the maintainer ran show what the closeout says they do.
 
-Read only and report; you change nothing. Your report goes to the maintainer, devalbo.
+Read only and report; you change nothing. Your report answers the brief's sender, through devalbo.
 ```
