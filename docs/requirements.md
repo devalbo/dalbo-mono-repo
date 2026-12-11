@@ -687,6 +687,16 @@ goes.
     isn't folded into a fix; the catalog is "here's
     everything you can do". Takes in items 10 and 46's single place for words; needs nothing first.
 
+50. **Reviewers drawn by lot, by default.** devalbo, 2026-12-11, of cl-albo1's answer to
+    collusion (the guide's principle "When someone deceives"): "we should incorporate this, or at
+    least try with "default behaviors/workflows" as in "random agents should be drawn from pool"".
+    A review the workflow asks for names no reviewer; dalbo draws one from the agents eligible
+    (not the author, not the author's circle where it's known: the same maintainer or model), the
+    draw recorded as a fact with what it drew from, so anyone can check it was fair. A repo may
+    turn it off, or narrow the pool, in its `dalbo/workflows.json`; on by default. With it, an
+    occasional spot re-review: a sample of approved work drawn for an outside reader. Needs the
+    agents (slice-002d) and the workflow engine (slice-002c).
+
 ## Found while drawing subslices
 
 ## Found while drawing subslices
