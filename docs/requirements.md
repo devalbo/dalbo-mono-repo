@@ -199,6 +199,16 @@ goes.
     reporting/audit capability to make it easy to check for this, whether it's intentional or
     not"): a report of each move made by someone other than the slice's owner (the mover, the owner
     then, the move), filterable by agent and by slice. No warning in the workflow for it.
+    **And git's practices and risks, audited** (devalbo, 2026-12-11: "we should also be able to
+    run an audit for git pracitces/risks"; item 43's recommendations): every commit the records
+    cite still exists in the code repo and is reachable from a branch; every landing recorded is
+    still on `main`'s first-parent line, and `main`'s head at each landing an ancestor of `main`
+    now (no history rewritten); landings made by merge, not squash or rebase; the records' branch
+    or repo protected from force-pushes, where the host can be asked (read only); the records
+    pushed, and folded into `main` within a day; no stale lock file; the commit hooks installed.
+    Each finding names the fact or commit it's about and what's at risk, a finding, never a
+    failure; what couldn't be checked (a host that can't be read) said, as bfg's dailies flag ⚑.
+    A part of the dailies (item 45) once built.
 24. **Stories rendered from the facts** (P15). The plan as started, how it changed, the check runs
     and reviews, written by dalbo into the story's sections; people write the notes along the way
     and the retro.
