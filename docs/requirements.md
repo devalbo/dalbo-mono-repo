@@ -632,7 +632,20 @@ goes.
     isn't part of what dalbo does; how well it must do it (security, performance, and the rest) is
     set elsewhere, by the requirements and whoever is responsible for each part (the code regions'
     principals and their design priorities, item 21). The catalog's documentation, each entry's
-    meaning and its page in the guide, says what to expect of it; the catalog is "here's
+    meaning and its page in the guide, says what to expect of it. **A functional bug is
+    reported against the catalog** (devalbo, 2026-12-11: "so, in theory, a functional bug should be
+    reportable only against the command list document/structure itself"): it names an entry and
+    quotes what its documentation leads one to expect. Behavior that differs from it is a bug in
+    the code; documentation that can be read two ways is a bug in the catalog; a report that can't
+    name an entry is a feature wanted (to the backlog); right but too slow or unsafe is for the
+    other requirements. Some behavior is no one command's: the moves between states, the stores
+    agreeing, a fact's shape, defined in what the entries point to (`dalbo/workflows.json`, the
+    concepts, the record formats), so a bug may name one of those. **That widening is the system,
+    and where the integration tests live** ("the widening is where commands/expectations form a
+    "system" and integration tests should live"): a command's own scenarios test its entry; the
+    scenarios that run commands together, across states and stores, test the system. A report is
+    an observation (slice-006) whose reference (item 27) is a catalog id or a shared definition, so
+    reports can be counted per command; the catalog is "here's
     everything you can do". Takes in items 10 and 46's single place for words; needs nothing first.
 
 ## Found while drawing subslices
