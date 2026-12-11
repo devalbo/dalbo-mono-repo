@@ -104,7 +104,8 @@ flowchart TD
   item["An item in the backlog<br/>docs/requirements.md"] --> add["slice add<br/>an id from dalbo, read back"]
   add --> promoted["The item moves to Promoted,<br/>with its id"]
   promoted --> assign["slice assign to a clanker"]
-  assign --> branch["The branch slice-NNN-short, from main"]
+  assign --> starts["Waits, unbranched, until work on it starts"]
+  starts --> branch["The branch slice-NNN-short, from main as it is then"]
   branch --> interview["Interview: goal, scope, done-when, open choices,<br/>and whether to split it"]
   interview --> split{"Split?"}
   split -- "yes" --> parts["Subslices added: parts for main,<br/>parts in parallel, parts parked"]
@@ -138,6 +139,16 @@ flowchart TD
   merge -- "a subslice, into its parent's branch" --> mergedParent["slice set --state landed-on-parent"]
   building -. "stopped" .-> stopped["The closeout says why;<br/>slice set --state dropped"]
 ```
+
+**A slice's branch is made when work on it starts, not when it's added or assigned** (devalbo,
+2026-12-11, seeing that a branch made at assignment for every slice makes the open branches as many
+as the backlog: "this is interesting... the number of branches in the store are directly related to
+the size of the backlog"; asked whether a slice's branch is made when it's picked up, not when it's
+assigned: "yes, branch at pick-up"). An assigned slice waits as facts in the store, which cost
+nothing; a branch says someone is on it now, and is made from `main` (or its parent's branch) as it
+is then, so it starts current. Plans live on the slice's branch, so here "pick-up" is when its work
+starts, its planning first; the workflow's `slice pick-up`, the move to `building` once every part
+is approved, comes after, on a branch that exists by then.
 
 **Before a slice's work merges into `main`, two fresh clankers review it**; the `records` branch's documents need no review (devalbo, 2026-12-10, asked whether the reviewers read the records branch before it merges into `main`: "true... merging into main verbage is historically for code/slice work") (devalbo, 2026-12-06: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; and, on which slices: "in theory, they should be involved whenever anything merges into main"; before that:
 "as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo

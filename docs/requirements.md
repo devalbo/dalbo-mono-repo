@@ -381,7 +381,9 @@ goes.
     on the branch, from the templates on `records`, each with a "Definition of done" (formats.md
     15). A subslice of slice-002, after 002a lands. Also: the slice-branch pattern in
     `dalbo/branches.json` and the slice id's schema in `packages/dalbo` name each other, so a change
-    to one changes both (cl-rp1's P19).
+    to one changes both (cl-rp1's P19). And `slice start` is where the branch is made: when work on
+    the slice starts, never at `slice add` or `slice assign` (devalbo, 2026-12-11: "yes, branch at
+    pick-up"; the lifecycle, "A slice's branch is made when work on it starts").
 41. **A slice renamed: `slice set --name`.** slice-002 drops "with roles" from its name (devalbo,
     2026-12-10), and dalbo can't record it: `slice set` takes a state, an owner, a note. A new
     `sliceUpdate` field, `name`, as the others: null leaves it. Until then, the Promoted table says
