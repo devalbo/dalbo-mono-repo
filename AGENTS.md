@@ -92,6 +92,13 @@ wanted next is in [the backlog](docs/requirements.md).
   set to a scratch folder, in a scratch clone or folder, deleted after, as the integration tests
   do; its signing (`--author devalbo`) is test data, not a claim. The shared store, anything
   recorded, and every git write stay the maintainer's.
+- **Each agent has areas of its own: only it writes there, and anyone reads** (devalbo,
+  2026-12-11: "and clankers can write to reserved/special areas exclusive to that clanker to write
+  to (others can read though) - this is how we can do messaging"). Its message box on `records`,
+  `docs/dalbo/system-of-record/sliks/messages/<agent>/`, one file a message, never edited after
+  it's sent (the guide's practice P32); its own worktree; its scratch folders. An agent never writes
+  in another's area, which is why no two writers meet in one file. A reviewer, read only
+  elsewhere, writes in its own areas. Committing the records' areas stays the maintainer's.
 - **A store that's gone wrong is restarted, never patched** with hand-made writes.
 - **A plan isn't rewritten to match what happened.** Amendments agreed with the maintainer go into
   it; other differences go into its "What went differently from the plan, and why".
