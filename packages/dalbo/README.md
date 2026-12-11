@@ -1,8 +1,19 @@
 # dalbo
 
+**dalbo keeps the system of record for how a git repo's code changes:** the requirements and
+intents that start the work, the workflows each change follows, and every decision, review and
+check along the way, signed, append-only, and kept in git beside the code. Git records what
+changed; dalbo records why, by what process, and who decided (devalbo, 2026-12-10: "what we're
+really trying to do here is to create the system of record about the workflows and requirements
+that drive changes in git repos", then "(at least code changes)").
+
 The dAlbo CLI and its store, as promoted so far. The rest of dalbo is in the archive
 ([`archive/dalbo`](../../archive/dalbo/README.md)), and comes back a slice at a time
 ([the backlog](../../docs/requirements.md)).
+
+It gets there by moving manual processes into the tool, recorded by it (devalbo, 2026-12-06: "i think
+the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""): each
+command takes over a step people and agents did by hand, or records it as it's done.
 
 ## What it does now
 
@@ -39,14 +50,14 @@ From the repo's root: `pnpm dalbo <command>`.
 
 ## Where the code is
 
-| Folder | What |
-| ------ | ---- |
-| `bin/dalbo.ts` | The binary: runs the command line and exits once its output is flushed |
-| `src/cli/` | The command line (Optique), its usage, and what it prints |
-| `src/commands/` | What each command does, through the ports, so tests run them on fakes |
-| `src/adapters/` | The ports (processes, files, git read-only, the stores) and their Node versions |
-| `src/facts/` | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, the relay |
-| `tests/unit/`, `tests/integration/` | Unit tests on the fake context; the real binary on a store of its own |
+| Folder                              | What                                                                                                                                     |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `bin/dalbo.ts`                      | The binary: runs the command line and exits once its output is flushed                                                                   |
+| `src/cli/`                          | The command line (Optique), its usage, and what it prints                                                                                |
+| `src/commands/`                     | What each command does, through the ports, so tests run them on fakes                                                                    |
+| `src/adapters/`                     | The ports (processes, files, git read-only, the stores) and their Node versions                                                          |
+| `src/facts/`                        | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, the relay |
+| `tests/unit/`, `tests/integration/` | Unit tests on the fake context; the real binary on a store of its own                                                                    |
 
 Every string is a brand (`dalbo-brands`, [`packages/brands`](../brands/README.md)), parsed where it comes in.
 Coverage is held at 100%.

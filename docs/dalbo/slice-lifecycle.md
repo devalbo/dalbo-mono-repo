@@ -6,6 +6,10 @@ its states, who does each part, and what's done by hand until dalbo does it (dev
 diagrams, swimlanes, flowcharts"). The rules behind it are in
 [the conduct doc](../AGENT_CONDUCT.md) (§3 git, §13 slices and plans).
 
+The lifecycle is where dalbo's theme shows most: moving manual processes into the tool, recorded
+by it (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). Every step below marked by hand is one dalbo is meant to take over, and
+the table at the end says which slice does.
+
 ## The people and the tools
 
 - **The maintainer** (devalbo) decides: adds slices, answers interviews, approves plans and their
@@ -13,6 +17,11 @@ diagrams, swimlanes, flowcharts"). The rules behind it are in
   branch (making branches, merging).
 - **The clanker** building the slice writes its plan from the interview, does the steps, commits
   each on the slice's branch, and keeps the plan's story and verification record.
+- **Clankers talk only through the maintainer** (devalbo, 2026-12-06: "no, only I do comms between clankers, but proposing a commit (by you) and giving me message with branch/hash is fine"). A clanker never messages another. When
+  its work affects another's (an amendment, say), it commits on its own branch and gives the
+  maintainer a short message to pass on, naming the branch and the commit's hash, what to take in,
+  and asking for the receiver's head once it has. The maintainer relays it; the receiver merges
+  it into its own branch itself, in its own worktree, when it sees fit (below).
 - **dalbo** keeps the slice's facts: its name, plan, parent, owner and state, signed and timed, in
   two stores (SQLite and Evolu).
 - **git** keeps the work and its story: the branch, one commit a step, and the plan with its
@@ -65,6 +74,13 @@ back as facts about commits (the backlog: hand-offs, reviews and findings).
 
 ### With slice-002, not built yet
 
+**Superseded in design, not yet redrawn here** (cl-rp1's P11, a follow-up): slice-002's states,
+moves and workflows are now designed in
+[formats.md](system-of-record/slices/slice-002/formats.md) and
+[`dalbo/workflows.json`](../../dalbo/workflows.json): no `approved` state and no roles; a plan
+approved by any peer but its author puts a slice in a queue, `plans-approved-ready-to-pick-up`,
+and whoever picks it up builds it. What follows is the first design, kept until it's redrawn.
+
 slice-002 (slice start and plan approval, with roles) adds an `approved` state between `planned`
 and `building`, `slice start` to make the branch and the plan's first commit, and `slice approve`
 to tie approval to the plan's git hash. Designed in
@@ -108,13 +124,43 @@ flowchart TD
   more -- "no" --> review["The docs review"]
   review --> validate["Validation, as the plan says"]
   validate --> closeout["The closeout, the branch's last commit"]
-  closeout --> handed["The branch's head handed off and reviewed<br/>(by hand; facts about commits later)"]
+  closeout --> toMain{"Into main?"}
+  toMain -- "no, into its parent's branch" --> asked{"Review asked for?"}
+  asked -- "yes, a big subslice say" --> fresh
+  asked -- "no" --> handed
+  toMain -- "yes" --> fresh["Two fresh clankers review it:<br/>the plan's validity, and the verification"]
+  fresh --> answered{"Findings answered?"}
+  answered -- "a fix, an amendment, a follow-up" --> building
+  answered -- "yes" --> handed["The branch's head handed off and reviewed<br/>(by hand; facts about commits later)"]
   handed --> merge{"Landed?"}
   merge -- "changes requested" --> building
   merge -- "into main" --> mergedMain["slice set --state landed-on-main"]
   merge -- "a subslice, into its parent's branch" --> mergedParent["slice set --state landed-on-parent"]
   building -. "stopped" .-> stopped["The closeout says why;<br/>slice set --state dropped"]
 ```
+
+**Before a slice's work merges into `main`, two fresh clankers review it**; the `records` branch's documents need no review (devalbo, 2026-12-10, asked whether the reviewers read the records branch before it merges into `main`: "true... merging into main verbage is historically for code/slice work") (devalbo, 2026-12-06: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; and, on which slices: "in theory, they should be involved whenever anything merges into main"; before that:
+"as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo
+updates) and review implementation and check for holes in verification and ALSO to agree/disagree/
+question the validity OF the plan"). Neither took part in the slice; each starts fresh, once the
+closeout is written with what dalbo held during the work merged into the plan:
+
+- **The plan reviewer:** was this the right thing to build, in the right shape? It agrees,
+  disagrees or questions the plan, its amendments and its differences, point by point.
+- **The verification reviewer:** does the build do what the design says, and is every claim
+  backed by something run? It names the holes: a case with no test, a step verified by nothing, a
+  check that couldn't fail.
+
+They discuss in written rounds, passed between them by the maintainer (clankers talk only through
+the maintainer): each writes alone first, so neither anchors on the other; each answers the other's
+points (agree, disagree with why, or a question); one more round on what's still disputed, then it
+stops, and what's left goes to the maintainer with both sides. The maintainer answers each finding
+with a fix, an amendment, or a follow-up subslice. It all goes into the plan's `## Review`,
+verbatim and dated. The two briefs, the same every time, are in
+[the reviewers' briefs](review-briefs.md). A review is required before `main`, and allowed before any other merge:
+nothing stops one for a subslice landing on its parent's branch (devalbo, 2026-12-06: "nothing should prevent reviewing for other merges (e.g. big subslices), btw"), and a big one is worth it.
+Otherwise a subslice's work is reviewed when its parent goes to `main`, or when it goes there
+itself. Not built: by hand.
 
 ## Who does what
 
@@ -206,6 +252,20 @@ except where it says it's still open.
   (devalbo, 2026-12-05: "from parents branch, generally, assuming the plan is to merge the parent
   wholesale into main"). A subslice whose work should go to `main` on its own is the exception, and
   its plan says so.
+- **A parent's plan is finalized before its parts branch from it, and the parts keep up with it**
+  (devalbo, 2026-12-06: "so really, plan should be finalized, that way child worktrees have doc, and they should theoretically rebase or merge their parent branch into themselves"). Approved and committed on the parent's branch first, so every part's branch, or a
+  clanker's worktree of it, starts with the plan in it. A part takes the parent's later commits by
+  merging the parent's branch in; rebasing is out for now (W1). The part's clanker does that merge
+  itself, in its own worktree, when it sees fit: between steps, with nothing uncommitted (devalbo, 2026-12-06: "i think we'll need to give clankers ability to merge in changes into their own worktrees as they see fit (doesn't write git and they DO own their worktree folders)").
+- **A worktree per clanker, not per slice** (devalbo, 2026-12-06: "i think we should have worktree per clanker, not per slice"). Each clanker works in a worktree of its own,
+  named for it (`dalbo-mono-repo-vk7`), and switches it to whichever slice branch it's working on;
+  the main checkout is the coordinating clanker's. Git checks a branch out in one worktree at a
+  time, so two clankers can't be on the same branch.
+- **A branch that changes the schema keeps its dalbo off the shared store.** Every checkout of the
+  repo opens the same store (`~/.local/share/dalbo/<repo-id>/`), and the first dalbo to open it
+  applies its migrations (clanker-d-albo-vk7, 2026-12-06, at slice-002a step 2: "the migration reaches the shared store the first time a dalbo from this branch opens it, so I'm not running pnpm dalbo from my worktree"). So until such a branch lands, dalbo from it runs only with
+  `DALBO_STORE_DIR` set to a store of its own, and the shared store moves when the maintainer's
+  dalbo does.
 - **A subslice is `landed-on-parent` when its branch is merged into the parent's.** Its work then
   rides with the parent: if the parent merges into `main`, so does the subslice's work; if the
   parent is dropped, the subslice's work goes with it. Its state stays `landed-on-parent` either
