@@ -21,13 +21,16 @@ Code stays on the slice's branch; the records name branches and commits by name 
 
 ## What's here
 
+dalbo's user guide isn't here: it's [`docs/guide/`](../../guide/README.md), written on `records`
+and folded into `main` with each archive, where people look for it (devalbo, 2026-12-11: "yes,
+move it to docs/guide before the archive").
+
 ```
 README.md                  this file, by hand: the layout and its version
 merging.md                 by hand: how a branch lands, until slice-003 builds it
 templates/                 the plans' templates, each versioned (from bfg-mono-repo's)
   notes.md  design.md  implementation.md  verification.md  plan.md  decisions.md
   reviews/                 the review form (review.md) and each kind's guide
-user-guide/                by hand: dalbo's user guide: principles, concepts, commands, stores, practices
 roadmap.md                 by hand: the slices in the order they're meant to land, until rendered (below)
 by-hand.md                 by hand: commands asked through /dalbo that dalbo doesn't have yet
 sliks/                     by hand: sliks and skeins kept raw, a folder per skein, until `dalbo slik`

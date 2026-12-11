@@ -18,7 +18,7 @@ this is why it keeps them the way it does. Each principle says what it is, why i
 dalbo embodies it; the [practices](practices.md) that follow from them link here.
 
 **devalbo's words for each principle are in
-[the session's transcript](../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md)**,
+[the session's transcript](../dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md)**,
 2026-12-10, where they were found. They're quoted here only where the wording itself matters.
 
 - [History is never edited](#history-is-never-edited)
@@ -312,7 +312,7 @@ what was said after one archive shows up, whole, at the next.
 
 _How dalbo embodies it:_ facts and documents are plain files in git, readable by anyone who can
 read the repo; every one is signed by its agent's name, never a personal detail; a
-[skein](concepts.md#slik-and-skein) kept in [`sliks/`](../sliks/README.md) is its transcript as
+[skein](concepts.md#slik-and-skein) kept in [`sliks/`](../dalbo/system-of-record/sliks/README.md) is its transcript as
 read on screen, the raw session data withheld, hashed, and linked by where it's kept.
 **Designed:** what's personal, and what's withheld, as its own concept (backlog item 30).
 
@@ -331,7 +331,7 @@ It's the open web's principle too, and others' before it; see
 [what dalbo resembles](#what-dalbo-resembles).
 
 _How dalbo embodies it:_ the JSON store's facts are the raw form, and its renderings are
-curations beside them ([stores](stores.md)); a skein in [`sliks/`](../sliks/README.md) keeps its
+curations beside them ([stores](stores.md)); a skein in [`sliks/`](../dalbo/system-of-record/sliks/README.md) keeps its
 transcript as written, and the code that made it, `extract-session.py`, sits beside it; this guide
 is a curation of the decisions and sliks it cites, for people and clankers new to dalbo.
 
@@ -379,7 +379,7 @@ statements; and whether a Datalog-style rule engine derives what's now recorded 
 In one conversation, on 2026-12-10, between devalbo and cl-albo1, while writing this guide: each
 prompt drew an answer, which drew the next prompt, and the chain stays rational and explainable.
 The whole conversation is kept, as a skein, in
-[`sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8`](../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md):
+[`sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8`](../dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md):
 its transcript as read on screen, the raw session data withheld.
 
 ## To consider

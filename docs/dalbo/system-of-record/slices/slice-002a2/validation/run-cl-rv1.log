@@ -1,0 +1,254 @@
+Fri Dec 11 13:55:15 UTC 2026
+### step 1
+v26.14.0
+SCRATCH=/var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/tmp.pirguKb8NO
+clone exit 0
+9687f0b8b6f07c87d1b7d46cff468763ac9460e6
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 174, reused 174, downloaded 0, added 174, done
+Packages: +174 (100% reused)
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+✓ Lockfile passes supply-chain policies
+· Lockfile is up to date, resolution step is skipped
+
+Packages awaiting approval:
+  @optique/core  skills
+  drizzle-kit  skills
+
+Run "pnpm approve" to review the packages awaiting approval.
+Done in 598ms using pnpm v12.25.1
+install exit 0
+### step 2
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one
+  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+$ pnpm dalbo slice add --name 'validate parity'
+$ node packages/dalbo/bin/dalbo.ts slice add --name 'validate parity'
+dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one
+  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+### step 3
+$ export DALBO_AUTHOR=devalbo
+$ DALBO_AUTHOR=devalbo
+$ pnpm dalbo slice add --name 'validate parity'
+$ node packages/dalbo/bin/dalbo.ts slice add --name 'validate parity'
+dalbo: slice-001 added hmfvC-2l to sqlite and evolu
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+slice-001  -  -  validate parity
+$ DALBO_AUTHOR='Not An Agent'
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+dalbo: VALUE_INVALID: DALBO_AUTHOR: Not An Agent can't be read as AGENT
+  an agent is lowercase letters, digits and dashes
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+a5e9d7879587
+
+/var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/tmp.pirguKb8NO/store/a5e9d7879587:
+dalbo-db-evolu
+dalbo-db.sqlite
+
+/var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/tmp.pirguKb8NO/store/a5e9d7879587/dalbo-db-evolu:
+authors
+dalbo-db-devalbo-lAeoOG6cU75JPvxPhx-1nw.db
+group.secret
+
+/var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/tmp.pirguKb8NO/store/a5e9d7879587/dalbo-db-evolu/authors:
+devalbo.secret
+### step 4
+$ pnpm dalbo slice set slice-001 --state planned --author cl-vk7
+$ node packages/dalbo/bin/dalbo.ts slice set slice-001 --state planned --author cl-vk7
+dalbo: slice-001 set a1noXa7C to sqlite and evolu
+$ pnpm dalbo slice set slice-001 --state landed-on-main --author cl-vk7
+$ node packages/dalbo/bin/dalbo.ts slice set slice-001 --state landed-on-main --author cl-vk7
+dalbo: slice-001 set BsKy8Jzl to sqlite and evolu
+dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell
+  next time, when its work starts: pnpm dalbo slice set slice-001 --state building --author cl-vk7
+$ pnpm dalbo slice add --name second
+$ node packages/dalbo/bin/dalbo.ts slice add --name second
+dalbo: slice-002 added e4YFmbSe to sqlite and evolu
+$ pnpm dalbo slice set slice-002 --state planned
+$ node packages/dalbo/bin/dalbo.ts slice set slice-002 --state planned
+dalbo: slice-002 set IGCbKEYm to sqlite and evolu
+$ pnpm dalbo slice set slice-002 --state landed-on-main
+$ node packages/dalbo/bin/dalbo.ts slice set slice-002 --state landed-on-main
+dalbo: slice-002 set zCaRvHkR to sqlite and evolu
+dalbo: slice-002 moved from planned to landed-on-main without being building: allowed, and a smell
+  next time, when its work starts: pnpm dalbo slice set slice-002 --state building
+### step 5
+$ DALBO_TIMINGS=1
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+slice-001  landed-on-main  -  validate parity
+slice-002  landed-on-main  -  second
+dalbo: timings, in ms, 70.5 in all:
+  git rev-list  11.0
+  sqlite open  2.3
+  evolu open  28.2
+  reader open  1.1
+  sqlite list slice  1.3
+  evolu list slice  5.8
+  reader list slice  10.6
+  sqlite list sliceUpdate  0.4
+  evolu list sliceUpdate  5.1
+  reader list sliceUpdate  5.1
+  sqlite list sliceStarted  0.1
+  evolu list sliceStarted  5.1
+  reader list sliceStarted  5.0
+  reader close  0.2
+  evolu close  0.3
+  sqlite close  0.5
+$ DALBO_STORE=sqlite
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+slice-001  landed-on-main  -  validate parity
+slice-002  landed-on-main  -  second
+$ DALBO_STORE=evolu
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+slice-001  -  -  validate parity
+slice-002  landed-on-main  -  second
+$ DALBO_STORE=postgres
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+dalbo: VALUE_INVALID: DALBO_STORE: postgres can't be read as STORE
+  give sqlite, evolu, or parity, or leave it unset for parity
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+$ pnpm dalbo slices --store evolu
+$ node packages/dalbo/bin/dalbo.ts slices --store evolu
+dalbo: Unexpected option or argument: "--store".
+
+Did you mean `--state`?
+usage:
+  dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
+  dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
+  dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
+  dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
+  dalbo slices [--state <state>] [--owner <agent>] <reads>
+  dalbo facts copy <writes>
+  dalbo relay [--port 4398]
+  dalbo help
+
+  writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
+  reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
+  author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
+  states: planned backlog building landed-on-parent landed-on-main dropped
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+### step 6
+$ chmod -R a-w /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/tmp.pirguKb8NO/store/a5e9d7879587/dalbo-db-evolu
+$ pnpm dalbo slice add --name 'half written'
+$ node packages/dalbo/bin/dalbo.ts slice add --name 'half written'
+dalbo: STORE_WRITE_FAILED: evolu didn't take them (Evolu didn't store the facts: UnknownError: attempt to write a readonly database)
+  copy what's missing, then run it again: pnpm dalbo facts copy
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+$ chmod -R u+w /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/tmp.pirguKb8NO/store/a5e9d7879587/dalbo-db-evolu
+### step 7
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+dalbo: STORE_PARITY: the stores differ: slice slice-003 EcIHscJ6 isn't in evolu
+  copy what each is missing: pnpm dalbo facts copy
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+$ pnpm dalbo slice add --name blocked
+$ node packages/dalbo/bin/dalbo.ts slice add --name blocked
+dalbo: STORE_PARITY: the stores differ: slice slice-003 EcIHscJ6 isn't in evolu
+  copy what each is missing: pnpm dalbo facts copy
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+$ pnpm dalbo slice set slice-001 --note blocked
+$ node packages/dalbo/bin/dalbo.ts slice set slice-001 --note blocked
+dalbo: STORE_PARITY: the stores differ: slice slice-003 EcIHscJ6 isn't in evolu
+  copy what each is missing: pnpm dalbo facts copy
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+$ pnpm dalbo slice assign slice-002 cl-vk7
+$ node packages/dalbo/bin/dalbo.ts slice assign slice-002 cl-vk7
+dalbo: STORE_PARITY: the stores differ: slice slice-003 EcIHscJ6 isn't in evolu
+  copy what each is missing: pnpm dalbo facts copy
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+### step 8
+$ pnpm dalbo facts copy
+$ node packages/dalbo/bin/dalbo.ts facts copy
+dalbo: copied slice slice-003 EcIHscJ6 to evolu
+$ echo 'exit 0'
+exit 0
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+slice-001  landed-on-main  -  validate parity
+slice-002  landed-on-main  -  second
+slice-003  -  -  half written
+$ echo 'exit 0'
+exit 0
+$ pnpm dalbo facts copy
+$ node packages/dalbo/bin/dalbo.ts facts copy
+dalbo: nothing to copy
+$ echo 'exit 0'
+exit 0
+### step 9
+$ DALBO_STORE=sqlite
+$ DALBO_AUTHOR=cl-b
+$ pnpm dalbo slice set slice-003 --note 'cl-b, in sqlite alone'
+$ node packages/dalbo/bin/dalbo.ts slice set slice-003 --note 'cl-b, in sqlite alone'
+dalbo: slice-003 set EHVFgzLL to sqlite
+$ echo 'exit 0'
+exit 0
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+dalbo: STORE_PARITY: the stores differ: sliceUpdate slice-003 EHVFgzLL isn't in evolu
+  copy what each is missing: pnpm dalbo facts copy
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+$ pnpm dalbo facts copy
+$ node packages/dalbo/bin/dalbo.ts facts copy
+dalbo: sliceUpdate slice-003 EHVFgzLL isn't in evolu, and it's cl-b's
+  cl-b copies it: pnpm dalbo facts copy
+$ echo 'exit 0'
+exit 0
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+dalbo: STORE_PARITY: the stores differ: sliceUpdate slice-003 EHVFgzLL isn't in evolu
+  copy what each is missing: pnpm dalbo facts copy
+[ELIFECYCLE] Command failed with exit code 2.
+$ echo 'exit 2'
+exit 2
+$ DALBO_AUTHOR=cl-b
+$ pnpm dalbo facts copy
+$ node packages/dalbo/bin/dalbo.ts facts copy
+dalbo: copied sliceUpdate slice-003 EHVFgzLL to evolu
+$ echo 'exit 0'
+exit 0
+$ pnpm dalbo slices
+$ node packages/dalbo/bin/dalbo.ts slices
+slice-001  landed-on-main  -  validate parity
+slice-002  landed-on-main  -  second
+slice-003  -  -  half written  note: cl-b, in sqlite alone
+$ echo 'exit 0'
+exit 0
+### step 10
+$ rm -rf /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/tmp.pirguKb8NO
+exit 0
+gone
+shared store: listing unchanged
+4398: nothing listening
+Dec 11 13:55:55 UTC

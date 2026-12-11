@@ -18,7 +18,7 @@ be clanker-d-albo1"); slice-001's records keep the old name.
 - **Coordinate.** I track which slices are where, which messages wait on a reply, and what each
   clanker needs next; I write the messages devalbo passes on.
 - **Document dalbo for its users** (devalbo, 2026-12-10: "you will be the primary documenter and i
-  will review"): the user guide, `user-guide/` on `records`, a command tree at its top and a page
+  will review"): the user guide, `docs/guide/`, written on `records` and folded into `main` daily, a command tree at its top and a page
   per top-level command, kept to what dalbo does as each slice lands. devalbo reviews it.
 - **Manage candidates and merges** (devalbo, 2026-12-09: "manage candidates/merges for me"): I
   prepare, check and record them, `merging.md`'s steps; devalbo runs every git write in them,

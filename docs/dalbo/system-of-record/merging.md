@@ -78,6 +78,19 @@ whenever devalbo asks between them ("With each landing, and on demand"). Only do
 it's lighter than a candidate ("Lighter: format check only"): no candidate worktree, no install, no
 full check.
 
+**Records are committed at checkpoints, not as they're written** (devalbo, 2026-12-11: "i think the
+pattern for a while is going to be i do fits of development or pass off jobs to clankers, then get
+to a point where i commit things to main... constantly committing to git for record-keeping is not
+going to be a thing"). cl-albo1 keeps the records' files current in the records worktree, as things
+happen, and gives devalbo one commit for them at a checkpoint: when devalbo asks, before a
+candidate or an archive, or when a clanker has to read something from `records`. Until dalbo's
+json store writes the records itself (slice-002f).
+
+**The user guide is folded into `main` regularly, with the records** (devalbo, 2026-12-11: "the
+guide should be part of what gets folded into main regularly"): `main`'s copy is the one that's
+installed with dalbo, and that `dalbo-init` points at, so an archive comes at least with each
+daily, not only with each landing.
+
 1. **Checked:** cl-albo1 runs the formatter's check over `docs/dalbo/system-of-record/` with
    `main`'s formatter config (`.oxfmtrc.json` and `.oxfmtignore`, which `records` doesn't have: run
    from the records worktree, oxfmt finds no config and checks against its defaults), and reads

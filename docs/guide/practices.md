@@ -9,7 +9,7 @@ with why. Each ends with **how dalbo embodies it**, or says it's conduct, with n
 practice's one home (P24); other docs link here.
 
 **devalbo's words** for what was decided on 2026-12-09 and 2026-12-10 are in
-[the session's transcript](../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md),
+[the session's transcript](../dalbo/system-of-record/sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md),
 not repeated here; earlier decisions keep their quotes.
 
 ## Process
@@ -36,7 +36,7 @@ not repeated here; earlier decisions keep their quotes.
   review marks the finding with where it went. Designed later: a fact linking the two.
   _How dalbo embodies it:_ `review` marks a finding moved to a slice; `slice add --found-in <slice>` links it back (slice-003b).
 - **P10. What a slice affects: adopted, as code regions** ("Adopt by hand, as code regions"). A
-  slice's notes name the [code regions](../code-regions.md) it affects. Designed: the slice
+  slice's notes name the [code regions](../dalbo/system-of-record/code-regions.md) it affects. Designed: the slice
   records them (backlog item 21), and `dalbo status` shows open slices overlapping in a region.
   _How dalbo embodies it:_ `slice add --affects <region>`; `dalbo status` shows open slices overlapping in a region (backlog item 21).
 - **P11. Acceptance criteria: adopted** ("Adopt by hand now"). A slice's notes state its acceptance
@@ -81,10 +81,10 @@ not repeated here; earlier decisions keep their quotes.
 ## Checks
 
 - **P4. A load lock: designed, with slice-003a's runs** ("Designed, with slice-003a's runs").
-  `dalbo check` takes a lock in lanes (heavy, quick, e2e; from the repo's config), light checks
+  `dalbo all` takes a lock in lanes (heavy, quick, e2e; from the repo's config), light checks
   never waiting, and records the wait in its check run. Meanwhile, by hand: a run that looks stuck is
   reported, never killed.
-  _How dalbo embodies it:_ `dalbo check` takes the lock in lanes from the repo's config, and records the wait in its check run (slice-003a).
+  _How dalbo embodies it:_ `dalbo all` takes the lock in lanes from the repo's config, and records the wait in its check run (slice-003a).
 - **P6. Quick checks by the sender, the full check at the candidate: adopted** ("Adopt fully now").
   The split is by what a check touches, not a trimmed check:
   - **Quick,** by the sender, on every commit that's relied on: `pnpm check` as it is (typecheck,
@@ -99,11 +99,11 @@ not repeated here; earlier decisions keep their quotes.
 
   Before a handoff, the tests are searched for what the branch changes, and a check run is called
   green only from its exit code or summary.
-  _How dalbo embodies it:_ `dalbo check --quick` for the sender; `dalbo candidate build` runs the full check; `handoff` reads the check run's verdict, never a guess (slice-003a, 003c).
+  _How dalbo embodies it:_ `dalbo all --quick` for the sender; `dalbo candidate build` runs the full check; `handoff` reads the check run's verdict, never a guess (slice-003a, 003c).
 
 - **P7. Suspected flakes logged: adopted** ("Adopt by hand now"). Before a failure is put down to
   load or a flake, its output is saved and a row added to
-  [suspected-flakes.md](../suspected-flakes.md): date, test, commit, the output, who. A second try
+  [suspected-flakes.md](../dalbo/system-of-record/suspected-flakes.md): date, test, commit, the output, who. A second try
   reruns only what failed. Designed later: recorded by dalbo's check runs (the archive's design 017).
   _How dalbo embodies it:_ A check run's failed task can be marked a suspected flake, saving its output; a retry reruns only what failed (slice-003a; the archive's design 017).
 - **P9. Exceptions approved: adopted** ("Adopt by hand now"). Every disabled lint rule or other

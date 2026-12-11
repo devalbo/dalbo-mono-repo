@@ -7443,3 +7443,1664 @@ Merge made by the 'ort' strategy.
 adbf1be slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
 ff58b75 (records) slice-002 review: cl-rv1 approves at 4c95196, V11 a follow-up before slice-003a's plan; both reviews approve; the transcript
 </pasted>
+
+## cl-albo1 @ 2026-12-11 13:13:35 UTC
+
+The records fixes are made and checked with `main`'s config. Next I'll refresh the transcript, then give you the commands to rebuild the candidate.
+
+## cl-albo1 @ 2026-12-11 13:13:43 UTC
+
+The candidate's first try failed `pnpm check`. Typecheck and coverage passed, but the format check failed on two records files, my verbatim filings in `by-cl-rp1.md` and `by-cl-rv1.md`. Each was missing a blank `>` line between quoted paragraphs.
+
+My check before the archive missed it because the records worktree has no `.oxfmtrc.json`. oxfmt found no config there and checked against its defaults. That's my mistake.
+
+The slice merge itself is fine: `adbf1be` has tree `b657fa7`, the tree both reviewers checked. Following merging.md, the failure is fixed on `records`, not patched in the candidate. These are uncommitted on records now:
+
+- **The two files** are formatted. I've checked them, and every other records file I changed, against `main`'s config.
+- **merging.md** gets both lessons:
+  - run `pnpm install` before the candidate's merge;
+  - check the records with `main`'s formatter config.
+- **landing.md** records the failed try and why.
+- **The transcript** is at 617 turns.
+
+**1. Commit records** (this still leaves out rv1's slice-002a3 file):
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/merging.md docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 landing: the candidate's first try failed the format check on two filed reviews, fixed; merging.md installs before the merge and checks the records with main's config; the transcript"
+```
+
+**2. Rebuild the archive on the good slice merge:**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate switch --detach adbf1be
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+Paste the output, and I'll run the full check again.
+
+## devalbo @ 2026-12-11 13:14:52 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/merging.md docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 landing: the candidate's first try failed the format check on two filed reviews, fixed; merging.md installs before the merge and checks the records with main's config; the transcript"
+
+[records ea8d37a] slice-002 landing: the candidate's first try failed the format check on two filed reviews, fixed; merging.md installs before the merge and checks the records with main's config; the transcript
+ 6 files changed, 178 insertions(+), 2 deletions(-)
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:15:02 UTC
+
+The records fix is committed as `ea8d37a`. Before you rebuild, I ran a trial: I merged records onto `adbf1be` without writing anything (tree `5eebe23`), exported that tree to the scratchpad, and ran `main`'s format check there. All 158 files are formatted correctly. The candidate's own full check still comes after the rebuild.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate switch --detach adbf1be
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+Paste me the output and I'll run the full check.
+
+## devalbo @ 2026-12-11 13:15:23 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate switch --detach adbf1be
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+
+Warning: you are leaving 1 commit behind, not connected to
+any of your branches:
+
+  01a91e7 archive the records at ff58b75
+
+If you want to keep it by creating a new branch, this may be a good time
+to do so with:
+
+ git branch <new-branch-name> 01a91e7
+
+HEAD is now at adbf1be slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
+Merge made by the 'ort' strategy.
+ docs/dalbo/system-of-record/README.md                                         |   11 +-
+ docs/dalbo/system-of-record/merging.md                                        |    7 +-
+ docs/dalbo/system-of-record/roadmap.md                                        |   59 ++
+ docs/dalbo/system-of-record/slices/slice-002/landing.md                       |   43 ++
+ .../system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rp1.md    |  170 ++++++
+ .../system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rv1.md    |  135 +++++
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md              |    7 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md          | 1115 ++++++++++++++++++++++++++++++++++++
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO-RP1.md                  |    5 +-
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO1.md                     |    2 +-
+ docs/dalbo/system-of-record/templates/design.md                               |   13 +-
+ docs/dalbo/system-of-record/templates/plan.md                                 |   16 +-
+ docs/dalbo/system-of-record/templates/reviews/design.md                       |    7 +-
+ docs/dalbo/system-of-record/user-guide/concepts.md                            |   59 +-
+ 14 files changed, 1604 insertions(+), 45 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/roadmap.md
+ca1f06b (HEAD) archive the records at ea8d37a
+ea8d37a (records) slice-002 landing: the candidate's first try failed the format check on two filed reviews, fixed; merging.md installs before the merge and checks the records with main's config; the transcript
+adbf1be slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:15:40 UTC
+
+The candidate passes. It's `ca1f06b`: the slice merge `adbf1be`, then the records archived at `ea8d37a`. Its tree is `5eebe23`, the tree I checked in the trial.
+
+| Check | Result |
+|---|---|
+| `pnpm check`, uncached | 7 tasks in 4.9s |
+| Format | 158 files clean |
+| brands | 55 tests passed, 100% coverage |
+| dalbo | 142 tests passed, 100% coverage |
+
+`landing.md` has the result. The first try's `01a91e7` is left behind on no branch, which is fine.
+
+**Land:** fast-forward only, with no checkout, since `main` isn't checked out anywhere. Then push. There's no `slice set`, because slice-002 stays `building` for this interim landing.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git fetch . ca1f06bf12472fed1e4dca75556c281c95744298:main
+git push origin main
+git log --oneline -3 main
+```
+
+Paste the output. I'll then record the landing in `landing.md` and give you that records commit. That commit will reach `main` with the next archive.
+
+## devalbo @ 2026-12-11 13:16:07 UTC
+
+should i be on main branch?
+
+## cl-albo1 @ 2026-12-11 13:16:10 UTC
+
+No, stay on `slice-002-slice-start`. `git fetch . <commit>:main` moves the `main` ref straight to the candidate commit without checking anything out. It refuses anything that isn't a fast-forward. Git also refuses that kind of fetch into a branch that's checked out somewhere, so it only works because no worktree has `main` checked out. Your checkout, the records worktree and the candidate (which is detached) are all left as they are. `git push origin main` pushes the ref the same way, from any branch.
+
+So run the block as it stands, from the main checkout.
+
+## devalbo @ 2026-12-11 13:16:30 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git fetch . ca1f06bf12472fed1e4dca75556c281c95744298:main
+git push origin main
+git log --oneline -3 main
+
+From .
+   dbc542f..ca1f06b  ca1f06bf12472fed1e4dca75556c281c95744298 -> main
+Enumerating objects: 1078, done.
+Counting objects: 100% (1025/1025), done.
+Delta compression using up to 14 threads
+Compressing objects: 100% (921/921), done.
+Writing objects: 100% (969/969), 258.95 KiB | 7.62 MiB/s, done.
+Total 969 (delta 564), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (564/564), completed with 26 local objects.
+To github.com:devalbo/dalbo-mono-repo.git
+   dbc542f..ca1f06b  main -> main
+ca1f06b (origin/main, origin/HEAD, main) archive the records at ea8d37a
+ea8d37a (records) slice-002 landing: the candidate's first try failed the format check on two filed reviews, fixed; merging.md installs before the merge and checks the records with main's config; the transcript
+adbf1be slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:16:42 UTC
+
+Slice-002's interim landing is on `main` and pushed: `main` is at `ca1f06b`. It has the slice's branch at `4c95196` (merged as `adbf1be`) and the records archived at `ea8d37a`. slice-002 stays `building`, its subslices carry on, and it lands as one later.
+
+I've added the landing to `landing.md` on records. It also lists the follow-ups carried:
+- rv1's V11, before slice-003a's plan;
+- backlog items 23, 36 and 38 to 41.
+
+The transcript is at 626 turns.
+
+**Commit records.** This reaches `main` with the next archive. It still leaves out rv1's slice-002a3 file.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 landing: landed on main at ca1f06b, interim, the slice still building; the transcript"
+```
+
+You can keep the candidate worktree. merging.md reuses it with `switch --detach`.
+
+**Still open:**
+- **rv1's slice-002a3 plan review** is still uncommitted on records. Keep it or drop it? The commit command I gave earlier still works.
+- **Not done yet:**
+  - slice-002a3's version choice and its state move;
+  - assigning and branching slice-004 to 006;
+  - writing the interim landing into the Landing concept;
+  - V11, before slice-003a's plan.
+
+Should rv1's slice-002a3 plan review be committed to records, or discarded?
+
+## devalbo @ 2026-12-11 13:17:18 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 landing: landed on main at ca1f06b, interim, the slice still building; the transcript"
+
+[records 578ce0b] slice-002 landing: landed on main at ca1f06b, interim, the slice still building; the transcript
+ 3 files changed, 174 insertions(+)
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:17:21 UTC
+
+The landing record is committed on records as `578ce0b`, and it'll reach `main` with the next archive. Slice-002's interim landing is done.
+
+rv1's review of slice-002a3's plan (`slices/slice-002a3/reviews/plan/by-cl-rv1.md`) is still uncommitted. Here's the command to keep it:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002a3/reviews/plan/by-cl-rv1.md
+git commit -m "slice-002a3 review: cl-rv1's round 2 on the plan"
+```
+
+Or, to discard it:
+
+```sh
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-records restore docs/dalbo/system-of-record/slices/slice-002a3/reviews/plan/by-cl-rv1.md
+```
+
+After that, I'd go back to slice-002a3. vk7's plan is waiting on the quickpickle version choice and its state move. The other open items are:
+- assigning and branching slices 004 to 006;
+- writing the interim landing into the Landing concept;
+- V11, before slice-003a's plan.
+
+Should rv1's slice-002a3 plan review be committed to records, or discarded?
+
+## devalbo @ 2026-12-11 13:17:38 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002a3/reviews/plan/by-cl-rv1.md
+git commit -m "slice-002a3 review: cl-rv1's round 2 on the plan"
+
+[records 03a75f2] slice-002a3 review: cl-rv1's round 2 on the plan
+ 1 file changed, 35 insertions(+), 9 deletions(-)
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:18:04 UTC
+
+rv1's slice-002a3 plan review is committed as `03a75f2`, so records is clean.
+
+**Where slice-002a3 is.** The version question is already settled: the plan at `64068c7` pins quickpickle at 1.11.2 and quotes your "i approve quickpickle". rv1 approved that plan in round 2, with two findings that don't block. Both are for vk7 to take in while building:
+1. Run the comparison of contract ids against feature tags as a command, and put the output in the story.
+2. Record `pnpm check`'s time before and after in the slice's story.
+
+The store still has the slice as `planned`. One thing is missing under the rules you set yesterday: the plan was written before every plan needed a **Definition of done**, so it doesn't have one. One line is enough.
+
+**What I'd do next:**
+
+**1. To vk7:**
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 13:17:56 UTC: slice-002a3's plan is approved by cl-rv1 at 64068c7 (round 2, on records at 03a75f2, slices/slice-002a3/reviews/plan/by-cl-rv1.md), with two findings to take in while building: 1, the ids-against-tags comparison run as a command, the command and its output in the story; 2, pnpm check's time before and after in the slice's story, named at hand-off. One thing first, a rule since 2026-12-10 (slice-002's peers amendment, on main at ca1f06b): every plan has a "Definition of done" section; one line is enough (e.g. "cl-rv1 approves the hand-off"). Add it to slice-002a3's plan on slice-002a3-gherkin-integration-tests and commit (`plan: definition of done`). Then devalbo records your pick-up, and you build. Answer me: `cl-vk7 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`, with the commit.
+```
+
+**2. Then record the pick-up.** The pick-up is vk7's act, so vk7 signs it. dalbo's states are still the old names, so this is `planned` → `building`:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-002a3 --state building --author cl-vk7 --note "picked up; plan approved by cl-rv1 at 64068c7"
+```
+
+Run that once vk7 has answered with the Definition of done commit.
+
+Should vk7 add the Definition of done and pick up slice-002a3 now, or would you rather take another item first: assigning slices 004 to 006, or the Landing concept?
+
+## devalbo @ 2026-12-11 13:19:15 UTC
+
+cl-vk7 → cl-albo1 @ Dec 11 13:18:56 UTC: Definition of done added to slice-002a3's plan, at ca4728a on slice-002a3-gherkin-integration-tests. cl-rv1's two round 2 findings will be taken in while building. Ready for devalbo to record my pick-up.
+
+## cl-albo1 @ 2026-12-11 13:19:25 UTC
+
+I've checked `ca4728a`. It adds only the Definition of done, four lines: "`pnpm check` passes with every scenario not tagged `@e2e` run, and cl-rv1 approves the hand-off."
+
+Two small things:
+- **The commit subject** is in the old form, "slice-002a3 plan: …". Since yesterday the rule is `plan: …`, with no slice id on a slice branch. History isn't edited; vk7 should just use the new form from now on.
+- **The plan changed after rv1 approved it at `64068c7`.** The change is only the section the new rule requires, so I'm not asking for another round. rv1 will read it at sign-off, along with its two findings.
+
+Record vk7's pick-up:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-002a3 --state building --author cl-vk7 --note "picked up; plan approved by cl-rv1 at 64068c7, its definition of done at ca4728a"
+pnpm dalbo slices --owner cl-vk7
+```
+
+Then to vk7:
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 13:20:00 UTC: your pick-up of slice-002a3 is recorded (building, signed cl-vk7). Build from ca4728a. One note: commit subjects on a slice branch are now `<kind>: <line>`, no slice id (AGENTS.md, since 2026-12-10), so `plan: definition of done`, not `slice-002a3 plan: …`; history isn't edited, just the form from here. Ask before the dependency as the plan says (quickpickle 1.11.2 is approved). Answer me at hand-off: `cl-vk7 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`, branch, full head, pnpm check's summary, risk.
+```
+
+## devalbo @ 2026-12-11 13:19:48 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-002a3 --state building --author cl-vk7 --note "picked up; plan approved by cl-rv1 at 64068c7, its definition of done at ca4728a"
+pnpm dalbo slices --owner cl-vk7
+
+
+$ node packages/dalbo/bin/dalbo.ts slice set slice-002a3 --state building --author cl-vk7 --note 'picked up; plan approved by cl-rv1 at 64068c7, its definition of done at ca4728a'
+dalbo: slice-002a3 set r9HW_b70 to sqlite and evolu
+$ node packages/dalbo/bin/dalbo.ts slices --owner cl-vk7
+  slice-002a  building  cl-vk7  plan template and slice start  part of slice-002  plan docs/dalbo/plans/slice-002a-template-start.md
+    slice-002a1  landed-on-parent  cl-vk7  validation fixes  part of slice-002a
+    slice-002a2  building  cl-vk7  stores in parity and dalbo_author  part of slice-002a
+    slice-002a3  building  cl-vk7  gherkin integration tests: quickpickle, the step set, the contracts as features  part of slice-002a  note: picked up; plan approved by cl-rv1 at 64068c7, its definition of done at ca4728a
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:19:51 UTC
+
+vk7's pick-up is recorded: slice-002a3 is `building`, signed by cl-vk7, with the note.
+
+You can paste the vk7 message from my last reply now; its time (13:20) is close enough. vk7 builds from `ca4728a`, and its next message to me will be the hand-off.
+
+Still open:
+- assigning and branching slices 004 to 006;
+- writing the interim landing into the Landing concept;
+- rv1's V11, before slice-003a's plan.
+
+## devalbo @ 2026-12-11 13:23:50 UTC
+
+let's assign and branch slices 004 to 006
+
+## cl-albo1 @ 2026-12-11 13:24:01 UTC
+
+**Asked:** Who owns slice-004 (devalbo's BBN notes on consensus and hierarchy, into the principles)?
+  - cl-albo1 (Recommended): Principles are part of the user guide, which I document
+  - cl-vk7: Builder; busy with slice-002a3
+  - Unassigned for now: Branch it, assign later
+
+**Asked:** Who owns slice-005 (spike: linked data and content addressing for dalbo's facts)?
+  - Unassigned for now (Recommended): A spike with no needs-first; branch it, assign when someone's free
+  - cl-albo1: Me, alongside coordination
+  - cl-vk7: After slice-002a3
+
+**Asked:** Who owns slice-006 (observations: dalbo observation add, assess, observations)?
+  - Unassigned for now (Recommended): Code; vk7 is on 002a3 and 002a2
+  - cl-vk7: Queued after its current slices
+  - cl-albo1: Me
+
+## devalbo (answering) @ 2026-12-11 13:24:36 UTC
+
+The user answered: "Who owns slice-004 (devalbo's BBN notes on consensus and hierarchy, into the principles)?"="devalbo", "Who owns slice-005 (spike: linked data and content addressing for dalbo's facts)?"="devalbo", "Who owns slice-006 (observations: dalbo observation add, assess, observations)?"="Unassigned for now (Recommended)". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-11 13:24:41 UTC
+
+I've drafted the commands. slice-004 and slice-005 go to you, and slice-006 stays unassigned. Each assignment is your own act, so each is signed `--author devalbo`.
+
+The branch names follow `slice-003-own-merges`. All three are top-level slices, so they branch from `main` at `ca1f06b`. I've checked that none of the branches exist yet.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice assign slice-004 devalbo --author devalbo --note "devalbo's own: the BBN notes into the principles"
+pnpm dalbo slice assign slice-005 devalbo --author devalbo --note "devalbo's own: the spike, linked data and content addressing"
+git branch slice-004-bbn-principles main
+git branch slice-005-linked-data-spike main
+git branch slice-006-observations main
+pnpm dalbo slices
+git branch --list "slice-00[4-6]*"
+```
+
+Paste the output, and I'll record it in the roadmap's "Not ordered yet" line on records.
+
+## devalbo @ 2026-12-11 13:25:19 UTC
+
+do we have a dalbo "init" type of command? i feel like we should, to set up store and define first user, at the least
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 13:25:38 UTC
+
+i also want this command to be able to patched onto repos that are already active/underway
+
+## cl-albo1 @ 2026-12-11 13:25:51 UTC
+
+No, dalbo has no init command. Right now the store's folder is created by whichever write comes first, and no agent is recorded anywhere. The archive had a `dalbo-init` skill (`archive/dalbo/skills/`), but it was instructions for an agent to follow, not a command.
+
+I've added it to the backlog as **item 42** on slice-002's branch, in two commits (`b809137` and `1f68483`), with your words quoted:
+
+- **What it does:** `dalbo init --author <person>` creates the store and records the person signing it as the first `agentAdded`. That's the bootstrap formats.md already designs (rp1's P21), but done by a command that says so rather than as a side effect.
+- **Running it again** is safe: it reads what's already there and reports it.
+- **Later,** as each piece is built, it also sets up the repo's workflow (slice-002c), the records branch (slice-002f), and the commit hooks. The hooks are a git write, so it gives you a command for them.
+- **Repos already underway:** init records the commit where dalbo's record starts. Anything before that is git's history alone, and dalbo doesn't invent facts for it. It looks at the work in flight and suggests the open branches as slices, and the people and clankers already working, for you to approve. Nothing in the repo changes for it: branch names, commit subjects and work in progress stay as they are. bfg-mono-repo would be the first repo it's used on this way.
+- **Needs:** `agent add` (slice-002d), so in the roadmap it fits right after 002d.
+
+The branch commands for slices 004 to 006 from before are still waiting for you to run. Paste the output when you have, and I'll record them in the roadmap, with item 42's place there too.
+
+## devalbo @ 2026-12-11 13:26:30 UTC
+
+if it's involved in an already existing team/org structure, it should be able to plug into that with minmum of fuss
+
+## cl-albo1 @ 2026-12-11 13:26:39 UTC
+
+I've added that to item 42 (`1ffe2e8`), with your words quoted.
+
+- **Where people come from:** what the repo and its host already record. That means git's commit authors, `CODEOWNERS`, and the host's org and teams wherever dalbo can read them. Nobody has to be typed in again.
+- **How they're added:** each person becomes a suggested `agentAdded`, linked to the identity they already have (an email or a host login). You approve them all in one go.
+- **Nothing extra on top:** dalbo adds no structure of its own. There are no roles, per your peers decision, and a team keeps its own approval process, as you said before.
+
+The commands for slices 004 to 006 are still waiting for you to run. Paste the output when you have.
+
+## devalbo @ 2026-12-11 13:27:11 UTC
+
+is there an industry term for a role that can be either a clanker or a human?
+
+## cl-albo1 @ 2026-12-11 13:27:20 UTC
+
+Yes, a few. dalbo's current word is one of them.
+
+- **Agent**, in W3C PROV, the provenance standard. `prov:Agent` has subclasses `prov:Person`, `prov:SoftwareAgent` and `prov:Organization`. That's the closest match to what dalbo does: PROV records who was responsible for an activity and what it produced, which is dalbo's system of record in standard form. dalbo's `agentAdded { kind: "person" | "clanker" }` already has this shape: a clanker is PROV's software agent.
+- **Principal**, in security and IAM: anything that can be authenticated and granted permissions. A user and a service account are both principals. It's the word for "who signed this," as with an `--author` key.
+- **Actor** has three uses:
+  - In UML use cases, anything outside the system that interacts with it, human or not.
+  - In GitHub's own terms: `github.actor`, where bots and people are both actors.
+  - In ActivityPub, actors have the types `Person`, `Service`, `Application`, `Group` and `Organization`.
+
+**My recommendation is to keep "agent".** It's what dalbo already says, and PROV gives it a precise meaning. That also helps with the export in backlog item 37: dalbo's facts could map onto PROV terms (who did what, and what it produced) without renaming anything. "Principal" is worth using only when talking about keys and signing.
+
+One thing to watch: "agent" alone often means an AI agent these days. So the docs should say "agent, a person or a clanker" the first time it appears, as formats.md does.
+
+## devalbo @ 2026-12-11 13:27:48 UTC
+
+keep agent, note the PROV mapping in item 37
+
+## cl-albo1 @ 2026-12-11 13:28:11 UTC
+
+I've added the PROV mapping to backlog item 37 on slice-002's branch (`a976e46`), with your words quoted.
+
+- **The mapping:**
+  - an agent is a `prov:Agent`, a person a `prov:Person`, a clanker a `prov:SoftwareAgent`;
+  - a signed act is a `prov:Activity`, associated with its author;
+  - what an act produces (a plan, a review, a commit) is a `prov:Entity`, generated by that act and attributed to its author;
+  - a review is recorded as having used the head it read;
+  - an approval carried over a merge is recorded as derived from the earlier one.
+- **How it's built:** the export's basic facts are already shaped like RDF, so the PROV export can be written as rules over them, the same way as the domain concepts. Nothing in dalbo gets renamed.
+- **The word stays "agent"**, and the docs say "a person or a clanker" the first time it appears.
+
+In the user guide on records, the Agent concept in `concepts.md` now gives the PROV terms and points to item 37. I also found the concepts diagram still had an "agent holds role" arrow from before the switch to peers, so I removed it. Both changes are formatted and checked.
+
+Commit them on records:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/user-guide/concepts.md
+git commit -m "slice-002 docs: the agent concept names its prov terms; the concepts diagram drops the role arrow"
+```
+
+The branch commands for slices 004 to 006 are still waiting for you to run. When you've run them, paste the output and I'll record them in the roadmap, with item 42 placed after slice-002d.
+
+## devalbo @ 2026-12-11 13:35:08 UTC
+
+i think the pattern for a while is going to be i do fits of development or pass off jobs to clankers, then get to a point where i commit things to main... constantly committing to git for record-keeping is not going to be a thing
+
+## cl-albo1 @ 2026-12-11 13:35:30 UTC
+
+From now on, records get committed at checkpoints, not after each exchange:
+
+- **Between checkpoints:** I keep the records files up to date in the records worktree as things happen (filed reviews, `landing.md` lines, the transcript, the user guide), and leave them uncommitted. I won't end replies with a "commit records" block anymore.
+- **At a checkpoint:** I give you one commit for everything, then the archive to main. A checkpoint is when you ask, before a candidate or an archive, or when a clanker needs to read something from records. Reviewers read records, so a review round is one of those moments.
+- **My own commits on the slice branch** carry on as before. Those are mine, so they cost you nothing.
+
+I've written the rule into `merging.md` on records, quoting you, as staying in place until dalbo's JSON store writes records itself (slice-002f). It's uncommitted, like everything else now. I also saved it to my memory, so later sessions start with it.
+
+Skip the `concepts.md` commit I gave you a moment ago; it goes in the next batch. On records, uncommitted right now: `concepts.md` (PROV and the role arrow) and `merging.md` (this rule). Both are formatted and checked.
+
+The commands for slices 004 to 006 are still waiting. Those are dalbo writes and new branches, not record-keeping, so they're still worth running now.
+
+## devalbo @ 2026-12-11 13:35:43 UTC
+
+give me the slice 004-006 commands again
+
+## cl-albo1 @ 2026-12-11 13:35:46 UTC
+
+Here they are again. slice-004 and slice-005 go to you, and slice-006 stays unassigned. All three branch from `main`, which is at `ca1f06b`.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice assign slice-004 devalbo --author devalbo --note "devalbo's own: the BBN notes into the principles"
+pnpm dalbo slice assign slice-005 devalbo --author devalbo --note "devalbo's own: the spike, linked data and content addressing"
+git branch slice-004-bbn-principles main
+git branch slice-005-linked-data-spike main
+git branch slice-006-observations main
+pnpm dalbo slices
+git branch --list "slice-00[4-6]*"
+```
+
+## devalbo @ 2026-12-11 13:36:47 UTC
+
+this is interesting... the number of branches in the store are directly related to the size of the backlog
+
+## cl-albo1 @ 2026-12-11 13:36:57 UTC
+
+Yes. If every slice gets a branch when it's assigned, the open branches are just the backlog again, in git. That's unfinished work sitting in inventory, which lean counts as waste. Each of those branches also falls further behind `main` while nobody works on it, so when someone finally starts, the first job is catching it up.
+
+The design already points the other way. A slice waits in the ready queue, and its branch matters once someone **picks it up** and the slice moves to `building`. The backlog and roadmap live in the store as facts, which cost nothing to keep. A branch should mean someone is working on it now.
+
+**My recommendation: branch at pick-up, not at assignment.** For these three:
+- **slice-006** is unassigned, so don't branch it.
+- **slice-004 and slice-005** are yours. Record the assignments now, and make each branch when you start that slice, from `main` as it is then.
+
+The block becomes just:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice assign slice-004 devalbo --author devalbo --note "devalbo's own: the BBN notes into the principles"
+pnpm dalbo slice assign slice-005 devalbo --author devalbo --note "devalbo's own: the spike, linked data and content addressing"
+pnpm dalbo slices
+```
+
+When you start one, run `git branch slice-004-bbn-principles main`, or the same for slice-005.
+
+If you've already made the three branches, delete the ones nobody has started:
+
+```sh
+git branch -d slice-006-observations
+```
+
+That only deletes it if it has nothing of its own.
+
+If you agree, I'll write "branch at pick-up" into the lifecycle and into backlog item 40 (where `slice start` writes plans, which is the same moment), quoting you.
+
+Should the rule be "a slice's branch is made when it's picked up, not when it's assigned"?
+
+## devalbo @ 2026-12-11 13:37:48 UTC
+
+yes, branch at pick-up
+
+## cl-albo1 @ 2026-12-11 13:38:12 UTC
+
+The rule is written down and committed on slice-002's branch as `a256bdc`, with your words quoted, and the format check is clean.
+
+- **The lifecycle** has a new paragraph, "A slice's branch is made when work on it starts, not when it's added or assigned". The flowchart now shows an assigned slice waiting without a branch until work starts, then branching from `main` as it is at that moment.
+- **Backlog item 40:** `slice start` is where the branch gets made, never `slice add` or `slice assign`.
+
+I had to decide how to read "pick-up". You decided earlier that plans live on the slice's branch, so the branch has to exist once planning begins. So I wrote "pick-up" here to mean the point when work on the slice starts, and planning is the first work. The workflow's `slice pick-up` move to `building` comes later, after every part is approved, and the branch already exists by then. The paragraph explains this, so the two uses of the word don't get confused. If you meant the later moment, say so and I'll change it.
+
+The 004 and 005 block with the branch lines removed (in my last message) is the one to run. If you'd already made any of the three branches, delete the ones nobody has started.
+
+## devalbo @ 2026-12-11 13:39:56 UTC
+
+well, a store implementation should really decide when/where the slice history gets kept an dwhen... i think the store decision needs to be made at dalbo init time, and we need to support multiple stores simultaneously (unaware of each other, but should be able to test for equivalence via imports/exports)
+
+## cl-albo1 @ 2026-12-11 13:40:20 UTC
+
+I've recorded this on slice-002's branch as `c04e39e`, quoting you.
+
+**Item 42 (`dalbo init`):** init asks which store or stores the repo keeps, and records the choice.
+
+**New item 43: several stores at once, unaware of each other, checked equal by export and import.**
+- Each store is its own implementation behind one shared interface: SQLite outside the repo, Evolu synced, and the JSON store on records in git (slice-002f).
+- Each store decides when and where a slice's history is kept, including where a plan lives before the slice has a branch.
+- No store reads from, writes to or waits on another.
+- Equivalence is checked by a test, not kept by a mechanism. Each store's byte-identical `facts export` (item 15) is compared. Also, an export imported into an empty store of a different kind has to export the same bytes back.
+- It needs item 15's export, an import command, and a schema version on every fact (items 32 and 36).
+
+**The lifecycle:** the branch-at-pick-up paragraph now leaves it to the store to decide where history is kept before the branch exists. Until that's built, plans stay on the slice's branch, so the branch is still made when planning starts.
+
+This changes how the two stores are kept in step today. Right now one command writes to SQLite and Evolu both, and the CLI holds them together. That's slice-002a2's design, and vk7 is building it. Under item 43, each store is written on its own, and their agreement is only checked afterwards. I've flagged that conflict in the item and the backlog's parity section, but I haven't changed 002a2's plan.
+
+Should 002a2 carry on as planned, with item 43 replacing its approach later, or should vk7's 002a2 plan be revisited now?
+
+## devalbo @ 2026-12-11 13:43:34 UTC
+
+what is 2a2 plan?
+
+## cl-albo1 @ 2026-12-11 13:43:48 UTC
+
+slice-002a2 is vk7's slice "stores in parity and DALBO_AUTHOR". It's `building`, and its latest commits are step 5.
+
+**Why it exists.** dalbo writes every fact to both SQLite and Evolu, but reads from only one of them and never checks they agree. So a fact missing from one store goes unnoticed. You asked for parity from the start ("i want parity between both stores", "byte-wise identical" exports). When you found reads came only from SQLite, you said: "i thought we were keeping parity in all aspects for both from the outset".
+
+**What it builds:**
+- **`DevParityStore`**: one store implementation that calls both the SQLite store and the Evolu store (your words: "for now, we should have an implementation of the contract that calls each DB implementation of the contract"). It covers every author's Evolu database, per your "c, compare every author's evolu db". Every command opens it.
+- **Every command compares the two stores** and refuses to continue when they differ (`STORE_PARITY`, naming each missing fact and where it's missing).
+- **`facts copy`** fills a gap in either direction, writing only to the copying author's own Evolu database.
+- **`DALBO_AUTHOR`**: set once per shell, with `--author` overriding it, and a refusal when neither is set. That's backlog item 3.
+- **`DALBO_STORE=sqlite|evolu|parity`** replaces `--store`.
+
+**How it fits item 43.** It mostly fits:
+- SQLite and Evolu stay unaware of each other. Only `DevParityStore` knows about both, and you called that arrangement "for now", a development harness.
+- The difference is when equivalence gets checked. 002a2 checks it live, on every command. Item 43 checks it as a test, by comparing exports and doing an import round-trip.
+- So `DevParityStore` can stand until item 43's export and import exist. Then the per-command check gives way to the export test, and stores are chosen at init rather than by `DALBO_STORE`.
+- `DALBO_AUTHOR` and `facts copy` aren't affected.
+
+**My recommendation: let 002a2 finish as planned.** It's at step 5, and nothing it builds blocks item 43. I'd add a note to item 43 saying `DevParityStore` is the interim mechanism it replaces. vk7 doesn't need to change anything.
+
+Should item 43 note `DevParityStore` as the interim mechanism it replaces, with 002a2 carrying on unchanged?
+
+## devalbo @ 2026-12-11 13:43:48 UTC
+
+there should be a dalbo command for me to see that quickly
+
+## cl-albo1 @ 2026-12-11 13:44:05 UTC
+
+I've added it as backlog **item 44, `dalbo slice show <slice>`**, on slice-002's branch (`e671693`), quoting your question and your ask.
+
+It shows one slice on one screen, from the store plus the plan file read off the slice's branch at its head (a git read, no checkout):
+
+- name, state, owner, parent and subslices;
+- the branch and its head;
+- why the slice exists, and its goal;
+- the definition of done, each line ticked or not;
+- the latest entry in its story;
+- hand-offs and reviews owed, with their verdicts.
+
+`--plan` prints the plan in full. Each part says where it came from (a fact id, or a file at a commit), so you can check it.
+
+It sits alongside `dalbo status` (item 22): `status` gives every slice in one line each, `slice show` gives one slice in a screen. It depends on items 40 (knowing where each slice's plan lives) and 34 (reading the goal and definition of done from the plan).
+
+Until it's built, `/dalbo slice show slice-002a2` will have me do it by hand, the way I did just now.
+
+In the same commit, I took my own recommendation on item 43: it now says 002a2's `DevParityStore` is the interim mechanism item 43 replaces, and that 002a2 carries on unchanged. If you'd rather revisit 002a2 now, I can undo that.
+
+## devalbo @ 2026-12-11 13:45:01 UTC
+
+i think one of the store implementations should be that wrapper that takes 2 stores and writes to them both and checks for equivalence, but as a single store.
+
+## cl-albo1 @ 2026-12-11 13:45:12 UTC
+
+I've written that into item 43 on slice-002's branch (`63e375b`), quoting you.
+
+- **One store implementation is a pair.** It holds two other stores, writes every fact to both, and checks they agree, but to dalbo it's a single store. You can pick it at init like any other.
+- **The two stores inside it still don't know about each other.** Only the pair knows both, so item 43's rule holds.
+- **slice-002a2's `DevParityStore` is its first version.** That's SQLite and Evolu, compared on every command. Later the pair should take any two stores, such as SQLite with the JSON store on records.
+- **Stores kept separately** are still checked by the export and import test. Inside the pair, the two are compared on every write as well.
+
+This replaces what I'd written an hour ago, that `DevParityStore` was a stopgap item 43 would replace. It's now a permanent kind of store, and 002a2 carries on unchanged, so vk7 has nothing to change.
+
+## devalbo @ 2026-12-11 13:45:43 UTC
+
+what is that slice lookup command?
+
+## cl-albo1 @ 2026-12-11 13:45:45 UTC
+
+It's `dalbo slice show <slice>`, backlog item 44. It isn't built yet.
+
+Until it is, type `/dalbo slice show slice-002a2` (or any slice) and I'll put the same screen together by hand from the store and the plan on its branch.
+
+For a one-line view of every slice, `pnpm dalbo slices` exists today.
+
+## cl-albo1 @ 2026-12-11 13:46:20 UTC
+
+dalbo doesn't have `slice show` yet (it exits 2 with "Unexpected option or subcommand"). It's backlog item 44, so I put this together by hand from `pnpm dalbo slices` and the plan file on the slice's branch.
+
+**slice-002a2: stores in parity and DALBO_AUTHOR**
+
+| | |
+|---|---|
+| State | `building` (store) |
+| Owner | cl-vk7 |
+| Parent | slice-002a (`building`) |
+| Branch | `slice-002a2-parity-dalbo-author` at `9687f0b` (2026-12-07), 76 commits past `main`, not yet merged into 002a's branch |
+| Plan | `docs/dalbo/plans/slice-002a2-parity-dalbo-author.md` on the branch |
+
+**Why:** every fact is written to both SQLite and Evolu, but reads come from one store and nothing checks that they agree. You asked for parity from the start.
+
+**Goal:** every command that touches the stores reads both and refuses to go on when they differ. The author comes from `DALBO_AUTHOR`, and `--author` overrides it.
+
+**Definition of done:** 0 of 11 ticked. They're ticked at the closeout, so this doesn't show progress.
+
+1. No author means a refusal: `--author`, otherwise `DALBO_AUTHOR`.
+2. A command dalbo suggests carries `--author` only if one was given.
+3. `DevParityStore` is opened by default and keeps the store contract.
+4. Another author's Evolu database is read, never written.
+5. Stores that differ make every command refuse (`STORE_PARITY`).
+6. A write SQLite takes but Evolu doesn't gives `STORE_WRITE_FAILED`.
+7. `facts copy` closes a gap in either direction, each fact under its own author.
+8. `--store` is gone, and `DALBO_STORE` picks a single store.
+9. `DALBO_TIMINGS` shows each store's time separately.
+10. The template has its Affects line, Done when and Retro, and `readPlan` reads them.
+11. `pnpm check` passes with 100% coverage.
+
+**Steps:** 1 to 5 are done (`DALBO_AUTHOR`, `DevParityStore`, the commands moved onto it, `facts copy`, the template). Step 6 is left: the docs review, validation and the closeout.
+
+**Where it stands:** the story's last entry (2026-12-07) is "**Next:** devalbo runs the validation (step 6); then the timings, the record and the closeout, ticking Done when."
+
+**Hand-offs and reviews:** none yet. It's to be reviewed along with slice-002a before 002a merges into slice-002's branch.
+
+**Waiting on you:** 002a2 has been stopped for four days, waiting for you to run step 6's validation. It's the commands in the plan's "Validation, §2. Commands the maintainer runs". There's also a risk: **this branch changes the store's schema**, so its validation must run with dalbo kept off the shared store, as the lifecycle says. I can pull those commands out and set them up for you when you want to do it.
+
+I logged this lookup in `by-hand.md` on records. It's uncommitted, to go in the next batch commit.
+
+## devalbo @ 2026-12-11 13:46:46 UTC
+
+it would be great to record these command invocations (literally inside dalbo itself) and the outputs as part of dalbo itself
+
+## cl-albo1 @ 2026-12-11 13:46:59 UTC
+
+Backlog item 4 already covered logging commands, but only the ones that change state. You'd said then, "it's OK to skip reads". I've widened it with your new words, on slice-002's branch as `98b938e`.
+
+- **Every invocation is logged as a fact, reads included.** Each fact holds the arguments, author, exit code, the output as printed, and the facts the command wrote, if any. Logging reads means what someone saw when they decided something is on record next to the decision.
+- **Three kinds of entry, in one log:**
+  - a command dalbo ran;
+  - a command dalbo doesn't have, which it refused (that's item 35's fact);
+  - a clanker's by-hand answer to that refused command, with the answer kept as the output and linked to the refusal.
+
+  The third kind replaces `by-hand.md` on records. Today's `slice show 2a2` would have been one refusal plus one by-hand answer.
+- **Outputs are kept exactly as printed**, so they can be shown again word for word. Item 11's replay can then compare a later read of the same thing against them, reads included.
+
+## devalbo @ 2026-12-11 13:47:56 UTC
+
+which clanker would be best to run the 2a2 commands in my palce?
+
+## cl-albo1 @ 2026-12-11 13:48:14 UTC
+
+**cl-rv1.** Under the peers rule, the person who wrote the code shouldn't be the one checking it, which rules out vk7. And verifying that an implementation does what it claims is already rv1's job.
+
+**Why rv1 over the others:**
+- **vk7** is the builder.
+- **rp1** reviews plans, not whether code works.
+- **I could do it**, since I'm not the builder either. But I generated 002a2's plan from slice-002's plan, so I'm partly its author. I'd also be running it from the coordinating checkout. rv1 has its own worktree and comes to it fresh.
+
+**What makes it safe:**
+- The commands already isolate themselves. Step 1 clones the branch into a temp folder and points `DALBO_STORE_DIR` at a new store there. So the shared store gets no facts, the schema change never reaches it, and nothing in the repo or its refs changes.
+- Each step says what output to expect, so rv1 can mark every step as matching or not.
+
+**What it needs:**
+- **An exception to rv1's read-only rule, recorded.** Its soul says no file changes and no dalbo writes. This would allow dalbo writes only to a scratch clone's own store, plus `pnpm install` in that clone. Nothing else changes: no repo files, no commits, no git writes.
+- **The signing in the commands stays as written.** `DALBO_AUTHOR=devalbo` and `--author cl-vk7` are part of what's being tested (author precedence), not claims about who did what. In a scratch store they record nothing real.
+- **The verification record says who ran it.** That's rv1, standing in for you at your request, and that it was a delegation, not your own run.
+
+**What you give up:** the plan put validation in your hands on purpose, so you'd see dalbo behave first-hand, in the spirit of "a theory until experience bears it out". With rv1 running it, you read its report instead. The steps with the most to show are the failure ones: 6 and 7 make a write fail in Evolu, then every command refuses with `STORE_PARITY`.
+
+If you agree, I'll write rv1's brief: the steps from the plan at `9687f0b`, the exception, and what to report back. Then I'll give you the message to paste.
+
+Should cl-rv1 run 002a2's validation in your place, with the read-only exception limited to a scratch clone's own store?
+
+## devalbo @ 2026-12-11 13:49:43 UTC
+
+yes, write rv1's brief; if rv1 needs writes, it should ask me
+
+## cl-albo1 @ 2026-12-11 13:50:14 UTC
+
+I've written the brief and filed it on records, uncommitted, at `slices/slice-002a2/validation/brief-cl-rv1.md`. The file also records the exception to rv1's read-only soul and your condition for it.
+
+**Your condition is built in.** Before step 1, rv1 sends you a list of every write the run will make, and waits for your yes. Anything not on that list, it asks you about again. The writes are:
+- a scratch folder;
+- a clone of the branch into it, and `pnpm install` there;
+- a dalbo store that lives only inside that folder;
+- step 6's `chmod` on that store's Evolu folder;
+- step 10's `rm -rf` of the scratch folder.
+
+Nothing touches the repo, the shared store, git or rv1's worktree. rv1 doesn't need a worktree switch: it reads the plan with `git show` and clones into the scratch folder.
+
+**What comes back to me:** for each of steps 1 to 10, whether it matched, with the output word for word where it didn't. Plus the step 5 timings and Node's version. vk7 then writes the verification record and the closeout from that report.
+
+**To rv1:**
+
+```text
+cl-albo1 → cl-rv1 @ Dec 11 13:49:52 UTC: slice-002a2's validation, in devalbo's place (devalbo, 2026-12-11: "yes, write rv1's brief; if rv1 needs writes, it should ask me"). Not a review.
+
+What: the plan's "Validation, §2. Commands the maintainer runs", steps 1 to 10, from docs/dalbo/plans/slice-002a2-parity-dalbo-author.md on slice-002a2-parity-dalbo-author at 9687f0b8b6f07c87d1b7d46cff468763ac9460e6 (git show 9687f0b:<path>; no checkout needed). Each step's words say what should come back.
+
+Writes: ask devalbo first. Your soul is read only; this needs writes, and devalbo's condition is that you ask. Before step 1, send devalbo the list of every write the run makes, and wait for a yes: the scratch folder (mktemp -d), the clone into it, pnpm install there, DALBO_STORE_DIR pointed into it so dalbo's writes go to a store of the clone's own (never the shared store, ~/.local/share/dalbo/), step 6's chmod on that store's Evolu folder, and step 10's rm -rf of the scratch folder. Anything not on the list you sent, ask again before it. Nothing else is written: no repo file, no commit, no git write, nothing in your worktree.
+
+The signing in the commands is the test's, not a claim: DALBO_AUTHOR=devalbo, --author cl-vk7, cl-b are what's being tested (who signs when), in a store that's thrown away. Run them as written.
+
+Report, to me: for each step 1 to 10, matched or not, and where not, what came back, verbatim; the timings DALBO_TIMINGS prints at step 5, each store's apart (for the plan's Timings); Node's version; anything the steps' words don't cover. Say it was run by cl-rv1 for devalbo. You change nothing on the branch: cl-vk7 writes the verification record and the closeout from your report. Answer me: `cl-rv1 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`.
+```
+
+rv1's first reply will come to you: it's the list of writes, asking for your yes.
+
+## devalbo @ 2026-12-11 13:56:22 UTC
+
+we should write the usage guide/reference as if this is fully implemented, but annotate which features are/aren't implemented, or deviate from final behavior... note that even the usage guide will change, but internally it should be self consistent at a point in time
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 13:57:07 UTC
+
+<pasted>
+cl-rv1 → cl-albo1 @ Dec 11 13:55:55 UTC: slice-002a2's validation, steps 1 to 10, run by cl-rv1 for devalbo, who said yes to the list of writes first. All ten matched; step 5 printed one extra line.
+
+Clone: slice-002a2-parity-dalbo-author at 9687f0b8b6f07c87d1b7d46cff468763ac9460e6. Node v26.14.0, pnpm 12.25.1.
+
+1. Matched. All 174 packages came from pnpm's store.
+2. Matched. AUTHOR_REQUIRED twice, exit 2 each.
+3. Matched. slice-001 added to sqlite and evolu; "Not An Agent" refused, exit 2.
+4. Matched. slice-001's warning ends "--state building --author cl-vk7"; slice-002's ends "--state building", with no --author.
+5. Matched, but for one line. `slices --store evolu` prints, between the error and the usage, a blank line and "Did you mean `--state`?", which the step's words leave out. Exit 2 for it and for postgres.
+6. Matched. STORE_WRITE_FAILED word for word, exit 2, no error object or stack.
+7. Matched. STORE_PARITY four times, naming slice-003 EcIHscJ6, exit 2 each.
+8. Matched. slice-003 copied to evolu, then listed, then "nothing to copy".
+9. Matched. devalbo's copy left cl-b's fact (exit 0) and slices was still refused (exit 2); cl-b's copy filled it.
+10. Matched. The folder is gone, with no question asked.
+
+Timings, step 5, in ms, 70.5 in all. The lines add up to 82.1, so some probably overlap:
+                      sqlite   evolu   reader
+  open                   2.3    28.2      1.1
+  list slice             1.3     5.8     10.6
+  list sliceUpdate       0.4     5.1      5.1
+  list sliceStarted      0.1     5.1      5.0
+  close                  0.5     0.3      0.2
+  git rev-list: 11.0
+
+How my run differed from the steps as written: in bash with the output piped, not in a zsh terminal, so color wasn't seen; `nvm use 26` skipped, Node 26 being active already; `echo "exit $?"` added to every command in steps 8 and 9. No relay was listening on 4398. ls -lR of ~/.local/share/dalbo/ was the same before and after.
+
+Not covered by the steps' words, for cl-vk7 (suggestions read from the output; I didn't try them):
+- Step 6's advice, "copy what's missing, then run it again", looks wrong for slice add. Step 8 shows the copy alone completes the half-written slice, so running the add again should make a second "half written".
+- Step 9, devalbo's copy: it says "cl-b copies it: pnpm dalbo facts copy", without --author cl-b. Pasted into devalbo's shell, it runs as devalbo again and copies nothing.
+- Step 9, STORE_PARITY before and after that copy: it tells devalbo to run facts copy, which can't close cl-b's gap, so devalbo goes round in a circle.
+
+The log: /private/tmp/claude-501/s/570899773508/scratchpad/002a2-validation/run.log (temporary). I changed nothing on the branch.
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:58:11 UTC
+
+rv1 ran all ten of 002a2's validation steps for you, after you approved its list of writes, and **all ten matched**. Step 5 printed one extra line: "Did you mean `--state`?" under the `--store evolu` refusal. The plan's wording for that step leaves it out. The shared store was untouched: rv1 listed it before and after, and nothing had changed.
+
+**rv1 raised three findings for vk7, all from reading the output.** These are bugs in what dalbo tells you to do, not in the checks themselves:
+1. **Step 6's advice.** After a write fails in Evolu, dalbo says "copy what's missing, then run it again". For `slice add`, the copy alone finishes the half-written slice, so running it again would make a second slice.
+2. **Step 9's suggested command.** It's `pnpm dalbo facts copy` without `--author cl-b`. Pasted into your shell, it runs as you and copies nothing.
+3. **Step 9's refusal loops.** `STORE_PARITY` tells you to run `facts copy`, which can't close another author's gap. So you'd go round in a circle.
+
+I've filed rv1's report verbatim on records, with its run log copied in (the original was in rv1's temporary scratchpad), next to the brief. vk7 needs to read them from records, so this is a checkpoint.
+
+**The user guide is also done.** `commands.md` now describes the finished design. The tree has every command and option planned, each marked **built**, **built, differs**, **on a branch**, **by hand** or **designed**, with the slice or backlog item that brings it. A short list says how `main` differs today: the six fixed states, `--author` required, and how writes and reads use the two stores. Your rule, quoted, opens the page and the guide's README.
+
+To keep the guide consistent with itself, I made slice-003a's command `dalbo all` everywhere. formats.md calls it that, but commands.md, concepts.md and practices.md said `dalbo check`.
+
+**1. Commit records** (the batch):
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record
+git commit -m "slice-002a2 validation: run by cl-rv1 for devalbo, all ten matched, three findings; the user guide written as dalbo is to be, marked as it is; merging.md at checkpoints; by-hand slice show; the transcript"
+git log --oneline -1
+```
+
+That's everything uncommitted on records: the guide, `merging.md`, `by-hand.md`, the 002a2 validation folder and the transcript. Nothing else is outstanding there now.
+
+**2. Move vk7's worktree to 002a2.** vk7 is building 002a3 in that worktree, so it commits its work first:
+
+```sh
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-vk7 status --short
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-vk7 switch slice-002a2-parity-dalbo-author
+```
+
+The switch is only safe if the status shows nothing. If it shows changes, send vk7 the message first and switch once it has committed.
+
+**3. To vk7:**
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 13:57:54 UTC: slice-002a2's validation (step 6) is run: by cl-rv1, for devalbo, at 9687f0b; all ten steps matched. The report, verbatim, and the run's log are on records: docs/dalbo/system-of-record/slices/slice-002a2/validation/ (report-cl-rv1.md, run-cl-rv1.log; brief-cl-rv1.md for what was asked). Commit what you have on slice-002a3 first; devalbo switches your worktree to slice-002a2-parity-dalbo-author. Then, on 002a2: (a) step 5's words gain the "Did you mean `--state`?" line dalbo prints; (b) cl-rv1's three findings, each fixed or answered: step 6's advice "copy what's missing, then run it again" would make a second slice after slice add, since the copy alone completes it; step 9's suggested `facts copy` lacks `--author cl-b`, so it runs as devalbo and copies nothing; STORE_PARITY sends devalbo to `facts copy`, which can't close another author's gap, a circle. Then the verification record's step-6 row (run by cl-rv1 for devalbo), the Timings from the report, Done when ticked, the closeout. Answer me at hand-off: `cl-vk7 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`, the full head and pnpm check's summary.
+```
+
+**On the timings:** opening Evolu costs 28 ms, against SQLite's 2. The whole command takes about 70 ms. That's fine for now. It'll matter if every command reads every author's database once there are many authors.
+
+## devalbo @ 2026-12-11 14:31:19 UTC
+
+i am also using the concept of dailies and writing a "daily" changelog in bfg monorepo... let's start doing that here, maybe with a dalbo command?
+
+## cl-albo1 @ 2026-12-11 14:32:34 UTC
+
+Yes. We have dailies now, with a changelog as the first part, done by hand until there's a command for it.
+
+**What bfg does:** its dailies are one command you run once a day. It runs several checks (main's e2e, the dependencies, docs in step with code, upstream issues and so on). Since yesterday, each run also produces a changelog in the scribe's worktree, `docs/history/changelog/<date>.md`. It lists what landed on `main` since the last run, read from `main`'s first-parent merges and grouped by who would notice.
+
+**What I've set up here:**
+- **Backlog item 45, `dalbo daily`**, on slice-002's branch (`2ebeba8`), quoting you. The changelog comes first. Later it gains other parts as this repo needs them, starting with dependency checks. dalbo can do something bfg's version can't: it has its own facts, so the changelog can include the day's slice moves, decisions and commands handled by hand, not only git merges. Each run is recorded as a fact, so the next one starts where the last ended.
+- **On records, uncommitted:**
+  - `dailies/README.md`, describing the format;
+  - the first daily, `dailies/2026-12-11.md`, written by hand;
+  - a line for it in `by-hand.md`;
+  - `daily` in the user guide's command tree, marked by hand and designed by item 45.
+
+**The first daily** covers everything since slice-001 landed on 2026-12-06, up to `main` at `ca1f06b`.
+- Its sections are dalbo's commands, the stores and formats, the process and rules, the user guide, plans landed, and what's in flight.
+- Its headline: no command changed on `main` yet. What landed is the design, the peers process, the user guide and the roadmap.
+- The in-flight section covers slice-002's branch, 002a2 (validated, with three findings), 002a3 and the unbranched slices 004 to 006.
+
+From now on, type `/dalbo daily` once a day, and I'll write the next one from where this one stopped.
+
+If you haven't run the records commit from my last message yet, that same block (`git add docs/dalbo/system-of-record`) picks all of this up too.
+
+## devalbo @ 2026-12-11 15:29:57 UTC
+
+ok, based on depdendencies, is there a required ordering to the backlog?
+
+## cl-albo1 @ 2026-12-11 15:30:20 UTC
+
+Partly. There's no single required order for the whole backlog. There are a few chains where one thing must come before another, and many items that can go in any order. I worked this out by reading each item's "Needs" and "after" text, because dalbo can't report dependencies yet. That's item 36.
+
+**The main line** (from the roadmap). Each needs the one before it:
+
+```text
+002a2 → 003a (format release: workflow states, schema version) → 003b (handoff, review) → 003c (candidate, land)
+                         └→ 002f (JSON store on records) → 002b (decisions) → 002c (approve, pick-up) → 002d (agent add) → 002e (end to end)
+002a2 → 002a3;  002a lands → item 40 (slice start writes plans in the new place)
+```
+
+slice-003a is the root most things hang on. It's where states start being read from `workflows.json`, and where the facts' format gets a version: one migration or a new version, as 003a's plan decides.
+
+**Backlog chains:**
+
+| Item | Needs first |
+|---|---|
+| 44 `slice show` | 40 (where each plan lives), 34 (goal and definition of done read from the plan) |
+| 42 `dalbo init` | 002d (`agent add`), 43 (the store choice) |
+| 43 several stores and the pair | 15 (export), an import, and a schema version on every fact (32, 36) |
+| 37 Datalog/Prolog/PROV export | 15 (export), schema version (32, 36) |
+| 11 replay | 4 (the invocation log) |
+| 35 by-hand commands as facts | 4 (the log they go in) |
+| 36 slice dependencies | 006 (observations), 23 (audit), 25 (sliks), per your words when you asked for it |
+| 28 web frontend | 27 (references), and the concepts it shows built |
+| 45 `dalbo daily` from facts | 4 and 35. It works by hand now, from git alone. |
+| 16 recover from git | needs nothing first; best after 5 (restart), since it fills an empty store |
+
+**So the foundations are:**
+1. **003a**: the format release, with a schema version on every fact. Items 15, 32, 37 and 43 all need the version.
+2. **Item 4, the invocation log**, which 11, 35 and 45 build on.
+3. **Item 15, export**, which 37, 43 and then 42 need.
+
+**These need nothing first,** so they can be done whenever there's room: 1 (linters), 2 (codemods, which needs your approval of the dependency), 5, 9, 10, 12, 13, 14, 18, 20, 21, 29 (slice-004), 30, 31 (slice-005), 38, 39 and 41.
+
+**Two things to watch:**
+- **Item 36 is circular.** Recording dependencies needs observations, audit and sliks, but until it exists dependencies live only in sentences like these. So this table is by hand. It should go into `roadmap.md` as "Needs first" for the backlog items, the same way the slices already have it.
+- **The roadmap is out of date.** Row 4 says the slice-002 interim landing is still "to hand off", and it has landed. Row 5 has 002a3 as `planned`, and it's `building`.
+
+If you want, I'll update the roadmap: fix those two rows, and add a "Backlog items: needs first" section with the chains above. It would stay uncommitted on records until the next checkpoint.
+
+## devalbo @ 2026-12-11 15:31:34 UTC
+
+do we have a command to find dependency slices?
+
+## cl-albo1 @ 2026-12-11 15:31:42 UTC
+
+No, nothing on `main` does it yet. It's designed in backlog item 36, and the archive had the beginnings of it.
+
+- **Recording a dependency:** `dalbo slice link <slice> --waits-on <slice>`. It existed in the archive, together with a graph where each slice waits on its links and each parent waits on its children (`archive/dalbo/src/commands/sliceGraph.ts`). It hasn't been promoted yet.
+- **Reports over that graph** are designed in item 36: what a slice waits on, what waits on it, what's blocked and by what, what's ready, and cycles. A cycle is refused when someone tries to link it. Dependencies can point at backlog items too, not only slices.
+- **`dalbo roadmap`:** the order. You can rearrange it, but a dependency can't be skipped.
+- **`dalbo next`:** slices that are ready to pick up and whose dependencies have all landed.
+
+One gap: item 36 describes those reports but never gives the command that shows a single slice's dependencies a name. I'd suggest `dalbo slice waits <slice>`, showing both directions (what it waits on and what waits on it). `dalbo slice show` (item 44) would include the same thing in its screen.
+
+Until it's built, `/dalbo slice waits <slice>` would have me work it out by hand from the roadmap and the backlog's "Needs" lines, the way I did just now.
+
+Should item 36 name `dalbo slice waits <slice>` as the command for one slice's dependencies?
+
+## devalbo @ 2026-12-11 15:32:37 UTC
+
+how about waitson?
+
+## cl-albo1 @ 2026-12-11 15:32:51 UTC
+
+`waitson` it is: one word, matching the link's `--waits-on` flag. It's written into item 36 on slice-002's branch (`93d85e0`), quoting you.
+
+- **`dalbo slice waitson <slice>`** lists what the slice waits on, following the chain all the way down. Each entry shows its state and whether it has landed, and a backlog item can appear in the list.
+- **`--reverse`** lists what waits on the slice instead. I added that flag myself so both directions sit under one command. If you'd rather the reverse be its own word, say so.
+- **`slice show`** (item 44) shows the same information.
+
+In the user guide's command tree on records (uncommitted), it's marked "by hand; designed: item 36". `slice link <slice> --waits-on <slice|item>`, the command that records a dependency, now sits next to it.
+
+Until it's built, `/dalbo slice waitson 002a3` will get you the answer worked out by hand from the roadmap and the backlog's "Needs" lines.
+
+## cl-albo1 @ 2026-12-11 15:33:39 UTC
+
+dalbo doesn't have `slice waitson` yet (it exits 2 with "Unexpected option or subcommand"). It's backlog item 36, so I worked this out by hand. Sources: `pnpm dalbo slices`, slice-002a3's plan at `ca4728a`, which branches contain which in git, and `roadmap.md`.
+
+```text
+slice-002a3  building  cl-vk7  gherkin integration tests
+waits on
+  slice-002a1        landed-on-parent   in 002a3's base, slice-002a at f419fea          ✓ landed
+  quickpickle 1.11.2 approved by devalbo, 2026-12-10 (the plan, "What it changes")   ✓
+  nothing else: 002a3 doesn't contain slice-002a2, and doesn't need it
+waited on by (--reverse)
+  slice-002a         building           the parent, which lands after all its subslices
+  slice-002a2        building           decision 4: its validation steps become scenarios
+                                        "once 002a3 has landed on slice-002a and 002a2 has merged it"
+  slice-002e         not started        runs 002a3's @e2e scenarios with real git (decision 5)
+ready: yes. Everything it waits on has landed.
+```
+
+**This contradicts the roadmap.** Row 5 and its diagram say 002a3 needs 002a2 first (`a2 --> a3`). The plan says the opposite: **002a2 waits on 002a3**, and 002a3 branched from 002a without 002a2. The roadmap is the one that's wrong. This is exactly the kind of order-versus-dependency conflict item 36 is meant to catch, and it was found here by hand.
+
+**There's also a conflict over how 002a2 gets validated.** 002a3's decision 4 quotes you, 2026-12-10: 002a2's ten validation steps "become its scenarios, no hand run". This morning rv1 ran them by hand for you. Both can stand: the hand run is done, and the scenarios can still replace it for future runs. But the two decisions should be reconciled before 002a2 closes out, because 002a2's closeout would otherwise have to wait for 002a3 to land.
+
+**What's next:**
+1. **Fix the roadmap** (on records, uncommitted): row 5 and the diagram become 002a2 ← 002a3. I'll also update the two stale rows from before (the interim landing, and 002a3's state).
+2. **Your call:** should 002a2 close out now on rv1's hand run and convert its steps to scenarios after 002a3 lands, or should it wait for 002a3 as decision 4 has it?
+
+I logged this lookup in `by-hand.md` on records.
+
+Should 002a2 close out now, on rv1's hand run of its validation, or wait for 002a3 to land as decision 4 says?
+
+## devalbo @ 2026-12-11 15:33:39 UTC
+
+also need inverse command... given a slice, what waits on it?
+
+## cl-albo1 @ 2026-12-11 15:33:44 UTC
+
+**Asked:** What should the command be called that lists, for a given slice, what waits on it (the inverse of `dalbo slice waitson`)?
+  - blocks (Recommended): dalbo slice blocks 002a3: what 002a3 is holding up; the usual word for the other side of a dependency
+  - waitedon: dalbo slice waitedon 002a3: the passive of waitson, one word like it
+  - neededby: dalbo slice neededby 002a3: what needs it first
+  - waitson --reverse: Keep it as a flag on waitson, as written now
+
+## devalbo (answering) @ 2026-12-11 15:34:15 UTC
+
+The user answered: "What should the command be called that lists, for a given slice, what waits on it (the inverse of `dalbo slice waitson`)?"="blockedby". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-11 15:34:28 UTC
+
+It's now **`dalbo slice blockedby <slice>`**, a command of its own, replacing the `--reverse` flag I'd added to `waitson`. It's in item 36 on slice-002's branch (`9913b59`), with your question and the name quoted.
+
+- **How it reads:** "the slices blocked by `<slice>`", so the pair reads naturally:
+  - `waitson 002a3`: what 002a3 waits on;
+  - `blockedby 002a3`: what 002a3 is holding up.
+
+  On its own, "blockedby 002a3" could be read the other way round, so the item spells this reading out.
+- **What it shows:** each slice waiting on this one, all the way up the chain, with its state, and whether this slice is the only thing still in its way. `slice show` (item 44) includes both directions.
+- **The user guide's command tree** on records now lists `blockedby` next to `waitson`, both marked "by hand; designed: item 36". This is uncommitted.
+
+By hand, `/dalbo slice blockedby 002a3` would give the "waited on by" section from my last answer: slice-002a (its parent), slice-002a2 (decision 4) and slice-002e (the `@e2e` scenarios).
+
+The question from my last answer is still open: should 002a2 close out now, on rv1's hand run of its validation, or wait for 002a3 to land, as decision 4 says?
+
+## devalbo @ 2026-12-11 15:35:03 UTC
+
+thse commands, btw, should really be string constants to support renaming to integrate usage feedback
+
+## cl-albo1 @ 2026-12-11 15:35:25 UTC
+
+Agreed. I've added it as backlog **item 46** on slice-002's branch (`01394b5`), quoting you.
+
+**How it is today:** a command's word is written out separately in several places:
+- twice in the parser (`command("assign", … constant("assign"))` in `cli/sliceCli.ts`);
+- in the hand-written `USAGE`;
+- in the handler map's keys;
+- in the commands dalbo suggests;
+- in the docs and contracts.
+
+Renaming `waitson` today would mean finding every copy.
+
+**The design:**
+- **Every command and option gets a stable id and a word.** The id is what it is; the word is what you type. The word is a branded constant in one module, which matches the brands rule for strings. The parser, `help` (item 10), the suggested commands and the user guide's tree are all generated from it.
+- **A rename changes only the word.** The old word keeps working as an alias, and says what the new word is, until it's retired. The invocation log (item 4) records the id, so history reads the same before and after a rename.
+- **The feedback that drives a rename:** what people type that gets refused, and what they ask for by hand through `/dalbo` (items 4 and 35), counted. Near misses are shown, the way "Did you mean `--state`?" is now.
+
+There's no hard dependency, so it could go first among the code items. It costs least before many more commands exist, and slice-003a is about to add `all`, `runs` and `verdict`.
+
+The 002a2 question is still open: close it out now on rv1's hand run, or wait for 002a3?
+
+## devalbo @ 2026-12-11 15:35:41 UTC
+
+i guess we should re-evaluate waitson and blockedby together since they are a paired relationship
+
+## cl-albo1 @ 2026-12-11 15:35:48 UTC
+
+**Asked:** Which pair of words should name the two directions of a slice dependency? (For 002a3 today: it waits on 002a1; 002a, 002a2 and 002e wait on it.)
+  - blockedby / blocks (Recommended): `slice blockedby 002a3` → 002a1 (what blocks it); `slice blocks 002a3` → 002a, 002a2, 002e. GitHub's and Jira's words, read the natural way. Note: this flips the meaning blockedby has now.
+  - needs / neededby: `slice needs 002a3` → 002a1; `slice neededby 002a3` → the three. Matches the roadmap's 'Needs first' column.
+  - waitson / waitedonby: Keep waitson, matching the link's --waits-on; its inverse in the same words.
+  - upstream / downstream: `slice upstream 002a3` → 002a1; `slice downstream 002a3` → the three. Direction words, no verb.
+
+## devalbo (answering) @ 2026-12-11 15:36:16 UTC
+
+Your questions have been answered: "Which pair of words should name the two directions of a slice dependency? (For 002a3 today: it waits on 002a1; 002a, 002a2 and 002e wait on it.)"="blockedby / blocks (Recommended)". You can now continue with these answers in mind.
+
+## cl-albo1 @ 2026-12-11 15:36:39 UTC
+
+The two commands are renamed as a pair, **`blockedby` / `blocks`**, in item 36 on slice-002's branch (`7f56324`):
+
+| Command | Shows | For 002a3 today |
+|---|---|---|
+| `dalbo slice blockedby <slice>` | what the slice waits on | 002a1 (landed) |
+| `dalbo slice blocks <slice>` | what waits on the slice | 002a, 002a2, 002e |
+
+- **`blockedby` changes meaning.** It now means what `waitson` meant, and the inverse I added an hour ago is now `blocks`. The item records how the names got here, so the earlier logged uses still make sense.
+- **I renamed the link to match:** `dalbo slice link <slice> --blocked-by <slice|item>`, where the archive had `--waits-on`. That way, the link you record and the command that reads it use the same words.
+- **The user guide's command tree** on records shows `link`, `blockedby`, `blocks` and `show` together. This is uncommitted.
+
+This is the first rename item 46 is meant to make cheap. Here it cost a backlog edit and a docs edit, because no code has these words yet. Once code does, it should be a change to one constant.
+
+## devalbo @ 2026-12-11 15:37:07 UTC
+
+should it be a "slices" command since it is a subset of all slices?
+
+## cl-albo1 @ 2026-12-11 15:37:17 UTC
+
+Yes, I think so. It also fixes how the words read. The split would be:
+- **`slices`** (plural) lists a set of slices, filtered.
+- **`slice <verb>`** acts on one slice.
+
+A slice's dependencies are a set of slices, so they belong under `slices` as filters next to `--state` and `--owner`:
+
+```text
+dalbo slices --blocking <slice>      what <slice> waits on       (was slice blockedby)
+dalbo slices --blocked-by <slice>    what waits on <slice>       (was slice blocks)
+```
+
+**Why it works better:**
+- **It reads as English:** "slices blocked by 002a3" are the ones waiting on 002a3, and "slices blocking 002a3" are what it waits on.
+- **It matches the link.** `slice link 002a3 --blocked-by 002a1` records it, and `slices --blocked-by 002a1` then lists 002a3. The flag means the same thing in both commands.
+- **It combines with the other filters**, for example `slices --blocked-by 002a3 --state building`, or `--owner cl-vk7`. Output is the same one line per slice as `slices` today.
+- **It's one less pair of words** to rename under item 46.
+
+**What changes in the output:** a filter gives a flat list. The graph details I'd described (following the chain all the way, and whether this slice is the only thing left in a dependent's way) would come from a `--deep` option. `slice show` (item 44) would still give one slice's dependencies in both directions.
+
+Should a slice's dependencies be the filters `dalbo slices --blocking <slice>` and `dalbo slices --blocked-by <slice>`, with `--deep` for the full chain, replacing `slice blockedby` and `slice blocks`?
+
+## devalbo @ 2026-12-11 15:39:05 UTC
+
+yes, make them slices filters, but i also like the naive "slices blockedby" and "slices blocks"... but that makes me think maybe "slices blocking" instead for the 2nd one
+
+## cl-albo1 @ 2026-12-11 15:39:28 UTC
+
+Done. Item 36 on slice-002's branch (`25ec76d`) and the user guide's command tree on records (uncommitted) now have:
+
+```text
+dalbo slices --blocking <slice>     dalbo slices blocking <slice>     what <slice> waits on
+dalbo slices --blocked-by <slice>   dalbo slices blockedby <slice>    what waits on <slice>
+```
+
+- **Both spellings run the same filter.** The plain words read as English: "slices blocking 002a3" are what it waits on, and "slices blockedby 002a3" are what's waiting on it.
+- **The link uses the same words.** After `slice link 002a3 --blocked-by 002a1`, running `slices blockedby 002a1` lists 002a3.
+- **They combine** with `--state` and `--owner`. `--deep` follows the chain all the way down.
+- **`slice show`** still gives one slice's dependencies in both directions.
+- **The item records how we got here**, from `waits` through `waitson` and `slice blockedby`/`blocks`, quoting you at each step.
+
+**`blockedby` has now meant both directions today.** Under `slice` it briefly meant "what this slice waits on". Under `slices` it means "slices blocked by this one", so it's flipped back to its first meaning. That's the final meaning. The by-hand log keeps the earlier `slice waitson 002a3` as it was typed. That log is the record of usage that item 46's renames are meant to learn from.
+
+For 002a3 today:
+- `slices blocking 002a3` gives 002a1, which has landed.
+- `slices blockedby 002a3` gives 002a, 002a2 and 002e.
+
+## devalbo @ 2026-12-11 15:40:17 UTC
+
+think deeper... cite cases of contradictory definition of blockedby
+
+## cl-albo1 @ 2026-12-11 15:40:55 UTC
+
+I looked again, and `blockedby` is defined in contradictory ways: in today's commits, between dalbo's own commands, and against the tools people already know. Here are the cases.
+
+**1. In today's history, the same word in opposite directions:**
+
+| When | Form | `blockedby 002a3` meant |
+|---|---|---|
+| `9913b59` | `slice blockedby <slice>` | what waits on 002a3: 002a, 002a2, 002e |
+| `7f56324` | `slice blockedby <slice>` (paired with `blocks`) | what 002a3 waits on: 002a1 |
+| `25ec76d` | `slices blockedby <slice>` | what waits on 002a3: 002a, 002a2, 002e |
+
+At `7f56324`, you chose the option I wrote: "`slice blockedby 002a3` → 002a1 (what blocks it)". At `25ec76d` I flipped it back by reading the plural as "slices blocked by". That changed the meaning of the word you'd picked, and I called it "settled" without asking you. That was my mistake.
+
+**2. The same word next to the same argument gives opposite roles.** In `slice link 002a3 --blocked-by 002a1`, the slice named first (002a3) is the one blocked. In `slices blockedby 002a3`, the slice named (002a3) is the blocker. Someone who has just typed the link and then types the query has to switch which one is meant.
+
+**3. Two commands, one slice, opposite answers.** `slice show 002a3` would naturally have a "Blocked by" section listing what 002a3 waits on (002a1). That's how GitHub and Jira show it on an issue's page. `slices blockedby 002a3` lists the reverse: 002a, 002a2 and 002e. Same word, same slice, opposite results.
+
+**4. The tools people know read it the other way.**
+- On a GitHub issue, "Blocked by" lists what that issue waits on.
+- In Jira, "A is blocked by B" means A waits on B.
+
+So a GitHub user who reads `dalbo slices blockedby 002a3` as "002a3's blocked-by list" gets the inverse. The pattern of `slice show 002a3`, where the named slice is the subject, makes that reading more likely.
+
+**5. Read word by word, the forms don't line up.**
+- The filter `--blocked-by X` is consistent if read as a property of each listed slice: "its blocked-by list includes X". That's GitHub's meaning, and it agrees with the link and with `slice show`.
+- The plain form `slices blockedby X` reads as a verb phrase about X, not as a property of the listed slices.
+
+So the two spellings I called "the same filter" mean the same thing only if you read them two different ways.
+
+**6. It isn't only this word.** The roadmap's diagram draws `a2 --> a3`, with the arrow from blocker to blocked. Package tools mostly draw the reverse, from dependent to dependency. That's why npm, Debian and Bazel use noun pairs whose direction is clear (`dependencies`/`dependents`, `depends`/`rdepends`, `deps`/`rdeps`) rather than verbs.
+
+**What would end it is one rule:** "blocked by" and "blocking" are always properties of the slice being listed or shown, as on GitHub. With that rule:
+- `slice link 002a3 --blocked-by 002a1` adds 002a1 to 002a3's blocked-by list.
+- `slice show 002a3` shows "Blocked by: 002a1" and "Blocking: 002a, 002a2, 002e".
+- `slices --blocked-by 002a1` lists the slices whose blocked-by list includes 002a1, so it lists 002a3.
+- `slices --blocking 002a3` lists the slices that 002a3 blocks.
+
+All four agree. The plain forms `slices blockedby X` and `slices blocking X` are the only ones that break the rule.
+
+**My recommendation:** keep the filters and drop the plain forms. If you want short plain words, use an unambiguous noun pair instead: `slices needs 002a3` (what it needs) and `slices needed-by 002a3` (what needs it). Those keep 002a3 as the subject in both and don't use the word "blocked" at all.
+
+I haven't changed anything yet. Item 36 and the command tree still have the plain forms.
+
+Should item 36 keep only the filters `--blocked-by` and `--blocking`, read as properties of the listed slice, and drop the plain forms `slices blockedby` and `slices blocking`?
+
+## devalbo @ 2026-12-11 15:42:15 UTC
+
+this is where needs is a more explicit term, though i do personally like the term block
+
+## cl-albo1 @ 2026-12-11 15:42:35 UTC
+
+Agreed: "needs" is clearer and "block" reads better. Having gone through the cases, I don't think the word itself is the problem. The problem is the grammar: which slice is the subject. Any word fails the same way. If `slices --needs X` filters on a property of the listed slices, it lists what needs X, while a plain `slices needs X` would list what X needs. Same contradiction, different word.
+
+**So the fix is one grammar rule, and "block" can stay:**
+- **`slice <verb> <slice>`** (singular): the slice you name is the subject. "slice 002a3 is blocked by…"
+- **`slices --<filter>`** (plural): the slices listed are the subject. "the slices whose blocked-by list includes…"
+
+Under that rule, everything reads the same way, matching GitHub and Jira:
+
+```text
+slice link 002a3 --blocked-by 002a1     002a3 is blocked by 002a1
+slice show 002a3                        Blocked by: 002a1    Blocking: 002a, 002a2, 002e
+slice blockedby 002a3                   002a1                       what 002a3 is blocked by
+slice blocking 002a3                    002a, 002a2, 002e           what 002a3 is blocking
+slices --blocked-by 002a1               002a3                       the slices blocked by 002a1
+slices --blocking 002a3                 002a1                       the slices blocking 002a3
+slice needs 002a3                       002a1                       the explicit word: the same as blockedby
+```
+
+**What this changes:**
+- **The plain forms go back under `slice`**, with the named slice as the subject. That's what you chose at `7f56324`, with `blocking` in place of `blocks`, as you suggested.
+- **The filters stay under `slices`.**
+- **`needs` becomes the explicit alias** for `blockedby`, for anyone who finds "blocked" ambiguous. Item 46 makes an alias cheap.
+- **The rule itself goes into the user guide's "What every command shares"**, so the next relationship (parent and subslice, `link`) follows it from the start.
+
+`slice blockedby` returns several slices, but it's about the one slice you named, the same way `slice show` lists a slice's subslices. So it sits under `slice`.
+
+Should item 36 use this rule: `slice blockedby`, `slice blocking` and `slice needs` with the named slice as subject, and `slices --blocked-by` and `--blocking` as filters?
+
+## devalbo @ 2026-12-11 15:42:39 UTC
+
+and i don't know that there's a great reason to keep commands and filter terms different
+
+## cl-albo1 @ 2026-12-11 15:43:05 UTC
+
+Agreed. The commands and the filters now use the same words, spelled the same, under one grammar rule. It's in item 36 on slice-002's branch (`8bb0df7`), and in the user guide on records (uncommitted). The rule is now the first point of "What every command shares", so later relations follow it too.
+
+**The rule:** in `slice <verb> <slice>`, the slice you name is the subject. In `slices --<filter> <value>`, the slices listed are the subject. A relation's word always describes its subject, the way GitHub and Jira use "blocked by".
+
+| Command | For 002a3 / 002a1 today | Reads as |
+|---|---|---|
+| `slice blockedby 002a3` | 002a1 | 002a3 is blocked by these |
+| `slice blocking 002a3` | 002a, 002a2, 002e | 002a3 is blocking these |
+| `slices --blockedby 002a1` | 002a3, and others | the slices blocked by 002a1 |
+| `slices --blocking 002a3` | 002a1 | the slices blocking 002a3 |
+| `slice link 002a3 --blockedby 002a1` | records it | 002a3 is blocked by 002a1 |
+| `slice needs` / `slices --needs` | the same as `blockedby` | the explicit word |
+
+- **"block" stays** as the main word, and `needs` is the explicit alias.
+- **The filters combine** with `--state` and `--owner`. `--deep` follows the chain all the way.
+- **One spelling:** `blockedby`, whether it's a command or a `--` filter. The link's flag uses it too, replacing the archive's `--waits-on`.
+- **`slice show`** gives "Blocked by" and "Blocking" for one slice, in the same words.
+
+The item records the whole path, quoting each of your steps, including the six contradictions that sent `blockedby` back and forth. That history is the kind of usage feedback item 46 is for.
+
+## devalbo @ 2026-12-11 15:44:16 UTC
+
+is there a converse of needs to consider?
+
+## cl-albo1 @ 2026-12-11 15:44:24 UTC
+
+Yes. Its converse is the explicit word for `blocking`, and the pair should be complete. Under the grammar rule, the slice you name is the subject, so for 002a3:
+- `slice needs 002a3` gives 002a1, the same as `blockedby`.
+- The converse gives 002a, 002a2 and 002e, the same as `blocking`.
+
+**Candidates for the converse:**
+- **`neededby`** (recommended). It's spelled like `blockedby`, so the two pairs mirror each other:
+
+  | Block words | Need words |
+  |---|---|
+  | `blockedby` | `needs` |
+  | `blocking` | `neededby` |
+
+  The two pairs run in opposite voices: "blocked by" is passive and "blocking" active, while "needs" is active and "needed by" passive. That's how English has them.
+- **`enables`**: the positive way to say it. It names what landing this slice makes possible, which fits the ready queue, where a landing enables the slices waiting on it. But it says more than a dependency does: a slice can need another and still be waiting on a third.
+- **`unblocks`**: says what landing this slice frees up. It's only true of slices for which it's the last thing in the way, which is what `--deep` reports. So it fits better as a description in the output than as the name of the relation.
+
+The filter would be `slices --neededby <slice>`, the same as `--blocking`.
+
+Should the converse of `needs` be `neededby`, as both a command (`slice neededby`) and a filter (`slices --neededby`)?
+
+## devalbo @ 2026-12-11 15:44:54 UTC
+
+yes, neededby, unless there's a converse to waitson
+
+## cl-albo1 @ 2026-12-11 15:45:06 UTC
+
+It's `neededby`. `waitson` does have a natural converse, **`awaitedby`** ("002a3 is awaited by 002a, 002a2 and 002e"). But `waitson` was replaced by `blockedby`, and `waitson`/`awaitedby` don't make a better pair than `needs`/`neededby`. That pair is shaped like `blockedby` and reads plainly.
+
+It's recorded in item 36 on slice-002's branch (`2420e84`), and in the user guide's command tree on records (uncommitted):
+
+| The block words | The explicit words | For 002a3 |
+|---|---|---|
+| `slice blockedby` / `slices --blockedby` | `slice needs` / `slices --needs` | 002a1 |
+| `slice blocking` / `slices --blocking` | `slice neededby` / `slices --neededby` | 002a, 002a2, 002e |
+
+## devalbo @ 2026-12-11 15:45:24 UTC
+
+ok, so we have that all locked down?
+
+## cl-albo1 @ 2026-12-11 15:45:54 UTC
+
+Yes, it's settled. While checking, I found a few gaps and fixed them:
+
+- **The design:** item 36 on slice-002's branch, last changed at `2420e84`. That's one grammar rule and one set of words, the same for commands and filters:
+  - `blockedby` / `blocking`;
+  - `needs` / `neededby`;
+  - the link's `--blockedby`.
+- **The user guide's command tree** has every command and filter, marked "by hand; designed: item 36". The grammar rule opens "What every command shares".
+- **A concept, added just now.** There wasn't one for dependencies, which goes against "concepts documented first". `concepts.md` now explains blocked by, blocking, needs and needed by under Slice, with your "dependencies have to be fulfilled" quoted.
+- **The roadmap, fixed just now:**
+  - 002a3 no longer shows it needs 002a2. It needs 002a1, as its plan says.
+  - 002a2 shows it needs 002a3 "for its scenarios (decision 4, open)".
+  - The interim landing shows "landed on main, `ca1f06b`".
+  - 002a3 shows `building`.
+
+I also searched for the old words (`waitson`, `waits-on`, `slice blocks`, `slices blocking`/`blockedby`). They're left only in places that record history: slice-001's plan, the by-hand log and the item's own account of how the names were reached.
+
+**Two things are still open:**
+
+1. **The records batch hasn't been committed.** Everything on records since the interim landing is uncommitted: the user guide, the dailies, 002a2's validation folder, the roadmap, `merging.md` and the by-hand log. Here's the block again:
+
+   ```sh
+   cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+   git add docs/dalbo/system-of-record
+   git commit -m "records: the user guide written as dalbo is to be, the dependency words, the dailies, 002a2's validation by cl-rv1, the roadmap fixed; the transcript"
+   git log --oneline -1
+   ```
+
+   vk7 needs this before it can read rv1's report.
+
+2. **002a2's closeout:** close it now on rv1's hand run of its validation, or wait for 002a3 as decision 4 says? I've marked the roadmap "open" until you decide.
+
+Should 002a2 close out now on rv1's hand run, or wait for 002a3 to land?
+
+## devalbo @ 2026-12-11 15:46:37 UTC
+
+so, in theory, you should be able to refer to user guide to find commands and what they mean (since it documents what they are/what they do) and then either use the store+implementation or raw data to execute them... is that accurate?
+
+## cl-albo1 @ 2026-12-11 15:46:52 UTC
+
+Yes, that's accurate. It's what `/dalbo` already does, and today showed it working. There are four limits.
+
+**The loop:**
+1. Look the command up in the user guide (the tree, its section, its concept).
+2. If dalbo has it, run it.
+3. If not, do what the guide describes, from the data that exists: dalbo's reads of the store, git, and the documents on records and the branches.
+4. Answer the way the command would, and log that it was done by hand.
+
+`slice show 2a2`, `slice waitson 002a3` and `daily` all went that way today.
+
+**The limits:**
+
+1. **A by-hand answer is only as good as what's recorded.** `slice show` had real sources: the store's line and the plan at its commit. `waitson` had nothing recorded to read, because dependencies exist only as sentences. I read the plan and the roadmap and judged. That's how the roadmap error turned up, but it was interpretation, not a lookup. The answer should say which parts are which.
+
+2. **Writes can't be done by hand.** A command that records a fact (`slice link`, `decide`, `agent add`) has nowhere to put it until dalbo has it, and the store is never patched by hand. So by hand covers reads and document-backed commands (`daily`, `records archive`). A write that isn't built yet can only be written into a document (the roadmap, a plan) until its command exists, and the answer has to say that.
+
+3. **Doing it by hand tests the guide.** Running `blockedby` by hand is what exposed its two meanings, before any code existed. That's "design is a theory until experience bears it out", applied to the guide itself. A by-hand run that hits an ambiguity should stop and ask, as happened today, not guess.
+
+4. **The guide changes, so the answer should name its version.** Because the guide is consistent at each point in time, a by-hand answer should name the guide's commit it followed. Then if the guide changes later, the old answer can still be read correctly. That belongs in item 4's log entry for the by-hand answer.
+
+**Where it leads:** today the guide is both the spec and the manual. With slice-002a3, each command's contract becomes Gherkin scenarios. Then a by-hand answer, written as a Given / When / Then, is a scenario the code must pass once the command is built.
+
+I can write this into the user guide's README as "the guide can be run by hand", with these four limits. It would sit uncommitted on records until the next commit.
+
+Should I add "the guide can be run by hand", with its four limits, to the user guide's README?
+
+## devalbo @ 2026-12-11 15:47:39 UTC
+
+or tell me if a command doesn't exist... in which case, it could become a slice... i like this pattern and would like to use it in most of my repos, so let's make sure that's somewhere in our starting docs for me to refresh/remember when i start a new project and want to remember to use the same style of working
+
+## cl-albo1 @ 2026-12-11 15:48:27 UTC
+
+The pattern is now written in two places, with your words quoted:
+
+**The fourth case, a command that doesn't exist.** `/dalbo` step 3 now says plainly that the command doesn't exist, asks what it should do, and turns your answer into a backlog item and then a slice. Committed on slice-002's branch as `f4628ff`.
+
+**A starting page for new repos.** It's on records, uncommitted for now:
+- **The page:** `user-guide/starting-a-repo.md`, "Starting a repo this way", one page to reread when you start a project. It has three parts:
+  - **The pattern:** the guide is written first, as the tool is meant to be and marked as it is. You type any command, and it's handled one of four ways: built, so it runs; a write, so it's given to you; designed, so it's done by hand; not in the guide, so you're asked and it becomes a slice. Doing a command by hand tests the guide. Then the tool takes it over: personal, manual, automated.
+  - **The rest of how we work:** one maintainer carries every message, agents have souls, work is sliced and branched when it starts, peers review instead of roles, records sit beside the code and are committed at checkpoints, landings go by the book, decisions are quoted, dailies, and command words are cheap to rename.
+  - **Setting up a new repo by hand** until `dalbo init` exists: the `/dalbo` command, a records branch, AGENTS.md and a backlog.
+- **Pointers to it:**
+  - the user guide's README, at the top;
+  - the repo's README, under "Starting another repo this way?", on the branch (`f4628ff`);
+  - item 42: `dalbo init` sets a repo up this way, `/dalbo` included.
+
+**One gap.** All of these live inside this repo. When you're in a new project, nothing there points back here. The only thing that loads in every repo you open is your user-level `~/.claude/CLAUDE.md`. A single line there would make every new session know about the page, for example: "For a new repo, work the way dalbo-mono-repo's user guide, 'Starting a repo this way', sets out." That file is yours, so I haven't touched it.
+
+The records commit still covers everything on records, this page included:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record
+git commit -m "records: the user guide written as dalbo is to be, starting a repo this way, the dependency words, the dailies, 002a2's validation by cl-rv1, the roadmap fixed; the transcript"
+```
+
+Should I add that one line pointing to "Starting a repo this way" to your `~/.claude/CLAUDE.md`?
+
+## devalbo @ 2026-12-11 15:48:28 UTC
+
+it's not starting a repo... it's on first dalbo integration with a repo
+
+## cl-albo1 @ 2026-12-11 15:48:43 UTC
+
+You're right. It's about the first time dalbo comes into a repo, and that repo may be new or already underway. I've renamed it **"Bringing dalbo into a repo"** (`user-guide/bringing-dalbo-in.md`) and reframed the page:
+
+- **The opening** now says it's for when dalbo is first brought into a repo, new or already underway, and quotes your correction.
+- **The setup section** is now "To bring it in, until `dalbo init` does". It ties into item 42's design for repos already underway: init records where dalbo's record starts, and suggests the open branches and the people already working.
+- **The pointers** are updated: the user guide's README (on records, uncommitted), and the repo's README and item 42 (on slice-002's branch, `becb57f`). Nothing still points at the old name.
+
+The suggested line for your `~/.claude/CLAUDE.md` would now read: "When bringing dalbo into a repo, work the way dalbo-mono-repo's user guide, 'Bringing dalbo into a repo', sets out." It's still your call whether to add it.
+
+## devalbo @ 2026-12-11 15:49:22 UTC
+
+no, put it in the skill we ship
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 15:49:49 UTC
+
+in theory, we can bootstrap dalbo with its own user guide
+
+## cl-albo1 @ 2026-12-11 15:50:00 UTC
+
+I'm moving the bring-in page into a shipped skill, `packages/dalbo/skills/dalbo-init/SKILL.md`, and pointing the guide, the README and AGENTS.md at it. Then I'll answer your bootstrap point.
+
+## cl-albo1 @ 2026-12-11 15:50:27 UTC
+
+The pattern now lives in **dalbo-init, the skill dalbo ships**: `packages/dalbo/skills/dalbo-init/SKILL.md`, committed on slice-002's branch as `75f0356`, with `pnpm check` passing. It's written fresh rather than copied from the archive's version, because that one sets up profiles, beliefs and slots, which the new dalbo doesn't have yet.
+
+**What the skill holds:**
+- **When it's used:** bringing dalbo into a repo, new or already underway, or refreshing how work goes in a repo that has it.
+- **The pattern** (the guide first, then by hand, then the tool), with the four ways `/dalbo` handles a command and how a command that isn't in the guide becomes a slice.
+- **The rest of how we work.**
+- **The steps to bring dalbo in by hand** until `dalbo init` exists, including what's different for a repo already underway.
+- **A "Done when":** `/dalbo slices` answers, the guide, backlog and AGENTS.md agree, and the first daily is written.
+
+**What points at it:**
+- AGENTS.md's Skills section, which used to say "not promoted yet";
+- the repo's README;
+- item 42;
+- the user guide's "Bringing dalbo into a repo" page, now a short pointer on records (uncommitted).
+
+**On bootstrapping from the guide:** yes, and the skill now says so with your words. The guide describes every command, built or not, so with `/dalbo` and a clanker a repo has all of them from the day dalbo comes in. Commands without code are done by hand, and the tool takes each one over a slice at a time. That's how dalbo has grown in this repo, so a new repo would just be the same process starting earlier.
+
+**Two things stop that working outside this repo yet:**
+1. **The guide doesn't travel.** It lives on this repo's `records` branch. A repo that installs dalbo gets the package, not the guide. To bootstrap from it, dalbo's own guide would have to ship with the package, for example `packages/dalbo/guide/`, which the skill points to. Records would then keep only this repo's own history. The guide could even be moved now, since it describes dalbo, not this repo's work.
+2. **Skills aren't installed yet.** Your earlier note was "skills linked through node_modules/dalbo, the same however it's installed". That needs dalbo to install from GitHub and to link its skills when it does. Neither is built.
+
+Should dalbo's user guide move from `records` into the package, so it ships with dalbo next to the skill?
+
+## devalbo @ 2026-12-11 15:51:52 UTC
+
+the guide should be part of what gets folded into main regularly
+
+## cl-albo1 @ 2026-12-11 15:52:21 UTC
+
+The guide stays on records and gets folded into `main` regularly.
+
+- **The skill:** dalbo-init (on slice-002's branch, `cad9417`) now points at `main`'s copy of the guide, `docs/dalbo/system-of-record/user-guide/`. That's the copy installed with dalbo, and it quotes your words.
+- **merging.md** (on records) now says the guide is folded into `main` with the records at least once a day, at each daily, not only at landings.
+
+Nothing has been archived since the interim landing this morning, so `main`'s guide is already out of date. Today's guide work would be the first daily archive.
+
+I've checked every changed records file against `main`'s formatter config, which was this morning's lesson: all clean. The transcript is refreshed, at 722 turns.
+
+**1. Commit records:**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record
+git commit -m "records: the user guide written as dalbo is to be, the dependency words, bringing dalbo in; the dailies begun; 002a2's validation by cl-rv1; the roadmap fixed; the guide folded into main daily; the transcript"
+```
+
+**2. Archive into `main`** from the main checkout, which is clean, then switch back and push:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch main
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git switch slice-002-slice-start
+git push origin main
+git log --oneline -2 main
+```
+
+Paste the output and I'll record the archive in `landing.md`. That line goes in the next batch.
+
+vk7 still needs step 1 before it can read rv1's validation report. The 002a2 question is also still open: close it out now on rv1's hand run of its validation, or wait for 002a3?
+
+## devalbo @ 2026-12-11 15:52:53 UTC
+
+also, we need to be cognizant there are other issue tracking systems out there and be able to map a slice 1 to 1 to issues from other systems... we need a spike to design/consider this
+
+## cl-albo1 @ 2026-12-11 15:53:12 UTC
+
+I've recorded it as backlog **item 47**, "Spike: a slice mapped one to one to an issue in another tracker", on slice-002's branch (`2e7c6f4`), quoting you.
+
+**The questions it lists:**
+- **Which trackers first:** GitHub Issues, GitLab, Jira, Linear, and what they have in common.
+- **Identity:** the issue's key kept on its slice, unique in both directions.
+- **Which side holds what:** dalbo's record is signed and append-only, while a tracker's is edited in place. So what gets imported, exported, or kept in step?
+- **States:** mapping a tracker's open and closed, and its own workflows, onto the repo's `workflows.json`.
+- **Dependencies:** GitHub's and Jira's "blocked by" and Linear's "blocks" map straight onto `--blockedby`. The words we settled today match them.
+- **People:** assignees mapped to agents, using item 42's identity mapping.
+- **Comments and reviews:** which of them, if any, become facts.
+- **Structure:** subslices versus sub-issues and epics.
+- **Drift:** what happens when the tracker changes something dalbo has already recorded.
+
+**It connects to:**
+- item 42: a repo already underway, whose open issues become suggested slices;
+- item 27: references, where an issue's URL is one;
+- slice-005: the linked-data spike, which is also about identity.
+
+**Create the spike as a slice.** It's your act, so it's signed as you. It stays unassigned and gets no branch until its work starts:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice add --name "spike: a slice mapped one to one to another tracker's issue" --author devalbo
+pnpm dalbo slices
+```
+
+Paste me the id it gives back (probably slice-007), and I'll add it to the backlog's Promoted table and the roadmap. Don't assume the id; it's whatever dalbo prints.
+
+The records commit and the archive from my last message are still waiting to be run.
+
+## devalbo @ 2026-12-11 15:53:45 UTC
+
+for the doc stuff, do we have a "reasonable" place we are keeping those docs in our repo as is where users might expect to find it, or is that something we have to do a move for?
+
+## cl-albo1 @ 2026-12-11 15:54:01 UTC
+
+Not really. The guide works where it is, but it isn't where people would look.
+
+**Where things are now:**
+- **The user guide:** `docs/dalbo/system-of-record/user-guide/`. It's written on records and archived into `main`. That puts it inside the system of record, next to the souls, reviews, transcripts and dailies, which are history. The guide is documentation of the product, so it's filed with the wrong kind of thing, three folders down.
+- **The command contracts:** `docs/dalbo/features/`, on the branches. These are specs.
+- **The lifecycle and plans:** `docs/dalbo/`, also on the branches.
+- **The way in:** the README links to AGENTS.md and the backlog. It only reaches the guide through the "Bringing dalbo in" line I added today.
+
+A user looking for dalbo's documentation would look at the README first, then `docs/`. Neither one leads to the guide today.
+
+**What I'd do: a move, small and mostly mechanical.**
+1. **Move the guide to `docs/guide/`**, at the top of `docs/`, with the README linking to it near the top ("How to use dalbo: the guide"). Keep editing it on records and folding it into `main` daily, as you just set. The records branch can hold any path, and `system-of-record/` keeps only the history.
+2. **Fix the links:**
+   - **Inside the guide**, the relative links to `../roadmap.md`, `../merging.md`, `../by-hand.md`, `../dailies/` and `../../features/` get longer, since those stay in `system-of-record/`.
+   - **From outside**, the README, AGENTS.md, `/dalbo` and the dalbo-init skill point at the new path.
+3. **One archive merge** carries the move to `main`. Git sees it as a rename, so the old path disappears from `main` with it.
+
+**What I'd leave alone:** `docs/dalbo/features/` (the contracts) can stay, since they're specs that slices change along with code. Later they turn into `.feature` files in slice-002a3. The guide already links to them.
+
+**The cost:**
+- The relative links. I'll check every one after the move.
+- The skill and `/dalbo` change on slice-002's branch, so they reach `main` with slice-002, while the guide reaches it with the next archive. Until both have landed, `main` has the guide at the new path while its pointers still name the old one, for a day or so. I can avoid that by doing the move before today's archive and taking the pointer changes to `main` in the same way the `.oxfmtignore` change went, as an exception you approve.
+
+Should the user guide move to `docs/guide/` before today's archive?
+
+## devalbo @ 2026-12-11 15:54:18 UTC
+
+yes, move it to docs/guide before the archive
+
+## cl-albo1 @ 2026-12-11 15:54:57 UTC
+
+Moving the guide and checking every link resolves after the move.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 15:55:06 UTC
+
+also, we ALSO need to recognize that a slice might map to MORE THAN ONE issue tracking system and be out of alignment, so tooling should be able to account for that (reconciliation across trackers might need to become a feature down the road)
+
+## cl-albo1 @ 2026-12-11 15:55:48 UTC
+
+Done. The guide is now at **`docs/guide/`** on records, uncommitted.
+
+- **Links:** I rewrote every relative link inside the guide for its new place, and the two links from other records files that pointed into it. I then checked every link in the guide against records and `main` together: none are broken.
+- **The system-of-record README** no longer lists `user-guide/`. It says where the guide is now, quoting you. My soul file has the new path too.
+- **Pointers on slice-002's branch** (`93fbecf`): `/dalbo`, the README, backlog item 19 and the dalbo-init skill. `pnpm check` passes.
+- **Formatting:** every file I moved or touched is checked against `main`'s formatter config.
+
+**Pointers on `main` need an exception.** `main` has three lines pointing at the old path: `/dalbo`, the README and item 19. I tried cherry-picking `93fbecf` onto `main`, and the trial merge conflicts, because the skill isn't on `main` and `/dalbo` differs there. So I made a patch against `main` itself that changes just those three lines. Applying it in the same sitting as the archive means `main` never points at a guide that has moved. This is the same kind of exception as `.oxfmtignore` (`9d92e28`), and it's recorded in slice-002's `landing.md`. slice-002's branch makes the identical change, so its landing won't conflict. If you'd rather not commit on `main` directly, skip the two `apply`/`commit` lines, and `main` will point at the old path until slice-002 lands.
+
+**Item 47, more than one tracker** (`eb742a1`), with your words quoted:
+- "One to one" now means one issue per tracker, so a slice can be one issue in each of several trackers.
+- Each mapping is kept separately, with when it was last read.
+- Where the trackers and dalbo disagree (a state, an assignee, a dependency), dalbo says so and records what each one said and when. It never quietly picks one.
+- Reconciliation across trackers is a feature for later. The spike designs for it, and for showing the disagreement now.
+
+**1. Commit records.** This includes the move: the old folder deleted, `docs/guide/` added.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "records: the user guide moved to docs/guide, written as dalbo is to be; the dependency words; bringing dalbo in; the dailies begun; 002a2's validation by cl-rv1; the roadmap fixed; the transcript"
+```
+
+**2. Archive, the pointers patch, and the push**, from the main checkout:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch main
+git merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git apply /private/tmp/claude-501/s/766749130209/scratchpad/main-guide-pointers.patch
+git commit -am "docs: the user guide's pointers to docs/guide, ahead of slice-002"
+pnpm check
+git switch slice-002-slice-start
+git push origin main
+git log --oneline -3 main
+```
+
+Paste the output. I'll record the archive, and confirm `pnpm check` passed on `main` with the guide in its new place.
+
+The spike's `slice add` from earlier is still waiting too.
+
+## devalbo @ 2026-12-11 15:56:34 UTC
+
+can steps 1 and 2 be expressed as dalbo commands?
+
+## cl-albo1 @ 2026-12-11 15:56:46 UTC
+
+Partly. Here's how each one maps:
+
+**Step 2 (the archive): yes.** `dalbo records archive` is already in the guide's command tree, marked "by hand (merging.md)". So you could type `/dalbo records archive` and get the same steps: the format check with `main`'s config, the merge, the push, and the line in `landing.md`. Two parts of today's block aren't the command:
+- **The pointers patch** is a one-time exception. Exceptions are approved and recorded, not turned into commands, so it would stay a separate step.
+- **`pnpm check` on `main`** would be `dalbo all` once slice-003a builds it.
+
+**Step 1 (committing records): not yet.** No command for it is designed. By `/dalbo`'s own rule, I should say plainly that it doesn't exist and ask you what it should do. Here's what I'd suggest:
+
+- **`dalbo records checkpoint`**, after your phrase "commit things to main" at checkpoints. It commits everything pending on records in one commit. The commit message is written from what changed (reviews filed, the guide, dailies, the transcript). It refreshes the transcript first, checks formatting with `main`'s config, and leaves out files that aren't the record keeper's (like rv1's uncommitted review this morning) unless you name them.
+- **Later, it stops being a command people type.** `branches.json` already says records commits are "devalbo now; dalbo, under its lock, once slice-002f is built". Once dalbo writes the records itself, a checkpoint is just when dalbo commits, and `records archive` remains the step you take.
+
+**What it changes either way: very little for now.** Even through `/dalbo`, both are git writes, so I'd still hand you a block of commands to run. What you gain:
+- the same way of asking every time;
+- each request logged in `by-hand.md` and counted (item 35);
+- the guide becomes the place where these steps are written down, rather than my messages.
+
+Should `dalbo records checkpoint` be added to the guide and the backlog as the command for step 1?
+
+## devalbo @ 2026-12-11 15:58:23 UTC
+
+so running "/dalbo records archive" should print the commands i should run when running in "safe" mode... actually, this way of running where writes are manual should be a feature of this, at least for git-backed filesystem implementation (stores can be free to ignore this) to help people learn/test/trust the implementation
+
+## cl-albo1 @ 2026-12-11 15:58:50 UTC
+
+Agreed. It's backlog **item 48, safe mode**, on slice-002's branch (`a4f37b5`), quoting you. The guide's "What every command shares" now has it too, on records (uncommitted).
+
+**What it does:**
+- **It prints instead of writing.** Any command that writes to git (`records archive`, `candidate build` and `land`, `slice start`'s branch, the JSON store's commits on records) can print the exact commands it would run and then stop. The commands come in order, each block starts with an absolute `cd`, and each has a line saying what it does.
+- **`--check` closes the loop.** After you've run the commands, the same command with `--check` reads what happened (the refs, the tree, the check results), says whether it matches what was printed, and records the fact. The record is the same whoever ran the git.
+- **Where it's set:** per repo at `dalbo init`, or per shell, or per command. It's on by default in a repo dalbo is new to.
+- **Stores that aren't git-backed** (SQLite, Evolu) can ignore it and just write, as you said.
+- **It's a trust ladder, as a setting:** printed, then run after you say yes, then run automatically. That's personal, then manual, then automated, the theme of the project.
+
+It's also already how we work, by hand. `/dalbo records archive` today prints the block for you to run. Item 48 makes dalbo itself do that, and adds the `--check` afterwards, which nothing does yet. At the moment I read what you paste back and write the `landing.md` line by hand.
+
+Step 1, committing records, still has no command. `dalbo records checkpoint` is my suggestion, if you want it designed as one, and safe mode would apply to it the same way.
+
+The records commit and archive block from earlier hasn't changed, and is still ready to run.
+
+## devalbo @ 2026-12-11 15:59:03 UTC
+
+so, for now, our store is git/FS, and as we implement, we are going to progress git/FS backed, vaniall sqlite, and evolu store/service implementations
+
+## cl-albo1 @ 2026-12-11 15:59:23 UTC
+
+I've recorded the order: git and files first, then plain SQLite, then Evolu, quoting you. It's in the guide's `stores.md` (records, uncommitted) and in item 43 on slice-002's branch (`7bee2c9`). The guide now says what's true today: the record people rely on is git and files, meaning the documents on records kept by hand and the git writes handed to you to run. SQLite and Evolu are built, and the git-backed JSON store is only designed (slice-002f).
+
+**The roadmap runs in roughly the opposite order:**
+- **SQLite and Evolu are already built** and written together on every command. 002a2, nearly done, is about keeping those two in parity, so most of the store work so far has gone into the last two in your order.
+- **The git and files store, slice-002f, is row 9.** It comes after slice-003a, and 002b (decisions) waits on it.
+- **The pair store's first form** is SQLite plus Evolu. Under your order, the natural first pair would be git and files plus SQLite.
+
+**What I'd suggest:**
+1. **Let 002a2 finish.** It's validated and close. Its contract tests are what any store, including git and files, will have to pass.
+2. **Move 002f ahead of 003a**, or make it 003a's first part. That way the format release ships with the store that actually holds the record. It would also give `records checkpoint` (step 1 earlier) and safe mode (item 48) a real store to work on.
+3. **Leave Evolu where it is.** It stays in the parity tests, and work on it waits its turn.
+
+This is a change to the roadmap order, so it's your decision.
+
+Should slice-002f (the git and files store) move ahead of slice-003a in the roadmap?
+
+## devalbo @ 2026-12-11 15:59:32 UTC
+
+it would be good to print the commands to make it easy to find them from other text
