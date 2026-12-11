@@ -87,8 +87,8 @@ candidate or an archive, or when a clanker has to read something from `records`.
 json store writes the records itself (slice-003a).
 
 **The user guide is folded into `main` regularly, with the records** (devalbo, 2026-12-11: "the
-guide should be part of what gets folded into main regularly"): `main`'s copy is the one that's
-installed with dalbo, and that `dalbo-init` points at, so an archive comes at least with each
+guide should be part of what gets folded into main regularly"): `main`'s copy is the one
+`dalbo-init` and `dalbo-work` point at (the package doesn't carry it yet: backlog item 42), so an archive comes at least with each
 daily, not only with each landing.
 
 1. **Checked:** cl-albo1 runs the formatter's check over `docs/dalbo/system-of-record/` with

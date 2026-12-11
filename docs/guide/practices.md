@@ -109,7 +109,8 @@ not repeated here; earlier decisions keep their quotes.
   candidate worktree is the start).
 - **P31. Commands given to be run are marked, and every id carries its label: adopted.** A block of
   commands for a person to paste opens with `echo "dalbo: run <id>: <what>"`, closes with
-  `echo "dalbo: end <id>"`, and has an `echo` line above each command saying what it does; no `#`
+  `echo "dalbo: end <id>"`, has an `echo` line above each command saying what it does, and starts
+  with an absolute `cd`, so it runs the same from any folder; no `#`
   comments, which a pasting shell (zsh, by default) runs; in the echoes, double quotes only, no
   apostrophes, `!`, `$` or backticks (devalbo, 2026-12-11: "it would be good to print the commands
   to make it easy to find them from other text"; the first marked block's `#` lines ran as
@@ -133,6 +134,13 @@ not repeated here; earlier decisions keep their quotes.
   alignment and straining against working practices of repo should be there in some form";
   cl-rp1's question 10 on slice-008's plan, the fixed form). _How dalbo embodies it:_ by hand;
   read in as observations once slice-006 is built.
+
+- **P34. A repo's own rules beside dalbo's: adopted.** dalbo's way of working is every repo's; what's
+  one repo's alone (its code style, its dependencies, its checks) is in that repo's `AGENTS.md`, and
+  binds there too. Where the two differ, the agent says so to the maintainer rather than choosing
+  (cl-rp1's finding 1 on slice-008's plan; cl-rv1's V22 on its hand-off, the rule written here
+  first). _How dalbo embodies it:_ by hand; `dalbo-init` asks for the repo's own rules, and the
+  fit check weighs where they differ.
 
 ## Checks
 
