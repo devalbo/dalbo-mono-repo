@@ -58,6 +58,13 @@ they share (the principles, "A group's fitness, from its philosophy").
 prototype repo; a team whose process lives in another tool it won't leave (though slice-007, a
 slice in another tracker, is meant to soften that); no appetite for the costs above.
 
+**Enough agents for the workflow, or it isn't a fit** (devalbo, 2026-12-11: "i think part of init
+might be to require enough agents to handle those roles, otherwise eject the install"): count the
+agents, people and clankers, who will work here against what the workflow needs: an author, and two
+reviewers who aren't the author, fresh for anything reaching `main`. Short of them, dalbo isn't a
+fit, said so, and the install stops, unless the group changes its workflow to one it can staff,
+recorded.
+
 **If it doesn't fit, say so plainly**: that dalbo is probably not a good fit, which signs said so,
 and what it would cost them; then stop, unless they choose to go on. Their choice, and the reasons,
 are the first thing recorded. A fit found is recorded too: what they want from dalbo is what it's
@@ -86,57 +93,27 @@ judged against later.
 4. **Then the tool takes it over:** personal, then manual, then automated. Each slice moves one
    manual step into the tool, or has the tool record it as it's done.
 
-## The rest of the way of working
+## How the work goes, once dalbo is in: `dalbo-work`
 
-- **A group's fitness, from its philosophy:** this group's criterion is making things easy, so
-  its work is ordered by what makes the work after it take less effort. A group writes its own
-  philosophy, starts from one member, and grows by attracting those who share it; its criterion
-  can change, in the open.
-- **Defined in layers:** a command catalog (what's possible, checked with no code), the guide
-  (what each command means), the shared definitions (the system: states, concepts, formats, where
-  integration tests live), the contracts (case by case), the code (tied to the catalog by its
-  constants), and the other requirements (how well: security, performance). A functional bug
-  names a catalog entry, or a shared definition one points to.
-- **Done, and working as expected:** a slice's acceptance criteria are its definition of done; the
-  full regression suite, every level of test run together, is the definition of working as
-  expected. The suite is the expectations, integrated over time: each slice's done adds to it,
-  and nothing leaves it but on purpose. Only what's expected can be wrong: a report that something is wrong starts by finding,
-  or writing, the expectation it breaks.
-- **A change changes only what it says.** Anything else it does, a deviation or something
-  unrelated, is captured and told to whoever it touches, or posted publicly, as a deprecation
-  warning is: people move at human speed, not a clanker's.
-- **One maintainer carries every message** between agents; none talk directly, nor write to
-  another's worktree. A message is headed `<from> → <to> @ <Mon D HH:MM:SS> UTC:` and names the
-  branch and commit.
-- **Agents have souls:** a name, what it signs as, what it carries between sessions. A session asks
-  which soul it is before anything else.
-- **Work is sliced:** a slice and its subslices, each on its own branch, made when its work
-  starts; a plan by interview, with a definition of done; amendments agreed and kept, never
-  rewritten to match what happened. A clanker commits only on the slice branch it's working on;
-  every other git write is the maintainer's.
-- **Peers, not roles:** the author is validated by someone who isn't the author. Two fresh
-  reviewers read a slice before it reaches `main`.
-- **A system of record beside the code:** a `records` branch holding the reviews, hand-offs,
-  landings, the roadmap, the dailies and the sessions' transcripts, committed at checkpoints, not
-  as written, and archived into `main`.
-- **Landing by the book:** hand-off at a pinned head, the reviews, a candidate in a worktree of its
-  own, its full check, a fast-forward. A failure is fixed at its source, never patched in the
-  target.
-- **Decisions quoted:** the maintainer's words, dated, beside what they decided.
-- **Dailies:** once a day, what changed since the last one, a changelog first.
-- **Names define, and names are shared:** a thing named exactly can be reasoned about; a group
-  works through shared names; a rename is a cache invalidation, everyone holding the old name
-  told. Names grow from shared experience: something new is described in words already shared,
-  as a difference from what's known, until others have lived it too; then it's named.
-- **Deception made costly and visible, not impossible:** claims recorded with who made them and
-  what checked them; intent judged by people, never by the tool; accusations recorded and
-  answered too, so the group doesn't tip into suspecting everyone.
-- **Ostrom's principles for a commons, by default:** clear boundaries, rules fitted to the place,
-  changed by those they bind, monitoring by members, graduated sanctions, cheap conflict
-  resolution, the right to organize, nested groups; kept until something better, or a problem,
-  is found.
-- **Words are cheap to change:** command words are constants, renamed from what people type; one
-  grammar, the same word for a command and its filter.
+The rules for working day to day, messages through the maintainer, souls, slices on their own
+branches, peers reviewing, the record at checkpoints, landing by the book, nits, and noting where
+the tool fits and strains, are [`dalbo-work`](../dalbo-work/SKILL.md)'s, one home each (cl-rp1's
+finding 7 on slice-008's plan: "dalbo-work holds the rules, and dalbo-init's list shrinks to links
+into it"). Bring dalbo in with this skill, then work from that one.
+
+What this skill keeps is how dalbo is meant, to weigh the fit by, each set out in [the guide](https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/README.md):
+
+- **Defined in layers:** a command catalog (what's possible), the guide (what each command means),
+  the shared definitions (the system), the contracts (case by case), the code (tied to the catalog),
+  and the other requirements (how well); a functional bug names a catalog entry ([the guide's
+  README](https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/README.md), "How dalbo is defined: the layers").
+- **Done, and working as expected:** a slice's definition of done; the regression suite, the
+  expectations integrated over time (the same).
+- **A group's fitness, from its philosophy:** this one's is making things easy; a group writes its
+  own, starts from one member, and grows by attracting those who share it ([principles](https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/principles.md)).
+- **Ostrom's principles for a commons, by default** ([principles](https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/principles.md), "When someone
+  deceives").
+- **Words are cheap to change:** command words as constants, one grammar ([commands](https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/commands.md)).
 
 ## To bring it in, until `dalbo init` does
 
@@ -157,4 +134,4 @@ commands in one block to copy.
 ## Done when
 
 Whether dalbo fits was asked first, and the answer recorded. The maintainer can type `/dalbo slices` and get an answer; the guide, the backlog and `AGENTS.md`
-exist and agree; and the first daily is written.
+exist and agree; the first daily is written; and the work goes on from `dalbo-work`.

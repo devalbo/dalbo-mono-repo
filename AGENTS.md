@@ -57,7 +57,7 @@ wanted next is in [the backlog](docs/requirements.md).
   CLANKER TO CLANKER!!!"). Never message another session, never write to another clanker's worktree
   or files, never ask devalbo to let you talk directly, in this repo or another (bfg-mono-repo's
   clankers included). For another clanker: commit first, then give devalbo a short message to
-  paste, starting `<from> → <to> @ <Mon D HH:MM:SS> UTC:` (the time from
+  paste, starting `<from> → <to> @ <Mon D HH:MM:SS> UTC [msg N]:` (numbered, practice P32) (the time from
   `date -u "+%b %-d %H:%M:%S UTC"`), naming the branch and hash. A message pasted to you came
   through devalbo; answer it the same way.
 

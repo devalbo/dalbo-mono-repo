@@ -54,22 +54,19 @@ subsequent work take less effort"), each with what it's blocked by and what it's
 blocked by/blocks syntax would help with this order"; item 36's words). In flight, not listed:
 slice-002a3, then slice-002a2's closeout (cl-vk7), which unblock everything below the stop line.
 
-1. **slice-008, the dalbo-work skill** (item 9): how clankers work with dalbo day to
-   day, beside dalbo-init. _Blocked by:_ nothing. _Blocking:_ every clanker's next session, which
-   starts from it rather than from the coordinator's messages; today's slips (a commit on the wrong
-   branch, a block run against a stale head) are what it says how to avoid. _Touches:_
-   `packages/dalbo/skills/dalbo-work/`, a new file.
-2. **slice-009, the commit-msg hook checks a subject's kind** (item 38): _Blocked by:_ nothing.
+0. ~~slice-008, the dalbo-work skill (item 9)~~: landed on `main` at `3a8c90b` "archive the records
+   at e4ec967", 2026-12-11, the first of "Up next" to land.
+1. **slice-009, the commit-msg hook checks a subject's kind** (item 38): _Blocked by:_ nothing.
    _Blocking:_ the reviews' findings on commit subjects (cl-rv1's V5), caught when written instead.
    _Touches:_ `.githooks/`, commitlint's config; nothing in `packages/dalbo/src`.
-3. **slice-005, spike: linked data and content addressing** (devalbo's): _Blocked by:_ nothing.
+2. **slice-005, spike: linked data and content addressing** (devalbo's): _Blocked by:_ nothing.
    _Blocking:_ item 27's reference form, and with it every id's shape (item 53), and pinning by
    content (item 52); design decided once, not per command. _Touches:_ its notes and finding.
-4. **slice-010, the linters and approved-list checks, as a baseline** (item 1): wired in, with
+3. **slice-010, the linters and approved-list checks, as a baseline** (item 1): wired in, with
    today's findings recorded as approved, so nothing in `src` changes. _Blocked by:_ nothing, as a
    baseline (fixing code waits for 002a2). _Blocking:_ every later slice's review, the smells caught
    by the check instead of a reader. _Touches:_ `moon.yml`, the linters' configs, `tooling/`.
-5. **slice-004, devalbo's BBN notes into the principles** (devalbo's, picked up 2026-12-11): _Blocked by:_ nothing.
+4. **slice-004, devalbo's BBN notes into the principles** (devalbo's, picked up 2026-12-11): _Blocked by:_ nothing.
    _Blocking:_ the principles' open questions on consensus and harmony, settled from notes already
    written. _Touches:_ `docs/guide/principles.md`, appended.
 
@@ -152,7 +149,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
    different clankers know to use it?". With it, **what's waiting and what's stuck**: the record and
    git read side by side, and where they disagree said, so reconciling is a visible job (from
    bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`); devalbo, 2026-12-07, asked which of its practices to take up: "all").
-9. **The dalbo-work skill** (slice-008): how clankers work with dalbo day to day. devalbo: "all of these should
+9. **The dalbo-work skill** (slice-008, built: landed on `main` at `3a8c90b`, 2026-12-11): how clankers work with dalbo day to day. devalbo: "all of these should
    be part of the dalbo skill". It holds: work is tracked in dalbo, and what it can't track is
    built first; the maintainer adds slices and runs dalbo's writes, the clanker changes content and
    commits on its slice branch; commands given exactly; ids read back, never guessed; read-only
@@ -528,7 +525,9 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     and, where they don't, it warns that it's probably not a good fit, and stops unless they choose
     to go on, the choice recorded (devalbo, 2026-12-11: "dalbo-init skill should require finding
     alignment between repo/authors and benefits of dalbo, otherwise dalbo should warn integrator
-    it's probably not a good fit"). It brings dalbo in with the way of working the shipped skill `dalbo-init` sets out
+    it's probably not a good fit"); and it counts the agents the workflow needs, an author and two
+    reviewers who aren't the author, and short of them stops ("i think part of init might be to
+    require enough agents to handle those roles, otherwise eject the install"). It brings dalbo in with the way of working the shipped skill `dalbo-init` sets out
     (`packages/dalbo/skills/dalbo-init/`; devalbo: "put it in the skill we ship"), `/dalbo` and the
     user guide included, so a repo has every command from the start, by hand until built ("in
     theory, we can bootstrap dalbo with its own user guide") (devalbo, 2026-12-11: "i like this pattern and would like to use it in
@@ -607,7 +606,15 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     each line ticked or not; where its story is (the last step, the last entry); its hand-offs and
     the reviews owed, with their verdicts. `--plan` prints the plan whole. Each part says where it
     came from (a fact's id, a file at a commit), so what it shows can be checked. Where
-    `dalbo status` (item 22) is every slice in a line, this is one slice in a screen. Needs the
+    `dalbo status` (item 22) is every slice in a line, this is one slice in a screen. **And what it's
+    awaiting** (devalbo, 2026-12-11: "so, in theory, for any given slice, i should be able to query
+    for what's next, in terms of expected responses or work handoffs"): an "Awaiting" section, what
+    the slice waits on, from whom, since when (reviews asked at a head and not given, messages sent
+    and not answered, steps pending and who runs them, decisions owed, nits riding on what it will
+    touch); and `dalbo slices --awaiting [<agent>]`, every slice with something due, or due from one
+    agent, oldest first (item 22). Made from messages recorded with what they ask (items 25, 48)
+    and reviews asked at a head (slice-003b). By hand meanwhile: an "Awaiting" line at the end of
+    the coordinator's messages. Needs the
     plan's place to be known per slice (item 40) and a goal and definition of done read from the
     plan (item 34).
 45. **`dalbo daily`: the dailies, a changelog first.** devalbo, 2026-12-11: "i am also using the
@@ -810,7 +817,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     `slice start` prints the nits riding on what the slice will change; a hand-off lists those it
     cleared, and its review checks them; `slice show` and the daily (added, cleared, by whom); a
     review finding marked a nit becomes a `nit add`. Not done, on purpose: no assignment (no one
-    owes a nit), no deadlines, no deletion. The guide's practices, P24. **What `<thing>` is, and
+    owes a nit), no deadlines, no deletion. The guide's practices, P29 (P24 until 2026-12-11). **What `<thing>` is, and
     every id's shape, nailed down with it** (devalbo: "i feel like we'll need to nail down <thing>
     better at some point (we might want to be opinionated about IDs since types matter and they'll
     be shown a lot, so we should make the patterns consistent so people can learn them/leverage
@@ -820,6 +827,14 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     learn it once and can tell a nit from a fact, a block or a slice at a glance. Today's ids
     differ by type with no rule (`slice-002a`, a fact's `q8NG5tM8`, a printed block's `d1`, a
     finding's `P26`); the rule is designed with item 27's references, and every id moves to it.
+    **And a reference checked cheaply against what it claims** (devalbo, 2026-12-11: "refs/ IDs that
+    are hard to expand/get back to source/what it contains are a great attack vector, so there
+    should be some quick/very low energy mechanisms to semantically validate ID contents and what is
+    intended in context of messages"): every reference written with a label of what it claims to be
+    (a commit as its hash and its subject), and a check that resolves each reference in a message
+    and compares it with its label, flagging a mismatch, an id that doesn't resolve, or a short one
+    that matches two things; full ids for anything acted on. The guide's practices, P31; principles,
+    "When someone deceives", gap 4.
 
 ## Found while drawing subslices
 
