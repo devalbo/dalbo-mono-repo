@@ -84,7 +84,7 @@ to a point where i commit things to main... constantly committing to git for rec
 going to be a thing"). cl-albo1 keeps the records' files current in the records worktree, as things
 happen, and gives devalbo one commit for them at a checkpoint: when devalbo asks, before a
 candidate or an archive, or when a clanker has to read something from `records`. Until dalbo's
-json store writes the records itself (slice-002f).
+json store writes the records itself (slice-003a).
 
 **The user guide is folded into `main` regularly, with the records** (devalbo, 2026-12-11: "the
 guide should be part of what gets folded into main regularly"): `main`'s copy is the one that's
@@ -94,7 +94,7 @@ daily, not only with each landing.
 1. **Checked:** cl-albo1 runs the formatter's check over `docs/dalbo/system-of-record/` with
    `main`'s formatter config (`.oxfmtrc.json` and `.oxfmtignore`, which `records` doesn't have: run
    from the records worktree, oxfmt finds no config and checks against its defaults), and reads
-   its links until the link check exists (slice-002f).
+   its links until the link check exists (slice-003a).
 2. **Merged,** by devalbo, in the main checkout, with nothing uncommitted there, then switched back
    (devalbo, 2026-12-10: "why can't we just use merge command to pull into main?"):
 

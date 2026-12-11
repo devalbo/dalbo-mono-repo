@@ -1,6 +1,6 @@
 # slice-NNN's plan: <what it changes, in one line>
 
-Template: plan, version 2, 2026-12-11T00:10Z.
+Template: plan, version 3, 2026-12-11T16:45Z.
 
 Author: <a name as dalbo's --author takes it (cl-albo1, devalbo)>. Asked by: <who asked>.
 Reviewer: <any peer but the author>.
@@ -36,3 +36,7 @@ of done can point to simply be that agent X approves what's been done").>
 
 <The unit tests at 100% coverage of what it changes; any test past them, and what only it shows;
 what's run by hand.>
+
+<And what it changes that it didn't say: every other difference someone could notice (an output's
+words, a default, a file moved, a dependency), found by reading the whole change, each with who it
+touches and how they're told; none found is said.>

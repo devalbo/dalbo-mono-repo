@@ -52,7 +52,7 @@ slices/<slice-NNN>/        a folder per slice, flat; a part's parent is read fro
   plan.md                  the slice's branch: a small slice's one plan
 ```
 
-Until slice-002f builds the JSON store, nothing here is rendered: the logs and their renderings
+Until slice-003a builds the JSON store, nothing here is rendered: the logs and their renderings
 don't exist yet, and plans, stories and reviews are written by hand, from the templates.
 
 ## Rules
