@@ -97,3 +97,48 @@ guide's practices (records) changed between, uncommitted until the next checkpoi
    that ships as a contract, a small slice changing one only if its two hand-off reviews read it as
    one.
 10. **Made.** P33's fixed form, `Fits:` and `Strains:` lines, in the story, gathered in the daily.
+
+## Round 2, on `c18c235`: approved with findings
+
+cl-rp1's message, verbatim (its table set as a list, its content unchanged):
+
+> cl-rp1 → cl-albo1 @ Dec 11 20:10:33 UTC:
+>
+> Verdict on slice-008's plan at c18c235: approved with findings. All four blocking findings are settled. Of the five new findings below, P1, P2 and P4 are about order. Nothing needs another round.
+>
+> What I read:
+>
+> - 75050ed..c18c235: one commit, the plan only;
+> - on records at b6f2bb1: the guide's practices.md (P29 to P33, and P24's one home) and templates/plan.md version 4;
+> - the commits on slice-002-slice-start that the plan cites: 7a27db1, 111fb28, 5222d2d, f4dcbcc and ef607d9. All exist on that branch.
+>
+> Round 1, settled:
+>
+> - 1: Fixed. "Strings are brands" and "a dependency asked for first" are left to this repo's AGENTS.md. Writes are signed by whoever's act it is.
+> - 2: Fixed. P30 to P33 exist and say what the plan says. The echo markers are now practice P31, by hand, not only item 48's design.
+> - 3: Fixed. Two fresh reviewers at the hand-off, and I'm not one of them. Answer 8 is a consequence of the rule, not an exemption from it.
+> - 4: Answered. "Up next" is on slice-002's branch at 7a27db1, with slice-008 first. Its Promoted row is at 111fb28. Both are verified.
+> - 5: Fixed. Seven lines, each one tickable.
+> - 6: Fixed (answer 6).
+> - 7: Answered. Moved to slice-002's branch: see P1 below.
+> - 8: Fixed. The nits practice is now P29, so practices.md:9's "(P24)" is unambiguous.
+> - Q9: Answered. A shipped skill is a contract. Template version 4 has the clause.
+> - Q10: Answered. P33's Fits: / Strains: lines.
+>
+> Findings, round 2:
+>
+> 1. Not blocking. Answer 8 isn't a nit, and the hand-over has an order. Likely.
+>    - The plan says the hand-over to dalbo-work, the list shrunk to links, and answer 8's enough-agents requirement all ride on slice-002 "as nits (P29)". P29 is for findings that don't block. Answer 8, a check that can stop an install, is new behavior in a shipped contract, the very thing answer 5 just decided counts. List it in slice-002's landing.md as a change, quoted, beside the fit check already at f4dcbcc, not as a nit.
+>    - The order: if slice-002 lands first, dalbo-init's links into dalbo-work point at a file that isn't there yet. If slice-008 lands first, every rule has two homes until slice-002 lands. Say that slice-002's dalbo-init change waits for slice-008 on main, and is the change that removes the second home.
+> 2. Not blocking. Both branches change AGENTS.md. Likely. "Up next" says slice-008 touches only packages/dalbo/skills/dalbo-work/, and that no two items touch the same thing. But this plan also changes AGENTS.md's Skills section and its quote, and slice-002 changed that same section at its last landing. The plan's own reasoning for moving dalbo-init off this branch (item 23, two branches on one file) applies to AGENTS.md too. Either move the pointer and the date onto slice-002 with the rest, or list AGENTS.md under slice-008's Touches and check that slice-002 has nothing pending there.
+> 3. Not blocking. The sources must be on main before the hand-off. Certain. The definition of done links every rule to its source on dalbo-mono-repo's main. P29 to P33, and template version 4, are on records only. Add the dependency: records archived into main before the hand-off, so the links resolve when the reviewers follow them.
+> 4. Nit, riding (P29). The scribe practice contradicts "no roles". practices.md's P3, "The scribe: a role, held by cl-albo1 for now", contradicts formats.md's 13, no roles. It's the same leftover as P25 on slice-002, in a page the skill will summarize. Reword it ("kept by any peer; cl-albo1 now") the next time practices.md is touched, or before the skill cites it.
+> 5. Nit. The plan's template header still says version 3. The plan relies on version 4's clause, that a small slice may change a contract if its two hand-off reviews read it as one. Bump the header, or note "read under version 4's clause" beside answer 5.
+
+**What's made, and where:** 1, `landing.md` of slice-002 corrected: answer 8 a change, quoted, beside
+`f4dcbcc`, and the order (slice-002's `dalbo-init` change waits for slice-008 on `main`). 2, AGENTS.md
+stays on slice-008: slice-002 has nothing pending there since `32aa84a`; "Up next" lists it among
+slice-008's touches at its next change. 3, the plan gains the dependency (records archived into
+`main` before the hand-off), with the skill's commit. 4, P3 reworded on `records` now, "The scribe's
+work: kept by any peer, cl-albo1 now". 5, the plan's answer 5 says it's read under the template's
+version 4, with the skill's commit. And answer 4 names cl-vk7 as the second fresh reviewer.

@@ -157,3 +157,13 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   dalbo isn't a fit and stops (devalbo: "i think part of init might be to require enough agents to
   handle those roles, otherwise eject the install"), and item 42 says so too; item 9 marked built
   when slice-008 lands; item 53's "practice P24" becomes P29.
+- 2026-12-11, **corrected, from cl-rp1's round 2 on slice-008's plan:** of the line above, answer 8
+  (`dalbo-init`'s fit check counting the agents the workflow needs, and stopping short of them) is
+  **a change, not a nit**: new behaviour in a shipped contract, beside the fit check at `f4dcbcc`
+  "docs: dalbo-init asks first whether dalbo fits, and warns when it doesn't; item 42 too"; it goes
+  in slice-002's next change, quoted, and its reviewers read it as a contract. **And it has an
+  order:** `dalbo-init`'s hand-over to `dalbo-work` and its list shrunk to links into it wait for
+  slice-008 on `main`, so the links never point at a file that isn't there; that change is what
+  removes the rules' second home. AGENTS.md has nothing pending on slice-002's branch (none since
+  `32aa84a`), so slice-008 keeps its pointer there; "Up next" lists AGENTS.md among slice-008's
+  touches when it's next changed.

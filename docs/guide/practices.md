@@ -21,11 +21,13 @@ not repeated here; earlier decisions keep their quotes.
   facts, the slices, the blockers, each clanker's state and the reviews owed. Until then, cl-albo1
   gives the picture in its replies. Backlog item 22.
   _How dalbo embodies it:_ `dalbo status`: slices, blockers, each clanker's state and the reviews owed, rendered from the facts (backlog item 22).
-- **P3. The scribe: a role, held by cl-albo1 for now** ("A role, held by cl-albo1 for now"). The
-  scribe builds candidates, keeps the records, and audits that the process was followed (not the
-  plans' content), saying so when it wasn't. Split to a clanker of its own when the load says to.
-  A candidate's estimated against actual check time comes with slice-003's check runs.
-  _How dalbo embodies it:_ A `scribe` role in the workflow; `dalbo audit` checks the facts against the workflow (a move made without its guards, a review missing, a handoff without its fields) and says what wasn't followed (backlog item 23).
+- **P3. The scribe's work: kept by any peer, cl-albo1 now** (adopted 2026-12-10 as "A role, held
+  by cl-albo1 for now"; reworded 2026-12-11, since dalbo has no roles, formats.md 13, cl-rp1's
+  nit 4 on slice-008's plan). Building candidates, keeping the records, and auditing that the
+  process was followed (not the plans' content), saying so when it wasn't: work any peer may do,
+  cl-albo1 doing it now; a second peer takes some when the load says to. A candidate's estimated
+  against actual check time comes with slice-003's check runs.
+  _How dalbo embodies it:_ `dalbo audit` checks the facts against the workflow (a move made without its guards, a review missing, a handoff without its fields) and says what wasn't followed, run by any peer (backlog item 23).
 - **P5. Dailies: designed, by hand meanwhile** ("Designed, as item 17; by hand meanwhile"). Backlog
   item 17 takes bfg's list. Until it's built, when devalbo asks, the scribe does a daily by hand:
   dependencies outdated, docs against the code, the user guide against `dalbo help`; anything it
