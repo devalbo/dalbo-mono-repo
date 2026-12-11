@@ -334,7 +334,7 @@ goes.
     slice dependencies need to be able to be reported on". Today a dependency is a line of prose
     ("Needs …", "after slice-003a", "before 002c"), which no command can read: rp1's P9 on
     slice-002 (002c's guards need the roles 002d brings, ordered the other way) is one nobody saw
-    until a reviewer read for it. The archive has the start: `dalbo slice link --waits-on`, and a
+    until a reviewer read for it. The archive has the start: `dalbo slice link --waits-on` (here `--blocked-by`, below), and a
     graph in which each slice waits on its own links and each parent on its children
     (`archive/dalbo/src/commands/sliceGraph.ts`), with `roadmap` and `next` over it (in "Bringing
     back what slice-001 left in the archive", below). To add: a dependency on a backlog item, not
@@ -346,14 +346,17 @@ goes.
     important/useful for dalbo; roadmaps can be adjusted, but dependencies have to be fulfilled...
     that's just the reality"): the order can change, a dependency can't be skipped. By hand until
     then: `docs/dalbo/system-of-record/roadmap.md` on `records`. `dalbo next`, the queue of slices
-    ready to pick up whose dependencies have landed (formats.md 14). **`dalbo slice waitson
-    <slice>`**, one slice's dependencies (devalbo, 2026-12-11, of cl-albo1's `slice waits`: "how
-    about waitson?"; read as the link's `--waits-on`, one word): what it waits on, down the graph,
-    each with its state and whether it's landed, a backlog item named as one. **`dalbo slice
-    blockedby <slice>`**, its inverse, what waits on the slice, read as "the slices blocked by
-    `<slice>`" (devalbo, 2026-12-11: "also need inverse command... given a slice, what waits on
-    it?"; asked its name: "blockedby"), each with its state, down the graph, and whether the slice
-    is all that's left in its way. `slice show` (item 44) carries both.
+    ready to pick up whose dependencies have landed (formats.md 14). **A pair: `dalbo slice
+    blockedby <slice>` and `dalbo slice blocks <slice>`**, one slice's dependencies each way.
+    `blockedby`: what the slice waits on, down the graph, each with its state and whether it's
+    landed, a backlog item named as one. `blocks`: what waits on the slice, each with its state, and
+    whether the slice is all that's left in its way. The link reads the same way: `dalbo slice link
+    <slice> --blocked-by <slice|item>` (the archive's `--waits-on`). Named as a pair (devalbo,
+    2026-12-11, of `waitson` and then `blockedby` for its inverse: "i guess we should re-evaluate
+    waitson and blockedby together since they are a paired relationship"; chose "blockedby /
+    blocks", GitHub's and Jira's words read the natural way; earlier the same day `waitson` named
+    the first, and `blockedby` the second, read as "the slices blocked by"). `slice show` (item 44)
+    carries both.
 37. **A Datalog and Prolog export, in layers.** devalbo, 2026-12-10: "can an export be created to
     go to datalog type format for more prolog style querying?"; "should we get low level facts out
     of our own store to support better domain reasoning and break down to primitives on export?";
