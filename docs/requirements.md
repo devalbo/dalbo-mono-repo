@@ -349,8 +349,11 @@ goes.
     ready to pick up whose dependencies have landed (formats.md 14). **`dalbo slice waitson
     <slice>`**, one slice's dependencies (devalbo, 2026-12-11, of cl-albo1's `slice waits`: "how
     about waitson?"; read as the link's `--waits-on`, one word): what it waits on, down the graph,
-    each with its state and whether it's landed, a backlog item named as one; `--reverse`, what
-    waits on it. `slice show` (item 44) carries the same.
+    each with its state and whether it's landed, a backlog item named as one. **`dalbo slice
+    blockedby <slice>`**, its inverse, what waits on the slice, read as "the slices blocked by
+    `<slice>`" (devalbo, 2026-12-11: "also need inverse command... given a slice, what waits on
+    it?"; asked its name: "blockedby"), each with its state, down the graph, and whether the slice
+    is all that's left in its way. `slice show` (item 44) carries both.
 37. **A Datalog and Prolog export, in layers.** devalbo, 2026-12-10: "can an export be created to
     go to datalog type format for more prolog style querying?"; "should we get low level facts out
     of our own store to support better domain reasoning and break down to primitives on export?";
