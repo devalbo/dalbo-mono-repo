@@ -80,3 +80,15 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   them. Fixed on `records`, not in the candidate, and `merging.md` amended for both: install
   before the merge; check the records with `main`'s formatter config. The archive is made again on
   `adbf1be`.
+- 2026-12-11 13:15 UTC, **the candidate, second try, passed:** the records archived again on
+  `adbf1be`, at `ea8d37a`, as `ca1f06bf12472fed1e4dca75556c281c95744298` (tree `5eebe23`, the tree
+  a trial merge gave and the format check passed on beforehand). `pnpm check` there, uncached: 7
+  tasks in 4.9s; the format check 158 files clean; brands 55 tests and dalbo 142 tests passed,
+  coverage 100% (dalbo 626/626 statements, brands 63/63). The first try's `01a91e7` is left behind,
+  on no branch.
+- 2026-12-11, **landed, interim:** `main` fast-forwarded from `dbc542f` to
+  `ca1f06bf12472fed1e4dca75556c281c95744298` and pushed to `origin`. On `main`: slice-002's
+  branch at `4c9519603ae2f9f7a061b89e66d7e61f212bc9c4` (merged as `adbf1be`), and the records at
+  `ea8d37a`, archived. slice-002 stays `building` (no `slice set`), its subslices go on; it lands
+  as one when its parts do. Follow-ups carried: cl-rv1's V11 before slice-003a's plan; backlog
+  items 23, 36, 38 to 41, as answered.

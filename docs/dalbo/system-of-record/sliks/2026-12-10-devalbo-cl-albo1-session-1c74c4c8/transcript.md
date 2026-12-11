@@ -7443,3 +7443,164 @@ Merge made by the 'ort' strategy.
 adbf1be slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
 ff58b75 (records) slice-002 review: cl-rv1 approves at 4c95196, V11 a follow-up before slice-003a's plan; both reviews approve; the transcript
 </pasted>
+
+## cl-albo1 @ 2026-12-11 13:13:35 UTC
+
+The records fixes are made and checked with `main`'s config. Next I'll refresh the transcript, then give you the commands to rebuild the candidate.
+
+## cl-albo1 @ 2026-12-11 13:13:43 UTC
+
+The candidate's first try failed `pnpm check`. Typecheck and coverage passed, but the format check failed on two records files, my verbatim filings in `by-cl-rp1.md` and `by-cl-rv1.md`. Each was missing a blank `>` line between quoted paragraphs.
+
+My check before the archive missed it because the records worktree has no `.oxfmtrc.json`. oxfmt found no config there and checked against its defaults. That's my mistake.
+
+The slice merge itself is fine: `adbf1be` has tree `b657fa7`, the tree both reviewers checked. Following merging.md, the failure is fixed on `records`, not patched in the candidate. These are uncommitted on records now:
+
+- **The two files** are formatted. I've checked them, and every other records file I changed, against `main`'s config.
+- **merging.md** gets both lessons:
+  - run `pnpm install` before the candidate's merge;
+  - check the records with `main`'s formatter config.
+- **landing.md** records the failed try and why.
+- **The transcript** is at 617 turns.
+
+**1. Commit records** (this still leaves out rv1's slice-002a3 file):
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/merging.md docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 landing: the candidate's first try failed the format check on two filed reviews, fixed; merging.md installs before the merge and checks the records with main's config; the transcript"
+```
+
+**2. Rebuild the archive on the good slice merge:**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate switch --detach adbf1be
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+Paste the output, and I'll run the full check again.
+
+## devalbo @ 2026-12-11 13:14:52 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/merging.md docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 landing: the candidate's first try failed the format check on two filed reviews, fixed; merging.md installs before the merge and checks the records with main's config; the transcript"
+
+[records ea8d37a] slice-002 landing: the candidate's first try failed the format check on two filed reviews, fixed; merging.md installs before the merge and checks the records with main's config; the transcript
+ 6 files changed, 178 insertions(+), 2 deletions(-)
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:15:02 UTC
+
+The records fix is committed as `ea8d37a`. Before you rebuild, I ran a trial: I merged records onto `adbf1be` without writing anything (tree `5eebe23`), exported that tree to the scratchpad, and ran `main`'s format check there. All 158 files are formatted correctly. The candidate's own full check still comes after the rebuild.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate switch --detach adbf1be
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+Paste me the output and I'll run the full check.
+
+## devalbo @ 2026-12-11 13:15:23 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate switch --detach adbf1be
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+
+Warning: you are leaving 1 commit behind, not connected to
+any of your branches:
+
+  01a91e7 archive the records at ff58b75
+
+If you want to keep it by creating a new branch, this may be a good time
+to do so with:
+
+ git branch <new-branch-name> 01a91e7
+
+HEAD is now at adbf1be slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
+Merge made by the 'ort' strategy.
+ docs/dalbo/system-of-record/README.md                                         |   11 +-
+ docs/dalbo/system-of-record/merging.md                                        |    7 +-
+ docs/dalbo/system-of-record/roadmap.md                                        |   59 ++
+ docs/dalbo/system-of-record/slices/slice-002/landing.md                       |   43 ++
+ .../system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rp1.md    |  170 ++++++
+ .../system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rv1.md    |  135 +++++
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md              |    7 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md          | 1115 ++++++++++++++++++++++++++++++++++++
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO-RP1.md                  |    5 +-
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO1.md                     |    2 +-
+ docs/dalbo/system-of-record/templates/design.md                               |   13 +-
+ docs/dalbo/system-of-record/templates/plan.md                                 |   16 +-
+ docs/dalbo/system-of-record/templates/reviews/design.md                       |    7 +-
+ docs/dalbo/system-of-record/user-guide/concepts.md                            |   59 +-
+ 14 files changed, 1604 insertions(+), 45 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/roadmap.md
+ca1f06b (HEAD) archive the records at ea8d37a
+ea8d37a (records) slice-002 landing: the candidate's first try failed the format check on two filed reviews, fixed; merging.md installs before the merge and checks the records with main's config; the transcript
+adbf1be slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:15:40 UTC
+
+The candidate passes. It's `ca1f06b`: the slice merge `adbf1be`, then the records archived at `ea8d37a`. Its tree is `5eebe23`, the tree I checked in the trial.
+
+| Check | Result |
+|---|---|
+| `pnpm check`, uncached | 7 tasks in 4.9s |
+| Format | 158 files clean |
+| brands | 55 tests passed, 100% coverage |
+| dalbo | 142 tests passed, 100% coverage |
+
+`landing.md` has the result. The first try's `01a91e7` is left behind on no branch, which is fine.
+
+**Land:** fast-forward only, with no checkout, since `main` isn't checked out anywhere. Then push. There's no `slice set`, because slice-002 stays `building` for this interim landing.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git fetch . ca1f06bf12472fed1e4dca75556c281c95744298:main
+git push origin main
+git log --oneline -3 main
+```
+
+Paste the output. I'll then record the landing in `landing.md` and give you that records commit. That commit will reach `main` with the next archive.
+
+## devalbo @ 2026-12-11 13:16:07 UTC
+
+should i be on main branch?
+
+## cl-albo1 @ 2026-12-11 13:16:10 UTC
+
+No, stay on `slice-002-slice-start`. `git fetch . <commit>:main` moves the `main` ref straight to the candidate commit without checking anything out. It refuses anything that isn't a fast-forward. Git also refuses that kind of fetch into a branch that's checked out somewhere, so it only works because no worktree has `main` checked out. Your checkout, the records worktree and the candidate (which is detached) are all left as they are. `git push origin main` pushes the ref the same way, from any branch.
+
+So run the block as it stands, from the main checkout.
+
+## devalbo @ 2026-12-11 13:16:30 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git fetch . ca1f06bf12472fed1e4dca75556c281c95744298:main
+git push origin main
+git log --oneline -3 main
+
+From .
+   dbc542f..ca1f06b  ca1f06bf12472fed1e4dca75556c281c95744298 -> main
+Enumerating objects: 1078, done.
+Counting objects: 100% (1025/1025), done.
+Delta compression using up to 14 threads
+Compressing objects: 100% (921/921), done.
+Writing objects: 100% (969/969), 258.95 KiB | 7.62 MiB/s, done.
+Total 969 (delta 564), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (564/564), completed with 26 local objects.
+To github.com:devalbo/dalbo-mono-repo.git
+   dbc542f..ca1f06b  main -> main
+ca1f06b (origin/main, origin/HEAD, main) archive the records at ea8d37a
+ea8d37a (records) slice-002 landing: the candidate's first try failed the format check on two filed reviews, fixed; merging.md installs before the merge and checks the records with main's config; the transcript
+adbf1be slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
+</pasted>
