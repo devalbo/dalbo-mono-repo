@@ -541,7 +541,7 @@ planApproved  { repo, slice, part: PlanPart, blob: Blob, commit: Commit, at }
   been done".
 - `planPart` each time a part's text is set: its blob and who wrote it. `author` is a field: the
   plan's writer isn't always who records it.
-- `planApproved` by its author, on one part at one blob, at the records commit read; its signer is
+- `planApproved`, signed by the approver, on one part at one blob, at the records commit read; its signer is
   the approver, no field of its own. Refused when its signer is the part's **primary author**, or
   the part's "Definition of done" is empty. Primary author is "intentionally a fuzzy definition but
   focuses on 'ownership' rather than assignment"; no more rules than that (devalbo, 2026-12-11, of
