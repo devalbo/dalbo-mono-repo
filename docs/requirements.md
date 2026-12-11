@@ -600,6 +600,24 @@ goes.
     it can be found in a log, a chat or a terminal's scrollback, and `--check <id>` names what it
     checks.
 
+49. **The command catalog: every command, defined once, at the level of what it means.** devalbo,
+    2026-12-11: "do we have a data structure that holds all commands, subcommands, and associated
+    docs? i feel like that can be defined at a "semantic" level, which then gets coupled to
+    documentatino and implementation, at least at the "here's everything you can do" level". Not
+    yet: a command is defined five times over, in the parser (`cli/sliceCli.ts`), the
+    hand-written `USAGE`, the handlers' keys, the user guide's tree, and the contracts; the
+    archive had only `COMMANDS`, the handlers' names. One data file, as `dalbo/workflows.json` is
+    for the workflow: each command and subcommand with its id and its word (item 46), its options
+    (id, word, value's kind, required or not), what it means in a line, its concept, whether it
+    reads or writes, and writes git (item 48's safe mode), its contract, its aliases, and where it
+    stands (built, on a branch, by hand, designed, and the slice or item that brings it), the
+    grammar's rule (item 36) checkable over it. Made from it: the guide's tree, `help` and each
+    command's usage (item 10), `/dalbo`'s lookup, the log's ids (item 4). Checked against the code:
+    every command marked built has a handler and a parser entry, and every handler is in the
+    catalog, so the catalog can't say what the code doesn't, nor the code do what the catalog
+    doesn't say. The guide's pages are the prose around it (item 19); the catalog is "here's
+    everything you can do". Takes in items 10 and 46's single place for words; needs nothing first.
+
 ## Found while drawing subslices
 
 ## Found while drawing subslices
