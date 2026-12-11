@@ -615,7 +615,13 @@ goes.
     command's usage (item 10), `/dalbo`'s lookup, the log's ids (item 4). Checked against the code:
     every command marked built has a handler and a parser entry, and every handler is in the
     catalog, so the catalog can't say what the code doesn't, nor the code do what the catalog
-    doesn't say. The guide's pages are the prose around it (item 19); the catalog is "here's
+    doesn't say. **The coupling is the constants** (devalbo, 2026-12-11: "those command strings
+    are what would couple implementations to these semantic level changes"): the catalog is the
+    source, and from it a typed module of branded constants, one a command and option, which the
+    parser, the handlers and the suggested commands import; no code spells a word itself. A change
+    at the semantic level, a rename or an option added, is a change to the catalog, and reaches
+    the code through the constants, the compiler finding every place that has to follow. The
+    guide's pages are the prose around it (item 19); the catalog is "here's
     everything you can do". Takes in items 10 and 46's single place for words; needs nothing first.
 
 ## Found while drawing subslices
