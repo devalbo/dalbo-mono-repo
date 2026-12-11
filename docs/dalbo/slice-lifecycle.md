@@ -146,9 +146,11 @@ as the backlog: "this is interesting... the number of branches in the store are 
 the size of the backlog"; asked whether a slice's branch is made when it's picked up, not when it's
 assigned: "yes, branch at pick-up"). An assigned slice waits as facts in the store, which cost
 nothing; a branch says someone is on it now, and is made from `main` (or its parent's branch) as it
-is then, so it starts current. Plans live on the slice's branch, so here "pick-up" is when its work
-starts, its planning first; the workflow's `slice pick-up`, the move to `building` once every part
-is approved, comes after, on a branch that exists by then.
+is then, so it starts current. Where a slice's history (its plan included) is kept before then is
+its store's to decide, chosen at `dalbo init` (devalbo, 2026-12-11: "a store implementation should
+really decide when/where the slice history gets kept an dwhen... i think the store decision needs
+to be made at dalbo init time"; backlog items 42 and 43). Until that's built, plans live on the
+slice's branch, so the branch is made when planning starts.
 
 **Before a slice's work merges into `main`, two fresh clankers review it**; the `records` branch's documents need no review (devalbo, 2026-12-10, asked whether the reviewers read the records branch before it merges into `main`: "true... merging into main verbage is historically for code/slice work") (devalbo, 2026-12-06: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; and, on which slices: "in theory, they should be involved whenever anything merges into main"; before that:
 "as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo

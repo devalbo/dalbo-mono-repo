@@ -414,6 +414,24 @@ goes.
     dalbo can read them. Each becomes a suggested `agentAdded`, its identity mapped to theirs (an
     email, a host login), for the maintainer to approve in one go. dalbo adds no structure of its
     own on top (no roles: formats.md 13); a group's approval mechanisms stay theirs to negotiate.
+    **The store is chosen at init** (devalbo, 2026-12-11: "a store implementation should really
+    decide when/where the slice history gets kept an dwhen... i think the store decision needs to
+    be made at dalbo init time"): init asks which store or stores the repo keeps, and records the
+    choice; see item 43.
+43. **Several stores at once, unaware of each other, shown equal by export and import.** devalbo,
+    2026-12-11: "we need to support multiple stores simultaneously (unaware of each other, but
+    should be able to test for equivalence via imports/exports)". Each store is an implementation
+    behind one interface, and decides when and where a slice's history is kept (SQLite outside
+    the repo; Evolu, synced; the json store on `records`, in git, slice-002f), so where a plan
+    lives before its slice has a branch is the store's to say, not the lifecycle's. A repo keeps
+    the stores chosen at init (item 42), one or several. No store knows of another: none reads,
+    writes to or waits on another. Equivalence is a test, not a mechanism: each store's
+    byte-identical `facts export` (item 15) compared, and an export imported into an empty store
+    of another kind exports the same bytes back. This changes how parity is had (below,
+    "Bringing back what slice-001 left in the archive"; slice-002a2): today one command writes to
+    SQLite and Evolu both, the CLI holding them in step; under this item each store is written on
+    its own, and their agreement is checked, never arranged. Needs item 15's export, an import,
+    and a schema version on every fact (items 32 and 36).
 
 ## Found while drawing subslices
 
