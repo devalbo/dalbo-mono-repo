@@ -2,17 +2,28 @@
 
 Template: plan, version 3, 2026-12-11T16:45Z.
 
-Author: cl-albo1. Asked by: devalbo. Reviewer: cl-rp1.
+Author: cl-albo1. Asked by: devalbo. Reviewers: cl-rp1, the plan; at the hand-off, two fresh
+clankers (answer 4).
 
-Branch `slice-008-dalbo-work-skill`, from `main` at `bd9d0b9`. Backlog item 9; in the backlog's
-"Up next", first: what it unblocks is every agent's next session, started from the skill rather
-than from the coordinator's messages.
+Branch `slice-008-dalbo-work-skill`, from `main` at `bd9d0b9` "archive the records at 6d0df82".
+Backlog item 9. In the backlog's "Up next", first: that section is on slice-002's branch at
+`7a27db1` "backlog: up next, claimable in parallel, ordered by effort saved, blocked by and
+blocking, to the parser and schema stop line", not yet on `main`; so is slice-008's row in the
+Promoted table (`111fb28`). Both reach `main` with slice-002's next interim landing.
 
 ## Definition of done
 
-cl-rp1 approves the skill at its hand-off: it reads true against this repo's `AGENTS.md`,
-`merging.md` and the user guide, every rule in it traced to where it's set out; and `AGENTS.md`
-points to it.
+Each line can be ticked by anyone:
+
+- [ ] `packages/dalbo/skills/dalbo-work/SKILL.md` exists, its frontmatter a `name` and a
+      `description` that says when to use it.
+- [ ] Every rule in it links to where it's set out, on dalbo-mono-repo's `main`, by URL (answer 6).
+- [ ] No rule exists only in the skill: each was written into its source first.
+- [ ] Nothing in it is one repo's alone: a repo's own rules are left to its `AGENTS.md`
+      (answer 2).
+- [ ] This repo's `AGENTS.md` points to it.
+- [ ] `pnpm check` passes.
+- [ ] The two hand-off reviews approve (answer 4).
 
 ## What it changes, and why
 
@@ -20,48 +31,78 @@ points to it.
   with dalbo day to day, in any repo that has brought dalbo in; beside `dalbo-init`, which brings
   it in. devalbo, of the practices item 9 lists: "all of these should be part of the dalbo skill";
   2026-12-11, "ok, let's start working on that first skill".
-- **`packages/dalbo/skills/dalbo-init/SKILL.md`:** its last step hands over to `dalbo-work`.
-- **`AGENTS.md`:** its Skills section points to `dalbo-work`; this repo's own rules stay in
-  `AGENTS.md`. And a nit rides along (practice P24): the undated quote "skills linked through
-  node_modules/dalbo, the same however it's installed" (cl-rv1's V18 on slice-002's second interim
-  landing) gets its date, or says where it's from.
-- **`docs/requirements.md`:** item 9 marked built when this lands; "Up next" moves on.
+- **`AGENTS.md`:** its Skills section points to `dalbo-work`; this repo's own rules stay there.
+  A nit rides along (practice P29, nits ride to the next touch): the undated quote "skills linked
+  through node_modules/dalbo, the same however it's installed" (cl-rv1's V18 on slice-002's second
+  interim landing) says where and when it's from.
+- **Not here, on purpose:** `dalbo-init`'s SKILL.md and `docs/requirements.md` are being changed on
+  slice-002's branch (`dalbo-init` at `5222d2d`, `f4dcbcc`, `ef607d9`; the backlog's "Up next"), and
+  two branches changing one file is the merge conflict the audit is to report (backlog item 23). So
+  `dalbo-init`'s hand-over to `dalbo-work`, its list shrunk to links into it (answer 7), its
+  requirement of enough agents (answer 8), and item 9 marked built, ride on slice-002's next change
+  to those files, as nits (P29), listed in slice-002's `landing.md`.
 
 ## The answers
 
 1. **Who it's for:** "Any repo using dalbo (Recommended)" (devalbo, 2026-12-11, choosing among
-   any repo, this repo only, or both split). Portable, shipped beside `dalbo-init`; this repo's
-   specifics stay in `AGENTS.md`. Rejected: this repo only (other repos would copy and drift); both
-   split (two places to keep in step).
-2. **What it holds:** item 9's list (work tracked in dalbo, what it can't track built first; the
-   maintainer runs dalbo's writes, the clanker changes content and commits on its slice branch;
-   commands given exactly; ids read back, never guessed; read-only commands run freely; slice work
-   only on its branch; plans by interview, amended in time, differences never written over;
-   strings are brands; a dependency asked for first), and all four offered (devalbo, 2026-12-11):
-   `/dalbo` and by hand; reviews and landings; the principles in brief; today's lessons (the branch
-   checked in the commit's own command, blocks marked with `echo` lines, what's sent frozen until
-   answered, messages numbered, nits riding to the next touch, records committed at checkpoints).
+   any repo, this repo only, or both split). Portable, shipped beside `dalbo-init`. Rejected: this
+   repo only (other repos would copy it and drift); both split (two places to keep in step).
+2. **What it holds:** item 9's list as far as it's every repo's (work tracked in dalbo, what it
+   can't track built first; the maintainer runs every write, signed by whoever's act it is; commands
+   given exactly; ids read back, never guessed; reads run freely; slice work only on its branch;
+   plans by interview, amended in time, differences never written over), and all four offered
+   (devalbo, 2026-12-11): `/dalbo` and by hand; reviews and landings; the principles in brief;
+   today's lessons, each now a practice in the guide (P29 nits, P30 the branch checked in the
+   commit's command, P31 marked blocks and ids with their labels, P32 what's sent frozen and
+   messages numbered), and records committed at checkpoints (`merging.md`). Not held, cl-rp1's
+   finding 1: "strings are brands" and "a dependency asked for first", dalbo-mono-repo's own code
+   rules, left to its `AGENTS.md`; the skill says a repo's own `AGENTS.md` binds too.
 3. **Re-evaluating the tool, always:** "i also think that constant re-evaluation of the mechanics of
    what the tool is doing and reporting how it's working in alignment and straining against working
-   practices of repo should be there in some form" (devalbo, 2026-12-11). At each step an agent
-   notes where dalbo fits the repo's practices and where it strains against them, as observations
-   (slice-006; by hand, in the slice's story and the daily), the record of what dalbo should change
-   next.
-4. **Who reviews:** "cl-rp1 (Recommended)" (devalbo, 2026-12-11). Not the author; it reads plans
-   and rules for coherence. Rejected: cl-rv1, devalbo, drawn by lot (item 50, not built).
+   practices of repo should be there in some form" (devalbo, 2026-12-11). Written first as practice
+   P33: lines of a fixed form, `Fits:` and `Strains:`, in the slice's story, gathered in the daily,
+   read in as observations once slice-006 is built (cl-rp1's question 10).
+4. **Who reviews:** the plan, cl-rp1 ("cl-rp1 (Recommended)", devalbo, 2026-12-11). The hand-off,
+   two fresh clankers, as the rule for anything reaching `main` says (`review-briefs.md`; the
+   lifecycle): cl-rv1, and a second that took no part (cl-vk7, or a new one), devalbo choosing;
+   cl-rp1, having reviewed the plan, isn't fresh (cl-rp1's finding 3). Asked, devalbo answered with
+   the rule's consequence for other repos (answer 8), not an exemption, so the rule holds.
+5. **A shipped skill is a contract:** "Yes, a contract (Recommended)" (devalbo, 2026-12-11; cl-rp1's
+   question 9). Other repos' agents rely on it as people rely on command words. The plan template's
+   small slice gains "or documents that ship" in its list of contracts, with a clause that a small
+   slice may change one if its two hand-off reviews read it as a contract (the template's version
+   4, on `records`); slice-008 does.
+6. **Links that resolve in another repo** (cl-rp1's finding 6, as P29 of slice-002's): the skill
+   links dalbo's own docs (the guide, `merging.md`, the lifecycle) by URL, to dalbo-mono-repo's
+   `main`; a repo's own files it names as "your `AGENTS.md`". `merging.md` and the lifecycle are
+   taught as dalbo's way, the by-hand form of what slice-003's commands will do.
+7. **One rule, one home** (cl-rp1's finding 7; practice P24, docs): `dalbo-work` holds the working
+   rules; `dalbo-init` holds bringing dalbo in, its own list shrunk to links into `dalbo-work`. Done
+   on slice-002's branch (above).
+8. **Enough agents for the workflow, or not a fit:** "i think part of init might be to require
+   enough agents to handle those roles, otherwise eject the install" (devalbo, 2026-12-11, asked who
+   reviews slice-008's hand-off). `dalbo-init`'s fit check counts the agents the workflow needs (an
+   author, and two reviewers who aren't the author, fresh for anything reaching `main`) and, short
+   of them, says dalbo isn't a fit and stops. Rides on slice-002's change to `dalbo-init`, and on
+   backlog item 42.
 
 ## How it's checked
 
-A markdown file, so `pnpm check`'s format check; no code, no tests change. Read by hand, as the
-definition of done says: every rule in the skill links to where it's set out (`AGENTS.md`,
-`merging.md`, `docs/dalbo/slice-lifecycle.md`, the guide's principles, concepts and practices), so
-cl-rp1 can trace each; a rule with no source is either written into its source first, or dropped.
+A markdown file, so `pnpm check`'s format check; no code, no tests change. Read against the
+definition of done, line by line: each rule's link followed to its source on `main`, each source
+found to say what the skill says.
 
-What it changes that it didn't say: `AGENTS.md`'s Skills section reads differently (it points to
-the new skill), and the dated quote; `dalbo-init`'s last step names `dalbo-work`. Nothing a script
-or another repo relies on: no command, no format, no dependency. Each told in the hand-off.
+What it changes that it didn't say: `AGENTS.md`'s Skills section reads differently, and its quote
+gains a date. Nothing a script relies on; a new document other repos' agents will follow, a contract
+(answer 5), named in the hand-off.
 
 ## The story so far
 
 - **2026-12-11:** picked up by cl-albo1 (devalbo assigned it, fact `702Ih7mT`), branched from
-  `main` at `bd9d0b9`; planned by interview the same hour. **Next:** cl-rp1 reviews this plan.
+  `main` at `bd9d0b9`; planned by interview, committed at `75050ed` "plan: the dalbo-work skill, by
+  interview".
+- **2026-12-11:** cl-rp1 asked changes (findings 1 to 4 blocking, 5 to 8 not, questions 9 and 10;
+  on `records`, `slices/slice-008/reviews/plan/by-cl-rp1.md`). Taken in here: answers 2 to 8 and
+  the definition of done rewritten; the lessons written first into the guide's practices as P30 to
+  P33, and the nits practice renumbered P29 (it was a second P24, cl-rp1's finding 8). **Next:**
+  cl-rp1 reads the change.
