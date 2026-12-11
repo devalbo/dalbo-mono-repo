@@ -621,7 +621,18 @@ goes.
     parser, the handlers and the suggested commands import; no code spells a word itself. A change
     at the semantic level, a rename or an option added, is a change to the catalog, and reaches
     the code through the constants, the compiler finding every place that has to follow. The
-    guide's pages are the prose around it (item 19); the catalog is "here's
+    guide's pages are the prose around it (item 19). **The catalog is the scope, and validates
+    on its own** (devalbo, 2026-12-11: "so naive validation can run with only the command catalog,
+    which defines the scope of possibilities (and, in theory, anything outside is not part of the
+    functional system, but other requirements/aspects of responsibility define security,
+    performance, etc requirments) ... it's documentation should provide the context for
+    expectations"): with nothing but the catalog, a command typed is checked (is it one, are its
+    options known, its values of the right kind, the required ones given), before any code runs or
+    exists; `/dalbo`'s "not in the guide" is that check, by hand. What the catalog doesn't name
+    isn't part of what dalbo does; how well it must do it (security, performance, and the rest) is
+    set elsewhere, by the requirements and whoever is responsible for each part (the code regions'
+    principals and their design priorities, item 21). The catalog's documentation, each entry's
+    meaning and its page in the guide, says what to expect of it; the catalog is "here's
     everything you can do". Takes in items 10 and 46's single place for words; needs nothing first.
 
 ## Found while drawing subslices
