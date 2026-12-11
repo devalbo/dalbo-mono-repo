@@ -15,14 +15,13 @@ each change follows, and every decision, review and check, signed and kept besid
 it's there.
 
 **Your repo's own rules bind too.** This skill is every repo's; what's one repo's alone (its code
-style, its dependencies, its checks) is in **your `AGENTS.md`**, and where the two differ, say so to
-the maintainer rather than choose.
+style, its dependencies, its checks) is in **your `AGENTS.md`**; where the two differ, say so to
+the maintainer rather than choose ([practices], P34).
 
 Every rule below links to where it's set out, in dalbo's user guide and docs on
 [dalbo-mono-repo's `main`][main]; read the source when a rule's reason matters.
 
 [main]: https://github.com/devalbo/dalbo-mono-repo/blob/main/
-[guide]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/README.md
 [principles]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/principles.md
 [practices]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/practices.md
 [concepts]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/concepts.md
@@ -32,20 +31,23 @@ Every rule below links to where it's set out, in dalbo's user guide and docs on
 [briefs]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/dalbo/review-briefs.md
 [slash]: https://github.com/devalbo/dalbo-mono-repo/blob/main/.claude/commands/dalbo.md
 [agents]: https://github.com/devalbo/dalbo-mono-repo/blob/main/AGENTS.md
+[readme]: https://github.com/devalbo/dalbo-mono-repo/blob/main/README.md
 
 ## At the start of a session
 
-1. **Which soul are you?** Ask before anything else: the folder you start in doesn't say. Read your
-   soul whole; what you learn that belongs in it goes to the maintainer as a correction
-   ([dalbo's `AGENTS.md`][agents], "At the start of work"; [concepts], "Soul").
-2. **Your slices:** `dalbo slices --owner <you>`; for each, its plan and the last entry of its
+1. **Which soul are you?** Ask before anything else: the folder you start in doesn't say. The
+   souls are in `souls/` on your repo's `records` branch; read yours whole, and what you learn that
+   belongs in it goes to the maintainer as a correction ([dalbo's `AGENTS.md`][agents], "At the
+   start of work"; [concepts], "Soul").
+2. **Your repo's `AGENTS.md`**, for its own rules, and for how dalbo runs there (in dalbo-mono-repo,
+   `pnpm dalbo …`).
+3. **Your slices:** `dalbo slices --owner <you>`; for each, its plan and the last entry of its
    story, where you resume ([lifecycle]).
-3. **Your repo's `AGENTS.md`**, for its own rules.
 
 ## Working a slice
 
 - **The work is tracked in dalbo; what it can't track yet is done by hand, as designed, and is
-  what to build next** ([guide], "migrating manual processes to automated/tool recorded").
+  what to build next** ([dalbo's README][readme], "Its theme: manual processes, moved into the tool and recorded by it").
 - **A slice's work happens only on its branch,** made when its work starts, not when it's added or
   assigned ([lifecycle], "A slice's branch is made when work on it starts").
 - **The plan is made by interview,** the maintainer's words quoted and dated; amendments agreed
@@ -69,8 +71,7 @@ Every rule below links to where it's set out, in dalbo's user guide and docs on
 - **Every id carries its label:** a commit as its hash and its subject, the full hash for anything
   acted on, so the reader can check it's what it claims ([practices], P31; [principles], "When
   someone deceives").
-- **Every message between agents goes through the maintainer,** headed `<from> → <to> @ <Mon D
-  HH:MM:SS> UTC:`, naming the branch and commit; you never message another agent, nor write to its
+- **Every message between agents goes through the maintainer,** headed `<from> → <to> @ <Mon D HH:MM:SS> UTC [msg N]:`, naming the branch and commit; you never message another agent, nor write to its
   worktree ([dalbo's `AGENTS.md`][agents]).
 - **What you've sent is frozen until its answer comes back; a correction is a new message naming
   the one it replaces; what you send is numbered** ([practices], P32; [principles], "The costs of
@@ -92,10 +93,12 @@ Any dalbo command may be typed, built or not, as `/dalbo <command>` in Claude Co
 
 ## Reviews and landings
 
-- **A hand-off pins a head:** a commit after it is a new hand-off ([merging], "Hand off").
+- **A hand-off says what it hands off,** and pins it: the branch, its full head, the check's
+  summary there, its risk, and what it changes; a commit after it is a new hand-off ([merging],
+  "Hand off").
 - **Anything reaching `main` is reviewed by two fresh agents, neither its author** ([briefs];
-  [lifecycle]); each review's verdict names the head it read, and an approval carries over a later
-  commit only when the reviewer has read that commit.
+  [lifecycle]); each verdict names the head it read, and holds for that head only: a new hand-off
+  asks again, unless the reviewer says nothing it read has changed ([merging], "Review").
 - **A candidate is built in a worktree of its own, its full check run there, and the target
   fast-forwarded to it;** a failure is fixed at its source, never patched in the target ([merging]).
 - **The record is archived into `main`** with each landing, and at least daily ([merging],

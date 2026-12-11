@@ -122,3 +122,18 @@ gains a date. Nothing a script relies on; a new document other repos' agents wil
   waits on an archive; and a link to one practice can only name the page, since practices are list
   items, not headings (P-numbers stand in for anchors).
   **Next:** the records archived into `main`; then the hand-off, to cl-rv1 and cl-vk7.
+- **2026-12-11:** handed off at `05c6d34`; cl-vk7 approved with findings (none blocking), cl-rv1
+  asked changes (V19 to V22). Made in one commit, so the hand-off moves once: the approval rule as
+  `merging.md` says it, not a carry-over the sources don't hold (V19); the theme quoted from
+  dalbo's README, which has it (V21, cl-vk7's 1); P31 gains "starts with an absolute `cd`" and a
+  new P34 holds "a repo's own rules beside dalbo's" (V20, V22), both written on `records` first;
+  the message header with `[msg N]` (cl-vk7's 2); the session's start reads the repo's `AGENTS.md`
+  before `dalbo slices`, and says where souls are (cl-vk7's 3); what a hand-off carries (cl-vk7's
+  4). On `records` too: `merging.md` no longer says the guide is installed with dalbo (V23).
+  Riding (P29): cl-vk7's 5 (the store-restart rule needs a dalbo-wide source; `DALBO_AUTHOR` and
+  `facts copy` once 002a2 lands; whether the commit-subject form and merging one's parent are every
+  repo's).
+  Fits: two reviewers, one reading as the agent it's for and one following every link, found
+  different things, and between them every gap.
+  Strains: a review message's `git diff main <head>` showed `main`'s newer records commits in
+  reverse; `git diff main...<head>` (three dots) shows only the slice's change (cl-rv1's note).
