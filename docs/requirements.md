@@ -245,7 +245,7 @@ goes.
 27. **References: a link to every dalbo noun.** devalbo, 2026-12-10: "we need the idea of links to
     dalbo nouns (kind of like URLs, this concept of referencability should become a slice)". Every
     noun (slice, subslice, candidate, review and finding, handoff, decision, message, check run,
-    code region, soul) gets a reference that names it exactly and always resolves to the same
+    code region, soul, and an invocation, a printed block of commands: item 48) gets a reference that names it exactly and always resolves to the same
     thing; `dalbo show <reference>` resolves one, and a check finds a reference in the record that
     doesn't resolve. Its form is to be designed. devalbo, 2026-12-10, of Memento (RFC 7089): "the http part is
     good from a browser perspective, but capturing semantics early is key". Two kinds: a reference
@@ -617,7 +617,11 @@ goes.
     (item 4), with what it was for, when it was printed, and later what `--check <id>` found; so
     "what was d1" is a read (`dalbo log d1`), and the id is one of item 27's references, citable
     from a message, a plan or a daily. By hand until then: cl-albo1 names them (`r1`, `a2`, `w1`,
-    `s1`, `d1`), unique within a session only.
+    `s1`, `d1`), unique within a session only. **Explicitly** (devalbo, the same message's
+    afterword: "(explicitly)"): a block's id is written as a reference, never a bare word, its kind
+    named with it, so nothing else can be mistaken for it, nor it for anything else: the form item
+    27 designs, a printed block one of its nouns (an `invocation`) beside slice, handoff and
+    candidate. Until that form is designed, the markers name the kind in words: `dalbo: run d1`.
 
 49. **The command catalog: every command, defined once, at the level of what it means.** devalbo,
     2026-12-11: "do we have a data structure that holds all commands, subcommands, and associated
