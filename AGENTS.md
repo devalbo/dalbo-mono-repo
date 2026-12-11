@@ -67,6 +67,9 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Tests never run real git**, not even in a temporary repo. Unit tests use the fake context
   (`tests/helpers/fakeContext.ts`); integration tests (`tests/integration/`) run the real binary
   with `TEST_DALBO_STORE_DIR` set, so dalbo never asks git for anything.
+- **Each command's scenarios are its integration tests** (`docs/dalbo/features/*.feature`), run by
+  `pnpm check`; a validation run by hand is never required, and allowed (devalbo, 2026-12-10:
+  "Never required, allowed").
 - **Ask before adding or upgrading a dependency**: name it with its exact version, and wait.
 - **Never run the formatter over all of `tests/`.** The archive's `tests/fixtures/` holds files
   built to fail each check, and the checks will bring them back here. Format from `packages/dalbo`

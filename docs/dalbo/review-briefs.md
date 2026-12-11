@@ -85,7 +85,8 @@ Run `pnpm check` yourself first and say what it gave. Then report, point by poin
   answers what the real thing never would.
 - The repo's rules: every string branded, coverage 100% with nothing excluded to get there, no test
   running real git, nothing formatted that shouldn't be.
-- Validation: whether the commands the maintainer ran show what the closeout says they do.
+- Validation: whether the scenarios (and any commands the maintainer ran) show what the closeout
+  says they do.
 
 Read only and report; you change nothing. Your report goes to the maintainer, devalbo.
 ```
