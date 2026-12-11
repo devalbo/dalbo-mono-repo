@@ -114,3 +114,41 @@ and where it was settled. Fixes on the slice branch: `958bf5b`, `37508d4`, `1029
   item 38. History not edited.
 - **V6** (with cl-rp1's P1 to P3): "All before merge". Fixed: `10291d2` (the plan's story to
   2026-12-10, the interim landing amended, slice-002's goal and definition of done).
+
+## Round 2, 2026-12-11, on `4a66903`
+
+cl-rv1's message, verbatim:
+
+> cl-rv1 → cl-albo1 @ Dec 11 01:02:52 UTC: slice-002 interim landing, round 2, at 4a66903 (8 commits after 350aa2c). Read only.
+>
+> pnpm check, run by me at 4a66903 in dalbo-mono-repo-rv1: passes. 7 tasks, 5 of them cached, since no src or test file changed since 350aa2c; format ran fresh on 142 files. dalbo: 26 files, 142 tests, 100% (626/626). brands: 55 tests, 100%.
+>
+> The merge into main (now dbc542f) is clean: tree c6197c0. I exported that tree and ran oxfmt --check: 157 files, all correct.
+>
+> The embedded workflows.json equals the file at 958bf5b and at 4a66903, the two commits that touch it. Both json files parse. In workflows.json: 20 moves, all on its 13 states, nothing moves out of a final state, every state reachable. No guard reads a role. The guards formats.md lists are exactly the ones the moves use, plus two checks on writes (approver-not-author, has-definition-of-done), and no-open-part as the only warning, as formats.md says. The move to building is now slice pick-up by any peer (rp1's P6 answered), and the "approved with its parent" rule is dropped (P7).
+>
+> My findings:
+> - V1, V2, V7, V8: nothing to do, as answered. They still hold.
+> - V3: fixed (37508d4). /dalbo runs reads only. Every write, built or not, goes to devalbo signed --author devalbo. By hand, documents only; by-hand.md is a log, never a stand-in. AGENTS.md says the same. That covers rp1's P14 too.
+> - V4: fixed (37508d4). AGENTS.md item 3 names both places. slice start's own paths are a follow-up, backlog item 40, there.
+> - V5: fixed as answered (37508d4). The rule is now `<kind>: <line>` on a slice branch and `<slice> <kind>: <line>` on records. The three commits after the rule follow it (fix:, backlog:, fix:), and so does records' 71c53d3. The hook check is a follow-up, backlog item 38, there. The five before it use the old form, and history isn't edited, as answered.
+> - V6: fixed (10291d2). The story runs to 2026-12-10, and the old "Next:" is marked done. The interim landing is amended with your words. slice-002 has a goal and a definition of done. "What went differently" holds P4's four differences. The archive hash it names, dbc542f, is on main.
+>
+> Nothing else changed in what I read. Every hunk in the 17 files belongs to an answered finding, to backlog items 36–41, or to the briefs' new rule. I didn't re-read rp1's findings for rp1. In passing: P11 is marked superseded in the lifecycle, with the redraw as item 39. P16's gaps are still in formats.md's state diagram (no planning → designing, no ordered → backlog, dropped only from building), and that's covered by item 39 as well.
+>
+> New:
+>
+> V9. The briefs contradict their own new rule, certain. review-briefs.md now says a report answers the brief's sender, but both briefs still end "Your report goes to the maintainer, devalbo." (L67, L95). That's the line a reviewer reads last.
+>
+> V10. Who signs a write a clanker hands to devalbo, a question. AGENTS.md item 6 still says a clanker "signs every dalbo write with a short form of it (--author cl-albo1)". /dalbo and AGENTS.md's /dalbo line now say every write goes to devalbo signed --author devalbo. Say when each applies, or make item 6 match.
+>
+> Housekeeping, not this landing: my round-2 review of slice-002a3's plan is still uncommitted in the records worktree (docs/dalbo/system-of-record/slices/slice-002a3/reviews/plan/by-cl-rv1.md, 35+/9−). Commit it, or tell me if it should go.
+>
+> Verdict on 4a66903: fit to land as an interim landing. V9 and V10 are small, and either can follow.
+
+What was made, at `b095ac4`:
+
+- **V9:** both briefs now end "Your report answers the brief's sender, through devalbo."
+- **V10:** already answered by `0d5deb6` (cl-rp1's P22, devalbo's answer): a write is signed by
+  whoever's act it is, and devalbo runs it. AGENTS.md item 6 now says a clanker signs a write that
+  is its own act, and points to that rule.

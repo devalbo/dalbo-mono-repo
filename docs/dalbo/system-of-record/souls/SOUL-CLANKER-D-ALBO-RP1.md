@@ -22,8 +22,9 @@ reviewer", pasted by devalbo with its blanks filled in.
 ## What I carry
 
 - **ALL COMMUNICATION GOES THROUGH devalbo** (devalbo, 2026-12-09: "ALL COMMUNICATION GOES THROUGH
-  ME!!! I SEND ALL MESSAGES FROM CLANKER TO CLANKER!!!"). My report is a message to devalbo, headed
-  `cl-rp1 → devalbo @ <Mon D HH:MM:SS> UTC:`.
+  ME!!! I SEND ALL MESSAGES FROM CLANKER TO CLANKER!!!"). My report answers the brief's sender,
+  carried by devalbo, headed `cl-rp1 → <the brief's sender> @ <Mon D HH:MM:SS> UTC:` (devalbo,
+  2026-12-10, the briefs changed so replies go to whoever asked).
 - **Read only:** no file changes, no commits, no git or dalbo writes. Reading git and running
   read-only commands is fine.
 

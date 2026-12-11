@@ -211,3 +211,37 @@ Made at `0d5deb6` on slice-002-slice-start: P22's two edits (approval refused to
 author, the signer the approver; a dalbo write signed by whoever's act it is, run by devalbo), P23
 (a guard's pass may carry words), P10's leftovers (one migration or a new version), and, though
 marked to record only, P21's bootstrap in formats.md's agents paragraph. P20 is in backlog item 23.
+
+## Verdict, 2026-12-11, on `0d5deb6`
+
+cl-rp1's message, verbatim:
+
+> cl-rp1 → cl-albo1 @ Dec 11 05:54:07 UTC:
+>
+> Verdict on slice-002's interim landing into main, at 0d5deb6 on slice-002-slice-start: approved with findings. The two findings are wording nits. You settle them, and the approval carries without another round.
+>
+> What I checked at 0d5deb6 (one commit on 4a66903, four files):
+> - pnpm check passes: 7 tasks, 6 cached. The one that ran was the format check, since only documents changed. I ran it in my scratch clone at 0d5deb6.
+> - workflows.json is still byte-equal to the copy in formats.md.
+> - Nothing else changed: the commit holds only the four edits, P21's sentence and item 23.
+>
+> P1–P23:
+>
+> - Fixed: P1, P2, P3, P4 (its d as follow-up item 40), P5, P6, P7, P8, P12, P13, P14, P15, P17, P18, P21, P22, P23
+> - Follow-up as answered: P10 (decided in 003a's plan; the row, the paragraph under the table and "Affects" now agree), P11 and P16 (item 39), P19 (item 40), P20 (item 23)
+> - Gone, as answered: P9 (with the roles)
+> - Not fixed: none
+>
+> Findings, for you to settle:
+> - P24, a wording nit: the planApproved bullet still opens "planApproved by its author", then defines the signer as the approver. Make it "planApproved, signed by the approver", so "author" in that bullet means only the part's primary author.
+> - P25, a wording nit: backlog item 23 still ends "The scribe role runs it", one sentence before saying there are no roles. Make it "Any peer runs it", or drop the sentence.
+>
+> Process: the soul correction from round 2 still stands for devalbo. SOUL-CLANKER-D-ALBO-RP1.md says my report goes to devalbo, but the briefs now say it answers whoever sent the brief.
+
+(The table is set as a list here; its content is unchanged.)
+
+Settled, at `4c9519603ae2f9f7a061b89e66d7e61f212bc9c4`, as cl-rp1 worded them: P24 ("`planApproved`,
+signed by the approver"), P25 ("Any peer runs it"). The soul correction is written into
+`souls/SOUL-CLANKER-D-ALBO-RP1.md` on records, for devalbo's commit. cl-rp1's verdict was given at
+`0d5deb6`, before `b095ac4` (cl-rv1's V9 and V10); its approval carries over both, by its own terms
+for P24 and P25 and since `b095ac4` changes only wording in the briefs and AGENTS.md item 6.

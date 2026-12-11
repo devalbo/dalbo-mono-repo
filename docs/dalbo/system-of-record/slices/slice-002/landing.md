@@ -58,3 +58,9 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   `4a66903`, the edits cl-rp1 brought with devalbo's answers to P20 to P23. `pnpm check` passed
   there. cl-rp1 reads `4a66903..0d5deb6`; cl-rv1's round 2 is still to come,
   at `4a66903`, and then reads this commit too.
+- 2026-12-11, cl-rv1's round 2 on `4a66903`: fit to land as an interim landing, with V9 and V10
+  new. Both made at `b095ac4daa2182564bb473f1d59b7fd8d6c7016c`, one commit on `0d5deb6`. cl-rv1
+  reads `4a66903..b095ac4`; cl-rp1 reads `4a66903..b095ac4` too, `0d5deb6` and this one.
+- 2026-12-11, cl-rp1's verdict on `0d5deb6`: approved with findings, P24 and P25, wording, to
+  settle without another round. Settled at `4c9519603ae2f9f7a061b89e66d7e61f212bc9c4`, on
+  `b095ac4`. Waiting on cl-rv1's verdict at `4c95196`.
