@@ -592,6 +592,13 @@ goes.
     Evolu) may ignore it and write. The way trust is earned, the principle's personal, then
     manual, then automated, made a setting: printed, then run on a yes, then run. It's how
     clankers work here now, by hand: every git write given to the maintainer as a block to paste.
+    **The printed commands are the git and files store's implementation** (devalbo, 2026-12-11,
+    of a records checkpoint's block: "so cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records
+    defines the store... git add -A docs / git commit -m … commands are the service
+    implementation"): the `cd` names the store's root, and the `git add` and `git commit` are its
+    write, the commit its transaction. So slice-002f's store can be built as the commands it would
+    run, printed in safe mode and run otherwise, one implementation either way; the by-hand blocks
+    given to devalbo today are that store, run by a person.
     **What's printed is easy to find among other text** (devalbo, 2026-12-11: "it would be good
     to print the commands to make it easy to find them from other text"): the commands alone on
     stdout, what each does as a `#` comment line above it, anything else on stderr, so the output
