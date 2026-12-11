@@ -245,6 +245,11 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    reviewed by cl-rp1 and cl-rv1 as any landing; the slice stays `building`, and lands as one when
    its parts do. Recorded in `landing.md` on `records`.
 
+   **Amended, 2026-12-11: slice-002f folded into slice-003a** (devalbo, 2026-12-11, asked whether the git and files store (slice-002f) moves ahead of slice-003a, folds into it, or stays: "i am ok with folding it in"). The JSON store, slice-002's
+   part until now, is built in slice-003a with the format release; slice-002f is dropped, its
+   notes and story kept; slice-002b needs slice-003a in its place. slice-002's parts are 002a to
+   002e.
+
    **Amended, 2026-12-10: peers, not roles; a ready queue; a definition of done in every plan**
    (devalbo's answers to the interim landing's reviews, quoted in formats.md, "The user's answers",
    13 to 17): no roles, no role facts, no `holds-role:` guards; one relation, the author validated

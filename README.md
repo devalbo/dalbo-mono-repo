@@ -26,6 +26,14 @@ pnpm dalbo help
 Needs Node 26 or later and pnpm 12. Agents: start at [AGENTS.md](AGENTS.md). What's wanted next:
 [the backlog](docs/requirements.md).
 
+**How dalbo is defined, in layers:** a command catalog (what's possible), the guide (what each
+means), the shared definitions (the system: states, concepts, formats), the contracts (case by
+case), the code (tied to the catalog), and the other requirements (how well). A functional bug
+names a catalog entry. The guide's [README](docs/guide/README.md) sets them out.
+
+**Bringing dalbo into another repo?** The way of working, on one page:
+the skill dalbo ships, [dalbo-init](packages/dalbo/skills/dalbo-init/SKILL.md).
+
 ## Where it came from
 
 It was `slik`, and `dbfc` before that, inside devalbo's site repo; it moved here on 2026-12-05,

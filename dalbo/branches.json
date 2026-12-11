@@ -33,7 +33,7 @@
     },
     "records": {
       "about": "The system of record's branch: logs, reviews, shared documents. Who writes and who commits: formats.md, 'Where each fact is kept in the JSON store'.",
-      "commits": "devalbo now; dalbo, under its lock, once slice-002f is built",
+      "commits": "devalbo now; dalbo, under its lock, once slice-003a is built",
       "reaches": "archived into main, a plain merge, format check only",
       "reviewed": false
     },

@@ -15,3 +15,4 @@ Dated entries, oldest first; resume from the last.
 - **2026-12-10:** split as bfg does (notes, answer 13). This folder's notes and story (on `records`
   at `ca29c2d`, removed there) and `slices/slice-002/formats.md` (never committed on `records`) moved
   to slice-002's branch; 002f's plans stay on its parent's branch until its own exists.
+- **2026-12-11:** folded into slice-003a (devalbo, 2026-12-11, asked whether the git and files store (slice-002f) moves ahead of slice-003a, folds into it, or stays: "i am ok with folding it in"); dropped as a slice of its own. Its notes stand as 003a's starting point for the store.

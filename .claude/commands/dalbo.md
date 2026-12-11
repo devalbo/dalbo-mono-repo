@@ -23,8 +23,10 @@ clanker handles it?").
 3. **A command dalbo doesn't have** (exit 2 and the usage): handle it by hand, as it's designed.
    - Find it in the user guide: `docs/guide/commands.md` (the tree, and
      the table of commands on the way) and its concept in `docs/guide/concepts.md`; the backlog item or slice
-     that brings it, in `docs/requirements.md`. If it isn't designed anywhere, say so, and ask what
-     it should do; don't invent a command.
+     that brings it, in `docs/requirements.md`. If it isn't designed anywhere, say plainly that the
+     command doesn't exist, and ask what it should do; don't invent a command. What devalbo
+     answers becomes a backlog item, and then a slice (devalbo, 2026-12-11: "or tell me if a
+     command doesn't exist... in which case, it could become a slice").
    - Do what it would do, within your own rules: read; write documents (never a store's facts or
      logs: `by-hand.md` is a log of what was done, not a stand-in for them); commit on your own
      slice branch. Every other git write, and every dalbo write, goes to devalbo as in 2.
