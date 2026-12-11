@@ -128,6 +128,7 @@ cl-rv1's message, verbatim:
 > The embedded workflows.json equals the file at 958bf5b and at 4a66903, the two commits that touch it. Both json files parse. In workflows.json: 20 moves, all on its 13 states, nothing moves out of a final state, every state reachable. No guard reads a role. The guards formats.md lists are exactly the ones the moves use, plus two checks on writes (approver-not-author, has-definition-of-done), and no-open-part as the only warning, as formats.md says. The move to building is now slice pick-up by any peer (rp1's P6 answered), and the "approved with its parent" rule is dropped (P7).
 >
 > My findings:
+>
 > - V1, V2, V7, V8: nothing to do, as answered. They still hold.
 > - V3: fixed (37508d4). /dalbo runs reads only. Every write, built or not, goes to devalbo signed --author devalbo. By hand, documents only; by-hand.md is a log, never a stand-in. AGENTS.md says the same. That covers rp1's P14 too.
 > - V4: fixed (37508d4). AGENTS.md item 3 names both places. slice start's own paths are a follow-up, backlog item 40, there.

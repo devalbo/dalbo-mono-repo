@@ -69,3 +69,14 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   approve at `4c9519603ae2f9f7a061b89e66d7e61f212bc9c4`** (cl-rp1's from `0d5deb6`, carried by its
   own terms). A trial merge into `main` at `dbc542f` is clean, tree `b657fa7`, the tree cl-rv1
   found. The candidate follows, with the records archived in it.
+- 2026-12-11, **the candidate, first try, failed:** in `../dalbo-mono-repo-candidate`, made new
+  from `main` at `dbc542f`. The slice merge's commit was stopped at first by the `commit-msg`
+  hook, which runs commitlint from `node_modules`, not yet installed in a new worktree;
+  `pnpm install` there, then the merge committed as `adbf1be` (tree `b657fa7`, the tree the
+  reviewers checked). The records archived on it at `ff58b75` as `01a91e7`. `pnpm check` there:
+  typecheck and coverage passed, the format check failed on two files of the records,
+  `by-cl-rp1.md` and `by-cl-rv1.md`, each a blank `>` line missing between quoted paragraphs.
+  cl-albo1 had checked the records from their worktree, where oxfmt finds no config and so passed
+  them. Fixed on `records`, not in the candidate, and `merging.md` amended for both: install
+  before the merge; check the records with `main`'s formatter config. The archive is made again on
+  `adbf1be`.

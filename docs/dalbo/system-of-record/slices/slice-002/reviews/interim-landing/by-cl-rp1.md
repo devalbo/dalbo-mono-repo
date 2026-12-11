@@ -221,6 +221,7 @@ cl-rp1's message, verbatim:
 > Verdict on slice-002's interim landing into main, at 0d5deb6 on slice-002-slice-start: approved with findings. The two findings are wording nits. You settle them, and the approval carries without another round.
 >
 > What I checked at 0d5deb6 (one commit on 4a66903, four files):
+>
 > - pnpm check passes: 7 tasks, 6 cached. The one that ran was the format check, since only documents changed. I ran it in my scratch clone at 0d5deb6.
 > - workflows.json is still byte-equal to the copy in formats.md.
 > - Nothing else changed: the commit holds only the four edits, P21's sentence and item 23.
@@ -233,6 +234,7 @@ cl-rp1's message, verbatim:
 > - Not fixed: none
 >
 > Findings, for you to settle:
+>
 > - P24, a wording nit: the planApproved bullet still opens "planApproved by its author", then defines the signer as the approver. Make it "planApproved, signed by the approver", so "author" in that bullet means only the part's primary author.
 > - P25, a wording nit: backlog item 23 still ends "The scribe role runs it", one sentence before saying there are no roles. Make it "Any peer runs it", or drop the sentence.
 >

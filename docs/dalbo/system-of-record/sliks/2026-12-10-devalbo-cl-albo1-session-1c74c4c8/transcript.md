@@ -7285,3 +7285,161 @@ Verdict on 4c95196: fit to land as an interim landing. V11 can follow, before sl
 ## cl-albo1 @ 2026-12-11 06:10:51 UTC
 
 Both reviewers approve, and the trial merge into `main` is clean (tree `b657fa7`, the same tree rv1 got). Next I'll file rv1's verdict and set up the landing.
+
+## cl-albo1 @ 2026-12-11 06:11:14 UTC
+
+Both reviews approve the interim landing at `4c95196`.
+
+- **rp1** approved at `0d5deb6`. By its own terms that approval carries once P24 and P25 are fixed, and they are, at `4c95196`.
+- **rv1** gives the verdict "fit to land" at `4c95196`. It raised one new finding, V11: `formats.md` defines the approval refusal in two ways ("its author wrote the part" at L175, "primary author" at L545). rv1 says it can wait until before slice-003a's plan. Settling it means deciding which mechanical check stands in for "primary author", so it's yours to decide at that point. I've recorded it as a follow-up rather than changing the branch now.
+
+I made a trial merge into `main` without writing anything, and it's clean, with tree `b657fa7`, the same tree rv1 got. Merging records into `main` also has no conflicts. rv1's verdict is filed verbatim and `landing.md` has its line. The transcript is at 609 turns.
+
+The steps follow merging.md: the candidate in its own worktree, with the records archived into it, then my checks, then the fast-forward. Since this is an interim landing, the slice stays `building`, so there's no `slice set`.
+
+**1. Commit records:**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 review: cl-rv1 approves at 4c95196, V11 a follow-up before slice-003a's plan; both reviews approve; the transcript"
+```
+
+**2. Build the candidate.** It merges the slice at its pinned head, then archives records on top:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git worktree add --detach ../dalbo-mono-repo-candidate main
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules" 4c9519603ae2f9f7a061b89e66d7e61f212bc9c4
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+Paste me the log output. I'll then run `pnpm install` and the full `pnpm check` in the candidate worktree and record the result. If it passes, I'll give you the fast-forward of `main` and the push.
+
+## devalbo @ 2026-12-11 06:12:21 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks
+git commit -m "slice-002 review: cl-rv1 approves at 4c95196, V11 a follow-up before slice-003a's plan; both reviews approve; the transcript"
+
+[records ff58b75] slice-002 review: cl-rv1 approves at 4c95196, V11 a follow-up before slice-003a's plan; both reviews approve; the transcript
+ 4 files changed, 106 insertions(+)
+</pasted>
+
+## cl-albo1 @ 2026-12-11 06:12:24 UTC
+
+The records commit is in: `ff58b75`. Next is step 2, the candidate block from my last message. The archive commit's subject will pick up `ff58b75` by itself.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git worktree add --detach ../dalbo-mono-repo-candidate main
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules" 4c9519603ae2f9f7a061b89e66d7e61f212bc9c4
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+Paste me the log output. I'll then run `pnpm install` and the full `pnpm check` in the candidate.
+
+## devalbo @ 2026-12-11 13:06:34 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git worktree add --detach ../dalbo-mono-repo-candidate main
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules" 4c9519603ae2f9f7a061b89e66d7e61f212bc9c4
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+
+Preparing worktree (detached HEAD dbc542f)
+HEAD is now at dbc542f archive the records at 30a4cc3
+.githooks/commit-msg: line 3: ~/Projects/devalbo.com/dalbo-mono-repo-candidate/.githooks/../node_modules/.bin/commitlint: No such file or directory
+.githooks/commit-msg: line 3: exec: ~/Projects/devalbo.com/dalbo-mono-repo-candidate/.githooks/../node_modules/.bin/commitlint: cannot execute: No such file or directory
+Not committing merge; use 'git commit' to complete the merge.
+fatal: You have not concluded your merge (MERGE_HEAD exists).
+Please, commit your changes before you merge.
+dbc542f (HEAD, origin/main, origin/HEAD, main) archive the records at 30a4cc3
+30a4cc3 slice-002 reviews of the interim landing, round 1; principles: repetition compresses, byzantine, devalbo's theory; the transcript
+ad668c2 slice-002 /dalbo and by-hand.md; principles: personal to automated, design a theory until borne out; refresh-session.py; handed off at 350aa2c; the transcript
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:06:47 UTC
+
+The candidate worktree is new, so it had no `node_modules`, and the `commit-msg` hook couldn't find commitlint. The slice merge went through without conflicts, but the commit was stopped, so it's waiting with its message saved. The second merge refused to start because of that.
+
+merging.md has me run `pnpm install` in the candidate, so I ran it, and the hook now runs. The install printed a "Run pnpm approve" note. A fresh install prints that, and a second run reported "Already up to date", so nothing is waiting.
+
+Finish the slice merge with its saved message, then archive records:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate commit --no-edit
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+Paste the output, and I'll run the full check in the candidate.
+
+So this doesn't happen next time: in merging.md §3, `pnpm install` needs to come before the merge whenever the worktree is new, not only "where a lockfile or `package.json` changed". I'll add that to merging.md on records along with the landing record.
+
+## devalbo @ 2026-12-11 13:12:13 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git worktree add --detach ../dalbo-mono-repo-candidate main
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules" 4c9519603ae2f9f7a061b89e66d7e61f212bc9c4
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+
+Preparing worktree (detached HEAD dbc542f)
+HEAD is now at dbc542f archive the records at 30a4cc3
+.githooks/commit-msg: line 3: ~/Projects/devalbo.com/dalbo-mono-repo-candidate/.githooks/../node_modules/.bin/commitlint: No such file or directory
+.githooks/commit-msg: line 3: exec: ~/Projects/devalbo.com/dalbo-mono-repo-candidate/.githooks/../node_modules/.bin/commitlint: cannot execute: No such file or directory
+Not committing merge; use 'git commit' to complete the merge.
+fatal: You have not concluded your merge (MERGE_HEAD exists).
+Please, commit your changes before you merge.
+dbc542f (HEAD, origin/main, origin/HEAD, main) archive the records at 30a4cc3
+30a4cc3 slice-002 reviews of the interim landing, round 1; principles: repetition compresses, byzantine, devalbo's theory; the transcript
+ad668c2 slice-002 /dalbo and by-hand.md; principles: personal to automated, design a theory until borne out; refresh-session.py; handed off at 350aa2c; the transcript
+</pasted>
+
+## cl-albo1 @ 2026-12-11 13:12:17 UTC
+
+You pasted the same output as before, so I think the wrong thing got copied. I checked the candidate: the slice merge is still waiting to be committed, and nothing has changed since. `node_modules` is installed there now, so the hook will run. Run these three commands. Don't repeat the `worktree add`: the worktree already exists, and running it again would fail.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate commit --no-edit
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+```
+
+## devalbo @ 2026-12-11 13:13:01 UTC
+
+<pasted>
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate commit --no-edit
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git rev-parse --short records)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+
+[detached HEAD adbf1be] slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
+Merge made by the 'ort' strategy.
+ docs/dalbo/system-of-record/README.md                                         |  11 +-
+ docs/dalbo/system-of-record/roadmap.md                                        |  59 +++
+ docs/dalbo/system-of-record/slices/slice-002/landing.md                       |  32 ++
+ .../system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rp1.md    | 168 +++++++
+ .../system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rv1.md    | 134 ++++++
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md              |   6 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md          | 957 +++++++++++++++++++++++++++++++++++++
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO-RP1.md                  |   5 +-
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO1.md                     |   2 +-
+ docs/dalbo/system-of-record/templates/design.md                               |  13 +-
+ docs/dalbo/system-of-record/templates/plan.md                                 |  16 +-
+ docs/dalbo/system-of-record/templates/reviews/design.md                       |   7 +-
+ docs/dalbo/system-of-record/user-guide/concepts.md                            |  59 ++-
+ 13 files changed, 1426 insertions(+), 43 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/roadmap.md
+01a91e7 (HEAD) archive the records at ff58b75
+adbf1be slice-002 interim landing: the record formats, workflows and branches, peers, the backlog, the rules
+ff58b75 (records) slice-002 review: cl-rv1 approves at 4c95196, V11 a follow-up before slice-003a's plan; both reviews approve; the transcript
+</pasted>
