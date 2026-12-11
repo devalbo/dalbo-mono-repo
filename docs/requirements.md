@@ -346,7 +346,11 @@ goes.
     important/useful for dalbo; roadmaps can be adjusted, but dependencies have to be fulfilled...
     that's just the reality"): the order can change, a dependency can't be skipped. By hand until
     then: `docs/dalbo/system-of-record/roadmap.md` on `records`. `dalbo next`, the queue of slices
-    ready to pick up whose dependencies have landed (formats.md 14).
+    ready to pick up whose dependencies have landed (formats.md 14). **`dalbo slice waitson
+    <slice>`**, one slice's dependencies (devalbo, 2026-12-11, of cl-albo1's `slice waits`: "how
+    about waitson?"; read as the link's `--waits-on`, one word): what it waits on, down the graph,
+    each with its state and whether it's landed, a backlog item named as one; `--reverse`, what
+    waits on it. `slice show` (item 44) carries the same.
 37. **A Datalog and Prolog export, in layers.** devalbo, 2026-12-10: "can an export be created to
     go to datalog type format for more prolog style querying?"; "should we get low level facts out
     of our own store to support better domain reasoning and break down to primitives on export?";
