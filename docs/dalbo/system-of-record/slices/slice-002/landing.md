@@ -37,3 +37,20 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   `/dalbo`, a Claude Code command that runs dalbo or, for a command not built yet, has a clanker do
   it by hand and log it; the README's origin story and its `{Q}` placeholder replaced by the quote;
   backlog item 35 (`350aa2c`). `pnpm check` passed there. The reviews are asked at this head.
+- **2026-12-10, archived:** `records` at `30a4cc3c60cdcce0bf5611f61dd72c0c200e076f` into `main`,
+  which is at `dbc542f042189140b70feb30228ad03030c7aa19`, pushed. Carried for slice-002: `91569d0`,
+  `522d8c1` (principles), `ad668c2` (`/dalbo` and `by-hand.md`; principles: personal to automated,
+  design a theory until borne out; `refresh-session.py`; this file's handoffs at `350aa2c`),
+  `30a4cc3` (cl-rp1's and cl-rv1's reviews of the interim landing, round 1, both changes asked;
+  principles: repetition compresses, the Byzantine Generals, devalbo's theory; the transcript at
+  551 turns). Also carried, as the record of the last archive: the `landing.md` of slice-002a3,
+  slice-002f and slice-003. Checked first: the formatter's check over the system of record, clean
+  but for the transcript, kept as written; links read, all resolving on `main` but the user
+  guide's into `docs/dalbo/features/`, which come with slice-002's landing (cl-rv1's V7). No
+  review (archiving needs none). slice-002's own interim landing is still to come: its reviews
+  asked for changes.
+- **2026-12-10, handed off again, interim, with the fixes:** at `4a669038780fcc3df0b160132f074ccc091b7b29`, eight commits past
+  `350aa2c`: three to the backlog (the theory test, items 36 and 37), then the fixes to cl-rp1's and
+  cl-rv1's findings as devalbo answered them (in each review file). `pnpm check` passed there. Both
+  reviewers re-read what changed since `350aa2c`, their answers to cl-albo1 (the briefs' new rule).
+  The answering round was run; no exception.

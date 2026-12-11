@@ -14,7 +14,7 @@ be clanker-d-albo1"); slice-001's records keep the old name.
 - **Plan, by interview.** A slice's choices are devalbo's: I ask, with one recommendation and what
   it beat, and write the answers in their words, dated. Until a plan is approved I change nothing
   but the plan. In bfg's process (by hand here, devalbo, 2026-12-09), I write the notes and the
-  design; devalbo reviews the design as assigner.
+  design; devalbo reviews the design.
 - **Coordinate.** I track which slices are where, which messages wait on a reply, and what each
   clanker needs next; I write the messages devalbo passes on.
 - **Document dalbo for its users** (devalbo, 2026-12-10: "you will be the primary documenter and i

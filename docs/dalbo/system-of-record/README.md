@@ -28,18 +28,18 @@ templates/                 the plans' templates, each versioned (from bfg-mono-r
   notes.md  design.md  implementation.md  verification.md  plan.md  decisions.md
   reviews/                 the review form (review.md) and each kind's guide
 user-guide/                by hand: dalbo's user guide: principles, concepts, commands, stores, practices
+roadmap.md                 by hand: the slices in the order they're meant to land, until rendered (below)
 by-hand.md                 by hand: commands asked through /dalbo that dalbo doesn't have yet
 sliks/                     by hand: sliks and skeins kept raw, a folder per skein, until `dalbo slik`
 code-regions.md            by hand: the repo's code regions, each with its principal clanker
 souls/SOUL-<NAME>.md       by hand: each clanker's name, role and what it carries; a session's start
 store/                     the JSON store's root: its logs, and nothing else
   slices/<slice>/slice.log.json      the slice's facts, its reviews' too
-  slices/<slice>/decisions.log.json  its decisions after the go-ahead
+  slices/<slice>/decisions.log.json  its decisions after it's picked up
   runs/<yyyy-mm-dd>.log.json         the check runs of a day (slice-003a)
   candidates/<yyyy-mm-dd>.log.json   the candidates and their landings of a day (slice-003c)
-  roles/roles.log.json               roles granted to the whole repo, and revoked
   agents/agents.log.json             each agent, a person or a clanker
-roadmap.md  roles.md  agents.md      rendered from the store: every slice; the roles; the agents
+roadmap.md  agents.md      rendered from the store: every slice, in order; the agents
 slices/<slice-NNN>/        a folder per slice, flat; a part's parent is read from its id
   slice.md  decisions.md   rendered from its logs in store/
   reviews/<part>/by-<reviewer>.md   records: design, implementation, verification, plan, code, sign-off
@@ -78,8 +78,9 @@ devalbo as a message naming the file and the commit.
 bfg-mono-repo's `docs/principles/practices/STARTING_A_SLICE.md`: notes, then a design reviewed by
 the assigner, then implementation and verification plans by different hands, each reviewing the
 other's, then the go-ahead, then decisions; or, for a small slice, one plan and one reviewer who is
-neither its author nor its requester. Here devalbo assigns, names each slice's verifier and gives
-the go-ahead; clanker-d-albo1 (`cl-albo1`) designs and runs candidates and merges;
+neither its author nor its requester. Here, since slice-002's reviews, there are no roles: peers,
+each plan approved by someone who didn't write it, then a queue any peer picks up from
+(formats.md 13, 14). devalbo names each slice's verifier and runs every dalbo write for now; clanker-d-albo1 (`cl-albo1`) designs and runs candidates and merges;
 clanker-d-albo-vk7 (`cl-vk7`) builds; clanker-d-albo-rv1 (`cl-rv1`) verifies, by default (devalbo,
 2026-12-09: "we'll use clanker-d-albo-rv1 as default verifier").
 
