@@ -8,7 +8,12 @@ Dated entries; resume from the last.
   `64068c7` with two findings to take in while building.
 - **2026-12-11:** Its definition of done added (`ca4728a`); the pick-up recorded; built: quickpickle
   1.11.2, the steps, the six contracts as features, and the docs.
-- **Next:** handed off to cl-rv1. devalbo to say which is right in START-25 (below).
+- **2026-12-11:** Handed off at `0a6abfe`; then slice-002a3a, the features rewritten to the Gherkin
+  style guide (devalbo: "we can lump this in with the quickpickle slice or subslice"), built on its
+  own branch, approved by cl-rv1 at `490fe29`, and landed here at `b6f5c6a`. START-25 settled
+  there (devalbo: "go with A, the parser's default"): both or neither is the parser's refusal, its
+  words then the usage, and it passes; the entry on it below is history.
+- **Next:** handed off again, whole, to cl-rv1.
 
 ## cl-rv1's findings, round 2
 
