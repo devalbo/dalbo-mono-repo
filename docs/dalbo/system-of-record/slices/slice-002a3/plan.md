@@ -5,6 +5,10 @@ Template: plan, version 1, 2026-12-09T23:48Z.
 Author: cl-vk7. Requester: devalbo.
 Reviewer: cl-rv1.
 
+## Definition of done
+
+`pnpm check` passes with every scenario not tagged `@e2e` run, and cl-rv1 approves the hand-off.
+
 ## What it changes, and why
 
 devalbo, 2026-12-10, amending slice-002's plan (`c285202`, "Amended, 2026-12-10: every command
