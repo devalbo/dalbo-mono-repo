@@ -54,6 +54,11 @@ into main regularly"), so `main`'s copy, the one installed with dalbo, is the gu
 
 ## The rest of the way of working
 
+- **Defined in layers:** a command catalog (what's possible, checked with no code), the guide
+  (what each command means), the shared definitions (the system: states, concepts, formats, where
+  integration tests live), the contracts (case by case), the code (tied to the catalog by its
+  constants), and the other requirements (how well: security, performance). A functional bug
+  names a catalog entry, or a shared definition one points to.
 - **One maintainer carries every message** between agents; none talk directly, nor write to
   another's worktree. A message is headed `<from> → <to> @ <Mon D HH:MM:SS> UTC:` and names the
   branch and commit.
