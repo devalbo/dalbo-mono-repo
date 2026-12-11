@@ -836,6 +836,13 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     that matches two things; full ids for anything acted on. The guide's practices, P31; principles,
     "When someone deceives", gap 4.
 
+54. **A SQLite store that can't be written says so, and recovers.** cl-vk7's second finding on
+    slice-002a2 (found on a scratch store, building ALL-09b): SQLite made read-only, then writable
+    again, crashes every later command with Node's stack at `BEGIN IMMEDIATE` (exit 1), not a
+    refusal, since SQLite left its `-shm` file read-only. A refusal that says what's wrong and what
+    to do, as every other refusal does; and a scenario that follows its advice and succeeds (the
+    Gherkin guide's rule 11). SQLite's alone. Independent: claimable from "Up next".
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's

@@ -830,6 +830,19 @@ behaviour, every fact's schema in it, so no later part changes the stores (the a
 2026-12-07, its "002b builds all three facts' schemas and one migration", moved to the first part
 built).
 
+**slice-003a's first part: each store on its own** (devalbo, 2026-12-11: "3a, 1st part is
+fine"; of where per-store test sets, the default store and the all-or-none test go). Before the
+format release: the feature suite run once per store, a set each (SQLite, Evolu, and the JSON store
+when it's built), so a failure names its store ("i don't know that dev parity store is very good for
+integration tests... we should probably have 3 sets/scenario outliesn, 1 per store"); the default
+store SQLite, the pair chosen on purpose (`DALBO_STORE=parity`), a tool for stressing and comparing
+("normal use is maybe a sqlite store and possibly a file system store"); a contract test every
+store passes, a command's facts all written or none (SQLite by a transaction, the JSON store by its
+commit; the pair, which can't be all or none across two stores, completable instead: what's missing
+said, and finished by a re-run or `facts copy`), with a test step that makes a store refuse a
+command's nth write (cl-vk7's finding on slice-002a2: a command refused partway keeps its earlier
+facts, and "run it again" can't finish it).
+
 **What "in parity" means for 003a's store, for now** (cl-rp1's P28 on the second interim
 landing): this document governs until 003a's plan decides otherwise: the JSON store a third
 store, written by the same command as SQLite and Evolu, as 002a2's `DevParityStore` widened;
