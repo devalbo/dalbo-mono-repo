@@ -174,3 +174,13 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   messages recorded with what they ask (items 25, 48) and reviews asked at a head (slice-003b); in
   the guide's command tree too. By hand meanwhile: an "Awaiting" line at the end of cl-albo1's
   messages.
+- 2026-12-11, **riding on slice-002's backlog, the next time it's changed** (P29): features before
+  code (devalbo: "we can start with gherkin/feature files, even if we don't have code to back it
+  up"): a designed command's `.feature` written when it's designed, tagged `@designed` (or
+  `@by-hand`), skipped as `@e2e` is (quickpickle's `skipTags`, slice-002a3), the tag removed when
+  the code lands; with slice-002a3 on `main`, the designed commands' features (`slice show`,
+  `nits`, `slices --blockedby`, …) can be written ahead of their slices. In the guide's layers now.
+- 2026-12-11, **riding on slice-002's backlog, the next time it's changed** (P29): items 27 and 53,
+  reference ids borrowed from recognizable formats, not invented (devalbo: "when it comes to
+  reference IDs, we should leverage existing, recognizable ID formats"): CURIE and IRI, URN, git's
+  SHAs, CID, ISO 8601, ULID or UUIDv7, as the guide's concepts ("Reference") lists them.

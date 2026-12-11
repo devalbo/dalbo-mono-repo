@@ -142,6 +142,13 @@ not repeated here; earlier decisions keep their quotes.
   first). _How dalbo embodies it:_ by hand; `dalbo-init` asks for the repo's own rules, and the
   fit check weighs where they differ.
 
+- **P35. Good Gherkin, to a style guide: adopted** (devalbo, 2026-12-11: "we should be writing good
+  gherkin"; then "yes, gherkin style guide now"). Every `.feature` is written to
+  [the Gherkin style guide](gherkin.md): one behaviour a scenario, steps that say what and not how,
+  no quotes in quotes, exact outputs defined once and named, every Rule's outcome checked, only the
+  set-up a scenario uses, real data, the tags as fixed, and features written before the code when
+  they can be. _How dalbo embodies it:_ by review now; a lint over the features later.
+
 ## Checks
 
 - **P4. A load lock: designed, with slice-003a's runs** ("Designed, with slice-003a's runs").

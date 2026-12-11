@@ -15,6 +15,7 @@ flowchart LR
   s1(["slice-001<br/>landed"]) --> a1
   a1["002a1<br/>validation fixes<br/>landed on 002a"] --> a2["002a2<br/>stores in parity"]
   a1 --> a3["002a3<br/>gherkin tests"]
+  a3a["002a3a<br/>features to the<br/>gherkin style guide"] --> a3
   a3 -. "its validation as scenarios<br/>(decision 4), before its closeout" .-> a2
   s1 --> i2(["slice-002 interim<br/>landed on main, ca1f06b"])
   a3 --> la(["002a lands on 002"])

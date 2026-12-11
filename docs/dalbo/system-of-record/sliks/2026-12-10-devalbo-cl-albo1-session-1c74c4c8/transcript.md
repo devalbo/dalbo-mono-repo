@@ -12747,3 +12747,648 @@ What it changes that it didn't say: nothing; the story's entry lists it all.
 
 The check log: /private/tmp/claude-501/s/570899773508/scratchpad/check-ce2db32.log (temporary).
 </pasted>
+
+## cl-albo1 @ 2026-12-11 21:15:36 UTC
+
+Both hand-off reviews approve slice-008 at `ce2db32` "fix: the hand-off's findings…":
+- **rv1 approved**, checking each of its V19 to V23 fixes and vk7's changes against their sources. Its first numbered message.
+- **vk7's approval carries.**
+
+Both are filed on records, and `landing.md` records the approval.
+
+**Riding to the next change:**
+- **rv1's N1:** AGENTS.md's message header doesn't include `[msg N]` yet;
+- **vk7's 5,** and its two unwrapped lines;
+- **on slice-002's branch:** item 9 marked built, once slice-008 is on `main`.
+
+**Candidate:** commit records, then build the candidate in its worktree, which is clean, and post the log. I'll then run the full check there.
+
+```sh
+echo "dalbo: run c3: records, both approve slice-008; the candidate, slice-008 at ce2db32 and the records, onto main"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "slice-008 review: hand-off, both approve at ce2db32; the nits riding; the transcript"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate switch --detach main
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-008 the dalbo-work skill: how agents work with dalbo day to day, in any repo" ce2db329a05d8809f345517d7df169306cb2f906
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git -C ../dalbo-mono-repo-records rev-parse --short HEAD)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+echo "dalbo: end c3"
+```
+
+Awaiting: vk7's 002a2 report (due since `f755c2b` "fix: the validation's findings…").
+
+## devalbo @ 2026-12-11 21:15:41 UTC
+
+so, in theory, for any given slice, i should be able to query for what's next, in terms of expected responses or work handoffs
+
+## cl-albo1 @ 2026-12-11 21:15:52 UTC
+
+Yes, and it would be a natural read. Each slice has a "whose turn is it" at any moment, made of:
+- **responses expected:** reviews asked at a pinned head and not yet given, and messages sent and not yet answered (by message number);
+- **hand-offs and steps pending,** and who runs each: a candidate to build, a check to run, a fast-forward;
+- **decisions owed,** and by whom: V11 is yours, before slice-003a's plan;
+- **nits riding** on what the slice will touch.
+
+Under the grammar rule, that looks like:
+
+```text
+dalbo slice show <slice>             gains an "Awaiting" section: what's due, from whom, since when
+dalbo slices --awaiting <agent>      the slices waiting on that agent: everything on your plate
+dalbo slices --awaiting              every slice with something due, oldest first
+```
+
+For slice-008 right now, done by hand, it would say:
+
+```text
+slice-008  building  cl-albo1  the dalbo-work skill
+awaiting
+  devalbo    run c3: records committed, the candidate built (slice-008 at ce2db32, the records)   since 21:15 UTC
+  cl-albo1   then: the candidate's full check                                                      after c3
+  devalbo    then: the fast-forward of main, and the push                                          after the check
+riding, to the next change: AGENTS.md's header [msg N] (cl-rv1's N1); cl-vk7's 5 and its unwrapped lines; item 9 marked built (on slice-002's branch)
+```
+
+And `slices --awaiting cl-vk7` would show slice-002a2: its report on `f755c2b` "fix: the validation's findings…".
+
+It follows from things already designed: each relayed message recorded with what it asks for (items 25 and 48), and each review asked at a head (slice-003b). "Awaiting" is the set of those with no answer yet.
+
+The backlog is on slice-002's branch, and I'm on slice-008's, pinned until it lands. So I've noted it to add to items 44 and 22 on slice-002's next change, with the guide's command tree, rather than editing the backlog from this branch. Until then, my "Awaiting" lines are the by-hand version.
+
+Awaiting: you, `c3`; vk7's 002a2 report.
+
+## cl-albo1 @ 2026-12-11 21:15:58 UTC
+
+That note is now on records, in slice-002's `landing.md` (uncommitted), listed with the other things riding to its next change. `c3` will commit it along with the rest.
+
+Awaiting: you, `c3`; vk7's 002a2 report.
+
+## devalbo @ 2026-12-11 21:16:30 UTC
+
+give me message to send to vk7
+
+## cl-albo1 @ 2026-12-11 21:16:39 UTC
+
+vk7 is on slice-002a2 with a clean worktree, and its last commit is `f755c2b` "fix: the validation's findings, each store gap named with who copies it; the timings and record". It hasn't reported on it yet, and it doesn't yet know what comes next, so this message asks for the report and gives it the next step:
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 21:16:33 UTC [msg 11]: on slice-002a2: I see f755c2b "fix: the validation's findings, each store gap named with who copies it; the timings and record" on slice-002a2-parity-dalbo-author, but no report yet. Please send it: the full head, pnpm check's summary there, and for each of (a) step 5's "Did you mean `--state`?" line, (b) cl-rv1's three findings (step 6's advice after slice add, step 9's missing --author cl-b, the STORE_PARITY circle), (c) the verification record's step-6 row and the Timings: made, or answered and how. In case my msg at 16:29 reached you before the one at 16:30: devalbo decided 002a2 waits for 002a3 ("wait for 2a3"), so no closeout yet; 002a3's decision 4 stands (its validation steps become scenarios once 002a3 has landed on slice-002a and 002a2 has merged it). After the report, devalbo switches your worktree back to slice-002a3-gherkin-integration-tests (it was at 0a6abfe "step 1: every command's contract a gherkin feature, run as integration tests"), and you go on with it. Answer me: `cl-vk7 → cl-albo1 @ <Mon D HH:MM:SS> UTC [msg N]:`.
+```
+
+Awaiting: you, `c3`; vk7, its 002a2 report (msg 11).
+
+## devalbo @ 2026-12-11 21:17:18 UTC
+
+<pasted>
+cl-vk7 → cl-albo1 @ Dec 11 21:17:01 UTC [msg 3]: slice-002a2's report, which I wrote at 16:34:40 unnumbered and which seems not to have been sent. Branch slice-002a2-parity-dalbo-author, head f755c2b0020d1385aedaa8bc324076af0245ca7f "fix: the validation's findings, each store gap named with who copies it; the timings and record". pnpm check --force there (Node 26.14.0): 7 tasks passed; dalbo 281 tests passed, brands 55, coverage 100%.
+(a) Made: step 5's words now include the blank line and "Did you mean --state?" before the usage; contract ALL-17 too.
+(b) All three made:
+- Step 6: STORE_WRITE_FAILED now depends on which store refused. If Evolu refused what SQLite took, it says "sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy", with --author when it was given. If SQLite refused, it says "they weren't written: run it again". So step 8's copy no longer risks a second slice.
+- Step 9's copy: the line for another author's gap now says "cl-b copies it: pnpm dalbo facts copy --author cl-b".
+- The circle: STORE_PARITY names who copies each gap. A fact missing from Evolu is copied by its own author ("pnpm dalbo facts copy --author cl-b"); a fact missing from SQLite is copied by the runner. Commands are joined with ", then ".
+  Tests: storeAccess.test.ts and factsCopy.test.ts. I re-ran steps 6 to 9 on the real binary with a scratch test store, and they print these words. Updated: steps 6 and 9's words, contracts ALL-09, ALL-14 and COPY-04, and the plan's "What went differently".
+  (c) Made: the verification record has a row "6, validation" (9687f0b, run by cl-rv1 for devalbo, all ten matched, linked to the report, log and brief on main and records) and a row "6, fixes" (this commit). The Timings section has cl-rv1's step-5 table, set beside 002a1's: Evolu's open is 28.2 ms against 55; each other author's database adds about 20 ms; reading both stores costs about 70 ms a command. Done when is ticked.
+  Closeout held ("wait for 2a3"). Risk: if a command that writes several facts is refused partway, its earlier facts stay written; running it again isn't tried. Ready to be switched back to slice-002a3-gherkin-integration-tests.
+</pasted>
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 21:17:22 UTC
+
+c3
+
+## cl-albo1 @ 2026-12-11 21:17:43 UTC
+
+vk7's 002a2 report is in. vk7 wrote it at 16:34 UTC, but it never reached me until I asked, four and a half hours later: a message lost in the relay, which is the case the "Awaiting" lines are for. Everything's made at `f755c2b` "fix: the validation's findings, each store gap named with who copies it; the timings and record":
+- **(a)** step 5's wording;
+- **(b)** all three of rv1's findings:
+  - `STORE_WRITE_FAILED` now says which store refused, so a copy can't make a second slice;
+  - `facts copy --author cl-b`;
+  - `STORE_PARITY` names who copies each gap;
+- **(c)** the verification record's step-6 rows and the timings.
+
+`pnpm check --force` passes, with 281 tests. The closeout is held for 002a3. vk7 raised one risk for the closeout to answer: a command refused partway through leaves its earlier facts written. I've filed the report on records.
+
+Here's `c3`. It also commits that report:
+
+```sh
+echo "dalbo: run c3: records, both approve slice-008, 002a2 report filed; the candidate, slice-008 at ce2db32 and the records, onto main"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "slice-008 review: hand-off, both approve at ce2db32; slice-002a2 its validation findings made at f755c2b; the transcript"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate switch --detach main
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-008 the dalbo-work skill: how agents work with dalbo day to day, in any repo" ce2db329a05d8809f345517d7df169306cb2f906
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git -C ../dalbo-mono-repo-records rev-parse --short HEAD)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+echo "dalbo: end c3"
+```
+
+And vk7 back to 002a3. Its worktree is clean:
+
+```sh
+echo "dalbo: run w8: cl-vk7 back to slice-002a3"
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-vk7 switch slice-002a3-gherkin-integration-tests
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-vk7 log --oneline -1
+echo "dalbo: end w8"
+```
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 21:17:32 UTC [msg 12]: your 002a2 report (msg 3) is filed: records, slices/slice-002a2/validation/fixes-cl-vk7.md, with the closeout held for 002a3 and your partial-write risk noted for it. Your worktree is back on slice-002a3-gherkin-integration-tests at 0a6abfe "step 1: every command's contract a gherkin feature, run as integration tests"; go on with it, cl-rv1's two plan findings taken in as you build (the ids-against-tags comparison run as a command, pnpm check's time before and after, both in the story). Hand off when its definition of done holds. Answer me at the hand-off: `cl-vk7 → cl-albo1 @ <Mon D HH:MM:SS> UTC [msg N]:`, the full head, pnpm check's summary, and its risk.
+```
+
+Awaiting: you, `c3` and `w8`; then me, the candidate's check; vk7, 002a3's hand-off (msg 12).
+
+## devalbo @ 2026-12-11 21:18:29 UTC
+
+so i need to run the commands in c3?
+
+## cl-albo1 @ 2026-12-11 21:18:32 UTC
+
+Yes. `c3` is all git writes, so it's yours to run:
+1. commit the records;
+2. reset the candidate worktree to `main`;
+3. merge slice-008 at `ce2db32` into it;
+4. archive the records on top;
+5. show the log.
+
+Copy the whole `c3` block from my last message, from `echo "dalbo: run c3…` to `echo "dalbo: end c3"`, paste it into your terminal, and paste the output back to me. I'll then run the full `pnpm check` in the candidate. That's a read, so I can run it myself. If it passes, I'll give you `l3`: the fast-forward of `main` and the push.
+
+`w8` (vk7 back to 002a3) is separate and can run any time, before or after `c3`.
+
+## devalbo @ 2026-12-11 21:19:01 UTC
+
+<pasted>
+echo "dalbo: run c3: records, both approve slice-008, 002a2 report filed; the candidate, slice-008 at ce2db32 and the records, onto main"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "slice-008 review: hand-off, both approve at ce2db32; slice-002a2 its validation findings made at f755c2b; the transcript"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-candidate switch --detach main
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "slice-008 the dalbo-work skill: how agents work with dalbo day to day, in any repo" ce2db329a05d8809f345517d7df169306cb2f906
+git -C ../dalbo-mono-repo-candidate merge --no-ff -m "archive the records at $(git -C ../dalbo-mono-repo-records rev-parse --short HEAD)" records
+git -C ../dalbo-mono-repo-candidate log --oneline -3
+echo "dalbo: end c3"
+
+dalbo: run c3: records, both approve slice-008, 002a2 report filed; the candidate, slice-008 at ce2db32 and the records, onto main
+[records e4ec967] slice-008 review: hand-off, both approve at ce2db32; slice-002a2 its validation findings made at f755c2b; the transcript
+ 8 files changed, 367 insertions(+)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a2/validation/fixes-cl-vk7.md
+Previous HEAD position was bd9d0b9 archive the records at 6d0df82
+HEAD is now at 09f1c8f archive the records at ea65699
+Merge made by the 'ort' strategy.
+ AGENTS.md                                            |  10 +++--
+ docs/dalbo/system-of-record/slices/slice-008/plan.md | 139 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ packages/dalbo/skills/dalbo-work/SKILL.md            | 139 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 285 insertions(+), 3 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-008/plan.md
+ create mode 100644 packages/dalbo/skills/dalbo-work/SKILL.md
+Merge made by the 'ort' strategy.
+ docs/dalbo/system-of-record/slices/slice-002/landing.md                       |   7 +
+ docs/dalbo/system-of-record/slices/slice-002a2/landing.md                     |   5 +
+ docs/dalbo/system-of-record/slices/slice-002a2/validation/fixes-cl-vk7.md     |  20 +++
+ docs/dalbo/system-of-record/slices/slice-008/landing.md                       |   4 +
+ docs/dalbo/system-of-record/slices/slice-008/reviews/hand-off/by-cl-rv1.md    |  32 ++++
+ docs/dalbo/system-of-record/slices/slice-008/reviews/hand-off/by-cl-vk7.md    |   8 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md              |   1 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md          | 290 +++++++++++++++++++++++++++++++++++++
+ 8 files changed, 367 insertions(+)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a2/validation/fixes-cl-vk7.md
+3a8c90b (HEAD) archive the records at e4ec967
+cd20544 slice-008 the dalbo-work skill: how agents work with dalbo day to day, in any repo
+e4ec967 (records) slice-008 review: hand-off, both approve at ce2db32; slice-002a2 its validation findings made at f755c2b; the transcript
+dalbo: end c3
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:19:13 UTC
+
+The candidate passes. It's `3a8c90b`:
+- **The slice merge** is `cd20544` "slice-008 the dalbo-work skill: how agents work with dalbo day to day, in any repo". Its tree is `48f6173`, the same tree rv1 reviewed.
+- **The records** at `e4ec967` are archived on top.
+
+`pnpm check` there: format clean, dalbo 142 and brands 55 tests passed, 100% coverage. I've recorded it in slice-008's `landing.md`.
+
+**Land it.** slice-008 is a whole slice, not an interim landing, so this time it also moves to `landed-on-main`. That move is your act, so it's signed as you:
+
+```sh
+echo "dalbo: run l3: land slice-008, main fast-forwarded to 3a8c90b"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git fetch . 3a8c90bff63e33997f64a1ed19452e5eabeefefe:main
+git push origin main
+git log --oneline -3 main
+pnpm dalbo slice set slice-008 --state landed-on-main --author devalbo --note "landed at 3a8c90b; reviewed by cl-rv1 and cl-vk7"
+pnpm dalbo slices --owner cl-albo1
+echo "dalbo: end l3"
+```
+
+Your main checkout is on slice-008's branch, but `fetch . <hash>:main` doesn't need `main` checked out.
+
+Awaiting: you, `l3` (and `w8`, vk7 back to 002a3); then me, the landing's record, and slice-008's closeout.
+
+## devalbo @ 2026-12-11 21:19:22 UTC
+
+<pasted>
+echo "dalbo: run w8: cl-vk7 back to slice-002a3"
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-vk7 switch slice-002a3-gherkin-integration-tests
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-vk7 log --oneline -1
+echo "dalbo: end w8"
+
+
+dalbo: run w8: cl-vk7 back to slice-002a3
+Switched to branch 'slice-002a3-gherkin-integration-tests'
+0a6abfe (HEAD -> slice-002a3-gherkin-integration-tests) step 1: every command's contract a gherkin feature, run as integration tests
+dalbo: end w8
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:19:24 UTC
+
+vk7 is back on slice-002a3 at `0a6abfe` "step 1: every command's contract a gherkin feature, run as integration tests". Send it **message 12** now: it says to carry on with 002a3 and hand off when its definition of done holds.
+
+Awaiting: you, `l3` (slice-008's landing); vk7, 002a3's hand-off (msg 12).
+
+## devalbo @ 2026-12-11 21:19:50 UTC
+
+<pasted>
+echo "dalbo: run l3: land slice-008, main fast-forwarded to 3a8c90b"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git fetch . 3a8c90bff63e33997f64a1ed19452e5eabeefefe:main
+git push origin main
+git log --oneline -3 main
+pnpm dalbo slice set slice-008 --state landed-on-main --author devalbo --note "landed at 3a8c90b; reviewed by cl-rv1 and cl-vk7"
+pnpm dalbo slices --owner cl-albo1
+echo "dalbo: end l3"
+
+dalbo: run l3: land slice-008, main fast-forwarded to 3a8c90b
+From .
+   09f1c8f..3a8c90b  3a8c90bff63e33997f64a1ed19452e5eabeefefe -> main
+Enumerating objects: 142, done.
+Counting objects: 100% (121/121), done.
+Delta compression using up to 14 threads
+Compressing objects: 100% (72/72), done.
+Writing objects: 100% (80/80), 23.94 KiB | 4.79 MiB/s, done.
+Total 80 (delta 45), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (45/45), completed with 19 local objects.
+To github.com:devalbo/dalbo-mono-repo.git
+   09f1c8f..3a8c90b  main -> main
+3a8c90b (origin/main, origin/HEAD, main) archive the records at e4ec967
+cd20544 slice-008 the dalbo-work skill: how agents work with dalbo day to day, in any repo
+e4ec967 (records) slice-008 review: hand-off, both approve at ce2db32; slice-002a2 its validation findings made at f755c2b; the transcript
+$ node packages/dalbo/bin/dalbo.ts slice set slice-008 --state landed-on-main --author devalbo --note 'landed at 3a8c90b; reviewed by cl-rv1 and cl-vk7'
+dalbo: slice-008 set i1d6zVJB to sqlite and evolu
+$ node packages/dalbo/bin/dalbo.ts slices --owner cl-albo1
+slice-002  building  cl-albo1  slice start and plan approval, with roles
+slice-008  landed-on-main  cl-albo1  the dalbo-work skill  note: landed at 3a8c90b; reviewed by cl-rv1 and cl-vk7
+dalbo: end l3
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:20:07 UTC
+
+**slice-008 has landed.** `main` is at `3a8c90b` "archive the records at e4ec967", pushed, and the slice is `landed-on-main` (fact `i1d6zVJB`). The dalbo-work skill is on `main`. It's the first slice to go from "Up next" to `main` within a day: picked up, planned by interview, the plan reviewed in two rounds, built, the hand-off reviewed in two rounds, landed.
+
+I've recorded the landing and **its closeout** in slice-008's `landing.md` on records (uncommitted):
+- **Done when:** all seven lines hold.
+- **Riding to the next change:**
+  - **from slice-008's own reviews:** rv1's N1, and vk7's 5 with its two unwrapped lines;
+  - **on slice-002's branch:** item 9 marked built, plus dalbo-init's hand-over to dalbo-work. That's a change rather than a nit, and it can go ahead now that dalbo-work is on `main`.
+- **`Fits:`** the review rounds and the practices together made every rule traceable, and two fresh reviewers found different gaps.
+- **`Strains:`**
+  - a small slice's plan has no closeout section, so this closeout lives in `landing.md` rather than as the branch's last commit;
+  - vk7's report took 4½ hours to arrive.
+
+**One thing to put back:** your main checkout is still on slice-008's branch, which has now landed. Switch it back to slice-002, where the riding changes wait:
+
+```sh
+echo "dalbo: run b2: the main checkout back to slice-002"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch slice-002-slice-start
+git branch --show-current
+echo "dalbo: end b2"
+```
+
+**"Up next" moves on:** slice-009 (the hook's commit-kind check) and slice-010 (the linters as a baseline) are now first among the unclaimed slices. slice-005 and slice-004 are yours.
+
+Awaiting: you, `b2`; vk7, 002a3's hand-off (msg 12).
+
+## devalbo @ 2026-12-11 21:21:14 UTC
+
+ah, ok... b2 is a command ID... 
+
+<pasted>
+echo "dalbo: run b2: the main checkout back to slice-002"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch slice-002-slice-start
+git branch --show-current
+echo "dalbo: end b2"
+
+dalbo: run b2: the main checkout back to slice-002
+Switched to branch 'slice-002-slice-start'
+slice-002-slice-start
+dalbo: end b2
+</pasted>
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 21:21:30 UTC
+
+<pasted>
+cl-vk7 → cl-albo1 @ Dec 11 21:18:38 UTC [msg 4]: slice-002a3's hand-off, which I wrote at 13:28 and which seems not to have been sent. Branch slice-002a3-gherkin-integration-tests, head 0a6abfecd0fdc6ab213caf9b442e63654f23433d "step 1: every command's contract a gherkin feature, run as integration tests". pnpm check --force there (Node 26.14.0): 7 tasks passed, coverage 100%; dalbo 306 passed, 1 expected fail (START-25, tagged @fails), 23 skipped (@e2e), 330 in all; brands 55. The run took 14.8 s; the check took 5.9 s before the slice and 15.0 s after. Every one of the 69 contract entries is a scenario, its id the same as before, none duplicated; 23 are @e2e. cl-rv1's two findings are in slices/slice-002a3/story.md at that head: the ids-against-tags comparison run as a command, with its output, and the check times. Risk: medium. START-25's contract says the usage, but dalbo says PLAN_INVALID; it's tagged @fails until devalbo decides. The 23 @e2e scenarios have never run: SLICES-14 needs set-up the steps don't have, and SLICES-09's words differ from the code's (both for 002e). 002a2 edits the old contract .md files, so its merge of 002a will conflict there. The vk7 worktree is still on slice-002a2 at f755c2b; that isn't needed for the hand-off. For cl-rv1 to review.
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:22:30 UTC
+
+vk7's 002a3 hand-off is in. **It was written at 13:28 and never relayed**: the second report today that sat unsent for hours. The "Awaiting" lines caught both, but only once I asked. I've recorded the hand-off in 002a3's `landing.md` on records.
+
+**slice-002a3** at `0a6abfecd0fdc6ab213caf9b442e63654f23433d` "step 1: every command's contract a gherkin feature, run as integration tests":
+- **The check:** `pnpm check --force` passes. 306 tests pass; 1 expected failure is tagged `@fails`; 23 `@e2e` scenarios are skipped. Coverage is 100%.
+- **The contracts:** all 69 contract entries are now scenarios, with their ids kept. rv1's two plan findings are in its story.
+- **The cost:** the check took 5.9 s before the slice and 15.0 s after.
+- **Risk medium**, for three reasons:
+  1. **START-25 needs your decision** (below).
+  2. **The 23 `@e2e` scenarios have never run.** SLICES-14 needs set-up the steps don't have, and SLICES-09's wording differs from the code's. Both are for 002e.
+  3. **002a2 will conflict when it merges 002a,** because 002a2 edited the old contract `.md` files that 002a3 turns into `.feature` files. That's the merge-conflict smell, foreseen this time. 002a2 will have to bring its contract edits into the `.feature` files when it merges.
+
+**START-25 is yours.** The contract says `slice start` given both `--plan-from` and `--title`, or neither, prints the usage and exits 2. dalbo actually refuses with `PLAN_INVALID`. Running the contract as a test found this for the first time: it had never been run before. My recommendation is that **the contract is right**. Giving both or neither is a mistake in the arguments, and the usage is how dalbo answers every other mistake in its arguments. `PLAN_INVALID` suggests something is wrong with the plan file, which isn't the case here. The fix is small, and it can go in 002a3 before it lands, or as a finding for its review.
+
+On my side, slice-002's branch got the riding changes in `d77eaba` "docs: riding changes, dalbo-init hands over to dalbo-work and counts enough agents; item 9 built; awaiting; references checked; agents.md's header numbered":
+- **dalbo-init:** it hands over to dalbo-work, with its rules list shrunk to links into it, and its fit check counts the agents the workflow needs;
+- **item 9** is marked built;
+- **"Awaiting"** is added to items 44 and 22;
+- **the reference check** is added to item 53;
+- **AGENTS.md's header** now has `[msg N]`, rv1's N1.
+
+**rv1 reviews 002a3.** It lands on its parent, slice-002a, so one review is enough.
+
+```sh
+echo "dalbo: run w9: cl-rv1 to slice-002a3 at 0a6abfe"
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-rv1 switch --detach 0a6abfecd0fdc6ab213caf9b442e63654f23433d
+echo "dalbo: end w9"
+```
+
+```text
+cl-albo1 → cl-rv1 @ Dec 11 21:22:12 UTC [msg 13]: slice-002a3's hand-off, into slice-002a: gherkin integration tests, at 0a6abfecd0fdc6ab213caf9b442e63654f23433d "step 1: every command's contract a gherkin feature, run as integration tests" on slice-002a3-gherkin-integration-tests; your worktree is there. You approved its plan at 64068c7 with two findings (the ids-against-tags comparison as a command, the check's time before and after); both are in slices/slice-002a3/story.md. Read `git diff slice-002a-template-start...0a6abfe` against the plan's definition of done ("pnpm check passes with every scenario not tagged @e2e run, and cl-rv1 approves the hand-off"); run pnpm check --force; check the 69 ids against the contracts at f419fea yourself. Risk medium (records: slices/slice-002a3/landing.md): START-25 tagged @fails, its contract against dalbo's PLAN_INVALID, devalbo deciding; 23 @e2e never run; 002a2's merge of 002a will conflict on the old contract files. Your brief's question, and what it changes that it didn't say. Verdict on 0a6abfe. Read only. Answer me: `cl-rv1 → cl-albo1 @ <Mon D HH:MM:SS> UTC [msg N]:`.
+```
+
+Should START-25 follow its contract (print the usage), or should the contract change to `PLAN_INVALID`?
+
+Awaiting: you, `w9`, message 13, and START-25; rv1, 002a3's review (msg 13).
+
+## devalbo @ 2026-12-11 21:25:42 UTC
+
+do we have gherkin demonstrating the issue
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 21:26:07 UTC
+
+we can start with gherkin/feature files, even if we don't have code to back it up
+
+## cl-albo1 @ 2026-12-11 21:26:37 UTC
+
+Yes. START-25 is a scenario in `slice-start.feature` (line 452, tagged `@fails`). I ran it in a scratch clone of 002a3 with the tag removed, and it shows the issue exactly:
+
+```text
+FAIL  |features| slice-start.feature > Rule: Refused, nothing written
+      > Scenario: both --plan-from and --title, or neither (@START-25)
+AssertionError: it prints: (#468)
+- Expected                                  + Received
+- usage:                                    + dalbo: PLAN_INVALID: slice start takes --plan-from or --title
+-   dalbo slice add --name "<name>" …       +   give one of the two: a plan's file, or a title for dalbo to draft one
+-   dalbo slice start <slice> (--plan-from <file> | --title "<title>") …
+-   … (the whole usage)
+```
+
+**This changes my recommendation.** dalbo's actual answer is more helpful than the contract's: it says exactly what's wrong and what to do, where the usage just prints every command. What's off is the **code**, `PLAN_INVALID`. Nothing is wrong with a plan file; the arguments are wrong. So the better fix is probably both:
+- **the contract takes dalbo's message:** "slice start takes --plan-from or --title", then what to do;
+- **the code says what's actually wrong,** an arguments refusal rather than `PLAN_INVALID`.
+
+The decision is yours. You could also simply accept the message as it stands and update the contract.
+
+**On writing features first:** that's the natural next step, now that 002a3 has made contracts runnable. I've written it into the guide's layers (records, uncommitted), quoting you:
+- a designed command's scenarios are written as soon as it's designed;
+- they're tagged `@designed` (or `@by-hand`) and skipped until the code exists, the same way `@e2e` is skipped now (quickpickle's `skipTags`);
+- the tag comes off when the code lands, and they run.
+
+So the expectations exist before the code, and a command done by hand can be checked against them too. Once 002a3 is on `main`, the designed commands can get their `.feature` files ahead of their slices, for example `slice show`, `nits` and `slices --blockedby`. That's noted to ride on slice-002's next backlog change.
+
+**What should START-25 say:** the usage, as its contract has it; dalbo's message with a code that fits ("slice start takes --plan-from or --title"); or dalbo's message exactly as it is?
+
+Awaiting: you, START-25, `w9` and message 13; rv1, 002a3's review (msg 13).
+
+## devalbo @ 2026-12-11 21:27:05 UTC
+
+give me file link and line number again
+
+## cl-albo1 @ 2026-12-11 21:27:10 UTC
+
+The file only exists on slice-002a3's branch, which is checked out in vk7's worktree at `0a6abfe` "step 1: every command's contract a gherkin feature, run as integration tests":
+
+- The scenario's tag: `~/Projects/devalbo.com/dalbo-mono-repo-vk7/docs/dalbo/features/slice-start.feature:452`
+- The failing step (what's expected): `~/Projects/devalbo.com/dalbo-mono-repo-vk7/docs/dalbo/features/slice-start.feature:468`
+
+It's vk7's worktree, so it's fine to read but don't edit it. Your main checkout is on slice-002's branch, so the file isn't there.
+
+## devalbo @ 2026-12-11 21:27:59 UTC
+
+what's the gherkin library we're using?
+
+## cl-albo1 @ 2026-12-11 21:28:04 UTC
+
+It's **quickpickle**, version **1.11.2**, a Gherkin runner that plugs into **vitest**. You approved it on 2026-12-10 ("i approve quickpickle"), exactly 1.11.2. 1.12.0 was too new for the workspace's minimum release age.
+
+How it's set up, in slice-002a3 (not on `main` yet):
+- **The `.feature` files** live in `docs/dalbo/features/`, one per command, converted from the old contract tables. Each scenario's tag is its contract id (`@START-25`).
+- **vitest runs two projects:** `unit` for `tests/**/*.test.ts`, and `features` for the `.feature` files, which quickpickle turns into tests.
+- **Tags control what runs:**
+  - `@e2e` scenarios are skipped through quickpickle's `skipTags`, until slice-002e brings the end-to-end tier with real git;
+  - `@fails` marks a scenario expected to fail, START-25 today;
+  - `@designed` would be skipped the same way, for features written before their code, as you just suggested.
+- **It pulls in** `@cucumber/gherkin` and `@cucumber/messages`, which do the parsing.
+
+## devalbo @ 2026-12-11 21:28:06 UTC
+
+i'm looking for vs code extension
+
+## cl-albo1 @ 2026-12-11 21:28:16 UTC
+
+The one that fits is the official **Cucumber** extension, `CucumberOpen.cucumber-official`, published by the Cucumber project. It gives you syntax highlighting, formatting, autocomplete of steps, and go-to-definition from a step to its TypeScript code. quickpickle uses the standard Cucumber step functions (`Given`, `When`, `Then`), so the extension recognizes its steps.
+
+Point it at where this repo keeps them, in `.vscode/settings.json`:
+
+```json
+{
+  "cucumber.features": ["docs/dalbo/features/**/*.feature"],
+  "cucumber.glue": ["packages/dalbo/tests/integration/steps.ts"]
+}
+```
+
+Those paths come from slice-002a3's `vitest.config.ts`: the features in `docs/dalbo/features/`, and the steps in `packages/dalbo/tests/integration/steps.ts`. Both exist only on 002a3's branch until it lands. vk7's worktree has them now, if you open that folder.
+
+**Alternatives:**
+- **"Cucumber (Gherkin) Full Support"** (`alexkrechik.cucumberautocomplete`): older and widely used, with similar settings (`cucumberautocomplete.steps`).
+- **Just highlighting:** any "Gherkin" syntax extension. These have no step linking.
+
+Adding a `.vscode/settings.json` to the repo would be a change to the repo, so I've left it out. If you want it shared for everyone who opens the repo, it could ride with 002a3 or a later slice.
+
+## devalbo @ 2026-12-11 21:29:25 UTC
+
+is this good gherkin?
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 21:29:33 UTC
+
+we should be writing good gherkin
+
+## cl-albo1 @ 2026-12-11 21:29:48 UTC
+
+Agreed. Here's how 002a3's Gherkin measures up, using START-25 and the file around it as the example.
+
+**What's already good:**
+- **Each Feature opens with its usage and a plain description,** so the file reads as the contract it replaces.
+- **`Rule:` blocks group scenarios by outcome** ("Started", "Refused, nothing written").
+- **A `Background:`** holds the shared set-up.
+- **Tags carry the contract ids** (`@START-25`), so every scenario traces back. `@fails` has a comment saying why.
+- **Doc strings** hold the exact file contents and outputs.
+
+**What isn't good Gherkin:**
+1. **One scenario tests two behaviours.** START-25 has two `When`/`Then` pairs, one for "both" and one for "neither". A scenario should check one behaviour. This one should be two scenarios, or a `Scenario Outline` with an `Examples` table.
+2. **The steps describe how, not what.** `Given I have run "pnpm dalbo slice add --name "first" --author devalbo"` scripts the command line. Good Gherkin states the situation: `Given slice-001 has been added`. The step definition knows how to make that true.
+3. **Quotes nested in quotes.** `"… --name "first" …"` is ambiguous to read, and fragile to parse.
+4. **It repeats the whole usage, twice.** Any change to any command's usage breaks this scenario, which is about `slice start`. Exact output is the contract's point, so keep it exact, but write it once: `Then it prints the usage`, with the usage text defined in one place.
+5. **It doesn't check its own Rule.** It sits under "Refused, nothing written" but never checks that nothing was written. The scenario before it does (`And the store holds 0 sliceStarted facts`).
+6. **The set-up includes what this case doesn't use:** a `plan.md` the "neither" case never reads.
+
+These are patterns, not one-offs. The conversion was one-to-one from the old contract tables, so the tables' shape came across with them.
+
+**What I'd do:**
+- **Write a Gherkin style guide now,** as a practice in the guide, so "good Gherkin" means something agreed and checkable:
+  - one behaviour per scenario;
+  - declarative steps;
+  - no nested quotes;
+  - shared exact outputs defined once and named;
+  - every Rule's outcome checked;
+  - set-up limited to what the scenario uses;
+  - the tags as now.
+- **Then decide how 002a3 meets it.** Either:
+  - **before 002a3 lands:** vk7 rewrites the 330 scenarios to the guide. It's a sizeable second step, and that's where good habits are cheapest to set; or
+  - **land 002a3 as it is** and rewrite in a follow-up slice. The contracts run now, which is the gain, and the rewrite is mechanical.
+
+My recommendation is before it lands. Every feature file written after this, including the designed commands' features you want ahead of their code, will copy whatever 002a3 does, and fixing it later means fixing it everywhere.
+
+Should vk7 rewrite 002a3's scenarios to a Gherkin style guide before it lands, with me writing the guide first?
+
+## devalbo @ 2026-12-11 21:30:31 UTC
+
+yes, gherkin style guide now
+
+## devalbo (while cl-albo1 worked) @ 2026-12-11 21:30:47 UTC
+
+have we reprioritized a slice while we're doing this?
+
+## cl-albo1 @ 2026-12-11 21:31:14 UTC
+
+Not formally, but in effect we're about to, and it should be recorded as a decision rather than slipping in.
+
+**What changed:**
+- **I wrote the Gherkin style guide** (the guide's `gherkin.md`, with practice P35; records, uncommitted). That's guide work outside any slice, like the other guide pages today. It costs nothing downstream.
+- **The real reprioritization is my proposal that vk7 rewrite 002a3's 330 scenarios before it lands.** That adds a second step to 002a3, a change of scope. And 002a3 is at the front of a chain:
+  - 002a2's closeout waits for it ("wait for 2a3");
+  - slice-003a waits for 002a2;
+  - everything past the stop line in "Up next" waits for 003a.
+
+  So the rewrite delays all of that, by however long the rewrite takes.
+- **Your answer was "yes, gherkin style guide now".** I read that as yes to the guide. I'm not sure it was also yes to the rewrite before landing, so I haven't asked vk7 for it.
+
+**If it's a yes,** it goes on record properly:
+- an amendment in 002a3's plan, quoting you;
+- the roadmap showing the delay to 002a2, and through it to 003a.
+
+**The alternative** is to land 002a3 as it is, so its contracts run now, and put the rewrite in a slice of its own in "Up next". It only touches `docs/dalbo/features/` and the step definitions, so it doesn't collide with anything. 002a2's closeout and 003a then don't wait, and new features (`@designed`) follow the guide from the start.
+
+That's the trade: better Gherkin from the first file, or the chain unblocked sooner. Under your fitness criterion, making things easy, I'd now lean towards **landing first and rewriting in its own slice**. The chain carries more work behind it than the rewrite saves, and the guide already stops new files from copying the old shape.
+
+The style guide itself, in short:
+- one behaviour per scenario;
+- steps that say what, not how;
+- no nested quotes;
+- exact outputs defined once and named ("Then it prints the usage");
+- every Rule's outcome checked;
+- only the set-up a scenario uses;
+- real data;
+- the tags as fixed (`@designed` and `@by-hand` added);
+- features before code.
+
+It credits BRIEF (Rose and Nagy) and Cucumber's own advice, shows START-25 before and after (split into `@START-25a` and `@START-25b`), and says how it's checked: by review now, by a lint later.
+
+Should 002a3 land as it is with the rewrite as its own slice, or be rewritten before it lands, delaying 002a2 and 003a?
+
+## devalbo @ 2026-12-11 21:31:14 UTC
+
+yes, we are tweaking/updating our SDLC process in real time
+
+## cl-albo1 @ 2026-12-11 21:31:20 UTC
+
+**Asked:** Since the process is changing as we go: how should slice-002a3 meet the new Gherkin style guide?
+  - Land as is, rewrite as its own slice (Recommended): 002a3 lands after rv1's review; the 330 scenarios are rewritten to the guide in a new slice in Up next; 002a2's closeout and 003a don't wait
+  - Rewrite before it lands: An amendment to 002a3: vk7 rewrites to the guide first; 002a2's closeout and 003a wait for it
+
+## devalbo (answering) @ 2026-12-11 21:31:54 UTC
+
+The user answered: "Since the process is changing as we go: how should slice-002a3 meet the new Gherkin style guide?"="we can lump this in with the quickpickle slice or subslice". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-11 21:32:16 UTC
+
+Recorded in the guide's README (records, uncommitted), quoting you: **the way of working changes as it's used.** A process change is made where it's found, mid-work if need be, and recorded as it's made:
+- as an amendment to the plans it touches, quoted;
+- as a practice or principle in the guide;
+- as a note in the roadmap of the slices it reorders.
+
+Not saved for later, and not made silently.
+
+**The rewrite goes with 002a3, as you said.** I'd make it a **subslice, slice-002a3a: the features rewritten to the Gherkin style guide**, owned by vk7. It branches from 002a3's branch and lands back on it, then 002a3 lands with it, so 002a3 delivers good Gherkin. The chain (002a2's closeout, then 003a) waits for it. That's the reprioritization, and it'll be said in 002a3's plan as an amendment quoting you, and in the roadmap.
+
+rv1's review of 002a3 at `0a6abfe` (msg 13), if you've sent it, still counts for step 1. At 002a3's final hand-off, rv1 would then read only what 002a3a adds.
+
+First, add the subslice and read its id back:
+
+```sh
+echo "dalbo: run s4: the gherkin rewrite, a subslice of slice-002a3"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice add --parent slice-002a3 --name "the features rewritten to the gherkin style guide" --author devalbo
+pnpm dalbo slices --owner cl-vk7
+echo "dalbo: end s4"
+```
+
+Paste the output. With the id dalbo prints (probably slice-002a3a), I'll give you the assignment, its branch from 002a3's head and vk7's worktree switch, plus vk7's message with the style guide, which will be on `main` after the next archive.
+
+Awaiting: you, `s4`; rv1, 002a3's review (msg 13, if sent); you, START-25's wording.
+
+## devalbo @ 2026-12-11 21:33:16 UTC
+
+"the way of working changes as it's used" is one of the main reasons to keep things flexible, adaptable, well organized, and ALWAYS decomposable, which leads to testable
+
+## cl-albo1 @ 2026-12-11 21:33:26 UTC
+
+That's the link that makes it hang together. Change only stays safe if the thing being changed comes apart into pieces, and pieces are what you can test. I've added it to the same README paragraph (records, uncommitted), quoting you: kept flexible, adaptable, well organized, and **always decomposable**, which is what makes it testable.
+
+Today's work is full of examples:
+- **slices into subslices:** the Gherkin rewrite becoming 002a3a instead of swelling 002a3;
+- **a command into its catalog entry and its scenarios:** START-25 failing on its own, showing exactly one disagreement;
+- **a rule into its one home:** the skill's rules each linking to a single source, so each could be checked against it;
+- **a check into its lanes,** and a review into findings with numbers.
+
+Where something couldn't be decomposed, it hurt. One shared checkout put my commit on `main`. One log file per slice would make merges conflict. A rule restated in two skills would drift.
+
+Awaiting: you, `s4`; rv1, 002a3's review (msg 13, if sent); you, START-25's wording.
+
+## devalbo @ 2026-12-11 21:33:45 UTC
+
+<pasted>
+echo "dalbo: run s4: the gherkin rewrite, a subslice of slice-002a3"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice add --parent slice-002a3 --name "the features rewritten to the gherkin style guide" --author devalbo
+pnpm dalbo slices --owner cl-vk7
+echo "dalbo: end s4"
+
+dalbo: run s4: the gherkin rewrite, a subslice of slice-002a3
+$ node packages/dalbo/bin/dalbo.ts slice add --parent slice-002a3 --name 'the features rewritten to the gherkin style guide' --author devalbo
+dalbo: slice-002a3a added 9ctKs-iP to sqlite and evolu
+$ node packages/dalbo/bin/dalbo.ts slices --owner cl-vk7
+  slice-002a  building  cl-vk7  plan template and slice start  part of slice-002  plan docs/dalbo/plans/slice-002a-template-start.md
+    slice-002a1  landed-on-parent  cl-vk7  validation fixes  part of slice-002a
+    slice-002a2  building  cl-vk7  stores in parity and dalbo_author  part of slice-002a
+    slice-002a3  building  cl-vk7  gherkin integration tests: quickpickle, the step set, the contracts as features  part of slice-002a  note: picked up; plan approved by cl-rv1 at 64068c7, its definition of done at ca4728a
+dalbo: end s4
+</pasted>

@@ -428,6 +428,17 @@ and effort, acknowledged ([principles](principles.md#public-and-read-only-ideall
 its own slice (backlog item 27): the reference's form, `dalbo show <reference>` to resolve one,
 and checks that every reference written in the record resolves.
 
+**Its form is borrowed, not invented** (devalbo, 2026-12-11: "when it comes to reference IDs, we
+should leverage existing, recognizable ID formats"): an id people and tools already know how to
+read, so it can be recognized, parsed and checked without learning dalbo first. Candidates, for item
+27 to choose among: a **CURIE** (W3C, `prefix:local`), short and typed, `slice:002a3`, expanding to
+a full **IRI**, which PROV and Linked Data already use (slice-005's spike); a **URN** (RFC 8141,
+`urn:dalbo:<repo>:slice:002a3`) where a name must outlive any host; git's own ids kept as git gives
+them (a commit's full SHA, a tag); a **CID** (IPFS's multiformats, self-describing) for what's
+named by its content; **ISO 8601** for times; and, where an id needs only to be unique and
+sortable, a **ULID** or a **UUIDv7** (RFC 9562). Whichever is chosen, the type is in the id (item
+53), and a label beside it says what it claims to be (P31).
+
 **A reference, and a reference as of a point: the memento.** A noun's state changes as facts are
 added (a slice is assigned, set, landed), though no fact does. So there are two kinds of
 reference, after the web's Memento (RFC 7089), its semantics taken now and its HTTP form left for
