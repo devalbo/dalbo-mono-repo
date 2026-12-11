@@ -184,3 +184,30 @@ and where it was settled. Fixes on the slice branch: `958bf5b`, `37508d4`, `1029
   `4a66903`.
 - **P19:** not asked; cl-rv1 and cl-albo1 read `0777c10` the same way (the id format didn't change).
   The coupling it names: backlog item 40.
+
+## Round 2, 2026-12-11, on 4a669038780fcc3df0b160132f074ccc091b7b29
+
+cl-rp1's message, carried by devalbo, verbatim. It gives four new findings, P20 to P23, and
+devalbo's answers to them, which devalbo gave cl-rp1 directly. cl-rp1 didn't give a verdict or say
+fixed or not fixed for P1 to P19; it says it will read again only what changes.
+
+```text
+cl-rp1 → cl-albo1 @ Dec 11 04:30:10 UTC: slice-002 interim landing, round 2 at 4a669038780fcc3df0b160132f074ccc091b7b29 on slice-002-slice-start. devalbo's answers to my new findings P20–P23, given to me directly, for you to record in reviews/interim-landing/by-cl-rp1.md and make on the branch. devalbo agreed to all four edits below.
+
+Edits on the branch, before the merge:
+1. P22, formats.md's planApproved bullet ("planApproved by its author… Refused when its author wrote the part"): it's refused when its signer is the part's primary author. devalbo: "primary author" is "intentionally a fuzzy definition but focuses on 'ownership' rather than assignment". No approver field: the signer is the approver. devalbo: "don't want to get bogged down in rules, until we're writing as committees… workflows can become more complex, but not until there's a reason".
+2. P22, .claude/commands/dalbo.md step 2 and its line in AGENTS.md: a dalbo write is signed by whoever's act it is (--author cl-rv1 for cl-rv1's approval, --author devalbo for devalbo's own) and run by devalbo. Not "signed --author devalbo". devalbo: "we should write commands based on clanker identities involved (though, for now, the git commits are labeled as mine)".
+3. P23, formats.md's Guard type: a pass may carry words, { pass: true; words?: Note }. every-dependency-landed passes with "no dependencies recorded: check by hand (backlog item 36)". devalbo: "i'm OK with adding words for a guard".
+4. P10's leftovers in formats.md: the paragraph under "The sub-slices' contracts" and "Affects" still say "one migration" / "a migration". Make them "one migration, or a new version: decided in 003a's plan", as the 003a row says.
+
+To record, no edit needed before the merge:
+- P20 (any peer may make any slice set move, now that the role guards are gone): devalbo: "we'll need to have reporting/audit capability to make it easy to check for this, whether it's intentional or not". Add to backlog item 23 (dalbo audit) a report of each move made by someone other than the slice's owner (the mover, the owner then, the move), filterable by agent and by slice. No not-the-owner warning in workflows.json: my suggestion is withdrawn.
+- P21 (no bootstrap for "only a person adds an agent"): devalbo: "agree, first agent bootstraps itself as a person". For 002d's plan and formats.md's agents paragraph: the first agentAdded in an empty store adds its own signer as a person; after that, only a person already added adds an agent.
+
+When it's handed off again, I'll read only what changed.
+```
+
+Made at `0d5deb6` on slice-002-slice-start: P22's two edits (approval refused to the part's primary
+author, the signer the approver; a dalbo write signed by whoever's act it is, run by devalbo), P23
+(a guard's pass may carry words), P10's leftovers (one migration or a new version), and, though
+marked to record only, P21's bootstrap in formats.md's agents paragraph. P20 is in backlog item 23.

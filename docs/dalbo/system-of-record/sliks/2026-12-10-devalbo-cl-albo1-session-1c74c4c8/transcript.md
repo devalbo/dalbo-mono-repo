@@ -6944,3 +6944,108 @@ Now the records side: the shared README, the templates' definition of done, deva
 ## cl-albo1 @ 2026-12-11 00:10:46 UTC
 
 Still on the records side: templates done, now devalbo's answers into the review files and the roadmap, then the handoff.
+
+## cl-albo1 @ 2026-12-11 00:11:54 UTC
+
+All your answers are written in, and slice-002 is ready to hand off again. Its head is now `4a66903`, eight commits after the reviewed head `350aa2c`, and `pnpm check` passes.
+
+**What the fixes did:**
+- **Roles are gone.** Collaborators are peers, and one rule holds: the author is validated by someone who isn't the author.
+  - That covers plans, implementations (a builder's review doesn't count), and, in a group, requirements.
+  - The go-ahead is now a ready queue: `plans-approved-ready-to-pick-up`. Any peer picks a slice up, and that's the move to `building`.
+  - Every plan has a definition of done; one line such as "agent X approves" is enough.
+  - All of this is in formats.md 13–17 and `workflows.json`, which still matches its embedded copy.
+  - Knock-on effects: P6 and P9 disappear, and slice-002d becomes `agent add` only.
+- **The other fixes:**
+  - `/dalbo` hands every write to you.
+  - Commit subjects are `<kind>: <line>`.
+  - The plan is up to date: slice-002's own goal and definition of done, the amendments, the differences, and the story through today.
+  - Each command contract is marked built or designed.
+  - The Promoted table is current.
+  - The carry rule is narrowed.
+  - `branches.json` says who commits on records.
+  - Briefs now tell reviewers to answer whoever sent them.
+- **The follow-ups are backlog items 38–41:** the commit-hook kind check, the lifecycle redraw, `slice start`'s new plan location, and `slice set --name`. slice-002 can't be renamed until item 41 exists, so its name still includes "with roles".
+
+**My mistake:** commit `10291d2`'s subject names backlog 38 to 41, but my script failed before writing them. `2a5d9f2` adds them, and its subject says so. I didn't rewrite history.
+
+**On records,** in the records worktree, not committed yet:
+- your answers, finding by finding, with the commit that fixed each, in both review files;
+- the third handoff line;
+- the roadmap;
+- the concepts guide, README and templates updated for peers and a definition of done;
+- my soul's "as assigner" line fixed;
+- the transcript, at 595 turns.
+
+The formatter's check is clean apart from the transcript, which stays unformatted.
+
+**1. Commit records** (rv1's 002a3 file is still left out):
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add docs/dalbo/system-of-record/README.md docs/dalbo/system-of-record/roadmap.md docs/dalbo/system-of-record/slices/slice-002 docs/dalbo/system-of-record/sliks docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO1.md docs/dalbo/system-of-record/templates docs/dalbo/system-of-record/user-guide/concepts.md
+git commit -m "slice-002 review: devalbo's answers, peers not roles, the roadmap, templates with a definition of done, handed off at 4a66903; the transcript"
+```
+
+**2. Move both reviewers to the new head:**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git -C ../dalbo-mono-repo-rp1 switch --detach slice-002-slice-start
+git -C ../dalbo-mono-repo-rv1 switch --detach slice-002-slice-start
+```
+
+**3. Paste the round-2 messages.** Each one asks the reviewer to check only what changed, against your answers, and to reply to me, not to you:
+
+```sh
+pbcopy < /private/tmp/claude-501/s/766749130209/scratchpad/reread-rp1.txt
+pbcopy < /private/tmp/claude-501/s/766749130209/scratchpad/reread-rv1.txt
+```
+
+The first goes to rp1 and the second to rv1. When their replies come back, paste them to me. I'll bring you only what needs a decision, and if both approve, I'll give you the candidate's commands.
+
+## devalbo @ 2026-12-11 01:01:07 UTC
+
+for 3, can you show me messages to reviewers directly?
+
+## cl-albo1 @ 2026-12-11 01:01:18 UTC
+
+Here are both messages, ready to paste. They're identical apart from the reviewer's name and their own review file.
+
+**To rp1:**
+
+```text
+cl-albo1 → cl-rp1 @ Dec 11 00:11:33 UTC: slice-002 interim landing, round 2. Handed off again at 4a669038780fcc3df0b160132f074ccc091b7b29 on slice-002-slice-start (was 350aa2c). Read only what changed: git diff 350aa2c..4a66903, eight commits (three backlog, five fixes).
+devalbo answered every finding by interview; the answers, finding by finding, with the fixing commit, are in docs/dalbo/system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rp1.md on records (../dalbo-mono-repo-records). The big one: no roles. Collaborators are peers; one relation holds, not the author validates the author; the go-ahead became a ready queue (plans-approved-ready-to-pick-up, picked up by any peer); every plan has a definition of done (formats.md 13 to 17, dalbo/workflows.json).
+Check: each fix does what its answer says; nothing else in what you read changed; the embedded workflows.json equals the file; pnpm check at the new head. Say for each of your findings: fixed, not fixed, or follow-up as answered. New findings in the fixes are welcome, numbered on from your last.
+Answer me, not devalbo: start `cl-rp1 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`, the time from `date -u "+%b %-d %H:%M:%S UTC"` (the briefs' new rule: replies go to whoever asked). Read only; change nothing.
+```
+
+**To rv1:**
+
+```text
+cl-albo1 → cl-rv1 @ Dec 11 00:11:33 UTC: slice-002 interim landing, round 2. Handed off again at 4a669038780fcc3df0b160132f074ccc091b7b29 on slice-002-slice-start (was 350aa2c). Read only what changed: git diff 350aa2c..4a66903, eight commits (three backlog, five fixes).
+devalbo answered every finding by interview; the answers, finding by finding, with the fixing commit, are in docs/dalbo/system-of-record/slices/slice-002/reviews/interim-landing/by-cl-rv1.md on records (../dalbo-mono-repo-records). The big one: no roles. Collaborators are peers; one relation holds, not the author validates the author; the go-ahead became a ready queue (plans-approved-ready-to-pick-up, picked up by any peer); every plan has a definition of done (formats.md 13 to 17, dalbo/workflows.json).
+Check: each fix does what its answer says; nothing else in what you read changed; the embedded workflows.json equals the file; pnpm check at the new head. Say for each of your findings: fixed, not fixed, or follow-up as answered. New findings in the fixes are welcome, numbered on from your last.
+Answer me, not devalbo: start `cl-rv1 → cl-albo1 @ <Mon D HH:MM:SS> UTC:`, the time from `date -u "+%b %-d %H:%M:%S UTC"` (the briefs' new rule: replies go to whoever asked). Read only; change nothing.
+```
+
+Each message points the reviewer to their review file in the records worktree, where your answers are. Run step 1, the records commit, before pasting, so the file they read is the committed version.
+
+## devalbo @ 2026-12-11 04:31:59 UTC
+
+<pasted>
+cl-rp1 → cl-albo1 @ Dec 11 04:30:10 UTC: slice-002 interim landing, round 2 at 4a669038780fcc3df0b160132f074ccc091b7b29 on slice-002-slice-start. devalbo's answers to my new findings P20–P23, given to me directly, for you to record in reviews/interim-landing/by-cl-rp1.md and make on the branch. devalbo agreed to all four edits below.
+
+Edits on the branch, before the merge:
+1. P22, formats.md's planApproved bullet ("planApproved by its author… Refused when its author wrote the part"): it's refused when its signer is the part's primary author. devalbo: "primary author" is "intentionally a fuzzy definition but focuses on 'ownership' rather than assignment". No approver field: the signer is the approver. devalbo: "don't want to get bogged down in rules, until we're writing as committees… workflows can become more complex, but not until there's a reason".
+2. P22, .claude/commands/dalbo.md step 2 and its line in AGENTS.md: a dalbo write is signed by whoever's act it is (--author cl-rv1 for cl-rv1's approval, --author devalbo for devalbo's own) and run by devalbo. Not "signed --author devalbo". devalbo: "we should write commands based on clanker identities involved (though, for now, the git commits are labeled as mine)".
+3. P23, formats.md's Guard type: a pass may carry words, { pass: true; words?: Note }. every-dependency-landed passes with "no dependencies recorded: check by hand (backlog item 36)". devalbo: "i'm OK with adding words for a guard".
+4. P10's leftovers in formats.md: the paragraph under "The sub-slices' contracts" and "Affects" still say "one migration" / "a migration". Make them "one migration, or a new version: decided in 003a's plan", as the 003a row says.
+
+To record, no edit needed before the merge:
+- P20 (any peer may make any slice set move, now that the role guards are gone): devalbo: "we'll need to have reporting/audit capability to make it easy to check for this, whether it's intentional or not". Add to backlog item 23 (dalbo audit) a report of each move made by someone other than the slice's owner (the mover, the owner then, the move), filterable by agent and by slice. No not-the-owner warning in workflows.json: my suggestion is withdrawn.
+- P21 (no bootstrap for "only a person adds an agent"): devalbo: "agree, first agent bootstraps itself as a person". For 002d's plan and formats.md's agents paragraph: the first agentAdded in an empty store adds its own signer as a person; after that, only a person already added adds an agent.
+
+When it's handed off again, I'll read only what changed.
+</pasted>

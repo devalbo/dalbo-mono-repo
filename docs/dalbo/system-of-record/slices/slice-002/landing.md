@@ -54,3 +54,7 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   cl-rv1's findings as devalbo answered them (in each review file). `pnpm check` passed there. Both
   reviewers re-read what changed since `350aa2c`, their answers to cl-albo1 (the briefs' new rule).
   The answering round was run; no exception.
+- **2026-12-11, handed off again, interim, round 2's fixes:** at `0d5deb6fd92b3b363ce17d3e90e232b35418b48e`, one commit past
+  `4a66903`, the edits cl-rp1 brought with devalbo's answers to P20 to P23. `pnpm check` passed
+  there. cl-rp1 reads `4a66903..0d5deb6`; cl-rv1's round 2 is still to come,
+  at `4a66903`, and then reads this commit too.
