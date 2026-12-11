@@ -475,7 +475,10 @@ goes.
     stores and writes to them both and checks for equivalence, but as a single store"): a store
     that keeps the contract by holding two others, writing each fact to both and checking that they
     agree, and is chosen at init like any other. The two inside it stay unaware of each other; only
-    the pair knows both. slice-002a2's `DevParityStore` (SQLite's and Evolu's, compared on every
+    the pair knows both. The order the stores are brought along in: git and files first, then
+    plain SQLite, then Evolu (devalbo, 2026-12-11: "for now, our store is git/FS, and as we
+    implement, we are going to progress git/FS backed, vaniall sqlite, and evolu store/service
+    implementations"). slice-002a2's `DevParityStore` (SQLite's and Evolu's, compared on every
     command) is its first form, so 002a2 goes on unchanged; later it takes any two stores, not
     only those two.
 44. **`dalbo slice show <slice>`: one slice at a glance.** devalbo, 2026-12-11, asked "what is 2a2
