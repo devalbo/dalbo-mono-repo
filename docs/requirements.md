@@ -14,7 +14,9 @@ goes.
   "<name>" [--parent <slice>] --author devalbo`, reads the id back with `pnpm dalbo slices`, and
   the item moves to "Promoted" below with that id, not off the page (devalbo, 2026-12-05: "they
   don't have IDs, per se, until they've been put into dalbo").
-- **Unordered.** The items under "Next" have no fixed order and can be reordered any time; their
+- **Up next, then unordered.** "Up next" holds what can be claimed now, in parallel, ordered by
+  the effort each saves the work after it, down to the first collision. The items under "Not yet
+  ordered" have no fixed order and can be reordered any time; their
   numbers are handles to point at ("after 4"), not ranks. What comes next is picked when it's
   picked (devalbo, 2026-12-06: "we should consider items in backlog as unordered or always subject
   to re-ordering"). An item that needs another first says so.
@@ -37,7 +39,57 @@ goes.
 | slice-006 | observations: dalbo observation add, assess, observations                                                                                                     | none yet; item 33                                                                                                  | 2026-12-10                                        |
 | slice-007 | spike: a slice mapped one to one to another tracker's issue                                                                                                   | none yet; item 47                                                                                                  | 2026-12-11, `q8NG5tM8`                            |
 
-## Next
+## Up next
+
+Work that can be claimed now, each piece by a different agent, in parallel, with no two touching
+the same thing (devalbo, 2026-12-11: "when i say items, i mean individual slices or subslices
+specifically, such that if i had an army of agents, each could claim one and work on it
+independently... if there would be contention, the "up next" section would stop there because
+prioritization would be required to clear the logjam"). In order of what each makes the work after
+it take less effort ("let's use the selection criteria of an item's priority to be what will make
+subsequent work take less effort"), each with what it's blocked by and what it's blocking ("the
+blocked by/blocks syntax would help with this order"; item 36's words). In flight, not listed:
+slice-002a3, then slice-002a2's closeout (cl-vk7), which unblock everything below the stop line.
+
+1. **Item 9, the dalbo-work skill** (to be added as a slice): how clankers work with dalbo day to
+   day, beside dalbo-init. _Blocked by:_ nothing. _Blocking:_ every clanker's next session, which
+   starts from it rather than from the coordinator's messages; today's slips (a commit on the wrong
+   branch, a block run against a stale head) are what it says how to avoid. _Touches:_
+   `packages/dalbo/skills/dalbo-work/`, a new file.
+2. **Item 38, the commit-msg hook checks a subject's kind** (to be added): _Blocked by:_ nothing.
+   _Blocking:_ the reviews' findings on commit subjects (cl-rv1's V5), caught when written instead.
+   _Touches:_ `.githooks/`, commitlint's config; nothing in `packages/dalbo/src`.
+3. **slice-005, spike: linked data and content addressing** (devalbo's): _Blocked by:_ nothing.
+   _Blocking:_ item 27's reference form, and with it every id's shape (item 53), and pinning by
+   content (item 52); design decided once, not per command. _Touches:_ its notes and finding.
+4. **Item 1, the linters and approved-list checks, as a baseline** (to be added): wired in, with
+   today's findings recorded as approved, so nothing in `src` changes. _Blocked by:_ nothing, as a
+   baseline (fixing code waits for 002a2). _Blocking:_ every later slice's review, the smells caught
+   by the check instead of a reader. _Touches:_ `moon.yml`, the linters' configs, `tooling/`.
+5. **slice-004, devalbo's BBN notes into the principles** (devalbo's): _Blocked by:_ nothing.
+   _Blocking:_ the principles' open questions on consensus and harmony, settled from notes already
+   written. _Touches:_ `docs/guide/principles.md`, appended.
+
+**The stop line: the parser and the facts' schema.** Past here, work collides: the command line's
+parser and usage (`cli/sliceCli.ts`, `USAGE`), which slice-002a2 is changing, and the facts'
+schema, which slice-003a's format release changes once. Clearing it is prioritizing: slice-002a2
+landed on slice-002a, and 003a's plan (cl-rv1's V11, the split, what the format release holds).
+Waiting there, most effort saved first:
+
+- **Items 49 and 46, the command catalog and its constants:** _blocked by_ 002a2 (the parser);
+  _blocking_ items 10, 19, 51, and every command 003a adds.
+- **Item 4, the invocation log:** _blocked by_ 003a (a new fact); _blocking_ items 11, 35, 45, 48.
+- **Item 36, slice dependencies:** _blocked by_ 003a (a new fact); _blocking_ the roadmap's order
+  kept by dalbo, `slice show`'s dependencies, item 50's pool.
+- **Item 41, `slice set --name`:** _blocked by_ 003a (a field added); _blocking_ the store's stale
+  names (002d's "roles", 003a's "checks").
+- **slice-006, observations:** _blocked by_ 003a (new facts); _blocking_ item 36's reporting, bug
+  reports against the catalog (item 49).
+
+Outside both, with no order yet: slice-007 (spike: trackers), independent, below these five on
+effort saved; item 2 (codemods), independent, waiting on devalbo's approval of ts-morph.
+
+## Not yet ordered
 
 1. **The linters that came over, wired in; and bfg's approved-list checks.** Not required, but
    high (devalbo, 2026-12-06: "those lintes aren't really required, but they should be high on roadmap"). `.oxlintrc.smells.json` (complexity, nesting, file and function length) is in the
