@@ -491,11 +491,18 @@ goes.
     means verbose to start. A separate repo is for history: commits it cites that the code repo
     later loses (a squash, a rebase) are prevented by practice until a format made for it ("we are
     at mercy of user practices"); the repos know of each other, and dalbo helps keep them coupled.
-    Not decided: recommending git practices for the risks (protected branches): devalbo, "i have
-    no idea". For 002f's plan, from cl-albo1: concurrent appends to one log file conflict in git
-    though the facts don't; one file a fact, named by its id, or a line a fact merged as a union,
-    keeps merging mechanical. slice-002a2's `DevParityStore` (SQLite's and Evolu's, compared on every
-    command) is its first form, so 002a2 goes on unchanged; later it takes any two stores, not
+    **Git's own practices recommended against the risks** (devalbo, 2026-12-11: "i am fine
+    recommending ways to leverage git practices to mitigate risks"): the records' branch or repo
+    protected, no force-push to it or to `main`; merges, not squashes or rebases, for what the
+    records cite; fetched before a write, pushed after. **Writers take turns; readers never wait**
+    ("i'm ok with having a lock file for FS modifications for commands to use (i think git does
+    something similar)... ideally, things are always readable, but it's ok to make writers take
+    turns"): a lock file in the store's root, taken by a command that writes and released after,
+    as git's `index.lock` is; a read takes no lock and sees the last whole write. The lock holds
+    on one machine; across machines, writers take turns through git itself, a push refused until
+    the writer has fetched and merged, which a layout of one file a fact (or a line a fact,
+    merged as a union) keeps mechanical, though the facts never conflict. The pair's first form is slice-002a2's `DevParityStore` (SQLite's and Evolu's, compared on every
+    command), so 002a2 goes on unchanged; later it takes any two stores, not
     only those two.
 44. **`dalbo slice show <slice>`: one slice at a glance.** devalbo, 2026-12-11, asked "what is 2a2
     plan?", answered by cl-albo1 reading the plan off its branch by hand: "there should be a dalbo
