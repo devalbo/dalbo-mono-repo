@@ -125,3 +125,45 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   UTC), cl-rv1 fit to land (round 2, 18:30:52 UTC). Riding to the next touch (practice P24): item
   42's clause that the package carries a copy of the guide; item 52, retention; V17's note on the
   plan's summary; AGENTS.md's undated quote. The candidate follows, with the records archived in it.
+- 2026-12-11 18:35 UTC, **the second candidate passed:** in `../dalbo-mono-repo-candidate`, from
+  `main` at `cbd6e3e`: the slice at `32aa84a` merged as `5a1bbe3` (tree `fdf542d`, the reviewers'),
+  the records at `6d0df82` archived on it as `bd9d0b9481864f417c0d5530608ae879fe237cb0`. `pnpm
+  check` there: 7 tasks (5 cached), the format check clean, brands 55 tests and dalbo 142 passed,
+  coverage 100%. Installed before the merges this time (`merging.md`'s amendment).
+- 2026-12-11, **nits cleared, riding on the next touch** (practice P24), at `601ea15` on
+  slice-002's branch, which added backlog item 53: item 42's clause that the package carries a copy
+  of the guide (cl-rp1's nit); item 52, retention, written. V17's note needs nothing made (plans
+  aren't rewritten). Still riding: AGENTS.md's undated quote (cl-rv1's V18), until AGENTS.md is next
+  changed.
+- 2026-12-11, **landed, interim, the second time:** `main` fast-forwarded from `cbd6e3e` to
+  `bd9d0b9481864f417c0d5530608ae879fe237cb0` and pushed to `origin`. On `main`: slice-002's branch
+  at `32aa84a` (merged as `5a1bbe3`), and the records at `6d0df82`, archived. slice-002 stays
+  `building` (no `slice set`). After it on the branch, the next round's first commit: `601ea15`.
+- 2026-12-11, **a commit made on the wrong branch, and moved:** cl-albo1's commit adding items 52
+  and 53 was made at 13:37:50 while the main checkout had been switched to `main` two seconds
+  before (by devalbo, the shared folder's other user), so it landed on local `main` as `f6f4fcf`,
+  never pushed. Found when `main`'s backlog was read; cherry-picked onto slice-002's branch as
+  `601ea15`, and `main` set back to `bd9d0b9` by devalbo. The cost "timeliness, and shared views"
+  (the guide's principles), met in a working folder: two users of one checkout, neither seeing the
+  other's switch. cl-albo1 now checks the branch before every commit.
+- 2026-12-11, **riding on slice-002's backlog, the next time it's changed** (practice P24): items
+  27 and 53 gain the low-energy check of references in messages, each resolved and compared with
+  its claimed label (devalbo: "refs/ IDs that are hard to expand/get back to source/what it
+  contains are a great attack vector"; the guide's principle "When someone deceives", gap 4).
+- 2026-12-11, **also riding on slice-002's next change** (practice P29), from slice-008's plan
+  review, so two branches don't change one file: `dalbo-init`'s last step hands over to
+  `dalbo-work`, its "rest of the way of working" shrunk to links into it (cl-rp1's finding 7 on
+  slice-008's plan); its fit check counts the agents the workflow needs, and short of them says
+  dalbo isn't a fit and stops (devalbo: "i think part of init might be to require enough agents to
+  handle those roles, otherwise eject the install"), and item 42 says so too; item 9 marked built
+  when slice-008 lands; item 53's "practice P24" becomes P29.
+- 2026-12-11, **corrected, from cl-rp1's round 2 on slice-008's plan:** of the line above, answer 8
+  (`dalbo-init`'s fit check counting the agents the workflow needs, and stopping short of them) is
+  **a change, not a nit**: new behaviour in a shipped contract, beside the fit check at `f4dcbcc`
+  "docs: dalbo-init asks first whether dalbo fits, and warns when it doesn't; item 42 too"; it goes
+  in slice-002's next change, quoted, and its reviewers read it as a contract. **And it has an
+  order:** `dalbo-init`'s hand-over to `dalbo-work` and its list shrunk to links into it wait for
+  slice-008 on `main`, so the links never point at a file that isn't there; that change is what
+  removes the rules' second home. AGENTS.md has nothing pending on slice-002's branch (none since
+  `32aa84a`), so slice-008 keeps its pointer there; "Up next" lists AGENTS.md among slice-008's
+  touches when it's next changed.

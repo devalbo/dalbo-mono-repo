@@ -66,6 +66,13 @@ dalbo
 │   ├── import                      an export into an empty store                           designed: item 43
 │   └── recover --from-git          slices rebuilt from git                                 designed: item 16
 ├── daily                           the day's changelog, then its other parts               by hand (dailies/); designed: item 45
+├── nit                             one nit: a nice-to-have riding on a thing               designed: item 53
+│   ├── add <thing>  --note "<text>"  [--from <finding>]  [--size small|medium]
+│   ├── take <nit>
+│   ├── clear <nit>  --in <commit>
+│   └── drop <nit>  --note "<why>"
+├── nits                            the open nits, easiest first                            by hand; designed: item 53
+│   └── --on <thing>  --touching <slice>  --size small  --raisedby / --clearedby <agent>
 ├── log                             every invocation and its output                         designed: item 4
 ├── status                          what's going on, from the facts                         designed: item 22
 ├── audit                           the process and git's practices, checked                designed: item 23
