@@ -93,6 +93,10 @@ into main regularly"), so `main`'s copy, the one installed with dalbo, is the gu
 - **Deception made costly and visible, not impossible:** claims recorded with who made them and
   what checked them; intent judged by people, never by the tool; accusations recorded and
   answered too, so the group doesn't tip into suspecting everyone.
+- **Ostrom's principles for a commons, by default:** clear boundaries, rules fitted to the place,
+  changed by those they bind, monitoring by members, graduated sanctions, cheap conflict
+  resolution, the right to organize, nested groups; kept until something better, or a problem,
+  is found.
 - **Words are cheap to change:** command words are constants, renamed from what people type; one
   grammar, the same word for a command and its filter.
 
