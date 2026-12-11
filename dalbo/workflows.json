@@ -6,7 +6,7 @@
     "ordered-not-started",
     "designing-contract",
     "planning-build-and-verification",
-    "plans-approved-awaiting-go-ahead",
+    "plans-approved-ready-to-pick-up",
     "building",
     "handed-off-awaiting-review",
     "handed-off-awaiting-candidate",
@@ -24,7 +24,7 @@
       "to": "ordered-not-started",
       "by": "slice set",
       "workflow": null,
-      "guards": ["holds-role:assigner"],
+      "guards": [],
       "warnings": []
     },
     {
@@ -32,7 +32,7 @@
       "to": "backlog",
       "by": "slice set",
       "workflow": null,
-      "guards": ["holds-role:assigner"],
+      "guards": [],
       "warnings": []
     },
     {
@@ -56,7 +56,7 @@
       "to": "planning-build-and-verification",
       "by": "slice approve",
       "workflow": "three-part",
-      "guards": ["design-approved-by-assigner"],
+      "guards": ["design-contract-approved-at-its-blob"],
       "warnings": []
     },
     {
@@ -64,12 +64,12 @@
       "to": "designing-contract",
       "by": "slice set",
       "workflow": "three-part",
-      "guards": ["holds-role:assigner"],
+      "guards": [],
       "warnings": []
     },
     {
       "from": ["planning-build-and-verification"],
-      "to": "plans-approved-awaiting-go-ahead",
+      "to": "plans-approved-ready-to-pick-up",
       "by": "slice approve",
       "workflow": "three-part",
       "guards": [
@@ -81,14 +81,14 @@
     },
     {
       "from": ["planning-build-and-verification"],
-      "to": "plans-approved-awaiting-go-ahead",
+      "to": "plans-approved-ready-to-pick-up",
       "by": "slice approve",
       "workflow": "small",
-      "guards": ["reviewer-not-author-or-requester", "every-part-approved-at-its-blob"],
+      "guards": ["every-part-approved-at-its-blob"],
       "warnings": []
     },
     {
-      "from": ["plans-approved-awaiting-go-ahead"],
+      "from": ["plans-approved-ready-to-pick-up"],
       "to": "planning-build-and-verification",
       "by": "a plan part set",
       "workflow": null,
@@ -96,11 +96,11 @@
       "warnings": []
     },
     {
-      "from": ["plans-approved-awaiting-go-ahead"],
+      "from": ["plans-approved-ready-to-pick-up"],
       "to": "building",
-      "by": "slice set",
+      "by": "slice pick-up",
       "workflow": null,
-      "guards": ["holds-role:go-ahead", "every-part-approved-at-its-blob"],
+      "guards": ["every-part-approved-at-its-blob", "every-dependency-landed"],
       "warnings": []
     },
     {
@@ -116,7 +116,7 @@
       "to": "handed-off-awaiting-candidate",
       "by": "dalbo review",
       "workflow": null,
-      "guards": ["every-review-approves-at-head"],
+      "guards": ["every-review-approves-at-head", "a-review-by-not-the-builder"],
       "warnings": []
     },
     {
@@ -148,7 +148,7 @@
       "to": "reworking-after-review",
       "by": "dalbo candidate abandon",
       "workflow": null,
-      "guards": ["holds-role:assigner"],
+      "guards": [],
       "warnings": []
     },
     {
@@ -181,7 +181,7 @@
         "ordered-not-started",
         "designing-contract",
         "planning-build-and-verification",
-        "plans-approved-awaiting-go-ahead",
+        "plans-approved-ready-to-pick-up",
         "building",
         "handed-off-awaiting-review",
         "handed-off-awaiting-candidate",
@@ -191,7 +191,7 @@
       "to": "dropped",
       "by": "slice set",
       "workflow": null,
-      "guards": ["holds-role:assigner"],
+      "guards": [],
       "warnings": []
     }
   ],
