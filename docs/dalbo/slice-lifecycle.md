@@ -74,6 +74,13 @@ back as facts about commits (the backlog: hand-offs, reviews and findings).
 
 ### With slice-002, not built yet
 
+**Superseded in design, not yet redrawn here** (cl-rp1's P11, a follow-up): slice-002's states,
+moves and workflows are now designed in
+[formats.md](system-of-record/slices/slice-002/formats.md) and
+[`dalbo/workflows.json`](../../dalbo/workflows.json): no `approved` state and no roles; a plan
+approved by any peer but its author puts a slice in a queue, `plans-approved-ready-to-pick-up`,
+and whoever picks it up builds it. What follows is the first design, kept until it's redrawn.
+
 slice-002 (slice start and plan approval, with roles) adds an `approved` state between `planned`
 and `building`, `slice start` to make the branch and the plan's first commit, and `slice approve`
 to tie approval to the plan's git hash. Designed in

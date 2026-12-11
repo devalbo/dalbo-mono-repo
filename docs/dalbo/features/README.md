@@ -7,14 +7,14 @@ acceptance tests from, and it's kept up to date as tests are written (devalbo, 2
 would be good for verifier to use as basis for writing acceptance tests and to be updated as tests
 are developed").
 
-| Command              | Contract                                                                  |
-| -------------------- | ------------------------------------------------------------------------- |
-| Every command        | [common.md](common.md): the author, the repo, Node, the stores, the usage |
-| `dalbo slice add`    | [slice-add.md](slice-add.md)                                              |
-| `dalbo slice start`  | [slice-start.md](slice-start.md)                                          |
-| `dalbo slices`       | [slices.md](slices.md)                                                    |
-| `dalbo slice set`    | [slice-set.md](slice-set.md)                                              |
-| `dalbo slice assign` | [slice-assign.md](slice-assign.md)                                        |
+| Command              | Contract                                                                  | On `main`                                               |
+| -------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Every command        | [common.md](common.md): the author, the repo, Node, the stores, the usage | built (slice-001); slice-002a1's cases not yet          |
+| `dalbo slice add`    | [slice-add.md](slice-add.md)                                              | built (slice-001); slice-002a1's cases not yet          |
+| `dalbo slice start`  | [slice-start.md](slice-start.md)                                          | **designed, not built on `main`**: slice-002a builds it |
+| `dalbo slices`       | [slices.md](slices.md)                                                    | built (slice-001); slice-002a1's cases not yet          |
+| `dalbo slice set`    | [slice-set.md](slice-set.md)                                              | built (slice-001); slice-002a1's cases not yet          |
+| `dalbo slice assign` | [slice-assign.md](slice-assign.md)                                        | built (slice-001); slice-002a1's cases not yet          |
 
 `dalbo relay` and `dalbo help` have none yet.
 

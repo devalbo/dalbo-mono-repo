@@ -1,5 +1,7 @@
 # `dalbo slice start`
 
+**On `main`: designed, not built.** slice-002a builds it; until it lands, `main` has no `slice start` ([where they stand](README.md#where-they-stand)).
+
 ```text
 dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] --author <agent>
 ```

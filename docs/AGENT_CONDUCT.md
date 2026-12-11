@@ -36,8 +36,8 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
 
 - **The agent commits on the slice branch it's working on, and writes no other git state**
   (the maintainer, 2026-12-05: "i think clankers are OK to make commits to git for branches they
-  are actively working on"). On that branch: `git add -A`, then `git commit -m "<message>"`, and
-  report the hash. Check the branch first (`git branch --show-current`).
+  are actively working on"). On that branch: `git add -A`, then `git commit -m "<kind>: <one line>"`,
+  no slice id (the branch names it; AGENTS.md), and report the hash. Check the branch first (`git branch --show-current`).
 - **A commit in progress may fail `pnpm check`; a commit relied on passes** (the maintainer,
   2026-12-06: "i am ok with WIP commits being broken"). Relied on: the commit a step's
   verification row names, one named in a relay message for another clanker to merge or a branch

@@ -1,5 +1,7 @@
 # `dalbo slice add`
 
+**On `main`:** built by slice-001; the cases here are slice-002a1's, which reach `main` when slice-002a lands ([where they stand](README.md#where-they-stand)).
+
 ```text
 dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] --author <agent>
 ```

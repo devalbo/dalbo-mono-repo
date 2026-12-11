@@ -27,10 +27,14 @@ goes.
 
 ## Promoted
 
-| Slice     | Name                                      | Plan                                                                                                                     | Added                                             |
-| --------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| slice-001 | promote the minimum from the archive      | `docs/dalbo/plans/slice-001-promote-minimum.md`                                                                          | 2026-12-05, `M5TvvRJa`, after the store's restart |
-| slice-002 | slice start and plan approval, with roles | none yet; designed in slice-001's plan ("Interview: how a slice begins", "A plan from anywhere", "Add and start, apart") | 2026-12-05                                        |
+| Slice     | Name                                                                                                                                                          | Plan                                                                                                               | Added                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| slice-001 | promote the minimum from the archive                                                                                                                          | `docs/dalbo/plans/slice-001-promote-minimum.md`                                                                    | 2026-12-05, `M5TvvRJa`, after the store's restart |
+| slice-002 | slice start and plan approval, with roles (to be renamed "slice start and plan approval": devalbo, 2026-12-10, roles dropped; `slice set --name` isn't built) | `docs/dalbo/plans/slice-002-slice-start.md`; its design, `docs/dalbo/system-of-record/slices/slice-002/formats.md` | 2026-12-05                                        |
+| slice-003 | dalbo runs its own merges: checks, hand-offs, candidates                                                                                                      | none yet; designed in slice-002's formats.md                                                                       | 2026-12-09                                        |
+| slice-004 | devalbo's bbn notes on consensus and hierarchy, into the principles                                                                                           | none yet; item 29                                                                                                  | 2026-12-10                                        |
+| slice-005 | spike: linked data and content addressing for dalbo's facts and references                                                                                    | none yet; item 31                                                                                                  | 2026-12-10                                        |
+| slice-006 | observations: dalbo observation add, assess, observations                                                                                                     | none yet; item 33                                                                                                  | 2026-12-10                                        |
 
 ## Next
 

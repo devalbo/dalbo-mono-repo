@@ -36,8 +36,9 @@ wanted next is in [the backlog](docs/requirements.md).
    (§3), dependency rule (§10) and slices and plans (§13) are the ones most often needed.
 2. **[docs/dalbo/slice-lifecycle.md](docs/dalbo/slice-lifecycle.md)**: how a slice goes, from the
    backlog to merged or stopped, who does each part, and what's by hand until dalbo does it.
-3. **Your slice's plan**, in [docs/dalbo/plans/](docs/dalbo/plans/): resume from the last entry of
-   its story. `pnpm dalbo slices --owner <you>` lists your slices.
+3. **Your slice's plan:** for slices planned since 2026-12-10, in the slice's folder,
+   `docs/dalbo/system-of-record/slices/<slice>/`, on its branch; for older ones, in
+   [docs/dalbo/plans/](docs/dalbo/plans/). Resume from the last entry of its story. `pnpm dalbo slices --owner <you>` lists your slices.
 4. **[packages/dalbo/README.md](packages/dalbo/README.md)**: what dalbo does now, its commands,
    where its code lives.
 5. **The archive's docs**, for what isn't promoted yet: [archive/dalbo/docs/](archive/dalbo/docs/README.md)
@@ -64,8 +65,13 @@ wanted next is in [the backlog](docs/requirements.md).
 
   ```sh
   git add -A
-  git commit -m "<slice id> <one line, lowercase>"
+  git commit -m "<kind>: <one line, lowercase>"
   ```
+
+  The kind says what it is (backlog, plan, rules, docs, step N, fix, review); no slice id, since
+  the branch names the slice and the merge that lands it says so (devalbo, 2026-12-10: "with a
+  branch being associated with a slice, i don't think it makes sense for a commit to include slice
+  ID"). On `records`, which holds every slice's, the slice comes first: `<slice> <kind>: <line>`.
 
   No body: the `commit-msg` hook refuses one. A commit while work is in progress may fail
   `pnpm check` (devalbo, 2026-12-06: "i am ok with WIP commits being broken"); one that's relied
@@ -114,8 +120,10 @@ pnpm dalbo slices --owner <you>   # your slices
 ```
 
 In a Claude Code session, devalbo may type `/dalbo <command>` for any dalbo command, built or
-not: run it if dalbo has it, otherwise do it by hand as `commands.md` designs it and log it in
-`docs/dalbo/system-of-record/by-hand.md` on `records` (`.claude/commands/dalbo.md`).
+not (`.claude/commands/dalbo.md`). A read dalbo has, the clanker runs; a write, built or not, it
+gives devalbo as a command, signed `--author devalbo`; a command dalbo doesn't have, it does by hand
+as `commands.md` designs it, writing documents only, never a store's facts or logs, and logs it in
+`docs/dalbo/system-of-record/by-hand.md` on `records`.
 
 dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result alone.
 

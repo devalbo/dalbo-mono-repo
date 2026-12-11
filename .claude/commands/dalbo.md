@@ -9,19 +9,24 @@ Treat this as a dalbo command, whether or not dalbo has it yet (devalbo, 2026-12
 way to create a command interface where i use dalbo command structure and if it's not handled, a
 clanker handles it?").
 
-1. **Try dalbo first.** Run `pnpm dalbo $ARGUMENTS` in the main checkout. If it runs (exit 0, or a
-   real error from a command dalbo has), report its output as is, and stop.
-2. **If dalbo doesn't have it** (exit 2 and the usage, or an unknown command), handle it by hand,
-   as the command is designed:
+1. **A read dalbo has, run it** (`slices`, `help`, and any command that writes nothing):
+   `pnpm dalbo $ARGUMENTS` in the main checkout, and report its output as is. Not while the main
+   checkout is on a branch that changes the store's schema: dalbo run from it would change the
+   shared store; say so instead.
+2. **A write, never run.** Any command that writes (`slice add`, `assign`, `set`, and every command
+   to come that records a fact), built or not, is given to devalbo as the exact command, signed
+   `--author devalbo`, starting with an absolute `cd` (AGENTS.md: "The maintainer runs every dalbo
+   write"; devalbo, 2026-12-10, of cl-rv1's V3 and cl-rp1's P14: "Give writes to devalbo").
+3. **A command dalbo doesn't have** (exit 2 and the usage): handle it by hand, as it's designed.
    - Find it in the user guide: `docs/dalbo/system-of-record/user-guide/commands.md` (the tree, and
      the table of commands on the way) and its concept in `concepts.md`; the backlog item or slice
      that brings it, in `docs/requirements.md`. If it isn't designed anywhere, say so, and ask what
      it should do; don't invent a command.
-   - Do what it would do, within your own rules: anything you may do yourself (read, write docs
-     and records files, commit on your own slice branch), do; every other git write and every
-     dalbo write, give devalbo as exact commands, starting with an absolute `cd`.
+   - Do what it would do, within your own rules: read; write documents (never a store's facts or
+     logs: `by-hand.md` is a log of what was done, not a stand-in for them); commit on your own
+     slice branch. Every other git write, and every dalbo write, goes to devalbo as in 2.
    - Answer the way the command would: what it did, what it recorded, and what's next.
-3. **Log it.** Add a dated line to `docs/dalbo/system-of-record/by-hand.md` on `records` (the
+4. **Log it.** Add a dated line to `docs/dalbo/system-of-record/by-hand.md` on `records` (the
    records worktree): the command as typed, who handled it (your short name), what was done by
    hand, and the backlog item or slice that would build it. That log is how dalbo learns which
    manual processes are asked for most (backlog item 35).

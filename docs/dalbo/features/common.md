@@ -1,5 +1,7 @@
 # Every command
 
+**On `main`:** built by slice-001; the cases here are slice-002a1's, which reach `main` when slice-002a lands ([where they stand](README.md#where-they-stand)).
+
 What holds for every dalbo command, before its own contract. [How contracts are kept](README.md).
 
 ## Output
