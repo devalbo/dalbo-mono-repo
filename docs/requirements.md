@@ -559,6 +559,13 @@ goes.
     Evolu) may ignore it and write. The way trust is earned, the principle's personal, then
     manual, then automated, made a setting: printed, then run on a yes, then run. It's how
     clankers work here now, by hand: every git write given to the maintainer as a block to paste.
+    **What's printed is easy to find among other text** (devalbo, 2026-12-11: "it would be good
+    to print the commands to make it easy to find them from other text"): the commands alone on
+    stdout, what each does as a `#` comment line above it, anything else on stderr, so the output
+    can be piped or copied whole and still runs; the block opened and closed by marker lines
+    naming the command and an id (`# dalbo: run <id>: records archive` … `# dalbo: end <id>`), so
+    it can be found in a log, a chat or a terminal's scrollback, and `--check <id>` names what it
+    checks.
 
 ## Found while drawing subslices
 
