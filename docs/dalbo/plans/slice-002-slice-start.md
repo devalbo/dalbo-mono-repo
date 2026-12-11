@@ -237,6 +237,22 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      and refuses only writes, naming the command.
    - **Branches with no slice:** not taken as clanker-1 stated it; "Stay outside" (above) stands.
 
+   **Amended, 2026-12-10: an interim landing on `main`, the slice still `building`** (devalbo,
+   2026-12-10: "ok, let's get this committed and merged into main"; then "how do we get slice 2
+   merged back up"). This amends "slice-002 lands on `main` as one" (2026-12-07, above): what lands
+   now is documents and data only, no format change (formats.md, designed not approved;
+   `dalbo/workflows.json` and `dalbo/branches.json`, read by no code yet; the backlog; the rules),
+   reviewed by cl-rp1 and cl-rv1 as any landing; the slice stays `building`, and lands as one when
+   its parts do. Recorded in `landing.md` on `records`.
+
+   **Amended, 2026-12-10: peers, not roles; a ready queue; a definition of done in every plan**
+   (devalbo's answers to the interim landing's reviews, quoted in formats.md, "The user's answers",
+   13 to 17): no roles, no role facts, no `holds-role:` guards; one relation, the author validated
+   by someone who isn't the author; every part approved, a slice is
+   `plans-approved-ready-to-pick-up` and any peer picks it up; every plan has a definition of done,
+   and the rule that a part with no plan is approved with its parent (2026-12-07, above) is
+   dropped. slice-002d becomes `agent add` alone; the slice's name drops "with roles".
+
    **Amended, 2026-12-06: a fifth part, the cycles tested end to end** (devalbo, 2026-12-06: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea").
    - **What it builds:** an `e2e` tier of tests, beside unit and integration, as its own moon task.
      Each test bootstraps a fresh project (a new git repo in a temporary folder, a store of its own
@@ -340,6 +356,17 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    the parent hasn't started or its branch is gone, naming which.
 
 ## Goal
+
+**slice-002** (written 2026-12-10 by cl-albo1, at cl-rp1's P1, for devalbo to approve): dalbo
+records how a slice begins and how its plans are approved: `slice start` makes the branch and the
+plan's first commit; each plan part is approved by a peer who isn't its author, at its blob; a
+slice whose parts are all approved is ready, in a queue any peer picks up; decisions are recorded
+after; and dalbo knows who's a person and who's a clanker. Its parts, slice-002a to slice-002f,
+are in [formats.md](../system-of-record/slices/slice-002/formats.md), "The sub-slices' contracts".
+
+**Definition of done:** every part landed on slice-002; the end-to-end tier (002e) passes each
+workflow's cycle on all three stores; slice-002 landed on `main` through `dalbo candidate`, after
+slice-003; and devalbo approves what's been done.
 
 **slice-002a:** `dalbo slice start <slice> --plan-from <file> [--short <name>] --author <agent>`,
 run once by the maintainer, records that the slice starts with this plan on this branch, and
@@ -581,7 +608,22 @@ One entry per step: its commit, what was run, what came back.
 
 ## What went differently from the plan, and why
 
-Filled in as the work goes, once the plan is approved.
+Decided in formats.md, the combined design, and not in this plan until the interim landing's
+reviews (cl-rp1's P4, 2026-12-10):
+
+- **The format release moved from 002b to slice-003a** (formats.md, "The sub-slices' contracts";
+  "For the reviewer" 4), against the 2026-12-07 amendment's "one migration in 002b": slice-003a is
+  built first, so it carries every fact's schema, and no later part changes the stores.
+- **No `approver` role**, then no roles at all (formats.md 13), against the Interview's "Who
+  approves? Holders of a role (`approver`)" and 002d's goal.
+- **`planned` and `approved` became the verbose states** (formats.md, "The user's answers" 2):
+  `ordered-not-started`, and `plans-approved-ready-to-pick-up`.
+- **Where plans live:** the 2026-12-10 amendment puts them in `system-of-record/slices/<slice>/`
+  on the branch, but this plan stays in `docs/dalbo/plans/`, written before it, and 002a's
+  `slice start` writes `docs/dalbo/plans/<branch>.md` from `docs/dalbo/plans/TEMPLATE.md`. A
+  follow-up subslice moves `slice start` to the new place (the backlog).
+- **slice-002 lands on `main` twice:** an interim landing of its documents (amended above), and
+  later, as one.
 
 ## Closeout (filled in when the slice ends, landed or not)
 
@@ -731,4 +773,18 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
-  slices); clanker-d-albo-vk7 starts.
+  slices); clanker-d-albo-vk7 starts. (Done 2026-12-09; the entries below go on from there.)
+- **2026-12-10:** The combined format design written by cl-albo1, interviewed with devalbo through
+  the day: [formats.md](../system-of-record/slices/slice-002/formats.md), `dalbo/workflows.json`
+  (each repo's states, moves, guards and workflows, this repo's the default) and
+  `dalbo/branches.json` (every branch kind). Amended: plans on the slice's branch; Gherkin
+  integration tests for every command (slice-002a3). The user guide written on `records` (its
+  principles, concepts, commands), this session kept whole as a skein in `sliks/`, and archived
+  into `main` (`e964d2c`, `dbc542f`).
+- **2026-12-10:** devalbo asked for an interim landing (amended above). Handed off at
+  `350aa2c`; cl-rp1 (plan review) and cl-rv1 (verification) both asked for changes, and answered
+  each other's reports. devalbo answered every finding by interview; the fixes made on this
+  branch, among them the move from roles to peers (amended above), and `/dalbo`, which gives
+  devalbo any dalbo command typed before it's built.
+- **Next:** the fixes handed off again; cl-rp1 and cl-rv1 re-read only what changed; the
+  candidate built and landed by devalbo, `merging.md`'s by-hand steps; then slice-003a's plan.
