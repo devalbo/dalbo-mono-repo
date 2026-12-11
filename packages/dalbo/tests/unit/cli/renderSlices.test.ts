@@ -5,7 +5,6 @@ import type { Paint, Say } from "../../../src/adapters/ports.ts";
 import { renderSigned, renderSlices } from "../../../src/cli/renderSlices.ts";
 import type { SliceView } from "../../../src/commands/sliceView.ts";
 import {
-  agentSchema,
   atSchema,
   blobSchema,
   branchNameSchema,
@@ -29,21 +28,24 @@ const SAY_MARKED: Say = (said, { within = null } = {}) => {
   return shownWords(within === null ? words : `<${within}>${words}</${within}>`);
 };
 const ADDED = shownWords("slice-001 added");
-const signed = (sqlite: boolean, evolu: boolean) => ({
+const signed = (into: "parity" | "sqlite" | "evolu", written: boolean) => ({
   fact,
   id: factId(fact),
-  written: { sqlite, evolu },
+  into,
+  written,
 });
 
 describe("renderSigned", () => {
-  it("says which store had the fact already", () => {
+  it("says the stores it went to, both for parity, and when they had it already (002a2)", () => {
     const short = factId(fact).slice(0, 8);
-    expect(renderSigned(ADDED, signed(true, true))).toBe(
+    expect(renderSigned(ADDED, signed("parity", true))).toBe(
       `dalbo: slice-001 added ${short} to sqlite and evolu`,
     );
-    expect(renderSigned(ADDED, signed(false, true))).toMatch(/ \(already in sqlite\)$/u);
-    expect(renderSigned(ADDED, signed(true, false))).toMatch(/ \(already in evolu\)$/u);
-    expect(renderSigned(ADDED, signed(false, false))).toMatch(/ \(already in both\)$/u);
+    expect(renderSigned(ADDED, signed("parity", false))).toBe(
+      `dalbo: slice-001 added ${short} to sqlite and evolu (already there)`,
+    );
+    expect(renderSigned(ADDED, signed("sqlite", true))).toMatch(/ to sqlite$/u);
+    expect(renderSigned(ADDED, signed("evolu", false))).toMatch(/ to evolu \(already there\)$/u);
   });
 });
 
@@ -88,7 +90,6 @@ const view = (branch: SliceView["branch"], started = true): SliceView => ({
   owner: null,
   note: null,
   at: atSchema.parse("2026-12-06T12:00:00.000Z"),
-  writer: null,
 });
 
 describe("renderSlices: a started slice's branch", () => {
@@ -142,7 +143,7 @@ describe("renderSlices: a plan changed, a slice merged", () => {
 
   it("says a slice merged into the branch it started on, and the state to set (Design 12)", () => {
     expect(renderSlices([view({ kind: "merged" })], PLAIN, SAY)).toBe(
-      `${line}\n  merged into main\n    set its state to landed-on-main: pnpm dalbo slice set slice-003 --state landed-on-main --author <author>`,
+      `${line}\n  merged into main\n    set its state to landed-on-main: pnpm dalbo slice set slice-003 --state landed-on-main`,
     );
     const part = {
       ...view({ kind: "merged" }),
@@ -150,15 +151,15 @@ describe("renderSlices: a plan changed, a slice merged", () => {
       parent: sliceIdSchema.parse("slice-003"),
     };
     expect(renderSlices([part], PLAIN, SAY)).toContain(
-      "\n      set its state to landed-on-parent: pnpm dalbo slice set slice-003a --state landed-on-parent --author <author>",
+      "\n      set its state to landed-on-parent: pnpm dalbo slice set slice-003a --state landed-on-parent",
     );
   });
 
-  it("puts slices' own --author in the command, or else the slice's last writer (Design 16)", () => {
-    const written = { ...view({ kind: "merged" }), writer: agentSchema.parse("devalbo") };
-    expect(renderSlices([written], PLAIN, SAY)).toMatch(/--author devalbo$/u);
-    expect(renderSlices([written], PLAIN, SAY, agentSchema.parse("cl-vk7"))).toMatch(
-      /--author cl-vk7$/u,
+  it("puts slices' own --author in the command, and none when DALBO_AUTHOR named it (002a2, Design 2)", () => {
+    const merged = view({ kind: "merged" });
+    expect(renderSlices([merged], PLAIN, SAY)).toMatch(/--state landed-on-main$/u);
+    expect(renderSlices([merged], PLAIN, SAY, shownWords(" --author cl-vk7"))).toMatch(
+      /--state landed-on-main --author cl-vk7$/u,
     );
   });
 

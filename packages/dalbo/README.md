@@ -11,7 +11,10 @@ command takes over a step people and agents did by hand, or records it as it's d
 ## What it does now
 
 Slices: add them, start them, assign them, move them through their states, list them. Every write
-goes to two stores, SQLite and Evolu, signed by its author; a read comes from one.
+goes to two stores, SQLite and Evolu, signed by its author; a read reads both, and every command
+refuses when they differ, `STORE_PARITY`, until `pnpm dalbo facts copy` (slice-002a2). Every command
+that touches the stores runs as an author: `--author`, or `DALBO_AUTHOR`, set once per shell
+(`export DALBO_AUTHOR=cl-vk7`), and refuses with neither (slice-002a2, Design 2).
 
 ```text
 dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
@@ -19,11 +22,13 @@ dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes
 dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
 dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
 dalbo slices [--state <state>] [--owner <agent>] <reads>
+dalbo facts copy <writes>
 dalbo relay [--port 4398]
 dalbo help
 
-writes: --author <agent> [--relay <ws url>]   to sqlite and evolu both
-reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
+writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
+reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
+author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
 states: planned backlog building landed-on-parent landed-on-main dropped
 ```
 
@@ -36,7 +41,10 @@ From the repo's root: `pnpm dalbo <command>`.
   [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in (`--plan-from`), or
   drafted from the template by dalbo with `--title` (slice-002a1; the template's how-to left out,
   `<date>` filled with the day), one of the two: its `##` headings the
-  template's, in order, each bare or ending in one note in brackets. dalbo fills its id and short
+  template's, in order (`## Done when` after `## Goal`, `## Retro` after `## Closeout`,
+  slice-002a2), each bare or ending in one
+  note in brackets, and an `Affects:` line after its branch line, naming the packages and layers
+  the slice changes, lowest first (its words the plan's own, or still the template's). dalbo fills its id and short
   name in (the short name from `--short`, the plan's own, or its title's first three words),
   hashes it, records `sliceStarted` (and `planned`, for a slice with no state), then writes it into
   the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already;
@@ -70,6 +78,15 @@ From the repo's root: `pnpm dalbo <command>`.
   `~/.local/share/dalbo/<repo-id>/` (the repo id is the start of its first commit), holding
   `dalbo-db.sqlite` and `dalbo-db-evolu/`. `DALBO_STORE_DIR` puts them elsewhere;
   `TEST_DALBO_STORE_DIR` is the folder itself, for tests of the real binary, with no git asked.
+- **One store a command, `DevParityStore`** (slice-002a2, Design 1): a write goes to SQLite, then
+  the author's own Evolu database; a read lists SQLite and every author's Evolu database in the
+  folder (others' read only, never written, with no relay) and gives SQLite's facts when they
+  agree. When they don't, the command refuses, `STORE_PARITY`, naming each fact and where it's
+  missing. `DALBO_STORE=sqlite|evolu|parity` picks one alone, for tests and diagnosis.
+- **`facts copy` refills a lost or short store from the other** (Design 5): SQLite takes what any
+  author's Evolu database holds, each fact as its own author; the running author's own Evolu
+  database takes their facts from SQLite, never another author's, whose gaps are listed for them
+  to copy. It copies, and never patches.
 - **Evolu syncs through a relay.** `dalbo relay` serves one on port 4398; a command that opens
   Evolu with none running waits up to 5 seconds for it, then goes on.
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
@@ -78,9 +95,9 @@ From the repo's root: `pnpm dalbo <command>`.
 - **Exit codes:** 0 done, 2 unable. An error prints `dalbo: <CODE>: <what's wrong>`, then what to
   do on a line of its own, indented two; what's wrong, wrapped, carries on indented four, so it
   never reads as what to do (slice-002a1, Designs 13 and 17). `slices`' notes go under their
-  slice's line the same way. A command dalbo suggests is whole: `pnpm dalbo …`, and a write's
-  `--author` the suggesting command's (for `slices`, its own `--author`, or the slice's last
-  writer; Design 16). A refusal that comes with output (a plan that couldn't be written) prints
+  slice's line the same way. A command dalbo suggests is whole: `pnpm dalbo …` (Design 16), with
+  `--author` when the suggesting command was given it and without when `DALBO_AUTHOR` named the
+  author (slice-002a2, Design 2). A refusal that comes with output (a plan that couldn't be written) prints
   the output on stdout and itself on stderr (Design 21), wrapped and colored as stderr's own
   terminal wants, so `> plan.md` leaves the refusal as it would be. A value dalbo can't read is `VALUE_INVALID`,
   naming the values it takes, or the value's rule, without the usage (Design 22). Its words are an Optique message:
@@ -106,7 +123,7 @@ From the repo's root: `pnpm dalbo <command>`.
 | `src/cli/` | The command line (Optique), its usage, and what it prints |
 | `src/commands/` | What each command does, through the ports, so tests run them on fakes |
 | `src/adapters/` | The ports (processes, files, `Code`, the stores, `paint`) and their Node versions; `Code` is where the code is kept, asked by intent, and `git.ts` resolves it in git, printing its one write (a slice's branch) for the maintainer |
-| `src/facts/` | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, the relay |
+| `src/facts/` | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, `DevParityStore` over both (every author's Evolu database, others' read through `evoluReader.ts`), the relay |
 | `tests/unit/`, `tests/integration/` | Unit tests on the fake context; the real binary on a store of its own, and `steps.ts`, the steps of [the commands' contracts](../../docs/dalbo/features/README.md), each scenario a test |
 
 Every string is a brand (`dalbo-brands`, [`packages/brands`](../brands/README.md)), parsed where it comes in.

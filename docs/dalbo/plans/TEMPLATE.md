@@ -2,6 +2,8 @@
 
 Branch `slice-NNN-<short>`. Built by <clanker>, signing as `<short form>`. Decided by devalbo.
 
+Affects: <the packages and layers this slice changes, its lowest first, as `packages/dalbo`: facts, then commands>
+
 How to use this template: copy it, fill in the title, and write each section from the interview;
 or give only the title, `dalbo slice start <slice> --title "<title>"`, and dalbo drafts it from here
 (leaving this note out, and the date filled in).
@@ -10,6 +12,8 @@ still saying `<short>` is refused): `dalbo slice start <slice> --plan-from <file
 them in with the slice's id and short name, and writes the plan to
 `docs/dalbo/plans/slice-NNN-<short>.md` for the branch's first commit. Every `##` heading stays, in order, as it's written
 here: none added, renamed or taken out (`slice start` refuses a plan whose headings aren't these).
+The Affects line stays after the branch line: what the slice changes, lowest layer first, since
+that's what a change costs to check (from bfg's "Splitting work, and landing it together").
 A heading may end in one note in brackets (`## Interview (devalbo's answers, 2026-12-06)`).
 What a heading needs explaining goes in its section's first lines; `###` headings inside a section
 are the plan's own.
@@ -40,6 +44,18 @@ with different dates. Whether the slice should be split, and how, is always aske
 What the slice does when it's done, in a few lines: the command, the fact, the change, as someone
 using it would see it.
 
+## Done when
+
+When the slice is done, as checkable criteria, each naming its proof: a contract entry (as
+START-17), a validation step, or a test (devalbo, 2026-12-07: "one of hte most critical things
+about a slice is to be able to define when it's done... or a defined subset of it, if you're
+discovering it as you're working it"). A slice discovered as it's built names this round's subset,
+"done for this round when …", and what turns up beyond it is a follow-up slice. Changing the list
+is an amendment. The closeout ticks each against its proof; one unticked is finished, or moves to
+a named follow-up slice.
+
+- [ ] <a criterion>: <its proof>
+
 ## Design and contracts
 
 The facts and their shapes, the interfaces, the commands and what they print, the brands, the
@@ -65,14 +81,14 @@ tags this slice adds or changes (`@START-07`), and what each shows. `pnpm check`
 
 Running them by hand is never required, and allowed (devalbo, 2026-12-10: "Never required,
 allowed"): a reader pastes a scenario's commands and reads each `Then` under them, in a store of
-its own (`DALBO_STORE_DIR`) and, when git is touched, a scratch clone, so the real repo and store
+its own (`DALBO_STORE_DIR`), with `DALBO_AUTHOR` set and `DALBO_STORE` unset, and, when git is touched, a scratch clone, so the real repo and store
 get none of its facts or branches.
 
 ## Timings
 
 The store engines (a write to both, a list) and anything new the slice does, from dalbo's own
-timings: `DALBO_TIMINGS=1` before a command prints, after its output, how long each store (SQLite
-and Evolu apart) and each git command took, and the whole, in milliseconds. Not `time`, which
+timings: `DALBO_TIMINGS=1` before a command prints, after its output, how long each store (SQLite,
+the author's Evolu and each other author's apart) and each git command took, and the whole, in milliseconds. Not `time`, which
 counts pnpm and Node starting too.
 
 ## Verification record
@@ -89,10 +105,15 @@ learned. Never the plan rewritten.
 
 ## Closeout
 
-Filled in when the slice ends, landed or not, and committed as the branch's last commit: the
+Filled in when the slice ends, landed or not, and committed as the branch's last commit: each
+"Done when" criterion ticked against its proof (or finished, or moved to a named follow-up), the
 branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
 the landing, every fact about the slice from the store, the docs review, and what's left (which
 becomes subslices).
+
+## Retro
+
+Written at the closeout: what went well, what didn't, and what to do differently next time.
 
 ## Review
 

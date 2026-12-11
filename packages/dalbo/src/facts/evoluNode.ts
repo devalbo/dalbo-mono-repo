@@ -40,8 +40,11 @@ export const noPageToReload = (): void => undefined;
 
 const createNodeEvoluDeps = (): EvoluDeps => {
   const output = createConsoleStoreOutput();
+  // Silent, the platform's and the workers' alike: dalbo says what Evolu refused itself, in its own
+  // words, not Evolu's error objects and stacks (slice-002a2).
+  const console = createConsole({ output, level: "silent" });
   const run = createRun({
-    console: createConsole({ output }),
+    console,
     consoleStoreOutputEntry: output.entry,
     lockManager: navigator.locks,
     createWebSocket,
@@ -55,6 +58,7 @@ const createNodeEvoluDeps = (): EvoluDeps => {
     deleteDatabaseFiles: keepDatabaseFiles,
   };
   return createEvoluDeps({
+    console,
     createDbWorker: () =>
       createWorker((self) => {
         void run(startDbWorker(self), dbWorkerDeps);

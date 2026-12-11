@@ -1,53 +1,21 @@
 import { describe, expect, it } from "vitest";
-import {
-  listEither,
-  readChoice,
-  serveRelay,
-  storeWhereOf,
-  withReadStore,
-  withWriteStores,
-  writeBoth,
-} from "../../../src/commands/storeAccess.ts";
+import { serveRelay, storeWhereOf, withStore, writeTo } from "../../../src/commands/storeAccess.ts";
 import { succeeded } from "../../../src/commands/result.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../../../src/facts/relay.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { factId } from "../../../src/facts/store.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
 const OTHER_RELAY = relayAddressSchema.parse("ws://localhost:5000/");
+const OTHER = agentSchema.parse("cl-b");
 const IN_REPO = path("/repo/packages/p");
-const READ = { store: null, author: null, relay: null } as const;
 const WRITE = { author: ME, relay: null } as const;
 const nothing = () => Promise.resolve(succeeded(null));
 const inWorkspace = (options: Parameters<typeof fakeContext>[0] = {}) =>
   fakeContext({ files: workspaceFiles(), ...options });
-
-describe("readChoice", () => {
-  it("reads SQLite unless told otherwise, with or without an author", () => {
-    expect(readChoice(READ)).toEqual(succeeded({ kind: "sqlite", author: null }));
-    expect(readChoice({ ...READ, store: "sqlite", author: ME })).toEqual(
-      succeeded({ kind: "sqlite", author: ME }),
-    );
-  });
-
-  it("reads Evolu as an author, on dalbo's relay or the one named", () => {
-    expect(readChoice({ ...READ, store: "evolu", author: ME })).toEqual(
-      succeeded({ kind: "evolu", author: ME, relay: DALBO_RELAY }),
-    );
-    expect(readChoice({ store: "evolu", author: ME, relay: OTHER_RELAY })).toEqual(
-      succeeded({ kind: "evolu", author: ME, relay: OTHER_RELAY }),
-    );
-  });
-
-  it("refuses Evolu without an author", () => {
-    expect(readChoice({ ...READ, store: "evolu" })).toMatchObject({
-      success: false,
-      error: { code: "AUTHOR_REQUIRED" },
-    });
-  });
-});
 
 describe("storeWhereOf", () => {
   it("puts the stores under the home folder, by the repo's id", async () => {
@@ -73,99 +41,120 @@ describe("storeWhereOf", () => {
   });
 });
 
-describe("withReadStore", () => {
-  it("opens the one store picked, with the repo, its folder and where the store is, and closes it", async () => {
+describe("withStore (slice-002a2, Design 1)", () => {
+  it("opens one store, parity unless DALBO_STORE says, as the author, on dalbo's relay or the one named", async () => {
     const fake = inWorkspace();
-    const result = await withReadStore(fake.ctx, IN_REPO, READ, async (store, reading) => ({
-      slices: await store.list("slice"),
-      repo: reading.repo,
-      root: reading.root,
-      kind: reading.where.kind,
-    }));
-    expect(result).toEqual(
-      succeeded({ slices: [], repo: "dalbo-mono-repo", root: "/repo", kind: "sqlite" }),
+    const seen = await withStore(fake.ctx, IN_REPO, WRITE, (_store, writer) =>
+      Promise.resolve(succeeded([writer.kind, writer.repo, writer.root, writer.asMe])),
     );
-    expect(fake.opened.map(({ choice }) => choice.kind)).toEqual(["sqlite"]);
-  });
-
-  it("refuses outside a workspace, and a read of Evolu without an author", async () => {
-    const outside = await withReadStore(fakeContext().ctx, IN_REPO, READ, () =>
-      Promise.resolve(null),
+    expect(seen).toEqual(
+      succeeded(["parity", "dalbo-mono-repo", "/repo", " --author clanker-d-albo-1"]),
     );
-    expect(outside).toMatchObject({ success: false, error: { code: "ROOT_NOT_FOUND" } });
-    const noAuthor = await withReadStore(
-      inWorkspace().ctx,
+    await withStore(fake.ctx, IN_REPO, { author: ME, relay: OTHER_RELAY }, nothing);
+    await withStore(
+      inWorkspace({ store: "sqlite", author: "cl-vk7" }).ctx,
       IN_REPO,
-      { ...READ, store: "evolu" },
-      () => Promise.resolve(null),
+      { author: null, relay: null },
+      nothing,
     );
-    expect(noAuthor).toMatchObject({ success: false, error: { code: "AUTHOR_REQUIRED" } });
-  });
-});
-
-describe("withWriteStores", () => {
-  it("opens SQLite and Evolu, both as the author, on dalbo's relay or the one named", async () => {
-    const fake = inWorkspace();
-    await withWriteStores(fake.ctx, IN_REPO, WRITE, () => Promise.resolve(succeeded(null)));
-    await withWriteStores(fake.ctx, IN_REPO, { author: ME, relay: OTHER_RELAY }, () =>
-      Promise.resolve(succeeded(null)),
-    );
+    // Parity is SQLite and the author's own Evolu, opened over the fake's stores (parityOver).
     expect(fake.opened.map(({ choice }) => choice)).toEqual([
-      { kind: "sqlite", author: ME },
+      { kind: "sqlite", author: ME, relay: DALBO_RELAY },
       { kind: "evolu", author: ME, relay: DALBO_RELAY },
-      { kind: "sqlite", author: ME },
+      { kind: "sqlite", author: ME, relay: OTHER_RELAY },
       { kind: "evolu", author: ME, relay: OTHER_RELAY },
     ]);
   });
 
-  it("refuses outside a workspace, and a write without an author", async () => {
-    expect(await withWriteStores(fakeContext().ctx, IN_REPO, WRITE, nothing)).toMatchObject({
+  it("refuses outside a workspace, without an author, and with a DALBO_STORE it can't read", async () => {
+    expect(await withStore(fakeContext().ctx, IN_REPO, WRITE, nothing)).toMatchObject({
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });
     expect(
-      await withWriteStores(inWorkspace().ctx, IN_REPO, { author: null, relay: null }, nothing),
+      await withStore(inWorkspace().ctx, IN_REPO, { author: null, relay: null }, nothing),
     ).toMatchObject({ success: false, error: { code: "AUTHOR_REQUIRED" } });
+    expect(await withStore(inWorkspace({ store: "x" }).ctx, IN_REPO, WRITE, nothing)).toMatchObject(
+      {
+        success: false,
+        error: { code: "VALUE_INVALID" },
+      },
+    );
   });
 });
 
-describe("writeBoth and listEither", () => {
-  it("writes to both stores, and lists what either holds, each fact once", async () => {
+describe("withStore: stores that differ", () => {
+  it("refuses stores that differ, naming each fact and where it's missing, then facts copy", async () => {
     const fake = inWorkspace();
-    const result = await withWriteStores(fake.ctx, IN_REPO, WRITE, async (stores) => {
-      await stores.evolu.write([sliceFact({ slice: "slice-002" })]);
-      const written = await writeBoth(stores, [sliceFact()]);
-      const listed = await listEither(stores, "slice");
-      return succeeded({ written, slices: listed.map((row) => row.slice).toSorted() });
+    await withStore(fake.ctx, IN_REPO, WRITE, async (store) => {
+      await store.write([sliceFact()]);
+      return succeeded(null);
     });
-    expect(result).toEqual(
-      succeeded({
-        written: succeeded({
-          sqlite: { written: 1, skipped: 0 },
-          evolu: { written: 1, skipped: 0 },
-        }),
-        slices: ["slice-001", "slice-002"],
-      }),
+    fake.rows.evolu.clear();
+    const listed = await withStore(fake.ctx, IN_REPO, WRITE, async (store) =>
+      succeeded(await store.list("slice")),
     );
+    expect(plainResult(listed)).toEqual({
+      success: false,
+      error: {
+        code: "STORE_PARITY",
+        message: `the stores differ: slice slice-001 ${[...fake.rows.sqlite.keys()][0]?.slice(0, 8) ?? ""} isn't in evolu\ncopy what each is missing: pnpm dalbo facts copy --author clanker-d-albo-1`,
+      },
+    });
   });
 
-  it.each(["sqlite", "evolu"] as const)(
-    "names %s when it fails, and keeps what the other took",
-    async (failing) => {
+  it("names who copies each gap: anyone into SQLite, only its author into Evolu (cl-rv1's validation)", async () => {
+    const fake = inWorkspace({ author: "devalbo" });
+    const theirs = sliceFact({ slice: "slice-002" });
+    const evoluOnly = sliceFact({ slice: "slice-003" });
+    fake.rows.sqlite.set(factId(theirs), { fact: theirs, author: OTHER });
+    fake.rows.evolu.set(factId(evoluOnly), { fact: evoluOnly, author: OTHER });
+    const listed = await withStore(
+      fake.ctx,
+      IN_REPO,
+      { author: null, relay: null },
+      async (store) => succeeded(await store.list("slice")),
+    );
+    const short = (fact: typeof theirs) => factId(fact).slice(0, 8);
+    expect(plainResult(listed)).toEqual({
+      success: false,
+      error: {
+        code: "STORE_PARITY",
+        message: `the stores differ: slice slice-002 ${short(theirs)} isn't in evolu; slice slice-003 ${short(evoluOnly)} isn't in sqlite\ncopy what each is missing: pnpm dalbo facts copy --author cl-b, then pnpm dalbo facts copy`,
+      },
+    });
+  });
+
+  it("lets any other failure through", async () => {
+    await expect(
+      withStore(inWorkspace().ctx, IN_REPO, WRITE, () => Promise.reject(new Error("broken"))),
+    ).rejects.toThrow("broken");
+  });
+});
+
+describe("writeTo", () => {
+  it.each([
+    ["sqlite", "they weren't written: run it again"],
+    [
+      "evolu",
+      "sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy --author clanker-d-albo-1",
+    ],
+  ] as const)(
+    "names %s when it fails under parity, keeps what SQLite took before it, and says what then",
+    async (failing, then) => {
       const fake = inWorkspace({ failing });
-      const result = await withWriteStores(fake.ctx, IN_REPO, WRITE, (stores) =>
-        writeBoth(stores, [sliceFact()]),
+      const result = await withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) =>
+        writeTo(store, [sliceFact()], asMe),
       );
       expect(plainResult(result)).toEqual({
         success: false,
         error: {
           code: "STORE_WRITE_FAILED",
-          message: `${failing} didn't take them (Error: disk full)\nrun it again`,
+          message: `${failing} didn't take them (disk full)\n${then}`,
         },
       });
-      const other = failing === "sqlite" ? "evolu" : "sqlite";
-      expect(fake.rows[other].size).toBe(1);
-      expect(fake.rows[failing].size).toBe(0);
+      expect(fake.rows.sqlite.size).toBe(failing === "sqlite" ? 0 : 1);
+      expect(fake.rows.evolu.size).toBe(0);
     },
   );
 });

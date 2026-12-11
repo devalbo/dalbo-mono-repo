@@ -63,6 +63,9 @@ export const dalbo = async (
       NO_COLOR: "1",
       DALBO_TIMINGS: "",
       TEST_DALBO_STORE_DIR: storeOf(workspace),
+      // Not the running shell's: a test names its author, or has none (slice-002a2, Design 2).
+      DALBO_AUTHOR: "",
+      DALBO_STORE: "",
       ...more,
     },
   });

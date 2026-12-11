@@ -1,8 +1,8 @@
+import { fakeContext, workspaceFiles, seedBoth } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
 import { listSlices } from "../../../src/commands/sliceView.ts";
-import { factId } from "../../../src/facts/store.ts";
 import type { BranchStart } from "../../../src/adapters/ports.ts";
 import {
   blobSchema,
@@ -68,7 +68,6 @@ describe("slices", () => {
       owner: CLANKER,
       note: "halfway",
       at: "2026-12-05T23:00:12.000Z",
-      writer: "devalbo",
     });
   });
 });
@@ -77,7 +76,7 @@ describe("slices: what's shown", () => {
   it("shows a slice that was only updated, never added, with no name", async () => {
     const update = sliceUpdateFact({ repo: "dalbo-mono-repo", slice: "slice-005" });
     const withUpdate = workspace();
-    withUpdate.rows.sqlite.set(factId(update), { fact: update, author: DEVALBO });
+    seedBoth(withUpdate.rows, update, DEVALBO);
     const shown = await listSlices(withUpdate.ctx, IN_REPO, READ, ALL);
     expect(shown.success && shown.data).toEqual([
       {
@@ -91,27 +90,8 @@ describe("slices: what's shown", () => {
         owner: CLANKER,
         note: null,
         at: "2026-12-05T23:12:20.614Z",
-        writer: "devalbo",
       },
     ]);
-  });
-
-  it("names who wrote it last, the author of its newest fact (Design 16)", async () => {
-    const older = sliceUpdateFact({ state: "planned", at: "2026-12-05T23:00:00.000Z" });
-    const newer = sliceUpdateFact({ state: "building", at: "2026-12-05T23:30:00.000Z" });
-    for (const order of [
-      [newer, older],
-      [older, newer],
-    ]) {
-      const fake = workspace();
-      for (const [index, fact] of order.entries()) {
-        const author = fact === newer ? CLANKER : DEVALBO;
-        fake.rows.sqlite.set(factId(fact), { fact, author });
-        expect(index).toBeLessThan(2);
-      }
-      const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
-      expect(shown.success && shown.data[0]?.writer).toBe(CLANKER);
-    }
   });
 });
 
@@ -120,7 +100,7 @@ describe("slices: a slice started", () => {
     const fake = workspace();
     const facts = [sliceFact(), sliceStartedFact()];
     for (const fact of facts) {
-      fake.rows.sqlite.set(factId(fact), { fact, author: DEVALBO });
+      seedBoth(fake.rows, fact, DEVALBO);
     }
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
     expect(shown.success && shown.data[0]).toMatchObject({
@@ -145,7 +125,7 @@ describe("slices: a slice started", () => {
       at: "2026-12-06T09:00:00.000Z",
     });
     for (const fact of [later, sliceStartedFact()]) {
-      fake.rows.sqlite.set(factId(fact), { fact, author: DEVALBO });
+      seedBoth(fake.rows, fact, DEVALBO);
     }
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
     expect(shown.success && shown.data[0]?.started?.branch).toBe("slice-001-promote-the-minimum");
@@ -179,7 +159,7 @@ const seen = async (
   });
   const facts = [sliceFact(), START, ...(state === null ? [] : [sliceUpdateFact({ state })])];
   for (const fact of facts) {
-    fake.rows.sqlite.set(factId(fact), { fact, author: DEVALBO });
+    seedBoth(fake.rows, fact, DEVALBO);
   }
   const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
   return shown.success ? shown.data[0]?.branch : undefined;
@@ -244,17 +224,14 @@ describe("slices: filters and stores", () => {
     expect(await ids({ state: "building", owner: CLANKER })).toEqual([]);
   });
 
-  it("reads the store picked, and says why it can't", async () => {
-    const fake = workspace();
+  it("reads the store DALBO_STORE picks, and says why it can't", async () => {
+    const fake = workspace({ store: "evolu" });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    const fromEvolu = await listSlices(
-      fake.ctx,
-      IN_REPO,
-      { ...READ, store: "evolu", author: DEVALBO },
-      ALL,
-    );
+    const fromEvolu = await listSlices(fake.ctx, IN_REPO, { ...READ, author: DEVALBO }, ALL);
     expect(fromEvolu.success && fromEvolu.data.map((view) => view.slice)).toEqual(["slice-001"]);
-    expect(await listSlices(fake.ctx, IN_REPO, { ...READ, store: "evolu" }, ALL)).toMatchObject({
+    expect(fake.rows.sqlite.size).toBe(0);
+    const unnamed = fakeContext({ files: workspaceFiles() });
+    expect(await listSlices(unnamed.ctx, IN_REPO, READ, ALL)).toMatchObject({
       success: false,
       error: { code: "AUTHOR_REQUIRED" },
     });

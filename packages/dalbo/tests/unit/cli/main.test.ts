@@ -54,13 +54,13 @@ describe("dalbo's command line", () => {
       "slice-002  -  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md",
     ].join("\n");
     expect(await cli(fake, "slices")).toEqual({ code: 0, printed: [lines] });
-    expect(await cli(fake, "slices", "--store", "evolu", "--author", "devalbo")).toEqual({
-      code: 0,
-      printed: [lines],
-    });
-    expect(await cli(fake, "slice", "set", "slice-001", "--state", "building")).toEqual({
+    expect(await cli(fake, "slices", "--author", "devalbo")).toEqual({ code: 0, printed: [lines] });
+    const unnamed = workspace({ author: undefined });
+    expect(await cli(unnamed, "slice", "set", "slice-001", "--state", "building")).toEqual({
       code: 2,
-      printed: ["dalbo: AUTHOR_REQUIRED: every write says who\n  name yourself with --author"],
+      printed: [
+        "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>",
+      ],
     });
     expect(
       (await cli(fake, "slice", "set", "slice-999", "--state", "building", "--author", "devalbo"))
@@ -116,7 +116,7 @@ describe("dalbo's command line: what slices shows", () => {
     await cli(fake, ...ADD);
     const assign = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
     await cli(fake, ...assign);
-    expect((await cli(fake, ...assign)).printed[0]).toMatch(/ \(already in both\)$/u);
+    expect((await cli(fake, ...assign)).printed[0]).toMatch(/ \(already there\)$/u);
   });
 });
 
@@ -244,7 +244,12 @@ describe("dalbo's command line: slice start", () => {
       "slice-001-start-it",
       "slice-001-start-it",
     ]);
+    // --store is gone: DALBO_STORE picks the store, for tests (slice-002a2, Design 1).
     expect((await cli(fake, "slices", "--store", "evolu")).code).toBe(2);
+    // A read has an author too: with neither, slices is refused (Design 2).
+    expect((await cli(workspace({ author: undefined }), "slices")).printed).toEqual([
+      "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>",
+    ]);
   });
 });
 

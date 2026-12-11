@@ -1,7 +1,7 @@
 Feature: dalbo slice add
 
   ```text
-  dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] --author <agent>
+  dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] [--author <agent>]
   ```
 
   Adds a slice: a `slice` fact with its name, its parent, and its plan's path if there's one. The id
@@ -27,7 +27,7 @@ Feature: dalbo slice add
         dalbo: slice-001 added … to sqlite and evolu
         """
       And it exits 0
-      And the store holds 1 slice facts
+      And the stores hold 1 slice facts
 
     @ADD-02
     Scenario: another at the top
@@ -114,7 +114,7 @@ Feature: dalbo slice add
       Examples:
         | id     | case                    | command                                                                  | says                                                 | todo                                                       |
         | ADD-04 | under a slice not added | pnpm dalbo slice add --name "a part" --parent slice-009 --author devalbo | SLICE_NOT_FOUND: no slice slice-009 to be the parent | add it first, or leave out --parent for a slice at the top |
-        | ADD-06 | no author (ALL-01)      | pnpm dalbo slice add --name "first"                                      | AUTHOR_REQUIRED: every write says who                | name yourself with --author                                |
+        | ADD-06 | no author (ALL-01)      | pnpm dalbo slice add --name "first"                                      | AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one | set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you> |
 
     # sliceAdd.test.ts holds it too.
     @ADD-05

@@ -15,7 +15,7 @@ import type {
 import type { Message } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
 import type { FactStore } from "../facts/store.ts";
-import type { StoreFolder } from "../facts/storeWhere.ts";
+import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
@@ -27,6 +27,10 @@ import type { StoreFolder } from "../facts/storeWhere.ts";
 /** A path on this machine, to a file or a folder. */
 export const filePathSchema = defaultBranded("FilePath", z.string().min(1)).schema();
 export type FilePath = Inferred<typeof filePathSchema>;
+
+/** A variable's value as the environment gives it, not yet read as what it names. */
+export const envValueSchema = defaultBranded("EnvValue", z.string().min(1)).schema();
+export type EnvValue = Inferred<typeof envValueSchema>;
 
 /** What a file holds, as text. */
 export const fileTextSchema = defaultBranded("FileText", z.string()).schema();
@@ -138,15 +142,22 @@ export interface Code {
   readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
 }
 
-/** Which store to open, and as whom: Evolu needs an author and a relay, SQLite may have an author. */
-export type StoreChoice =
-  | { readonly kind: "sqlite"; readonly author: Agent | null }
-  | { readonly kind: "evolu"; readonly author: Agent; readonly relay: RelayAddress };
+/**
+ * Which store to open, as whom, and the relay its author's Evolu database syncs through. A
+ * `reader` is another author's Evolu database, opened to read only (slice-002a2, Design 1).
+ */
+export interface StoreChoice {
+  readonly kind: StoreKind | "reader";
+  readonly author: Agent;
+  readonly relay: RelayAddress;
+}
 
 /** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
 export interface Facts {
   /** Opens the chosen store, kept in `folder`, making the folder. */
   readonly open: (folder: StoreFolder, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
+  /** The authors with an Evolu database in `folder`'s Evolu store. */
+  readonly authorsIn: (folder: StoreFolder) => Promise<readonly Agent[]>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,
@@ -166,6 +177,13 @@ export interface Environment {
   readonly testStoreDir: StoreFolder | null;
   /** The Node running dalbo, as `26.14.0`: refused when older than the repo's `.nvmrc`. */
   readonly node: NodeVersion;
+  /**
+   * `DALBO_AUTHOR`: who this shell's commands run as, set once per shell (slice-002a2, Design 2);
+   * `--author` overrides it. Read as an agent when a command needs one, so a bad value is refused.
+   */
+  readonly author: EnvValue | null;
+  /** `DALBO_STORE`: the store the commands open, `parity` unless set; for tests and diagnosis. */
+  readonly store: EnvValue | null;
 }
 
 /**

@@ -24,15 +24,11 @@ describe("signAndWrite", () => {
       });
       return Promise.resolve(succeeded(fact));
     });
-    expect(result).toEqual(
-      succeeded({ fact, id: factId(fact), written: { sqlite: true, evolu: true } }),
-    );
+    expect(result).toEqual(succeeded({ fact, id: factId(fact), into: "parity", written: true }));
     const again = await signAndWrite(fake.ctx, IN_REPO, WRITE, () =>
       Promise.resolve(succeeded(fact)),
     );
-    expect(again).toEqual(
-      succeeded({ fact, id: factId(fact), written: { sqlite: false, evolu: false } }),
-    );
+    expect(again).toEqual(succeeded({ fact, id: factId(fact), into: "parity", written: false }));
   });
 
   it("writes nothing when the fact can't be made, and says why", async () => {
@@ -65,7 +61,8 @@ describe("signAndWriteWith", () => {
         signed: facts.map((fact) => ({
           fact,
           id: factId(fact),
-          written: { sqlite: true, evolu: true },
+          into: "parity",
+          written: true,
         })),
         extra: "/repo",
       }),

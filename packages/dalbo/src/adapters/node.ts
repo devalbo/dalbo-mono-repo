@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { factsOver } from "./facts.ts";
+import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "./git.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, timingOn } from "./timings.ts";
@@ -10,6 +11,8 @@ import { storeFolderSchema } from "../facts/storeWhere.ts";
 import {
   type Context,
   type Environment,
+  type EnvValue,
+  envValueSchema,
   type Files,
   filePathSchema,
   fileTextSchema,
@@ -61,13 +64,24 @@ export const nodeFiles: Files = {
 };
 
 /** The variables dalbo reads. */
-type VarName = "HOME" | "DALBO_STORE_DIR" | "TEST_DALBO_STORE_DIR" | "NO_COLOR" | "DALBO_TIMINGS";
+type VarName =
+  | "HOME"
+  | "DALBO_STORE_DIR"
+  | "TEST_DALBO_STORE_DIR"
+  | "NO_COLOR"
+  | "DALBO_TIMINGS"
+  | "DALBO_AUTHOR"
+  | "DALBO_STORE";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
 const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName) => {
   const value = vars[name];
   return value === undefined || value === "" ? null : value;
 };
+
+/** A variable's value, branded, or null when it's not set. */
+const envValueOrNull = (value: string | null): EnvValue | null =>
+  value === null ? null : envValueSchema.parse(value);
 
 /** The environment as dalbo reads it, from a process's variables, parsed at once. */
 export const environmentFrom = (
@@ -86,6 +100,8 @@ export const environmentFrom = (
     storeDir: folder("DALBO_STORE_DIR"),
     testStoreDir: folder("TEST_DALBO_STORE_DIR"),
     node: nodeVersionSchema.parse(process.versions.node),
+    author: envValueOrNull(setIn(vars, "DALBO_AUTHOR")),
+    store: envValueOrNull(setIn(vars, "DALBO_STORE")),
   };
 };
 
@@ -119,7 +135,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
     processes,
     files: nodeFiles,
     code: gitCodeByHand(processes, print, paint),
-    facts: timing === null ? facts : timing.facts(facts),
+    facts: parityOver(timing === null ? facts : timing.facts(facts)),
     now: () => Date.now(),
     env: environmentFrom(vars),
     print,

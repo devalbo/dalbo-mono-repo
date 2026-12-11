@@ -38,6 +38,9 @@ two minutes, so no scenarios run concurrently within a feature.
 
 ## How it was checked
 
+- **The whole, at `8f5c67d`** (cl-rv1's W3): `pnpm check --force` passed, dalbo 316 passed and 23
+  skipped (`@e2e`) of 339, coverage 100%, about 19 s; the figures below are step 1's, at
+  `0a6abfe`.
 - **`pnpm check --force` passes:** in `packages/dalbo`, 306 tests passed, 1 expected to fail
   (START-25), 23 skipped (the `@e2e` ones); coverage 100%. The tests run four times more: the same
   each time.
@@ -49,6 +52,12 @@ two minutes, so no scenarios run concurrently within a feature.
 
 ## What went differently from the plan, and why
 
+- **The whole changed code and a contract after all** (cl-rv1's W2 on the whole, 2026-12-11): this
+  plan said no `src/` file changes but to move helpers, and no contract changes; slice-002a3a,
+  landed here, moved START-25's refusal into the parser (`sliceCli.ts`, `slicePlan.ts`,
+  `sliceStart.ts`) and changed its words, by devalbo's choice ("go with A, the parser's default"),
+  as [its plan's amendment](../slice-002a3a/plan.md) says. The entries below on START-25 are step
+  1's.
 - **START-25 isn't kept by dalbo.** The entry says the usage, for both `--plan-from` and `--title`
   or neither; dalbo says `PLAN_INVALID: slice start takes --plan-from or --title`, then `give one
   of the two: …`, with no usage, and exits 2. It had never been run. The entry's words are left as

@@ -4,9 +4,11 @@ usage:
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
   dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
   dalbo slices [--state <state>] [--owner <agent>] <reads>
+  dalbo facts copy <writes>
   dalbo relay [--port 4398]
   dalbo help
 
-  writes: --author <agent> [--relay <ws url>]   to sqlite and evolu both
-  reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
+  writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
+  reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
+  author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
   states: planned backlog building landed-on-parent landed-on-main dropped

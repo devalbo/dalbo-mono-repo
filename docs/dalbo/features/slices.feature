@@ -1,14 +1,15 @@
 Feature: dalbo slices
 
   ```text
-  dalbo slices [--state <state>] [--owner <agent>] [--store sqlite|evolu] [--author <agent>]
+  dalbo slices [--state <state>] [--owner <agent>] [--author <agent>]
   ```
 
   Every slice as its facts make it now, a line each, parts indented under their parent: id, state,
   owner, name, `part of <parent>`, `plan <path>`, `note: <note>` (`-` for no state or owner). For
   a started slice still open, it asks git what its branch holds and says so under its line when it
   isn't as it should be; then the maintainer's git commands again for each slice that needs them.
-  It reads; it writes nothing. [Every command](common.feature) holds too.
+  It reads both stores and refuses when they differ (ALL-14); it writes nothing. [Every
+  command](common.feature) holds too.
 
   Rule: Listed
 
@@ -16,7 +17,7 @@ Feature: dalbo slices
 
     @SLICES-01
     Scenario: no slices
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         dalbo: no slices
@@ -38,7 +39,7 @@ Feature: dalbo slices
         | slice-009  | slice 9  |           |
         | slice-010  | slice 10 |           |
         | slice-002a | a part   | slice-002 |
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         slice-001  -  -  slice 1
@@ -62,7 +63,7 @@ Feature: dalbo slices
         | slice-001 | first  |
         | slice-002 | second |
       And slice-001 is dropped
-      When I run "pnpm dalbo slices --state dropped"
+      When I run "pnpm dalbo slices --state dropped --author devalbo"
       Then it prints:
         """
         slice-001  dropped  -  first
@@ -76,7 +77,7 @@ Feature: dalbo slices
         | slice-001 | first  |
         | slice-002 | second |
       And slice-002 is assigned to cl-vk7
-      When I run "pnpm dalbo slices --owner cl-vk7"
+      When I run "pnpm dalbo slices --owner cl-vk7 --author devalbo"
       Then it prints:
         """
         slice-002  -  cl-vk7  second
@@ -92,7 +93,7 @@ Feature: dalbo slices
         | slice-002 | second |
       And slice-001 is landed-on-main
       And slice-002 is dropped
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         slice-001  landed-on-main  -  first
@@ -118,7 +119,7 @@ Feature: dalbo slices
     @SLICES-04 @e2e
     Scenario: its branch made with the plan as written
       Given slice-001's branch has been made with its plan committed
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
@@ -127,7 +128,7 @@ Feature: dalbo slices
 
     @SLICES-05 @e2e
     Scenario: its branch not made
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         {{slice-001-branch-not-made}}
@@ -138,7 +139,7 @@ Feature: dalbo slices
     @SLICES-06 @e2e
     Scenario: its branch made, with no commit of its own
       Given slice-001's branch has been made with no commit of its own
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
@@ -155,6 +156,7 @@ Feature: dalbo slices
         # slice-001: Validate slice start
 
         Branch `slice-001-validate-slice-start`.
+        {{plan-affects}}
 
         {{plan-state-given}}
 
@@ -165,7 +167,7 @@ Feature: dalbo slices
         More.
         """
       And slice-001's branch has been made with its plan committed
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
@@ -178,7 +180,7 @@ Feature: dalbo slices
       Given slice-001's branch has been made with its plan committed
       And I am on main
       And branch slice-001-validate-slice-start has been deleted
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         {{slice-001-branch-not-made}}
@@ -192,7 +194,7 @@ Feature: dalbo slices
     @SLICES-09 @e2e
     Scenario: the branch's first commit doesn't add the plan
       Given slice-001's branch has been made with a first commit adding other.md
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
@@ -210,7 +212,7 @@ Feature: dalbo slices
       And slice-001a has been started with the title "A part"
       And slice-001a's branch has been made with its plan committed
       And branch slice-001a-a-part has been merged into slice-001-validate-slice-start
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
@@ -224,7 +226,7 @@ Feature: dalbo slices
     Scenario: a slice at the top merged into main
       Given slice-001's branch has been made with its plan committed
       And branch slice-001-validate-slice-start has been merged into main
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
@@ -242,7 +244,7 @@ Feature: dalbo slices
       And slice-001a has been started with the title "A part"
       And slice-001a's branch has been made with its plan committed
       And branch slice-001-validate-slice-start has been deleted
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         {{slice-001-branch-not-made}}
@@ -258,7 +260,7 @@ Feature: dalbo slices
     @SLICES-14 @e2e
     Scenario: two starts of one slice
       Given slice-001 has been started on another machine with the title "Another"
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         {{slice-001-branch-not-made}}

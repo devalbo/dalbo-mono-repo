@@ -1,6 +1,7 @@
 # slice-NNN: <title>
 
 Branch `slice-NNN-<short>`.
+{{plan-affects}}
 
 How to use this template: copy it.
 

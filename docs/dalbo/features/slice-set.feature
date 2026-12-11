@@ -1,7 +1,7 @@
 Feature: dalbo slice set
 
   ```text
-  dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] --author <agent>
+  dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] [--author <agent>]
   ```
 
   Sets a slice's state, owner or note: a `sliceUpdate` fact; what isn't given stays as it was. A
@@ -156,7 +156,7 @@ Feature: dalbo slice set
         """
       And it exits 0
       And nothing was written
-      And the store holds 1 sliceUpdate facts
+      And the stores hold 1 sliceUpdate facts
 
   Rule: Refused, nothing written
 

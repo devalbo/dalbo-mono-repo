@@ -1,8 +1,11 @@
-import { lineBreak, message, optionName, value } from "@optique/core/message";
+import { lineBreak, message, value } from "@optique/core/message";
+import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
-import type { Context, FilePath, StoreChoice } from "../adapters/ports.ts";
+import type { Context, FilePath } from "../adapters/ports.ts";
+import { type ParityGap, StoreParityError } from "../facts/devParityStore.ts";
+import { StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
 import { DALBO_RELAY, type RelayAddress } from "../facts/relay.ts";
-import type { DalboFacts, FactOf, FactType, StoredOf } from "../facts/schema.ts";
+import type { DalboFacts, FactOf } from "../facts/schema.ts";
 import type { Agent, Repo } from "../facts/sliceSchema.ts";
 import type { FactStore, Written } from "../facts/store.ts";
 import {
@@ -16,42 +19,28 @@ import {
 } from "../facts/storeWhere.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
+import { asMeOf, authorOf, storeKindOf } from "./storeChoice.ts";
 
 /**
- * Which stores a command opens, and where they are (Design §3). Reads come from one store, picked
- * with `--store` (SQLite unless told otherwise). Writes go to both, SQLite and then Evolu, from the
- * start (devalbo, 2026-12-05: "start writing from outset to sqlite and evolu stores
- * simultaneously... figuring out which is a later decision").
+ * The one store a command opens, and where it is (slice-002a2, Design 1): `DevParityStore`, which
+ * writes to SQLite and Evolu and reads both, refusing when they differ; or, for tests and
+ * diagnosis, one alone (`DALBO_STORE`). Writes have gone to both from the start (devalbo,
+ * 2026-12-05: "start writing from outset to sqlite and evolu stores simultaneously"), and now every
+ * read checks they agree ("i thought we were keeping parity in all aspects for both from the
+ * outset").
  */
 
-/** A read's options, parsed: `--store`, `--author`, `--relay`. */
-export interface ReadArgs {
-  readonly store: StoreKind | null;
-  readonly author: Agent | null;
-  readonly relay: RelayAddress | null;
-}
-
-/** A write's options, parsed: `--author`, which every write needs, and `--relay`. */
+/** A command's store options, parsed: `--author` (or `DALBO_AUTHOR`), and `--relay`. */
 export interface WriteArgs {
   readonly author: Agent | null;
   readonly relay: RelayAddress | null;
 }
 
+/** A read's options: a read has an author as a write does (Design 2). */
+export type ReadArgs = WriteArgs;
+
 /** The port `dalbo relay` serves on unless told otherwise: DALBO_RELAY's. */
 export const RELAY_PORT = 4398;
-
-/** Which store a read opens, as whom. SQLite needs no author; Evolu reads as one, so needs one. */
-export const readChoice = (args: ReadArgs): CommandResult<StoreChoice> => {
-  if (args.store !== "evolu") {
-    return succeeded({ kind: "sqlite", author: args.author });
-  }
-  return args.author === null
-    ? failed(
-        "AUTHOR_REQUIRED",
-        message`${optionName("--store")} ${value("evolu")} reads as an author${lineBreak()}name this agent with ${optionName("--author")}`,
-      )
-    : succeeded({ kind: "evolu", author: args.author, relay: args.relay ?? DALBO_RELAY });
-};
 
 /** The repo's id: the start of its first commit, which names its store's folder. */
 const repoIdOf = async (ctx: Context, root: FilePath): Promise<RepoId> =>
@@ -94,7 +83,7 @@ const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FileP
 };
 
 /** Runs `body` on an open store, and closes it however `body` ends. */
-const using = async <T>(
+export const using = async <T>(
   store: FactStore<DalboFacts>,
   body: (store: FactStore<DalboFacts>) => Promise<T>,
 ): Promise<T> => {
@@ -105,131 +94,128 @@ const using = async <T>(
   }
 };
 
-/** What a read is about: the repo's moniker, its folder, and where its store is. */
-export interface Reading {
-  readonly repo: Repo;
-  readonly root: FilePath;
-  readonly where: StoreWhere;
-}
-
-/**
- * Opens the one store a read picked, for the repo at or above `from`, runs `body` on it with the
- * repo's moniker, its folder and where the store is, and closes it.
- */
-export const withReadStore = async <T>(
-  ctx: Context,
-  from: FilePath,
-  args: ReadArgs,
-  body: (store: FactStore<DalboFacts>, reading: Reading) => Promise<T>,
-): Promise<CommandResult<T>> => {
-  const root = await rootOf(ctx, from);
-  if (!root.success) {
-    return root;
-  }
-  const choice = readChoice(args);
-  if (!choice.success) {
-    return choice;
-  }
-  const repo = await repoOf(ctx, root.data);
-  const where = await storeWhereOf(ctx, root.data, choice.data.kind);
-  return succeeded(
-    await using(await ctx.facts.open(where.folder, choice.data), (store) =>
-      body(store, { repo, root: root.data, where }),
-    ),
-  );
-};
-
-/** Both stores a write goes to, open, as its author. */
-export interface WriteStores {
-  readonly sqlite: FactStore<DalboFacts>;
-  readonly evolu: FactStore<DalboFacts>;
-}
-
-/** What a write did in each store. */
-export interface WrittenToBoth {
-  readonly sqlite: Written;
-  readonly evolu: Written;
-}
-
-/** Who's writing, and about which repo: its moniker, and its folder. */
+/** Who runs the command, which store it opened, and about which repo: its moniker and its folder. */
 export interface Writer {
   readonly me: Agent;
+  /** What a suggested command takes to run as `me` (`asMeOf`). */
+  readonly asMe: ShownWords;
+  /** The store opened: `parity`, or one alone. */
+  readonly kind: StoreKind;
   readonly repo: Repo;
   readonly root: FilePath;
 }
 
+/** A gap said as a fact's type, its slice (each of dalbo's facts names one), its id's start, and where it's missing. */
+const gapWords = ({ type, id, fact, missingFrom }: ParityGap): string =>
+  `${type} ${String(fact.slice)} ${id.slice(0, 8)} isn't in ${missingFrom}`;
+
 /**
- * Opens both stores as `--author`, for the repo at or above `from`, runs `body` on them, and
- * closes them. Every write says who made it, so a write without `--author` is refused.
+ * Who copies a gap closed: anyone, into SQLite; into Evolu, only the fact's author, since
+ * `facts copy` writes no other author's database (Design 5). A fact with no author is the runner's
+ * to try, and `facts copy` says what then.
  */
-export const withWriteStores = async <T>(
+const copierOf = (writer: Writer, { author, missingFrom }: ParityGap): string =>
+  missingFrom === "sqlite" || author === null || author === writer.me
+    ? `pnpm dalbo facts copy${writer.asMe}`
+    : `pnpm dalbo facts copy --author ${author}`;
+
+/**
+ * The stores differ: each fact one holds and the other doesn't, then what to do: copy them over,
+ * each by whoever can (slice-002a2, Designs 1 and 5; cl-rv1's validation, 2026-12-11: the copy
+ * once named only, so another author's gap sent the runner round in a circle).
+ */
+const parityRefusal = (error: StoreParityError, writer: Writer): CommandResult<never> =>
+  failed(
+    "STORE_PARITY",
+    message`the stores differ: ${error.gaps.map(gapWords).join("; ")}${lineBreak()}copy what each is missing: ${[...new Set(error.gaps.map((gap) => copierOf(writer, gap)))].join(", then ")}`,
+  );
+
+/** Where a command runs and as whom: its writer, its store folder, and its relay. */
+export interface Place extends Writer {
+  readonly folder: StoreFolder;
+  readonly relay: RelayAddress;
+}
+
+/**
+ * The repo at or above `from`, the author (`--author`, or `DALBO_AUTHOR`), the store `DALBO_STORE`
+ * picks, and the store folder; or the first of these that can't be had.
+ */
+export const placeOf = async (
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
-  body: (stores: WriteStores, writer: Writer) => Promise<CommandResult<T>>,
-): Promise<CommandResult<T>> => {
+): Promise<CommandResult<Place>> => {
   const root = await rootOf(ctx, from);
   if (!root.success) {
     return root;
   }
-  const me = args.author;
-  if (me === null) {
-    return failed(
-      "AUTHOR_REQUIRED",
-      message`every write says who${lineBreak()}name yourself with ${optionName("--author")}`,
-    );
+  const author = authorOf(ctx, args.author);
+  if (!author.success) {
+    return author;
   }
-  const repo = await repoOf(ctx, root.data);
-  const folder = await storeFolderOf(ctx, root.data);
-  const relay = args.relay ?? DALBO_RELAY;
-  return using(await ctx.facts.open(folder, { kind: "sqlite", author: me }), async (sqlite) =>
-    using(await ctx.facts.open(folder, { kind: "evolu", author: me, relay }), (evolu) =>
-      body({ sqlite, evolu }, { me, repo, root: root.data }),
-    ),
-  );
+  const kind = storeKindOf(ctx);
+  if (!kind.success) {
+    return kind;
+  }
+  return succeeded({
+    me: author.data,
+    asMe: asMeOf(args.author),
+    kind: kind.data,
+    repo: await repoOf(ctx, root.data),
+    root: root.data,
+    folder: await storeFolderOf(ctx, root.data),
+    relay: args.relay ?? DALBO_RELAY,
+  });
 };
-
-/** Every fact of a type in either store, each once: so the two can't hand out the same id. */
-export const listEither = async <T extends FactType<DalboFacts>>(
-  stores: WriteStores,
-  type: T,
-): Promise<readonly StoredOf<DalboFacts, T>[]> => {
-  const [inSqlite, inEvolu] = await Promise.all([
-    stores.sqlite.list(type),
-    stores.evolu.list(type),
-  ]);
-  return [...new Map([...inSqlite, ...inEvolu].map((row) => [row.id, row])).values()];
-};
-
-type Settled<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly why: unknown };
-
-const settle = <T>(promise: Promise<T>): Promise<Settled<T>> =>
-  promise.then(
-    (taken) => ({ ok: true, value: taken }),
-    (why: unknown) => ({ ok: false, why }),
-  );
 
 /**
- * Writes the facts to SQLite, then to Evolu. Each store is tried, whatever the other did; a failure
- * names its store, and what the other store took stays. Facts are written once by content id, so
- * running the command again fills the gap and repeats nothing.
+ * Opens the command's store, as its author, for the repo at or above `from`, runs `body` on it,
+ * and closes it. Every command that touches the stores says who runs it, so one without an author
+ * is refused; stores that differ refuse it too (`STORE_PARITY`).
  */
-export const writeBoth = async (
-  stores: WriteStores,
-  facts: readonly FactOf<DalboFacts>[],
-): Promise<CommandResult<WrittenToBoth>> => {
-  const sqlite = await settle(stores.sqlite.write(facts));
-  const evolu = await settle(stores.evolu.write(facts));
-  if (sqlite.ok && evolu.ok) {
-    return succeeded({ sqlite: sqlite.value, evolu: evolu.value });
+export const withStore = async <T>(
+  ctx: Context,
+  from: FilePath,
+  args: WriteArgs,
+  body: (store: FactStore<DalboFacts>, writer: Writer) => Promise<CommandResult<T>>,
+): Promise<CommandResult<T>> => {
+  const place = await placeOf(ctx, from, args);
+  if (!place.success) {
+    return place;
   }
-  const failures = [
-    ...(sqlite.ok ? [] : [`sqlite didn't take them (${String(sqlite.why)})`]),
-    ...(evolu.ok ? [] : [`evolu didn't take them (${String(evolu.why)})`]),
-  ];
-  return failed("STORE_WRITE_FAILED", message`${failures.join("; ")}${lineBreak()}run it again`);
+  const { folder, relay, ...writer } = place.data;
+  const choice = { kind: writer.kind, author: writer.me, relay };
+  try {
+    return await using(await ctx.facts.open(folder, choice), (store) => body(store, writer));
+  } catch (error) {
+    if (error instanceof StoreParityError) {
+      return parityRefusal(error, writer);
+    }
+    throw error;
+  }
+};
+
+/**
+ * Writes the facts to the store. A failure says which store didn't take them, and what to do: once
+ * SQLite has taken them and Evolu hasn't, copying them over completes the write, so running it again
+ * would make another (cl-rv1's validation, 2026-12-11); a write SQLite, or the one store opened,
+ * didn't take wasn't written, so it's run again (Design 5).
+ */
+export const writeTo = async (
+  store: FactStore<DalboFacts>,
+  facts: readonly FactOf<DalboFacts>[],
+  asMe: ShownWords,
+): Promise<CommandResult<Written>> => {
+  try {
+    return succeeded(await store.write(facts));
+  } catch (error) {
+    return failed(
+      "STORE_WRITE_FAILED",
+      error instanceof StoreWriteError && error.store === "evolu"
+        ? message`${whyOf(error)}${lineBreak()}sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy${asMe}`
+        : message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
+    );
+  }
 };
 
 /**

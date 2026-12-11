@@ -1,34 +1,24 @@
-import { chmod, copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
   After,
   type DataTable,
   type DocString,
   Given,
-  QuickPickleWorld,
   setWorldConstructor,
   Then,
   When,
 } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
 import { sliceStateSchema } from "../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { expanded } from "../helpers/featureTexts.ts";
-import { asShown, commandSchema, readCommand } from "../helpers/featureWords.ts";
-import {
-  dalbo,
-  freshFolder,
-  freshWorkspace,
-  type RealRun,
-  relayForTests,
-  storeOf,
-} from "../helpers/realDalbo.ts";
-import { type Counts, storeCounts } from "../helpers/storeCounts.ts";
+import { sliceFact } from "../helpers/sliceFacts.ts";
+import { asShown } from "../helpers/featureWords.ts";
+import { MAINTAINER, NOTHING_WRITTEN, PLANS, Scenario } from "../helpers/featureWorld.ts";
+import { storeOf } from "../helpers/realDalbo.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
@@ -37,113 +27,6 @@ import { type Counts, storeCounts } from "../helpers/storeCounts.ts";
  * real binary, each scenario in a workspace and store of its own, and never git: the `@e2e`
  * scenarios' steps are slice-002e's to define.
  */
-
-const PLANS = join("docs", "dalbo", "plans");
-const TEMPLATE = join(import.meta.dirname, "..", "..", "..", "..", PLANS, "TEMPLATE.md");
-/** Who the set-up's writes are signed by. */
-const MAINTAINER = "devalbo";
-/** The step a scenario names to have its stores counted before its command. */
-const NOTHING_WRITTEN = "nothing was written";
-
-const viaRelay = relayForTests();
-
-/** A scenario: its folder, what's read-only in it, what its last command did, and the stores before it. */
-class Scenario extends QuickPickleWorld {
-  private at: FilePath | null = null;
-  private readonly locked: FilePath[] = [];
-  private last: RealRun | null = null;
-  private before: Counts | null = null;
-
-  override async init(): Promise<void> {
-    await super.init();
-    this.at = await freshWorkspace();
-    await mkdir(join(this.at, PLANS), { recursive: true });
-    await copyFile(TEMPLATE, join(this.at, PLANS, "TEMPLATE.md"));
-  }
-
-  get folder(): FilePath {
-    if (this.at === null) {
-      throw new Error("the scenario has no folder yet");
-    }
-    return this.at;
-  }
-
-  /** What the scenario's command did. */
-  get ran(): RealRun {
-    if (this.last === null) {
-      throw new Error("the scenario has run no command yet");
-    }
-    return this.last;
-  }
-
-  get hasRun(): boolean {
-    return this.last !== null;
-  }
-
-  /** What the stores held just before the scenario's command. */
-  get counted(): Counts {
-    if (this.before === null) {
-      throw new Error(`the stores weren't counted: the scenario has no "${NOTHING_WRITTEN}"`);
-    }
-    return this.before;
-  }
-
-  async leaveTheRepo(): Promise<void> {
-    await this.remove();
-    this.at = await freshFolder();
-  }
-
-  path(within: string): FilePath {
-    return filePathSchema.parse(join(this.folder, within));
-  }
-
-  /** Runs a command; a slice command meets Evolu at the tests' relay. */
-  run(command: string): Promise<RealRun> {
-    const { vars, args } = readCommand(commandSchema.parse(command));
-    const relay = args[0] === "slice" || args[0] === "slices" ? viaRelay() : [];
-    return dalbo(this.folder, [...args, ...relay], vars);
-  }
-
-  /** Runs set-up that has to do what it says: it exits 0, or the scenario fails there. */
-  async setUp(command: string): Promise<RealRun> {
-    const run = await this.run(command);
-    expect({ code: run.code, stdout: run.stdout, stderr: run.stderr }, command).toMatchObject({
-      code: 0,
-    });
-    return run;
-  }
-
-  /** Runs the scenario's command, the stores counted first when it says nothing's written. */
-  async runAsAsked(command: string): Promise<void> {
-    if (this.info.steps.includes(NOTHING_WRITTEN)) {
-      this.before = await this.storeCounts();
-    }
-    this.last = await this.run(command);
-  }
-
-  /** Every fact type's count in both stores, as `storeCounts` reads them. */
-  storeCounts(): Promise<Counts> {
-    return storeCounts(storeOf(this.folder), relayAddressSchema.parse(viaRelay()[1]));
-  }
-
-  /** Makes a folder and all in it read-only, until the scenario ends. */
-  async lock(folder: FilePath): Promise<void> {
-    await mkdir(folder, { recursive: true });
-    const files = await readdir(folder, { recursive: true });
-    for (const file of [...files.map((each) => join(folder, each)), folder]) {
-      const path = filePathSchema.parse(file);
-      await chmod(path, 0o555);
-      this.locked.unshift(path);
-    }
-  }
-
-  async remove(): Promise<void> {
-    for (const path of this.locked) {
-      await chmod(path, 0o755);
-    }
-    await rm(this.folder, { recursive: true, force: true });
-  }
-}
 
 setWorldConstructor(Scenario);
 After(async (world: Scenario) => {
@@ -172,6 +55,11 @@ Given("the repo's .nvmrc asks for Node {int}", async (world: Scenario, major: nu
 
 Given("the store's Evolu folder is read-only", async (world: Scenario) => {
   await world.lock(world.path(join("store", STORE_FILES.evolu)));
+});
+
+// The database file alone: SQLite then makes its -shm file read-only too, and the folder goes after.
+Given("the store's SQLite file is read-only", async (world: Scenario) => {
+  await chmod(world.path(join("store", STORE_FILES.sqlite)), 0o444);
 });
 
 Given("the plans folder is read-only", async (world: Scenario) => {
@@ -214,11 +102,73 @@ Given(
   },
 );
 
+// One store alone, as a write half taken leaves it (slice-002a2): through `DALBO_STORE`.
+Given(
+  /^(slice-\w+) "(.+)" has been added to (SQLite|Evolu) alone$/u,
+  async (world: Scenario, slice: string, name: string, where: string) => {
+    const { stdout } = await world.setUp(
+      `DALBO_STORE=${where.toLowerCase()} pnpm dalbo slice add --name "${name}" --author ${MAINTAINER}`,
+    );
+    expect(stdout).toMatch(new RegExp(`^dalbo: ${slice} added `, "u"));
+  },
+);
+
+Given(
+  /^(slice-\w+)'s note "(.+)" has been set by ([\w-]+) in SQLite alone$/u,
+  async (world: Scenario, slice: string, note: string, agent: string) => {
+    await world.setUp(
+      `DALBO_STORE=sqlite pnpm dalbo slice set ${slice} --note "${note}" --author ${agent}`,
+    );
+  },
+);
+
+Given(
+  /^(slice-\w+) is ([\w-]+), set by ([\w-]+)$/u,
+  async (world: Scenario, slice: string, state: string, agent: string) => {
+    await world.setUp(
+      `pnpm dalbo slice set ${slice} --state ${sliceStateSchema.parse(state)} --author ${agent}`,
+    );
+  },
+);
+
+// A fact no command writes: one with no author, as only a store written by hand holds.
+Given("SQLite holds a slice with no author", async (world: Scenario) => {
+  const folder = storeOf(world.folder);
+  await mkdir(folder, { recursive: true });
+  const store = openSqliteStore(
+    DALBO_SQLITE,
+    sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
+    null,
+  );
+  await store.write([sliceFact({ slice: "slice-009" })]);
+  await store.close();
+});
+
+Given("facts copy has been run", async (world: Scenario) => {
+  await world.setUp(`pnpm dalbo facts copy --author ${MAINTAINER}`);
+});
+
 // A plan whose words the scenario doesn't read: the template's, its title filled in.
 Given(/^(\S+) holds a plan$/u, async (world: Scenario, path: string) => {
   const template = await readFile(world.path(join(PLANS, "TEMPLATE.md")), "utf8");
   await writeFile(world.path(path), template.replace(/^# .*$/mu, "# slice-NNN: A plan"));
 });
+
+// The template's plan with one part left out: its Affects line, or a heading (slice-002a2).
+Given(
+  /^(\S+) holds a plan without (its Affects line|"## [^"]+")$/u,
+  async (world: Scenario, path: string, without: string) => {
+    const template = await readFile(world.path(join(PLANS, "TEMPLATE.md")), "utf8");
+    const gone =
+      without === "its Affects line"
+        ? /^Affects:.*\n/mu
+        : new RegExp(`^${without.slice(1, -1)}\n`, "mu");
+    await writeFile(
+      world.path(path),
+      template.replace(/^# .*$/mu, "# slice-NNN: A plan").replace(gone, ""),
+    );
+  },
+);
 
 // quickpickle has one list of steps for Given, When and Then, so this is both: before the
 // scenario's command, a file there to start from; after it, the file's whole text.
@@ -270,24 +220,30 @@ Then(NOTHING_WRITTEN, async (world: Scenario) => {
 
 const factTypeSchema = z.enum(["slice", "sliceUpdate", "sliceStarted"]);
 
+/** How many facts of `type` SQLite, or Evolu (every author's database together), holds. */
+const heldIn = async (world: Scenario, where: "sqlite" | "evolu", type: string): Promise<number> =>
+  (await world.storeCounts())[`${where} ${factTypeSchema.parse(type)}`] ?? 0;
+
+// Both stores, as parity reads them (cl-rv1's W1 on slice-002a3: "the store" said which).
 Then(
-  /^the store holds (\d+) (\w+) facts$/u,
+  /^the stores hold (\d+) (\w+) facts$/u,
   async (world: Scenario, count: string, type: string) => {
-    const file = join(storeOf(world.folder), STORE_FILES.sqlite);
-    const asked = factTypeSchema.parse(type);
-    // Opening a store makes it, so one that isn't there is left so: it holds nothing.
-    if (!existsSync(file)) {
-      expect(0).toBe(Number(count));
-      return;
-    }
-    const store = openSqliteStore(DALBO_SQLITE, sqliteFileSchema.parse(file), null);
-    const facts = await store.list(asked);
-    await store.close();
-    expect(facts).toHaveLength(Number(count));
+    expect([await heldIn(world, "sqlite", type), await heldIn(world, "evolu", type)]).toEqual([
+      Number(count),
+      Number(count),
+    ]);
   },
 );
 
+Then(
+  /^(SQLite|Evolu) holds (\d+) (\w+) facts$/u,
+  async (world: Scenario, where: string, count: string, type: string) => {
+    expect(await heldIn(world, where === "SQLite" ? "sqlite" : "evolu", type)).toBe(Number(count));
+  },
+);
+
+// A read needs an author since slice-002a2: the maintainer's.
 Then("slices lists:", async (world: Scenario, said: DocString) => {
-  const { stdout } = await world.run("pnpm dalbo slices");
+  const { stdout } = await world.run(`pnpm dalbo slices --author ${MAINTAINER}`);
   await expectShown(stdout, said.toString());
 });

@@ -71,7 +71,9 @@ goes.
    on the archive's code; this brings the verdict into `packages/dalbo`.
 8. **`dalbo status` names its store:** the store opened (`dalbo-db.sqlite`, or Evolu's database
    and author) and the repo id, on its first line and in `--json`. devalbo: "yes", on "how do
-   different clankers know to use it?".
+   different clankers know to use it?". With it, **what's waiting and what's stuck**: the record and
+   git read side by side, and where they disagree said, so reconciling is a visible job (from
+   bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`); devalbo, 2026-12-07, asked which of its practices to take up: "all").
 9. **The dalbo-work skill:** how clankers work with dalbo day to day. devalbo: "all of these should
    be part of the dalbo skill". It holds: work is tracked in dalbo, and what it can't track is
    built first; the maintainer adds slices and runs dalbo's writes, the clanker changes content and
@@ -120,6 +122,56 @@ goes.
 
     devalbo, 2026-12-07, asked whether to build any into slice-002a1 or put them here: "yes,
     backlog item".
+
+15. **Store snapshots, kept automatically.** The stores live outside git, in
+    `~/.local/share/dalbo/<repo-id>/`, with no copy (devalbo, 2026-12-07: "i wouldn't be surprised
+    if we occasionally delete our working DB files for this repo... we should make backups or
+    think about how to recover from this"; then "yes, facts copy in 002a2, snapshots and export to
+    backlog"). Before its first write of a day, dalbo copies the store folder to
+    `snapshots/<date>/` beside it, keeping the last few; facts are only added, so any snapshot is
+    a valid store, short only of what came after. Until then, by hand: `cp -R
+    ~/.local/share/dalbo/<repo-id> ~/.local/share/dalbo/<repo-id>-backup-$(date +%Y%m%d-%H%M%S)`.
+16. **The facts exported into git, off the machine.** `facts export`, byte-identical from either
+    store (the parity item, below), written to a git ref and pushed with the repo, so the facts
+    outlive the machine (devalbo, as 15; and earlier: "since git is more durable, i'm OK with
+    leveraging it for these code tracking purposes"). With it, a lost store is rebuilt from the
+    ref, then `facts copy` (slice-002a2) fills the rest.
+17. **Slices recovered from git.** `dalbo facts recover --from-git`, into an empty store only
+    (after a restart: it rebuilds, never patches). devalbo, 2026-12-07: "in theory, we should be
+    able to restore past slices from git commits, though not necessarily all slice details, but
+    high level stuff"; then "yes, add it to backlog". Exact facts from every closeout's History
+    (a fact's id is its content's hash, so it comes back the same); for slices without one,
+    inferred from git: the id and short name from the branch, the start from its first commit
+    adding `docs/dalbo/plans/<branch>.md` (the plan's hash, where it started), the name from the
+    plan's title, the parent from the id, the landing from a merge into the parent's branch or
+    `main`. Inferred facts are signed by who recovers and listed as inferred; what git can't
+    show (owners, notes, `backlog` and `dropped`) is listed as not recovered.
+18. **Daily maintenance: what dalbo watches over time, for the user and their agents.** devalbo,
+    2026-12-07: "i think we need to backlog a couple of higher level domains for what dalbo helps
+    the user and its agents monitor... daily maintenace tasks, like full e2e runs on latest
+    candidate, checks of dependency version updates". The per-change checks catch what one change
+    breaks; these catch what builds up over time, depends on the outside world, or only shows
+    when everything runs together, found within a day of its cause, while it's still plain which
+    change did it. One command runs them (`dalbo daily`, say), each result recorded as a fact, so
+    what was found, when, and on which commit can be looked back on. The domains, from devalbo's
+    rationale (2026-12-07):
+    - **The whole product, end to end,** on the latest candidate: every journey, all at once
+      (here, slice-002e's tier, run whole).
+    - **Generated cases:** many runs from random starting points, each checked against the rules,
+      finding the cases no fixed test thought of.
+    - **Speed against a budget:** timings (`DALBO_TIMINGS`, here) against ceilings set ahead, so
+      a slowdown is caught while it's small.
+    - **Code nothing uses:** built and tested but not reached, so dead weight goes and finished
+      work that isn't shipped shows.
+    - **Dependencies:** what has newer versions, so updates come on our schedule (the rule:
+      latest, approved by exact version); and the outside bugs worked around, watched, so each
+      workaround goes when its bug is fixed.
+    - **Honest gaps:** a check that couldn't run (no network, a tool missing) says so, `UNABLE`,
+      never a quiet pass ("a missing tool hid behind a "pass" for two days", in the rationale's
+      own history). The verdict (item 7) carries it.
+    - **Docs against code:** the lists a doc keeps by hand (closed sets, codes, commands, the
+      contracts' entries) checked against the code, findings to the doc's owner, never a failed
+      day (from bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`); devalbo, 2026-12-07, asked which of its practices to take up: "all").
 
 ## Found while drawing subslices
 
@@ -194,21 +246,21 @@ already in (slice-001).
 
 Slices the archive's store held, not yet in the new one. The plans named are the archive's.
 
-| Item                                                                                 | Plan, in `archive/dalbo/docs/design/` | Part of                          |
-| ------------------------------------------------------------------------------------ | ------------------------------------- | -------------------------------- |
-| suggestions and questions as facts: proposed, approved or rejected by the maintainer |                                       |                                  |
-| reviews asked, findings and their resolution (016 phase 2, 020 step 1)               | `016-bfg-workflow.md`                 |                                  |
-| the candidate's gates and record (020 step 2)                                        | `020-slice-management.md`             |                                  |
-| named candidates and retry (020 step 3)                                              |                                       |                                  |
-| the load lock, then focus (020 step 4)                                               |                                       |                                  |
-| the status file and the live page (020 step 5)                                       |                                       |                                  |
-| test failures on record, flakes classified (017)                                     | `017-test-failures-and-flakes.md`     |                                  |
-| installable from GitHub at a pinned ref, built at install; npm later (019)           | `019-own-repo-npm-codemods.md`        |                                  |
-| bfg's 15 general codemods as packages/codemods (019)                                 |                                       |                                  |
-| the closed-sets schema walk, as a dalbo check                                        |                                       | branded types, strongly enforced |
-| the closed-sets lint rules (needs @oxlint/plugins)                                   |                                       | branded types, strongly enforced |
-| a set written out in full twice, refused (needs oxc-parser)                          |                                       | branded types, strongly enforced |
-| every write says what it recorded, from the stored fact; --json on writes            |                                       |                                  |
+| Item                                                                                                                                                                                                   | Plan, in `archive/dalbo/docs/design/` | Part of                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | -------------------------------- |
+| suggestions and questions as facts: proposed, approved or rejected by the maintainer                                                                                                                   |                                       |                                  |
+| reviews asked, findings and their resolution (016 phase 2, 020 step 1)                                                                                                                                 | `016-bfg-workflow.md`                 |                                  |
+| the candidate's gates and record (020 step 2); one merge train: every ready branch rides the next candidate, a minor failure fixed on it (bfg's splitting and landing doc; devalbo, 2026-12-07: "all") | `020-slice-management.md`             |                                  |
+| named candidates and retry (020 step 3)                                                                                                                                                                |                                       |                                  |
+| the load lock, then focus (020 step 4)                                                                                                                                                                 |                                       |                                  |
+| the status file and the live page (020 step 5)                                                                                                                                                         |                                       |                                  |
+| test failures on record, flakes classified (017)                                                                                                                                                       | `017-test-failures-and-flakes.md`     |                                  |
+| installable from GitHub at a pinned ref, built at install; npm later (019)                                                                                                                             | `019-own-repo-npm-codemods.md`        |                                  |
+| bfg's 15 general codemods as packages/codemods (019)                                                                                                                                                   |                                       |                                  |
+| the closed-sets schema walk, as a dalbo check                                                                                                                                                          |                                       | branded types, strongly enforced |
+| the closed-sets lint rules (needs @oxlint/plugins)                                                                                                                                                     |                                       | branded types, strongly enforced |
+| a set written out in full twice, refused (needs oxc-parser)                                                                                                                                            |                                       | branded types, strongly enforced |
+| every write says what it recorded, from the stored fact; --json on writes                                                                                                                              |                                       |                                  |
 
 Notes devalbo gave them in the archive's store:
 

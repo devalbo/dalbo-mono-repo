@@ -15,7 +15,7 @@ import type {
 } from "../facts/sliceSchema.ts";
 import { newestFirst, ofRepo } from "./factRows.ts";
 import { type CommandResult, succeeded } from "./result.ts";
-import { type ReadArgs, withReadStore } from "./storeAccess.ts";
+import { type ReadArgs, withStore } from "./storeAccess.ts";
 
 /** How a slice started (`slice start`): its branch, the one it starts on, its plan, and when. */
 export interface SliceStart {
@@ -65,8 +65,6 @@ export interface SliceView {
   readonly note: Note | null;
   /** When any of its facts was last written. */
   readonly at: FactTime;
-  /** Who wrote it last: the author `slices` puts in a write it suggests, given none of its own. */
-  readonly writer: Agent | null;
 }
 
 /** The facts slices are made from. */
@@ -76,7 +74,7 @@ export interface SliceFacts {
   readonly sliceStarted: readonly StoredOf<DalboFacts, "sliceStarted">[];
 }
 
-/** Lists a fact type: one store's `list`, or both stores' (`listEither`). */
+/** Lists a fact type: the store's `list`. */
 export type Lister = <T extends FactType<DalboFacts>>(
   type: T,
 ) => Promise<readonly StoredOf<DalboFacts, T>[]>;
@@ -105,27 +103,21 @@ interface SliceGroup {
   readonly updates: StoredOf<DalboFacts, "sliceUpdate">[];
   readonly starts: StoredOf<DalboFacts, "sliceStarted">[];
   at: FactTime;
-  writer: Agent | null;
 }
 
 /** A slice's group, made the first time one of its facts is seen; every group has a fact. */
 const groupsOf = (facts: SliceFacts): ReadonlyMap<SliceId, SliceGroup> => {
   const groups = new Map<SliceId, SliceGroup>();
-  const groupFor = (
-    id: SliceId,
-    { at, author }: { readonly at: FactTime; readonly author: Agent | null },
-  ): SliceGroup => {
+  const groupFor = (id: SliceId, { at }: { readonly at: FactTime }): SliceGroup => {
     const group = groups.get(id) ?? {
       definitions: [],
       updates: [],
       starts: [],
       at,
-      writer: author,
     };
     groups.set(id, group);
     if (group.at.localeCompare(at) < 0) {
       group.at = at;
-      group.writer = author;
     }
     return group;
   };
@@ -186,7 +178,6 @@ const viewOf = (id: SliceId, group: SliceGroup): SliceView => {
     owner: latestOf(updates, "owner"),
     note: latestOf(updates, "note"),
     at: group.at,
-    writer: group.writer,
   };
 };
 
@@ -242,10 +233,9 @@ export const listSlices = async (
   args: ReadArgs,
   filter: SliceFilter,
 ): Promise<CommandResult<readonly SliceView[]>> => {
-  const read = await withReadStore(ctx, from, args, async (store, { repo, root }) => ({
-    facts: await sliceFactsOf(store.list, repo),
-    root,
-  }));
+  const read = await withStore(ctx, from, args, async (store, { repo, root }) =>
+    succeeded({ facts: await sliceFactsOf(store.list, repo), root }),
+  );
   if (!read.success) {
     return read;
   }

@@ -94,6 +94,19 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    recorded as it goes, through `decide` once decisions are built, and they show as decided since
    the approval.
 
+   **Amended, 2026-12-07: the format pieces designed together, before 002b** (from bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`), its
+   "format changes: one format release"; devalbo, 2026-12-07, asked which of its practices to take up: "all"). 002b, c and d each add a fact (`decision`,
+   `approved`, the role facts), so each would bring its own migration and keep the shared store
+   waiting until it lands. Instead:
+   - **A combined design first,** written by cl-albo1 here, in a section of its own: every new
+     fact's shape side by side, checked against each other and against `sliceStarted`, reviewed
+     and approved by devalbo before any of them is built, a mismatch between plans being cheapest
+     to fix there.
+   - **The format pieces in one place:** 002b builds all three facts' schemas and one migration,
+     beside its own behaviour (`decide`, `decisions`); 002c and 002d build their behaviour on the
+     facts already there, with no migration of their own.
+   - slice-002 lands on `main` as one, so the format changes land together.
+
    **Amended, 2026-12-06: a fifth part, the cycles tested end to end** (devalbo, 2026-12-06: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea").
    - **What it builds:** an `e2e` tier of tests, beside unit and integration, as its own moon task.
      Each test bootstraps a fresh project (a new git repo in a temporary folder, a store of its own
@@ -128,6 +141,16 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      alone, on Evolu alone, and on `DevParityStore` (slice-002a2), each step's expected outcome
      written per store where they differ (an author needed to read Evolu; `STORE_PARITY` only
      through `DevParityStore`; each one's timings).
+   - **Spec-driven, in Gherkin** (devalbo, 2026-12-07: "if we're going to do automated tests, it
+     might be good to do them spec-driven/gherkin based, so that i am reading the step coupled to
+     the commands i run when validating"). The command contracts (`docs/dalbo/features/`) become
+     `.feature` files, a scenario per entry tagged with its id (`@START-17`); a small, fixed set of
+     steps, each `When` the literal command to paste. The e2e tier runs every scenario, on each
+     store; a validation lists scenario tags, and the maintainer reads each `Then` under the
+     command just run. The runner: `quickpickle` 1.11.2, inside vitest (devalbo: "good with
+     quickpickle"); its peer `pixelmatch` is optional and not added. When: all of it in 002e, the
+     contracts converted then (devalbo, asked whether now or with 002e: "yes, with 2e"); 002b, c
+     and d write their contract entries in the Markdown tables until then.
    - **Built last, all at once** (devalbo, 2026-12-07, asked whether e2e goes next, before
      decisions: "no, the order listed is good... e2e can be done all at once for a slice of this
      size"). This amends "When" above: the parts are built in the order listed (template and
@@ -558,6 +581,13 @@ what's left (which becomes subslices). Committed on the branch as its last commi
 - **2026-12-07:** devalbo: "e2e tests should cover all 3, with slightly different expected
   outcomes per step". Amended (the fifth part): every e2e cycle on SQLite, Evolu and
   `DevParityStore`.
+- **2026-12-07:** devalbo: e2e "spec-driven/gherkin based, so that i am reading the step coupled
+  to the commands i run when validating"; the runner approved: "good with quickpickle"
+  (`quickpickle` 1.11.2); when: "yes, with 2e". Amended (the fifth part).
+- **2026-12-07:** devalbo pointed at bfg's practice doc on splitting and landing work; asked which of its practices to take up: "all".
+  Amended: the format pieces of 002b, c and d designed together first, one migration in 002b;
+  002a2 gains the template's Affects line and Retro; the backlog its docs check, candidate and
+  status notes.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next

@@ -19,6 +19,7 @@ import { filePathSchema } from "../adapters/ports.ts";
 import type { Signed } from "../commands/signing.ts";
 import { listSlices } from "../commands/sliceView.ts";
 import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
+import { asMeOf } from "../commands/storeChoice.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relay.ts";
 import {
   type Agent,
@@ -31,7 +32,6 @@ import {
   sliceNameSchema,
   sliceStateSchema,
 } from "../facts/sliceSchema.ts";
-import { storeKindSchema } from "../facts/storeWhere.ts";
 import {
   type Handler,
   PASSED,
@@ -53,11 +53,13 @@ export const USAGE: Usage = usageSchema.parse(`usage:
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
   dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
   dalbo slices [--state <state>] [--owner <agent>] <reads>
+  dalbo facts copy <writes>
   dalbo relay [--port 4398]
   dalbo help
 
-  writes: --author <agent> [--relay <ws url>]   to sqlite and evolu both
-  reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
+  writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
+  reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
+  author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
   states: planned backlog building landed-on-parent landed-on-main dropped`);
 
 /** Values Optique stands in while it reads: any of each type does. */
@@ -65,8 +67,8 @@ const SLICE = sliceIdSchema.parse("slice-001");
 const AGENT = agentSchema.parse("devalbo");
 
 const sliceArg = argument(value(sliceIdSchema, "SLICE", SLICE));
-const author = valued("--author", agentSchema, "AGENT", AGENT);
-const relay = valued("--relay", relayAddressSchema, "URL", DALBO_RELAY);
+export const author = valued("--author", agentSchema, "AGENT", AGENT);
+export const relay = valued("--relay", relayAddressSchema, "URL", DALBO_RELAY);
 const state = valued("--state", sliceStateSchema, "STATE", "planned");
 const owner = valued("--owner", agentSchema, "AGENT", AGENT);
 const note = valued("--note", noteSchema, "TEXT", noteSchema.parse("-"));
@@ -75,7 +77,7 @@ const note = valued("--note", noteSchema, "TEXT", noteSchema.parse("-"));
 const assignWords = { asked: constant("assign"), slice: sliceArg, note, author, relay } as const;
 
 /** A write's options, as the commands take them: none given is null. */
-const writeOf = (words: {
+export const writeOf = (words: {
   readonly author?: Agent | undefined;
   readonly relay?: RelayAddress | undefined;
 }): WriteArgs => ({
@@ -167,7 +169,7 @@ const agentOf = (bare: Agent | null, byOwner: Agent | null): CommandResult<Agent
 const idOf = (ctx: Context, slice: SliceId): ShownWords => ctx.paint("id", shownWords(slice));
 
 /** What to know that didn't stop a command, as dalbo's note in trouble's style; or nothing. */
-const printWarning = (ctx: Context, warning: Message | null): void => {
+export const printWarning = (ctx: Context, warning: Message | null): void => {
   if (warning !== null) {
     ctx.print(told(ctx.say, warning, { lead: "dalbo: ", base: "", within: "trouble" }));
   }
@@ -251,19 +253,18 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
 const slicesWords = object({
   state,
   owner,
-  store: valued("--store", storeKindSchema, "sqlite|evolu", "sqlite"),
   author,
   relay,
 });
 
 const runSlices = taking(slicesWords, USAGE, async (ctx, asked, cwd) => {
-  const read = { store: asked.store ?? null, ...writeOf(asked) };
+  const read = writeOf(asked);
   const filter = { state: asked.state ?? null, owner: asked.owner ?? null };
   const listed = await listSlices(ctx, cwd, read, filter);
   if (!listed.success) {
     return refuse(ctx, listed.error);
   }
-  ctx.print(renderSlices(listed.data, ctx.paint, ctx.say, read.author));
+  ctx.print(renderSlices(listed.data, ctx.paint, ctx.say, asMeOf(read.author)));
   await printStartsAgain(ctx, cwd, listed.data);
   return PASSED;
 });

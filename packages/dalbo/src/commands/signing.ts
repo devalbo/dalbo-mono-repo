@@ -1,24 +1,33 @@
+import type { ShownWords } from "dalbo-brands";
 import type { FilePath, Context } from "../adapters/ports.ts";
 import type { DalboFacts, FactId, FactOf } from "../facts/schema.ts";
 import { type Agent, atSchema, type FactTime, type Repo } from "../facts/sliceSchema.ts";
 import { factId } from "../facts/store.ts";
 import { type CommandResult, succeeded } from "./result.ts";
-import { type WriteArgs, type WriteStores, withWriteStores, writeBoth } from "./storeAccess.ts";
+import type { FactStore } from "../facts/store.ts";
+import type { StoreKind } from "../facts/storeWhere.ts";
+import { type WriteArgs, withStore, writeTo } from "./storeAccess.ts";
 
-/** A fact as written: the fact, its id, and whether each store took it new (the same again isn't). */
+/**
+ * A fact as written: the fact, its id, the store it went to, and whether that store took it new
+ * (the same again isn't).
+ */
 export interface Signed {
   readonly fact: FactOf<DalboFacts>;
   readonly id: FactId;
-  readonly written: { readonly sqlite: boolean; readonly evolu: boolean };
+  readonly into: StoreKind;
+  readonly written: boolean;
 }
 
 /** Who writes and when, in which repo (its moniker and its folder), and the stores, for a fact being made. */
 export interface Signing {
   readonly me: Agent;
+  /** What a command dalbo suggests takes to run as `me`: `--author`, or nothing (`asMeOf`). */
+  readonly asMe: ShownWords;
   readonly at: FactTime;
   readonly repo: Repo;
   readonly root: FilePath;
-  readonly stores: WriteStores;
+  readonly store: FactStore<DalboFacts>;
 }
 
 /** Makes a fact (or says why it can't), from who writes it, when, and what the stores hold. */
@@ -42,36 +51,36 @@ export interface SignedWith<E> {
   readonly extra: E;
 }
 
-/** One fact, written to both stores, as signed; or why a store refused it. */
+/** Where facts are written: the store, which it is, and what a suggested command takes to run as its writer. */
+interface Into {
+  readonly store: FactStore<DalboFacts>;
+  readonly kind: StoreKind;
+  readonly asMe: ShownWords;
+}
+
+/** One fact, written to the store, as signed; or why the store refused it. */
 const writeOne = async (
-  stores: WriteStores,
+  { store, kind, asMe }: Into,
   fact: FactOf<DalboFacts>,
 ): Promise<CommandResult<Signed>> => {
-  const written = await writeBoth(stores, [fact]);
+  const written = await writeTo(store, [fact], asMe);
   return written.success
-    ? succeeded({
-        fact,
-        id: factId(fact),
-        written: {
-          sqlite: written.data.sqlite.written > 0,
-          evolu: written.data.evolu.written > 0,
-        },
-      })
+    ? succeeded({ fact, id: factId(fact), into: kind, written: written.data.written > 0 })
     : written;
 };
 
 /** Facts written in order, each as signed; a store refusing one stops the rest. */
 const writeAll = async (
-  stores: WriteStores,
+  into: Into,
   [first, ...rest]: SomeFacts,
 ): Promise<CommandResult<SomeSigned>> => {
-  const signed = await writeOne(stores, first);
+  const signed = await writeOne(into, first);
   if (!signed.success) {
     return signed;
   }
   const others: Signed[] = [];
   for (const fact of rest) {
-    const each = await writeOne(stores, fact);
+    const each = await writeOne(into, fact);
     if (!each.success) {
       return each;
     }
@@ -92,14 +101,14 @@ export const signAndWriteWith = <E>(
   args: WriteArgs,
   make: (signing: Signing) => Promise<CommandResult<Made<E>>>,
 ): Promise<CommandResult<SignedWith<E>>> =>
-  withWriteStores(ctx, from, args, (stores, { me, repo, root }) =>
-    stores.sqlite.exclusive(async () => {
+  withStore(ctx, from, args, (store, { me, asMe, kind, repo, root }) =>
+    store.exclusive(async () => {
       const at = atSchema.parse(new Date(ctx.now()).toISOString());
-      const made = await make({ me, at, repo, root, stores });
+      const made = await make({ me, asMe, at, repo, root, store });
       if (!made.success) {
         return made;
       }
-      const signed = await writeAll(stores, made.data.facts);
+      const signed = await writeAll({ store, kind, asMe }, made.data.facts);
       return signed.success ? succeeded({ signed: signed.data, extra: made.data.extra }) : signed;
     }),
   );
@@ -126,10 +135,10 @@ export const signAndMaybeWrite = <E>(
   args: WriteArgs,
   make: (signing: Signing) => Promise<CommandResult<Made<E> | Unmade<E>>>,
 ): Promise<CommandResult<MaybeSigned<E>>> =>
-  withWriteStores(ctx, from, args, (stores, { me, repo, root }) =>
-    stores.sqlite.exclusive(async (): Promise<CommandResult<MaybeSigned<E>>> => {
+  withStore(ctx, from, args, (store, { me, asMe, kind, repo, root }) =>
+    store.exclusive(async (): Promise<CommandResult<MaybeSigned<E>>> => {
       const at = atSchema.parse(new Date(ctx.now()).toISOString());
-      const made = await make({ me, at, repo, root, stores });
+      const made = await make({ me, asMe, at, repo, root, store });
       if (!made.success) {
         return made;
       }
@@ -137,7 +146,7 @@ export const signAndMaybeWrite = <E>(
       if (facts === null) {
         return succeeded({ signed: null, extra });
       }
-      const signed = await writeAll(stores, facts);
+      const signed = await writeAll({ store, kind, asMe }, facts);
       return signed.success ? succeeded({ signed: signed.data, extra }) : signed;
     }),
   );

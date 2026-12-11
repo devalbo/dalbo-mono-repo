@@ -36,7 +36,6 @@ const view = (branch: BranchSeen | null, started = true): SliceView => ({
   owner: null,
   note: null,
   at: atSchema.parse("2026-12-06T12:00:00.000Z"),
-  writer: null,
 });
 
 /** A workspace with the plan in the working copy (or not), and `main` unless `branches` say. */
