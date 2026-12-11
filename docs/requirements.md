@@ -478,7 +478,23 @@ goes.
     the pair knows both. The order the stores are brought along in: git and files first, then
     plain SQLite, then Evolu (devalbo, 2026-12-11: "for now, our store is git/FS, and as we
     implement, we are going to progress git/FS backed, vaniall sqlite, and evolu store/service
-    implementations"). slice-002a2's `DevParityStore` (SQLite's and Evolu's, compared on every
+    implementations"). **The git and files store's root, chosen at init once the store is,
+    two ways easy to set up** (devalbo, 2026-12-11: "we should give 2 easy to setup options...
+    normally independent folder that can be merged into main frequently without friction (as long
+    as using dalbo best practices) or completely separate repo that is ONLY for dalbo to use"):
+    a folder of its own in the project's repo, on a branch of its own (as `records` is here),
+    folded into `main` often; or a repo only for dalbo, which may hold the records of many code
+    repos ("i like idea of one records repo for many code repos"), the code repo pointing at it.
+    Decided with it: the records are readable by anyone who can read the code ("i'm ok with public
+    accessibility to read"); the code's checks and hooks apply to them, a formatting step where
+    people don't format ("it's a lot easier to relax constraints later than impose them"); manual
+    means verbose to start. A separate repo is for history: commits it cites that the code repo
+    later loses (a squash, a rebase) are prevented by practice until a format made for it ("we are
+    at mercy of user practices"); the repos know of each other, and dalbo helps keep them coupled.
+    Not decided: recommending git practices for the risks (protected branches): devalbo, "i have
+    no idea". For 002f's plan, from cl-albo1: concurrent appends to one log file conflict in git
+    though the facts don't; one file a fact, named by its id, or a line a fact merged as a union,
+    keeps merging mechanical. slice-002a2's `DevParityStore` (SQLite's and Evolu's, compared on every
     command) is its first form, so 002a2 goes on unchanged; later it takes any two stores, not
     only those two.
 44. **`dalbo slice show <slice>`: one slice at a glance.** devalbo, 2026-12-11, asked "what is 2a2
