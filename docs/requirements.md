@@ -697,6 +697,18 @@ goes.
     occasional spot re-review: a sample of approved work drawn for an outside reader. Needs the
     agents (slice-002d) and the workflow engine (slice-002c).
 
+51. **Completion: commands, options and values, as typed.** devalbo, 2026-12-11: "will dalbo
+    support autocomplete (e.g. slice IDs, commands, etc)?". The parser dalbo already uses,
+    `@optique/core` 1.4.0, generates shell completion (bash, zsh, fish, nu, PowerShell:
+    `completion.d.ts`) and lets a value's parser suggest values, so no new dependency. `dalbo
+    completion <shell>` prints the script to install. Commands and options come from the catalog
+    (item 49), so a rename completes the new word (item 46); values come from what's recorded:
+    slice ids from the store (`slice set sl<tab>`), agents, a state from the repo's
+    `dalbo/workflows.json`, only the moves allowed from the slice's current state, a printed
+    block's id for `--check` (item 48). A suggestion reads the store; it never writes. `/dalbo`
+    in Claude Code has no completion of its own; a clanker answering it resolves a partial id
+    the same way, and says which it chose.
+
 ## Found while drawing subslices
 
 ## Found while drawing subslices
