@@ -353,6 +353,16 @@ goes.
     conclusion anyone can rerun. Null is the atom `none`. Needs a schema version recorded with
     every fact, which nothing records yet (items 32 and 36). Engines are devalbo's to approve:
     any Prolog (SWI-Prolog, Scryer, Trealla) reads the `.pl`; Soufflé reads tab-separated `.facts`.
+    **And a PROV mapping** (devalbo, 2026-12-11, asked the industry term for a role that's a clanker
+    or a person: "keep agent, note the PROV mapping in item 37"). dalbo's words already have W3C
+    PROV's shape, so an export to PROV (PROV-O, as RDF) renames nothing: an agent is `prov:Agent`,
+    a person `prov:Person`, a clanker `prov:SoftwareAgent`; a signed act is a `prov:Activity`
+    `prov:wasAssociatedWith` its author; what it makes (a plan, a review, a commit) a
+    `prov:Entity`, `prov:wasGeneratedBy` it and `prov:wasAttributedTo` its author; a review
+    `prov:used` the head it read; an approval carried over a merge, `prov:wasDerivedFrom`. The
+    primitives above are already RDF's shape, so the PROV export is rules over them, as the domain
+    concepts are. "Agent" is kept: the docs say "an agent, a person or a clanker" where it first
+    appears, since "agent" alone is often read as an AI agent.
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
 38. **The commit-msg hook checks a subject's kind.** devalbo, 2026-12-10, of cl-rv1's V5 on
     slice-002: "with a branch being associated with a slice, i don't think it makes sense for a
