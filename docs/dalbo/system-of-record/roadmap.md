@@ -48,7 +48,7 @@ flowchart LR
 | 13  | slice-003, then slice-002 | land on main, through `dalbo candidate`                                                                                                                                                                                                                                                                                                                                                  | 003c; 002a to 002e                                                                |                           |
 
 **Not ordered yet:** slice-004 (the BBN notes into the principles), slice-005 (spike: Linked Data
-and content addressing), slice-006 (observations), slice-007 (spike: a slice mapped to issues in other trackers, item 47), and the backlog's numbered items. They have no
+and content addressing), slice-006 (observations), slice-007 (spike: a slice mapped to issues in other trackers, item 47), slice-008 to slice-010 (the dalbo-work skill, the hook's kind check, the linters as a baseline: in the backlog's "Up next", with slice-004 and slice-005, claimable in parallel), and the backlog's numbered items. They have no
 "needs first" recorded; item 36 is what would record it.
 
 **What the order said about open findings, and what was done:** slice-003a ships `workflows.json`

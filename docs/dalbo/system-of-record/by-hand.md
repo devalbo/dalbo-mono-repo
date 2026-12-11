@@ -21,3 +21,7 @@ build next (backlog item 35). Until dalbo records these as facts itself.
   (its base and its decisions); git's ancestry of the slice branches; `roadmap.md`. Found the
   roadmap's "002a3 needs 002a2" the reverse of the plan's decision 4. Nothing written but this
   line. Would build it: backlog item 36.
+- **2026-12-11, `dalbo nits`**, handled by cl-albo1. dalbo has no `nits` (exit 2, the usage). By
+  hand: the review files and `landing.md` on `records` searched for nits riding to the next touch
+  (practice P24); one open, AGENTS.md's undated quote. Found `nit` and `nits` missing from the
+  guide's command tree, and added them. Would build it: backlog item 53.

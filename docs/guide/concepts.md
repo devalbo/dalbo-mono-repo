@@ -413,8 +413,7 @@ offering disk so that history is never squashed. A commons provisioned by those 
 Ostrom's are.
 
 **By hand:** temporary things named as such in messages, copied to `records` where worth keeping.
-**Designed:** retention on every artifact, tombstones, and recorded offers (backlog item 52, to be
-written on slice-002's branch once its second interim landing is in).
+**Designed:** retention on every artifact, tombstones, and recorded offers (backlog item 52).
 
 ### Reference
 

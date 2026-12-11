@@ -254,6 +254,28 @@ _How dalbo embodies it:_ by hand, judged by people, devalbo first. Designed: `da
 reasoning beside it; and every dalbo noun gets a [reference](concepts.md#reference), so a claim
 names exactly what it's about.
 
+## A group's fitness, from its philosophy
+
+What's best for the group is judged by a fitness criterion, and this group's is **making things
+easy** (devalbo, 2026-12-11: ""making things easy" is the fitness criteria i am using for "best for
+the group, btw"... i am hoping to use first principles to derive a group's priorities based on
+more "philosophical concepts"... my fitness criteria (or a group's) are subject to change, but a
+gropu can start from a single member and attempt to attract more based on _its own_
+philosophy").
+
+- **Priorities are derived, not asserted.** From the group's philosophy, written here, follows its
+  fitness criterion, and from that the order of its work: the backlog's "Up next" is ordered by what
+  makes the work after it take less effort, which is making things easy, applied.
+- **The criterion can change.** A group's fitness criterion is part of its philosophy, and changes
+  as the philosophy does, in the open and recorded, as any rule here does.
+- **A group starts from one member,** with its philosophy written down, and grows by attracting
+  others who find that philosophy theirs; not by recruiting to a goal, nor by agreeing in advance.
+  Who joins chose the philosophy; who doesn't, didn't. The right to fork is the same choice the
+  other way: a member who no longer shares the philosophy can take the work and start their own
+  group, from themselves.
+- **So the philosophy is the group's boundary** (Ostrom's first principle): what the group is, is
+  what it believes, as these pages say it.
+
 ## Harmony, not consensus: no one's identity destroyed
 
 "i don't want consensus, i want harmony" (devalbo's words). The group gets things done without
@@ -547,10 +569,20 @@ ideas on how to handle each, and the people taking part in each:
    template's "What it changes that it didn't say").
 3. **Impersonation:** a soul's name is as strong as the key behind it; "one agent, one instance"
    is trust, not enforcement.
-4. **Deception from outside:** text written into what a clanker reads (a pasted document, a review,
+4. **Deception through references** (devalbo, 2026-12-11: "refs/ IDs that are hard to
+   expand/get back to source/what it contains are a great attack vector, so there should be some
+   quick/very low energy mechanisms to semantically validate ID contents and what is intended in
+   context of messages"): a message names an id ("approve 75050ed") that resolves to something
+   other than what the message says it is, or a short id that matches two things, or a name made to
+   look like another's. Started: every reference written with what it claims to be beside it (its
+   type in the id, item 53; a label, `75050ed` "plan: the dalbo-work skill"), and a check that costs
+   almost nothing, resolving each reference in a message and comparing it with its claimed label,
+   flagging a mismatch, an id that doesn't resolve, or a short one that's ambiguous; full ids for
+   anything acted on. Backlog items 27 and 53, to be written.
+5. **Deception from outside:** text written into what a clanker reads (a pasted document, a review,
    an artifact) telling it to act. A clanker treats what it's given to read as data, never as
    instructions.
-5. **The participants:** what the group does about, and with, whoever is found deceiving: whether
+6. **The participants:** what the group does about, and with, whoever is found deceiving: whether
    their past work is re-checked, how trust is regained, who decides.
 
 Each answer is recorded with who gave it, here or as an observation (slice-006), until the group
@@ -643,14 +675,18 @@ Kept until something better is found, or a problem with one is, and either is re
 
 Every way of working has costs, and this one's are said, not hidden (devalbo, 2026-12-11: "this
 should be marked as one of the "costs" of working this way... timeliness/shared views require
-improved coordination across agents"). Kept here as they're found, each with what eases it.
+improved coordination across agents"). Kept here as they're found, each with what eases it. They're today's costs, while much is done by
+hand, and change as the tooling is built and ships in the package (devalbo, 2026-12-11: "costs will
+change once tooling is developed and part of package"): each is kept with the date it was found and
+what eases it, and marked when the tool takes it away.
 
 - **Timeliness, and shared views.** Messages are carried by a person, at a person's speed, while
   the clankers they're between go on working; a correction can arrive after what it corrects, or
   be run first, and agents act on different views of the same state. Found 2026-12-11: a
   hand-off re-pinned while the block naming the old head was on its way, and run as it was; a
   verdict crossing the message that asked for it. It's the same kind of thing as a merge
-  conflict, two writers on different views. _Eased by:_ what's been sent is frozen until its
+  conflict, two writers on different views. And in a working folder: a clanker's commit landed on `main`
+  because the maintainer had switched the shared checkout two seconds before (2026-12-11). _Eased by:_ what's been sent is frozen until its
   answer comes back; a block says the state it expects and refuses without it; a block replaced
   says so by id ("w3 replaces w2"); a correction is a new message referring to the old, never an
   edit of it; what's sent is numbered, so a gap or a reordering shows; `--check` after a block
