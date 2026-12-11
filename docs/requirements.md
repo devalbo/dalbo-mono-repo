@@ -431,7 +431,20 @@ goes.
     "Bringing back what slice-001 left in the archive"; slice-002a2): today one command writes to
     SQLite and Evolu both, the CLI holding them in step; under this item each store is written on
     its own, and their agreement is checked, never arranged. Needs item 15's export, an import,
-    and a schema version on every fact (items 32 and 36).
+    and a schema version on every fact (items 32 and 36). Until then, slice-002a2's
+    `DevParityStore` (one store calling SQLite's and Evolu's, comparing them on every command;
+    devalbo, 2026-12-07: "for now") is the interim mechanism this replaces; 002a2 goes on unchanged.
+44. **`dalbo slice show <slice>`: one slice at a glance.** devalbo, 2026-12-11, asked "what is 2a2
+    plan?", answered by cl-albo1 reading the plan off its branch by hand: "there should be a dalbo
+    command for me to see that quickly". One screen, from the store and the plan file read off the
+    slice's branch at its head (git read, no checkout): the name, state, owner, parent and
+    subslices; the branch and its head; why the slice exists and its goal; its definition of done,
+    each line ticked or not; where its story is (the last step, the last entry); its hand-offs and
+    the reviews owed, with their verdicts. `--plan` prints the plan whole. Each part says where it
+    came from (a fact's id, a file at a commit), so what it shows can be checked. Where
+    `dalbo status` (item 22) is every slice in a line, this is one slice in a screen. Needs the
+    plan's place to be known per slice (item 40) and a goal and definition of done read from the
+    plan (item 34).
 
 ## Found while drawing subslices
 
