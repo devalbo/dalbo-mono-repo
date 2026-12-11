@@ -485,6 +485,18 @@ goes.
     the latest versions, devalbo's standing want), each a lane, a failure in one leaving the rest.
     The daily itself recorded as a fact (`dailyRun`, its range of `main` and of the facts), so the
     next one starts where it ended.
+46. **Command words as constants, renamed from usage.** devalbo, 2026-12-11, after naming
+    `waitson` and `blockedby`: "these commands, btw, should really be string constants to support
+    renaming to integrate usage feedback". Today a command's word is written several times over:
+    in the parser (`command("assign", … constant("assign"))` in `cli/sliceCli.ts`), in the
+    hand-written `USAGE`, in the handlers' keys, in the commands dalbo suggests, and in the docs
+    and contracts. Each command and option gets a stable id, its identity, and a word, what's typed,
+    a branded constant in one module; the parser, `help` (item 10), the suggested commands and the
+    user guide's tree are made from it. A rename changes the word only: the old word kept as an
+    alias that works and says the new one, until it's retired; the log (item 4) records the id, so
+    history reads the same across a rename. The feedback that drives a rename: what's typed and
+    refused, and what's asked by hand through `/dalbo` (items 4, 35), counted, the near misses
+    shown (as "Did you mean `--state`?" is now).
 
 ## Found while drawing subslices
 
