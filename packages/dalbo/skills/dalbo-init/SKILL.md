@@ -45,7 +45,10 @@ the way of working below.
 
 **What it costs** (the guide's principles, "The costs of working this way"): verbosity to start;
 a person in every write; a formatting step and the code's checks on the record; messages carried
-at a person's speed.
+at a person's speed. These are today's, while much is done by hand; they change as the tooling is built
+and ships in the package (devalbo, 2026-12-11: "costs will change once tooling is developed and
+part of package"), so read them from the guide as they stand, not from this list, and weigh them as
+they are when dalbo comes in.
 
 **Signs it fits:** more than one agent works on the repo, or will; decisions get lost, or re-made;
 reviews matter; the history of why is worth keeping; people want to work this way, as a philosophy
