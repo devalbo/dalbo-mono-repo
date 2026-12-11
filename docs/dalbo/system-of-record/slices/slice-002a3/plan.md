@@ -9,6 +9,18 @@ Reviewer: cl-rv1.
 
 `pnpm check` passes with every scenario not tagged `@e2e` run, and cl-rv1 approves the hand-off.
 
+Amended 2026-12-11: and slice-002a3a, the features rewritten to the Gherkin style guide, has
+landed on this branch first.
+
+## Amended, 2026-12-11: it lands with slice-002a3a
+
+devalbo, 2026-12-11: "we should be writing good gherkin"; then "yes, gherkin style guide now"
+(`docs/guide/gherkin.md` on `records`, practice P35); and, asked whether this slice lands first or
+is rewritten before it lands: "we can lump this in with the quickpickle slice or subslice". So
+slice-002a3a, on `slice-002a3a-gherkin-style` from this branch's `0a6abfe`, rewrites the
+`.feature` files to the guide, its steps replacing this plan's list where its plan says
+(`slices/slice-002a3a/plan.md`), and lands here; then this slice hands off again, its head moved.
+
 ## What it changes, and why
 
 devalbo, 2026-12-10, amending slice-002's plan (`c285202`, "Amended, 2026-12-10: every command

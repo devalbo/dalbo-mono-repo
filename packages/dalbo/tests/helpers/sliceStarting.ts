@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { BranchStart } from "../../src/adapters/ports.ts";
+import type { BranchStart, FilePath } from "../../src/adapters/ports.ts";
+import type { PlanTitle } from "../../src/commands/planFile.ts";
 import { type StartAsked, startSlice } from "../../src/commands/sliceStart.ts";
 import { type Commit, commitSchema } from "../../src/facts/sliceSchema.ts";
 import { path, workspaceFiles } from "./fakeContext.ts";
@@ -52,20 +53,25 @@ export const starting = ({
     ...(failAfter === undefined ? {} : { failing: "sqlite", failAfter }),
   });
 
-export const start = (fields: Partial<StartAsked> = {}): StartAsked => ({
+/** What a test may give a start: any field, a title taking the plan's place. */
+type StartFields = Partial<Omit<StartAsked, "planFrom" | "title">> & {
+  readonly planFrom?: FilePath | null;
+  readonly title?: PlanTitle | null;
+};
+
+/** A start's words: a plan's file by default; a title, when given, in its place. */
+export const start = ({ planFrom, title, ...rest }: StartFields = {}): StartAsked => ({
   slice: id("slice-001"),
-  planFrom: path("/repo/plans/new.md"),
-  title: null,
   short: null,
   onto: null,
-  ...fields,
+  ...rest,
+  ...(title === undefined || title === null
+    ? { planFrom: planFrom ?? path("/repo/plans/new.md"), title: null }
+    : { planFrom: null, title }),
 });
 
 /** The refusal's code and message, for a start dalbo refuses. */
-export const refused = async (
-  fake: ReturnType<typeof starting>,
-  fields: Partial<StartAsked> = {},
-) => {
+export const refused = async (fake: ReturnType<typeof starting>, fields: StartFields = {}) => {
   const result = await startSlice(fake.ctx, IN_REPO, WRITE, start(fields));
   return result.success ? null : plainError(result.error);
 };

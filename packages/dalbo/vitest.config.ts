@@ -14,7 +14,10 @@ export default defineConfig({
       {
         // The commands' contracts, run on the real binary (slice-002a3). The steps, and the relay
         // they serve, load for these alone. `@e2e` scenarios need git: slice-002e runs them.
-        plugins: [quickpickle({ skipTags: ["@e2e"], stepTimeout: 60_000 })],
+        // `@designed` and `@by-hand` have no code to run yet (the Gherkin style guide's rule 9).
+        plugins: [
+          quickpickle({ skipTags: ["@e2e", "@designed", "@by-hand"], stepTimeout: 60_000 }),
+        ],
         test: {
           name: "features",
           include: ["../../docs/dalbo/features/**/*.feature"],

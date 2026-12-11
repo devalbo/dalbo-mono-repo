@@ -53,7 +53,7 @@ const draftOf = async (
   asked: StartAsked,
 ): Promise<CommandResult<{ readonly text: PlanText; readonly source: PlanSource }>> => {
   const { planFrom, title } = asked;
-  if (title !== null && planFrom === null) {
+  if (planFrom === null) {
     return /[\r\n]/u.test(title)
       ? failed(
           "PLAN_INVALID",
@@ -68,12 +68,6 @@ const draftOf = async (
           ),
           source: planSourceSchema.parse(template.file),
         });
-  }
-  if (planFrom === null || title !== null) {
-    return failed(
-      "PLAN_INVALID",
-      message`slice start takes ${optionName("--plan-from")} or ${optionName("--title")}${lineBreak()}give one of the two: a plan's file, or a title for dalbo to draft one`,
-    );
   }
   const file = filePathSchema.parse(resolve(from, planFrom));
   if (!(await ctx.files.exists(file))) {

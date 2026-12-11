@@ -1,0 +1,11 @@
+# slice-NNN: <title>
+
+Branch `slice-NNN-<short>`.
+
+How to use this template: copy it.
+
+**State: drafted <date>, not approved yet.**
+
+## Why this slice
+
+## Goal
