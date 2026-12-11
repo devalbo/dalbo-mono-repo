@@ -7,15 +7,15 @@ acceptance tests from, and it's kept up to date as tests are written (devalbo, 2
 would be good for verifier to use as basis for writing acceptance tests and to be updated as tests
 are developed").
 
-| Command              | Contract                                                                            |
-| -------------------- | ----------------------------------------------------------------------------------- |
-| Every command        | [common.feature](common.feature): the author, the repo, Node, the stores, the usage |
-| `dalbo slice add`    | [slice-add.feature](slice-add.feature)                                              |
-| `dalbo slice start`  | [slice-start.feature](slice-start.feature)                                          |
-| `dalbo slices`       | [slices.feature](slices.feature)                                                    |
-| `dalbo slice set`    | [slice-set.feature](slice-set.feature)                                              |
-| `dalbo slice assign` | [slice-assign.feature](slice-assign.feature)                                        |
-| `dalbo facts copy`   | [facts-copy.feature](facts-copy.feature)                                            |
+| Command              | Contract                                                                            | On `main`                                                  |
+| -------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Every command        | [common.feature](common.feature): the author, the repo, Node, the stores, the usage | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo slice add`    | [slice-add.feature](slice-add.feature)                                              | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo slice start`  | [slice-start.feature](slice-start.feature)                                          | **designed, not built on `main`**: slice-002a builds it    |
+| `dalbo slices`       | [slices.feature](slices.feature)                                                    | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo slice set`    | [slice-set.feature](slice-set.feature)                                              | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo slice assign` | [slice-assign.feature](slice-assign.feature)                                        | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo facts copy`   | [facts-copy.feature](facts-copy.feature)                                            | **designed, not built on `main`**: slice-002a2 builds it   |
 
 `dalbo relay` and `dalbo help` have none yet.
 
@@ -62,6 +62,10 @@ are developed").
 - **Later, dalbo checks them:** every refusal code in the source has an entry.
 
 ## Where they stand
+
+On this branch every command is built, so no scenario is `@designed`. On `main`, `slice start` and
+`facts copy` are designed, not built, until slice-002 lands; the table's last column says, and each
+feature's first line.
 
 Written 2026-12-07 by clanker-d-albo1 as Markdown tables, from what slice-002a1 built; made
 features 2026-12-11 by slice-002a3, the same 69 entries (compared by a command, in its

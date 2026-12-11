@@ -36,12 +36,13 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
 
 - **The agent commits on the slice branch it's working on, and writes no other git state**
   (the maintainer, 2026-12-05: "i think clankers are OK to make commits to git for branches they
-  are actively working on"). On that branch: `git add -A`, then `git commit -m "<message>"`, and
-  report the hash. Check the branch first (`git branch --show-current`).
+  are actively working on"). On that branch: `git add -A`, then `git commit -m "<kind>: <one line>"`,
+  no slice id (the branch names it; AGENTS.md), and report the hash. Check the branch first (`git branch --show-current`).
 - **A commit in progress may fail `pnpm check`; a commit relied on passes** (the maintainer,
   2026-12-06: "i am ok with WIP commits being broken"). Relied on: the commit a step's
   verification row names, one named in a relay message for another clanker to merge or a branch
-  to start from, and anything merged into a parent or `main`.
+  to start from, and anything merged into a parent or `main`. A branch whose content is docs only
+  needs `:format` alone (the user guide's practices, P6).
 - **The agent merges its slice's parent into its own slice branch, in its own worktree, when it
   sees fit** (the maintainer, 2026-12-06: "i think we'll need to give clankers ability to merge in changes into their own worktrees as they see fit (doesn't write git and they DO own their worktree folders)"). The parent's branch, or `main` for a slice at the top, and nothing else; between
   steps, with nothing uncommitted; never a rebase. A merge writes a commit, but onto the agent's
@@ -135,6 +136,15 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
   it ends) and say what's missing before building more on it. (Approved 2026-10-18, U46.)
 
 ## 8. Decisions & communication — `[HIGH]`
+
+- **ALL COMMUNICATION GOES THROUGH THE MAINTAINER: devalbo SENDS EVERY MESSAGE FROM CLANKER TO
+  CLANKER** (devalbo, 2026-12-09: "ALL COMMUNICATION GOES THROUGH ME!!! I SEND ALL MESSAGES FROM
+  CLANKER TO CLANKER!!!"; first, 2026-12-06: "no, only I do comms between clankers, but proposing a
+  commit (by you) and giving me message with branch/hash is fine"). No clanker messages another
+  session, in this repo or any other, or writes in another clanker's worktree. What's for another
+  clanker is committed, then given to devalbo as a short message to paste, headed
+  `<from> → <to> @ <Mon D HH:MM:SS> UTC:` and naming the branch and hash (the lifecycle's "The
+  people and the tools").
 
 - **Calibrate deliberation to stakes and reversibility — don't agonize over cheap, reversible
   changes.** When a change is easy to edit, easy to change again, and easy to _visually review the

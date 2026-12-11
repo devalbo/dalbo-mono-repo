@@ -4,6 +4,9 @@ Feature: dalbo slice assign
   dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] [--author <agent>]
   ```
 
+  **On `main`:** built by slice-001; the cases here are slice-002a's, which reach `main` when
+  slice-002 lands ([where they stand](README.md#where-they-stand)).
+
   Gives a slice an owner: a `sliceUpdate` fact with the owner (and the note, if given). The agent is
   given once, bare or as `--owner`. [Every command](common.feature) holds too.
 

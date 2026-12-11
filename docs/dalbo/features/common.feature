@@ -2,6 +2,9 @@ Feature: Every dalbo command
 
   What holds for every dalbo command, before its own contract. [How contracts are kept](README.md).
 
+  **On `main`:** built by slice-001; the cases here are slice-002a's, which reach `main` when
+  slice-002 lands ([where they stand](README.md#where-they-stand)).
+
   Its usage is `dalbo help`'s, every command's: it's kept once, as the named text
   [texts/usage.txt](texts/usage.txt), and the scenarios that print it say so ("it prints the
   usage"), so it isn't written out here a second time (the exception to the Gherkin style guide's
@@ -122,7 +125,9 @@ Feature: Every dalbo command
     (slice-002a2's validation, step 5).
 
     # The timings' figures vary; their lines are SQLite's, the author's Evolu (evolu) and another
-    # author's (reader, cl-vk7's) apart.
+    # author's (reader, cl-vk7's) apart. No git line: the store's folder is given
+    # (TEST_DALBO_STORE_DIR), so dalbo asks git nothing; run in a clone, `git rev-list` comes first
+    # (cl-rv1's X2).
     @ALL-18
     Scenario: the timings, each store's apart
       Given these slices have been added:
@@ -155,29 +160,32 @@ Feature: Every dalbo command
         """
       And it exits 0
 
+    # Each store alone, told apart by a fact SQLite holds and Evolu doesn't, which parity refuses
+    # (ALL-14): it holds whether or not a relay syncs the authors' databases (cl-rv1's X1).
     @ALL-15a
     Scenario: SQLite alone
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
-      And slice-001 is landed-on-main, set by cl-vk7
+      And slice-002 "second" has been added to SQLite alone
       When I run "DALBO_STORE=sqlite pnpm dalbo slices --author devalbo"
       Then it prints:
         """
-        slice-001  landed-on-main  -  first
+        slice-001  -  -  first
+        slice-002  -  -  second
         """
       And it exits 0
 
     @ALL-15b
-    Scenario: the author's own Evolu database alone
+    Scenario: Evolu alone
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
-      And slice-001 is landed-on-main, set by cl-vk7
+      And slice-002 "second" has been added to SQLite alone
       When I run "DALBO_STORE=evolu pnpm dalbo slices --author devalbo"
       Then it prints:
         """
-        slice-001  landed-on-main  -  first
+        slice-001  -  -  first
         """
       And it exits 0
 
@@ -259,8 +267,10 @@ Feature: Every dalbo command
   Rule: Refused, what one store took kept
 
     A write is to SQLite, then the author's Evolu database. When Evolu refuses what SQLite took,
-    copying it over completes the write; when SQLite refuses, nothing was written, and it's run
-    again (slice-002a2's validation, step 6, and cl-rv1's finding on it).
+    copying it over completes the write; when SQLite refuses a command's one fact, nothing was
+    written, and it's run again (slice-002a2's validation, step 6, and cl-rv1's finding on it). A
+    command that writes several facts, refused partway, keeps the ones before, and running it again
+    may not finish it: a finding carried in slice-002a2's closeout (cl-rv1's X3).
 
     @ALL-09a
     Scenario: Evolu refuses a write SQLite took

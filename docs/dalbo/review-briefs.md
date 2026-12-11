@@ -29,8 +29,13 @@ answers, the last round, and the maintainer's answer to each finding.
 
 - **You only read and report.** No file changes, no commits, no git writes, no dalbo writes. Reading
   git and running read-only commands (`pnpm check`, `npx vitest run`, `pnpm dalbo slices`) is fine.
-- **You talk only to the maintainer.** Your report is a message to them, never to another session.
-  It starts `<you> → devalbo @ <Mon D HH:MM:SS>:`, the time from `date "+%b %-d %H:%M:%S"`.
+- **Everything goes through the maintainer, and answers whoever asked.** devalbo carries every
+  message; you never talk to another session. Your report answers the brief's sender, who holds its
+  context and brings devalbo what needs deciding (devalbo, 2026-12-10: "this is hard for me to
+  process because i didn't send them the original message so i don't have much context for their
+  responses"). It starts `<you> → <the brief's sender> @ <Mon D HH:MM:SS> UTC:`, the time from
+  `date -u "+%b %-d %H:%M:%S UTC"` (UTC, as every message here; devalbo, 2026-12-10: "fix the
+  briefs to use utc").
 - **Number every point** (P1, P2, … or V1, V2, …) so the other reviewer and the maintainer can
   answer it by number. Give each a file and line, or a section of the plan, where there is one.
 - **Say how sure you are** of each point: certain (you ran something that shows it), likely, or a
@@ -59,7 +64,7 @@ Your question: was this the right thing to build, in the right shape? Report, po
 - What the plan should have decided and didn't; what it decided that it shouldn't have.
 - What follows from it that isn't written down: a follow-up subslice, a backlog item.
 
-Read only and report; you change nothing. Your report goes to the maintainer, devalbo.
+Read only and report; you change nothing. Your report answers the brief's sender, through devalbo.
 ```
 
 ## The verification reviewer
@@ -87,6 +92,11 @@ Run `pnpm check` yourself first and say what it gave. Then report, point by poin
   running real git, nothing formatted that shouldn't be.
 - Validation: whether the scenarios (and any commands the maintainer ran) show what the closeout
   says they do.
+- What it changes that it didn't say: every other difference a user, a clanker, a script or
+  another repo could notice (an output's words, a refusal's code, a default, a file moved, a
+  dependency), and whether each is listed and told to whoever it touches (devalbo, 2026-12-11:
+  "part of verification/validation analysis should be to capture these "maintenance" type of
+  "surprising" changes").
 
-Read only and report; you change nothing. Your report goes to the maintainer, devalbo.
+Read only and report; you change nothing. Your report answers the brief's sender, through devalbo.
 ```

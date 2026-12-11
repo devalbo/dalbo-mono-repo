@@ -1,5 +1,12 @@
 # For agents
 
+**dalbo keeps the system of record for how a git repo's code changes:** the requirements and
+intents that start the work, the workflows each change follows, and every decision, review and
+check along the way, signed, append-only, and kept in git beside the code. Git records what
+changed; dalbo records why, by what process, and who decided (devalbo, 2026-12-10: "what we're
+really trying to do here is to create the system of record about the workflows and requirements
+that drive changes in git repos", then "(at least code changes)").
+
 What a coding agent working in dalbo-mono-repo reads first. People should start at the
 [README](README.md).
 
@@ -8,7 +15,7 @@ one verdict, and a store of facts that agents coordinate through: runs, slices a
 hand-offs and reviews, beliefs, profiles, areas of code, slots. It was `slik` (and `dbfc`) in
 devalbo's repo until 2026-12-05; this repo started fresh then, so that history is devalbo's.
 
-**Its theme is moving manual processes into the tool, recorded by it** (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). When you
+**It gets there by moving manual processes into the tool, recorded by it** (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). When you
 do something by hand (make a branch, quote an approval, write a decision down), that's a step
 dalbo is meant to take over: say so, and it goes to the backlog.
 
@@ -18,33 +25,56 @@ wanted next is in [the backlog](docs/requirements.md).
 
 ## At the start of work
 
+0. **Which soul are you? Ask before anything else.** The working directory doesn't say: every
+   clanker's session may start in the main checkout. List the souls, each clanker's name, role and
+   what it carries, on the `records` branch (`git ls-tree --name-only records
+   docs/dalbo/system-of-record/souls/`, or `../dalbo-mono-repo-records/docs/dalbo/system-of-record/souls/`),
+   ask devalbo which you are, and read it whole (devalbo, 2026-12-09, asked whether a new session
+   asks which soul to assume: "Yes, ask first"). A soul is a starting point: what you learn that
+   belongs in it goes to devalbo as a correction.
 1. **[docs/AGENT_CONDUCT.md](docs/AGENT_CONDUCT.md)**, whole: how agents work here. Its git rules
    (§3), dependency rule (§10) and slices and plans (§13) are the ones most often needed.
 2. **[docs/dalbo/slice-lifecycle.md](docs/dalbo/slice-lifecycle.md)**: how a slice goes, from the
    backlog to merged or stopped, who does each part, and what's by hand until dalbo does it.
-3. **Your slice's plan**, in [docs/dalbo/plans/](docs/dalbo/plans/): resume from the last entry of
-   its story. `pnpm dalbo slices --owner <you>` lists your slices, with `DALBO_AUTHOR` set (or
-   `--author`): every dalbo command that touches the stores says who runs it.
+3. **Your slice's plan:** for slices planned since 2026-12-10, in the slice's folder,
+   `docs/dalbo/system-of-record/slices/<slice>/`, on its branch; for older ones, in
+   [docs/dalbo/plans/](docs/dalbo/plans/). Resume from the last entry of its story. `pnpm dalbo slices --owner <you>` lists your slices, with `DALBO_AUTHOR` set (or `--author`):
+   every dalbo command that touches the stores says who runs it.
 4. **[packages/dalbo/README.md](packages/dalbo/README.md)**: what dalbo does now, its commands,
    where its code lives.
 5. **The archive's docs**, for what isn't promoted yet: [archive/dalbo/docs/](archive/dalbo/docs/README.md)
    (the design records in `design/`, read 001 first; 019 is the move into this repo), and
    [the hand-off from devalbo](archive/docs/handoff-from-devalbo.md), where the work stood at the
    move (history now: it isn't kept up to date).
-6. **Your clanker name, and what you sign as.** A clanker has a name (as `clanker-d-albo1`) and
-   signs every dalbo write with a short form of it (`--author cl-albo1`, or `export
-   DALBO_AUTHOR=cl-albo1` once for the shell), never a generic name like "claude". Ask the
-   maintainer if you don't know yours.
+6. **Your clanker name, and what you sign as,** from your soul. A clanker has a name (as
+   `clanker-d-albo1`) and signs every dalbo write that is its own act with a short form of it
+   (`--author cl-albo1`; for what it runs itself, reads, `export DALBO_AUTHOR=cl-albo1` once for
+   the shell), never a generic name like "claude". devalbo runs the write; whoever's act
+   it is signs it (below, under Running things).
 
 ## Rules that catch agents out
+
+- **ALL COMMUNICATION GOES THROUGH THE MAINTAINER. devalbo SENDS EVERY MESSAGE FROM CLANKER TO
+  CLANKER** (devalbo, 2026-12-09: "ALL COMMUNICATION GOES THROUGH ME!!! I SEND ALL MESSAGES FROM
+  CLANKER TO CLANKER!!!"). Never message another session, never write to another clanker's worktree
+  or files, never ask devalbo to let you talk directly, in this repo or another (bfg-mono-repo's
+  clankers included). For another clanker: commit first, then give devalbo a short message to
+  paste, starting `<from> → <to> @ <Mon D HH:MM:SS> UTC [msg N]:` (numbered, practice P32) (the time from
+  `date -u "+%b %-d %H:%M:%S UTC"`), naming the branch and hash. A message pasted to you came
+  through devalbo; answer it the same way.
 
 - **Commit on your slice branch; every other git write is the maintainer's.** On the slice
   branch you're working on, commit it yourself, as often as is useful:
 
   ```sh
   git add -A
-  git commit -m "<slice id> <one line, lowercase>"
+  git commit -m "<kind>: <one line, lowercase>"
   ```
+
+  The kind says what it is (backlog, plan, rules, docs, step N, fix, review); no slice id, since
+  the branch names the slice and the merge that lands it says so (devalbo, 2026-12-10: "with a
+  branch being associated with a slice, i don't think it makes sense for a commit to include slice
+  ID"). On `records`, which holds every slice's, the slice comes first: `<slice> <kind>: <line>`.
 
   No body: the `commit-msg` hook refuses one. A commit while work is in progress may fail
   `pnpm check` (devalbo, 2026-12-06: "i am ok with WIP commits being broken"); one that's relied
@@ -54,6 +84,7 @@ wanted next is in [the backlog](docs/requirements.md).
   between steps, with nothing uncommitted, never a rebase. Any other git write (push, checkout,
   branch, any other merge, config, a commit on another branch) is the trigger to give the
   maintainer the command instead, in a block to copy and paste. Reading git is fine.
+
 - **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
   the command to start it: `pnpm dalbo slice start <slice> --plan-from <draft> --author devalbo`
   (or `--title "<title>"` in place of `--plan-from`, for dalbo to draft the plan from the template),
@@ -63,6 +94,18 @@ wanted next is in [the backlog](docs/requirements.md).
   do.
 - **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`). Give the exact command;
   read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id.
+  **A scratch store is a test fixture, not a write** (devalbo, 2026-12-11: "i agree that scratch
+  store is test fixture"): any agent may run dalbo against a throwaway store, `TEST_DALBO_STORE_DIR`
+  set to a scratch folder, in a scratch clone or folder, deleted after, as the integration tests
+  do; its signing (`--author devalbo`) is test data, not a claim. The shared store, anything
+  recorded, and every git write stay the maintainer's.
+- **Each agent has areas of its own: only it writes there, and anyone reads** (devalbo,
+  2026-12-11: "and clankers can write to reserved/special areas exclusive to that clanker to write
+  to (others can read though) - this is how we can do messaging"). Its message box on `records`,
+  `docs/dalbo/system-of-record/sliks/messages/<agent>/`, one file a message, never edited after
+  it's sent (the guide's practice P32); its own worktree; its scratch folders. An agent never writes
+  in another's area, which is why no two writers meet in one file. A reviewer, read only
+  elsewhere, writes in its own areas. Committing the records' areas stays the maintainer's.
 - **A store that's gone wrong is restarted, never patched** with hand-made writes.
 - **A plan isn't rewritten to match what happened.** Amendments agreed with the maintainer go into
   it; other differences go into its "What went differently from the plan, and why".
@@ -103,6 +146,13 @@ pnpm dalbo facts copy             # when dalbo says STORE_PARITY: copy what each
 DALBO_TIMINGS=1 pnpm dalbo slices # with dalbo's own timings, each store and git command, on stderr
 ```
 
+In a Claude Code session, devalbo may type `/dalbo <command>` for any dalbo command, built or
+not (`.claude/commands/dalbo.md`). A read dalbo has, the clanker runs; a write, built or not, it
+gives devalbo to run as a command, signed by whoever's act it is (`--author cl-rv1` for
+cl-rv1's approval); a command dalbo doesn't have, it does by hand
+as `commands.md` designs it, writing documents only, never a store's facts or logs, and logs it in
+`docs/dalbo/system-of-record/by-hand.md` on `records`.
+
 dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result alone.
 
 From `packages/dalbo`:
@@ -116,8 +166,16 @@ Coverage is held at 100%. A change isn't done until `pnpm check` passes.
 
 ## Skills
 
-Not promoted yet. The archive has **dalbo-init** (`archive/dalbo/skills/`), which sets dAlbo up in
-a repo; the dalbo-work skill, how clankers work with dalbo day to day, is in the backlog.
+**dalbo-init** (`packages/dalbo/skills/dalbo-init/`): bringing dalbo into a repo, new or underway,
+with the way of working it was made for; written fresh from the archive's
+(`archive/dalbo/skills/`), by hand until `dalbo init` (backlog item 42). Shipped through
+`node_modules/dalbo` once dalbo installs from GitHub (devalbo, a note in the archive's store,
+before the move on 2026-12-05: "skills linked through node_modules/dalbo, the same however it's
+installed"; the backlog's "From the archive's store").
+
+**dalbo-work** (`packages/dalbo/skills/dalbo-work/`): how an agent works day to day in a repo that
+has brought dalbo in, every repo's rules, each linked to its source; start each session from it.
+This file holds what's dalbo-mono-repo's alone (slice-008, backlog item 9).
 
 ## Who uses it
 

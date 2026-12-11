@@ -4,6 +4,9 @@ Feature: dalbo slices
   dalbo slices [--state <state>] [--owner <agent>] [--author <agent>]
   ```
 
+  **On `main`:** built by slice-001; the cases here are slice-002a's, which reach `main` when
+  slice-002 lands ([where they stand](README.md#where-they-stand)).
+
   Every slice as its facts make it now, a line each, parts indented under their parent: id, state,
   owner, name, `part of <parent>`, `plan <path>`, `note: <note>` (`-` for no state or owner). For
   a started slice still open, it asks git what its branch holds and says so under its line when it

@@ -92,6 +92,13 @@ back as facts about commits (the backlog: hand-offs, reviews and findings).
 
 ### With slice-002, part built
 
+**Superseded in design, not yet redrawn here** (cl-rp1's P11, a follow-up): slice-002's states,
+moves and workflows are now designed in
+[formats.md](system-of-record/slices/slice-002/formats.md) and
+[`dalbo/workflows.json`](../../dalbo/workflows.json): no `approved` state and no roles; a plan
+approved by any peer but its author puts a slice in a queue, `plans-approved-ready-to-pick-up`,
+and whoever picks it up builds it. What follows is the first design, kept until it's redrawn.
+
 slice-002 (slice start and plan approval, with roles) adds `slice start`, which records that a
 slice starts with its plan on its branch, writes the plan into the working copy, and prints the
 git commands that make the branch with the plan as its first commit (slice-002a, built; the plan
@@ -116,7 +123,8 @@ flowchart TD
   item["An item in the backlog<br/>docs/requirements.md"] --> add["slice add<br/>an id from dalbo, read back"]
   add --> promoted["The item moves to Promoted,<br/>with its id"]
   promoted --> assign["slice assign to a clanker"]
-  assign --> draft["The plan's draft, from docs/dalbo/plans/TEMPLATE.md,<br/>its title filled in; or only its title"]
+  assign --> starts["Waits, unbranched, until work on it starts"]
+  starts --> draft["The plan's draft, from docs/dalbo/plans/TEMPLATE.md,<br/>its title filled in; or only its title"]
   draft --> start["slice start --plan-from the draft, or --title: recorded,<br/>the plan written into the working copy,<br/>three git commands printed"]
   start --> branch["The maintainer runs them: the branch slice-NNN-short,<br/>from main or its parent's, the plan its first commit"]
   branch -.-> check["slices: a branch not as it should be is said,<br/>naming it, what's wrong and what to do,<br/>with the commands again; a changed plan<br/>said plainly, as normal"]
@@ -155,7 +163,23 @@ flowchart TD
   building -. "stopped" .-> stopped["The closeout says why;<br/>slice set --state dropped"]
 ```
 
-**Before anything merges into `main`, two fresh clankers review it** (devalbo, 2026-12-06: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; and, on which slices: "in theory, they should be involved whenever anything merges into main"; before that:
+**A slice's branch is made when work on it starts, not when it's added or assigned** (devalbo,
+2026-12-11, seeing that a branch made at assignment for every slice makes the open branches as many
+as the backlog: "this is interesting... the number of branches in the store are directly related to
+the size of the backlog"; asked whether a slice's branch is made when it's picked up, not when it's
+assigned: "yes, branch at pick-up"). An assigned slice waits as facts in the store, which cost
+nothing; a branch says someone is on it now, and is made from `main` (or its parent's branch) as it
+is then, so it starts current. Where a slice's history (its plan included) is kept before then is
+its store's to decide, chosen at `dalbo init` (devalbo, 2026-12-11: "a store implementation should
+really decide when/where the slice history gets kept an dwhen... i think the store decision needs
+to be made at dalbo init time"; backlog items 42 and 43). Until that's built, plans live on the
+slice's branch, so the branch is made when planning starts. devalbo's "pick-up" here means when
+work starts, not the command `slice pick-up` (the move to `building` once the plans are approved):
+`slice start` makes the branch. Whether that moves to `slice pick-up` once a store keeps plans off
+the branch is decided then, with `dalbo/workflows.json`'s moves and item 48 changed with it
+(cl-rp1's P27 on slice-002's second interim landing).
+
+**Before a slice's work merges into `main`, two fresh clankers review it**; the `records` branch's documents need no review (devalbo, 2026-12-10, asked whether the reviewers read the records branch before it merges into `main`: "true... merging into main verbage is historically for code/slice work") (devalbo, 2026-12-06: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; and, on which slices: "in theory, they should be involved whenever anything merges into main"; before that:
 "as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo
 updates) and review implementation and check for holes in verification and ALSO to agree/disagree/
 question the validity OF the plan"). Neither took part in the slice; each starts fresh, once the

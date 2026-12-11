@@ -4,6 +4,9 @@ Feature: dalbo facts copy
   dalbo facts copy [--author <agent>] [--relay <ws url>]
   ```
 
+  **On `main`: designed, not built.** slice-002a2 builds it; until slice-002 lands, `main` has no
+  `facts copy` ([where they stand](README.md#where-they-stand)).
+
   Refills a lost or short store from the other (slice-002a2, Design 5; devalbo, 2026-12-07: "i
   wouldn't be surprised if we occasionally delete our working DB files for this repo... we should
   make backups or think about how to recover from this"). It writes every fact one side holds and

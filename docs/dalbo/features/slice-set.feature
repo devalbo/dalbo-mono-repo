@@ -4,6 +4,9 @@ Feature: dalbo slice set
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] [--author <agent>]
   ```
 
+  **On `main`:** built by slice-001; the cases here are slice-002a's, which reach `main` when
+  slice-002 lands ([where they stand](README.md#where-they-stand)).
+
   Sets a slice's state, owner or note: a `sliceUpdate` fact; what isn't given stays as it was. A
   state is a move the lifecycle allows from the state it's in (`SLICE_MOVES`, drawn in
   [the lifecycle](../slice-lifecycle.md)); a slice's first state may be any. Some moves are allowed

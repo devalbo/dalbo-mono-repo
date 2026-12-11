@@ -4,6 +4,9 @@ Feature: dalbo slice start
   dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] [--author <agent>]
   ```
 
+  **On `main`: designed, not built.** slice-002a builds it; until slice-002 lands, `main` has no
+  `slice start` ([where they stand](README.md#where-they-stand)).
+
   Run once, by the maintainer, for a slice that's added and has no state yet or is `planned`. It
   checks everything before it writes; records `sliceStarted` (and `planned`, for a slice with no
   state); writes the plan, filled in, to `docs/dalbo/plans/<branch>.md` in the working copy; and

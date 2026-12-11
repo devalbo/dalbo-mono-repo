@@ -107,6 +107,177 @@ start, apart") and the subslice scenarios, each answer devalbo's:
      facts already there, with no migration of their own.
    - slice-002 lands on `main` as one, so the format changes land together.
 
+   **Amended, 2026-12-09: one slice record with bfg-mono-repo (its slice-402), in the combined
+   design.** clanker-c7 set what bfg needs of a slice record beside ours, with six questions
+   (`bfg-mono-repo/docs/plans/slice-402/notes.md`, `61b468d6b`). devalbo, interviewed here, chose
+   from the options offered (labels quoted):
+   - **Where:** "slice-002's design": dalbo's side is written in the combined design above, and
+     bfg's slice-402 links to it.
+   - **Roles:** "Scoped grants": a grant is repo-wide or for one slice, inherited by its parts;
+     each repo names its own roles, and dalbo enforces the ones its commands use.
+   - **States:** "Add bfg's modes", "Keep planned beside", and the order "Yes":
+     `backlog`/`planned` → `design` → `plans` → `approved` → `building` ⇄ `rework` →
+     `landed-on-parent`/`landed-on-main`, `dropped` from any state that isn't final; `rework` only
+     from and back to `building`.
+   - **A plan's parts:** "One file per part": a slice holds a list of plan files, each approved by
+     its own blob hash, so `sliceStarted`'s one plan becomes a list.
+   - **Workflow types:** "maybe we need to enumerate slice workflow types (we have 2 now) and mark
+     intention at outset"; the two, "small and three-part": small, one plan and one reviewer who
+     isn't its author or requester, whose approval starts the build; three-part, three plan files,
+     each approved by its named reviewer, then the go-ahead. "Built into dalbo; fixed": `slice
+     start` records the type, and it never changes after.
+   - **The go-ahead:** "A go-ahead role": the move to `building` is refused unless the mover holds
+     it and the type's rules hold (every part approved, none changed since), each repo naming its
+     holder; the check is "dalbo's, configurable".
+   - **Callers:** "Record kind too": one name schema, each repo its own names (the `Agent` rule
+     takes `clanker-1` and `person-ajb` already); a fact records whether an agent is a person or a
+     clanker (bfg's `tooling/callers.json` can become it).
+   - **How bfg reads it:** "dalbo command, JSON": a dalbo command printing JSON, never the store
+     directly; files kept in git come at closeout.
+
+   **And clanker-c7's seven points on that reading** (relayed 2026-12-09), devalbo's answers:
+   - **The three-part type's rules** (taken as stated): the assigner approves the design plan
+     before the other two are reviewed; the implementation and verification plans are written by
+     different hands, each reviewed by the other's author. So each plan file records its author.
+   - **The small type's checks** (taken as stated): the slice's requester (a role on the slice)
+     and the plan's author are both recorded, and the reviewer is neither.
+   - **A plan changed after the go-ahead:** "decision, not blocked... i think there's precedence in
+     bfg monorepo" (its `docs/principles/practices/STARTING_A_SLICE.md`, step 5: "a dialog,
+     recorded as decisions"). Before the go-ahead, a change after approval still flags and
+     blocks, as decided; once building, it's a decision recorded (slice-002b) naming the new hash,
+     with no re-approval and nothing stopped.
+   - **Owner code reviews** (bfg's slice-390 core and slice-414): "Own slice, after 002"; in the
+     backlog. The combined design leaves room for them and builds none.
+   - **The JSON command, a contract** (taken as stated): quick and offline; its schema exported
+     from dalbo's package, with a version; distinct exit codes for no such slice and an unreadable
+     store.
+   - **Branches with no slice:** "Stay outside": the record is for slices only.
+   - **Types under a parent:** "Its own type's rules": types mix freely; a part is approved with
+     its parent (the 2026-12-07 amendment) only when it adds no plan of its own, and a small part
+     with its own plan needs its own reviewer.
+
+   **Amended, 2026-12-09: a JSON store in git, and bfg's slice process, by hand** (devalbo,
+   2026-12-09: "i think i might want to shift to another backing store, JSON files with markdown
+   files as renderings (see bfg reviews pattern) so we can dogfood this and backup docs to git";
+   then "let's start using the slice review process bfg mono repo uses, even if it has to be done
+   manually until the tooling is set up"). Asked, with the options' labels quoted:
+   - **The store:** "A third, in parity": a JSON-file `FactStore` beside SQLite and Evolu, written
+     through the parity store, held to the same contract suite.
+   - **Where:** "A dedicated records branch", checked out in "A records worktree", where dalbo
+     writes and commits; under `docs/dalbo/system-of-record/`, which holds the JSON records and
+     their renderings, plans and reviews too: "doing 1 is easier from everyone knows where to find
+     the docs perspective... and as long as hashes/branch names are documented, this should work
+     with slice branches for code". Slice branches carry code; the records name their branches
+     and hashes.
+   - **Layout:** "File per record, append-only", markdown rendered beside each, as bfg's
+     `*.md.review-log.json` (bfg's slice-390 design, answer 3); a folder per slice ("i think 1, but
+     can you show me a more detailed proposal": the proposal is to come).
+   - **When:** "A part of 002, before 002b", its id from `slice add --parent slice-002`.
+   - **bfg's process** (`bfg-mono-repo/docs/principles/practices/STARTING_A_SLICE.md`): for "All of
+     slice-002's unbuilt parts": notes, then a design, then implementation and verification plans
+     by different hands, each reviewing the other's, then the go-ahead, then decisions; or a small
+     slice, one plan and one reviewer. Who: "devalbo assigns and gives go-ahead": devalbo is
+     assigner and gives the go-ahead; cl-albo1 designs; the builder is whoever is assigned; devalbo
+     names each slice's verifier; cl-rp1 and cl-rv1 stay the reviewers before a merge.
+   - **Built so the layout can change** (devalbo, asked "if we change the structure, how painful
+     would doing that be?", then of the three below: "yes, add those three to the notes"). The
+     JSON-store part's notes start with them as requirements:
+     1. **No paths in new records:** a record names a slice, a plan part (`design`,
+        `implementation`, `verification`, `plan`) and a blob hash; one layout module maps them to
+        files. Facts already holding a path (`sliceStarted`'s `plan`) are read as they are.
+     2. **A layout version,** in the system-of-record's README; a restructure bumps it, and dalbo
+        refuses a layout it doesn't know.
+     3. **A link check** over the hand-written docs, beside the check that rendered files match
+        their logs.
+
+   **Amended, 2026-12-10: the plans on the slice's branch, as bfg** (devalbo, 2026-12-10: "actually,
+   in bfg, we have reviews outside of slices so planning can stay on slice branch, don't we"; asked
+   to split as bfg does: "Yes, as bfg"; of the shared documents: "i think it's OK for souls,
+   templates, user docs to mostly live in records, and nothing prevents slice branches from changing
+   arbitrary documents"). `records` keeps what's written about the work from outside it (dalbo's
+   logs, the reviews, a slice's `landing.md`) and the shared documents (the README, `merging.md`,
+   the templates, the souls); a slice's notes, plans and story are on its branch, in
+   `docs/dalbo/system-of-record/slices/<slice>/` there. This amends "Where" above. And bringing
+   `records` into `main` is archiving, not a candidate (devalbo: "it's more of an archival step since
+   we're using data files to record history"; "use archive"), lighter, a format check only, with
+   each landing and on demand; the repo's `archive/` becomes `reference-implementation/`, a slice of
+   its own (devalbo: "how about /reference-implementation").
+
+   **Amended, 2026-12-10: every command tested in Gherkin, as integration tests; no validation by
+   hand required** (devalbo, 2026-12-10: "with this new slice review system and someone reviewing
+   the implementation and someone else reviewing the verification, i don't feel as inclined to
+   require it... but i would like integration tests of each of these commands, driven by a gherkin
+   syntax"). Asked, the options' labels quoted:
+   - **The runner, "Now, its own small part":** `quickpickle` 1.11.2 (approved 2026-12-07) in
+     vitest, a fixed set of steps (a fresh store given; `When` the literal command; `Then` what it
+     prints, its exit, what the store holds), and the contracts in `docs/dalbo/features/` as
+     `.feature` files. A part of slice-002a, so slice-002a2 takes it by merging its parent; every
+     later part adds its commands' scenarios. This moves the Gherkin forward from slice-002e.
+   - **The tier, "Integration, e2e later":** the real binary with `TEST_DALBO_STORE_DIR`, never real
+     git; slice-002e's e2e tier runs the same `.feature` files with real git, fenced off.
+   - **slice-002a2, "Its commands become Gherkin tests":** its validation's ten steps, written and
+     dry-run by cl-vk7, become its scenarios; no hand run.
+   - **By hand, "Never required, allowed":** a plan has no required "Commands devalbo runs"; the
+     verification plan and the sign-off cover it; devalbo may still run a scenario's commands,
+     reading each `Then`.
+
+   **And clanker-1's review of it** (bfg's recorded-reviews `731b985e2`: approved at `fc3a819`,
+   with six points; relayed 2026-12-09). devalbo's answers, labels quoted:
+   - **Per repo** (taken as stated): each repo using dalbo has its own records branch and
+     `docs/dalbo/system-of-record/`; bfg's records are written in bfg's records worktree.
+   - **To `main`:** "Merged with each landing": the records branch is merged into `main` when a
+     slice lands (the first time with `--allow-unrelated-histories`), so every worktree reads the
+     records after a landing.
+   - **Writers:** "One worktree, serialized": one log per slice; every write goes through the
+     repo's one records worktree, under dalbo's lock, so a file never has a second writer.
+   - **The assigner** (taken as stated): a role on the slice, set at inception; it approves a
+     three-part slice's design.
+   - **A layout bump:** "Migrate command, refusal names it": `dalbo records migrate` moves a repo's
+     records to the new layout in one commit; until then dalbo reads the previous layout, warns,
+     and refuses only writes, naming the command.
+   - **Branches with no slice:** not taken as clanker-1 stated it; "Stay outside" (above) stands.
+
+   **Amended, 2026-12-10: an interim landing on `main`, the slice still `building`** (devalbo,
+   2026-12-10: "ok, let's get this committed and merged into main"; then "how do we get slice 2
+   merged back up"). This amends "slice-002 lands on `main` as one" (2026-12-07, above): what lands
+   now is documents and data only, no format change (formats.md, designed not approved;
+   `dalbo/workflows.json` and `dalbo/branches.json`, read by no code yet; the backlog; the rules),
+   reviewed by cl-rp1 and cl-rv1 as any landing; the slice stays `building`, and lands as one when
+   its parts do. Recorded in `landing.md` on `records`.
+
+   **Amended, 2026-12-11: a retro, slice-002's last subslice** (devalbo, 2026-12-11: "the final
+   subslice for slice 2 should be a retro about what happened, including how problems were
+   detected/brought to light, what changed over time, what could have been done better (and what
+   could have been known when to prevent things going worse)"). After 002a to 002e have landed and
+   before slice-002's whole review (practice P36), a subslice that builds nothing: a retro of the
+   slice, from its record (the plans and their amendments, the reviews and their findings, the
+   `landing.md` lines, the `Fits:` and `Strains:` lines, the by-hand log, the session transcripts):
+   - **how each problem came to light:** by a review, a check, a by-hand run, a scenario run for the
+     first time, a reader, or the maintainer, and how long after it was made;
+   - **what changed over time:** the process, the design, the names, the order, each with when and
+     why;
+   - **what could have been done better;**
+   - **what could have been known, and when,** to stop a problem growing: the signal that was
+     there, where it was, and what would have caught it sooner (a check, a practice, a question
+     asked earlier).
+     Its proposals for the process come to devalbo as proposals (practice P15), and what's adopted
+     goes to the backlog or the guide. slice-002's definition of done gains it: the retro landed.
+     Added as **slice-002g** (fact `0M9vs6rV`, by devalbo, 2026-12-11), unassigned, no branch until
+     its work starts.
+
+   **Amended, 2026-12-11: slice-002f folded into slice-003a** (devalbo, 2026-12-11, asked whether the git and files store (slice-002f) moves ahead of slice-003a, folds into it, or stays: "i am ok with folding it in"). The JSON store, slice-002's
+   part until now, is built in slice-003a with the format release; slice-002f is dropped, its
+   notes and story kept; slice-002b needs slice-003a in its place. slice-002's parts are 002a to
+   002e.
+
+   **Amended, 2026-12-10: peers, not roles; a ready queue; a definition of done in every plan**
+   (devalbo's answers to the interim landing's reviews, quoted in formats.md, "The user's answers",
+   13 to 17): no roles, no role facts, no `holds-role:` guards; one relation, the author validated
+   by someone who isn't the author; every part approved, a slice is
+   `plans-approved-ready-to-pick-up` and any peer picks it up; every plan has a definition of done,
+   and the rule that a part with no plan is approved with its parent (2026-12-07, above) is
+   dropped. slice-002d becomes `agent add` alone; the slice's name drops "with roles".
+
    **Amended, 2026-12-06: a fifth part, the cycles tested end to end** (devalbo, 2026-12-06: "at this point, we should probably have some integration tests that bootstrap a fresh project and do these cycles"; then, asked whether real git may run in a separate, fenced-off tier: "yes, i like e2e idea").
    - **What it builds:** an `e2e` tier of tests, beside unit and integration, as its own moon task.
      Each test bootstraps a fresh project (a new git repo in a temporary folder, a store of its own
@@ -210,6 +381,17 @@ start, apart") and the subslice scenarios, each answer devalbo's:
    the parent hasn't started or its branch is gone, naming which.
 
 ## Goal
+
+**slice-002** (written 2026-12-10 by cl-albo1, at cl-rp1's P1, for devalbo to approve): dalbo
+records how a slice begins and how its plans are approved: `slice start` makes the branch and the
+plan's first commit; each plan part is approved by a peer who isn't its author, at its blob; a
+slice whose parts are all approved is ready, in a queue any peer picks up; decisions are recorded
+after; and dalbo knows who's a person and who's a clanker. Its parts, slice-002a to slice-002f,
+are in [formats.md](../system-of-record/slices/slice-002/formats.md), "The sub-slices' contracts".
+
+**Definition of done:** every part landed on slice-002; the end-to-end tier (002e) passes each
+workflow's cycle on all three stores; slice-002 landed on `main` through `dalbo candidate`, after
+slice-003; and devalbo approves what's been done.
 
 **slice-002a:** `dalbo slice start <slice> --plan-from <file> [--short <name>] --author <agent>`,
 run once by the maintainer, records that the slice starts with this plan on this branch, and
@@ -451,7 +633,22 @@ One entry per step: its commit, what was run, what came back.
 
 ## What went differently from the plan, and why
 
-Filled in as the work goes, once the plan is approved.
+Decided in formats.md, the combined design, and not in this plan until the interim landing's
+reviews (cl-rp1's P4, 2026-12-10):
+
+- **The format release moved from 002b to slice-003a** (formats.md, "The sub-slices' contracts";
+  "For the reviewer" 4), against the 2026-12-07 amendment's "one migration in 002b": slice-003a is
+  built first, so it carries every fact's schema, and no later part changes the stores.
+- **No `approver` role**, then no roles at all (formats.md 13), against the Interview's "Who
+  approves? Holders of a role (`approver`)" and 002d's goal.
+- **`planned` and `approved` became the verbose states** (formats.md, "The user's answers" 2):
+  `ordered-not-started`, and `plans-approved-ready-to-pick-up`.
+- **Where plans live:** the 2026-12-10 amendment puts them in `system-of-record/slices/<slice>/`
+  on the branch, but this plan stays in `docs/dalbo/plans/`, written before it, and 002a's
+  `slice start` writes `docs/dalbo/plans/<branch>.md` from `docs/dalbo/plans/TEMPLATE.md`. A
+  follow-up subslice moves `slice start` to the new place (the backlog).
+- **slice-002 lands on `main` twice:** an interim landing of its documents (amended above), and
+  later, as one.
 
 ## Closeout (filled in when the slice ends, landed or not)
 
@@ -588,7 +785,31 @@ what's left (which becomes subslices). Committed on the branch as its last commi
   Amended: the format pieces of 002b, c and d designed together first, one migration in 002b;
   002a2 gains the template's Affects line and Retro; the backlog its docs check, candidate and
   status notes.
+- **2026-12-09:** clanker-c7's notes for bfg's slice-402 (one slice record, `61b468d6b`) relayed;
+  devalbo interviewed on its six questions and on workflow types. Amended (Interview 1, after the
+  format pieces): bfg's needs go into the combined design, still unwritten.
+- **2026-12-09:** clanker-c7's seven points answered by devalbo (`780e229`); bfg's side now talks
+  through clanker-1. devalbo: a JSON store in git on a records branch, and bfg's slice process by
+  hand for 002's unbuilt parts. Amended (Interview 1); the system-of-record layout proposed next.
+- **2026-12-09:** clanker-1 reviewed dalbo's side of slice-402 (bfg's `731b985e2`: approved at
+  `fc3a819`, six points); devalbo answered (`b4c0be7`); clanker-1 accepted all six, bfg's reviewers
+  already writing in one shared worktree (`bfg-mono-repo-reviews`). Next: the JSON-store part's id
+  and the records worktree, then the combined format design, sent to clanker-1 to review.
 - **Next:** slice-002 assigned to cl-albo1 and set `building`; slice-002a added under it, assigned
   to cl-vk7 and set `building`; clanker-d-albo-vk7's worktree made, on 002a's branch from this
   one (devalbo: "i think we should have worktree per clanker, not per slice": `dalbo-mono-repo-vk7`, kept for its next
-  slices); clanker-d-albo-vk7 starts.
+  slices); clanker-d-albo-vk7 starts. (Done 2026-12-09; the entries below go on from there.)
+- **2026-12-10:** The combined format design written by cl-albo1, interviewed with devalbo through
+  the day: [formats.md](../system-of-record/slices/slice-002/formats.md), `dalbo/workflows.json`
+  (each repo's states, moves, guards and workflows, this repo's the default) and
+  `dalbo/branches.json` (every branch kind). Amended: plans on the slice's branch; Gherkin
+  integration tests for every command (slice-002a3). The user guide written on `records` (its
+  principles, concepts, commands), this session kept whole as a skein in `sliks/`, and archived
+  into `main` (`e964d2c`, `dbc542f`).
+- **2026-12-10:** devalbo asked for an interim landing (amended above). Handed off at
+  `350aa2c`; cl-rp1 (plan review) and cl-rv1 (verification) both asked for changes, and answered
+  each other's reports. devalbo answered every finding by interview; the fixes made on this
+  branch, among them the move from roles to peers (amended above), and `/dalbo`, which gives
+  devalbo any dalbo command typed before it's built.
+- **Next:** the fixes handed off again; cl-rp1 and cl-rv1 re-read only what changed; the
+  candidate built and landed by devalbo, `merging.md`'s by-hand steps; then slice-003a's plan.

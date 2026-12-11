@@ -4,6 +4,9 @@ Feature: dalbo slice add
   dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] [--author <agent>]
   ```
 
+  **On `main`:** built by slice-001; the cases here are slice-002a's, which reach `main` when
+  slice-002 lands ([where they stand](README.md#where-they-stand)).
+
   Adds a slice: a `slice` fact with its name, its parent, and its plan's path if there's one. The id
   is never given: dalbo takes the next by the scheme (`slice-001`, `slice-002`; under `slice-001`,
   `slice-001a`, then `slice-001b`; under `slice-001a`, `slice-001a1`). It's written to both stores.
