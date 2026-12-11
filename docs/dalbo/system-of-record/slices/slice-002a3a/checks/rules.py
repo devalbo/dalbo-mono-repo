@@ -32,7 +32,7 @@ for f in files:
         if "I have run" in text: have_run.append(f"{name}: {t}")
         q = re.findall(r'"([^"]*)"', text)
         if text.count('"') > 2 or text.count('"') % 2: nested.append(f"{name}: {t}")
-        if text in ("nothing was written",) or re.match(r"the store holds \d+ \w+ facts", text): checked = True
+        if text == "nothing was written" or re.match(r"(the stores hold|the store holds|SQLite holds|Evolu holds) \d+ \w+ facts", text): checked = True
         if text == "it exits 2": exit2 = True
     close()
 # An Outline's doc string is a template, filled from its rows: not a text repeated.

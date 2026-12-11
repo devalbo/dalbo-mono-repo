@@ -1,7 +1,7 @@
 Feature: dalbo slice start
 
   ```text
-  dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] --author <agent>
+  dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] [--author <agent>]
   ```
 
   Run once, by the maintainer, for a slice that's added and has no state yet or is `planned`. It
@@ -68,6 +68,7 @@ Feature: dalbo slice start
         # slice-NNN: Validate slice start
 
         Branch `slice-NNN-<short>`.
+        {{plan-affects}}
 
         {{plan-state-given}}
 
@@ -235,7 +236,7 @@ Feature: dalbo slice start
         """
       And it exits 2
       And nothing was written
-      And the store holds 1 sliceStarted facts
+      And the stores hold 1 sliceStarted facts
 
     @START-12
     Scenario: a slice past planned
@@ -298,7 +299,7 @@ Feature: dalbo slice start
         """
       And it exits 2
       And nothing was written
-      And the store holds 1 sliceStarted facts
+      And the stores hold 1 sliceStarted facts
 
     @START-15 @e2e
     Scenario: --onto a branch that isn't there
@@ -394,6 +395,7 @@ Feature: dalbo slice start
         # slice-NNN: Validate slice start
 
         Branch `slice-NNN-<short>`.
+        {{plan-affects}}
 
         {{plan-state-given}}
 
@@ -425,6 +427,7 @@ Feature: dalbo slice start
         # slice-007: Another
 
         Branch `slice-007-another`.
+        {{plan-affects}}
 
         {{plan-state-given}}
 
@@ -460,6 +463,7 @@ Feature: dalbo slice start
         # slice-006: Sixth
 
         Branch `slice-006-<short>`.
+        {{plan-affects}}
 
         {{plan-state-given}}
 
@@ -490,6 +494,7 @@ Feature: dalbo slice start
         # slice-001: Mine
 
         Branch `slice-001-mine`.
+        {{plan-affects}}
 
         {{plan-state-given}}
 
@@ -505,6 +510,29 @@ Feature: dalbo slice start
         """
       And it exits 2
       And nothing was written
+
+    # slice-002a2, step 5: the template's Affects line, `## Retro` and `## Done when`, read by
+    # readPlan; planFile.test.ts holds them too.
+    @START-26
+    Scenario Outline: refused: a plan without <without>
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And plan.md holds a plan without <without>
+      When I run "pnpm dalbo slice start slice-001 --plan-from plan.md --author devalbo"
+      Then it prints:
+        """
+        dalbo: <says>
+          <todo>
+        """
+      And it exits 2
+      And nothing was written
+
+      Examples:
+        | id       | without            | says                                                                                                               | todo                                                                                                         |
+        | START-26 | its Affects line   | PLAN_INVALID: the plan isn't the template: the line after its branch line doesn't begin "Affects:"                 | add it: Affects: <the packages and layers it changes, lowest first>                                          |
+        | START-27 | "## Retro"         | PLAN_INVALID: the plan isn't the template: its headings aren't the template's: "## Retro" is expected where it has "## Review" | every ## heading of docs/dalbo/plans/TEMPLATE.md, in order, each bare or ending in one note in brackets |
+        | START-28 | "## Done when"     | PLAN_INVALID: the plan isn't the template: its headings aren't the template's: "## Done when" is expected where it has "## Design and contracts" | every ## heading of docs/dalbo/plans/TEMPLATE.md, in order, each bare or ending in one note in brackets |
 
     # Both or neither is refused by the parser, as every other argument mistake is: its words, then
     # the usage (devalbo, 2026-12-11: "go with A, the parser's default"). A row each, its id in the
@@ -557,6 +585,7 @@ Feature: dalbo slice start
         # slice-003: Third
 
         Branch `slice-003-third`.
+        {{plan-affects}}
 
         {{plan-state-read}}
 
@@ -571,4 +600,4 @@ Feature: dalbo slice start
           its text is on stdout (this on stderr): make docs/dalbo/plans writable and save it there; pnpm dalbo slices then gives the git commands
         """
       And it exits 2
-      And the store holds 1 sliceStarted facts
+      And the stores hold 1 sliceStarted facts

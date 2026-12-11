@@ -12,20 +12,35 @@ Feature: Every dalbo command
   - A refusal is `dalbo: <CODE>: <what's wrong>` on one line, then what to do on the next, indented
     two. Wrapped text carries on indented four, so it never reads as what to do.
   - A warning is `dalbo: <what's odd>`, then what to do, indented two; the command still succeeds.
-  - A command dalbo suggests is whole, as it's pasted: `pnpm dalbo …`, with `--author` on a write
-    (the suggesting command's author; for `slices`, its `--author`, else the slice's last writer).
+  - A command dalbo suggests is whole, as it's pasted: `pnpm dalbo …`, with `--author` when the
+    suggesting command was given it, and without when `DALBO_AUTHOR` named the author, as it will
+    again (slice-002a2, Design 2).
   - Color and wrapping only on a terminal, each stream by its own (stdout sent to a file leaves
     stderr's refusal wrapped), and no color when `NO_COLOR` is set: ids, states, names and notes, and
     warnings set apart. Piped, the words are the same, plain.
   - `DALBO_TIMINGS=1` adds, after the output, on stderr: "dalbo: timings, in ms, … in all:", then
-    each store's open, lists, writes and close (SQLite and Evolu apart) and each git command, with
-    how long it took.
-  - A write prints one line a fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`, with
-    "(already in sqlite)", "(already in evolu)" or "(already in both)" when a store had it.
+    each store's open, lists, writes and close (SQLite, the author's Evolu and each other author's
+    apart) and each git command, with how long it took.
+  - A write prints one line a fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`, or to the
+    one store `DALBO_STORE` picks, with "(already there)" when the store had it (SQLite's say, under
+    parity; slice-002a2).
+
+  The author: every command that touches the stores (all but `help` and `relay`), a read as much as
+  a write, runs as an author: `--author`, or else `DALBO_AUTHOR`, set once per shell (`export
+  DALBO_AUTHOR=<you>`); `--author` overrides it (slice-002a2, Design 2; devalbo: "i don't want to
+  always have to set --author flag").
+
+  The stores: every command that touches them opens one, `DevParityStore`, which writes to SQLite,
+  then the author's own Evolu database, and reads SQLite and every author's Evolu database, refusing
+  when they differ (slice-002a2, Design 1; devalbo: "i thought we were keeping parity in all aspects
+  for both from the outset"). `DALBO_STORE=sqlite|evolu|parity` picks one alone, for tests and
+  diagnosis; `parity` unless set. Once the stores differ, every command refuses until `pnpm dalbo
+  facts copy` copies over what each is missing ([facts copy](facts-copy.feature)).
 
   ALL-08 is dalbo's own refusal since slice-002a1's Design 22 (devalbo, 2026-12-07: "get them into
   2a1"); before, it was Optique's and zod's words, then the usage. Optique's other refusals (an
-  option unknown, missing, or given twice) are still its words, then the usage.
+  option unknown, missing, or given twice, or slice start's plan options both or neither) are still
+  its words, then the usage.
 
   Rule: Help
 
@@ -44,12 +59,135 @@ Feature: Every dalbo command
       Then it prints the usage
       And it exits 0
 
+  Rule: The author, from --author or DALBO_AUTHOR
+
+    A command runs as `--author`'s agent, else `DALBO_AUTHOR`'s; a command it suggests carries
+    `--author` only when it was given (slice-002a2's validation, steps 3 and 4).
+
+    @ALL-02a
+    Scenario: DALBO_AUTHOR names who writes
+      When I run "DALBO_AUTHOR=devalbo pnpm dalbo slice add --name first"
+      Then it prints:
+        """
+        dalbo: slice-001 added … to sqlite and evolu
+        """
+      And it exits 0
+      And the stores hold 1 slice facts
+
+    @ALL-02b
+    Scenario: DALBO_AUTHOR names who reads
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run "DALBO_AUTHOR=devalbo pnpm dalbo slices"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        """
+      And it exits 0
+
+    @ALL-11
+    Scenario: --author over DALBO_AUTHOR, kept in what it suggests
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is planned
+      When I run "DALBO_AUTHOR=devalbo pnpm dalbo slice set slice-001 --state landed-on-main --author cl-vk7"
+      Then it prints:
+        """
+        dalbo: slice-001 set … to sqlite and evolu
+        dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell
+          next time, when its work starts: pnpm dalbo slice set slice-001 --state building --author cl-vk7
+        """
+      And it exits 0
+
+    @ALL-13
+    Scenario: a suggestion after DALBO_AUTHOR named the author, without --author
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is planned
+      When I run "DALBO_AUTHOR=devalbo pnpm dalbo slice set slice-001 --state landed-on-main"
+      Then it prints:
+        """
+        dalbo: slice-001 set … to sqlite and evolu
+        dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell
+          next time, when its work starts: pnpm dalbo slice set slice-001 --state building
+        """
+      And it exits 0
+
+  Rule: The stores, both unless DALBO_STORE picks one
+
+    Parity reads SQLite and every author's Evolu database; `DALBO_STORE` reads one alone
+    (slice-002a2's validation, step 5).
+
+    # The timings' figures vary; their lines are SQLite's, the author's Evolu (evolu) and another
+    # author's (reader, cl-vk7's) apart.
+    @ALL-18
+    Scenario: the timings, each store's apart
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is landed-on-main, set by cl-vk7
+      When I run "DALBO_TIMINGS=1 pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        slice-001  landed-on-main  -  first
+        """
+      And it says on stderr:
+        """
+        dalbo: timings, in ms, … in all:
+          sqlite open  …
+          evolu open  …
+          reader open  …
+          sqlite list slice  …
+          evolu list slice  …
+          reader list slice  …
+          sqlite list sliceUpdate  …
+          evolu list sliceUpdate  …
+          reader list sliceUpdate  …
+          sqlite list sliceStarted  …
+          evolu list sliceStarted  …
+          reader list sliceStarted  …
+          reader close  …
+          evolu close  …
+          sqlite close  …
+        """
+      And it exits 0
+
+    @ALL-15a
+    Scenario: SQLite alone
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is landed-on-main, set by cl-vk7
+      When I run "DALBO_STORE=sqlite pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        slice-001  landed-on-main  -  first
+        """
+      And it exits 0
+
+    @ALL-15b
+    Scenario: the author's own Evolu database alone
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is landed-on-main, set by cl-vk7
+      When I run "DALBO_STORE=evolu pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        slice-001  landed-on-main  -  first
+        """
+      And it exits 0
+
   Rule: Refused, nothing written
 
     A refusal says what's wrong, then what to do, and writes nothing.
 
     # values.test.ts holds ALL-08a and ALL-08b too; ALL-08b's value isn't from a list, but has a
-    # rule of its own.
+    # rule of its own. ALL-01a and ALL-01b are slice-002a2's validation, step 2; ALL-12 its step 3,
+    # ALL-16 its step 5.
     @refusals
     Scenario Outline: refused: <case>
       When I run:
@@ -65,16 +203,18 @@ Feature: Every dalbo command
       And nothing was written
 
       Examples:
-        | id      | case                             | command                                   | says                                                         | todo                                                                          |
-        | ALL-01  | a write with no author           | pnpm dalbo slice add --name "first"       | AUTHOR_REQUIRED: every write says who                        | name yourself with --author                                                   |
-        | ALL-02  | a read from Evolu with no author | pnpm dalbo slices --store evolu           | AUTHOR_REQUIRED: --store evolu reads as an author            | name this agent with --author                                                 |
-        | ALL-08a | a value that isn't one of a list | pnpm dalbo slices --state nonsense        | VALUE_INVALID: --state: nonsense can't be read as STATE      | give planned, backlog, building, landed-on-parent, landed-on-main, or dropped |
-        | ALL-08b | a value that breaks its rule     | pnpm dalbo slices --author "Not An Agent" | VALUE_INVALID: --author: Not An Agent can't be read as AGENT | an agent is lowercase letters, digits and dashes                              |
+        | id      | case                                     | command                                          | says                                                                   | todo                                                                          |
+        | ALL-01a | a write with no author                   | pnpm dalbo slice add --name "first"              | AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one | set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>                    |
+        | ALL-01b | a read with no author                    | pnpm dalbo slices                                | AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one | set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>                    |
+        | ALL-08a | a value that isn't one of a list         | pnpm dalbo slices --state nonsense --author devalbo | VALUE_INVALID: --state: nonsense can't be read as STATE             | give planned, backlog, building, landed-on-parent, landed-on-main, or dropped |
+        | ALL-08b | a value that breaks its rule             | pnpm dalbo slices --author "Not An Agent"        | VALUE_INVALID: --author: Not An Agent can't be read as AGENT           | an agent is lowercase letters, digits and dashes                              |
+        | ALL-12  | a DALBO_AUTHOR that isn't an agent       | DALBO_AUTHOR="Not An Agent" pnpm dalbo slices    | VALUE_INVALID: DALBO_AUTHOR: Not An Agent can't be read as AGENT       | an agent is lowercase letters, digits and dashes                              |
+        | ALL-16  | a DALBO_STORE it can't read              | DALBO_STORE=postgres pnpm dalbo slices --author devalbo | VALUE_INVALID: DALBO_STORE: postgres can't be read as STORE     | give sqlite, evolu, or parity, or leave it unset for parity                   |
 
     @ALL-03
     Scenario: run outside the repo
       Given I am outside the repo
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         dalbo: ROOT_NOT_FOUND: no pnpm-workspace.yaml at or above …
@@ -86,7 +226,7 @@ Feature: Every dalbo command
     @ALL-04
     Scenario: a Node older than the repo's .nvmrc asks for
       Given the repo's .nvmrc asks for Node 99
-      When I run "pnpm dalbo slices"
+      When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         dalbo: NODE_TOO_OLD: this is Node …, and the repo's .nvmrc asks for 99
@@ -102,32 +242,110 @@ Feature: Every dalbo command
       And it exits 2
       And nothing was written
 
+    # --store went in slice-002a2: Optique's words, then its suggestion, then the usage.
+    @ALL-17
+    Scenario: --store given
+      When I run "pnpm dalbo slices --store evolu --author devalbo"
+      Then it prints:
+        """
+        dalbo: Unexpected option or argument: "--store".
+
+        Did you mean `--state`?
+        {{usage}}
+        """
+      And it exits 2
+      And nothing was written
+
   Rule: Refused, what one store took kept
 
-    A write is to SQLite, then Evolu; when one refuses, what the other took stays, and the command
-    says to run it again.
+    A write is to SQLite, then the author's Evolu database. When Evolu refuses what SQLite took,
+    copying it over completes the write; when SQLite refuses, nothing was written, and it's run
+    again (slice-002a2's validation, step 6, and cl-rv1's finding on it).
 
-    @ALL-09
-    Scenario: a store refuses a write
+    @ALL-09a
+    Scenario: Evolu refuses a write SQLite took
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
       And the store's Evolu folder is read-only
       When I run:
         """
+        pnpm dalbo slice add --name "half written" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: STORE_WRITE_FAILED: evolu didn't take them (Evolu didn't store the facts: UnknownError: attempt to write a readonly database)
+          sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+      And SQLite holds 2 slice facts
+      And Evolu holds 1 slice facts
+
+    @ALL-09b
+    Scenario: SQLite refuses a write
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the store's SQLite file is read-only
+      When I run:
+        """
         pnpm dalbo slice add --name "second" --author devalbo
         """
       Then it prints:
         """
-        dalbo: STORE_WRITE_FAILED: …
-          run it again
+        dalbo: STORE_WRITE_FAILED: sqlite didn't take them (…)
+          they weren't written: run it again
         """
       And it exits 2
-      And slices lists:
+      And SQLite holds 1 slice facts
+      And Evolu holds 1 slice facts
+
+  Rule: Refused while the stores differ
+
+    A fact in one store and not the other refuses every command, naming each, and who copies it
+    over: a fact missing from Evolu by its own author (slice-002a2's validation, steps 7 and 9, and
+    cl-rv1's finding on step 9).
+
+    @ALL-14
+    Scenario Outline: refused while the stores differ: <case>
+      Given these slices have been added:
+        | slice     | name   |
+        | slice-001 | first  |
+        | slice-002 | second |
+      And slice-003 "half written" has been added to SQLite alone
+      When I run:
         """
-        slice-001  -  -  first
-        slice-002  -  -  second
+        <command>
         """
+      Then it prints:
+        """
+        dalbo: STORE_PARITY: the stores differ: slice slice-003 … isn't in evolu
+          copy what each is missing: pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+      And nothing was written
+
+      Examples:
+        | id      | case        | command                                                        |
+        | ALL-14a | slices      | pnpm dalbo slices --author devalbo                             |
+        | ALL-14b | slice add   | pnpm dalbo slice add --name "blocked" --author devalbo         |
+        | ALL-14c | slice set   | pnpm dalbo slice set slice-001 --note "blocked" --author devalbo |
+        | ALL-14d | slice assign | pnpm dalbo slice assign slice-002 cl-vk7 --author devalbo     |
+
+    @ALL-14e
+    Scenario: another author's gap, theirs to copy
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001's note "cl-b, in sqlite alone" has been set by cl-b in SQLite alone
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_PARITY: the stores differ: sliceUpdate slice-001 … isn't in evolu
+          copy what each is missing: pnpm dalbo facts copy --author cl-b
+        """
+      And it exits 2
+      And nothing was written
 
   Rule: Nothing new, nothing written
 
@@ -146,4 +364,4 @@ Feature: Every dalbo command
         """
       And it exits 0
       And nothing was written
-      And the store holds 1 sliceUpdate facts
+      And the stores hold 1 sliceUpdate facts

@@ -1,6 +1,7 @@
 # slice-001: Validate slice start
 
 Branch `slice-001-validate-slice-start`.
+{{plan-affects}}
 
 {{plan-state-read}}
 

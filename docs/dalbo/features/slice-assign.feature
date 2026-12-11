@@ -1,7 +1,7 @@
 Feature: dalbo slice assign
 
   ```text
-  dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] --author <agent>
+  dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] [--author <agent>]
   ```
 
   Gives a slice an owner: a `sliceUpdate` fact with the owner (and the note, if given). The agent is

@@ -42,7 +42,7 @@ are developed").
   binary with a workspace and store of its own, never real git. A unit test that holds an entry too
   is named in a comment above it. From `packages/dalbo`, `npx vitest run --project features` runs
   them all, and `-t @START-07` one.
-- **The steps are few and fixed** (slice-002a3's plan, as slice-002a3a's amends it), in
+- **The steps are few and fixed** (slice-002a3's plan, as slice-002a3a's and slice-002a2's amend it), in
   [`packages/dalbo/tests/integration/steps.ts`](../../../packages/dalbo/tests/integration/steps.ts):
   a scenario is written in those, and a plan names any step it adds.
 - **The words are the whole output,** line for line. `…` stands for what varies in a line (an id, a
@@ -67,9 +67,12 @@ Written 2026-12-07 by clanker-d-albo1 as Markdown tables, from what slice-002a1 
 features 2026-12-11 by slice-002a3, the same 69 entries (compared by a command, in its
 [story](../system-of-record/slices/slice-002a3/story.md)); rewritten to the style guide the same
 day by slice-002a3a, the 69 ids kept and eight split, 77 scenarios
-([its story](../system-of-record/slices/slice-002a3a/story.md)):
+([its story](../system-of-record/slices/slice-002a3a/story.md)). slice-002a2's entries carried in
+when it merged slice-002a, its own 17 (ALL-11 to ALL-17, START-26 to START-28, COPY-01 to COPY-07)
+and its changes to ALL-01, ALL-02 and ALL-09, with ALL-18, the timings, new; 87 entries, 106
+scenarios ([its plan](../plans/slice-002a2-parity-dalbo-author.md)):
 
-- **54 scenarios run in `pnpm check`,** 46 entries, and every one passes. START-25, both
+- **83 scenarios run in `pnpm check`,** 64 entries, and every one passes. START-25, both
   `--plan-from` and `--title` or neither, is the parser's refusal, its words then the usage
   (devalbo, 2026-12-11: "go with A, the parser's default"); none is `@fails`.
 - **23 are `@e2e`,** skipped until slice-002e and not run yet: START-01 to START-07, START-11,
