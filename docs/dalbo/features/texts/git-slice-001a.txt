@@ -1,0 +1,4 @@
+For the maintainer, git (from Code's by-hand implementer):
+  git switch -c slice-001a-a-part …
+  git add docs/dalbo/plans/slice-001a-a-part.md
+  git commit -m 'slice-001a its plan'

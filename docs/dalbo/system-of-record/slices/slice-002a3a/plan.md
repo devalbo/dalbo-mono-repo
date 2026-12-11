@@ -11,16 +11,48 @@ slice-002a3 hands off again with it (slice-002a3's plan, amended).
 
 ## Definition of done
 
-- [ ] Every `.feature` in `docs/dalbo/features/` meets the ten rules of the Gherkin style guide
-      (`docs/guide/gherkin.md` on `records` at `30ba676`, practice P35, its rule 4 as amended
+- [x] Every `.feature` in `docs/dalbo/features/` meets the ten rules of the Gherkin style guide
+      (`docs/guide/gherkin.md` on `records` at `bc12862`, practice P35, its rule 4 as amended
       after cl-rv1's V26), read against each rule: the story's list, a tick for each `.feature`
       under each rule (cl-rv1's V29).
-- [ ] Every contract id is kept: the 69 ids at `0a6abfe` are there after, each once, and an id
+- [x] Every contract id is kept: the 69 ids at `0a6abfe` are there after, each once, and an id
       split into scenarios is lettered (`@START-25a`, `@START-25b`), none left unlettered beside
       its letters.
-- [ ] START-25 stays `@fails` (both halves) until devalbo decides its words.
-- [ ] `pnpm check` passes, every scenario not tagged `@e2e` run.
+- [x] START-25 is the parser's refusal, its two rows an error Outline, no longer `@fails`
+      (amended below).
+- [x] `pnpm check` passes, every scenario not tagged `@e2e` run.
 - [ ] cl-rv1 approves.
+
+## Amended, 2026-12-11: START-25, the parser's default
+
+devalbo, 2026-12-11, choosing between the usage the contract had and dalbo's own `PLAN_INVALID`:
+"go with A, the parser's default; it's an evolution to try to refine it, but it costs nothing to
+inherit behavior and if it's OK and low-effort, at least we have it, even if it's not perfect". So:
+
+- **`packages/dalbo/src/cli/sliceCli.ts`:** `--plan-from` and `--title` exclusive in the parser
+  (Optique's `merge` and `or`), so both or neither is refused as every other argument mistake is:
+  Optique's words, then the usage, exit 2.
+- **`packages/dalbo/src/commands/slicePlan.ts`:** its check for both or neither goes, and
+  `StartAsked` (`sliceStart.ts`) says one of the two in its type (`PlanGiven`), so the case can't
+  be built; `slicePlan.test.ts`'s test of it goes, and `main.test.ts` holds the parser's refusal.
+- **START-25** is one error `Scenario Outline`, a row each for both and neither (START-25a,
+  START-25b), its `Then` Optique's words as they print, then `{{usage}}`; `@fails` comes off.
+  The guide's rule 1 gained a sentence for this (cl-albo1, 2026-12-11, its msg 21, quoting devalbo:
+  "also, for errors at least, scenario outlines are good ways to demonstrate expected error
+  cases/conditions"): a command's refusals are one Outline, a row each.
+
+## Amended, 2026-12-11: the refusals that share their steps, one Outline each
+
+devalbo, 2026-12-11, asked whether future work adopting the patterns already here changes the
+thinking about the Outlines: "yes, build the outlines now with the id column". The guide's rule 9
+(cl-albo1's msg 23, quoted): "In an Outline, a row's id is a column: quickpickle 1.11.2 reads only
+an Outline's first Examples table and ignores tags on Examples, so a row carries its contract id in
+a column named id, the table's first, and the Outline's own tag names the group (@START-25 on an
+Outline whose rows are START-25a and START-25b). One Examples table an Outline. A row that needs
+@e2e or @fails can't carry it, so it stays a scenario of its own." So, beside START-25's, four
+Outlines, `@refusals`, of the refusals whose every step is shared: ALL-01, ALL-02, ALL-08a,
+ALL-08b; ADD-04, ADD-06; ASSIGN-03, ASSIGN-04, ASSIGN-05; START-18, START-24. A row each: its id,
+its case, the command, what dalbo says and what it says to do; then exit 2 and nothing written.
 
 ## What it changes, and why
 
@@ -49,9 +81,10 @@ quickpickle slice or subslice". The guide's example is START-25, rewritten.
       the usage`. Its writes, reads and states lines, which cl-rv1 counted five times, are in it,
       so they're named with it and appear nowhere else.
     - `git-slice-001`: the "For the maintainer, git" block for `slice-001-validate-slice-start`,
-      its heading and three commands (START-01, START-03, START-04, SLICES-05 to SLICES-08,
-      SLICES-14: 8 of cl-rv1's 11); `git-slice-001a`: the same for `slice-001a-a-part` (START-05,
-      START-06). START-07's, for `slice-001b`, is its only one and stays written out.
+      its heading and three commands (START-01, START-03, START-04, SLICES-05, SLICES-06,
+      SLICES-08, SLICES-12, SLICES-14: 8 of cl-rv1's 11; SLICES-07's git lines are `Given`s, cl-rv1's
+      N2); `git-slice-001a`: the same for `slice-001a-a-part` (START-05, START-06). START-07's, for
+      `slice-001b`, is its only one and stays written out.
     - `plan-state-given`: a plan's state line as a scenario gives it, `**State: drafted
       2026-12-11, not approved yet.**` (7); `plan-state-read`: as it's read back, drafted `…` (3).
     - Any other text or part found in two or more scenarios as the rewrite goes, named the same

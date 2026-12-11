@@ -10,106 +10,114 @@ Feature: dalbo slices
   isn't as it should be; then the maintainer's git commands again for each slice that needs them.
   It reads; it writes nothing. [Every command](common.feature) holds too.
 
-  @SLICES-01
-  Scenario: no slices
-    When I run "pnpm dalbo slices"
-    Then it prints:
-      """
-      dalbo: no slices
-      """
-    And it exits 0
+  Rule: Listed
 
-  @SLICES-02
-  Scenario: slices, some parts
-    Given I have run "pnpm dalbo slice add --name "slice 1" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "slice 2" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "slice 3" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "slice 4" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "slice 5" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "slice 6" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "slice 7" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "slice 8" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "slice 9" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "slice 10" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "a part" --parent slice-002 --author devalbo"
-    When I run "pnpm dalbo slices"
-    Then it prints:
-      """
-      slice-001  -  -  slice 1
-      slice-002  -  -  slice 2
-        slice-002a  -  -  a part  part of slice-002
-      slice-003  -  -  slice 3
-      slice-004  -  -  slice 4
-      slice-005  -  -  slice 5
-      slice-006  -  -  slice 6
-      slice-007  -  -  slice 7
-      slice-008  -  -  slice 8
-      slice-009  -  -  slice 9
-      slice-010  -  -  slice 10
-      """
-    And it exits 0
+    Slices that were never started are listed from their facts alone, git never asked.
 
-  @SLICES-03
-  Scenario: of a state, or an owner
-    Given I have run "pnpm dalbo slice add --name "first" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "second" --author devalbo"
-    And I have run "pnpm dalbo slice set slice-001 --state dropped --author devalbo"
-    And I have run "pnpm dalbo slice assign slice-002 cl-vk7 --author devalbo"
-    When I run "pnpm dalbo slices --state dropped"
-    Then it prints:
-      """
-      slice-001  dropped  -  first
-      """
-    And it exits 0
-    When I run "pnpm dalbo slices --owner cl-vk7"
-    Then it prints:
-      """
-      slice-002  -  cl-vk7  second
-      """
-    And it exits 0
+    @SLICES-01
+    Scenario: no slices
+      When I run "pnpm dalbo slices"
+      Then it prints:
+        """
+        dalbo: no slices
+        """
+      And it exits 0
 
-  # These were never started; a started one's branch not looked at is slice-002e's to show, with git.
-  @SLICES-13
-  Scenario: a slice landed or dropped
-    Given I have run "pnpm dalbo slice add --name "first" --author devalbo"
-    And I have run "pnpm dalbo slice add --name "second" --author devalbo"
-    And I have run "pnpm dalbo slice set slice-001 --state landed-on-main --author devalbo"
-    And I have run "pnpm dalbo slice set slice-002 --state dropped --author devalbo"
-    When I run "pnpm dalbo slices"
-    Then it prints:
-      """
-      slice-001  landed-on-main  -  first
-      slice-002  dropped  -  second
-      """
-    And it exits 0
+    @SLICES-02
+    Scenario: slices, some parts
+      Given these slices have been added:
+        | slice      | name     | parent    |
+        | slice-001  | slice 1  |           |
+        | slice-002  | slice 2  |           |
+        | slice-003  | slice 3  |           |
+        | slice-004  | slice 4  |           |
+        | slice-005  | slice 5  |           |
+        | slice-006  | slice 6  |           |
+        | slice-007  | slice 7  |           |
+        | slice-008  | slice 8  |           |
+        | slice-009  | slice 9  |           |
+        | slice-010  | slice 10 |           |
+        | slice-002a | a part   | slice-002 |
+      When I run "pnpm dalbo slices"
+      Then it prints:
+        """
+        slice-001  -  -  slice 1
+        slice-002  -  -  slice 2
+          slice-002a  -  -  a part  part of slice-002
+        slice-003  -  -  slice 3
+        slice-004  -  -  slice 4
+        slice-005  -  -  slice 5
+        slice-006  -  -  slice 6
+        slice-007  -  -  slice 7
+        slice-008  -  -  slice 8
+        slice-009  -  -  slice 9
+        slice-010  -  -  slice 10
+        """
+      And it exits 0
+
+    @SLICES-03a
+    Scenario: of a state
+      Given these slices have been added:
+        | slice     | name   |
+        | slice-001 | first  |
+        | slice-002 | second |
+      And slice-001 is dropped
+      When I run "pnpm dalbo slices --state dropped"
+      Then it prints:
+        """
+        slice-001  dropped  -  first
+        """
+      And it exits 0
+
+    @SLICES-03b
+    Scenario: of an owner
+      Given these slices have been added:
+        | slice     | name   |
+        | slice-001 | first  |
+        | slice-002 | second |
+      And slice-002 is assigned to cl-vk7
+      When I run "pnpm dalbo slices --owner cl-vk7"
+      Then it prints:
+        """
+        slice-002  -  cl-vk7  second
+        """
+      And it exits 0
+
+    # These were never started; a started one's branch not looked at is slice-002e's to show, with git.
+    @SLICES-13
+    Scenario: a slice landed or dropped
+      Given these slices have been added:
+        | slice     | name   |
+        | slice-001 | first  |
+        | slice-002 | second |
+      And slice-001 is landed-on-main
+      And slice-002 is dropped
+      When I run "pnpm dalbo slices"
+      Then it prints:
+        """
+        slice-001  landed-on-main  -  first
+        slice-002  dropped  -  second
+        """
+      And it exits 0
 
   Rule: Started, its branch read from git
 
-    A repo in git, on `main`, with a commit: slice-002e's e2e tier runs these.
+    A repo in git, on `main`, with a commit: slice-002e's e2e tier runs these, and defines the steps
+    that make their branches.
 
     Background:
       Given docs/dalbo/plans/TEMPLATE.md holds:
         """
-        # slice-NNN: <title>
-
-        Branch `slice-NNN-<short>`.
-
-        How to use this template: copy it.
-
-        **State: drafted <date>, not approved yet.**
-
-        ## Why this slice
-
-        ## Goal
+        {{short-template}}
         """
-      And I have run "pnpm dalbo slice add --name "validate" --author devalbo"
-      And I have run "pnpm dalbo slice start slice-001 --title "Validate slice start" --author devalbo"
+      And these slices have been added:
+        | slice     | name     |
+        | slice-001 | validate |
+      And slice-001 has been started with the title "Validate slice start"
 
     @SLICES-04 @e2e
     Scenario: its branch made with the plan as written
-      Given I have run "git switch -c slice-001-validate-slice-start main"
-      And I have run "git add docs/dalbo/plans/slice-001-validate-slice-start.md"
-      And I have run "git commit -m 'slice-001 its plan'"
+      Given slice-001's branch has been made with its plan committed
       When I run "pnpm dalbo slices"
       Then it prints:
         """
@@ -122,29 +130,21 @@ Feature: dalbo slices
       When I run "pnpm dalbo slices"
       Then it prints:
         """
-        slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
-          started, but branch slice-001-validate-slice-start isn't made
-            run the git commands below
-        For the maintainer, git (from Code's by-hand implementer):
-          git switch -c slice-001-validate-slice-start …
-          git add docs/dalbo/plans/slice-001-validate-slice-start.md
-          git commit -m 'slice-001 its plan'
+        {{slice-001-branch-not-made}}
+        {{git-slice-001}}
         """
       And it exits 0
 
     @SLICES-06 @e2e
     Scenario: its branch made, with no commit of its own
-      Given I have run "git switch -c slice-001-validate-slice-start main"
+      Given slice-001's branch has been made with no commit of its own
       When I run "pnpm dalbo slices"
       Then it prints:
         """
         slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
           started, but branch slice-001-validate-slice-start has no commit of its own …
             …
-        For the maintainer, git (from Code's by-hand implementer):
-          git switch -c slice-001-validate-slice-start …
-          git add docs/dalbo/plans/slice-001-validate-slice-start.md
-          git commit -m 'slice-001 its plan'
+        {{git-slice-001}}
         """
       And it exits 0
 
@@ -156,7 +156,7 @@ Feature: dalbo slices
 
         Branch `slice-001-validate-slice-start`.
 
-        **State: drafted 2026-12-11, not approved yet.**
+        {{plan-state-given}}
 
         ## Why this slice
 
@@ -164,9 +164,7 @@ Feature: dalbo slices
 
         More.
         """
-      And I have run "git switch -c slice-001-validate-slice-start main"
-      And I have run "git add docs/dalbo/plans/slice-001-validate-slice-start.md"
-      And I have run "git commit -m 'slice-001 its plan'"
+      And slice-001's branch has been made with its plan committed
       When I run "pnpm dalbo slices"
       Then it prints:
         """
@@ -177,35 +175,23 @@ Feature: dalbo slices
 
     @SLICES-08 @e2e
     Scenario: its branch not made, the plan not in the working copy
-      Given I have run "git switch -c slice-001-validate-slice-start main"
-      And I have run "git add docs/dalbo/plans/slice-001-validate-slice-start.md"
-      And I have run "git commit -m 'slice-001 its plan'"
-      And I have run "git switch main"
-      And I have run "git branch -D slice-001-validate-slice-start"
+      Given slice-001's branch has been made with its plan committed
+      And I am on main
+      And branch slice-001-validate-slice-start has been deleted
       When I run "pnpm dalbo slices"
       Then it prints:
         """
-        slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
-          started, but branch slice-001-validate-slice-start isn't made
-            run the git commands below
+        {{slice-001-branch-not-made}}
         dalbo: slice-001's plan isn't at docs/dalbo/plans/slice-001-validate-slice-start.md in the working copy
           git add needs it there
-        For the maintainer, git (from Code's by-hand implementer):
-          git switch -c slice-001-validate-slice-start …
-          git add docs/dalbo/plans/slice-001-validate-slice-start.md
-          git commit -m 'slice-001 its plan'
+        {{git-slice-001}}
         """
       And it exits 0
 
+    # Its words differ from the code's, by reading (slice-002a3's story): slice-002e settles them.
     @SLICES-09 @e2e
     Scenario: the branch's first commit doesn't add the plan
-      Given I have run "git switch -c slice-001-validate-slice-start main"
-      And other.md holds:
-        """
-        Other.
-        """
-      And I have run "git add other.md"
-      And I have run "git commit -m 'other'"
+      Given slice-001's branch has been made with a first commit adding other.md
       When I run "pnpm dalbo slices"
       Then it prints:
         """
@@ -217,16 +203,13 @@ Feature: dalbo slices
 
     @SLICES-10 @e2e
     Scenario: a part merged into its parent's branch
-      Given I have run "git switch -c slice-001-validate-slice-start main"
-      And I have run "git add docs/dalbo/plans/slice-001-validate-slice-start.md"
-      And I have run "git commit -m 'slice-001 its plan'"
-      And I have run "pnpm dalbo slice add --name "a part" --parent slice-001 --author devalbo"
-      And I have run "pnpm dalbo slice start slice-001a --title "A part" --author devalbo"
-      And I have run "git switch -c slice-001a-a-part slice-001-validate-slice-start"
-      And I have run "git add docs/dalbo/plans/slice-001a-a-part.md"
-      And I have run "git commit -m 'slice-001a its plan'"
-      And I have run "git switch slice-001-validate-slice-start"
-      And I have run "git merge --no-ff -m 'merged' slice-001a-a-part"
+      Given slice-001's branch has been made with its plan committed
+      And these slices have been added:
+        | slice      | name   | parent    |
+        | slice-001a | a part | slice-001 |
+      And slice-001a has been started with the title "A part"
+      And slice-001a's branch has been made with its plan committed
+      And branch slice-001a-a-part has been merged into slice-001-validate-slice-start
       When I run "pnpm dalbo slices"
       Then it prints:
         """
@@ -239,11 +222,8 @@ Feature: dalbo slices
 
     @SLICES-11 @e2e
     Scenario: a slice at the top merged into main
-      Given I have run "git switch -c slice-001-validate-slice-start main"
-      And I have run "git add docs/dalbo/plans/slice-001-validate-slice-start.md"
-      And I have run "git commit -m 'slice-001 its plan'"
-      And I have run "git switch main"
-      And I have run "git merge --no-ff -m 'merged' slice-001-validate-slice-start"
+      Given slice-001's branch has been made with its plan committed
+      And branch slice-001-validate-slice-start has been merged into main
       When I run "pnpm dalbo slices"
       Then it prints:
         """
@@ -255,28 +235,21 @@ Feature: dalbo slices
 
     @SLICES-12 @e2e
     Scenario: the branch it started on is gone
-      Given I have run "git switch -c slice-001-validate-slice-start main"
-      And I have run "git add docs/dalbo/plans/slice-001-validate-slice-start.md"
-      And I have run "git commit -m 'slice-001 its plan'"
-      And I have run "pnpm dalbo slice add --name "a part" --parent slice-001 --author devalbo"
-      And I have run "pnpm dalbo slice start slice-001a --title "A part" --author devalbo"
-      And I have run "git switch -c slice-001a-a-part slice-001-validate-slice-start"
-      And I have run "git add docs/dalbo/plans/slice-001a-a-part.md"
-      And I have run "git commit -m 'slice-001a its plan'"
-      And I have run "git branch -D slice-001-validate-slice-start"
+      Given slice-001's branch has been made with its plan committed
+      And these slices have been added:
+        | slice      | name   | parent    |
+        | slice-001a | a part | slice-001 |
+      And slice-001a has been started with the title "A part"
+      And slice-001a's branch has been made with its plan committed
+      And branch slice-001-validate-slice-start has been deleted
       When I run "pnpm dalbo slices"
       Then it prints:
         """
-        slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
-          started, but branch slice-001-validate-slice-start isn't made
-            run the git commands below
+        {{slice-001-branch-not-made}}
           slice-001a  planned  -  a part  part of slice-001  plan docs/dalbo/plans/slice-001a-a-part.md
             started on slice-001-validate-slice-start, but there's no branch slice-001-validate-slice-start now, …
               …
-        For the maintainer, git (from Code's by-hand implementer):
-          git switch -c slice-001-validate-slice-start …
-          git add docs/dalbo/plans/slice-001-validate-slice-start.md
-          git commit -m 'slice-001 its plan'
+        {{git-slice-001}}
         """
       And it exits 0
 
@@ -284,17 +257,11 @@ Feature: dalbo slices
     # second store's facts reach this one is slice-002e's to set up.
     @SLICES-14 @e2e
     Scenario: two starts of one slice
-      Given I have run "DALBO_STORE_DIR=../other-machine pnpm dalbo slice add --name "validate" --author devalbo"
-      And I have run "DALBO_STORE_DIR=../other-machine pnpm dalbo slice start slice-001 --title "Another" --author devalbo"
+      Given slice-001 has been started on another machine with the title "Another"
       When I run "pnpm dalbo slices"
       Then it prints:
         """
-        slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
-          started, but branch slice-001-validate-slice-start isn't made
-            run the git commands below
-        For the maintainer, git (from Code's by-hand implementer):
-          git switch -c slice-001-validate-slice-start …
-          git add docs/dalbo/plans/slice-001-validate-slice-start.md
-          git commit -m 'slice-001 its plan'
+        {{slice-001-branch-not-made}}
+        {{git-slice-001}}
         """
       And it exits 0
