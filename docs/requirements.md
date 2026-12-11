@@ -297,7 +297,11 @@ goes.
     later". Today it's implied: the name, the notes' acceptance criteria (practice P11), the plan.
     To investigate: whether `slice add` asks for them, where they're recorded (a fact, or the
     notes' first lines), and whether a slice without them is refused or flagged; and whether its
-    reason to exist names the skein or observation it came from (items 25, 33).
+    reason to exist names the skein or observation it came from (items 25, 33). Since slice-002's
+    reviews: every plan has a "Definition of done" (formats.md 15; "definition of done can point to
+    simply be that agent X approves what's been done"); and, in a group, a requirement is validated
+    by someone other than its writer, "to make sure it's not too personalized a need" (formats.md
+    13).
     Then: "backlog items will go through expansion phase via definition/back and forth". An item
     is captured, then expanded by definition and back and forth, before it's a slice; the
     expansion is its own phase, its skein the record of it.
@@ -323,7 +327,12 @@ goes.
     only a slice (until an item becomes a slice, item 34's expansion phase); reports of what a slice
     waits on and what waits on it, what's blocked and by what, what's ready, and cycles, refused
     when linked; an order that contradicts its links (a subslice planned before one it waits on),
-    shown as a finding. The backlog's "Needs" lines become links once it's built.
+    shown as a finding. The backlog's "Needs" lines become links once it's built. And `dalbo
+    roadmap`, over the links (devalbo, 2026-12-10: "some type of roadmap command will be
+    important/useful for dalbo; roadmaps can be adjusted, but dependencies have to be fulfilled...
+    that's just the reality"): the order can change, a dependency can't be skipped. By hand until
+    then: `docs/dalbo/system-of-record/roadmap.md` on `records`. `dalbo next`, the queue of slices
+    ready to pick up whose dependencies have landed (formats.md 14).
 37. **A Datalog and Prolog export, in layers.** devalbo, 2026-12-10: "can an export be created to
     go to datalog type format for more prolog style querying?"; "should we get low level facts out
     of our own store to support better domain reasoning and break down to primitives on export?";
@@ -341,6 +350,28 @@ goes.
     every fact, which nothing records yet (items 32 and 36). Engines are devalbo's to approve:
     any Prolog (SWI-Prolog, Scryer, Trealla) reads the `.pl`; Soufflé reads tab-separated `.facts`.
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
+38. **The commit-msg hook checks a subject's kind.** devalbo, 2026-12-10, of cl-rv1's V5 on
+    slice-002: "with a branch being associated with a slice, i don't think it makes sense for a
+    commit to include slice ID"; then "yes, start now and fold it into V5". On a slice branch a
+    subject is `<kind>: <line>`, on `records` `<slice> <kind>: <line>` (AGENTS.md); the hook refuses
+    one whose kind isn't on a short list, kept in a file the hook reads, so a new kind is one line.
+39. **The lifecycle redrawn, and its diagrams generated from `dalbo/workflows.json`.** cl-rp1's P11
+    and P16 on slice-002, a follow-up (devalbo, 2026-12-10): `slice-lifecycle.md` still draws the
+    first design (an `approved` state, roles), and formats.md's state diagram is kept equal to the
+    file by hand, and has drifted (cl-rv1: it leaves out `ordered-not-started` → `backlog`,
+    `planning` → `designing`, and `dropped` from most states). Generated from the file, as the
+    lifecycle's test holds its diagram to `SLICE_MOVES`.
+40. **`slice start` writes plans where they now live.** cl-rp1's P4d and cl-rv1's V4 on slice-002:
+    slice-002a's `slice start` writes `docs/dalbo/plans/<branch>.md` from
+    `docs/dalbo/plans/TEMPLATE.md`, but plans now live in `docs/dalbo/system-of-record/slices/<slice>/`
+    on the branch, from the templates on `records`, each with a "Definition of done" (formats.md
+    15). A subslice of slice-002, after 002a lands. Also: the slice-branch pattern in
+    `dalbo/branches.json` and the slice id's schema in `packages/dalbo` name each other, so a change
+    to one changes both (cl-rp1's P19).
+41. **A slice renamed: `slice set --name`.** slice-002 drops "with roles" from its name (devalbo,
+    2026-12-10), and dalbo can't record it: `slice set` takes a state, an owner, a note. A new
+    `sliceUpdate` field, `name`, as the others: null leaves it. Until then, the Promoted table says
+    so.
 
 ## Found while drawing subslices
 
