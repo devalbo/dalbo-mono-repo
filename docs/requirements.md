@@ -603,9 +603,12 @@ goes.
     to print the commands to make it easy to find them from other text"): the commands alone on
     stdout, what each does as a `#` comment line above it, anything else on stderr, so the output
     can be piped or copied whole and still runs; the block opened and closed by marker lines
-    naming the command and an id (`# dalbo: run <id>: records archive` … `# dalbo: end <id>`), so
-    it can be found in a log, a chat or a terminal's scrollback, and `--check <id>` names what it
-    checks.
+    naming the command and an id, so it can be found in a log, a chat or a terminal's
+    scrollback, and `--check <id>` names what it checks. The markers and notes are `echo` lines
+    (`echo "dalbo: run <id>: records archive"` … `echo "dalbo: end <id>"`), not `#` comments: a
+    shell that doesn't take `#` as a comment when pasted (zsh, by default) runs them, as devalbo's
+    did on the first marked block, 2026-12-11 ("zsh: command not found: #", and an apostrophe in a
+    comment opening a string); an echo runs harmlessly and leaves the marker in the scrollback.
 
 49. **The command catalog: every command, defined once, at the level of what it means.** devalbo,
     2026-12-11: "do we have a data structure that holds all commands, subcommands, and associated
