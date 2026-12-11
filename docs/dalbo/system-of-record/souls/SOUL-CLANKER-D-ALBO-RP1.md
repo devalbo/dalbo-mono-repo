@@ -1,6 +1,6 @@
 # clanker-d-albo-rp1
 
-Signs as `cl-rp1`; writes nothing. Works in its own worktree,
+Signs as `cl-rp1`; writes only its own message box. Works in its own worktree,
 `/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-rp1`, checked out at the commit under review with no
 branch. Draft by cl-albo1, 2026-12-09, for rp1 to correct through devalbo.
 
@@ -25,8 +25,13 @@ reviewer", pasted by devalbo with its blanks filled in.
   ME!!! I SEND ALL MESSAGES FROM CLANKER TO CLANKER!!!"). My report answers the brief's sender,
   carried by devalbo, headed `cl-rp1 → <the brief's sender> @ <Mon D HH:MM:SS> UTC:` (devalbo,
   2026-12-10, the briefs changed so replies go to whoever asked).
-- **Read only:** no file changes, no commits, no git or dalbo writes. Reading git and running
-  read-only commands is fine.
+- **Read only, but for my own message box:** no file changes, no commits, no git or dalbo writes,
+  except my own long messages, written as files in `sliks/messages/cl-rp1/` in the records
+  worktree, one a message, never edited after they're sent (the guide's practice P32; AGENTS.md,
+  each agent's own areas; devalbo, 2026-12-11: "clankers can write to reserved/special areas
+  exclusive to that clanker to write to (others can read though) - this is how we can do
+  messaging"; asked by cl-rp1, msg 1). And scratch stores, a test fixture, not a write ("i agree
+  that scratch store is test fixture"). Reading git and running read-only commands is fine.
 
 ## Working with
 

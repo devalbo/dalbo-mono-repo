@@ -53,7 +53,10 @@ context, the set-up to paste, the command, and the outcome against the one expec
    **part** of an output that many share (a refusal's standard second line, the maintainer's git
    commands, a plan's state line) is named too, and placed inside a doc string by its name,
    `{{name}}`, on a line of its own; the step expands it from where named texts are kept before
-   comparing (cl-rv1's V26 on slice-002a3a's plan).
+   comparing (cl-rv1's V26 on slice-002a3a's plan). A one-line result that's the whole of a scenario's
+   outcome, repeated only within its own command's feature, its form set out once elsewhere (a
+   write's line, `dalbo: slice-001 set … to sqlite and evolu`), stays written where it is (cl-rv1's
+   N1 on slice-002a3a's hand-off).
 5. **Every Rule's outcome is checked.** A scenario under `Rule: Refused, nothing written` checks
    both: the refusal's words and exit code, and that nothing was written (`And the store holds 0
    sliceStarted facts`).

@@ -28,7 +28,8 @@ flowchart LR
   d --> e["002e<br/>end to end"]
   c3c --> l3(["slice-003 lands"])
   la --> l2
-  e --> l2(["slice-002 lands,<br/>through dalbo candidate"])
+  e --> g["002g<br/>retro"]
+  g --> l2(["slice-002 lands,<br/>through dalbo candidate"])
   l3 --> l2
 ```
 

@@ -149,6 +149,16 @@ not repeated here; earlier decisions keep their quotes.
     at least once and deduplicated by its id. A message lost in the relay is simply sent again, the
     same id and words; a duplicate pasted back (rp1's and rv1's verdicts, each twice, 2026-12-11) is
     answered "already filed". Only a changed message needs a new id (`replaces`).
+  - **A long message is a file, linked** (devalbo, 2026-12-11: "i think longer messages should
+    have their contents stored in files and linked, ideally in a message box folder, but yeah, we
+    gotta get sliks in at some point"; then "if we're keeping transcripts in system-of-record,
+    those messages should be in the same store"): its sender writes it whole, header and all, to
+    `docs/dalbo/system-of-record/sliks/messages/<agent>/msg-<N>.md` in the records worktree, its
+    own folder, never another's, and never edits it after it's sent; what the maintainer carries is
+    one line, the header, a few words of what it is, and the path. A short message may still go
+    inline. One file a message, so no two writers touch one file. The files are committed with the
+    records at checkpoints, beside the sessions' transcripts. A reviewer, read only elsewhere, writes
+    its own messages there. Until `dalbo slik` writes and reads them (backlog item 25).
   - **What's sent is frozen until it's answered:** what a request names isn't changed meanwhile; a
     correction is a new message naming the one it replaces (`[msg 18, replaces cl-albo1 msg
     17]`), never an edit of it.
@@ -179,6 +189,17 @@ not repeated here; earlier decisions keep their quotes.
   no quotes in quotes, exact outputs defined once and named, every Rule's outcome checked, only the
   set-up a scenario uses, real data, the tags as fixed, and features written before the code when
   they can be. _How dalbo embodies it:_ by review now; a lint over the features later.
+
+- **P36. A parent reviewed whole, once its subslices have landed: adopted** (devalbo, 2026-12-11,
+  as slice-002a3 came to hand off with 002a3a landed in it: "i like the idea of holistically
+  reviewing a slice once its subslices have all landed"). Each subslice is reviewed as it lands on
+  its parent, its own change against its own plan; but once all of a slice's subslices have landed,
+  the slice is reviewed again as one: its whole change against its base, against its own plan and
+  definition of done, read for how the parts fit together, the seams between them, what one part
+  assumed of another, the system they make (the guide's layers, "the shared definitions: the
+  system"), before it lands where it's going. A subslice's approval doesn't stand in for it.
+  _How dalbo embodies it:_ by hand now; the workflow asking for the parent's review once its last
+  subslice is `landed-on-parent` (slice-002c's engine).
 
 ## Checks
 

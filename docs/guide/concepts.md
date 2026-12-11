@@ -356,6 +356,18 @@ something from outside it can: an [observation](#observation) that doesn't fit, 
 noticed later, evaluation that keeps going after publishing
 ([susfactor](principles.md#susfactor)).
 
+**Messages as a call stack** (devalbo, 2026-12-11: "these messages are getting closer and closer to
+program stacks/stack traces, with references/IDs becoming like pointers"). A request is a call; its
+answer, naming it (`re cl-albo1 msg 29`), is the return to that call; a request made while
+answering another is a nested call, so a chain of `re`s is a stack, and "Awaiting" is the frames
+still open. An id is a pointer, a message file what it points to; a scoped reference resolved by
+walking up is a name found by lexical scope; a tombstone is a pointer whose target was freed, said
+so rather than dangling; a message sent again with its id is a retried call, made harmless by being
+idempotent; what's sent is frozen, as a value passed by reference mustn't change under the callee.
+So the tools for programs apply: a trace of the chain from devalbo's request down to the deepest
+answer shows where the work went and where it stalled (a message lost is a frame that never
+returned), and the retro (slice-002g) can read the slice's stacks as a program's are read.
+
 ### Observation
 
 A fact about something seen, recorded with where it was seen and by whom, from anywhere: in the

@@ -39,3 +39,12 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   usage, exit 2, `@fails` off. **Risk medium:** one-line write results left written rather than
   named (for cl-rv1 to judge); the `@e2e` scenarios never run; "No matching option found." plain,
   a refinement for later (devalbo: "it's an evolution to try to refine it"). Review asked: cl-rv1.
+- 2026-12-11, **approved** by cl-rv1 (msg 4, re cl-albo1 msg 25, 22:14:09 UTC; found in the scroll
+  after its msg 5 named it) at `490fe29`, with N1 to N4 and Q1, none holding it. Filed in
+  `reviews/hand-off/by-cl-rv1.md`. The candidate follows, into slice-002a3's branch.
+- 2026-12-11 22:19 UTC, **the candidate passed:** from slice-002a3's branch at `0a6abfe`, slice-002a3a
+  at `490fe29` merged as `b6f5c6a22c4cf1187f9010662a187b3015deb6e1`. `pnpm install` (quickpickle's
+  lockfile), then `pnpm check`: 7 tasks (3 cached), the format check clean, dalbo 316 passed and 23
+  skipped of 339 (43 files), brands 55, coverage 100% (1168/1168).
+- 2026-12-11, **landed on slice-002a3's branch:** fast-forwarded from `0a6abfe` to `b6f5c6a`; set
+  `landed-on-parent` by devalbo, fact `zyQjyqOl`. cl-vk7 back on slice-002a3, to hand it off whole.

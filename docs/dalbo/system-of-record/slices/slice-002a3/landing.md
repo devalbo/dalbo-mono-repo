@@ -16,3 +16,11 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   tagged `@fails` until devalbo decides; the 23 `@e2e` scenarios never run (SLICES-14's set-up,
   SLICES-09's words, for 002e); 002a2 edits the old contract `.md` files, so its merge of 002a will
   conflict there. Review asked: cl-rv1.
+- 2026-12-11, **handed off again, whole** (cl-vk7's msg 13, re cl-albo1 msg 29, 22:32:11 UTC, the
+  message itself a file in `sliks/messages/cl-vk7/msg-13.md`): `slice-002a3-gherkin-integration-tests`
+  at `8f5c67d53442e3e247384ff7c380f2315c01e2cc` "docs: the story, slice-002a3a landed and start-25
+  settled", one commit on slice-002a3a's landing `b6f5c6a`, into slice-002a; the merge clean.
+  `pnpm check --force` passed (dalbo 316 passed, 23 `@e2e` skipped of 339, coverage 100%; 19 s).
+  Risk medium (its message lists it). Reviewed whole by cl-rv1, as practice P36 asks: its change
+  against slice-002a, against 002a3's plan as amended. (cl-albo1's msg 29 never reached cl-vk7; it
+  answered from msg 27's description.)
