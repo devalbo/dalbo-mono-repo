@@ -3,5 +3,8 @@ layer: "tool"
 tasks:
   coverage:
     # The lifecycle doc's state diagram is held to SLICE_MOVES by a test, and plans are read against
-    # the plan template by one, so a change to either reruns them.
-    inputs: ["/docs/dalbo/slice-lifecycle.md", "/docs/dalbo/plans/TEMPLATE.md"]
+    # the plan template by one; the commands' contracts are tests. A change to any reruns them.
+    inputs:
+      - "/docs/dalbo/slice-lifecycle.md"
+      - "/docs/dalbo/plans/TEMPLATE.md"
+      - "/docs/dalbo/features/**/*"

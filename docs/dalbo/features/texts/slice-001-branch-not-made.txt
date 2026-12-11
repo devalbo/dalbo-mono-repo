@@ -1,0 +1,3 @@
+slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
+  started, but branch slice-001-validate-slice-start isn't made
+    run the git commands below
