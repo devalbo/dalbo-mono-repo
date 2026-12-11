@@ -366,7 +366,7 @@ goes.
     slice dependencies need to be able to be reported on". Today a dependency is a line of prose
     ("Needs …", "after slice-003a", "before 002c"), which no command can read: rp1's P9 on
     slice-002 (002c's guards need the roles 002d brings, ordered the other way) is one nobody saw
-    until a reviewer read for it. The archive has the start: `dalbo slice link --waits-on` (here `--blocked-by`, below), and a
+    until a reviewer read for it. The archive has the start: `dalbo slice link --waits-on` (here `--blockedby`, below), and a
     graph in which each slice waits on its own links and each parent on its children
     (`archive/dalbo/src/commands/sliceGraph.ts`), with `roadmap` and `next` over it (in "Bringing
     back what slice-001 left in the archive", below). To add: a dependency on a backlog item, not
@@ -416,7 +416,7 @@ goes.
     versioned, never stored as facts: `ancestor`, `blocked`, `state_as_of` (a memento),
     `carries_over` (rp1's P17 on slice-002, a review joined to git). Export plus rules gives a
     conclusion anyone can rerun. Null is the atom `none`. Needs a schema version recorded with
-    every fact, which nothing records yet (items 32 and 36). Engines are devalbo's to approve:
+    every fact, which nothing records yet (item 32). Engines are devalbo's to approve:
     any Prolog (SWI-Prolog, Scryer, Trealla) reads the `.pl`; Soufflé reads tab-separated `.facts`.
     **And a PROV mapping** (devalbo, 2026-12-11, asked the industry term for a role that's a clanker
     or a person: "keep agent, note the PROV mapping in item 37"). dalbo's words already have W3C
@@ -502,7 +502,7 @@ goes.
     SQLite and Evolu both, the CLI holding them in step; under this item each store is written on
     its own, and their agreement is checked, never arranged, except inside the pair (below), which
     is itself one store. Needs item 15's export, an import,
-    and a schema version on every fact (items 32 and 36). **One of the stores is a pair** (devalbo,
+    and a schema version on every fact (item 32). **One of the stores is a pair** (devalbo,
     2026-12-11: "i think one of the store implementations should be that wrapper that takes 2
     stores and writes to them both and checks for equivalence, but as a single store"): a store
     that keeps the contract by holding two others, writing each fact to both and checking that they
@@ -716,8 +716,6 @@ goes.
     block's id for `--check` (item 48). A suggestion reads the store; it never writes. `/dalbo`
     in Claude Code has no completion of its own; a clanker answering it resolves a partial id
     the same way, and says which it chose.
-
-## Found while drawing subslices
 
 ## Found while drawing subslices
 

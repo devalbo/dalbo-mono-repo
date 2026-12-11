@@ -27,7 +27,9 @@ with `/dalbo` and a clanker, a repo has every command from the day dalbo comes i
 where the code isn't there yet, and each one taken over by the tool a slice at a time. The guide is
 dalbo-mono-repo's `docs/guide/`, written on its `records` branch and
 folded into `main` regularly (devalbo, 2026-12-11: "the guide should be part of what gets folded
-into main regularly"), so `main`'s copy, the one installed with dalbo, is the guide to work from.
+into main regularly"), so `main`'s copy is the guide to work from. It isn't installed with the package: another repo
+reads it from dalbo-mono-repo's `main` (on GitHub, or a clone), until the package carries a copy
+(backlog item 42; cl-rp1's P29 and cl-rv1's V13 on slice-002's second interim landing).
 
 ## The pattern: the guide first, then by hand, then the tool
 

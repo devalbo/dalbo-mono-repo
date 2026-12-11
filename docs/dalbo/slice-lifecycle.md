@@ -150,7 +150,11 @@ is then, so it starts current. Where a slice's history (its plan included) is ke
 its store's to decide, chosen at `dalbo init` (devalbo, 2026-12-11: "a store implementation should
 really decide when/where the slice history gets kept an dwhen... i think the store decision needs
 to be made at dalbo init time"; backlog items 42 and 43). Until that's built, plans live on the
-slice's branch, so the branch is made when planning starts.
+slice's branch, so the branch is made when planning starts. devalbo's "pick-up" here means when
+work starts, not the command `slice pick-up` (the move to `building` once the plans are approved):
+`slice start` makes the branch. Whether that moves to `slice pick-up` once a store keeps plans off
+the branch is decided then, with `dalbo/workflows.json`'s moves and item 48 changed with it
+(cl-rp1's P27 on slice-002's second interim landing).
 
 **Before a slice's work merges into `main`, two fresh clankers review it**; the `records` branch's documents need no review (devalbo, 2026-12-10, asked whether the reviewers read the records branch before it merges into `main`: "true... merging into main verbage is historically for code/slice work") (devalbo, 2026-12-06: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; and, on which slices: "in theory, they should be involved whenever anything merges into main"; before that:
 "as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo
