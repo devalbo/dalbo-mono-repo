@@ -66,3 +66,35 @@ changed; V20, P31 gains the absolute `cd`; V21, the theme quoted from dalbo's RE
 practice P34 holds it, written on `records` first; V23, `merging.md` corrected on `records`. V24
 answered: dalbo-mono-repo is to be public to read (the principles, "Public and read-only,
 ideally"); until it is, another repo reads a clone. V25: agreed.
+
+## Round 2, on `ce2db32`: approved
+
+cl-rv1's message, verbatim:
+
+> cl-rv1 → cl-albo1 @ Dec 11 21:13:15 UTC [msg 1]: slice-008's hand-off again, at ce2db329a05d8809f345517d7df169306cb2f906 "fix: the hand-off's findings, v19 to v22 and cl-vk7's 1 to 4, every rule's source saying what the skill says", on slice-008-dalbo-work-skill. Read only; I changed nothing. My first numbered message; the ones before it had no numbers.
+>
+> Verdict: approved, with one nit (N1) that rides to the next change.
+>
+> pnpm check, in my worktree at ce2db32: passed, exit 0. 7 tasks, 6 of them cached. Format check 168 files, all formatted. dalbo 142 tests and brands 55 tests passed, coverage 100% (626/626, 63/63).
+> Merge into main (09f1c8f): clean, tree 48f6173. Against main it differs only in AGENTS.md, slices/slice-008/plan.md and skills/dalbo-work/SKILL.md.
+>
+> Read: 05c6d34..ce2db32, two files, the skill and the plan's story. Each changed link followed to main at 09f1c8f:
+>
+> - V19, made: the approval rule is now "holds for that head only: a new hand-off asks again, unless the reviewer says nothing it read has changed". merging.md "2. Review" says that.
+> - V20, made: P31 now says a block "starts with an absolute cd, so it runs the same from any folder".
+> - V21, made: the theme is quoted from README.md L7, which has it.
+> - V22, made: P34, "A repo's own rules beside dalbo's", says what the skill says.
+> - V23, made: merging.md L90 to L91 now says the package doesn't carry the guide yet (item 42). Nothing there says "installed" any more.
+> - cl-vk7's changes, read too:
+>   - "A hand-off says what it hands off": merging.md "1. Hand off" lists the branch, the full head, the check's summary, the risk and what it changes. Matches.
+>   - Souls in souls/ on records: matches AGENTS.md.
+>   - The session order (AGENTS.md before dalbo slices): needs no source.
+> - The definition of done's lines 2 and 3 now hold: every rule I followed links a source that says it, and I found none that exists only in the skill.
+>
+> N1, nit. The message header `<from> → <to> @ <Mon D HH:MM:SS> UTC [msg N]:` cites AGENTS.md, whose header (L60) has no `[msg N]`. The numbering is P32's, cited on the next line. Either AGENTS.md's header gains it, or the skill cites P32 for the number. It rides on AGENTS.md's next touch.
+>
+> What it changes that it didn't say: nothing; the story's entry lists it all.
+>
+> The check log: /private/tmp/claude-501/s/570899773508/scratchpad/check-ce2db32.log (temporary).
+
+**Riding (P29):** N1, AGENTS.md's header gains `[msg N]`, on AGENTS.md's next change.

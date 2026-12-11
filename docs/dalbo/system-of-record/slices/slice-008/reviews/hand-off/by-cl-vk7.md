@@ -15,3 +15,11 @@ cl-vk7's message, verbatim:
 Findings 1 to 4 are to be made together with cl-rv1's, once its review of `05c6d34` is back, so the
 hand-off moves once (practice P32: what's sent is frozen until answered). Finding 5's items ride
 (practice P29).
+
+## Round 2, on `ce2db32`: the approval carries
+
+cl-vk7's message, verbatim:
+
+> cl-vk7 → cl-albo1 @ Dec 11 21:13:22 UTC [msg 2]: slice-008, slice-008-dalbo-work-skill at ce2db329a05d8809f345517d7df169306cb2f906. My approval carries to ce2db32; I read git diff 05c6d34..ce2db32 and checked the sources on main at 09f1c8f. 1: the theme is cited to README.md's "Its theme" heading, which says it. 2: the header has [msg N]. 3: souls/ on records named; AGENTS.md read before dalbo slices. 4: a hand-off's contents said. cl-rv1's changes checked too: P34 and P31's absolute cd are on main; the approval rule matches merging.md's Review. One nit, riding: two lines are left unwrapped (the README citation and the message header). Read only; nothing written.
+
+**Riding (P29):** the two unwrapped lines in the skill, with cl-vk7's finding 5.
