@@ -27,13 +27,13 @@
     },
     "candidate": {
       "about": "A target's proposed next commit, built by dalbo candidate build.",
-      "commits": "dalbo, once; none after",
+      "commits": "dalbo, once; none after; made by hand until slice-003c, under the same rule",
       "reaches": "the target is fast-forwarded to it by dalbo candidate land",
       "reviewed": false
     },
     "records": {
-      "about": "The system of record's branch: logs, reviews, shared documents.",
-      "commits": "devalbo",
+      "about": "The system of record's branch: logs, reviews, shared documents. Who writes and who commits: formats.md, 'Where each fact is kept in the JSON store'.",
+      "commits": "devalbo now; dalbo, under its lock, once slice-002f is built",
       "reaches": "archived into main, a plain merge, format check only",
       "reviewed": false
     },
