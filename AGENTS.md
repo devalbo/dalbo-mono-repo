@@ -140,8 +140,12 @@ Coverage is held at 100%. A change isn't done until `pnpm check` passes.
 
 ## Skills
 
-Not promoted yet. The archive has **dalbo-init** (`archive/dalbo/skills/`), which sets dAlbo up in
-a repo; the dalbo-work skill, how clankers work with dalbo day to day, is in the backlog.
+**dalbo-init** (`packages/dalbo/skills/dalbo-init/`): bringing dalbo into a repo, new or underway,
+with the way of working it was made for; written fresh from the archive's
+(`archive/dalbo/skills/`), by hand until `dalbo init` (backlog item 42). Shipped through
+`node_modules/dalbo` once dalbo installs from GitHub (devalbo: "skills linked through
+node_modules/dalbo, the same however it's installed"). The dalbo-work skill, how clankers work with
+dalbo day to day, is in the backlog (item 9).
 
 ## Who uses it
 

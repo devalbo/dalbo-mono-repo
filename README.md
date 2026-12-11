@@ -27,8 +27,7 @@ Needs Node 26 or later and pnpm 12. Agents: start at [AGENTS.md](AGENTS.md). Wha
 [the backlog](docs/requirements.md).
 
 **Bringing dalbo into another repo?** The way of working, on one page:
-[Bringing dalbo into a repo](docs/dalbo/system-of-record/user-guide/bringing-dalbo-in.md), on the
-`records` branch and archived into `main`.
+the skill dalbo ships, [dalbo-init](packages/dalbo/skills/dalbo-init/SKILL.md).
 
 ## Where it came from
 
