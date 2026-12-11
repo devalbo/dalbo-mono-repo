@@ -395,6 +395,13 @@ goes.
     for the maintainer to approve: the open branches as slices (with their owners, if known), the
     people and clankers already working. Nothing in the repo moves for it: branch names, commit
     subjects and work in progress stay as they are, and dalbo's rules apply from the start on.
+    **Into a team or org that already exists, with the least fuss** (devalbo, 2026-12-11: "if it's
+    involved in an already existing team/org structure, it should be able to plug into that with
+    minmum of fuss"). Who's who comes from what the repo and its host already say, read and
+    suggested, not typed in again: git's authors, `CODEOWNERS`, the host's org and teams where
+    dalbo can read them. Each becomes a suggested `agentAdded`, its identity mapped to theirs (an
+    email, a host login), for the maintainer to approve in one go. dalbo adds no structure of its
+    own on top (no roles: formats.md 13); a group's approval mechanisms stay theirs to negotiate.
 
 ## Found while drawing subslices
 
