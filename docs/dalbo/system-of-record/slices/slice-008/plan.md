@@ -64,14 +64,15 @@ Each line can be ticked by anyone:
    read in as observations once slice-006 is built (cl-rp1's question 10).
 4. **Who reviews:** the plan, cl-rp1 ("cl-rp1 (Recommended)", devalbo, 2026-12-11). The hand-off,
    two fresh clankers, as the rule for anything reaching `main` says (`review-briefs.md`; the
-   lifecycle): cl-rv1, and a second that took no part (cl-vk7, or a new one), devalbo choosing;
+   lifecycle): cl-rv1 and cl-vk7 (devalbo, 2026-12-11, asked cl-vk7 or a new clanker: "ok, vk7");
    cl-rp1, having reviewed the plan, isn't fresh (cl-rp1's finding 3). Asked, devalbo answered with
    the rule's consequence for other repos (answer 8), not an exemption, so the rule holds.
 5. **A shipped skill is a contract:** "Yes, a contract (Recommended)" (devalbo, 2026-12-11; cl-rp1's
    question 9). Other repos' agents rely on it as people rely on command words. The plan template's
    small slice gains "or documents that ship" in its list of contracts, with a clause that a small
    slice may change one if its two hand-off reviews read it as a contract (the template's version
-   4, on `records`); slice-008 does.
+   4, on `records`); slice-008 does, and is read under version 4's clause, though it started from
+   version 3 (cl-rp1's nit 5, round 2).
 6. **Links that resolve in another repo** (cl-rp1's finding 6, as P29 of slice-002's): the skill
    links dalbo's own docs (the guide, `merging.md`, the lifecycle) by URL, to dalbo-mono-repo's
    `main`; a repo's own files it names as "your `AGENTS.md`". `merging.md` and the lifecycle are
@@ -85,6 +86,11 @@ Each line can be ticked by anyone:
    author, and two reviewers who aren't the author, fresh for anything reaching `main`) and, short
    of them, says dalbo isn't a fit and stops. Rides on slice-002's change to `dalbo-init`, and on
    backlog item 42.
+
+**Before the hand-off:** the records archived into `main`, so the sources the skill links (the
+guide's practices P29 to P33, "A group's fitness, from its philosophy", the template's version 4)
+are there when the reviewers follow them (cl-rp1's finding 3, round 2). And `AGENTS.md` is in
+slice-008's touches: slice-002 has nothing pending there since `32aa84a` (finding 2, round 2).
 
 ## How it's checked
 
@@ -106,3 +112,13 @@ gains a date. Nothing a script relies on; a new document other repos' agents wil
   the definition of done rewritten; the lessons written first into the guide's practices as P30 to
   P33, and the nits practice renumbered P29 (it was a second P24, cl-rp1's finding 8). **Next:**
   cl-rp1 reads the change.
+- **2026-12-11:** cl-rp1 approved with findings (round 2, 20:10:33 UTC); its findings 1 and 4 made
+  on `records` (slice-002's `landing.md`: `dalbo-init`'s enough-agents check a change, with its
+  order; P3 reworded), 2, 3 and 5 here. Built: `packages/dalbo/skills/dalbo-work/SKILL.md`, every
+  rule linked to its source on `main`; `AGENTS.md` points to it, its quote's source said.
+  Fits: the guide's practices gave every lesson one home to link, so the skill is a page of links
+  with a sentence each, no rule restated at length.
+  Strains: the skill's sources live on `records` until archived, so a skill that links `main`
+  waits on an archive; and a link to one practice can only name the page, since practices are list
+  items, not headings (P-numbers stand in for anchors).
+  **Next:** the records archived into `main`; then the hand-off, to cl-rv1 and cl-vk7.
