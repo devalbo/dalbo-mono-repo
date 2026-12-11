@@ -20,3 +20,7 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   `ce2db329a05d8809f345517d7df169306cb2f906` "fix: the hand-off's findings, v19 to v22 and cl-vk7's
   1 to 4, every rule's source saying what the skill says", one commit on `05c6d34`, its sources
   (practices P31 and P34, `merging.md`) archived into `main` first. Both read `05c6d34..ce2db32`.
+- 2026-12-11, **both reviews approve at `ce2db32`:** cl-vk7's carries (21:13:22 UTC, msg 2),
+  cl-rv1 approved (21:13:15 UTC, msg 1). Riding (P29): cl-vk7's 5 and its two unwrapped lines;
+  cl-rv1's N1, AGENTS.md's header gaining `[msg N]`; and on slice-002's branch, item 9 marked built
+  once slice-008 is on `main`. The candidate follows, with the records archived in it.

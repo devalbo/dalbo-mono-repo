@@ -91,6 +91,7 @@ on slice-002's branch:
 | 2026-12-11 18:38 | 11023, `9c5875598d4b35b2a800bb577af7acf161b1d5d67af6d69aa96a1986e300acbf` | `47ab76ab174c096ec2c418049a9e01c7a09b1b5ce894712f7c09ca142f637445` |
 | 2026-12-11 19:58 | 11471, `50dfbfb024989ba37bc1cb5cb36589a1c0d7db1738f7523da5e63652d458ab4a` | `f6695548b75cb337f469cc492efa25081098bd1e02e301a2daf0282a46f23b80` |
 | 2026-12-11 20:22 | 11688, `a4ac23a70dc46edfd2f3f36b58106b238b211cbf7ce71d7b639f4ff31883fea5` | `2468f23b98aefadaf18bc59ec556701c18b19fc42735ce9cfcea0140211dbff2` |
+| 2026-12-11 21:15 | 11744, `494182f1ebf658f7d97b82a0d01542eefcd058d358f55958a857b989b54ac637` | `237de846de89584b02672e3b4e929e2a8106b84f80bad57da82b9ac283faf0f5` |
 
 The session is still going, and `transcript.md` is brought up to date as it goes, a row added
 here each time: each copy of the raw data holds the earlier ones as its start. What ends the

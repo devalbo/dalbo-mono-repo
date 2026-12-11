@@ -12457,3 +12457,293 @@ The check log: /private/tmp/claude-501/s/570899773508/scratchpad/check-05c6d34.l
 ## cl-albo1 @ 2026-12-11 20:21:54 UTC
 
 Now the skill's fixes, from both reviews, in one commit.
+
+## cl-albo1 @ 2026-12-11 20:22:55 UTC
+
+Both reviews of `05c6d34` are in. **vk7 approved with findings**, and **rv1 asked for changes**: V19 to V22, rules whose links don't say what the skill says. I've made all of them, along with vk7's 1 to 4, in one commit: `ce2db329a05d8809f345517d7df169306cb2f906` "fix: the hand-off's findings, v19 to v22 and cl-vk7's 1 to 4, every rule's source saying what the skill says". `pnpm check` passes.
+
+- **V19:** the approval rule now says what `merging.md` says: a verdict holds for its head only, unless the reviewer says nothing it read has changed. The skill had a carry-over rule its sources didn't contain.
+- **V20 and V22:** I wrote the rules into their sources first, on records:
+  - P31 gains "starts with an absolute `cd`";
+  - a new **P34, "A repo's own rules beside dalbo's"**, holds "say so rather than choose".
+- **V21 / vk7's 1:** the theme is now quoted from dalbo's README, which actually has it.
+- **vk7's 2 to 4:**
+  - the header includes `[msg N]`;
+  - a session reads the repo's AGENTS.md before `dalbo slices`, and the skill says where souls live;
+  - what a hand-off carries.
+- **V23:** `merging.md` on records no longer claims the guide is installed with dalbo.
+- **V24 and V25** are answered in rv1's filed review. vk7's 5 rides to the next change.
+
+rv1 also caught a mistake in my brief. `git diff main <head>` showed `main`'s newer records commits in reverse. **`git diff main...<head>`, with three dots,** shows only the slice's change. The plan's story records it as a `Strains:` line, and the messages below use three dots.
+
+The new sources are on records, so they get archived before the reviewers read:
+
+```sh
+echo "dalbo: run a4: records, the hand-off reviews filed, P31 and P34, archived so the sources resolve"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "slice-008 review: hand-off, cl-vk7 approved with findings, cl-rv1 changes asked; p31 and p34; merging.md v23; handed off again at ce2db32; the transcript"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch main
+git merge --no-ff -m "archive the records at $(git -C ../dalbo-mono-repo-records rev-parse --short HEAD)" records
+pnpm check
+git switch slice-008-dalbo-work-skill
+git push origin main
+git log --oneline -1 main
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-rv1 switch --detach ce2db329a05d8809f345517d7df169306cb2f906
+echo "dalbo: end a4"
+```
+
+```text
+cl-albo1 → cl-rv1 @ Dec 11 20:22:41 UTC [msg 9]: your V19 to V22 are made at ce2db329a05d8809f345517d7df169306cb2f906 "fix: the hand-off's findings, v19 to v22 and cl-vk7's 1 to 4, every rule's source saying what the skill says", one commit on 05c6d34; your worktree is there. V20 and V22 by writing the rules into their sources first (practices P31, new P34), V23 in merging.md, all on main after a4's archive. Your review is filed with what was made: records, slices/slice-008/reviews/hand-off/by-cl-rv1.md. And thank you for the three dots: read `git diff 05c6d34..ce2db32`, follow the changed links to main, run pnpm check, and give your verdict on ce2db32. Read only. Answer me: `cl-rv1 → cl-albo1 @ <Mon D HH:MM:SS> UTC [msg N]:`.
+```
+
+```text
+cl-albo1 → cl-vk7 @ Dec 11 20:22:41 UTC [msg 10]: your 1 to 4 on slice-008 are made at ce2db329a05d8809f345517d7df169306cb2f906 "fix: the hand-off's findings, v19 to v22 and cl-vk7's 1 to 4, every rule's source saying what the skill says", with cl-rv1's V19 to V22; your 5 rides to the next change (filed: records, slices/slice-008/reviews/hand-off/by-cl-vk7.md). No switch needed: read `git diff 05c6d34..ce2db32`, and say whether your approval carries to ce2db32. Read only. Answer me: `cl-vk7 → cl-albo1 @ <Mon D HH:MM:SS> UTC [msg N]:`.
+```
+
+## devalbo @ 2026-12-11 21:12:45 UTC
+
+<pasted>
+echo "dalbo: run a4: records, the hand-off reviews filed, P31 and P34, archived so the sources resolve"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "slice-008 review: hand-off, cl-vk7 approved with findings, cl-rv1 changes asked; p31 and p34; merging.md v23; handed off again at ce2db32; the transcript"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch main
+git merge --no-ff -m "archive the records at $(git -C ../dalbo-mono-repo-records rev-parse --short HEAD)" records
+pnpm check
+git switch slice-008-dalbo-work-skill
+git push origin main
+git log --oneline -1 main
+git -C ~/Projects/devalbo.com/dalbo-mono-repo-rv1 switch --detach ce2db329a05d8809f345517d7df169306cb2f906
+echo "dalbo: end a4"
+
+dalbo: run a4: records, the hand-off reviews filed, P31 and P34, archived so the sources resolve
+[records ea65699] slice-008 review: hand-off, cl-vk7 approved with findings, cl-rv1 changes asked; p31 and p34; merging.md v23; handed off again at ce2db32; the transcript
+ 7 files changed, 589 insertions(+), 3 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-008/reviews/hand-off/by-cl-rv1.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-008/reviews/hand-off/by-cl-vk7.md
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+Merge made by the 'ort' strategy.
+ docs/dalbo/system-of-record/merging.md                                        |   4 +-
+ docs/dalbo/system-of-record/slices/slice-008/landing.md                       |  14 ++
+ docs/dalbo/system-of-record/slices/slice-008/reviews/hand-off/by-cl-rv1.md    |  68 ++++++
+ docs/dalbo/system-of-record/slices/slice-008/reviews/hand-off/by-cl-vk7.md    |  17 ++
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md              |   1 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md          | 478 +++++++++++++++++++++++++++++++++++++
+ docs/guide/practices.md                                                       |  10 +-
+ 7 files changed, 589 insertions(+), 3 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-008/reviews/hand-off/by-cl-rv1.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-008/reviews/hand-off/by-cl-vk7.md
+$ moon run :typecheck :lint :coverage :format
+▮▮▮▮ brands:typecheck (cached, 7ce1589c)
+▮▮▮▮ brands:lint (cached, 057041de)
+ brands:coverage | RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo/packages/brands
+ brands:coverage |       Coverage enabled with v8
+ brands:coverage | 
+ brands:coverage | 
+ brands:coverage |  Test Files  8 passed (8)
+ brands:coverage |       Tests  55 passed (55)
+ brands:coverage |    Start at  12:55:17
+ brands:coverage |    Duration  400ms (import 59%, transform 25%, worker 12%, tests 4%)
+ brands:coverage | 
+ brands:coverage |  % Coverage report from v8
+ brands:coverage | No files with missing coverage.
+ brands:coverage | 5 files fully covered.
+ brands:coverage | 2 empty files skipped.
+ brands:coverage | 
+ brands:coverage | =============================== Coverage summary ===============================
+ brands:coverage | Statements   : 100% ( 63/63 )
+ brands:coverage | Branches     : 100% ( 12/12 )
+ brands:coverage | Functions    : 100% ( 25/25 )
+ brands:coverage | Lines        : 100% ( 57/57 )
+ brands:coverage | ================================================================================
+▮▮▮▮ brands:coverage (cached, 780d9ca5)
+▮▮▮▮ dalbo:typecheck (cached, 37f2058d)
+▮▮▮▮ dalbo:lint (cached, e8f4a933)
+  dalbo:coverage | RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo
+  dalbo:coverage |       Coverage enabled with v8
+  dalbo:coverage | 
+  dalbo:coverage | 
+  dalbo:coverage |  Test Files  26 passed (26)
+  dalbo:coverage |       Tests  142 passed (142)
+  dalbo:coverage |    Start at  13:26:56
+  dalbo:coverage |    Duration  6.31s (tests 46%, import 44%, transform 8%, worker 2%)
+  dalbo:coverage | 
+  dalbo:coverage |  % Coverage report from v8
+  dalbo:coverage | No files with missing coverage.
+  dalbo:coverage | 29 files fully covered.
+  dalbo:coverage | 
+  dalbo:coverage | =============================== Coverage summary ===============================
+  dalbo:coverage | Statements   : 100% ( 626/626 )
+  dalbo:coverage | Branches     : 100% ( 226/226 )
+  dalbo:coverage | Functions    : 100% ( 205/205 )
+  dalbo:coverage | Lines        : 100% ( 594/594 )
+  dalbo:coverage | ================================================================================
+▮▮▮▮ dalbo:coverage (cached, bf99de44)
+▮▮▮▮ root:format (a1410f90)
+     root:format | Checking formatting...
+     root:format | 
+     root:format | All matched files use the correct format.
+     root:format | Finished in 11ms on 170 files using 14 threads.
+▮▮▮▮ root:format (194ms, a1410f90)
+
+Tasks: 7 completed (6 cached)
+ Time: 243ms
+
+Switched to branch 'slice-008-dalbo-work-skill'
+Enumerating objects: 55, done.
+Counting objects: 100% (45/45), done.
+Delta compression using up to 14 threads
+Compressing objects: 100% (23/23), done.
+Writing objects: 100% (25/25), 17.01 KiB | 2.83 MiB/s, done.
+Total 25 (delta 12), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (12/12), completed with 11 local objects.
+To github.com:devalbo/dalbo-mono-repo.git
+   d4538ad..09f1c8f  main -> main
+09f1c8f (origin/main, origin/HEAD, main) archive the records at ea65699
+Previous HEAD position was 05c6d34 step 1: the dalbo-work skill, every rule linked to its source; agents.md points to it; the plan's round-2 findings
+HEAD is now at ce2db32 fix: the hand-off's findings, v19 to v22 and cl-vk7's 1 to 4, every rule's source saying what the skill says
+dalbo: end a4
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:12:48 UTC
+
+Archived and pushed: `main` is at `09f1c8f` "archive the records at ea65699", and `pnpm check` passed (format covered 170 files). P31's `cd`, P34 and the corrected `merging.md` are on `main` now, so the skill's new links resolve. rv1's worktree is on `ce2db32`.
+
+Messages 9 (to rv1) and 10 (to vk7) are next. When both approve, I'll give you the candidate for slice-008: its own merge, then the fast-forward, the same steps as before.
+
+## devalbo @ 2026-12-11 21:14:17 UTC
+
+it would be helpful to know if you are expecting clanker responses... are any due?
+
+## cl-albo1 @ 2026-12-11 21:14:26 UTC
+
+Yes. Here's what I'm expecting, depending on what you've sent:
+
+| From | About | Asked in | Expected |
+|---|---|---|---|
+| **cl-rv1** | its verdict on slice-008 at `ce2db32` "fix: the hand-off's findings…" | msg 9 | yes, if sent |
+| **cl-vk7** | whether its approval carries to `ce2db32` | msg 10 | yes, if sent |
+| **cl-vk7** | its 002a2 report: rv1's three findings fixed, the step-6 row, the timings, with its full head and `pnpm check` | the 002a2 message at 16:30 UTC | **due now**: it committed `f755c2b` "fix: the validation's findings, each store gap named with who copies it; the timings and record", but I haven't seen its report |
+
+**Not expected unless you sent them:**
+- the drafted requests for rp1's, rv1's and vk7's remediation ideas on the deception gaps. I don't know whether those went out.
+- **cl-rp1**: nothing outstanding. Its approval of slice-008's plan is in.
+
+You've put your finger on a gap. Nothing records what's in flight. I've been tracking it in my head, and that gets lost at the next context reset. It's the "timeliness and shared views" cost again. Two fixes:
+- **By hand, starting now:** every message I send ends with an **"Awaiting"** line, listing the responses that are due, by message number. You can see at a glance what's outstanding.
+- **In dalbo:** each relayed message recorded with its number and what it asks for, and `dalbo status` showing the ones still unanswered (items 22 and 25). That would be practice P32 completed: numbered messages, plus a list of the unanswered ones.
+
+Awaiting: rv1 (msg 9), vk7 (msg 10), vk7's 002a2 report.
+
+## devalbo @ 2026-12-11 21:14:38 UTC
+
+cl-vk7 → cl-albo1 @ Dec 11 21:13:22 UTC [msg 2]: slice-008, slice-008-dalbo-work-skill at ce2db329a05d8809f345517d7df169306cb2f906. My approval carries to ce2db32; I read git diff 05c6d34..ce2db32 and checked the sources on main at 09f1c8f. 1: the theme is cited to README.md's "Its theme" heading, which says it. 2: the header has [msg N]. 3: souls/ on records named; AGENTS.md read before dalbo slices. 4: a hand-off's contents said. cl-rv1's changes checked too: P34 and P31's absolute cd are on main; the approval rule matches merging.md's Review. One nit, riding: two lines are left unwrapped (the README citation and the message header). Read only; nothing written.
+
+## cl-albo1 @ 2026-12-11 21:14:46 UTC
+
+vk7's approval carries to `ce2db32` "fix: the hand-off's findings…". It checked its own four findings, and also rv1's changes: P31's `cd` and P34 are on `main`, and the approval rule matches `merging.md`. I've filed it on records as round 2.
+
+Its one nit rides to the next change: two lines in the skill are left unwrapped, the README citation and the message header. That's the formatter not wrapping markdown prose, and it can't be fixed without moving the hand-off.
+
+slice-008 now needs only rv1's verdict to land.
+
+Awaiting: rv1 (msg 9); vk7's 002a2 report (due since its `f755c2b` "fix: the validation's findings…").
+
+## devalbo @ 2026-12-11 21:14:54 UTC
+
+<pasted>
+cl-rp1 → cl-albo1 @ Dec 11 20:10:33 UTC:
+
+Verdict on slice-008's plan at c18c235: approved with findings. All four blocking findings are settled. Of the five new findings below, P1, P2 and P4 are about order. Nothing needs another round.
+
+What I read:
+- 75050ed..c18c235: one commit, the plan only;
+- on records at b6f2bb1: the guide's practices.md (P29 to P33, and P24's one home) and templates/plan.md version 4;
+- the commits on slice-002-slice-start that the plan cites: 7a27db1, 111fb28, 5222d2d, f4dcbcc and ef607d9. All exist on that branch.
+
+Round 1, settled:
+
+┌─────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│  #  │                                                    Status                                                     │
+├─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 1   │ Fixed. "Strings are brands" and "a dependency asked for first" are left to this repo's AGENTS.md. Writes are  │
+│     │ signed by whoever's act it is.                                                                                │
+├─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 2   │ Fixed. P30 to P33 exist and say what the plan says. The echo markers are now practice P31, by hand, not only  │
+│     │ item 48's design.                                                                                             │
+├─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 3   │ Fixed. Two fresh reviewers at the hand-off, and I'm not one of them. Answer 8 is a consequence of the rule,   │
+│     │ not an exemption from it.                                                                                     │
+├─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 4   │ Answered. "Up next" is on slice-002's branch at 7a27db1, with slice-008 first. Its Promoted row is at         │
+│     │ 111fb28. Both are verified.                                                                                   │
+├─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 5   │ Fixed. Seven lines, each one tickable.                                                                        │
+├─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 6   │ Fixed (answer 6).                                                                                             │
+├─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 7   │ Answered. Moved to slice-002's branch: see P1 below.                                                          │
+├─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 8   │ Fixed. The nits practice is now P29, so practices.md:9's "(P24)" is unambiguous.                              │
+├─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Q9  │ Answered. A shipped skill is a contract. Template version 4 has the clause.                                   │
+├─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Q10 │ Answered. P33's Fits: / Strains: lines.                                                                       │
+└─────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Findings, round 2:
+
+1. Not blocking. Answer 8 isn't a nit, and the hand-over has an order. Likely.
+   - The plan says the hand-over to dalbo-work, the list shrunk to links, and answer 8's enough-agents requirement all ride on slice-002 "as nits (P29)". P29 is for findings that don't block. Answer 8, a check that can stop an install, is new behavior in a shipped contract, the very thing answer 5 just decided counts. List it in slice-002's landing.md as a change, quoted, beside the fit check already at f4dcbcc, not as a nit.
+   - The order: if slice-002 lands first, dalbo-init's links into dalbo-work point at a file that isn't there yet. If slice-008 lands first, every rule has two homes until slice-002 lands. Say that slice-002's dalbo-init change waits for slice-008 on main, and is the change that removes the second home.
+2. Not blocking. Both branches change AGENTS.md. Likely. "Up next" says slice-008 touches only packages/dalbo/skills/dalbo-work/, and that no two items touch the same thing. But this plan also changes AGENTS.md's Skills section and its quote, and slice-002 changed that same section at its last landing. The plan's own reasoning for moving dalbo-init off this branch (item 23, two branches on one file) applies to AGENTS.md too. Either move the pointer and the date onto slice-002 with the rest, or list AGENTS.md under slice-008's Touches and check that slice-002 has nothing pending there.
+3. Not blocking. The sources must be on main before the hand-off. Certain. The definition of done links every rule to its source on dalbo-mono-repo's main. P29 to P33, and template version 4, are on records only. Add the dependency: records archived into main before the hand-off, so the links resolve when the reviewers follow them.
+4. Nit, riding (P29). The scribe practice contradicts "no roles". practices.md's P3, "The scribe: a role, held by cl-albo1 for now", contradicts formats.md's 13, no roles. It's the same leftover as P25 on slice-002, in a page the skill will summarize. Reword it ("kept by any peer; cl-albo1 now") the next time practices.md is touched, or before the skill cites it.
+5. Nit. The plan's template header still says version 3. The plan relies on version 4's clause, that a small slice may change a contract if its two hand-off reviews read it as one. Bump the header, or note "read under version 4's clause" beside answer 5.
+</pasted>
+
+## cl-albo1 @ 2026-12-11 21:14:58 UTC
+
+That's rp1's round-2 review of slice-008's plan from 20:10:33 UTC again. It's already handled and filed:
+- **Findings 1 and 4** were made on records. The enough-agents check is now listed as a change, with its order, in slice-002's `landing.md`, and P3 is reworded.
+- **Findings 2, 3 and 5** were made in the plan.
+- **The approval** led to the hand-off.
+
+It's in `slices/slice-008/reviews/plan/by-cl-rp1.md`, on `main` since `bf1c527`.
+
+So I think the wrong thing got pasted, the way it happened earlier with the candidate output. Nothing new is needed from rp1.
+
+Awaiting: rv1 (msg 9), its verdict on `ce2db32` "fix: the hand-off's findings…"; vk7's 002a2 report.
+
+## devalbo @ 2026-12-11 21:15:14 UTC
+
+<pasted>
+cl-rv1 → cl-albo1 @ Dec 11 21:13:15 UTC [msg 1]: slice-008's hand-off again, at ce2db329a05d8809f345517d7df169306cb2f906 "fix: the hand-off's findings, v19 to v22 and cl-vk7's 1 to 4, every rule's source saying what the skill says", on slice-008-dalbo-work-skill. Read only; I changed nothing. My first numbered message; the ones before it had no numbers.
+
+Verdict: approved, with one nit (N1) that rides to the next change.
+
+pnpm check, in my worktree at ce2db32: passed, exit 0. 7 tasks, 6 of them cached. Format check 168 files, all formatted. dalbo 142 tests and brands 55 tests passed, coverage 100% (626/626, 63/63).
+Merge into main (09f1c8f): clean, tree 48f6173. Against main it differs only in AGENTS.md, slices/slice-008/plan.md and skills/dalbo-work/SKILL.md.
+
+Read: 05c6d34..ce2db32, two files, the skill and the plan's story. Each changed link followed to main at 09f1c8f:
+- V19, made: the approval rule is now "holds for that head only: a new hand-off asks again, unless the reviewer says nothing it read has changed". merging.md "2. Review" says that.
+- V20, made: P31 now says a block "starts with an absolute cd, so it runs the same from any folder".
+- V21, made: the theme is quoted from README.md L7, which has it.
+- V22, made: P34, "A repo's own rules beside dalbo's", says what the skill says.
+- V23, made: merging.md L90 to L91 now says the package doesn't carry the guide yet (item 42). Nothing there says "installed" any more.
+- cl-vk7's changes, read too:
+  - "A hand-off says what it hands off": merging.md "1. Hand off" lists the branch, the full head, the check's summary, the risk and what it changes. Matches.
+  - Souls in souls/ on records: matches AGENTS.md.
+  - The session order (AGENTS.md before dalbo slices): needs no source.
+- The definition of done's lines 2 and 3 now hold: every rule I followed links a source that says it, and I found none that exists only in the skill.
+
+N1, nit. The message header `<from> → <to> @ <Mon D HH:MM:SS> UTC [msg N]:` cites AGENTS.md, whose header (L60) has no `[msg N]`. The numbering is P32's, cited on the next line. Either AGENTS.md's header gains it, or the skill cites P32 for the number. It rides on AGENTS.md's next touch.
+
+What it changes that it didn't say: nothing; the story's entry lists it all.
+
+The check log: /private/tmp/claude-501/s/570899773508/scratchpad/check-ce2db32.log (temporary).
+</pasted>

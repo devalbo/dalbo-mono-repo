@@ -167,3 +167,10 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   removes the rules' second home. AGENTS.md has nothing pending on slice-002's branch (none since
   `32aa84a`), so slice-008 keeps its pointer there; "Up next" lists AGENTS.md among slice-008's
   touches when it's next changed.
+- 2026-12-11, **riding on slice-002's backlog, the next time it's changed** (P29): "Awaiting", what
+  each slice is waiting on, from whom, since when (devalbo: "so, in theory, for any given slice, i
+  should be able to query for what's next, in terms of expected responses or work handoffs"):
+  `slice show`'s "Awaiting" section (item 44), `slices --awaiting [<agent>]` (item 22), made from
+  messages recorded with what they ask (items 25, 48) and reviews asked at a head (slice-003b); in
+  the guide's command tree too. By hand meanwhile: an "Awaiting" line at the end of cl-albo1's
+  messages.
