@@ -38,6 +38,9 @@ goes.
 | slice-005 | spike: linked data and content addressing for dalbo's facts and references                                                                                    | none yet; item 31                                                                                                  | 2026-12-10                                        |
 | slice-006 | observations: dalbo observation add, assess, observations                                                                                                     | none yet; item 33                                                                                                  | 2026-12-10                                        |
 | slice-007 | spike: a slice mapped one to one to another tracker's issue                                                                                                   | none yet; item 47                                                                                                  | 2026-12-11, `q8NG5tM8`                            |
+| slice-008 | the dalbo-work skill                                                                                                                                          | none yet; item 9                                                                                                   | 2026-12-11, `Nw1cQbq6`                            |
+| slice-009 | the commit-msg hook checks a subject's kind                                                                                                                   | none yet; item 38                                                                                                  | 2026-12-11, `7Mj3pebu`                            |
+| slice-010 | the linters and approved-list checks, wired in as a baseline                                                                                                  | none yet; item 1                                                                                                   | 2026-12-11, `iG119auZ`                            |
 
 ## Up next
 
@@ -51,22 +54,22 @@ subsequent work take less effort"), each with what it's blocked by and what it's
 blocked by/blocks syntax would help with this order"; item 36's words). In flight, not listed:
 slice-002a3, then slice-002a2's closeout (cl-vk7), which unblock everything below the stop line.
 
-1. **Item 9, the dalbo-work skill** (to be added as a slice): how clankers work with dalbo day to
+1. **slice-008, the dalbo-work skill** (item 9): how clankers work with dalbo day to
    day, beside dalbo-init. _Blocked by:_ nothing. _Blocking:_ every clanker's next session, which
    starts from it rather than from the coordinator's messages; today's slips (a commit on the wrong
    branch, a block run against a stale head) are what it says how to avoid. _Touches:_
    `packages/dalbo/skills/dalbo-work/`, a new file.
-2. **Item 38, the commit-msg hook checks a subject's kind** (to be added): _Blocked by:_ nothing.
+2. **slice-009, the commit-msg hook checks a subject's kind** (item 38): _Blocked by:_ nothing.
    _Blocking:_ the reviews' findings on commit subjects (cl-rv1's V5), caught when written instead.
    _Touches:_ `.githooks/`, commitlint's config; nothing in `packages/dalbo/src`.
 3. **slice-005, spike: linked data and content addressing** (devalbo's): _Blocked by:_ nothing.
    _Blocking:_ item 27's reference form, and with it every id's shape (item 53), and pinning by
    content (item 52); design decided once, not per command. _Touches:_ its notes and finding.
-4. **Item 1, the linters and approved-list checks, as a baseline** (to be added): wired in, with
+4. **slice-010, the linters and approved-list checks, as a baseline** (item 1): wired in, with
    today's findings recorded as approved, so nothing in `src` changes. _Blocked by:_ nothing, as a
    baseline (fixing code waits for 002a2). _Blocking:_ every later slice's review, the smells caught
    by the check instead of a reader. _Touches:_ `moon.yml`, the linters' configs, `tooling/`.
-5. **slice-004, devalbo's BBN notes into the principles** (devalbo's): _Blocked by:_ nothing.
+5. **slice-004, devalbo's BBN notes into the principles** (devalbo's, picked up 2026-12-11): _Blocked by:_ nothing.
    _Blocking:_ the principles' open questions on consensus and harmony, settled from notes already
    written. _Touches:_ `docs/guide/principles.md`, appended.
 
@@ -91,7 +94,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
 
 ## Not yet ordered
 
-1. **The linters that came over, wired in; and bfg's approved-list checks.** Not required, but
+1. **The linters that came over, wired in; and bfg's approved-list checks** (slice-010, as a baseline). Not required, but
    high (devalbo, 2026-12-06: "those lintes aren't really required, but they should be high on roadmap"). `.oxlintrc.smells.json` (complexity, nesting, file and function length) is in the
    repo with no moon task running it; the unbranded-string search is still by hand; bfg's
    approved-list checks (`tooling/*.approved.json`: code smells, limits, folder sizes, lint
@@ -149,7 +152,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
    different clankers know to use it?". With it, **what's waiting and what's stuck**: the record and
    git read side by side, and where they disagree said, so reconciling is a visible job (from
    bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`); devalbo, 2026-12-07, asked which of its practices to take up: "all").
-9. **The dalbo-work skill:** how clankers work with dalbo day to day. devalbo: "all of these should
+9. **The dalbo-work skill** (slice-008): how clankers work with dalbo day to day. devalbo: "all of these should
    be part of the dalbo skill". It holds: work is tracked in dalbo, and what it can't track is
    built first; the maintainer adds slices and runs dalbo's writes, the clanker changes content and
    commits on its slice branch; commands given exactly; ids read back, never guessed; read-only
@@ -482,7 +485,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     concepts are. "Agent" is kept: the docs say "an agent, a person or a clanker" where it first
     appears, since "agent" alone is often read as an AI agent.
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
-38. **The commit-msg hook checks a subject's kind.** devalbo, 2026-12-10, of cl-rv1's V5 on
+38. **The commit-msg hook checks a subject's kind** (slice-009). devalbo, 2026-12-10, of cl-rv1's V5 on
     slice-002: "with a branch being associated with a slice, i don't think it makes sense for a
     commit to include slice ID"; then "yes, start now and fold it into V5". On a slice branch a
     subject is `<kind>: <line>`, on `records` `<slice> <kind>: <line>` (AGENTS.md); the hook refuses
