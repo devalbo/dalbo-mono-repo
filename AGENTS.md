@@ -87,6 +87,11 @@ wanted next is in [the backlog](docs/requirements.md).
   the command to create it.
 - **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`). Give the exact command;
   read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id.
+  **A scratch store is a test fixture, not a write** (devalbo, 2026-12-11: "i agree that scratch
+  store is test fixture"): any agent may run dalbo against a throwaway store, `TEST_DALBO_STORE_DIR`
+  set to a scratch folder, in a scratch clone or folder, deleted after, as the integration tests
+  do; its signing (`--author devalbo`) is test data, not a claim. The shared store, anything
+  recorded, and every git write stay the maintainer's.
 - **A store that's gone wrong is restarted, never patched** with hand-made writes.
 - **A plan isn't rewritten to match what happened.** Amendments agreed with the maintainer go into
   it; other differences go into its "What went differently from the plan, and why".

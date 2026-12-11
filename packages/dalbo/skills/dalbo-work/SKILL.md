@@ -59,7 +59,8 @@ Every rule below links to where it's set out, in dalbo's user guide and docs on
 - **You commit only on the slice branch you're working on, checking the branch in the same
   command** ([practices], P30). Every other git write, and every dalbo write, goes to the
   maintainer to run, **signed by whoever's act it is** ([dalbo's `AGENTS.md`][agents]; [concepts],
-  "Agent").
+  "Agent"). A scratch store is a test fixture, not a write: any agent may run dalbo against a
+  throwaway store (`TEST_DALBO_STORE_DIR`), deleted after ([dalbo's `AGENTS.md`][agents]).
 - **Ids are read back, never guessed:** a slice's id comes from what dalbo printed
   ([dalbo's `AGENTS.md`][agents]). Reads, which write nothing, you run yourself.
 
