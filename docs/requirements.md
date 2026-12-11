@@ -461,6 +461,23 @@ goes.
     `dalbo status` (item 22) is every slice in a line, this is one slice in a screen. Needs the
     plan's place to be known per slice (item 40) and a goal and definition of done read from the
     plan (item 34).
+45. **`dalbo daily`: the dailies, a changelog first.** devalbo, 2026-12-11: "i am also using the
+    concept of dailies and writing a "daily" changelog in bfg monorepo... let's start doing that
+    here, maybe with a dalbo command?". bfg-mono-repo's dailies are one command its user runs once
+    a day, its parts each a lane (main's e2e, the tests-only report, docs in step with code, the
+    dependencies, fresh property seeds, a replay's time, upstream issues), a report kept per run;
+    and since 2026-12-10 a changelog per run, what landed on `main` since the last dailies, read
+    from `main`'s first-parent merges and grouped by who would notice it (bfg's
+    `docs/history/changelog/`, in its scribe's worktree; its user: "a dailies run is a good way to
+    create a changelog about what was added since the time the last daily was run"). Here: the
+    changelog first, by hand now (`/dalbo daily`, into `dailies/<date>.md` on `records`), grouped
+    for dalbo: its commands, the stores and formats, the process and rules, the user guide, plans
+    landed, and what's in flight. dalbo has what bfg's reads from git alone: the facts, so the
+    day's slice moves, decisions and by-hand commands (items 4, 35) are in it too, each with where
+    it came from. Then the other parts as this repo needs them (the dependencies first: Node 26 and
+    the latest versions, devalbo's standing want), each a lane, a failure in one leaving the rest.
+    The daily itself recorded as a fact (`dailyRun`, its range of `main` and of the facts), so the
+    next one starts where it ended.
 
 ## Found while drawing subslices
 
