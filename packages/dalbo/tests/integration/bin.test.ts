@@ -1,22 +1,7 @@
-import { spawn } from "node:child_process";
-import { mkdtemp, readdir, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import {
-  type FilePath,
-  filePathSchema,
-  toolArgSchema,
-  type ToolOutput,
-  toolOutputSchema,
-} from "../../src/adapters/ports.ts";
-import {
-  type RelayAddress,
-  relayAddressSchema,
-  relayFolderSchema,
-  type RunningRelay,
-  startRelay,
-} from "../../src/facts/relay.ts";
+import { describe, expect, it } from "vitest";
+import { dalbo, freshWorkspace, relayForTests } from "../helpers/realDalbo.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process: what the unit tests' fakes can't show,
@@ -25,75 +10,11 @@ import {
  * git for anything. The test serves a relay, so Evolu syncs rather than waiting for one.
  */
 
-const BIN = join(import.meta.dirname, "..", "..", "bin", "dalbo.ts");
-
 /** Each test spawns dalbo (Node and its imports) several times, each opening both stores. */
 const SPAWNS_MS = 60_000;
 
-interface Ran {
-  readonly code: number | null;
-  readonly stdout: ToolOutput;
-  readonly stderr: ToolOutput;
-}
-
-/** A workspace in a fresh folder: pnpm-workspace.yaml and a root package.json naming the repo. */
-const freshWorkspace = async (): Promise<FilePath> => {
-  const folder = filePathSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-bin-")));
-  await writeFile(join(folder, "pnpm-workspace.yaml"), "packages: []\n");
-  await writeFile(join(folder, "package.json"), JSON.stringify({ name: "dalbo-mono-repo" }));
-  return folder;
-};
-
-/** Runs dalbo with `args` in `workspace`, its store in the workspace's `store`. */
-const dalbo = async (
-  workspace: FilePath,
-  raw: readonly string[],
-  more: Readonly<Record<string, string>> = {},
-): Promise<Ran> => {
-  const args = raw.map((arg) => toolArgSchema.parse(arg));
-  const child = spawn(process.execPath, [BIN, ...args], {
-    cwd: workspace,
-    env: {
-      ...process.env,
-      NO_COLOR: "1",
-      TEST_DALBO_STORE_DIR: join(workspace, "store"),
-      // Not the running shell's: a test names its author, or has none (slice-002a2, Design 2).
-      DALBO_AUTHOR: "",
-      ...more,
-    },
-  });
-  let stdout = "";
-  let stderr = "";
-  child.stdout.on("data", (chunk: Buffer) => {
-    stdout += chunk.toString();
-  });
-  child.stderr.on("data", (chunk: Buffer) => {
-    stderr += chunk.toString();
-  });
-  const code = await new Promise<number | null>((resolve) => {
-    child.on("close", resolve);
-  });
-  return { code, stdout: toolOutputSchema.parse(stdout), stderr: toolOutputSchema.parse(stderr) };
-};
-
-const relay: { running?: RunningRelay } = {};
-beforeAll(async () => {
-  relay.running = await startRelay(
-    relayFolderSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-bin-relay-"))),
-    0,
-  );
-});
-afterAll(async () => {
-  await relay.running?.stop();
-});
-
 /** The test's relay, for every command that opens Evolu. */
-/** Nothing listens on port 9 (discard): the address before the relay has started. */
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
-const viaRelay = (): readonly [string, RelayAddress] => [
-  "--relay",
-  relay.running?.address ?? NO_RELAY,
-];
+const viaRelay = relayForTests();
 
 const ADD = [
   "slice",

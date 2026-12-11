@@ -1,4 +1,4 @@
-import { argument, command, constant, object, option, optional, or } from "@optique/core";
+import { argument, command, constant, merge, object, option, optional, or } from "@optique/core";
 import {
   lineBreak,
   type Message,
@@ -113,16 +113,27 @@ const sliceWords = or(
   ),
   command(
     "start",
-    object({
-      asked: constant("start"),
-      slice: sliceArg,
-      planFrom: valued("--plan-from", filePathSchema, "FILE", filePathSchema.parse("-")),
-      title: valued("--title", planTitleSchema, "TITLE", planTitleSchema.parse("-")),
-      short: valued("--short", shortNameSchema, "NAME", shortNameSchema.parse("x")),
-      onto: valued("--onto", branchNameSchema, "BRANCH", branchNameSchema.parse("main")),
-      author,
-      relay,
-    }),
+    // A plan's file or a title, one of the two, refused by Optique as any other argument mistake
+    // is, its words then the usage (slice-002a3a's plan, amended: devalbo, 2026-12-11, of START-25:
+    // "go with A, the parser's default").
+    merge(
+      object({
+        asked: constant("start"),
+        slice: sliceArg,
+        short: valued("--short", shortNameSchema, "NAME", shortNameSchema.parse("x")),
+        onto: valued("--onto", branchNameSchema, "BRANCH", branchNameSchema.parse("main")),
+        author,
+        relay,
+      }),
+      or(
+        object({
+          planFrom: option("--plan-from", value(filePathSchema, "FILE", filePathSchema.parse("-"))),
+        }),
+        object({
+          title: option("--title", value(planTitleSchema, "TITLE", planTitleSchema.parse("-"))),
+        }),
+      ),
+    ),
   ),
 );
 
@@ -203,8 +214,12 @@ const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   }
   const { slice } = asked;
   if (asked.asked === "start") {
-    const { planFrom = null, title = null, short = null, onto = null } = asked;
-    const given = { slice, planFrom, title, short, onto };
+    const { short = null, onto = null } = asked;
+    const plan =
+      "planFrom" in asked
+        ? { planFrom: asked.planFrom, title: null }
+        : { planFrom: null, title: asked.title };
+    const given = { slice, ...plan, short, onto };
     return settle(ctx, await startSlice(ctx, cwd, write, given), (started) => {
       printStarted(ctx, slice, started);
       return PASSED;

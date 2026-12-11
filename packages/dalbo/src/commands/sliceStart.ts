@@ -43,18 +43,23 @@ export const MAIN = branchNameSchema.parse("main");
 /** The states a slice can be started in: none yet, or planned (Interview 2). */
 const STARTABLE: readonly (SliceState | null)[] = [null, "planned"];
 
+/**
+ * Where the plan comes from, one of the two, as the parser lets through (slice-002a3a, START-25):
+ * `--plan-from`, the plan's file, from where the command runs; or `--title`, the plan drafted from
+ * the template with this title.
+ */
+export type PlanGiven =
+  | { readonly planFrom: FilePath; readonly title: null }
+  | { readonly planFrom: null; readonly title: PlanTitle };
+
 /** What `dalbo slice start` was given. */
-export interface StartAsked {
+export type StartAsked = PlanGiven & {
   readonly slice: SliceId;
-  /** `--plan-from`: the plan's file, from where the command runs; or null, with `--title`. */
-  readonly planFrom: FilePath | null;
-  /** `--title`: the plan drafted from the template with this title; or null, with `--plan-from`. */
-  readonly title: PlanTitle | null;
   /** `--short`; null takes the plan's, or its title's first three words. */
   readonly short: ShortName | null;
   /** `--onto`: the branch it starts on, for a subslice whose parent has no start recorded. */
   readonly onto: BranchName | null;
-}
+};
 
 /** What `slice start` did: the facts written, and the slice's branch and plan. */
 export interface Started {

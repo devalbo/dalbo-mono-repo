@@ -120,6 +120,26 @@ describe("dalbo's command line: what slices shows", () => {
   });
 });
 
+describe("dalbo's command line: slice start's plan, one of the two (START-25)", () => {
+  it("refuses slice start with both a plan's file and a title, or neither, in Optique's words, then the usage (START-25)", async () => {
+    const fake = workspace();
+    await cli(fake, "slice", "add", "--name", "first", "--author", "devalbo");
+    const start = ["slice", "start", "slice-001", "--author", "devalbo"] as const;
+    expect(await cli(fake, ...start, "--plan-from", "plan.md", "--title", "Validate")).toEqual({
+      code: 2,
+      printed: [
+        'dalbo: "--plan-from" "plan.md" and "--title" "Validate" cannot be used together.',
+        USAGE,
+      ],
+    });
+    expect(await cli(fake, ...start)).toEqual({
+      code: 2,
+      printed: ["dalbo: No matching option found.", USAGE],
+    });
+    expect(fake.startsAsked).toEqual([]);
+  });
+});
+
 describe("dalbo's command line: refusals", () => {
   it("refuses words it can't read, saying why, then the usage", async () => {
     const fake = workspace();

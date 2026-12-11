@@ -39,16 +39,9 @@ describe("slice start --title", () => {
     });
   });
 
-  it("refuses both --plan-from and --title, neither, and a title of more than one line", async () => {
+  it("refuses a title of more than one line (both or neither is the parser's, START-25)", async () => {
     const fake = starting();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    const oneOf = {
-      code: "PLAN_INVALID",
-      message:
-        "slice start takes --plan-from or --title\ngive one of the two: a plan's file, or a title for dalbo to draft one",
-    };
-    expect(await refused(fake, { title: title("both") })).toEqual(oneOf);
-    expect(await refused(fake, { planFrom: null })).toEqual(oneOf);
     expect(await refused(fake, { planFrom: null, title: title("two\nlines") })).toEqual({
       code: "PLAN_INVALID",
       message: "a plan's title is one line\ngive --title a title with no line breaks",

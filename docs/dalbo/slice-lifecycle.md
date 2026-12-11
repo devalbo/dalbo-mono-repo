@@ -137,7 +137,7 @@ flowchart TD
   differ --> more
   more -- "yes" --> step
   more -- "no" --> review["The docs review: each step's docs checked"]
-  review --> validate["Validation, as the plan says:<br/>its commands a block per step,<br/>timings from DALBO_TIMINGS"]
+  review --> validate["Validation, as the plan says:<br/>its commands' scenarios, in pnpm check;<br/>a run by hand allowed, never required"]
   validate --> closeout["The closeout, the branch's last commit"]
   closeout --> toMain{"Into main?"}
   toMain -- "no, into its parent's branch" --> asked{"Review asked for?"}
@@ -188,7 +188,7 @@ flowchart LR
     m3["Answers the interview"]
     m4["Approves the plan"]
     m5["Agrees amendments"]
-    m6["Runs validation"]
+    m6["May run a scenario by hand,<br/>never required"]
     m7["Merges, or stops it"]
   end
   subgraph clanker["The clanker"]
@@ -257,7 +257,10 @@ sequenceDiagram
     C->>G: the verification record, in the plan
   end
   C->>G: the docs review, the closeout
-  M->>M: validation, as the plan says: a block per step, DALBO_TIMINGS for the timings
+  C->>C: validation, as the plan says: its commands' scenarios, in pnpm check
+  opt Never required
+    M->>M: runs a scenario's commands, reading each Then
+  end
   C->>M: the branch's head, handed off for review
   M->>G: merge into main
   M->>D: slice set slice-NNN --state landed-on-main
@@ -505,6 +508,7 @@ Answered by devalbo, 2026-12-05:
 | Whether they were run   | `slices` says, naming the branch, when it isn't made, has no commit of its own, its first commit doesn't add a file at the plan's path, or the branch it started on is gone, and what to do; with the commands again; and when it's merged, the state to set | The same, until dalbo makes the branch itself                                                 |
 | Plan approval           | The maintainer's words, quoted in the plan's state line and story                                                                                                                                                                                            | `slice approve` (slice-002), tied to the plan's git hash                                      |
 | The clanker's state     | The plan's story                                                                                                                                                                                                                                             | `agent set` and `agents`, when agent state is promoted                                        |
+| Validation              | Never by hand, though it's allowed: each command's scenarios ([`docs/dalbo/features/`](features/README.md)) run in `pnpm check`                                                                                                                              |                                                                                               |
 | Hand-off and review     | By hand: the clanker says the branch's head is ready, the maintainer reviews it; the slice stays `building`                                                                                                                                                  | `dalbo handoff`, reviews and findings, as facts about commits (the backlog)                   |
 | The merge               | The maintainer: a fast-forward of `main`                                                                                                                                                                                                                     | `dalbo candidate` and `dalbo land` (the backlog)                                              |
 | A store gone wrong      | Moved aside by hand, the Promoted slices added again                                                                                                                                                                                                         | A restart command (the backlog)                                                               |
