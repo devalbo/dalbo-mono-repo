@@ -184,7 +184,11 @@ goes.
     `practices.md` on `records`.
 23. **`dalbo audit`: the process checked against the facts** (P3, the scribe; P15). A move made
     without its guards, a review missing, a handoff without its fields, a story with gaps: each
-    said, with the fact it's about. The scribe role runs it.
+    said, with the fact it's about. The scribe role runs it. With no roles, any peer may make any
+    `slice set` move (cl-rp1's P20 on slice-002; devalbo, 2026-12-11: "we'll need to have
+    reporting/audit capability to make it easy to check for this, whether it's intentional or
+    not"): a report of each move made by someone other than the slice's owner (the mover, the owner
+    then, the move), filterable by agent and by slice. No warning in the workflow for it.
 24. **Stories rendered from the facts** (P15). The plan as started, how it changed, the check runs
     and reviews, written by dalbo into the story's sections; people write the notes along the way
     and the retro.

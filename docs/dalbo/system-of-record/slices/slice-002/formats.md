@@ -160,12 +160,14 @@ refuses with a code and its words:
 type Guard = (
   move: { slice: SliceId; from: StateName; to: StateName; by: Agent },
   facts: SliceFacts,
-) => { pass: true } | { pass: false; code: GuardCode; words: Note };
+) => { pass: true; words?: Note } | { pass: false; code: GuardCode; words: Note };
 ```
 
 dalbo's guards, for the default: `design-contract-approved-at-its-blob`, `plans-by-different-authors`,
 `each-plan-approved-by-the-others-author`, `every-part-approved-at-its-blob`,
-`every-dependency-landed` (item 36's links; until they're built, it passes),
+`every-dependency-landed` (item 36's links; until they're built, it passes with the words "no
+dependencies recorded: check by hand (backlog item 36)": a pass may carry words, devalbo,
+2026-12-11, of cl-rp1's P23: "i'm OK with adding words for a guard"),
 `a-part-changed-since-approval`, `check-passed-at-head`, `every-review-approves-at-head`,
 `a-review-by-not-the-builder`, `a-review-asks-changes`, `candidate-failed`, `candidate-passed`,
 `has-parent`; and `no-open-part`, a warning, never a refusal (devalbo, 2026-12-06). No guard reads a
@@ -522,7 +524,9 @@ never the same agent. Who asked for a slice and who assigned it are the authors 
 writes it as guards in its own `guardModule`.
 
 Only a person adds an agent ("only people should create profiles, not clankers", devalbo,
-2026-12-05, carried over).
+2026-12-05, carried over). The first `agentAdded` in an empty store adds its own signer, as a
+person; after that, only a person already added adds an agent (devalbo, 2026-12-11, of cl-rp1's
+P21: "agree, first agent bootstraps itself as a person").
 
 **A slice's workflow and plans (slice-002c):**
 
@@ -537,8 +541,12 @@ planApproved  { repo, slice, part: PlanPart, blob: Blob, commit: Commit, at }
   been done".
 - `planPart` each time a part's text is set: its blob and who wrote it. `author` is a field: the
   plan's writer isn't always who records it.
-- `planApproved` by its author, on one part at one blob, at the records commit read. Refused when
-  its author wrote the part, or the part's "Definition of done" is empty. Three-part also holds:
+- `planApproved` by its author, on one part at one blob, at the records commit read; its signer is
+  the approver, no field of its own. Refused when its signer is the part's **primary author**, or
+  the part's "Definition of done" is empty. Primary author is "intentionally a fuzzy definition but
+  focuses on 'ownership' rather than assignment"; no more rules than that (devalbo, 2026-12-11, of
+  cl-rp1's P22: "don't want to get bogged down in rules, until we're writing as committees…
+  workflows can become more complex, but not until there's a reason"). Three-part also holds:
   `design-contract` approved before the others; `implementation-plan` and `verification-plan` by
   different authors, each approved by the other's author.
 - Every part approved at its latest blob, the slice is `plans-approved-ready-to-pick-up`: in the
@@ -817,7 +825,8 @@ flowchart LR
 | slice-002d | `agent add`: who's a person, who's a clanker; no roles (13)                                                                                                                                                                                                                                                                                                                                                                   | 002c               |
 | slice-002e | the e2e tier, every part's cycle                                                                                                                                                                                                                                                                                                                                                                                              | 002d               |
 
-slice-003a builds the format release because it's built first: one migration, before any part's
+slice-003a builds the format release because it's built first: one migration, or a new version
+(decided in 003a's plan), before any part's
 behaviour, every fact's schema in it, so no later part changes the stores (the amendment of
 2026-12-07, its "002b builds all three facts' schemas and one migration", moved to the first part
 built).
@@ -842,7 +851,7 @@ flowchart LR
 ## Affects
 
 - `packages/dalbo`: `src/facts/` (the schemas, `columns.ts`'s field kinds, the tables of SQLite and
-  Evolu, a migration), `src/commands/`; owner devalbo, built by cl-vk7. **Risk high:** a saved
+  Evolu, one migration or a new version, decided in 003a's plan), `src/commands/`; owner devalbo, built by cl-vk7. **Risk high:** a saved
   format, and every store.
 - `docs/dalbo/slice-lifecycle.md`: its state diagram, held to `SLICE_MOVES` by a test.
 - bfg-mono-repo: reads it through the JSON command (slice-402); clanker-1 reviews this, through

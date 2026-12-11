@@ -14,9 +14,12 @@ clanker handles it?").
    checkout is on a branch that changes the store's schema: dalbo run from it would change the
    shared store; say so instead.
 2. **A write, never run.** Any command that writes (`slice add`, `assign`, `set`, and every command
-   to come that records a fact), built or not, is given to devalbo as the exact command, signed
-   `--author devalbo`, starting with an absolute `cd` (AGENTS.md: "The maintainer runs every dalbo
-   write"; devalbo, 2026-12-10, of cl-rv1's V3 and cl-rp1's P14: "Give writes to devalbo").
+   to come that records a fact), built or not, is given to devalbo to run, as the exact command,
+   starting with an absolute `cd`, and signed by whoever's act it is: `--author cl-rv1` for
+   cl-rv1's approval, `--author devalbo` for devalbo's own (AGENTS.md: "The maintainer runs every
+   dalbo write"; devalbo, 2026-12-10, of cl-rv1's V3 and cl-rp1's P14: "Give writes to devalbo";
+   2026-12-11, of cl-rp1's P22: "we should write commands based on clanker identities involved
+   (though, for now, the git commits are labeled as mine)").
 3. **A command dalbo doesn't have** (exit 2 and the usage): handle it by hand, as it's designed.
    - Find it in the user guide: `docs/dalbo/system-of-record/user-guide/commands.md` (the tree, and
      the table of commands on the way) and its concept in `concepts.md`; the backlog item or slice

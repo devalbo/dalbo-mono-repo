@@ -121,7 +121,8 @@ pnpm dalbo slices --owner <you>   # your slices
 
 In a Claude Code session, devalbo may type `/dalbo <command>` for any dalbo command, built or
 not (`.claude/commands/dalbo.md`). A read dalbo has, the clanker runs; a write, built or not, it
-gives devalbo as a command, signed `--author devalbo`; a command dalbo doesn't have, it does by hand
+gives devalbo to run as a command, signed by whoever's act it is (`--author cl-rv1` for
+cl-rv1's approval); a command dalbo doesn't have, it does by hand
 as `commands.md` designs it, writing documents only, never a store's facts or logs, and logs it in
 `docs/dalbo/system-of-record/by-hand.md` on `records`.
 
