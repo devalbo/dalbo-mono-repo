@@ -100,3 +100,77 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   the same change at `93fbecf`, so its landing won't conflict; cherry-picking `93fbecf` onto `main`
   would have (a trial merge said so: the skill isn't on `main`, and `/dalbo` differs there).
 - 2026-12-11, **archived:** `records` at `30cce69` into `main`, as `9fd902c`, then `main`'s three pointers to the guide's new place (`/dalbo`, the README, backlog item 19) as `8c71e38`, from a patch made against `main` (the exception recorded above), and pushed. Checked first: a trial merge, clean, the patch applied on it, the format check 162 files clean; on `main` after, `pnpm check` passed (7 tasks, 6 cached; format fresh, 162 files). No review (archiving needs none). Carried for slice-002: the user guide moved to `docs/guide/`, its layers; the backlog's design notes in the guide; the dailies begun; the roadmap fixed; the transcript.
+- 2026-12-11, **archived:** `records` at `1706f35` (with `4a45158`) into `main`, as `cbd6e3e`, and pushed. On `main` after, `pnpm check` passed (7 tasks, 6 cached; format fresh, 163 files). No review (archiving needs none). Carried for slice-002: slice-002f folded into 003a; the guide's principles (done and working as expected, a change changes only what it says, subsystems, names, deception, Ostrom by default); the templates' surprising changes; the transcript.
+- 2026-12-11, **handed off, interim, a second time:** `slice-002-slice-start` at
+  `86cfcf9f9889b3853a472875f6363873f3a0ab60`, into `main`, documents only (devalbo: "let's get
+  stuff on main"): 76 commits since `4c95196`, the first interim landing's approved head, and a
+  merge of `main` at `cbd6e3e` (the guide's pointers kept as the branch has them; the merge into
+  `main` is clean after it). `pnpm check` passed there (7 tasks, 6 cached). **Risk low:** no code;
+  the backlog, items 36 to 51 and notes on 4, 23 and 43; the dalbo-init skill
+  (`packages/dalbo/skills/dalbo-init/SKILL.md`, a markdown file); `/dalbo`, AGENTS.md, the README;
+  slice-002f folded into 003a (the plan amended, formats.md, `branches.json`); the lifecycle's
+  branch at pick-up; the verification brief's surprising changes. Reviews asked: cl-rp1 and
+  cl-rv1, reading what the landing adds to `main`, `git diff main 86cfcf9` (11 files, the records
+  and the guide already on `main` by archive).
+  Pinned at `86cfcf9`, one commit past `f027389` (backlog item 23, merge conflicts as a process
+  smell), before any review began.
+- 2026-12-11, **the second interim landing's reviews:** cl-rp1 approved with findings (P26 to P30),
+  cl-rv1 asked changes (V12 to V15; V16 to V18 to follow); both filed in
+  `reviews/interim-landing-2/`. **Handed off again** at
+  `32aa84a333d4bf73a9ccda554ed57d63adbbf1e9`, one commit on `86cfcf9` making P26 to P29 and V12 to
+  V16; the merge into `main` clean, `pnpm check` passed. The hand-off's description, corrected
+  (cl-rv1's V18): item 43 is new, not a note; item 27 gains a noun, the invocation; item 32's JSON
+  store moves to 003a; the Promoted table gains slice-007. Both reviewers read `86cfcf9..32aa84a`.
+- 2026-12-11, **both reviews approve at `32aa84a`:** cl-rp1's approval carries (round 2, 18:30:47
+  UTC), cl-rv1 fit to land (round 2, 18:30:52 UTC). Riding to the next touch (practice P24): item
+  42's clause that the package carries a copy of the guide; item 52, retention; V17's note on the
+  plan's summary; AGENTS.md's undated quote. The candidate follows, with the records archived in it.
+- 2026-12-11 18:35 UTC, **the second candidate passed:** in `../dalbo-mono-repo-candidate`, from
+  `main` at `cbd6e3e`: the slice at `32aa84a` merged as `5a1bbe3` (tree `fdf542d`, the reviewers'),
+  the records at `6d0df82` archived on it as `bd9d0b9481864f417c0d5530608ae879fe237cb0`. `pnpm
+  check` there: 7 tasks (5 cached), the format check clean, brands 55 tests and dalbo 142 passed,
+  coverage 100%. Installed before the merges this time (`merging.md`'s amendment).
+- 2026-12-11, **nits cleared, riding on the next touch** (practice P24), at `601ea15` on
+  slice-002's branch, which added backlog item 53: item 42's clause that the package carries a copy
+  of the guide (cl-rp1's nit); item 52, retention, written. V17's note needs nothing made (plans
+  aren't rewritten). Still riding: AGENTS.md's undated quote (cl-rv1's V18), until AGENTS.md is next
+  changed.
+- 2026-12-11, **landed, interim, the second time:** `main` fast-forwarded from `cbd6e3e` to
+  `bd9d0b9481864f417c0d5530608ae879fe237cb0` and pushed to `origin`. On `main`: slice-002's branch
+  at `32aa84a` (merged as `5a1bbe3`), and the records at `6d0df82`, archived. slice-002 stays
+  `building` (no `slice set`). After it on the branch, the next round's first commit: `601ea15`.
+- 2026-12-11, **a commit made on the wrong branch, and moved:** cl-albo1's commit adding items 52
+  and 53 was made at 13:37:50 while the main checkout had been switched to `main` two seconds
+  before (by devalbo, the shared folder's other user), so it landed on local `main` as `f6f4fcf`,
+  never pushed. Found when `main`'s backlog was read; cherry-picked onto slice-002's branch as
+  `601ea15`, and `main` set back to `bd9d0b9` by devalbo. The cost "timeliness, and shared views"
+  (the guide's principles), met in a working folder: two users of one checkout, neither seeing the
+  other's switch. cl-albo1 now checks the branch before every commit.
+- 2026-12-11, **riding on slice-002's backlog, the next time it's changed** (practice P24): items
+  27 and 53 gain the low-energy check of references in messages, each resolved and compared with
+  its claimed label (devalbo: "refs/ IDs that are hard to expand/get back to source/what it
+  contains are a great attack vector"; the guide's principle "When someone deceives", gap 4).
+- 2026-12-11, **also riding on slice-002's next change** (practice P29), from slice-008's plan
+  review, so two branches don't change one file: `dalbo-init`'s last step hands over to
+  `dalbo-work`, its "rest of the way of working" shrunk to links into it (cl-rp1's finding 7 on
+  slice-008's plan); its fit check counts the agents the workflow needs, and short of them says
+  dalbo isn't a fit and stops (devalbo: "i think part of init might be to require enough agents to
+  handle those roles, otherwise eject the install"), and item 42 says so too; item 9 marked built
+  when slice-008 lands; item 53's "practice P24" becomes P29.
+- 2026-12-11, **corrected, from cl-rp1's round 2 on slice-008's plan:** of the line above, answer 8
+  (`dalbo-init`'s fit check counting the agents the workflow needs, and stopping short of them) is
+  **a change, not a nit**: new behaviour in a shipped contract, beside the fit check at `f4dcbcc`
+  "docs: dalbo-init asks first whether dalbo fits, and warns when it doesn't; item 42 too"; it goes
+  in slice-002's next change, quoted, and its reviewers read it as a contract. **And it has an
+  order:** `dalbo-init`'s hand-over to `dalbo-work` and its list shrunk to links into it wait for
+  slice-008 on `main`, so the links never point at a file that isn't there; that change is what
+  removes the rules' second home. AGENTS.md has nothing pending on slice-002's branch (none since
+  `32aa84a`), so slice-008 keeps its pointer there; "Up next" lists AGENTS.md among slice-008's
+  touches when it's next changed.
+- 2026-12-11, **riding on slice-002's backlog, the next time it's changed** (P29): "Awaiting", what
+  each slice is waiting on, from whom, since when (devalbo: "so, in theory, for any given slice, i
+  should be able to query for what's next, in terms of expected responses or work handoffs"):
+  `slice show`'s "Awaiting" section (item 44), `slices --awaiting [<agent>]` (item 22), made from
+  messages recorded with what they ask (items 25, 48) and reviews asked at a head (slice-003b); in
+  the guide's command tree too. By hand meanwhile: an "Awaiting" line at the end of cl-albo1's
+  messages.

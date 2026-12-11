@@ -143,9 +143,13 @@ Coverage is held at 100%. A change isn't done until `pnpm check` passes.
 **dalbo-init** (`packages/dalbo/skills/dalbo-init/`): bringing dalbo into a repo, new or underway,
 with the way of working it was made for; written fresh from the archive's
 (`archive/dalbo/skills/`), by hand until `dalbo init` (backlog item 42). Shipped through
-`node_modules/dalbo` once dalbo installs from GitHub (devalbo: "skills linked through
-node_modules/dalbo, the same however it's installed"). The dalbo-work skill, how clankers work with
-dalbo day to day, is in the backlog (item 9).
+`node_modules/dalbo` once dalbo installs from GitHub (devalbo, a note in the archive's store,
+before the move on 2026-12-05: "skills linked through node_modules/dalbo, the same however it's
+installed"; the backlog's "From the archive's store").
+
+**dalbo-work** (`packages/dalbo/skills/dalbo-work/`): how an agent works day to day in a repo that
+has brought dalbo in, every repo's rules, each linked to its source; start each session from it.
+This file holds what's dalbo-mono-repo's alone (slice-008, backlog item 9).
 
 ## Who uses it
 

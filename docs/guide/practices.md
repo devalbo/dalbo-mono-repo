@@ -21,11 +21,13 @@ not repeated here; earlier decisions keep their quotes.
   facts, the slices, the blockers, each clanker's state and the reviews owed. Until then, cl-albo1
   gives the picture in its replies. Backlog item 22.
   _How dalbo embodies it:_ `dalbo status`: slices, blockers, each clanker's state and the reviews owed, rendered from the facts (backlog item 22).
-- **P3. The scribe: a role, held by cl-albo1 for now** ("A role, held by cl-albo1 for now"). The
-  scribe builds candidates, keeps the records, and audits that the process was followed (not the
-  plans' content), saying so when it wasn't. Split to a clanker of its own when the load says to.
-  A candidate's estimated against actual check time comes with slice-003's check runs.
-  _How dalbo embodies it:_ A `scribe` role in the workflow; `dalbo audit` checks the facts against the workflow (a move made without its guards, a review missing, a handoff without its fields) and says what wasn't followed (backlog item 23).
+- **P3. The scribe's work: kept by any peer, cl-albo1 now** (adopted 2026-12-10 as "A role, held
+  by cl-albo1 for now"; reworded 2026-12-11, since dalbo has no roles, formats.md 13, cl-rp1's
+  nit 4 on slice-008's plan). Building candidates, keeping the records, and auditing that the
+  process was followed (not the plans' content), saying so when it wasn't: work any peer may do,
+  cl-albo1 doing it now; a second peer takes some when the load says to. A candidate's estimated
+  against actual check time comes with slice-003's check runs.
+  _How dalbo embodies it:_ `dalbo audit` checks the facts against the workflow (a move made without its guards, a review missing, a handoff without its fields) and says what wasn't followed, run by any peer (backlog item 23).
 - **P5. Dailies: designed, by hand meanwhile** ("Designed, as item 17; by hand meanwhile"). Backlog
   item 17 takes bfg's list. Until it's built, when devalbo asks, the scribe does a daily by hand:
   dependencies outdated, docs against the code, the user guide against `dalbo help`; anything it
@@ -77,6 +79,68 @@ not repeated here; earlier decisions keep their quotes.
   only the slice's own reviewer. A branch others will build on is also reviewed by them, if
   asked. Anyone may review uninvited, through devalbo.
   _How dalbo embodies it:_ `dalbo handoff` works out the code regions changed and asks their principals, unless the change is marked mechanical (slice-003b, with item 21).
+
+- **P29. Nits ride to the next touch: adopted** (numbered P24 until 2026-12-11, when cl-rp1's
+  review of slice-008's plan found two P24s) (devalbo, 2026-12-11: "i like that nits are
+  riding as "todos" in next time to be touched... i think that's a cost-cognizant behavior"). A
+  finding that doesn't block, a nit, isn't worth a new hand-off and another review round of its
+  own; it's kept as a to-do on the thing it's about, and made the next time that thing is changed
+  for another reason, the review then reading it with the rest. Kept where it can't be lost: in the
+  review's file, under "Follow-up, after the landing", and with the item or file it names, until
+  it's made, and the review that sees it made says so. Together the nits are the group's backlog of
+  nice-to-haves, each riding on what it's about (devalbo: "it's like a group level concern backlog
+  that's a "nice to have" that rides with when someone next touches a certain item... means that a
+  conscientious member might alwasy (if it's easy enough) check to see if they can be helpful when
+  they start a change... other conscientious members might, if they have bandwidth, look for easy
+  items to clear up that backlog"). Two ways it's cleared, both by choice: whoever starts a change
+  looks for nits riding on what they'll touch, and takes the easy ones with it; whoever has
+  bandwidth looks through the whole list for easy ones and clears them, as a small slice of their
+  own. Neither is owed; both are noticed (a nit cleared says who cleared it). _How dalbo embodies
+  it:_ by hand now; a finding marked a nit, attached to what it's about; `slice start` showing the
+  nits riding on what the slice's plan says it changes; a list of every open nit, easiest first,
+  for whoever has time (backlog item 53; items 22, 44).
+
+- **P30. The branch checked in the commit's own command: adopted.** A clanker commits only on the
+  slice branch it's working on, and checks which branch it's on in the same command as the commit
+  (`test "$(git rev-parse --abbrev-ref HEAD)" = <its branch> && git commit …`), since another
+  user of a shared checkout may have switched it (2026-12-11: a commit landed on local `main`,
+  devalbo having switched the main checkout two seconds before; slice-002's `landing.md`). _How
+  dalbo embodies it:_ by hand; a worktree per agent, so no checkout is shared (slice-003's
+  candidate worktree is the start).
+- **P31. Commands given to be run are marked, and every id carries its label: adopted.** A block of
+  commands for a person to paste opens with `echo "dalbo: run <id>: <what>"`, closes with
+  `echo "dalbo: end <id>"`, has an `echo` line above each command saying what it does, and starts
+  with an absolute `cd`, so it runs the same from any folder; no `#`
+  comments, which a pasting shell (zsh, by default) runs; in the echoes, double quotes only, no
+  apostrophes, `!`, `$` or backticks (devalbo, 2026-12-11: "it would be good to print the commands
+  to make it easy to find them from other text"; the first marked block's `#` lines ran as
+  commands). Every id named carries what it claims to be: a commit as its hash and its subject,
+  the full hash for anything acted on ("refs/ IDs that are hard to expand/get back to source/what
+  it contains are a great attack vector"). _How dalbo embodies it:_ safe mode prints its blocks
+  this way, each block's id a reference (backlog item 48); a check of references against their
+  labels (the principles' "When someone deceives", gap 4).
+- **P32. What's sent is frozen; corrections are appended; messages are numbered: adopted.** Once a
+  block or message has gone to the maintainer, what it names isn't changed until its answer comes
+  back; a correction is a new message naming the one it replaces ("w3 replaces w2"), never an edit
+  of it; a clanker numbers what it sends ("[msg 5]"), so a gap or a reordering shows (devalbo,
+  2026-12-11: "timeliness/shared views require improved coordination across agents"; the
+  principles' "The costs of working this way"). _How dalbo embodies it:_ by hand; messages through
+  dalbo, each with the state it was sent at (backlog item 25).
+- **P33. The tool re-evaluated as it's used: adopted.** At each step, an agent notes where dalbo fits
+  the repo's working practices and where it strains against them, on lines of a fixed form so they
+  can be read in later: `Fits: <what, where>` and `Strains: <what, where, what it cost>`, in the
+  slice's story, gathered in the daily (devalbo, 2026-12-11: "i also think that constant
+  re-evaluation of the mechanics of what the tool is doing and reporting how it's working in
+  alignment and straining against working practices of repo should be there in some form";
+  cl-rp1's question 10 on slice-008's plan, the fixed form). _How dalbo embodies it:_ by hand;
+  read in as observations once slice-006 is built.
+
+- **P34. A repo's own rules beside dalbo's: adopted.** dalbo's way of working is every repo's; what's
+  one repo's alone (its code style, its dependencies, its checks) is in that repo's `AGENTS.md`, and
+  binds there too. Where the two differ, the agent says so to the maintainer rather than choosing
+  (cl-rp1's finding 1 on slice-008's plan; cl-rv1's V22 on its hand-off, the rule written here
+  first). _How dalbo embodies it:_ by hand; `dalbo-init` asks for the repo's own rules, and the
+  fit check weighs where they differ.
 
 ## Checks
 

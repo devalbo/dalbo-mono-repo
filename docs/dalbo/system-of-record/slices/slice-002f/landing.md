@@ -17,3 +17,4 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   `9c7fa0a`.
 - 2026-12-11, **set `dropped` in the store**, fact `sQGb7MNR`, by devalbo, its note: "folded into
   slice-003a: the JSON store with the format release (devalbo, 2026-12-11)".
+- 2026-12-11, **archived:** `records` at `1706f35` (with `4a45158`) into `main`, as `cbd6e3e`, and pushed. On `main` after, `pnpm check` passed (7 tasks, 6 cached; format fresh, 163 files). No review (archiving needs none). Carried for slice-002f: its fold into 003a and its drop.

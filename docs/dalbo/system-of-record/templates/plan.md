@@ -1,19 +1,24 @@
 # slice-NNN's plan: <what it changes, in one line>
 
-Template: plan, version 3, 2026-12-11T16:45Z.
+Template: plan, version 4, 2026-12-11T19:55Z.
 
 Author: <a name as dalbo's --author takes it (cl-albo1, devalbo)>. Asked by: <who asked>.
 Reviewer: <any peer but the author>.
 
 <!--
 The plan of a small slice (bfg-mono-repo's docs/principles/practices/STARTING_A_SLICE.md, "A small
-slice"): one owner's area, changing no contract (no exported type, schema, saved format, or command
-words another package or person relies on). Copy it to
+slice"): one owner's area, changing no contract (no exported type, schema, saved format, command
+words another package or person relies on, or document that ships, as a skill, which agents rely
+on), unless its two hand-off reviews read the change as a contract. Copy it to
 docs/dalbo/system-of-record/slices/slice-NNN/plan.md and replace each <…>; drop this comment. One
 reviewer, any peer but the author, with templates/reviews/review.md as the form; approved, the slice
 is ready to pick up, by the reviewer or any peer (formats.md 13, 14).
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 4, 2026-12-11T19:55Z: a document that ships is a contract (devalbo, 2026-12-11, of cl-rp1's
+  question 9 on slice-008's plan: "Yes, a contract (Recommended)"); a small slice may change one if
+  its two hand-off reviews read it as one.
+- 3, 2026-12-11T16:45Z: "How it's checked" asks what the change does that it didn't say.
 - 2, 2026-12-11T00:10Z: a "Definition of done", required; the reviewer any peer but the author, no requester
   (slice-002's reviews: devalbo, 2026-12-10, peers, not roles).
 - 1, 2026-12-09T23:48Z: first, from STARTING_A_SLICE.md's "A small slice".
