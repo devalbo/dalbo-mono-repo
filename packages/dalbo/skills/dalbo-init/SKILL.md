@@ -64,6 +64,9 @@ into main regularly"), so `main`'s copy, the one installed with dalbo, is the gu
   expected. The suite is the expectations, integrated over time: each slice's done adds to it,
   and nothing leaves it but on purpose. Only what's expected can be wrong: a report that something is wrong starts by finding,
   or writing, the expectation it breaks.
+- **A change changes only what it says.** Anything else it does, a deviation or something
+  unrelated, is captured and told to whoever it touches, or posted publicly, as a deprecation
+  warning is: people move at human speed, not a clanker's.
 - **One maintainer carries every message** between agents; none talk directly, nor write to
   another's worktree. A message is headed `<from> → <to> @ <Mon D HH:MM:SS> UTC:` and names the
   branch and commit.
