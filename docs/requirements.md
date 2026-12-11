@@ -869,6 +869,16 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     to do, as every other refusal does; and a scenario that follows its advice and succeeds (the
     Gherkin guide's rule 11). SQLite's alone. Independent: claimable from "Up next".
 
+56. **A command's facts written all or none.** cl-vk7's first finding on slice-002a2 (tried in a
+    scratch unit test; cl-rv1's X3 and X4): a command that writes several facts writes them one at a
+    time, so a store refusing a later one leaves the earlier ones written, and the refusal's "they
+    weren't written: run it again" is false for them. `slice start` with SQLite refusing its second
+    fact keeps `sliceStarted`; run again, it's refused `SLICE_STARTED`, so its `planned` update and
+    its plan file never come. One store write a command, all or none, and a scenario that follows
+    the refusal's advice and succeeds (the Gherkin guide's rule 11). Where it's built: slice-003a,
+    whose change to the stores is the place for it (cl-rv1's X4). Until then ALL-09's Rule names the
+    partway case.
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's

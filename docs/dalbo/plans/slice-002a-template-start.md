@@ -31,6 +31,25 @@ In slice-002's plan, on this branch: `docs/dalbo/plans/slice-002-slice-start.md`
   into it.
 - `slices` says when a started slice's branch isn't made, or holds another plan.
 
+## Definition of done
+
+Added 2026-12-11 at the whole hand-off, the plan having been generated before the template had one
+(devalbo, 2026-12-11, of the hand-off holding the whole against its Goal instead: "if there are
+gaps, we should get them filled rather than substitute stuff"). Each line is ticked only where it
+holds.
+
+- [ ] Every `slice start` and `slices` entry passes as a scenario, the `@e2e` ones included
+      (START-01 to START-07, START-11, START-14 to START-17, START-30; SLICES-04 to SLICES-12,
+      SLICES-14): not yet; they need real git, slice-002e's tier.
+- [x] Every other entry passes as a scenario in `pnpm check`: 83 scenarios at `52a2691`.
+- [ ] The validation's output recorded for every step: devalbo's run at `4cfd08c` captured all but
+      steps 3, 5, 6 and 7 (Results, below), which start a slice and make its branch in real git.
+- [x] Its parts landed, each with its own record: slice-002a1 (closeout), slice-002a2 (Done when,
+      closeout, cl-rv1's approval at `83deb89`), slice-002a3 with 002a3a (definition of done,
+      cl-rv1's approval whole at `8f5c67d`).
+- [x] `pnpm check` passes, coverage 100%: at `52a2691`, Node 26.14.0.
+- [ ] cl-rp1 approves it whole (practice P36; devalbo: "yes to rp1").
+
 ## Implementation steps
 
 slice-002's "Implementation steps (slice-002a)", 1–6, in order, each committed on this branch once
