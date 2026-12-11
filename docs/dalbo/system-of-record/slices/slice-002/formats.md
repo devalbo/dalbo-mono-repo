@@ -842,6 +842,11 @@ commit; the pair, which can't be all or none across two stores, completable inst
 said, and finished by a re-run or `facts copy`), with a test step that makes a store refuse a
 command's nth write (cl-vk7's finding on slice-002a2: a command refused partway keeps its earlier
 facts, and "run it again" can't finish it).
+**The default during burn-in: the JSON store, with its `.md` renderings** (devalbo, 2026-12-11:
+"JSON with .MD renderings store is going to be the default store for burn-in since it's easiest to
+inspect with human agent"). Once 003a builds it, it's the store a repo uses unless it chooses
+another, while dalbo is being burned in: what's recorded can be read by a person, as files, at any
+point. Until it's built, SQLite is the default; the pair stays a tool.
 
 **What "in parity" means for 003a's store, for now** (cl-rp1's P28 on the second interim
 landing): this document governs until 003a's plan decides otherwise: the JSON store a third
