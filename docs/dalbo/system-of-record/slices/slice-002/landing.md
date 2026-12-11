@@ -64,3 +64,8 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
 - 2026-12-11, cl-rp1's verdict on `0d5deb6`: approved with findings, P24 and P25, wording, to
   settle without another round. Settled at `4c9519603ae2f9f7a061b89e66d7e61f212bc9c4`, on
   `b095ac4`. Waiting on cl-rv1's verdict at `4c95196`.
+- 2026-12-11, cl-rv1's verdict on `4c95196`: fit to land as an interim landing; V11 (the approval
+  refusal defined two ways in formats.md) a follow-up before slice-003a's plan. **Both reviews
+  approve at `4c9519603ae2f9f7a061b89e66d7e61f212bc9c4`** (cl-rp1's from `0d5deb6`, carried by its
+  own terms). A trial merge into `main` at `dbc542f` is clean, tree `b657fa7`, the tree cl-rv1
+  found. The candidate follows, with the records archived in it.

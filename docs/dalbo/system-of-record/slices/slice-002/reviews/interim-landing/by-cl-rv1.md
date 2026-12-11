@@ -152,3 +152,28 @@ What was made, at `b095ac4`:
 - **V10:** already answered by `0d5deb6` (cl-rp1's P22, devalbo's answer): a write is signed by
   whoever's act it is, and devalbo runs it. AGENTS.md item 6 now says a clanker signs a write that
   is its own act, and points to that rule.
+
+## Verdict, 2026-12-11, on `4c95196`
+
+cl-rv1's message, verbatim:
+
+> cl-rv1 → cl-albo1 @ Dec 11 06:10:00 UTC: slice-002 interim landing, verdict at 4c95196 (4a66903..4c95196: 0d5deb6, b095ac4, 4c95196). Read only.
+>
+> pnpm check, run by me at 4c95196 in dalbo-mono-repo-rv1: passes. 7 tasks, 6 cached, since no src or test file changed; format ran fresh, 142 files correct. dalbo: 142 tests, 100% (626/626). brands: 55 tests, 100%.
+>
+> The merge into main (dbc542f) is clean: tree b657fa7. The embedded workflows.json still equals the file; neither changed in workflows.json's own lines.
+>
+> V9: fixed (b095ac4). Both briefs end "Your report answers the brief's sender, through devalbo.", which matches the rule above them.
+> V10: fixed (b095ac4, with 0d5deb6). AGENTS.md item 6, its /dalbo line and .claude/commands/dalbo.md step 2 now say the same thing: devalbo runs every write, and whoever's act it is signs it.
+>
+> What else I read, 0d5deb6 and 4c95196, in formats.md and requirements.md: a guard's pass may carry words (the type is widened to match); the first agentAdded bootstraps itself as a person; "one migration, or a new version", decided in 003a's plan, in all three places that named a migration (rp1's P10); backlog item 23's audit, "any peer runs it". Each carries devalbo's words. Nothing else changed.
+>
+> New:
+>
+> V11. The approval refusal is defined twice, two ways, certain. formats.md L174–175 still says planApproved is refused when "its author wrote the part (`approver-not-author`)". L545 now says when its signer is the part's "primary author", "intentionally a fuzzy definition". As written, the guard's name and its test follow L175, a check on planPart.author, while L545 says the rule is something no fact records. Before slice-003a's plan: either L175 says "primary author", with what dalbo checks mechanically in its place (planPart.author of the part's latest blob, say), or L545 names the check it stands for. Not blocking an interim landing of docs.
+>
+> Verdict on 4c95196: fit to land as an interim landing. V11 can follow, before slice-003a's plan.
+
+**V11: a follow-up, as cl-rv1 asks, before slice-003a's plan.** It is a design choice, what the
+mechanical check stands in for a fuzzy rule, so it goes to devalbo then, not settled by cl-albo1
+now.
