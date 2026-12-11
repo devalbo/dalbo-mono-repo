@@ -223,6 +223,14 @@ goes.
     reviews by author, closed loops flagged (a subset whose work is reviewed only within itself),
     so collusion that keeps the one relation and defeats it shows; a finding, never a verdict on
     intent. Remediations for this and the other gaps are being solicited from the larger group.
+    **And merge conflicts, as a process smell** (devalbo, 2026-12-11, after `/dalbo`'s pointer
+    lines conflicted between `main`, changed by an exception, and slice-002's branch, reworded the
+    same afternoon: "merge conflicts are a process smell and point to non-appendations, maybe"): a
+    conflict means two writers changed the same lines, an edit in place where an append would have
+    met no one. Each conflict recorded, the file, the two commits and who resolved it how, and
+    reported with what it suggests: a document edited where it could have been appended to (an
+    amendment, a dated line), a change made in two places at once (an exception, as this one was),
+    a layout with one file where facts would want one each (item 43's note for the JSON store).
 24. **Stories rendered from the facts** (P15). The plan as started, how it changed, the check runs
     and reviews, written by dalbo into the story's sections; people write the notes along the way
     and the retro.
