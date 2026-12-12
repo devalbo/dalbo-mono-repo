@@ -126,6 +126,8 @@ dalbo
 │   └── [--not-logged "<why>"]
 ├── cmds                            every cmd run, newest first, with its exit              named: item 71
 │   └── [--by <agent>]  [--since <when>]  [--failed]
+├── reconcile <slice>                a slice's implementation and verification made to agree   by hand (planning 3.2); named
+│   └── [--row <done-when line>]  [--settled]  [--to-maintainer]
 ├── upstream                        an issue reported to a project depended on               by hand (slice-003a1's notes); named: item 69
 │   └── <project> "<what was seen>"  [--draft]
 ├── completion <shell>              the shell's completion script                           designed: item 51

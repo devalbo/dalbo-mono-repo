@@ -69,11 +69,28 @@ other.
    only"; [merging](merging.md) asks more of a branch with code). **The order checked** (devalbo:
    "Order + mark"): whoever merges confirms the verification's hand-off commit came before the
    implementation was merged, and records it in the slice's story, with the two commits.
-2. **Checked against each other**, each by the other's author, now reading both: each done-when line
-   has a step that builds it and a verification step that proves it. A gap goes back as an
-   amendment to the part that's short, by its writer, or to a done-when line, by the maintainer.
-   **An amendment made here is marked** ("made at 3.2, after reading the implementation"), so the
-   verification written apart and what was added after can be told apart.
+2. **Reconciled, the planner running point** (devalbo, 2026-12-12: "there should be a little bit of
+   ceremony bring the implementation and verification branches together and some clanker should
+   run point to work through back and forth in case of mismatches in expectations"; then "yes,
+   planner acts as reconciler"). The planner wrote the design, so what it meant is the planner's
+   to say, and it wrote neither part, so it judges neither its own. By hand until `dalbo
+   reconcile` ([concepts: reconciliation](../concepts.md#reconciliation)):
+   1. **The table:** `reconciliation.md` in the slice's folder, a row per done-when line: the
+      implementation step that builds it, the verification step that proves it, and **match**,
+      **gap** (one is missing) or **mismatch** (the two read the line differently).
+   2. **A gap** goes to the part's writer, who adds the step. **A mismatch** is a thread: in
+      rounds through the maintainer, each side saying what it reads the line as, the planner what
+      the design meant, until both say settled. A fix made here is marked "made at 3.2, after
+      reading the other part".
+   3. **Two rounds unsettled** goes to the maintainer as a design question; the answer is an
+      amendment to the design, quoted, and both parts follow it.
+   4. **What it took,** kept at the table's end, every time (devalbo: "we should keep notes about
+      what it takes to get reconciliation complete (best case is everything works with no
+      issue)"): the rows matched first time, the gaps and mismatches, the rounds each took, any
+      design amendment, and the time from the second merge to the last row matched. A
+      reconciliation with nothing to do says so: that's the best case, and the count of them is
+      how the process is judged.
+   5. **Done** when every row matches; the planner says so to the maintainer.
 3. **Approved, each by the other's author** (formats.md's `each-plan-approved-by-the-others-author`;
    devalbo, 2026-12-12: "i'm ok with builder approving validation and vice versa"): the verifier
    approves the implementation, the builder the verification; the maintainer may too. Recorded in

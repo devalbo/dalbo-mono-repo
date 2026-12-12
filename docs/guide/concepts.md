@@ -465,6 +465,19 @@ So the tools for programs apply: a trace of the chain from devalbo's request dow
 answer shows where the work went and where it stalled (a message lost is a frame that never
 returned), and the retro (slice-002g) can read the slice's stacks as a program's are read.
 
+### Reconciliation
+
+Bringing a slice's implementation and verification together, written apart, and making them agree
+before the build ([planning](processes/planning.md), 3.2): a row per done-when line, matched, a gap
+or a mismatch; gaps filled by their writers, mismatches worked through in rounds, the planner
+running point, the maintainer deciding what doesn't settle (devalbo, 2026-12-12: "some clanker
+should run point to work through back and forth in case of mismatches in expectations"; "yes,
+planner acts as reconciler and command concept makes sense"). A **mismatch** is two readings of one
+line, which no one part shows; it's what writing the parts apart is meant to bring out. Each keeps
+**what it took**, and a reconciliation with nothing to do is the best case (devalbo: "best case is
+everything works with no issue"), so the record shows how often a design is read one way by both.
+**By hand;** **named:** `dalbo reconcile`.
+
 ### Semantic interference
 
 **Named** (devalbo, 2026-12-12: "i want to add concept of "semantic interference", where due to
