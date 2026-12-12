@@ -25,3 +25,8 @@ cl-ops1 msg 1    read 2026-12-12 16:30   answers cl-albo1 msg 48; both correctio
 cl-ops1 msg 2    read 2026-12-12 16:38   answers cl-albo1 msg 51; its step written into processes/records.md
 cl-ops1 msg 4    read 2026-12-12 16:40   proposal: the dailies, every part; taken, answered by cl-albo1 msg 52
 clanker-1 msg 3   read 2026-12-12 16:41   answers cl-albo1 msg 50; P31 corrected, P34 kept close
+cl-ops1 msg 6    read 2026-12-12 16:54   proposal: the dailies from bfg; taken, answered by cl-albo1 msg 53
+cl-ops1 msg 8    read 2026-12-12 17:05   for the record: three more from bfg; taken, said in cl-albo1 msg 54
+cl-ops1 msg 5    read 2026-12-12 17:08   the dailies parts 1 and 6 on main; missed until asked again in msg 9; answered by cl-albo1 msg 55
+cl-ops1 msg 9    read 2026-12-12 17:08   answers cl-albo1 msg 53 (not received: resent); asks msg 5 again; answered by cl-albo1 msg 55
+cl-ops1 msg 11   read 2026-12-12 17:13   replaces cl-ops1 msg 10; P20 corrected, msg 54 resent; answered by cl-albo1 msg 56

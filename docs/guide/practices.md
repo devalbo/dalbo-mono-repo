@@ -308,6 +308,18 @@ not repeated here; earlier decisions keep their quotes.
 - **P20. Branches: adopted** ("Adopt all three"). A slice's branch is kept after it lands (a
   candidate's branch still isn't sure to be); no `git stash` in any worktree; a branch is brought
   up to its target (merged, never rebased) before it's handed off, or its handoff says why not.
+  **A slice may branch from what it depends on, not yet on `main`** (devalbo, 2026-12-12, asked
+  where slice-003 starts while slice-002a's code is only on slice-002's branch: "let's think this
+  long term... what's the likelihood of one slice/subslice in terms of dependency being merged into
+  main vs. the other... i think the principal is that if 002 has to go to main first for 3 to go,
+  and it's going to take 2 a while, it's OK to branch from a subset, and if that subset makes it
+  easier for the larger chunk of work to merge later, that's a net-benefit... it also means that
+  branches should check frequently to merge main back into THEIR work"): when a slice needs another
+  slice's work that will be a while reaching `main`, its branch takes that slice's branch (or the
+  part of it that's landed on it) and goes on; **every branch merges `main` back in often**, and
+  the branch it took from, so it stays current with both; and the daily says which branches are
+  behind `main` ([dailies](processes/dailies.md), part 9). slice-003 is the first: its branch, made from `main` at `b3e7f39` on 2026-12-10, takes
+  slice-002's branch by merging it in (start-003a, 2026-12-12), not remade (cl-ops1 msg 11).
   _How dalbo embodies it:_ `dalbo handoff` refuses a branch behind its target unless `--behind-because "<why>"` (slice-003b).
 - **P21. Pushes, tags and CI: adopted** ("Adopt"). Only devalbo pushes, tags or starts CI; clankers
   run no `gh` command that writes (reading is fine).

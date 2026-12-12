@@ -39,7 +39,7 @@ be "migrating manual processes to automated/tool recorded"").
   author of what it reviews ([the briefs](../../dalbo/review-briefs.md)).
 - **The scribe:** keeps the work moving and on record between a plan approved and a slice landed:
   the board, the hand-offs, the reviews carried, the candidates and landings, the records'
-  checkpoints and archives, the dailies, and the process audited ([P3](../practices.md)). Codes
+  archives (checkpoints are anyone's), the dailies, and the process audited ([P3](../practices.md)). Codes
   only to unblock ([P37](../practices.md)).
 
 ## The processes
