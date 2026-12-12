@@ -1,0 +1,267 @@
+# slice-003a1's implementation: how the design is built
+
+Template: implementation, version 3, 2026-12-09T23:48Z.
+
+Author: cl-vk7. Reviewer: cl-rv1.
+
+How the design is built: the design is `docs/dalbo/plans/slice-003a1-own-stores.md`'s Goal, Done
+when, and Design and contracts, approved by devalbo at `a75a22d`. This is written on
+`slice-003a1.implementation`, a purpose subslice made by hand from `slice-003a1-own-stores` at
+`a75a22d` (`docs/guide/processes/planning.md` on `records`, step 2). It's merged into
+`slice-003a1-own-stores` as docs only, and the build is done there, by cl-vk7, once cl-rv1 has
+approved this and cl-vk7 has approved cl-rv1's verification (planning.md, 3.3).
+
+## What the design left to me, chosen, and why
+
+1. **SQLite under the lock: a savepoint for each write** (Design 3, the first step). Under
+   `exclusive`, `write` runs `SAVEPOINT dalbo_write`, its inserts, then `RELEASE`; an insert that
+   throws runs `ROLLBACK TO dalbo_write` and `RELEASE`, then rethrows. Outside the lock it keeps its
+   own immediate transaction, as now. **Why a savepoint:** it's SQLite's own nested transaction, so
+   the write is all or none whatever `exclusive`'s body does after it: a refused write comes back to
+   the command as a failed result, not a throw, so `exclusive` still COMMITs, and now commits
+   nothing of that write. **Not chosen:** rolling `exclusive` back on a failed result (the store
+   can't see a `CommandResult`, and every command would have to throw to undo); `exclusive`
+   reentrant through savepoints (the memory store's lock would deadlock on a nested call, and no
+   caller needs nesting but the pair, below).
+2. **The pair holds SQLite's write open: `writeHeld` on the SQLite store** (Design 3, the pair).
+   `openSqliteStore` gives a `SqliteStore<S>`, a `FactStore<S>` with one more function,
+   `writeHeld(facts, then)`: the write as in 1 (a savepoint under the lock, else its own immediate
+   transaction), `then()` run before it's released or committed, and the write undone if `then`
+   throws. `write(facts)` is `writeHeld(facts, nothing)`. `devParityStore` writes
+   `sqlite.writeHeld(facts, () => own.write(facts))`: Evolu refusing undoes SQLite's write, so
+   nothing is written. **Why a function of SQLite's own, and not on `FactStore`:** only the pair
+   holds a write open, and only SQLite can; the contract stays what every store gives. `ParityParts`
+   takes a `SqliteStore` for its `sqlite`.
+3. **The one gap left in the pair, said: `CommitFailed`.** SQLite's final COMMIT failing after Evolu
+   stored (a full disk, say) is the only way the pair ends with facts in one store. The SQLite store
+   throws `CommitFailed` (a class of its own, `sqliteStore.ts`) when its COMMIT fails, from
+   `exclusive` and from `writeHeld` outside the lock. The pair turns it into a `StoreWriteError`
+   with a new field, `heldBy: "evolu"`; any other refusal under the hold has `heldBy: null`, as
+   nothing is held. `writeTo` (`storeAccess.ts`) says, for `heldBy: "evolu"`, that Evolu took them
+   and copying them to SQLite completes the write (`pnpm dalbo facts copy`), `partly: true`; for
+   anything else, that they weren't written: run it again. A COMMIT that fails at the end of
+   `exclusive`, after the body returned, is caught in `signAndWriteWith` (and
+   `signAndMaybeWrite`) and refused the same way, so it's said in words, never Node's stack.
+4. **A write says which facts it added: `Written.ids`.** `writeAll` writing all a command's facts in
+   one `write` (Design 3) loses which of them were new, which each line of a command's output says
+   ("(already there)", `renderSlices.ts:34`). So `Written` gains `ids: ReadonlySet<FactId>`, the
+   ids it added; every store has them already (`sqliteStore.ts`'s filter, `writerOver`'s `fresh`,
+   the memory store's `fresh`), and the pair gives SQLite's. `written` and `skipped` stay.
+5. **Evolu checks every fact before its first upsert** (Design 3, Evolu alone). `writerOver` asks
+   `evolu.getMutationSize(type, values)` for each fresh fact, and any over `maxMutationSize` refuses
+   the write before an upsert, naming the fact's type and id start and both sizes; then the upserts
+   run in one synchronous block, as they do now (`forEach`, nothing awaited between them). The
+   bounds on the zod schemas wait for 003a2, as the design says.
+6. **`batches` declared:** `FactStore` gains `readonly batches: "all-or-none" | "completable"`.
+   SQLite, Evolu and the memory store say `all-or-none`; the pair, `completable` (Design 3: for the
+   failed commit after Evolu stored).
+7. **The fault hooks: real faults, and parts the tests hand in; no switch in the binary** (Design
+   4). The contract suite's `Fresh` gives, with its `OpenAs`, a `refusing(type)` that makes the
+   storage refuse every fact of that type from then on:
+   - **SQLite:** a trigger in the database file, `BEFORE INSERT ON <type's table> BEGIN SELECT
+     RAISE(ABORT, 'refused by the test'); END`, made through `node:sqlite` beside the store. A real
+     refusal, from SQLite itself, partway through the inserts.
+   - **Evolu:** the same trigger in the author's Evolu database file (`dalbo-db-<author>-…db`),
+     the store opened once to make its tables, closed, the trigger made, opened again: a failure at
+     Evolu's database while the batch commits. And, apart, a fact over `maxMutationSize` second in
+     the batch: Evolu's own refusal at the call. **Checked first in step 3:** that Evolu's worker
+     lets a trigger fire in its transaction. If it doesn't, the database failure is made with the
+     Evolu folder read-only (the whole batch, as now), and that's raised to devalbo as a difference.
+   - **The memory store** (`tests/helpers/memoryStore.ts`, a test helper): an option, `refusing`, the
+     types it refuses, checked for every fact before any is kept.
+   - **The pair:** SQLite's trigger, or Evolu's (Evolu refusing under the hold, so SQLite's write
+     undone); and the commit failing after Evolu stored, made by handing `devParityStore` a SQLite
+     part whose `writeHeld` runs the real one with `then` and throws `CommitFailed` after it. The
+     parts are the pair's dependencies already; a test giving its own is no switch in the binary.
+8. **The sets: three vitest projects over the same features** (Design 1). `vitest.config.ts`'s
+   `features` project becomes `features-sqlite`, `features-evolu` and `features-parity`, each with
+   `env: { DALBO_FEATURE_STORE: "<kind>" }` and its own quickpickle plugin: the SQLite and Evolu sets
+   skip `@parity` too. A failure names its project, so its store.
+   - **The world runs each command with the set's store:** `Scenario.run` passes
+     `DALBO_STORE=<kind>` unless the scenario's command sets `DALBO_STORE` itself. The kind is read
+     from `DALBO_FEATURE_STORE` through `storeKindSchema`, and a project without it throws: never a
+     default.
+   - **Each set asserts the store it opened** (cl-rp1's 5a), in two ways. After every scenario, the
+     store's folder holds only the set's stores (no `dalbo-db-evolu` in the SQLite set, no
+     `dalbo-db.sqlite` in the Evolu set, both in parity once written). And a write's line names
+     them: `{{store}}`, placed in a doc string within a line, expands to the set's words, `sqlite`,
+     `evolu` or `sqlite and evolu`, so `dalbo: slice-001 added … to {{store}}` fails in a set that
+     opened another store. Every output line of a write that says `to sqlite and evolu` today says `to {{store}}`, outside
+     the `@parity` scenarios.
+   - **A Background step says the set's store** (the Gherkin guide's rule 8: "the Background states
+     the set's store"): `Given the store is the set's`, in every feature's Background, a check that
+     `DALBO_FEATURE_STORE` is read and the store folder is empty.
+   - **Scenarios about one store or the pair are tagged `@parity`** and run in that set alone:
+     `ALL-09a`, `ALL-09b`, `ALL-09c`, `ALL-14`, `ALL-14e` to `ALL-14g`, `ALL-15a`, `ALL-15b`,
+     `ALL-16`, `ALL-17`, `ALL-18` (its timing lines are the pair's), and `facts-copy.feature` whole
+     (its Feature tagged). Each, in its steps, says which store it's about (rule 8).
+   - **The steps that count stores read the set:** `the stores hold N <type> facts` checks the set's
+     stores hold N and any other holds none (the SQLite set: SQLite N, Evolu 0).
+   - **A store made read-only, whichever the set's** (Design 4): `Given the store is read-only` and
+     `Given the store has been made writable again`: SQLite's file and folder in the SQLite set,
+     Evolu's folder in the Evolu and parity sets (the design: "in parity, Evolu's folder").
+9. **The re-run matched by slice and author** (Design 5). `startable` (`sliceStart.ts`) no longer
+   refuses a started slice by itself: it gives the slice's held start, if any, and `prepare` checks
+   it once the plan's text and hash are worked out. The held start is the re-run's own when its
+   author is the runner and its `branch`, `onto`, `plan`, `planBlob` and `from` agree; then the
+   facts written are the held start and its `planned` update, remade with the held start's `at`, so
+   they have the same ids and are written as `(already there)`, and any missing (the pair's gap) is
+   written. Anything else is `SLICE_STARTED`, as now. `PLAN_WRITE_FAILED` says to make the plans
+   folder writable and run it again; the plan's text still goes to stdout.
+
+## Where it lives
+
+| Module                                       | Holds                                                                             | Depends on                   |
+| -------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------- |
+| `src/facts/store.ts`                         | `FactStore`, with `batches`; `Written`, with `ids`                                | `schema.ts`                  |
+| `src/facts/sqliteStore.ts`                   | `SqliteStore`, `writeHeld`, the savepoint, `CommitFailed`                         | `node:sqlite`, drizzle       |
+| `src/facts/evoluStore.ts`                    | `writerOver`'s size check before the first upsert                                 | `@evolu/common` 8.30.0       |
+| `src/facts/devParityStore.ts`                | the write held open; `CommitFailed` said as `heldBy: "evolu"`                     | `sqliteStore.ts`, `store.ts` |
+| `src/facts/storeWriteError.ts`               | `StoreWriteError`'s `heldBy`                                                      | nothing                      |
+| `src/commands/storeAccess.ts`                | `writeTo`'s two refusals; one `refusalOf` for it and the end of `exclusive`       | `storeWriteError.ts`         |
+| `src/commands/signing.ts`                    | `writeAll` as one `writeTo`; `partRefusal`, `tried` and `writeOne` gone           | `storeAccess.ts`             |
+| `src/commands/sliceStart.ts`, `slicePlan.ts` | the matched re-run; `PLAN_WRITE_FAILED`'s words                                   | `signing.ts`, `sliceView.ts` |
+| `tests/helpers/factStoreContract.ts`         | the all-or-none and completable cases, by `batches`, through `refusing`           | each store's `Fresh`         |
+| `tests/helpers/memoryStore.ts`               | `batches`, `ids`, `refusing`                                                      | `store.ts`                   |
+| `tests/helpers/storeFaults.ts` (new)         | the SQLite trigger, in a store file or Evolu's database                           | `node:sqlite`                |
+| `tests/helpers/featureWorld.ts`, `steps.ts`  | the set's store, `{{store}}`, the folder check, the read-only steps               | `storeWhere.ts`              |
+| `tests/helpers/featureTexts.ts`              | `{{store}}` within a line                                                         | nothing                      |
+| `vitest.config.ts`                           | the three feature projects                                                        | quickpickle 1.11.2           |
+| `docs/dalbo/features/*.feature`              | `{{store}}`, `@parity`, the Backgrounds, item 56's and the plan write's scenarios | the steps                    |
+
+Each folder's count: `src/facts` stays 15 files, `src/commands` 16, `tests/helpers` 13 to 14
+(`storeFaults.ts`).
+bfg's code-style rule 49, which the template names, isn't in this repo; no folder grows past what
+it held.
+
+## The functions
+
+```ts
+// store.ts
+interface Written { readonly written: number; readonly skipped: number; readonly ids: ReadonlySet<FactId> }
+interface FactStore<S> { readonly batches: "all-or-none" | "completable"; /* write, list, exclusive, close as now */ }
+
+// sqliteStore.ts
+interface SqliteStore<S> extends FactStore<S> {
+  readonly writeHeld: (facts: readonly FactOf<S>[], then: () => Promise<void>) => Promise<Written>;
+}
+class CommitFailed extends Error {}
+const openSqliteStore: <S>(schema, file, author, busyMs?) => SqliteStore<S>;
+
+// devParityStore.ts
+interface ParityParts<S> { readonly sqlite: SqliteStore<S>; readonly own: FactStore<S>; readonly others: readonly FactStore<S>[] }
+
+// storeWriteError.ts
+class StoreWriteError extends Error { readonly store: MissingFrom; readonly heldBy: "evolu" | null }
+
+// storeAccess.ts
+const refusalOf: (error: unknown, asMe: ShownWords) => CommandResult<never>; // writeTo's two refusals
+```
+
+No new port: the stores take their files as now, and the tests' faults are made in the files
+(`storeFaults.ts`) or handed in as the pair's parts. Unit tests of commands keep the fake context
+and the memory store; the store tests use real SQLite and Evolu files in temporary folders, as
+now, and never git.
+
+## The parts, in order
+
+Each a commit on `slice-003a1-own-stores`, `pnpm check` passing (Node 26), coverage at 100%, its
+docs in the same commit, and a row in the plan's Verification record naming the commit. Formatted
+by the paths named, never all of `tests/` (AGENTS.md).
+
+1. **SQLite all or none under the lock.** The savepoint (chosen 1), `writeHeld` and `CommitFailed`
+   (2, 3: the SQLite side only; the pair takes them up in step 4). `storeFaults.ts` with the SQLite
+   trigger. Tests in `sqliteStore.test.ts`: through `exclusive`, a write of a slice and its update,
+   the update refused by the trigger, then none of them listed (the done-when's second line);
+   outside the lock, the same; `writeHeld` undoing its write when `then` throws, and keeping it
+   when `then` resolves; `CommitFailed` thrown when COMMIT fails. **How a COMMIT is made to fail is
+   this step's open question:** first tried, a deferred foreign key, a table of the test's own with
+   a `DEFERRABLE INITIALLY DEFERRED` reference that a trigger breaks, which fails at COMMIT only if
+   the store's connection has `PRAGMA foreign_keys = ON` (the store would set it; dalbo's tables
+   have no foreign keys, so it changes nothing else); if that doesn't hold, the `DatabaseSync`
+   handed to `openSqliteStore` as a port. Said in the record which, and why. Docs: `store.ts`'s and
+   `sqliteStore.ts`'s comments; `packages/dalbo/README.md`'s stores.
+2. **One write a command.** `Written.ids` in every store (4), the memory store too; `writeAll`
+   calls `writeTo` once with all the facts, each `Signed`'s `written` read from `ids`; `partRefusal`,
+   `tried` and `writeOne` go (Design 3: "Drop partRefusal"). `sliceStartPart.test.ts` rewritten to
+   what's left: a refusal writes none of a command's facts and says run it again; Evolu refusing
+   in the pair, until step 4, still says copying completes it. `signing.test.ts` checks one `write`
+   a command (a counting store). Docs: `common.feature`'s "Refused, what one store took kept" rule
+   text ("keeps the ones before" goes); the comments on `signAndWriteWith` and `startSlice`.
+3. **Every store's batch declared and held: the contract.** `batches` on `FactStore` (6); Evolu's
+   size check (5). The contract suite gains `refusing` in `Fresh` (7) and a section by `batches`:
+   for `all-or-none`, through `exclusive` and outside it, a write whose second type is refused
+   lists none of it, and a write after it, refused nothing, is kept. Each store's test file gives
+   its `refusing`: SQLite's trigger, Evolu's trigger (checked first: 7), the memory store's option.
+   Evolu's own tests: a fact over `maxMutationSize` second in the batch, refused, none stored, the
+   refusal naming it. Docs: `store.ts`'s contract comment (batches, the optimistic reader as
+   Design 3 says it, the pair exempt); the README.
+4. **The pair, all or none, held open.** `devParityStore`'s write through `writeHeld` (2); the
+   pair's `batches: "completable"`; `CommitFailed` to `heldBy: "evolu"` (3); `refusalOf` in
+   `storeAccess.ts`, used by `writeTo` and by `signAndWriteWith` and `signAndMaybeWrite` around
+   `exclusive`. Contract suite, the pair's section: Evolu refusing under the hold, then none in
+   either store; SQLite's commit failing after Evolu stored, then Evolu holding it and SQLite not,
+   the list refusing with `StoreParityError`, then `copyFacts` (as `facts copy`) and the list whole.
+   `ALL-09a` changes: Evolu's folder read-only, the write refused, nothing written, run it again;
+   a new scenario follows that advice (rule 11). Docs: `common.feature`'s rule text and `ALL-09a`;
+   `devParityStore.ts`'s comment; `writeTo`'s.
+5. **The sets.** The three projects (8), the world's set store, `{{store}}`, the folder check, the
+   Background step, `@parity` on the scenarios named in 8, `the stores hold` read by the set, and the
+   default kept: a test in `storeChoice.test.ts` exists ("is parity unless DALBO_STORE says sqlite
+   or evolu"), and a features scenario says so, `@parity`: `DALBO_STORE` unset, a write said `to
+   sqlite and evolu`, both stores holding it (the done-when's sixth line). `pnpm check` timed before
+   and after (Timings). Docs: `docs/dalbo/features/README.md` (the sets, `@parity`, `{{store}}`, the
+   Background step); the Gherkin guide's rules 4 and 8 sent to their owner (Words, below).
+6. **Item 56 closed.** The re-run matched (9); `PLAN_WRITE_FAILED`'s words. Scenarios, in every
+   set: `the store is read-only`, `slice start` refused, nothing written; `the store has been made
+   writable again`, run again, it finishes (the done-when's fourth line); the plans folder
+   read-only, `PLAN_WRITE_FAILED`, the plan's text on stdout; made writable, run again, the plan
+   written and git's commands printed (the fifth). `SLICE_STARTED` kept for another author, and
+   for a field that differs, unit tests in `sliceStartAgain`'s and `sliceStart`'s files. **A risk,
+   raised now:** in the SQLite set, SQLite's file made read-only and writable again meets backlog
+   item 54 (its `-shm` left read-only, Node's stack: `ALL-09c`, `@fails`). The step makes the
+   store's folder read-only with its files, and restores every file it changed. If item 54 still
+   bites, I stop and bring devalbo the choice: item 54 built here as an amendment, or the SQLite
+   set's scenario `@fails` with item 54 named. Docs: `slice-start.feature`'s rule texts for the
+   re-run; `docs/requirements.md`, item 56 marked closed by this slice.
+7. **The docs review,** then cl-rv1's verification run, then the closeout (the plan's lifecycle).
+
+## Words, in docs
+
+- **On this branch, by me, each with its step:** `packages/dalbo/README.md` (the stores, batches,
+  the sets); `docs/dalbo/features/README.md` and the `.feature` files; `docs/requirements.md` (item
+  56); the source comments named in each step.
+- **Sent to their owners, through devalbo, not changed here:**
+  - The Gherkin style guide (`docs/guide/gherkin.md` on `records`): rule 4, a `{{store}}` placed
+    within a line, the one inline name, as a set's words; rule 8, the Background's step as built,
+    `Given the store is the set's`, and `@parity` among the tags of rule 9.
+  - The user guide's concepts (`docs/guide/concepts.md` on `records`): a batch, `all-or-none` and
+    `completable`, as built here, for its owner to mark built.
+  - formats.md's "SQLite the default", superseded (Design 2): already said in the design; nothing
+    more from me.
+
+## Before handoff
+
+- **The search:** every test and fixture that names `partRefusal`, `partly`, `written: `, `to sqlite
+  and evolu`, `STORE_WRITE_FAILED`, `PLAN_WRITE_FAILED`, `SLICE_STARTED`, `devParityStore(` or
+  `openSqliteStore(`, read and brought to what changed.
+- **Merged in:** `slice-003a1-own-stores`'s parent, `slice-003a-format-release`, if it has moved, at
+  a step's end, never a rebase.
+- **The checks:** `pnpm check`; then the oxfmt check on the paths changed, read by its exit code.
+- **The risk, and whom it asks:** the features' time, three sets in place of one, for devalbo
+  (Timings); item 54 in the SQLite set (step 6), for devalbo; Evolu's trigger (step 3), raised as a
+  difference if it doesn't hold. The hand-off asks cl-rv1 for the verification run, and devalbo
+  for the merge.
+
+## Timings
+
+Measured on devalbo's machine, Node 26, at the commit named, each a median of three. The numbers
+come at each step's verification row; here, what's measured.
+
+| What                                             | Before (at `a75a22d`) | After          | Why                                                                  |
+| ------------------------------------------------ | --------------------- | -------------- | -------------------------------------------------------------------- |
+| `pnpm check`, whole                              | 48 s (cl-rp1, msg 5)  | step 5, step 6 | the features run three times                                         |
+| each feature project, from vitest's report       | one project           | step 5         | which set costs what; Evolu's likely most                            |
+| `slice start --title`, `DALBO_TIMINGS=1`, writes | two writes a store    | step 2, step 4 | one write a store; the hold keeps SQLite's lock through Evolu's sync |
+| `slice add`, `DALBO_TIMINGS=1`, sqlite and evolu | as now                | step 1, step 3 | the savepoint; `getMutationSize` before the upsert                   |
+| the unit project                                 | as now                | step 3         | the contract's new cases in four stores                              |
