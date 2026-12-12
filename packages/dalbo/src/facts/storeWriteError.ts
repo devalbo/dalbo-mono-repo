@@ -11,10 +11,17 @@ export const whyOf = (thrown: unknown): string =>
  */
 export class StoreWriteError extends Error {
   readonly store: MissingFrom;
+  /**
+   * Which store holds the facts all the same: `evolu`, when SQLite's COMMIT failed after Evolu
+   * stored them, so copying them over completes the write; null when neither does (slice-003a1,
+   * Design 3).
+   */
+  readonly heldBy: "evolu" | null;
 
-  constructor(store: MissingFrom, thrown: unknown) {
+  constructor(store: MissingFrom, thrown: unknown, heldBy: "evolu" | null = null) {
     super(`${store} didn't take them (${whyOf(thrown)})`);
     this.name = "StoreWriteError";
     this.store = store;
+    this.heldBy = heldBy;
   }
 }

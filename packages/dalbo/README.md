@@ -90,6 +90,11 @@ From the repo's root: `pnpm dalbo <command>`.
   folder (others' read only, never written, with no relay) and gives SQLite's facts when they
   agree. When they don't, the command refuses, `STORE_PARITY`, naming each fact and where it's
   missing. `DALBO_STORE=sqlite|evolu|parity` picks one alone, for tests and diagnosis.
+- **SQLite writes all or none** (slice-003a1, Design 3): a write is its own transaction, or, under
+  `exclusive`, where every command writes, a savepoint, so a write refused partway keeps none of
+  its facts even when the command goes on and the lock commits. A COMMIT that fails is undone and
+  said, `CommitFailed`, a `StoreWriteError`. The SQLite store also holds a write open while the pair
+  writes Evolu (`writeHeld`), undoing it if Evolu refuses.
 - **`facts copy` refills a lost or short store from the other** (Design 5): SQLite takes what any
   author's Evolu database holds, each fact as its own author; the running author's own Evolu
   database takes their facts from SQLite, never another author's, whose gaps are listed for them

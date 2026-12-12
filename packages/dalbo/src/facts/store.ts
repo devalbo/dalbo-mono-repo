@@ -36,7 +36,8 @@ export interface FactStore<S extends FactSchemas<S>> {
   /**
    * Runs `body` with every other writer held off, so what it reads is still so when it writes (the
    * next slice id, and the write that takes it). SQLite locks the file; Evolu can't lock across
-   * authors, so there it only runs `body`.
+   * authors, so there it only runs `body`. A write within it is still all or none, whatever the body
+   * does after it (slice-003a1, Design 3).
    */
   readonly exclusive: <R>(body: () => Promise<R>) => Promise<R>;
   readonly close: () => Promise<void>;
