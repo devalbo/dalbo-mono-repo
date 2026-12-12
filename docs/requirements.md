@@ -1085,6 +1085,22 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     `readPlan` (`packages/dalbo/src/commands/planFile.ts`) on every draft before it's given to
     devalbo.
 
+69. **The sniff test and the review process as skills.** devalbo, 2026-12-12, of the sniff test, the
+    review process (`docs/guide/processes/reviews.md` on `records`) and recording a smell: "these
+    would be good "skills", too". Beside `dalbo-init` and `dalbo-work` in `packages/dalbo/skills/`,
+    shipped with dalbo:
+    - **`dalbo-sniff`:** given a design, plan or diff, read it against every smell type and the
+      smells seen so far (the smell concept, the daily's part 8, `dalbo smells` once built), and
+      report each repeated or invited, named by type, brittleness first; for a writer before
+      review, and a reviewer during it.
+    - **`dalbo-review`:** the review process for a reviewer: its brief, read only, numbered points,
+      how sure, the sniff test, the report as a file in its area and a slik to the sender.
+    - **`dalbo-smell`:** recording a smell seen, by type, with what it's about and how it's
+      resolved, by hand until `dalbo smell add` (item 62).
+
+    Each links the process and concept it carries out rather than repeating them, so the steps keep
+    one home; `dalbo-work` points to each. A small slice of its own, any time: no code needed.
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
