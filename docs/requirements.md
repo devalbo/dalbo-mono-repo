@@ -1091,8 +1091,9 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     shipped with dalbo:
     - **`dalbo-sniff`:** given a design, plan or diff, read it against every smell type and the
       smells seen so far (the smell concept, the daily's part 8, `dalbo smells` once built), and
-      report each repeated or invited, named by type, brittleness first; for a writer before
-      review, and a reviewer during it.
+      report each repeated or invited, named by type, brittleness first: a light review (devalbo:
+      "so a sniff check is a "light review" step"), for a writer before review, and a reviewer
+      during it.
     - **`dalbo-review`:** the review process for a reviewer: its brief, read only, numbered points,
       how sure, the sniff test, the report as a file in its area and a slik to the sender.
     - **`dalbo-smell`:** recording a smell seen, by type, with what it's about and how it's
