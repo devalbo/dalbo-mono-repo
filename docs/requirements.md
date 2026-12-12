@@ -1131,6 +1131,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
       taking it.
     - **What's left out stays each repo's** (bfg's fixtures; here `archive/`, `sliks/`). Sent
       messages and kept transcripts stay left out: they're never edited, so never reformatted.
+    - **By content type and location context** (devalbo, 2026-12-12: "we might also need concept
+      of "location context" in addition to format spec and doc type so that different regions or
+      document purposes can use different formatters"): a file's format spec is looked up by its
+      content type and the most specific context covering its path, so one type may be handled
+      differently by purpose (the guide's concepts, "Location context", on `records`).
     - **The style's cost here:** `proseWrap: "always"` rewraps every `.md` once, here and on
       `records`, a format change of its own (bfg's AGENTS: format changes ganged up where they share
       a one-time cost), as its own slice; and it wraps a plan's branch line, which `slice start`'s
