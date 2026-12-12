@@ -240,7 +240,8 @@ signer wrote any `planPart` for that part (`approver-not-author`) or the part's 
 runs inside dalbo, so a `guardModule` is the repo's code, reviewed like any; the copy that runs is
 the one at the blob the slice's `sliceWorkflow` recorded. One blob pins one file, so **a
 `guardModule` is a single file**: one importing the repo's other files is refused when dalbo reads
-it (cl-albo1, from the fresh read's confirmation; for devalbo to overrule).
+it (cl-albo1, from the fresh read's confirmation; devalbo, 2026-12-12: "i'm fine with being strict
+for guard module, at least to start").
 
 **The default** is this repo's own file, [`dalbo/workflows.json`](../../../../../dalbo/workflows.json),
 the contract slice-003a ships and slice-002c's guards run on. Its contents are embedded below; the
@@ -909,7 +910,7 @@ dalbo's to write, never a clanker's by hand. `dalbo/branches.json` points here.
 
 ```mermaid
 flowchart LR
-  cmd["a dalbo command<br/>(signed: --author, else the session clanker)"] --> parity["the parity store"]
+  cmd["a dalbo command<br/>(signed: --author, else the session clanker; item 64)"] --> parity["the parity store"]
   parity --> sqlite[("SQLite<br/>~/.local/share/dalbo/&lt;repo-id&gt;/")]
   parity --> evolu[("Evolu<br/>beside it")]
   parity --> json["the JSON store"]
