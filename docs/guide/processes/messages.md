@@ -61,13 +61,28 @@ concern this way.
 ## Pinging
 
 A message written as a file is already where its receiver reads it, so the maintainer needn't
-paste it: **a ping** is the maintainer typing `ping` (or `ping: <from>`) to the receiver, and the
-receiver's turn starts with Receiving step 1, every box read for what's addressed to it and not yet
-in its `inbox.md` (devalbo, 2026-12-12: "ping a clanker or agent" to check their messages, "might
-help to cut down on some of this back and forth"). The sender still gives the maintainer the
-message's one line, so the maintainer knows whom to ping; pasting it as well is never wrong.
-Answering a ping that found nothing: `nothing new since <last message read>`. **Designed:** `dalbo
-inbox` and `dalbo ping` (backlog item 59).
+paste it (devalbo, 2026-12-12: "ping a clanker or agent" to check their messages, "might help to
+cut down on some of this back and forth"). **A ping is the command `/dalbo ping [<agent>]`**, typed in
+the receiver's session, nothing else ("the point of a ping message is to be short, be acknowledged,
+and _maybe_ trigger something"; "i should type "/dalbo ping" with maybe the clanker id"): through
+`/dalbo`, as any command dalbo hasn't built, so each ping is handled by its catalog status and logged
+in `by-hand.md`, counted as a use of `ping`.
+
+1. **Short:** the maintainer types `/dalbo ping` in the receiver's session. **The agent is implied**
+   (devalbo, 2026-12-12: "if i type it in a clanker's command thingie, it's implied the clanker whose
+   command thingie it is should do the ping for themselves... but if not in a clanker context, it's
+   an error... so clanker needs to implicitly add the argument for themselves"): the clanker adds
+   its own name, as `--author` is filled from `DALBO_AUTHOR`, and pings itself. Where no agent is
+   known (a shell with neither), it's refused, as a write with no author is. An agent named that
+   isn't the session's is said back, and the ping is still the session's own. The receiver finds what's new itself: Receiving step 1,
+   every box under `sliks/messages/*/` read for what's addressed to it and not yet in its
+   `inbox.md`.
+2. **Acknowledged:** its first line answers, `pong: <what it found>`, as `pong: cl-albo1 msg 67`, or
+   `pong: nothing new since <the last message read>`.
+3. **Maybe triggers something:** a request found is answered as any message is; a notice, filed.
+
+The sender still shows the maintainer the message's line, so the maintainer knows whom to ping;
+pasting it instead is never wrong. **Designed:** `dalbo inbox` and `dalbo ping` (backlog item 59).
 
 ## Awaiting
 

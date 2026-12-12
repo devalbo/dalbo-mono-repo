@@ -199,8 +199,14 @@ not repeated here; earlier decisions keep their quotes.
   slice's story, gathered in the daily (devalbo, 2026-12-11: "i also think that constant
   re-evaluation of the mechanics of what the tool is doing and reporting how it's working in
   alignment and straining against working practices of repo should be there in some form";
-  cl-rp1's question 10 on slice-008's plan, the fixed form). _How dalbo embodies it:_ by hand;
-  read in as observations once slice-006 is built.
+  cl-rp1's question 10 on slice-008's plan, the fixed form). **What's hard by hand argues for the
+  tool, sooner** (devalbo, 2026-12-12, of pinging, where each clanker reads every box against its
+  inbox by hand: "if it's harder for a clanker to do that implementation, it makes pushing that
+  functionality into a tool sooner a more rationalizable argument"): a step done by hand records
+  what it cost (`by-hand.md`'s line: the steps, the time, what went wrong), and the cost, summed
+  with how often it's asked, is the case for building it, weighed when the backlog is ordered.
+  _How dalbo embodies it:_ by hand; read in as observations once slice-006 is built; the costs
+  counted by `dalbo usage` (backlog item 61).
 
 - **P34. A repo's own rules beside dalbo's: adopted.** dalbo's way of working is every repo's; what's
   one repo's alone (its code style, its dependencies, its checks) is in that repo's `AGENTS.md`, and

@@ -2,7 +2,7 @@
 
 [Backlogs](../README.md)' form. Open first.
 
-### cl-albo1 ask 1: run checkpoint-23, my records files - open
+### cl-albo1 ask 1: run checkpoint-23, my records files - done 2026-12-12 18:08, `0a2b41e`
 
 - **Why:** my records work since checkpoint-22 is uncommitted: the catalog, smells, the concept
   store, pinging, slik, daily parts 8 and 10, msgs 59 to 66. Nothing reaches `main` until it's in.
@@ -38,6 +38,11 @@
 
 - **Why:** `slik`, `inbox` and `ping`, files only (items 25, 59), would end most hand-carrying;
   small, needing no format release.
+  What it costs by hand, today alone: every message a numbered, timed file and a log line; every
+  ping a scan of five boxes against an inbox; two messages missed and found by devalbo (a process
+  smell); the boxes renamed under live clankers. By P33's cost rule, the case to build it now
+  (devalbo: "it makes pushing that functionality into a tool sooner a more rationalizable
+  argument"); with `backlog` (item 63), all files only.
 - **How:** say yes or no; yes, run the block `add-messaging`.
 - **Outcome:** a slice for them, or the items left in the backlog.
 - **Done when:** your answer; on yes, the slice's id in `pnpm dalbo slices`.
@@ -57,7 +62,7 @@
 - **Done when:** by-hand.md not in `git status`.
 - **Asked:** 2026-12-12 17:57.
 
-### cl-albo1 ask 6: rename the message boxes by-<agent> (P40) - open
+### cl-albo1 ask 6: rename the message boxes by-<agent> (P40) - done 2026-12-12 18:08, `7a24ee9`
 
 - **Why:** P40, adopted ("adopt it!"): an agent's own area is `by-<agent>/`. The live docs
   already say `sliks/messages/by-<agent>/`; the five boxes are still bare until this runs.
@@ -69,3 +74,19 @@
   `by-cl-vk7/` on `records`; no bare box.
 - **Done when:** the block's output pasted back, its `git diff --cached --stat` only renames.
 - **Asked:** 2026-12-12 18:07.
+
+### cl-albo1 ask 7: each clanker's name set in its home worktree as DALBO_CLANKER - open
+
+- **Why:** a command with its agent left out (`/dalbo ping`) means the session's own clanker, the
+  session clanker (the guide's concepts, "Session clanker, and author"). From the soul alone it rests on
+  the clanker remembering; from `DALBO_CLANKER`, set for every command the session runs, it can't be
+  lost, and a session without it is the "not in a clanker context" error. Not `DALBO_AUTHOR`:
+  "let's not overload the term author with the concept and tease them apart" (devalbo).
+- **How:** the block `clanker-names` in my reply: in each home worktree, a git-ignored
+  `.claude/settings.local.json` holding `{"env": {"DALBO_CLANKER": "<the clanker>"}}`; the main
+  checkout is cl-albo1's. `/dalbo` reads it now (step 4); dalbo itself once item 64 is built.
+  Each clanker then starts its sessions in its home. A config write in other agents' worktrees:
+  yours.
+- **Outcome:** `DALBO_CLANKER` set in every clanker's sessions, from its home.
+- **Done when:** in a new session, `echo $DALBO_CLANKER` gives the clanker's name.
+- **Asked:** 2026-12-12 18:25, renamed from `DALBO_AUTHOR`, then `DALBO_AGENT`, the same hour (devalbo: "how about DALBO_CLANKER").

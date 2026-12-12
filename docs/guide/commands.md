@@ -19,7 +19,7 @@ built.
 
 ## Every command, as a tree
 
-````text
+```text
 dalbo
 ├── init                            a repo set up: its stores chosen, its first person      designed: item 42
 ├── agent add <agent>               a person or a clanker, with its kind                    designed: slice-002d
@@ -99,7 +99,7 @@ dalbo
 │   └── sliks --to <agent>          the inbox: --unread, --awaiting                         by hand; designed: item 25
 ├── inbox                           messages to me, not yet read, from the boxes' files     by hand (ping); designed: item 59
 │   └── --all                         with those read
-├── ping <agent>                    the line to type in its session, and what waits for it  by hand (messages.md); designed: item 59
+├── ping [<agent>]                  the agent reads its boxes, answers pong; the agent implied: its own session   by hand (/dalbo, messages.md); designed: item 59
 ├── observation add, assess; observations                                                   designed: item 33
 ├── ask <agent> "<what>"            something asked of an agent, a person or a clanker      by hand (backlogs/); named: item 63
 │   ├── --kind do|decide|read|review  --why "<text>"  --how "<steps>"  --outcome "<text>"  --done-when "<text>"
@@ -129,6 +129,15 @@ dalbo
 │   └── --port <port>                 4398 unless given
 └── help                            every command's usage                                   built
 
+<agent>   left out: the session clanker, DALBO_CLANKER                   named: item 64; by hand: /dalbo step 4
+<writes>  [--author <agent>]  [--relay <ws url>]      to the repo's stores; the author, whose act it records
+<reads>   [--author <agent>]  [--relay <ws url>]      from the repo's stores, checked equal where a pair
+<state>   the repo's workflow's states (dalbo/workflows.json): backlog, ordered-not-started,
+          designing-contract, planning-build-and-verification, plans-approved-ready-to-pick-up,
+          building, handed-off-awaiting-review, handed-off-awaiting-candidate,
+          in-candidate-being-checked, reworking-after-review, landed-on-parent, landed-on-main, dropped
+```
+
 In the archive, built there and not promoted yet (`archive/dalbo`, its `dalbo help`), each kept
 here until it's promoted, replaced or dropped:
 
@@ -144,7 +153,7 @@ slots, slots categories, claim, release, renew       slots and locks on this mac
 comms send, inbox, ack, wait, sent, thread           messages as facts                            archive; slik (item 25), inbox (item 59)
 profile set, profiles                                each clanker's purpose and areas             archive; people only
 belief set, refresh, drop; beliefs                   each clanker's beliefs                       archive; to come back (AGENTS.md)
-````
+```
 
 **A command that isn't built, by its status here** (devalbo, 2026-12-12: "this way, every
 clanker with a copy of the catalog should be able to stay on the same consistent with how they
@@ -165,15 +174,6 @@ answers it the same way:
 into catalog at inception... trickling them down might take work, etc, but don't want to lose the
 record of them"): in chat, a message, a design or the backlog, with where it was named, `named:`
 until it's designed; dropped ones stay, marked so.
-
-<writes> [--author <agent>] [--relay <ws url>] to the repo's stores
-<reads> [--author <agent>] [--relay <ws url>] from the repo's stores, checked equal where a pair
-<state> the repo's workflow's states (dalbo/workflows.json): backlog, ordered-not-started,
-designing-contract, planning-build-and-verification, plans-approved-ready-to-pick-up,
-building, handed-off-awaiting-review, handed-off-awaiting-candidate,
-in-candidate-being-checked, reworking-after-review, landed-on-parent, landed-on-main, dropped
-
-````
 
 **Where `main` differs today:**
 
@@ -224,7 +224,7 @@ from state to state, and which command moves it, is [in the concepts](concepts.m
 
 ```sh
 pnpm dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] --author <agent>
-````
+```
 
 The id is never given: dalbo takes the next (`slice-003`; under `slice-003`, `slice-003a`; under
 `slice-003a`, `slice-003a1`) and prints it. Read it from what's printed, never guess it.

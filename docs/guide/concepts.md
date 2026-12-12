@@ -211,6 +211,35 @@ clanker a `prov:SoftwareAgent` (devalbo, 2026-12-11: "keep agent, note the PROV 
 37"). Where a page first says "agent", it says "a person or a clanker", since alone the word is
 often read as an AI agent. **Designed:** the export to PROV, backlog item 37.
 
+### Session clanker, and author
+
+Two agents stand behind every command, often the same one (devalbo, 2026-12-12: "maybe we need to
+formalize that "for clanker to process" concept like author and this new ping argument"):
+
+- **The session clanker:** the clanker whose session the command runs in, the one who'll process
+  what it asks; only a clanker has a session and a [soul](#soul), and it acts on a person's behalf
+  (devalbo: "how about DALBO_CLANKER, since clankers have the soulds and act on human agents
+  behalf"). An agent argument left out means it: `ping` pings it, `backlog`, `inbox` and `slices
+  --owner` read its own ("if i type it in a clanker's command thingie, it's implied the clanker
+  whose command thingie it is should do the ping for themselves... but if not in a clanker
+  context, it's an error").
+- **The author:** whose act a write records, who signs it, a person or a clanker. It defaults to
+  the session clanker, and differs when one records another's act: devalbo, at a shell, running
+  cl-rv1's approval, `--author cl-rv1`.
+
+**Two words, never one for both** ("so let's not overload the term author with the concept and
+tease them apart"): the session clanker is never called the author, and the author is only ever
+whose act a write records. **Resolved one way, for every command:** the session clanker from
+`DALBO_CLANKER`, set in a clanker's home worktree (by hand, until it's set: the clanker's soul,
+asked at its session's start); the author from `--author`, else the session clanker. With no
+session clanker, it's not a clanker context: an agent left out is refused, and a write needs
+`--author`. Today `DALBO_AUTHOR` is read for both, and a read with neither is refused
+`AUTHOR_REQUIRED`: the overload item 64 takes apart. In PROV's terms (item 37), the session clanker
+is a `prov:SoftwareAgent` that `prov:actedOnBehalfOf` the person it works for, associated with the
+command run (`prov:wasAssociatedWith`); the author is whom its fact is attributed to
+(`prov:wasAttributedTo`). **Built:** the author (`--author`, `DALBO_AUTHOR`, slice-002a2); **by
+hand:** the session clanker (`/dalbo`'s step 4); **designed:** the two apart, backlog item 64.
+
 ### Soul
 
 A clanker's standing description: its name, its role, how it works, what it carries between

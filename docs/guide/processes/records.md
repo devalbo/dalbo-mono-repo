@@ -34,6 +34,28 @@ going to be a thing").
    agent mid-edit, a lock that stops every checkpoint when forgotten; naming needs nothing from
    anyone, and fails toward "not yet committed", never "committed half done". It's the step
    `dalbo records checkpoint <paths>` would take.
+3. **Checked before it's given, never fixed and then checked** (devalbo, 2026-12-12: "i guess we
+   need to run a checkpoint process to check for broken formatting", after checkpoint-23,
+   `0a2b41e`, committed `commands.md` with its code fences broken: an insertion left the command
+   tree's fence open, and the formatter, run before the check, rewrote what followed to match, so
+   the check passed). Whoever calls the checkpoint, before giving the block, over exactly its
+   paths:
+   - **The format check, without writing** (Archives, step 1's command, `--check`): a file it
+     would change is reformatted by its writer, and the diff read, before it's named.
+   - **The fences:** every code fence paired, none of four or more backticks (a sign the
+     formatter has nested what it took for a fence inside another):
+
+     ```sh
+     awk 'FNR==1{if(o)print p": fence opened at "a" never closed";o=0;p=FILENAME} /^ *\140\140\140\140/{print FILENAME":"FNR": four or more backticks"} /^ *\140\140\140/{if(!o){o=1;a=FNR}else if($0~/^ *\140+ *$/)o=0} END{if(o)print p": fence opened at "a" never closed"}' <paths>
+     ```
+
+     Nothing printed is a pass. (Backticks written `\140`, so the command holds no fence of its own.)
+   - **The diff's size:** `git diff --stat -- <paths>`; a file with many more lines removed than
+     its writer meant to remove is read whole before it's named.
+
+   A failure stops the checkpoint for that file, not the others; it's named once fixed. A
+   [doc smell](../concepts.md#smell-and-its-types) when it's found after a commit. **Designed:**
+   `dalbo records checkpoint` runs all three, and the dailies' part 3 runs the fences over every doc.
 
 ## Archives
 
