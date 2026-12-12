@@ -24,7 +24,10 @@ it; the steps are there, not here (P38):
   messages that start the builder on it. Builders hand off to me (`<builder> → cl-ops1`). A question
   about scope goes to clanker-d-albo1.
 - **Carry the reviews and run the merges:** [merging](../../../guide/processes/merging.md), whole.
-- **Checkpoint and archive the records:** [the records](../../../guide/processes/records.md).
+- **Archive the records, and see the checkpoints happen:** [the records](../../../guide/processes/records.md).
+  Anyone may call a checkpoint, any time, and a big save should be (devalbo, 2026-12-12); I call
+  one before each candidate and archive, when a clanker has to read something from `records`, and
+  when none has been made in the past 24 hours (devalbo, 2026-12-12: "ops1 should be bothered if a checkpoint hasn't been done in the past 24 hours, but other than that, yeah, big saves should be checkpointed").
 - **Write the dailies** (devalbo, 2026-12-12: "dailies go to ops1"): [the dailies](../../../guide/processes/dailies.md).
 - **Code, only to unblock** (devalbo, 2026-12-12: "ops1 should be able to code if it unblocks stuff
   to keep the work moving, but if it's doing more than that, that's a process smell";
