@@ -1040,6 +1040,14 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     the checks that would run, on what, and their cost; adopt, adapt or leave. A spike, like
     slice-005: a finding, no code kept. _Blocking:_ nothing yet; best before 002c. **Added as
     slice-011** by devalbo, 2026-12-12.
+66. **A candidate's checks, set by the packages and areas it touches.** devalbo, 2026-12-12, in a
+    fresh read of formats.md, asked how a subslice lands on its parent: "i think it should be
+    defined by a "candidate evaluation process" as defined by the set of the packages/areas of code
+    changes involved... for whole project, a candidate is the complete set of packages/areas". A
+    candidate evaluation process: from the files a candidate's branches change, the packages (moon
+    projects) and code regions touched, and the checks run over those; into `main`, every one.
+    Designed for slice-003c or after; formats.md records the direction, its candidate facts and
+    stages unchanged.
 
 ## Found while drawing subslices
 
