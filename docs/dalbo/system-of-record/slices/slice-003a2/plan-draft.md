@@ -191,7 +191,7 @@ verification record. Each step brings the docs and diagrams to what it built, in
 and the closeout.
 
 1. **This branch's first commit, by cl-albo1:** this plan; formats.md's `PLAN_PARTS` amended (7);
-   the backlog item for the commands' Node imports (9).
+   the backlog's waiting items, `slices/slice-003a2/backlog-items.md` on `records`, the commands' Node imports (9) among them, numbered once 003a1's items are merged in.
 2. **slice-003a2a,** its own plan, design from here, its implementation and verification written
    apart, reconciled, approved crossed; built, reviewed, landed on this branch; the rehearsal (5).
 3. **slice-003a2b,** the same way, designed while 2 builds.

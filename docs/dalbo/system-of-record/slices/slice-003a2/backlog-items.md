@@ -1,0 +1,29 @@
+# Backlog items waiting for a branch
+
+Items for `docs/requirements.md`, written here by cl-albo1 because the backlog is on several
+branches at once (`main`'s copy, `slice-003a-format-release` to item 68, `slice-003a1-own-stores`
+to item 72, that branch cl-vk7's now). Each goes in with slice-003a2's first commit, after 003a1's
+items are merged in, numbered then, and is struck from here once it's in.
+
+- **A versioned changelog** (devalbo, 2026-12-12, asked whether the dailies record a changelog
+  from the previous version: "yes, add versioned changelog to the backlog"). Today the dailies'
+  changelog runs from the last daily (`processes/dailies.md`, part 0), and dalbo has no version:
+  `packages/dalbo/package.json` has none and nothing is tagged. Wanted: dalbo gets a version; a
+  landing on `main` that changes `packages/dalbo` bumps it; `CHANGELOG.md` gets an entry per
+  version, gathered from the dailies' changelogs since the last bump, grouped as they are (by who
+  would notice). Each version tagged in git (devalbo, 2026-12-12: "tags are fine, too
+  then"), `dalbo-v<version>` on the landing's commit, so a changelog runs from the last tag; the tag
+  a git write, the maintainer's, and pushed with `main` (the dailies' part 11 checks it's on origin). For bfg's adoption once dalbo installs from GitHub, where a consumer pins a
+  version. Open: what bumps which part (a fact format change, item 43's formats, a major?); who
+  writes the entry (the scribe, at a landing?).
+- **Commands through the ports, browser-ready** (slice-003a2's Design 9; devalbo, 2026-12-12: "i
+  want this to be able to run in browsers eventually, so don't want to rely on node only
+  libraries"; "Rule now, commands later"). Five files in `src/commands` import `node:path` or
+  `node:fs` (`nodeVersion.ts`, `repoRoot.ts`, `slicePlan.ts`, `sliceStart.ts`,
+  `sliceStartAgain.ts`); each reaches them through the ports instead, and a lint rule refuses
+  `node:*` in `src/commands`, as 003a2a's does in `src/facts`.
+
+**Seen while writing these:** the backlog on several branches at once is itself a smell (a
+document kept where its writer happens to be committing). Backlog item 6, dalbo keeping the
+backlog as facts, is the fix; until then, a backlog edit made on records first, as here, is one
+place.
