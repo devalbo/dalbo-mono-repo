@@ -1,0 +1,65 @@
+# Processes
+
+How things are done, step by step, whoever does them (devalbo, 2026-12-12: "maybe we need a
+"processes" section of docs or folder area, to describe the "how things are done" independent of
+soul assignments"). A process says what's done, in what order, and by **which kind of work**: never
+by a clanker's name. Who does that work now is in the [souls](../../dalbo/system-of-record/souls/),
+and only there, so moving work from one clanker to another changes a soul, not a process.
+
+dalbo has no roles: every agent is a peer ([concepts: role](../concepts.md#role)). The kinds of
+work named here are agreements, not permissions: any peer may do any of them, with the one relation
+dalbo holds, **not the author validates the author**.
+
+## Where a thing is written
+
+Each answers one question, in one place ([P24](../practices.md), one rule, one home):
+
+| Layer                                        | Answers                                                        | Names a clanker? |
+| -------------------------------------------- | -------------------------------------------------------------- | ---------------- |
+| [Principles](../principles.md)               | why the group works as it does                                 | no               |
+| [Practices](../practices.md)                 | what was decided, quoted and dated                             | no               |
+| **Processes**, here                          | the steps, by kind of work; each marked built or by hand       | never            |
+| [Workflows](../concepts.md#workflow)         | the moves dalbo checks, `dalbo/workflows.json`                 | no               |
+| [Souls](../../dalbo/system-of-record/souls/) | which kinds of work each clanker does now, and what it carries | yes, only there  |
+
+A process links the practice behind each step rather than repeating its decision. Each step done by
+hand names the command that will do it, so the command replaces exactly that step, and a process
+shrinks as dalbo takes its steps over (devalbo, 2026-12-06: "i think the theme of dalbo is going to
+be "migrating manual processes to automated/tool recorded"").
+
+## The kinds of work
+
+- **The maintainer:** decides, and runs every git write and dalbo write for now; carries every
+  message ([P22](../practices.md), [P32](../practices.md)). A person.
+- **The planner:** plans a slice by interview, designs it, keeps the docs, the backlog and the
+  roadmap; answers questions about scope.
+- **The builder:** builds a slice from its approved plans, commits on its branch, hands it off.
+- **The reviewers:** a plan reviewer (was this the right thing, in the right shape?) and a verifier
+  (does the build do what the design says, every claim backed by something run?), neither the
+  author of what it reviews ([the briefs](../../dalbo/review-briefs.md)).
+- **The scribe:** keeps the work moving and on record between a plan approved and a slice landed:
+  the board, the hand-offs, the reviews carried, the candidates and landings, the records'
+  checkpoints and archives, the dailies, and the process audited ([P3](../practices.md)). Codes
+  only to unblock ([P37](../practices.md)).
+
+## The processes
+
+Begun 2026-12-12 with those the scribe runs; the rest move here as each is next touched (P29).
+
+| Process                   | What it covers                                                       | Stands                               |
+| ------------------------- | -------------------------------------------------------------------- | ------------------------------------ |
+| [Messages](messages.md)   | a message sent, read, answered and awaited; the inbox; the board     | by hand: `dalbo slik` (items 25, 44) |
+| [Merging](merging.md)     | a branch from hand-off to landed: review, the candidate, the landing | by hand: slice-003                   |
+| [The records](records.md) | the records' checkpoints, and their archive onto `main`              | by hand: `dalbo records archive`     |
+| [The dailies](dailies.md) | a day's changelog of `main`                                          | by hand: `dalbo daily` (item 45)     |
+
+Still elsewhere, to move here when next changed (each on a slice branch, where it's on `main`):
+
+- a slice's lifecycle, from the backlog to landed: [slice-lifecycle.md](../../dalbo/slice-lifecycle.md)
+  on `main`;
+- reviewing, the two briefs: [review-briefs.md](../../dalbo/review-briefs.md) on `main`;
+- planning by interview and the plan's story: `AGENT_CONDUCT.md` §13 on `main`;
+- a command dalbo doesn't have, done by hand: `.claude/commands/dalbo.md` on `main`, and
+  [by-hand.md](../../dalbo/system-of-record/by-hand.md);
+- starting a session, and bringing a new clanker in: AGENTS.md's step 0 on `main`; not yet written
+  for a new clanker (first done by hand for clanker-d-albo-ops1, 2026-12-12).

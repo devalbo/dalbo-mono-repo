@@ -18,14 +18,16 @@ not repeated here; earlier decisions keep their quotes.
   different code regions; devalbo relays every message, and that's the pacing.
   _How dalbo embodies it:_ Nothing to enforce; `dalbo status` (P2) shows who's working on what.
 - **P2. A live status: designed** ("Designed: dalbo renders it"). A `dalbo status` renders, from the
-  facts, the slices, the blockers, each clanker's state and the reviews owed. Until then, cl-albo1
-  gives the picture in its replies. Backlog item 22.
+  facts, the slices, the blockers, each clanker's state and the reviews owed. Until then, cl-ops1
+  keeps it on its board, `sliks/messages/cl-ops1/board.md` (cl-albo1 gave it in its replies until
+  2026-12-12). Backlog item 22.
   _How dalbo embodies it:_ `dalbo status`: slices, blockers, each clanker's state and the reviews owed, rendered from the facts (backlog item 22).
-- **P3. The scribe's work: kept by any peer, cl-albo1 now** (adopted 2026-12-10 as "A role, held
+- **P3. The scribe's work: kept by any peer, cl-ops1 now** (adopted 2026-12-10 as "A role, held
   by cl-albo1 for now"; reworded 2026-12-11, since dalbo has no roles, formats.md 13, cl-rp1's
   nit 4 on slice-008's plan). Building candidates, keeping the records, and auditing that the
-  process was followed (not the plans' content), saying so when it wasn't: work any peer may do,
-  cl-albo1 doing it now; a second peer takes some when the load says to. A candidate's estimated
+  process was followed (not the plans' content), saying so when it wasn't: work any peer may do;
+  cl-albo1 did it until the load said to move it, and cl-ops1 does it from 2026-12-12 (devalbo:
+  "that'll take the coding/review/merge work off your plate"). A candidate's estimated
   against actual check time comes with slice-003's check runs.
   _How dalbo embodies it:_ `dalbo audit` checks the facts against the workflow (a move made without its guards, a review missing, a handoff without its fields) and says what wasn't followed, run by any peer (backlog item 23).
 - **P5. Dailies: designed, by hand meanwhile** ("Designed, as item 17; by hand meanwhile"). Backlog
@@ -212,6 +214,18 @@ not repeated here; earlier decisions keep their quotes.
   system"), before it lands where it's going. A subslice's approval doesn't stand in for it.
   _How dalbo embodies it:_ by hand now; the workflow asking for the parent's review once its last
   subslice is `landed-on-parent` (slice-002c's engine).
+- **P37. The scribe codes only to unblock: adopted** (devalbo, 2026-12-12: "ops1 should be able to
+  code if it unblocks stuff to keep the work moving, but if it's doing more than that, that's a
+  process smell"). The scribe may make a fix that keeps a slice moving when waiting would cost
+  more: a check failing at the candidate, a nit riding on a branch about to land, a builder busy
+  elsewhere. On the slice's branch, in the scribe's own worktree, `pnpm check` passing; a branch
+  checked out in another agent's worktree is asked for through the maintainer first. Each time, a
+  line in the slice's `landing.md`: what blocked, what changed, why it was the scribe's and not the
+  builder's. Its commits are reviewed by someone who didn't make them. **More is a smell, said when
+  it's seen:** a fix needing a design choice, a step of the plan, or a second fix on one slice goes
+  back to the builder, or to the planner, and the maintainer is told.
+  _How dalbo embodies it:_ by hand now; `dalbo audit` (backlog item 23) counting the scribe's
+  commits on a slice, and saying when there's more than one.
 
 ## Checks
 
@@ -330,3 +344,14 @@ dalbo embodies it; adopted here as practice (devalbo, 2026-12-10).
     concept in that doc if we have a command for it").
   - **Mermaid for every workflow:** each workflow or lifecycle drawn beside its text.
     _How dalbo embodies it:_ The dailies check the user guide against `dalbo help` and every command's noun against the concepts (backlog item 17).
+- **P38. Processes apart from who does them: adopted** (devalbo, 2026-12-12: "maybe we need a
+  "processes" section of docs or folder area, to describe the "how things are done" independent of
+  soul assignments"; the location, [processes/](processes/README.md) in the guide: "location is
+  fine"). How a thing is done is written once, as a [process](processes/README.md), by the kind of
+  work each step is (the maintainer's, the planner's, the builder's, a reviewer's, the scribe's),
+  never by a clanker's name; which clanker does which work now is in its soul, and only there. A
+  practice says what was decided; its process, the steps; a soul, who. Moving work between
+  clankers changes souls, not processes.
+  _How dalbo embodies it:_ each process step by hand names the command that will do it; the
+  workflow (`dalbo/workflows.json`) holds the moves dalbo checks, and the souls become agents'
+  facts (slice-002d).

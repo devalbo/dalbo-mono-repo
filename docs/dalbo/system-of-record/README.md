@@ -27,7 +27,7 @@ move it to docs/guide before the archive").
 
 ```
 README.md                  this file, by hand: the layout and its version
-merging.md                 by hand: how a branch lands, until slice-003 builds it
+merging.md                 moved, 2026-12-12: the guide's processes (docs/guide/processes/)
 templates/                 the plans' templates, each versioned (from bfg-mono-repo's)
   notes.md  design.md  implementation.md  verification.md  plan.md  decisions.md
   reviews/                 the review form (review.md) and each kind's guide
@@ -83,8 +83,9 @@ the assigner, then implementation and verification plans by different hands, eac
 other's, then the go-ahead, then decisions; or, for a small slice, one plan and one reviewer who is
 neither its author nor its requester. Here, since slice-002's reviews, there are no roles: peers,
 each plan approved by someone who didn't write it, then a queue any peer picks up from
-(formats.md 13, 14). devalbo names each slice's verifier and runs every dalbo write for now; clanker-d-albo1 (`cl-albo1`) designs and runs candidates and merges;
-clanker-d-albo-vk7 (`cl-vk7`) builds; clanker-d-albo-rv1 (`cl-rv1`) verifies, by default (devalbo,
+(formats.md 13, 14). devalbo names each slice's verifier and runs every dalbo write for now; clanker-d-albo1 (`cl-albo1`) plans and designs, and keeps the docs;
+clanker-d-albo-ops1 (`cl-ops1`) carries the building, the reviews and the merges, coding only to
+unblock (devalbo, 2026-12-12); clanker-d-albo-vk7 (`cl-vk7`) builds; clanker-d-albo-rv1 (`cl-rv1`) verifies, by default (devalbo,
 2026-12-09: "we'll use clanker-d-albo-rv1 as default verifier").
 
 The templates still name bfg-mono-repo's docs where dalbo-mono-repo has none of its own

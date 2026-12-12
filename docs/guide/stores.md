@@ -115,7 +115,7 @@ an audience it names ([raw, then curated](principles.md#raw-then-curated-organiz
   `slices/<slice>/`, reviewed at a pinned head and landing with the work.
 
 **Archiving** merges `records` into `main`, with a plain merge, with each landing or when devalbo
-asks. **By hand** ([merging.md](../dalbo/system-of-record/merging.md)); **designed:** `records-archived`, a candidate's
+asks. **By hand** ([the records](processes/records.md)); **designed:** `records-archived`, a candidate's
 last stage (slice-003c). The layout is the system of record's [README](../dalbo/system-of-record/README.md).
 
 ## Versioned, not migrated

@@ -1,0 +1,55 @@
+# The records: checkpoints and archives
+
+How the `records` branch's files are committed, and brought into `main`, by hand until dalbo's json
+store writes the records itself (slice-003a) and `dalbo records archive` archives them. Moved here
+from `docs/dalbo/system-of-record/merging.md` on 2026-12-12, its steps unchanged, its names made
+kinds of work ([processes](README.md)).
+
+## Checkpoints
+
+**Records are committed at checkpoints, not as they're written** (devalbo, 2026-12-11: "i think the
+pattern for a while is going to be i do fits of development or pass off jobs to clankers, then get
+to a point where i commit things to main... constantly committing to git for record-keeping is not
+going to be a thing").
+
+1. **Kept current:** each agent keeps its own files in the records worktree current as things
+   happen: its message box, and what else is its own ([P32](../practices.md)). No two writers touch
+   one file.
+2. **Checkpointed:** the scribe gives the maintainer one commit for them all, as a marked command
+   block ([P31](../practices.md)): when the maintainer asks, before a candidate or an archive, or
+   when a clanker has to read something from `records`. Its subject: `records: <one line>`, or
+   `<slice> <kind>: <one line>` for one slice's ([P19](../practices.md)).
+
+## Archives
+
+**Archiving** brings the `records` branch into `main`: the records are data files recording
+history, so it's an archival step, not a candidate (devalbo, 2026-12-10: "i think we need different
+terminology from "build a candidate" for a records merge... it's more of an archival step since
+we're using data files to record history"; then "use archive"). It happens with each landing, and
+whenever the maintainer asks between them ("With each landing, and on demand"). Only documents
+change, so it's lighter than a candidate ("Lighter: format check only"): no candidate worktree, no
+install, no full check.
+
+**The user guide is folded into `main` regularly, with the records** (devalbo, 2026-12-11: "the
+guide should be part of what gets folded into main regularly"): `main`'s copy is the one
+`dalbo-init` and `dalbo-work` point at (the package doesn't carry it yet: backlog item 42), so an
+archive comes at least with each daily, not only with each landing.
+
+1. **Checked:** the scribe runs the formatter's check over `docs/` with `main`'s formatter config
+   (`.oxfmtrc.json` and `.oxfmtignore`, which `records` doesn't have: run from the records worktree,
+   oxfmt finds no config and checks against its defaults; pass them with `--config` and
+   `--ignore-path`), and reads the links until the link check exists (slice-003a).
+2. **Merged,** by the maintainer, in the main checkout, with nothing uncommitted there, then
+   switched back (devalbo, 2026-12-10: "why can't we just use merge command to pull into main?"):
+
+   ```sh
+   git switch main
+   git merge --no-ff --allow-unrelated-histories -m "archive the records at <records head, short>" records
+   git switch <the branch it was on>
+   ```
+
+   `--allow-unrelated-histories` is needed the first time only. A conflict stops the merge;
+   `git merge --abort` leaves `main` as it was.
+
+3. **On record:** the scribe adds to the `landing.md` of each slice whose records it carried: the
+   records head archived, and `main`'s commit.
