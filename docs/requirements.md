@@ -553,6 +553,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     decide when/where the slice history gets kept an dwhen... i think the store decision needs to
     be made at dalbo init time"): init asks which store or stores the repo keeps, and records the
     choice; see item 43.
+    **Found through AGENTS.md alone** (bfg-mono-repo's clanker-1, msg 1, 2026-12-12: "dalbo-init
+    must work through AGENTS.md alone. bfg finds its skills through AGENTS.md and never links them
+    under .claude/"; taken by devalbo, 2026-12-12): what init brings in, its skills and `/dalbo`
+    included, is reachable from a line in the repo's AGENTS.md, and nothing depends on a link under
+    `.claude/`; where a repo has one, it's a convenience, never the way in.
 43. **Several stores at once, unaware of each other, shown equal by export and import.** devalbo,
     2026-12-11: "we need to support multiple stores simultaneously (unaware of each other, but
     should be able to test for equivalence via imports/exports)". Each store is an implementation
