@@ -85,8 +85,10 @@ From the repo's root: `pnpm dalbo <command>`.
   `~/.local/share/dalbo/<repo-id>/` (the repo id is the start of its first commit), holding
   `dalbo-db.sqlite` and `dalbo-db-evolu/`. `DALBO_STORE_DIR` puts them elsewhere;
   `TEST_DALBO_STORE_DIR` is the folder itself, for tests of the real binary, with no git asked.
-- **One store a command, `DevParityStore`** (slice-002a2, Design 1): a write goes to SQLite, then
-  the author's own Evolu database; a read lists SQLite and every author's Evolu database in the
+- **One store a command, `DevParityStore`** (slice-002a2, Design 1): a write goes to SQLite, held
+  open while the author's own Evolu database writes, and kept once Evolu has stored, so either
+  refusing keeps nothing (slice-003a1); SQLite's COMMIT failing after Evolu stored is its one gap,
+  which `facts copy` completes, as the refusal says; a read lists SQLite and every author's Evolu database in the
   folder (others' read only, never written, with no relay) and gives SQLite's facts when they
   agree. When they don't, the command refuses, `STORE_PARITY`, naming each fact and where it's
   missing. `DALBO_STORE=sqlite|evolu|parity` picks one alone, for tests and diagnosis.
@@ -94,7 +96,8 @@ From the repo's root: `pnpm dalbo <command>`.
   `exclusive`, where every command writes, a savepoint, so a write refused partway keeps none of
   its facts even when the command goes on and the lock commits. A COMMIT that fails is undone and
   said, `CommitFailed`, a `StoreWriteError`. The SQLite store also holds a write open while the pair
-  writes Evolu (`writeHeld`), undoing it if Evolu refuses.
+  writes Evolu (`writeHeld`, opened through the `Facts` port's `openSqlite`, and timed as `sqlite
+  writeHeld`), undoing it if Evolu refuses.
 - **Each store declares its batches** (`batches`, slice-003a1): `all-or-none` (SQLite, Evolu, the
   tests' memory store), a refused write keeping none of its facts; or `completable` (the pair), a
   refused write that copying the facts over completes. Evolu measures every fact before its first

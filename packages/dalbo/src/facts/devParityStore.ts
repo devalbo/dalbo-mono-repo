@@ -7,6 +7,8 @@ import {
   type StoredOf,
 } from "./schema.ts";
 import type { Agent } from "./sliceSchema.ts";
+import { CommitFailed } from "./commitFailed.ts";
+import type { SqliteStore } from "./sqliteStore.ts";
 import type { FactStore } from "./store.ts";
 import { type MissingFrom, StoreWriteError } from "./storeWriteError.ts";
 
@@ -38,7 +40,8 @@ export class StoreParityError extends Error {
 
 /** The stores `DevParityStore` holds: SQLite, the author's own Evolu database, every other's. */
 export interface ParityParts<S extends FactSchemas<S>> {
-  readonly sqlite: FactStore<S>;
+  /** SQLite, which holds its write open while Evolu writes (`writeHeld`). */
+  readonly sqlite: SqliteStore<S>;
   readonly own: FactStore<S>;
   readonly others: readonly FactStore<S>[];
 }
@@ -86,31 +89,55 @@ const gapsIn = <S extends FactSchemas<S>, T extends FactType<S>>(
   ];
 };
 
-/** A store's write, its failure saying which store it was. */
-const saying = <T>(store: MissingFrom, writing: Promise<T>): Promise<T> =>
-  writing.catch((thrown: unknown) => {
-    throw new StoreWriteError(store, thrown);
-  });
+/**
+ * What SQLite threw under the hold, as the pair says it: Evolu's refusal as it is (SQLite's write
+ * undone, so nothing is held); SQLite's COMMIT failing after Evolu stored, held by Evolu, so copying
+ * completes it; anything else SQLite's, nothing held (slice-003a1, implementation, chosen 3).
+ */
+const heldError = (thrown: unknown, evoluStored: boolean): unknown => {
+  if (thrown instanceof CommitFailed && evoluStored) {
+    return new StoreWriteError("sqlite", thrown.cause, "evolu");
+  }
+  return thrown instanceof StoreWriteError ? thrown : new StoreWriteError("sqlite", thrown);
+};
 
 /**
  * The store contract kept by calling each store that keeps it (devalbo, 2026-12-07: "for now, we
  * should have an implementation of the contract that calls each DB implementation of the
  * contract"; "store contract implementation should be called DevParityStore, since it contains
- * links into each"). A write goes to SQLite, then the author's own Evolu database; a list reads
- * SQLite and every author's Evolu database ("c, compare every author's evolu db"), and gives
- * SQLite's facts when they agree, or throws `StoreParityError` naming each gap. Its lock is
- * SQLite's; it closes the others, then the author's own, then SQLite, the reverse of opening.
+ * links into each"). A write goes to SQLite, held open while the author's own Evolu database
+ * writes, and kept once Evolu has stored: Evolu refusing undoes SQLite's, so nothing is written
+ * (slice-003a1, Design 3). The one gap: SQLite's COMMIT failing after Evolu stored, thrown as a
+ * `StoreWriteError` held by Evolu, which copying completes; so it's `completable`. Its lock is
+ * SQLite's, and the COMMIT every command makes is the end of `exclusive`, after the body: whether a
+ * write in it reached Evolu is kept (`evoluStored`) to say that gap there too. A list reads SQLite
+ * and every author's Evolu database ("c, compare every author's evolu db"), and gives SQLite's
+ * facts when they agree, or throws `StoreParityError` naming each gap. It closes the others, then
+ * the author's own, then SQLite, the reverse of opening.
  */
 export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>): FactStore<S> => {
   const { sqlite, own, others } = parts;
   const evolus = [own, ...others];
+  // Whether a write in the running exclusive body reached Evolu: one body at a time, a command
+  // opening one store.
+  let evoluStored = false;
   return {
-    // SQLite's COMMIT can fail after Evolu stored the facts: copying them over completes it.
     batches: "completable",
     write: async (facts) => {
-      const written = await saying("sqlite", sqlite.write(facts));
-      await saying("evolu", own.write(facts));
-      return written;
+      let stored = false;
+      try {
+        return await sqlite.writeHeld(facts, async () => {
+          try {
+            await own.write(facts);
+          } catch (thrown) {
+            throw new StoreWriteError("evolu", thrown);
+          }
+          stored = true;
+          evoluStored = true;
+        });
+      } catch (thrown) {
+        throw heldError(thrown, stored);
+      }
     },
     list: async (type) => {
       const fromSqlite = await sqlite.list(type);
@@ -121,7 +148,14 @@ export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>):
       }
       return fromSqlite;
     },
-    exclusive: (body) => sqlite.exclusive(body),
+    exclusive: async (body) => {
+      evoluStored = false;
+      try {
+        return await sqlite.exclusive(body);
+      } catch (thrown) {
+        throw thrown instanceof CommitFailed ? heldError(thrown, evoluStored) : thrown;
+      }
+    },
     close: async () => {
       for (const store of evolus.toReversed()) {
         await store.close();

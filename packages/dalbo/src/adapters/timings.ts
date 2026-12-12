@@ -1,6 +1,7 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { DalboFacts } from "../facts/schema.ts";
+import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { Facts, Processes, Timings } from "./ports.ts";
 
@@ -73,9 +74,16 @@ export const timingOn = (clock: Clock): Timing => {
     exclusive: (body) => inner.exclusive(body),
     close: () => time(`${kind} close`, () => inner.close()),
   });
+  // SQLite's held write timed as its write is, Evolu's write within it.
+  const sqliteStore = (inner: SqliteStore<DalboFacts>): SqliteStore<DalboFacts> => ({
+    ...store("sqlite", inner),
+    writeHeld: (facts, then) => time("sqlite writeHeld", () => inner.writeHeld(facts, then)),
+  });
   return {
     timings: { report: () => summary(totals, clock() - began) },
     facts: (facts) => ({
+      openSqlite: async (folder, author) =>
+        sqliteStore(await time("sqlite open", () => facts.openSqlite(folder, author))),
       open: async (folder, choice) =>
         store(choice.kind, await time(`${choice.kind} open`, () => facts.open(folder, choice))),
       authorsIn: (folder) => facts.authorsIn(folder),

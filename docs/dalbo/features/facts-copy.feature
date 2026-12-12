@@ -41,8 +41,9 @@ Feature: dalbo facts copy
       And it exits 0
       And the stores hold 1 slice facts
 
-    # ALL-09a's and ALL-14's advice, followed (the Gherkin guide's rule 11): the store as they leave
-    # it, copied, and the commands run again.
+    # ALL-14's advice, followed (the Gherkin guide's rule 11), and STORE_WRITE_FAILED's when Evolu
+    # holds what SQLite's failed COMMIT didn't keep (slice-003a1): the store as they leave it,
+    # copied, and the commands run again.
     @COPY-03a
     Scenario: the running author's fact in SQLite alone, copied to their Evolu database
       Given slice-001 "half written" has been added to SQLite alone

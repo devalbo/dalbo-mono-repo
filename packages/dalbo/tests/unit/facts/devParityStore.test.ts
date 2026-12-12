@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../src/adapters/facts.ts";
 import { parityOver } from "../../../src/adapters/parity.ts";
 import { devParityStore, StoreParityError } from "../../../src/facts/devParityStore.ts";
-import { whyOf } from "../../../src/facts/storeWriteError.ts";
+import { copyFacts } from "../../../src/commands/factsCopy.ts";
+import { StoreWriteError, whyOf } from "../../../src/facts/storeWriteError.ts";
 import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
 import {
@@ -20,9 +21,10 @@ import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../../src/facts/sqliteStore.ts";
 import { type FactStore, factId } from "../../../src/facts/store.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
-import { memoryStore, type Row } from "../../helpers/memoryStore.ts";
+import { heldOver, memoryStore, type Row } from "../../helpers/memoryStore.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
-import { refusingIn } from "../../helpers/storeFaults.ts";
+import { failingCommitsIn, readOnly, refusingIn } from "../../helpers/storeFaults.ts";
+import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
 const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
@@ -84,7 +86,11 @@ const over = () => {
   const [sqlite, own, other] = [emptyRows(), emptyRows(), emptyRows()];
   const store = inMemory;
   return {
-    parity: devParityStore({ sqlite: store(sqlite), own: store(own), others: [store(other)] }),
+    parity: devParityStore({
+      sqlite: heldOver(store(sqlite), sqlite),
+      own: store(own),
+      others: [store(other)],
+    }),
     sqlite: store(sqlite),
     own: store(own),
     other: store(other),
@@ -116,11 +122,15 @@ describe("DevParityStore over stores in memory", () => {
   });
 
   it("says which store refused a write, in the refusal's own words", async () => {
-    const { sqlite, own } = over();
+    const rows = emptyRows();
+    const { own } = over();
     const refusing = { ...own, write: () => Promise.reject(new Error("disk full")) };
+    const sqlite = heldOver(inMemory(rows), rows);
     await expect(
       devParityStore({ sqlite, own: refusing, others: [] }).write([sliceFact()]),
     ).rejects.toThrow("evolu didn't take them (disk full)");
+    // Under the hold, Evolu's refusal undoes SQLite's write: nothing is written (V10).
+    expect(rows.size).toBe(0);
     expect(whyOf("gone")).toBe("gone");
   });
 
@@ -209,4 +219,70 @@ describe("an author's Evolu database, found by its name", () => {
       /\/dalbo-db-cl-vk7-[\w-]{22}\.db$/u,
     );
   });
+});
+
+/** Facts copied as `dalbo facts copy` copies them, over the real stores in `stores.folder`. */
+const copiedIn = (stores: Awaited<ReturnType<typeof freshStores>>) =>
+  copyFacts(
+    {
+      ...fakeContext({ files: workspaceFiles(), testStoreDir: stores.folder }).ctx,
+      facts: parityOver(factsOver(NEVER)),
+    },
+    path("/repo/packages/p"),
+    { author: AGENT_A, relay: NO_RELAY },
+  );
+
+/** A write refused, as what it threw. */
+const refusalOf = (writing: Promise<unknown>): Promise<unknown> =>
+  writing.then(
+    () => null,
+    (error: unknown) => error,
+  );
+
+describe("DevParityStore on the real stores: the write held open (slice-003a1, V10)", () => {
+  it("keeps none in SQLite when Evolu refuses under the hold", async () => {
+    const stores = await freshStores();
+    await (await openAs(stores)(AGENT_A)).close();
+    const writable = await readOnly(stores.evoluFolder);
+    const parity = await openAs(stores)(AGENT_A);
+    const refused = await refusalOf(parity.write([sliceFact()]));
+    expect(refused).toMatchObject({ store: "evolu", heldBy: null });
+    await parity.close();
+    await writable();
+    const sqlite = openSqliteStore(DALBO_SQLITE, stores.sqliteFile, AGENT_A);
+    expect(await sqlite.list("slice")).toEqual([]);
+    await sqlite.close();
+  });
+
+  it.each([
+    [
+      "outside exclusive, its own COMMIT",
+      (store: FactStore<DalboFacts>) => store.write([sliceFact()]),
+    ],
+    [
+      "through exclusive, as every command writes",
+      (store: FactStore<DalboFacts>) =>
+        store.exclusive(() => refusalOf(store.write([sliceFact()]))),
+    ],
+  ] as const)(
+    "says Evolu holds what SQLite's failed COMMIT didn't keep, %s, and facts copy completes it",
+    async (_how, writing) => {
+      const stores = await freshStores();
+      await (await openAs(stores)(AGENT_A)).close();
+      const lift = failingCommitsIn(stores.sqliteFile, "slice");
+      const parity = await openAs(stores)(AGENT_A);
+      const refused = await refusalOf(writing(parity));
+      expect(refused).toBeInstanceOf(StoreWriteError);
+      expect(refused).toMatchObject({ store: "sqlite", heldBy: "evolu" });
+      expect(await gapsOf(parity)).toEqual([
+        { type: "slice", id: factId(sliceFact()), missingFrom: "sqlite" },
+      ]);
+      await parity.close();
+      lift();
+      expect((await copiedIn(stores)).success).toBe(true);
+      const whole = await openAs(stores)(AGENT_A);
+      expect((await whole.list("slice")).map((row) => row.id)).toEqual([factId(sliceFact())]);
+      await whole.close();
+    },
+  );
 });

@@ -264,17 +264,18 @@ Feature: Every dalbo command
       And it exits 2
       And nothing was written
 
-  Rule: Refused, what one store took kept
+  Rule: Refused, none of it kept
 
-    A write is to SQLite, then the author's Evolu database. When Evolu refuses what SQLite took,
-    copying it over completes the write; when SQLite refuses a command's one fact, nothing was
-    written, and it's run again (slice-002a2's validation, step 6, and cl-rv1's finding on it). A
-    command's facts are one write, all or none in each store (slice-003a1, Design 3), so a command
-    that writes several, refused partway by SQLite, keeps none of them, and it's run again; cl-rv1's
-    X3, carried from slice-002a2's closeout, closed.
+    A command's facts are one write, all or none (slice-003a1, Design 3): to SQLite, held open while
+    the author's Evolu database writes, and kept once Evolu has stored. Refused by either, nothing
+    was written, and it's run again (slice-002a2's validation, step 6, and cl-rv1's finding on it);
+    a command that writes several, refused partway, keeps none of them (cl-rv1's X3, carried from
+    slice-002a2's closeout, closed). The one write kept in part: SQLite's COMMIT failing after Evolu
+    stored, which copying completes, as the refusal says (a unit test's, no scenario's: nothing a
+    scenario can do makes a COMMIT fail).
 
     @ALL-09a
-    Scenario: Evolu refuses a write SQLite took
+    Scenario: Evolu refuses a write, and SQLite's is undone
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
@@ -286,11 +287,30 @@ Feature: Every dalbo command
       Then it prints:
         """
         dalbo: STORE_WRITE_FAILED: evolu didn't take them (Evolu didn't store the facts: UnknownError: attempt to write a readonly database)
-          sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy --author devalbo
+          they weren't written: run it again
         """
       And it exits 2
-      And SQLite holds 2 slice facts
+      And SQLite holds 1 slice facts
       And Evolu holds 1 slice facts
+
+    # ALL-09a's advice, followed (the Gherkin guide's rule 11).
+    @ALL-09d
+    Scenario: run again, as Evolu's refusal says
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And a slice add of "second" has been refused, the store's Evolu folder read-only, then made writable again
+      When I run:
+        """
+        pnpm dalbo slice add --name "second" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: slice-002 added … to sqlite and evolu
+        """
+      And it exits 0
+      And SQLite holds 2 slice facts
+      And Evolu holds 2 slice facts
 
     @ALL-09b
     Scenario: SQLite refuses a write

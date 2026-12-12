@@ -20,6 +20,7 @@ import { sliceFact } from "../helpers/sliceFacts.ts";
 import { asShown } from "../helpers/featureWords.ts";
 import { MAINTAINER, NOTHING_WRITTEN, PLANS, Scenario } from "../helpers/featureWorld.ts";
 import { storeOf } from "../helpers/realDalbo.ts";
+import { readOnly } from "../helpers/storeFaults.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
@@ -145,15 +146,18 @@ Given("SQLite holds a slice with no author", async (world: Scenario) => {
   await store.close();
 });
 
-// A refusal as ALL-09b makes it, then the file as it was: for following its advice (rule 11).
+// A refusal as ALL-09b or ALL-09a makes it, then the store as it was: their advice followed (rule
+// 11). SQLite's file alone (ALL-09c), or Evolu's folder, whose database is encrypted (slice-003a1).
 Given(
-  /^a slice add of "(.+)" has been refused, SQLite's file read-only, then made writable again$/u,
-  async (world: Scenario, name: string) => {
-    const file = world.path(join("store", STORE_FILES.sqlite));
-    await chmod(file, 0o444);
+  /^a slice add of "(.+)" has been refused, (SQLite's file|the store's Evolu folder) read-only, then made writable again$/u,
+  async (world: Scenario, name: string, what: string) => {
+    const sqlite = world.path(join("store", STORE_FILES.sqlite));
+    const evolu = evoluFolderSchema.parse(world.path(join("store", STORE_FILES.evolu)));
+    await chmod(sqlite, what === "SQLite's file" ? 0o444 : 0o644);
+    const writable = what === "SQLite's file" ? () => chmod(sqlite, 0o644) : await readOnly(evolu);
     const refused = await world.run(`pnpm dalbo slice add --name "${name}" --author ${MAINTAINER}`);
     expect(refused.code).toBe(2);
-    await chmod(file, 0o644);
+    await writable();
   },
 );
 

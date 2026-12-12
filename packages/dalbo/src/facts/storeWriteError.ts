@@ -19,7 +19,7 @@ export class StoreWriteError extends Error {
   readonly heldBy: "evolu" | null;
 
   constructor(store: MissingFrom, thrown: unknown, heldBy: "evolu" | null = null) {
-    super(`${store} didn't take them (${whyOf(thrown)})`);
+    super(`${store} didn't take them (${whyOf(thrown)})`, { cause: thrown });
     this.name = "StoreWriteError";
     this.store = store;
     this.heldBy = heldBy;

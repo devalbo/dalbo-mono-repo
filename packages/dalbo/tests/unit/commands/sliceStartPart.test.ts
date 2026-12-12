@@ -4,15 +4,18 @@ import { startSlice } from "../../../src/commands/sliceStart.ts";
 import type { FactId } from "../../../src/facts/schema.ts";
 import type { Row } from "../../helpers/memoryStore.ts";
 import type { DalboFacts } from "../../../src/facts/schema.ts";
+import { seedBoth } from "../../helpers/fakeContext.ts";
 import { asked, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
+import { sliceFact } from "../../helpers/sliceFacts.ts";
 import { plainError } from "../../helpers/plainError.ts";
 import { start, starting } from "../../helpers/sliceStarting.ts";
 
 /**
  * A start refused partway through its facts (cl-rp1's finding 3 on slice-002a): they're one write,
  * all or none in each store (slice-003a1, Design 3, V7), so a store refusing the second keeps none
- * of them, and it's run again. Evolu refusing what SQLite took, in the pair, is the one start
- * written in part until slice-003a1's step 4: copying completes it, and the plan's text is given.
+ * of them, and it's run again; in the pair, Evolu refusing undoes SQLite's write, held open for it.
+ * The one start written in part: SQLite's COMMIT failing after Evolu stored, which copying
+ * completes, the plan's text given.
  */
 
 const PLAN_LINE =
@@ -62,15 +65,26 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
   });
 });
 
-describe("slice start, Evolu refusing what SQLite took, in the pair (until step 4)", () => {
-  it("SQLite holds them all, Evolu none: copying completes them, the plan's text given", async () => {
+describe("slice start, Evolu refusing in the pair, under the hold (slice-003a1, V10)", () => {
+  it("SQLite's write undone: none in either store, run it again", async () => {
     const fake = starting({ failAtFact: 2, failing: "evolu" });
-    const refusal = await refusedStart(fake);
-    expect(refusal?.message).toBe(
-      `evolu didn't take them (disk full)\nsqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy --author devalbo\n${PLAN_LINE}`,
-    );
-    expect(refusal?.output).toMatch(/^# slice-001: /u);
-    expect(typesIn(fake.rows.sqlite)).toEqual(["slice", "sliceStarted", "sliceUpdate"]);
+    expect(await refusedStart(fake)).toEqual(nothingWritten("evolu didn't take them (disk full)"));
+    expect(typesIn(fake.rows.sqlite)).toEqual(["slice"]);
     expect(typesIn(fake.rows.evolu)).toEqual(["slice"]);
+  });
+});
+
+describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's one gap)", () => {
+  it("Evolu holds them, SQLite none: copying completes them, the plan's text given", async () => {
+    const fake = starting({ failingCommit: true });
+    seedBoth(fake.rows, sliceFact(), null);
+    const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    expect(fake.startsAsked).toEqual([]);
+    expect(result.success ? null : plainError(result.error).message).toBe(
+      `sqlite didn't take them (disk full)\nevolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author devalbo\n${PLAN_LINE}`,
+    );
+    expect(result.success ? null : result.error.output).toMatch(/^# slice-001: /u);
+    expect(typesIn(fake.rows.sqlite)).toEqual(["slice"]);
+    expect(typesIn(fake.rows.evolu)).toEqual(["slice", "sliceStarted", "sliceUpdate"]);
   });
 });

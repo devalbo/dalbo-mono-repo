@@ -68,13 +68,16 @@ export const readOnly = async (folder: EvoluFolder): Promise<() => Promise<void>
 /**
  * Every COMMIT of a transaction that inserts a fact of `type` failing from now on: each such insert
  * also inserts a row whose deferred reference finds nothing, which SQLite checks at COMMIT, as the
- * store's connection keeps foreign keys on.
+ * store's connection keeps foreign keys on. Gives what takes the failure away again.
  */
-export const failingCommitsIn = (file: SqliteFile, type: FactType<DalboFacts>): void => {
+export const failingCommitsIn = (file: SqliteFile, type: FactType<DalboFacts>): (() => void) => {
   const table = tableOf(type);
   madeIn(file, [
     "CREATE TABLE IF NOT EXISTS test_trap_target (id TEXT PRIMARY KEY);",
     "CREATE TABLE IF NOT EXISTS test_trap (ref TEXT REFERENCES test_trap_target (id) DEFERRABLE INITIALLY DEFERRED);",
     `CREATE TRIGGER trap_${table} AFTER INSERT ON ${table} BEGIN INSERT INTO test_trap VALUES ('nothing'); END;`,
   ]);
+  return () => {
+    madeIn(file, [`DROP TRIGGER trap_${table};`]);
+  };
 };

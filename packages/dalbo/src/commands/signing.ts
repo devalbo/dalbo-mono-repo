@@ -6,7 +6,8 @@ import { factId } from "../facts/store.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreKind } from "../facts/storeWhere.ts";
-import { type WriteArgs, withStore, writeTo } from "./storeAccess.ts";
+import { StoreWriteError } from "../facts/storeWriteError.ts";
+import { refusalOf, type WriteArgs, withStore, writeTo } from "./storeAccess.ts";
 
 /**
  * A fact as written: the fact, its id, the store it went to, and whether that store took it new
@@ -81,6 +82,25 @@ const writeAll = async (
 };
 
 /**
+ * A command's `exclusive`, its COMMIT failing after the body said as a refusal, in words, never
+ * Node's stack (slice-003a1, implementation, chosen 3): held by Evolu, copying completes it;
+ * otherwise run it again.
+ */
+const committed = async <T>(
+  asMe: ShownWords,
+  run: () => Promise<CommandResult<T>>,
+): Promise<CommandResult<T>> => {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof StoreWriteError) {
+      return refusalOf(error, asMe);
+    }
+    throw error;
+  }
+};
+
+/**
  * Writes facts as `--author`, at the clock's time, to both stores, in one write: the one way every
  * command writes, so each is signed and timed alike. They're made and written with every other
  * writer held off (SQLite's lock: Evolu can't lock across authors), so what `make` read, such as
@@ -94,15 +114,17 @@ export const signAndWriteWith = <E>(
   make: (signing: Signing) => Promise<CommandResult<Made<E>>>,
 ): Promise<CommandResult<SignedWith<E>>> =>
   withStore(ctx, from, args, (store, { me, asMe, kind, repo, root }) =>
-    store.exclusive(async () => {
-      const at = atSchema.parse(new Date(ctx.now()).toISOString());
-      const made = await make({ me, asMe, at, repo, root, store });
-      if (!made.success) {
-        return made;
-      }
-      const signed = await writeAll({ store, kind, asMe }, made.data.facts);
-      return signed.success ? succeeded({ signed: signed.data, extra: made.data.extra }) : signed;
-    }),
+    committed(asMe, () =>
+      store.exclusive(async () => {
+        const at = atSchema.parse(new Date(ctx.now()).toISOString());
+        const made = await make({ me, asMe, at, repo, root, store });
+        if (!made.success) {
+          return made;
+        }
+        const signed = await writeAll({ store, kind, asMe }, made.data.facts);
+        return signed.success ? succeeded({ signed: signed.data, extra: made.data.extra }) : signed;
+      }),
+    ),
   );
 
 /** Nothing to write, found by making: what making worked out, with no facts. */
@@ -128,19 +150,21 @@ export const signAndMaybeWrite = <E>(
   make: (signing: Signing) => Promise<CommandResult<Made<E> | Unmade<E>>>,
 ): Promise<CommandResult<MaybeSigned<E>>> =>
   withStore(ctx, from, args, (store, { me, asMe, kind, repo, root }) =>
-    store.exclusive(async (): Promise<CommandResult<MaybeSigned<E>>> => {
-      const at = atSchema.parse(new Date(ctx.now()).toISOString());
-      const made = await make({ me, asMe, at, repo, root, store });
-      if (!made.success) {
-        return made;
-      }
-      const { facts, extra } = made.data;
-      if (facts === null) {
-        return succeeded({ signed: null, extra });
-      }
-      const signed = await writeAll({ store, kind, asMe }, facts);
-      return signed.success ? succeeded({ signed: signed.data, extra }) : signed;
-    }),
+    committed(asMe, () =>
+      store.exclusive(async (): Promise<CommandResult<MaybeSigned<E>>> => {
+        const at = atSchema.parse(new Date(ctx.now()).toISOString());
+        const made = await make({ me, asMe, at, repo, root, store });
+        if (!made.success) {
+          return made;
+        }
+        const { facts, extra } = made.data;
+        if (facts === null) {
+          return succeeded({ signed: null, extra });
+        }
+        const signed = await writeAll({ store, kind, asMe }, facts);
+        return signed.success ? succeeded({ signed: signed.data, extra }) : signed;
+      }),
+    ),
   );
 
 /** Writes one fact, as `signAndWriteWith` does. */

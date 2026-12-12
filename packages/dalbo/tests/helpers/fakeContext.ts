@@ -20,7 +20,7 @@ import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/fact
 import { factId } from "../../src/facts/store.ts";
 import { relayAddressSchema } from "../../src/facts/relay.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
-import { memoryStore, type Row } from "./memoryStore.ts";
+import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
@@ -49,6 +49,11 @@ export interface FakeOptions {
    * The first unless given.
    */
   readonly failAtFact?: number;
+  /**
+   * SQLite's COMMIT failing, as a full disk makes it, what it wrote undone (`heldOver`): at the end
+   * of `exclusive`, as every command's (slice-003a1, V10).
+   */
+  readonly failingCommit?: true;
   /** Folders whose files can't be written, as a read-only folder refuses them. */
   readonly readOnly?: readonly string[];
   /** Where the code is kept, as the fake `Code` answers it. */
@@ -90,7 +95,8 @@ export const gitBlobOf = (text: FileText): Blob =>
 /** A store opened through the fake: where, and as which choice. */
 export interface Opened {
   readonly folder: StoreFolder;
-  readonly choice: StoreChoice;
+  /** What was chosen; SQLite opened for the pair (`openSqlite`) takes no relay. */
+  readonly choice: StoreChoice | { readonly kind: "sqlite"; readonly author: Agent };
 }
 
 export interface Fake {
@@ -189,12 +195,18 @@ const factsOver = (
         }
       : store;
   };
+  const sqliteAs = (author: Agent) =>
+    heldOver(open("sqlite", author), rows.sqlite, options.failingCommit === true);
   return {
     open: (folder, choice) => {
       opened.push({ folder, choice });
       const { kind, author } = choice;
       // parityOver opens parity over these; a reader reads Evolu's rows, as every author's are here.
-      return Promise.resolve(open(kind === "sqlite" ? "sqlite" : "evolu", author));
+      return Promise.resolve(kind === "sqlite" ? sqliteAs(author) : open("evolu", author));
+    },
+    openSqlite: (folder, author) => {
+      opened.push({ folder, choice: { kind: "sqlite", author } });
+      return Promise.resolve(sqliteAs(author));
     },
     // Every author's Evolu rows are kept together here: a reader reads them all, as `authors` names.
     authorsIn: () => Promise.resolve((options.authors ?? []).map((raw) => agentSchema.parse(raw))),

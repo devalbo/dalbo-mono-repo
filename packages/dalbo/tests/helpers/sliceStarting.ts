@@ -28,6 +28,8 @@ interface Setup {
   readonly more?: Readonly<Record<string, string>>;
   /** The fact of a write the failing store refuses, keeping none of it (the fake's `failAtFact`). */
   readonly failAtFact?: number;
+  /** SQLite's COMMIT failing after the body, what it wrote undone (the fake's `failingCommit`). */
+  readonly failingCommit?: true;
   /** How many writes it refuses, then takes them again; always unless said. */
   readonly failTimes?: number;
   /** The store that refuses at `failAtFact`: SQLite unless said. */
@@ -45,6 +47,7 @@ export const starting = ({
   starts = {},
   more = {},
   failAtFact,
+  failingCommit,
   failing = "sqlite",
   failTimes,
   store,
@@ -61,6 +64,7 @@ export const starting = ({
     readOnly,
     ...(failAtFact === undefined ? {} : { failing, failAtFact }),
     ...(failTimes === undefined ? {} : { failTimes }),
+    ...(failingCommit === undefined ? {} : { failingCommit }),
     ...(store === undefined ? {} : { store }),
   });
 

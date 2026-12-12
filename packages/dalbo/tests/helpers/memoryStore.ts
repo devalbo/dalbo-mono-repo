@@ -1,6 +1,8 @@
 import type { FactId, FactOf, FactSchemas } from "../../src/facts/schema.ts";
 import { parseStored } from "../../src/facts/schema.ts";
+import { CommitFailed } from "../../src/facts/commitFailed.ts";
 import type { Agent } from "../../src/facts/sliceSchema.ts";
+import type { SqliteStore } from "../../src/facts/sqliteStore.ts";
 import { type FactStore, withIds, writtenOf } from "../../src/facts/store.ts";
 
 /** A fact a memory store holds, and who wrote it. */
@@ -68,3 +70,68 @@ export const memoryStore = <S extends FactSchemas<S>>(
   },
   close: () => Promise.resolve(),
 });
+
+/** The rows of these ids taken away, as a write undone. */
+const undoIn = <S extends FactSchemas<S>>(
+  rows: Map<FactId, Row<S>>,
+  ids: Iterable<FactId>,
+): void => {
+  for (const id of ids) {
+    rows.delete(id);
+  }
+};
+
+/**
+ * A memory store as the pair takes SQLite (slice-003a1, implementation, chosen 2): its held write
+ * undone when what it waits on throws. With `failingCommit`, its COMMIT fails as a full disk makes
+ * it, what it wrote undone and `CommitFailed` thrown: at the end of `exclusive`, after the body,
+ * for what the body wrote; outside it, after each held write.
+ */
+export const heldOver = <S extends FactSchemas<S>>(
+  store: FactStore<S>,
+  rows: Map<FactId, Row<S>>,
+  failingCommit = false,
+): SqliteStore<S> => {
+  const failed = (ids: Iterable<FactId>): CommitFailed => {
+    undoIn(rows, ids);
+    return new CommitFailed(new Error("disk full"));
+  };
+  // The ids written in the running exclusive body, for its COMMIT to undo; null outside one.
+  let inBody: Set<FactId> | null = null;
+  const writeHeld: SqliteStore<S>["writeHeld"] = async (facts, then) => {
+    const written = await store.write(facts);
+    try {
+      await then();
+    } catch (error) {
+      undoIn(rows, written.ids);
+      throw error;
+    }
+    if (inBody !== null) {
+      for (const id of written.ids) {
+        inBody.add(id);
+      }
+    } else if (failingCommit) {
+      throw failed(written.ids);
+    }
+    return written;
+  };
+  return {
+    ...store,
+    write: (facts) => writeHeld(facts, () => Promise.resolve()),
+    writeHeld,
+    exclusive: (body) =>
+      store.exclusive(async () => {
+        const written = new Set<FactId>();
+        inBody = written;
+        try {
+          const result = await body();
+          if (failingCommit) {
+            throw failed(written);
+          }
+          return result;
+        } finally {
+          inBody = null;
+        }
+      }),
+  };
+};
