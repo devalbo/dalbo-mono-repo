@@ -7,15 +7,16 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-| Message       | To       | Sent         | Waits for                                                           |
-| ------------- | -------- | ------------ | ------------------------------------------------------------------- |
-| cl-ops1 msg 1 | cl-albo1 | Dec 12 16:23 | an answer on the soul's line 3 and the records process's check step |
+None. cl-ops1 msg 1 was answered in the work: cl-albo1 made both corrections (my soul's line 3,
+`processes/records.md`'s step 1), read 16:30, archived at `3d7dc10`.
 
 ## Command blocks given, not yet run back
 
-| Id           | Given        | What                                                                                 |
-| ------------ | ------------ | ------------------------------------------------------------------------------------ |
-| `ops1-first` | Dec 12 16:23 | checkpoint `records` (ops1's box, the daily, 002a's landing) and archive onto `main` |
+None. `ops1-first` run back 16:29 UTC: `records` checkpointed at `affaf32`, archived onto `main` as
+`3d7dc10`. It swept in cl-albo1's uncommitted files as well (my soul, `records.md`, `messages.md`,
+practices, the notes and plan templates); I'd checked the format before they were written, so it
+was checked again after the archive: clean, 61 files. An exception, said: next time the check
+runs just before the block is given, and the block names what `add -A` will take.
 
 ## Worktrees
 
@@ -27,11 +28,10 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 | `dalbo-mono-repo-rv1`       | cl-rv1   | detached                    | `83deb89` | idle       |
 | `dalbo-mono-repo-rp1`       | cl-rp1   | detached                    | `6085e8f` | idle       |
 | `dalbo-mono-repo-candidate` | (scribe) | detached                    | `cb1ff51` | last: 002a |
-| `dalbo-mono-repo-records`   | everyone | `records`                   | `8a2ecb4` | archived   |
+| `dalbo-mono-repo-records`   | everyone | `records`                   | `affaf32` | archived   |
 
-`main` is at `3df098d`, the records archived there at `8a2ecb4` (devalbo, 16:21:45 UTC). Since,
-uncommitted on `records`: cl-ops1's box (board, inbox, msg-1), the daily, a line in slice-002a's
-`landing.md`.
+`main` is at `3d7dc10`, the records archived there at `affaf32` (16:29 UTC). Since, on `records`: this board and my inbox,
+uncommitted, for the next checkpoint.
 
 ## Slices
 
@@ -53,5 +53,5 @@ Nothing is building with a builder; no hand-off, review or candidate is open.
 
 ## Due from me
 
-- The daily for 2026-12-12: written, `dailies/2026-12-12.md`, uncommitted.
-- The next checkpoint and archive, with the daily: the command block is with devalbo (`ops1-first`).
+- The daily for 2026-12-13, from `3df098d`.
+- The next checkpoint and archive: with the next landing, the next daily, or when devalbo asks.
