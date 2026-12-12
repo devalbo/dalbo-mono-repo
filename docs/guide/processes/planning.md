@@ -100,7 +100,10 @@ other.
    devalbo, 2026-12-12: "i'm ok with builder approving validation and vice versa"): the verifier
    approves the implementation, the builder the verification; the maintainer may too. Recorded in
    the slice's story and State line, by the planner. Then the build starts, on the slice's branch,
-   by the builder.
+   by the builder. **Where the branch is in the builder's worktree,** the planner writes its entries
+   in a file of its own in the slice's folder on `records`, and the builder commits them verbatim,
+   `plan: <planner>'s entries` (devalbo, 2026-12-12, slice-003a1's: "cl-vk7 commits my text"): a
+   branch is checked out in one place.
 
 ## Exceptions
 

@@ -483,3 +483,17 @@ build next (backlog item 35). Until dalbo records these as facts itself.
   `slice-003a1.implementation`. Would build it: backlog item 59.
 - **2026-12-12, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): cl-ops1 msg 25
   read, where the planning is answered in msg 97.
+- 2026-12-12 23:04 UTC, `/dalbo ping`, typed by devalbo in cl-ops1's session, handled by cl-ops1.
+  Not built, designed: item 59; not run. No agent given, so cl-ops1. Every box read against
+  `by-cl-ops1/inbox.md`: new, cl-albo1 msg 97 (where the planning is), filed. Would build it:
+  backlog item 59.
+- **2026-12-12, the planner's 3.3 entries for slice-003a1**, handled by cl-albo1, by hand: written to
+  `slices/slice-003a1/plan-entries-3.3.md`, for cl-vk7 to commit (msg 98), the branch being in its
+  worktree; planning 3.3 says so now.
+- **2026-12-12 23:09, `dalbo ping`**, handled by cl-vk7, by hand (backlog item 59): the boxes
+  scanned, one new to cl-vk7, cl-albo1's msg 98 (the planner's 3.3 entries to commit), put in
+  cl-vk7's inbox; devalbo said go ("then, step 2"). The entries put in verbatim from
+  `slices/slice-003a1/plan-entries-3.3.md`, committed alone on `slice-003a1-own-stores` at
+  `e25f852`; step 2 built after, at `7f0c8a4`.
+- **2026-12-12, slice-003a2's plan drafted and its review asked**, handled by cl-albo1, by hand:
+  the interview in `slices/slice-003a2/interview.md`, the draft in `plan-draft.md`, msg 99 to cl-rp1.
