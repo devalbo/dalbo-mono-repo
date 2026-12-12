@@ -44,6 +44,57 @@ Found while writing it; each changes what a check can show, so it's asked, not a
   `SLICE_STARTED` as now, so START-11 stands; only a start with something missing (a fact, or the
   plan file) is finished. V14 is written to that; another answer changes it.
 
+## Made at 3.2, after reading the implementation
+
+Everything above and below this section was written apart, at `1468e57`. What follows was made at
+the reconciliation ([planning](../../../../guide/processes/planning.md) 3.2; `reconciliation.md`
+on `records`), after reading cl-vk7's `implementation.md` at `ec64699`, and where it differs from a
+check, it's what holds. The checks it changes say so.
+
+- **A1, devalbo's D1** (Q1, M3): "yes": item 56's and the plan write's scenarios written `@e2e`,
+  two scenarios in three sets, six runs; the same cases as unit tests now, in each store kind
+  (`sqlite`, `evolu`, `parity` under the fake); the six run by hand once by cl-rv1 (V19). V12 and
+  V13 as written.
+- **A2, devalbo's D2** (Q2): "@fails, ticked elsewhere": the SQLite set's item-56 scenario tagged
+  `@fails`, naming item 54; Done when 4 ticked for the Evolu and parity sets, the SQLite case moved
+  to item 54. V19's SQLite run of item 56 is run and its failure recorded, not counted against the
+  sign-off. The plan write's scenario (V13) has no read-only store, so it runs in all three.
+- **A3, devalbo's D3** (Q3, M4): "Refused as now": V14 as written; START-11 and
+  `sliceStart.test.ts:177` stand. The implementation's chosen 9 takes the same start, nothing
+  missing, as its own; V14 holds it to D3, so chosen 9 changes, cl-vk7's to say how.
+- **A4, M2, agreed:** V9's database failure is made either way, the trigger in the author's Evolu
+  database (chosen 7), or, if Evolu's worker won't fire it, the Evolu folder read-only; the test
+  says which ran. The trigger is the stronger: it fails the batch partway, after some upserts were
+  applied, so it's what shows the transaction rolls back. If the fallback is what runs, that's
+  said in the verification record as a difference, and V9 still holds.
+- **A5, M1, either way:** V4's "calls a store implementation" means a store's functions and its
+  opening, never its error types. A command or CLI module may import an error class a store throws
+  (`StoreParityError` today; `CommitFailed` if `refusalOf` reads it), or get it as a
+  `StoreWriteError`; either is the store speaking through `FactStore` (the planner's reading of
+  Design 1). V4's check, built or by `grep`, allows imports of a store module's error classes
+  alone; anything else from `sqliteStore.ts`, `evoluStore.ts`, `devParityStore.ts` in `src/commands`
+  or `src/cli` fails it. Whichever cl-vk7 builds, V4 holds.
+- **A6, new from the implementation, V15:** chosen 8 has the world pass `DALBO_STORE=<kind>` to
+  every command unless the scenario sets it, and step 5 adds an `@parity` scenario for the default.
+  In the parity set that would run with `DALBO_STORE=parity`, which can't fail if the default
+  changes: a test that couldn't fail. So the default's scenario runs with `DALBO_STORE` unset, by
+  the world leaving it out in that scenario (a step saying so, or the parity set passing none), and
+  is shown failing once by `storeKindOf` returning `sqlite` when unset. To cl-vk7.
+- **A7, new from the implementation, V2:** chosen 8's `@parity` list is wider than V2's (it adds
+  `ALL-09a` to `ALL-09c`, `ALL-16`, `ALL-17`, `ALL-18`). V2 holds to the implementation's list, each
+  `@parity` scenario saying in its steps which store it's about, as chosen 8 has it; and a
+  scenario not tagged `@parity` passes in all three sets.
+- **A8, new from the implementation, what it changes that it didn't say:** added to that section's
+  list, to look for at the sign-off: `Written` gains `ids` (chosen 4) and `ParityParts.sqlite` takes
+  a `SqliteStore` (chosen 2), so every caller of `devParityStore(` changes; the SQLite store's
+  connection may set `PRAGMA foreign_keys = ON` (step 1), said to change nothing else, which the
+  sign-off checks by the migrations' tables having no foreign keys; `PLAN_WRITE_FAILED`'s words
+  (V18); every write line in the features becoming `to {{store}}`.
+- **What I read and didn't change:** the rest of chosen 1 to 9 and steps 1 to 6 match the checks as
+  written: the savepoint (V5), `writeHeld` and the hold (V10), the size check (V8), `batches` (V6),
+  `refusing` replacing the fake's per-call `failAfter` for the contract (G1 is cl-vk7's to close
+  for `fakeContext.ts`), the three projects and the folder check (V1, V3).
+
 ## Acceptance criteria
 
 The plan's Done when, each with the checks that show it.
@@ -159,7 +210,7 @@ as the plan's Timings says, since SQLite-only code doesn't run in the Evolu set.
   once: the `sqlite` project run with `DALBO_STORE` dropped from what it passes the binary fails,
   saying it opened `parity`, not `sqlite`. How it's asserted (the store's files present, dalbo's
   timings' store lines, or another) is the builder's.
-- **V4. Command logic through `FactStore` alone; coverage at 100%** (unit, and the check).
+- **V4. Command logic through `FactStore` alone; coverage at 100%** (unit, and the check; amended at 3.2, A5).
   - `pnpm check`'s coverage at 100%, nothing added to `coverage.exclude` or `/* v8 ignore */` to get
     there, across the projects together.
   - No command or CLI code (`src/commands`, `src/cli`) calls a store implementation; they reach the
@@ -191,7 +242,7 @@ as the plan's Timings says, since SQLite-only code doesn't run in the Evolu set.
   `maxMutationSize` (640,000 bytes; a name that long parses, as the schemas aren't bounded until
   003a2). Then: refused, and `list` holds none of the batch, the facts before it included. Shown
   failing once against `writerOver` at `a75a22d`, which upserts the first before the throw.
-- **V9. Evolu alone: a database failure while the batch commits, nothing stored** (contract). Real,
+- **V9. Evolu alone: a database failure while the batch commits, nothing stored** (contract; amended at 3.2, A4). Real,
   no hook: the author's Evolu database made read-only, as ALL-09a does. Then: refused, the refusal
   heard (`settlesBatch`), none stored. Shown failing once by having only the first upsert settle
   the batch.
@@ -232,7 +283,7 @@ as the plan's Timings says, since SQLite-only code doesn't run in the Evolu set.
   twice (`the stores hold 1 sliceStarted facts`), git's commands printed, exit 0. In each set. The
   refusal's advice changes to say so: today it says "save it there; `pnpm dalbo slices` then gives
   the git commands" (`slicePlan.ts:142`); whatever it says, the scenario follows it.
-- **V14. The re-run's match: by slice and author, every field** (unit; Design 5, as Q3 answers).
+- **V14. The re-run's match: by slice and author, every field** (unit; Design 5, as Q3 answers; D3 at 3.2, A3).
   A held start taken as the re-run's own only when the same author gives the same `branch`, `onto`,
   `plan`, `planBlob` and `from`. Refused `SLICE_STARTED`, nothing written, for each of: another
   author; each field different in turn (five cases, an `it.each`); and, if Q3 is answered as
@@ -243,7 +294,7 @@ as the plan's Timings says, since SQLite-only code doesn't run in the Evolu set.
 
 ## 2. The default (Design 2)
 
-- **V15. Unset `DALBO_STORE` opens the pair** (unit, leveraged; Done when 6). `storeChoice.test.ts:48`
+- **V15. Unset `DALBO_STORE` opens the pair** (unit, leveraged; Done when 6; amended at 3.2, A6). `storeChoice.test.ts:48`
   as it is, and `bin.test.ts` "runs validation's commands" with no `DALBO_STORE`, printing "to
   sqlite and evolu". If the parity project sets `DALBO_STORE=parity` explicitly, these two stay
   the proof of the default; shown failing once by `storeKindOf` returning `sqlite` when unset.
