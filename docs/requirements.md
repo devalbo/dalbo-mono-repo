@@ -952,8 +952,10 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     time, its first line, its path; `--all` with those read. Small, files only, no store: a quick
     slice of its own. **`dalbo ping [<agent>]`**, typed by the maintainer in the receiver's session
     (devalbo, 2026-12-12: "i should type "/dalbo ping" with maybe the clanker id"): the agent reads
-    its boxes (its `inbox`) and answers `pong: <what it found>`; the agent named, when given, is
-    the one meant to answer, so a ping in the wrong session says so (devalbo, 2026-12-12: "the point of a ping
+    its boxes (its `inbox`) and answers `pong: <what it found>`; the agent implied, its own name
+    added by the clanker whose session it is, as `--author` is filled from `DALBO_AUTHOR` ("so
+    clanker needs to implicitly add the argument for themselves"); with no agent known, refused,
+    as `AUTHOR_REQUIRED` is ("if not in a clanker context, it's an error") (devalbo, 2026-12-12: "the point of a ping
     message is to be short, be acknowledged, and _maybe_ trigger something"); never a message sent
     between sessions, which stays the maintainer's (AGENTS.md). Later, with `dalbo slik`
     (item 25): a message a fact, and `inbox` read from the store, the same read as item 25's
