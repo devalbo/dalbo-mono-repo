@@ -1070,6 +1070,21 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     lock file if `records` in `main`'s history starts to hurt. A change to `records-archived` is an
     amendment to formats.md, approved 2026-12-12.
 
+68. **Plans authored as facts, the `.md` a rendering.** devalbo, 2026-12-12, after `slice start`
+    refused slice-003a1's hand-written draft twice (`PLAN_INVALID`: an edit broke the template's
+    note into a stray `##` heading; then a branch line wrapped onto two lines): "this is a good
+    argument for JSON based facts and MD based renders"; then "yes, add the backlog item". A plan's
+    sections as a fact's fields (title, branch, affects, why, the interview's rows, goal, the
+    done-when items, the design's contracts, the steps), checked by their schema on every write,
+    a wrong plan refused field by field; the plan's `.md` rendered from them, never edited, as
+    formats.md's renderings are; the template becomes the renderer, its headings in one place.
+    Extends formats.md's `planPart`, which pins a part's text by its blob, to the part's fields
+    (an amendment to formats.md, approved 2026-12-12). It takes the place of a command to check a
+    hand-written plan against the template (cl-albo1's suggestion, dropped for this). After
+    slice-003a3's JSON store and renderings; beside item 40. Until then, cl-albo1 runs
+    `readPlan` (`packages/dalbo/src/commands/planFile.ts`) on every draft before it's given to
+    devalbo.
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
