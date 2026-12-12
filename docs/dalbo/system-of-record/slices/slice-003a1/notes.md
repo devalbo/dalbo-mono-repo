@@ -112,7 +112,8 @@ devalbo fits it to the template there. Nothing in it about this repo or its peop
 > synchronous block could take an oversized one to drop all of them. But the test "rejects a
 > mutation over maxMutationSize before batching it" (`Evolu.test.ts`) shows the mutations made
 > before it in the same batch are stored: "The mutation made before the rejected one is sent as
-> usual." That's the behaviour we rely on now that we know it; only the sentence misled us.
+> usual." The behaviour is fine, and we build on it; only the sentence could lead a reader the
+> other way.
 >
 > Suggested wording: "A larger mutation throws before it is batched, so it is not saved and the
 > code after it does not run; mutations made before it in the same batch are still saved. To keep
@@ -122,5 +123,32 @@ devalbo fits it to the template there. Nothing in it about this repo or its peop
 > mutations without making them, would ever fit Evolu's design, we'd use it; the check-first pattern
 > works for us meanwhile.
 
-**To file:** at github.com/evoluhq/evolu, as an issue, or straight as a PR with the wording if
-devalbo prefers, signed in as devalbo. Then its link recorded here and in the plan's story (P41).
+**Checked again, 2026-12-12** (devalbo: "then work on report draft"): 8.30.0 is still the latest
+release (`npm view @evolu/common`); the sentence is unchanged on Evolu's `main`
+(`packages/common/src/local-first/Schema.ts`, the `Mutation` doc comment); searching its issues
+and PRs for `maxMutationSize` finds only release PRs (#713, #724, #792). Not reported yet.
+
+**Or as a PR,** the docs change alone, the issue's text as its description. In
+`packages/common/src/local-first/Schema.ts`, the `Mutation` doc comment:
+
+```diff
+- * less than the limit and input that is too large is rejected where it enters
+- * the app. A larger mutation throws before anything is saved, so the code after
+- * it does not run. Check unbounded input with {@link Evolu.getMutationSize}.
++ * less than the limit and input that is too large is rejected where it enters
++ * the app. A larger mutation throws before it is batched, so it is not saved
++ * and the code after it does not run; mutations made before it in the same
++ * batch are still saved. To keep several mutations all or none, check each
++ * with {@link Evolu.getMutationSize} before making the first.
+```
+
+Whether Evolu wants a changeset for a docs-only change is for its PR template to say (not seen:
+it needs signing in).
+
+**cl-albo1's recommendation:** the issue first. It's a question about intent ("anything" might be
+meant to change, not the sentence), and an issue lets the maintainers say which; the PR follows if
+they agree, with the wording offered. Filing the PR first is fine too if devalbo would rather.
+
+**Filed** by devalbo, 2026-12-12, as an issue: [evoluhq/evolu#815](https://github.com/evoluhq/evolu/issues/815).
+Watched each day ([upstream.md](../../upstream.md), the dailies' part 7). For the plan's story, at
+its next touch on 003a1's branch.
