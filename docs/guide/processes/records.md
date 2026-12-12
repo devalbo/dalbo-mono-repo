@@ -24,9 +24,7 @@ going to be a thing").
    then `git commit -m "<subject>" -- <paths>`. It names its own files, and another agent's only
    when that agent has said they're ready (in a message, or its line on the board); what isn't
    named stays uncommitted for the next. The block is written from `git status --short` read just
-   before it's given, and the format check (Archives, step 1) runs over exactly those paths then.
-   A file that changed after the block was given and before it ran goes in as it is; that's the
-   writer's to say, not the caller's to catch. When: whenever anyone wants its files on record,
+   before it's given, and the format check (Archives, step 1) runs over exactly those paths then. When: whenever anyone wants its files on record,
    and always after a big save, a body of work worth keeping (devalbo, 2026-12-12: "ops1 should be bothered if a checkpoint hasn't been done in the past 24 hours, but other than that, yeah, big saves should be checkpointed"); and at least before a
    candidate or an archive, when a clanker has to read something from `records`, and **when none
    has been made in the past 24 hours**, which the scribe sees to. Its subject: `records: <one line>`, or `<slice> <kind>: <one line>` for one
@@ -34,6 +32,42 @@ going to be a thing").
    agent mid-edit, a lock that stops every checkpoint when forgotten; naming needs nothing from
    anyone, and fails toward "not yet committed", never "committed half done". It's the step
    `dalbo records checkpoint <paths>` would take.
+
+   **And the check is in the block** (devalbo, 2026-12-12: "yes, make it part of every commit
+   block"): the paths in an array, the format check over them, then `git add` and `git commit`
+   joined to it by `&&`, so the commit runs only if the paths pass when the block runs, and a file
+   changed after the block was given is caught, not committed out of format (a brittleness smell,
+   [smell](../concepts.md#smell-and-its-types)). A failure shows oxfmt naming the file and no
+   commit; it goes back to the writer. So for every commit block given to the maintainer, on
+   `records` or any branch:
+
+   ```sh
+   P=(<path> <path>)
+   npx --prefix <main checkout> oxfmt --check --config <main checkout>/.oxfmtrc.json "${P[@]}" && git add -- "${P[@]}" && git commit -m "<subject>" -- "${P[@]}" && git log --oneline -1
+   ```
+
+   The writer's own check before the block, reading the formatter's diff (step 3), stays: the
+   block's check backs it up, it doesn't replace it.
+
+   **From bfg** (devalbo, 2026-12-12: "leverage what bfg has already done around formatter
+   checks"; bfg-mono-repo at `7ce6e0de0`):
+
+   - **Only files that are there are checked** (bfg's `handOffGit.ts`, `formatted`, filters out
+     files gone before `oxfmt --check`): a path the block removes goes in its own list,
+     `R=(<path>)`, as `git rm -- "${R[@]}"`, never in `P`, so the check isn't failed by a file
+     that's meant to be gone.
+   - **A docs-only change is checked by the formatter alone** (bfg's AGENTS: "sender formats, merge
+     tool waives docs"): as `records` is here; the block's check is all it needs.
+   - **The one handing off formats, before it hands off** (devalbo, 2026-12-12: "i think the one
+     doing the handoff runs the formatter before the handoff happens"; bfg's "sender formats", and
+     "yes, format at hand-off"): a commit block, a hand-off, a candidate's branch, the sender runs
+     the formatter over its files and reads the diff before it gives them; what receives them only
+     checks. **Kept different from bfg:** the receiver never formats. bfg's hand-off formats a
+     failing docs branch and commits the result; here a failed check goes back to the sender, who
+     formats and reads the diff before giving it again: the
+     formatter three times changed a list's meaning on 2026-12-12, pulling a paragraph into a list's
+     last item ([brittleness smells](../concepts.md#smell-and-its-types)).
+
 3. **Checked before it's given, never fixed and then checked** (devalbo, 2026-12-12: "i guess we
    need to run a checkpoint process to check for broken formatting", after checkpoint-23,
    `0a2b41e`, committed `commands.md` with its code fences broken: an insertion left the command

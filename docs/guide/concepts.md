@@ -280,6 +280,35 @@ are definable along the axes of intentional change and where surprises can be li
 a region's edge is a finding about the region: its line is in the wrong place, or a contract is
 missing.
 
+### Location context
+
+Where a file sits, as it decides how the file is handled (devalbo, 2026-12-12: "we might also need
+concept of "location context" in addition to format spec and doc type so that different regions or
+document purposes can use different formatters"). A file's handling is looked up by its **content
+type** (`.md`, `.ts`, `.jsonl`, …) and its **location context**, a named set of paths matched as a
+[code region](#code-region) is, the most specific covering it: one content type may be handled
+differently by purpose. What a context says, so far: its **format spec** (a formatter and style, or
+"left as written"), and whether its files are **ever edited** (as sent messages and the archive
+aren't; [retention](#retention-kept-temporary-and-rederivable)). Seen 2026-12-12, all `.md`:
+
+| Context                      | Paths, here                         | Handled                                     |
+| ---------------------------- | ----------------------------------- | ------------------------------------------- |
+| sent messages, kept sessions | `sliks/`                            | left as written; never edited               |
+| the archive                  | `archive/`                          | left as written; frozen                     |
+| fixtures built to fail       | the archive's `tests/fixtures/`     | left as written; formatting would undo them |
+| plans                        | `docs/dalbo/plans/`, a slice's plan | the style, but the branch line on one line  |
+| everything else              | the rest                            | the repo's style (dalbo's, item 70)         |
+
+**It and the code region support each other** (devalbo, 2026-12-12: "i think we alreayd have
+packages as code areas or regions, so i think these support each other"): a package is a code
+region, and a region or a folder inside one is a location context (`packages/dalbo/` its owner and
+the repo's style; `tests/fixtures/` inside it left as written). Both are path maps, most specific
+wins; drawn once, with properties of each: who owns it (a region's principal), how it's handled (a
+context's format spec, whether it's edited), and what a change to it costs to check (a candidate's
+checks by the packages and areas touched, backlog item 66). Whether it's one map is a slice's
+design to decide, items 21, 66 and 70 together. **By hand:** `.oxfmtignore` (left as written, or not), and the checkpoint block's paths.
+**Designed:** backlog item 70, with each repo's formats at `dalbo init` (item 42).
+
 ### Workflow
 
 A repo's own states for its slices and the moves between them. Each move names the command that
@@ -519,14 +548,18 @@ the reviewers' briefs on `main`). The types so far:
   raised with the maintainer, a line in the daily; **designed:** each as an
   [observation](#observation) (item 33), counted by `dalbo usage` and `audit` (items 61, 23).
 
-| Process smell                                                    | Noticed by, and how                                                                                                                                                    | Then                                                                                  |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **Merge conflicts** (item 23)                                    | whoever merges; recorded with the file, the two commits and who resolved it how                                                                                        | "point to non-appendations, maybe" (devalbo, 2026-12-11): an append where an edit was |
-| **The scribe coding more than unblocking** ([P37](practices.md)) | the scribe itself; the reviewer of what it wrote                                                                                                                       | the work moves to a builder, and why it fell to the scribe is looked at               |
-| **A message not sent by `slik`**, found by the maintainer        | the receiver: a pasted message with no file in its sender's box ([Messages](processes/messages.md), Receiving 5); the scribe: a gap in a box's numbers; the maintainer | the sender writes it then, as `slik` would, logs it, and says why it was missed       |
+| Process smell                                                    | Noticed by, and how                                                                                                                                                                     | Then                                                                                  |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **Merge conflicts** (item 23)                                    | whoever merges; recorded with the file, the two commits and who resolved it how                                                                                                         | "point to non-appendations, maybe" (devalbo, 2026-12-11): an append where an edit was |
+| **The scribe coding more than unblocking** ([P37](practices.md)) | the scribe itself; the reviewer of what it wrote                                                                                                                                        | the work moves to a builder, and why it fell to the scribe is looked at               |
+| **A message relying on what its receiver can't see**             | the sender, before sending ([Messages](processes/messages.md), Sending 4): each receiver's worktree commit and the messages sent it since; the maintainer, when a receiver doesn't know | what's missing given in the message or pointed to on `records`, or the worktree moved |
+| **A message not sent by `slik`**, found by the maintainer        | the receiver: a pasted message with no file in its sender's box ([Messages](processes/messages.md), Receiving 5); the scribe: a gap in a box's numbers; the maintainer                  | the sender writes it then, as `slik` would, logs it, and says why it was missed       |
 
 The last, devalbo, 2026-12-12: "a process smell is that clankers fail to use the slik command and
-the user has to intervene to find missing messages". A smell found that isn't here is added here,
+the user has to intervene to find missing messages". The one before it, devalbo, 2026-12-12, when
+cl-albo1 asked for `/dalbo ping` to three clankers whose worktrees had no ping: "this should have
+been inferrable from knowing when messages went to each other clanker and having a sense of their
+state at that time". A smell found that isn't here is added here,
 with its words.
 
 **Designed** (backlog item 62): `dalbo smell add <type> <reference> "<what was seen>"`, a fact,

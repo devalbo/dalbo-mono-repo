@@ -27,6 +27,16 @@ concern this way.
    record: …"); anything else is a request, and asks for an answer without saying so.
 
 4. **Name** the branch and the full hash it's about.
+   **And check the receiver can see it** (devalbo, 2026-12-12: "this should have been inferrable
+   from knowing when messages went to each other clanker and having a sense of their state at that
+   time"): each clanker's worktree is at its own commit (`git worktree list`), moved only by the
+   maintainer, so what's on a branch it isn't at, it can't read, and a rule or command it hasn't
+   been told of, it doesn't know. Before sending, for each receiver: is what the message names or
+   relies on (a file, a command like `/dalbo ping`, a brief, a practice) at its worktree's commit,
+   or on `records`, which every agent reads as it is; and which messages has it been sent since
+   that changed. What it can't see is given in the message, or pointed to on `records`, or the
+   maintainer is asked to move its worktree. Missing it is a process smell: a message relying on
+   what its receiver can't see ([smell](../concepts.md#smell-and-its-types)).
 5. **Every message is a file, in the sender's box, its outbox:** written whole, header and all, to
    `docs/dalbo/system-of-record/sliks/messages/by-<agent>/msg-<N>.md` in the records worktree, the
    sender's own folder, never edited after it's sent; short ones too, so a ping finds every one

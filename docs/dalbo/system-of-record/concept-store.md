@@ -68,6 +68,31 @@ assessment".
 - **Near:** slice-004 (devalbo's BBN notes into the principles, item 29); item 62 (smells); item 69
   (the sniff test, a light review); [smell](../../guide/concepts.md#smell-and-its-types).
 
+### Context and transmissibility: what a word carries depends on its receiver
+
+devalbo, 2026-12-12, after cl-albo1 asked for `/dalbo ping` to clankers whose worktrees had no
+ping, and wondered: "would "ping" as a command trigger their curiosity enough to look around? would
+a type like "pring" or a related word like "pong"? interesting thought experiment, IMO"; then
+"context impacts transmissibility, so sender having sense of receiver's context can be a
+communication efficiency".
+
+- **The thought experiment, cl-albo1's guesses, untested:** "ping" alone reads as conversation
+  ("pong", "what do you need?") unless the receiver's context primes it (its soul or AGENTS.md
+  naming its boxes, recent message work); "pring" reads as a typo, and a typo asks ("did you mean
+  ping?") rather than looks; "pong", the wrong half of a pair, may stir curiosity but pointed
+  wrong ("I didn't ping you"). What makes a receiver look around is a word where a lookup is
+  expected: `/dalbo` turns a word into a command, and a command means "find what this is".
+- **A spike could test it:** a scratch session given a clanker's context, then "ping", "pring",
+  "pong", each's response recorded; data in place of guesses.
+- **The sender's sense of the receiver's context is an efficiency:** knowing what a receiver can
+  see (its worktree's commit, what it's been sent; [messages](../../guide/processes/messages.md),
+  Sending 4) lets a message say less: a pointer where the receiver can follow it, the content
+  where it can't. One message as a file on `records`, which every agent reads as it is, and a
+  one-line paste pointing to it, in place of the whole sent to each (msg 70, 2026-12-12).
+- **Near:** degrees, per agent (above): a word's meaning is indexed by agent, "ping" to devalbo
+  not "ping" to a clanker with an old worktree, as "nit" to one reviewer not to another; the
+  process smell "a message relying on what its receiver can't see" (the guide's concepts, Smell).
+
 ## The conceptual backlog
 
 Ideas not yet grouped, one line each, dated, with who raised them: grouped above when a concept
