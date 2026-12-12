@@ -103,7 +103,7 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Each agent has areas of its own: only it writes there, and anyone reads** (devalbo,
   2026-12-11: "and clankers can write to reserved/special areas exclusive to that clanker to write
   to (others can read though) - this is how we can do messaging"). Its message box on `records`,
-  `docs/dalbo/system-of-record/sliks/messages/<agent>/`, one file a message, never edited after
+  `docs/dalbo/system-of-record/sliks/messages/by-<agent>/`, one file a message, never edited after
   it's sent (the guide's practice P32); its own worktree; its scratch folders. An agent never writes
   in another's area, which is why no two writers meet in one file. A reviewer, read only
   elsewhere, writes in its own areas. Committing the records' areas stays the maintainer's.

@@ -297,7 +297,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     "don't all messages go into an outbox or something at this point? clankers should always use a
     dalbo messaging command, which would put the file in the right box, and also output content to
     show to the user"): `slik` writes the message whole to the sender's box,
-    `sliks/messages/<agent>/msg-<N>.md` on `records`, numbered, timed and headed, and prints the
+    `sliks/messages/by-<agent>/msg-<N>.md` on `records`, numbered, timed and headed, and prints the
     header, a summary line and the path for the maintainer (a short one whole). **Its first form,
     files only:** no fact and no store, the box itself the record, with item 59's `inbox` and
     `ping`; a quick slice of its own, ahead of the fact and the skeins. By hand until then
