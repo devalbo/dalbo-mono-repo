@@ -13,10 +13,11 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: drafted 2026-12-12, not approved yet; this is its design and contracts** (formats.md's
-three parts): cl-vk7 writes its implementation steps, and cl-rv1 its validation, when cl-vk7 picks
-it up. `formats.md`, which it builds on, approved by devalbo on 2026-12-12 at `bfeee85` ("i approve
-formats.md"). cl-rp1's round 1 (msg 10) taken in, below; next, its other look at findings 1 and 2.
+**State: design approved by devalbo, 2026-12-12,** through the fresh reader's interview ("Approve
+once written in", the fresh reader's msg 1): approved once its changes were written in, as they are
+here, with no other look. This is its design and contracts (formats.md's three parts): cl-vk7
+writes its implementation steps, and cl-rv1 its validation, when cl-vk7 picks it up. `formats.md`,
+which it builds on, approved by devalbo on 2026-12-12 at `bfeee85` ("i approve formats.md").
 
 ## Why this slice
 
@@ -34,20 +35,33 @@ Every answer that decides this slice, a row each, quoted in the maintainer's wor
 Answers carried from earlier plans are rows too, with their dates; several interviews are rows
 with different dates. Whether the slice should be split, and how, is always asked.
 
-| When       | Asked                                                                    | Answered, in their words                                                                | Leads to                                                                                                                                               |
-| ---------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-12-11 | Where per-store test sets, the default store and the all-or-none test go | "3a, 1st part is fine"; "we should probably have 3 sets/scenario outliesn, 1 per store" | this slice                                                                                                                                             |
-| 2026-12-12 | The default store, the pair today, SQLite in formats.md                  | "Pair until 003a3"                                                                      | the default stays the pair; from 003a3, all three in parity, the JSON store the system of record (formats.md 21, as amended)                           |
-| 2026-12-12 | Which sets the scenarios run in                                          | "sqlite, evolu, parity"                                                                 | every scenario under SQLite alone and Evolu alone; the pair's own (`STORE_PARITY`, `facts copy`) under parity; the JSON store's set joins in 003a3     |
-| 2026-12-12 | How strict for Evolu alone                                               | "All or none if it can"                                                                 | if Evolu's batch is one local transaction, Evolu alone is all or none like SQLite; if not, completable like the pair. The nth-write refusal decides it |
-| 2026-12-12 | Done when                                                                | "Yes, those four"                                                                       | the four criteria below                                                                                                                                |
+| When       | Asked                                                                                  | Answered, in their words                                                                                                                                                                                                                                                                                                      | Leads to                                                                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-11 | Where per-store test sets, the default store and the all-or-none test go               | "3a, 1st part is fine"; "we should probably have 3 sets/scenario outliesn, 1 per store"                                                                                                                                                                                                                                       | this slice                                                                                                                                                   |
+| 2026-12-12 | The default store, the pair today, SQLite in formats.md                                | "Pair until 003a3"                                                                                                                                                                                                                                                                                                            | the default stays the pair; what comes after, 003a3's plan to say (the row below)                                                                            |
+| 2026-12-12 | Which sets the scenarios run in                                                        | "sqlite, evolu, parity"                                                                                                                                                                                                                                                                                                       | every scenario under SQLite alone and Evolu alone; the pair's own (`STORE_PARITY`, `facts copy`) under parity; the JSON store's set joins in 003a3           |
+| 2026-12-12 | How strict for Evolu alone                                                             | "All or none if it can"                                                                                                                                                                                                                                                                                                       | if Evolu's batch is one local transaction, Evolu alone is all or none like SQLite; if not, completable like the pair. The nth-write refusal decides it       |
+| 2026-12-12 | Done when                                                                              | "Yes, those four"                                                                                                                                                                                                                                                                                                             | the four criteria below                                                                                                                                      |
+| 2026-12-12 | Each set run apart, and coverage                                                       | "all updates and reads should be going through a single interface so that command/app logic stays consistent and this can be 100% unit tested and must be; store implementations should also be 100% covered, but yes, having each under its own project so different implementations can be evolved differently makes sense" | Design 1: a project a set; command logic through `FactStore` alone, 100% unit covered; each store 100% covered                                               |
+| 2026-12-12 | Default in here, or in a new repo (devalbo asked: "what do we mean by default store?") | "Pair now; 003a3 decides"                                                                                                                                                                                                                                                                                                     | Design 2: unset `DALBO_STORE` opens the pair until 003a3; all three in parity and the JSON store the record move to 003a3's plan                             |
+| 2026-12-12 | SQLite isn't all or none under `exclusive`: when to fix it                             | "something along the lines of 3... i think i was discussing this with another clanker, but it should get resolved ASAP"; then "003a1's first step"                                                                                                                                                                            | Design 3: SQLite all or none under the lock, the slice's first step, tested through `exclusive`; first found by cl-vk7 (msg 14, slice-002a2)                 |
+| 2026-12-12 | Evolu's check before its first upsert                                                  | "getMutationSize now, bounds in 003a2"                                                                                                                                                                                                                                                                                        | Design 3: `getMutationSize` now; bounded schemas with 003a2, since a bound changes what parses                                                               |
+| 2026-12-12 | The pair exempt from the optimistic reader                                             | "Agree, dormant till 003a3"                                                                                                                                                                                                                                                                                                   | Design 3: exempt; the rule has no user until 003a3                                                                                                           |
+| 2026-12-12 | `partRefusal`, with one write a store                                                  | "Drop partRefusal"                                                                                                                                                                                                                                                                                                            | Design 3: `writeAll` calls `writeTo` once; `partRefusal` goes                                                                                                |
+| 2026-12-12 | Testing item 56 in each set                                                            | "By set, with existing steps"                                                                                                                                                                                                                                                                                                 | Design 4: the read-only steps in every set; nth-fact failures in the contract suite, by fault hooks                                                          |
+| 2026-12-12 | The re-run's match                                                                     | "Agree, match author too"                                                                                                                                                                                                                                                                                                     | Design 5: the held start is the re-run's own only if the same author wrote it                                                                                |
+| 2026-12-12 | What "one batch" means for the plan                                                    | "ideally, facts will be collected/written in logical groupings so that there aren't many non-batch/transaction sets of facts... in fact, maybe that non-atomicity is a design smell"; then "Principle; look again"                                                                                                            | Design 3: a command's facts one logical group, one batch; a store that can't give all or none a design smell; the fresh reader looked again (the rows below) |
+| 2026-12-12 | The pair made all or none                                                              | "Adopt it"                                                                                                                                                                                                                                                                                                                    | Design 3: SQLite's write held open until Evolu stores, undone if Evolu refuses; still completable for a failed commit after                                  |
+| 2026-12-12 | A failed plan write finished by a re-run                                               | "Yes, re-run finishes it"                                                                                                                                                                                                                                                                                                     | Design 5: the re-run finishes a `PLAN_WRITE_FAILED` start, a scenario in each set                                                                            |
+| 2026-12-12 | `facts copy`, not atomic                                                               | "Note it, no change"                                                                                                                                                                                                                                                                                                          | Design 3: a copy is completable by nature                                                                                                                    |
+| 2026-12-12 | The design, approved?                                                                  | "Approve once written in"                                                                                                                                                                                                                                                                                                     | the State line; no other look                                                                                                                                |
 
 ## Goal
 
 `pnpm check` runs every command's scenarios in each store's set, and a failure names the store.
 Every store passes one contract: a command's facts are all written or none, or, where a store
-can't (the pair), what's missing is said and a re-run or `facts copy` finishes it. A command refused partway can be finished. The default store
-stays the pair.
+can't, what's missing is said and a re-run or `facts copy` finishes it. A command refused partway
+can be finished. The default store stays the pair.
 
 ## Done when
 
@@ -59,99 +73,123 @@ discovering it as you're working it"). A slice discovered as it's built names th
 is an amendment. The closeout ticks each against its proof; one unticked is finished, or moves to
 a named follow-up slice.
 
-- [ ] The feature suite runs in each set, a failure naming its store: three runs in `pnpm check`, `features-sqlite`, `features-evolu` and `features-parity`, each asserting the store kind it opened (Design 1).
-- [ ] A contract every store passes, a command's facts all or none (SQLite, Evolu alone, the in-memory store) or completable (the pair): entries in `tests/helpers/factStoreContract.ts`, with Evolu made to fail inside its own batch and a wrapper refusing the pair's second store (Design 3, 4).
-- [ ] Backlog item 56 closed: its scenario, "`slice start`, refused at its second fact, run again once the cause is fixed, finishes", passing in each set (the Gherkin guide's rule 11).
+- [ ] Each store's set its own project, a failure naming its store, each asserting the store kind it opened; command and app logic, reading and writing through `FactStore` alone, 100% covered by unit tests, and each store implementation 100% covered (Design 1).
+- [ ] SQLite all or none under `exclusive`: a contract test that writes a command's facts through `exclusive`, a fact refused partway, then lists none of them (Design 3, the first step).
+- [ ] A contract every store passes, `batches` declared and held: SQLite, Evolu alone, the in-memory store and the pair all or none for a command's facts, the pair completable only for a failed commit after Evolu stored, which `facts copy` finishes; through fault hooks each store gives, in `tests/helpers/factStoreContract.ts` (Design 3, 4).
+- [ ] Backlog item 56 closed: in each set, a store made read-only, `slice start` refused with nothing written; made writable, run again, it finishes (Design 4, the Gherkin guide's rule 11).
+- [ ] A `PLAN_WRITE_FAILED` start finished by a re-run: a scenario in each set (Design 5).
 - [ ] The default stays the pair: unset `DALBO_STORE` opens the pair, a test.
 - [ ] cl-rv1 approves: the Review section.
 
 ## Design and contracts
 
 What's settled; cl-vk7 designs the rest with its implementation steps. Amended 2026-12-12 with
-cl-rp1's round 1 (msg 10), the plan not yet approved.
+cl-rp1's rounds 1 to 3 (msgs 10, 13, 14), then with devalbo's interview through the fresh reader
+(its msg 1; the Interview's rows).
 
-1. **The sets.** The features project run once per `DALBO_STORE`: `sqlite`, `evolu`, `parity`,
-   as three named runs, `features-sqlite`, `features-evolu`, `features-parity`, so a failure says
-   the store. A scenario about the pair (`STORE_PARITY`, `facts copy`) is tagged and runs in parity
-   alone. **Each set asserts the store kind it opened** (cl-rp1's 5a): a runner that set
-   `DALBO_STORE` wrong would run the pair three times and pass three times, silently.
-2. **The default.** Unset `DALBO_STORE` stays `parity` (`storeKindOf`); formats.md's "SQLite the
-   default" is superseded (its 21, as amended): from 003a3, all three in parity, the JSON store
-   the system of record.
-3. **All or none: one write a command, per store** (cl-rp1's 1, certain). The cause of item 56 is
-   in the command, not the stores: `writeAll` (`signing.ts`) writes each fact by its own
-   `store.write([fact])`, though `FactStore.write` takes a list and SQLite already writes a list
-   in one transaction. So `writeAll` gives each store a command's facts in one `write`.
+1. **The sets, a project each.** The features run once per `DALBO_STORE`, `sqlite`, `evolu`,
+   `parity`, each set its own project, so a failure says the store and each store's
+   implementation can be evolved apart (devalbo, 2026-12-12: "having each under its own project
+   so different implementations can be evolved differently makes sense"). A scenario about the pair
+   (`STORE_PARITY`, `facts copy`) is tagged and runs in parity alone. **Each set asserts the store
+   kind it opened** (cl-rp1's 5a): a runner that set `DALBO_STORE` wrong would run the pair three
+   times and pass three times, silently. **Coverage** (devalbo: "all updates and reads should be
+   going through a single interface so that command/app logic stays consistent and this can be
+   100% unit tested and must be; store implementations should also be 100% covered"): command and
+   app logic reads and writes through `FactStore` alone, and is 100% covered by unit tests; each
+   store implementation is 100% covered too.
+2. **The default.** Unset `DALBO_STORE` opens the pair (`storeKindOf`) until 003a3 (devalbo: "Pair
+   now; 003a3 decides"); formats.md's "SQLite the default" is superseded. What comes after, all
+   three in parity and the JSON store the system of record (formats.md 21, as amended), is 003a3's
+   plan to say.
+3. **All or none: a command's facts, one batch** (devalbo, 2026-12-12: "ideally, facts will be
+   collected/written in logical groupings so that there aren't many non-batch/transaction sets of
+   facts... in fact, maybe that non-atomicity is a design smell"). A command's facts are one
+   logical group, written as one batch, and **a store that can't give all or none is a design
+   smell**. The cause of item 56 is in the command (cl-rp1's 1): `writeAll` (`signing.ts`) writes
+   each fact by its own `store.write([fact])`. So `writeAll` calls `writeTo` once, with all a
+   command's facts, and **`partRefusal` goes** (devalbo: "Drop partRefusal"): with one write a
+   store, there's no "written: …; not written: …" left to say.
    **A batch asked as a transaction; each store decides how it honors it** (devalbo, 2026-12-12:
    "we might have to offer to be able to do things as batches we'd like transactions for, but it's
-   up to store to decide how to honor them"). `write(facts)` is the caller saying "these together,
-   all or none if you can"; the store honors it its own way: **all or none**, or **completable**,
-   what's missing said so a re-run or `facts copy` finishes it. **Which it gives is a property of
-   the store, declared once** (cl-rp1's C, msg 13): a field on `FactStore`, `batches: "all-or-none"
-   | "completable"`, not an answer per write, so the contract suite holds each store to one and a
-   command's refusal says the right thing, not one rule for all:
-   - **SQLite:** one transaction, all or none, as now.
-   - **Evolu alone: all or none, once nothing can throw partway** (Evolu 8.30.0's docs and
-     source, `slices/slice-003a1/notes.md` on `records`; cl-rp1's msg 12). Documented: "An Evolu
-     instance stores its mutations in batches, each in one transaction. … When one mutation cannot
-     be stored, none of its batch is", and every mutation's `onError` runs, so `settlesBatch`
-     hears it (cl-rp1's 5b withdrawn). What isn't all or none is a throw at the call: a change
-     Evolu refuses before batching (invalid, over `maxMutationSize`) throws at its `upsert`, and
-     the upserts before it in the batch are stored. So `writerOver` checks every fact first, then
-     upserts them all in one synchronous block, nothing between them that sends the batch early.
-     The check, as Evolu advises: a fact's fields bounded in its zod schema, so an oversized one is
-     refused at parsing, and `evolu.getMutationSize` within `maxMutationSize` for what isn't
-     bounded; not Evolu's `DbChange.is` (cl-rp1 suggested it), which means building the change as
-     Evolu does inside, silently wrong when that changes.
+   up to store to decide how to honor them"). `write(facts)` asks "these together, all or none if
+   you can"; the store honors it its own way, **all or none** or **completable** (what's missing
+   said, so a re-run or `facts copy` finishes it). **Which it gives is a property of the store,
+   declared once** (cl-rp1's C): a field on `FactStore`, `batches: "all-or-none" | "completable"`,
+   not an answer per write, so the contract suite holds each store to one.
+   - **SQLite: all or none under the lock, the slice's first step** (found by the fresh reader;
+     first seen by cl-vk7, msg 14 on slice-002a2, which became item 56; devalbo: "it should get
+     resolved ASAP"). Every command writes inside `store.exclusive` (`signing.ts:164`); under it,
+     SQLite's `write` has no transaction of its own (`sqliteStore.ts:106`), and a refused write
+     comes back as a failed result, not a throw, so `exclusive` COMMITs (`sqliteStore.ts:117`) and
+     the facts before the refused one stay. Fixed first, ahead of the rest, with a contract test
+     that writes through `exclusive`; how (a savepoint for each write under the lock, say) is
+     cl-vk7's to design.
+   - **Evolu alone: all or none, once nothing can throw partway** (Evolu 8.30.0's docs and source,
+     `slices/slice-003a1/notes.md` on `records`; cl-rp1's msg 12). Documented: "An Evolu instance
+     stores its mutations in batches, each in one transaction. … When one mutation cannot be
+     stored, none of its batch is", and every mutation's `onError` runs, so `settlesBatch` hears it.
+     What isn't all or none is a throw at the call: a change Evolu refuses before batching (over
+     `maxMutationSize`, or not a `SqliteValue`) throws at its `upsert`, and the upserts before it
+     are stored. So `writerOver` checks every fact with `evolu.getMutationSize` against
+     `maxMutationSize` first, then upserts them all in one synchronous block, nothing between them
+     that sends the batch early (devalbo: "getMutationSize now, bounds in 003a2"). Bounding the zod
+     schemas, as Evolu advises, waits for 003a2's format release: a bound changes what parses, and
+     a stored fact longer than it would no longer read back. Not Evolu's `DbChange.is`, which means
+     building the change as Evolu does inside.
+   - **The pair: all or none, held open** (the fresh reader's re-evaluation; devalbo: "Adopt it").
+     Once SQLite is all or none under the lock, the pair holds SQLite's write open until Evolu's
+     has stored, and undoes it if Evolu refuses. Every command already holds SQLite's lock through
+     Evolu's write, its sync wait included (`signing.ts:164`, `devParityStore.ts:108`), so it costs
+     no time. It still declares `batches: "completable"`, for the one gap left: SQLite's final
+     commit failing after Evolu stored (a full disk, say), which `facts copy` finishes. How the hold
+     is made is cl-vk7's to design.
+   - **The in-memory store** (most unit tests' store): all or none, held by the same contract.
+   - **`facts copy`: completable by nature** (devalbo: "Note it, no change"). It writes SQLite
+     author by author, then Evolu (`factsCopy.ts:136–137`), so it isn't atomic, but copying again
+     finishes whatever it missed.
    - **Readers who didn't write it: optimistic** (devalbo, 2026-12-12: "readers who didn't do the
      writing should be OK with operating on partial information, with the understanding they might
      have to update once the message is complete... i.e. optimistic execution"). Evolu's docs:
      "Other devices receive a batch as separate changes, one per mutation, possibly over several
      syncs, so their queries can show part of a batch until the rest arrives." All or none is the
      writer's store's promise; another author reading through the relay acts on what has arrived
-     and updates when the rest does. So no command refuses for a fact that may still be on its
-     way; what it decides on partial facts is decided again when they're whole. **And judges what
-     it reads** (devalbo, 2026-12-12: "readers should "use their judgement" about partial facts
-     and risk of being wrong or untrustworthiness of fact source"): how far a command acts on
-     partial facts is weighed by what being wrong would cost and how far it trusts their author;
-     an undoable step goes ahead, a lasting one (an approval, a landing) waits for the rest or
-     says what's missing. **The principle is this slice's; the work isn't** (cl-rp1's D, msg 14):
-     this slice's sets are each one author on one machine, so a batch never arrives in parts in
-     them, and nothing here can check it. How a reader tells a command's facts are whole (a count
-     in a command's first fact would be a new field, so it goes with 003a2's format release or not
-     at all) is a question for 003a2's plan (`slices/slice-003a/notes.md` on `records`); which
-     commands, how far each acts, and a test with two authors syncing are backlog item 72.
-     **The pair is exempt** (cl-rp1's E, msg 14): it's a tool for comparing its two stores, and
-     its refusal for a gap (`StoreParityError`, a fact one holds and the other doesn't, another
-     author's not yet given to SQLite included) is what it's for; `facts copy` closes the gap. The
-     optimistic reader is for a store read alone, Evolu now and the JSON store from 003a3.
-   - **The in-memory store** (most unit tests' store): all or none too, held by the same contract.
-   - **The pair: completable,** as `writeTo`'s `partly` says now: SQLite takes them, Evolu refuses,
-     and what's missing is said; `partRefusal`'s "written: …; not written: …" is for the pair
-     alone.
-4. **Testing it** (cl-rp1's 2). Evolu's all or none is tested by making Evolu itself fail: a
-   change it refuses at the call, nth in the batch, and a failure at its database while the batch
-   commits; then the facts listed. A wrapper refusing the nth fact tests only what it can: the
-   pair's completable path (SQLite takes them, the wrapped Evolu refuses) and a command's refusal
-   words. Both in `tests/helpers/factStoreContract.ts`, which already holds SQLite, Evolu and the
-   in-memory store to the interface (cl-rp1's 6).
+     and updates when the rest does, so no command refuses for a fact that may still be on its way.
+     **And judges what it reads** (devalbo: "readers should "use their judgement" about partial
+     facts and risk of being wrong or untrustworthiness of fact source"): an undoable step goes
+     ahead, a lasting one (an approval, a landing) waits for the rest or says what's missing.
+     **The principle is this slice's; the work isn't** (cl-rp1's D): its sets are each one author,
+     so nothing here can check it. How a reader tells a command's facts are whole is 003a2's
+     question (`slices/slice-003a/notes.md` on `records`); the rest is backlog item 72. **The pair
+     is exempt** (cl-rp1's E; devalbo: "Agree, dormant till 003a3"): its refusal for a gap is what
+     it's for, and `facts copy` closes it. With the pair the default and Evolu alone for diagnosis,
+     the rule has no user until 003a3.
+4. **Testing it** (devalbo: "By set, with existing steps"). **Item 56's scenario, in every set,
+   the parity set included**, with the read-only steps the features have
+   (`tests/integration/steps.ts:55–66`): the store made read-only (in parity, Evolu's folder),
+   `slice start` refused with nothing written; made writable, run again, it finishes. **The
+   nth-fact failures stay in the contract suite**, `tests/helpers/factStoreContract.ts`, through a
+   fault hook each store gives, never a test-only switch in the binary: a fact refused partway
+   under `exclusive` (SQLite); a change Evolu refuses at the call, nth in the batch, and a failure
+   at its database while the batch commits (Evolu); Evolu refusing under the hold, and SQLite's
+   commit failing after Evolu stored, then `facts copy` (the pair).
 5. **Item 56, closed by this slice.** `slice start` keeps its order, facts first and then the plan
    file (devalbo, on slice-002a: "shouldn't the file/plan being written depend on the facts being
-   written?"); cl-rp1 suggested the file first, then withdrew it (msg 13). Instead **a re-run
-   finishes**:
-   - **Matched by slice, not by id** (cl-rp1's A, msg 13): every fact holds its `at`, so a re-run,
-     signed at a new time, makes new ids. `slice start` run again reads the `sliceStarted` already
-     held for the slice; if its `branch`, `onto`, `plan`, `planBlob` and `from` all agree with
-     what it's given, it takes that fact as its own, likewise the `sliceUpdate` it writes, writes
-     only the facts missing, then the plan file. If any differ, it's refused `SLICE_STARTED`, as
-     now.
-   - **In the pair, `facts copy` first** (cl-rp1's B, way (a), msg 13): after the pair's
-     completable refusal, SQLite holds facts Evolu doesn't, and the pair's `list` refuses
-     `STORE_PARITY` before the re-run can read. So the refusal says "`facts copy`, then run it
-     again", as `partRefusal` tells the user now, and the scenario does just that in the parity
-     set. No new path; in the SQLite and Evolu sets, all or none, the matching alone is enough.
+   written?"; cl-rp1 withdrew its suggestion otherwise, msg 13). **A re-run finishes**:
+   - **Matched by slice and author, not by id** (cl-rp1's A; devalbo: "Agree, match author too"):
+     every fact holds its `at`, so a re-run makes new ids. `slice start` run again reads the
+     `sliceStarted` held for the slice; if the same author wrote it and its `branch`, `onto`,
+     `plan`, `planBlob` and `from` all agree with what it's given, it takes that fact as its own,
+     likewise its `sliceUpdate`, writes only what's missing, then the plan file. Anyone else, or
+     any field different: refused `SLICE_STARTED`, as now.
+   - **It finishes a plan write that failed** (devalbo: "Yes, re-run finishes it"): the facts held
+     and the plan file not written, `PLAN_WRITE_FAILED` (`slicePlan.ts:142`) says to make it
+     writable and run it again, and still gives the plan's text on stdout; the re-run, matched as
+     above, writes the plan. A scenario in each set.
+   - With every store all or none for a command's facts, the pair's `facts copy` then re-run
+     (cl-rp1's B) is needed only after its rare failed commit, tested in the contract suite.
 
-   Its scenario follows the refusal's advice and succeeds (the Gherkin guide's rule 11).
+   Its scenarios follow the refusal's advice and succeed (the Gherkin guide's rule 11).
 
 ## Implementation steps
 
@@ -248,5 +286,13 @@ Dated entries; resume from the last.
   C, `batches` declared on `FactStore`; D, the principle here, the whole-batch question to
   003a2's notes, the work to backlog item 72; E, the pair exempt. A2, booleans stored as 0/1
   before the upsert, to 003a2's notes.
-- **Next:** devalbo approves its design; then cl-vk7's steps and cl-rv1's validation. The Evolu
+- **2026-12-12:** devalbo's interview on the design, through a fresh reader (its msg 1; the
+  interview, word for word, in `slices/slice-003a1/reviews/design/by-fresh-reader.md` on
+  `records`). Found: SQLite isn't all or none under `exclusive` (cl-vk7's finding, msg 14 on
+  slice-002a2, at its root), so it's the first step; the pair made all or none by holding SQLite's
+  write open; a failed plan write finished by a re-run. Changed: a project a set, coverage through
+  `FactStore`; the pair until 003a3; `getMutationSize` now, bounds in 003a2; `partRefusal` gone;
+  the read-only steps in every set; the re-run matches the author. **Approved** once written in,
+  as it now is, by cl-albo1.
+- **Next:** cl-vk7's steps, the first SQLite under the lock, and cl-rv1's validation. The Evolu
   report, drafted in `slices/slice-003a1/notes.md`, waits on devalbo.
