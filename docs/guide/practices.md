@@ -88,7 +88,8 @@ not repeated here; earlier decisions keep their quotes.
   for another reason, the review then reading it with the rest. Kept where it can't be lost: in the
   review's file, under "Follow-up, after the landing", and with the item or file it names, until
   it's made, and the review that sees it made says so. Together the nits are the group's backlog of
-  nice-to-haves, each riding on what it's about (devalbo: "it's like a group level concern backlog
+  nice-to-haves, **the nitlist** (devalbo, 2026-12-11, through cl-rp1's msg 4: "let's call the group
+  of nits the nitlist"), each riding on what it's about (devalbo: "it's like a group level concern backlog
   that's a "nice to have" that rides with when someone next touches a certain item... means that a
   conscientious member might alwasy (if it's easy enough) check to see if they can be helpful when
   they start a change... other conscientious members might, if they have bandwidth, look for easy
@@ -112,20 +113,71 @@ not repeated here; earlier decisions keep their quotes.
   `echo "dalbo: end <id>"`, has an `echo` line above each command saying what it does, and starts
   with an absolute `cd`, so it runs the same from any folder; no `#`
   comments, which a pasting shell (zsh, by default) runs; in the echoes, double quotes only, no
-  apostrophes, `!`, `$` or backticks (devalbo, 2026-12-11: "it would be good to print the commands
+  apostrophes, `!`, `$` or backticks; the block's id a word for its kind and a count of that kind
+  (`checkpoint-13`, `land-6`, `switch-16`), not a letter (devalbo, 2026-12-11: "sure, switch to name
+  based IDs") (devalbo, 2026-12-11: "it would be good to print the commands
   to make it easy to find them from other text"; the first marked block's `#` lines ran as
   commands). Every id named carries what it claims to be: a commit as its hash and its subject,
   the full hash for anything acted on ("refs/ IDs that are hard to expand/get back to source/what
   it contains are a great attack vector"). _How dalbo embodies it:_ safe mode prints its blocks
   this way, each block's id a reference (backlog item 48); a check of references against their
   labels (the principles' "When someone deceives", gap 4).
-- **P32. What's sent is frozen; corrections are appended; messages are numbered: adopted.** Once a
-  block or message has gone to the maintainer, what it names isn't changed until its answer comes
-  back; a correction is a new message naming the one it replaces ("w3 replaces w2"), never an edit
-  of it; a clanker numbers what it sends ("[msg 5]"), so a gap or a reordering shows (devalbo,
-  2026-12-11: "timeliness/shared views require improved coordination across agents"; the
-  principles' "The costs of working this way"). _How dalbo embodies it:_ by hand; messages through
-  dalbo, each with the state it was sent at (backlog item 25).
+- **P32. Messages: one request and response pattern, every agent's: adopted** (devalbo,
+  2026-12-11: "timeliness/shared views require improved coordination across agents"; "if we're
+  expecting a message response, it might be better to ask for a message ID in the response to make
+  it easier to find due to expected value"; "it'd be OK to define a request/response pattern all
+  agents know about rather than be presecriptive per message"). Every message, carried by the
+  maintainer, is headed
+
+  ```text
+  <from> → <to> @ <Mon D HH:MM:SS> UTC [msg N]:            a request, or a notice
+  <from> → <to> @ <Mon D HH:MM:SS> UTC [msg N, re <agent> msg M]:   an answer
+  ```
+
+  - **Its id is its sender and its number** (`cl-albo1 msg 17`): each agent numbers what it sends,
+    from 1, so a gap or a reordering shows.
+  - **A request** asks for something back; **a notice** doesn't, and says so in its first words
+    ("for the record: …"). Any message that isn't a notice is a request.
+  - **An answer names the request it answers** (`re cl-albo1 msg 17`), always, so it's found by
+    the question it answers, and a request with no answer naming it is what's still awaited. A
+    request needn't ask for this: every agent knows it.
+  - **An answer awaited may be asked for again** (devalbo, 2026-12-11: "if you're still waiting for
+    messages, it's OK to ask the other clanker to repeat itself"): a request still unanswered after
+    a while is followed by a short one, `[msg N, re <agent> msg M]: resend`, asking for the answer,
+    or for word that it's still coming; since answers have gone unrelayed for hours (cl-vk7's
+    002a2 report and 002a3 hand-off, 2026-12-11), asking is cheaper than waiting.
+  - **Sending a message again does no harm** (devalbo, 2026-12-11: "btw, there's a pattern for
+    messages that it doesn't hurt to re-send"): a message is known by its id, so one that arrives
+    twice is the same message, recognized and acted on once, as an idempotent request is, delivered
+    at least once and deduplicated by its id. A message lost in the relay is simply sent again, the
+    same id and words; a duplicate pasted back (rp1's and rv1's verdicts, each twice, 2026-12-11) is
+    answered "already filed". Only a changed message needs a new id (`replaces`).
+  - **A long message is a file, linked** (devalbo, 2026-12-11: "i think longer messages should
+    have their contents stored in files and linked, ideally in a message box folder, but yeah, we
+    gotta get sliks in at some point"; then "if we're keeping transcripts in system-of-record,
+    those messages should be in the same store"): its sender writes it whole, header and all, to
+    `docs/dalbo/system-of-record/sliks/messages/<agent>/msg-<N>.md` in the records worktree, its
+    own folder, never another's, and never edits it after it's sent; what the maintainer carries is
+    one line, the header, a few words of what it is, and the path. A short message may still go
+    inline. One file a message, so no two writers touch one file. The files are committed with the
+    records at checkpoints, beside the sessions' transcripts. A reviewer, read only elsewhere, writes
+    its own messages there. Until `dalbo slik` writes and reads them (backlog item 25).
+  - **An inbox, kept by its receiver** (devalbo, 2026-12-12, asked whether a message box has two
+    directions: "inbox.md per agent"): an agent's inbox is every message, in anyone's folder, whose
+    header names it; gathered from the headers, never copied. What the receiver keeps, in its own
+    folder, is `inbox.md`, a line a message received: its id, when it was read, and the message
+    that answers it, if any (`cl-albo1 msg 37   read 00:07   answered by cl-vk7 msg 16`). At the
+    start of a turn, an agent reads what's addressed to it and not yet in its `inbox.md`, and adds
+    each line. So "Awaiting" is a request no answer names, and a message in someone's folder that
+    never reaches its receiver's `inbox.md` wasn't delivered: seen, not guessed.
+  - **What's sent is frozen until it's answered:** what a request names isn't changed meanwhile; a
+    correction is a new message naming the one it replaces (`[msg 18, replaces cl-albo1 msg
+    17]`), never an edit of it.
+
+  _How dalbo embodies it:_ by hand; messages through dalbo, each with its id, what it answers or
+  replaces, and the state it was sent at, and "Awaiting" from the requests unanswered (backlog
+  items 25, 44).
+
 - **P33. The tool re-evaluated as it's used: adopted.** At each step, an agent notes where dalbo fits
   the repo's working practices and where it strains against them, on lines of a fixed form so they
   can be read in later: `Fits: <what, where>` and `Strains: <what, where, what it cost>`, in the
@@ -141,6 +193,25 @@ not repeated here; earlier decisions keep their quotes.
   (cl-rp1's finding 1 on slice-008's plan; cl-rv1's V22 on its hand-off, the rule written here
   first). _How dalbo embodies it:_ by hand; `dalbo-init` asks for the repo's own rules, and the
   fit check weighs where they differ.
+
+- **P35. Good Gherkin, to a style guide: adopted** (devalbo, 2026-12-11: "we should be writing good
+  gherkin"; then "yes, gherkin style guide now"). Every `.feature` is written to
+  [the Gherkin style guide](gherkin.md): one behaviour a scenario, steps that say what and not how,
+  no quotes in quotes, exact outputs defined once and named, every Rule's outcome checked, only the
+  set-up a scenario uses, real data, the tags as fixed, and features written before the code when
+  they can be, the store each runs against said, and a refusal's advice followed to success. _How
+  dalbo embodies it:_ by review now; a lint over the features later.
+
+- **P36. A parent reviewed whole, once its subslices have landed: adopted** (devalbo, 2026-12-11,
+  as slice-002a3 came to hand off with 002a3a landed in it: "i like the idea of holistically
+  reviewing a slice once its subslices have all landed"). Each subslice is reviewed as it lands on
+  its parent, its own change against its own plan; but once all of a slice's subslices have landed,
+  the slice is reviewed again as one: its whole change against its base, against its own plan and
+  definition of done, read for how the parts fit together, the seams between them, what one part
+  assumed of another, the system they make (the guide's layers, "the shared definitions: the
+  system"), before it lands where it's going. A subslice's approval doesn't stand in for it.
+  _How dalbo embodies it:_ by hand now; the workflow asking for the parent's review once its last
+  subslice is `landed-on-parent` (slice-002c's engine).
 
 ## Checks
 
@@ -203,6 +274,10 @@ not repeated here; earlier decisions keep their quotes.
   commit (squashing here goes only onto a new `-squashed` branch).
 
 ## Communication
+
+For now, only `main` is pushed (devalbo, 2026-12-12: "i'm generally only going to push to main
+for a little while"): slice branches and `records` stay on the machine, and reach `origin` by
+landing and by being archived into `main`.
 
 - **P22. Sliks (messages): adopted** ("Adopt"), adding to the rule that every [slik](concepts.md#slik-and-skein) goes through devalbo,
   headed `<from> → <to> @ <time> UTC:`: its first line stands alone, saying what it's about;

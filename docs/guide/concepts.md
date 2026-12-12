@@ -356,6 +356,18 @@ something from outside it can: an [observation](#observation) that doesn't fit, 
 noticed later, evaluation that keeps going after publishing
 ([susfactor](principles.md#susfactor)).
 
+**Messages as a call stack** (devalbo, 2026-12-11: "these messages are getting closer and closer to
+program stacks/stack traces, with references/IDs becoming like pointers"). A request is a call; its
+answer, naming it (`re cl-albo1 msg 29`), is the return to that call; a request made while
+answering another is a nested call, so a chain of `re`s is a stack, and "Awaiting" is the frames
+still open. An id is a pointer, a message file what it points to; a scoped reference resolved by
+walking up is a name found by lexical scope; a tombstone is a pointer whose target was freed, said
+so rather than dangling; a message sent again with its id is a retried call, made harmless by being
+idempotent; what's sent is frozen, as a value passed by reference mustn't change under the callee.
+So the tools for programs apply: a trace of the chain from devalbo's request down to the deepest
+answer shows where the work went and where it stalled (a message lost is a frame that never
+returned), and the retro (slice-002g) can read the slice's stacks as a program's are read.
+
 ### Observation
 
 A fact about something seen, recorded with where it was seen and by whom, from anywhere: in the
@@ -427,6 +439,35 @@ and effort, acknowledged ([principles](principles.md#public-and-read-only-ideall
 **By hand** now, by id and hash (`slice-002a3`, `review` at a commit, `file:line`); **designed,**
 its own slice (backlog item 27): the reference's form, `dalbo show <reference>` to resolve one,
 and checks that every reference written in the record resolves.
+
+**Its form is borrowed, not invented** (devalbo, 2026-12-11: "when it comes to reference IDs, we
+should leverage existing, recognizable ID formats"): an id people and tools already know how to
+read, so it can be recognized, parsed and checked without learning dalbo first. Candidates, for item
+27 to choose among: a **CURIE** (W3C, `prefix:local`), short and typed, `slice:002a3`, expanding to
+a full **IRI**, which PROV and Linked Data already use (slice-005's spike); a **URN** (RFC 8141,
+`urn:dalbo:<repo>:slice:002a3`) where a name must outlive any host; git's own ids kept as git gives
+them (a commit's full SHA, a tag); a **CID** (IPFS's multiformats, self-describing) for what's
+named by its content; **ISO 8601** for times; and, where an id needs only to be unique and
+sortable, a **ULID** or a **UUIDv7** (RFC 9562). Whichever is chosen, the type is in the id (item
+53), and a label beside it says what it claims to be (P31).
+CURIEs are the first to explore (devalbo, 2026-12-11: "i am OK with exploring CURIEs more at some
+point"), as a question for slice-005's spike or item 27's slice, whichever comes first; not yet
+decided.
+
+**Every reference is scoped, and resolved by walking up** (devalbo, 2026-12-11: "ideally, every
+reference/ID will be bounded in scope by a larger context, so that if the same reference ID is
+found/ traveling up the context can help absolutely pin the full/canonical item that is being pinned
+by the ID (ideally, each context will have an ID or be able to travel higher within itself,
+even)"). A short id means something only inside a context: `START-25` inside
+`slice-start.feature`, inside the contracts, inside a repo; `msg 17` inside cl-albo1, inside a
+session, inside a repo. Each context has an id of its own, and sits inside a larger one, up to one
+that's absolute (a repo, named by its first commit; a host). So a short id found anywhere is pinned
+by walking up from where it was found until the full chain is known, and the full chain is the
+canonical reference. The patterns already exist and are borrowed: a relative URI resolved against
+its base (RFC 3986), a CURIE's prefix declared in its context (JSON-LD's `@context`), a DNS name
+completed by its search domains, a variable found by lexical scope, a short git hash unique within
+its repo. A reference written in a message carries enough of its chain to be pinned from there (the
+label beside it, P31), and a check walks the chain (item 53's).
 
 **A reference, and a reference as of a point: the memento.** A noun's state changes as facts are
 added (a slice is assigned, set, landed), though no fact does. So there are two kinds of

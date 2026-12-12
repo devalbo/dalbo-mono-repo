@@ -12,7 +12,7 @@ internally it should be self consistent at a point in time"). Each command and o
 as it's designed to work, then marked: **built** (on `main`), **built, differs** (on `main`, but not
 yet as described; how it differs is said), **on a branch** (built, not landed), **by hand** (a
 clanker does it through `/dalbo`, as described here), or **designed** (the slice or backlog item
-that brings it). As of 2026-12-11: `main` at `ca1f06b`.
+that brings it). As of 2026-12-12: `main` at `3a8c90b`; the contracts are `.md` tables on `main` until slice-002 lands, `.feature` files on its branch.
 
 From the repo's root, every command is `pnpm dalbo <command>`; `pnpm dalbo help` prints the ones
 built.
@@ -90,6 +90,10 @@ dalbo
 ├── records archive                 records into main                                       by hand (merging.md)
 ├── store restart                   a wrong store moved aside, a fresh one begun            designed: item 5
 ├── slik, skein                     sessions kept; slice add --from-skein                   by hand (sliks/); designed: item 25
+│   ├── slik <to> "<text>"          send one, [--re <id>]                                   designed: item 25
+│   ├── slik show <id>              one whole, what it answers                              designed: item 25
+│   ├── slik read <id>              marked read: the inbox line                             by hand (inbox.md); designed: item 25
+│   └── sliks --to <agent>          the inbox: --unread, --awaiting                         by hand; designed: item 25
 ├── observation add, assess; observations                                                   designed: item 33
 ├── relay                           the Evolu relay: stores.md                              built
 │   └── --port <port>                 4398 unless given
@@ -140,7 +144,7 @@ dalbo
   on the next line.
 - **Color** only on a terminal, none with `NO_COLOR`. `DALBO_TIMINGS=1` adds timings on stderr.
 
-Every case: [common.md](../dalbo/features/common.md).
+Every case: [common](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
 
 ## `dalbo slice`: add, assign, set
 
@@ -162,7 +166,7 @@ $ pnpm dalbo slice add --parent slice-002a --name "gherkin integration tests" --
 dalbo: slice-002a3 added v-bbcFUp to sqlite and evolu
 ```
 
-Contract: [slice-add.md](../dalbo/features/slice-add.md).
+Contract: [slice-add](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
 
 ### `dalbo slice assign`: an owner
 
@@ -174,7 +178,7 @@ pnpm dalbo slice assign <slice> <agent> [--note "<text>"] --author <agent>
 $ pnpm dalbo slice assign slice-002a3 cl-vk7 --author devalbo
 ```
 
-Contract: [slice-assign.md](../dalbo/features/slice-assign.md).
+Contract: [slice-assign](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
 
 ### `dalbo slice set`: a state, an owner or a note
 
@@ -192,7 +196,7 @@ warned about; the workflow's states and moves come with slice-003a, its guards w
 $ pnpm dalbo slice set slice-002a3 --state building --author devalbo
 ```
 
-Contract: [slice-set.md](../dalbo/features/slice-set.md).
+Contract: [slice-set](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
 
 ## `dalbo slices`: list the slices
 
@@ -215,7 +219,7 @@ For a started slice still open, it asks git what its branch holds, and says so u
 when it isn't as it should be (the branch not made, merged but not set landed), with the commands
 to fix it.
 
-Contract: [slices.md](../dalbo/features/slices.md).
+Contract: [slices](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
 
 ## `dalbo relay`
 
@@ -231,7 +235,7 @@ Prints `usage:`, a line a command, then what writes, reads and states take. It w
 so it's there even when the others refuse an older one. A command dalbo doesn't have prints the
 same, and exits 2.
 
-Contract: ALL-05 to ALL-07 in [common.md](../dalbo/features/common.md).
+Contract: ALL-05 to ALL-07 in [common](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
 
 ## `dalbo slice show`: one slice at a glance
 

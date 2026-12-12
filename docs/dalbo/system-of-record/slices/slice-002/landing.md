@@ -174,3 +174,26 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   messages recorded with what they ask (items 25, 48) and reviews asked at a head (slice-003b); in
   the guide's command tree too. By hand meanwhile: an "Awaiting" line at the end of cl-albo1's
   messages.
+- 2026-12-11, **riding on slice-002's backlog, the next time it's changed** (P29): features before
+  code (devalbo: "we can start with gherkin/feature files, even if we don't have code to back it
+  up"): a designed command's `.feature` written when it's designed, tagged `@designed` (or
+  `@by-hand`), skipped as `@e2e` is (quickpickle's `skipTags`, slice-002a3), the tag removed when
+  the code lands; with slice-002a3 on `main`, the designed commands' features (`slice show`,
+  `nits`, `slices --blockedby`, …) can be written ahead of their slices. In the guide's layers now.
+- 2026-12-11, **riding on slice-002's backlog, the next time it's changed** (P29): items 27 and 53,
+  reference ids borrowed from recognizable formats, not invented (devalbo: "when it comes to
+  reference IDs, we should leverage existing, recognizable ID formats"): CURIE and IRI, URN, git's
+  SHAs, CID, ISO 8601, ULID or UUIDv7, as the guide's concepts ("Reference") lists them.
+- 2026-12-11, **riding on the next change to `dalbo-work` and AGENTS.md** (P29): a message that
+  expects an answer asks for it by its own id, and the answer's header names it (`[msg 7, re
+  cl-albo1 msg 17]`); practice P32 has it now.
+- 2026-12-11, **riding on slice-002's backlog** (P29), items 27 and 53: every reference scoped by an
+  enclosing context with an id of its own, up to an absolute one, and pinned by walking up (devalbo:
+  "ideally, every reference/ID will be bounded in scope by a larger context"); the guide's concepts,
+  "Reference".
+- 2026-12-12, **riding on slice-002's backlog** (P29), item 25: reading messages, not only sending
+  them (devalbo, asked the command for an agent to check its messages, then "sliks, i guess"):
+  `dalbo sliks --to <agent>` the inbox, with `--unread` (not yet read by it), `--awaiting` (requests
+  no answer names) and `--from <agent>`; `dalbo slik show <id>`, one whole, with what it answers and
+  what answers it; `dalbo slik read <id>`, the inbox line as a fact; and sending gains `--re <id>`.
+  In the guide's command tree too. By hand meanwhile: the message folders read against `inbox.md`.
