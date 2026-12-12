@@ -34,9 +34,9 @@ clanker handles it?").
      logs: `by-hand.md` is a log of what was done, not a stand-in for them); commit on your own
      slice branch. Every other git write, and every dalbo write, goes to devalbo as in 2.
    - Answer the way the command would: what it did, what it recorded, and what's next.
-4. **An agent left out is yours.** A command that takes an agent and wasn't given one (`ping`,
+4. **An agent left out is yours, the acting agent, never the author.** A command that takes an agent and wasn't given one (`ping`,
    `backlog`, `inbox`, `slices --owner`) means the clanker whose session this is: add your own name,
-   from `DALBO_AUTHOR` when it's set, else from your soul as asked at the session's start (AGENTS.md
+   the acting agent: from `DALBO_AGENT` when it's set, else from your soul as asked at the session's start (AGENTS.md
    step 0) (devalbo, 2026-12-12: "if i type it in a clanker's command thingie, it's implied the
    clanker whose command thingie it is should do the ping for themselves... but if not in a clanker
    context, it's an error... so clanker needs to implicitly add the argument for themselves"). Not

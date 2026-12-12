@@ -1013,8 +1013,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     agent is whose session a command runs in; an agent argument left out means it (`ping`,
     `backlog`, `inbox`, `slices --owner`), refused when none is known. The author is whose act a
     write records, `--author`, else the acting agent. Today one variable, `DALBO_AUTHOR`, serves
-    both; apart: `DALBO_AGENT` for the acting agent, set in each clanker's home worktree, and
-    `DALBO_AUTHOR` (or `--author`) only where the act is another's; each run's log (item 4) records
+    both, and a read is refused `AUTHOR_REQUIRED` though it records no act. Apart ("so let's not
+    overload the term author with the concept and tease them apart", devalbo): `DALBO_AGENT` for
+    the acting agent, set in each clanker's home worktree, all a read needs; the author only on a
+    write, `--author`, else the acting agent; `DALBO_AUTHOR` retired, or kept for a shell's writes
+    all signed as another (decided with the slice); each run's log (item 4) records
     both. The guide's concepts, "Acting agent, and author"; by hand, `/dalbo`'s step 4.
 
 ## Found while drawing subslices
