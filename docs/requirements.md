@@ -915,6 +915,20 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     missing, and the branch it started on holding its plan, reads as "merged, its branch deleted",
     with the state to set, as SLICES-10 and SLICES-11 say it. A scenario for it, beside SLICES-12.
 
+58. **A concept store: names in waiting, concepts grouped, a conceptual backlog.** devalbo,
+    2026-12-12: "i have an idea to keep a backlog of "units" or "types" or "names" for concepts that
+    might need names at some point in the future... i like the idea of a sokratic, whose plural
+    would be sokratixi (rule is that something that ends in c can be pluralized with xi, which
+    sounds like csi)... let's get that introduced as a "concept store", which might be another type
+    of thing that dalbo should accommodate, which is just a place to park individual ideas grouped
+    at at least a conceptual level, and also a place to park unorganized ideas in a "conceptual
+    backlog"". Ideas parked, not work wanted: names kept with their plurals (sokratic, sokratixi,
+    the first; a coined name ending in c pluralized -xi), ideas grouped by concept, and loose ones;
+    each leaves by being grouped or taken into this backlog or a slice, saying where it went. By
+    hand on `records` (`docs/dalbo/system-of-record/concept-store.md`), the guide's concepts
+    ("Concept store, and sokratic"); its commands and facts not yet designed. Sits beside
+    observations (item 33) and nits (item 53).
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
