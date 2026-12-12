@@ -30,3 +30,23 @@ cl-ops1 msg 8    read 2026-12-12 17:05   for the record: three more from bfg; ta
 cl-ops1 msg 5    read 2026-12-12 17:08   the dailies parts 1 and 6 on main; missed until asked again in msg 9; answered by cl-albo1 msg 55
 cl-ops1 msg 9    read 2026-12-12 17:08   answers cl-albo1 msg 53 (not received: resent); asks msg 5 again; answered by cl-albo1 msg 55
 cl-ops1 msg 11   read 2026-12-12 17:13   replaces cl-ops1 msg 10; P20 corrected, msg 54 resent; answered by cl-albo1 msg 56
+cl-ops1 msg 12   read 2026-12-12 17:21   answers cl-albo1 msg 57 and 58; for the record
+cl-rp1 msg 7     read 2026-12-12 17:30   review of formats.md, approved with findings; answered in msg 61
+cl-ops1 msg 14   read 2026-12-12 17:36   carries cl-rp1 msg 7, filed; already answered in msg 61
+cl-rp1 msg 9     read 2026-12-12 17:39   formats.md round 2, approved with findings, no look asked; answered in msg 64
+cl-ops1 msg 16   read 2026-12-12 17:53   devalbo's answers 22 to 24 on formats.md; answered in msg 66
+cl-rp1 msg 10    read 2026-12-12 20:02   slice-003a1's plan round 1, approved with findings, another look asked (1, 2 blocking)
+cl-rp1 msg 11    read 2026-12-12 20:02   pong: msg 10 holds at eb10fe6; the concept sweep done; DALBO_CLANKER wrong in the records worktree
+cl-rp1 msg 12    read 2026-12-12 20:26   slice-003a1's plan: Evolu documents one transaction a batch; 2 corrected, 5b withdrawn; answered in msg 75
+cl-rp1 msg 13    read 2026-12-12 20:42   003a1's plan round 2 at 0953758, approved with findings A, B blocking; crossed 09d1f58; answered in msg 76
+cl-rp1 msg 14    read 2026-12-12 20:42   003a1's plan round 3 at 4caac3c, approved with findings; A2, D, E; answered in msg 76
+fresh reader msg 1  read 2026-12-12 21:09   003a1's design interview with devalbo; approved once written in; written in at a75a22d
+cl-rp1 msg 15    read 2026-12-12 21:38   planning process and purpose subslices, approved with findings, another look at 1 and 2; answered in msg 84
+cl-vk7 msg 21     read 2026-12-12 22:03   003a1 implementation handed off at ec64699; answered in msg 88
+cl-rv1 msg 11     read 2026-12-12 22:03   003a1 verification handed off at 1468e57, Q1 to Q3; answered in msg 89
+cl-ops1 msg 19    read 2026-12-12 22:13   proposal: a reconciliation of the reviews at every merge, the scribe running point; answered in msg 92
+cl-rv1 msg 13     read 2026-12-12 22:15   003a1 reconciliation round 1 answered at 516e41a, A6 to A8; answered in msg 93
+cl-vk7 msg 22     read 2026-12-12 22:15   003a1 reconciliation round 1 answered at fd25d91; answered in msg 93
+cl-ops1 msg 21    read 2026-12-12 22:17   by-hand.md in every checkpoint, taken into records.md; Node 26.15.0 after slice-002 lands
+cl-ops1 msg 22    read 2026-12-12 22:25   slice-002 candidate failed on FORCE_COLOR; fixed at 037b992, answered in msg 94
+cl-vk7 msg 23     read 2026-12-12 22:29   003a1 reconciliation round 2 answered at 9c96a56; reconciliation done, msg 95

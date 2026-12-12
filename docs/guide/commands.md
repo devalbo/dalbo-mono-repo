@@ -87,25 +87,101 @@ dalbo
 │   ├── retry <candidate>           a new attempt from the stage that failed
 │   ├── abandon <candidate>         give one up; its slices back to rework
 │   └── land <candidate>            fast-forward the target to it
-├── records archive                 records into main                                       by hand (merging.md)
+├── records                         the records branch
+│   ├── checkpoint <paths>          its pending files committed, by name                    by hand (records.md)
+│   ├── archive                     records into main                                       by hand (records.md)
+│   └── migrate                     what's kept by hand moved into the JSON store           designed: slice-003a3
 ├── store restart                   a wrong store moved aside, a fresh one begun            designed: item 5
 ├── slik, skein                     sessions kept; slice add --from-skein                   by hand (sliks/); designed: item 25
 │   ├── slik <to> "<text>"          send one, [--re <id>]                                   designed: item 25
 │   ├── slik show <id>              one whole, what it answers                              designed: item 25
 │   ├── slik read <id>              marked read: the inbox line                             by hand (inbox.md); designed: item 25
 │   └── sliks --to <agent>          the inbox: --unread, --awaiting                         by hand; designed: item 25
+├── inbox                           messages to me, not yet read, from the boxes' files     by hand (ping); designed: item 59
+│   └── --all                         with those read
+├── ping [<agent>]                  the agent reads its boxes, answers pong; the agent implied: its own session   by hand (/dalbo, messages.md); designed: item 59
 ├── observation add, assess; observations                                                   designed: item 33
+├── ask <agent> "<what>"            something asked of an agent, a person or a clanker      by hand (backlogs/); named: item 63
+│   ├── --kind do|decide|read|review  --why "<text>"  --how "<steps>"  --outcome "<text>"  --done-when "<text>"
+│   ├── done <ask>  --by <commit|fact|output>
+│   └── drop <ask>  --note "<why>"
+├── asks                            an agent's backlog: its open asks, oldest first         by hand (backlogs/); named: item 63
+│   └── [--of <agent>]  [--by <agent>]  [--kind <kind>]  [--open]
+├── backlog [<agent>]               an agent's backlog: its open asks, oldest first           by hand (backlogs/for-<agent>/); named: item 63
+│   └── [--all]  [--kind <kind>]  [--by <asker>]  [--closed]  [--json]
+├── user-backlog                    the people's backlogs: backlog for each person            named: item 63
+├── smell                           a smell recorded: friction to come, never refused       named: item 62
+│   ├── add <type> <reference> "<what was seen>"
+│   ├── resolve <smell>  --in <commit|fact>
+│   └── accept <smell>  --note "<why>"
+├── smells                          every smell, by type; the daily reads it                by hand (daily part 8); named: item 62; archive: code only
+│   └── [--type <type>]  [--about <reference>]  [--open]  [--since <when>]
+├── concept store                   names in waiting, concepts, the conceptual backlog      by hand (concept-store.md); named: item 58
+├── wish <command> "<what it does>"  a command wished for, and what it would be           named: item 60
+│   └── [--why "<what it'd save>"]  [--like <command>]
+├── wishes                          every wish, newest first, catalogued or not             named: item 60
+├── usage                           how dalbo is used: each command, by repo and agent      named: item 61
+│   └── [--command <cmd>]  [--agent <agent>]  [--repo <name>|all]  [--since <when>]  [--by-hand]
+├── cmd <id>                        commands given to the maintainer, run and recorded      named: item 71 (was block run)
+│   └── [--not-logged "<why>"]
+├── cmds                            every cmd run, newest first, with its exit              named: item 71
+│   └── [--by <agent>]  [--since <when>]  [--failed]
+├── reconcile <slice>                a slice's implementation and verification made to agree   by hand (planning 3.2); named
+│   └── [--row <done-when line>]  [--settled]  [--to-maintainer]
+├── upstream                        an issue reported to a project depended on               by hand (slice-003a1's notes); named: item 69
+│   └── <project> "<what was seen>"  [--draft]
+├── completion <shell>              the shell's completion script                           designed: item 51
+├── message                         a relay message recorded: became slik (item 25)         named: item 13
+├── step start, step end            a piece of work's intent recorded, then its end         named: the 2026-12-10 session, not decided
 ├── relay                           the Evolu relay: stores.md                              built
 │   └── --port <port>                 4398 unless given
 └── help                            every command's usage                                   built
 
-<writes>  [--author <agent>]  [--relay <ws url>]      to the repo's stores
+<agent>   left out: the session clanker, DALBO_CLANKER                   named: item 64; by hand: /dalbo step 4
+<writes>  [--author <agent>]  [--relay <ws url>]      to the repo's stores; the author, whose act it records
 <reads>   [--author <agent>]  [--relay <ws url>]      from the repo's stores, checked equal where a pair
 <state>   the repo's workflow's states (dalbo/workflows.json): backlog, ordered-not-started,
           designing-contract, planning-build-and-verification, plans-approved-ready-to-pick-up,
           building, handed-off-awaiting-review, handed-off-awaiting-candidate,
           in-candidate-being-checked, reworking-after-review, landed-on-parent, landed-on-main, dropped
 ```
+
+In the archive, built there and not promoted yet (`archive/dalbo`, its `dalbo help`), each kept
+here until it's promoted, replaced or dropped:
+
+```text
+run <check>, record, facts write, facts list         the checks' pieces, the raw facts            archive
+smells, times, exceptions                            code smells, task times, exceptions          archive
+hooks install, skills install                        git's hooks, the agent skills linked         archive; skills: item 42
+report status|runs|tasks|smells|agents|beliefs|trace, report schema   reports and their contracts  archive
+slice link, slice place                              dependencies, the roadmap's order            archive; slice link: item 36
+area set, areas                                      code regions                                 archive; by hand (code-regions.md)
+agent set, agents, role grant|revoke                 what agents are doing; roles (gone, 13)      archive; agents: slice-002d
+slots, slots categories, claim, release, renew       slots and locks on this machine              archive
+comms send, inbox, ack, wait, sent, thread           messages as facts                            archive; slik (item 25), inbox (item 59)
+profile set, profiles                                each clanker's purpose and areas             archive; people only
+belief set, refresh, drop; beliefs                   each clanker's beliefs                       archive; to come back (AGENTS.md)
+```
+
+**A command that isn't built, by its status here** (devalbo, 2026-12-12: "this way, every
+clanker with a copy of the catalog should be able to stay on the same consistent with how they
+handle an unimplemented command"; `/dalbo`, `.claude/commands/dalbo.md`, step 3), so every agent
+answers it the same way:
+
+| Status              | What an agent does when it's asked for                                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| built               | runs it: a read itself, a write given to the maintainer                                                                       |
+| on a branch         | says so, and which branch; by hand from its design, unless the maintainer runs it from there                                  |
+| by hand (`<where>`) | does it as `<where>` says, and logs it in `by-hand.md`                                                                        |
+| designed: `<item>`  | does it by hand as the item or design says, documents only, and logs it                                                       |
+| named: `<where>`    | says it's named, not designed; does the nearest by hand if what it does is plain, else asks; what's answered goes to its item |
+| archive             | says it isn't promoted; reads the archive's code for what it did, does that by hand, never runs the archive against a store   |
+| not here            | says it doesn't exist; adds it as `named:` in the same change, with where it was asked; asks what it should do                |
+
+**Every command goes in here when it's first named** (devalbo, 2026-12-12: "commands should go
+into catalog at inception... trickling them down might take work, etc, but don't want to lose the
+record of them"): in chat, a message, a design or the backlog, with where it was named, `named:`
+until it's designed; dropped ones stay, marked so.
 
 **Where `main` differs today:**
 
@@ -271,3 +347,10 @@ first:
 | `dalbo roadmap`, `next`                                             | [slice](concepts.md#slice)                                                   | backlog 36         |
 | `dalbo slik`, `skein`; `slice add --from-skein`                     | [slik and skein](concepts.md#slik-and-skein)                                 | backlog 25         |
 | `dalbo observation add`, `assess`; `observations`                   | [observation](concepts.md#observation)                                       | backlog 33         |
+| `dalbo nit add`, `take`, `clear`, `drop`; `nits`                    | nit (backlog 53)                                                             | backlog 53         |
+| `dalbo ask`, `ask done`, `drop`; `asks`; `user-backlog`             | [ask](concepts.md#ask-and-an-agents-backlog)                                 | backlog 63         |
+| `dalbo smell add`, `resolve`, `accept`; `smells`                    | [smell](concepts.md#smell-and-its-types)                                     | backlog 62         |
+| `dalbo wish`, `wishes`                                              | concept store (backlog 58)                                                   | backlog 60         |
+| `dalbo usage`                                                       | [fact and document](concepts.md#fact-and-document)                           | backlog 61         |
+| `dalbo inbox`, `ping`                                               | [slik and skein](concepts.md#slik-and-skein)                                 | backlog 59         |
+| `dalbo records checkpoint`, `archive`, `migrate`                    | [system of record](concepts.md#system-of-record-and-the-records-branch)      | slice-003a3        |

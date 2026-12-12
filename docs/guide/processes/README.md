@@ -46,19 +46,28 @@ be "migrating manual processes to automated/tool recorded"").
 
 Begun 2026-12-12 with those the scribe runs; the rest move here as each is next touched (P29).
 
-| Process                   | What it covers                                                       | Stands                               |
-| ------------------------- | -------------------------------------------------------------------- | ------------------------------------ |
-| [Messages](messages.md)   | a message sent, read, answered and awaited; the inbox; the board     | by hand: `dalbo slik` (items 25, 44) |
-| [Merging](merging.md)     | a branch from hand-off to landed: review, the candidate, the landing | by hand: slice-003                   |
-| [The records](records.md) | the records' checkpoints, and their archive onto `main`              | by hand: `dalbo records archive`     |
-| [The dailies](dailies.md) | a day's changelog of `main`                                          | by hand: `dalbo daily` (item 45)     |
+| Process                   | What it covers                                                                                                 | Stands                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| [Messages](messages.md)   | a message sent, read, answered and awaited; the inbox; the board                                               | by hand: `dalbo slik` (items 25, 44)            |
+| [Reviews](reviews.md)     | a design, plan or change reviewed: the sniff test, alone, answered, the maintainer's answer                    | by hand: `dalbo review` (slice-003b)            |
+| [Planning](planning.md)   | a slice's plan: its design approved, then its steps and validation written apart and at once, brought together | by hand: `slice start`, built, for the branches |
+| [Merging](merging.md)     | a branch from hand-off to landed: review, the candidate, the landing                                           | by hand: slice-003                              |
+| [The records](records.md) | the records' checkpoints, and their archive onto `main`                                                        | by hand: `dalbo records archive`                |
+| [The dailies](dailies.md) | a day's changelog of `main`                                                                                    | by hand: `dalbo daily` (item 45)                |
+
+## Process smells
+
+A process not being followed, as a pattern, is a [smell](../concepts.md#smell-and-its-types): what each is, who
+notices it and what's done is there, in one place; each process's own step for it links there (as
+[Messages](messages.md)' Receiving, step 5).
 
 Still elsewhere, to move here when next changed (each on a slice branch, where it's on `main`):
 
 - a slice's lifecycle, from the backlog to landed: [slice-lifecycle.md](../../dalbo/slice-lifecycle.md)
   on `main`;
 - reviewing, the two briefs: [review-briefs.md](../../dalbo/review-briefs.md) on `main`;
-- planning by interview and the plan's story: `AGENT_CONDUCT.md` §13 on `main`;
+- planning by interview and the plan's story: `AGENT_CONDUCT.md` §13 on `main`; the plan's parts
+  and their order are in [Planning](planning.md) now;
 - a command dalbo doesn't have, done by hand: `.claude/commands/dalbo.md` on `main`, and
   [by-hand.md](../../dalbo/system-of-record/by-hand.md);
 - starting a session, and bringing a new clanker in: AGENTS.md's step 0 on `main`; not yet written

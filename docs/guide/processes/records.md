@@ -23,10 +23,11 @@ going to be a thing").
    command block ([P31](../practices.md)), that adds only the files it names: `git add -- <paths>`,
    then `git commit -m "<subject>" -- <paths>`. It names its own files, and another agent's only
    when that agent has said they're ready (in a message, or its line on the board); what isn't
-   named stays uncommitted for the next. The block is written from `git status --short` read just
-   before it's given, and the format check (Archives, step 1) runs over exactly those paths then.
-   A file that changed after the block was given and before it ran goes in as it is; that's the
-   writer's to say, not the caller's to catch. When: whenever anyone wants its files on record,
+   named stays uncommitted for the next. **`by-hand.md` is the exception: every checkpoint takes it
+   whole** (devalbo, 2026-12-12, through cl-ops1's msg 21: "Any checkpoint takes it"). It's
+   append-only and every agent writes to it, so a line once written is ready by definition, and no
+   agent's word is needed. The block is written from `git status --short` read just
+   before it's given, and the format check (Archives, step 1) runs over exactly those paths then. When: whenever anyone wants its files on record,
    and always after a big save, a body of work worth keeping (devalbo, 2026-12-12: "ops1 should be bothered if a checkpoint hasn't been done in the past 24 hours, but other than that, yeah, big saves should be checkpointed"); and at least before a
    candidate or an archive, when a clanker has to read something from `records`, and **when none
    has been made in the past 24 hours**, which the scribe sees to. Its subject: `records: <one line>`, or `<slice> <kind>: <one line>` for one
@@ -34,6 +35,78 @@ going to be a thing").
    agent mid-edit, a lock that stops every checkpoint when forgotten; naming needs nothing from
    anyone, and fails toward "not yet committed", never "committed half done". It's the step
    `dalbo records checkpoint <paths>` would take.
+
+   **And the check runs at the maintainer's, in a block of its own before the commit's**
+   (devalbo, 2026-12-12: "yes, make it part of every commit block"; then, of a block holding a
+   paths array and an `&&` chain: "i don't like these "programs in a command" like this... NO! bad
+   clanker!"). Two plain blocks, one command a line, no variables, no `&&`: the check, the format
+   check over the paths named; then the commit, `git add` and `git commit` naming the same paths,
+   and `git log --oneline -1`. The maintainer runs the commit's block only when the check's says
+   "All matched files use the correct format"; otherwise it goes back to the writer. So a file
+   changed after the blocks were given is caught at the check, not committed out of format. A file
+   kept in aligned columns, which the formatter would reflow (an agent's `inbox.md`), is named in
+   the commit's block alone.
+
+   ```sh
+   cd <records worktree>
+   npx --prefix <main checkout> oxfmt --check --config <main checkout>/.oxfmtrc.json <path> <path>
+   ```
+
+   ```sh
+   cd <records worktree>
+   git add <path> <path>
+   git commit -m "<subject>" <path> <path>
+   git log --oneline -1
+   ```
+
+   The writer's own check before the block, reading the formatter's diff (step 3), stays: the
+   block's check backs it up, it doesn't replace it.
+
+   **From bfg** (devalbo, 2026-12-12: "leverage what bfg has already done around formatter
+   checks"; bfg-mono-repo at `7ce6e0de0`):
+
+   - **Only files that are there are checked** (bfg's `handOffGit.ts`, `formatted`, filters out
+     files gone before `oxfmt --check`): a path the block removes goes in its own list,
+     `git rm <path>` in the commit's block, never named in the check's, so the check isn't failed
+     by a file that's meant to be gone.
+   - **A docs-only change is checked by the formatter alone** (bfg's AGENTS: "sender formats, merge
+     tool waives docs"): as `records` is here; the block's check is all it needs.
+   - **The one handing off formats, before it hands off** (devalbo, 2026-12-12: "i think the one
+     doing the handoff runs the formatter before the handoff happens"; bfg's "sender formats", and
+     "yes, format at hand-off"): a commit block, a hand-off, a candidate's branch, the sender runs
+     the formatter over its files and reads the diff before it gives them; what receives them only
+     checks. **Kept different from bfg:** the receiver never formats. bfg's hand-off formats a
+     failing docs branch and commits the result; here a failed check goes back to the sender, who
+     formats and reads the diff before giving it again: the
+     formatter three times changed a list's meaning on 2026-12-12, pulling a paragraph into a list's
+     last item ([brittleness smells](../concepts.md#smell-and-its-types)).
+
+3. **Checked before it's given, never fixed and then checked** (devalbo, 2026-12-12: "i guess we
+   need to run a checkpoint process to check for broken formatting", after checkpoint-23,
+   `0a2b41e`, committed `commands.md` with its code fences broken: an insertion left the command
+   tree's fence open, and the formatter, run before the check, rewrote what followed to match, so
+   the check passed). Whoever calls the checkpoint, before giving the block, over exactly its
+   paths:
+   - **The format check, without writing** (Archives, step 1's command, `--check`): a file it
+     would change is reformatted by its writer, and the diff read, before it's named. **Read by its
+     exit code**, 0 a pass, never by its last line: its summary line reads the same pass or fail,
+     and the failure is said a line above it (cl-albo1's `tail -1` let `dd6d3d7` and `715d6fd`
+     through with a table out of format, caught by the fresh reader).
+   - **The fences:** every code fence paired, none of four or more backticks (a sign the
+     formatter has nested what it took for a fence inside another):
+
+     ```sh
+     awk 'FNR==1{if(o)print p": fence opened at "a" never closed";o=0;p=FILENAME} /^ *\140\140\140\140/{print FILENAME":"FNR": four or more backticks"} /^ *\140\140\140/{if(!o){o=1;a=FNR}else if($0~/^ *\140+ *$/)o=0} END{if(o)print p": fence opened at "a" never closed"}' <paths>
+     ```
+
+     Nothing printed is a pass. (Backticks written `\140`, so the command holds no fence of its own.)
+
+   - **The diff's size:** `git diff --stat -- <paths>`; a file with many more lines removed than
+     its writer meant to remove is read whole before it's named.
+
+   A failure stops the checkpoint for that file, not the others; it's named once fixed. A
+   [doc smell](../concepts.md#smell-and-its-types) when it's found after a commit. **Designed:**
+   `dalbo records checkpoint` runs all three, and the dailies' part 3 runs the fences over every doc.
 
 ## Archives
 
