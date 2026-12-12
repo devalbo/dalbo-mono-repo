@@ -648,7 +648,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     one is approved); docs in step with code (`dalbo help` against the catalog, each command against
     its feature, the links); the dependencies (`pnpm outdated -r`, Node and pnpm against their
     latest); fresh property seeds (none here: a no-op); a timing against its ceiling (the stores'
-    times, no ceiling yet); upstream issues waited on (none yet). Each a step `dalbo daily` takes, a
+    times, the machine's load beside each, no ceiling yet); upstream issues waited on (none yet);
+    and code smells (`.oxlintrc.smells.json`, counts by rule and folder, what the code did kept
+    apart from what the rules did; bfg's slice-424 builds the same; cl-ops1 msg 6). `main`'s checks
+    are skipped on a day a candidate already ran them at `main`'s head. Each part's findings say
+    what was added and removed since the last daily. Each a step `dalbo daily` takes, a
     failure in one leaving the rest, a skip no failure, what a part couldn't check flagged; its
     report a record on `records`; a no-op part kept, so what isn't checked is seen. By hand until
     then: the guide's `processes/dailies.md`.
