@@ -84,4 +84,4 @@ scenarios ([its plan](../plans/slice-002a2-parity-dalbo-author.md)):
 - **23 are `@e2e`,** skipped until slice-002e and not run yet: START-01 to START-07, START-11,
   START-14 to START-17, START-30; SLICES-04 to SLICES-12, SLICES-14. Until then unit tests hold
   them, and slice-002a's validation in a scratch clone (its plan) shows all but SLICES-14 on real
-  git. SLICES-09's words aren't the code's, which puts `not its plan` on the second line.
+  git. SLICES-09's words are the code's since that run, `not its plan` on the second line.

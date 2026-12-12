@@ -196,7 +196,8 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    # Its words differ from the code's, by reading (slice-002a3's story): slice-002e settles them.
+    # Its words are the code's, as slice-002a's validation showed them (cl-rv1's run, step 14):
+    # "not its plan" opens the second line. Before, they put it on the first.
     @SLICES-09 @e2e
     Scenario: the branch's first commit doesn't add the plan
       Given slice-001's branch has been made with a first commit adding other.md
@@ -204,8 +205,8 @@ Feature: dalbo slices
       Then it prints:
         """
         slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
-          started, but the first commit on slice-001-validate-slice-start (…) adds other.md, not its plan
-            docs/dalbo/plans/slice-001-validate-slice-start.md
+          started, but the first commit on slice-001-validate-slice-start (…) adds other.md
+            not its plan docs/dalbo/plans/slice-001-validate-slice-start.md
         """
       And it exits 0
 

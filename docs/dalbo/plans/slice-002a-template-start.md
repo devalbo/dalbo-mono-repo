@@ -38,18 +38,22 @@ Added 2026-12-11 at the whole hand-off, the plan having been generated before th
 gaps, we should get them filled rather than substitute stuff"). Each line is ticked only where it
 holds.
 
-- [ ] Every `slice start` and `slices` entry passes as a scenario, the `@e2e` ones included
-      (START-01 to START-07, START-11, START-14 to START-17, START-30; SLICES-04 to SLICES-12,
-      SLICES-14): not yet; they need real git, slice-002e's tier.
+- [ ] Every `slice start` and `slices` entry shown on real git: the `@e2e` ones (START-01 to
+      START-07, START-11, START-14 to START-17, START-30; SLICES-04 to SLICES-12, SLICES-14) by the
+      validation's run in a scratch clone (cl-rv1 for devalbo, 2026-12-12), all but START-04 (its
+      step added after the run, to run) and SLICES-14 (not settable by commands: slice-002e). As
+      scenarios run in `pnpm check`, slice-002e's tier.
 - [x] Every other entry passes as a scenario in `pnpm check`, all but ALL-09c, `@fails`, backlog
       item 54's (cl-rp1's B): 86 scenarios at its whole review.
-- [ ] The validation's output recorded for every step: devalbo's run at `4cfd08c` captured all but
-      steps 3, 5, 6 and 7 (Results, below), which start a slice and make its branch in real git.
+- [x] The validation's output recorded for every step: devalbo's run at `4cfd08c` captured all but
+      steps 3, 5, 6 and 7, whose cases the run at the whole review recorded, every step matched
+      (Results of both, below).
 - [x] Its parts landed, each with its own record: slice-002a1 (closeout), slice-002a2 (Done when,
       closeout, cl-rv1's approval at `83deb89`), slice-002a3 with 002a3a (definition of done,
       cl-rv1's approval whole at `8f5c67d`).
 - [x] `pnpm check` passes, coverage 100%: at `52a2691`, Node 26.14.0.
-- [ ] cl-rp1 approves it whole (practice P36; devalbo: "yes to rp1").
+- [x] cl-rp1 approves it whole (practice P36; devalbo: "yes to rp1"): approved with findings at
+      `98dd28f`, A and B made at `6085e8f`, its approval holding without conditions (cl-rp1's msg 6).
 
 ## Implementation steps
 
@@ -225,8 +229,9 @@ docs/dalbo/plans/slice-001-validate-slice-start.md", " git commit -m 'slice-001 
 "dalbo: slice-001 sliceStarted … to sqlite and evolu", "dalbo: slice-001 sliceUpdate … to sqlite
 and evolu", "dalbo: slice-001 starts on slice-001-validate-slice-start, from main, with
 docs/dalbo/plans/slice-001-validate-slice-start.md"; the timings on stderr, `git` lines among them.
-Then the plan as written: its title "# slice-001: Validate slice start", its branch line
-"Branch `slice-001-validate-slice-start`.", the rest the template's.
+Then the plan as written: its title "# slice-001: Validate slice start", its branch line starting
+"Branch `slice-001-validate-slice-start`." (the template's line goes on; cl-rv1's F4), the rest
+the template's.
 
 ```sh
 pnpm dalbo slice add --name "validate"
@@ -314,21 +319,27 @@ pnpm dalbo slice set slice-001 --state dropped
 pnpm dalbo slice start slice-001b --title "Another part"
 ```
 
-**12.** SLICES-11: a slice at the top merged into `main`. Comes back: slice-001 set back to planned;
-under slice-001's line, "merged into main", then "set its state to landed-on-main: pnpm dalbo
-slice set slice-001 --state landed-on-main".
+**12.** SLICES-11: a slice at the top merged into `main`, then set as dalbo says. Comes back:
+slice-001 set back to planned; under slice-001's line, "merged into main", then "set its state to
+landed-on-main: pnpm dalbo slice set slice-001 --state landed-on-main"; then that command run, as
+anyone following dalbo would (cl-rv1's F1; devalbo: "sounds like setup wasn't done/accounted for
+properly in test design"): "dalbo: slice-001 set … to sqlite and evolu", then "dalbo: slice-001
+moved from planned to landed-on-main without being building: allowed, and a smell", then,
+indented, "next time, when its work starts: pnpm dalbo slice set slice-001 --state building".
+Landed, slice-001's branch isn't looked at again.
 
 ```sh
 pnpm dalbo slice set slice-001 --state planned
 git switch --quiet main
 git merge --quiet --no-ff -m merged slice-001-validate-slice-start
 pnpm dalbo slices
+pnpm dalbo slice set slice-001 --state landed-on-main
 ```
 
 **13.** START-01 and START-02, then SLICES-07: drafted from the template with `--title`, the plan
 changed before its first commit. Comes back: slice-002 added; its start as step 3's, the branch
 `slice-002-drafted-plan`; the plan as written, starting "# slice-002: Drafted plan" and its branch
-line, the how-to paragraph left out, "**State: drafted <today>, not approved yet.**"; then, after
+line, starting "Branch `slice-002-drafted-plan`.", the how-to paragraph left out, "**State: drafted <today>, not approved yet.**"; then, after
 its commands are run with the plan changed, under slice-002's line, "plan changed since its start".
 
 ```sh
@@ -390,7 +401,8 @@ pnpm dalbo slices
 made from its commands (step 11's); then, with `slice-001-validate-slice-start` deleted, under
 slice-001b's line: "started on slice-001-validate-slice-start, but there's no branch
 slice-001-validate-slice-start now, so the first commit on slice-001b-another-part can't be told",
-then "bring slice-001-validate-slice-start back".
+then "bring slice-001-validate-slice-start back"; and under slice-001a's the same, its branch
+`slice-001a-a-part`. Nothing under slice-001's: landed at step 12, its branch isn't looked at.
 
 ```sh
 git switch --quiet -c slice-001b-another-part slice-001-validate-slice-start
@@ -420,24 +432,39 @@ pnpm dalbo slice start slice-006 --title "Mine"; echo "exit $?"
 cat docs/dalbo/plans/slice-006-mine.md
 ```
 
-**19.** START-30: the plans folder not writable. Comes back: slice-007 added; on stdout, the plan
-drafted ("# slice-007: Seventh", its branch line `slice-007-seventh`); on stderr, "dalbo:
-PLAN_WRITE_FAILED: slice-007 is started, but its plan couldn't be written to
-docs/dalbo/plans/slice-007-seventh.md: Error: EACCES: …", then, indented, "its text is on stdout
+**19.** START-04: a slice planned already when it's started (cl-rv1's F2; devalbo: "yeah, those
+steps make sense"). Comes back: slice-007 added; slice-007 set; the maintainer's git block, " git
+switch -c slice-007-planned-first …"; then "dalbo: slice-007 sliceStarted … to sqlite and evolu",
+and no `sliceUpdate` line (it's planned already); then "dalbo: slice-007 starts on
+slice-007-planned-first, from main, with docs/dalbo/plans/slice-007-planned-first.md"; exit 0.
+(cl-rv1's proposal named it slice-008; steps 13 to 18 add slice-002 to slice-006, so it's
+slice-007.)
+
+```sh
+git switch --quiet main
+pnpm dalbo slice add --name "planned first"
+pnpm dalbo slice set slice-007 --state planned
+pnpm dalbo slice start slice-007 --title "Planned first"; echo "exit $?"
+```
+
+**20.** START-30: the plans folder not writable. Comes back: slice-008 added; on stdout, the plan
+drafted ("# slice-008: Eighth", its branch line starting "Branch `slice-008-eighth`."); on
+stderr, "dalbo: PLAN_WRITE_FAILED: slice-008 is started, but its plan couldn't be written to
+docs/dalbo/plans/slice-008-eighth.md: Error: EACCES: …", then, indented, "its text is on stdout
 (this on stderr): make docs/dalbo/plans writable and save it there; pnpm dalbo slices then gives
-the git commands"; exit 2. Then `slices` says slice-007's plan isn't in the working copy, as step
+the git commands"; exit 2. Then `slices` says slice-008's plan isn't in the working copy, as step
 15's.
 
 ```sh
-pnpm dalbo slice add --name "seventh"
+pnpm dalbo slice add --name "eighth"
 chmod a-w docs/dalbo/plans
-pnpm dalbo slice start slice-007 --title "Seventh" > "$SCRATCH/seventh.md"; echo "exit $?"
-head -3 "$SCRATCH/seventh.md"
+pnpm dalbo slice start slice-008 --title "Eighth" > "$SCRATCH/eighth.md"; echo "exit $?"
+head -3 "$SCRATCH/eighth.md"
 chmod u+w docs/dalbo/plans
 pnpm dalbo slices
 ```
 
-**20.** Clean up. Comes back: nothing.
+**21.** Clean up. Comes back: nothing.
 
 ```sh
 cd; rm -rf "$SCRATCH"; unset DALBO_STORE_DIR DALBO_AUTHOR SCRATCH
@@ -446,6 +473,32 @@ cd; rm -rf "$SCRATCH"; unset DALBO_STORE_DIR DALBO_AUTHOR SCRATCH
 **Not covered:** SLICES-14, two starts of one slice from two machines' stores. Two store folders
 are two machines' groups, which never sync, so the case can't be set up by commands; it's left to
 slice-002e, with that question, and its definition of done's first line stays open for it alone.
+
+### Results (cl-rv1's run for devalbo, 2026-12-12)
+
+Run by cl-rv1 for devalbo, 03:30 to 03:31 UTC, at `6085e8f` (the branch's head when step 1 cloned
+it, one commit past the `98dd28f` the steps were read at, changing no `.feature`), Node 26.14.0,
+devalbo having said yes to the writes first ("yes to the writes"):
+its report and its findings looked into, `sliks/messages/cl-rv1/msg-8.md` and `msg-9.md` on
+`records`.
+
+- **All 20 steps matched.** Steps 3 and 16 printed a line more than their words (F4, F3), step 17
+  showed more than it spoke to (F1). No relay listening on 4398 before, during or after; the shared
+  store's folder the same before and after.
+- **Its findings, with devalbo's calls, made in the steps above:**
+  - **F1:** at step 17 slice-001, merged at step 12 and never set landed, read "isn't made" once its
+    branch was deleted: the steps' set-up (devalbo: "sounds like setup wasn't done/accounted for
+    properly in test design"); step 12 now runs the `slice set` dalbo suggests. The gap it showed
+    in dalbo, a merged branch deleted before landing read as never made, is backlog item 57.
+  - **F2:** START-04 had no step; step 19 now (devalbo: "yeah, those steps make sense"), the old
+    19 now 20, its slice slice-008.
+  - **F3:** "run the git commands below" where none are given (step 16); a nit, riding with
+    `renderSlices.ts`, noted there (devalbo: "ok").
+  - **F4:** steps 3, 13 and 20 quote the real template's branch line by its start, not the short
+    template's; `TEMPLATE.md` stays.
+  - Step 14 showed SLICES-09's contract words were the ones off; the scenario now says the code's.
+- **To run again,** by cl-rv1 for devalbo with the same writes: steps 12, 17 and 19, the ones
+  changed (cl-albo1's msg 45).
 
 ## Timings
 
@@ -459,7 +512,16 @@ From devalbo's run (2026-12-06, Node 26, a scratch clone and store):
 | `slice start` (step 3)                                | not captured                                        |
 | `slices`, one slice started, branch not made (step 4) | 1.221 s total (0.53 s user, 0.29 s system, 66% cpu) |
 
-Each is pnpm, Node's start and dalbo together, so it says little about the stores themselves
+From cl-rv1's run at the whole review (2026-12-12, `DALBO_TIMINGS`, dalbo's own, one run each, one
+author so no reader):
+
+| What                               | In all   | git                                               | SQLite                                       | Evolu                                           |
+| ---------------------------------- | -------- | ------------------------------------------------- | -------------------------------------------- | ----------------------------------------------- |
+| `slice start` (step 3)             | 148.1 ms | rev-list 16.0, rev-parse ×2 19.8, hash-object 9.4 | open 2.8, lists 1.6, write ×2 0.9, close 0.5 | open 31.0, lists 16.1, write ×2 38.6, close 0.4 |
+| `slices`, branch not made (step 4) | 125.3 ms | rev-list 20.9, rev-parse ×2 41.5                  | open 3.9, lists 2.7, close 0.5               | open 31.6, lists 16.6, close 0.7                |
+
+Git's reads and Evolu's open and writes are most of either; SQLite's under 6 ms. devalbo's `time`,
+above, is pnpm, Node's start and dalbo together, so it says little about the stores themselves
 (devalbo, at step 4: "it's probably more important to measure performance of each DB
 instance/implementation rather than total time"). dalbo's own timings, each store and each git
 read apart, are slice-002a1's Design 1.
@@ -581,11 +643,13 @@ happens next, and their record is git's and the store's.
   at `de74857`, slice-002a2 at `127668d`; slice-002 merged in at `52a2691`; then this review's
   docs and fixes, to the head named in the hand-off.
 - **Candidate run:** `pnpm check --force` at the hand-off's head, on Node 26.14.0: in the hand-off.
-- **Validation:** devalbo's run of 002a at `4cfd08c` (Results, above): as written where captured;
-  **steps 3, 5, 6 and 7 not captured**, a gap still open (its definition of done, line 3).
-  slice-002a1's, run twice by devalbo; slice-002a2's, run by cl-rv1 for devalbo, then its steps as
-  scenarios; slice-002a3's, its scenarios. Every contract entry not needing git is a scenario run
-  in `pnpm check`; the 23 that need it (`@e2e`) haven't run, a gap still open (line 1).
+- **Validation:** devalbo's run of 002a at `4cfd08c` (Results, above): as written where captured,
+  steps 3, 5, 6 and 7 not; then, at the whole review, a run in a scratch clone at `6085e8f` by
+  cl-rv1 for devalbo, every step matched, its four findings made (Results, above), steps 12, 17 and
+  19 to run again. slice-002a1's, run twice by devalbo; slice-002a2's, run by cl-rv1 for devalbo,
+  then its steps as scenarios; slice-002a3's, its scenarios. Every contract entry not needing git
+  is a scenario run in `pnpm check`; those needing it are shown by that run but START-04 (to run)
+  and SLICES-14 (slice-002e).
 - **Changes from the plan:**
   - The Goal's "In short", above, is the design as generated on 2026-12-06, and the code went past
     it (cl-rp1's 13 on the whole): `sliceStarted` records `onto` too; `slice start` takes `--title`
@@ -611,9 +675,30 @@ happens next, and their record is git's and the store's.
 - **dalbo:** next, devalbo's, after the merge: `pnpm dalbo slice set slice-002a --state
   landed-on-parent --author devalbo`. Its facts are the store's record, read by devalbo.
 - **Left for later:** backlog items 40 (plans where they now live), 54 (SQLite unwritable then
-  writable crashes) and 56 (a command's facts all or none); slice-002e runs the `@e2e` scenarios;
+  writable crashes), 56 (a command's facts all or none) and 57 (a merged branch deleted before
+  landing); slice-002e runs the `@e2e` scenarios, SLICES-14 with its question; cl-rv1's F3, a nit
+  riding with `renderSlices.ts`;
   cl-rp1's riding nits (9 to 12, 14) and its placed findings (6 with item 32, 7 with slice-003a, 8
   devalbo's).
+
+## Retro
+
+Added at the closeout, as the template's `## Retro` asks (slice-002a2's step 5), for the whole of
+slice-002a and its three parts.
+
+- **Went well:** the plan read against the template, the start recorded before anything's written,
+  git's writes printed for the maintainer; the contracts made scenarios that run in every check;
+  every review's findings made the same day; the validation run in a scratch clone by a reviewer for
+  devalbo, its writes approved first, which found what the scenarios couldn't.
+- **Didn't:** the advice dalbo gives ("run it again", "copying completes the write") was written
+  without trying it, so three reviews found it wrong in turn; the plan had no definition of done,
+  so the whole was first handed off against its Goal, a stand-in devalbo refused ("if there are
+  gaps, we should get them filled rather than substitute stuff"); a merge renumbered the backlog
+  with no conflict; the validation's steps were written from the contracts, not run first, and
+  their set-up missed what dalbo itself said to do (F1).
+- **Next time:** a definition of done before the first step; each refusal's advice followed in a
+  scenario (the Gherkin guide's rule 11); validation steps that do what dalbo says at each step;
+  a numbered list checked by its handles after a merge.
 
 ## Review
 

@@ -879,6 +879,14 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     whose change to the stores is the place for it (cl-rv1's X4). Until then ALL-09's Rule names the
     partway case.
 
+57. **A merged branch, deleted before its slice is set landed, said so.** cl-rv1's F1 in slice-002a's
+    validation (2026-12-12, step 17; low priority, cl-albo1's msg 45): between "merged into …" and
+    the `slice set` that lands it, a slice whose branch is deleted reads as "isn't made", and `slices`
+    gives the commands to make it again, whose commit would have nothing to commit.
+    `branchSeenOf` (`sliceView.ts`) tells a merge only while the branch is there. A fix: a branch
+    missing, and the branch it started on holding its plan, reads as "merged, its branch deleted",
+    with the state to set, as SLICES-10 and SLICES-11 say it. A scenario for it, beside SLICES-12.
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
