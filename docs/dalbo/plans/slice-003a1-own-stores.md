@@ -82,6 +82,13 @@ cl-rp1's round 1 (msg 10), the plan not yet approved.
    in the command, not the stores: `writeAll` (`signing.ts`) writes each fact by its own
    `store.write([fact])`, though `FactStore.write` takes a list and SQLite already writes a list
    in one transaction. So `writeAll` gives each store a command's facts in one `write`.
+   **A batch asked as a transaction; each store decides how it honors it** (devalbo, 2026-12-12:
+   "we might have to offer to be able to do things as batches we'd like transactions for, but it's
+   up to store to decide how to honor them"). `write(facts)` is the caller saying "these together,
+   all or none if you can"; the store honors it its own way and says which it gave: **all or none**,
+   or **completable**, what's missing said so a re-run or `facts copy` finishes it. Each store
+   declares which it gives, so the contract suite holds it to that and a command's refusal says
+   the right thing, not one rule for all:
    - **SQLite:** one transaction, all or none, as now.
    - **Evolu alone: all or none, once nothing can throw partway** (read in Evolu 8.30.0's source,
      `slices/slice-003a1/notes.md` on `records`). Upserts made in one tick are one batch, written
