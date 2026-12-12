@@ -1,0 +1,87 @@
+# dalbo's features: the command contracts
+
+What each command promises, case by case: given what, it does what, says what, and exits how. A
+contract is per command and outlives the slices that build or change it (devalbo, 2026-12-07:
+"contract should be per command in feature section of docs"). It's the basis the verifier writes
+acceptance tests from, and it's kept up to date as tests are written (devalbo, 2026-12-07: "this
+would be good for verifier to use as basis for writing acceptance tests and to be updated as tests
+are developed").
+
+| Command              | Contract                                                                            | On `main`                                                  |
+| -------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Every command        | [common.feature](common.feature): the author, the repo, Node, the stores, the usage | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo slice add`    | [slice-add.feature](slice-add.feature)                                              | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo slice start`  | [slice-start.feature](slice-start.feature)                                          | **designed, not built on `main`**: slice-002a builds it    |
+| `dalbo slices`       | [slices.feature](slices.feature)                                                    | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo slice set`    | [slice-set.feature](slice-set.feature)                                              | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo slice assign` | [slice-assign.feature](slice-assign.feature)                                        | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo facts copy`   | [facts-copy.feature](facts-copy.feature)                                            | **designed, not built on `main`**: slice-002a2 builds it   |
+
+`dalbo relay` and `dalbo help` have none yet.
+
+## How a contract is kept
+
+- **A contract is a Gherkin feature, and each entry a scenario,** tagged with its id
+  (`@START-07`): what's given, the command as it's pasted (`When I run "pnpm dalbo …"`, or in a doc
+  string under `When I run:` when it holds quotes), what comes back, and the exit code. There's one
+  copy, the one that runs.
+- **Written to [the Gherkin style guide](../../guide/gherkin.md)** (practice P35, on `records`):
+  one behaviour a scenario, `Given`s that say the situation and not the commands, no quotes in
+  quotes, exact outputs with shared texts named once, every Rule's outcome checked (a refusal
+  checks `nothing was written`), only the set-up a scenario uses, real data, the tags as fixed.
+- **An entry split into scenarios keeps its id, lettered** (`@ADD-03a`, `@ADD-03b`), so the
+  numbering still traces.
+- **A command's refusals that share every step are one `Scenario Outline`,** a row each, its id in
+  the table's first column, `id`, the Outline's tag naming the group (`@refusals`, or `@START-25`
+  for START-25a and START-25b): quickpickle 1.11.2 reads no tags on `Examples`. A refusal that
+  needs steps of its own, `@e2e` or `@fails`, stays a scenario.
+- **Shared texts are named once,** in [`texts/`](texts/), one file each: a scenario says the whole
+  of one (`Then it prints the usage`) or places it in a doc string on a line of its own,
+  `{{git-slice-001}}`, and the step puts the text in before comparing.
+- **The scenario is the entry's test.** quickpickle runs it in vitest, in `pnpm check`, on the real
+  binary with a workspace and store of its own, never real git. A unit test that holds an entry too
+  is named in a comment above it. From `packages/dalbo`, `npx vitest run --project features` runs
+  them all, and `-t @START-07` one.
+- **The steps are few and fixed** (slice-002a3's plan, as slice-002a3a's and slice-002a2's amend it), in
+  [`packages/dalbo/tests/integration/steps.ts`](../../../packages/dalbo/tests/integration/steps.ts):
+  a scenario is written in those, and a plan names any step it adds.
+- **The words are the whole output,** line for line. `…` stands for what varies in a line (an id, a
+  time, a path): one character or more of that line, never a line's end. Words are dalbo's
+  promise: changing what an entry says changes the contract.
+- **`@e2e` marks a scenario that needs git.** The integration tests skip it; slice-002e's e2e tier
+  runs it, and defines the steps that make its branches (`slice-001's branch has been made with its
+  plan committed`, and the like), which nothing here defines. `@designed` and `@by-hand` mark a
+  command designed and not built, or done by hand: skipped until its code is there.
+- **`@fails` marks an entry dalbo doesn't keep,** with why above it, until it's settled which of
+  the two is right. It's an error for one to pass.
+- **A slice's plan** says which entries it adds or changes, by id; approving the plan approves
+  them. The slice changes the entries in the same commit as the code, as it does the other docs
+  (docs/AGENT_CONDUCT.md §13).
+- **Running one by hand is never required, and allowed:** paste its commands, and read each `Then`
+  (devalbo, 2026-12-10: "Never required, allowed").
+- **Later, dalbo checks them:** every refusal code in the source has an entry.
+
+## Where they stand
+
+On this branch every command is built, so no scenario is `@designed`. On `main`, `slice start` and
+`facts copy` are designed, not built, until slice-002 lands; the table's last column says, and each
+feature's first line.
+
+Written 2026-12-07 by clanker-d-albo1 as Markdown tables, from what slice-002a1 built; made
+features 2026-12-11 by slice-002a3, the same 69 entries (compared by a command, in its
+[story](../system-of-record/slices/slice-002a3/story.md)); rewritten to the style guide the same
+day by slice-002a3a, the 69 ids kept and eight split, 77 scenarios
+([its story](../system-of-record/slices/slice-002a3a/story.md)). slice-002a2's entries carried in
+when it merged slice-002a, its own 17 (ALL-11 to ALL-17, START-26 to START-28, COPY-01 to COPY-07)
+and its changes to ALL-01, ALL-02 and ALL-09, with ALL-18, the timings, new; 87 entries, 109
+scenarios ([its plan](../plans/slice-002a2-parity-dalbo-author.md)):
+
+- **86 scenarios run in `pnpm check`,** 64 entries. All pass but one, ALL-09c, `@fails`: SQLite's
+  refusal says to run it again, and that crashes until backlog item 54 is built. START-25, both
+  `--plan-from` and `--title` or neither, is the parser's refusal, its words then the usage
+  (devalbo, 2026-12-11: "go with A, the parser's default"). cl-rp1's whole review of slice-002a added
+  ALL-09c, ALL-14f and ALL-14g (a fact under two authors, and the stores started again).
+- **23 are `@e2e`,** skipped until slice-002e and not run yet: START-01 to START-07, START-11,
+  START-14 to START-17, START-30; SLICES-04 to SLICES-12, SLICES-14. Until then unit tests hold
+  them, and slice-002a's validation in a scratch clone (its plan) shows all but SLICES-14 on real
+  git. SLICES-09's words are the code's since that run, `not its plan` on the second line.

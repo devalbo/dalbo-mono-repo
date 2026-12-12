@@ -1,16 +1,18 @@
 # slice-NNN's design: <what it does, in one line>
 
-Template: design, version 3, 2026-12-09T23:48Z.
+Template: design, version 4, 2026-12-11T00:10Z.
 
-Author: <a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer: <the slice's assigner>.
+Author: <a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer: <any peer but the author>.
 
 <!--
 The design template (bfg-mono-repo's docs/principles/practices/STARTING_A_SLICE.md, "A plan in three"). Copy it to
 docs/dalbo/system-of-record/slices/slice-NNN/design.md and replace each <…>; drop this comment. The design is the contract:
-what, never how. It's reviewed by the slice's assigner before building starts, with
+what, never how. It's reviewed by any peer but its author, first, before the other plans, with
 docs/dalbo/system-of-record/templates/reviews/design.md as the reviewer's guide.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 4, 2026-12-11T00:10Z: a "Definition of done", required; the reviewer any peer but the author, not an
+  assigner (slice-002's reviews: devalbo, 2026-12-10, peers, not roles).
 - 3, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
 - 2, 2026-12-09T04:14Z: its author's field, and its reviewer's, as caller ids.
 - 1, 2026-12-09T03:58Z: first.
@@ -19,6 +21,11 @@ Versions (newest first; a change bumps the number and the time, and says what ch
 <Why the slice exists: the user's words that began it, quoted and dated, and what prompted it.>
 <Who writes which plan: this design's author; the implementation plan's builder; the verification
 plan's verifier, named by the user.>
+
+## Definition of done
+
+<Required; approval is refused while it's empty. One line may do: "agent X approves what's been
+done".>
 
 ## The user's answers
 

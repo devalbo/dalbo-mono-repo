@@ -1,18 +1,52 @@
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { z } from "zod";
 import {
+  type BranchName,
+  blobSchema,
+  type Commit,
   commitSchema,
+  planPathSchema,
+} from "../facts/sliceSchema.ts";
+import {
+  type AddedFile,
+  type BranchStart,
+  type Code,
   type FilePath,
   filePathSchema,
-  type Git,
+  type Paint,
   type ProcessOutput,
   type Processes,
+  type SliceStartAsked,
   type ToolArg,
   toolArgSchema,
+  type ToolInput,
+  toolInputSchema,
   type ToolOutput,
   toolOutputSchema,
   toolSchema,
 } from "./ports.ts";
 
+/**
+ * `Code` resolved in git (slice-002's plan, Design §2): each intent, as git's commands. Reads run
+ * git; the one write, a slice's branch and its first commit, is the maintainer's for now, so this
+ * implementer prints the commands for it instead (Design §3; devalbo, 2026-12-06: "have me do the
+ * git commits for now, and we can have dalbo take over as we progress"). When dalbo takes the write
+ * over, only `startSlice` changes: to `hash-object`, `mktree`, `commit-tree` and `update-ref`,
+ * without touching the checkout.
+ */
+
 const GIT = toolSchema.parse("git");
+
+/** One word of a command printed for the maintainer, quoted for a shell where it needs to be. */
+const shellWordSchema = defaultBranded("ShellWord", z.string()).schema();
+type ShellWord = Inferred<typeof shellWordSchema>;
+
+/** What a pattern's named groups matched in git's output. */
+const addedMatchSchema = z.strictObject({ blob: blobSchema, path: planPathSchema });
+const parentMatchSchema = z.strictObject({ parent: commitSchema });
+
+/** One file added, in `diff-tree -r -z --no-abbrev`'s raw output: `:<modes> <old> <new> A`, path. */
+const ADDED = /:\d+ \d+ [0-9a-f]+ (?<blob>[0-9a-f]+) A\0(?<path>[^\0]+)\0/gu;
 
 /** What git printed, trimmed; a throw with git's own words when it failed. */
 const outputOf = (args: readonly ToolArg[], result: ProcessOutput): ToolOutput => {
@@ -24,22 +58,180 @@ const outputOf = (args: readonly ToolArg[], result: ProcessOutput): ToolOutput =
   return toolOutputSchema.parse(result.stdout.trim());
 };
 
-/** Git, through the git CLI, on whatever runs processes. It only reads. */
-export const gitOver = (processes: Processes): Git => {
+/** A ref for a branch, in full, so a tag or a file of the same name can't be taken for it. */
+const headOf = (branch: BranchName): ToolArg => toolArgSchema.parse(`refs/heads/${branch}`);
+
+/** A word as a shell takes it: as it is when it's safe, else in single quotes. */
+const quoted = (word: ToolArg): ShellWord =>
+  shellWordSchema.parse(
+    /^[\w@%+=:,./~-]+$/u.test(word) ? word : `'${word.replaceAll("'", String.raw`'\''`)}'`,
+  );
+
+/** The files a commit added, every byte of git's output accounted for, or a throw saying not. */
+const addedFrom = (raw: ToolOutput): readonly AddedFile[] => {
+  const matches = [...raw.matchAll(ADDED)];
+  if (matches.reduce((length, match) => length + match[0].length, 0) !== raw.length) {
+    throw new Error(`git diff-tree: output that isn't only files added: ${JSON.stringify(raw)}`);
+  }
+  return matches.map((match) => addedMatchSchema.parse(match.groups));
+};
+
+/** The maintainer's commands that make a slice's branch and its one commit, the plan written already. */
+const commandsFor = (asked: SliceStartAsked, paint: Paint): ShownWords =>
+  shownWords(
+    [
+      "For the maintainer, git (from Code's by-hand implementer):",
+      ...[
+        asked.made
+          ? `  git switch ${quoted(toolArgSchema.parse(asked.branch))}`
+          : `  git switch -c ${quoted(toolArgSchema.parse(asked.branch))} ${asked.onto}`,
+        `  git add ${quoted(toolArgSchema.parse(asked.planPath))}`,
+        `  git commit -m ${quoted(toolArgSchema.parse(`${asked.slice} its plan`))}`,
+      ].map((line) => paint("command", shownWords(line))),
+    ].join("\n"),
+  );
+
+/** Git on whatever runs processes: its result as it is, or its output, failing loudly. */
+interface Runner {
+  readonly run: (
+    cwd: FilePath,
+    input: ToolInput | null,
+    raw: readonly string[],
+  ) => Promise<{ readonly args: readonly ToolArg[]; readonly result: ProcessOutput }>;
+  readonly git: (cwd: FilePath, ...raw: readonly string[]) => Promise<ToolOutput>;
+}
+
+const runnerOver = (processes: Processes): Runner => {
   // Its arguments are this file's own words, branded as they go.
-  const git = async (cwd: FilePath, ...raw: readonly string[]): Promise<ToolOutput> => {
+  const run: Runner["run"] = async (cwd, input, raw) => {
     const args = raw.map((arg) => toolArgSchema.parse(arg));
-    return outputOf(args, await processes.run(GIT, args, cwd));
+    return { args, result: await processes.run(GIT, args, cwd, input) };
   };
   return {
-    rootCommit: async (cwd) => {
-      const roots = (await git(cwd, "rev-list", "--max-parents=0", "HEAD")).split("\n");
-      const first = roots.at(-1);
-      if (first === undefined || first === "") {
-        throw new Error("git: the repo has no root commit");
-      }
-      return commitSchema.parse(first);
+    run,
+    git: async (cwd, ...raw) => {
+      const { args, result } = await run(cwd, null, raw);
+      return outputOf(args, result);
     },
-    topLevel: async (cwd) => filePathSchema.parse(await git(cwd, "rev-parse", "--show-toplevel")),
+  };
+};
+
+/** A branch's head, or null when it isn't there (`--quiet`: exit 1, nothing printed). */
+const headCommit = async (
+  { run }: Runner,
+  cwd: FilePath,
+  branch: BranchName,
+): Promise<Commit | null> => {
+  const { args, result } = await run(cwd, null, [
+    "rev-parse",
+    "--verify",
+    "--quiet",
+    `${headOf(branch)}^{commit}`,
+  ]);
+  return result.code === 1 && result.stdout.trim() === ""
+    ? null
+    : commitSchema.parse(outputOf(args, result));
+};
+
+/** A commit's first parent; a throw for a commit with none (a root, where no branch starts). */
+const parentOf = async ({ git }: Runner, cwd: FilePath, commit: Commit): Promise<Commit> => {
+  const line = await git(cwd, "rev-list", "--parents", "-n", "1", commit);
+  const parent = /^\S+ (?<parent>\S+)/u.exec(line);
+  if (parent === null) {
+    throw new Error(`git: ${commit} has no parent, so no branch starts there`);
+  }
+  return parentMatchSchema.parse(parent.groups).parent;
+};
+
+/** What `branch` began with, against `onto`: its first commit of its own, by first parents. */
+const sliceStartIn = async (
+  runner: Runner,
+  cwd: FilePath,
+  branch: BranchName,
+  onto: BranchName,
+): Promise<BranchStart> => {
+  if ((await headCommit(runner, cwd, branch)) === null) {
+    return { kind: "missing" };
+  }
+  if ((await headCommit(runner, cwd, onto)) === null) {
+    return { kind: "onto-missing" };
+  }
+  const { git } = runner;
+  const own = await git(
+    cwd,
+    "rev-list",
+    "--reverse",
+    "--first-parent",
+    headOf(branch),
+    `^${headOf(onto)}`,
+  );
+  const first = /^\S+/u.exec(own);
+  if (first === null) {
+    return { kind: "empty" };
+  }
+  const commit = commitSchema.parse(first[0]);
+  const parent = await parentOf(runner, cwd, commit);
+  const added = await git(
+    cwd,
+    "diff-tree",
+    "-r",
+    "-z",
+    "--no-abbrev",
+    "--no-commit-id",
+    "--diff-filter=A",
+    parent,
+    commit,
+  );
+  return { kind: "began", commit, parent, added: addedFrom(added) };
+};
+
+/** The repo's first root commit, the oldest: what names it. */
+const rootCommitIn = async ({ git }: Runner, cwd: FilePath): Promise<Commit> => {
+  const roots = (await git(cwd, "rev-list", "--max-parents=0", "HEAD")).split("\n");
+  const first = roots.at(-1);
+  if (first === undefined || first === "") {
+    throw new Error("git: the repo has no root commit");
+  }
+  return commitSchema.parse(first);
+};
+
+/**
+ * `Code` in git, through the git CLI, on whatever runs processes; its write printed for the
+ * maintainer through `print`, styled as commands through `paint`.
+ */
+export const gitCodeByHand = (
+  processes: Processes,
+  print: (words: ShownWords) => void,
+  paint: Paint,
+): Code => {
+  const runner = runnerOver(processes);
+  return {
+    repoIdentity: (cwd) => rootCommitIn(runner, cwd),
+    repoRoot: async (cwd) =>
+      filePathSchema.parse(await runner.git(cwd, "rev-parse", "--show-toplevel")),
+    whereWorkStarts: (cwd, onto) => headCommit(runner, cwd, onto),
+    sliceStart: (cwd, branch, onto) => sliceStartIn(runner, cwd, branch, onto),
+    holds: async (cwd, branch, path) =>
+      (await runner.git(
+        cwd,
+        "ls-tree",
+        "--full-tree",
+        "--name-only",
+        headOf(branch),
+        "--",
+        path,
+      )) !== "",
+    hashOf: async (cwd, text) => {
+      const { args, result } = await runner.run(cwd, toolInputSchema.parse(text), [
+        "hash-object",
+        "--stdin",
+      ]);
+      return blobSchema.parse(outputOf(args, result));
+    },
+    startSlice: (_cwd, asked) => {
+      print(commandsFor(asked, paint));
+      return Promise.resolve();
+    },
+    hasUncommitted: async (cwd) => (await runner.git(cwd, "status", "--porcelain")) !== "",
   };
 };

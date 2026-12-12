@@ -21,33 +21,45 @@ Code stays on the slice's branch; the records name branches and commits by name 
 
 ## What's here
 
+dalbo's user guide isn't here: it's [`docs/guide/`](../../guide/README.md), written on `records`
+and folded into `main` with each archive, where people look for it (devalbo, 2026-12-11: "yes,
+move it to docs/guide before the archive").
+
 ```
 README.md                  this file, by hand: the layout and its version
-merging.md                 by hand: how a branch lands, until slice-003 builds it
-roadmap.md                 rendered: every slice, its state, type, who's who, its branch and head
+merging.md                 moved, 2026-12-12: the guide's processes (docs/guide/processes/)
 templates/                 the plans' templates, each versioned (from bfg-mono-repo's)
   notes.md  design.md  implementation.md  verification.md  plan.md  decisions.md
   reviews/                 the review form (review.md) and each kind's guide
-agents/                    agents.log.json, agents.md: each agent, a person or a clanker
-runs/<yyyy-mm-dd>.log.json      the check runs of a day (slice-003a)
-candidates/<yyyy-mm-dd>.log.json  the candidates and landings of a day (slice-003c)
-roles/                     roles.log.json, roles.md: roles granted to the whole repo, and revoked
+roadmap.md                 by hand: the slices in the order they're meant to land, until rendered (below)
+by-hand.md                 by hand: commands asked through /dalbo that dalbo doesn't have yet
+sliks/                     by hand: sliks and skeins kept raw, a folder per skein, until `dalbo slik`
+code-regions.md            by hand: the repo's code regions, each with its principal clanker
 souls/SOUL-<NAME>.md       by hand: each clanker's name, role and what it carries; a session's start
+store/                     the JSON store's root: its logs, and nothing else
+  slices/<slice>/slice.log.json      the slice's facts, its reviews' too
+  slices/<slice>/decisions.log.json  its decisions after it's picked up
+  runs/<yyyy-mm-dd>.log.json         the check runs of a day (slice-003a)
+  candidates/<yyyy-mm-dd>.log.json   the candidates and their landings of a day (slice-003c)
+  agents/agents.log.json             each agent, a person or a clanker
+roadmap.md  agents.md      rendered from the store: every slice, in order; the agents
 slices/<slice-NNN>/        a folder per slice, flat; a part's parent is read from its id
-  slice.log.json  slice.md   records: the slice's record, and its rendering
-  decisions.log.json         records: decisions after the go-ahead (decisions.md rendered beside it)
+  slice.md  decisions.md   rendered from its logs in store/
   reviews/<part>/by-<reviewer>.md   records: design, implementation, verification, plan, code, sign-off
-  landing.md                 records, by hand until slice.log.json: its hand-offs, candidates, landing
-  notes.md  story.md         the slice's branch: the prompt and answers; dated entries
+  landing.md               records, by hand until its slice.log.json: handoffs, candidates, landing
+  notes.md  story.md       the slice's branch: the prompt and answers; dated entries
   design.md  implementation.md  verification.md   the slice's branch: a three-part slice's plans
-  plan.md                    the slice's branch: a small slice's one plan
+  plan.md                  the slice's branch: a small slice's one plan
 ```
 
-Until slice-002f builds the JSON store, nothing here is rendered: the logs and their renderings
+Until slice-003a builds the JSON store, nothing here is rendered: the logs and their renderings
 don't exist yet, and plans, stories and reviews are written by hand, from the templates.
 
 ## Rules
 
+- **The store has one root,** `store/`, holding its logs and nothing else (devalbo, 2026-12-10:
+  "for the JSON store, let's require it to be rooted in a single directory in the repo"); its
+  renderings are written outside it, beside the documents they go with.
 - **Rendered files are never edited.** Each begins with a comment naming the log it's rendered
   from; a check renders again and compares.
 - **Logs are appended to, never rewritten.** A wrong record is answered by a later one, or the
@@ -69,9 +81,11 @@ devalbo as a message naming the file and the commit.
 bfg-mono-repo's `docs/principles/practices/STARTING_A_SLICE.md`: notes, then a design reviewed by
 the assigner, then implementation and verification plans by different hands, each reviewing the
 other's, then the go-ahead, then decisions; or, for a small slice, one plan and one reviewer who is
-neither its author nor its requester. Here devalbo assigns, names each slice's verifier and gives
-the go-ahead; clanker-d-albo1 (`cl-albo1`) designs and runs candidates and merges;
-clanker-d-albo-vk7 (`cl-vk7`) builds; clanker-d-albo-rv1 (`cl-rv1`) verifies, by default (devalbo,
+neither its author nor its requester. Here, since slice-002's reviews, there are no roles: peers,
+each plan approved by someone who didn't write it, then a queue any peer picks up from
+(formats.md 13, 14). devalbo names each slice's verifier and runs every dalbo write for now; clanker-d-albo1 (`cl-albo1`) plans and designs, and keeps the docs;
+clanker-d-albo-ops1 (`cl-ops1`) carries the building, the reviews and the merges, coding only to
+unblock (devalbo, 2026-12-12); clanker-d-albo-vk7 (`cl-vk7`) builds; clanker-d-albo-rv1 (`cl-rv1`) verifies, by default (devalbo,
 2026-12-09: "we'll use clanker-d-albo-rv1 as default verifier").
 
 The templates still name bfg-mono-repo's docs where dalbo-mono-repo has none of its own

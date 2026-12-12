@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { failed, succeeded } from "../../../src/commands/result.ts";
-import { signAndWrite } from "../../../src/commands/signing.ts";
+import { signAndWrite, signAndWriteWith } from "../../../src/commands/signing.ts";
 import { shownWords } from "dalbo-brands";
 import type { DalboFacts, FactOf } from "../../../src/facts/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { factId } from "../../../src/facts/store.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { sliceFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
 const IN_REPO = path("/repo/packages/p");
@@ -24,15 +24,11 @@ describe("signAndWrite", () => {
       });
       return Promise.resolve(succeeded(fact));
     });
-    expect(result).toEqual(
-      succeeded({ fact, id: factId(fact), written: { sqlite: true, evolu: true } }),
-    );
+    expect(result).toEqual(succeeded({ fact, id: factId(fact), into: "parity", written: true }));
     const again = await signAndWrite(fake.ctx, IN_REPO, WRITE, () =>
       Promise.resolve(succeeded(fact)),
     );
-    expect(again).toEqual(
-      succeeded({ fact, id: factId(fact), written: { sqlite: false, evolu: false } }),
-    );
+    expect(again).toEqual(succeeded({ fact, id: factId(fact), into: "parity", written: false }));
   });
 
   it("writes nothing when the fact can't be made, and says why", async () => {
@@ -50,5 +46,35 @@ describe("signAndWrite", () => {
       Promise.resolve(succeeded(sliceFact())),
     );
     expect(result).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
+  });
+});
+
+describe("signAndWriteWith", () => {
+  it("writes facts together, in order, handing back each as signed and what making them gave", async () => {
+    const fake = fakeContext({ files: workspaceFiles() });
+    const facts = [sliceFact(), sliceUpdateFact()] as const;
+    const result = await signAndWriteWith(fake.ctx, IN_REPO, WRITE, (signing) =>
+      Promise.resolve(succeeded({ facts, extra: signing.root })),
+    );
+    expect(result).toEqual(
+      succeeded({
+        signed: facts.map((fact) => ({
+          fact,
+          id: factId(fact),
+          into: "parity",
+          written: true,
+        })),
+        extra: "/repo",
+      }),
+    );
+  });
+
+  it("stops at the first fact a store refuses, the ones before it written", async () => {
+    const fake = fakeContext({ files: workspaceFiles(), failing: "sqlite", failAfter: 1 });
+    const result = await signAndWriteWith(fake.ctx, IN_REPO, WRITE, () =>
+      Promise.resolve(succeeded({ facts: [sliceFact(), sliceUpdateFact()] as const, extra: null })),
+    );
+    expect(result).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
+    expect(fake.rows.sqlite.size).toBe(1);
   });
 });

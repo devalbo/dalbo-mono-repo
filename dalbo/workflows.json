@@ -1,0 +1,209 @@
+{
+  "format": 1,
+  "about": "dalbo-mono-repo's slice workflows, dalbo's default (docs/dalbo/system-of-record/slices/slice-002/formats.md, 'Workflows'). Changed by a slice, like code.",
+  "states": [
+    "backlog",
+    "ordered-not-started",
+    "designing-contract",
+    "planning-build-and-verification",
+    "plans-approved-ready-to-pick-up",
+    "building",
+    "handed-off-awaiting-review",
+    "handed-off-awaiting-candidate",
+    "in-candidate-being-checked",
+    "reworking-after-review",
+    "landed-on-parent",
+    "landed-on-main",
+    "dropped"
+  ],
+  "final": ["landed-on-parent", "landed-on-main", "dropped"],
+  "added": ["backlog", "ordered-not-started"],
+  "moves": [
+    {
+      "from": ["backlog"],
+      "to": "ordered-not-started",
+      "by": "slice set",
+      "workflow": null,
+      "guards": [],
+      "warnings": []
+    },
+    {
+      "from": ["ordered-not-started"],
+      "to": "backlog",
+      "by": "slice set",
+      "workflow": null,
+      "guards": [],
+      "warnings": []
+    },
+    {
+      "from": ["ordered-not-started"],
+      "to": "designing-contract",
+      "by": "slice start",
+      "workflow": "three-part",
+      "guards": [],
+      "warnings": []
+    },
+    {
+      "from": ["ordered-not-started"],
+      "to": "planning-build-and-verification",
+      "by": "slice start",
+      "workflow": "small",
+      "guards": [],
+      "warnings": []
+    },
+    {
+      "from": ["designing-contract"],
+      "to": "planning-build-and-verification",
+      "by": "slice approve",
+      "workflow": "three-part",
+      "guards": ["design-contract-approved-at-its-blob"],
+      "warnings": []
+    },
+    {
+      "from": ["planning-build-and-verification"],
+      "to": "designing-contract",
+      "by": "slice set",
+      "workflow": "three-part",
+      "guards": [],
+      "warnings": []
+    },
+    {
+      "from": ["planning-build-and-verification"],
+      "to": "plans-approved-ready-to-pick-up",
+      "by": "slice approve",
+      "workflow": "three-part",
+      "guards": [
+        "plans-by-different-authors",
+        "each-plan-approved-by-the-others-author",
+        "every-part-approved-at-its-blob"
+      ],
+      "warnings": []
+    },
+    {
+      "from": ["planning-build-and-verification"],
+      "to": "plans-approved-ready-to-pick-up",
+      "by": "slice approve",
+      "workflow": "small",
+      "guards": ["every-part-approved-at-its-blob"],
+      "warnings": []
+    },
+    {
+      "from": ["plans-approved-ready-to-pick-up"],
+      "to": "planning-build-and-verification",
+      "by": "a plan part set",
+      "workflow": null,
+      "guards": ["a-part-changed-since-approval"],
+      "warnings": []
+    },
+    {
+      "from": ["plans-approved-ready-to-pick-up"],
+      "to": "building",
+      "by": "slice pick-up",
+      "workflow": null,
+      "guards": ["every-part-approved-at-its-blob", "every-dependency-landed"],
+      "warnings": []
+    },
+    {
+      "from": ["building", "reworking-after-review"],
+      "to": "handed-off-awaiting-review",
+      "by": "dalbo handoff",
+      "workflow": null,
+      "guards": ["check-passed-at-head"],
+      "warnings": []
+    },
+    {
+      "from": ["handed-off-awaiting-review"],
+      "to": "handed-off-awaiting-candidate",
+      "by": "dalbo review",
+      "workflow": null,
+      "guards": ["every-review-approves-at-head", "a-review-by-not-the-builder"],
+      "warnings": []
+    },
+    {
+      "from": ["handed-off-awaiting-review"],
+      "to": "reworking-after-review",
+      "by": "dalbo review",
+      "workflow": null,
+      "guards": ["a-review-asks-changes"],
+      "warnings": []
+    },
+    {
+      "from": ["handed-off-awaiting-candidate"],
+      "to": "in-candidate-being-checked",
+      "by": "dalbo candidate build",
+      "workflow": null,
+      "guards": ["every-review-approves-at-head"],
+      "warnings": []
+    },
+    {
+      "from": ["in-candidate-being-checked"],
+      "to": "reworking-after-review",
+      "by": "dalbo candidate build",
+      "workflow": null,
+      "guards": ["candidate-failed"],
+      "warnings": []
+    },
+    {
+      "from": ["in-candidate-being-checked"],
+      "to": "reworking-after-review",
+      "by": "dalbo candidate abandon",
+      "workflow": null,
+      "guards": [],
+      "warnings": []
+    },
+    {
+      "from": ["in-candidate-being-checked"],
+      "to": "landed-on-parent",
+      "by": "dalbo candidate land",
+      "workflow": null,
+      "guards": ["candidate-passed", "has-parent"],
+      "warnings": ["no-open-part"]
+    },
+    {
+      "from": ["in-candidate-being-checked"],
+      "to": "landed-on-main",
+      "by": "dalbo candidate land",
+      "workflow": null,
+      "guards": ["candidate-passed"],
+      "warnings": ["no-open-part"]
+    },
+    {
+      "from": ["reworking-after-review"],
+      "to": "building",
+      "by": "slice set",
+      "workflow": null,
+      "guards": [],
+      "warnings": []
+    },
+    {
+      "from": [
+        "backlog",
+        "ordered-not-started",
+        "designing-contract",
+        "planning-build-and-verification",
+        "plans-approved-ready-to-pick-up",
+        "building",
+        "handed-off-awaiting-review",
+        "handed-off-awaiting-candidate",
+        "in-candidate-being-checked",
+        "reworking-after-review"
+      ],
+      "to": "dropped",
+      "by": "slice set",
+      "workflow": null,
+      "guards": [],
+      "warnings": []
+    }
+  ],
+  "workflows": {
+    "three-part": {
+      "start": "designing-contract",
+      "parts": ["design-contract", "implementation-plan", "verification-plan"]
+    },
+    "small": {
+      "start": "planning-build-and-verification",
+      "parts": ["small-slice-plan"]
+    }
+  },
+  "guardModule": null
+}

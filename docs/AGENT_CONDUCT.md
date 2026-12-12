@@ -5,6 +5,10 @@ How AI coding agents should operate in this repo. Brought over from devalbo's
 up to date; first **refined by interview (2026-06-06).** Confidence tags remain so future drift is
 visible; revise as preferences evolve.
 
+dAlbo's theme is moving manual processes into the tool, recorded by it (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). Much of
+this conduct is a manual process for now; as dalbo takes a step over, the rule here points at the
+command instead.
+
 ---
 
 ## 1. Cardinal rule: never act outward-facing on my behalf — _especially automatically_ — `[HIGH]`
@@ -32,10 +36,18 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
 
 - **The agent commits on the slice branch it's working on, and writes no other git state**
   (the maintainer, 2026-12-05: "i think clankers are OK to make commits to git for branches they
-  are actively working on"). On that branch, after a step passes `pnpm check`: `git add -A`, then
-  `git commit -m "<message>"`, and report the hash. Check the branch first
-  (`git branch --show-current`).
-- **Everything else stays the maintainer's:** `push`, `checkout`/`switch`, `branch`, `merge`,
+  are actively working on"). On that branch: `git add -A`, then `git commit -m "<kind>: <one line>"`,
+  no slice id (the branch names it; AGENTS.md), and report the hash. Check the branch first (`git branch --show-current`).
+- **A commit in progress may fail `pnpm check`; a commit relied on passes** (the maintainer,
+  2026-12-06: "i am ok with WIP commits being broken"). Relied on: the commit a step's
+  verification row names, one named in a relay message for another clanker to merge or a branch
+  to start from, and anything merged into a parent or `main`. A branch whose content is docs only
+  needs `:format` alone (the user guide's practices, P6).
+- **The agent merges its slice's parent into its own slice branch, in its own worktree, when it
+  sees fit** (the maintainer, 2026-12-06: "i think we'll need to give clankers ability to merge in changes into their own worktrees as they see fit (doesn't write git and they DO own their worktree folders)"). The parent's branch, or `main` for a slice at the top, and nothing else; between
+  steps, with nothing uncommitted; never a rebase. A merge writes a commit, but onto the agent's
+  own branch in the worktree it owns, as its other commits do. Report the merge's hash.
+- **Everything else stays the maintainer's:** `push`, `checkout`/`switch`, `branch`, any other `merge`,
   `rebase`, `mv`, `rm`, `restore`, `stash`, `tag`, `config`, commits on any other branch, and
   anything that does them for you (`dalbo hooks install`, `dalbo candidate`, `dalbo land`). Move
   and delete files with plain `mv` and `rm`.
@@ -43,11 +55,16 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
   `git rev-parse` (the maintainer, 2026-12-01).
 - **Wanting a git write that isn't yours is the trigger to hand it over.** Tell the maintainer what
   to run, as a block they can copy and paste (the maintainer, 2026-12-03).
-- **Tests never run real git**, not even in a temporary repo: they use the Git port's fake.
+- **Tests never run real git**, not even in a temporary repo: they use the fake `Code` (where the
+  code is kept; `tests/helpers/fakeContext.ts`), and the git adapter is tested on processes
+  answering from a script.
 - Commit messages: **short, lowercase, single-line**, no body (the `commit-msg` hook refuses one), so
   no `Co-Authored-By` or other attribution. Start with the slice id (`slice-001 step 5: …`).
 - **Slice work happens only on the slice's branch** (`slice-NNN-<short>`). If the branch you need
-  doesn't exist, say so and give the maintainer the command to create it; don't work around it.
+  doesn't exist, say so and give the maintainer the command to start it (`pnpm dalbo slice start
+  <slice> --plan-from <draft> --author devalbo`, or `--title "<title>"` for dalbo to draft it, which writes the plan into the working copy and
+  prints the git commands that make it); don't
+  work around it.
   Work that isn't a slice's goes to the backlog ([requirements.md](requirements.md)) first.
 
 ## 4. Fail loudly; never suppress — `[HIGH]`
@@ -119,6 +136,15 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
   it ends) and say what's missing before building more on it. (Approved 2026-10-18, U46.)
 
 ## 8. Decisions & communication — `[HIGH]`
+
+- **ALL COMMUNICATION GOES THROUGH THE MAINTAINER: devalbo SENDS EVERY MESSAGE FROM CLANKER TO
+  CLANKER** (devalbo, 2026-12-09: "ALL COMMUNICATION GOES THROUGH ME!!! I SEND ALL MESSAGES FROM
+  CLANKER TO CLANKER!!!"; first, 2026-12-06: "no, only I do comms between clankers, but proposing a
+  commit (by you) and giving me message with branch/hash is fine"). No clanker messages another
+  session, in this repo or any other, or writes in another clanker's worktree. What's for another
+  clanker is committed, then given to devalbo as a short message to paste, headed
+  `<from> → <to> @ <Mon D HH:MM:SS> UTC:` and naming the branch and hash (the lifecycle's "The
+  people and the tools").
 
 - **Calibrate deliberation to stakes and reversibility — don't agonize over cheap, reversible
   changes.** When a change is easy to edit, easy to change again, and easy to _visually review the
@@ -196,14 +222,15 @@ dalbo's store**, so the maintainer can see — and correct — the picture the a
 - **"Unverified" is a first-class state** — record it as `assumed` rather than asserting
   something unchecked.
 - It tracks _operational reality_, distinct from _plan progress_ (which lives in each slice's plan,
-  `docs/dalbo/plans/`, in its story).
+  `docs/dalbo/plans/` or, since 2026-12-10, the slice's folder, in its story).
 - **Format:** one row per belief — what is believed, when it was last confirmed, and how it was
   confirmed (`verified`, `verified-negative`, `reported`, `assumed`). Confidence is part of
   the belief, not a separate document.
 
 ## 13. Slices and their plans — `[HIGH]`
 
-- **Every piece of work is a slice, with its branch and its plan** (`docs/dalbo/plans/slice-NNN-<short>.md`).
+- **Every piece of work is a slice, with its branch and its plan** (`docs/dalbo/plans/slice-NNN-<short>.md`;
+  since 2026-12-10, `docs/dalbo/system-of-record/slices/<slice>/plan.md`; until backlog item 40, `slice start` takes `docs/dalbo/plans/TEMPLATE.md`'s form only, and writes the plan to `docs/dalbo/plans/`).
   The maintainer adds slices and runs every dalbo write; ids are read back from dalbo, never
   guessed or given (`slice add` takes none). How a slice goes, start to end:
   [slice-lifecycle.md](dalbo/slice-lifecycle.md).
@@ -221,6 +248,10 @@ dalbo's store**, so the maintainer can see — and correct — the picture the a
   Never rewrite a plan to match what happened.
 - **A plan keeps** its story (dated entries, resume from the last), a verification record (each
   step's commit, what was run, what came back), a docs review step, and a closeout.
+- **Docs move with each step** (the maintainer, 2026-12-06: "we should be updating docs with these types of notes and making sure diagrams/flows are inline with them or being updated with them"). A step that changes what
+  dalbo does or says brings the docs and diagrams to it in the same commit (the slice lifecycle's
+  diagrams and tables, the package README, AGENTS.md, this doc, the plan template), and says so in
+  its verification row. The last step's docs review checks them; it doesn't write them.
 - **Land optimistically, with discipline and honesty.** A slice that lands may not have settled
   the change it was for; its closeout says plainly what's left, and what's left becomes its
   subslices, never a reopening (the maintainer, 2026-12-06: "a slice is never really closed, if it means the desire for a change wasn't ever fully resolved... how a new unit of work is assigned is subjective, but it's OK to merge something optimistically if you're being disciplined and honest").
@@ -230,4 +261,4 @@ dalbo's store**, so the maintainer can see — and correct — the picture the a
 
 _Settled via interview 2026-06-06; belief-state practice and dev-server boundary added 2026-06-10;
 brought into dalbo-mono-repo 2026-12-05; commits on the slice branch, and slices and plans (§13),
-2026-12-05._
+2026-12-05; docs moving with each step (§13), 2026-12-06._

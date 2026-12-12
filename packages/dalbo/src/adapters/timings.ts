@@ -1,0 +1,88 @@
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { z } from "zod";
+import type { DalboFacts } from "../facts/schema.ts";
+import type { FactStore } from "../facts/store.ts";
+import type { Facts, Processes, Timings } from "./ports.ts";
+
+/**
+ * dalbo's own timings, when asked for (slice-002a1's plan, Design 1; devalbo, at 002a's validation:
+ * "it's probably more important to measure performance of each DB instance/implementation rather
+ * than total time"). The stores and the processes are wrapped where they come in, so each store's
+ * open, writes and lists (SQLite and Evolu apart) and each git command are timed, and no command
+ * changes; the summary is printed once the command is done.
+ */
+
+/** What was timed: `sqlite write`, `evolu list slice`, `git rev-parse`. */
+const timingLabelSchema = defaultBranded("TimingLabel", z.string().min(1)).schema();
+type TimingLabel = Inferred<typeof timingLabelSchema>;
+
+const label = (raw: string): TimingLabel => timingLabelSchema.parse(raw);
+
+/** A clock in milliseconds, finer than the wall clock: `performance.now` in Node. */
+export type Clock = () => number;
+
+/** Timings that record nothing and report nothing: dalbo when they aren't asked for. */
+export const NO_TIMINGS: Timings = { report: () => null };
+
+/** Each label's count and total, in the order first timed, and how long the whole took. */
+const summary = (
+  totals: ReadonlyMap<TimingLabel, { readonly count: number; readonly ms: number }>,
+  whole: number,
+): ShownWords =>
+  shownWords(
+    [
+      `dalbo: timings, in ms, ${whole.toFixed(1)} in all:`,
+      ...[...totals].map(
+        ([what, { count, ms }]) => `  ${what}${count > 1 ? ` ×${count}` : ""}  ${ms.toFixed(1)}`,
+      ),
+    ].join("\n"),
+  );
+
+/** The timings being taken, and what wraps the stores and processes to take them. */
+export interface Timing {
+  readonly timings: Timings;
+  readonly facts: (facts: Facts) => Facts;
+  readonly processes: (processes: Processes) => Processes;
+}
+
+/** Times `work` under `what`, adding it to `totals`. */
+const timed = async <R>(
+  clock: Clock,
+  totals: Map<TimingLabel, { readonly count: number; readonly ms: number }>,
+  what: TimingLabel,
+  work: () => Promise<R>,
+): Promise<R> => {
+  const began = clock();
+  try {
+    return await work();
+  } finally {
+    const before = totals.get(what) ?? { count: 0, ms: 0 };
+    totals.set(what, { count: before.count + 1, ms: before.ms + clock() - began });
+  }
+};
+
+/** Timings on `clock`, from now: the stores and processes wrapped to record into them. */
+export const timingOn = (clock: Clock): Timing => {
+  const began = clock();
+  const totals = new Map<TimingLabel, { readonly count: number; readonly ms: number }>();
+  const time = <R>(what: string, work: () => Promise<R>) => timed(clock, totals, label(what), work);
+  const store = (kind: string, inner: FactStore<DalboFacts>): FactStore<DalboFacts> => ({
+    write: (facts) => time(`${kind} write`, () => inner.write(facts)),
+    list: (type) => time(`${kind} list ${type}`, () => inner.list(type)),
+    exclusive: (body) => inner.exclusive(body),
+    close: () => time(`${kind} close`, () => inner.close()),
+  });
+  return {
+    timings: { report: () => summary(totals, clock() - began) },
+    facts: (facts) => ({
+      open: async (folder, choice) =>
+        store(choice.kind, await time(`${choice.kind} open`, () => facts.open(folder, choice))),
+      authorsIn: (folder) => facts.authorsIn(folder),
+      serveRelay: (folder, port, started) => facts.serveRelay(folder, port, started),
+    }),
+    processes: (processes) => ({
+      run: (tool, args, cwd, input) =>
+        time(`${tool} ${args[0] ?? ""}`.trim(), () => processes.run(tool, args, cwd, input)),
+    }),
+  };
+};

@@ -1,0 +1,61 @@
+import { shownWords } from "dalbo-brands";
+import { describe, expect, it } from "vitest";
+import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
+import { colorWanted, paintFor, sayFor, widthWanted } from "../../../src/adapters/paint.ts";
+
+/** dalbo's words styled for a terminal (slice-002a1's plan, Design 3), with Node's styleText. */
+
+const WORDS = shownWords("slice-003");
+
+describe("paint", () => {
+  it("colors on a terminal, unless NO_COLOR is set; never elsewhere", () => {
+    expect(colorWanted(true, null)).toBe(true);
+    expect(colorWanted(true, "1")).toBe(false);
+    expect(colorWanted(false, null)).toBe(false);
+  });
+
+  it("wraps messages to a terminal's width, and to none elsewhere", () => {
+    expect(widthWanted(true, 100)).toBe(100);
+    expect(widthWanted(false, 100)).toBeNull();
+  });
+
+  it("styles each kind of words for a terminal when coloring", () => {
+    const paint = paintFor(true);
+    expect(paint("id", WORDS)).toBe("\u001B[1m\u001B[36mslice-003\u001B[39m\u001B[22m");
+    expect(paint("free", WORDS)).toBe("\u001B[3mslice-003\u001B[23m");
+    expect(paint("trouble", WORDS)).toBe("\u001B[35mslice-003\u001B[39m");
+    expect(paint("command", WORDS)).toBe("\u001B[32mslice-003\u001B[39m");
+    expect(paint("planned", WORDS)).toBe("\u001B[33mslice-003\u001B[39m");
+    expect(paint("dropped", WORDS)).toBe("\u001B[90mslice-003\u001B[39m");
+    expect(paint("backlog", WORDS)).toBe("\u001B[2mslice-003\u001B[22m");
+  });
+
+  it("leaves words as they are when not coloring", () => {
+    expect(paintFor(false)("id", WORDS)).toBe("slice-003");
+  });
+});
+
+/** A message with each kind of term dalbo styles, and a line break before what to do. */
+const SAID = message`no slice ${value("slice-9")} for ${optionName("--onto")}${lineBreak()}run ${commandLine("dalbo slices")}`;
+
+describe("say", () => {
+  it("says a message plainly, values unquoted, when not coloring, and wraps only to a width", () => {
+    expect(sayFor(false, null)(SAID)).toBe("no slice slice-9 for --onto\nrun dalbo slices");
+    expect(sayFor(false, 12)(SAID)).toBe("no slice \nslice-9 for \n--onto\nrun \ndalbo slices");
+    expect(sayFor(false, null)(SAID, { within: "trouble" })).toBe(
+      "no slice slice-9 for --onto\nrun dalbo slices",
+    );
+  });
+
+  it("styles values, options and commands from paint's own table when coloring", () => {
+    expect(sayFor(true, null)(SAID)).toBe(
+      "no slice \u001B[1mslice-9\u001B[0m for \u001B[36m--onto\u001B[0m\nrun \u001B[32mdalbo slices\u001B[0m",
+    );
+  });
+
+  it("styles the whole as within says, put back after each term's own style", () => {
+    expect(sayFor(true, null)(message`no ${value("x")} here`, { within: "trouble" })).toBe(
+      "\u001B[35mno \u001B[1mx\u001B[0m\u001B[35m here\u001B[39m",
+    );
+  });
+});

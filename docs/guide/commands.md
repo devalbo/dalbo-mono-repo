@@ -1,0 +1,273 @@
+# dalbo's commands
+
+Every command, its subcommands and their options, then each command in turn. Every command's noun
+is a [concept](concepts.md), by the same name. What a command promises, case by case, is its
+contract, in [docs/dalbo/features/](../dalbo/features/README.md); where it writes is
+[the stores](stores.md).
+
+**Written as dalbo is to be, marked as it is** (devalbo, 2026-12-11: "we should write the usage
+guide/reference as if this is fully implemented, but annotate which features are/aren't
+implemented, or deviate from final behavior... note that even the usage guide will change, but
+internally it should be self consistent at a point in time"). Each command and option is described
+as it's designed to work, then marked: **built** (on `main`), **built, differs** (on `main`, but not
+yet as described; how it differs is said), **on a branch** (built, not landed), **by hand** (a
+clanker does it through `/dalbo`, as described here), or **designed** (the slice or backlog item
+that brings it). As of 2026-12-12: `main` at `3a8c90b`; the contracts are `.md` tables on `main` until slice-002 lands, `.feature` files on its branch.
+
+From the repo's root, every command is `pnpm dalbo <command>`; `pnpm dalbo help` prints the ones
+built.
+
+## Every command, as a tree
+
+```text
+dalbo
+├── init                            a repo set up: its stores chosen, its first person      designed: item 42
+├── agent add <agent>               a person or a clanker, with its kind                    designed: slice-002d
+├── slice                           a piece of work
+│   ├── add                         a new slice; dalbo gives the id                         built
+│   │   ├── --name "<name>"           required
+│   │   ├── --parent <slice>          a subslice, under its parent
+│   │   ├── --plan <path>             its plan, until a start records one
+│   │   └── <writes>
+│   ├── assign <slice> <agent>      an owner                                                built
+│   │   ├── --note "<text>"
+│   │   └── <writes>
+│   ├── set <slice>                 a state, an owner, a name or a note                     built, differs
+│   │   ├── --state <state>           a move the repo's workflow allows
+│   │   ├── --owner <agent>
+│   │   ├── --name "<name>"           designed: item 41
+│   │   ├── --note "<text>"
+│   │   └── <writes>
+│   ├── start <slice>               its workflow, branch and plan                           on a branch: slice-002a
+│   ├── approve <slice> <part>      a plan part approved at its blob, by a peer             designed: slice-002c
+│   ├── pick-up <slice>             a ready slice taken up: to building                     designed: slice-002c
+│   ├── link <slice>                a dependency recorded                                   designed: item 36
+│   │   └── --blockedby <slice|item>
+│   ├── blockedby <slice>           what it waits on                                        by hand; designed: item 36
+│   ├── blocking <slice>            what waits on it                                        by hand; designed: item 36
+│   ├── needs <slice>               the same as blockedby                                   by hand; designed: item 36
+│   ├── neededby <slice>            the same as blocking                                    by hand; designed: item 36
+│   └── show <slice>                one slice at a glance                                   by hand; designed: item 44
+│       └── --plan                    its plan, whole
+├── slices                          every slice, a line each                                built, differs
+│   ├── --state <state>
+│   ├── --owner <agent>
+│   ├── --blockedby <slice>         the slices blocked by it                                by hand; designed: item 36
+│   ├── --blocking <slice>          the slices blocking it                                  by hand; designed: item 36
+│   ├── --needs <slice>             the same as --blockedby                                 by hand; designed: item 36
+│   ├── --neededby <slice>          the same as --blocking                                  by hand; designed: item 36
+│   ├── --deep                      down the graph, all the way                             designed: item 36
+│   └── <reads>
+├── decide, decisions               decisions, recorded and reviewed                        designed: slice-002b
+├── facts                           the facts themselves
+│   ├── copy                        a gap between stores closed                             on a branch: slice-002a2
+│   ├── export                      byte-identical from any store                           designed: item 15
+│   │   └── --format prolog|datalog|souffle|prov                                            designed: item 37
+│   ├── import                      an export into an empty store                           designed: item 43
+│   └── recover --from-git          slices rebuilt from git                                 designed: item 16
+├── daily                           the day's changelog, then its other parts               by hand (dailies/); designed: item 45
+├── nit                             one nit: a nice-to-have riding on a thing               designed: item 53
+│   ├── add <thing>  --note "<text>"  [--from <finding>]  [--size small|medium]
+│   ├── take <nit>
+│   ├── clear <nit>  --in <commit>
+│   └── drop <nit>  --note "<why>"
+├── nits                            the open nits, easiest first                            by hand; designed: item 53
+│   └── --on <thing>  --touching <slice>  --size small  --raisedby / --clearedby <agent>
+├── log                             every invocation and its output                         designed: item 4
+├── status                          what's going on, from the facts                         designed: item 22
+├── audit                           the process and git's practices, checked                designed: item 23
+├── roadmap, next                   slices in order; what's next                            by hand (roadmap.md); designed: item 36
+├── all, runs, verdict              the checks, one verdict, a recorded run                 designed: slice-003a
+├── handoff, handoffs               a branch at a pinned head, for review                   by hand (merging.md); designed: slice-003b
+├── review                          a verdict on a handoff                                  by hand (merging.md); designed: slice-003b
+├── candidate                       the target's proposed next commit                       by hand (merging.md); designed: slice-003c
+│   ├── build <branch>...           build the merge, run its stages
+│   ├── show [<candidate>]          one, in full
+│   ├── list                        every one, newest first
+│   ├── retry <candidate>           a new attempt from the stage that failed
+│   ├── abandon <candidate>         give one up; its slices back to rework
+│   └── land <candidate>            fast-forward the target to it
+├── records archive                 records into main                                       by hand (merging.md)
+├── store restart                   a wrong store moved aside, a fresh one begun            designed: item 5
+├── slik, skein                     sessions kept; slice add --from-skein                   by hand (sliks/); designed: item 25
+│   ├── slik <to> "<text>"          send one, [--re <id>]                                   designed: item 25
+│   ├── slik show <id>              one whole, what it answers                              designed: item 25
+│   ├── slik read <id>              marked read: the inbox line                             by hand (inbox.md); designed: item 25
+│   └── sliks --to <agent>          the inbox: --unread, --awaiting                         by hand; designed: item 25
+├── observation add, assess; observations                                                   designed: item 33
+├── relay                           the Evolu relay: stores.md                              built
+│   └── --port <port>                 4398 unless given
+└── help                            every command's usage                                   built
+
+<writes>  [--author <agent>]  [--relay <ws url>]      to the repo's stores
+<reads>   [--author <agent>]  [--relay <ws url>]      from the repo's stores, checked equal where a pair
+<state>   the repo's workflow's states (dalbo/workflows.json): backlog, ordered-not-started,
+          designing-contract, planning-build-and-verification, plans-approved-ready-to-pick-up,
+          building, handed-off-awaiting-review, handed-off-awaiting-candidate,
+          in-candidate-being-checked, reworking-after-review, landed-on-parent, landed-on-main, dropped
+```
+
+**Where `main` differs today:**
+
+- **States:** `main`'s are six, fixed in the code: `planned`, `backlog`, `building`,
+  `landed-on-parent`, `landed-on-main`, `dropped`. The workflow's states, read from
+  `dalbo/workflows.json`, come with slice-003a (the file is there, read by nothing yet).
+- **The author:** `--author` is required on `main`. `DALBO_AUTHOR`, set once a shell, with
+  `--author` over it, is on slice-002a2's branch.
+- **The stores:** on `main`, a write goes to SQLite and Evolu both, and a read comes from one,
+  `--store sqlite|evolu`, SQLite unless said. Designed: the repo's stores chosen at `init`, one of
+  them maybe a pair that writes two and checks them equal (items 42, 43); slice-002a2's
+  `DevParityStore`, the pair's first form, and `DALBO_STORE` in place of `--store`, are on its
+  branch.
+
+## What every command shares
+
+- **One grammar.** In `dalbo slice <verb> <slice>`, the slice named is the subject; in
+  `dalbo slices --<filter> <value>`, the slices listed are. A relation's word is a property of its
+  subject, the same word as a command and as a filter: `slice blockedby 002a3` is what 002a3 waits
+  on; `slices --blockedby 002a1` is the slices that wait on 002a1 (devalbo, 2026-12-11: "i don't
+  know that there's a great reason to keep commands and filter terms different"; backlog item 36).
+- **Typed before it's built.** In a Claude Code session, `/dalbo <command>` runs any command
+  here: dalbo's own if it has it; if not, a clanker does it by hand as this page designs it, says
+  so, and logs it in [`by-hand.md`](../dalbo/system-of-record/by-hand.md) (backlog item 35; to be facts in dalbo's own
+  log, item 4).
+- **Writes are signed** by whoever's act it is: a person's name (`devalbo`), or a clanker's short
+  form (`cl-albo1`), from `--author`, else `DALBO_AUTHOR`; with neither, refused. The maintainer
+  runs every write for now, signed as the agent whose act it is.
+- **Safe mode: git writes printed, not run.** A command that writes git prints the exact commands
+  it would run, in order, for a person to run, then `--check` reads what happened and records it
+  (devalbo, 2026-12-11: "to help people learn/test/trust the implementation"). For git-backed
+  stores; others may ignore it. **By hand** (every `/dalbo` write is given to the maintainer this
+  way); **designed:** backlog item 48.
+- **Every invocation is logged,** reads too, with its output (item 4). **Designed.**
+- **Exit codes:** 0 done, 2 unable. A refusal is `dalbo: <CODE>: <what's wrong>`, then what to do
+  on the next line.
+- **Color** only on a terminal, none with `NO_COLOR`. `DALBO_TIMINGS=1` adds timings on stderr.
+
+Every case: [common](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+
+## `dalbo slice`: add, assign, set
+
+A slice is a piece of work with an id, a name, an owner and a state, and maybe a parent: a subslice
+(`slice-002a`) lands on its parent's branch, a slice at the top on `main`. How a slice moves
+from state to state, and which command moves it, is [in the concepts](concepts.md#how-a-slice-moves-in-the-default-workflow).
+
+### `dalbo slice add`: a new slice
+
+```sh
+pnpm dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] --author <agent>
+```
+
+The id is never given: dalbo takes the next (`slice-003`; under `slice-003`, `slice-003a`; under
+`slice-003a`, `slice-003a1`) and prints it. Read it from what's printed, never guess it.
+
+```sh
+$ pnpm dalbo slice add --parent slice-002a --name "gherkin integration tests" --author devalbo
+dalbo: slice-002a3 added v-bbcFUp to sqlite and evolu
+```
+
+Contract: [slice-add](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+
+### `dalbo slice assign`: an owner
+
+```sh
+pnpm dalbo slice assign <slice> <agent> [--note "<text>"] --author <agent>
+```
+
+```sh
+$ pnpm dalbo slice assign slice-002a3 cl-vk7 --author devalbo
+```
+
+Contract: [slice-assign](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+
+### `dalbo slice set`: a state, an owner or a note
+
+```sh
+pnpm dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] --author <agent>
+```
+
+What isn't given stays as it was. A state must be a move the repo's workflow allows from the one
+it's in, by `slice set` (the workflow names which command makes each move); a move it doesn't is
+refused, saying so. The landings and `dropped` are final. **Built, differs:** on `main`, the six
+states fixed in the code (above), and a landing without ever being `building` is allowed, and
+warned about; the workflow's states and moves come with slice-003a, its guards with slice-002c.
+
+```sh
+$ pnpm dalbo slice set slice-002a3 --state building --author devalbo
+```
+
+Contract: [slice-set](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+
+## `dalbo slices`: list the slices
+
+```sh
+pnpm dalbo slices [--state <state>] [--owner <agent>] [--author <agent>]
+```
+
+**Built, differs:** on `main`, it reads one store, `--store sqlite|evolu`, SQLite unless said.
+
+Every slice as it stands now, a line each, subslices indented under their parent: id, state, owner,
+name, the parent, the plan, the note (`-` where there's none). It writes nothing.
+
+```sh
+$ pnpm dalbo slices --owner cl-vk7
+  slice-002a  building  cl-vk7  plan template and slice start  part of slice-002  plan docs/dalbo/plans/slice-002a-template-start.md
+    slice-002a3  -  cl-vk7  gherkin integration tests: quickpickle, the step set, the contracts as features  part of slice-002a
+```
+
+For a started slice still open, it asks git what its branch holds, and says so under its line
+when it isn't as it should be (the branch not made, merged but not set landed), with the commands
+to fix it.
+
+Contract: [slices](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+
+## `dalbo relay`
+
+Evolu's relay: [the stores](stores.md#the-relay-what-evolu-needs).
+
+## `dalbo help`: the usage
+
+```sh
+pnpm dalbo help
+```
+
+Prints `usage:`, a line a command, then what writes, reads and states take. It works on any Node,
+so it's there even when the others refuse an older one. A command dalbo doesn't have prints the
+same, and exits 2.
+
+Contract: ALL-05 to ALL-07 in [common](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+
+## `dalbo slice show`: one slice at a glance
+
+```sh
+pnpm dalbo slice show <slice> [--plan] [--author <agent>]
+```
+
+One screen, from the facts and the plan read off the slice's branch at its head: its name, state,
+owner, parent and subslices; its branch and head; why it exists and its goal; its definition of
+done, each line ticked or not; where its story is; its hand-offs and the reviews owed. Each part
+says where it came from (a fact's id, a file at a commit). `--plan` prints the plan whole.
+**By hand** through `/dalbo slice show`; **designed:** backlog item 44.
+
+## The rest
+
+Each is in the tree above, marked; its page here is written as its slice designs it, its concept
+first:
+
+| Command                                                             | Concept                                                                      | Brought by         |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------ |
+| `dalbo init`                                                        | [store](concepts.md#store), [agent](concepts.md#agent-a-person-or-a-clanker) | backlog 42         |
+| `dalbo agent add`                                                   | [agent](concepts.md#agent-a-person-or-a-clanker)                             | slice-002d         |
+| `dalbo slice start`                                                 | [workflow](concepts.md#workflow), [plan](concepts.md#plan-and-its-parts)     | slice-002a         |
+| `dalbo facts copy`; `DALBO_AUTHOR`                                  | [stores](stores.md#when-a-store-goes-wrong)                                  | slice-002a2        |
+| `dalbo decide`, `decisions`                                         | [decision](concepts.md#decision)                                             | slice-002b         |
+| `dalbo slice approve`, `pick-up`                                    | [plan](concepts.md#plan-and-its-parts)                                       | slice-002c         |
+| `dalbo all`, `runs`, `verdict`                                      | [check run](concepts.md#check-run-and-task-run)                              | slice-003a         |
+| `dalbo handoff`, `handoffs`, `review`                               | [handoff](concepts.md#handoff), [review](concepts.md#review-and-verdict)     | slice-003b         |
+| `dalbo candidate build`, `show`, `list`, `retry`, `abandon`, `land` | [candidate](concepts.md#merge-candidate), [landing](concepts.md#landing)     | slice-003c         |
+| `dalbo facts export`, `import`, `recover`                           | [store](concepts.md#store)                                                   | backlog 15, 16, 43 |
+| `dalbo daily`                                                       | [system of record](concepts.md#system-of-record-and-the-records-branch)      | backlog 45         |
+| `dalbo log`, `status`, `audit`                                      | [fact and document](concepts.md#fact-and-document)                           | backlog 4, 22, 23  |
+| `dalbo roadmap`, `next`                                             | [slice](concepts.md#slice)                                                   | backlog 36         |
+| `dalbo slik`, `skein`; `slice add --from-skein`                     | [slik and skein](concepts.md#slik-and-skein)                                 | backlog 25         |
+| `dalbo observation add`, `assess`; `observations`                   | [observation](concepts.md#observation)                                       | backlog 33         |

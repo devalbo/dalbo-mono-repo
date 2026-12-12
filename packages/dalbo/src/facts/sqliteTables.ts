@@ -24,7 +24,7 @@ import {
 
 /**
  * The SQLite store's tables, made from the fact schemas (schema.ts) rather than written by hand:
- * one table per fact type, a column per field, plus `id` and `author`. Drizzle has no STRICT
+ * one table per fact type, a column per field (its name in snake case), plus `id` and `author`. Drizzle has no STRICT
  * tables, so each column's rule is a CHECK as well, and SQLite itself refuses a row the schema
  * would: text that isn't empty, null only where the field allows it, an enum's own values.
  *
@@ -47,6 +47,9 @@ const snakeOf = (name: FactTypeName | FieldName): SqlName =>
 
 /** A fact type's table name: its name in snake case. */
 export const tableNameOf = (type: FactTypeName): SqlName => snakeOf(type);
+
+/** A field's column name: its name in snake case (`planBlob` → `plan_blob`). */
+export const columnNameOf = (field: FieldName): SqlName => snakeOf(field);
 
 /**
  * A field's kind, as zod's own JSON Schema gives it (`z.toJSONSchema`): text, and an enum's values;
@@ -95,7 +98,10 @@ export const sqliteTableOf = (type: FactTypeName, schema: FactSchema) => {
     id: text().primaryKey(),
     author: text(),
     ...Object.fromEntries(
-      [...fields].map(([key, field]) => [key, field.nullable ? text() : text().notNull()]),
+      [...fields].map(([key, field]) => {
+        const column = text(columnNameOf(key));
+        return [key, field.nullable ? column : column.notNull()];
+      }),
     ),
   };
   return sqliteTable(name, columns, (table) => [
@@ -120,5 +126,14 @@ export const sliceUpdate = sqliteTableOf(
   FACTS.sliceUpdate,
 );
 
+export const sliceStarted = sqliteTableOf(
+  factTypeNameSchema.parse("sliceStarted"),
+  FACTS.sliceStarted,
+);
+
 /** dalbo's tables, each fact type's: a fact type without one doesn't compile. */
-export const SQLITE_TABLES = { slice, sliceUpdate } as const satisfies SqliteTables<DalboFacts>;
+export const SQLITE_TABLES = {
+  slice,
+  sliceUpdate,
+  sliceStarted,
+} as const satisfies SqliteTables<DalboFacts>;

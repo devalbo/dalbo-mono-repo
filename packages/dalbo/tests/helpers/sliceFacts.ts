@@ -31,3 +31,21 @@ export const sliceUpdateFact = (
     ...fields,
   }),
 });
+
+/** A slice started as `slice start` writes it; `fields` override. */
+export const sliceStartedFact = (
+  fields: Partial<Record<keyof FactOf<DalboFacts, "sliceStarted">, unknown>> = {},
+) => ({
+  type: "sliceStarted" as const,
+  ...FACTS.sliceStarted.parse({
+    repo: "dalbo-mono-repo",
+    slice: "slice-001",
+    branch: "slice-001-promote-the-minimum",
+    onto: "main",
+    plan: "docs/dalbo/plans/slice-001-promote-the-minimum.md",
+    planBlob: "89abcdef0123456789abcdef0123456789abcdef",
+    from: "/tmp/plans/promote.md",
+    at: "2026-12-05T23:11:02.117Z",
+    ...fields,
+  }),
+});

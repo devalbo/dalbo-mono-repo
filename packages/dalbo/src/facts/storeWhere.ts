@@ -33,8 +33,11 @@ export const STORE_FILES = {
 } as const;
 export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
 
-/** The kinds of store dalbo keeps facts in (`--store`). */
-export const STORE_KINDS = ["sqlite", "evolu"] as const;
+/**
+ * The stores a command can open (`DALBO_STORE`): `parity`, both at once (`DevParityStore`, the
+ * default), or SQLite or Evolu alone, for tests and diagnosis (slice-002a2, Design 1).
+ */
+export const STORE_KINDS = ["sqlite", "evolu", "parity"] as const;
 export const storeKindSchema = z.enum(STORE_KINDS);
 export type StoreKind = Inferred<typeof storeKindSchema>;
 

@@ -23,5 +23,5 @@ Read the branch's own change against where it meets `main`, whole, with its plan
    readonly fields, hooks only setting state, async kept from logic.
 4. **What it reaches:** the packages it touches and their owners; mechanical shares said as such.
 5. **Commit messages:** each one-line, by code-style-rule-29, no old version names.
-6. **The hand-off:** its risk rating, its departures (any name or word people see, changed), its
+6. **The handoff:** its risk rating, its departures (any name or word people see, changed), its
    passing `--quick` on the pinned head.

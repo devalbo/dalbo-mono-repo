@@ -1,24 +1,41 @@
 # dalbo
 
+**dalbo keeps the system of record for how a git repo's code changes:** the requirements and
+intents that start the work, the workflows each change follows, and every decision, review and
+check along the way, signed, append-only, and kept in git beside the code. Git records what
+changed; dalbo records why, by what process, and who decided (devalbo, 2026-12-10: "what we're
+really trying to do here is to create the system of record about the workflows and requirements
+that drive changes in git repos", then "(at least code changes)").
+
 The dAlbo CLI and its store, as promoted so far. The rest of dalbo is in the archive
 ([`archive/dalbo`](../../archive/dalbo/README.md)), and comes back a slice at a time
 ([the backlog](../../docs/requirements.md)).
 
+It gets there by moving manual processes into the tool, recorded by it (devalbo, 2026-12-06: "i think
+the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""): each
+command takes over a step people and agents did by hand, or records it as it's done.
+
 ## What it does now
 
-Slices: add them, assign them, move them through their states, list them. Every write goes to two
-stores, SQLite and Evolu, signed by its author; a read comes from one.
+Slices: add them, start them, assign them, move them through their states, list them. Every write
+goes to two stores, SQLite and Evolu, signed by its author; a read reads both, and every command
+refuses when they differ, `STORE_PARITY`, until `pnpm dalbo facts copy` (slice-002a2). Every command
+that touches the stores runs as an author: `--author`, or `DALBO_AUTHOR`, set once per shell
+(`export DALBO_AUTHOR=cl-vk7`), and refuses with neither (slice-002a2, Design 2).
 
 ```text
 dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
-dalbo slice assign <slice> <agent> [--note "<text>"] <writes>
+dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
 dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
+dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
 dalbo slices [--state <state>] [--owner <agent>] <reads>
+dalbo facts copy <writes>
 dalbo relay [--port 4398]
 dalbo help
 
-writes: --author <agent> [--relay <ws url>]   to sqlite and evolu both
-reads:  [--store sqlite|evolu] [--author <agent>] [--relay <ws url>]   from one; sqlite by default
+writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
+reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
+author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
 states: planned backlog building landed-on-parent landed-on-main dropped
 ```
 
@@ -27,26 +44,94 @@ From the repo's root: `pnpm dalbo <command>`.
 - **Ids come from dalbo.** `slice add` takes none: a slice gets the next number (`slice-002`), or
   with `--parent` its parent's next child, a letter under a number and a number under a letter
   (`slice-002a`, `slice-002a1`).
+- **A slice starts once, from a plan** (`slice start`, slice-002a). The plan is a file written from
+  [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in (`--plan-from`), or
+  drafted from the template by dalbo with `--title` (slice-002a1; the template's how-to left out,
+  `<date>` filled with the day), one of the two: its `##` headings the
+  template's, in order (`## Done when` after `## Goal`, `## Retro` after `## Closeout`,
+  slice-002a2), each bare or ending in one
+  note in brackets, and an `Affects:` line after its branch line, naming the packages and layers
+  the slice changes, lowest first (its words the plan's own, or still the template's). dalbo fills its id and short
+  name in (the short name from `--short`, the plan's own, or its title's first three words),
+  hashes it, records `sliceStarted` (and `planned`, for a slice with no state), then writes it into
+  the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already;
+  if the write itself fails, the start stays recorded, the plan's text is printed on stdout, as
+  it's kept nowhere else, and the refusal, `PLAN_WRITE_FAILED`, on stderr, so `> plan.md` keeps it)
+  and prints the three git commands that make the branch `slice-NNN-<short>` with the plan as its
+  first commit, on `main`, or on the parent's recorded branch for a subslice (`--onto` when the
+  parent was started by hand). The maintainer runs them. A plan whose branch line names a slice
+  but still says `<short>` is refused: both filled in, or neither. A part whose parent has ended
+  (dropped, or landed) starts all the same, and dalbo warns, naming the parent and its state.
+  `slices` says, naming the branch, when a started slice's branch isn't made, has no commit of its
+  own, its first commit doesn't add a file at the plan's path, or the branch it started on is
+  gone, and what to do; then prints the commands again, saying first when the plan isn't in the
+  working copy. A first commit adding the plan changed since its start is normal: said plainly,
+  "plan changed since its start". A branch with no commit of its own whose starting branch holds
+  the plan is merged: `slices` says so, with the state to set (`landed-on-parent`, or
+  `landed-on-main` at the top). One rule says which start is a slice's first, for `slice start`'s
+  check and `slices` both.
+- **`slice assign`** takes the agent after the slice, or as `--owner` as `slice set` does; one of
+  the two (`AGENT_INVALID` for both, or neither).
+- **`slice set` to the state a slice is in already passes:** "dalbo: slice-001a is
+  landed-on-parent already: nothing written", exit 0 (slice-002a1, Design 18). With `--owner` or
+  `--note` too, those are written.
 - **States move as the table allows** (`SLICE_MOVES` in `src/facts/sliceSchema.ts`, drawn in
   [the slice lifecycle](../../docs/dalbo/slice-lifecycle.md)). A move it doesn't hold is refused.
+  Every move people make is in it (slice-002a1, Design 15): back to planned from building, a
+  dropped slice taken up again, landing from planned or backlog. The landings that skip
+  `building` are smells, held in `SMELLY_MOVES`: made, then warned about. Only the landed states
+  are final.
 - **The stores** are per machine, outside the repo, shared by every worktree:
   `~/.local/share/dalbo/<repo-id>/` (the repo id is the start of its first commit), holding
   `dalbo-db.sqlite` and `dalbo-db-evolu/`. `DALBO_STORE_DIR` puts them elsewhere;
   `TEST_DALBO_STORE_DIR` is the folder itself, for tests of the real binary, with no git asked.
+- **One store a command, `DevParityStore`** (slice-002a2, Design 1): a write goes to SQLite, then
+  the author's own Evolu database; a read lists SQLite and every author's Evolu database in the
+  folder (others' read only, never written, with no relay) and gives SQLite's facts when they
+  agree. When they don't, the command refuses, `STORE_PARITY`, naming each fact and where it's
+  missing. `DALBO_STORE=sqlite|evolu|parity` picks one alone, for tests and diagnosis.
+- **`facts copy` refills a lost or short store from the other** (Design 5): SQLite takes what any
+  author's Evolu database holds, each fact as its own author; the running author's own Evolu
+  database takes their facts from SQLite, never another author's, whose gaps are listed for them
+  to copy. It copies, and never patches.
 - **Evolu syncs through a relay.** `dalbo relay` serves one on port 4398; a command that opens
   Evolu with none running waits up to 5 seconds for it, then goes on.
-- **Exit codes:** 0 done, 2 unable. An error prints `dalbo: <CODE>: <message>`.
+- **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
+  is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. Outside
+  a repo, or with an `.nvmrc` that isn't a number, it runs.
+- **Exit codes:** 0 done, 2 unable. An error prints `dalbo: <CODE>: <what's wrong>`, then what to
+  do on a line of its own, indented two; what's wrong, wrapped, carries on indented four, so it
+  never reads as what to do (slice-002a1, Designs 13 and 17). `slices`' notes go under their
+  slice's line the same way. A command dalbo suggests is whole: `pnpm dalbo …` (Design 16), with
+  `--author` when the suggesting command was given it and without when `DALBO_AUTHOR` named the
+  author (slice-002a2, Design 2). A refusal that comes with output (a plan that couldn't be written) prints
+  the output on stdout and itself on stderr (Design 21), wrapped and colored as stderr's own
+  terminal wants, so `> plan.md` leaves the refusal as it would be. A value dalbo can't read is `VALUE_INVALID`,
+  naming the values it takes, or the value's rule, without the usage (Design 22). Its words are an Optique message:
+  on a terminal, what was found in bold, options in cyan and commands to run in green, the same
+  styles as the rest (one table, `src/adapters/paint.ts`), wrapped to the terminal's width; plain
+  and unwrapped elsewhere. Every refusal and note is a message (`slice add`'s and
+  `slice assign`'s since Design 22).
+- **Its own timings, when asked** (slice-002a1): with `DALBO_TIMINGS` set, a command prints after
+  its output, on stderr, how long each store's open, writes, lists and close took (SQLite and
+  Evolu apart), each git command by its first word, and the whole, in milliseconds. The stores and
+  processes are wrapped where they come in (`src/adapters/timings.ts`), so no command changes.
+- **Color on a terminal** (slice-002a1): slice ids bold cyan, each state its own color (planned
+  yellow, building blue, landed green, dropped gray), names and notes (people's own words) in
+  italics, what's wrong with a started branch in magenta, and the maintainer's git commands green;
+  dalbo's own lines plain. None when the output isn't a terminal (a pipe, a file, the tests) or
+  `NO_COLOR` is set. Node's `util.styleText`, in `src/adapters/paint.ts`.
 
 ## Where the code is
 
-| Folder | What |
-| ------ | ---- |
-| `bin/dalbo.ts` | The binary: runs the command line and exits once its output is flushed |
-| `src/cli/` | The command line (Optique), its usage, and what it prints |
-| `src/commands/` | What each command does, through the ports, so tests run them on fakes |
-| `src/adapters/` | The ports (processes, files, git read-only, the stores) and their Node versions |
-| `src/facts/` | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, the relay |
-| `tests/unit/`, `tests/integration/` | Unit tests on the fake context; the real binary on a store of its own |
+| Folder                              | What                                                                                                                                                                                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bin/dalbo.ts`                      | The binary: runs the command line and exits once its output is flushed                                                                                                                                                                      |
+| `src/cli/`                          | The command line (Optique), its usage, and what it prints                                                                                                                                                                                   |
+| `src/commands/`                     | What each command does, through the ports, so tests run them on fakes                                                                                                                                                                       |
+| `src/adapters/`                     | The ports (processes, files, `Code`, the stores, `paint`) and their Node versions; `Code` is where the code is kept, asked by intent, and `git.ts` resolves it in git, printing its one write (a slice's branch) for the maintainer         |
+| `src/facts/`                        | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, `DevParityStore` over both (every author's Evolu database, others' read through `evoluReader.ts`), the relay |
+| `tests/unit/`, `tests/integration/` | Unit tests on the fake context; the real binary on a store of its own, and `steps.ts`, the steps of [the commands' contracts](../../docs/dalbo/features/README.md), each scenario a test                                                    |
 
 Every string is a brand (`dalbo-brands`, [`packages/brands`](../brands/README.md)), parsed where it comes in.
 Coverage is held at 100%.

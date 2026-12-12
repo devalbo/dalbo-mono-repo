@@ -6,6 +6,10 @@ its states, who does each part, and what's done by hand until dalbo does it (dev
 diagrams, swimlanes, flowcharts"). The rules behind it are in
 [the conduct doc](../AGENT_CONDUCT.md) (§3 git, §13 slices and plans).
 
+The lifecycle is where dalbo's theme shows most: moving manual processes into the tool, recorded
+by it (devalbo, 2026-12-06: "i think the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""). Every step below marked by hand is one dalbo is meant to take over, and
+the table at the end says which slice does.
+
 ## The people and the tools
 
 - **The maintainer** (devalbo) decides: adds slices, answers interviews, approves plans and their
@@ -13,6 +17,11 @@ diagrams, swimlanes, flowcharts"). The rules behind it are in
   branch (making branches, merging).
 - **The clanker** building the slice writes its plan from the interview, does the steps, commits
   each on the slice's branch, and keeps the plan's story and verification record.
+- **Clankers talk only through the maintainer** (devalbo, 2026-12-06: "no, only I do comms between clankers, but proposing a commit (by you) and giving me message with branch/hash is fine"). A clanker never messages another. When
+  its work affects another's (an amendment, say), it commits on its own branch and gives the
+  maintainer a short message to pass on, naming the branch and the commit's hash, what to take in,
+  and asking for the receiver's head once it has. The maintainer relays it; the receiver merges
+  it into its own branch itself, in its own worktree, when it sees fit (below).
 - **dalbo** keeps the slice's facts: its name, plan, parent, owner and state, signed and timed, in
   two stores (SQLite and Evolu).
 - **git** keeps the work and its story: the branch, one commit a step, and the plan with its
@@ -31,22 +40,40 @@ stateDiagram-v2
   state "landed-on-main" as landed_on_main
   planned --> backlog
   planned --> building
+  planned --> landed_on_parent : smelly, warned
+  planned --> landed_on_main : smelly, warned
   planned --> dropped
   backlog --> planned
   backlog --> building
+  backlog --> landed_on_parent : smelly, warned
+  backlog --> landed_on_main : smelly, warned
   backlog --> dropped
+  building --> planned
+  building --> backlog
   building --> landed_on_parent : a subslice, into its parent's branch
   building --> landed_on_main : into main
-  building --> backlog
   building --> dropped
+  dropped --> planned : taken up again
+  dropped --> backlog : taken up again
   landed_on_parent --> [*]
   landed_on_main --> [*]
-  dropped --> [*]
 ```
 
 A slice just added has no state yet, so it isn't drawn: its first `slice set --state` may set any
-state it can hold. The two landed states and `dropped` are final. Setting the state a slice is
-already in isn't a move, and is refused the same way.
+state it can hold. The two landed states are final. Setting the state a slice is already in isn't
+a move: it passes, writing nothing ("dalbo: slice-001a is landed-on-parent already: nothing
+written", exit 0; slice-002a1, Design 18; devalbo: "yes, pass it").
+
+**Every move is allowed at once, not added as each is met** (devalbo, 2026-12-07: "get all moves
+implemented at once rather than trickle them in"; slice-002a1, Design 15): back to `planned` from
+`building`, a `dropped` slice taken up again, and landing from `planned` or `backlog`. **Some are
+smells, made and warned about, not refused** ("as long as the transitions are captured, that can
+be assessed via reporting (although calling out smell as it happens could enforce better
+behavior)"): landing from `planned` or `backlog`, never having been `building`. They're held in a
+table of their own, `SMELLY_MOVES`, beside `SLICE_MOVES`, and drawn "smelly, warned" above;
+`slice set` makes the move, then says it was a smell and that `building` set when work starts
+keeps the record straight. A dropped slice taken up again is `planned` or `backlog`; its branch,
+if it had one, may be gone, and `slices` doesn't look at a dropped slice's branch.
 
 **A slice ends landed, named for where its work arrived; commits and branches are merged, slices land** (devalbo, 2026-12-06: "maybe thinking of a slice as merged would be better as "landed"? would it help preserve the slice vs branch/commit distinction?"). Before that, (devalbo, 2026-12-05: "merged can imply
 complete, but also denotes for subslices that it's still at the mercy of a parent slice"; then "how
@@ -63,18 +90,26 @@ which means that those states wouldn't pertain"). A hand-off is of a branch's he
 review is of that commit; each traces up to its slice, which stays `building` meanwhile. They come
 back as facts about commits (the backlog: hand-offs, reviews and findings).
 
-### With slice-002, not built yet
+### With slice-002, part built
 
-slice-002 (slice start and plan approval, with roles) adds an `approved` state between `planned`
-and `building`, `slice start` to make the branch and the plan's first commit, and `slice approve`
-to tie approval to the plan's git hash. Designed in
-[slice-001's plan](plans/slice-001-promote-minimum.md) ("Interview: how a slice begins"); drawn
-here as designed, not as built:
+**Superseded in design, not yet redrawn here** (cl-rp1's P11, a follow-up): slice-002's states,
+moves and workflows are now designed in
+[formats.md](system-of-record/slices/slice-002/formats.md) and
+[`dalbo/workflows.json`](../../dalbo/workflows.json): no `approved` state and no roles; a plan
+approved by any peer but its author puts a slice in a queue, `plans-approved-ready-to-pick-up`,
+and whoever picks it up builds it. What follows is the first design, kept until it's redrawn.
+
+slice-002 (slice start and plan approval, with roles) adds `slice start`, which records that a
+slice starts with its plan on its branch, writes the plan into the working copy, and prints the
+git commands that make the branch with the plan as its first commit (slice-002a, built; the plan
+written by dalbo, slice-002a1); an `approved` state between `planned` and `building`; and `slice approve`, to tie
+approval to the plan's git hash (slice-002c, not built). Designed in
+[slice-002's plan](plans/slice-002-slice-start.md); drawn here with what's built marked:
 
 ```mermaid
 stateDiagram-v2
   state "approved (not built)" as approved
-  planned --> planned : slice start (not built), the branch and the plan's first commit
+  planned --> planned : slice start (built), the start recorded, the plan written, the branch's git commands printed
   planned --> approved : slice approve (not built), the plan's hash
   approved --> building
   approved --> approved : plan changed since approval, building refused until approved again
@@ -83,12 +118,19 @@ stateDiagram-v2
 
 ## From the backlog to the end
 
+The plan's draft and its place below are `slice start`'s: until backlog item 40, `slice start` takes `docs/dalbo/plans/TEMPLATE.md`'s form only, and writes the plan to `docs/dalbo/plans/`; plans planned since
+2026-12-10 live in the slice's folder, from the templates on `records`, and are written by hand.
+
 ```mermaid
 flowchart TD
   item["An item in the backlog<br/>docs/requirements.md"] --> add["slice add<br/>an id from dalbo, read back"]
   add --> promoted["The item moves to Promoted,<br/>with its id"]
   promoted --> assign["slice assign to a clanker"]
-  assign --> branch["The branch slice-NNN-short, from main"]
+  assign --> starts["Waits, unbranched, until work on it starts"]
+  starts --> draft["The plan's draft, from docs/dalbo/plans/TEMPLATE.md,<br/>its title filled in; or only its title"]
+  draft --> start["slice start --plan-from the draft, or --title: recorded,<br/>the plan written into the working copy,<br/>three git commands printed"]
+  start --> branch["The maintainer runs them: the branch slice-NNN-short,<br/>from main or its parent's, the plan its first commit"]
+  branch -.-> check["slices: a branch not as it should be is said,<br/>naming it, what's wrong and what to do,<br/>with the commands again; a changed plan<br/>said plainly, as normal"]
   branch --> interview["Interview: goal, scope, done-when, open choices,<br/>and whether to split it"]
   interview --> split{"Split?"}
   split -- "yes" --> parts["Subslices added: parts for main,<br/>parts in parallel, parts parked"]
@@ -105,16 +147,63 @@ flowchart TD
   amend --> more{"More steps?"}
   differ --> more
   more -- "yes" --> step
-  more -- "no" --> review["The docs review"]
-  review --> validate["Validation, as the plan says"]
+  more -- "no" --> review["The docs review: each step's docs checked"]
+  review --> validate["Validation, as the plan says:<br/>its commands' scenarios, in pnpm check;<br/>a run by hand allowed, never required"]
   validate --> closeout["The closeout, the branch's last commit"]
-  closeout --> handed["The branch's head handed off and reviewed<br/>(by hand; facts about commits later)"]
+  closeout --> toMain{"Into main?"}
+  toMain -- "no, into its parent's branch" --> asked{"Review asked for?"}
+  asked -- "yes, a big subslice say" --> fresh
+  asked -- "no" --> handed
+  toMain -- "yes" --> fresh["Two fresh clankers review it:<br/>the plan's validity, and the verification"]
+  fresh --> answered{"Findings answered?"}
+  answered -- "a fix, an amendment, a follow-up" --> building
+  answered -- "yes" --> handed["The branch's head handed off and reviewed<br/>(by hand; facts about commits later)"]
   handed --> merge{"Landed?"}
   merge -- "changes requested" --> building
   merge -- "into main" --> mergedMain["slice set --state landed-on-main"]
   merge -- "a subslice, into its parent's branch" --> mergedParent["slice set --state landed-on-parent"]
+  mergedParent -.-> mergedSeen["slices, until then: merged into its parent's branch,<br/>with the state to set"]
   building -. "stopped" .-> stopped["The closeout says why;<br/>slice set --state dropped"]
 ```
+
+**A slice's branch is made when work on it starts, not when it's added or assigned** (devalbo,
+2026-12-11, seeing that a branch made at assignment for every slice makes the open branches as many
+as the backlog: "this is interesting... the number of branches in the store are directly related to
+the size of the backlog"; asked whether a slice's branch is made when it's picked up, not when it's
+assigned: "yes, branch at pick-up"). An assigned slice waits as facts in the store, which cost
+nothing; a branch says someone is on it now, and is made from `main` (or its parent's branch) as it
+is then, so it starts current. Where a slice's history (its plan included) is kept before then is
+its store's to decide, chosen at `dalbo init` (devalbo, 2026-12-11: "a store implementation should
+really decide when/where the slice history gets kept an dwhen... i think the store decision needs
+to be made at dalbo init time"; backlog items 42 and 43). Until that's built, plans live on the
+slice's branch, so the branch is made when planning starts. devalbo's "pick-up" here means when
+work starts, not the command `slice pick-up` (the move to `building` once the plans are approved):
+`slice start` makes the branch. Whether that moves to `slice pick-up` once a store keeps plans off
+the branch is decided then, with `dalbo/workflows.json`'s moves and item 48 changed with it
+(cl-rp1's P27 on slice-002's second interim landing).
+
+**Before a slice's work merges into `main`, two fresh clankers review it**; the `records` branch's documents need no review (devalbo, 2026-12-10, asked whether the reviewers read the records branch before it merges into `main`: "true... merging into main verbage is historically for code/slice work") (devalbo, 2026-12-06: "maybe 2 reviewers? one for validity, one to review verification of implementation, and have them discuss?"; and, on which slices: "in theory, they should be involved whenever anything merges into main"; before that:
+"as final step of slice, we could bring up fresh clanker to read plan (after merged in from dalbo
+updates) and review implementation and check for holes in verification and ALSO to agree/disagree/
+question the validity OF the plan"). Neither took part in the slice; each starts fresh, once the
+closeout is written with what dalbo held during the work merged into the plan:
+
+- **The plan reviewer:** was this the right thing to build, in the right shape? It agrees,
+  disagrees or questions the plan, its amendments and its differences, point by point.
+- **The verification reviewer:** does the build do what the design says, and is every claim
+  backed by something run? It names the holes: a case with no test, a step verified by nothing, a
+  check that couldn't fail.
+
+They discuss in written rounds, passed between them by the maintainer (clankers talk only through
+the maintainer): each writes alone first, so neither anchors on the other; each answers the other's
+points (agree, disagree with why, or a question); one more round on what's still disputed, then it
+stops, and what's left goes to the maintainer with both sides. The maintainer answers each finding
+with a fix, an amendment, or a follow-up subslice. It all goes into the plan's `## Review`,
+verbatim and dated. The two briefs, the same every time, are in
+[the reviewers' briefs](review-briefs.md). A review is required before `main`, and allowed before any other merge:
+nothing stops one for a subslice landing on its parent's branch (devalbo, 2026-12-06: "nothing should prevent reviewing for other merges (e.g. big subslices), btw"), and a big one is worth it.
+Otherwise a subslice's work is reviewed when its parent goes to `main`, or when it goes there
+itself. Not built: by hand.
 
 ## Who does what
 
@@ -122,11 +211,11 @@ flowchart TD
 flowchart LR
   subgraph maintainer["The maintainer"]
     m1["Adds the backlog item as a slice"]
-    m2["Makes the branch"]
+    m2["Starts the slice, and runs the git commands it prints"]
     m3["Answers the interview"]
     m4["Approves the plan"]
     m5["Agrees amendments"]
-    m6["Runs validation"]
+    m6["May run a scenario by hand,<br/>never required"]
     m7["Merges, or stops it"]
   end
   subgraph clanker["The clanker"]
@@ -137,8 +226,9 @@ flowchart LR
   end
   subgraph dalbo["dalbo"]
     d1["slice add: the id"]
+    d4["slice start: the start recorded, the plan written, the branch's git commands printed"]
     d2["slice assign, slice set: owner, state"]
-    d3["slices: what's open, and whose"]
+    d3["slices: what's open, and whose; a started branch not as it should be, in plain words"]
   end
   subgraph git["git"]
     g1["The branch"]
@@ -147,7 +237,8 @@ flowchart LR
   end
   m1 --> d1
   d1 --> m2
-  m2 --> g1
+  m2 --> d4
+  d4 --> g1
   g1 --> m3
   m3 --> c1
   c1 --> m4
@@ -175,7 +266,13 @@ sequenceDiagram
   M->>D: slice add --name … --author devalbo
   D-->>M: slice-NNN added
   M->>D: slice assign slice-NNN clanker
-  M->>G: git switch -c slice-NNN-short main
+  M->>D: slice start slice-NNN --plan-from <draft> (or --title "<title>") --author devalbo
+  D-->>M: the start recorded; the plan in the working copy; three git commands
+  M->>G: the git commands: the branch, the plan its first commit
+  opt The commands not run, or run otherwise
+    M->>D: slices
+    D-->>M: the branch named, what's wrong, what to do; the commands again
+  end
   C->>M: the interview's questions
   M-->>C: answers, quoted in the plan
   C->>G: commit the plan
@@ -187,7 +284,10 @@ sequenceDiagram
     C->>G: the verification record, in the plan
   end
   C->>G: the docs review, the closeout
-  M->>M: validation, as the plan says
+  C->>C: validation, as the plan says: its commands' scenarios, in pnpm check
+  opt Never required
+    M->>M: runs a scenario's commands, reading each Then
+  end
   C->>M: the branch's head, handed off for review
   M->>G: merge into main
   M->>D: slice set slice-NNN --state landed-on-main
@@ -198,18 +298,38 @@ sequenceDiagram
 A subslice is part of a slice, done apart, often by another clanker at the same time (devalbo,
 2026-12-05: "if stuff is parallelizable, i can spin up other clankers and we can do subslices").
 `slice add --parent <slice>` gives it the parent's next child id: a letter under a number
-(`slice-003a`), a number under a letter (`slice-003a1`). What dalbo holds today is only that: the
-id, the parent, and each slice's own state. **The rest of this section is decided but not built**,
+(`slice-003a`), a number under a letter (`slice-003a1`). What dalbo holds today is that: the id,
+the parent, each slice's own state, and how each started (`slice start`: its branch, and the
+branch it starts on, its parent's recorded one or `--onto` for a parent started by hand). **The rest of this section is decided but not built**,
 except where it says it's still open.
 
 - **A subslice's branch comes from its parent's branch, and merges back into it**, generally
   (devalbo, 2026-12-05: "from parents branch, generally, assuming the plan is to merge the parent
   wholesale into main"). A subslice whose work should go to `main` on its own is the exception, and
   its plan says so.
+- **A parent's plan is finalized before its parts branch from it, and the parts keep up with it**
+  (devalbo, 2026-12-06: "so really, plan should be finalized, that way child worktrees have doc, and they should theoretically rebase or merge their parent branch into themselves"). Approved and committed on the parent's branch first, so every part's branch, or a
+  clanker's worktree of it, starts with the plan in it. A part takes the parent's later commits by
+  merging the parent's branch in; rebasing is out for now (W1). The part's clanker does that merge
+  itself, in its own worktree, when it sees fit: between steps, with nothing uncommitted (devalbo, 2026-12-06: "i think we'll need to give clankers ability to merge in changes into their own worktrees as they see fit (doesn't write git and they DO own their worktree folders)").
+- **A worktree per clanker, not per slice** (devalbo, 2026-12-06: "i think we should have worktree per clanker, not per slice"). Each clanker works in a worktree of its own,
+  named for it (`dalbo-mono-repo-vk7`), and switches it to whichever slice branch it's working on;
+  the main checkout is the coordinating clanker's. Git checks a branch out in one worktree at a
+  time, so two clankers can't be on the same branch.
+- **A branch that changes the schema keeps its dalbo off the shared store.** Every checkout of the
+  repo opens the same store (`~/.local/share/dalbo/<repo-id>/`), and the first dalbo to open it
+  applies its migrations (clanker-d-albo-vk7, 2026-12-06, at slice-002a step 2: "the migration reaches the shared store the first time a dalbo from this branch opens it, so I'm not running pnpm dalbo from my worktree"). So until such a branch lands, dalbo from it runs only with
+  `DALBO_STORE_DIR` set to a store of its own, and the shared store moves when the maintainer's
+  dalbo does.
 - **A subslice is `landed-on-parent` when its branch is merged into the parent's.** Its work then
   rides with the parent: if the parent merges into `main`, so does the subslice's work; if the
   parent is dropped, the subslice's work goes with it. Its state stays `landed-on-parent` either
-  way, which is still true, and never says it reached `main`.
+  way, which is still true, and never says it reached `main`. Until its state is set, `slices`
+  sees it: a branch with no commit of its own against its parent's, which holds its plan, is
+  "merged into <that branch>: set its state to landed-on-parent" (slice-002a1, Design 12).
+- **A part started under an ended parent is warned about** (slice-002a1, Design 10; devalbo: "why
+  not warn now?"). `slice start` on a part whose parent is dropped, landed-on-parent or
+  landed-on-main goes ahead and warns, naming the parent and its state.
 - **A parent can land with a subslice still open, but it's bad form** (devalbo, 2026-12-05:
   "no, but it is probably bad form (maybe require an "are you sure" flag?)"). It's a warning, not a
   refusal (devalbo, 2026-12-06: "B5 isn't a strict fail, but this is a warning/code/process smell; B6 is same"): `slice set --state landed-on-main` on a parent whose head holds none of an open
@@ -406,17 +526,19 @@ Answered by devalbo, 2026-12-05:
 
 ## By hand today, and what dalbo will do
 
-| Part                    | Today                                                                                                       | When dalbo does it                                                                 |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| The backlog             | `docs/requirements.md`                                                                                      | An informal record in dalbo (the backlog's item 4)                                 |
-| The id                  | `slice add`, read back                                                                                      | The same                                                                           |
-| The branch              | The maintainer: `git switch -c slice-NNN-short main`                                                        | `slice start` (slice-002), without touching the checkout; `--switch` to move to it |
-| The plan's first commit | The clanker, on the branch                                                                                  | `slice start --plan-from <file>` (slice-002)                                       |
-| Plan approval           | The maintainer's words, quoted in the plan's state line and story                                           | `slice approve` (slice-002), tied to the plan's git hash                           |
-| The clanker's state     | The plan's story                                                                                            | `agent set` and `agents`, when agent state is promoted                             |
-| Hand-off and review     | By hand: the clanker says the branch's head is ready, the maintainer reviews it; the slice stays `building` | `dalbo handoff`, reviews and findings, as facts about commits (the backlog)        |
-| The merge               | The maintainer: a fast-forward of `main`                                                                    | `dalbo candidate` and `dalbo land` (the backlog)                                   |
-| A store gone wrong      | Moved aside by hand, the Promoted slices added again                                                        | A restart command (the backlog)                                                    |
+| Part                    | Today                                                                                                                                                                                                                                                        | When dalbo does it                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| The backlog             | `docs/requirements.md`                                                                                                                                                                                                                                       | An informal record in dalbo (the backlog's item 4)                                            |
+| The id                  | `slice add`, read back                                                                                                                                                                                                                                       | The same                                                                                      |
+| The branch              | `slice start` records it and prints the git commands; the maintainer runs them (`git switch -c`)                                                                                                                                                             | `Code`'s implementer makes it, without touching the checkout; `--switch` to move to it        |
+| The plan's first commit | The same printed commands: the plan, filled in and written into the working copy by dalbo, committed                                                                                                                                                         | `Code`'s implementer writes the commit (`hash-object`, `mktree`, `commit-tree`, `update-ref`) |
+| Whether they were run   | `slices` says, naming the branch, when it isn't made, has no commit of its own, its first commit doesn't add a file at the plan's path, or the branch it started on is gone, and what to do; with the commands again; and when it's merged, the state to set | The same, until dalbo makes the branch itself                                                 |
+| Plan approval           | The maintainer's words, quoted in the plan's state line and story                                                                                                                                                                                            | `slice approve` (slice-002), tied to the plan's git hash                                      |
+| The clanker's state     | The plan's story                                                                                                                                                                                                                                             | `agent set` and `agents`, when agent state is promoted                                        |
+| Validation              | Never by hand, though it's allowed: each command's scenarios ([`docs/dalbo/features/`](features/README.md)) run in `pnpm check`                                                                                                                              |                                                                                               |
+| Hand-off and review     | By hand: the clanker says the branch's head is ready, the maintainer reviews it; the slice stays `building`                                                                                                                                                  | `dalbo handoff`, reviews and findings, as facts about commits (the backlog)                   |
+| The merge               | The maintainer: a fast-forward of `main`                                                                                                                                                                                                                     | `dalbo candidate` and `dalbo land` (the backlog)                                              |
+| A store gone wrong      | Moved aside by hand, the Promoted slices added again                                                                                                                                                                                                         | A restart command (the backlog)                                                               |
 
 ## The plan is the branch's story
 

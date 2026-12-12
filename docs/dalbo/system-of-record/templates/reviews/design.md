@@ -1,19 +1,20 @@
 # Reviewing a design
 
-Template: review guide: design, version 3, 2026-12-09T23:48Z.
+Template: review guide: design, version 4, 2026-12-11T00:10Z.
 
 <!--
 The guide for a design review (bfg-mono-repo's docs/principles/practices/STARTING_A_SLICE.md, "A plan in three"),
-by the slice's assigner, before building starts. The review itself is written from review.md, at
+by any peer but its author, before the other plans are approved. The review itself is written from review.md, at
 docs/dalbo/system-of-record/slices/<slice-NNN>/reviews/design/by-<reviewer>.md.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 4, 2026-12-11T00:10Z: by any peer but the author, not an assigner (slice-002's reviews: devalbo, 2026-12-10, peers, not roles).
 - 3, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
 - 2, 2026-12-09T04:10Z: review files by-<reviewer>.md, first from-; the slice's sign-off in sign-off/, first verification/.
 - 1, 2026-12-09T03:58Z: first.
 -->
 
-Read design.md whole, against the roadmap entry and the user's words that began the slice. Check:
+Read design.md whole, its definition of done first (refuse it empty), against the roadmap entry and the user's words that began the slice. Check:
 
 1. **It's the contract, not the build:** what, never how; no module layout or parts in order.
 2. **Every command shown whole:** its `--help` as it will print, an example run with what it prints,

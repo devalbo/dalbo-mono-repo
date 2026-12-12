@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import {
   environmentFrom,
@@ -9,7 +10,12 @@ import {
   nodeFiles,
   nodeProcesses,
 } from "../../../src/adapters/node.ts";
-import { toolArgSchema, toolSchema } from "../../../src/adapters/ports.ts";
+import {
+  fileTextSchema,
+  toolArgSchema,
+  toolInputSchema,
+  toolSchema,
+} from "../../../src/adapters/ports.ts";
 import { path } from "../../helpers/fakeContext.ts";
 
 const NODE = toolSchema.parse(process.execPath);
@@ -24,6 +30,12 @@ describe("nodeProcesses", () => {
       HERE,
     );
     expect(output).toEqual({ code: 3, stdout: "out", stderr: "err" });
+  });
+
+  it("gives a process its input on stdin", async () => {
+    const echo = args("-e", "process.stdin.pipe(process.stdout)");
+    const output = await nodeProcesses.run(NODE, echo, HERE, toolInputSchema.parse("fed in"));
+    expect(output).toEqual({ code: 0, stdout: "fed in", stderr: "" });
   });
 
   it("treats a process killed by a signal as exit 1", async () => {
@@ -52,24 +64,42 @@ describe("nodeFiles", () => {
     expect(await nodeFiles.exists(file)).toBe(true);
     expect(await nodeFiles.readText(file)).toBe("one");
   });
+
+  it("writes a file, making its folders", async () => {
+    const file = path(join(folder, "made", "here", "b.md"));
+    await nodeFiles.writeText(file, fileTextSchema.parse("two"));
+    expect(await nodeFiles.readText(file)).toBe("two");
+  });
 });
 
 describe("environmentFrom", () => {
-  it("reads home and the store overrides", () => {
+  it("reads home, the store overrides, DALBO_AUTHOR and DALBO_STORE", () => {
     expect(
       environmentFrom({
         HOME: "/home/me",
         DALBO_STORE_DIR: "/shared",
         TEST_DALBO_STORE_DIR: "/test",
+        DALBO_AUTHOR: "cl-vk7",
+        DALBO_STORE: "sqlite",
       }),
-    ).toEqual({ home: "/home/me", storeDir: "/shared", testStoreDir: "/test" });
+    ).toEqual({
+      home: "/home/me",
+      storeDir: "/shared",
+      testStoreDir: "/test",
+      node: process.versions.node,
+      author: "cl-vk7",
+      store: "sqlite",
+    });
   });
 
   it("takes an unset or empty override as none", () => {
-    expect(environmentFrom({ HOME: "/home/me", DALBO_STORE_DIR: "" })).toEqual({
+    expect(environmentFrom({ HOME: "/home/me", DALBO_STORE_DIR: "", DALBO_AUTHOR: "" })).toEqual({
       home: "/home/me",
       storeDir: null,
       testStoreDir: null,
+      node: process.versions.node,
+      author: null,
+      store: null,
     });
   });
 
@@ -87,5 +117,35 @@ describe("nodeContext", () => {
     expect(write).toHaveBeenCalledWith("hello\n");
     write.mockRestore();
     expect(ctx.now()).toBeGreaterThan(0);
+  });
+
+  it("prints a refusal that comes with output to stderr (Design 21)", () => {
+    const write = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    nodeContext({ HOME: "/home/me" }).printError(shownWords("dalbo: CODE: no"));
+    expect(write).toHaveBeenCalledWith("dalbo: CODE: no\n");
+    write.mockRestore();
+  });
+
+  it("says stderr's messages as stderr's terminal wants, not stdout's (stdout sent to a file)", () => {
+    const was = {
+      out: process.stdout.isTTY,
+      err: process.stderr.isTTY,
+      cols: process.stderr.columns,
+    };
+    Object.assign(process.stdout, { isTTY: false });
+    Object.assign(process.stderr, { isTTY: true, columns: 40 });
+    const ctx = nodeContext({ HOME: "/home/me", NO_COLOR: "1" });
+    const long = message`one two three four five six seven eight nine ten eleven twelve`;
+    const [toFile, toTerminal] = [ctx.say(long), ctx.sayError(long)];
+    Object.assign(process.stdout, { isTTY: was.out });
+    Object.assign(process.stderr, { isTTY: was.err, columns: was.cols });
+    expect(toFile).not.toContain("\n");
+    expect(toTerminal.split("\n").length).toBeGreaterThan(1);
+  });
+
+  it("takes dalbo's own timings only when DALBO_TIMINGS is set", () => {
+    expect(nodeContext({ HOME: "/home/me" }).timings.report()).toBeNull();
+    const timed = nodeContext({ HOME: "/home/me", DALBO_TIMINGS: "1" });
+    expect(timed.timings.report()).toMatch(/^dalbo: timings, in ms, [\d.]+ in all:$/u);
   });
 });
