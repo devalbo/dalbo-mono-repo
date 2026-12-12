@@ -394,6 +394,96 @@ with their sources and the assessments agents make of them (backlog item 33, sli
 - `dalbo observations [--about <reference>] [--of <agent>] [--by <agent>]`: `--of` is how anyone
   reviews the observations made of them.
 
+### Ask, and an agent's backlog
+
+What one agent needs another to do, put on the other's backlog by any agent, with everything needed
+to do it: what, why, how (the steps, or the command block to run), the outcome wanted, and how the
+asker will know it's done (devalbo, 2026-12-12: "we might need the concept of a "user backlog",
+which any agent can throw stuff onto, with clear instructions how to process it, desired outcome,
+know when it's complete, etc"). An agent's **backlog** is its open asks, oldest first; the **user
+backlog** is a person's. Kinds: do, decide, read, and **review**: a review asked of a reviewer is an
+ask of it (devalbo: "reviews would be one of these items, when assigned to an agent"), so
+`reviewAsked` (formats.md 19) is an ask of kind review, its brief the how and its verdict the done.
+
+Unlike [the backlog](../requirements.md), which holds work wanted of dalbo, and [nits](#smell-and-its-types),
+which no one owes, an ask is owed by the one asked. It's closed by its asker when its "Done when" is
+seen: done, with what showed it, or dropped, with why. It isn't a [message](#slik-and-skein): a
+message says something; an ask waits until something's done, and a message can carry one. **By
+hand:** [`backlogs/`](../dalbo/system-of-record/backlogs/README.md) on `records`, a folder per agent
+(its backlog; `backlogs/for-devalbo/` the user backlog), a file per asker in it;
+**designed:** `dalbo ask`, `asks`, and **`dalbo backlog [<agent>]`**, the query for an agent's
+backlog, the runner's own when none's named, `--all` every agent's (devalbo, 2026-12-12: "we'll
+also need a way to query for each agents backlog via dalbo") (backlog item 63).
+
+### Concept store, and sokratic
+
+A place to park ideas before they're work (devalbo, 2026-12-12: "just a place to park individual
+ideas grouped at at least a conceptual level, and also a place to park unorganized ideas in a
+"conceptual backlog""), in three parts:
+
+- **Names in waiting:** coined names kept for concepts that may need one someday ("a backlog of
+  "units" or "types" or "names" for concepts that might need names at some point in the future"),
+  each with its plural and what it might name. The first is **sokratic**, plural **sokratixi**: a
+  coined name ending in c is pluralized with -xi, said like "csi" (devalbo). What it names is open.
+- **Concepts, grouped:** ideas parked under the concept they're about.
+- **The conceptual backlog:** loose ideas, not yet grouped.
+
+Nothing in it is decided or owed, unlike [the backlog](../requirements.md), which holds work wanted;
+an idea leaves the store by being grouped, or taken into the backlog or a slice, and says where it
+went. It sits beside [observations](#observation) (what was seen) and nits (small work riding on a
+thing): a concept store holds what was thought of. **By hand:**
+[`concept-store.md`](../dalbo/system-of-record/concept-store.md) on `records`, kept by cl-albo1;
+**designed:** a kind of thing dalbo keeps, its commands and facts not yet designed (backlog item 58).
+
+### Smell, and its types
+
+**A first-class concept** (devalbo, 2026-12-12: "Smell types (code, process, maybe others) should be
+a first class dalbo concept... something that doesn't stop shit from happening immediately, but
+could become a source of future friction, so it should be monitored as part of daily ops"). A smell
+is something allowed that could become a source of future friction: **warned and recorded, never
+refused**, and **monitored daily** (the dailies' part 8, every type). Each smell has a **type**, an
+open set a repo can add to as its workflows are its own; dalbo ships the first ones below. A smell is
+about a thing with a reference (a file, a slice, a move, a message, an agent's act), says what was
+seen and by whom, and stays open until it's resolved (the cause fixed, with its commit or fact) or
+accepted (kept on purpose, with why) (devalbo,
+2026-12-07: "as long as the transitions are captured, that can be assessed via reporting (although
+calling out smell as it happens could enforce better behavior)"). A smell is called out when it
+happens, to whoever caused it, and counted later, so a pattern shows. The types so far:
+
+- **Code smells:** what a linter flags beyond the checks (`.oxlintrc.smells.json`; the dailies'
+  part 8; the archive's `dalbo smells`). **By hand** (the daily); **designed:** slice-010.
+- **Smelly moves and smell checks:** a slice's move the workflow allows but that's suspect.
+  Landing from `planned` or `backlog` (`SMELLY_MOVES`, **built**, slice-002a1; in the new workflow
+  `a-smelly-move`, formats.md 20); and checks that need more than the move (backlog item 55, **designed**):
+  landed while git disagrees, building with no start, a landed state first, moves under an ended
+  parent, a parent landed holding none of an open subslice's work (B5, B6: "a warning/code/process
+  smell", devalbo, 2026-12-06).
+- **Others, to come as they're seen** ("maybe others"), each added here with where it was first
+  seen: a type is named when its first smell is. Likely: **doc smells** (a rule written in two
+  places, a link that goes nowhere, a catalog behind what's built, a path breaking [P40](practices.md)'s
+  addressing); **store smells** (a parity gap,
+  a fact with no author); **dependency smells** (a package behind its latest, an unapproved one);
+  **review smells** (a review loop closed within one group; a nit riding long).
+- **Process smells:** a process not followed, as a pattern. **By hand,** each noticed as below and
+  raised with the maintainer, a line in the daily; **designed:** each as an
+  [observation](#observation) (item 33), counted by `dalbo usage` and `audit` (items 61, 23).
+
+| Process smell                                                    | Noticed by, and how                                                                                                                                                    | Then                                                                                  |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **Merge conflicts** (item 23)                                    | whoever merges; recorded with the file, the two commits and who resolved it how                                                                                        | "point to non-appendations, maybe" (devalbo, 2026-12-11): an append where an edit was |
+| **The scribe coding more than unblocking** ([P37](practices.md)) | the scribe itself; the reviewer of what it wrote                                                                                                                       | the work moves to a builder, and why it fell to the scribe is looked at               |
+| **A message not sent by `slik`**, found by the maintainer        | the receiver: a pasted message with no file in its sender's box ([Messages](processes/messages.md), Receiving 5); the scribe: a gap in a box's numbers; the maintainer | the sender writes it then, as `slik` would, logs it, and says why it was missed       |
+
+The last, devalbo, 2026-12-12: "a process smell is that clankers fail to use the slik command and
+the user has to intervene to find missing messages". A smell found that isn't here is added here,
+with its words.
+
+**Designed** (backlog item 62): `dalbo smell add <type> <reference> "<what was seen>"`, a fact,
+signed; `smell resolve <smell> --in <commit|fact>` and `smell accept <smell> --note "<why>"`;
+`dalbo smells [--type <type>] [--about <reference>] [--open] [--since <when>]`, which the daily
+reads. Checks that find smells (a linter's, `slice set`'s, the catalog against `dalbo help`) record
+them as they're seen, so the count over time is what's watched, not any one.
+
 ### Retention: kept, temporary, and rederivable
 
 Not everything made is worth keeping (devalbo, 2026-12-11: "the concept of a "temporary message"

@@ -18,7 +18,7 @@ time that context was summarized (cl-albo1's review of its sessions, 2026-12-12)
 **The scribe's work** ([P3](../../../guide/practices.md)), in every [process](../../../guide/processes/README.md) that names
 it; the steps are there, not here (P38):
 
-- **Keep the board**, `sliks/messages/cl-ops1/board.md` ([messages](../../../guide/processes/messages.md#the-board)),
+- **Keep the board**, `sliks/messages/by-cl-ops1/board.md` ([messages](../../../guide/processes/messages.md#the-board)),
   current after every exchange.
 - **Carry the building:** once devalbo approves a slice's plans and records its pick-up, the
   messages that start the builder on it. Builders hand off to me (`<builder> → cl-ops1`). A question

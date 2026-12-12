@@ -19,7 +19,7 @@ not repeated here; earlier decisions keep their quotes.
   _How dalbo embodies it:_ Nothing to enforce; `dalbo status` (P2) shows who's working on what.
 - **P2. A live status: designed** ("Designed: dalbo renders it"). A `dalbo status` renders, from the
   facts, the slices, the blockers, each clanker's state and the reviews owed. Until then, cl-ops1
-  keeps it on its board, `sliks/messages/cl-ops1/board.md` (cl-albo1 gave it in its replies until
+  keeps it on its board, `sliks/messages/by-cl-ops1/board.md` (cl-albo1 gave it in its replies until
   2026-12-12). Backlog item 22.
   _How dalbo embodies it:_ `dalbo status`: slices, blockers, each clanker's state and the reviews owed, rendered from the facts (backlog item 22).
 - **P3. The scribe's work: kept by any peer, cl-ops1 now** (adopted 2026-12-10 as "A role, held
@@ -168,7 +168,7 @@ not repeated here; earlier decisions keep their quotes.
     have their contents stored in files and linked, ideally in a message box folder, but yeah, we
     gotta get sliks in at some point"; then "if we're keeping transcripts in system-of-record,
     those messages should be in the same store"): its sender writes it whole, header and all, to
-    `docs/dalbo/system-of-record/sliks/messages/<agent>/msg-<N>.md` in the records worktree, its
+    `docs/dalbo/system-of-record/sliks/messages/by-<agent>/msg-<N>.md` in the records worktree, its
     own folder, never another's, and never edits it after it's sent; what the maintainer carries is
     one line, the header, a few words of what it is, and the path. A short message may still go
     inline. One file a message, so no two writers touch one file. The files are committed with the
@@ -385,7 +385,35 @@ dalbo embodies it; adopted here as practice (devalbo, 2026-12-10).
     command doesn't arrive without its concept (devalbo: "i think we need handoff to become a
     concept in that doc if we have a command for it").
   - **Mermaid for every workflow:** each workflow or lifecycle drawn beside its text.
-    _How dalbo embodies it:_ The dailies check the user guide against `dalbo help` and every command's noun against the concepts (backlog item 17).
+  - **Every command catalogued when it's first named** (devalbo, 2026-12-12: "you should complain
+    if we add a command but it won't be in the catalog", then "commands should go into catalog at
+    inception... trickling them down might take work, etc, but don't want to lose the record of
+    them"): a `dalbo <command>` named anywhere (chat, a message, a design, the backlog, the
+    archive) goes into [the command tree](commands.md) in the same change, with where it was
+    named, `named:` until it's designed, kept when dropped, marked so; one left out is said aloud.
+    _How dalbo embodies it:_ The dailies check the user guide against `dalbo help` and every command's noun against the concepts (backlog item 17), and every `dalbo <command>` named in the docs against the tree.
+- **P40. Paths say who writes them: adopted** (devalbo, 2026-12-12, asked whether `backlogs/devalbo/`
+  should be `for-devalbo/`: "should folder name be for-devalbo instead of just devalbo?"; then
+  "should we adopt this addressing pattern across the project"; "alternative is to have 2 patterns,
+  one when there's an address, and one when there's a broadcast/general request"; "are there
+  alternatives to bare <agent>, maybe suited for purpose?"; "i'm ok with taking the cost for future
+  cleanliness"; "adopt it!"). An agent's name in a path always carries a prefix saying how:
+
+  | Form              | Means                                                                   | As                                      |
+  | ----------------- | ----------------------------------------------------------------------- | --------------------------------------- |
+  | `by-<agent>/`     | its own area: only it writes, anyone reads                              | `sliks/messages/by-cl-albo1/`           |
+  | `by-<agent>.md`   | a file only it writes, in a shared place, for anyone; owed by no one    | `reviews/plan/by-cl-rp1.md`             |
+  | `for-<agent>/`    | addressed to it: others write, it reads, and what's in it is owed to it | `backlogs/for-devalbo/`                 |
+  | `from-<agent>.md` | its file in another's `for-` folder: what it asked of that agent        | `backlogs/for-devalbo/from-cl-albo1.md` |
+
+  So the path alone says who may write a file and whether it's owed. `from-` is only ever inside a
+  `for-` folder, and `by-` never is. A bare agent name, a `from-` outside a `for-`, or a `by-`
+  inside one is a [doc smell](concepts.md#smell-and-its-types). What's already recorded keeps the
+  paths it was written with; the message boxes were renamed `by-<agent>/` on 2026-12-12 (cl-ops1,
+  at a checkpoint). `by-hand.md` reads as `by-<agent>` and is renamed with backlog ask 5.
+  _How dalbo embodies it:_ the JSON store's layout module (slice-003a3) and every path dalbo writes
+  follow it; item 53's id rules weigh it; the dailies' part 3 checks the paths.
+
 - **P38. Processes apart from who does them: adopted** (devalbo, 2026-12-12: "maybe we need a
   "processes" section of docs or folder area, to describe the "how things are done" independent of
   soul assignments"; the location, [processes/](processes/README.md) in the guide: "location is

@@ -1,6 +1,7 @@
 # Messages
 
-One folder per agent: `<agent>/msg-<N>.md`, one file a message it sends, never edited after it's
-sent; `<agent>/inbox.md`, a line a message it received. How messages are sent, read, answered and
+One folder per agent, its own: `by-<agent>/msg-<N>.md`, one file a message it sends, never edited
+after it's sent; `by-<agent>/inbox.md`, a line a message it received ([P40](../../../../guide/practices.md),
+paths say who writes). Messages sent before 2026-12-12's rename name the old `<agent>/` paths, as sent. How messages are sent, read, answered and
 awaited: [messages](../../../../guide/processes/messages.md), in the guide's processes since
 2026-12-12.

@@ -53,6 +53,12 @@ Begun 2026-12-12 with those the scribe runs; the rest move here as each is next 
 | [The records](records.md) | the records' checkpoints, and their archive onto `main`              | by hand: `dalbo records archive`     |
 | [The dailies](dailies.md) | a day's changelog of `main`                                          | by hand: `dalbo daily` (item 45)     |
 
+## Process smells
+
+A process not being followed, as a pattern, is a [smell](../concepts.md#smell-and-its-types): what each is, who
+notices it and what's done is there, in one place; each process's own step for it links there (as
+[Messages](messages.md)' Receiving, step 5).
+
 Still elsewhere, to move here when next changed (each on a slice branch, where it's on `main`):
 
 - a slice's lifecycle, from the backlog to landed: [slice-lifecycle.md](../../dalbo/slice-lifecycle.md)

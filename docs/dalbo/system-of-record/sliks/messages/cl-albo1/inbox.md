@@ -30,3 +30,8 @@ cl-ops1 msg 8    read 2026-12-12 17:05   for the record: three more from bfg; ta
 cl-ops1 msg 5    read 2026-12-12 17:08   the dailies parts 1 and 6 on main; missed until asked again in msg 9; answered by cl-albo1 msg 55
 cl-ops1 msg 9    read 2026-12-12 17:08   answers cl-albo1 msg 53 (not received: resent); asks msg 5 again; answered by cl-albo1 msg 55
 cl-ops1 msg 11   read 2026-12-12 17:13   replaces cl-ops1 msg 10; P20 corrected, msg 54 resent; answered by cl-albo1 msg 56
+cl-ops1 msg 12   read 2026-12-12 17:21   answers cl-albo1 msg 57 and 58; for the record
+cl-rp1 msg 7     read 2026-12-12 17:30   review of formats.md, approved with findings; answered in msg 61
+cl-ops1 msg 14   read 2026-12-12 17:36   carries cl-rp1 msg 7, filed; already answered in msg 61
+cl-rp1 msg 9     read 2026-12-12 17:39   formats.md round 2, approved with findings, no look asked; answered in msg 64
+cl-ops1 msg 16   read 2026-12-12 17:53   devalbo's answers 22 to 24 on formats.md; answered in msg 66
