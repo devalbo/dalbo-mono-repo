@@ -50,3 +50,9 @@ cl-vk7 msg 22     read 2026-12-12 22:15   003a1 reconciliation round 1 answered 
 cl-ops1 msg 21    read 2026-12-12 22:17   by-hand.md in every checkpoint, taken into records.md; Node 26.15.0 after slice-002 lands
 cl-ops1 msg 22    read 2026-12-12 22:25   slice-002 candidate failed on FORCE_COLOR; fixed at 037b992, answered in msg 94
 cl-vk7 msg 23     read 2026-12-12 22:29   003a1 reconciliation round 2 answered at 9c96a56; reconciliation done, msg 95
+cl-vk7 msg 24     read 2026-12-12 22:50   003a1 verification approved at 516e41a, four findings
+cl-rv1 msg 15     read 2026-12-12 22:50   003a1 implementation reviewed at 9c96a56, one blocking
+cl-vk7 msg 25     read 2026-12-12 22:50   rv1 review taken in at 6506cd2
+cl-rv1 msg 16     read 2026-12-12 22:50   003a1 implementation approved at 6506cd2; findings in at b3fcae4; merges asked in msg 96
+cl-rp1 msg 19     read 2026-12-12 22:50   slice-002 approved at 037b992; nit to the plan template's by-hand paragraph: FORCE_COLOR unset, next touch
+cl-ops1 msg 25    read 2026-12-12 23:02   where the planning is, for devalbo; answered in msg 97

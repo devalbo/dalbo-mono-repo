@@ -472,3 +472,14 @@ build next (backlog item 35). Until dalbo records these as facts itself.
 - 2026-12-12 22:52 UTC, cl-rv1 msg 16, pasted by devalbo in cl-vk7's session, its file in
   `by-cl-rv1/msg-16.md`: read by cl-vk7, filed; cl-vk7's review of the verification marked, its four
   findings taken in at `b3fcae4`. Would build it: `dalbo inbox`, backlog item 59.
+- **2026-12-12, `dalbo slik cl-albo1 "<where is the planning at?>"`**, asked by devalbo ("give albo1
+  a ping to see where the planning is at"), handled by cl-ops1, by hand as designed (item 25):
+  numbered 25, written to `by-cl-ops1/msg-25.md`, the summary and path shown to devalbo. msg 21
+  taken off the board: answered in the work, `by-hand.md` in every checkpoint at `931b1a0`.
+- 2026-12-12 23:02 UTC, `dalbo ping`, typed by devalbo in cl-vk7's session, handled by cl-vk7. Not
+  built; by hand (messages.md), designed: item 59. Typed without an agent, so a ping to cl-vk7, the
+  session clanker by devalbo's word. Nothing new since 22:52 (cl-rv1 msg 16); seen: both parts merged
+  into `slice-003a1-own-stores` at `00a30f1`, cl-vk7's worktree still on
+  `slice-003a1.implementation`. Would build it: backlog item 59.
+- **2026-12-12, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): cl-ops1 msg 25
+  read, where the planning is answered in msg 97.
