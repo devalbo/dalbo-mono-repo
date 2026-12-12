@@ -40,7 +40,9 @@ going to be a thing").
    check over the paths named; then the commit, `git add` and `git commit` naming the same paths,
    and `git log --oneline -1`. The maintainer runs the commit's block only when the check's says
    "All matched files use the correct format"; otherwise it goes back to the writer. So a file
-   changed after the blocks were given is caught at the check, not committed out of format.
+   changed after the blocks were given is caught at the check, not committed out of format. A file
+   kept in aligned columns, which the formatter would reflow (an agent's `inbox.md`), is named in
+   the commit's block alone.
 
    ```sh
    cd <records worktree>

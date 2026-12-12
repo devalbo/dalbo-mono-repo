@@ -35,3 +35,6 @@ cl-rp1 msg 7     read 2026-12-12 17:30   review of formats.md, approved with fin
 cl-ops1 msg 14   read 2026-12-12 17:36   carries cl-rp1 msg 7, filed; already answered in msg 61
 cl-rp1 msg 9     read 2026-12-12 17:39   formats.md round 2, approved with findings, no look asked; answered in msg 64
 cl-ops1 msg 16   read 2026-12-12 17:53   devalbo's answers 22 to 24 on formats.md; answered in msg 66
+cl-rp1 msg 10    read 2026-12-12 20:02   slice-003a1's plan round 1, approved with findings, another look asked (1, 2 blocking)
+cl-rp1 msg 11    read 2026-12-12 20:02   pong: msg 10 holds at eb10fe6; the concept sweep done; DALBO_CLANKER wrong in the records worktree
+cl-rp1 msg 12    read 2026-12-12 20:26   slice-003a1's plan: Evolu documents one transaction a batch; 2 corrected, 5b withdrawn; answered in msg 75

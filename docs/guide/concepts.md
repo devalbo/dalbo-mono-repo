@@ -192,6 +192,24 @@ Where facts are kept: SQLite and Evolu per machine now, a JSON store on the `rec
 designed. What each requires, and what makes one fit to be the system of record:
 [stores](stores.md).
 
+**A write asked as a transaction, honored by the store** (designed: slice-003a1). A command gives
+each store its facts in one write, asking all or none; each store honors it its own way and
+declares which it gives: **all or none** (SQLite, Evolu alone once every fact is checked first,
+the JSON store), or **completable** (the pair: what's missing is said, and a re-run or `facts copy`
+finishes it) (devalbo, 2026-12-12: "we might have to offer to be able to do things as batches we'd
+like transactions for, but it's up to store to decide how to honor them").
+
+**Readers optimistic.** All or none is the writing store's promise. Another author reading through
+the relay can see a command's facts arrive in parts, and acts on what has arrived, deciding again
+when the rest does (devalbo, 2026-12-12: "readers who didn't do the writing should be OK with
+operating on partial information, with the understanding they might have to update once the
+message is complete... i.e. optimistic execution"). **And judges what it reads** (devalbo,
+2026-12-12: "readers should "use their judgement" about partial facts and risk of being wrong or
+untrustworthiness of fact source"): how far to act on partial facts is the reader's call, weighed
+by what being wrong would cost and by how far it trusts the facts' source; a cheap, undoable step
+on facts from a trusted author goes ahead, a costly or lasting one waits for the rest or asks.
+Designed: slice-003a1's Design 3.
+
 ### System of record, and the `records` branch
 
 `docs/dalbo/system-of-record/`, on `records` and on each slice's branch, archived into `main`: what

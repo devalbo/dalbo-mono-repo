@@ -5,8 +5,17 @@ Associations recorded as they were seen ([P41](../../../../guide/practices.md)).
 ## Is Evolu alone all or none? Read from its source, 2026-12-12
 
 cl-albo1, after cl-rp1's msg 10 finding 2 (devalbo: "i'd like to investigate evolu issue deeper
-and see if it's a known issue and if not, contribute a bug report"). Read in `@evolu/common`
-8.30.0, as installed:
+and see if it's a known issue and if not, contribute a bug report"); corrected after cl-rp1's msg
+12, which found what Evolu documents. Read in `@evolu/common` 8.30.0, as installed:
+
+- **Documented: one batch, one transaction, all or none.** `MutationOptions.onSuccess`
+  (`src/local-first/Schema.ts`): "An Evolu instance stores its mutations in batches, each in one
+  transaction. A batch holds the mutations made before Evolu sends it in a microtask, usually one
+  synchronous block. `requestSync`, an uncached `loadQuery`, `deleteDatabase`, and `deleteOwner`
+  send it early. When one mutation cannot be stored, none of its batch is." And `onError`: "when
+  the mutation could not be stored, with none of its batch". **Corrected:** cl-albo1 first wrote,
+  here and in the draft report, that Evolu doesn't document this; it read the code and missed the
+  doc comment. cl-rp1 found it (msg 12).
 
 - **One tick, one batch, one transaction.** Every `insert`/`update`/`upsert` made in the same
   microtask is pushed to one ordered batch and posted to the database worker as one `Mutate`
@@ -18,6 +27,13 @@ and see if it's a known issue and if not, contribute a bug report"). Read in `@e
   failure, `OnRequestFailed` names every callback id of the batch, and each `onError` runs
   (`Shared.ts`, `Evolu.ts`). So dalbo's `settlesBatch`, settling on the last upsert's callbacks,
   does hear a database failure of any upsert: cl-rp1's finding 5(b) doesn't happen for these.
+- **Readers see a batch arrive in parts.** The same doc comment: "Other devices receive a batch as
+  separate changes, one per mutation, possibly over several syncs, so their queries can show part
+  of a batch until the rest arrives. The values of one mutation always arrive together." So a
+  command's facts are all or none where they're written, and another author, syncing through the
+  relay, can read some before the rest. devalbo, 2026-12-12: "readers who didn't do the writing
+  should be OK with operating on partial information, with the understanding they might have to
+  update once the message is complete... i.e. optimistic execution". In 003a1's plan, Design 3.
 - **The gap: a throw at the call site.** A mutation Evolu refuses before batching (an invalid
   `DbChange`, a column `undefined`, a change over `maxMutationSize` of 640,000 bytes, an owner
   assertion) throws at the `upsert` call, "before batching: it gets no timestamp, the database
@@ -32,20 +48,25 @@ and see if it's a known issue and if not, contribute a bug report"). Read in `@e
   silently wrong when that changes, so dalbo's own schemas stand in for the shape throw; the owner
   assertions hold once, from how dalbo opens Evolu; a database failure no check can foresee, and
   the transaction makes it all or none.
-- **So Evolu alone can be all or none,** if nothing throws partway: every fact checked before the
-  first upsert (dalbo's own schemas, and `evolu.getMutationSize` against `maxMutationSize`), then
-  the batch made in one tick. A database failure is then the batch's, whole.
+- **Evolu's own advice for the size throw** (`Schema.ts`, on mutations): "Give every column a Type
+  with a maximum length … so that a table's largest values add up to less than the limit and input
+  that is too large is rejected where it enters the app. … Check unbounded input with
+  `Evolu.getMutationSize`." For dalbo: a fact's fields bounded in its zod schema, so an oversized
+  one is refused at parsing, with `getMutationSize` for what isn't bounded.
+- **So Evolu alone is all or none,** if nothing throws partway: every fact checked before the
+  first upsert (dalbo's own schemas, bounded, and `evolu.getMutationSize` against
+  `maxMutationSize`), then the batch made in one synchronous block, with nothing between the
+  upserts that sends it early. A database failure is then the batch's, whole, as documented.
 - **Known upstream?** No. evoluhq/evolu's issues and discussions (searched for transaction,
   atomic, batch, maxMutationSize) have nothing on it; #756 and #777 are about a large batch's
   speed only. No `CONTRIBUTING.md` on `main`; the issue templates need signing in to see.
 - **Deliberate, and tested upstream.** Evolu's own test, "rejects a mutation over maxMutationSize
   before batching it" (`src/local-first/Evolu.test.ts`), asserts it: "The mutation made before the
   rejected one is sent as usual." So it isn't a bug; the report is a question and a request.
-- **Is it a bug?** No (above); a gap in what's promised: Evolu doesn't document that a tick's
-  mutations are one transaction, nor what a throw does to the mutations before it in the tick (its
-  comment reasons only about code after the call: "no row refers to the missing one"). A report
-  would ask for both to be written down, and whether a throw should drop the tick's batch, or a
-  way to make several mutations one, all or none.
+- **Is it a bug?** No (above). One sentence of the docs reads otherwise: "A larger mutation throws
+  before anything is saved, so the code after it does not run." Beside "When one mutation cannot be
+  stored, none of its batch is", "anything" reads as the batch; the test shows it means the
+  mutation alone. That sentence is the report.
 
 ## A transaction asked by the app, resolved by the store: prior art
 
@@ -70,43 +91,36 @@ So: a minimum asked, a capability declared, a per-fact report where a store can'
 
 ## The report to Evolu: a draft for devalbo to file
 
-Drafted by cl-albo1, 2026-12-12 (devalbo: "yes to all"), for devalbo to read and file from their own
-account (`dalbo upstream`, by hand; item 69's `dalbo-upstream` skill). A question and a request, not
-a bug: the behaviour is tested upstream. No CONTRIBUTING guide on `main`; the issue templates need
-signing in to see, so devalbo fits it to the template there. Nothing in it about this repo or its
-people beyond what's needed.
+Drafted by cl-albo1, 2026-12-12, for devalbo to read and file from their own account (`dalbo
+upstream`, by hand; item 69's `dalbo-upstream` skill); redrafted after cl-rp1's msg 12 showed the
+first draft asked for what's already documented (devalbo: "get draft to state where you're happiest,
+then we'll figure out what to do"). Small and certain: one sentence of the docs, read against
+Evolu's own test, with the wording offered as a PR. The wish for a batch dropped whole is one line,
+asked, not argued. No CONTRIBUTING guide on `main`; the issue templates need signing in to see, so
+devalbo fits it to the template there. Nothing in it about this repo or its people.
 
-> **Title:** Are mutations made in one tick guaranteed to be one transaction? And a way to make
-> several mutations all or none?
+> **Title:** Docs: "A larger mutation throws before anything is saved" reads as if the batch is
+> dropped
 >
-> **Version:** `@evolu/common` 8.30.0, `@evolu/nodejs` 4.6.1, Node 26.
+> **Version:** `@evolu/common` 8.30.0.
 >
-> We write several rows together that only make sense as a set, by calling `upsert` for each in
-> one tick and waiting on the last one's `onSuccess`/`onError`. Reading the source, this looks
-> all-or-none for database failures: the tick's mutations go to the worker as one `Mutate`
-> message, `handleMutation` applies them in one `sqlite.transaction`, and on failure
-> `OnRequestFailed` runs every mutation's `onError`.
+> The `Mutation` docs in `Schema.ts` say: "A larger mutation throws before anything is saved, so
+> the code after it does not run." The `MutationOptions.onSuccess` docs say: "When one mutation
+> cannot be stored, none of its batch is."
 >
-> The exception is a mutation refused at the call site (an invalid `DbChange`, or one over
-> `maxMutationSize`): it throws before batching, and the mutations made earlier in the same tick
-> are still saved. Your test "rejects a mutation over maxMutationSize before batching it" asserts
-> exactly that ("The mutation made before the rejected one is sent as usual"), so we understand it's
-> intended. For a caller writing a set, though, it means a throw partway leaves part of the set
-> saved.
+> Read together, "anything" sounds like the batch: a caller making several mutations in one
+> synchronous block could take an oversized one to drop all of them. But the test "rejects a
+> mutation over maxMutationSize before batching it" (`Evolu.test.ts`) shows the mutations made
+> before it in the same batch are stored: "The mutation made before the rejected one is sent as
+> usual." That's the behaviour we rely on now that we know it; only the sentence misled us.
 >
-> Two questions:
+> Suggested wording: "A larger mutation throws before it is batched, so it is not saved and the
+> code after it does not run; mutations made before it in the same batch are still saved. To keep
+> several mutations all or none, check each with `Evolu.getMutationSize` before making the first."
 >
-> 1. Is "mutations made in one tick are written in one transaction, and a database failure fails
->    them all" a guarantee we can rely on? If so, could it be documented (on `Mutation` or
->    `MutationOptions`)? We rely on it today only from reading the code.
-> 2. For writing a set all or none, is checking every change first (`getMutationSize` against
->    `maxMutationSize`, and our own validation) and then making the mutations in one tick the
->    intended pattern? `DbChange` is exported, but checking a change with it means building the
->    change as `mutate` does internally, which we'd rather not depend on. Would you consider an
->    API for it: a way to check a mutation without making it (a dry run, beyond its size), or a
->    batch that's dropped whole when one of its mutations throws?
->
-> Happy to send a PR for the docs if (1) is a guarantee.
+> Happy to send that as a PR. And if a batch dropped whole on a throw, or a way to check a set of
+> mutations without making them, would ever fit Evolu's design, we'd use it; the check-first pattern
+> works for us meanwhile.
 
-**To file:** at github.com/evoluhq/evolu, a new issue (or a discussion, if the templates point
-questions there), signed in as devalbo. Then its link recorded here and in the plan's story (P41).
+**To file:** at github.com/evoluhq/evolu, as an issue, or straight as a PR with the wording if
+devalbo prefers, signed in as devalbo. Then its link recorded here and in the plan's story (P41).
