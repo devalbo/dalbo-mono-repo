@@ -84,6 +84,8 @@ is wrong is to find, or write, the expectation it breaks.
 
 ## Contents
 
+**Where dalbo stands now,** what can be taken from it and what's coming: [state](state.md).
+
 1. **[Principles](principles.md):** how the group works: why the record is kept as it is, and
    how people and agents cooperate without losing who they are.
 2. **[Concepts](concepts.md):** what dalbo keeps, and how it fits together.
