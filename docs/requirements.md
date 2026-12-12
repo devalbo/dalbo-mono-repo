@@ -993,7 +993,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     [--by] [--kind] [--open]`, an agent's backlog, oldest first; `dalbo user-backlog`, a person's.
     A review asked (formats.md 19, `reviewAsked`) is an ask of kind review: 003b weighs making it
     one (an amendment, asked). Shown unasked: at the start of an agent's session, its open asks; in
-    the daily, asks open longest. By hand now: `asks/` on `records`, a file per asker. The guide's
+    the daily, asks open longest. By hand now: `backlogs/<agent>/` on `records`, a folder per agent, a file per asker in it. The guide's
     concepts, "Ask, and an agent's backlog".
 
 ## Found while drawing subslices
