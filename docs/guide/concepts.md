@@ -444,6 +444,38 @@ So the tools for programs apply: a trace of the chain from devalbo's request dow
 answer shows where the work went and where it stalled (a message lost is a frame that never
 returned), and the retro (slice-002g) can read the slice's stacks as a program's are read.
 
+### Semantic interference
+
+**Named** (devalbo, 2026-12-12: "i want to add concept of "semantic interference", where due to
+complex terms/flow/concepts and loud and/or many comm participants (in a lossy or lossless system
+so there's hopefully no signal integrity issues but at least if there are, it should be
+detectable), it's hard for listeners to get to the "final intention" on the part of a sender...
+especially because new messages might change the meaning of "final intention"").
+
+What a sender finally means is hard for a receiver to reach, though every word arrives intact. Not
+noise: sliks are files in git, lossless, and a damaged one is caught (a hash, a check), so signal
+integrity is a separate, detectable question. The interference is in the meaning, from:
+
+- **Complex terms and flow:** coined words, scoped references, long chains of `re`s; a receiver
+  holding a different sense of a term (see [context and transmissibility](../dalbo/system-of-record/concept-store.md))
+  reads a different message from the same words.
+- **Many or loud participants:** several agents writing at once, one subject spread over many
+  skeins, a long or emphatic message crowding out a short one that changes it.
+- **A moving final intention:** a later slik can change what an earlier one meant. A correction
+  (`[msg 74, corrects cl-albo1 msg 69]`), an amendment, sliks that cross in flight (cl-rp1's msg 12
+  and cl-albo1's msgs 72 and 73, each written before the other was read), a plan's commit moved on
+  after the slik naming it was written (msg 75, pointed again from `09d1f58` to `4caac3c`). The
+  receiver must read them all, in the right order, to know what's meant now, and can't tell from
+  one slik whether a later one changes it.
+
+**What lowers it, by hand now:** a header saying what a slik changes (`re`, `replaces`, `corrects`,
+P32); every reference with its hash and subject, so what was read is pinned; the sender checking
+what the receiver can see before sending (Sending 4); a correction as its own slik, read first.
+**Open:** how a receiver finds the final intention without reading every slik: a skein's current
+state, what's asked, what's withdrawn, what's settled, rendered from its sliks (`dalbo skein`, item
+25), as a stack trace resolves calls; and a smell for it (process smells), sliks read against a
+skein whose later sliks weren't.
+
 ### Observation
 
 A fact about something seen, recorded with where it was seen and by whom, from anywhere: in the
