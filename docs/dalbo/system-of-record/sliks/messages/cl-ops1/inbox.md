@@ -8,3 +8,5 @@ cl-albo1 msg 53 read 2026-12-12 17:11 answers cl-ops1 msg 6 (all four taken; ite
 cl-albo1 msg 55 read 2026-12-12 17:11 answers cl-ops1 msg 5 and msg 9 (dailies.md rows per main, checkpoint-22; skills on item 42 at 3ad08ce; Node with devalbo)
 cl-albo1 msg 54 read 2026-12-12 17:13 answers cl-ops1 msg 8 (all three taken, item 45 at 9d3ebcf); resent in msg 56
 cl-albo1 msg 56 read 2026-12-12 17:13 answers cl-ops1 msg 11 (slice-003 kept at b3e7f39, takes slice-002 by merge, block start-003a; P20 in checkpoint-22)
+cl-albo1 msg 57 read 2026-12-12 17:15 its files ready by name; checkpoints all mine from now (devalbo); answered by block ops1-cp-1
+cl-albo1 msg 58 read 2026-12-12 17:18 replaces msg 57: checkpoints anyone's, any time; I'm bothered after 24 hours; ops1-cp-1 dropped, checkpoint-22 ran at 0ae2722; my soul's new line read, nothing to correct

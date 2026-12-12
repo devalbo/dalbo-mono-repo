@@ -20,8 +20,15 @@ cl-albo1's checkpoint-18, with devalbo.
 
 ## Command blocks given, not yet run back
 
-Mine: `ops1-daily-2` (given 17:13), the daily and my box by name, then the archive; after
-cl-albo1's checkpoint-22, best. cl-albo1's, on its board: checkpoint-22, start-003a.
+| Id          | Given        | What                                                                  |
+| ----------- | ------------ | --------------------------------------------------------------------- |
+| `ops1-cp-2` | Dec 12 17:18 | my box by name, then archive `records` (`0ae2722` and it) onto `main` |
+
+cl-albo1's, with devalbo: start-003a. `ops1-cp-1` dropped (17:18): devalbo ran cl-albo1's checkpoint-22 in its place, `0ae2722`.
+Checkpoints are anyone's, any time (cl-albo1 msg 58); I see one happens before each candidate and
+archive, and am bothered when none has been made in 24 hours.
+
+**Last checkpoint:** `0ae2722`, 2026-12-12 17:17:28 UTC (checkpoint-22). Due by 2026-12-13 17:17 UTC.
 
 | Id  | Given | What |
 | --- | ----- | ---- |
@@ -29,7 +36,9 @@ cl-albo1's checkpoint-22, best. cl-albo1's, on its board: checkpoint-22, start-0
 devalbo OK'd `pnpm outdated -r`, run 16:48. Asked: the network for Node's latest and release notes
 (part 4's ⚑).
 
-Run back: `ops1-daily-1` (filed 17:04), the daily and msgs 5 to 8 at `0ed44a6`, archived onto `main`
+Run back: `ops1-daily-2` (filed 17:14), the daily and my box at `9ce0910`, archived onto `main` as
+`d8de394`, before checkpoint-22: `dailies.md`'s part 9, P20 and `suspected-flakes.md` reach `main`
+with the next archive. `main` 3 ahead of `origin/main`, devalbo's to push. `ops1-daily-1` (filed 17:04), the daily and msgs 5 to 8 at `0ed44a6`, archived onto `main`
 as `eb07ab5`. `ops1-dailies-wt` (filed 17:01), my home detached at `592edfd`. `ops1-settle` (filed 16:47), my box at `63660e3`, archived onto `main` as `592edfd`, the main
 checkout back on `slice-002-slice-start`. `ops1-first` 16:29 UTC: `records` checkpointed at `affaf32`, archived onto `main` as
 `3d7dc10`. It swept in cl-albo1's uncommitted files as well (my soul, `records.md`, `messages.md`,
@@ -47,10 +56,10 @@ runs just before the block is given, and the block names what `add -A` will take
 | `dalbo-mono-repo-rv1`       | cl-rv1   | detached                    | `83deb89` | idle        |
 | `dalbo-mono-repo-rp1`       | cl-rp1   | detached                    | `6085e8f` | idle        |
 | `dalbo-mono-repo-candidate` | (scribe) | detached                    | `cb1ff51` | last: 002a  |
-| `dalbo-mono-repo-records`   | everyone | `records`                   | `0ed44a6` | archived    |
+| `dalbo-mono-repo-records`   | everyone | `records`                   | `9ce0910` | archived    |
 
-`main` is at `eb07ab5`, the records archived there at `0ed44a6`. Since, uncommitted: this board,
-the daily's findings table.
+`main` is at `d8de394`, the records archived there at `9ce0910`. Since, uncommitted: this board;
+cl-albo1's checkpoint-22.
 
 ## Slices
 
@@ -73,6 +82,6 @@ Nothing is building with a builder; no hand-off, review or candidate is open.
 ## Due from me
 
 - My msg 10's header, 17:11:30, written before reading the clock (17:11 when read): owned.
-- The dailies' first run: done, archived at `eb07ab5`. Next, 2026-12-13's, from `eb07ab5`'s changelog
+- The dailies for 2026-12-12: done, archived at `d8de394`; one more archive after checkpoint-22. Next, 2026-12-13's, from `eb07ab5`'s changelog
   start `3df098d`.
 - The next checkpoint and archive: with the next landing, the next daily, or when devalbo asks.
