@@ -943,6 +943,25 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     (item 25): a message a fact, and `inbox` read from the store, the same read as item 25's
     `sliks --to <me> --unread`, which it becomes. In the guide's command tree with this item.
 
+60. **`dalbo wish`: a suggestion box for commands.** devalbo, 2026-12-12: "another good command
+    would be a suggestion box command about expressing a desire/wish that a command existed, along
+    with a description of what that command would be". `dalbo wish <command> "<what it does>"
+    [--why "<what it'd save>"] [--like <command>]`: a fact, signed by whoever wishes it, and the
+    command catalogued as `named:` that day (P24); `dalbo wishes`, every wish, newest first, with
+    whether it's designed, built or dropped since. A wish is the first record of a command, before
+    any backlog item; the not-here row of the catalog's statuses ("A command that isn't built")
+    makes one. By hand now: `concept-store.md`'s Wishes on `records`. Its concept beside the
+    concept store's (item 58).
+61. **`dalbo usage`: dalbo's own use, kept and read.** devalbo, 2026-12-12: "maybe dalbo should keep
+    analytics about its own usage (per repo/agent even) so that utility of commands can be
+    understand/analyzed later". Read from item 4's log of every invocation (reads too) and item
+    35's commands handled by hand: `dalbo usage [--command <cmd>] [--agent <agent>] [--repo
+    <name>|all] [--since <when>] [--by-hand]`, each command's count, who used it, its refusals by
+    code, its time (from `DALBO_TIMINGS`'s numbers, recorded), and what was asked by hand, so a
+    command's use can be weighed against its cost, and what's wished (item 60) against what's
+    asked. Kept in the repo's own store, never sent anywhere (P26's privacy). The dailies' part
+    10 reads it, by hand until it's built (`by-hand.md`'s lines).
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
