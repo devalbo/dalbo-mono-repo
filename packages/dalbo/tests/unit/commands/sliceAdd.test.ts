@@ -1,3 +1,4 @@
+import { seedBoth } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { listSlices } from "../../../src/commands/sliceView.ts";
@@ -14,7 +15,7 @@ import {
   workspace,
 } from "../../helpers/sliceCommands.ts";
 import { sliceFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
-import { factId } from "../../../src/facts/store.ts";
+import { plainResult } from "../../helpers/plainError.ts";
 
 const sliceOf = (result: Awaited<ReturnType<typeof defineSlice>>) =>
   result.success ? result.data.slice : result.error.code;
@@ -25,16 +26,16 @@ describe("slice add", () => {
     const first = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     expect(first).toMatchObject({
       success: true,
-      data: { slice: "slice-001", written: { sqlite: true, evolu: true } },
+      data: { slice: "slice-001", into: "parity", written: true },
     });
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-002");
     expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([2, 2]);
   });
 
-  it("takes the next id past the highest in either store", async () => {
+  it("takes the next id past the highest in the stores", async () => {
     const fake = workspace();
     const elsewhere = sliceFact({ repo: "dalbo-mono-repo", slice: "slice-007" });
-    fake.rows.evolu.set(factId(elsewhere), { fact: elsewhere, author: CLANKER });
+    seedBoth(fake.rows, elsewhere, CLANKER);
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-008");
   });
 
@@ -42,8 +43,8 @@ describe("slice add", () => {
     const fake = workspace();
     const updated = sliceUpdateFact({ repo: "dalbo-mono-repo", slice: "slice-005" });
     const otherRepo = sliceFact({ repo: "site-devalbo-com", slice: "slice-040" });
-    fake.rows.sqlite.set(factId(updated), { fact: updated, author: CLANKER });
-    fake.rows.sqlite.set(factId(otherRepo), { fact: otherRepo, author: CLANKER });
+    seedBoth(fake.rows, updated, CLANKER);
+    seedBoth(fake.rows, otherRepo, CLANKER);
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-006");
   });
 
@@ -63,11 +64,18 @@ describe("slice add", () => {
 });
 
 describe("slice add: refusals", () => {
-  it("refuses a parent that wasn't added", async () => {
+  it("refuses a parent that wasn't added, saying what to do on its own line (Design 22)", async () => {
     const fake = workspace();
     expect(
-      sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-009") }))),
-    ).toBe("SLICE_NOT_FOUND");
+      plainResult(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-009") }))),
+    ).toMatchObject({
+      success: false,
+      error: {
+        code: "SLICE_NOT_FOUND",
+        message:
+          "no slice slice-009 to be the parent\nadd it first, or leave out --parent for a slice at the top",
+      },
+    });
   });
 
   it("refuses a 27th child under a number", async () => {
@@ -79,10 +87,14 @@ describe("slice add: refusals", () => {
       ).toBe(`slice-001${letter}`);
     }
     expect(
-      await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") })),
+      plainResult(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }))),
     ).toMatchObject({
       success: false,
-      error: { code: "SLICE_INVALID", message: "slice-001 has all its children already" },
+      error: {
+        code: "SLICE_INVALID",
+        message:
+          "slice-001 has all its children already\nadd it at the top, or under another slice with --parent",
+      },
     });
   });
 });
@@ -112,9 +124,13 @@ describe("slice assign", () => {
       agent: CLANKER,
       note: null,
     });
-    expect(assigned).toMatchObject({
+    expect(plainResult(assigned)).toMatchObject({
       success: false,
-      error: { code: "SLICE_NOT_FOUND", message: "no slice slice-009: add it before assigning it" },
+      error: {
+        code: "SLICE_NOT_FOUND",
+        message:
+          'no slice slice-009\nadd it before assigning it: pnpm dalbo slice add --name "<name>" --author devalbo',
+      },
     });
   });
 });

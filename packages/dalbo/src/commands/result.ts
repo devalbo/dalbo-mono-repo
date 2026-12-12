@@ -1,3 +1,4 @@
+import { type Message, message } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { z } from "zod";
 
@@ -6,21 +7,47 @@ import { z } from "zod";
  * each slice adds the codes its commands report (the archive's dalbo has the rest).
  */
 export const ERROR_CODES = [
+  "AGENT_INVALID",
   "AUTHOR_REQUIRED",
+  "BRANCH_EXISTS",
+  "BRANCH_NOT_FOUND",
+  "NODE_TOO_OLD",
   "NOTHING_TO_SET",
+  "ONTO_INVALID",
+  "PLAN_EXISTS",
+  "PLAN_INVALID",
+  "PLAN_WRITE_FAILED",
   "ROOT_NOT_FOUND",
   "SLICE_INVALID",
   "SLICE_MOVE_INVALID",
   "SLICE_NOT_FOUND",
+  "SLICE_STARTED",
+  "STORE_PARITY",
   "STORE_WRITE_FAILED",
+  "VALUE_INVALID",
 ] as const;
 export const errorCodeSchema = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
-/** A failure: its code, and what it says to the person who ran the command. */
+/**
+ * A failure: its code, and what it says to the person who ran the command, as an Optique message
+ * (slice-002a1's plan, Design 13): what was found, the options and commands it names, and what to
+ * do, said in dalbo's styles where they're shown.
+ */
 export interface CommandError {
   readonly code: ErrorCode;
-  readonly message: ShownWords;
+  readonly message: Message;
+  /**
+   * What the command gives with its refusal, for its output: printed on stdout, the refusal then
+   * on stderr, so `> file` keeps it (slice-002a1's plan, Design 21; devalbo: "Plan stdout, refusal
+   * stderr").
+   */
+  readonly output?: ShownWords;
+  /**
+   * Some of what was asked was written before the refusal (cl-rp1's finding 3 on slice-002a): a
+   * command that goes on after its facts says what it didn't do.
+   */
+  readonly partly?: true;
 }
 
 export type CommandResult<T> =
@@ -29,7 +56,16 @@ export type CommandResult<T> =
 
 export const succeeded = <T>(data: T): CommandResult<T> => ({ success: true, data });
 
-export const failed = <T>(code: ErrorCode, message: ShownWords): CommandResult<T> => ({
+/** A failure, its words a message or (not moved over yet) plain words, and any output it gives. */
+export const failed = <T>(
+  code: ErrorCode,
+  why: Message | ShownWords,
+  output?: ShownWords,
+): CommandResult<T> => ({
   success: false,
-  error: { code, message },
+  error: {
+    code,
+    message: typeof why === "string" ? message`${why}` : why,
+    ...(output === undefined ? {} : { output }),
+  },
 });

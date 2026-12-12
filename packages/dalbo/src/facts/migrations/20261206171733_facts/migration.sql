@@ -1,0 +1,22 @@
+CREATE TABLE `slice_started` (
+	`id` text PRIMARY KEY,
+	`author` text,
+	`repo` text NOT NULL,
+	`slice` text NOT NULL,
+	`branch` text NOT NULL,
+	`onto` text NOT NULL,
+	`plan` text NOT NULL,
+	`plan_blob` text NOT NULL,
+	`from` text NOT NULL,
+	`at` text NOT NULL,
+	CONSTRAINT "slice_started_id" CHECK(typeof("id") = 'text' AND length("id") > 0),
+	CONSTRAINT "slice_started_author" CHECK("author" IS NULL OR (typeof("author") = 'text' AND length("author") > 0)),
+	CONSTRAINT "slice_started_repo" CHECK(typeof("repo") = 'text' AND length("repo") > 0),
+	CONSTRAINT "slice_started_slice" CHECK(typeof("slice") = 'text' AND length("slice") > 0),
+	CONSTRAINT "slice_started_branch" CHECK(typeof("branch") = 'text' AND length("branch") > 0),
+	CONSTRAINT "slice_started_onto" CHECK(typeof("onto") = 'text' AND length("onto") > 0),
+	CONSTRAINT "slice_started_plan" CHECK(typeof("plan") = 'text' AND length("plan") > 0),
+	CONSTRAINT "slice_started_plan_blob" CHECK(typeof("plan_blob") = 'text' AND length("plan_blob") > 0),
+	CONSTRAINT "slice_started_from" CHECK(typeof("from") = 'text' AND length("from") > 0),
+	CONSTRAINT "slice_started_at" CHECK(typeof("at") = 'text' AND length("at") > 0)
+);

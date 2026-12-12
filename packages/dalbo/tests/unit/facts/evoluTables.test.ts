@@ -7,7 +7,7 @@ import { sliceFact } from "../../helpers/sliceFacts.ts";
 describe("evolu's tables", () => {
   it("make a table for every fact type, with its fields, the id and the author", () => {
     expect(Object.keys(EVOLU_TABLES).toSorted()).toEqual(Object.keys(FACTS).toSorted());
-    for (const type of ["slice", "sliceUpdate"] as const) {
+    for (const type of ["slice", "sliceUpdate", "sliceStarted"] as const) {
       expect(Object.keys(EVOLU_TABLES[type]).toSorted()).toEqual(
         [...Object.keys(FACTS[type].shape), "id", "author"].toSorted(),
       );

@@ -90,7 +90,8 @@ Run `pnpm check` yourself first and say what it gave. Then report, point by poin
   answers what the real thing never would.
 - The repo's rules: every string branded, coverage 100% with nothing excluded to get there, no test
   running real git, nothing formatted that shouldn't be.
-- Validation: whether the commands the maintainer ran show what the closeout says they do.
+- Validation: whether the scenarios (and any commands the maintainer ran) show what the closeout
+  says they do.
 - What it changes that it didn't say: every other difference a user, a clanker, a script or
   another repo could notice (an output's words, a refusal's code, a default, a file moved, a
   dependency), and whether each is listed and told to whoever it touches (devalbo, 2026-12-11:

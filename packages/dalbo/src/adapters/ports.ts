@@ -3,9 +3,19 @@ import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { RelayAddress } from "../facts/relay.ts";
 import type { DalboFacts } from "../facts/schema.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
+import type {
+  Agent,
+  Blob,
+  BranchName,
+  Commit,
+  PlanPath,
+  SliceId,
+  SliceState,
+} from "../facts/sliceSchema.ts";
+import type { Message } from "@optique/core/message";
+import type { NodeVersion } from "../commands/nodeVersion.ts";
 import type { FactStore } from "../facts/store.ts";
-import type { StoreFolder } from "../facts/storeWhere.ts";
+import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
@@ -17,6 +27,10 @@ import type { StoreFolder } from "../facts/storeWhere.ts";
 /** A path on this machine, to a file or a folder. */
 export const filePathSchema = defaultBranded("FilePath", z.string().min(1)).schema();
 export type FilePath = Inferred<typeof filePathSchema>;
+
+/** A variable's value as the environment gives it, not yet read as what it names. */
+export const envValueSchema = defaultBranded("EnvValue", z.string().min(1)).schema();
+export type EnvValue = Inferred<typeof envValueSchema>;
 
 /** What a file holds, as text. */
 export const fileTextSchema = defaultBranded("FileText", z.string()).schema();
@@ -30,16 +44,13 @@ export type Tool = Inferred<typeof toolSchema>;
 export const toolArgSchema = defaultBranded("ToolArg", z.string()).schema();
 export type ToolArg = Inferred<typeof toolArgSchema>;
 
+/** What a program is given on stdin. */
+export const toolInputSchema = defaultBranded("ToolInput", z.string()).schema();
+export type ToolInput = Inferred<typeof toolInputSchema>;
+
 /** What a program printed, on stdout or stderr. */
 export const toolOutputSchema = defaultBranded("ToolOutput", z.string()).schema();
 export type ToolOutput = Inferred<typeof toolOutputSchema>;
-
-/** A commit, as git names it in full: 40 hex digits (SHA-1), or 64 (SHA-256). */
-export const commitSchema = defaultBranded(
-  "Commit",
-  z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u, "a commit is 40 or 64 hex digits"),
-).schema();
-export type Commit = Inferred<typeof commitSchema>;
 
 export interface ProcessOutput {
   readonly code: number;
@@ -48,31 +59,110 @@ export interface ProcessOutput {
 }
 
 export interface Processes {
-  /** Runs to completion and hands back what it printed. */
-  readonly run: (tool: Tool, args: readonly ToolArg[], cwd: FilePath) => Promise<ProcessOutput>;
+  /** Runs to completion, given `input` on stdin (none when null), and hands back what it printed. */
+  readonly run: (
+    tool: Tool,
+    args: readonly ToolArg[],
+    cwd: FilePath,
+    input?: ToolInput | null,
+  ) => Promise<ProcessOutput>;
 }
 
 export interface Files {
   readonly readText: (path: FilePath) => Promise<FileText>;
   readonly exists: (path: FilePath) => Promise<boolean>;
+  /** Writes `text` to `path`, making its folders. */
+  readonly writeText: (path: FilePath, text: FileText) => Promise<void>;
 }
 
-/** What dalbo asks of git: only reads, as dalbo never writes git state. */
-export interface Git {
+/** A file the first commit of a slice's branch added: its path in the repo, and its contents' hash. */
+export interface AddedFile {
+  readonly path: PlanPath;
+  readonly blob: Blob;
+}
+
+/**
+ * What a slice's branch began with, as `Code` finds it, against the branch it started on (`main`,
+ * or its parent's): not there; there, with nothing of its own yet; or its first commit, that
+ * commit's parent (where the branch started, R16) and the files it added. `onto-missing` when the
+ * branch it started on isn't there, so there's nothing to tell its first commit by.
+ */
+export type BranchStart =
+  | { readonly kind: "missing" }
+  | { readonly kind: "onto-missing" }
+  | { readonly kind: "empty" }
+  | {
+      readonly kind: "began";
+      readonly commit: Commit;
+      readonly parent: Commit;
+      readonly added: readonly AddedFile[];
+    };
+
+/** What `startSlice` is asked for: a slice's branch, with one commit adding its plan. */
+export interface SliceStartAsked {
+  readonly slice: SliceId;
+  readonly branch: BranchName;
+  /** The commit the branch starts on. */
+  readonly onto: Commit;
+  /** The plan's path in the repo: written into the working copy already, to be committed. */
+  readonly planPath: PlanPath;
+  /**
+   * Whether the branch is there already, with no commit of its own: then it's switched to, not
+   * made (cl-rp1's finding 2 on slice-002a: `git switch -c` refuses a branch that's there).
+   */
+  readonly made: boolean;
+}
+
+/**
+ * Where the code is kept, as dalbo asks of it (slice-002's plan, Design §2; devalbo, 2026-12-06:
+ * "there should be an interface at a higher level that maps to these commands, but the interface
+ * should be WAY more intent based, and git just happens to be the store where it resolves... dalbo
+ * should really only use the interface"). Each method says what's wanted; an adapter resolves it
+ * (git.ts, in git). Nothing outside an adapter knows it's git. `cwd` is where the command runs.
+ */
+export interface Code {
   /** The repo's first commit: the same in every clone and worktree, so it names the repo. */
-  readonly rootCommit: (cwd: FilePath) => Promise<Commit>;
-  readonly topLevel: (cwd: FilePath) => Promise<FilePath>;
+  readonly repoIdentity: (cwd: FilePath) => Promise<Commit>;
+  /** The repo's folder, its top level. */
+  readonly repoRoot: (cwd: FilePath) => Promise<FilePath>;
+  /** The commit new work on `onto` starts on: that branch's head; null when it isn't there. */
+  readonly whereWorkStarts: (cwd: FilePath, onto: BranchName) => Promise<Commit | null>;
+  /** What `branch` began with, against `onto`, the branch it started on. */
+  readonly sliceStart: (
+    cwd: FilePath,
+    branch: BranchName,
+    onto: BranchName,
+  ) => Promise<BranchStart>;
+  /** Whether `branch` holds a file at `path`: a merged part's plan, on the branch it's merged into. */
+  readonly holds: (cwd: FilePath, branch: BranchName, path: PlanPath) => Promise<boolean>;
+  /** The hash `text` would have, committed; nothing is written. */
+  readonly hashOf: (cwd: FilePath, text: FileText) => Promise<Blob>;
+  /**
+   * A slice's branch, with one commit adding its plan. For now the maintainer makes it: the
+   * implementer prints the commands for them (devalbo, 2026-12-06: "actually, the Code interface
+   * should print the commands, then they'll be there for you to harvest and give to me").
+   */
+  readonly startSlice: (cwd: FilePath, asked: SliceStartAsked) => Promise<void>;
+  /** Whether the working tree has changes not committed. */
+  readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
 }
 
-/** Which store to open, and as whom: Evolu needs an author and a relay, SQLite may have an author. */
-export type StoreChoice =
-  | { readonly kind: "sqlite"; readonly author: Agent | null }
-  | { readonly kind: "evolu"; readonly author: Agent; readonly relay: RelayAddress };
+/**
+ * Which store to open, as whom, and the relay its author's Evolu database syncs through. A
+ * `reader` is another author's Evolu database, opened to read only (slice-002a2, Design 1).
+ */
+export interface StoreChoice {
+  readonly kind: StoreKind | "reader";
+  readonly author: Agent;
+  readonly relay: RelayAddress;
+}
 
 /** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
 export interface Facts {
   /** Opens the chosen store, kept in `folder`, making the folder. */
   readonly open: (folder: StoreFolder, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
+  /** The authors with an Evolu database in `folder`'s Evolu store. */
+  readonly authorsIn: (folder: StoreFolder) => Promise<readonly Agent[]>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,
@@ -90,16 +180,67 @@ export interface Environment {
    * it as it is and never asks git for the repo's first commit; never set it outside a test.
    */
   readonly testStoreDir: StoreFolder | null;
+  /** The Node running dalbo, as `26.14.0`: refused when older than the repo's `.nvmrc`. */
+  readonly node: NodeVersion;
+  /**
+   * `DALBO_AUTHOR`: who this shell's commands run as, set once per shell (slice-002a2, Design 2);
+   * `--author` overrides it. Read as an agent when a command needs one, so a bad value is refused.
+   */
+  readonly author: EnvValue | null;
+  /** `DALBO_STORE`: the store the commands open, `parity` unless set; for tests and diagnosis. */
+  readonly store: EnvValue | null;
+}
+
+/**
+ * What some of dalbo's words are, for how a terminal shows them (slice-002a1's plan, Design 3): a
+ * slice's id; words a person wrote (a name, a note); dalbo saying what's wrong; a command for the
+ * maintainer; in a message, a value found or an option named; a state.
+ */
+export type Style = "id" | "free" | "trouble" | "command" | "value" | "option" | SliceState;
+
+/** Words styled as `style` says, where the output shows styles; as they are where it doesn't. */
+export type Paint = (style: Style, words: ShownWords) => ShownWords;
+
+/** How a message is said: after `initialWidth` columns of its line, all of it styled as `within`. */
+export interface SayOptions {
+  /** Columns taken already on its first line. */
+  readonly initialWidth?: number;
+  /** Columns its lines after the first are indented by, so they're wrapped that much shorter. */
+  readonly margin?: number;
+  readonly within?: Style | null;
+}
+
+/**
+ * An Optique message as words for where they go (slice-002a1's plan, Design 13): its values,
+ * options and commands styled and wrapped to the width on a terminal; plain elsewhere.
+ */
+export type Say = (message: Message, options?: SayOptions) => ShownWords;
+
+/** dalbo's own timings (slice-002a1's plan, Design 1): what they say once a command is done. */
+export interface Timings {
+  /** Each part timed, and the whole; null when timings weren't asked for. */
+  readonly report: () => ShownWords | null;
 }
 
 export interface Context {
   readonly processes: Processes;
   readonly files: Files;
-  readonly git: Git;
+  /** Where the code is kept: git, through its adapter. */
+  readonly code: Code;
   readonly facts: Facts;
   /** The wall clock, in milliseconds since 1970: for the times dalbo writes. */
   readonly now: () => number;
   readonly env: Environment;
   /** Where dalbo's own words go (the terminal, or a test's buffer). */
   readonly print: (words: ShownWords) => void;
+  /** Where a refusal goes when it comes with output of its own: stderr (Design 21). */
+  readonly printError: (words: ShownWords) => void;
+  /** dalbo's words styled for where they go: colored on a terminal, plain elsewhere. */
+  readonly paint: Paint;
+  /** A message said for where it goes, in the same styles as `paint`. */
+  readonly say: Say;
+  /** A message said for stderr: colored and wrapped as stderr's own terminal wants, not stdout's. */
+  readonly sayError: Say;
+  /** dalbo's own timings, taken when `DALBO_TIMINGS` is set. */
+  readonly timings: Timings;
 }

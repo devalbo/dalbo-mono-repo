@@ -38,7 +38,9 @@ wanted next is in [the backlog](docs/requirements.md).
    backlog to merged or stopped, who does each part, and what's by hand until dalbo does it.
 3. **Your slice's plan:** for slices planned since 2026-12-10, in the slice's folder,
    `docs/dalbo/system-of-record/slices/<slice>/`, on its branch; for older ones, in
-   [docs/dalbo/plans/](docs/dalbo/plans/). Resume from the last entry of its story. `pnpm dalbo slices --owner <you>` lists your slices.
+   [docs/dalbo/plans/](docs/dalbo/plans/). But until backlog item 40, `slice start` takes `docs/dalbo/plans/TEMPLATE.md`'s form only, and writes the plan to `docs/dalbo/plans/` (a plan written to the newer templates is
+   refused, `PLAN_INVALID`). Resume from the last entry of its story. `pnpm dalbo slices --owner <you>` lists your slices, with `DALBO_AUTHOR` set (or `--author`):
+   every dalbo command that touches the stores says who runs it.
 4. **[packages/dalbo/README.md](packages/dalbo/README.md)**: what dalbo does now, its commands,
    where its code lives.
 5. **The archive's docs**, for what isn't promoted yet: [archive/dalbo/docs/](archive/dalbo/docs/README.md)
@@ -47,7 +49,8 @@ wanted next is in [the backlog](docs/requirements.md).
    move (history now: it isn't kept up to date).
 6. **Your clanker name, and what you sign as,** from your soul. A clanker has a name (as
    `clanker-d-albo1`) and signs every dalbo write that is its own act with a short form of it
-   (`--author cl-albo1`), never a generic name like "claude". devalbo runs the write; whoever's act
+   (`--author cl-albo1`; for what it runs itself, reads, `export DALBO_AUTHOR=cl-albo1` once for
+   the shell), never a generic name like "claude". devalbo runs the write; whoever's act
    it is signs it (below, under Running things).
 
 ## Rules that catch agents out
@@ -84,7 +87,12 @@ wanted next is in [the backlog](docs/requirements.md).
   maintainer the command instead, in a block to copy and paste. Reading git is fine.
 
 - **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
-  the command to create it.
+  the command to start it: `pnpm dalbo slice start <slice> --plan-from <draft> --author devalbo`
+  (or `--title "<title>"` in place of `--plan-from`, for dalbo to draft the plan from the template),
+  which records the start, writes the plan into the working copy, and prints the git commands that
+  make the branch (`--onto <branch>` for a subslice whose parent was started by hand). `pnpm dalbo
+  slices` says, naming the branch, when a started slice's branch isn't as it should be, and what to
+  do.
 - **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`). Give the exact command;
   read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id.
   **A scratch store is a test fixture, not a write** (devalbo, 2026-12-11: "i agree that scratch
@@ -105,6 +113,9 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Tests never run real git**, not even in a temporary repo. Unit tests use the fake context
   (`tests/helpers/fakeContext.ts`); integration tests (`tests/integration/`) run the real binary
   with `TEST_DALBO_STORE_DIR` set, so dalbo never asks git for anything.
+- **Each command's scenarios are its integration tests** (`docs/dalbo/features/*.feature`), run by
+  `pnpm check`; a validation run by hand is never required, and allowed (devalbo, 2026-12-10:
+  "Never required, allowed").
 - **Ask before adding or upgrading a dependency**: name it with its exact version, and wait.
 - **Never run the formatter over all of `tests/`.** The archive's `tests/fixtures/` holds files
   built to fail each check, and the checks will bring them back here. Format from `packages/dalbo`
@@ -123,13 +134,17 @@ wanted next is in [the backlog](docs/requirements.md).
 
 ## Running things
 
-Node 26 or later (`.nvmrc`), pnpm 12 (`packageManager`).
+Node 26 or later (`.nvmrc`; dalbo refuses an older one, saying `nvm use`), pnpm 12
+(`packageManager`).
 
 ```sh
 pnpm install
 pnpm check                        # typecheck, lint, coverage and format, every package, through moon
+export DALBO_AUTHOR=<you>         # who you are, once per shell: every store command needs it
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
+pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the maintainer runs it, signed as whose act it is
+DALBO_TIMINGS=1 pnpm dalbo slices # with dalbo's own timings, each store and git command, on stderr
 ```
 
 In a Claude Code session, devalbo may type `/dalbo <command>` for any dalbo command, built or

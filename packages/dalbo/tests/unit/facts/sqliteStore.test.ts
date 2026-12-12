@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { FACTS } from "../../../src/facts/schema.ts";
+import { FACTS, factTypeNameSchema, fieldNameSchema } from "../../../src/facts/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import {
   DALBO_SQLITE,
@@ -11,8 +11,7 @@ import {
   type SqliteFile,
   sqliteFileSchema,
 } from "../../../src/facts/sqliteStore.ts";
-import { factTypeNameSchema } from "../../../src/facts/schema.ts";
-import { type SqlName, tableNameOf } from "../../../src/facts/sqliteTables.ts";
+import { columnNameOf, type SqlName, tableNameOf } from "../../../src/facts/sqliteTables.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
 
@@ -36,9 +35,15 @@ describe("the sqlite store's migrations", () => {
         .all(table)
         .map((row) => String(row["name"]))
         .toSorted();
-    for (const type of ["slice", "sliceUpdate"] as const) {
+    for (const type of ["slice", "sliceUpdate", "sliceStarted"] as const) {
       expect(columnsOf(tableNameOf(factTypeNameSchema.parse(type)))).toEqual(
-        ["id", "author", ...Object.keys(FACTS[type].shape)].toSorted(),
+        [
+          "id",
+          "author",
+          ...Object.keys(FACTS[type].shape).map((field) =>
+            columnNameOf(fieldNameSchema.parse(field)),
+          ),
+        ].toSorted(),
       );
     }
     raw.close();

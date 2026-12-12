@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { DalboFacts, FactId } from "../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { type FactStore, factId } from "../../src/facts/store.ts";
-import { sliceFact, sliceUpdateFact } from "./sliceFacts.ts";
+import { sliceFact, sliceStartedFact, sliceUpdateFact } from "./sliceFacts.ts";
 
 /** Opens the store under test as an author, on the same storage each time within one test. */
 export type OpenAs = (author: Agent) => Promise<FactStore<DalboFacts>>;
 
 /** The stores the contract is run against. */
-export type StoreName = "memory" | "sqlite" | "evolu";
+export type StoreName = "memory" | "sqlite" | "evolu" | "DevParityStore";
 
 /** Gives each test fresh storage and the way to open stores on it. */
 export type Fresh = () => Promise<OpenAs>;
@@ -70,10 +70,29 @@ const writingAndReading = (fresh: Fresh) => {
   it("lists each type apart", async () => {
     const open = await fresh();
     await using(await open(AGENT_A), async (store) => {
-      await store.write([sliceFact(), sliceUpdateFact(), sliceUpdateFact({ state: "dropped" })]);
+      await store.write([
+        sliceFact(),
+        sliceUpdateFact(),
+        sliceUpdateFact({ state: "dropped" }),
+        sliceStartedFact(),
+      ]);
       expect(await store.list("slice")).toHaveLength(1);
       expect(await store.list("sliceUpdate")).toHaveLength(2);
+      expect(await store.list("sliceStarted")).toHaveLength(1);
     });
+  });
+};
+
+const writingAStart = (fresh: Fresh) => {
+  it("keeps every field of a slice's start, the two-word ones too", async () => {
+    const open = await fresh();
+    const started = sliceStartedFact();
+    const { type: _type, ...fields } = started;
+    const listed = await using(await open(AGENT_A), async (store) => {
+      await store.write([started]);
+      return store.list("sliceStarted");
+    });
+    expect(listed).toEqual([{ ...fields, id: factId(started), author: AGENT_A }]);
   });
 };
 
@@ -138,6 +157,7 @@ export const factStoreContract = (name: StoreName, fresh: Fresh): void => {
   describe(`${name}: the FactStore contract`, () => {
     describe("writing and reading", () => {
       writingAndReading(fresh);
+      writingAStart(fresh);
     });
     describe("writing once", () => {
       writingOnce(fresh);

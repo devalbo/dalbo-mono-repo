@@ -29,18 +29,18 @@ goes.
 
 ## Promoted
 
-| Slice     | Name                                                                                                                                                          | Plan                                                                                                               | Added                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| slice-001 | promote the minimum from the archive                                                                                                                          | `docs/dalbo/plans/slice-001-promote-minimum.md`                                                                    | 2026-12-05, `M5TvvRJa`, after the store's restart |
-| slice-002 | slice start and plan approval, with roles (to be renamed "slice start and plan approval": devalbo, 2026-12-10, roles dropped; `slice set --name` isn't built) | `docs/dalbo/plans/slice-002-slice-start.md`; its design, `docs/dalbo/system-of-record/slices/slice-002/formats.md` | 2026-12-05                                        |
-| slice-003 | dalbo runs its own merges: checks, hand-offs, candidates                                                                                                      | none yet; designed in slice-002's formats.md                                                                       | 2026-12-09                                        |
-| slice-004 | devalbo's bbn notes on consensus and hierarchy, into the principles                                                                                           | none yet; item 29                                                                                                  | 2026-12-10                                        |
-| slice-005 | spike: linked data and content addressing for dalbo's facts and references                                                                                    | none yet; item 31                                                                                                  | 2026-12-10                                        |
-| slice-006 | observations: dalbo observation add, assess, observations                                                                                                     | none yet; item 33                                                                                                  | 2026-12-10                                        |
-| slice-007 | spike: a slice mapped one to one to another tracker's issue                                                                                                   | none yet; item 47                                                                                                  | 2026-12-11, `q8NG5tM8`                            |
-| slice-008 | the dalbo-work skill                                                                                                                                          | none yet; item 9                                                                                                   | 2026-12-11, `Nw1cQbq6`                            |
-| slice-009 | the commit-msg hook checks a subject's kind                                                                                                                   | none yet; item 38                                                                                                  | 2026-12-11, `7Mj3pebu`                            |
-| slice-010 | the linters and approved-list checks, wired in as a baseline                                                                                                  | none yet; item 1                                                                                                   | 2026-12-11, `iG119auZ`                            |
+| Slice     | Name                                                                                                                                                          | Plan                                                                                                                                           | Added                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| slice-001 | promote the minimum from the archive                                                                                                                          | `docs/dalbo/plans/slice-001-promote-minimum.md`                                                                                                | 2026-12-05, `M5TvvRJa`, after the store's restart |
+| slice-002 | slice start and plan approval, with roles (to be renamed "slice start and plan approval": devalbo, 2026-12-10, roles dropped; `slice set --name` isn't built) | `docs/dalbo/plans/slice-002-slice-start.md`, its parts' plans beside it; its design, `docs/dalbo/system-of-record/slices/slice-002/formats.md` | 2026-12-05                                        |
+| slice-003 | dalbo runs its own merges: checks, hand-offs, candidates                                                                                                      | none yet; designed in slice-002's formats.md                                                                                                   | 2026-12-09                                        |
+| slice-004 | devalbo's bbn notes on consensus and hierarchy, into the principles                                                                                           | none yet; item 29                                                                                                                              | 2026-12-10                                        |
+| slice-005 | spike: linked data and content addressing for dalbo's facts and references                                                                                    | none yet; item 31                                                                                                                              | 2026-12-10                                        |
+| slice-006 | observations: dalbo observation add, assess, observations                                                                                                     | none yet; item 33                                                                                                                              | 2026-12-10                                        |
+| slice-007 | spike: a slice mapped one to one to another tracker's issue                                                                                                   | none yet; item 47                                                                                                                              | 2026-12-11, `q8NG5tM8`                            |
+| slice-008 | the dalbo-work skill                                                                                                                                          | none yet; item 9                                                                                                                               | 2026-12-11, `Nw1cQbq6`                            |
+| slice-009 | the commit-msg hook checks a subject's kind                                                                                                                   | none yet; item 38                                                                                                                              | 2026-12-11, `7Mj3pebu`                            |
+| slice-010 | the linters and approved-list checks, wired in as a baseline                                                                                                  | none yet; item 1                                                                                                                               | 2026-12-11, `iG119auZ`                            |
 
 ## Up next
 
@@ -171,7 +171,10 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     `message`, `ack` and `waiting` facts (`archive/dalbo/src/commands/comms.ts`, `coord.ts`,
     `slots.ts`) to start from. Beside 4, the command log. devalbo, 2026-12-06: "so... you have to
     run a tool to generate message preface? are there better ways to do this?", then "yes, add to
-    backlog".
+    backlog". The stamp in UTC, so clankers in any timezone agree and none runs `date` (devalbo,
+    2026-12-07: "if we used ETC timestamp, could you run date command inside model and not have to
+    run it from my machine?", "UTC timestamp (this is for inter-clanker message sending)", then
+    "put it in backlog"); until then, the sending clanker runs `date -u` in its own shell.
 14. **Store snapshots, kept automatically.** The stores live outside git, in
     `~/.local/share/dalbo/<repo-id>/`, with no copy (devalbo, 2026-12-07: "i wouldn't be surprised
     if we occasionally delete our working DB files for this repo... we should make backups or
@@ -843,6 +846,47 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     to do, as every other refusal does; and a scenario that follows its advice and succeeds (the
     Gherkin guide's rule 11). SQLite's alone. Independent: claimable from "Up next".
 
+55. **Smell checks on `slice set`: warnings that need more than the move.** slice-002a1's
+    `SMELLY_MOVES` warns about a move from its two states alone (landing from planned or backlog).
+    Other smells depend on what else dalbo knows about the slice, so they're checks beside the
+    table, warned and not refused, recorded either way (devalbo, 2026-12-07: "as long as the
+    transitions are captured, that can be assessed via reporting (although calling out smell as
+    it happens could enforce better behavior)"):
+    - **landed with git disagreeing:** set landed-on-parent or landed-on-main while `slices`
+      doesn't see the branch merged (slice-002a1's Design 12 reads whether it is). The record
+      contradicting itself; the strongest of them.
+    - **building with no start recorded:** work going on with no `slice start`, so no plan or
+      branch on record.
+    - **a landed state as the first:** a slice that never planned or built on record; fine when
+      backfilling history, so a warning.
+    - **moves under an ended parent:** a part set to building or landed-on-parent while its
+      parent is dropped or landed; Design 10's warning on `slice set` as well as `slice start`.
+    - **a parent landing with a subslice open:** decided as a warning already (the lifecycle's B5
+      and B6), not built.
+    - **churn**, building ⇄ planned again and again: a pattern across facts, not one move, so for
+      reporting rather than a warning.
+
+    devalbo, 2026-12-07, asked whether to build any into slice-002a1 or put them here: "yes,
+    backlog item".
+
+56. **A command's facts written all or none.** cl-vk7's first finding on slice-002a2 (tried in a
+    scratch unit test; cl-rv1's X3 and X4): a command that writes several facts writes them one at a
+    time, so a store refusing a later one leaves the earlier ones written, and the refusal's "they
+    weren't written: run it again" is false for them. `slice start` with SQLite refusing its second
+    fact keeps `sliceStarted`; run again, it's refused `SLICE_STARTED`, so its `planned` update and
+    its plan file never come. One store write a command, all or none, and a scenario that follows
+    the refusal's advice and succeeds (the Gherkin guide's rule 11). Where it's built: slice-003a,
+    whose change to the stores is the place for it (cl-rv1's X4). Until then ALL-09's Rule names the
+    partway case.
+
+57. **A merged branch, deleted before its slice is set landed, said so.** cl-rv1's F1 in slice-002a's
+    validation (2026-12-12, step 17; low priority, cl-albo1's msg 45): between "merged into …" and
+    the `slice set` that lands it, a slice whose branch is deleted reads as "isn't made", and `slices`
+    gives the commands to make it again, whose commit would have nothing to commit.
+    `branchSeenOf` (`sliceView.ts`) tells a merge only while the branch is there. A fix: a branch
+    missing, and the branch it started on holding its plan, reads as "merged, its branch deleted",
+    with the state to set, as SLICES-10 and SLICES-11 say it. A scenario for it, beside SLICES-12.
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
@@ -884,6 +928,13 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
 - **Hand-off and review as facts about commits**, not slice states. devalbo, 2026-12-05: "state of
   branch or commit... a branch/commit can always be traced up to a slice". Goes with "reviews
   asked, findings and their resolution" below.
+
+- **dalbo makes a slice's branch itself.** `slice start` (slice-002a) records the start and prints
+  the git commands for the maintainer (devalbo, 2026-12-06: "have me do the git commits for now,
+  and we can have dalbo take over as we progress"). Taken over, `Code`'s implementer writes the
+  branch and its one commit with git's plumbing (`hash-object`, `mktree`, `commit-tree`,
+  `update-ref`), without touching the checkout, `--switch` to move to it; the commit passes the
+  hooks' rules for messages. Then `slices` has nothing to say about a branch not made.
 
 - **Subslices prepped from their parent's plan.** devalbo, 2026-12-06: "i am ok if subslice plans get "auto-generated" after initial planning and subslices get auto prepped as well". Once a parent's plan is approved with its
   split, each part's plan is generated from it (the template, its title, the parent's design for

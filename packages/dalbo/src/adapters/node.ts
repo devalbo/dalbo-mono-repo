@@ -1,11 +1,18 @@
 import { spawn } from "node:child_process";
-import { access, readFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { factsOver } from "./facts.ts";
-import { gitOver } from "./git.ts";
+import { parityOver } from "./parity.ts";
+import { gitCodeByHand } from "./git.ts";
+import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
+import { NO_TIMINGS, timingOn } from "./timings.ts";
+import { nodeVersionSchema } from "../commands/nodeVersion.ts";
 import { storeFolderSchema } from "../facts/storeWhere.ts";
 import {
   type Context,
   type Environment,
+  type EnvValue,
+  envValueSchema,
   type Files,
   filePathSchema,
   fileTextSchema,
@@ -15,9 +22,15 @@ import {
 } from "./ports.ts";
 
 export const nodeProcesses: Processes = {
-  run: (tool, args, cwd) =>
+  run: (tool, args, cwd, input = null) =>
     new Promise<ProcessOutput>((resolve, reject) => {
-      const child = spawn(tool, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
+      // stdin is a pipe only when there's input for it: a process that never reads stdin would
+      // otherwise fail the write (EPIPE) when it exits first.
+      const child =
+        input === null
+          ? spawn(tool, args, { cwd, stdio: ["ignore", "pipe", "pipe"] })
+          : spawn(tool, args, { cwd, stdio: ["pipe", "pipe", "pipe"] });
+      child.stdin?.end(input);
       const stdout: Buffer[] = [];
       const stderr: Buffer[] = [];
       child.stdout.on("data", (chunk: Buffer) => {
@@ -27,7 +40,7 @@ export const nodeProcesses: Processes = {
         stderr.push(chunk);
       });
       child.on("error", reject);
-      child.on("close", (code) => {
+      child.on("close", (code: number | null) => {
         resolve({
           code: code ?? 1,
           stdout: toolOutputSchema.parse(Buffer.concat(stdout).toString("utf8")),
@@ -44,16 +57,31 @@ export const nodeFiles: Files = {
       () => true,
       () => false,
     ),
+  writeText: async (path, text) => {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, text, "utf8");
+  },
 };
 
 /** The variables dalbo reads. */
-type VarName = "HOME" | "DALBO_STORE_DIR" | "TEST_DALBO_STORE_DIR";
+type VarName =
+  | "HOME"
+  | "DALBO_STORE_DIR"
+  | "TEST_DALBO_STORE_DIR"
+  | "NO_COLOR"
+  | "DALBO_TIMINGS"
+  | "DALBO_AUTHOR"
+  | "DALBO_STORE";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
 const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName) => {
   const value = vars[name];
   return value === undefined || value === "" ? null : value;
 };
+
+/** A variable's value, branded, or null when it's not set. */
+const envValueOrNull = (value: string | null): EnvValue | null =>
+  value === null ? null : envValueSchema.parse(value);
 
 /** The environment as dalbo reads it, from a process's variables, parsed at once. */
 export const environmentFrom = (
@@ -71,17 +99,50 @@ export const environmentFrom = (
     home: filePathSchema.parse(home),
     storeDir: folder("DALBO_STORE_DIR"),
     testStoreDir: folder("TEST_DALBO_STORE_DIR"),
+    node: nodeVersionSchema.parse(process.versions.node),
+    author: envValueOrNull(setIn(vars, "DALBO_AUTHOR")),
+    store: envValueOrNull(setIn(vars, "DALBO_STORE")),
   };
 };
 
-export const nodeContext = (vars: Readonly<Record<string, string | undefined>>): Context => ({
-  processes: nodeProcesses,
-  files: nodeFiles,
-  git: gitOver(nodeProcesses),
-  facts: factsOver(process),
-  now: () => Date.now(),
-  env: environmentFrom(vars),
-  print: (words) => {
-    process.stdout.write(`${words}\n`);
-  },
-});
+/** Where dalbo's own words go: the terminal. */
+const print: Context["print"] = (words) => {
+  process.stdout.write(`${words}\n`);
+};
+
+/** Where a refusal with output of its own goes: stderr, so the output can be kept apart. */
+const printError: Context["printError"] = (words) => {
+  process.stderr.write(`${words}\n`);
+};
+
+/**
+ * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
+ * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
+ */
+export const nodeContext = (vars: Readonly<Record<string, string | undefined>>): Context => {
+  const colored = colorWanted(process.stdout.isTTY, setIn(vars, "NO_COLOR"));
+  const paint = paintFor(colored);
+  const say = sayFor(colored, widthWanted(process.stdout.isTTY, process.stdout.columns));
+  // stderr is its own terminal, or not one: stdout sent to a file leaves it a terminal.
+  const sayError = sayFor(
+    colorWanted(process.stderr.isTTY, setIn(vars, "NO_COLOR")),
+    widthWanted(process.stderr.isTTY, process.stderr.columns),
+  );
+  const timing = setIn(vars, "DALBO_TIMINGS") === null ? null : timingOn(() => performance.now());
+  const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
+  const facts = factsOver(process);
+  return {
+    processes,
+    files: nodeFiles,
+    code: gitCodeByHand(processes, print, paint),
+    facts: parityOver(timing === null ? facts : timing.facts(facts)),
+    now: () => Date.now(),
+    env: environmentFrom(vars),
+    print,
+    printError,
+    paint,
+    say,
+    sayError,
+    timings: timing?.timings ?? NO_TIMINGS,
+  };
+};

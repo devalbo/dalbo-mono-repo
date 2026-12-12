@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { settlesBatch, type Watched, waitFor } from "../../../src/facts/waitFor.ts";
+import { evoluWhy, settlesBatch, type Watched, waitFor } from "../../../src/facts/waitFor.ts";
 
 /** A watched number the test changes. */
 const watched = (start: number) => {
@@ -63,8 +63,16 @@ describe("settlesBatch", () => {
     last.onSuccess?.();
     expect(resolve).toHaveBeenCalled();
     last.onError?.({ type: "SqliteError" });
-    expect(reject).toHaveBeenCalledWith(
-      new Error('dalbo: Evolu didn\'t store the facts: {"type":"SqliteError"}'),
-    );
+    expect(reject).toHaveBeenCalledWith(new Error("Evolu didn't store the facts: SqliteError"));
+  });
+
+  it("says Evolu's error by its type and its cause's message, or as it is when it's neither", () => {
+    expect(
+      evoluWhy({
+        type: "UnknownError",
+        error: { message: "attempt to write a readonly database", stack: "Error: …" },
+      }),
+    ).toBe("UnknownError: attempt to write a readonly database");
+    expect(evoluWhy("odd")).toBe('"odd"');
   });
 });

@@ -69,7 +69,7 @@ type AnyTables = { readonly [type: string]: FactShape & { readonly id: FactRowId
 type FactsEvolu = Evolu<AnyTables>;
 
 /** What each author's Evolu app (and so their database file) is named after, with their name. */
-const APP_PREFIX = "dalbo-db";
+export const APP_PREFIX = "dalbo-db";
 
 /** How long a store waits for the relay before it reads, or before it closes after a write. */
 const SYNC_WAIT_MS = 5000;
@@ -213,19 +213,8 @@ const writerOver =
     return fresh.length;
   };
 
-/**
- * The facts in Evolu. Each author is an Evolu app owner with a database of their own,
- * `dalbo-db-<author>-<owner id>.db`; every fact goes into one shared owner, the machine's group,
- * which each author syncs through the relay. A fact written by two authors before they synced is
- * kept once: its id is its content, so both wrote the same row. Evolu has no migrations: it makes
- * the tables `schema.tables` names when it opens (evoluTables.ts).
- */
-export const openEvoluStore = async <S extends FactSchemas<S>>(
-  schema: EvoluSchema<S>,
-  options: EvoluStoreOptions,
-): Promise<FactStore<S>> => {
-  const { folder, author, syncWaitMs = SYNC_WAIT_MS } = options;
-  const tables: AnyTables = schema.tables;
+/** An author's Evolu app over their own database in the store's folder, and how to end it. */
+export const appIn = async (tables: AnyTables, folder: EvoluFolder, author: Agent) => {
   const { appOwner, group } = await ownersIn(folder, author);
   // Evolu's Node driver opens `<name>.db` in the working directory; see evoluNode.ts.
   const previous = process.cwd();
@@ -240,6 +229,43 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
       transports: [],
     }),
   );
+  const end = async () => {
+    await evolu[Symbol.asyncDispose]();
+    run[Symbol.dispose]();
+    process.chdir(previous);
+  };
+  return { evolu, deps, group, end };
+};
+
+/** Every fact of a type the group holds, parsed by its schema. */
+export const listerOver =
+  <S extends FactSchemas<S>>(
+    schema: EvoluSchema<S>,
+    evolu: FactsEvolu,
+    group: SharedOwner,
+  ): FactStore<S>["list"] =>
+  async (type) => {
+    const fields = schema.facts[type];
+    const names = Object.keys(fields.shape).map((raw) => fieldNameSchema.parse(raw));
+    const rows = await rowsOf(evolu, schema.tables, group, factTypeNameSchema.parse(type), names);
+    return rows.map((row) => parseStored(fields, row));
+  };
+
+/**
+ * The facts in Evolu. Each author is an Evolu app owner with a database of their own,
+ * `dalbo-db-<author>-<owner id>.db`; every fact goes into one shared owner, the machine's group,
+ * which each author syncs through the relay. A fact written by two authors before they synced is
+ * kept once: its id is its content, so both wrote the same row. Evolu has no migrations: it makes
+ * the tables `schema.tables` names when it opens (evoluTables.ts). Stores opened together in one
+ * process close in the reverse order: each changes the working folder back to the one it found.
+ */
+export const openEvoluStore = async <S extends FactSchemas<S>>(
+  schema: EvoluSchema<S>,
+  options: EvoluStoreOptions,
+): Promise<FactStore<S>> => {
+  const { folder, author, syncWaitMs = SYNC_WAIT_MS } = options;
+  const tables: AnyTables = schema.tables;
+  const { evolu, deps, group, end } = await appIn(tables, folder, author);
   const url = RelayUrl.orThrow(options.relay);
   evolu.useOwner(group, {
     transports: [createOwnerWebSocketTransport({ url, ownerId: group.id })],
@@ -253,18 +279,11 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
       await synced();
       return { written, skipped: facts.length - written };
     },
-    list: async (type) => {
-      const fields = schema.facts[type];
-      const names = Object.keys(fields.shape).map((raw) => fieldNameSchema.parse(raw));
-      const rows = await rowsOf(evolu, tables, group, factTypeNameSchema.parse(type), names);
-      return rows.map((row) => parseStored(fields, row));
-    },
+    list: listerOver(schema, evolu, group),
     exclusive: (body) => body(),
     close: async () => {
       await synced();
-      await evolu[Symbol.asyncDispose]();
-      run[Symbol.dispose]();
-      process.chdir(previous);
+      await end();
     },
   };
 };

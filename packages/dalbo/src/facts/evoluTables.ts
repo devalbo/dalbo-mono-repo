@@ -50,4 +50,5 @@ export const evoluTableOf = <Shape extends FactShape>(
 export const EVOLU_TABLES = {
   slice: evoluTableOf(FACTS.slice),
   sliceUpdate: evoluTableOf(FACTS.sliceUpdate),
+  sliceStarted: evoluTableOf(FACTS.sliceStarted),
 } as const satisfies EvoluTables<DalboFacts>;
