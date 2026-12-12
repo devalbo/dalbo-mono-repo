@@ -45,6 +45,9 @@ Feature: Every dalbo command
   option unknown, missing, or given twice, or slice start's plan options both or neither) are still
   its words, then the usage.
 
+  Background:
+    Given the store is the set's
+
   Rule: Help
 
     `dalbo help` prints the usage, whatever else is wrong, so it can always be read.
@@ -72,7 +75,7 @@ Feature: Every dalbo command
       When I run "DALBO_AUTHOR=devalbo pnpm dalbo slice add --name first"
       Then it prints:
         """
-        dalbo: slice-001 added … to sqlite and evolu
+        dalbo: slice-001 added … to {{store}}
         """
       And it exits 0
       And the stores hold 1 slice facts
@@ -98,7 +101,7 @@ Feature: Every dalbo command
       When I run "DALBO_AUTHOR=devalbo pnpm dalbo slice set slice-001 --state landed-on-main --author cl-vk7"
       Then it prints:
         """
-        dalbo: slice-001 set … to sqlite and evolu
+        dalbo: slice-001 set … to {{store}}
         dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell
           next time, when its work starts: pnpm dalbo slice set slice-001 --state building --author cl-vk7
         """
@@ -113,7 +116,7 @@ Feature: Every dalbo command
       When I run "DALBO_AUTHOR=devalbo pnpm dalbo slice set slice-001 --state landed-on-main"
       Then it prints:
         """
-        dalbo: slice-001 set … to sqlite and evolu
+        dalbo: slice-001 set … to {{store}}
         dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell
           next time, when its work starts: pnpm dalbo slice set slice-001 --state building
         """
@@ -124,11 +127,27 @@ Feature: Every dalbo command
     Parity reads SQLite and every author's Evolu database; `DALBO_STORE` reads one alone
     (slice-002a2's validation, step 5).
 
+    # dalbo's own default, not the set's (slice-003a1, Design 2; the done-when's sixth line): the
+    # pair, a write said to both and held by both.
+    @ALL-19 @parity
+    Scenario: the pair, unless DALBO_STORE picks one
+      Given DALBO_STORE is unset
+      When I run:
+        """
+        pnpm dalbo slice add --name "first" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: slice-001 added … to sqlite and evolu
+        """
+      And it exits 0
+      And the stores hold 1 slice facts
+
     # The timings' figures vary; their lines are SQLite's, the author's Evolu (evolu) and another
     # author's (reader, cl-vk7's) apart. No git line: the store's folder is given
     # (TEST_DALBO_STORE_DIR), so dalbo asks git nothing; run in a clone, `git rev-list` comes first
     # (cl-rv1's X2).
-    @ALL-18
+    @ALL-18 @parity
     Scenario: the timings, each store's apart
       Given these slices have been added:
         | slice     | name  |
@@ -162,7 +181,7 @@ Feature: Every dalbo command
 
     # Each store alone, told apart by a fact SQLite holds and Evolu doesn't, which parity refuses
     # (ALL-14): it holds whether or not a relay syncs the authors' databases (cl-rv1's X1).
-    @ALL-15a
+    @ALL-15a @parity
     Scenario: SQLite alone
       Given these slices have been added:
         | slice     | name  |
@@ -176,7 +195,7 @@ Feature: Every dalbo command
         """
       And it exits 0
 
-    @ALL-15b
+    @ALL-15b @parity
     Scenario: Evolu alone
       Given these slices have been added:
         | slice     | name  |
@@ -251,7 +270,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # --store went in slice-002a2: Optique's words, then its suggestion, then the usage.
-    @ALL-17
+    @ALL-17 @parity
     Scenario: --store given
       When I run "pnpm dalbo slices --store evolu --author devalbo"
       Then it prints:
@@ -274,7 +293,7 @@ Feature: Every dalbo command
     stored, which copying completes, as the refusal says (a unit test's, no scenario's: nothing a
     scenario can do makes a COMMIT fail).
 
-    @ALL-09a
+    @ALL-09a @parity
     Scenario: Evolu refuses a write, and SQLite's is undone
       Given these slices have been added:
         | slice     | name  |
@@ -294,7 +313,7 @@ Feature: Every dalbo command
       And Evolu holds 1 slice facts
 
     # ALL-09a's advice, followed (the Gherkin guide's rule 11).
-    @ALL-09d
+    @ALL-09d @parity
     Scenario: run again, as Evolu's refusal says
       Given these slices have been added:
         | slice     | name  |
@@ -312,7 +331,7 @@ Feature: Every dalbo command
       And SQLite holds 2 slice facts
       And Evolu holds 2 slice facts
 
-    @ALL-09b
+    @ALL-09b @parity
     Scenario: SQLite refuses a write
       Given these slices have been added:
         | slice     | name  |
@@ -334,7 +353,7 @@ Feature: Every dalbo command
     # ALL-09b's advice, followed (the Gherkin guide's rule 11), and it fails: once SQLite's file was
     # read-only, SQLite left its -shm file so, and the next command crashes with Node's stack
     # (backlog item 54). Tagged @fails until item 54 is built; devalbo places it.
-    @ALL-09c @fails
+    @ALL-09c @fails @parity
     Scenario: run again, as SQLite's refusal says
       Given these slices have been added:
         | slice     | name  |
@@ -356,7 +375,7 @@ Feature: Every dalbo command
     over: a fact missing from Evolu by its own author (slice-002a2's validation, steps 7 and 9, and
     cl-rv1's finding on step 9).
 
-    @ALL-14
+    @ALL-14 @parity
     Scenario Outline: refused while the stores differ: <case>
       Given these slices have been added:
         | slice     | name   |
@@ -382,7 +401,7 @@ Feature: Every dalbo command
         | ALL-14c | slice set   | pnpm dalbo slice set slice-001 --note "blocked" --author devalbo |
         | ALL-14d | slice assign | pnpm dalbo slice assign slice-002 cl-vk7 --author devalbo     |
 
-    @ALL-14e
+    @ALL-14e @parity
     Scenario: another author's gap, theirs to copy
       Given these slices have been added:
         | slice     | name  |
@@ -400,7 +419,7 @@ Feature: Every dalbo command
     # cl-rp1's finding 8 on slice-002a (devalbo: "let's compare for now, but be aware that
     # verification with ID would be nice to have"): parity compares a fact's author too. No command
     # writes one fact under two authors, so the step writes each store directly.
-    @ALL-14f
+    @ALL-14f @parity
     Scenario: one fact under two authors
       Given slice-001 has been written as devalbo's to SQLite and as cl-b's to Evolu
       When I run "pnpm dalbo slices --author devalbo"
@@ -414,7 +433,7 @@ Feature: Every dalbo command
 
     # ALL-14f's advice, and COPY-05's, followed (the Gherkin guide's rule 11): the store's folder
     # moved aside, the first command makes it again, empty.
-    @ALL-14g
+    @ALL-14g @parity
     Scenario: the stores started again
       Given slice-001 has been written as devalbo's to SQLite and as cl-b's to Evolu
       And the stores have been started again

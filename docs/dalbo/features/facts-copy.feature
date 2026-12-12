@@ -1,3 +1,4 @@
+@parity
 Feature: dalbo facts copy
 
   ```text
@@ -24,6 +25,9 @@ Feature: dalbo facts copy
   Nothing else is written or changed: it copies, and never patches. It's what `STORE_PARITY` and
   `STORE_WRITE_FAILED` say to run (ALL-09, ALL-14). It ignores `DALBO_STORE`: it always works across
   both. [Every command](common.feature) holds too.
+
+  Background:
+    Given the store is the set's
 
   Rule: Copied, each fact as its own author
 

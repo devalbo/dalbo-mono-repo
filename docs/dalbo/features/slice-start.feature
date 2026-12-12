@@ -21,6 +21,9 @@ Feature: dalbo slice start
     `--title`, drafted from the template: the how-to paragraph left out, the date filled in. Its
     title line and branch line are filled in with the slice's id and branch, nothing else.
 
+  Background:
+    Given the store is the set's
+
   Rule: Started
 
     A repo in git, on `main`, with a commit: slice-002e's e2e tier runs these, and defines the steps
@@ -103,7 +106,7 @@ Feature: dalbo slice start
       Then it prints:
         """
         {{git-slice-001}}
-        dalbo: slice-001 sliceStarted … to sqlite and evolu
+        dalbo: slice-001 sliceStarted … to {{store}}
         dalbo: slice-001 starts on slice-001-validate-slice-start, from main, with docs/dalbo/plans/slice-001-validate-slice-start.md
         """
       And it exits 0
@@ -125,8 +128,8 @@ Feature: dalbo slice start
       Then it prints:
         """
         {{git-slice-001a}}
-        dalbo: slice-001a sliceStarted … to sqlite and evolu
-        dalbo: slice-001a sliceUpdate … to sqlite and evolu
+        dalbo: slice-001a sliceStarted … to {{store}}
+        dalbo: slice-001a sliceUpdate … to {{store}}
         dalbo: slice-001a starts on slice-001a-a-part, from slice-001-validate-slice-start, with docs/dalbo/plans/slice-001a-a-part.md
         """
       And it exits 0
@@ -145,8 +148,8 @@ Feature: dalbo slice start
       Then it prints:
         """
         {{git-slice-001a}}
-        dalbo: slice-001a sliceStarted … to sqlite and evolu
-        dalbo: slice-001a sliceUpdate … to sqlite and evolu
+        dalbo: slice-001a sliceStarted … to {{store}}
+        dalbo: slice-001a sliceUpdate … to {{store}}
         dalbo: slice-001a starts on slice-001a-a-part, from by-hand, with docs/dalbo/plans/slice-001a-a-part.md
         """
       And it exits 0
@@ -173,8 +176,8 @@ Feature: dalbo slice start
           git switch -c slice-001b-another-part …
           git add docs/dalbo/plans/slice-001b-another-part.md
           git commit -m 'slice-001b its plan'
-        dalbo: slice-001b sliceStarted … to sqlite and evolu
-        dalbo: slice-001b sliceUpdate … to sqlite and evolu
+        dalbo: slice-001b sliceStarted … to {{store}}
+        dalbo: slice-001b sliceUpdate … to {{store}}
         dalbo: slice-001b starts on slice-001b-another-part, from slice-001-validate-slice-start, with docs/dalbo/plans/slice-001b-another-part.md
         dalbo: slice-001, which slice-001b is part of, is dropped
           started all the same; if its work isn't over: pnpm dalbo slice set slice-001 --state planned --author devalbo
