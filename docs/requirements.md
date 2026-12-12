@@ -1118,10 +1118,29 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
       notes: rendered, formatted, then committed, as bfg's merge record is); and an adopting repo's
       own (bfg's is its `@brute-force-games/oxfmt-config` package).
 
-    Where it's declared is `dalbo init`'s (item 42), beside the store; what dalbo's commands do
-    with it (check at hand-off, format renderings as written) is theirs (003a3, 003b). Until then,
-    this repo's contract is `.oxfmtrc.json`, `.oxfmtignore` and `package.json`'s oxfmt, and
-    `records.md`'s checkpoint block.
+    **Decided, for now: one definition, in dalbo, inherited by every repo, modeled on bfg's**
+    (devalbo, 2026-12-12: "each repo can define its own formats/tools down the road... everyone
+    should inherit what's defined in dalbo for now (which means we leverage how bfg does it, since
+    that's primary consumer)"). bfg's, at `7ce6e0de0`: the style a package of its own,
+    `packages/config/oxfmt-config`, exporting `REPO_STYLE` (`proseWrap: "always"`, `sortImports`
+    with no blank lines between, `jsdoc` balanced), a package because oxfmt has no `extends`; the
+    root's `oxfmt.config.ts` spreads it and adds the repo's own `ignorePatterns`; oxfmt `0.81.0`, as
+    here. So:
+    - **The style moves into dalbo,** exported for every repo's `oxfmt.config.ts`, bfg's included,
+      its package then importing dalbo's; this repo's `.oxfmtrc.json` becomes an `oxfmt.config.ts`
+      taking it.
+    - **What's left out stays each repo's** (bfg's fixtures; here `archive/`, `sliks/`). Sent
+      messages and kept transcripts stay left out: they're never edited, so never reformatted.
+    - **The style's cost here:** `proseWrap: "always"` rewraps every `.md` once, here and on
+      `records`, a format change of its own (bfg's AGENTS: format changes ganged up where they share
+      a one-time cost), as its own slice; and it wraps a plan's branch line, which `slice start`'s
+      reader needs on one line (`planFile.ts`, `AFFECTS_LINE`): the reader taking a wrapped branch
+      line first, or item 68 first.
+
+    Each repo's own formats and tools come later, declared at `dalbo init` (item 42), beside the
+    store; what dalbo's commands do with them (check at hand-off, format renderings as written) is
+    theirs (003a3, 003b). Until the slice, this repo's contract is `.oxfmtrc.json`, `.oxfmtignore`
+    and `package.json`'s oxfmt, and `records.md`'s checkpoint block.
 
 ## Found while drawing subslices
 
