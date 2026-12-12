@@ -16,16 +16,20 @@ going to be a thing").
    happen: its message box, and what else is its own ([P32](../practices.md)). No two writers touch
    one file.
 2. **Checkpointed, by name** (cl-ops1 msg 2, 2026-12-12, after two checkpoints that day each took
-   the other agent's edits in progress): the scribe gives the maintainer one commit, as a marked
+   the other agent's edits in progress), **by anyone, at any time** (devalbo, 2026-12-12:
+   "alternatively, anyone should be able to call for a checkpoint at any time... i think i like that
+   take better"): whoever calls it, the scribe or any other agent, gives the maintainer one commit,
+   as a marked
    command block ([P31](../practices.md)), that adds only the files it names: `git add -- <paths>`,
    then `git commit -m "<subject>" -- <paths>`. It names its own files, and another agent's only
    when that agent has said they're ready (in a message, or its line on the board); what isn't
    named stays uncommitted for the next. The block is written from `git status --short` read just
    before it's given, and the format check (Archives, step 1) runs over exactly those paths then.
    A file that changed after the block was given and before it ran goes in as it is; that's the
-   writer's to say, not the scribe's to catch. Any agent giving a checkpoint does the same. When:
-   the maintainer asks, before a candidate or an archive, or when a clanker has to read something
-   from `records`. Its subject: `records: <one line>`, or `<slice> <kind>: <one line>` for one
+   writer's to say, not the caller's to catch. When: whenever anyone wants its files on record,
+   and always after a big save, a body of work worth keeping (devalbo, 2026-12-12: "ops1 should be bothered if a checkpoint hasn't been done in the past 24 hours, but other than that, yeah, big saves should be checkpointed"); and at least before a
+   candidate or an archive, when a clanker has to read something from `records`, and **when none
+   has been made in the past 24 hours**, which the scribe sees to. Its subject: `records: <one line>`, or `<slice> <kind>: <one line>` for one
    slice's ([P19](../practices.md)). Naming, not holding off: a hold needs a signal from every
    agent mid-edit, a lock that stops every checkpoint when forgotten; naming needs nothing from
    anyone, and fails toward "not yet committed", never "committed half done". It's the step
