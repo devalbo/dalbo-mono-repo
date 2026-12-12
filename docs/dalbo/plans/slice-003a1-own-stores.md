@@ -230,13 +230,27 @@ SQLite-only code doesn't run in the Evolu set.
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                 | Commit                                     | Verified by                                                                                                                                                                                                                                                                                                                                                                                          | Came back                                                                                                                                                                                                                                 |
+| ------------------------------------ | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, SQLite all or none under the lock | `580ce3ed8b6d828f402d6e0cbc7b900f97c43cdd` | cl-vk7: V5's test run red first, on `00a30f1`'s store with the test alone (`sqliteStore.test.ts`, "keeps none of a write refused partway under exclusive"): `expected [ { … slice: 'slice-001' } ] to deeply equal []`, the slice before the refused update kept; then green with the savepoint. `pnpm check` on Node v26.14.0: exit 0, 397 passed, 1 expected fail, 23 skipped, coverage 100%, 22 s | the savepoint, `writeHeld`, `CommitFailed`, `storeFaults.ts`'s triggers; a failed COMMIT made by a deferred foreign key, `PRAGMA foreign_keys = ON` kept on the store's connection (chosen 1, step 1's open question); timings in Timings |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
 learned. Never the plan rewritten.
+
+- **Step 1, `CommitFailed` in a file of its own** (`src/facts/commitFailed.ts`), not in
+  `storeWriteError.ts` as the implementation's chosen 3 says: the lint's `max-classes-per-file`
+  allows one class a file. It's still a `StoreWriteError`, and commands import neither for a call
+  (V4); `src/facts` holds 16 files, not 15. And the transactions (`transactionsOn`) out of
+  `openSqliteStore`, for `max-lines-per-function`.
+- **Step 1, a blocked writer's words are SQLite's own:** the store begins its transactions itself
+  now, not through Drizzle, so a write held off past `busyMs` rejects with `database is locked`,
+  not Drizzle's `Failed query: begin immediate`; `sqliteStore.test.ts`'s lock test reads that.
+- **Step 1's timing:** `pnpm check --force` took 22 s before the slice (at `00a30f1`) and 22 s
+  after step 1, not cl-rp1's 48 s (another machine or run); `slice add`'s SQLite write, alone, 0.3
+  ms before and after, the whole command about 11 ms either way (four runs each, `DALBO_TIMINGS=1`,
+  a scratch store).
 
 ## Closeout
 
@@ -296,3 +310,5 @@ Dated entries; resume from the last.
   as it now is, by cl-albo1.
 - **Next:** cl-vk7's steps, the first SQLite under the lock, and cl-rv1's validation. The Evolu
   report, drafted in `slices/slice-003a1/notes.md`, waits on devalbo.
+- **2026-12-12:** Step 1 built by cl-vk7, at `580ce3e`: SQLite all or none under the lock (Done
+  when 2), V5 shown red first. **Next:** step 2, one write a command.
