@@ -90,15 +90,28 @@ cl-rp1's round 1 (msg 10), the plan not yet approved.
    declares which it gives, so the contract suite holds it to that and a command's refusal says
    the right thing, not one rule for all:
    - **SQLite:** one transaction, all or none, as now.
-   - **Evolu alone: all or none, once nothing can throw partway** (read in Evolu 8.30.0's source,
-     `slices/slice-003a1/notes.md` on `records`). Upserts made in one tick are one batch, written
-     in one SQLite transaction by Evolu's worker, and a failure there runs every mutation's
-     `onError`, so `settlesBatch` hears it (cl-rp1's 5b doesn't happen for these). What isn't all
-     or none is a throw at the call: a change Evolu refuses before batching (invalid, over
-     `maxMutationSize`) throws at its `upsert`, and the upserts before it in the tick are stored.
-     So `writerOver` checks every fact first (its schema, and `evolu.getMutationSize` within
-     `maxMutationSize`), then upserts them all in one tick. Where this rests on what Evolu doesn't
-     document, it's asked upstream (the draft report, `slices/slice-003a1/notes.md`).
+   - **Evolu alone: all or none, once nothing can throw partway** (Evolu 8.30.0's docs and
+     source, `slices/slice-003a1/notes.md` on `records`; cl-rp1's msg 12). Documented: "An Evolu
+     instance stores its mutations in batches, each in one transaction. … When one mutation cannot
+     be stored, none of its batch is", and every mutation's `onError` runs, so `settlesBatch`
+     hears it (cl-rp1's 5b withdrawn). What isn't all or none is a throw at the call: a change
+     Evolu refuses before batching (invalid, over `maxMutationSize`) throws at its `upsert`, and
+     the upserts before it in the batch are stored. So `writerOver` checks every fact first, then
+     upserts them all in one synchronous block, nothing between them that sends the batch early.
+     The check, as Evolu advises: a fact's fields bounded in its zod schema, so an oversized one is
+     refused at parsing, and `evolu.getMutationSize` within `maxMutationSize` for what isn't
+     bounded; not Evolu's `DbChange.is` (cl-rp1 suggested it), which means building the change as
+     Evolu does inside, silently wrong when that changes.
+   - **Readers who didn't write it: optimistic** (devalbo, 2026-12-12: "readers who didn't do the
+     writing should be OK with operating on partial information, with the understanding they might
+     have to update once the message is complete... i.e. optimistic execution"). Evolu's docs:
+     "Other devices receive a batch as separate changes, one per mutation, possibly over several
+     syncs, so their queries can show part of a batch until the rest arrives." All or none is the
+     writer's store's promise; another author reading through the relay acts on what has arrived
+     and updates when the rest does. So no command refuses for a fact that may still be on its
+     way; what it decides on partial facts is decided again when they're whole. Which commands
+     that touches, and how a reader tells a command's facts are whole (a count in the command's
+     first fact, or none needed), designed with cl-vk7.
    - **The in-memory store** (most unit tests' store): all or none too, held by the same contract.
    - **The pair: completable,** as `writeTo`'s `partly` says now: SQLite takes them, Evolu refuses,
      and what's missing is said; `partRefusal`'s "written: …; not written: …" is for the pair
@@ -199,5 +212,10 @@ Dated entries; resume from the last.
   line says this is the design part, steps and validation to come, and Timings what to time; 5,
   each set asserts its store, and 5b doesn't happen for database failures; 6, the contract suite
   named, the in-memory store held to it.
-- **Next:** cl-rp1's other look at 1 and 2; devalbo approves it; an Evolu report drafted for
+- **2026-12-12:** cl-rp1's msg 12 (at `fc1def6`, crossing cl-albo1's msgs 72 and 73) found Evolu
+  documents one transaction a batch, which cl-albo1 had missed; 2 corrected, 5b withdrawn. Taken
+  in: Design 3 quotes the docs, and checks as Evolu advises, bounded schemas and
+  `getMutationSize`, not `DbChange.is`. And from the same docs, a batch reaches other authors in
+  parts: readers optimistic, devalbo's answer, in Design 3.
+- **Next:** cl-rp1's other look at 1 and 2 and the optimistic reader; devalbo approves it; an Evolu report drafted for
   devalbo to file.
