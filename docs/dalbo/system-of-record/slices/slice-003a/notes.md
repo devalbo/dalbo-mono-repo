@@ -46,3 +46,11 @@ plans of 003a1 to 003a4 and those after, each a pointer, not a decision.
   - **The dot read as an extension** (cl-rp1's 8a, msg 15): code taking a name with `extname` or
     `path.parse` would read `slice-003a1.verification` as `slice-003a1`. 003a2 searches for such
     uses and tests an id with a purpose.
+- **Version skew, what relays are for** (devalbo, 2026-12-12, of cl-rp1's finding 1 on 003a2's
+  plan, the shared store read by worktrees at different versions: "i guess this isn't a bad way for
+  evolu relays to have a reason to propagate"): readers at different versions are Evolu's everyday
+  case, devices on different app versions syncing through a relay, each querying only the tables
+  it knows. A worktree per version, each with its own Evolu syncing through a relay, would meet the
+  skew the same way; so would dalbo in a browser. 003a2's readable refusal for a store newer than
+  its reader is what a version-1 reader says to what a relay brings it. A pointer for item 43's
+  separate stores, not a decision.

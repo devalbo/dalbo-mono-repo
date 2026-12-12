@@ -30,7 +30,8 @@ flowchart LR
   a3 --> c3b["003b<br/>handoff, review"]
   a4 --> c3b
   c3b --> c3c["003c<br/>candidate, land"]
-  a2b --> b["002b<br/>decisions"]
+  a3 --> b["002b<br/>decisions"]
+  a4 --> b
   b --> c["002c<br/>approval, workflow engine"]
   c --> d["002d<br/>agents"]
   d --> e["002e<br/>end to end"]
@@ -51,7 +52,7 @@ flowchart LR
 | 7   | slice-003a4               | `dalbo all`, `runs`, `verdict`                                                                                                        | 003a2b             | not started                                                |
 | 8   | slice-003b                | `handoff`, `handoffs`, `review`; approvals carried                                                                                    | 003a               | not started                                                |
 | 9   | slice-003c                | `dalbo candidate` build, show, list, retry, abandon, land                                                                             | 003b               | not started                                                |
-| 10  | slice-002b                | `decide`, `decisions`                                                                                                                 | 003a2              | not started                                                |
+| 10  | slice-002b                | `decide`, `decisions`                                                                                                                 | 003a               | not started                                                |
 | 11  | slice-002c                | `slice approve`, `slice pick-up`, plan parts, the workflow engine and its guards                                                      | 002b               | not started                                                |
 | 12  | slice-002d                | `agent add`: who's a person, who's a clanker                                                                                          | 002c               | not started                                                |
 | 13  | slice-002e                | the end-to-end tier; runs the `@e2e` scenarios, item 56's among them                                                                  | 002d               | not started                                                |

@@ -57,3 +57,4 @@ cl-rv1 msg 16     read 2026-12-12 22:50   003a1 implementation approved at 6506c
 cl-rp1 msg 19     read 2026-12-12 22:50   slice-002 approved at 037b992; nit to the plan template's by-hand paragraph: FORCE_COLOR unset, next touch
 cl-ops1 msg 25    read 2026-12-12 23:02   where the planning is, for devalbo; answered in msg 97
 devalbo           2026-12-12 23:07   switch-21 refused, the branch in cl-vk7's worktree; entries to cl-vk7 in msg 98
+cl-rp1 msg 20     read 2026-12-12 23:35   003a2 draft approved with findings, another look at 1 and 2; taken in, msg 101
