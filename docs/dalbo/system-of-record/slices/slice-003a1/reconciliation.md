@@ -98,7 +98,8 @@ Asked once, each with both parts' recommendation where they gave one.
   `SLICE_STARTED`; `START-11` stands; only a start with a fact or its plan file missing is finished.
 - **D1:** asked "how many scenarios?": two, item 56's and the plan write's, each in the three sets,
   six runs, the SQLite one of item 56's `@fails` (D2); all `@e2e`, beside the ten `slice start`
-  scenarios `pnpm check` skips today. Answer to come.
+  scenarios `pnpm check` skips today. Then, asked whether they're written `@e2e`, the same cases
+  as unit tests now in each store kind, and the six run by hand once by cl-rv1 (V19): "yes".
 - **Reconciling before the merges:** "Allow, and amend 3.1"; planning 3.1 says so now.
 
 Design amendments from these go into the plan, quoted, when `slice-003a1-own-stores` next takes a
@@ -113,14 +114,40 @@ Each round through devalbo; two unsettled go to devalbo as a design question.
   handed off before either was merged, so the order the merges were to show is shown already; the
   docs-only merges follow, by cl-ops1's commands, and change nothing in either file.
 
+- **Round 1 answered, 2026-12-12:** cl-vk7 msg 22 at `fd25d91` (22:10:06 UTC), cl-rv1 msg 13 at
+  `516e41a` (22:10:59 UTC), each change marked "made at 3.2".
+  - **G1, matched:** the fake's `failAfter` becomes `failAtFact`, the nth fact of one write refused,
+    none kept; `refusing` stays the contract suite's, by type.
+  - **G2, matched:** a re-run refused `SLICE_STARTED` says the first field that differs, or that the
+    start is whole.
+  - **M1, matched:** `CommitFailed` a subclass of `StoreWriteError`, so commands import no store
+    implementation; V4 allows a store's error classes alone.
+  - **M2, matched:** V9 takes the trigger or the read-only fallback and says which ran.
+  - **D1 to D3, in both:** written in as devalbo answered. D1's unit cases in each store kind, which
+    cl-rv1 asked be routed as a gap, were already in cl-vk7's step 6 at `fd25d91`: matched.
+  - **Found by cl-vk7 answering G1:** `parityOver` opened SQLite as a `FactStore`, so `writeHeld`
+    couldn't be reached; the `Facts` port gains `openSqlite`. A gap in the implementation's own
+    design, found and closed by its writer.
+  - **Found by cl-rv1 reading the implementation:** A6, below; A7, V2 widened to the implementation's
+    `@parity` list, nothing to do; A8, changes not said (`Written.ids`, `ParityParts.sqlite`, `PRAGMA
+    foreign_keys = ON`, every write line `to {{store}}`), for cl-vk7's hand-off to say.
+- **G3 (A6), a check that couldn't fail** (row 6). Step 5's `@parity` scenario for the default says
+  "`DALBO_STORE` unset", but chosen 8's world passes `DALBO_STORE=<kind>` to every command unless the
+  scenario sets it, so in the parity set it runs with `DALBO_STORE=parity` and passes whatever the
+  default is. cl-vk7 answered before cl-rv1 raised it. **Round 2, to cl-vk7:** a way for a scenario to
+  run with `DALBO_STORE` unset, and the scenario shown failing once with the default changed.
+
 ## What it took
 
 Kept as it goes (devalbo: "we should keep notes about what it takes to get reconciliation complete
 (best case is everything works with no issue)").
 
 - **Rows:** 7; matched first time 4 (2, 6, 7, and 1 but for M1); gaps 2 (G1, G2, neither holding a
-  row); mismatches 4 (M1, M2 between the parts; M3, M4 the design's, to devalbo).
+  row); mismatches 4 (M1, M2 between the parts; M3, M4 the design's, to devalbo). After round 1: all
+  but row 6 matched; row 6 holds on G3, found in round 1 by the verifier reading the
+  implementation.
 - **Found by both before reconciling:** item 54 in the SQLite set (D2), each part raising it on its
   own: a sign the design missed it, not the parts.
-- **Rounds:** 1 so far. **Design amendments:** to come from D1 to D3.
+- **Rounds:** 1, answered in under 15 minutes by both; round 2 for G3 alone. **Design amendments:** D1 to D3, answered the same day, to go into the
+  plan at the merges.
 - **Time:** both handed off 21:56 UTC; the table at the time this file was first committed.

@@ -44,3 +44,8 @@ fresh reader msg 1  read 2026-12-12 21:09   003a1's design interview with devalb
 cl-rp1 msg 15    read 2026-12-12 21:38   planning process and purpose subslices, approved with findings, another look at 1 and 2; answered in msg 84
 cl-vk7 msg 21     read 2026-12-12 22:03   003a1 implementation handed off at ec64699; answered in msg 88
 cl-rv1 msg 11     read 2026-12-12 22:03   003a1 verification handed off at 1468e57, Q1 to Q3; answered in msg 89
+cl-ops1 msg 19    read 2026-12-12 22:13   proposal: a reconciliation of the reviews at every merge, the scribe running point; answered in msg 92
+cl-rv1 msg 13     read 2026-12-12 22:15   003a1 reconciliation round 1 answered at 516e41a, A6 to A8; answered in msg 93
+cl-vk7 msg 22     read 2026-12-12 22:15   003a1 reconciliation round 1 answered at fd25d91; answered in msg 93
+cl-ops1 msg 21    read 2026-12-12 22:17   by-hand.md in every checkpoint, taken into records.md; Node 26.15.0 after slice-002 lands
+cl-ops1 msg 22    read 2026-12-12 22:25   slice-002 candidate failed on FORCE_COLOR; fixed at 037b992, answered in msg 94

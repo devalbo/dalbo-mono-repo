@@ -476,7 +476,10 @@ planner acts as reconciler and command concept makes sense"). A **mismatch** is 
 line, which no one part shows; it's what writing the parts apart is meant to bring out. Each keeps
 **what it took**, and a reconciliation with nothing to do is the best case (devalbo: "best case is
 everything works with no issue"), so the record shows how often a design is read one way by both.
-**By hand;** **named:** `dalbo reconcile`.
+**At a merge too** ([merging](processes/merging.md), step 2; cl-ops1's msg 19, from slice-002's
+third interim landing): the hand-off and the reviews read against each other before the candidate,
+the scribe running point. One concept, two places: where two accounts of one thing, written apart,
+are made to agree before what depends on them. **By hand;** **named:** `dalbo reconcile`.
 
 ### Semantic interference
 

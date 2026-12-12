@@ -23,7 +23,10 @@ going to be a thing").
    command block ([P31](../practices.md)), that adds only the files it names: `git add -- <paths>`,
    then `git commit -m "<subject>" -- <paths>`. It names its own files, and another agent's only
    when that agent has said they're ready (in a message, or its line on the board); what isn't
-   named stays uncommitted for the next. The block is written from `git status --short` read just
+   named stays uncommitted for the next. **`by-hand.md` is the exception: every checkpoint takes it
+   whole** (devalbo, 2026-12-12, through cl-ops1's msg 21: "Any checkpoint takes it"). It's
+   append-only and every agent writes to it, so a line once written is ready by definition, and no
+   agent's word is needed. The block is written from `git status --short` read just
    before it's given, and the format check (Archives, step 1) runs over exactly those paths then. When: whenever anyone wants its files on record,
    and always after a big save, a body of work worth keeping (devalbo, 2026-12-12: "ops1 should be bothered if a checkpoint hasn't been done in the past 24 hours, but other than that, yeah, big saves should be checkpointed"); and at least before a
    candidate or an archive, when a clanker has to read something from `records`, and **when none
