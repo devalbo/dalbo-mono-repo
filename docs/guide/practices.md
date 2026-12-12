@@ -45,7 +45,11 @@ not repeated here; earlier decisions keep their quotes.
   _How dalbo embodies it:_ `slice add --affects <region>`; `dalbo status` shows open slices overlapping in a region (backlog item 21).
 - **P11. Acceptance criteria: adopted** ("Adopt by hand now"). A slice's notes state its acceptance
   criteria, numbered; the verification plan (or a small slice's plan) maps each to the scenario
-  or check that holds it; its reviewer checks none is unmapped.
+  or check that holds it; its reviewer checks none is unmapped. **Why kept apart from how**
+  (adopted 2026-12-12, from bfg-mono-repo (bfg-mono-repo's user, 2026-12-12: "verification and validation should be more concerned with the why and what the monitoring is for rather than implementation details"; clanker-1 msg 1, taken by devalbo 2026-12-12)): the notes and the plan open with what the
+  slice is for; each criterion carries its why; approaches go in a section of their own, the
+  plan's to weigh; and a check is judged by the story real history should tell, not by how it's
+  built. The templates since notes 4 and plan 5.
   _How dalbo embodies it:_ A guard on approving the verification plan: every acceptance criterion maps to a scenario or check (slice-002c's guards).
 - **P12. Full usage up front: adopted** ("Adopt by hand now"). The design contract (or small-slice
   plan) shows each new or changed command's full usage, as `dalbo help` will print it, and each
@@ -79,7 +83,11 @@ not repeated here; earlier decisions keep their quotes.
 - **P18. Who reviews a region's changes: adopted** ("Adopt by hand now"). A code region's principal
   reviews changes to its behaviour or design; mechanical ones (renames, formatting, moves) need
   only the slice's own reviewer. A branch others will build on is also reviewed by them, if
-  asked. Anyone may review uninvited, through devalbo.
+  asked. Anyone may review uninvited, through devalbo. **Another region is never a reason against
+  the better design** (adopted 2026-12-12, from bfg-mono-repo: its user, 2026-12-09, "Another area
+  is never a reason against the better design"; clanker-1 msg 1): when the better design needs a
+  change in a region not yours, raise it with that region's principal; never work around it in
+  your own.
   _How dalbo embodies it:_ `dalbo handoff` works out the code regions changed and asks their principals, unless the change is marked mechanical (slice-003b, with item 21).
 
 - **P29. Nits ride to the next touch: adopted** (numbered P24 until 2026-12-11, when cl-rp1's
@@ -121,7 +129,11 @@ not repeated here; earlier decisions keep their quotes.
   to make it easy to find them from other text"; the first marked block's `#` lines ran as
   commands). Every id named carries what it claims to be: a commit as its hash and its subject,
   the full hash for anything acted on ("refs/ IDs that are hard to expand/get back to source/what
-  it contains are a great attack vector"). _How dalbo embodies it:_ safe mode prints its blocks
+  it contains are a great attack vector"). **A repo may let a single command go bare** (P34),
+  without the framing, its id and what it does said in the text before it: bfg-mono-repo's choice
+  (clanker-1 msg 1: most of what it hands its user is one command, and the framing triples its
+  length). This repo keeps every block framed, since its output is pasted back and the echo lines
+  find it (devalbo, 2026-12-12, taking the recommendation). _How dalbo embodies it:_ safe mode prints its blocks
   this way, each block's id a reference (backlog item 48); a check of references against their
   labels (the principles' "When someone deceives", gap 4).
 - **P32. Messages: one request and response pattern, every agent's: adopted** (devalbo,
@@ -172,6 +184,9 @@ not repeated here; earlier decisions keep their quotes.
     start of a turn, an agent reads what's addressed to it and not yet in its `inbox.md`, and adds
     each line. So "Awaiting" is a request no answer names, and a message in someone's folder that
     never reaches its receiver's `inbox.md` wasn't delivered: seen, not guessed.
+  - **A message that bypassed the maintainer is flagged in the reply** (adopted 2026-12-12, from
+    bfg-mono-repo; clanker-1 msg 1): its receiver's answer says from whom it came, through what
+    tool or channel, and what it asked, so the maintainer sees what didn't go through them.
   - **What's sent is frozen until it's answered:** what a request names isn't changed meanwhile; a
     correction is a new message naming the one it replaces (`[msg 18, replaces cl-albo1 msg
     17]`), never an edit of it.
@@ -260,6 +275,16 @@ not repeated here; earlier decisions keep their quotes.
   devalbo's words and date. Designed: a check refusing one not listed (the `repo-tooling`
   region).
   _How dalbo embodies it:_ A check that refuses a lint exception not listed in `dalbo/approved-exceptions.json` (the `repo-tooling` region).
+  **A ratchet equals, it doesn't only cap: designed** (2026-12-12, from bfg-mono-repo's code-smells
+  list; clanker-1 msg 1): a counted list (exceptions, smells, a baseline's findings) refuses a count
+  under its recorded number as well as over, so the list is the count at every checked commit, and
+  a fix lowers it on the record. With slice-010, the linters as a baseline.
+- **P39. A check proves the commit it ran on: designed** (2026-12-12, from bfg-mono-repo's e2e;
+  clanker-1 msg 1). The thing checked carries the proof, not someone's word: a run is recorded at
+  the commit it ran on, and a check that runs against something built (a server, a package) refuses
+  unless that thing names the expected commit, and was built after the last change to its
+  dependencies or config. _How dalbo embodies it:_ `dalbo all`'s runs recorded at their commit
+  (slice-003a); the end-to-end tier checking the build it runs against (slice-002e).
 
 ## Git
 

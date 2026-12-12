@@ -1,7 +1,7 @@
 # clanker-d-albo-ops1
 
 Signs as `cl-ops1`. Works in its own worktree, its home, `/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-ops1`
-(devalbo, 2026-12-12: "it should have its own home repo"; to be made), in the candidate worktree, `dalbo-mono-repo-candidate`, and in its own files in the
+(devalbo, 2026-12-12: "it should have its own home repo"; made 2026-12-12 at `879caa0`), in the candidate worktree, `dalbo-mono-repo-candidate`, and in its own files in the
 records worktree. Draft by cl-albo1, 2026-12-12, for devalbo to review
 and ops1 to correct through devalbo.
 

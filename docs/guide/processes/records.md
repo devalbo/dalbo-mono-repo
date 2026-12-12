@@ -35,10 +35,17 @@ guide should be part of what gets folded into main regularly"): `main`'s copy is
 `dalbo-init` and `dalbo-work` point at (the package doesn't carry it yet: backlog item 42), so an
 archive comes at least with each daily, not only with each landing.
 
-1. **Checked:** the scribe runs the formatter's check over `docs/` with `main`'s formatter config
-   (`.oxfmtrc.json` and `.oxfmtignore`, which `records` doesn't have: run from the records worktree,
-   oxfmt finds no config and checks against its defaults; pass them with `--config` and
-   `--ignore-path`), and reads the links until the link check exists (slice-003a).
+1. **Checked:** the scribe runs the formatter's check over `docs/` with `main`'s formatter config,
+   which `records` doesn't have (run from the records worktree, oxfmt finds no config and checks
+   against its defaults), and reads the links until the link check exists (slice-003a).
+   `--ignore-path` doesn't apply `main`'s `.oxfmtignore` to paths in the records worktree, so each
+   of its patterns under `docs/` is given as a `!` argument; `sliks/` is the only one now, left as
+   written since `9d92e28` (cl-ops1 msg 1, 2026-12-12). From the records worktree:
+
+   ```sh
+   npx --prefix /Users/ajb/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config /Users/ajb/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs '!docs/dalbo/system-of-record/sliks/**'
+   ```
+
 2. **Merged,** by the maintainer, in the main checkout, with nothing uncommitted there, then
    switched back (devalbo, 2026-12-10: "why can't we just use merge command to pull into main?"):
 
