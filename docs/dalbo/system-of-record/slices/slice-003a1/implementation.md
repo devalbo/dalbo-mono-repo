@@ -95,6 +95,11 @@ approved this and cl-vk7 has approved cl-rv1's verification (planning.md, 3.3).
      `DALBO_STORE=<kind>` unless the scenario's command sets `DALBO_STORE` itself. The kind is read
      from `DALBO_FEATURE_STORE` through `storeKindSchema`, and a project without it throws: never a
      default.
+     **And one step for dalbo's own default** (made at 3.2, G3, cl-rv1's A6): `Given DALBO_STORE is
+     unset` has the world pass `DALBO_STORE` empty for that scenario's commands, in place of the
+     set's kind, which dalbo reads as unset (`envValueOrNull`, `adapters/node.ts:79`), as
+     `realDalbo.ts` already relies on. Without it, the parity set passes `DALBO_STORE=parity`, and a
+     scenario about the default passes whatever the default is.
    - **Each set asserts the store it opened** (cl-rp1's 5a), in two ways. After every scenario, the
      store's folder holds only the set's stores (no `dalbo-db-evolu` in the SQLite set, no
      `dalbo-db.sqlite` in the Evolu set, both in parity once written). And a write's line names
@@ -240,7 +245,11 @@ by the paths named, never all of `tests/` (AGENTS.md).
    Background step, `@parity` on the scenarios named in 8, `the stores hold` read by the set, and the
    default kept: a test in `storeChoice.test.ts` exists ("is parity unless DALBO_STORE says sqlite
    or evolu"), and a features scenario says so, `@parity`: `DALBO_STORE` unset, a write said `to
-   sqlite and evolu`, both stores holding it (the done-when's sixth line). `pnpm check` timed before
+   sqlite and evolu`, both stores holding it (the done-when's sixth line). **Made at 3.2 (G3):** the
+   scenario runs with `Given DALBO_STORE is unset` (chosen 8), so it reads dalbo's own default; and
+   it's shown failing once, `storeKindOf`'s default changed to `sqlite` in the working copy, the
+   scenario red (`to sqlite`, Evolu holding none), then put back, never committed; the red run
+   named in the verification row. `pnpm check` timed before
    and after (Timings). Docs: `docs/dalbo/features/README.md` (the sets, `@parity`, `{{store}}`, the
    Background step); the Gherkin guide's rules 4 and 8 sent to their owner (Words, below).
 6. **Item 56 closed.** The re-run matched (9); `PLAN_WRITE_FAILED`'s words. Scenarios, in every
@@ -288,6 +297,10 @@ by the paths named, never all of `tests/` (AGENTS.md).
 - **The search:** every test and fixture that names `partRefusal`, `partly`, `written: `, `to sqlite
   and evolu`, `STORE_WRITE_FAILED`, `PLAN_WRITE_FAILED`, `SLICE_STARTED`, `devParityStore(` or
   `openSqliteStore(`, read and brought to what changed.
+- **Said in the hand-off, among what it changes** (made at 3.2, cl-rv1's A8): `Written.ids`, a
+  field every store gives; `ParityParts.sqlite` a `SqliteStore`, and `Facts.openSqlite`; `PRAGMA
+  foreign_keys = ON` on the SQLite store's connection, if step 1 keeps it; and every features write
+  line `to {{store}}`, outside the `@parity` scenarios.
 - **Merged in:** `slice-003a1-own-stores`'s parent, `slice-003a-format-release`, if it has moved, at
   a step's end, never a rebase.
 - **The checks:** `pnpm check`; then the oxfmt check on the paths changed, read by its exit code.
