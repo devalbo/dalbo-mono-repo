@@ -134,5 +134,9 @@ Dated entries; resume from the last.
 
 - **2026-12-12:** Started by devalbo onto slice-003's branch, `08b27a8`. Interviewed: split in four,
   formats.md reviewed whole first, the JSON store a third in the pair, the default people.
-- **Next:** devalbo reviews `formats.md` whole, cl-rp1 alongside; the four subslices added; then
-  003a1's plan.
+- **2026-12-12:** The four subslices added by devalbo: slice-003a1 (`d_Ijo6jv`), 003a2
+  (`B_yWj0AF`), 003a3 (`tCYNqSA9`), 003a4 (`Vaq4XTBB`). 003a1 interviewed (its plan's rows): the
+  default stays the pair until 003a3, sets for sqlite, evolu and parity, Evolu all or none if it
+  can, its four done lines.
+- **Next:** devalbo reviews `formats.md` whole, cl-rp1 alongside; 003a1 started from its draft,
+  approved after that review.
