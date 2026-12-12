@@ -85,10 +85,11 @@ cl-rp1's round 1 (msg 10), the plan not yet approved.
    **A batch asked as a transaction; each store decides how it honors it** (devalbo, 2026-12-12:
    "we might have to offer to be able to do things as batches we'd like transactions for, but it's
    up to store to decide how to honor them"). `write(facts)` is the caller saying "these together,
-   all or none if you can"; the store honors it its own way and says which it gave: **all or none**,
-   or **completable**, what's missing said so a re-run or `facts copy` finishes it. Each store
-   declares which it gives, so the contract suite holds it to that and a command's refusal says
-   the right thing, not one rule for all:
+   all or none if you can"; the store honors it its own way: **all or none**, or **completable**,
+   what's missing said so a re-run or `facts copy` finishes it. **Which it gives is a property of
+   the store, declared once** (cl-rp1's C, msg 13): a field on `FactStore`, `batches: "all-or-none"
+   | "completable"`, not an answer per write, so the contract suite holds each store to one and a
+   command's refusal says the right thing, not one rule for all:
    - **SQLite:** one transaction, all or none, as now.
    - **Evolu alone: all or none, once nothing can throw partway** (Evolu 8.30.0's docs and
      source, `slices/slice-003a1/notes.md` on `records`; cl-rp1's msg 12). Documented: "An Evolu
@@ -114,9 +115,16 @@ cl-rp1's round 1 (msg 10), the plan not yet approved.
      and risk of being wrong or untrustworthiness of fact source"): how far a command acts on
      partial facts is weighed by what being wrong would cost and how far it trusts their author;
      an undoable step goes ahead, a lasting one (an approval, a landing) waits for the rest or
-     says what's missing. Which commands
-     that touches, and how a reader tells a command's facts are whole (a count in the command's
-     first fact, or none needed), designed with cl-vk7.
+     says what's missing. **The principle is this slice's; the work isn't** (cl-rp1's D, msg 14):
+     this slice's sets are each one author on one machine, so a batch never arrives in parts in
+     them, and nothing here can check it. How a reader tells a command's facts are whole (a count
+     in a command's first fact would be a new field, so it goes with 003a2's format release or not
+     at all) is a question for 003a2's plan (`slices/slice-003a/notes.md` on `records`); which
+     commands, how far each acts, and a test with two authors syncing are backlog item 72.
+     **The pair is exempt** (cl-rp1's E, msg 14): it's a tool for comparing its two stores, and
+     its refusal for a gap (`StoreParityError`, a fact one holds and the other doesn't, another
+     author's not yet given to SQLite included) is what it's for; `facts copy` closes the gap. The
+     optimistic reader is for a store read alone, Evolu now and the JSON store from 003a3.
    - **The in-memory store** (most unit tests' store): all or none too, held by the same contract.
    - **The pair: completable,** as `writeTo`'s `partly` says now: SQLite takes them, Evolu refuses,
      and what's missing is said; `partRefusal`'s "written: …; not written: …" is for the pair
@@ -129,10 +137,21 @@ cl-rp1's round 1 (msg 10), the plan not yet approved.
    in-memory store to the interface (cl-rp1's 6).
 5. **Item 56, closed by this slice.** `slice start` keeps its order, facts first and then the plan
    file (devalbo, on slice-002a: "shouldn't the file/plan being written depend on the facts being
-   written?"); cl-rp1 suggested the file first, which would undo that, so instead **a re-run
-   finishes**: `slice start` run again finds its facts already written, by id, writes what's
-   missing (the pair's case), and then the plan file, in place of refusing `SLICE_STARTED`. Its
-   scenario follows the refusal's advice and succeeds (the Gherkin guide's rule 11).
+   written?"); cl-rp1 suggested the file first, then withdrew it (msg 13). Instead **a re-run
+   finishes**:
+   - **Matched by slice, not by id** (cl-rp1's A, msg 13): every fact holds its `at`, so a re-run,
+     signed at a new time, makes new ids. `slice start` run again reads the `sliceStarted` already
+     held for the slice; if its `branch`, `onto`, `plan`, `planBlob` and `from` all agree with
+     what it's given, it takes that fact as its own, likewise the `sliceUpdate` it writes, writes
+     only the facts missing, then the plan file. If any differ, it's refused `SLICE_STARTED`, as
+     now.
+   - **In the pair, `facts copy` first** (cl-rp1's B, way (a), msg 13): after the pair's
+     completable refusal, SQLite holds facts Evolu doesn't, and the pair's `list` refuses
+     `STORE_PARITY` before the re-run can read. So the refusal says "`facts copy`, then run it
+     again", as `partRefusal` tells the user now, and the scenario does just that in the parity
+     set. No new path; in the SQLite and Evolu sets, all or none, the matching alone is enough.
+
+   Its scenario follows the refusal's advice and succeeds (the Gherkin guide's rule 11).
 
 ## Implementation steps
 
@@ -223,5 +242,11 @@ Dated entries; resume from the last.
   `getMutationSize`, not `DbChange.is`. And from the same docs, a batch reaches other authors in
   parts: readers optimistic, devalbo's answer, in Design 3; and judging what they read, by the
   cost of being wrong and trust in the source.
-- **Next:** cl-rp1's other look at 1 and 2 and the optimistic reader; devalbo approves it; an Evolu report drafted for
-  devalbo to file.
+- **2026-12-12:** cl-rp1's rounds 2 and 3 (msg 13 on `0953758`, which crossed `09d1f58`; msg 14
+  on `4caac3c`): approved, with findings, no other look needed once A and B are in. Taken in by
+  cl-albo1: A, the re-run matches by slice; B, way (a), `facts copy` then run again in the pair;
+  C, `batches` declared on `FactStore`; D, the principle here, the whole-batch question to
+  003a2's notes, the work to backlog item 72; E, the pair exempt. A2, booleans stored as 0/1
+  before the upsert, to 003a2's notes.
+- **Next:** devalbo approves its design; then cl-vk7's steps and cl-rv1's validation. The Evolu
+  report, drafted in `slices/slice-003a1/notes.md`, waits on devalbo.

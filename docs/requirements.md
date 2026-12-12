@@ -1192,6 +1192,18 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     commits to `records` can't hold its own log in that commit, so the log waits for the next
     checkpoint; long output kept or rederivable (the guide's concepts, Retention).
 
+72. **Readers optimistic, judging what they read.** devalbo, 2026-12-12: "readers who didn't do the
+    writing should be OK with operating on partial information, with the understanding they might
+    have to update once the message is complete... i.e. optimistic execution"; then "readers should
+    "use their judgement" about partial facts and risk of being wrong or untrustworthiness of fact
+    source". The principle is in slice-003a1's plan (Design 3) and the guide's concepts (Store);
+    the work wasn't checkable there, its sets one author each (cl-rp1's D, msg 14): which commands
+    read another author's facts, how far each acts on partial ones (an undoable step goes ahead; a
+    lasting one, an approval or a landing, waits or says what's missing), how far it trusts their
+    author (item 64's signer checks), and a test with two authors syncing through a relay. How a
+    reader tells a command's facts are whole is 003a2's question, so a field, if one is needed,
+    goes in with the format release. The pair is exempt: its refusal for a gap is its purpose.
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
