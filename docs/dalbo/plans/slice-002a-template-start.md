@@ -41,7 +41,8 @@ holds.
 - [ ] Every `slice start` and `slices` entry passes as a scenario, the `@e2e` ones included
       (START-01 to START-07, START-11, START-14 to START-17, START-30; SLICES-04 to SLICES-12,
       SLICES-14): not yet; they need real git, slice-002e's tier.
-- [x] Every other entry passes as a scenario in `pnpm check`: 83 scenarios at `52a2691`.
+- [x] Every other entry passes as a scenario in `pnpm check`, all but ALL-09c, `@fails`, backlog
+      item 54's (cl-rp1's B): 86 scenarios at its whole review.
 - [ ] The validation's output recorded for every step: devalbo's run at `4cfd08c` captured all but
       steps 3, 5, 6 and 7 (Results, below), which start a slice and make its branch in real git.
 - [x] Its parts landed, each with its own record: slice-002a1 (closeout), slice-002a2 (Done when,
@@ -603,6 +604,10 @@ happens next, and their record is git's and the store's.
     now, but be aware that verification with ID would be nice to have"), parity compares a fact's
     author with its id, a fact under two authors refused as a store gone wrong, and `facts copy`
     never signs a fact as its runner. Signing a fact by its author's key is slice-003a's.
+  - cl-rp1's A, approving it whole: a several-facts write refused with nothing written says "they
+    weren't written: run it again", as a one-fact refusal does, and a test follows it and finishes
+    (the fake's store failing once, then freed). No feature scenario can: the real binary's only
+    way to make a store refuse is a read-only file, which crashes the run after (item 54).
 - **dalbo:** next, devalbo's, after the merge: `pnpm dalbo slice set slice-002a --state
   landed-on-parent --author devalbo`. Its facts are the store's record, read by devalbo.
 - **Left for later:** backlog items 40 (plans where they now live), 54 (SQLite unwritable then

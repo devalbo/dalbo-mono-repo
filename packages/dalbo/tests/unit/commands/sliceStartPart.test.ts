@@ -56,12 +56,6 @@ describe("slice start, its facts written in part", () => {
     expect(refusal?.message).toMatch(new RegExp(`written: sliceStarted ${ID8} to sqlite; `, "u"));
   });
 
-  it("SQLite refusing its first: nothing written, so no plan's text and no part said", async () => {
-    const refusal = await partly(starting({ failAfter: 1 }));
-    expect(refusal?.message).toMatch(/\nwritten: nothing; not written: sliceStarted /u);
-    expect(refusal?.output).toBeUndefined();
-  });
-
   it("one fact, planned already, Evolu refusing it: copying completes the fact, the plan given", async () => {
     const fake = starting({ failing: "evolu", failAfter: 2 });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
@@ -73,5 +67,21 @@ describe("slice start, its facts written in part", () => {
         "u",
       ),
     );
+  });
+});
+
+describe("slice start, nothing of it written", () => {
+  it("SQLite refusing its first: nothing written, so run it again, and it finishes (cl-rp1's A)", async () => {
+    const fake = starting({ failAfter: 1, failTimes: 1 });
+    const refusal = await partly(fake);
+    expect(refusal).toEqual({
+      code: "STORE_WRITE_FAILED",
+      message: "sqlite didn't take them (disk full)\nthey weren't written: run it again",
+      output: undefined,
+    });
+    // The advice followed (the Gherkin guide's rule 11): the disk freed, the same start, run again.
+    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    expect(again.success).toBe(true);
+    expect(fake.startsAsked).toHaveLength(1);
   });
 });

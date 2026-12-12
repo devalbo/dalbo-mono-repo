@@ -5,7 +5,7 @@ import { type Agent, atSchema, type FactTime, type Repo } from "../facts/sliceSc
 import { factId } from "../facts/store.ts";
 import { lineBreak, message } from "@optique/core/message";
 import { StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
-import { type CommandResult, succeeded } from "./result.ts";
+import { type CommandResult, failed, succeeded } from "./result.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreKind } from "../facts/storeWhere.ts";
 import { type WriteArgs, withStore, writeTo } from "./storeAccess.ts";
@@ -93,12 +93,19 @@ const partRefusal = <T>(
     ...(sqliteTook && refused !== undefined ? [`${named(refused)} to sqlite alone`] : []),
   ];
   const notWritten = facts.slice(done.length + (sqliteTook ? 1 : 0)).map((fact) => named(fact));
+  if (written.length === 0) {
+    // Nothing written, so running it again finishes it, as the one-fact refusal says (cl-rp1's A).
+    return failed(
+      "STORE_WRITE_FAILED",
+      message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
+    );
+  }
   return {
     success: false,
     error: {
       code: "STORE_WRITE_FAILED",
-      message: message`${whyOf(error)}${lineBreak()}written: ${written.length === 0 ? "nothing" : written.join(", ")}; not written: ${notWritten.join(", ")}${lineBreak()}running it again won't finish it: a part-written write is backlog item 56`,
-      ...(written.length === 0 ? {} : { partly: true as const }),
+      message: message`${whyOf(error)}${lineBreak()}written: ${written.join(", ")}; not written: ${notWritten.join(", ")}${lineBreak()}running it again won't finish it: a part-written write is backlog item 56`,
+      partly: true,
     },
   };
 };

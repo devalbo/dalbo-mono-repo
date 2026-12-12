@@ -41,6 +41,8 @@ export interface FakeOptions {
   readonly clock?: readonly number[];
   /** A kind of store whose writes fail, as a full disk would make them. */
   readonly failing?: "sqlite" | "evolu";
+  /** How many times it then fails before taking writes again, as a disk freed; always unless given. */
+  readonly failTimes?: number;
   /** How many writes the failing store takes before it fails; none unless given. */
   readonly failAfter?: number;
   /** Folders whose files can't be written, as a read-only folder refuses them. */
@@ -173,9 +175,11 @@ const factsOver = (
           ...store,
           write: (facts: Parameters<typeof store.write>[0]) => {
             taken[kind] += 1;
-            return taken[kind] > (options.failAfter ?? 0)
-              ? Promise.reject(new Error("disk full"))
-              : store.write(facts);
+            const after = options.failAfter ?? 0;
+            const failing =
+              taken[kind] > after &&
+              (options.failTimes === undefined || taken[kind] <= after + options.failTimes);
+            return failing ? Promise.reject(new Error("disk full")) : store.write(facts);
           },
         }
       : store;

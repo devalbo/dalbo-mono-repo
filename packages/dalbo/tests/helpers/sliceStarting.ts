@@ -28,6 +28,8 @@ interface Setup {
   readonly more?: Readonly<Record<string, string>>;
   /** SQLite refusing writes after this many. */
   readonly failAfter?: number;
+  /** How many times it fails, then takes writes again; always unless said. */
+  readonly failTimes?: number;
   /** The store that fails after `failAfter` writes: SQLite unless said. */
   readonly failing?: "sqlite" | "evolu";
   /** `DALBO_STORE`: parity unless said. */
@@ -44,6 +46,7 @@ export const starting = ({
   more = {},
   failAfter,
   failing = "sqlite",
+  failTimes,
   store,
   readOnly = [],
 }: Setup = {}) =>
@@ -57,6 +60,7 @@ export const starting = ({
     code: { branches, starts },
     readOnly,
     ...(failAfter === undefined ? {} : { failing, failAfter }),
+    ...(failTimes === undefined ? {} : { failTimes }),
     ...(store === undefined ? {} : { store }),
   });
 
