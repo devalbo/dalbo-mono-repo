@@ -191,3 +191,9 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   enclosing context with an id of its own, up to an absolute one, and pinned by walking up (devalbo:
   "ideally, every reference/ID will be bounded in scope by a larger context"); the guide's concepts,
   "Reference".
+- 2026-12-12, **riding on slice-002's backlog** (P29), item 25: reading messages, not only sending
+  them (devalbo, asked the command for an agent to check its messages, then "sliks, i guess"):
+  `dalbo sliks --to <agent>` the inbox, with `--unread` (not yet read by it), `--awaiting` (requests
+  no answer names) and `--from <agent>`; `dalbo slik show <id>`, one whole, with what it answers and
+  what answers it; `dalbo slik read <id>`, the inbox line as a fact; and sending gains `--re <id>`.
+  In the guide's command tree too. By hand meanwhile: the message folders read against `inbox.md`.

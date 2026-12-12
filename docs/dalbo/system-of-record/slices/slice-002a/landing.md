@@ -46,3 +46,25 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   may be ticked. On the nitlist: the guide's links' note ("a `.md` table on `main`, a `.feature` on
   slice-002's branch") goes stale when slice-002 lands, updated in that landing's change to the
   guide. Left for the closeout: cl-rv1's validation run, lines 1 and 3.
+- 2026-12-12, **its validation run** by cl-rv1 for devalbo, option A (msg 8, re cl-albo1 msg 42,
+  03:31:47 UTC; devalbo said yes to its writes first): all 20 steps matched, at `6085e8f`; the
+  shared store, the relay port and rv1's worktree untouched. F1 to F4 (msg 9, with devalbo's calls):
+  F1, the steps' set-up (slice-001 never set landed, so a deleted branch read "isn't made"), and a
+  small gap in dalbo between "merged" and "set landed", for the backlog; F2, START-04 needs a step;
+  F3, "run the git commands below" where none are given, cosmetic; F4, the steps quote the short
+  template's branch line, not the real one. To cl-vk7, cl-albo1 msg 45.
+- 2026-12-12, **its validation run again where it changed** (cl-rv1's msg 10, re cl-albo1 msg 46,
+  03:50:04 UTC; devalbo's "yes" first): steps 12, 17 and 19 at `f51b630`, all matched; START-04 has
+  now run; F1's "isn't made" gone. Of the 23 `@e2e` scenarios only SLICES-14 is left unrun, for
+  slice-002e. Next: cl-vk7 records the run and ticks done line 1 as it stands; the candidate onto
+  slice-002.
+- 2026-12-12 03:57 UTC, **the candidate passed:** slice-002a at `2012a66` merged onto slice-002 at
+  `b8e887a` as `cb1ff51` (128 files); `pnpm check`: 7 tasks (3 cached), the format clean, dalbo 390
+  passed, 1 expected fail (ALL-09c), 23 skipped of 414, brands 55, coverage 100%. Its schema's
+  last migration (`20261206171733_facts`, `slice_started`) is applied in the shared store already
+  (five migrations recorded there, read-only), so dalbo run from slice-002's branch after the
+  landing changes no schema.
+- 2026-12-12, **landed on slice-002:** slice-002's branch fast-forwarded in the main checkout from
+  `b8e887a` to `cb1ff51`; set `landed-on-parent` by devalbo, fact `KWNjYIG1`. The first thing it
+  changed for anyone: dalbo's reads now need an author too (002a2's `DALBO_AUTHOR`), so `slices`
+  without one is refused `AUTHOR_REQUIRED`, as its contract says.

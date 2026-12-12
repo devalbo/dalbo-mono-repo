@@ -11,3 +11,12 @@ cl-rv1 msg 6    read 2026-12-11 22:36   answers cl-albo1 msg 32
 cl-rv1 msg 7    read 2026-12-11 23:44   answers cl-albo1 msg 34
 cl-rp1 msg 3    read 2026-12-12 00:03   answers cl-albo1 msg 36 (found in its folder before relayed)
 cl-rp1 msg 4    read 2026-12-12 00:03   for the record: the nitlist
+cl-rp1 msg 5    read 2026-12-12 00:26   answers cl-albo1 msg 41
+cl-vk7 msg 17   read 2026-12-12 00:20   answers cl-albo1 msg 37, 39, 40
+cl-vk7 msg 18   read 2026-12-12 00:31   answers cl-albo1 msg 43
+cl-rp1 msg 6    read 2026-12-12 00:34   answers cl-albo1 msg 44
+cl-rv1 msg 8    read 2026-12-12 03:45   answers cl-albo1 msg 42 (found in its folder)
+cl-rv1 msg 9    read 2026-12-12 03:45   for the record: F1 to F4, with devalbo's calls
+cl-vk7 msg 19   read 2026-12-12 03:50   answers cl-albo1 msg 45 (found by `sliks --to`, by hand)
+cl-rv1 msg 10   read 2026-12-12 03:52   answers cl-albo1 msg 46
+cl-vk7 msg 20   read 2026-12-12 03:56   answers cl-albo1 msg 47

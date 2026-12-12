@@ -275,6 +275,10 @@ not repeated here; earlier decisions keep their quotes.
 
 ## Communication
 
+For now, only `main` is pushed (devalbo, 2026-12-12: "i'm generally only going to push to main
+for a little while"): slice branches and `records` stay on the machine, and reach `origin` by
+landing and by being archived into `main`.
+
 - **P22. Sliks (messages): adopted** ("Adopt"), adding to the rule that every [slik](concepts.md#slik-and-skein) goes through devalbo,
   headed `<from> → <to> @ <time> UTC:`: its first line stands alone, saying what it's about;
   commits are cited by hash and code by `file:line`; a slik that didn't come through devalbo

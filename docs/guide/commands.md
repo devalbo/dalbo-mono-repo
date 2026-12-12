@@ -90,6 +90,10 @@ dalbo
 ├── records archive                 records into main                                       by hand (merging.md)
 ├── store restart                   a wrong store moved aside, a fresh one begun            designed: item 5
 ├── slik, skein                     sessions kept; slice add --from-skein                   by hand (sliks/); designed: item 25
+│   ├── slik <to> "<text>"          send one, [--re <id>]                                   designed: item 25
+│   ├── slik show <id>              one whole, what it answers                              designed: item 25
+│   ├── slik read <id>              marked read: the inbox line                             by hand (inbox.md); designed: item 25
+│   └── sliks --to <agent>          the inbox: --unread, --awaiting                         by hand; designed: item 25
 ├── observation add, assess; observations                                                   designed: item 33
 ├── relay                           the Evolu relay: stores.md                              built
 │   └── --port <port>                 4398 unless given
