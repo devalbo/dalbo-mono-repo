@@ -959,7 +959,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     <name>|all] [--since <when>] [--by-hand]`, each command's count, who used it, its refusals by
     code, its time (from `DALBO_TIMINGS`'s numbers, recorded), and what was asked by hand, so a
     command's use can be weighed against its cost, and what's wished (item 60) against what's
-    asked. Kept in the repo's own store, never sent anywhere (P26's privacy). The dailies' part
+    asked. Kept in the repo's own store, never sent anywhere. The dailies' part
     10 reads it, by hand until it's built (`by-hand.md`'s lines).
 
 ## Found while drawing subslices
