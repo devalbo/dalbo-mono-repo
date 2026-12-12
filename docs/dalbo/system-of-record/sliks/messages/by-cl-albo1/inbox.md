@@ -38,3 +38,6 @@ cl-ops1 msg 16   read 2026-12-12 17:53   devalbo's answers 22 to 24 on formats.m
 cl-rp1 msg 10    read 2026-12-12 20:02   slice-003a1's plan round 1, approved with findings, another look asked (1, 2 blocking)
 cl-rp1 msg 11    read 2026-12-12 20:02   pong: msg 10 holds at eb10fe6; the concept sweep done; DALBO_CLANKER wrong in the records worktree
 cl-rp1 msg 12    read 2026-12-12 20:26   slice-003a1's plan: Evolu documents one transaction a batch; 2 corrected, 5b withdrawn; answered in msg 75
+cl-rp1 msg 13    read 2026-12-12 20:42   003a1's plan round 2 at 0953758, approved with findings A, B blocking; crossed 09d1f58; answered in msg 76
+cl-rp1 msg 14    read 2026-12-12 20:42   003a1's plan round 3 at 4caac3c, approved with findings; A2, D, E; answered in msg 76
+fresh reader msg 1  read 2026-12-12 21:09   003a1's design interview with devalbo; approved once written in; written in at a75a22d

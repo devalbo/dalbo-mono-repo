@@ -17,3 +17,13 @@ plans of 003a1 to 003a4 and those after, each a pointer, not a decision.
   formatter's check: an amendment, if taken. And whoever hands off runs the formatter before it
   does (devalbo, 2026-12-12: "i think the one doing the handoff runs the formatter before the
   handoff happens"): `dalbo handoff` checks, never formats; a failure is the sender's to fix.
+- **003a2, booleans stored as 0/1 before the upsert** (cl-rp1's A2, msg 14; certain, from Evolu
+  8.30.0's `Sqlite.js:91`, `SqliteValue`): Evolu's `DbChange` takes only a finite number, null, a
+  string or a `Uint8Array`. formats.md's field kinds bring booleans in 003a2; a boolean upserted as
+  itself throws at its upsert, and as the nth fact leaves the earlier ones stored (003a1's Design
+  3). So an entry in 003a2's plan beside the round trip (cl-rp1's finding 7 on formats.md), tested
+  as an oversized fact's twin: a boolean nth in the batch, then list.
+- **003a2, how a reader tells a command's facts are whole** (cl-rp1's D, msg 14): Evolu delivers a
+  batch to other authors in parts (003a1's Design 3, readers optimistic). If a reader needs to
+  know, a count in a command's first fact, say, that's a new field, and it goes in with the format
+  release so the stores change once; or none needed, said so. The rest is backlog item 72.
