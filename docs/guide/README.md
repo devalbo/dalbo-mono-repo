@@ -104,6 +104,10 @@ is wrong is to find, or write, the expectation it breaks.
    and the system of record.
 5. **[Working practices](practices.md)** (and [writing Gherkin](gherkin.md), P35): how people and clankers work here, beyond the
    commands; taken from bfg-mono-repo's, each adopted, designed or not adopted.
+6. **[Processes](processes/README.md):** how things are done, step by step, by the kind of work
+   each step is, never by who does it (P38): [messages](processes/messages.md),
+   [merging](processes/merging.md), [the records](processes/records.md),
+   [the dailies](processes/dailies.md).
 
 Elsewhere: the command contracts, [docs/dalbo/features/](../dalbo/features/README.md); the
-[code regions](../dalbo/system-of-record/code-regions.md); [how a branch lands](../dalbo/system-of-record/merging.md), by hand until dalbo does it.
+[code regions](../dalbo/system-of-record/code-regions.md); [how a branch lands](processes/merging.md), by hand until dalbo does it.

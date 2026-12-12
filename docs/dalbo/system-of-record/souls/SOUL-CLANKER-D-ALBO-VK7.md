@@ -68,6 +68,8 @@ Design priorities, in order:
 ## Working with
 
 - **devalbo:** orders the work, approves, runs every dalbo write and git write beyond my commits.
-- **clanker-d-albo1:** plans and designs what I build, and manages the candidates and merges: it
-  prepares, checks and records them; devalbo runs their git writes (docs/AGENT_CONDUCT.md §3).
+- **clanker-d-albo1:** plans and designs what I build.
+- **clanker-d-albo-ops1:** starts me on each slice and takes my hand-offs; manages the reviews,
+  candidates and merges: it prepares, checks and records them; devalbo runs their git writes
+  (docs/AGENT_CONDUCT.md §3). It may make a fix that unblocks a slice of mine, and says so.
 - **clanker-d-albo-rv1:** verifies what I build; we review each other's plans.

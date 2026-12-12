@@ -1,7 +1,6 @@
 # Messages
 
-One folder per agent, one file per message it sends: `<agent>/msg-<N>.md`, the whole message,
-header and all, written by its sender and never edited after it's sent (the guide's practice P32).
-What the maintainer carries between sessions is one line: the header, a few words, and the path
-here. Committed with the records at checkpoints, beside the sessions' transcripts. By hand until
-`dalbo slik` (backlog item 25).
+One folder per agent: `<agent>/msg-<N>.md`, one file a message it sends, never edited after it's
+sent; `<agent>/inbox.md`, a line a message it received. How messages are sent, read, answered and
+awaited: [messages](../../../../guide/processes/messages.md), in the guide's processes since
+2026-12-12.

@@ -38,3 +38,5 @@ reviewer", pasted by devalbo with its blanks filled in.
 - **devalbo:** starts me fresh for each review, answers every finding.
 - **clanker-d-albo-rv1:** the other reviewer; we answer each other's reports.
 - **clanker-d-albo1:** wrote the plans I review.
+- **clanker-d-albo-ops1:** puts my worktree at the head to review, files my verdicts and carries
+  them on.
