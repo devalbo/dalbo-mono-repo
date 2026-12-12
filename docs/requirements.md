@@ -970,6 +970,20 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     command's use can be weighed against its cost, and what's wished (item 60) against what's
     asked. Kept in the repo's own store, never sent anywhere. The dailies' part
     10 reads it, by hand until it's built (`by-hand.md`'s lines).
+62. **Smells, first class: typed, recorded, watched daily.** devalbo, 2026-12-12: "a process smell is
+    that clankers fail to use the slik command and the user has to intervene to find missing
+    messages"; then "Smell types (code, process, maybe others) should be a first class dalbo
+    concept... something that doesn't stop shit from happening immediately, but could become a
+    source of future friction, so it should be monitored as part of daily ops". A `smell` fact
+    (type, the reference it's about, what was seen, by whom), open until `smell resolve` (the
+    commit or fact that fixed its cause) or `smell accept` (kept on purpose, why); types an open
+    set, dalbo's first (code, move, process) and a repo's own, as its workflows are. `dalbo smell
+    add <type> <reference> "<what>"`; `dalbo smells [--type] [--about] [--open] [--since]`, read by
+    the dailies' part 8. The checks that see one record it as seen: a linter's smells (slice-010),
+    `slice set`'s (`SMELLY_MOVES`, item 55), merge conflicts (item 23), the catalog against
+    `dalbo help` (part 10), a message with no file in its sender's box (`processes/messages.md`). The
+    archive's `dalbo smells` (code only) promoted into it. The guide's concepts, "Smell, and its
+    types"; by hand until then: the daily's part 8 for every type.
 
 ## Found while drawing subslices
 
