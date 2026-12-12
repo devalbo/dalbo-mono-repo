@@ -651,8 +651,13 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     times, the machine's load beside each, no ceiling yet); upstream issues waited on (none yet);
     and code smells (`.oxlintrc.smells.json`, counts by rule and folder, what the code did kept
     apart from what the rules did; bfg's slice-424 builds the same; cl-ops1 msg 6). `main`'s checks
-    are skipped on a day a candidate already ran them at `main`'s head. Each part's findings say
-    what was added and removed since the last daily. Each a step `dalbo daily` takes, a
+    are skipped on a day a candidate already ran them at `main`'s head; and the branches behind
+    `main`, each suggested to merge it back in (devalbo, 2026-12-12: "another good dailies check is
+    to suggest branches staying up to date with main"). Each part's findings say what was added and
+    removed since the last daily, and what each led to. The preconditions checked once, before any
+    part. **Independent parts run side by side** (bfg's take 21 to 38 minutes with the machine 70%
+    idle; cl-ops1 msg 8): ours take seconds now, and it matters once `main`'s checks are the full
+    check. Each a step `dalbo daily` takes, a
     failure in one leaving the rest, a skip no failure, what a part couldn't check flagged; its
     report a record on `records`; a no-op part kept, so what isn't checked is seen. By hand until
     then: the guide's `processes/dailies.md`.
