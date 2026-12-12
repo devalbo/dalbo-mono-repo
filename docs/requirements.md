@@ -946,9 +946,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     inbox`**, a read: every message file in any box on `records` addressed to the runner (`→
     <agent>` in its header) and not yet in its `inbox.md`, oldest first, each one line: from, number,
     time, its first line, its path; `--all` with those read. Small, files only, no store: a quick
-    slice of its own. **`dalbo ping <agent>`**: the line for the maintainer to type in the
-    receiver's session, and what's waiting for it (its `inbox` as it would read it); never a
-    message sent between sessions, which stays the maintainer's (AGENTS.md). Later, with `dalbo slik`
+    slice of its own. **`dalbo ping <agent>`**: whether a ping is worth typing, what's waiting
+    for the agent (its `inbox` as it would read it); the ping itself is one word, `ping`, typed by
+    the maintainer, answered `pong: <what it found>` (devalbo, 2026-12-12: "the point of a ping
+    message is to be short, be acknowledged, and _maybe_ trigger something"); never a message sent
+    between sessions, which stays the maintainer's (AGENTS.md). Later, with `dalbo slik`
     (item 25): a message a fact, and `inbox` read from the store, the same read as item 25's
     `sliks --to <me> --unread`, which it becomes. In the guide's command tree with this item.
 
