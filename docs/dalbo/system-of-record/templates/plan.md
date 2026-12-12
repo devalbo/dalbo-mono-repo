@@ -1,6 +1,6 @@
 # slice-NNN's plan: <what it changes, in one line>
 
-Template: plan, version 4, 2026-12-11T19:55Z.
+Template: plan, version 5, 2026-12-12T16:45Z.
 
 Author: <a name as dalbo's --author takes it (cl-albo1, devalbo)>. Asked by: <who asked>.
 Reviewer: <any peer but the author>.
@@ -15,6 +15,8 @@ reviewer, any peer but the author, with templates/reviews/review.md as the form;
 is ready to pick up, by the reviewer or any peer (formats.md 13, 14).
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 5, 2026-12-12T16:45Z: why kept apart from how (practice P11, from bfg-mono-repo): the plan opens
+  with what the slice is for, and each line of its definition of done carries its why.
 - 4, 2026-12-11T19:55Z: a document that ships is a contract (devalbo, 2026-12-11, of cl-rp1's
   question 9 on slice-008's plan: "Yes, a contract (Recommended)"); a small slice may change one if
   its two hand-off reviews read it as one.
@@ -24,10 +26,15 @@ Versions (newest first; a change bumps the number and the time, and says what ch
 - 1, 2026-12-09T23:48Z: first, from STARTING_A_SLICE.md's "A small slice".
 -->
 
+## What it's for
+
+<Why the slice exists: what will be better, and for whom, once it's done. No how.>
+
 ## Definition of done
 
 <Required; approval is refused while it's empty. One line may do (devalbo, 2026-12-10: "definition
-of done can point to simply be that agent X approves what's been done").>
+of done can point to simply be that agent X approves what's been done"). Each line with its why:
+what real history should show once it holds.>
 
 ## What it changes, and why
 

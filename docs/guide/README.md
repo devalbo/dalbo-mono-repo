@@ -20,6 +20,18 @@ each other.
 
 **Bringing dalbo into another repo?** Read [Bringing dalbo into a repo](bringing-dalbo-in.md) first.
 
+**The way of working changes as it's used** (devalbo, 2026-12-11: "yes, we are tweaking/updating
+our SDLC process in real time"): a change to the process is made when it's found to be needed, in
+the middle of the work if that's where it's found, and recorded as it's made: an amendment to the
+plans it touches, quoted; a practice or principle here; the slices it reorders, said in the
+roadmap. Not saved for later, and not made silently. It's why everything here is kept flexible,
+adaptable, well organized and **always decomposable**, which is what makes it testable ("'the way of
+working changes as it's used' is one of the main reasons to keep things flexible, adaptable, well
+organized, and ALWAYS decomposable, which leads to testable"): a process that's going to change has
+to come apart into pieces that can each be changed, and checked, on their own: slices into
+subslices, a command into its catalog entry and its scenarios, a rule into its one home, a check
+into its lanes.
+
 ## How dalbo is defined: the layers
 
 Each layer answers one question, and a report of something wrong goes to the layer it's about
@@ -42,6 +54,12 @@ integration tests should live"; "the breakdown/layers should be part of intro do
 4. **The contracts: exactly how, case by case.** Each command's cases
    ([the contracts](../dalbo/features/README.md)), becoming Gherkin scenarios (slice-002a3): a
    command's own scenarios test its entry; scenarios that run commands together test the system.
+   **The features come first, before any code** (devalbo, 2026-12-11: "we can start with
+   gherkin/feature files, even if we don't have code to back it up"): a designed command's
+   scenarios are written as soon as it's designed, tagged with where it stands (`@designed`, or
+   `@by-hand`), and skipped until the code is there; then the tag comes off and they run. So the
+   expectations exist before the code, and a command run by hand can be checked against them
+   too.
 5. **The code,** tied to the catalog by its constants (backlog item 46): it does what the catalog
    says, and nothing it doesn't. A behavior that differs from the catalog's documentation is a
    bug here.
@@ -66,6 +84,8 @@ is wrong is to find, or write, the expectation it breaks.
 
 ## Contents
 
+**Where dalbo stands now,** what can be taken from it and what's coming: [state](state.md).
+
 1. **[Principles](principles.md):** how the group works: why the record is kept as it is, and
    how people and agents cooperate without losing who they are.
 2. **[Concepts](concepts.md):** what dalbo keeps, and how it fits together.
@@ -84,8 +104,12 @@ is wrong is to find, or write, the expectation it breaks.
    [`help`](commands.md#dalbo-help-the-usage), and those on the way.
 4. **[Stores](stores.md):** facts and documents, the stores and what each requires, the relay,
    and the system of record.
-5. **[Working practices](practices.md):** how people and clankers work here, beyond the
+5. **[Working practices](practices.md)** (and [writing Gherkin](gherkin.md), P35): how people and clankers work here, beyond the
    commands; taken from bfg-mono-repo's, each adopted, designed or not adopted.
+6. **[Processes](processes/README.md):** how things are done, step by step, by the kind of work
+   each step is, never by who does it (P38): [messages](processes/messages.md),
+   [merging](processes/merging.md), [the records](processes/records.md),
+   [the dailies](processes/dailies.md).
 
 Elsewhere: the command contracts, [docs/dalbo/features/](../dalbo/features/README.md); the
-[code regions](../dalbo/system-of-record/code-regions.md); [how a branch lands](../dalbo/system-of-record/merging.md), by hand until dalbo does it.
+[code regions](../dalbo/system-of-record/code-regions.md); [how a branch lands](processes/merging.md), by hand until dalbo does it.

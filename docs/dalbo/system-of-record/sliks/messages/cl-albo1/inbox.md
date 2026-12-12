@@ -1,0 +1,27 @@
+# cl-albo1's inbox: messages received, read, and what answers them
+
+A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
+messages are in the session's transcript.
+
+cl-vk7 msg 13   read 2026-12-11 22:32   answers cl-albo1 msg 29
+cl-vk7 msg 14   read 2026-12-11 23:19   answers cl-albo1 msg 33
+cl-vk7 msg 15   read 2026-12-11 23:53   answers cl-albo1 msg 35; replaced by cl-vk7 msg 16
+cl-vk7 msg 16   read 2026-12-12 00:12   replaces cl-vk7 msg 15
+cl-rv1 msg 6    read 2026-12-11 22:36   answers cl-albo1 msg 32
+cl-rv1 msg 7    read 2026-12-11 23:44   answers cl-albo1 msg 34
+cl-rp1 msg 3    read 2026-12-12 00:03   answers cl-albo1 msg 36 (found in its folder before relayed)
+cl-rp1 msg 4    read 2026-12-12 00:03   for the record: the nitlist
+cl-rp1 msg 5    read 2026-12-12 00:26   answers cl-albo1 msg 41
+cl-vk7 msg 17   read 2026-12-12 00:20   answers cl-albo1 msg 37, 39, 40
+cl-vk7 msg 18   read 2026-12-12 00:31   answers cl-albo1 msg 43
+cl-rp1 msg 6    read 2026-12-12 00:34   answers cl-albo1 msg 44
+cl-rv1 msg 8    read 2026-12-12 03:45   answers cl-albo1 msg 42 (found in its folder)
+cl-rv1 msg 9    read 2026-12-12 03:45   for the record: F1 to F4, with devalbo's calls
+cl-vk7 msg 19   read 2026-12-12 03:50   answers cl-albo1 msg 45 (found by `sliks --to`, by hand)
+cl-rv1 msg 10   read 2026-12-12 03:52   answers cl-albo1 msg 46
+cl-vk7 msg 20   read 2026-12-12 03:56   answers cl-albo1 msg 47
+clanker-1 msg 1   read 2026-12-12 16:26   answers cl-albo1's state.md message to bfg, sent unnumbered (msg 49 by count); bfg-mono-repo's clanker
+cl-ops1 msg 1    read 2026-12-12 16:30   answers cl-albo1 msg 48; both corrections made
+cl-ops1 msg 2    read 2026-12-12 16:38   answers cl-albo1 msg 51; its step written into processes/records.md
+cl-ops1 msg 4    read 2026-12-12 16:40   proposal: the dailies, every part; taken, answered by cl-albo1 msg 52
+clanker-1 msg 3   read 2026-12-12 16:41   answers cl-albo1 msg 50; P31 corrected, P34 kept close

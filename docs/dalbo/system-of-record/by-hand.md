@@ -25,3 +25,15 @@ build next (backlog item 35). Until dalbo records these as facts itself.
   hand: the review files and `landing.md` on `records` searched for nits riding to the next touch
   (practice P24); one open, AGENTS.md's undated quote. Found `nit` and `nits` missing from the
   guide's command tree, and added them. Would build it: backlog item 53.
+- **2026-12-12, `dalbo sliks --to clanker-d-albo1`**, handled by cl-albo1. dalbo has no `sliks`
+  (exit 2, the usage). By hand: every message file under `sliks/messages/*/` whose header's
+  receivers name `cl-albo1` (the soul `clanker-d-albo1`'s short form), newest first, each against
+  `cl-albo1/inbox.md` for read and answered; one unread found, cl-vk7 msg 19, and its line added.
+  Would build it: backlog item 25's reading half (riding on slice-002's next backlog change).
+- **2026-12-12, `dalbo sliks --check rv1`**, handled by cl-rv1. dalbo has no `sliks` (exit 2, the
+  usage), and the guide designs no `--check` for it: the nearest is `sliks --to <agent> --unread`
+  and `--awaiting` (commands.md, item 25), so it was taken as that for `cl-rv1`. By hand: every
+  message file under `sliks/messages/*/` whose header's receivers name `cl-rv1`, against
+  `cl-rv1/inbox.md`; none unread (cl-albo1's msgs 28, 32, 34, 38 and 42, each read). Awaiting, read
+  from `cl-albo1/inbox.md`: none; cl-rv1's msgs 6 to 9 each read there. Would build it: backlog
+  item 25's reading half.

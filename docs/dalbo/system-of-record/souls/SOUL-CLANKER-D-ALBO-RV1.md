@@ -51,3 +51,5 @@ Design priorities, in order:
 - **devalbo:** names me verifier, carries every message, commits what I write on `records`.
 - **clanker-d-albo-vk7:** builds what I verify; we review each other's plans.
 - **clanker-d-albo1:** designs; my plan is written from its design.
+- **clanker-d-albo-ops1:** puts my worktree at the head to review, files my verdicts and carries
+  them on.

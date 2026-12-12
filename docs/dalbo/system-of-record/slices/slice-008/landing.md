@@ -24,3 +24,23 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   cl-rv1 approved (21:13:15 UTC, msg 1). Riding (P29): cl-vk7's 5 and its two unwrapped lines;
   cl-rv1's N1, AGENTS.md's header gaining `[msg N]`; and on slice-002's branch, item 9 marked built
   once slice-008 is on `main`. The candidate follows, with the records archived in it.
+- 2026-12-11 21:19 UTC, **the candidate passed:** from `main` at `09f1c8f`, slice-008 at `ce2db32`
+  merged as `cd20544` (tree `48f6173`, the one cl-rv1 found), the records at `e4ec967` archived on
+  it as `3a8c90bff63e33997f64a1ed19452e5eabeefefe`. `pnpm check` there: 7 tasks (6 cached), the
+  format check clean, dalbo 142 and brands 55 tests passed, coverage 100%.
+- 2026-12-11, **landed on `main`:** fast-forwarded from `09f1c8f` to
+  `3a8c90bff63e33997f64a1ed19452e5eabeefefe` and pushed; set `landed-on-main` by devalbo, fact
+  `i1d6zVJB`. The first slice to go from the backlog's "Up next" to `main` in a day: picked up,
+  planned by interview, the plan reviewed in two rounds (cl-rp1), built, the hand-off reviewed in
+  two rounds (cl-rv1, cl-vk7), landed.
+  **Its closeout, here rather than on its branch:** the plan's story ends at the hand-off's second
+  round, and the small-slice template has no closeout section, so the branch's last commit isn't a
+  closeout as the lifecycle draws one. Done when: all seven lines hold (the skill and its
+  frontmatter; every rule linked; none only in the skill; none one repo's alone; AGENTS.md points to
+  it; `pnpm check`; both reviews). Riding (P29): cl-vk7's 5 and its two unwrapped lines; cl-rv1's
+  N1; item 9 marked built and `dalbo-init`'s hand-over to `dalbo-work` (a change, on slice-002's
+  branch, now that `dalbo-work` is on `main`).
+  Fits: the review rounds and the practices together made every rule traceable, and two fresh
+  reviewers found different gaps.
+  Strains: the closeout has no home in a small slice's plan; and a report written at 16:34 reached
+  the coordinator at 21:17, asked for (the relay, unrecorded).
