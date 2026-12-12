@@ -21,10 +21,13 @@ clanker handles it?").
    2026-12-11, of cl-rp1's P22: "we should write commands based on clanker identities involved
    (though, for now, the git commits are labeled as mine)").
 3. **A command dalbo doesn't have** (exit 2 and the usage): handle it by hand, as it's designed.
-   - Find it in the user guide: `docs/guide/commands.md` (the tree, and
-     the table of commands on the way) and its concept in `docs/guide/concepts.md`; the backlog item or slice
-     that brings it, in `docs/requirements.md`. If it isn't designed anywhere, say plainly that the
-     command doesn't exist, and ask what it should do; don't invent a command. What devalbo
+   - Find it in the user guide's catalog, `docs/guide/commands.md` on `records` (the tree, the
+     table of commands on the way, the archive's), and do what its status says ("A command that
+     isn't built, by its status here"), the same for every agent; its concept in
+     `docs/guide/concepts.md`; the backlog item or slice that brings it, in `docs/requirements.md`.
+     If it isn't in the catalog, say plainly that the command doesn't exist, add it there as
+     `named:` (P24: every command catalogued when it's first named), and ask what it should do;
+     don't invent what it does. What devalbo
      answers becomes a backlog item, and then a slice (devalbo, 2026-12-11: "or tell me if a
      command doesn't exist... in which case, it could become a slice").
    - Do what it would do, within your own rules: read; write documents (never a store's facts or
