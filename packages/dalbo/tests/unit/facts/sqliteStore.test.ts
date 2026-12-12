@@ -89,7 +89,7 @@ describe("the sqlite store's exclusive section", () => {
         /database is locked/u,
       );
     });
-    expect(await other.write([sliceFact({ slice: "slice-002" })])).toEqual({
+    expect(await other.write([sliceFact({ slice: "slice-002" })])).toMatchObject({
       written: 1,
       skipped: 0,
     });
@@ -125,7 +125,7 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
     );
     expect(refused).toMatchObject({ cause: { message: "refused by the test" } });
     expect(await store.list("slice")).toEqual([]);
-    expect(await store.write([sliceFact({ slice: "slice-002" })])).toEqual({
+    expect(await store.write([sliceFact({ slice: "slice-002" })])).toMatchObject({
       written: 1,
       skipped: 0,
     });
@@ -168,7 +168,7 @@ describe("the sqlite store's held write (slice-003a1, the pair's hold)", () => {
     const store = openSqliteStore(DALBO_SQLITE, MEMORY, null);
     await expect(store.writeHeld([sliceFact()], failing)).rejects.toThrow("evolu refused");
     expect(await store.list("slice")).toEqual([]);
-    expect(await store.writeHeld([sliceFact()], passing)).toEqual({ written: 1, skipped: 0 });
+    expect(await store.writeHeld([sliceFact()], passing)).toMatchObject({ written: 1, skipped: 0 });
     expect(await store.list("slice")).toHaveLength(1);
     await store.close();
   });

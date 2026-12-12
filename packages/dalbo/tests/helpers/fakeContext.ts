@@ -41,10 +41,14 @@ export interface FakeOptions {
   readonly clock?: readonly number[];
   /** A kind of store whose writes fail, as a full disk would make them. */
   readonly failing?: "sqlite" | "evolu";
-  /** How many times it then fails before taking writes again, as a disk freed; always unless given. */
+  /** How many writes it refuses before taking them again, as a disk freed; always unless given. */
   readonly failTimes?: number;
-  /** How many writes the failing store takes before it fails; none unless given. */
-  readonly failAfter?: number;
+  /**
+   * The fact of a write the failing store refuses, counted from 1, keeping none of that write, as a
+   * store all or none does (slice-003a1, implementation, step 2); a write of fewer facts is taken.
+   * The first unless given.
+   */
+  readonly failAtFact?: number;
   /** Folders whose files can't be written, as a read-only folder refuses them. */
   readonly readOnly?: readonly string[];
   /** Where the code is kept, as the fake `Code` answers it. */
@@ -167,19 +171,20 @@ const factsOver = (
   rows: Fake["rows"],
   opened: Opened[],
 ): Context["facts"] => {
-  const taken = { sqlite: 0, evolu: 0 };
+  const refused = { sqlite: 0, evolu: 0 };
   const open = (kind: "sqlite" | "evolu", author: Agent) => {
     const store = memoryStore(FACTS, rows[kind], author);
     return options.failing === kind
       ? {
           ...store,
           write: (facts: Parameters<typeof store.write>[0]) => {
-            taken[kind] += 1;
-            const after = options.failAfter ?? 0;
-            const failing =
-              taken[kind] > after &&
-              (options.failTimes === undefined || taken[kind] <= after + options.failTimes);
-            return failing ? Promise.reject(new Error("disk full")) : store.write(facts);
+            if (facts.length < (options.failAtFact ?? 1)) {
+              return store.write(facts);
+            }
+            refused[kind] += 1;
+            return options.failTimes === undefined || refused[kind] <= options.failTimes
+              ? Promise.reject(new Error("disk full"))
+              : store.write(facts);
           },
         }
       : store;

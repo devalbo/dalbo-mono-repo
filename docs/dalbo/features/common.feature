@@ -269,8 +269,9 @@ Feature: Every dalbo command
     A write is to SQLite, then the author's Evolu database. When Evolu refuses what SQLite took,
     copying it over completes the write; when SQLite refuses a command's one fact, nothing was
     written, and it's run again (slice-002a2's validation, step 6, and cl-rv1's finding on it). A
-    command that writes several facts, refused partway, keeps the ones before, and running it again
-    may not finish it: a finding carried in slice-002a2's closeout (cl-rv1's X3).
+    command's facts are one write, all or none in each store (slice-003a1, Design 3), so a command
+    that writes several, refused partway by SQLite, keeps none of them, and it's run again; cl-rv1's
+    X3, carried from slice-002a2's closeout, closed.
 
     @ALL-09a
     Scenario: Evolu refuses a write SQLite took

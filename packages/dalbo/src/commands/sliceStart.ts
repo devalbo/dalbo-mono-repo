@@ -240,8 +240,9 @@ const factsFor = async (
 /**
  * `dalbo slice start <slice> --plan-from <file>`: checked, recorded, then the plan written into
  * the working copy and git's commands printed. The plan follows the facts (devalbo, 2026-12-06:
- * "shouldn't the file/plan being written depend on the facts being written?"), so a store refusing
- * the first leaves nothing behind; refusing after some were written, it says which, and gives the
+ * "shouldn't the file/plan being written depend on the facts being written?"). Its facts are one
+ * write (slice-003a1, Design 3), so SQLite refusing them leaves nothing behind; Evolu refusing what
+ * SQLite took, the pair's one store written alone, it says copying completes them, and gives the
  * plan's text, kept (`held`) for it (cl-rp1's finding 3 on slice-002a). Should the plan's write fail after them, it's refused as
  * `PLAN_WRITE_FAILED`, the plan's text printed first, as it's kept nowhere else (cl-albo1: "a
  * --title start's plan can't be had back except by hand"), saying the slice is started and what to do, not with Node's stack (cl-albo1,

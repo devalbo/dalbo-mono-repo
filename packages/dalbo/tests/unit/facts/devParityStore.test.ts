@@ -79,7 +79,7 @@ const over = () => {
 describe("DevParityStore over stores in memory", () => {
   it("writes to SQLite and the author's own Evolu, and lists when they agree", async () => {
     const { parity, own, other } = over();
-    expect(await parity.write([sliceFact()])).toEqual({ written: 1, skipped: 0 });
+    expect(await parity.write([sliceFact()])).toMatchObject({ written: 1, skipped: 0 });
     expect(await own.list("slice")).toHaveLength(1);
     expect(await other.list("slice")).toHaveLength(0);
     expect((await parity.list("slice")).map((row) => row.id)).toEqual([factId(sliceFact())]);

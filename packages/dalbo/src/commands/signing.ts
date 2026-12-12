@@ -3,9 +3,7 @@ import type { FilePath, Context } from "../adapters/ports.ts";
 import type { DalboFacts, FactId, FactOf } from "../facts/schema.ts";
 import { type Agent, atSchema, type FactTime, type Repo } from "../facts/sliceSchema.ts";
 import { factId } from "../facts/store.ts";
-import { lineBreak, message } from "@optique/core/message";
-import { StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
-import { type CommandResult, failed, succeeded } from "./result.ts";
+import { type CommandResult, succeeded } from "./result.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreKind } from "../facts/storeWhere.ts";
 import { type WriteArgs, withStore, writeTo } from "./storeAccess.ts";
@@ -60,99 +58,34 @@ interface Into {
   readonly asMe: ShownWords;
 }
 
-/** One fact, written to the store, as signed; or why the store refused it. */
-const writeOne = async (
+/**
+ * The facts written in one write, all or none (slice-003a1, Design 3), each as
+ * signed, new or already there by the ids the store says it added; or the refusal `writeTo` gives,
+ * none of them written to the store that refused.
+ */
+const writeAll = async (
   { store, kind, asMe }: Into,
-  fact: FactOf<DalboFacts>,
-): Promise<CommandResult<Signed>> => {
-  const written = await writeTo(store, [fact], asMe);
-  return written.success
-    ? succeeded({ fact, id: factId(fact), into: kind, written: written.data.written > 0 })
-    : written;
-};
-
-/** A fact said by its type and its id's start, as a write's line says it. */
-const named = (fact: FactOf<DalboFacts>): string => `${fact.type} ${factId(fact).slice(0, 8)}`;
-
-/**
- * Several facts asked, and a store refused one: what was written and what wasn't, and no advice to
- * run it again or copy it over, since neither finishes it (cl-rp1's finding 3 on slice-002a;
- * backlog item 56 finishes it).
- */
-const partRefusal = <T>(
   facts: SomeFacts,
-  done: readonly Signed[],
-  error: unknown,
-): CommandResult<T> => {
-  const refused = facts[done.length];
-  const sqliteTook = error instanceof StoreWriteError && error.store === "evolu";
-  const written = [
-    ...done.map(
-      (each) => `${named(each.fact)} to ${each.into === "parity" ? "sqlite and evolu" : each.into}`,
-    ),
-    ...(sqliteTook && refused !== undefined ? [`${named(refused)} to sqlite alone`] : []),
-  ];
-  const notWritten = facts.slice(done.length + (sqliteTook ? 1 : 0)).map((fact) => named(fact));
-  if (written.length === 0) {
-    // Nothing written, so running it again finishes it, as the one-fact refusal says (cl-rp1's A).
-    return failed(
-      "STORE_WRITE_FAILED",
-      message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
-    );
+): Promise<CommandResult<SomeSigned>> => {
+  const written = await writeTo(store, facts, asMe);
+  if (!written.success) {
+    return written;
   }
-  return {
-    success: false,
-    error: {
-      code: "STORE_WRITE_FAILED",
-      message: message`${whyOf(error)}${lineBreak()}written: ${written.join(", ")}; not written: ${notWritten.join(", ")}${lineBreak()}running it again won't finish it: a part-written write is backlog item 56`,
-      partly: true,
-    },
+  const { ids } = written.data;
+  const signed = (fact: FactOf<DalboFacts>): Signed => {
+    const id = factId(fact);
+    return { fact, id, into: kind, written: ids.has(id) };
   };
-};
-
-/** One fact written, as signed; or what the store threw. */
-const tried = async (
-  { store, kind }: Into,
-  fact: FactOf<DalboFacts>,
-): Promise<{ readonly signed: Signed } | { readonly thrown: unknown }> => {
-  try {
-    const written = await store.write([fact]);
-    return { signed: { fact, id: factId(fact), into: kind, written: written.written > 0 } };
-  } catch (thrown) {
-    return { thrown };
-  }
-};
-
-/**
- * Facts written in order, each as signed; a store refusing one stops the rest. One fact refused
- * says what to do (`writeTo`); of several, what was written and what wasn't (`partRefusal`).
- */
-const writeAll = async (into: Into, facts: SomeFacts): Promise<CommandResult<SomeSigned>> => {
   const [first, ...rest] = facts;
-  if (rest.length === 0) {
-    const one = await writeOne(into, first);
-    return one.success ? succeeded([one.data] as const) : one;
-  }
-  const head = await tried(into, first);
-  if ("thrown" in head) {
-    return partRefusal(facts, [], head.thrown);
-  }
-  const done: Signed[] = [head.signed];
-  for (const fact of rest) {
-    const each = await tried(into, fact);
-    if ("thrown" in each) {
-      return partRefusal(facts, done, each.thrown);
-    }
-    done.push(each.signed);
-  }
-  return succeeded([head.signed, ...done.slice(1)] as const);
+  return succeeded([signed(first), ...rest.map((fact) => signed(fact))]);
 };
 
 /**
- * Writes facts as `--author`, at the clock's time, to both stores, in order: the one way every
+ * Writes facts as `--author`, at the clock's time, to both stores, in one write: the one way every
  * command writes, so each is signed and timed alike. They're made and written with every other
  * writer held off (SQLite's lock: Evolu can't lock across authors), so what `make` read, such as
- * the highest slice id, is still so when they're written. A store refusing one stops the rest.
+ * the highest slice id, is still so when they're written. A store refusing one keeps none of them
+ * (slice-003a1, Design 3).
  */
 export const signAndWriteWith = <E>(
   ctx: Context,

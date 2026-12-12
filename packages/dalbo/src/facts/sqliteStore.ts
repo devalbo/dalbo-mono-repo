@@ -17,7 +17,7 @@ import {
   parseStored,
 } from "./schema.ts";
 import { SQLITE_TABLES, type SqliteTables } from "./sqliteTables.ts";
-import { type FactStore, type Written, withIds } from "./store.ts";
+import { type FactStore, type Written, withIds, writtenOf } from "./store.ts";
 import { CommitFailed } from "./commitFailed.ts";
 
 /** Where a SQLite store is: a file, or `:memory:`. */
@@ -169,20 +169,20 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   let locked = false;
   const db = drizzle({ client });
   migrate(db, { migrationsFolder: schema.migrations });
-  const insertAll = (facts: readonly FactOf<S>[]): number =>
-    [...withIds(facts)].filter(([id, { type, ...fields }]) =>
-      insert(db, schema.tables[type], id, author, fields),
-    ).length;
+  const insertAll = (facts: readonly FactOf<S>[]): FactId[] =>
+    [...withIds(facts)]
+      .filter(([id, { type, ...fields }]) => insert(db, schema.tables[type], id, author, fields))
+      .map(([id]) => id);
   const { transacted, savepointed } = transactionsOn(client);
   // In a promise, so a write held off past `busyMs` rejects rather than throws.
   const writeHeld: SqliteStore<S>["writeHeld"] = (facts, then) =>
     Promise.resolve().then(async () => {
-      const written = await (locked ? savepointed : transacted)(async () => {
-        const added = insertAll(facts);
+      const added = await (locked ? savepointed : transacted)(async () => {
+        const ids = insertAll(facts);
         await then();
-        return added;
+        return ids;
       });
-      return { written, skipped: facts.length - written };
+      return writtenOf(facts, added);
     });
   return {
     write: (facts) => writeHeld(facts, NOTHING),

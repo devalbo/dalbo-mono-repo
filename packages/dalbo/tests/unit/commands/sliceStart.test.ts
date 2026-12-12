@@ -78,7 +78,7 @@ describe("slice start: the plan in the working copy", () => {
   });
 
   it("writes no plan and asks for no branch when a store refuses the facts", async () => {
-    const fake = starting({ failAfter: 1 });
+    const fake = starting({ failAtFact: 2 });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     expect(await refused(fake)).toMatchObject({ code: "STORE_WRITE_FAILED" });
     expect(fake.files.has("/repo/docs/dalbo/plans/slice-001-plan-the-start.md")).toBe(false);

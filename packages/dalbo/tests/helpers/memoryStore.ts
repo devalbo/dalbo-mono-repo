@@ -1,7 +1,7 @@
 import type { FactId, FactOf, FactSchemas } from "../../src/facts/schema.ts";
 import { parseStored } from "../../src/facts/schema.ts";
 import type { Agent } from "../../src/facts/sliceSchema.ts";
-import { type FactStore, withIds } from "../../src/facts/store.ts";
+import { type FactStore, withIds, writtenOf } from "../../src/facts/store.ts";
 
 /** A fact a memory store holds, and who wrote it. */
 export interface Row<S extends FactSchemas<S>> {
@@ -34,7 +34,12 @@ export const memoryStore = <S extends FactSchemas<S>>(
     for (const [id, fact] of fresh) {
       rows.set(id, { fact, author });
     }
-    return Promise.resolve({ written: fresh.length, skipped: written.length - fresh.length });
+    return Promise.resolve(
+      writtenOf(
+        written,
+        fresh.map(([id]) => id),
+      ),
+    );
   },
   list: (type) => {
     return Promise.resolve(

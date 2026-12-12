@@ -26,11 +26,11 @@ interface Setup {
   readonly starts?: Readonly<Record<string, BranchStart>>;
   /** Other files in the working copy, by path. */
   readonly more?: Readonly<Record<string, string>>;
-  /** SQLite refusing writes after this many. */
-  readonly failAfter?: number;
-  /** How many times it fails, then takes writes again; always unless said. */
+  /** The fact of a write the failing store refuses, keeping none of it (the fake's `failAtFact`). */
+  readonly failAtFact?: number;
+  /** How many writes it refuses, then takes them again; always unless said. */
   readonly failTimes?: number;
-  /** The store that fails after `failAfter` writes: SQLite unless said. */
+  /** The store that refuses at `failAtFact`: SQLite unless said. */
   readonly failing?: "sqlite" | "evolu";
   /** `DALBO_STORE`: parity unless said. */
   readonly store?: string;
@@ -44,7 +44,7 @@ export const starting = ({
   branches = { main: MAIN_HEAD },
   starts = {},
   more = {},
-  failAfter,
+  failAtFact,
   failing = "sqlite",
   failTimes,
   store,
@@ -59,7 +59,7 @@ export const starting = ({
     },
     code: { branches, starts },
     readOnly,
-    ...(failAfter === undefined ? {} : { failing, failAfter }),
+    ...(failAtFact === undefined ? {} : { failing, failAtFact }),
     ...(failTimes === undefined ? {} : { failTimes }),
     ...(store === undefined ? {} : { store }),
   });

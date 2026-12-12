@@ -44,7 +44,7 @@ const writingAndReading = (fresh: Fresh) => {
       sliceUpdateFact({ state: null, owner: null, note: "waiting on devalbo" }),
     ];
     const [listedSlices, listedUpdates] = await using(await open(AGENT_A), async (store) => {
-      expect(await store.write([...slices, ...updates])).toEqual({ written: 4, skipped: 0 });
+      expect(await store.write([...slices, ...updates])).toMatchObject({ written: 4, skipped: 0 });
       return [await store.list("slice"), await store.list("sliceUpdate")] as const;
     });
     expect(byId(listedSlices)).toEqual(
@@ -100,12 +100,19 @@ const writingOnce = (fresh: Fresh) => {
   it("writes a fact once, however often it's given", async () => {
     const open = await fresh();
     await using(await open(AGENT_A), async (store) => {
-      expect(await store.write([sliceFact(), sliceFact()])).toEqual({ written: 1, skipped: 1 });
-      expect(await store.write([sliceFact(), sliceFact({ name: "renamed" })])).toEqual({
+      expect(await store.write([sliceFact(), sliceFact()])).toEqual({
         written: 1,
         skipped: 1,
+        ids: new Set([factId(sliceFact())]),
       });
-      expect(await store.write([])).toEqual({ written: 0, skipped: 0 });
+      const renamed = sliceFact({ name: "renamed" });
+      // The ids it added, so a command says each fact new or already there (slice-003a1, chosen 4).
+      expect(await store.write([sliceFact(), renamed])).toEqual({
+        written: 1,
+        skipped: 1,
+        ids: new Set([factId(renamed)]),
+      });
+      expect(await store.write([])).toEqual({ written: 0, skipped: 0, ids: new Set() });
       expect(await store.list("slice")).toHaveLength(2);
     });
   });
@@ -146,7 +153,7 @@ const sharingBetweenAuthors = (fresh: Fresh) => {
     const open = await fresh();
     await using(await open(AGENT_A), (store) => store.write([sliceFact()]));
     const second = await using(await open(AGENT_B), (store) => store.write([sliceFact()]));
-    expect(second).toEqual({ written: 0, skipped: 1 });
+    expect(second).toMatchObject({ written: 0, skipped: 1 });
     const listed = await using(await open(AGENT_C), (store) => store.list("slice"));
     expect(listed.map((row) => row.author)).toEqual(["agent-a"]);
   });

@@ -11,11 +11,22 @@ import {
   type StoredOf,
 } from "./schema.ts";
 
-/** What a write did: facts it added, and facts already there (by id), which it left alone. */
+/**
+ * What a write did: facts it added, and facts already there (by id), which it left alone; and the
+ * ids of those it added, for a command's line on each to say which were new (slice-003a1,
+ * implementation, chosen 4).
+ */
 export interface Written {
   readonly written: number;
   readonly skipped: number;
+  readonly ids: ReadonlySet<FactId>;
 }
+
+/** What a write of `facts` did, from the ids of those it added. */
+export const writtenOf = (facts: readonly unknown[], ids: Iterable<FactId>): Written => {
+  const added = new Set(ids);
+  return { written: added.size, skipped: facts.length - added.size, ids: added };
+};
 
 /**
  * Where dalbo keeps its facts: the one interface every store supports (devalbo, 2026-12-05:

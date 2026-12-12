@@ -40,7 +40,7 @@ import {
   fieldNameSchema,
   parseStored,
 } from "./schema.ts";
-import { type FactStore, withIds } from "./store.ts";
+import { type FactStore, withIds, writtenOf } from "./store.ts";
 import { settlesBatch, waitFor } from "./waitFor.ts";
 
 /** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
@@ -186,7 +186,7 @@ const ownersIn = async (folder: EvoluFolder, author: Agent) => {
   return { appOwner, group };
 };
 
-/** Writes the facts the group doesn't hold yet, in one Evolu batch; gives how many it wrote. */
+/** Writes the facts the group doesn't hold yet, in one Evolu batch; gives the ids it wrote. */
 const writerOver =
   <S extends FactSchemas<S>>(
     evolu: FactsEvolu,
@@ -194,7 +194,7 @@ const writerOver =
     group: SharedOwner,
     author: Agent,
   ) =>
-  async (facts: readonly FactOf<S>[]): Promise<number> => {
+  async (facts: readonly FactOf<S>[]): Promise<readonly FactId[]> => {
     const ids = withIds(facts);
     const held = await heldIds(evolu, tables, group, [...ids.keys()]);
     const fresh = [...ids].filter(([id]) => !held.has(id));
@@ -210,7 +210,7 @@ const writerOver =
         );
       });
     });
-    return fresh.length;
+    return fresh.map(([id]) => id);
   };
 
 /** An author's Evolu app over their own database in the store's folder, and how to end it. */
@@ -275,9 +275,9 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
   const writeFresh = writerOver<S>(evolu, tables, group, author);
   return {
     write: async (facts) => {
-      const written = await writeFresh(facts);
+      const added = await writeFresh(facts);
       await synced();
-      return { written, skipped: facts.length - written };
+      return writtenOf(facts, added);
     },
     list: listerOver(schema, evolu, group),
     exclusive: (body) => body(),

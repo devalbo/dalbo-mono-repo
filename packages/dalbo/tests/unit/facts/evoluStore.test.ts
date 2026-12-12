@@ -86,7 +86,7 @@ describe("the evolu store's syncing", () => {
       relay: NO_RELAY,
       syncWaitMs: 200,
     });
-    expect(await offline.write([sliceFact()])).toEqual({ written: 1, skipped: 0 });
+    expect(await offline.write([sliceFact()])).toMatchObject({ written: 1, skipped: 0 });
     await offline.close();
     await (
       await openEvoluStore(DALBO_EVOLU, { folder, author: AGENT_A, relay: relayAddress() })
