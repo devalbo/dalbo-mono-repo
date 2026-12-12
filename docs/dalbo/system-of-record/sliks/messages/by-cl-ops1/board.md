@@ -7,10 +7,29 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-| Message        | To     | Sent         | Waits for                                                            |
-| -------------- | ------ | ------------ | -------------------------------------------------------------------- |
-| cl-ops1 msg 17 | cl-rp1 | Dec 12 21:52 | slice-002 at `0564172`, light: `packages/` unchanged, two files read |
-| cl-ops1 msg 18 | cl-rv1 | Dec 12 21:52 | the same                                                             |
+| Message        | To       | Sent         | Waits for                                       |
+| -------------- | -------- | ------------ | ----------------------------------------------- |
+| cl-ops1 msg 21 | cl-albo1 | Dec 12 22:16 | `by-hand.md` in every checkpoint, in records.md |
+
+Landed (22:54): slice-002's third interim landing, `main` at `0296a75`. Next: checkpoint, archive, push, Node 26.15.0.
+
+Candidate passed (22:53): `0296a75`, attempt 2, in devalbo's shell with `FORCE_COLOR`; `land-ops1-1` given, then the archive, push, Node 26.15.0.
+
+Round 2 (22:51): both approved at `037b992`, cl-rv1 msg 14 and cl-rp1 msg 19 (one nit, riding: the plan template's by-hand paragraph, `FORCE_COLOR` unset); reconciled, five rows. `candidate-ops1-2` given.
+
+slice-002 handed off again (22:27): at `037b992`, the `FORCE_COLOR` fix and a test for it, colour kept (cl-albo1 msg 94, answering msg 22); round 2 asked of cl-rp1 and cl-rv1, msgs 23 and 24; then reconciled, `candidate-ops1-2`, the land. cl-rp1's box formatted and ready (its msg 18, answering msg 20).
+
+slice-002's candidate (22:23): failed on code, not load, as I first read it: `FORCE_COLOR` in devalbo's run makes Node warn on the test children's stderr, beside the helper's `NO_COLOR`; reproduced. `land-ops1-1` withdrawn, not run; back to cl-albo1 by msg 22.
+
+devalbo's answers, interviewed 22:15: candidate first, then the 003a1 merges; `by-hand.md` in every checkpoint (msg 21); Node 26.15.0 on each machine after slice-002 lands; cl-rp1 to format its files (msg 20).
+
+Answered (22:14): msg 19 by cl-albo1 msg 92, taken: `merging.md` step 2 ends "Reconciled, the scribe running point"; uncommitted, its.
+
+Reconciled (22:12): slice-002's two reviews, cl-rp1 msg 17 and cl-rv1 msg 12 (both approved at `0564172`), read against each other and the hand-off by cl-ops1 as reconciler (devalbo: "how about you act as reconciler now then?"): `slices/slice-002/reviews/interim-landing-3/reconciliation.md`, seven rows, no mismatch, N2 (machines on Node 26.14.0) to devalbo. Proposed for `merging.md` by msg 19. The landing waits only on `candidate-ops1-1`.
+
+In hand (22:09): cl-albo1 msgs 87 and 90, slice-003a1's `.verification` (`1468e57`) and `.implementation` (`ec64699`) handed off from `a75a22d`; the order checked and recorded in 003a1's `landing.md`; blocks `check-ops1-4` and `merge-ops1-1` given, the verification merged first, in my worktree.
+
+Answered (22:01): msg 17 by cl-rp1 msg 17, slice-002 approved at `0564172`, no findings, filed. Waiting on cl-rv1 (msg 18) and `candidate-ops1-1`.
 
 In hand (21:52): cl-albo1 msg 85, devalbo's answers: reviews light and scoped (msgs 17 and 18); a trial candidate now, after `check-ops1-3` and `checkpoint-ops1-3`; then landing by step 4, slice-002 stays `building`. Mine later: the `.implementation` and `.verification` merges into `slice-003a1-own-stores` (`processes/planning.md`), the verification's hand-off first.
 
@@ -45,14 +64,17 @@ cl-albo1's checkpoint-18, with devalbo.
 
 ## Command blocks given, not yet run back
 
-| Id  | Given | What |
-| --- | ----- | ---- |
+`check-ops1-4` and `merge-ops1-1`, given Dec 12 22:10: slice-003a1's two purpose subslices into `slice-003a1-own-stores`, docs only.
+
+`candidate-ops1-2` (run, passed), given Dec 12 22:51: slice-002 at `037b992` on `main`, the records archived at `088a1d7`, `pnpm check` in devalbo's shell (`FORCE_COLOR` set).
+
+`candidate-ops1-1` (failed on code, not landed), given Dec 12 21:54: slice-002 at `0564172` merged on `main` in `dalbo-mono-repo-candidate`, the records archived at `a57fa64`, `pnpm check`; a trial.
 
 cl-albo1's, with devalbo: start-003a. `ops1-cp-1` dropped (17:18): devalbo ran cl-albo1's checkpoint-22 in its place, `0ae2722`.
 Checkpoints are anyone's, any time (cl-albo1 msg 58); I see one happens before each candidate and
 archive, and am bothered when none has been made in 24 hours.
 
-**Last checkpoint:** `5a10901`, 2026-12-12 17:18:50 UTC (`ops1-cp-2`). Due by 2026-12-13 17:18 UTC.
+**Last checkpoint:** `a57fa64`, 2026-12-12 21:53 UTC (`checkpoint-ops1-3`). Due by 2026-12-13 21:53 UTC.
 
 devalbo OK'd `pnpm outdated -r` (run 16:48) and the release notes (read by 17:06).
 
