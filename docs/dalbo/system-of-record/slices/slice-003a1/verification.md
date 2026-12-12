@@ -95,6 +95,44 @@ check, it's what holds. The checks it changes say so.
   `refusing` replacing the fake's per-call `failAfter` for the contract (G1 is cl-vk7's to close
   for `fakeContext.ts`), the three projects and the folder check (V1, V3).
 
+## Made at 3.3, after the crossed reviews
+
+Made after cl-vk7's review of this file at `516e41a` (cl-vk7 msg 24,
+`slices/slice-003a1/reviews/plan/by-cl-vk7.md` on `records`) and my review of its implementation,
+taken in at `6506cd2` (cl-vk7 msg 25). Where it differs from a check, it's what holds.
+
+- **B1, cl-vk7's finding 1, the tests missed, each extended:**
+  - `tests/unit/facts/devParityStore.test.ts:103` "says which store refused a write": under the
+    hold, Evolu refusing leaves SQLite holding none (V10's first case, unit).
+  - `tests/helpers/sliceStarting.ts:30–34`: takes `failAtFact` in place of `failAfter`, through to
+    the fake (V7, V12).
+  - `tests/unit/adapters/facts.test.ts:70` "opens parity over both, through parityOver": the pair
+    opened through `Facts.openSqlite` (A8).
+  - `tests/unit/adapters/timings.test.ts:46`: `writeHeld` timed beside `write` (A8).
+- **B2, cl-vk7's finding 2, V14 checks the field:** G2 is taken (`implementation.md`, chosen 9),
+  so each of V14's refused cases (another author; `branch`, `onto`, `plan`, `planBlob`, `from` each
+  different) checks the refusal names the first that differs, and the whole start's refusal says
+  it's whole (unit). V14's note on the smell is closed by this, not left to the sign-off.
+- **B3, cl-vk7's finding 3, V2's red run named:** `ALL-14a` (`slices` while SQLite holds a fact
+  Evolu doesn't): its `@parity` tag removed, it runs in the SQLite set, lists the slices and doesn't
+  print `STORE_PARITY`, so it's red. Not `ALL-15a`, `ALL-16` or `ALL-17`, which pass outside parity
+  too.
+- **B4, cl-vk7's finding 4, two refusals' words checked**, under "The commands":
+  - **V20.** Evolu's size check before the first upsert (chosen 5): the refusal names the fact's
+    type, its id's start, its size and `maxMutationSize` (unit, `evoluStore.test.ts`, beside V8).
+  - **V21.** A COMMIT failing in SQLite alone (`CommitFailed`, `heldBy: null`): "they weren't
+    written: run it again" (unit, `storeAccess.test.ts` or `signing.test.ts`).
+- **B5, from my review's finding 1, V10 through `exclusive`:** V10's second case (SQLite's commit
+  failing after Evolu stored) is checked both ways, as `implementation.md` step 4 now has it:
+  outside the lock through `writeHeld`, and through `exclusive`, as every command writes, the
+  refusal naming `facts copy` (`heldBy: "evolu"`, `signing.test.ts`); and through `exclusive` with
+  Evolu having refused, `heldBy: null`, run it again. The `exclusive` case is the one a command
+  meets, so it's the one shown failing once: the pair's `exclusive` without its `evoluStored` flag
+  says "run it again", red.
+- **B6, from my review's finding 2, V14's matched re-run:** a matched re-run whose plan file is
+  there with the held `planBlob` keeps it and finishes what's missing; with other text, `PLAN_EXISTS`;
+  with its branch made, git's commands asked with `made: true` (unit, `sliceStart.test.ts`).
+
 ## Acceptance criteria
 
 The plan's Done when, each with the checks that show it.
@@ -200,7 +238,7 @@ as the plan's Timings says, since SQLite-only code doesn't run in the Evolu set.
   store. Shown by `pnpm check`'s output listing each project's scenarios apart, and failing once:
   a scenario broken in one store alone (say, Evolu's write made to drop a field) fails in that
   project, and its name says the store.
-- **V2. Parity's own scenarios in parity alone** (feature). `STORE_PARITY` and `facts copy`
+- **V2. Parity's own scenarios in parity alone** (feature; amended at 3.3, B3). `STORE_PARITY` and `facts copy`
   (`facts-copy.feature`, `ALL-14*`, and `ALL-15*`, which reads each store alone by design) are
   tagged and run only in the parity project; every other scenario runs in all three. Shown by the
   counts of scenarios run per project, and by removing the tag once: the scenario then fails in
@@ -246,7 +284,7 @@ as the plan's Timings says, since SQLite-only code doesn't run in the Evolu set.
   no hook: the author's Evolu database made read-only, as ALL-09a does. Then: refused, the refusal
   heard (`settlesBatch`), none stored. Shown failing once by having only the first upsert settle
   the batch.
-- **V10. The pair: all or none, held open; completable only after a failed commit** (contract,
+- **V10. The pair: all or none, held open; completable only after a failed commit** (amended at 3.3, B5; contract,
   unit, feature; Design 3, "The pair").
   - Evolu refusing under the hold (V8's or V9's way): SQLite holds none of the facts, Evolu none;
     the refusal says they weren't written, run it again. (contract)
@@ -283,7 +321,7 @@ as the plan's Timings says, since SQLite-only code doesn't run in the Evolu set.
   twice (`the stores hold 1 sliceStarted facts`), git's commands printed, exit 0. In each set. The
   refusal's advice changes to say so: today it says "save it there; `pnpm dalbo slices` then gives
   the git commands" (`slicePlan.ts:142`); whatever it says, the scenario follows it.
-- **V14. The re-run's match: by slice and author, every field** (unit; Design 5, as Q3 answers; D3 at 3.2, A3).
+- **V14. The re-run's match: by slice and author, every field** (unit; Design 5, as Q3 answers; D3 at 3.2, A3; at 3.3, B2, B6).
   A held start taken as the re-run's own only when the same author gives the same `branch`, `onto`,
   `plan`, `planBlob` and `from`. Refused `SLICE_STARTED`, nothing written, for each of: another
   author; each field different in turn (five cases, an `it.each`); and, if Q3 is answered as
@@ -308,6 +346,7 @@ changes in three places, each a scenario's or unit test's words:
 - **V17.** The pair's Evolu refusal: "they weren't written: run it again", not "sqlite took them"
   (V10); the `facts copy` advice only for the failed commit after Evolu stored.
 - **V18.** `PLAN_WRITE_FAILED`'s advice, if it now says to run the start again (V13).
+- **V20, V21.** Evolu's size refusal's words, and SQLite's failed COMMIT alone's (made at 3.3, B4).
 
 ## By hand, once
 
