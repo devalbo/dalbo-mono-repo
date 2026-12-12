@@ -1115,6 +1115,17 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     - **`dalbo-smell`:** recording a smell seen, by type, with what it's about and how it's
       resolved, by hand until `dalbo smell add` (item 62).
 
+    - **`dalbo-upstream`:** reporting an issue to a project dalbo or a repo depends on, as a good
+      open source steward (devalbo, 2026-12-12: "reporting issues this way should be another dalbo
+      skill, since being a good open source steward decreases friction and we want to try to make
+      it as frictionless as possible"): read the project's own source at the installed version;
+      search its tracker, issues and discussions, for the case; reproduce it minimally in a scratch
+      folder; draft the report to the project's templates and guide, a question where it's a gap
+      in what's promised rather than a bug; the draft to the maintainer, who files it from their
+      own account; the link recorded where the friction was seen (P41). First done by hand for
+      Evolu's batching (`slices/slice-003a1/notes.md` on `records`); `dalbo upstream` in the
+      catalog, `named:`.
+
     Each links the process and concept it carries out rather than repeating them, so the steps keep
     one home; `dalbo-work` points to each. A small slice of its own, any time: no code needed.
 
@@ -1163,6 +1174,21 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     store; what dalbo's commands do with them (check at hand-off, format renderings as written) is
     theirs (003a3, 003b). Until the slice, this repo's contract is `.oxfmtrc.json`, `.oxfmtignore`
     and `package.json`'s oxfmt, and `records.md`'s checkpoint block.
+
+71. **A block's commands and output recorded: `dalbo block run`.** devalbo, 2026-12-12: "maybe we
+    should wrap commands and log command outputs similarly so that records of commands and their
+    outputs get recorded in system of record... need to make sure we don't do anything with secret
+    values, but we aren't as far as i remember"; then yes to cataloguing `dalbo block run` as
+    named. A framed block (`echo "dalbo: run <id>"` … `echo "dalbo: end <id>"`, P31) run through a
+    wrapper: shown as now, and its commands, output and exit code written to a dated file on
+    `records`, later a fact and its log in the JSON store, as runs are (`runStarted`, `taskRun`;
+    003a). In place of the maintainer's paste as the only record of what ran. **Secrets:** the
+    environment never logged, only the commands as typed and what they print; output passed
+    through a redaction that says what it redacted (`https://user:token@`, token shapes); a block
+    needing a secret not logged, and recorded as "not logged: needs a secret"; none so far (git
+    over ssh, keys never printed; `origin` an ssh URL). **To settle in its slice:** a block that
+    commits to `records` can't hold its own log in that commit, so the log waits for the next
+    checkpoint; long output kept or rederivable (the guide's concepts, Retention).
 
 ## Found while drawing subslices
 
