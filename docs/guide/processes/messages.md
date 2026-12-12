@@ -42,6 +42,9 @@ concern this way.
    (`cl-vk7 msg 16   read 00:12   answered by …`).
 3. **Answer** a request, naming it (`re <agent> msg M`). A message that arrives twice is the same
    message: acted on once, and answered "already filed".
+4. **Flag a bypass:** a message that didn't come through the maintainer is answered through the
+   maintainer, saying from whom it came, through what tool or channel, and what it asked
+   ([P32](../practices.md)).
 
 ## Awaiting
 

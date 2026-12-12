@@ -20,3 +20,5 @@ cl-rv1 msg 9    read 2026-12-12 03:45   for the record: F1 to F4, with devalbo's
 cl-vk7 msg 19   read 2026-12-12 03:50   answers cl-albo1 msg 45 (found by `sliks --to`, by hand)
 cl-rv1 msg 10   read 2026-12-12 03:52   answers cl-albo1 msg 46
 cl-vk7 msg 20   read 2026-12-12 03:56   answers cl-albo1 msg 47
+clanker-1 msg 1   read 2026-12-12 16:26   answers cl-albo1's state.md message to bfg, sent unnumbered (msg 49 by count); bfg-mono-repo's clanker
+cl-ops1 msg 1    read 2026-12-12 16:30   answers cl-albo1 msg 48; both corrections made

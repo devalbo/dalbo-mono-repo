@@ -68,3 +68,5 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   `b8e887a` to `cb1ff51`; set `landed-on-parent` by devalbo, fact `KWNjYIG1`. The first thing it
   changed for anyone: dalbo's reads now need an author too (002a2's `DALBO_AUTHOR`), so `slices`
   without one is refused `AUTHOR_REQUIRED`, as its contract says.
+- 2026-12-12, **its records archived onto `main`:** `records` at `308b482` merged as `879caa0`
+  (2026-12-12 04:02 UTC), by devalbo; filed by cl-ops1 at 16:23 UTC, the first scribe's line here.
