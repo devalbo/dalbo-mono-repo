@@ -990,7 +990,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     of these items, when assigned to an agent". `dalbo ask <agent> "<what>" --kind
     do|decide|read|review --why --how --outcome --done-when`, a fact signed by the asker; `ask done
     <ask> --by <commit|fact|output>` and `ask drop <ask> --note`, by the asker; `dalbo asks [--of]
-    [--by] [--kind] [--open]`, an agent's backlog, oldest first; `dalbo user-backlog`, a person's.
+    [--by] [--kind] [--open]`, an agent's backlog, oldest first; **`dalbo backlog [<agent>]`**, the query for an agent's backlog (devalbo, 2026-12-12:
+    "we'll also need a way to query for each agents backlog via dalbo"): its open asks, oldest first,
+    the runner's own with no agent, `--all` every agent's, `--kind`, `--by <asker>`, `--closed`,
+    `--json`; `dalbo user-backlog`, each person's. Files only at first, reading `backlogs/`, like
+    item 59's `inbox`; a fact later.
     A review asked (formats.md 19, `reviewAsked`) is an ask of kind review: 003b weighs making it
     one (an amendment, asked). Shown unasked: at the start of an agent's session, its open asks; in
     the daily, asks open longest. By hand now: `backlogs/<agent>/` on `records`, a folder per agent, a file per asker in it. The guide's
