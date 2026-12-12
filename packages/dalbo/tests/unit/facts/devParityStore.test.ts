@@ -22,6 +22,7 @@ import { type FactStore, factId } from "../../../src/facts/store.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { memoryStore, type Row } from "../../helpers/memoryStore.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { refusingIn } from "../../helpers/storeFaults.ts";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
 const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
@@ -46,7 +47,21 @@ const openAs =
   (author: Agent): Promise<FactStore<DalboFacts>> =>
     parityOver(factsOver(NEVER)).open(stores.folder, { kind: "parity", author, relay: NO_RELAY });
 
-factStoreContract("DevParityStore", async () => openAs(await freshStores()));
+factStoreContract("DevParityStore", async () => {
+  const stores = await freshStores();
+  return {
+    open: openAs(stores),
+    // SQLite's trigger; Evolu refusing under the hold is slice-003a1's step 4.
+    refusing: async (type) => {
+      await (await openAs(stores)(AGENT_A)).close();
+      const lift = refusingIn(stores.sqliteFile, type);
+      return () => {
+        lift();
+        return Promise.resolve();
+      };
+    },
+  };
+});
 
 /** The gaps a list throws, as type, slice, id and where each is missing. */
 const gapsOf = async (store: FactStore<DalboFacts>) => {

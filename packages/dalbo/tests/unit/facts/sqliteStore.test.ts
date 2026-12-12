@@ -24,7 +24,17 @@ const MEMORY = sqliteFileSchema.parse(":memory:");
 
 factStoreContract("sqlite", async () => {
   const file = await freshFile();
-  return (author) => Promise.resolve(openSqliteStore(DALBO_SQLITE, file, author));
+  return {
+    open: (author) => Promise.resolve(openSqliteStore(DALBO_SQLITE, file, author)),
+    refusing: async (type) => {
+      await openSqliteStore(DALBO_SQLITE, file, null).close();
+      const lift = refusingIn(file, type);
+      return () => {
+        lift();
+        return Promise.resolve();
+      };
+    },
+  };
 });
 
 describe("the sqlite store's migrations", () => {

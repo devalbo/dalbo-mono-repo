@@ -146,6 +146,15 @@ const transactionsOn = (client: DatabaseSync): Transactions => {
   };
 };
 
+/** The connection to the file: WAL, waiting `busyMs` for the lock, foreign keys on. */
+const connectedTo = (file: SqliteFile, busyMs: number): DatabaseSync => {
+  const client = new DatabaseSync(file);
+  client.exec(
+    `PRAGMA journal_mode = WAL; PRAGMA busy_timeout = ${String(busyMs)}; PRAGMA foreign_keys = ON;`,
+  );
+  return client;
+};
+
 /**
  * The facts in one SQLite file, through Drizzle on Node's own `node:sqlite`. Every agent on the
  * machine opens the same file: WAL lets them read while one writes, and each write is one immediate
@@ -162,16 +171,13 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   author: Agent | null,
   busyMs = 10_000,
 ): SqliteStore<S> => {
-  const client = new DatabaseSync(file);
-  client.exec(
-    `PRAGMA journal_mode = WAL; PRAGMA busy_timeout = ${String(busyMs)}; PRAGMA foreign_keys = ON;`,
-  );
+  const client = connectedTo(file, busyMs);
   let locked = false;
   const db = drizzle({ client });
   migrate(db, { migrationsFolder: schema.migrations });
   const insertAll = (facts: readonly FactOf<S>[]): FactId[] =>
     [...withIds(facts)]
-      .filter(([id, { type, ...fields }]) => insert(db, schema.tables[type], id, author, fields))
+      .filter(([id, { type, ...rest }]) => insert(db, schema.tables[type], id, author, rest))
       .map(([id]) => id);
   const { transacted, savepointed } = transactionsOn(client);
   // In a promise, so a write held off past `busyMs` rejects rather than throws.
@@ -185,6 +191,7 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
       return writtenOf(facts, added);
     });
   return {
+    batches: "all-or-none",
     write: (facts) => writeHeld(facts, NOTHING),
     writeHeld,
     list: async (type) => {

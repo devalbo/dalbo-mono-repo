@@ -105,6 +105,8 @@ export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>):
   const { sqlite, own, others } = parts;
   const evolus = [own, ...others];
   return {
+    // SQLite's COMMIT can fail after Evolu stored the facts: copying them over completes it.
+    batches: "completable",
     write: async (facts) => {
       const written = await saying("sqlite", sqlite.write(facts));
       await saying("evolu", own.write(facts));

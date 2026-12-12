@@ -67,6 +67,7 @@ export const timingOn = (clock: Clock): Timing => {
   const totals = new Map<TimingLabel, { readonly count: number; readonly ms: number }>();
   const time = <R>(what: string, work: () => Promise<R>) => timed(clock, totals, label(what), work);
   const store = (kind: string, inner: FactStore<DalboFacts>): FactStore<DalboFacts> => ({
+    batches: inner.batches,
     write: (facts) => time(`${kind} write`, () => inner.write(facts)),
     list: (type) => time(`${kind} list ${type}`, () => inner.list(type)),
     exclusive: (body) => inner.exclusive(body),

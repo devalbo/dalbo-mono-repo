@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { DalboFacts, FactId } from "../../src/facts/schema.ts";
+import type { DalboFacts, FactId, FactType } from "../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
-import { type FactStore, factId } from "../../src/facts/store.ts";
+import { type Batches, type FactStore, factId } from "../../src/facts/store.ts";
 import { sliceFact, sliceStartedFact, sliceUpdateFact } from "./sliceFacts.ts";
 
 /** Opens the store under test as an author, on the same storage each time within one test. */
@@ -10,8 +10,31 @@ export type OpenAs = (author: Agent) => Promise<FactStore<DalboFacts>>;
 /** The stores the contract is run against. */
 export type StoreName = "memory" | "sqlite" | "evolu" | "DevParityStore";
 
-/** Gives each test fresh storage and the way to open stores on it. */
-export type Fresh = () => Promise<OpenAs>;
+/** Makes the storage undo a refusal: what it refused, it takes again. */
+export type Lift = () => Promise<void>;
+
+/**
+ * Fresh storage: how to open stores on it, and how to make it refuse every fact of a type from then
+ * on, for stores opened after, a real fault where the store has one (slice-003a1, implementation,
+ * chosen 7). SQLite: a trigger. Evolu: its folder read-only, its database being encrypted, so the
+ * whole write is refused, not the type alone. The memory store: its `refusing` option. The pair:
+ * SQLite's trigger.
+ */
+export interface Storage {
+  readonly open: OpenAs;
+  readonly refusing: (type: FactType<DalboFacts>) => Promise<Lift>;
+}
+
+/** Gives each test fresh storage. */
+export type Fresh = () => Promise<Storage>;
+
+/** What each store declares of its writes (store.ts, `Batches`). */
+const BATCHES: Readonly<Record<StoreName, Batches>> = {
+  memory: "all-or-none",
+  sqlite: "all-or-none",
+  evolu: "all-or-none",
+  DevParityStore: "completable",
+};
 
 const using = async <T>(
   store: FactStore<DalboFacts>,
@@ -34,7 +57,7 @@ const byId = <R extends { readonly id: FactId }>(rows: readonly R[]): readonly R
 
 const writingAndReading = (fresh: Fresh) => {
   it("keeps every field of a slice and its changes, nulls too, with each one's id and author", async () => {
-    const open = await fresh();
+    const { open } = await fresh();
     const slices = [
       sliceFact(),
       sliceFact({ slice: "slice-001a", parent: "slice-001", plan: null }),
@@ -68,7 +91,7 @@ const writingAndReading = (fresh: Fresh) => {
   });
 
   it("lists each type apart", async () => {
-    const open = await fresh();
+    const { open } = await fresh();
     await using(await open(AGENT_A), async (store) => {
       await store.write([
         sliceFact(),
@@ -85,7 +108,7 @@ const writingAndReading = (fresh: Fresh) => {
 
 const writingAStart = (fresh: Fresh) => {
   it("keeps every field of a slice's start, the two-word ones too", async () => {
-    const open = await fresh();
+    const { open } = await fresh();
     const started = sliceStartedFact();
     const { type: _type, ...fields } = started;
     const listed = await using(await open(AGENT_A), async (store) => {
@@ -98,7 +121,7 @@ const writingAStart = (fresh: Fresh) => {
 
 const writingOnce = (fresh: Fresh) => {
   it("writes a fact once, however often it's given", async () => {
-    const open = await fresh();
+    const { open } = await fresh();
     await using(await open(AGENT_A), async (store) => {
       expect(await store.write([sliceFact(), sliceFact()])).toEqual({
         written: 1,
@@ -118,14 +141,14 @@ const writingOnce = (fresh: Fresh) => {
   });
 
   it("keeps facts once the store is closed and opened again", async () => {
-    const open = await fresh();
+    const { open } = await fresh();
     await using(await open(AGENT_A), (store) => store.write([sliceFact()]));
     const listed = await using(await open(AGENT_A), (store) => store.list("slice"));
     expect(listed.map((row) => row.id)).toEqual([factId(sliceFact())]);
   });
 
   it("runs an exclusive body, keeping what it writes and handing back what it gives", async () => {
-    const open = await fresh();
+    const { open } = await fresh();
     await using(await open(AGENT_A), async (store) => {
       const result = await store.exclusive(async () => {
         await store.write([sliceFact()]);
@@ -139,7 +162,7 @@ const writingOnce = (fresh: Fresh) => {
 
 const sharingBetweenAuthors = (fresh: Fresh) => {
   it("shows each author the others' facts, each with its own author", async () => {
-    const open = await fresh();
+    const { open } = await fresh();
     await using(await open(AGENT_A), (store) => store.write([sliceFact()]));
     await using(await open(AGENT_B), (store) => store.write([sliceFact({ slice: "slice-002" })]));
     const listed = await using(await open(AGENT_C), (store) => store.list("slice"));
@@ -150,12 +173,59 @@ const sharingBetweenAuthors = (fresh: Fresh) => {
   });
 
   it("keeps a fact two authors both wrote once, with the first author", async () => {
-    const open = await fresh();
+    const { open } = await fresh();
     await using(await open(AGENT_A), (store) => store.write([sliceFact()]));
     const second = await using(await open(AGENT_B), (store) => store.write([sliceFact()]));
     expect(second).toMatchObject({ written: 0, skipped: 1 });
     const listed = await using(await open(AGENT_C), (store) => store.list("slice"));
     expect(listed.map((row) => row.author)).toEqual(["agent-a"]);
+  });
+};
+
+/**
+ * A write whose second fact's type the storage refuses (slice-003a1, Design 3, V5 to V9): refused,
+ * under `exclusive` and outside it, none of its facts listed; then, the refusal lifted, a write
+ * kept. The body under `exclusive` returns the refusal, not throws, as `signAndWriteWith`'s does,
+ * so the lock's end commits what's kept.
+ */
+const allOrNone = (name: StoreName, fresh: Fresh) => {
+  it("declares its batches", async () => {
+    const { open } = await fresh();
+    await using(await open(AGENT_A), (store) => {
+      expect(store.batches).toBe(BATCHES[name]);
+      return Promise.resolve();
+    });
+  });
+
+  it.each([
+    [
+      "outside exclusive",
+      (_store: FactStore<DalboFacts>, write: () => Promise<unknown>) => write(),
+    ],
+    [
+      "under exclusive",
+      (store: FactStore<DalboFacts>, write: () => Promise<unknown>) =>
+        store.exclusive(() => write()),
+    ],
+  ] as const)("keeps none of a write refused partway, %s", async (_where, within) => {
+    const { open, refusing } = await fresh();
+    const lift = await refusing("sliceUpdate");
+    await using(await open(AGENT_A), async (store) => {
+      const refused = await within(store, () =>
+        store.write([sliceFact(), sliceUpdateFact()]).then(
+          () => null,
+          (error: unknown) => error,
+        ),
+      );
+      expect(refused).toBeInstanceOf(Error);
+      expect(await store.list("slice")).toEqual([]);
+      expect(await store.list("sliceUpdate")).toEqual([]);
+    });
+    await lift();
+    await using(await open(AGENT_A), async (store) => {
+      expect(await store.write([sliceFact()])).toMatchObject({ written: 1 });
+      expect(await store.list("slice")).toHaveLength(1);
+    });
   });
 };
 
@@ -171,6 +241,9 @@ export const factStoreContract = (name: StoreName, fresh: Fresh): void => {
     });
     describe("authors", () => {
       sharingBetweenAuthors(fresh);
+    });
+    describe("batches, all or none", () => {
+      allOrNone(name, fresh);
     });
   });
 };

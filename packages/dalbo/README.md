@@ -95,6 +95,11 @@ From the repo's root: `pnpm dalbo <command>`.
   its facts even when the command goes on and the lock commits. A COMMIT that fails is undone and
   said, `CommitFailed`, a `StoreWriteError`. The SQLite store also holds a write open while the pair
   writes Evolu (`writeHeld`), undoing it if Evolu refuses.
+- **Each store declares its batches** (`batches`, slice-003a1): `all-or-none` (SQLite, Evolu, the
+  tests' memory store), a refused write keeping none of its facts; or `completable` (the pair), a
+  refused write that copying the facts over completes. Evolu measures every fact before its first
+  upsert, and refuses a write with one over its `maxMutationSize`, naming it. The contract suite
+  (`tests/helpers/factStoreContract.ts`) holds each store to what it declares.
 - **`facts copy` refills a lost or short store from the other** (Design 5): SQLite takes what any
   author's Evolu database holds, each fact as its own author; the running author's own Evolu
   database takes their facts from SQLite, never another author's, whose gaps are listed for them

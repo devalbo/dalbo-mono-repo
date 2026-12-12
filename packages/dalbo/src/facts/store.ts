@@ -29,6 +29,16 @@ export const writtenOf = (facts: readonly unknown[], ids: Iterable<FactId>): Wri
 };
 
 /**
+ * What a store promises of a write (slice-003a1, Design 3). `all-or-none`: a write it refuses keeps
+ * none of its facts, even one refused partway, under `exclusive` or not; SQLite, Evolu and the
+ * tests' memory store. `completable`: a write it refuses may be kept in part, and copying the facts
+ * over completes it, as the refusal says; the pair (`devParityStore`), whose one gap is SQLite's
+ * COMMIT failing after Evolu stored. A reader that lists while a write is under way may see it
+ * before it's kept (optimistic); none waits for another's write to end.
+ */
+export type Batches = "all-or-none" | "completable";
+
+/**
  * Where dalbo keeps its facts: the one interface every store supports (devalbo, 2026-12-05:
  * "ideally, there would be a store interface that both implementations would support"). SQLite and
  * Evolu implement it, and so does the tests' store in memory; one contract suite holds all three to
@@ -39,8 +49,10 @@ export const writtenOf = (facts: readonly unknown[], ids: Iterable<FactId>): Wri
  *   nothing.
  * - A store writes as one author, or none; each fact keeps the author that wrote it.
  * - Facts are never changed or deleted.
+ * - A write is one batch, as its store declares (`batches`, slice-003a1, Design 3).
  */
 export interface FactStore<S extends FactSchemas<S>> {
+  readonly batches: Batches;
   readonly write: (facts: readonly FactOf<S>[]) => Promise<Written>;
   /** Every fact of a type, in no particular order, parsed by its schema. */
   readonly list: <T extends FactType<S>>(type: T) => Promise<readonly StoredOf<S, T>[]>;

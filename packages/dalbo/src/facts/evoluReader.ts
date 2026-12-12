@@ -31,6 +31,8 @@ export const openEvoluReader = async <S extends FactSchemas<S>>(
 ): Promise<FactStore<S>> => {
   const { evolu, group, end } = await appIn(schema.tables, options.folder, options.author);
   return {
+    // It refuses every write, keeping none.
+    batches: "all-or-none",
     write: () =>
       Promise.reject(
         new Error(`${options.author}'s Evolu database is open to read: it's never written`),
