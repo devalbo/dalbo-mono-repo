@@ -424,7 +424,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     a clanker does it as `commands.md` designs it and logs it in `by-hand.md` on `records`. To
     build: an unknown command exits with its own code and records a fact (who asked, the command,
     not built), and the clanker's handling as a fact against it; `dalbo status` or `dalbo audit`
-    counting them, the manual processes most asked for, as what to build next. The README's
+    counting them, the manual processes most asked for, as what to build next.
+    **And what each cost** (devalbo, 2026-12-12: "if it's harder for a clanker to do that
+    implementation, it makes pushing that functionality into a tool sooner a more rationalizable
+    argument"; P33): each handling records its effort (steps, time, what went wrong), so how hard
+    a step is by hand, with how often it's asked, orders what's built. The README's
     "Where it came from".
 36. **Slice dependencies, recorded and reported on.** devalbo, 2026-12-10, on the theory test's
     "Needs observations (slice-006), `dalbo audit` (item 23) and … (item 25)": "i think this means
