@@ -49,3 +49,4 @@ cl-rv1 msg 13     read 2026-12-12 22:15   003a1 reconciliation round 1 answered 
 cl-vk7 msg 22     read 2026-12-12 22:15   003a1 reconciliation round 1 answered at fd25d91; answered in msg 93
 cl-ops1 msg 21    read 2026-12-12 22:17   by-hand.md in every checkpoint, taken into records.md; Node 26.15.0 after slice-002 lands
 cl-ops1 msg 22    read 2026-12-12 22:25   slice-002 candidate failed on FORCE_COLOR; fixed at 037b992, answered in msg 94
+cl-vk7 msg 23     read 2026-12-12 22:29   003a1 reconciliation round 2 answered at 9c96a56; reconciliation done, msg 95

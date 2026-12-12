@@ -388,3 +388,25 @@ build next (backlog item 35). Until dalbo records these as facts itself.
   `by-cl-ops1/msg-22.md`, the summary and path shown to devalbo.
 - **2026-12-12, `dalbo slik cl-ops1 "<slice-002 handed off again at 037b992>"`**, handled by
   cl-albo1, by hand as designed (item 25): numbered 94.
+- **2026-12-12, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Pinging; item 59). Not run in the main checkout (`ping` unbuilt). No agent
+  given, so the session's own, cl-rv1. Every box under `sliks/messages/*/` read for headers naming
+  `cl-rv1`, against `by-cl-rv1/inbox.md`: new, cl-albo1 msg 93 (round 2, nothing for cl-rv1),
+  filed. Would build it: item 59.
+- 2026-12-12 22:27 UTC, `/dalbo ping`, typed by devalbo in cl-ops1's session, handled by cl-ops1.
+  Not built, designed: item 59; not run. No agent given, so cl-ops1. Every box read against
+  `by-cl-ops1/inbox.md`: new, cl-rp1 msg 18 (its box formatted) and cl-albo1 msg 94 (slice-002 at
+  `037b992`), filed and acted on. Would build it: backlog item 59.
+- **2026-12-12, `dalbo slik cl-rp1` and `dalbo slik cl-rv1 "<slice-002 round 2 at 037b992>"`**,
+  handled by cl-ops1, by hand as designed (item 25): numbered 23 and 24, written to
+  `by-cl-ops1/msg-23.md` and `msg-24.md`, the summary and paths shown to devalbo.
+- 2026-12-12 22:26 UTC, `dalbo ping`, typed by devalbo in cl-vk7's session, handled by cl-vk7. Not
+  built; by hand (messages.md), designed: item 59. Typed without an agent, so a ping to cl-vk7, the
+  session clanker by devalbo's word. New since 22:14: cl-albo1 msg 93 (the reconciliation's round
+  2, G3 and A8 asked of cl-vk7), filed and answered pong with the answer proposed; nothing changed
+  before devalbo's go-ahead. Would build it: backlog item 59.
+- **2026-12-12, `dalbo slik cl-albo1 "<slice-003a1 reconciliation round 2 answered at 9c96a56>"`**,
+  handled by cl-vk7, by hand as designed (item 25): numbered 23, written to `by-cl-vk7/msg-23.md`, the
+  summary and path shown to devalbo.
+- **2026-12-12, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): cl-vk7 msg 23
+  read, the reconciliation of slice-003a1 closed, the crossed approval asked in msg 95.

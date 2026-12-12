@@ -137,6 +137,16 @@ Each round through devalbo; two unsettled go to devalbo as a design question.
   default is. cl-vk7 answered before cl-rv1 raised it. **Round 2, to cl-vk7:** a way for a scenario to
   run with `DALBO_STORE` unset, and the scenario shown failing once with the default changed.
 
+- **Round 2 answered, 2026-12-12:** cl-vk7 msg 23 at `9c96a56` (22:28:04 UTC). **G3, matched:** a
+  step, `Given DALBO_STORE is unset`, has the world pass it empty, which dalbo reads as unset
+  (`adapters/node.ts`'s `setIn`: "unset and empty are both none"), so the scenario reads dalbo's own
+  default; shown failing once with the default changed, named in the verification row. **A8:** the
+  hand-off names the four changes.
+
+**Done, every row matched,** 2026-12-12 22:28 UTC; the maintainer told. The crossed approval
+follows (planning, 3.3): cl-rv1 approves `implementation.md` at `9c96a56`, cl-vk7 approves
+`verification.md` at `516e41a`.
+
 ## What it took
 
 Kept as it goes (devalbo: "we should keep notes about what it takes to get reconciliation complete
@@ -148,6 +158,10 @@ Kept as it goes (devalbo: "we should keep notes about what it takes to get recon
   implementation.
 - **Found by both before reconciling:** item 54 in the SQLite set (D2), each part raising it on its
   own: a sign the design missed it, not the parts.
-- **Rounds:** 1, answered in under 15 minutes by both; round 2 for G3 alone. **Design amendments:** D1 to D3, answered the same day, to go into the
+- **Rounds:** 2. Round 1 answered by both in under 15 minutes; round 2, G3 alone, in 6. **Design amendments:** D1 to D3, answered the same day, to go into the
   plan at the merges.
-- **Time:** both handed off 21:56 UTC; the table at the time this file was first committed.
+- **Time:** from both handed off (21:56 UTC) to the last match (22:28 UTC), 32 minutes, the design
+  questions' answers within it. The merges hadn't happened: allowed (3.1, as amended).
+- **Found in reconciling, not before:** the default's scenario that couldn't fail (G3, by the
+  verifier reading the implementation), and the pair's held write unreachable through the port (by
+  the builder answering G1). Two real defects, caught before a line of code.
