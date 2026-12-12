@@ -1102,6 +1102,27 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     Each links the process and concept it carries out rather than repeating them, so the steps keep
     one home; `dalbo-work` points to each. A small slice of its own, any time: no code needed.
 
+70. **Formatting per content type, a repo's contract.** devalbo, 2026-12-12, after making the
+    format check part of every commit block and having the one handing off format first: "i guess
+    this means that consistent, agreed upon formatting per content type is a repo or project level
+    concern/constraint/requirement". Sender and receiver must format alike, so a repo declares once,
+    for each content type (`.md`, `.ts`, `.json`, `.jsonl`, `.yml`, …), its formatter, config,
+    version and what's left out, and every sender, receiver, check and renderer reads that, dalbo's
+    included. Seen 2026-12-12:
+    - `records` has no config of its own: its checks borrow the main checkout's `.oxfmtrc.json` and
+      oxfmt `0.81.0` (`npx --prefix`), so a branch with a different config or version could pass at
+      the sender and fail at the receiver, silently (a brittleness smell).
+    - The checks disagree on what's left out: `pnpm check` skips `sliks/` (`.oxfmtignore`), while a
+      checkpoint's check names message files and checks them.
+    - Content with no formatter agreed: the JSON store's `.log.jsonl` and renderings (003a3; its
+      notes: rendered, formatted, then committed, as bfg's merge record is); and an adopting repo's
+      own (bfg's is its `@brute-force-games/oxfmt-config` package).
+
+    Where it's declared is `dalbo init`'s (item 42), beside the store; what dalbo's commands do
+    with it (check at hand-off, format renderings as written) is theirs (003a3, 003b). Until then,
+    this repo's contract is `.oxfmtrc.json`, `.oxfmtignore` and `package.json`'s oxfmt, and
+    `records.md`'s checkpoint block.
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
