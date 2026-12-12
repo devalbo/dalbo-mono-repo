@@ -118,6 +118,9 @@ stateDiagram-v2
 
 ## From the backlog to the end
 
+The plan's draft and its place below are `slice start`'s: until backlog item 40, `slice start` takes `docs/dalbo/plans/TEMPLATE.md`'s form only, and writes the plan to `docs/dalbo/plans/`; plans planned since
+2026-12-10 live in the slice's folder, from the templates on `records`, and are written by hand.
+
 ```mermaid
 flowchart TD
   item["An item in the backlog<br/>docs/requirements.md"] --> add["slice add<br/>an id from dalbo, read back"]

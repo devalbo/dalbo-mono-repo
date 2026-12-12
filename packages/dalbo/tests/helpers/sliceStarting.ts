@@ -28,6 +28,10 @@ interface Setup {
   readonly more?: Readonly<Record<string, string>>;
   /** SQLite refusing writes after this many. */
   readonly failAfter?: number;
+  /** The store that fails after `failAfter` writes: SQLite unless said. */
+  readonly failing?: "sqlite" | "evolu";
+  /** `DALBO_STORE`: parity unless said. */
+  readonly store?: string;
   /** Folders whose files can't be written. */
   readonly readOnly?: readonly string[];
 }
@@ -39,6 +43,8 @@ export const starting = ({
   starts = {},
   more = {},
   failAfter,
+  failing = "sqlite",
+  store,
   readOnly = [],
 }: Setup = {}) =>
   workspace({
@@ -50,7 +56,8 @@ export const starting = ({
     },
     code: { branches, starts },
     readOnly,
-    ...(failAfter === undefined ? {} : { failing: "sqlite", failAfter }),
+    ...(failAfter === undefined ? {} : { failing, failAfter }),
+    ...(store === undefined ? {} : { store }),
   });
 
 /** What a test may give a start: any field, a title taking the plan's place. */

@@ -3,6 +3,8 @@ import type { FilePath, Context } from "../adapters/ports.ts";
 import type { DalboFacts, FactId, FactOf } from "../facts/schema.ts";
 import { type Agent, atSchema, type FactTime, type Repo } from "../facts/sliceSchema.ts";
 import { factId } from "../facts/store.ts";
+import { lineBreak, message } from "@optique/core/message";
+import { StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreKind } from "../facts/storeWhere.ts";
@@ -69,24 +71,74 @@ const writeOne = async (
     : written;
 };
 
-/** Facts written in order, each as signed; a store refusing one stops the rest. */
-const writeAll = async (
-  into: Into,
-  [first, ...rest]: SomeFacts,
-): Promise<CommandResult<SomeSigned>> => {
-  const signed = await writeOne(into, first);
-  if (!signed.success) {
-    return signed;
+/** A fact said by its type and its id's start, as a write's line says it. */
+const named = (fact: FactOf<DalboFacts>): string => `${fact.type} ${factId(fact).slice(0, 8)}`;
+
+/**
+ * Several facts asked, and a store refused one: what was written and what wasn't, and no advice to
+ * run it again or copy it over, since neither finishes it (cl-rp1's finding 3 on slice-002a;
+ * backlog item 56 finishes it).
+ */
+const partRefusal = <T>(
+  facts: SomeFacts,
+  done: readonly Signed[],
+  error: unknown,
+): CommandResult<T> => {
+  const refused = facts[done.length];
+  const sqliteTook = error instanceof StoreWriteError && error.store === "evolu";
+  const written = [
+    ...done.map(
+      (each) => `${named(each.fact)} to ${each.into === "parity" ? "sqlite and evolu" : each.into}`,
+    ),
+    ...(sqliteTook && refused !== undefined ? [`${named(refused)} to sqlite alone`] : []),
+  ];
+  const notWritten = facts.slice(done.length + (sqliteTook ? 1 : 0)).map((fact) => named(fact));
+  return {
+    success: false,
+    error: {
+      code: "STORE_WRITE_FAILED",
+      message: message`${whyOf(error)}${lineBreak()}written: ${written.length === 0 ? "nothing" : written.join(", ")}; not written: ${notWritten.join(", ")}${lineBreak()}running it again won't finish it: a part-written write is backlog item 56`,
+      ...(written.length === 0 ? {} : { partly: true as const }),
+    },
+  };
+};
+
+/** One fact written, as signed; or what the store threw. */
+const tried = async (
+  { store, kind }: Into,
+  fact: FactOf<DalboFacts>,
+): Promise<{ readonly signed: Signed } | { readonly thrown: unknown }> => {
+  try {
+    const written = await store.write([fact]);
+    return { signed: { fact, id: factId(fact), into: kind, written: written.written > 0 } };
+  } catch (thrown) {
+    return { thrown };
   }
-  const others: Signed[] = [];
+};
+
+/**
+ * Facts written in order, each as signed; a store refusing one stops the rest. One fact refused
+ * says what to do (`writeTo`); of several, what was written and what wasn't (`partRefusal`).
+ */
+const writeAll = async (into: Into, facts: SomeFacts): Promise<CommandResult<SomeSigned>> => {
+  const [first, ...rest] = facts;
+  if (rest.length === 0) {
+    const one = await writeOne(into, first);
+    return one.success ? succeeded([one.data] as const) : one;
+  }
+  const head = await tried(into, first);
+  if ("thrown" in head) {
+    return partRefusal(facts, [], head.thrown);
+  }
+  const done: Signed[] = [head.signed];
   for (const fact of rest) {
-    const each = await writeOne(into, fact);
-    if (!each.success) {
-      return each;
+    const each = await tried(into, fact);
+    if ("thrown" in each) {
+      return partRefusal(facts, done, each.thrown);
     }
-    others.push(each.data);
+    done.push(each.signed);
   }
-  return succeeded([signed.data, ...others] as const);
+  return succeeded([head.signed, ...done.slice(1)] as const);
 };
 
 /**

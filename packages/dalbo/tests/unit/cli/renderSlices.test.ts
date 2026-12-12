@@ -110,7 +110,7 @@ describe("renderSlices: a started slice's branch", () => {
       `${line}\n  started, but branch slice-003-start-it isn't made\n    run the git commands below`,
     );
     expect(renderSlices([view({ kind: "no-commit" })], PLAIN, SAY)).toBe(
-      `${line}\n  started, but branch slice-003-start-it has no commit of its own on main\n    commit its plan docs/dalbo/plans/slice-003-start-it.md, as the git commands below do`,
+      `${line}\n  started, but branch slice-003-start-it has no commit of its own on main\n    switch to it and commit its plan docs/dalbo/plans/slice-003-start-it.md, as the git commands below do`,
     );
     expect(renderSlices([view({ kind: "onto-missing" })], PLAIN, SAY)).toBe(
       `${line}\n  started on main, but there's no branch main now, so the first commit on slice-003-start-it can't be told\n    bring main back`,

@@ -53,7 +53,7 @@ const branchNote = (view: SliceView, asMe: ShownWords): Message | null => {
     return message`started, but branch ${value(branch)} isn't made${lineBreak()}run the git commands below`;
   }
   if (seen.kind === "no-commit") {
-    return message`started, but branch ${value(branch)} has no commit of its own on ${value(onto)}${lineBreak()}commit its plan ${value(plan)}, as the git commands below do`;
+    return message`started, but branch ${value(branch)} has no commit of its own on ${value(onto)}${lineBreak()}switch to it and commit its plan ${value(plan)}, as the git commands below do`;
   }
   if (seen.kind === "merged") {
     const state = parent === null ? "landed-on-main" : "landed-on-parent";

@@ -15,7 +15,7 @@ import {
   type ShortName,
   shortFromTitle,
 } from "./planFile.ts";
-import { type CommandResult, failed, succeeded } from "./result.ts";
+import { type CommandError, type CommandResult, failed, succeeded } from "./result.ts";
 import type { StartAsked } from "./sliceStart.ts";
 
 /**
@@ -145,3 +145,22 @@ export const writePlan = async (
     );
   }
 };
+
+/**
+ * A start whose facts were written in part: the refusal, then that its plan isn't written nor git's
+ * commands printed, and the plan's text on stdout, kept nowhere else, as `PLAN_WRITE_FAILED` gives
+ * it (cl-rp1's finding 3 on slice-002a).
+ */
+export const partStarted = <T>(
+  slice: SliceId,
+  made: { readonly plan: PlanPath; readonly text: PlanText },
+  error: CommandError,
+): CommandResult<T> =>
+  failed(
+    error.code,
+    [
+      ...error.message,
+      ...message`${lineBreak()}${value(slice)}'s plan isn't written, nor git's commands printed: its text is on stdout (this on stderr); save it as ${value(made.plan)}`,
+    ],
+    shownWords(made.text),
+  );

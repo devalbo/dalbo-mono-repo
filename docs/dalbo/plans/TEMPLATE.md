@@ -12,6 +12,8 @@ still saying `<short>` is refused): `dalbo slice start <slice> --plan-from <file
 them in with the slice's id and short name, and writes the plan to
 `docs/dalbo/plans/slice-NNN-<short>.md` for the branch's first commit. Every `##` heading stays, in order, as it's written
 here: none added, renamed or taken out (`slice start` refuses a plan whose headings aren't these).
+Until backlog item 40, this is the only form `slice start` takes: a plan written to the templates on
+`records` is refused (`PLAN_INVALID`).
 The Affects line stays after the branch line: what the slice changes, lowest layer first, since
 that's what a change costs to check (from bfg's "Splitting work, and landing it together").
 A heading may end in one note in brackets (`## Interview (devalbo's answers, 2026-12-06)`).

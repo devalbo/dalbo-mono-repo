@@ -222,14 +222,15 @@ dalbo's store**, so the maintainer can see — and correct — the picture the a
 - **"Unverified" is a first-class state** — record it as `assumed` rather than asserting
   something unchecked.
 - It tracks _operational reality_, distinct from _plan progress_ (which lives in each slice's plan,
-  `docs/dalbo/plans/`, in its story).
+  `docs/dalbo/plans/` or, since 2026-12-10, the slice's folder, in its story).
 - **Format:** one row per belief — what is believed, when it was last confirmed, and how it was
   confirmed (`verified`, `verified-negative`, `reported`, `assumed`). Confidence is part of
   the belief, not a separate document.
 
 ## 13. Slices and their plans — `[HIGH]`
 
-- **Every piece of work is a slice, with its branch and its plan** (`docs/dalbo/plans/slice-NNN-<short>.md`).
+- **Every piece of work is a slice, with its branch and its plan** (`docs/dalbo/plans/slice-NNN-<short>.md`;
+  since 2026-12-10, `docs/dalbo/system-of-record/slices/<slice>/plan.md`; until backlog item 40, `slice start` takes `docs/dalbo/plans/TEMPLATE.md`'s form only, and writes the plan to `docs/dalbo/plans/`).
   The maintainer adds slices and runs every dalbo write; ids are read back from dalbo, never
   guessed or given (`slice add` takes none). How a slice goes, start to end:
   [slice-lifecycle.md](dalbo/slice-lifecycle.md).

@@ -175,30 +175,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     2026-12-07: "if we used ETC timestamp, could you run date command inside model and not have to
     run it from my machine?", "UTC timestamp (this is for inter-clanker message sending)", then
     "put it in backlog"); until then, the sending clanker runs `date -u` in its own shell.
-14. **Smell checks on `slice set`: warnings that need more than the move.** slice-002a1's
-    `SMELLY_MOVES` warns about a move from its two states alone (landing from planned or backlog).
-    Other smells depend on what else dalbo knows about the slice, so they're checks beside the
-    table, warned and not refused, recorded either way (devalbo, 2026-12-07: "as long as the
-    transitions are captured, that can be assessed via reporting (although calling out smell as
-    it happens could enforce better behavior)"):
-    - **landed with git disagreeing:** set landed-on-parent or landed-on-main while `slices`
-      doesn't see the branch merged (slice-002a1's Design 12 reads whether it is). The record
-      contradicting itself; the strongest of them.
-    - **building with no start recorded:** work going on with no `slice start`, so no plan or
-      branch on record.
-    - **a landed state as the first:** a slice that never planned or built on record; fine when
-      backfilling history, so a warning.
-    - **moves under an ended parent:** a part set to building or landed-on-parent while its
-      parent is dropped or landed; Design 10's warning on `slice set` as well as `slice start`.
-    - **a parent landing with a subslice open:** decided as a warning already (the lifecycle's B5
-      and B6), not built.
-    - **churn**, building ⇄ planned again and again: a pattern across facts, not one move, so for
-      reporting rather than a warning.
-
-    devalbo, 2026-12-07, asked whether to build any into slice-002a1 or put them here: "yes,
-    backlog item".
-
-15. **Store snapshots, kept automatically.** The stores live outside git, in
+14. **Store snapshots, kept automatically.** The stores live outside git, in
     `~/.local/share/dalbo/<repo-id>/`, with no copy (devalbo, 2026-12-07: "i wouldn't be surprised
     if we occasionally delete our working DB files for this repo... we should make backups or
     think about how to recover from this"; then "yes, facts copy in 002a2, snapshots and export to
@@ -206,12 +183,12 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     `snapshots/<date>/` beside it, keeping the last few; facts are only added, so any snapshot is
     a valid store, short only of what came after. Until then, by hand: `cp -R
     ~/.local/share/dalbo/<repo-id> ~/.local/share/dalbo/<repo-id>-backup-$(date +%Y%m%d-%H%M%S)`.
-16. **The facts exported into git, off the machine.** `facts export`, byte-identical from either
+15. **The facts exported into git, off the machine.** `facts export`, byte-identical from either
     store (the parity item, below), written to a git ref and pushed with the repo, so the facts
     outlive the machine (devalbo, as 15; and earlier: "since git is more durable, i'm OK with
     leveraging it for these code tracking purposes"). With it, a lost store is rebuilt from the
     ref, then `facts copy` (slice-002a2) fills the rest.
-17. **Slices recovered from git.** `dalbo facts recover --from-git`, into an empty store only
+16. **Slices recovered from git.** `dalbo facts recover --from-git`, into an empty store only
     (after a restart: it rebuilds, never patches). devalbo, 2026-12-07: "in theory, we should be
     able to restore past slices from git commits, though not necessarily all slice details, but
     high level stuff"; then "yes, add it to backlog". Exact facts from every closeout's History
@@ -221,7 +198,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     plan's title, the parent from the id, the landing from a merge into the parent's branch or
     `main`. Inferred facts are signed by who recovers and listed as inferred; what git can't
     show (owners, notes, `backlog` and `dropped`) is listed as not recovered.
-18. **Daily maintenance: what dalbo watches over time, for the user and their agents.** devalbo,
+17. **Daily maintenance: what dalbo watches over time, for the user and their agents.** devalbo,
     2026-12-07: "i think we need to backlog a couple of higher level domains for what dalbo helps
     the user and its agents monitor... daily maintenace tasks, like full e2e runs on latest
     candidate, checks of dependency version updates". The per-change checks catch what one change
@@ -247,39 +224,39 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     - **Docs against code:** the lists a doc keeps by hand (closed sets, codes, commands, the
       contracts' entries) checked against the code, findings to the doc's owner, never a failed
       day (from bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`); devalbo, 2026-12-07, asked which of its practices to take up: "all").
-19. **Several slices added in one command.** devalbo, 2026-12-10, after adding slice-003's three
+18. **Several slices added in one command.** devalbo, 2026-12-10, after adding slice-003's three
     parts one command at a time, each id read back before the next: "it might be nice to have a
     "multi add" type of command where i can give list of slice names". `slice add` taking a list
     of names (under one `--parent`, or none), each added in the order given, with its id from the
     scheme, and every id printed back, so the next command can name them without a guess. One
     write: all added, or none.
-20. **A user guide, a page per top-level command.** devalbo, 2026-12-10, looking for a list of every
+19. **A user guide, a page per top-level command.** devalbo, 2026-12-10, looking for a list of every
     dalbo command: "do we have user guide section of top level commands?"; then "yes, and let's get
     one started (not complete) with what we have so far right away". Started by hand on `records`,
     in `docs/guide/`. Wanted: each slice that adds or changes a command
     updates its page, and later the pages' examples come from the `.feature` files (slice-002a3),
     so a page can't say what the tests don't.
-21. **"Subslice", never "part", for a slice under a slice.** devalbo, 2026-12-10: "we're going to
+20. **"Subslice", never "part", for a slice under a slice.** devalbo, 2026-12-10: "we're going to
     need to try to use slices/subslices to keep terminology consistent". dalbo's output says
     `part of slice-002a` (`slices`), and the docs, plans, contracts and record formats say "part";
     all of it to say `subslice of …` and "subslice". "Part" stays only for a plan's parts
     (`PLAN_PARTS`), which no longer shares the word. Written that way from now on; the output and
     existing docs changed in a slice of their own.
-22. **Code regions, recorded by dalbo.** devalbo, 2026-12-10: "i think we do need to add the concept
+21. **Code regions, recorded by dalbo.** devalbo, 2026-12-10: "i think we do need to add the concept
     of repo parts/packages/regions, with different SOULS responsible for taking ownership of them
     and their design priorities"; asked: "code-region"; "One principal soul, others concerned";
     priorities "In the owning soul"; "By hand now, a slice later". Drawn by hand on `records`
     (`code-regions.md`); the slice gives dalbo a `codeRegion` fact and commands, from the archive's
     design 015 ("Areas of code"), with runs, slices and hand-offs mapped to regions on read, and a
     hand-off naming the principals of the regions it changes among its reviewers.
-23. **`dalbo status`: what's going on, from the facts** (practice P2, "Designed: dalbo renders it";
+22. **`dalbo status`: what's going on, from the facts** (practice P2, "Designed: dalbo renders it";
     P10). The slices and their states, the blockers, each clanker's state (idle, building,
     handed off, in review, paused), the reviews owed, and open slices overlapping in a code region.
     devalbo, 2026-12-10, taking bfg-mono-repo's practices one at a time, then: "i would like some of
     these conventions/practices to be embodied in how the tool itself works and the working
     practices it enables and supports". How each practice is embodied: the user guide's
     `practices.md` on `records`.
-24. **`dalbo audit`: the process checked against the facts** (P3, the scribe; P15). A move made
+23. **`dalbo audit`: the process checked against the facts** (P3, the scribe; P15). A move made
     without its guards, a review missing, a handoff without its fields, a story with gaps: each
     said, with the fact it's about. Any peer runs it. With no roles, any peer may make any
     `slice set` move (cl-rp1's P20 on slice-002; devalbo, 2026-12-11: "we'll need to have
@@ -309,10 +286,10 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     reported with what it suggests: a document edited where it could have been appended to (an
     amendment, a dated line), a change made in two places at once (an exception, as this one was),
     a layout with one file where facts would want one each (item 43's note for the JSON store).
-25. **Stories rendered from the facts** (P15). The plan as started, how it changed, the check runs
+24. **Stories rendered from the facts** (P15). The plan as started, how it changed, the check runs
     and reviews, written by dalbo into the story's sections; people write the notes along the way
     and the retro.
-26. **`dalbo slik`: a relay message written and recorded** (P22). `dalbo slik <to> "<text>"`
+25. **`dalbo slik`: a relay message written and recorded** (P22). `dalbo slik <to> "<text>"`
     writes the header (the time in UTC, the branch, its head's hash), prints it for devalbo to
     carry, and records it as a fact, so every slik between clankers is in the record. devalbo
     still carries every one.
@@ -323,7 +300,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     its skein (`--skein <skein>`); `dalbo skein <skein>` shows one; a skein can become a slice:
     `slice add --from-skein <skein>`, its notes naming the skein. The user guide's concepts,
     "Slik, and skein".
-27. **Branch kinds and content, known to dalbo.** devalbo, 2026-12-10: "i think we need to classify
+26. **Branch kinds and content, known to dalbo.** devalbo, 2026-12-10: "i think we need to classify
     "branch types" at this point since we have doc... and i guess non-doc?"; asked: "Kinds by
     name; content worked out". dalbo tells a branch's kind from its name (main, slice, candidate,
     records, squashed) and holds each to its rules (no commit on a candidate branch, no handoff
@@ -341,7 +318,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     this repo's the default: tried in order on the name, the last `unclassified`, which
     `handoff` and `candidate build` refuse.
     Then, of the last: "not unclassifiable, per se, but unclassified at the moment".
-28. **References: a link to every dalbo noun.** devalbo, 2026-12-10: "we need the idea of links to
+27. **References: a link to every dalbo noun.** devalbo, 2026-12-10: "we need the idea of links to
     dalbo nouns (kind of like URLs, this concept of referencability should become a slice)". Every
     noun (slice, subslice, candidate, review and finding, handoff, decision, message, check run,
     code region, soul, and an invocation, a printed block of commands: item 48) gets a reference that names it exactly and always resolves to the same
@@ -353,12 +330,12 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     The user guide's concepts, "Reference". Also lowers susfactor: a claim names exactly what
     it's about. The user guide's concepts, "Reference"; principles, "Susfactor". And every id's shape
     decided with the reference's form: one pattern, the type readable in the id (item 53).
-29. **A web frontend, built from the atoms.** devalbo, 2026-12-10: "dalbo exists because i'm
+28. **A web frontend, built from the atoms.** devalbo, 2026-12-10: "dalbo exists because i'm
     building a tool that should support these principles... it'd be nice to put a web/UI frontend
     on it, but we need the components/atoms before we can do that". After the concepts it shows
     are built, each with a reference (item 27), and the commands over them. The user guide's
     principles, at the top.
-30. **devalbo's BBN notes, incorporated into the principles (slice-004).** devalbo, 2026-12-10: "i think my bbn
+29. **devalbo's BBN notes, incorporated into the principles (slice-004).** devalbo, 2026-12-10: "i think my bbn
     work on shared beliefs is out there somewhere... don't bring it in, but link to it for me to
     review/consider integrating later", then "there should be slice to incorporate those bbn
     links, though"; and of the links, "it should be to the full hash version in git". site-devalbo.com's
@@ -368,7 +345,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     BBN-INDEX and BBN-PRINCIPLES. Read against the user guide's principles (harmony, accountability,
     cases, reference); what fits is brought in, quoted and linked, and what conflicts is raised
     with devalbo. Linked now under the principles' "To consider".
-31. **Public and private: what's personal, and what's withheld.** devalbo, 2026-12-10: "ideally,
+30. **Public and private: what's personal, and what's withheld.** devalbo, 2026-12-10: "ideally,
     everything can be public, read-only (transparency, accountability, trustworthiness, impacts
     expectation of immutability, but we're underway in an imperfect system, so risk of sharing
     \"personal info\" is high enough to keep info withdrawn)"; "i'm really trying to force
@@ -378,7 +355,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     hashed in the record; the public document made from it saying what was left out or replaced.
     By hand now in `sliks/` (`extract-session.py`). The user guide's principles, "Public and
     read-only, ideally".
-32. **Spike: Linked Data and content addressing for dalbo's facts and references (slice-005).** devalbo,
+31. **Spike: Linked Data and content addressing for dalbo's facts and references (slice-005).** devalbo,
     2026-12-10, asked for "better comparisons than REST": "maybe we need a slice to better
     integrate linked data and content-addressed storage", then "yes, create slice spike". To find
     out, with a small running example: a JSON-LD `@context` that makes the JSON store's facts
@@ -387,7 +364,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     hash, as Memento (RFC 7089) does; and whether a Datalog-style query over the facts pays for
     itself. A finding, not a commitment: what's kept comes in through items 27 and 25 and the
     JSON store. The user guide's principles, "What dalbo resembles"; concepts, "Spike".
-33. **Versioned systems of record, not migrations.** devalbo, 2026-12-10: "i think what's going to
+32. **Versioned systems of record, not migrations.** devalbo, 2026-12-10: "i think what's going to
     need to happen is to have versioned \"mechanical systems of record\" to handle different
     versions of our software so that we can evolve/replace formats without having to do
     migrations, at least until we get to a point where schema/artifact rentention volatility
@@ -396,7 +373,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     each fact (or its log), where each version's facts live in the JSON store's root, and a reader
     across versions. Goes with the JSON store (slice-003a) and the spike (item 31). The user
     guide's stores, "Versioned, not migrated".
-34. **Observations, from anywhere, and agents' own assessments of them (slice-006).** devalbo, 2026-12-10: skeins
+33. **Observations, from anywhere, and agents' own assessments of them (slice-006).** devalbo, 2026-12-10: skeins
     give traceability through publishing; published work open to review, questions and better
     proposals as amendments, "so that even if side plans continue, their deviation (unfortunately,
     only through observations of deviation) might be detectable... but the ability to introduce
@@ -416,7 +393,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     "not required, but useful or possible". `dalbo observation add <about> "<text>" [--kind
     noticed|discrepancy|question|internal-conflict] [--source <reference>]`, `dalbo observation
     assess <observation> "<text>"`, `dalbo observations [--about] [--of <agent>] [--by <agent>]`.
-35. **A slice's goal, definition of done and reason to exist, directly inferable.** devalbo,
+34. **A slice's goal, definition of done and reason to exist, directly inferable.** devalbo,
     2026-12-10: "a slice should probably have a goal/definition of done/reason to exist (i think
     this might be implied, but it should be directly inferrable)"; "something to investigate for
     later". Today it's implied: the name, the notes' acceptance criteria (practice P11), the plan.
@@ -430,7 +407,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     Then: "backlog items will go through expansion phase via definition/back and forth". An item
     is captured, then expanded by definition and back and forth, before it's a slice; the
     expansion is its own phase, its skein the record of it.
-36. **Commands not built yet, handled by a clanker, and counted.** devalbo, 2026-12-10: "is there a
+35. **Commands not built yet, handled by a clanker, and counted.** devalbo, 2026-12-10: "is there a
     way to create a command interface where i use dalbo command structure and if it's not
     handled, a clanker handles it?"; then "yes, write the /dalbo command and add item 35; we should
     make it part of the origin story of the project". By hand now: `/dalbo <command>` in Claude
@@ -440,7 +417,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     not built), and the clanker's handling as a fact against it; `dalbo status` or `dalbo audit`
     counting them, the manual processes most asked for, as what to build next. The README's
     "Where it came from".
-37. **Slice dependencies, recorded and reported on.** devalbo, 2026-12-10, on the theory test's
+36. **Slice dependencies, recorded and reported on.** devalbo, 2026-12-10, on the theory test's
     "Needs observations (slice-006), `dalbo audit` (item 23) and … (item 25)": "i think this means
     slice dependencies need to be able to be reported on". Today a dependency is a line of prose
     ("Needs …", "after slice-003a", "before 002c"), which no command can read: rp1's P9 on
@@ -481,7 +458,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     `slice show X`'s "Blocked by"); "this is where needs is a more explicit term, though i do
     personally like the term block"; and "i don't know that there's a great reason to keep
     commands and filter terms different". `slice show` (item 44) carries both.
-38. **A Datalog and Prolog export, in layers.** devalbo, 2026-12-10: "can an export be created to
+37. **A Datalog and Prolog export, in layers.** devalbo, 2026-12-10: "can an export be created to
     go to datalog type format for more prolog style querying?"; "should we get low level facts out
     of our own store to support better domain reasoning and break down to primitives on export?";
     "we don't have to store schemas in store AS facts, do we?". `dalbo facts export --format
@@ -508,18 +485,18 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     concepts are. "Agent" is kept: the docs say "an agent, a person or a clanker" where it first
     appears, since "agent" alone is often read as an AI agent.
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
-39. **The commit-msg hook checks a subject's kind** (slice-009). devalbo, 2026-12-10, of cl-rv1's V5 on
+38. **The commit-msg hook checks a subject's kind** (slice-009). devalbo, 2026-12-10, of cl-rv1's V5 on
     slice-002: "with a branch being associated with a slice, i don't think it makes sense for a
     commit to include slice ID"; then "yes, start now and fold it into V5". On a slice branch a
     subject is `<kind>: <line>`, on `records` `<slice> <kind>: <line>` (AGENTS.md); the hook refuses
     one whose kind isn't on a short list, kept in a file the hook reads, so a new kind is one line.
-40. **The lifecycle redrawn, and its diagrams generated from `dalbo/workflows.json`.** cl-rp1's P11
+39. **The lifecycle redrawn, and its diagrams generated from `dalbo/workflows.json`.** cl-rp1's P11
     and P16 on slice-002, a follow-up (devalbo, 2026-12-10): `slice-lifecycle.md` still draws the
     first design (an `approved` state, roles), and formats.md's state diagram is kept equal to the
     file by hand, and has drifted (cl-rv1: it leaves out `ordered-not-started` → `backlog`,
     `planning` → `designing`, and `dropped` from most states). Generated from the file, as the
     lifecycle's test holds its diagram to `SLICE_MOVES`.
-41. **`slice start` writes plans where they now live.** cl-rp1's P4d and cl-rv1's V4 on slice-002:
+40. **`slice start` writes plans where they now live.** cl-rp1's P4d and cl-rv1's V4 on slice-002:
     slice-002a's `slice start` writes `docs/dalbo/plans/<branch>.md` from
     `docs/dalbo/plans/TEMPLATE.md`, but plans now live in `docs/dalbo/system-of-record/slices/<slice>/`
     on the branch, from the templates on `records`, each with a "Definition of done" (formats.md
@@ -528,11 +505,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     to one changes both (cl-rp1's P19). And `slice start` is where the branch is made: when work on
     the slice starts, never at `slice add` or `slice assign` (devalbo, 2026-12-11: "yes, branch at
     pick-up"; the lifecycle, "A slice's branch is made when work on it starts").
-42. **A slice renamed: `slice set --name`.** slice-002 drops "with roles" from its name (devalbo,
+41. **A slice renamed: `slice set --name`.** slice-002 drops "with roles" from its name (devalbo,
     2026-12-10), and dalbo can't record it: `slice set` takes a state, an owner, a note. A new
     `sliceUpdate` field, `name`, as the others: null leaves it. Until then, the Promoted table says
     so.
-43. **`dalbo init`: a repo set up, its store made and its first person recorded.** devalbo,
+42. **`dalbo init`: a repo set up, its store made and its first person recorded.** devalbo,
     2026-12-11: "do we have a dalbo "init" type of command? i feel like we should, to set up store
     and define first user, at the least". Now there's none: the store's folder
     (`~/.local/share/dalbo/<repo-id>/`, named by the repo's first commit) is made by the first
@@ -576,7 +553,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     decide when/where the slice history gets kept an dwhen... i think the store decision needs to
     be made at dalbo init time"): init asks which store or stores the repo keeps, and records the
     choice; see item 43.
-44. **Several stores at once, unaware of each other, shown equal by export and import.** devalbo,
+43. **Several stores at once, unaware of each other, shown equal by export and import.** devalbo,
     2026-12-11: "we need to support multiple stores simultaneously (unaware of each other, but
     should be able to test for equivalence via imports/exports)". Each store is an implementation
     behind one interface, and decides when and where a slice's history is kept (SQLite outside
@@ -624,7 +601,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     merged as a union) keeps mechanical, though the facts never conflict. The pair's first form is slice-002a2's `DevParityStore` (SQLite's and Evolu's, compared on every
     command), so 002a2 goes on unchanged; later it takes any two stores, not
     only those two.
-45. **`dalbo slice show <slice>`: one slice at a glance.** devalbo, 2026-12-11, asked "what is 2a2
+44. **`dalbo slice show <slice>`: one slice at a glance.** devalbo, 2026-12-11, asked "what is 2a2
     plan?", answered by cl-albo1 reading the plan off its branch by hand: "there should be a dalbo
     command for me to see that quickly". One screen, from the store and the plan file read off the
     slice's branch at its head (git read, no checkout): the name, state, owner, parent and
@@ -643,7 +620,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     the coordinator's messages. Needs the
     plan's place to be known per slice (item 40) and a goal and definition of done read from the
     plan (item 34).
-46. **`dalbo daily`: the dailies, a changelog first.** devalbo, 2026-12-11: "i am also using the
+45. **`dalbo daily`: the dailies, a changelog first.** devalbo, 2026-12-11: "i am also using the
     concept of dailies and writing a "daily" changelog in bfg monorepo... let's start doing that
     here, maybe with a dalbo command?". bfg-mono-repo's dailies are one command its user runs once
     a day, its parts each a lane (main's e2e, the tests-only report, docs in step with code, the
@@ -660,7 +637,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     the latest versions, devalbo's standing want), each a lane, a failure in one leaving the rest.
     The daily itself recorded as a fact (`dailyRun`, its range of `main` and of the facts), so the
     next one starts where it ended.
-47. **Command words as constants, renamed from usage.** devalbo, 2026-12-11, after naming
+46. **Command words as constants, renamed from usage.** devalbo, 2026-12-11, after naming
     `waitson` and `blockedby`: "these commands, btw, should really be string constants to support
     renaming to integrate usage feedback". Today a command's word is written several times over:
     in the parser (`command("assign", … constant("assign"))` in `cli/sliceCli.ts`), in the
@@ -672,7 +649,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     history reads the same across a rename. The feedback that drives a rename: what's typed and
     refused, and what's asked by hand through `/dalbo` (items 4, 35), counted, the near misses
     shown (as "Did you mean `--state`?" is now).
-48. **Spike: a slice mapped one to one to an issue in another tracker** (slice-007). devalbo, 2026-12-11:
+47. **Spike: a slice mapped one to one to an issue in another tracker** (slice-007). devalbo, 2026-12-11:
     "we need to be cognizant there are other issue tracking systems out there and be able to map a
     slice 1 to 1 to issues from other systems... we need a spike to design/consider this". A
     spike, ending in a finding and a design, not a landing. Its questions: which trackers first
@@ -695,7 +672,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     choosing for them silently. Reconciliation across trackers, a feature of its own later; the
     spike designs for it, and for showing the disagreement now.
 
-49. **Safe mode: dalbo prints its git writes for a person to run.** devalbo, 2026-12-11: "so
+48. **Safe mode: dalbo prints its git writes for a person to run.** devalbo, 2026-12-11: "so
     running "/dalbo records archive" should print the commands i should run when running in "safe"
     mode... actually, this way of running where writes are manual should be a feature of this, at
     least for git-backed filesystem implementation (stores can be free to ignore this) to help
@@ -740,7 +717,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     27 designs, a printed block one of its nouns (an `invocation`) beside slice, handoff and
     candidate. Until that form is designed, the markers name the kind in words: `dalbo: run d1`.
 
-50. **The command catalog: every command, defined once, at the level of what it means.** devalbo,
+49. **The command catalog: every command, defined once, at the level of what it means.** devalbo,
     2026-12-11: "do we have a data structure that holds all commands, subcommands, and associated
     docs? i feel like that can be defined at a "semantic" level, which then gets coupled to
     documentatino and implementation, at least at the "here's everything you can do" level". Not
@@ -791,7 +768,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     isn't folded into a fix; the catalog is "here's
     everything you can do". Takes in items 10 and 46's single place for words; needs nothing first.
 
-51. **Reviewers drawn by lot, by default.** devalbo, 2026-12-11, of cl-albo1's answer to
+50. **Reviewers drawn by lot, by default.** devalbo, 2026-12-11, of cl-albo1's answer to
     collusion (the guide's principle "When someone deceives"): "we should incorporate this, or at
     least try with "default behaviors/workflows" as in "random agents should be drawn from pool"".
     A review the workflow asks for names no reviewer; dalbo draws one from the agents eligible
@@ -801,7 +778,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     occasional spot re-review: a sample of approved work drawn for an outside reader. Needs the
     agents (slice-002d) and the workflow engine (slice-002c).
 
-52. **Completion: commands, options and values, as typed.** devalbo, 2026-12-11: "will dalbo
+51. **Completion: commands, options and values, as typed.** devalbo, 2026-12-11: "will dalbo
     support autocomplete (e.g. slice IDs, commands, etc)?". The parser dalbo already uses,
     `@optique/core` 1.4.0, generates shell completion (bash, zsh, fish, nu, PowerShell:
     `completion.d.ts`) and lets a value's parser suggest values, so no new dependency. `dalbo
@@ -813,7 +790,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     in Claude Code has no completion of its own; a clanker answering it resolves a partial id
     the same way, and says which it chose.
 
-53. **Retention: kept, temporary, rederivable; tombstones; offers to keep.** devalbo, 2026-12-11:
+52. **Retention: kept, temporary, rederivable; tombstones; offers to keep.** devalbo, 2026-12-11:
     "the concept of a "temporary message" might be worth calling out, because some artifacts are
     large and might not be considered worth saving (especially if it can be rederived)... this
     could be important with respect to messaging/referencability/archival costs/decision making,
@@ -827,7 +804,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     hosting, funding), recorded with who offered what for how long, keeps an artifact while it
     holds, as content is pinned (slice-005's content addressing makes it anyone's to pin). The
     guide's concepts, "Retention". Written here riding on item 53's change (practice P24).
-54. **Nits: the group's commons of nice-to-haves.** devalbo, 2026-12-11: "i like that nits are
+53. **Nits: the group's commons of nice-to-haves.** devalbo, 2026-12-11: "i like that nits are
     riding as "todos" in next time to be touched... i think that's a cost-cognizant behavior";
     then "it's like a group level concern backlog that's a "nice to have" that rides with when
     someone next touches a certain item... means that a conscientious member might alwasy (if it's
@@ -862,12 +839,35 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     that matches two things; full ids for anything acted on. The guide's practices, P31; principles,
     "When someone deceives", gap 4.
 
-55. **A SQLite store that can't be written says so, and recovers.** cl-vk7's second finding on
+54. **A SQLite store that can't be written says so, and recovers.** cl-vk7's second finding on
     slice-002a2 (found on a scratch store, building ALL-09b): SQLite made read-only, then writable
     again, crashes every later command with Node's stack at `BEGIN IMMEDIATE` (exit 1), not a
     refusal, since SQLite left its `-shm` file read-only. A refusal that says what's wrong and what
     to do, as every other refusal does; and a scenario that follows its advice and succeeds (the
     Gherkin guide's rule 11). SQLite's alone. Independent: claimable from "Up next".
+
+55. **Smell checks on `slice set`: warnings that need more than the move.** slice-002a1's
+    `SMELLY_MOVES` warns about a move from its two states alone (landing from planned or backlog).
+    Other smells depend on what else dalbo knows about the slice, so they're checks beside the
+    table, warned and not refused, recorded either way (devalbo, 2026-12-07: "as long as the
+    transitions are captured, that can be assessed via reporting (although calling out smell as
+    it happens could enforce better behavior)"):
+    - **landed with git disagreeing:** set landed-on-parent or landed-on-main while `slices`
+      doesn't see the branch merged (slice-002a1's Design 12 reads whether it is). The record
+      contradicting itself; the strongest of them.
+    - **building with no start recorded:** work going on with no `slice start`, so no plan or
+      branch on record.
+    - **a landed state as the first:** a slice that never planned or built on record; fine when
+      backfilling history, so a warning.
+    - **moves under an ended parent:** a part set to building or landed-on-parent while its
+      parent is dropped or landed; Design 10's warning on `slice set` as well as `slice start`.
+    - **a parent landing with a subslice open:** decided as a warning already (the lifecycle's B5
+      and B6), not built.
+    - **churn**, building ⇄ planned again and again: a pattern across facts, not one move, so for
+      reporting rather than a warning.
+
+    devalbo, 2026-12-07, asked whether to build any into slice-002a1 or put them here: "yes,
+    backlog item".
 
 56. **A command's facts written all or none.** cl-vk7's first finding on slice-002a2 (tried in a
     scratch unit test; cl-rv1's X3 and X4): a command that writes several facts writes them one at a

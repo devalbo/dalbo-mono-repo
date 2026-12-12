@@ -185,6 +185,7 @@ describe("Code in git: starting a slice, by hand", () => {
       branch: SLICE,
       onto: commitSchema.parse(HEAD),
       planPath: planPathSchema.parse("docs/dalbo/plans/it's a plan.md"),
+      made: false,
     });
     expect(printed).toEqual([
       [
@@ -206,6 +207,7 @@ describe("Code in git: starting a slice, by hand", () => {
       branch: SLICE,
       onto: commitSchema.parse(HEAD),
       planPath: planPathSchema.parse("docs/dalbo/plans/p.md"),
+      made: false,
     });
     expect(printed[0]?.split("\n")).toEqual([
       "For the maintainer, git (from Code's by-hand implementer):",
@@ -213,5 +215,19 @@ describe("Code in git: starting a slice, by hand", () => {
       "<command>  git add docs/dalbo/plans/p.md</command>",
       "<command>  git commit -m 'slice-003 its plan'</command>",
     ]);
+  });
+});
+
+describe("Code in git: a slice's branch made already (cl-rp1's finding 2 on slice-002a)", () => {
+  it("switches to a branch there already, rather than make it again (cl-rp1's finding 2)", async () => {
+    const { code, printed } = scripted({});
+    await code.startSlice(HERE, {
+      slice: sliceIdSchema.parse("slice-003"),
+      branch: SLICE,
+      onto: commitSchema.parse(HEAD),
+      planPath: planPathSchema.parse("docs/dalbo/plans/p.md"),
+      made: true,
+    });
+    expect(printed[0]?.split("\n")[1]).toBe(`  git switch ${SLICE}`);
   });
 });

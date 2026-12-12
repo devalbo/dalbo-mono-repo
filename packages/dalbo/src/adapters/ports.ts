@@ -106,6 +106,11 @@ export interface SliceStartAsked {
   readonly onto: Commit;
   /** The plan's path in the repo: written into the working copy already, to be committed. */
   readonly planPath: PlanPath;
+  /**
+   * Whether the branch is there already, with no commit of its own: then it's switched to, not
+   * made (cl-rp1's finding 2 on slice-002a: `git switch -c` refuses a branch that's there).
+   */
+  readonly made: boolean;
 }
 
 /**

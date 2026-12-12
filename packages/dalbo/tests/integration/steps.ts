@@ -144,6 +144,18 @@ Given("SQLite holds a slice with no author", async (world: Scenario) => {
   await store.close();
 });
 
+// A refusal as ALL-09b makes it, then the file as it was: for following its advice (rule 11).
+Given(
+  /^a slice add of "(.+)" has been refused, SQLite's file read-only, then made writable again$/u,
+  async (world: Scenario, name: string) => {
+    const file = world.path(join("store", STORE_FILES.sqlite));
+    await chmod(file, 0o444);
+    const refused = await world.run(`pnpm dalbo slice add --name "${name}" --author ${MAINTAINER}`);
+    expect(refused.code).toBe(2);
+    await chmod(file, 0o644);
+  },
+);
+
 Given("facts copy has been run", async (world: Scenario) => {
   await world.setUp(`pnpm dalbo facts copy --author ${MAINTAINER}`);
 });

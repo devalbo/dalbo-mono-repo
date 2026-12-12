@@ -61,7 +61,11 @@ describe("the git commands again", () => {
       view({ kind: "not-made" }, false),
     ]);
     const again = { slice: "slice-003", branch: BRANCH, onto: MAIN_HEAD, planPath: PLAN };
-    expect(fake.startsAsked).toEqual([again, again]);
+    // Not made: made; no commit of its own: switched to (cl-rp1's finding 2).
+    expect(fake.startsAsked).toEqual([
+      { ...again, made: false },
+      { ...again, made: true },
+    ]);
     expect(fake.printed).toEqual([]);
   });
 
@@ -74,12 +78,18 @@ describe("the git commands again", () => {
     expect(fake.startsAsked).toHaveLength(1);
   });
 
-  it("are nothing outside a workspace, and throw when the branch to start on has gone", async () => {
+  it("are nothing outside a workspace", async () => {
     const outside = fakeContext();
     await printStartsAgain(outside.ctx, IN_REPO, [view({ kind: "not-made" })]);
     expect(outside.startsAsked).toEqual([]);
-    await expect(
-      printStartsAgain(kept({}).ctx, IN_REPO, [view({ kind: "not-made" })]),
-    ).rejects.toThrow("slices: no branch main, which slice-003 starts on");
+  });
+
+  it("say, in words, when the branch to start on has gone, and give no commands (cl-rp1's finding 4)", async () => {
+    const fake = kept({});
+    await printStartsAgain(fake.ctx, IN_REPO, [view({ kind: "not-made" })]);
+    expect(fake.printed).toEqual([
+      `dalbo: slice-003's branch ${BRANCH} can't be made: there's no branch main now, which it starts on\n  bring main back, then pnpm dalbo slices gives the git commands`,
+    ]);
+    expect(fake.startsAsked).toEqual([]);
   });
 });

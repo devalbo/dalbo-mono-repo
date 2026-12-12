@@ -147,8 +147,11 @@ Feature: dalbo slices
         """
         slice-001  planned  -  validate  plan docs/dalbo/plans/slice-001-validate-slice-start.md
           started, but branch slice-001-validate-slice-start has no commit of its own …
-            …
-        {{git-slice-001}}
+            switch to it and commit its plan docs/dalbo/plans/slice-001-validate-slice-start.md, as the git commands below do
+        For the maintainer, git (from Code's by-hand implementer):
+          git switch slice-001-validate-slice-start
+          git add docs/dalbo/plans/slice-001-validate-slice-start.md
+          git commit -m 'slice-001 its plan'
         """
       And it exits 0
 

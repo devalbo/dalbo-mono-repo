@@ -304,6 +304,44 @@ As slice-001's: the branch and its commits, the final `pnpm check`, the validati
 the plan, the merge into slice-002's branch, the landing (`landed-on-parent`), every fact about
 the part from the store, the docs review, and what's left (which becomes subslices).
 
+### As it stood at its whole review (2026-12-12)
+
+The merge into slice-002 and the landing come after cl-rp1's approval, so they're given as what
+happens next, and their record is git's and the store's.
+
+- **Branch:** `slice-002a-template-start`, from `slice-002-slice-start` at `6eb801e`. Its own steps
+  1 to 7, `44c62ea` to `819b958` (with slice-002's branch merged in eleven times); its parts, each
+  landed on it: slice-002a1 at `f419fea` (its commits on this line, from `d4b01a2`), slice-002a3
+  at `de74857`, slice-002a2 at `127668d`; slice-002 merged in at `52a2691`; then this review's
+  docs and fixes, to the head named in the hand-off.
+- **Candidate run:** `pnpm check --force` at the hand-off's head, on Node 26.14.0: in the hand-off.
+- **Validation:** devalbo's run of 002a at `4cfd08c` (Results, above): as written where captured;
+  **steps 3, 5, 6 and 7 not captured**, a gap still open (its definition of done, line 3).
+  slice-002a1's, run twice by devalbo; slice-002a2's, run by cl-rv1 for devalbo, then its steps as
+  scenarios; slice-002a3's, its scenarios. Every contract entry not needing git is a scenario run
+  in `pnpm check`; the 23 that need it (`@e2e`) haven't run, a gap still open (line 1).
+- **Changes from the plan:**
+  - The Goal's "In short", above, is the design as generated on 2026-12-06, and the code went past
+    it (cl-rp1's 13 on the whole): `sliceStarted` records `onto` too; `slice start` takes `--title`
+    (002a1) and `--onto` as well as `--plan-from`; `slices` says more than a branch not made or
+    holding another plan (no commit of its own, a part merged into its parent's branch, a slice at
+    the top merged into `main`, the branch it started on gone); and `Code.startSlice` is asked the
+    slice, the branch, the `onto` commit, the plan's path and whether the branch is made already,
+    not the plan's text (002a1 wrote the plan into the working copy instead; slice-002's design
+    table has `startSlice(branch, onto, planPath, planText)`).
+  - Its parts' amendments, each in its own plan; slice-002's amended four times, where 002a's
+    design lives.
+  - From cl-rp1's whole review: `slices` switches to a branch made already rather than making it
+    again (2); a start written in part says what was written and gives its plan's text, without
+    "run it again" (3); a branch to start on that's gone is said, not thrown (4); where plans live,
+    said at each place until backlog item 40 (5).
+- **dalbo:** next, devalbo's, after the merge: `pnpm dalbo slice set slice-002a --state
+  landed-on-parent --author devalbo`. Its facts are the store's record, read by devalbo.
+- **Left for later:** backlog items 40 (plans where they now live), 54 (SQLite unwritable then
+  writable crashes) and 56 (a command's facts all or none); slice-002e runs the `@e2e` scenarios;
+  cl-rp1's riding nits (9 to 12, 14) and its placed findings (6 with item 32, 7 with slice-003a, 8
+  devalbo's).
+
 ## Review
 
 Room for a review before 002a merges into slice-002's branch, should devalbo ask for one
@@ -496,5 +534,13 @@ each leads to a fix in 002a1 or, for R7, to the backlog. R1 and R2 found nothing
     devalbo's to place.
     `pnpm check --force` at `52a2691`, Node 26.14.0: passed, dalbo 380 passed and 23 skipped (`@e2e`)
     of 403, coverage 100%, brands 55; 21 s.
+- **2026-12-12:** cl-rp1's whole review asked changes (its msg 3; cl-albo1's msg 37): 2 to 5 and
+  13 made (the Closeout, "As it stood at its whole review"). Its definition of done added at
+  devalbo's word ("if there are gaps, we should get them filled rather than substitute stuff").
+  **A merge renumbered a list with no conflict:** slice-002's merge put 002a1's smell-checks item
+  in as item 14 and moved every item after it down one, though their numbers are handles that
+  plans, reviews and messages cite (cl-albo1's msg 39). Put back at slice-002's numbers; the smell
+  checks are item 55, the all-or-none write item 56; this branch's references to items 41 and 55
+  now say 40 and 54. For the retro: a numbered list merged as text keeps no handle.
 - **Next:** handed off whole into slice-002, reviewed by cl-rp1 (practice P36; devalbo: "yes to
   rp1"); then 002a's closeout and its landing.

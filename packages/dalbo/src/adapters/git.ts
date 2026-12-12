@@ -82,7 +82,9 @@ const commandsFor = (asked: SliceStartAsked, paint: Paint): ShownWords =>
     [
       "For the maintainer, git (from Code's by-hand implementer):",
       ...[
-        `  git switch -c ${quoted(toolArgSchema.parse(asked.branch))} ${asked.onto}`,
+        asked.made
+          ? `  git switch ${quoted(toolArgSchema.parse(asked.branch))}`
+          : `  git switch -c ${quoted(toolArgSchema.parse(asked.branch))} ${asked.onto}`,
         `  git add ${quoted(toolArgSchema.parse(asked.planPath))}`,
         `  git commit -m ${quoted(toolArgSchema.parse(`${asked.slice} its plan`))}`,
       ].map((line) => paint("command", shownWords(line))),

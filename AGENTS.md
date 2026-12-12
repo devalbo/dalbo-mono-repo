@@ -38,7 +38,8 @@ wanted next is in [the backlog](docs/requirements.md).
    backlog to merged or stopped, who does each part, and what's by hand until dalbo does it.
 3. **Your slice's plan:** for slices planned since 2026-12-10, in the slice's folder,
    `docs/dalbo/system-of-record/slices/<slice>/`, on its branch; for older ones, in
-   [docs/dalbo/plans/](docs/dalbo/plans/). Resume from the last entry of its story. `pnpm dalbo slices --owner <you>` lists your slices, with `DALBO_AUTHOR` set (or `--author`):
+   [docs/dalbo/plans/](docs/dalbo/plans/). But until backlog item 40, `slice start` takes `docs/dalbo/plans/TEMPLATE.md`'s form only, and writes the plan to `docs/dalbo/plans/` (a plan written to the newer templates is
+   refused, `PLAN_INVALID`). Resume from the last entry of its story. `pnpm dalbo slices --owner <you>` lists your slices, with `DALBO_AUTHOR` set (or `--author`):
    every dalbo command that touches the stores says who runs it.
 4. **[packages/dalbo/README.md](packages/dalbo/README.md)**: what dalbo does now, its commands,
    where its code lives.
@@ -142,7 +143,7 @@ pnpm check                        # typecheck, lint, coverage and format, every 
 export DALBO_AUTHOR=<you>         # who you are, once per shell: every store command needs it
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
-pnpm dalbo facts copy             # when dalbo says STORE_PARITY: copy what each store is missing
+pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the maintainer runs it, signed as whose act it is
 DALBO_TIMINGS=1 pnpm dalbo slices # with dalbo's own timings, each store and git command, on stderr
 ```
 

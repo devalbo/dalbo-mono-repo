@@ -209,11 +209,20 @@ export const writeTo = async (
   try {
     return succeeded(await store.write(facts));
   } catch (error) {
+    if (error instanceof StoreWriteError && error.store === "evolu") {
+      // SQLite took it: written in part, for a command that goes on after its facts to say so.
+      return {
+        success: false,
+        error: {
+          code: "STORE_WRITE_FAILED",
+          message: message`${whyOf(error)}${lineBreak()}sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy${asMe}`,
+          partly: true,
+        },
+      };
+    }
     return failed(
       "STORE_WRITE_FAILED",
-      error instanceof StoreWriteError && error.store === "evolu"
-        ? message`${whyOf(error)}${lineBreak()}sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy${asMe}`
-        : message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
+      message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
     );
   }
 };

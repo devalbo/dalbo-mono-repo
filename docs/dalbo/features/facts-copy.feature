@@ -39,6 +39,8 @@ Feature: dalbo facts copy
       And it exits 0
       And the stores hold 1 slice facts
 
+    # ALL-09a's and ALL-14's advice, followed (the Gherkin guide's rule 11): the store as they leave
+    # it, copied, and the commands run again.
     @COPY-03a
     Scenario: the running author's fact in SQLite alone, copied to their Evolu database
       Given slice-001 "half written" has been added to SQLite alone
@@ -49,20 +51,29 @@ Feature: dalbo facts copy
         """
       And it exits 0
       And the stores hold 1 slice facts
+      And slices lists:
+        """
+        slice-001  -  -  half written
+        """
 
+    # ALL-14e's and COPY-04's advice, followed (rule 11): cl-b runs what they were told to.
     @COPY-03b
     Scenario: another author's fact in SQLite alone, copied by them
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
       And slice-001's note "cl-b, in sqlite alone" has been set by cl-b in SQLite alone
-      When I run "DALBO_AUTHOR=cl-b pnpm dalbo facts copy"
+      When I run "pnpm dalbo facts copy --author cl-b"
       Then it prints:
         """
         dalbo: copied sliceUpdate slice-001 … to evolu
         """
       And it exits 0
       And the stores hold 1 sliceUpdate facts
+      And slices lists:
+        """
+        slice-001  -  -  first  note: cl-b, in sqlite alone
+        """
 
     @COPY-06
     Scenario Outline: after a copy, every store lists the same: <store>

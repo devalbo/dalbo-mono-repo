@@ -24,7 +24,7 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signing, type SomeFacts, type SomeSigned, signAndWriteWith } from "./signing.ts";
 import { addedIds, factsIn } from "./sliceAdd.ts";
 import { parentOf } from "./sliceIds.ts";
-import { PLANS, planFor, writePlan } from "./slicePlan.ts";
+import { PLANS, partStarted, planFor, writePlan } from "./slicePlan.ts";
 import { ENDED, firstStartOf, type SliceFacts, stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 
@@ -241,7 +241,8 @@ const factsFor = async (
  * `dalbo slice start <slice> --plan-from <file>`: checked, recorded, then the plan written into
  * the working copy and git's commands printed. The plan follows the facts (devalbo, 2026-12-06:
  * "shouldn't the file/plan being written depend on the facts being written?"), so a store refusing
- * them leaves nothing behind. Should the plan's write fail after them, it's refused as
+ * the first leaves nothing behind; refusing after some were written, it says which, and gives the
+ * plan's text, kept (`held`) for it (cl-rp1's finding 3 on slice-002a). Should the plan's write fail after them, it's refused as
  * `PLAN_WRITE_FAILED`, the plan's text printed first, as it's kept nowhere else (cl-albo1: "a
  * --title start's plan can't be had back except by hand"), saying the slice is started and what to do, not with Node's stack (cl-albo1,
  * at 002a1's validation step 14); `slices` then says the plan isn't in the working copy (R9).
@@ -252,12 +253,16 @@ export const startSlice = async (
   args: WriteArgs,
   asked: StartAsked,
 ): Promise<CommandResult<Started>> => {
+  const held: { made: { readonly plan: PlanPath; readonly text: PlanText } | null } = {
+    made: null,
+  };
   const written = await signAndWriteWith(ctx, from, args, async (signing) => {
     const facts = await factsIn(signing.store, signing.repo);
     const prepared = await prepare(ctx, signing.root, from, facts, asked, signing.asMe);
     if (!prepared.success) {
       return prepared;
     }
+    held.made = prepared.data;
     return succeeded({
       facts: await factsFor(ctx, signing, facts, asked, prepared.data),
       extra: {
@@ -268,7 +273,9 @@ export const startSlice = async (
     });
   });
   if (!written.success) {
-    return written;
+    return written.error.partly === true && held.made !== null
+      ? partStarted(asked.slice, held.made, written.error)
+      : written;
   }
   const { prepared, root, warning } = written.data.extra;
   const plan = await writePlan(ctx, root, asked.slice, prepared);
@@ -280,6 +287,7 @@ export const startSlice = async (
     branch: prepared.branch,
     onto: prepared.ontoCommit,
     planPath: prepared.plan,
+    made: false,
   });
   return succeeded({
     signed: written.data.signed,

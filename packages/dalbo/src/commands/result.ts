@@ -43,6 +43,11 @@ export interface CommandError {
    * stderr").
    */
   readonly output?: ShownWords;
+  /**
+   * Some of what was asked was written before the refusal (cl-rp1's finding 3 on slice-002a): a
+   * command that goes on after its facts says what it didn't do.
+   */
+  readonly partly?: true;
 }
 
 export type CommandResult<T> =

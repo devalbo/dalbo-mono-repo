@@ -310,6 +310,25 @@ Feature: Every dalbo command
       And SQLite holds 1 slice facts
       And Evolu holds 1 slice facts
 
+    # ALL-09b's advice, followed (the Gherkin guide's rule 11), and it fails: once SQLite's file was
+    # read-only, SQLite left its -shm file so, and the next command crashes with Node's stack
+    # (backlog item 54). Tagged @fails until item 54 is built; devalbo places it.
+    @ALL-09c @fails
+    Scenario: run again, as SQLite's refusal says
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And a slice add of "second" has been refused, SQLite's file read-only, then made writable again
+      When I run:
+        """
+        pnpm dalbo slice add --name "second" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: slice-002 added … to sqlite and evolu
+        """
+      And it exits 0
+
   Rule: Refused while the stores differ
 
     A fact in one store and not the other refuses every command, naming each, and who copies it
