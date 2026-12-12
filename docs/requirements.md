@@ -1175,11 +1175,13 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     theirs (003a3, 003b). Until the slice, this repo's contract is `.oxfmtrc.json`, `.oxfmtignore`
     and `package.json`'s oxfmt, and `records.md`'s checkpoint block.
 
-71. **A block's commands and output recorded: `dalbo block run`.** devalbo, 2026-12-12: "maybe we
+71. **A given command's run and output recorded: `dalbo cmd`.** devalbo, 2026-12-12: "maybe we
     should wrap commands and log command outputs similarly so that records of commands and their
     outputs get recorded in system of record... need to make sure we don't do anything with secret
-    values, but we aren't as far as i remember"; then yes to cataloguing `dalbo block run` as
-    named. A framed block (`echo "dalbo: run <id>"` … `echo "dalbo: end <id>"`, P31) run through a
+    values, but we aren't as far as i remember"; named first `dalbo block run`, then renamed ("not
+    sure i like block in this context"; asked between `exec`, `given`, `record` and `transcript`:
+    "did you consider "dalbo cmd". i like that or dalbo exec"): `dalbo cmd <id>` runs one and
+    records it, `dalbo cmds` lists them, a noun as `slice` is, where `exec`, a verb, can't grow. A framed block (`echo "dalbo: run <id>"` … `echo "dalbo: end <id>"`, P31) run through a
     wrapper: shown as now, and its commands, output and exit code written to a dated file on
     `records`, later a fact and its log in the JSON store, as runs are (`runStarted`, `taskRun`;
     003a). In place of the maintainer's paste as the only record of what ran. **Secrets:** the
