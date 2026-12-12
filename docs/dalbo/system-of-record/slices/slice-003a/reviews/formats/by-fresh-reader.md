@@ -4,9 +4,11 @@ By an unnamed clanker, no soul, read only, started by devalbo on 2026-12-12 to h
 slice-002's `formats.md`; kept here by cl-albo1, word for word, since the reader keeps nothing (its
 scratch folder isn't kept). Three parts: its interview of devalbo, written to its scratch folder
 (at `966573e`); its confirmation of cl-albo1's edits (at `2ec20da`), pasted to cl-albo1 by devalbo;
-its second confirmation (at `715d6fd`), the same way. cl-albo1's edits after each: `2ec20da`,
+its second confirmation (at `715d6fd`), and its third look (at `bfeee85`), the same way. cl-albo1's edits after each: `2ec20da`,
 `dd6d3d7` and `715d6fd`, then the commit after the second confirmation, on
-`slice-003a-format-release`.
+`slice-003a-format-release`. The words are kept exactly; the confirmations' code marks and bold
+are not, since they came as pasted plain text (the reader's nit, its third look, at `bfeee85`: no
+blockers left).
 
 ## 1. The interview, at `966573e`
 
@@ -225,3 +227,49 @@ To fix before approving:
 1. Make answer 19 (106–107) agree with the "except into a parent" rule.
 2. Close the stuck route: use a-review-asked, or state which move a command takes when two pass.
 3. Say when hand-off guards run, so they see the command's own reviewAsked facts.
+
+## 4. The third look, at `bfeee85`
+
+Fixes
+
+1. Answer 19, "except into a parent": landed (lines 106–108).
+2. The stuck route: landed. a-review-asked replaces a-review-asked-into-main (235, 475–480). MOVES_AMBIGUOUS refuses a command when two of its moves pass (481–483).
+3. Guards see the command's own facts: landed (484–486). They run before anything is written, on the store plus the facts the command is about to write, and a refusal writes nothing.
+4. Format: landed. I read the check by its exit code: bfeee85 passes (0) and 715d6fd failed (1). The table and the indent at 120–122 are fixed.
+
+The three hand-offs, traced
+
+Into main, with a review asked:
+
+1. dalbo handoff. The normal move passes (check-passed-at-head, a-review-asked). The no-review move fails no-review-asked and has-parent. Exactly one passes, so there's no MOVES_AMBIGUOUS, and the slice is handed-off-awaiting-review.
+2. dalbo review approves (every-review-approves-at-head, a-review-by-not-the-builder), and the slice is handed-off-awaiting-candidate.
+3. candidate build moves it to in-candidate-being-checked.
+4. candidate land. The move to landed-on-main passes (candidate-passed, has-no-parent). The move to landed-on-parent fails has-parent. Exactly one passes, so the slice is landed-on-main.
+
+Into a parent, with a review asked: steps 1 to 3 are the same. At land, has-parent passes and has-no-parent fails, so the slice is landed-on-parent.
+
+Into a parent, with none asked:
+
+1. dalbo handoff. The normal move fails a-review-asked. The no-review move passes (check-passed-at-head, has-parent, no-review-asked). Exactly one passes, and the slice is handed-off-awaiting-candidate.
+2. candidate build: every-review-approves-at-head passes, because it's a parent and none was asked. The slice is in-candidate-being-checked.
+3. candidate land: the slice is landed-on-parent.
+
+(Into main with none asked, both hand-off moves refuse, which is correct.)
+
+No state is stuck, and no command can have two moves pass. The way back is the same in every case. A failed build, an abandon or changes asked sends the slice to reworking-after-review, and dalbo handoff from there goes through the same choice as step 1.
+
+cl-albo1's three calls
+
+- check-passed-at-head checked on the write when a hand-off makes no move: landed (496–498). Every hand-off is checked at its head. Fine as is.
+- has-no-parent on landing into main: landed (499–500). Fine as is, and it's what makes the landing step exclusive.
+- node_modules imports allowed, pinned by the lockfile: landed (243–244). Fine as is.
+
+None of the three needs overruling, in my view.
+
+Records
+
+- The kept interview: committed at dda9dcc on records, so answer 19's citation now resolves.
+- "Word for word" is true of the words, not the formatting. The interview keeps its formatting, but the two confirmations (from line 116 on) still have their code marks and bold stripped. For example, line 204 reads a-review-asked-into-main without backticks. The meaning is unchanged. Nit, only if you want an exact copy.
+- The exit-code rule: committed in the same commit, at records.md line 45.
+
+No blockers are left from my reads.
