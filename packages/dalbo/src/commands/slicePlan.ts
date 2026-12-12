@@ -1,8 +1,11 @@
-import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
+import { lineBreak, message, optionName, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { join, resolve } from "node:path";
 import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
+import type { Again } from "./sliceStartChecks.ts";
 import {
+  type BranchName,
+  type Commit,
   type PlanPath,
   type PlanSource,
   planSourceSchema,
@@ -140,10 +143,43 @@ export const writePlan = async (
   } catch (error) {
     return failed(
       "PLAN_WRITE_FAILED",
-      message`${value(slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}its text is on stdout (this on stderr): make ${value(PLANS)} writable and save it there; ${commandLine("pnpm dalbo slices")} then gives the git commands`,
+      message`${value(slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}its text is on stdout (this on stderr): make ${value(PLANS)} writable, then run this slice start again, which writes it and gives the git commands`,
       shownWords(prepared.text),
     );
   }
+};
+
+/**
+ * After the facts: the plan written into the working copy, unless a start run again found it there,
+ * and git asked for the branch, switched to when it's made already.
+ */
+export const finishStart = async (
+  ctx: Context,
+  root: FilePath,
+  slice: SliceId,
+  prepared: {
+    readonly plan: PlanPath;
+    readonly text: PlanText;
+    readonly branch: BranchName;
+    readonly ontoCommit: Commit;
+    readonly again: Again | null;
+  },
+): Promise<CommandResult<null>> => {
+  const plan =
+    prepared.again?.planKept === true
+      ? succeeded(null)
+      : await writePlan(ctx, root, slice, prepared);
+  if (!plan.success) {
+    return plan;
+  }
+  await ctx.code.startSlice(root, {
+    slice,
+    branch: prepared.branch,
+    onto: prepared.ontoCommit,
+    planPath: prepared.plan,
+    made: prepared.again?.made ?? false,
+  });
+  return succeeded(null);
 };
 
 /**

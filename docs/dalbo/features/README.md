@@ -97,7 +97,10 @@ scenarios ([its plan](../plans/slice-002a2-parity-dalbo-author.md)):
   ALL-09d, its advice followed, and ALL-19, dalbo's default; then ran them in three sets: 87 pass
   and one is `@fails` in the parity set, 62 pass in each of the SQLite and Evolu sets, the 26
   `@parity` skipped there.
-- **23 are `@e2e`,** skipped until slice-002e and not run yet: START-01 to START-07, START-11,
-  START-14 to START-17, START-30; SLICES-04 to SLICES-12, SLICES-14. Until then unit tests hold
+- **26 are `@e2e`,** skipped until slice-002e and not run yet: START-01 to START-07, START-11,
+  START-14 to START-17, START-30, START-31a, START-31b, START-32 (slice-003a1's, a start run
+  again); SLICES-04 to SLICES-12, SLICES-14. `@fails-sqlite` marks START-31b as failing in the
+  SQLite set alone (backlog item 54), for slice-002e's tier to read: the sets share one transform,
+  so quickpickle's `@fails` can't name one set. Until then unit tests hold
   them, and slice-002a's validation in a scratch clone (its plan) shows all but SLICES-14 on real
   git. SLICES-09's words are the code's since that run, `not its plan` on the second line.

@@ -918,7 +918,10 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     devalbo, 2026-12-07, asked whether to build any into slice-002a1 or put them here: "yes,
     backlog item".
 
-56. **A command's facts written all or none.** cl-vk7's first finding on slice-002a2 (tried in a
+56. ~~**A command's facts written all or none.**~~ **Closed by slice-003a1** (2026-12-12, its
+    steps 1 to 4 and 6): each store's write all or none, the pair's held open; and a start run
+    again finishes what's missing (START-31a, START-31b, START-32, `@e2e` until slice-002e; their
+    cases unit tests now). In the SQLite set, START-31b waits for item 54, as ALL-09c does. cl-vk7's first finding on slice-002a2 (tried in a
     scratch unit test; cl-rv1's X3 and X4): a command that writes several facts writes them one at a
     time, so a store refusing a later one leaves the earlier ones written, and the refusal's "they
     weren't written: run it again" is false for them. `slice start` with SQLite refusing its second

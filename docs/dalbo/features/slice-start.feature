@@ -7,7 +7,8 @@ Feature: dalbo slice start
   **On `main`: designed, not built.** slice-002a builds it; until slice-002 lands, `main` has no
   `slice start` ([where they stand](README.md#where-they-stand)).
 
-  Run once, by the maintainer, for a slice that's added and has no state yet or is `planned`. It
+  Run once, by the maintainer, for a slice that's added and has no state yet or is `planned`; run
+  again, the same start by the same author, it finishes what's missing (Finished, run again). It
   checks everything before it writes; records `sliceStarted` (and `planned`, for a slice with no
   state); writes the plan, filled in, to `docs/dalbo/plans/<branch>.md` in the working copy; and
   prints the maintainer's three git commands. dalbo makes no git writes. [Every command](common.feature)
@@ -238,6 +239,7 @@ Feature: dalbo slice start
       Then it prints:
         """
         dalbo: SLICE_STARTED: slice-001 started already, at …, with docs/dalbo/plans/slice-001-validate-slice-start.md on slice-001-validate-slice-start
+          its facts and its plan file are all there: nothing to finish
           a slice starts once: pnpm dalbo slices says how its branch stands
         """
       And it exits 2
@@ -603,7 +605,90 @@ Feature: dalbo slice start
       And it says on stderr:
         """
         dalbo: PLAN_WRITE_FAILED: slice-003 is started, but its plan couldn't be written to docs/dalbo/plans/slice-003-third.md: Error: EACCES: …
-          its text is on stdout (this on stderr): make docs/dalbo/plans writable and save it there; pnpm dalbo slices then gives the git commands
+          its text is on stdout (this on stderr): make docs/dalbo/plans writable, then run this slice start again, which writes it and gives the git commands
         """
       And it exits 2
       And the stores hold 1 sliceStarted facts
+
+  Rule: Finished, run again
+
+    A start refused or cut short is finished by running it again (slice-003a1, Design 5; backlog
+    item 56). The run is the held start's own when the same author gives the same branch, branch to
+    start on, plan's path, plan's hash and plan's source; its facts are remade at the held start's
+    time, so they're the same facts, and what's missing is written: a fact, the plan file, or both.
+    Anything else, or a start with nothing missing, is `SLICE_STARTED`, saying why (START-11). In
+    each set: the set's store is SQLite's file in the SQLite set, the Evolu folder otherwise. In the
+    SQLite set, START-31b fails, as ALL-09c does (backlog item 54): `@fails-sqlite`, for slice-002e's
+    tier, which runs these and defines their steps.
+
+    Background:
+      Given docs/dalbo/plans/TEMPLATE.md holds:
+        """
+        {{short-template}}
+        """
+
+    @START-31a @e2e
+    Scenario: refused, the store read-only, nothing written
+      Given these slices have been added:
+        | slice     | name     |
+        | slice-001 | validate |
+      And the store is read-only
+      When I run:
+        """
+        pnpm dalbo slice start slice-001 --title "Validate slice start" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: STORE_WRITE_FAILED: …
+          they weren't written: run it again
+        """
+      And it exits 2
+      And nothing was written
+
+    # START-31a's advice, followed (the Gherkin guide's rule 11).
+    @START-31b @e2e @fails-sqlite
+    Scenario: run again, the store made writable, and it finishes
+      Given these slices have been added:
+        | slice     | name     |
+        | slice-001 | validate |
+      And a slice start of slice-001 titled "Validate slice start" has been refused, the store read-only, then made writable again
+      When I run:
+        """
+        pnpm dalbo slice start slice-001 --title "Validate slice start" --author devalbo
+        """
+      Then it prints:
+        """
+        {{started-slice-001}}
+        """
+      And it exits 0
+      And the stores hold 1 sliceStarted facts
+      And docs/dalbo/plans/slice-001-validate-slice-start.md holds:
+        """
+        {{plan-written-slice-001}}
+        """
+
+    # START-30's advice, followed (the Gherkin guide's rule 11): the facts there already, the plan
+    # written, git's commands given.
+    @START-32 @e2e
+    Scenario: run again, the plans folder made writable, and the plan's written
+      Given these slices have been added:
+        | slice     | name     |
+        | slice-001 | validate |
+      And a slice start of slice-001 titled "Validate slice start" has been refused, the plans folder read-only, then made writable again
+      When I run:
+        """
+        pnpm dalbo slice start slice-001 --title "Validate slice start" --author devalbo
+        """
+      Then it prints:
+        """
+        {{git-slice-001}}
+        dalbo: slice-001 sliceStarted … to {{store}} (already there)
+        dalbo: slice-001 sliceUpdate … to {{store}} (already there)
+        dalbo: slice-001 starts on slice-001-validate-slice-start, from main, with docs/dalbo/plans/slice-001-validate-slice-start.md
+        """
+      And it exits 0
+      And the stores hold 1 sliceStarted facts
+      And docs/dalbo/plans/slice-001-validate-slice-start.md holds:
+        """
+        {{plan-written-slice-001}}
+        """
