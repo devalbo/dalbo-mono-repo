@@ -1065,9 +1065,9 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
       gitlink. Its cost: two clones, two remotes.
     - **The seam is there:** `dalbo/branches.json` names where the record lives, so a move is that
       file and the layout module, not a redesign.
-    cl-albo1's recommendation: the branch through burn-in; no submodule; a companion repo with the
-    lock file if `records` in `main`'s history starts to hurt. A change to `records-archived` is an
-    amendment to formats.md, approved 2026-12-12.
+      cl-albo1's recommendation: the branch through burn-in; no submodule; a companion repo with the
+      lock file if `records` in `main`'s history starts to hurt. A change to `records-archived` is an
+      amendment to formats.md, approved 2026-12-12.
 
 ## Found while drawing subslices
 
