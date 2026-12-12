@@ -38,11 +38,11 @@ Added 2026-12-11 at the whole hand-off, the plan having been generated before th
 gaps, we should get them filled rather than substitute stuff"). Each line is ticked only where it
 holds.
 
-- [ ] Every `slice start` and `slices` entry shown on real git: the `@e2e` ones (START-01 to
-      START-07, START-11, START-14 to START-17, START-30; SLICES-04 to SLICES-12, SLICES-14) by the
-      validation's run in a scratch clone (cl-rv1 for devalbo, 2026-12-12), all but START-04 (its
-      step added after the run, to run) and SLICES-14 (not settable by commands: slice-002e). As
-      scenarios run in `pnpm check`, slice-002e's tier.
+- [x] Every `slice start` and `slices` entry shown on real git, all but SLICES-14, slice-002e's (not
+      settable by commands): the `@e2e` ones (START-01 to START-07, START-11, START-14 to START-17,
+      START-30; SLICES-04 to SLICES-12) by the validation's runs in a scratch clone, cl-rv1 for
+      devalbo, 2026-12-12, every step matched. As scenarios run in `pnpm check`, slice-002e's
+      tier.
 - [x] Every other entry passes as a scenario in `pnpm check`, all but ALL-09c, `@fails`, backlog
       item 54's (cl-rp1's B): 86 scenarios at its whole review.
 - [x] The validation's output recorded for every step: devalbo's run at `4cfd08c` captured all but
@@ -497,8 +497,13 @@ its report and its findings looked into, `sliks/messages/cl-rv1/msg-8.md` and `m
   - **F4:** steps 3, 13 and 20 quote the real template's branch line by its start, not the short
     template's; `TEMPLATE.md` stays.
   - Step 14 showed SLICES-09's contract words were the ones off; the scenario now says the code's.
-- **To run again,** by cl-rv1 for devalbo with the same writes: steps 12, 17 and 19, the ones
-  changed (cl-albo1's msg 45).
+- **Run again,** by cl-rv1 for devalbo, 03:49 to 03:50 UTC at `f51b630`, devalbo's yes first, the
+  same writes (`sliks/messages/cl-rv1/msg-10.md` on `records`): steps 12, 17 and 19, the ones
+  changed, each matched, the rest run as their set-up. Step 12's `slice set` landed slice-001,
+  with the smell's warning; at step 17 slice-001's line has nothing under it (F1's "isn't made"
+  gone), and slice-001a's and slice-001b's say "can't be told"; at step 19 slice-007, planned
+  first, started with no `sliceUpdate`: START-04 has run. Nothing new found. F3's line showed again
+  at step 17, as the nit says.
 
 ## Timings
 
@@ -645,11 +650,11 @@ happens next, and their record is git's and the store's.
 - **Candidate run:** `pnpm check --force` at the hand-off's head, on Node 26.14.0: in the hand-off.
 - **Validation:** devalbo's run of 002a at `4cfd08c` (Results, above): as written where captured,
   steps 3, 5, 6 and 7 not; then, at the whole review, a run in a scratch clone at `6085e8f` by
-  cl-rv1 for devalbo, every step matched, its four findings made (Results, above), steps 12, 17 and
-  19 to run again. slice-002a1's, run twice by devalbo; slice-002a2's, run by cl-rv1 for devalbo,
+  cl-rv1 for devalbo, every step matched, its four findings made, and steps 12, 17 and 19 run
+  again at `f51b630`, each matched (Results, above). slice-002a1's, run twice by devalbo; slice-002a2's, run by cl-rv1 for devalbo,
   then its steps as scenarios; slice-002a3's, its scenarios. Every contract entry not needing git
-  is a scenario run in `pnpm check`; those needing it are shown by that run but START-04 (to run)
-  and SLICES-14 (slice-002e).
+  is a scenario run in `pnpm check`; those needing it are shown by those runs, all but SLICES-14
+  (slice-002e).
 - **Changes from the plan:**
   - The Goal's "In short", above, is the design as generated on 2026-12-06, and the code went past
     it (cl-rp1's 13 on the whole): `sliceStarted` records `onto` too; `slice start` takes `--title`
