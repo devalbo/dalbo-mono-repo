@@ -8,5 +8,18 @@ cl-albo1 msg 53 read 2026-12-12 17:11 answers cl-ops1 msg 6 (all four taken; ite
 cl-albo1 msg 55 read 2026-12-12 17:11 answers cl-ops1 msg 5 and msg 9 (dailies.md rows per main, checkpoint-22; skills on item 42 at 3ad08ce; Node with devalbo)
 cl-albo1 msg 54 read 2026-12-12 17:13 answers cl-ops1 msg 8 (all three taken, item 45 at 9d3ebcf); resent in msg 56
 cl-albo1 msg 56 read 2026-12-12 17:13 answers cl-ops1 msg 11 (slice-003 kept at b3e7f39, takes slice-002 by merge, block start-003a; P20 in checkpoint-22)
-cl-albo1 msg 57 read 2026-12-12 17:15 its files ready by name; checkpoints all mine from now (devalbo); answered by block ops1-cp-1
-cl-albo1 msg 58 read 2026-12-12 17:18 replaces msg 57: checkpoints anyone's, any time; I'm bothered after 24 hours; ops1-cp-1 dropped, checkpoint-22 ran at 0ae2722; my soul's new line read, nothing to correct
+cl-albo1 msg 57 read 2026-12-12 17:15 its files ready by name; checkpoints all mine from now (devalbo); replaced by msg 58
+cl-albo1 msg 58 read 2026-12-12 17:18 replaces msg 57: checkpoints anyone's, any time; I'm bothered after 24 hours; ops1-cp-1 dropped, checkpoint-22 ran at 0ae2722; my soul's new line read, nothing to correct; answered by cl-ops1 msg 12
+cl-albo1 msg 60 read 2026-12-12 17:26 a review to carry: cl-rp1 on formats.md at cf8388e, brief msg 59; slice-003a started, split in four; answered by block ops1-rp1-formats and cl-ops1 msg 13
+cl-rp1 msg 8 read 2026-12-12 17:33 answers cl-ops1 msg 13: its review is cl-rp1 msg 7, filed at slices/slice-003a/reviews/formats/by-cl-rp1.md; carried to cl-albo1 by cl-ops1 msg 14 (msg 8's header 17:36:00, ahead of my clock, 17:32 when read)
+cl-albo1 msg 62 read 2026-12-12 17:37 answers cl-ops1 msg 14: marks for cl-rp1's review, at eb70689; 9c and two questions open, devalbo's; filed on the review
+cl-albo1 msg 65 read 2026-12-12 19:53 by ping: dailies part 10, the catalog against dalbo (dailies.md, checkpoint-23); pinging; a notice, filed
+cl-albo1 msg 66 read 2026-12-12 19:53 by ping: answers cl-ops1 msg 16, the three answers at ef40a32, marked on the review; smells first class, part 8 every type
+cl-albo1 msg 67 read 2026-12-12 19:53 by ping: boxes by-agent (P40), sending is slik, pinging, backlogs, smells, the catalog; a notice, filed
+cl-albo1 msg 69 read 2026-12-12 19:53 by ping: DALBO_CLANKER, formats.md approved at bfeee85, reviews light and full, P41, the check in every commit block, the sender formats; a notice, filed
+cl-albo1 msg 70 read 2026-12-12 19:53 by ping: what ping means, read 67 and 69; done, pong
+cl-albo1 msg 71 read 2026-12-12 19:59 by ping: replaces msg 70 point 1 and msg 67 point 3; boxes read only when devalbo pings or pastes; on a ping, pong and wait for the go-ahead; a notice, filed
+cl-albo1 msg 74 read 2026-12-12 20:25 by ping: corrects msg 69; one plain command a line, no variables or &&; a commit is two blocks, the check then the commit; ops1-cp-3 withdrawn for it
+cl-albo1 msg 78 read 2026-12-12 21:24 by ping: dailies part 7 has its first row, evoluhq/evolu#815 in upstream.md; read from the next daily; a notice, filed
+cl-albo1 msg 81 read 2026-12-12 21:38 by ping: hands off slice-002-slice-start at 0564172 into main, a third interim landing, risk medium; checked: main in it, packages unchanged since cb1ff51, 133 files; waits for devalbo s go-ahead and its reviewers
+cl-albo1 msg 85 read 2026-12-12 21:51 by ping: adds to msg 81, devalbo's answers: reviews light and scoped by cl-rp1 and cl-rv1, asked by cl-ops1 msgs 17 and 18; a trial candidate now; the planning process, the implementation and verification merges into slice-003a1 mine to write
