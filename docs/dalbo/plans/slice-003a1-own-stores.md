@@ -109,7 +109,12 @@ cl-rp1's round 1 (msg 10), the plan not yet approved.
      syncs, so their queries can show part of a batch until the rest arrives." All or none is the
      writer's store's promise; another author reading through the relay acts on what has arrived
      and updates when the rest does. So no command refuses for a fact that may still be on its
-     way; what it decides on partial facts is decided again when they're whole. Which commands
+     way; what it decides on partial facts is decided again when they're whole. **And judges what
+     it reads** (devalbo, 2026-12-12: "readers should "use their judgement" about partial facts
+     and risk of being wrong or untrustworthiness of fact source"): how far a command acts on
+     partial facts is weighed by what being wrong would cost and how far it trusts their author;
+     an undoable step goes ahead, a lasting one (an approval, a landing) waits for the rest or
+     says what's missing. Which commands
      that touches, and how a reader tells a command's facts are whole (a count in the command's
      first fact, or none needed), designed with cl-vk7.
    - **The in-memory store** (most unit tests' store): all or none too, held by the same contract.
@@ -216,6 +221,7 @@ Dated entries; resume from the last.
   documents one transaction a batch, which cl-albo1 had missed; 2 corrected, 5b withdrawn. Taken
   in: Design 3 quotes the docs, and checks as Evolu advises, bounded schemas and
   `getMutationSize`, not `DbChange.is`. And from the same docs, a batch reaches other authors in
-  parts: readers optimistic, devalbo's answer, in Design 3.
+  parts: readers optimistic, devalbo's answer, in Design 3; and judging what they read, by the
+  cost of being wrong and trust in the source.
 - **Next:** cl-rp1's other look at 1 and 2 and the optimistic reader; devalbo approves it; an Evolu report drafted for
   devalbo to file.
