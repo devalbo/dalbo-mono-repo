@@ -378,6 +378,15 @@ dalbo embodies it; adopted here as practice (devalbo, 2026-12-10).
   [The principle](principles.md#trust-is-paramount-the-simulated-model).
 - **P28. Seek two-way doors, and ask for help finding one: adopted.**
   [The principle](principles.md#two-way-doors).
+- **P41. An association is recorded while it's known: adopted** (devalbo, 2026-12-12, of the
+  degrees-per-agent idea pointed to from slice-004's notes: "this potential association is the
+  critical fact to record while it's in our memory - that's what prevents it from becoming future
+  computation"). When an idea, a smell, a concept or a finding is seen to bear on a slice, a backlog
+  item or another concept, the link is written down then, where the other end will be read: a
+  slice's notes (`slices/<slice>/notes.md`), a backlog item's "Near", a concept's. Unrecorded, it's
+  work done and lost: a later sweep has to find it again, if it does. Recorded, the sweep at pickup
+  is a read; the full sweep ([reviews](processes/reviews.md), "The concepts swept") stays as the
+  fallback for what nobody saw. A potential association is enough: it's a pointer, not a decision.
 
 ## Docs
 

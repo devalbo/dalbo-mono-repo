@@ -46,12 +46,13 @@ be "migrating manual processes to automated/tool recorded"").
 
 Begun 2026-12-12 with those the scribe runs; the rest move here as each is next touched (P29).
 
-| Process                   | What it covers                                                       | Stands                               |
-| ------------------------- | -------------------------------------------------------------------- | ------------------------------------ |
-| [Messages](messages.md)   | a message sent, read, answered and awaited; the inbox; the board     | by hand: `dalbo slik` (items 25, 44) |
-| [Merging](merging.md)     | a branch from hand-off to landed: review, the candidate, the landing | by hand: slice-003                   |
-| [The records](records.md) | the records' checkpoints, and their archive onto `main`              | by hand: `dalbo records archive`     |
-| [The dailies](dailies.md) | a day's changelog of `main`                                          | by hand: `dalbo daily` (item 45)     |
+| Process                   | What it covers                                                                              | Stands                               |
+| ------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------ |
+| [Messages](messages.md)   | a message sent, read, answered and awaited; the inbox; the board                            | by hand: `dalbo slik` (items 25, 44) |
+| [Reviews](reviews.md)     | a design, plan or change reviewed: the sniff test, alone, answered, the maintainer's answer | by hand: `dalbo review` (slice-003b) |
+| [Merging](merging.md)     | a branch from hand-off to landed: review, the candidate, the landing                        | by hand: slice-003                   |
+| [The records](records.md) | the records' checkpoints, and their archive onto `main`                                     | by hand: `dalbo records archive`     |
+| [The dailies](dailies.md) | a day's changelog of `main`                                                                 | by hand: `dalbo daily` (item 45)     |
 
 ## Process smells
 

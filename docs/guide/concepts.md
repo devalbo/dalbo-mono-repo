@@ -477,7 +477,12 @@ seen and by whom, and stays open until it's resolved (the cause fixed, with its 
 accepted (kept on purpose, with why) (devalbo,
 2026-12-07: "as long as the transitions are captured, that can be assessed via reporting (although
 calling out smell as it happens could enforce better behavior)"). A smell is called out when it
-happens, to whoever caused it, and counted later, so a pattern shows. The types so far:
+happens, to whoever caused it, and counted later, so a pattern shows. **And every smell seen is
+an input to review: the sniff test, a light review** (devalbo, 2026-12-12: "all of these smells should be used as
+inputs when reviewing designs/plans, etc", then: "sniff test"): a design, plan or change is read
+against every type's smells so far, by its reviewers and first by its writer, and one it repeats
+or invites is a finding, named by its type ([the review process](processes/reviews.md);
+the reviewers' briefs on `main`). The types so far:
 
 - **Code smells:** what a linter flags beyond the checks (`.oxlintrc.smells.json`; the dailies'
   part 8; the archive's `dalbo smells`). **By hand** (the daily); **designed:** slice-010.
@@ -487,6 +492,23 @@ happens, to whoever caused it, and counted later, so a pattern shows. The types 
   landed while git disagrees, building with no start, a landed state first, moves under an ended
   parent, a parent landed holding none of an open subslice's work (B5, B6: "a warning/code/process
   smell", devalbo, 2026-12-06).
+- **Brittleness smells:** a process or command sensitive to small things, whose failure
+  surprises and isn't easy to see (devalbo, 2026-12-12: "a process or command that is sensitive to
+  this type of thing and is surprising without being easy to detect is something that is a smell").
+  The worst are silent: nothing is refused, and the result is wrong. Each is resolved by making the
+  thing robust (structure in fields, not layout; a check that refuses, not one read by eye) or by
+  making the failure loud. **By hand** (the daily's part 8); the first seen, 2026-12-12:
+
+  | Seen                                                                                                                                                                         | Silent? | Resolve by                                                                                                               |
+  | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+  | `slice start` prints the `--onto` branch's tip as read when it runs; a commit on that branch between the block given and run makes the branch start one behind, said nowhere | yes     | `dalbo slices` saying a branch's base differs from its `sliceStarted`; the git block naming the tip it read and the time |
+  | `slice start` prints an old-style commit subject (`slice-003a1 its plan`), against AGENTS.md's kind first and no slice id                                                    | yes     | the printed subject fixed (a nit riding since slice-002a2)                                                               |
+  | `slice start` refused a hand-written plan for an example heading cut onto its own line, then for a branch line wrapped onto two (`PLAN_INVALID`)                             | no      | plans as facts, the `.md` a rendering (item 68); until then, `readPlan` on every draft                                   |
+  | the format check read by its last line, the same for a pass and a failure; two commits through out of format, caught by a fresh reader                                       | yes     | read by its exit code (`records.md`, Checkpoints 3)                                                                      |
+  | a check and a commit joined by `;`: the commit ran when the check failed                                                                                                     | yes     | `&&`, the commit only on a pass                                                                                          |
+  | zsh not splitting `$P` into paths: the checks ran on nothing and said nothing                                                                                                | yes     | an array, `"${P[@]}"`                                                                                                    |
+  | the formatter's fix to a list changed its meaning: a paragraph after a list indented into its last item                                                                      | yes     | the formatter's diff read before it's taken (`records.md`, Checkpoints 3)                                                |
+
 - **Others, to come as they're seen** ("maybe others"), each added here with where it was first
   seen: a type is named when its first smell is. Likely: **doc smells** (a rule written in two
   places, a link that goes nowhere, a catalog behind what's built, a path breaking [P40](practices.md)'s

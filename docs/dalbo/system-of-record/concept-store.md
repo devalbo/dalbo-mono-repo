@@ -42,7 +42,31 @@ from the day it's wished.
 
 Ideas parked by the concept they're about, a heading each; several ideas under one heading.
 
-(None yet.)
+### Degrees, per agent: severity as bands, read through general semantics
+
+devalbo, 2026-12-12, of the light and full review, smells and nits: "i think these "degrees of
+severity" will track well with my BBN concepts of it's hard to map boundaries in a continuous space,
+especially across different agents, but being able to describe/track degrees per agent in terms of
+"general semantics" might be a path to detecting misunderstandings or differing methods of
+assessment".
+
+- **A degree word is a band, not a point:** "fix before approving", "worth a look", "nit"; "certain",
+  "likely", "a question"; a light or a full review. Each agent reads the words with its own
+  lexicon (devalbo's `BBN-TEXT-TO-CPT.md` §4: verbal probability needs a named lexicon, since
+  analysts read "likely" wildly differently; site-devalbo.com `ideas/notes/`).
+- **Indexed and dated** (general semantics): a degree is recorded as whose and when, cl-rp1's "nit"
+  of 2026-12-12 not anyone's "nit"; the assessment is the agent's map, not the finding's territory.
+- **Two kinds of difference:** two agents' bands for one finding that don't overlap suggest a
+  misunderstanding (different things read); bands that overlap but are acted on differently suggest
+  a different method (collapsed conservatively or optimistically: `BBN-BANDS-CREDAL.md`'s Γ-maximin,
+  Γ-maximax and Hurwicz's dial).
+- **Where it would show:** a full review's two reports and answering rounds, findings given a
+  degree each; and smells over time, a "nit" that later became friction being evidence of whose
+  band was where (item 62's resolve and accept).
+- **Seen 2026-12-12:** the fresh reader's three degrees on formats.md; cl-albo1 raised one "worth a
+  look" (a guard module pinned by one blob) to a rule, devalbo agreeing.
+- **Near:** slice-004 (devalbo's BBN notes into the principles, item 29); item 62 (smells); item 69
+  (the sniff test, a light review); [smell](../../guide/concepts.md#smell-and-its-types).
 
 ## The conceptual backlog
 
