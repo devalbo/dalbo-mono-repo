@@ -123,7 +123,7 @@ another (P20), `sliceTakes { repo, slice, branch: BranchName, at }`, a fact of i
 a contract entry for 003a2. 10: archives and checkpoints get facts later, additive;
 `records-archived` is skipped into a parent (`stage-skipped-not-needed`). 11: 003a is split in
 four, in its plan (`docs/dalbo/plans/slice-003a-format-release.md`). 12: plan parts stay dalbo's
-closed set; a repo's own come later, as guards do. 13: the leftover names fixed. **Open, for
+closed set; a repo's own come later, as guards do. 9b: the JSON store commits its own paths by name. 9d: a slice's history read from three logs. 13: the leftover names fixed. **Open, for
 devalbo:** 9c, a log as a JSON array or as JSON Lines (one fact a line, a true append, a torn last
 line found and dropped); the order `dalbo next` shows the queue in; whether a slice can move to its
 workflow file's new version by a deliberate fact, or only by a restart.
@@ -834,7 +834,8 @@ never rewritten. A fact whose log can't be told (a `taskRun` with no run) goes t
 
 One write, three stores in parity, the default once it's built (21); a slice's history is read
 from three logs, its slice's, the runs' and the candidates', and its `slice.md` reads all three; the JSON store's root, `store/`, lives on `records`, committed in
-its one worktree, under the lock. **Who commits on `records`** (devalbo, 2026-12-10, of cl-rp1's
+its one worktree, under the lock, by name: `git commit -- store/…`, never the index, which holds
+clankers' uncommitted files (cl-rp1's finding 9b; `records.md`'s checkpoints by name). **Who commits on `records`** (devalbo, 2026-12-10, of cl-rp1's
 P13: "devalbo now, dalbo later"): now, clankers write documents there and devalbo commits; once
 slice-003a is built, dalbo commits its own writes under the lock. A store's logs are only ever
 dalbo's to write, never a clanker's by hand. `dalbo/branches.json` points here.
