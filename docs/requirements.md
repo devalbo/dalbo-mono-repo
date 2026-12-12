@@ -625,7 +625,7 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     the coordinator's messages. Needs the
     plan's place to be known per slice (item 40) and a goal and definition of done read from the
     plan (item 34).
-45. **`dalbo daily`: the dailies, a changelog first.** devalbo, 2026-12-11: "i am also using the
+45. **`dalbo daily`: the dailies, the changelog and every part.** devalbo, 2026-12-11: "i am also using the
     concept of dailies and writing a "daily" changelog in bfg monorepo... let's start doing that
     here, maybe with a dalbo command?". bfg-mono-repo's dailies are one command its user runs once
     a day, its parts each a lane (main's e2e, the tests-only report, docs in step with code, the
@@ -642,6 +642,16 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     the latest versions, devalbo's standing want), each a lane, a failure in one leaving the rest.
     The daily itself recorded as a fact (`dailyRun`, its range of `main` and of the facts), so the
     next one starts where it ended.
+    **Every part bfg runs that we can, no-ops kept** (devalbo, 2026-12-12: "i'd like to do as many
+    of those as possible for us, even if some of them turn out to be no-ops"; mapped in cl-ops1 msg
+    4): the changelog; `main`'s checks and new flakes; tests-only exports (no tool: a no-op until
+    one is approved); docs in step with code (`dalbo help` against the catalog, each command against
+    its feature, the links); the dependencies (`pnpm outdated -r`, Node and pnpm against their
+    latest); fresh property seeds (none here: a no-op); a timing against its ceiling (the stores'
+    times, no ceiling yet); upstream issues waited on (none yet). Each a step `dalbo daily` takes, a
+    failure in one leaving the rest, a skip no failure, what a part couldn't check flagged; its
+    report a record on `records`; a no-op part kept, so what isn't checked is seen. By hand until
+    then: the guide's `processes/dailies.md`.
 46. **Command words as constants, renamed from usage.** devalbo, 2026-12-11, after naming
     `waitson` and `blockedby`: "these commands, btw, should really be string constants to support
     renaming to integrate usage feedback". Today a command's word is written several times over:
