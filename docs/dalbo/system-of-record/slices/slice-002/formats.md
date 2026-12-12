@@ -112,6 +112,16 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
     2026-12-12, finding 9a, "All three in parity"): every write to SQLite, Evolu and the JSON
     store, reads checked equal; completable across stores, not all or none. Until 003a3, the pair
     (slice-003a1's plan, "Pair until 003a3"). Rejected: the JSON store alone, parity a tool.
+22. **The JSON store's logs: JSON Lines** (devalbo, 2026-12-12, cl-rp1's 9c, through cl-ops1 msg
+    16: "JSON Lines (Recommended)"): one fact a line, appended; a torn last line detected and
+    dropped. Rejected: one JSON array a file.
+23. **`dalbo next`: roadmap order** (devalbo, 2026-12-12, "For the reviewer" 2: "Roadmap order"):
+    the ready queue as the roadmap orders it, devalbo setting the order. Rejected: oldest approval
+    first; roadmap, then age.
+24. **A slice in flight and a new workflow version: a deliberate move** (devalbo, 2026-12-12, "For
+    the reviewer" 8: "A deliberate move (Recommended)"): a person records a second `sliceWorkflow`
+    for the slice, with the reason; otherwise it stays on the version it started under. Rejected:
+    a restart only; moved automatically at its next move.
 
 **cl-rp1's review, round 1 (2026-12-12, on `cf8388e`, `sliks/messages/cl-rp1/msg-7.md`): the rest,
 taken as it recommends, for devalbo to overrule in the whole read.** 3: a slice's branch takes from
@@ -123,10 +133,8 @@ another (P20), `sliceTakes { repo, slice, branch: BranchName, at }`, a fact of i
 a contract entry for 003a2. 10: archives and checkpoints get facts later, additive;
 `records-archived` is skipped into a parent (`stage-skipped-not-needed`). 11: 003a is split in
 four, in its plan (`docs/dalbo/plans/slice-003a-format-release.md`). 12: plan parts stay dalbo's
-closed set; a repo's own come later, as guards do. 9b: the JSON store commits its own paths by name. 9d: a slice's history read from three logs. 13: the leftover names fixed. **Open, for
-devalbo:** 9c, a log as a JSON array or as JSON Lines (one fact a line, a true append, a torn last
-line found and dropped); the order `dalbo next` shows the queue in; whether a slice can move to its
-workflow file's new version by a deliberate fact, or only by a restart.
+closed set; a repo's own come later, as guards do. 9b: the JSON store commits its own paths by name. 9d: a slice's history read from three logs. 13: the leftover names fixed. The three left
+open, answered by devalbo through cl-ops1 (msg 16), 22 to 24 below.
 
 ## The contract
 
@@ -578,13 +586,14 @@ P21: "agree, first agent bootstraps itself as a person").
 **A slice's workflow and plans (slice-002c):**
 
 ```ts
-sliceWorkflow { repo, slice, workflow: WorkflowName, workflows: Blob, at }   // workflows: the file's blob at start
+sliceWorkflow { repo, slice, workflow: WorkflowName, workflows: Blob, note: Note | null, at }   // the file's blob; note: why, on a second (24)
 planPart      { repo, slice, part: PlanPart, blob: Blob, author: Agent, at }
 planApproved  { repo, slice, part: PlanPart, blob: Blob, commit: Commit, at }
 sliceTakes    { repo, slice, branch: BranchName, at }   // P20: a branch it merged in, a dependency's
 ```
 
-- `sliceWorkflow` once a slice, at its start; a second is refused. Every slice has a plan, a
+- `sliceWorkflow` at a slice's start; a second only by a person, with its reason in `note`,
+  moving the slice to the file's new version (24), otherwise refused. Every slice has a plan, a
   subslice too, with its "Definition of done" (15): one line may do, as "agent X approves what's
   been done".
 - `planPart` each time a part's text is set: its blob and who wrote it. `author` is a field: the
@@ -832,17 +841,17 @@ rendering names where),
 `roadmap.md` and `agents.md` at the top. Each names the log it's rendered from. Paths
 below are from the store's root.
 
-| Fact                                                                                                         | Log                                                          |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| `slice`, `sliceUpdate`, `sliceStarted`, `sliceTakes`, `sliceWorkflow`, `planPart`, `planApproved`, `handOff` | `slices/<slice>/slice.log.json`                              |
-| `agentAdded`                                                                                                 | `agents/agents.log.json`                                     |
-| `decision`                                                                                                   | `slices/<slice>/decisions.log.json`                          |
-| `review`, `reviewAsked`, `reviewFindingFixed`                                                                | its handoff's slice's `slice.log.json`                       |
-| `runStarted`, `runEnded`, `taskRun`                                                                          | `runs/<yyyy-mm-dd>.log.json`, by the run's start             |
-| `candidate…`, `candidateLanded`                                                                              | `candidates/<yyyy-mm-dd>.log.json`, by the candidate's start |
+| Fact                                                                                                         | Log                                                           |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `slice`, `sliceUpdate`, `sliceStarted`, `sliceTakes`, `sliceWorkflow`, `planPart`, `planApproved`, `handOff` | `slices/<slice>/slice.log.jsonl`                              |
+| `agentAdded`                                                                                                 | `agents/agents.log.jsonl`                                     |
+| `decision`                                                                                                   | `slices/<slice>/decisions.log.jsonl`                          |
+| `review`, `reviewAsked`, `reviewFindingFixed`                                                                | its handoff's slice's `slice.log.jsonl`                       |
+| `runStarted`, `runEnded`, `taskRun`                                                                          | `runs/<yyyy-mm-dd>.log.jsonl`, by the run's start             |
+| `candidate…`, `candidateLanded`                                                                              | `candidates/<yyyy-mm-dd>.log.jsonl`, by the candidate's start |
 
-A log is a JSON array, one fact per element with its type, id, author and fields, appended to,
-never rewritten. A fact whose log can't be told (a `taskRun` with no run) goes to its day's log.
+A log is JSON Lines (22), one fact a line with its type, id, author and fields, appended to,
+never rewritten; a torn last line is detected and dropped. A fact whose log can't be told (a `taskRun` with no run) goes to its day's log.
 
 One write, three stores in parity, the default once it's built (21); a slice's history is read
 from three logs, its slice's, the runs' and the candidates', and its `slice.md` reads all three; the JSON store's root, `store/`, lives on `records`, committed in
@@ -859,7 +868,7 @@ flowchart LR
   parity --> evolu[("Evolu<br/>beside it")]
   parity --> json["the JSON store"]
   json --> layout["the layout module<br/>(slice, part, blob → file)"]
-  layout --> logs["store/**/*.log.json, appended<br/>in dalbo-mono-repo-records"]
+  layout --> logs["store/**/*.log.jsonl, appended<br/>in dalbo-mono-repo-records"]
   logs --> render["renderings, outside store/<br/>beside the docs (*.md, never edited)"]
   logs --> commit["one commit a write, on records"]
   commit --> archive["archived into main<br/>with each landing, or on demand"]
