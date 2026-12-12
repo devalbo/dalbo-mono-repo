@@ -11,21 +11,23 @@ monorepo... let's start doing that here, maybe with a dalbo command?"; bfg-mono-
 `docs/history/changelog/` the model). **Every part of bfg's dailies we can do, no-ops kept**
 (devalbo, 2026-12-12: "i'd like to do as many of those as possible for us, even if some of them turn
 out to be no-ops"; the parts mapped in cl-ops1 msg 4, from bfg-mono-repo's `docs/work-items.md`, "The
-dailies", at bfg `main` `c0e9c0ae`, its reading being checked with bfg's clanker-1): a no-op part is
+dailies", at bfg `main` `c0e9c0ae`, its reading confirmed by bfg's clanker-1, with part 8, the
+skip of part 1, the since and the load taken from its answer: cl-ops1 msg 6): a no-op part is
 listed each day, so what isn't checked is seen.
 
 ## The parts
 
-| #   | Part                        | Here                                                                                                                                          | Stands            |
-| --- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| 0   | The changelog               | what landed on `main` since the last daily (below)                                                                                            | runs              |
-| 1   | `main`'s checks, new flakes | `pnpm check` at `main`'s head, the `@e2e` scenarios in it; a flake flagged ⚑ until a history of runs is kept                                  | runs              |
-| 2   | Tests-only exports          | no tool; one would be a dependency, the maintainer's to approve                                                                               | no-op ⚑           |
-| 3   | Docs in step with code      | `dalbo help` against `commands.md`'s tree and its built marks; each command against its `.feature`; the links (until slice-003a's link check) | by hand           |
-| 4   | Dependencies                | `pnpm outdated -r`; Node and pnpm against their latest; no CI workflows here, so no Actions                                                   | runs              |
-| 5   | Fresh property seeds        | no property tests                                                                                                                             | no-op             |
-| 6   | A timing, against a ceiling | `DALBO_TIMINGS=1 pnpm dalbo slices`, each store's time; no ceiling yet                                                                        | recorded          |
-| 7   | Upstream issues waited on   | none known; the list kept, empty                                                                                                              | no-op, empty list |
+| #   | Part                        | Here                                                                                                                                                                                                                             | Stands            |
+| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| 0   | The changelog               | what landed on `main` since the last daily (below)                                                                                                                                                                               | runs              |
+| 1   | `main`'s checks, new flakes | `pnpm check` at `main`'s head, the `@e2e` scenarios in it; a flake flagged ⚑ until a history of runs is kept; skipped when a candidate's `pnpm check` already ran at `main`'s head that day, naming that run's `landing.md` line | runs              |
+| 2   | Tests-only exports          | no tool; one would be a dependency, the maintainer's to approve                                                                                                                                                                  | no-op ⚑           |
+| 3   | Docs in step with code      | `dalbo help` against `commands.md`'s tree and its built marks; each command against its `.feature`; the links (until slice-003a's link check)                                                                                    | by hand           |
+| 4   | Dependencies                | `pnpm outdated -r`; Node and pnpm against their latest; no CI workflows here, so no Actions                                                                                                                                      | runs              |
+| 5   | Fresh property seeds        | no property tests                                                                                                                                                                                                                | no-op             |
+| 6   | A timing, against a ceiling | `DALBO_TIMINGS=1 pnpm dalbo slices`, each store's time, with the machine's load (`uptime`) beside it; no ceiling yet                                                                                                             | recorded          |
+| 7   | Upstream issues waited on   | none known; the list kept, empty                                                                                                                                                                                                 | no-op, empty list |
+| 8   | Code smells                 | `npx oxlint -c .oxlintrc.smells.json packages`, the config `main` has and no check runs yet (slice-010): the counts by rule and folder, what the code did kept apart from what the rules did                                     | runs              |
 
 ## The steps
 
@@ -37,7 +39,8 @@ listed each day, so what isn't checked is seen.
    formats, the process and rules, the user guide, plans landed; then what's in flight, not on
    `main`. It ends with the commit it reached, where the next one starts.
 3. **Run the parts** in order, each to its end: a part that fails doesn't stop the rest, and a skip
-   says why. The daily gets a **Parts** section after the changelog: each part's verdict (passed,
+   says why. **Each part's findings with a since:** what was added and what was removed since the
+   last daily, which is what keeps a long list readable day to day. The daily gets a **Parts** section after the changelog: each part's verdict (passed,
    failed, skipped, no-op), the head it ran at, how long it took, what it found, and each ⚑, what
    it couldn't check.
 4. **Send each finding** through the maintainer to whoever owns what it's about; a finding is never

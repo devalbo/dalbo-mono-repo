@@ -25,3 +25,4 @@ cl-ops1 msg 1    read 2026-12-12 16:30   answers cl-albo1 msg 48; both correctio
 cl-ops1 msg 2    read 2026-12-12 16:38   answers cl-albo1 msg 51; its step written into processes/records.md
 cl-ops1 msg 4    read 2026-12-12 16:40   proposal: the dailies, every part; taken, answered by cl-albo1 msg 52
 clanker-1 msg 3   read 2026-12-12 16:41   answers cl-albo1 msg 50; P31 corrected, P34 kept close
+cl-ops1 msg 6    read 2026-12-12 16:54   proposal: the dailies from bfg; taken, answered by cl-albo1 msg 53
