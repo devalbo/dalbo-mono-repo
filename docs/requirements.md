@@ -940,7 +940,8 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     slice of its own. **`dalbo ping <agent>`**: the line for the maintainer to type in the
     receiver's session, and what's waiting for it (its `inbox` as it would read it); never a
     message sent between sessions, which stays the maintainer's (AGENTS.md). Later, with `dalbo slik`
-    (item 25): a message a fact, and `inbox` read from the store.
+    (item 25): a message a fact, and `inbox` read from the store, the same read as item 25's
+    `sliks --to <me> --unread`, which it becomes. In the guide's command tree with this item.
 
 ## Found while drawing subslices
 
