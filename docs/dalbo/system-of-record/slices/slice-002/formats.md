@@ -13,8 +13,8 @@ Every fact slice-002 and slice-003 add, side by side, checked against each other
 facts already kept (`slice`, `sliceUpdate`, slice-002a's `sliceStarted`), so the stores change once.
 Why designed together: devalbo, 2026-12-07, taking up bfg's "format changes: one format release";
 then slice-003 "Next, beside 002" (devalbo, 2026-12-09) and the JSON store, slice-002f, "A third, in
-parity" (devalbo, 2026-12-09). What, never how: each part's commands are in its own design, made when
-it's picked up. Who writes which plan: this, cl-albo1; each part's implementation, cl-vk7; its
+parity" (devalbo, 2026-12-09). What, never how: each subslice's commands are in its own design, made when
+it's picked up. Who writes which plan: this, cl-albo1; each subslice's implementation, cl-vk7; its
 verification, cl-rv1 (devalbo, 2026-12-09: "we'll use clanker-d-albo-rv1 as default verifier").
 
 Version 1 is what's kept now: `slice`, `sliceUpdate` on `main`, and `sliceStarted` on slice-002a.
@@ -102,24 +102,26 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
 19. **Who's asked to review: `reviewAsked` facts** (devalbo, 2026-12-12, finding 2, "reviewAsked
     facts"): whoever hands off records each reviewer asked; `every-review-approves-at-head` waits on
     each one asked. A hand-off into a parent with none asked moves straight to
-    `handed-off-awaiting-candidate`. **Amended, 2026-12-12** (the fresh read (2026-12-12, at `966573e`; devalbo's interview, `formats-review-interview.md`)): a hand-off into `main`
+    `handed-off-awaiting-candidate`. **Amended, 2026-12-12** (the fresh read of 2026-12-12 at `966573e`, devalbo's interview): a hand-off into `main`
     is refused unless at least one review is asked, and `every-review-approves-at-head` refuses when
     none was asked, never passing on nothing approved; so only a hand-off into a parent goes without
     review. P36's whole review of a parent is a `reviewAsked` on the
     parent's hand-off into `main`. Rejected: a count of approvals by target in `workflows.json`.
 20. **Version 1's moves kept, as warned moves** (devalbo, 2026-12-12, finding 8, "Keep them, as
-    warned moves"): a dropped slice can go back to the queue, and a slice can land from before
+    warned moves"): a dropped slice can go back to a state its move names (the amendment below), and a slice can land from before
     `building`, warned by `a-smelly-move`, never refused, as decided 2026-12-07 ("get all moves
     implemented at once"). Rejected: `dropped` final, landing only after `building`. **Amended,
-    2026-12-12** (the fresh read (2026-12-12, at `966573e`; devalbo's interview, `formats-review-interview.md`)): the move out of `dropped` names its target state ("this should
+    2026-12-12** (the fresh read of 2026-12-12 at `966573e`, devalbo's interview): the move out of `dropped` names its target state ("this should
     be set when moving, no defaults for a "smelly" action"); nothing is defaulted. And **`final`
     means no unwarned moves out**: a guarded move never leaves a final state; an `a-smelly-move`
     move may.
 21. **The default store, once the JSON store is built: all three in parity** (devalbo,
     2026-12-12, finding 9a, "All three in parity"): every write to SQLite, Evolu and the JSON
-    store, reads checked equal; completable across stores, not all or none. Until 003a3, the pair
+    store, reads checked equal; completable across stores, not all or none. Until 003a3 (the JSON
+store; slice-003a is four subslices, 003a1 each store on its own, 003a2 the format release, 003a3
+the JSON store, 003a4 the checks' verdict, in its plan), the pair
     (slice-003a1's plan, "Pair until 003a3"). Rejected: the JSON store alone, parity a tool.
-    **Amended, 2026-12-12** (the fresh read (2026-12-12, at `966573e`; devalbo's interview, `formats-review-interview.md`)): "i want to operate all 3 in parallel for parity
+    **Amended, 2026-12-12** (the fresh read of 2026-12-12 at `966573e`, devalbo's interview): "i want to operate all 3 in parallel for parity
     testing, but only the JSON store is what gets persisted... this might be a problem for parity
     testing if a DB becomes unrecoverable, but maybe we should do some type of "daily" backup
     process to try to compensate". All three are written and read in parity; **the JSON store is
@@ -128,11 +130,11 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
 22. **The JSON store's logs: JSON Lines** (devalbo, 2026-12-12, cl-rp1's 9c, through cl-ops1 msg
     16: "JSON Lines (Recommended)"): one fact a line, appended; a torn last line detected and
     dropped. Rejected: one JSON array a file.
-23. **`dalbo next`: roadmap order** (devalbo, 2026-12-12, cl-rp1's question on "For the reviewer" 2: "Roadmap order"):
+23. **`dalbo next`: roadmap order** (devalbo, 2026-12-12, cl-rp1's question on "For the reviewer" 2, in its msg 7 at `cf8388e`: "Roadmap order"):
     the ready queue as the roadmap orders it, devalbo setting the order. Rejected: oldest approval
     first; roadmap, then age.
 24. **A slice in flight and a new workflow version: a deliberate move** (devalbo, 2026-12-12, cl-rp1's
-    question on "For the reviewer" 8: "A deliberate move (Recommended)"): a person records a second `sliceWorkflow`
+    question on "For the reviewer" 8, in its msg 7 at `cf8388e`: "A deliberate move (Recommended)"): a person records a second `sliceWorkflow`
     for the slice, with the reason; otherwise it stays on the version it started under. Rejected:
     a restart only; moved automatically at its next move.
 
@@ -185,7 +187,7 @@ A repo's states, its moves, each move's guards, and its workflows are defined in
 repo's as the default, used where a repo has none. A slice's state is a `StateName` the file
 defines, no longer a list in dalbo's code; a slice records the workflow it started under and the
 file's blob then, and its `guardModule`'s blob (`sliceWorkflow`), and is held to both to the end
-(the fresh read (2026-12-12, at `966573e`; devalbo's interview, `formats-review-interview.md`), devalbo: "if they want to change guard module, system of record should reflect it"). A change to the file is
+(the fresh read of 2026-12-12 at `966573e`, devalbo's interview, devalbo: "if they want to change guard module, system of record should reflect it"). A change to the file is
 a slice's work, like code.
 
 ```ts
@@ -194,7 +196,7 @@ Workflows {
   format: 1,
   about: Note,                                  // what the file is, for people
   states: StateName[],                          // every state, in order
-  final: StateName[],                           // no moves out
+  final: StateName[],                           // no guarded moves out; a warned move may (20)
   added: StateName[],                           // the states slice add may put a slice in
   moves: { from: StateName[],                   // one move from several states, as into dropped
            to: StateName,
@@ -210,7 +212,7 @@ Workflows {
 ```
 
 **Guards** ("Both"): dalbo's own, each named and tested, and a repo's, named `repo:<name>`,
-exported from its `guardModule`. A guard reads **the whole store, read only** (the fresh read (2026-12-12, at `966573e`; devalbo's interview, `formats-review-interview.md`)),
+exported from its `guardModule`. A guard reads **the whole store, read only** (the fresh read of 2026-12-12 at `966573e`, devalbo's interview),
 never writes, and passes or refuses with a code and its words. `StoreReader` is the store's `list`
 alone; `GuardCode` a `GuardName`'s refusal code, the guard's name in capitals with underscores
 (`EVERY_REVIEW_APPROVES_AT_HEAD`):
@@ -230,13 +232,15 @@ dependencies recorded: check by hand (backlog item 36)": a pass may carry words,
 2026-12-11, of cl-rp1's P23: "i'm OK with adding words for a guard"),
 `a-part-changed-since-approval`, `check-passed-at-head`, `every-review-approves-at-head`,
 `a-review-by-not-the-builder` (the builder is the `handOff`'s author), `a-review-asks-changes`, `candidate-failed`, `candidate-passed`,
-`has-parent`; and `no-open-part`, a warning, never a refusal (devalbo, 2026-12-06). No guard reads a
+`has-parent`, `a-review-asked-into-main` and `no-review-asked` (both 19, as amended); and `no-open-part`, a warning, never a refusal (devalbo, 2026-12-06). No guard reads a
 role: there are none (13). `a-smelly-move`, a warning, on version 1's moves kept (20): out of
-`dropped` back to the queue, and landing from before `building`. Two checks are on a write, not a move: `planApproved` is refused when its
+`dropped` to the state its move names (20's amendment), and landing from before `building`. Two checks are on a write, not a move: `planApproved` is refused when its
 signer wrote any `planPart` for that part (`approver-not-author`) or the part's "Definition of done" is empty
 (`has-definition-of-done`). A repo's guard
 runs inside dalbo, so a `guardModule` is the repo's code, reviewed like any; the copy that runs is
-the one at the blob the slice's `sliceWorkflow` recorded.
+the one at the blob the slice's `sliceWorkflow` recorded. One blob pins one file, so **a
+`guardModule` is a single file**: one importing the repo's other files is refused when dalbo reads
+it (cl-albo1, from the fresh read's confirmation; for devalbo to overrule).
 
 **The default** is this repo's own file, [`dalbo/workflows.json`](../../../../../dalbo/workflows.json),
 the contract slice-003a ships and slice-002c's guards run on. Its contents are embedded below; the
@@ -458,20 +462,33 @@ guard, so it's tested by name and a repo can swap it:
 }
 ```
 
-**Not yet in the file above** (cl-rp1's round 2, C): version 1's warned moves (20) and a hand-off
-into a parent with no review asked (19); both are made in 003a2's plan, where the file is built.
-The second is a move of its own, from `building` and `reworking-after-review` to
-`handed-off-awaiting-candidate` by `dalbo handoff`, guarded by `check-passed-at-head` and a new
-`no-review-asked` and `has-parent` in effect (a hand-off into `main` needs a review, 19's
-amendment), so `a-review-by-not-the-builder` never meets a hand-off with no reviews. And `final`
-read as 20's amendment says. The split into 003a1 to 003a4 is slice-003a's plan's (its Interview,
-"Four subslices").
+**Not yet in the file above, made in 003a2's plan where the file is built** (cl-rp1's round 2, C;
+the fresh read's confirmation, 2026-12-12, at `2ec20da`):
+
+- **Version 1's warned moves** (20, as amended): out of `dropped` to the state the move names, and
+  landing from before `building`, each with `a-smelly-move` in its `warnings`; `final` as 20's
+  amendment reads it.
+- **A hand-off into `main` needs a review asked** (19, as amended): the move from `building` and
+  `reworking-after-review` to `handed-off-awaiting-review` gains a new guard,
+  `a-review-asked-into-main`, refusing a hand-off into `main` with no `reviewAsked`.
+- **A hand-off into a parent with none asked** (19): a move of its own, from `building` and
+  `reworking-after-review` to `handed-off-awaiting-candidate` by `dalbo handoff`, guarded by
+  `check-passed-at-head`, `has-parent` and a new `no-review-asked`, so `a-review-by-not-the-builder`
+  never meets a hand-off with no reviews.
+- **`every-review-approves-at-head` refuses when none was asked, except into a parent** (19, as
+  amended): with no review asked, it passes for a hand-off into a parent, where none is required,
+  and refuses into `main`. So the move out of `handed-off-awaiting-candidate`, which it guards, isn't
+  closed to a parent's no-review hand-off.
+- **A new head while `handed-off-awaiting-review`** (a fix for findings, another look asked, or
+  approved with findings): `dalbo handoff` writes a new `handOff` at the new head with no move; the
+  state stays, and the reviews asked are asked again at the new head (approvals carried as 17
+  says).
 
 Until a command exists, its move is made with `slice set --state` (given to devalbo, who runs every
 dalbo write for now), and the guards are checked by hand.
 
 **Version 1's states:** `planned` is read as `ordered-not-started`; `backlog`, `building`,
-`landed-on-parent`, `landed-on-main` and `dropped` keep their names (the fresh read (2026-12-12, at `966573e`; devalbo's interview, `formats-review-interview.md`)); nothing is rewritten. A move
+`landed-on-parent`, `landed-on-main` and `dropped` keep their names (the fresh read of 2026-12-12 at `966573e`, devalbo's interview); nothing is rewritten. A move
 recorded at version 1 (`planned` straight to `building`, `building` back to `backlog`) stays read as
 written; the file judges new moves only. `building` no longer moves back to `backlog`: set aside,
 it's `dropped`; sent back, it's `reworking-after-review`. At the format release, devalbo records a
@@ -622,7 +639,7 @@ sliceTakes    { repo, slice, branch: BranchName, at }   // P20: a branch it merg
   plan's writer isn't always who records it.
 - `planApproved`, signed by the approver, on one part at one blob, at the slice branch's commit it was read at, where the plan is; its signer is
   the approver, no field of its own. Refused when its signer wrote **any `planPart` for that part**, or
-  the part's "Definition of done" is empty (the fresh read (2026-12-12, at `966573e`; devalbo's interview, `formats-review-interview.md`); it replaces the fuzzy "primary author" of
+  the part's "Definition of done" is empty (the fresh read of 2026-12-12 at `966573e`, devalbo's interview; it replaces the fuzzy "primary author" of
   devalbo, 2026-12-11, cl-rp1's P22: any author of the part's text is refused, not only the latest
   or the first). Three-part also holds:
   `design-contract` approved before the others; `implementation-plan` and `verification-plan` by
@@ -759,11 +776,11 @@ commands, one of which is land"; then "build, show and list, retry, abandon", an
 
 | Command                               | What it does                                                                                                        | Writes                                                                                                         |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `dalbo candidate build <branch>...`   | builds the merge onto the target, runs its stages                                                                   | `candidate`, `candidateBranch`, `candidateStage`, `candidateEnded`, `sliceUpdate` (in-candidate-being-checked) |
+| `dalbo candidate build <branch>...`   | builds the merge onto the target, runs its stages                                                                   | `candidate`, `candidateBranch`, `candidateStage`, `candidateEnded`, `sliceUpdate` (in-candidate-being-checked; reworking-after-review when it fails) |
 | `dalbo candidate show [<candidate>]`  | one candidate in full: its branches, stages and outcome                                                             | nothing                                                                                                        |
 | `dalbo candidate list`                | every candidate, newest first, with its outcome                                                                     | nothing                                                                                                        |
 | `dalbo candidate retry <candidate>`   | a new attempt, rerunning from the stage that failed (`retryOf` names the first); it writes no stage before that one | as `build`                                                                                                     |
-| `dalbo candidate abandon <candidate>` | gives up a candidate that won't land; its slices go to `reworking-after-review`                                     | `candidateEnded` `abandoned-will-not-land`                                                                     |
+| `dalbo candidate abandon <candidate>` | gives up a candidate that won't land; its slices go to `reworking-after-review`                                     | `candidateEnded` `abandoned-will-not-land`, `sliceUpdate` (reworking-after-review)                                                                     |
 | `dalbo candidate land <candidate>`    | fast-forwards the target to a passed candidate, or refuses, changing nothing                                        | `candidateLanded`, `sliceUpdate` (landed-on-main or landed-on-parent)                                          |
 
 **A candidate is a single branch** (devalbo, 2026-12-10: "we lose the capability for someone to
@@ -788,7 +805,7 @@ check it out; no checkout is touched to make it.
   to sloppy"): work starts from a branch named explicitly.
 
 `onto` is `main` or a parent's branch: a subslice lands on its parent through a candidate too.
-**What a candidate checks, a direction, its design later** (the fresh read (2026-12-12, at `966573e`; devalbo's interview)): "i think it should be
+**What a candidate checks, a direction, its design later** (the fresh read of 2026-12-12 at `966573e`, devalbo's interview): "i think it should be
 defined by a "candidate evaluation process" as defined by the set of the packages/areas of code
 changes involved... for whole project, a candidate is the complete set of packages/areas". A
 candidate's checks are set by the packages and areas its changes touch; into `main`, every
@@ -944,7 +961,7 @@ parity compares a fact's id and its author together, and `facts copy` never sign
 runner when the fact had no author. Later: a signature as a fact of its own, ids kept content only
 (18).
 
-**The default during burn-in: the JSON store, with its `.md` renderings** (devalbo, 2026-12-11:
+**The default during burn-in, as decided 2026-12-11 (superseded by 21 as amended): the JSON store, with its `.md` renderings** (devalbo, 2026-12-11:
 "JSON with .MD renderings store is going to be the default store for burn-in since it's easiest to
 inspect with human agent"). Once 003a builds it, it's the store a repo uses unless it chooses
 another, while dalbo is being burned in: what's recorded can be read by a person, as files, at any
@@ -952,7 +969,7 @@ point. Until it's built, SQLite is the default; the pair stays a tool. **Superse
 amended: the pair until 003a3, then all three in parity, the JSON store the system of record.
 
 **What "in parity" means for 003a's store** (cl-rp1's P28 on the second interim landing, its
-paragraph struck by the fresh read (2026-12-12, at `966573e`; devalbo's interview)): 21 as amended, and the four-way split in slice-003a's plan;
+paragraph struck by the fresh read of 2026-12-12 at `966573e`, devalbo's interview): 21 as amended, and the four-way split in slice-003a's plan;
 backlog item 43's separate stores, unaware of each other and checked equal by export, come later.
 
 **slice-002f is folded into slice-003a** (devalbo, 2026-12-11, asked whether the git and files store (slice-002f) moves ahead of slice-003a, folds into it, or stays: "i am ok with folding it in"): the format release ships with the store that keeps the record, git and files first (backlog item 43's order); slice-002f is dropped, its notes and story kept.
@@ -987,7 +1004,7 @@ flowchart LR
 1. Field kinds widened to integer and boolean, not lists (above).
 2. No pick-up fact: the signed move to `building` is the record.
 3. `building` → `backlog` removed; set aside is `dropped`, sent back is `reworking-after-review`.
-4. The format release moves from 002b to 003a, the first part built.
+4. The format release moves from 002b to 003a, the first subslice built.
 5. A subslice lands on its parent through a candidate, as onto `main`; what it checks, by the
    packages and areas it touches (a direction; item 66).
 6. Runs and candidates logged by day in the JSON store, not by slice.
