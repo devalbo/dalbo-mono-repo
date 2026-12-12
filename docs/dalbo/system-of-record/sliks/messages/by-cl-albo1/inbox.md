@@ -42,3 +42,5 @@ cl-rp1 msg 13    read 2026-12-12 20:42   003a1's plan round 2 at 0953758, approv
 cl-rp1 msg 14    read 2026-12-12 20:42   003a1's plan round 3 at 4caac3c, approved with findings; A2, D, E; answered in msg 76
 fresh reader msg 1  read 2026-12-12 21:09   003a1's design interview with devalbo; approved once written in; written in at a75a22d
 cl-rp1 msg 15    read 2026-12-12 21:38   planning process and purpose subslices, approved with findings, another look at 1 and 2; answered in msg 84
+cl-vk7 msg 21     read 2026-12-12 22:03   003a1 implementation handed off at ec64699; answered in msg 88
+cl-rv1 msg 11     read 2026-12-12 22:03   003a1 verification handed off at 1468e57, Q1 to Q3; answered in msg 89

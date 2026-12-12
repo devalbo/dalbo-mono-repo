@@ -45,9 +45,10 @@ other.
    - **`<slice>.verification`,** owned by the verifier: `verification.md`, a step per done-when
      line, what each shows, the scenarios' tags.
 
-   Each writes its own file only: the slice's plan, its story and its State line, are written at
-   the merge, by whoever merges (cl-rp1's finding 2 on this process: a story entry on each side
-   conflicts). Either may be split, its owner proposing and the maintainer approving, each piece the
+   Each writes its own file only: the slice's plan, its story and its State line, are the
+   planner's, written as each part merges and through the reconciliation (cl-rp1's finding 2 on
+   this process: a story entry on each side conflicts; the plan is the planner's file, never the
+   scribe's). Either may be split, its owner proposing and the maintainer approving, each piece the
    same purpose. **By hand until 003a2:** the maintainer makes the two branches from the slice's
    branch head, named as their ids, with no slice facts, and logs each in `by-hand.md` with what
    its recording will need: id, parent, branch, base commit, owner. **At 003a2's release** the
@@ -68,7 +69,11 @@ other.
    on the files it changes, no candidate and no full check (devalbo, 2026-12-12: "Format check
    only"; [merging](merging.md) asks more of a branch with code). **The order checked** (devalbo:
    "Order + mark"): whoever merges confirms the verification's hand-off commit came before the
-   implementation was merged, and records it in the slice's story, with the two commits.
+   implementation was merged, and records it in the slice's `landing.md`, with the two commits;
+   the planner carries it into the slice's story. **Once both are handed off, the reconciliation
+   may begin before the merges** (devalbo, 2026-12-12: "Allow, and amend 3.1", for slice-003a1, the
+   first): the order the merges show is shown by the hand-offs, and the merges change neither
+   file.
 2. **Reconciled, the planner running point** (devalbo, 2026-12-12: "there should be a little bit of
    ceremony bring the implementation and verification branches together and some clanker should
    run point to work through back and forth in case of mismatches in expectations"; then "yes,
@@ -94,7 +99,7 @@ other.
 3. **Approved, each by the other's author** (formats.md's `each-plan-approved-by-the-others-author`;
    devalbo, 2026-12-12: "i'm ok with builder approving validation and vice versa"): the verifier
    approves the implementation, the builder the verification; the maintainer may too. Recorded in
-   the slice's story and State line, by the merger. Then the build starts, on the slice's branch,
+   the slice's story and State line, by the planner. Then the build starts, on the slice's branch,
    by the builder.
 
 ## Exceptions

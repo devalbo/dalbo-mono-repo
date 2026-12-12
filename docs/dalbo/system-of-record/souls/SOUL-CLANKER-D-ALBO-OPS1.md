@@ -23,7 +23,11 @@ it; the steps are there, not here (P38):
 - **Carry the building:** once devalbo approves a slice's plans and records its pick-up, the
   messages that start the builder on it. Builders hand off to me (`<builder> → cl-ops1`). A question
   about scope goes to clanker-d-albo1.
-- **Carry the reviews and run the merges:** [merging](../../../guide/processes/merging.md), whole.
+- **Carry the reviews and run the merges:** [merging](../../../guide/processes/merging.md), whole;
+  and a slice's two purpose subslices into its branch ([planning](../../../guide/processes/planning.md) 3.1): docs-only, the
+  format check alone, the verification's hand-off commit checked to come before the
+  implementation's merge, and the order and both commits in the slice's `landing.md`. The plan's
+  story is clanker-d-albo1's.
 - **Archive the records, and see the checkpoints happen:** [the records](../../../guide/processes/records.md).
   Anyone may call a checkpoint, any time, and a big save should be (devalbo, 2026-12-12); I call
   one before each candidate and archive, when a clanker has to read something from `records`, and

@@ -510,6 +510,32 @@ state, what's asked, what's withdrawn, what's settled, rendered from its sliks (
 25), as a stack trace resolves calls; and a smell for it (process smells), sliks read against a
 skein whose later sliks weren't.
 
+### Semantic propagation
+
+**Named** (devalbo, 2026-12-12: "another concept for noting... semantic propagation... in a comms
+tree, can you trace how an idea moves and evolves in a string of communications/messages?"). An idea
+followed through the messages, reviews and documents it passes through: who said it first, who
+took it up, what each changed, and what it became. The other face of [semantic
+interference](#semantic-interference): that asks why a receiver missed what was meant; this asks
+where a meaning came from and how it grew.
+
+**Traceable by hand now,** because of what's already kept: every decision quoted and dated in the
+maintainer's words; every slik headed with what it answers (`re`, `replaces`, `corrects`, P32);
+findings numbered and taken in by number; plans' stories and interviews dated; an association
+recorded while it's known (P41). So one idea can be walked back, as a chain of quotes and `re`s.
+**An example, 2026-12-12:** the store's transaction. devalbo, "we might have to offer to be able to
+do things as batches we'd like transactions for, but it's up to store to decide how to honor them"
+→ slice-003a1's Design 3, a batch asked and each store deciding → cl-rp1's C, msg 13, declared
+once as `batches`, not said per write → the fresh reader's interview, devalbo: "maybe that
+non-atomicity is a design smell" → the pair made all or none by holding SQLite's write open → cl-vk7's
+`writeHeld`, chosen in the implementation. Each step reworded it; the quotes keep each wording.
+
+**Open:** an idea's identity across rewording (the same idea under another name: "batch",
+"transaction", "all or none", "one logical group"), so a trace finds every step, not only those
+that quote the last; a trace rendered from the record, as `dalbo skein` would a skein's state
+(item 25); and drift seen, where an idea changed meaning along the way and no one said so. Ties to
+[reference](#reference) (scoped ids to walk up) and the concept store's degrees per agent.
+
 ### Observation
 
 A fact about something seen, recorded with where it was seen and by whom, from anywhere: in the
