@@ -252,7 +252,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     priorities "In the owning soul"; "By hand now, a slice later". Drawn by hand on `records`
     (`code-regions.md`); the slice gives dalbo a `codeRegion` fact and commands, from the archive's
     design 015 ("Areas of code"), with runs, slices and hand-offs mapped to regions on read, and a
-    hand-off naming the principals of the regions it changes among its reviewers.
+    hand-off naming the principals of the regions it changes among its reviewers. **Near** (devalbo, 2026-12-12: "i think we alreayd have packages as code areas or regions, so i
+    think these support each other"): items 21, 66 and 70 read one path map, most specific wins,
+    each a property of it (a region's principal, a candidate's checks, a location context's format
+    spec); whether it's one map is decided with all three (the guide's concepts, "Location
+    context").
 22. **`dalbo status`: what's going on, from the facts** (practice P2, "Designed: dalbo renders it";
     P10). The slices and their states, the blockers, each clanker's state (idle, building,
     handed off, in review, paused), the reviews owed, and open slices overlapping in a code region.
@@ -1047,7 +1051,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     candidate evaluation process: from the files a candidate's branches change, the packages (moon
     projects) and code regions touched, and the checks run over those; into `main`, every one.
     Designed for slice-003c or after; formats.md records the direction, its candidate facts and
-    stages unchanged.
+    stages unchanged. **Near** (devalbo, 2026-12-12: "i think we alreayd have packages as code areas or regions, so i
+    think these support each other"): items 21, 66 and 70 read one path map, most specific wins,
+    each a property of it (a region's principal, a candidate's checks, a location context's format
+    spec); whether it's one map is decided with all three (the guide's concepts, "Location
+    context").
 67. **The record's home: a branch, a companion repo, or a submodule.** devalbo, 2026-12-12: "with
     system of record repo, i am wondering if git submodules would make sense vs companion repos or
     would keeping hashes in sync be a pain in the neck?"; then, of cl-albo1's answer, "yes, add the
@@ -1135,7 +1143,8 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
       of "location context" in addition to format spec and doc type so that different regions or
       document purposes can use different formatters"): a file's format spec is looked up by its
       content type and the most specific context covering its path, so one type may be handled
-      differently by purpose (the guide's concepts, "Location context", on `records`).
+      differently by purpose (the guide's concepts, "Location context", on `records`). Its contexts
+      and item 21's code regions support each other: one path map, drawn once (items 21 and 66).
     - **The style's cost here:** `proseWrap: "always"` rewraps every `.md` once, here and on
       `records`, a format change of its own (bfg's AGENTS: format changes ganged up where they share
       a one-time cost), as its own slice; and it wraps a plan's branch line, which `slice start`'s
