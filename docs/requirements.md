@@ -1028,6 +1028,14 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     write, `--author`, else the session clanker; `DALBO_AUTHOR` retired, or kept for a shell's writes
     all signed as another (decided with the slice); each run's log (item 4) records
     both. The guide's concepts, "Acting agent, and author"; by hand, `/dalbo`'s step 4.
+    **No default clanker where clankers share a checkout** (devalbo, 2026-12-12: "maybe main
+    SHOULDN'T OFFER A DEFAULT CLANKER? that seems like a smell - providing a default for what i'd
+    say is an important startup decision"; cl-rp1's msg 11: a session in the records worktree was
+    told it was cl-albo1, the main checkout's value, and nothing refused it). `DALBO_CLANKER` is
+    set only in a clanker's own worktree (`by-` in P40's terms), never in the main checkout or
+    `records`, which any clanker's session may start in; there, the session asks which soul it is
+    (AGENTS.md step 0). And the slice checks it: a session whose `DALBO_CLANKER` disagrees with
+    the soul it was given is refused, said, not guessed.
 65. **Spike: Petri nets for coordinating larger slices.** devalbo, 2026-12-12: "we should add a spike
     to investigate if petrinets could help with some of the more complex coordination for larger
     slices". What's coordinated now is already a net in all but name: the default workflow's states
