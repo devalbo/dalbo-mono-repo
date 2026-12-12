@@ -2,9 +2,10 @@
 
 Branch `slice-003a1-own-stores`. Onto slice-003a's branch. Designed by cl-albo1; built by cl-vk7, signing as `cl-vk7`; verified by cl-rv1; the plan reviewed by cl-rp1. Decided by devalbo.
 
-Affects: `packages/dalbo`: facts (the store contract, Evolu's write), commands (`writeTo`, the
-partly-written refusal), tests (the contract suite, the features' world, the per-store sets);
-`docs/dalbo/features/`.
+Affects: `packages/dalbo`: facts (the store contract, Evolu's write: `evoluStore.ts`'s `writerOver`,
+`waitFor.ts`), commands (`signing.ts`: `writeAll`, `writeTo`, the partly-written refusal; `slice
+start`'s re-run), tests (the contract suite, `tests/helpers/factStoreContract.ts`; the features'
+world; the per-store sets); `docs/dalbo/features/`.
 
 This document is the story of the branch: why it was made, what was decided, how the work went,
 and how it ended, landed or stopped. The plan proper (design and contracts, implementation,
@@ -12,8 +13,10 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: drafted 2026-12-12, not approved yet.** `formats.md`, which it builds on, approved by
-devalbo on 2026-12-12 at `bfeee85` ("i approve formats.md"); next, cl-rp1's review of this plan.
+**State: drafted 2026-12-12, not approved yet; this is its design and contracts** (formats.md's
+three parts): cl-vk7 writes its implementation steps, and cl-rv1 its validation, when cl-vk7 picks
+it up. `formats.md`, which it builds on, approved by devalbo on 2026-12-12 at `bfeee85` ("i approve
+formats.md"). cl-rp1's round 1 (msg 10) taken in, below; next, its other look at findings 1 and 2.
 
 ## Why this slice
 
@@ -43,8 +46,7 @@ with different dates. Whether the slice should be split, and how, is always aske
 
 `pnpm check` runs every command's scenarios in each store's set, and a failure names the store.
 Every store passes one contract: a command's facts are all written or none, or, where a store
-can't (the pair, and Evolu alone if its batch isn't one transaction), what's missing is said and a
-re-run or `facts copy` finishes it. A command refused partway can be finished. The default store
+can't (the pair), what's missing is said and a re-run or `facts copy` finishes it. A command refused partway can be finished. The default store
 stays the pair.
 
 ## Done when
@@ -57,29 +59,55 @@ discovering it as you're working it"). A slice discovered as it's built names th
 is an amendment. The closeout ticks each against its proof; one unticked is finished, or moves to
 a named follow-up slice.
 
-- [ ] The feature suite runs in each set, sqlite, evolu and parity, a failure naming its store: `pnpm check`'s features project, one run per set.
-- [ ] A contract every store passes, a command's facts all or none (or completable, as decided for Evolu and the pair), with a test step that makes a store refuse its nth write: the contract suite.
-- [ ] slice-002a2's finding closed (a command refused partway keeps its earlier facts, and "run it again" can't finish it): a scenario reproducing it, passing.
+- [ ] The feature suite runs in each set, a failure naming its store: three runs in `pnpm check`, `features-sqlite`, `features-evolu` and `features-parity`, each asserting the store kind it opened (Design 1).
+- [ ] A contract every store passes, a command's facts all or none (SQLite, Evolu alone, the in-memory store) or completable (the pair): entries in `tests/helpers/factStoreContract.ts`, with Evolu made to fail inside its own batch and a wrapper refusing the pair's second store (Design 3, 4).
+- [ ] Backlog item 56 closed: its scenario, "`slice start`, refused at its second fact, run again once the cause is fixed, finishes", passing in each set (the Gherkin guide's rule 11).
+- [ ] The default stays the pair: unset `DALBO_STORE` opens the pair, a test.
 - [ ] cl-rv1 approves: the Review section.
 
 ## Design and contracts
 
-Designed with cl-vk7 when it picks the slice up; what's settled:
+What's settled; cl-vk7 designs the rest with its implementation steps. Amended 2026-12-12 with
+cl-rp1's round 1 (msg 10), the plan not yet approved.
 
-1. **The sets.** The features project run once per `DALBO_STORE`: `sqlite`, `evolu`, `parity`.
-   A scenario about the pair (`STORE_PARITY`, `facts copy`) is tagged and runs in parity alone.
-   Each run named for its set, so a failure says the store.
+1. **The sets.** The features project run once per `DALBO_STORE`: `sqlite`, `evolu`, `parity`,
+   as three named runs, `features-sqlite`, `features-evolu`, `features-parity`, so a failure says
+   the store. A scenario about the pair (`STORE_PARITY`, `facts copy`) is tagged and runs in parity
+   alone. **Each set asserts the store kind it opened** (cl-rp1's 5a): a runner that set
+   `DALBO_STORE` wrong would run the pair three times and pass three times, silently.
 2. **The default.** Unset `DALBO_STORE` stays `parity` (`storeKindOf`); formats.md's "SQLite the
    default" is superseded (its 21, as amended): from 003a3, all three in parity, the JSON store
    the system of record.
-3. **All or none, the contract.** A `FactStore`'s `write` takes all its facts or none. SQLite: one
-   transaction (so today). Evolu alone: its write is one batch of upserts (`writerOver`); the
-   plan's first step finds whether a refused nth upsert leaves the earlier ones, and that decides
-   all or none or completable. The pair: completable, as `writeTo`'s `partly` says now.
-4. **The nth write refused.** A test store wrapping any store, refusing its nth fact, so the
-   contract suite runs it against each; the features get a step for it.
-5. **The finding.** Which command keeps earlier facts when refused partway, found and reproduced
-   first; then fixed so a re-run finishes it.
+3. **All or none: one write a command, per store** (cl-rp1's 1, certain). The cause of item 56 is
+   in the command, not the stores: `writeAll` (`signing.ts`) writes each fact by its own
+   `store.write([fact])`, though `FactStore.write` takes a list and SQLite already writes a list
+   in one transaction. So `writeAll` gives each store a command's facts in one `write`.
+   - **SQLite:** one transaction, all or none, as now.
+   - **Evolu alone: all or none, once nothing can throw partway** (read in Evolu 8.30.0's source,
+     `slices/slice-003a1/notes.md` on `records`). Upserts made in one tick are one batch, written
+     in one SQLite transaction by Evolu's worker, and a failure there runs every mutation's
+     `onError`, so `settlesBatch` hears it (cl-rp1's 5b doesn't happen for these). What isn't all
+     or none is a throw at the call: a change Evolu refuses before batching (invalid, over
+     `maxMutationSize`) throws at its `upsert`, and the upserts before it in the tick are stored.
+     So `writerOver` checks every fact first (its schema, and `evolu.getMutationSize` within
+     `maxMutationSize`), then upserts them all in one tick. Where this rests on what Evolu doesn't
+     document, it's asked upstream (the draft report, `slices/slice-003a1/notes.md`).
+   - **The in-memory store** (most unit tests' store): all or none too, held by the same contract.
+   - **The pair: completable,** as `writeTo`'s `partly` says now: SQLite takes them, Evolu refuses,
+     and what's missing is said; `partRefusal`'s "written: …; not written: …" is for the pair
+     alone.
+4. **Testing it** (cl-rp1's 2). Evolu's all or none is tested by making Evolu itself fail: a
+   change it refuses at the call, nth in the batch, and a failure at its database while the batch
+   commits; then the facts listed. A wrapper refusing the nth fact tests only what it can: the
+   pair's completable path (SQLite takes them, the wrapped Evolu refuses) and a command's refusal
+   words. Both in `tests/helpers/factStoreContract.ts`, which already holds SQLite, Evolu and the
+   in-memory store to the interface (cl-rp1's 6).
+5. **Item 56, closed by this slice.** `slice start` keeps its order, facts first and then the plan
+   file (devalbo, on slice-002a: "shouldn't the file/plan being written depend on the facts being
+   written?"); cl-rp1 suggested the file first, which would undo that, so instead **a re-run
+   finishes**: `slice start` run again finds its facts already written, by id, writes what's
+   missing (the pair's case), and then the plan file, in place of refusing `SLICE_STARTED`. Its
+   scenario follows the refusal's advice and succeeds (the Gherkin guide's rule 11).
 
 ## Implementation steps
 
@@ -97,7 +125,7 @@ and the closeout.
 ### 2. The scenarios
 
 The slice's commands, case by case, as scenarios in [their contracts](../features/README.md): the
-tags this slice adds or changes (`@START-07`), and what each shows. `pnpm check` runs them.
+tags this slice adds or changes (named in cl-rv1's validation), and what each shows. `pnpm check` runs them.
 
 Running them by hand is never required, and allowed (devalbo, 2026-12-10: "Never required,
 allowed"): a reader pastes a scenario's commands and reads each `Then` under them, in a store of
@@ -110,6 +138,11 @@ The store engines (a write to both, a list) and anything new the slice does, fro
 timings: `DALBO_TIMINGS=1` before a command prints, after its output, how long each store (SQLite,
 the author's Evolu and each other author's apart) and each git command took, and the whole, in milliseconds. Not `time`, which
 counts pnpm and Node starting too.
+
+For this slice (cl-rp1's 4): the features run three times now, so `pnpm check` timed before and
+after (cl-rp1's last run, 48 s, msg 5); and one command's write before and after `writeAll` gives a
+store its facts in one `write`. Coverage stays at 100% across the three sets together, not in each:
+SQLite-only code doesn't run in the Evolu set.
 
 ## Verification record
 
@@ -149,4 +182,15 @@ Dated entries; resume from the last.
 - **2026-12-12:** Drafted from the interview, by cl-albo1.
 - **2026-12-12:** Repaired by cl-albo1 after `slice start` refused it (`PLAN_INVALID`: an edit had
   broken the template's note into a stray heading); brought to `formats.md` as approved.
-- **Next:** cl-rp1 reviews the plan; devalbo approves it.
+- **2026-12-12:** cl-rp1's round 1 (msg 10, at `9812075`): approved with findings, another look
+  asked at 1 and 2. Taken in by cl-albo1, the plan not yet approved: 1, item 56's cause is
+  `writeAll`, one write a command per store, the item closed here, `slice start` finishing on a
+  re-run rather than writing its plan first (which would undo devalbo's order); 2, Evolu's all or
+  none read from its source (`slices/slice-003a1/notes.md` on `records`): all or none once every
+  fact is checked before the first upsert, tested by making Evolu fail inside its batch, the
+  wrapper kept for the pair; 3, the done-when proofs named, a line for the default; 4, the State
+  line says this is the design part, steps and validation to come, and Timings what to time; 5,
+  each set asserts its store, and 5b doesn't happen for database failures; 6, the contract suite
+  named, the in-memory store held to it.
+- **Next:** cl-rp1's other look at 1 and 2; devalbo approves it; an Evolu report drafted for
+  devalbo to file.
