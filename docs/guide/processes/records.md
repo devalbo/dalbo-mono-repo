@@ -15,10 +15,21 @@ going to be a thing").
 1. **Kept current:** each agent keeps its own files in the records worktree current as things
    happen: its message box, and what else is its own ([P32](../practices.md)). No two writers touch
    one file.
-2. **Checkpointed:** the scribe gives the maintainer one commit for them all, as a marked command
-   block ([P31](../practices.md)): when the maintainer asks, before a candidate or an archive, or
-   when a clanker has to read something from `records`. Its subject: `records: <one line>`, or
-   `<slice> <kind>: <one line>` for one slice's ([P19](../practices.md)).
+2. **Checkpointed, by name** (cl-ops1 msg 2, 2026-12-12, after two checkpoints that day each took
+   the other agent's edits in progress): the scribe gives the maintainer one commit, as a marked
+   command block ([P31](../practices.md)), that adds only the files it names: `git add -- <paths>`,
+   then `git commit -m "<subject>" -- <paths>`. It names its own files, and another agent's only
+   when that agent has said they're ready (in a message, or its line on the board); what isn't
+   named stays uncommitted for the next. The block is written from `git status --short` read just
+   before it's given, and the format check (Archives, step 1) runs over exactly those paths then.
+   A file that changed after the block was given and before it ran goes in as it is; that's the
+   writer's to say, not the scribe's to catch. Any agent giving a checkpoint does the same. When:
+   the maintainer asks, before a candidate or an archive, or when a clanker has to read something
+   from `records`. Its subject: `records: <one line>`, or `<slice> <kind>: <one line>` for one
+   slice's ([P19](../practices.md)). Naming, not holding off: a hold needs a signal from every
+   agent mid-edit, a lock that stops every checkpoint when forgotten; naming needs nothing from
+   anyone, and fails toward "not yet committed", never "committed half done". It's the step
+   `dalbo records checkpoint <paths>` would take.
 
 ## Archives
 

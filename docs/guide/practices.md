@@ -129,11 +129,9 @@ not repeated here; earlier decisions keep their quotes.
   to make it easy to find them from other text"; the first marked block's `#` lines ran as
   commands). Every id named carries what it claims to be: a commit as its hash and its subject,
   the full hash for anything acted on ("refs/ IDs that are hard to expand/get back to source/what
-  it contains are a great attack vector"). **A repo may let a single command go bare** (P34),
-  without the framing, its id and what it does said in the text before it: bfg-mono-repo's choice
-  (clanker-1 msg 1: most of what it hands its user is one command, and the framing triples its
-  length). This repo keeps every block framed, since its output is pasted back and the echo lines
-  find it (devalbo, 2026-12-12, taking the recommendation). _How dalbo embodies it:_ safe mode prints its blocks
+  it contains are a great attack vector"). **A single command is framed too:** bfg-mono-repo asked
+  for single commands to go bare (clanker-1 msg 1, 2026-12-12), then framed every block, single
+  commands included, as its user chose (clanker-1 msg 3), so no repo goes bare now. _How dalbo embodies it:_ safe mode prints its blocks
   this way, each block's id a reference (backlog item 48); a check of references against their
   labels (the principles' "When someone deceives", gap 4).
 - **P32. Messages: one request and response pattern, every agent's: adopted** (devalbo,
@@ -210,6 +208,13 @@ not repeated here; earlier decisions keep their quotes.
   (cl-rp1's finding 1 on slice-008's plan; cl-rv1's V22 on its hand-off, the rule written here
   first). _How dalbo embodies it:_ by hand; `dalbo-init` asks for the repo's own rules, and the
   fit check weighs where they differ.
+  **Practices kept close across repos** (devalbo, 2026-12-12, to bfg-mono-repo's clanker-1: "for
+  now, since i'm working with both repos, i'd like to keep working practices as close to each other
+  as feasible and be able to propagate improvements/findings from one to the other with minimum of
+  fuss/ceremony"; clanker-1 msg 3): a practice one repo takes from the other is cited by its
+  number, not rewritten; a finding in one goes to the other's planner through the maintainer; and a
+  repo's own rule is kept for what truly differs. bfg-mono-repo writes it in its AGENTS.md as "Kept
+  close to dalbo", and lays its processes out as these are (its slice-426).
 
 - **P35. Good Gherkin, to a style guide: adopted** (devalbo, 2026-12-11: "we should be writing good
   gherkin"; then "yes, gherkin style guide now"). Every `.feature` is written to
