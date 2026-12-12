@@ -41,7 +41,10 @@ going to be a thing").
    the check passed). Whoever calls the checkpoint, before giving the block, over exactly its
    paths:
    - **The format check, without writing** (Archives, step 1's command, `--check`): a file it
-     would change is reformatted by its writer, and the diff read, before it's named.
+     would change is reformatted by its writer, and the diff read, before it's named. **Read by its
+     exit code**, 0 a pass, never by its last line: its summary line reads the same pass or fail,
+     and the failure is said a line above it (cl-albo1's `tail -1` let `dd6d3d7` and `715d6fd`
+     through with a table out of format, caught by the fresh reader).
    - **The fences:** every code fence paired, none of four or more backticks (a sign the
      formatter has nested what it took for a fence inside another):
 
@@ -50,6 +53,7 @@ going to be a thing").
      ```
 
      Nothing printed is a pass. (Backticks written `\140`, so the command holds no fence of its own.)
+
    - **The diff's size:** `git diff --stat -- <paths>`; a file with many more lines removed than
      its writer meant to remove is read whole before it's named.
 
