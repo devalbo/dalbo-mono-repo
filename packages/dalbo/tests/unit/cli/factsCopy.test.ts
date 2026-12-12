@@ -68,20 +68,19 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
     expect(fake.rows.evolu.size).toBe(0);
   });
 
-  it("reads every other author's Evolu database too, and copies a fact with no author as the runner", async () => {
+  it("reads every other author's Evolu database too, and never copies a fact with no author as the runner (cl-rp1's finding 8)", async () => {
     const fake = workspace({ authors: ["devalbo", "cl-albo1"] });
     const nobodys = sliceFact();
     fake.rows.evolu.set(factId(nobodys), { fact: nobodys, author: null });
     expect((await cli(fake, ...COPY)).printed).toEqual([
-      `dalbo: copied slice slice-001 ${short(nobodys)} to sqlite`,
+      `dalbo: slice slice-001 ${short(nobodys)} isn't in sqlite, and has no author, so SQLite won't take it as anyone's\n  start the stores again, as a store gone wrong is`,
     ]);
     expect(fake.opened.map(({ choice }) => `${choice.kind} ${choice.author}`)).toEqual([
       "sqlite devalbo",
       "reader cl-albo1",
       "evolu devalbo",
-      "sqlite devalbo",
     ]);
-    expect(fake.rows.sqlite.get(factId(nobodys))?.author).toBe(DEVALBO);
+    expect(fake.rows.sqlite.size).toBe(0);
   });
 
   it("refuses with no author, as every command that touches the stores does", async () => {

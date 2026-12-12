@@ -106,8 +106,10 @@ export interface Writer {
 }
 
 /** A gap said as a fact's type, its slice (each of dalbo's facts names one), its id's start, and where it's missing. */
-const gapWords = ({ type, id, fact, missingFrom }: ParityGap): string =>
-  `${type} ${String(fact.slice)} ${id.slice(0, 8)} isn't in ${missingFrom}`;
+const gapWords = ({ type, id, fact, missingFrom, author, evoluAuthor }: ParityGap): string =>
+  missingFrom === "neither"
+    ? `${type} ${String(fact.slice)} ${id.slice(0, 8)} is ${author ?? "no one"}'s in sqlite and ${evoluAuthor ?? "no one"}'s in evolu`
+    : `${type} ${String(fact.slice)} ${id.slice(0, 8)} isn't in ${missingFrom}`;
 
 /**
  * Who copies a gap closed: anyone, into SQLite; into Evolu, only the fact's author, since
@@ -127,7 +129,9 @@ const copierOf = (writer: Writer, { author, missingFrom }: ParityGap): string =>
 const parityRefusal = (error: StoreParityError, writer: Writer): CommandResult<never> =>
   failed(
     "STORE_PARITY",
-    message`the stores differ: ${error.gaps.map(gapWords).join("; ")}${lineBreak()}copy what each is missing: ${[...new Set(error.gaps.map((gap) => copierOf(writer, gap)))].join(", then ")}`,
+    error.gaps.some((gap) => gap.missingFrom === "neither")
+      ? message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}a fact under two authors is a store gone wrong: start the stores again`
+      : message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}copy what each is missing: ${[...new Set(error.gaps.map((gap) => copierOf(writer, gap)))].join(", then ")}`,
   );
 
 /** Where a command runs and as whom: its writer, its store folder, and its relay. */

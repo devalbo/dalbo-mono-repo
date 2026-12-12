@@ -132,6 +132,32 @@ describe("withStore: stores that differ", () => {
   });
 });
 
+describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002a)", () => {
+  it("refuses a fact under two authors, naming each, and says to start the stores again (cl-rp1's finding 8)", async () => {
+    const fake = inWorkspace({ author: "devalbo" });
+    const nobodysInSqlite = sliceFact({ slice: "slice-002" });
+    const nobodysInEvolu = sliceFact({ slice: "slice-003" });
+    fake.rows.sqlite.set(factId(nobodysInSqlite), { fact: nobodysInSqlite, author: null });
+    fake.rows.evolu.set(factId(nobodysInSqlite), { fact: nobodysInSqlite, author: OTHER });
+    fake.rows.sqlite.set(factId(nobodysInEvolu), { fact: nobodysInEvolu, author: OTHER });
+    fake.rows.evolu.set(factId(nobodysInEvolu), { fact: nobodysInEvolu, author: null });
+    const listed = await withStore(
+      fake.ctx,
+      IN_REPO,
+      { author: null, relay: null },
+      async (store) => succeeded(await store.list("slice")),
+    );
+    const short = (fact: typeof nobodysInSqlite) => factId(fact).slice(0, 8);
+    expect(plainResult(listed)).toEqual({
+      success: false,
+      error: {
+        code: "STORE_PARITY",
+        message: `the stores differ: slice slice-002 ${short(nobodysInSqlite)} is no one's in sqlite and cl-b's in evolu; slice slice-003 ${short(nobodysInEvolu)} is cl-b's in sqlite and no one's in evolu\na fact under two authors is a store gone wrong: start the stores again`,
+      },
+    });
+  });
+});
+
 describe("writeTo", () => {
   it.each([
     ["sqlite", "they weren't written: run it again"],

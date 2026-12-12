@@ -376,6 +376,34 @@ Feature: Every dalbo command
       And it exits 2
       And nothing was written
 
+    # cl-rp1's finding 8 on slice-002a (devalbo: "let's compare for now, but be aware that
+    # verification with ID would be nice to have"): parity compares a fact's author too. No command
+    # writes one fact under two authors, so the step writes each store directly.
+    @ALL-14f
+    Scenario: one fact under two authors
+      Given slice-001 has been written as devalbo's to SQLite and as cl-b's to Evolu
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_PARITY: the stores differ: slice slice-001 … is devalbo's in sqlite and cl-b's in evolu
+          a fact under two authors is a store gone wrong: start the stores again
+        """
+      And it exits 2
+      And nothing was written
+
+    # ALL-14f's advice, and COPY-05's, followed (the Gherkin guide's rule 11): the store's folder
+    # moved aside, the first command makes it again, empty.
+    @ALL-14g
+    Scenario: the stores started again
+      Given slice-001 has been written as devalbo's to SQLite and as cl-b's to Evolu
+      And the stores have been started again
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: no slices
+        """
+      And it exits 0
+
   Rule: Nothing new, nothing written
 
     A command that would set what's set already says so, and writes nothing.

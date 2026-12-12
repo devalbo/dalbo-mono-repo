@@ -61,16 +61,24 @@ export interface Copied {
   readonly to: "sqlite" | "evolu";
 }
 
-/** What `facts copy` did: each fact copied, and each it left for its own author to copy. */
+/** A fact left: where it's missing, and so what it needs. */
+export interface Left extends Held {
+  readonly missingFrom: "sqlite" | "evolu";
+}
+
+/**
+ * What `facts copy` did: each fact copied, and each it left: another author's for them to copy,
+ * and one with no author, which no store takes as anyone's.
+ */
 export interface CopyDone {
   readonly copied: readonly Copied[];
-  readonly left: readonly Held[];
+  readonly left: readonly Left[];
 }
 
 /** Facts written to SQLite as each one's own author, so each keeps who wrote it. */
 const intoSqlite = async (
-  open: (author: Agent | null) => Promise<FactStore<DalboFacts>>,
-  facts: readonly Held[],
+  open: (author: Agent) => Promise<FactStore<DalboFacts>>,
+  facts: readonly (Held & { readonly author: Agent })[],
 ): Promise<void> => {
   for (const author of new Set(facts.map((each) => each.author))) {
     await using(await open(author), (store) =>
@@ -78,6 +86,9 @@ const intoSqlite = async (
     );
   }
 };
+
+/** A fact that says who wrote it. */
+const signed = (held: Held): held is Held & { readonly author: Agent } => held.author !== null;
 
 /** Each fact once, by its id. */
 const once = (held: readonly Held[]): readonly Held[] => [
@@ -115,17 +126,27 @@ export const copyFacts = async (
   return using(await open("evolu", me), async (own) => {
     const inEvolu = once([...(await heldIn(own)), ...inOthers.flat()]);
     const [sqliteIds, evoluIds] = [idsOf(inSqlite), idsOf(inEvolu)];
-    const toSqlite = inEvolu.filter((each) => !sqliteIds.has(each.id));
+    const missingInSqlite = inEvolu.filter((each) => !sqliteIds.has(each.id));
+    // Never signed as the runner (cl-rp1's finding 8 on slice-002a, devalbo: "let's compare for
+    // now"): a fact with no author is left, said, for the store to be started again.
+    const toSqlite = missingInSqlite.filter((each) => signed(each));
     const missingInEvolu = inSqlite.filter((each) => !evoluIds.has(each.id));
     const mine = missingInEvolu.filter((each) => each.author === me);
-    await intoSqlite((author) => open("sqlite", author ?? me), toSqlite);
+    await intoSqlite((author) => open("sqlite", author), toSqlite);
     await own.write(mine.map((each) => each.fact));
     return succeeded({
       copied: [
         ...toSqlite.map((held) => ({ held, to: "sqlite" as const })),
         ...mine.map((held) => ({ held, to: "evolu" as const })),
       ],
-      left: missingInEvolu.filter((each) => each.author !== me),
+      left: [
+        ...missingInSqlite
+          .filter((each) => !signed(each))
+          .map((each) => ({ ...each, missingFrom: "sqlite" as const })),
+        ...missingInEvolu
+          .filter((each) => each.author !== me)
+          .map((each) => ({ ...each, missingFrom: "evolu" as const })),
+      ],
     });
   });
 };

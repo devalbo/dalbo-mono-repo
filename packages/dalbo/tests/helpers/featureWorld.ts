@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { QuickPickleWorld } from "quickpickle";
 import { expect } from "vitest";
 import { type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
+import type { RelayAddress } from "../../src/facts/relay.ts";
 import { commandSchema, readCommand } from "./featureWords.ts";
 import {
   dalbo,
@@ -76,6 +77,11 @@ export class Scenario extends QuickPickleWorld {
 
   path(within: string): FilePath {
     return filePathSchema.parse(join(this.folder, within));
+  }
+
+  /** The tests' relay, for a step that opens Evolu itself. */
+  get relay(): RelayAddress {
+    return viaRelay()[1];
   }
 
   /** Runs a command; a slice command meets Evolu at the tests' relay. */

@@ -121,7 +121,7 @@ const evoluAlone = (folder: EvoluFolder, author: Agent) =>
   openEvoluStore(DALBO_EVOLU, { folder, author, relay: NO_RELAY });
 
 describe("DevParityStore on the real stores", () => {
-  it("throws for a fact in SQLite alone, and one in an Evolu database alone", async () => {
+  it("throws for a fact in SQLite alone, one in an Evolu database alone, and one under another author", async () => {
     const stores = await freshStores();
     const sqlite = openSqliteStore(DALBO_SQLITE, stores.sqliteFile, AGENT_A);
     await sqlite.write([sliceFact()]);
@@ -136,8 +136,11 @@ describe("DevParityStore on the real stores", () => {
     await other.write([sliceFact(), onlyEvolu]);
     await other.close();
     const again = await openAs(stores)(AGENT_A);
+    // sliceFact() is agent-a's in SQLite and only agent-b's in Evolu: the authors differ (cl-rp1's
+    // finding 8 on slice-002a), where a fact both wrote, held under each, doesn't.
     expect(await gapsOf(again)).toEqual([
       { type: "slice", id: factId(onlyEvolu), missingFrom: "sqlite" },
+      { type: "slice", id: factId(sliceFact()), missingFrom: "neither" },
     ]);
     await again.close();
   });

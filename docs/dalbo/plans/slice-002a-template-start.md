@@ -181,6 +181,271 @@ the steps after them show is said in their rows, and nothing more is claimed.
 | 10b  | "slice-003a starts on slice-003a-onto-part, from slice-001-validate-slice-start, …"      | As expected, word for word; its `git switch -c slice-003a-onto-part abcf90fe5700…`                                                                                                                                                                                                |
 | 11   | The clone and store removed                                                              | `rm -r` asked about each read-only git object; finished with `rm -rf`                                                                                                                                                                                                             |
 
+### The validation at the whole review (2026-12-12, option A)
+
+devalbo, 2026-12-12, of the definition of done's two open lines (the 23 `@e2e` scenarios never run,
+and steps 3, 5, 6 and 7 of the run above never captured): "let's do A", a validation run at the
+head in a scratch clone. Written by cl-vk7 from the `@e2e` scenarios' words, each step naming the
+ones it shows; run by cl-rv1 for devalbo, its list of writes approved by devalbo first, as
+slice-002a2's was. **Not dry-run:** each step's words are the contracts', not a run's, so a step
+that comes back otherwise is a finding.
+
+A scratch clone at the head and a store of its own; real git only inside the clone; everything
+deleted after. `DALBO_AUTHOR` is set for the shell, so the commands dalbo suggests carry no
+`--author`. pnpm echoes each command and adds `[ELIFECYCLE] … exit code 2.` after a refusal;
+neither is dalbo's. Where a step shows `slices`, its words are the lines for the slices it names;
+the others are as the earlier steps left them.
+
+**1.** The clone, `main` made at the head (so the branches `slice start` makes hold this dalbo),
+a store of its own, and no relay listening on dalbo's port. Comes back: nothing but pnpm's install,
+and nothing from `lsof`. If `lsof` prints a listener, stop and ask devalbo: the store would sync
+through it.
+
+```sh
+SCRATCH=$(mktemp -d)
+git clone --quiet --branch slice-002a-template-start \
+  /Users/ajb/Projects/devalbo.com/dalbo-mono-repo "$SCRATCH/repo"
+cd "$SCRATCH/repo" && git branch main && pnpm install --frozen-lockfile
+export DALBO_STORE_DIR="$SCRATCH/store" DALBO_AUTHOR=devalbo
+unset DALBO_STORE
+lsof -nP -iTCP:4398 -sTCP:LISTEN
+```
+
+**2.** A plan from the template, its title filled in (`--plan-from`). Comes back: nothing.
+
+```sh
+sed 's/<title>/Validate slice start/' docs/dalbo/plans/TEMPLATE.md > "$SCRATCH/plan.md"
+```
+
+**3.** START-03: a start from a plan's file, timed. Comes back: "dalbo: slice-001 added … to sqlite
+and evolu"; then "For the maintainer, git (from Code's by-hand implementer):", " git switch -c
+slice-001-validate-slice-start …" (main's head), " git add
+docs/dalbo/plans/slice-001-validate-slice-start.md", " git commit -m 'slice-001 its plan'"; then
+"dalbo: slice-001 sliceStarted … to sqlite and evolu", "dalbo: slice-001 sliceUpdate … to sqlite
+and evolu", "dalbo: slice-001 starts on slice-001-validate-slice-start, from main, with
+docs/dalbo/plans/slice-001-validate-slice-start.md"; the timings on stderr, `git` lines among them.
+Then the plan as written: its title "# slice-001: Validate slice start", its branch line
+"Branch `slice-001-validate-slice-start`.", the rest the template's.
+
+```sh
+pnpm dalbo slice add --name "validate"
+DALBO_TIMINGS=1 pnpm dalbo slice start slice-001 --plan-from "$SCRATCH/plan.md"
+head -3 docs/dalbo/plans/slice-001-validate-slice-start.md
+```
+
+**4.** SLICES-05: its branch not made, timed. Comes back: "slice-001 planned - validate plan
+docs/dalbo/plans/slice-001-validate-slice-start.md", then, indented, "started, but branch
+slice-001-validate-slice-start isn't made" and "run the git commands below"; then step 3's git
+commands again; the timings on stderr.
+
+```sh
+DALBO_TIMINGS=1 pnpm dalbo slices
+```
+
+**5.** SLICES-06 and cl-rp1's finding 2: the branch made with no commit of its own. Comes back,
+under slice-001's line: "started, but branch slice-001-validate-slice-start has no commit of its
+own on main", then "switch to it and commit its plan
+docs/dalbo/plans/slice-001-validate-slice-start.md, as the git commands below do"; then the
+commands, the first " git switch slice-001-validate-slice-start" (no `-c`).
+
+```sh
+git switch --quiet -c slice-001-validate-slice-start main
+pnpm dalbo slices
+```
+
+**6.** The commands step 5 printed, run here, then SLICES-04: the branch made with the plan as
+written. Comes back: git's own lines for the commit; then slice-001's line alone, nothing under it.
+
+```sh
+git switch slice-001-validate-slice-start
+git add docs/dalbo/plans/slice-001-validate-slice-start.md
+git commit --quiet -m 'slice-001 its plan'
+pnpm dalbo slices
+```
+
+**7.** START-11: started again. Comes back: "dalbo: SLICE_STARTED: slice-001 started already, at …,
+with docs/dalbo/plans/slice-001-validate-slice-start.md on slice-001-validate-slice-start", then,
+indented, "a slice starts once: pnpm dalbo slices says how its branch stands", exit 2.
+
+```sh
+pnpm dalbo slice start slice-001 --plan-from "$SCRATCH/plan.md"; echo "exit $?"
+```
+
+**8.** START-05: a part, on its parent's recorded branch. Comes back: slice-001a added; the
+commands, " git switch -c slice-001a-a-part …" (slice-001's branch's head); "dalbo: slice-001a
+starts on slice-001a-a-part, from slice-001-validate-slice-start, with
+docs/dalbo/plans/slice-001a-a-part.md". Then its commands run.
+
+```sh
+pnpm dalbo slice add --name "a part" --parent slice-001
+pnpm dalbo slice start slice-001a --title "A part"
+git switch --quiet -c slice-001a-a-part slice-001-validate-slice-start
+git add docs/dalbo/plans/slice-001a-a-part.md
+git commit --quiet -m 'slice-001a its plan'
+```
+
+**9.** START-14: `--onto` other than a part's parent's recorded branch. Comes back: slice-001b added;
+"dalbo: ONTO_INVALID: slice-001b starts on slice-001-validate-slice-start, not main", then,
+indented, "leave out --onto", exit 2.
+
+```sh
+pnpm dalbo slice add --name "another" --parent slice-001
+pnpm dalbo slice start slice-001b --title "Another part" --onto main; echo "exit $?"
+```
+
+**10.** SLICES-10: a part merged into its parent's branch. Comes back, under slice-001a's line:
+"merged into slice-001-validate-slice-start", then "set its state to landed-on-parent: pnpm dalbo
+slice set slice-001a --state landed-on-parent" (no `--author`: `DALBO_AUTHOR` named the author).
+
+```sh
+git switch --quiet slice-001-validate-slice-start
+git merge --quiet --no-ff -m merged slice-001a-a-part
+pnpm dalbo slices
+```
+
+**11.** START-07: a part whose parent is dropped. Comes back: slice-001 set; slice-001b's start, its
+commands and its lines as step 8's, from slice-001-validate-slice-start; then "dalbo: slice-001,
+which slice-001b is part of, is dropped", then, indented, "started all the same; if its work isn't
+over: pnpm dalbo slice set slice-001 --state planned".
+
+```sh
+pnpm dalbo slice set slice-001 --state dropped
+pnpm dalbo slice start slice-001b --title "Another part"
+```
+
+**12.** SLICES-11: a slice at the top merged into `main`. Comes back: slice-001 set back to planned;
+under slice-001's line, "merged into main", then "set its state to landed-on-main: pnpm dalbo
+slice set slice-001 --state landed-on-main".
+
+```sh
+pnpm dalbo slice set slice-001 --state planned
+git switch --quiet main
+git merge --quiet --no-ff -m merged slice-001-validate-slice-start
+pnpm dalbo slices
+```
+
+**13.** START-01 and START-02, then SLICES-07: drafted from the template with `--title`, the plan
+changed before its first commit. Comes back: slice-002 added; its start as step 3's, the branch
+`slice-002-drafted-plan`; the plan as written, starting "# slice-002: Drafted plan" and its branch
+line, the how-to paragraph left out, "**State: drafted <today>, not approved yet.**"; then, after
+its commands are run with the plan changed, under slice-002's line, "plan changed since its start".
+
+```sh
+pnpm dalbo slice add --name "drafted"
+pnpm dalbo slice start slice-002 --title "Drafted plan"
+grep -c "How to use this template" docs/dalbo/plans/slice-002-drafted-plan.md
+grep "State: drafted" docs/dalbo/plans/slice-002-drafted-plan.md
+echo "More." >> docs/dalbo/plans/slice-002-drafted-plan.md
+git switch --quiet -c slice-002-drafted-plan main
+git add docs/dalbo/plans/slice-002-drafted-plan.md
+git commit --quiet -m 'slice-002 its plan'
+pnpm dalbo slices
+```
+
+**14.** SLICES-09: a branch whose first commit doesn't add the plan. Comes back: slice-003 started
+(branch `slice-003-other-plan`); under its line, "started, but the first commit on
+slice-003-other-plan (…) adds other.md", then "not its plan
+docs/dalbo/plans/slice-003-other-plan.md" (the code's words; the contract's put "not its plan" on
+the first line, as 002a3's story says: whichever comes back is recorded).
+
+```sh
+git switch --quiet main
+pnpm dalbo slice add --name "other"
+pnpm dalbo slice start slice-003 --title "Other plan"
+git switch --quiet -c slice-003-other-plan main
+echo "Other." > other.md && git add other.md && git commit --quiet -m other
+pnpm dalbo slices
+```
+
+**15.** SLICES-08: its branch not made, the plan not in the working copy. Comes back, under
+slice-003's line: "started, but branch slice-003-other-plan isn't made", "run the git commands
+below"; then "dalbo: slice-003's plan isn't at docs/dalbo/plans/slice-003-other-plan.md in the
+working copy", then, indented, "git add needs it there"; then its commands.
+
+```sh
+git switch --quiet main
+git branch -D slice-003-other-plan
+mv docs/dalbo/plans/slice-003-other-plan.md "$SCRATCH/"
+pnpm dalbo slices
+```
+
+**16.** START-06, then SLICES-12 and cl-rp1's finding 4: a part whose parent has no start, with
+`--onto`; then the branch it starts on gone. Comes back: slice-004 and slice-004a added; slice-004a
+started, "from by-hand"; then, with `by-hand` gone and slice-004a's branch not made, "dalbo:
+slice-004a's branch slice-004a-a-part can't be made: there's no branch by-hand now, which it starts
+on", then, indented, "bring by-hand back, then pnpm dalbo slices gives the git commands", and no
+commands for it; slice-004a's line says "started, but branch slice-004a-a-part isn't made".
+
+```sh
+pnpm dalbo slice add --name "fourth"
+pnpm dalbo slice add --name "a part" --parent slice-004
+git branch by-hand main
+pnpm dalbo slice start slice-004a --title "A part" --onto by-hand
+git branch -D by-hand
+pnpm dalbo slices
+```
+
+**17.** SLICES-12, a branch made and the one it started on gone. Comes back: slice-001b's branch
+made from its commands (step 11's); then, with `slice-001-validate-slice-start` deleted, under
+slice-001b's line: "started on slice-001-validate-slice-start, but there's no branch
+slice-001-validate-slice-start now, so the first commit on slice-001b-another-part can't be told",
+then "bring slice-001-validate-slice-start back".
+
+```sh
+git switch --quiet -c slice-001b-another-part slice-001-validate-slice-start
+git add docs/dalbo/plans/slice-001b-another-part.md
+git commit --quiet -m 'slice-001b its plan'
+git branch -D slice-001-validate-slice-start
+pnpm dalbo slices
+```
+
+**18.** START-15, START-16 and START-17: refused before anything is written. Comes back:
+"dalbo: BRANCH_NOT_FOUND: no branch nowhere to start on" / "make or fetch it, then start again";
+"dalbo: BRANCH_EXISTS: branch slice-005-taken is there already" / "give --short for another
+branch"; "dalbo: PLAN_EXISTS: docs/dalbo/plans/slice-006-mine.md is in the working copy already,
+where slice start writes the plan" / "move it aside, or give --short for another branch and plan",
+the file left as it was; each exit 2.
+
+```sh
+git switch --quiet main
+pnpm dalbo slice add --name "a part" --parent slice-004
+pnpm dalbo slice start slice-004b --title "A part" --onto nowhere; echo "exit $?"
+pnpm dalbo slice add --name "taken"
+git branch slice-005-taken main
+pnpm dalbo slice start slice-005 --title "Taken"; echo "exit $?"
+pnpm dalbo slice add --name "mine"
+echo "Mine." > docs/dalbo/plans/slice-006-mine.md
+pnpm dalbo slice start slice-006 --title "Mine"; echo "exit $?"
+cat docs/dalbo/plans/slice-006-mine.md
+```
+
+**19.** START-30: the plans folder not writable. Comes back: slice-007 added; on stdout, the plan
+drafted ("# slice-007: Seventh", its branch line `slice-007-seventh`); on stderr, "dalbo:
+PLAN_WRITE_FAILED: slice-007 is started, but its plan couldn't be written to
+docs/dalbo/plans/slice-007-seventh.md: Error: EACCES: …", then, indented, "its text is on stdout
+(this on stderr): make docs/dalbo/plans writable and save it there; pnpm dalbo slices then gives
+the git commands"; exit 2. Then `slices` says slice-007's plan isn't in the working copy, as step
+15's.
+
+```sh
+pnpm dalbo slice add --name "seventh"
+chmod a-w docs/dalbo/plans
+pnpm dalbo slice start slice-007 --title "Seventh" > "$SCRATCH/seventh.md"; echo "exit $?"
+head -3 "$SCRATCH/seventh.md"
+chmod u+w docs/dalbo/plans
+pnpm dalbo slices
+```
+
+**20.** Clean up. Comes back: nothing.
+
+```sh
+cd; rm -rf "$SCRATCH"; unset DALBO_STORE_DIR DALBO_AUTHOR SCRATCH
+```
+
+**Not covered:** SLICES-14, two starts of one slice from two machines' stores. Two store folders
+are two machines' groups, which never sync, so the case can't be set up by commands; it's left to
+slice-002e, with that question, and its definition of done's first line stays open for it alone.
+
 ## Timings
 
 The store engines (a write to both, a list) and `slice start`'s git reads, end to end, as
@@ -334,7 +599,10 @@ happens next, and their record is git's and the store's.
   - From cl-rp1's whole review: `slices` switches to a branch made already rather than making it
     again (2); a start written in part says what was written and gives its plan's text, without
     "run it again" (3); a branch to start on that's gone is said, not thrown (4); where plans live,
-    said at each place until backlog item 40 (5).
+    said at each place until backlog item 40 (5); and, decided by devalbo (8: "let's compare for
+    now, but be aware that verification with ID would be nice to have"), parity compares a fact's
+    author with its id, a fact under two authors refused as a store gone wrong, and `facts copy`
+    never signs a fact as its runner. Signing a fact by its author's key is slice-003a's.
 - **dalbo:** next, devalbo's, after the merge: `pnpm dalbo slice set slice-002a --state
   landed-on-parent --author devalbo`. Its facts are the store's record, read by devalbo.
 - **Left for later:** backlog items 40 (plans where they now live), 54 (SQLite unwritable then

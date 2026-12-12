@@ -13,7 +13,9 @@ Feature: dalbo facts copy
   the other doesn't, each as it is, by its content id:
 
   - **SQLite takes what the Evolu databases hold**, every author's, each fact written as its own
-    author, so it keeps who wrote it.
+    author, so it keeps who wrote it; never as the runner's: a fact with no author is left, said,
+    as COPY-05 says (cl-rp1's finding 8 on slice-002a). No command writes an Evolu fact with no
+    author, so `factsCopy.test.ts` holds that half; COPY-05's scenario holds SQLite's.
   - **The running author's own Evolu database takes their facts from SQLite**, and never another
     author's (devalbo: "facts copy should only write to its author's DB... shared groups are for
     multi-user writes"). Another author's fact missing from every Evolu database is listed, for

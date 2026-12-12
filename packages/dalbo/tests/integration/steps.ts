@@ -1,4 +1,4 @@
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
   After,
@@ -11,7 +11,8 @@ import {
 } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { sliceStateSchema } from "../../src/facts/sliceSchema.ts";
+import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../src/facts/evoluStore.ts";
+import { agentSchema, sliceStateSchema } from "../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { expanded } from "../helpers/featureTexts.ts";
@@ -155,6 +156,36 @@ Given(
     await chmod(file, 0o644);
   },
 );
+
+// One fact under two authors, as no command writes it: each store written directly (cl-rp1's 8).
+Given(
+  /^slice-001 has been written as ([\w-]+)'s to SQLite and as ([\w-]+)'s to Evolu$/u,
+  async (world: Scenario, inSqlite: string, inEvolu: string) => {
+    const folder = storeOf(world.folder);
+    await mkdir(folder, { recursive: true });
+    const fact = sliceFact({ name: "first", plan: null });
+    const sqlite = openSqliteStore(
+      DALBO_SQLITE,
+      sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
+      agentSchema.parse(inSqlite),
+    );
+    await sqlite.write([fact]);
+    await sqlite.close();
+    const evolu = await openEvoluStore(DALBO_EVOLU, {
+      folder: evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)),
+      author: agentSchema.parse(inEvolu),
+      relay: world.relay,
+    });
+    await evolu.write([fact]);
+    await evolu.close();
+  },
+);
+
+// A store gone wrong, started again as the rule says: its folder moved aside, never patched.
+Given("the stores have been started again", async (world: Scenario) => {
+  const folder = storeOf(world.folder);
+  await rename(folder, `${folder}-gone-wrong`);
+});
 
 Given("facts copy has been run", async (world: Scenario) => {
   await world.setUp(`pnpm dalbo facts copy --author ${MAINTAINER}`);

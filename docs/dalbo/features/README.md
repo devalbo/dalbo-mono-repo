@@ -73,12 +73,15 @@ features 2026-12-11 by slice-002a3, the same 69 entries (compared by a command, 
 day by slice-002a3a, the 69 ids kept and eight split, 77 scenarios
 ([its story](../system-of-record/slices/slice-002a3a/story.md)). slice-002a2's entries carried in
 when it merged slice-002a, its own 17 (ALL-11 to ALL-17, START-26 to START-28, COPY-01 to COPY-07)
-and its changes to ALL-01, ALL-02 and ALL-09, with ALL-18, the timings, new; 87 entries, 106
+and its changes to ALL-01, ALL-02 and ALL-09, with ALL-18, the timings, new; 87 entries, 109
 scenarios ([its plan](../plans/slice-002a2-parity-dalbo-author.md)):
 
-- **83 scenarios run in `pnpm check`,** 64 entries, and every one passes. START-25, both
+- **86 scenarios run in `pnpm check`,** 64 entries. All pass but one, ALL-09c, `@fails`: SQLite's
+  refusal says to run it again, and that crashes until backlog item 54 is built. START-25, both
   `--plan-from` and `--title` or neither, is the parser's refusal, its words then the usage
-  (devalbo, 2026-12-11: "go with A, the parser's default"); none is `@fails`.
+  (devalbo, 2026-12-11: "go with A, the parser's default"). cl-rp1's whole review of slice-002a added
+  ALL-09c, ALL-14f and ALL-14g (a fact under two authors, and the stores started again).
 - **23 are `@e2e`,** skipped until slice-002e and not run yet: START-01 to START-07, START-11,
-  START-14 to START-17, START-30; SLICES-04 to SLICES-12, SLICES-14. Until then unit tests alone
-  hold them. SLICES-09's words aren't the code's, which puts `not its plan` on the second line.
+  START-14 to START-17, START-30; SLICES-04 to SLICES-12, SLICES-14. Until then unit tests hold
+  them, and slice-002a's validation in a scratch clone (its plan) shows all but SLICES-14 on real
+  git. SLICES-09's words aren't the code's, which puts `not its plan` on the second line.

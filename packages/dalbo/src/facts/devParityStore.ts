@@ -19,7 +19,10 @@ export interface ParityGap {
   readonly id: FactId;
   readonly author: Agent | null;
   readonly fact: Readonly<Record<string, unknown>>;
-  readonly missingFrom: MissingFrom;
+  /** Where it's missing; `neither` when both hold it, under different authors. */
+  readonly missingFrom: MissingFrom | "neither";
+  /** Evolu's author, when `neither`. */
+  readonly evoluAuthor?: Agent | null;
 }
 
 /** The stores don't hold the same facts: thrown by a list, every gap named (slice-002a2, Design 1). */
@@ -40,7 +43,13 @@ export interface ParityParts<S extends FactSchemas<S>> {
   readonly others: readonly FactStore<S>[];
 }
 
-/** The gaps between SQLite's facts of a type and the Evolu databases' together, by id. */
+/**
+ * The gaps between SQLite's facts of a type and the Evolu databases' together: a fact one holds and
+ * the other doesn't, by id; and one both hold under different authors (cl-rp1's finding 8 on
+ * slice-002a; devalbo: "let's compare for now, but be aware that verification with ID would be nice
+ * to have"), `neither`, its `evoluAuthor` Evolu's: SQLite's author none of those Evolu holds it
+ * under, since a fact two authors wrote is kept once in SQLite and in each of their databases.
+ */
 const gapsIn = <S extends FactSchemas<S>, T extends FactType<S>>(
   type: T,
   sqlite: readonly StoredOf<S, T>[],
@@ -50,16 +59,30 @@ const gapsIn = <S extends FactSchemas<S>, T extends FactType<S>>(
     new Set(rows.map((row) => row.id));
   const [inSqlite, inEvolu] = [ids(sqlite), ids(evolu)];
   const name = factTypeNameSchema.parse(type);
-  const gap = (fact: StoredOf<S, T>, missingFrom: MissingFrom): ParityGap => ({
+  const gap = (fact: StoredOf<S, T>, missingFrom: MissingFrom | "neither"): ParityGap => ({
     type: name,
     id: fact.id,
     author: fact.author,
     fact,
     missingFrom,
   });
+  // Each id's authors across the Evolu databases: one fact two authors wrote is held under each.
+  const evoluAuthors = new Map<FactId, (Agent | null)[]>();
+  for (const row of evolu) {
+    evoluAuthors.set(row.id, [...(evoluAuthors.get(row.id) ?? []), row.author]);
+  }
+  const onlyEvolu = new Map(
+    evolu.filter((row) => !inSqlite.has(row.id)).map((row) => [row.id, row]),
+  );
   return [
     ...sqlite.filter((row) => !inEvolu.has(row.id)).map((row) => gap(row, "evolu")),
-    ...evolu.filter((row) => !inSqlite.has(row.id)).map((row) => gap(row, "sqlite")),
+    ...[...onlyEvolu.values()].map((row) => gap(row, "sqlite")),
+    ...sqlite.flatMap((row) => {
+      const theirs = evoluAuthors.get(row.id) ?? [row.author];
+      return theirs.includes(row.author)
+        ? []
+        : [{ ...gap(row, "neither"), evoluAuthor: theirs[0] ?? null }];
+    }),
   ];
 };
 
@@ -89,12 +112,8 @@ export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>):
     },
     list: async (type) => {
       const fromSqlite = await sqlite.list(type);
-      const fromEvolu = new Map(
-        (await Promise.all(evolus.map((store) => store.list(type))))
-          .flat()
-          .map((row) => [row.id, row]),
-      );
-      const gaps = gapsIn(type, fromSqlite, [...fromEvolu.values()]);
+      const everyEvolu = (await Promise.all(evolus.map((store) => store.list(type)))).flat();
+      const gaps = gapsIn(type, fromSqlite, everyEvolu);
       if (gaps.length > 0) {
         throw new StoreParityError(gaps);
       }
