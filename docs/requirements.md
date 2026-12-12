@@ -558,6 +558,10 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     under .claude/"; taken by devalbo, 2026-12-12): what init brings in, its skills and `/dalbo`
     included, is reachable from a line in the repo's AGENTS.md, and nothing depends on a link under
     `.claude/`; where a repo has one, it's a convenience, never the way in.
+    **pnpm 12's `permissions.skills`** (found by the dailies' part 4, cl-ops1 msg 9, 2026-12-12):
+    pnpm would link the agent skills that packages ship (`drizzle-kit` and `@optique/core` ask) into
+    the repo's skill folders. How `dalbo-init` and `dalbo-work` ship is to be weighed against it:
+    whether dalbo's skills go that way, and whether a repo's `permissions.skills` lets them.
 43. **Several stores at once, unaware of each other, shown equal by export and import.** devalbo,
     2026-12-11: "we need to support multiple stores simultaneously (unaware of each other, but
     should be able to test for equivalence via imports/exports)". Each store is an implementation
