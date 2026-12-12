@@ -65,7 +65,12 @@ context, the set-up to paste, the command, and the outcome against the one expec
 7. **Real data, named.** Ids, names and texts look like the real ones (`slice-001`, `devalbo`,
    `cl-vk7`), not `foo`; where a value matters, its name says why.
 8. **A Feature opens with its usage and what it does,** in a few lines, so the file reads as the
-   contract it replaces; `Rule:`s group its scenarios by outcome, each with a sentence of why.
+   contract it replaces; `Rule:`s group its scenarios by outcome, each with a sentence of why. **And it says which store it runs
+   against** (devalbo, 2026-12-11: "for the different feature files, part of the scenario/set up
+   should be clear about which stores are being tested"): the suite runs once per store, and the
+   Background states the set's store ("Given the store is SQLite"); a scenario about one store, or
+   about stores agreeing, says so in its steps; an Outline over the stores only where the stores
+   are the point.
 9. **Tags, as fixed:** each scenario is tagged with its contract id (`@START-25`), unique and kept
    across rewrites; `@e2e` for what needs real git (skipped until slice-002e); `@designed` for a
    command designed and not built, `@by-hand` for one done by hand (both skipped until the code is
@@ -79,6 +84,12 @@ context, the set-up to paste, the command, and the outcome against the one expec
 10. **Written before the code, when it can be** (devalbo, 2026-12-11: "we can start with
     gherkin/feature files, even if we don't have code to back it up"): a command's scenarios are
     written when it's designed, tagged `@designed`, and run once it's built.
+
+11. **A refusal's advice is followed, and succeeds.** A refusal that says what to do ("run it
+    again", "pnpm dalbo facts copy --author cl-b") has its scenario, or one paired with it, do
+    exactly that and see it work. dalbo's advice is a promise, and an untested one breaks quietly:
+    slice-002a2's "run it again" after a partial write couldn't finish (`SLICE_STARTED`), and only a
+    hand-made test found it (cl-vk7's finding; the retro's "what could have been known sooner").
 
 ## An example: START-25, before and after
 

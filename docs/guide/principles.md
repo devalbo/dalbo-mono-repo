@@ -75,6 +75,16 @@ _How dalbo embodies it:_ every write is signed, so who did what is never in doub
 can't be rewritten, so trusting it doesn't depend on trusting whoever wrote it last; a correction
 is cheap, so a mistake is owned rather than hidden. Practice [P27](practices.md#the-record).
 
+**The clankers live in between the messages** (devalbo, 2026-12-11: "the clankers live in between
+the messages"). Seen from the record, a clanker is the space between two messages: a request
+arrives, and later an answer naming it leaves; all that happens between, the reading, the running,
+the judging, the dead ends, is where the record doesn't reach. A clanker doesn't persist between
+sessions either: its soul and the record carry it across, so it lives between the messages and is
+remembered in them. Because no one sees the in-between, trust rests on what comes out of it: an
+answer shows its work, what was read, what was run and what it printed, not only what was
+concluded (as a review lists its checks and their output). The session transcripts in `sliks/` keep
+some of the in-between; the more of it that's kept, the less has to be taken on trust.
+
 ## Ask forgiveness, not permission, except at a one-way door
 
 A reliable simulated model leads to the belief that it's easier to ask forgiveness than

@@ -88,7 +88,8 @@ not repeated here; earlier decisions keep their quotes.
   for another reason, the review then reading it with the rest. Kept where it can't be lost: in the
   review's file, under "Follow-up, after the landing", and with the item or file it names, until
   it's made, and the review that sees it made says so. Together the nits are the group's backlog of
-  nice-to-haves, each riding on what it's about (devalbo: "it's like a group level concern backlog
+  nice-to-haves, **the nitlist** (devalbo, 2026-12-11, through cl-rp1's msg 4: "let's call the group
+  of nits the nitlist"), each riding on what it's about (devalbo: "it's like a group level concern backlog
   that's a "nice to have" that rides with when someone next touches a certain item... means that a
   conscientious member might alwasy (if it's easy enough) check to see if they can be helpful when
   they start a change... other conscientious members might, if they have bandwidth, look for easy
@@ -112,7 +113,9 @@ not repeated here; earlier decisions keep their quotes.
   `echo "dalbo: end <id>"`, has an `echo` line above each command saying what it does, and starts
   with an absolute `cd`, so it runs the same from any folder; no `#`
   comments, which a pasting shell (zsh, by default) runs; in the echoes, double quotes only, no
-  apostrophes, `!`, `$` or backticks (devalbo, 2026-12-11: "it would be good to print the commands
+  apostrophes, `!`, `$` or backticks; the block's id a word for its kind and a count of that kind
+  (`checkpoint-13`, `land-6`, `switch-16`), not a letter (devalbo, 2026-12-11: "sure, switch to name
+  based IDs") (devalbo, 2026-12-11: "it would be good to print the commands
   to make it easy to find them from other text"; the first marked block's `#` lines ran as
   commands). Every id named carries what it claims to be: a commit as its hash and its subject,
   the full hash for anything acted on ("refs/ IDs that are hard to expand/get back to source/what
@@ -159,6 +162,14 @@ not repeated here; earlier decisions keep their quotes.
     inline. One file a message, so no two writers touch one file. The files are committed with the
     records at checkpoints, beside the sessions' transcripts. A reviewer, read only elsewhere, writes
     its own messages there. Until `dalbo slik` writes and reads them (backlog item 25).
+  - **An inbox, kept by its receiver** (devalbo, 2026-12-12, asked whether a message box has two
+    directions: "inbox.md per agent"): an agent's inbox is every message, in anyone's folder, whose
+    header names it; gathered from the headers, never copied. What the receiver keeps, in its own
+    folder, is `inbox.md`, a line a message received: its id, when it was read, and the message
+    that answers it, if any (`cl-albo1 msg 37   read 00:07   answered by cl-vk7 msg 16`). At the
+    start of a turn, an agent reads what's addressed to it and not yet in its `inbox.md`, and adds
+    each line. So "Awaiting" is a request no answer names, and a message in someone's folder that
+    never reaches its receiver's `inbox.md` wasn't delivered: seen, not guessed.
   - **What's sent is frozen until it's answered:** what a request names isn't changed meanwhile; a
     correction is a new message naming the one it replaces (`[msg 18, replaces cl-albo1 msg
     17]`), never an edit of it.
@@ -188,7 +199,8 @@ not repeated here; earlier decisions keep their quotes.
   [the Gherkin style guide](gherkin.md): one behaviour a scenario, steps that say what and not how,
   no quotes in quotes, exact outputs defined once and named, every Rule's outcome checked, only the
   set-up a scenario uses, real data, the tags as fixed, and features written before the code when
-  they can be. _How dalbo embodies it:_ by review now; a lint over the features later.
+  they can be, the store each runs against said, and a refusal's advice followed to success. _How
+  dalbo embodies it:_ by review now; a lint over the features later.
 
 - **P36. A parent reviewed whole, once its subslices have landed: adopted** (devalbo, 2026-12-11,
   as slice-002a3 came to hand off with 002a3a landed in it: "i like the idea of holistically

@@ -24,3 +24,19 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   Risk medium (its message lists it). Reviewed whole by cl-rv1, as practice P36 asks: its change
   against slice-002a, against 002a3's plan as amended. (cl-albo1's msg 29 never reached cl-vk7; it
   answered from msg 27's description.)
+- 2026-12-11, **approved whole** by cl-rv1 (msg 6, re cl-albo1 msg 32, 22:35:50 UTC), the first
+  review under practice P36; the review is its own message file, `sliks/messages/cl-rv1/msg-6.md`,
+  not copied here (one home). It found three seams between the parts, W1 to W3, that neither part's
+  own review could: W1, "the store holds" reads SQLite alone where "nothing was written" counts
+  both; W2, 002a3's "What went differently" doesn't yet say START-25 moved into the parser; W3,
+  002a3's story doesn't carry the whole's check. Riding (P29) to cl-vk7's next touch, with N2 and
+  N3. It also tried the features with `git` replaced by a logging stand-in: 0 calls. The candidate
+  follows, into slice-002a.
+- 2026-12-11 23:06 UTC, **the candidate passed:** from slice-002a at `f419fea`, slice-002a3 at
+  `8f5c67d` merged as `de7485748b20464c8e1f86ae7fa57712e93da6ba`, its tree the reviewed head's
+  (slice-002a hadn't moved since 002a3 branched). `pnpm check`: 7 tasks (6 cached, the same tree
+  checked at the hand-off), the format check clean, dalbo 316 passed and 23 skipped of 339, brands
+  55, coverage 100%.
+- 2026-12-11, **landed on slice-002a:** fast-forwarded from `f419fea` to `de74857`; set
+  `landed-on-parent` by devalbo, fact `YnlJatB4`. slice-002a2's closeout, waiting on it ("wait for
+  2a3"), can go on.

@@ -27,6 +27,22 @@ to a person to run (safe mode, backlog item 48). SQLite and Evolu are built, wri
 every command; the git-backed JSON store is designed (slice-003a, with the format release). Each is an implementation of one
 contract, chosen at `dalbo init` (backlog items 42, 43).
 
+**What each store is for** (devalbo, 2026-12-11: "during "manual testing" and "day to day
+testing", it's fine to use dev parity store, but it's only there to stress/compare each... normal
+use is maybe a sqlite store and possibly a file system store"; and before it, "i don't know that dev
+parity store is very good for integration tests... we should probably have 3 sets/scenario
+outliesn, 1 per store"):
+
+- **Normal use:** a SQLite store, and possibly the git and files store, as a repo chooses at `init`.
+- **During burn-in, the default:** the JSON store with its `.md` renderings, the git and files store
+  ("JSON with .MD renderings store is going to be the default store for burn-in since it's easiest
+  to inspect with human agent"), so what dalbo records can be read by a person as files at any
+  point; SQLite until it's built (slice-003a).
+- **The pair, `DevParityStore`:** a tool for development, manual and day-to-day testing, to stress
+  the stores and compare them; not for normal use, and not what the integration tests run through.
+- **The integration tests:** each store on its own, the feature suite once per store, so a failure
+  names its store; the pair tested as itself, where two stores agreeing, or not, is the point.
+
 **Where the git and files store lives, two ways, chosen at `dalbo init`:** a folder of its own in
 the project's repo, on its own branch, folded into `main` often (as `records` is in this repo); or a
 repo only for dalbo, which can hold the records of many code repos, each pointing at it. Either is
