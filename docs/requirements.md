@@ -69,6 +69,10 @@ slice-002a3, then slice-002a2's closeout (cl-vk7), which unblock everything belo
 4. **slice-004, devalbo's BBN notes into the principles** (devalbo's, picked up 2026-12-11): _Blocked by:_ nothing.
    _Blocking:_ the principles' open questions on consensus and harmony, settled from notes already
    written. _Touches:_ `docs/guide/principles.md`, appended.
+5. **slice-011, spike: Petri nets for coordinating larger slices** (item 65; added by devalbo,
+   2026-12-12): _Blocked by:_ nothing. _Blocking:_ nothing yet; best before slice-002c builds the
+   workflow engine, while `workflows.json`'s format can still take its finding. _Touches:_ its notes
+   and finding.
 
 **The stop line: the parser and the facts' schema.** Past here, work collides: the command line's
 parser and usage (`cli/sliceCli.ts`, `USAGE`), which slice-002a2 is changing, and the facts'
@@ -1034,7 +1038,8 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     builds the workflow engine. **Its finding:** a note, the default workflow and slice-003a's
     parts modeled as a net, by hand or with a tool (a dependency only with devalbo's approval);
     the checks that would run, on what, and their cost; adopt, adapt or leave. A spike, like
-    slice-005: a finding, no code kept. _Blocking:_ nothing yet; best before 002c.
+    slice-005: a finding, no code kept. _Blocking:_ nothing yet; best before 002c. **Added as
+    slice-011** by devalbo, 2026-12-12.
 
 ## Found while drawing subslices
 
