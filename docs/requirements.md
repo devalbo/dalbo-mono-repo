@@ -1048,6 +1048,26 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     projects) and code regions touched, and the checks run over those; into `main`, every one.
     Designed for slice-003c or after; formats.md records the direction, its candidate facts and
     stages unchanged.
+67. **The record's home: a branch, a companion repo, or a submodule.** devalbo, 2026-12-12: "with
+    system of record repo, i am wondering if git submodules would make sense vs companion repos or
+    would keeping hashes in sync be a pain in the neck?"; then, of cl-albo1's answer, "yes, add the
+    backlog item". Now, a `records` branch in the same repo, archived into `main` with each
+    landing (formats.md's `records-archived` stage): one clone, every code hash a fact names
+    reachable; its cost, `records` history merged into `main`. Weighed:
+    - **A submodule:** `main` pins a `records` commit, moved by `records-archived` at each landing,
+      so dalbo keeps it in sync, never a person. Against it: submodules in worktrees are incomplete
+      in git, each clanker's worktree needing its own update; a submodule checks out detached, and a
+      write there not on the branch is lost from the record silently; a clone without `--recursive`
+      has an empty folder, in bfg-mono-repo too.
+    - **A companion repo, no submodule:** code and record apart, readers and signers apart if
+      needed; facts already name code commits, and the other way a landing writes the `records`
+      hash into a file on `main` (as `dalbo/records.lock`), a submodule's one gain without its
+      gitlink. Its cost: two clones, two remotes.
+    - **The seam is there:** `dalbo/branches.json` names where the record lives, so a move is that
+      file and the layout module, not a redesign.
+    cl-albo1's recommendation: the branch through burn-in; no submodule; a companion repo with the
+    lock file if `records` in `main`'s history starts to hurt. A change to `records-archived` is an
+    amendment to formats.md, approved 2026-12-12.
 
 ## Found while drawing subslices
 
