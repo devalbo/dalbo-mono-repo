@@ -42,20 +42,32 @@ approved this and cl-vk7 has approved cl-rv1's verification (planning.md, 3.3).
 3. **The one gap left in the pair, said: `CommitFailed`.** SQLite's final COMMIT failing after Evolu
    stored (a full disk, say) is the only way the pair ends with facts in one store. The SQLite store
    throws `CommitFailed` when its COMMIT fails, from `exclusive` and from `writeHeld` outside the
-   lock. The pair turns it into a `StoreWriteError` with a new field, `heldBy: "evolu"`; any other
-   refusal under the hold has `heldBy: null`, as nothing is held.
+   lock. The pair turns it into a `StoreWriteError` with a new field, `heldBy: "evolu"`, when Evolu
+   had stored; any other refusal under the hold has `heldBy: null`, as nothing is held. `writeTo`
+   (`storeAccess.ts`) says, for `heldBy: "evolu"`, that Evolu took them and copying them to SQLite
+   completes the write (`pnpm dalbo facts copy`), `partly: true`; for anything else, that they
+   weren't written: run it again. A COMMIT that fails at the end of `exclusive`, after the body
+   returned, is caught in `signAndWriteWith` (and `signAndMaybeWrite`) and refused the same way, so
+   it's said in words, never Node's stack.
    **It reaches commands as a `StoreWriteError`** (made at 3.2, M1): `CommitFailed` is a subclass of
    `StoreWriteError`, defined in `storeWriteError.ts`, with `store: "sqlite"` and `heldBy: null`
    (SQLite alone rolled back: nothing written, run it again); the pair rethrows it with `heldBy:
-   "evolu"`. Commands catch `StoreWriteError` alone and import nothing from `sqliteStore.ts`.
-   **What V4 holds to:** `src/commands` and `src/cli` import no store implementation
-   (`sqliteStore.ts`, `evoluStore.ts`, `devParityStore.ts`) for a call; the errors stores speak
-   through, `StoreWriteError` (`storeWriteError.ts`) and `StoreParityError` (`devParityStore.ts`,
-   imported by `storeAccess.ts` as now, a type, never a call), are allowed. `writeTo` (`storeAccess.ts`) says, for `heldBy: "evolu"`, that Evolu took them
-   and copying them to SQLite completes the write (`pnpm dalbo facts copy`), `partly: true`; for
-   anything else, that they weren't written: run it again. A COMMIT that fails at the end of
-   `exclusive`, after the body returned, is caught in `signAndWriteWith` (and
-   `signAndMaybeWrite`) and refused the same way, so it's said in words, never Node's stack.
+   "evolu"` when Evolu had stored (below). Commands catch `StoreWriteError` alone and import
+   nothing from `sqliteStore.ts`. **What V4 holds to:** `src/commands` and `src/cli` import no store
+   implementation (`sqliteStore.ts`, `evoluStore.ts`, `devParityStore.ts`) for a call; the errors
+   stores speak through, `StoreWriteError` (`storeWriteError.ts`) and `StoreParityError`
+   (`devParityStore.ts`, imported by `storeAccess.ts` as now, a type, never a call), are allowed.
+   **The COMMIT every command makes: the pair's `exclusive`** (made at cl-rv1's review of `9c96a56`,
+   finding 1). Every command writes inside `store.exclusive` (`signing.ts:164`), where `writeHeld`
+   only releases a savepoint; SQLite's real COMMIT is `exclusive`'s, after the body, when Evolu has
+   already stored. So the pair's `exclusive` isn't `sqlite.exclusive(body)` as it is: it runs the
+   body under SQLite's lock with a flag, `evoluStored`, cleared at its start and set by the pair's
+   `write` when `own.write` resolves inside it. If SQLite's `exclusive` throws `CommitFailed` (the
+   COMMIT, after the body returned) and `evoluStored` is set, the pair rethrows it as a
+   `StoreWriteError` with `heldBy: "evolu"`; with it unset (no write reached Evolu), or for any other
+   error, as it is. `signAndWriteWith`'s catch around `exclusive` then says `facts copy` completes
+   it. The flag is the pair's alone, per store opened, and a command opens one store, so no two
+   `exclusive` bodies share it.
 4. **A write says which facts it added: `Written.ids`.** `writeAll` writing all a command's facts in
    one `write` (Design 3) loses which of them were new, which each line of a command's output says
    ("(already there)", `renderSlices.ts:34`). So `Written` gains `ids: ReadonlySet<FactId>`, the
@@ -85,8 +97,10 @@ approved this and cl-vk7 has approved cl-rv1's verification (planning.md, 3.3).
      types it refuses, checked for every fact before any is kept.
    - **The pair:** SQLite's trigger, or Evolu's (Evolu refusing under the hold, so SQLite's write
      undone); and the commit failing after Evolu stored, made by handing `devParityStore` a SQLite
-     part whose `writeHeld` runs the real one with `then` and throws `CommitFailed` after it. The
-     parts are the pair's dependencies already; a test giving its own is no switch in the binary.
+     part whose `writeHeld` runs the real one with `then` and throws `CommitFailed` after it, or,
+     through `exclusive`, one whose `exclusive` runs the body and throws `CommitFailed` after it
+     (made at cl-rv1's review, finding 1; step 4). The parts are the pair's dependencies already; a
+     test giving its own is no switch in the binary.
 8. **The sets: three vitest projects over the same features** (Design 1). `vitest.config.ts`'s
    `features` project becomes `features-sqlite`, `features-evolu` and `features-parity`, each with
    `env: { DALBO_FEATURE_STORE: "<kind>" }` and its own quickpickle plugin: the SQLite and Evolu sets
@@ -97,16 +111,17 @@ approved this and cl-vk7 has approved cl-rv1's verification (planning.md, 3.3).
      default.
      **And one step for dalbo's own default** (made at 3.2, G3, cl-rv1's A6): `Given DALBO_STORE is
      unset` has the world pass `DALBO_STORE` empty for that scenario's commands, in place of the
-     set's kind, which dalbo reads as unset (`envValueOrNull`, `adapters/node.ts:79`), as
-     `realDalbo.ts` already relies on. Without it, the parity set passes `DALBO_STORE=parity`, and a
-     scenario about the default passes whatever the default is.
+     set's kind, which dalbo reads as unset (`setIn`, `adapters/node.ts:76–79`; the citation
+     corrected at cl-rv1's review, finding 3), as `realDalbo.ts` already relies on. Without it, the
+     parity set passes `DALBO_STORE=parity`, and a scenario about the default passes whatever the
+     default is.
    - **Each set asserts the store it opened** (cl-rp1's 5a), in two ways. After every scenario, the
      store's folder holds only the set's stores (no `dalbo-db-evolu` in the SQLite set, no
      `dalbo-db.sqlite` in the Evolu set, both in parity once written). And a write's line names
      them: `{{store}}`, placed in a doc string within a line, expands to the set's words, `sqlite`,
      `evolu` or `sqlite and evolu`, so `dalbo: slice-001 added … to {{store}}` fails in a set that
-     opened another store. Every output line of a write that says `to sqlite and evolu` today says `to {{store}}`, outside
-     the `@parity` scenarios.
+     opened another store. Every output line of a write that says `to sqlite and evolu` today says
+     `to {{store}}`, outside the `@parity` scenarios.
    - **A Background step says the set's store** (the Gherkin guide's rule 8: "the Background states
      the set's store"): `Given the store is the set's`, in every feature's Background, a check that
      `DALBO_FEATURE_STORE` is read and the store folder is empty.
@@ -133,6 +148,14 @@ approved this and cl-vk7 has approved cl-rv1's verification (planning.md, 3.3).
    why (G2): the first of author, `branch`, `onto`, `plan`, `planBlob` and `from` that differs, held
    and given (`… started already by devalbo; this run's plan hash differs`), or that the start is
    whole.
+   **Its own plan file and branch, already there** (made at cl-rv1's review, finding 2). For a
+   matched re-run, `prepare` reads `PLAN_EXISTS` and `BRANCH_EXISTS` against the held start, not
+   as refusals: a plan file at the held `plan` whose git hash is the held `planBlob` is its own,
+   kept, nothing written to it (one with other text is `PLAN_EXISTS`, as now); the held `branch`
+   made is its own, and git's commands are asked with `made: true`, so they switch to it, as
+   `slices` gives them for a branch made already (`sliceStartAgain.ts`). What's finished is what's
+   missing: a fact, the plan file, or both; with all three there (facts whole, plan file in place,
+   whatever the branch), `SLICE_STARTED` (D3).
 
 ## Where it lives
 
@@ -141,7 +164,7 @@ approved this and cl-vk7 has approved cl-rv1's verification (planning.md, 3.3).
 | `src/facts/store.ts`                                           | `FactStore`, with `batches`; `Written`, with `ids`                                | `schema.ts`                  |
 | `src/facts/sqliteStore.ts`                                     | `SqliteStore`, `writeHeld`, the savepoint; throws `CommitFailed`                  | `node:sqlite`, drizzle       |
 | `src/facts/evoluStore.ts`                                      | `writerOver`'s size check before the first upsert                                 | `@evolu/common` 8.30.0       |
-| `src/facts/devParityStore.ts`                                  | the write held open; `CommitFailed` said as `heldBy: "evolu"`                     | `sqliteStore.ts`, `store.ts` |
+| `src/facts/devParityStore.ts`                                  | the write held open; its `exclusive`'s `evoluStored`, `heldBy: "evolu"`           | `sqliteStore.ts`, `store.ts` |
 | `src/facts/storeWriteError.ts`                                 | `StoreWriteError`'s `heldBy`; `CommitFailed`, its subclass (made at 3.2)          | nothing                      |
 | `src/adapters/ports.ts`, `facts.ts`, `parity.ts`, `timings.ts` | `Facts.openSqlite`, the pair opened through it, timed (made at 3.2)               | `sqliteStore.ts`             |
 | `src/commands/storeAccess.ts`                                  | `writeTo`'s two refusals; one `refusalOf` for it and the end of `exclusive`       | `storeWriteError.ts`         |
@@ -179,6 +202,7 @@ interface Facts { /* open, authorsIn, serveRelay as now */ readonly openSqlite: 
 
 // devParityStore.ts
 interface ParityParts<S> { readonly sqlite: SqliteStore<S>; readonly own: FactStore<S>; readonly others: readonly FactStore<S>[] }
+// its exclusive: sqlite.exclusive(body), CommitFailed rethrown heldBy "evolu" when a write in it reached Evolu
 
 // storeWriteError.ts
 class StoreWriteError extends Error { readonly store: MissingFrom; readonly heldBy: "evolu" | null }
@@ -188,10 +212,10 @@ class CommitFailed extends StoreWriteError {} // store "sqlite", heldBy null (ma
 const refusalOf: (error: unknown, asMe: ShownWords) => CommandResult<never>; // writeTo's two refusals
 ```
 
-No new port but `Facts.openSqlite` (made at 3.2): the stores take their files as now, and the tests' faults are made in the files
-(`storeFaults.ts`) or handed in as the pair's parts. Unit tests of commands keep the fake context
-and the memory store; the store tests use real SQLite and Evolu files in temporary folders, as
-now, and never git.
+No new port but `Facts.openSqlite` (made at 3.2): the stores take their files as now, and the tests'
+faults are made in the files (`storeFaults.ts`) or handed in as the pair's parts. Unit tests of
+commands keep the fake context and the memory store; the store tests use real SQLite and Evolu files
+in temporary folders, as now, and never git.
 
 ## The parts, in order
 
@@ -221,8 +245,9 @@ by the paths named, never all of `tests/` (AGENTS.md).
    failing store refuses, keeping none of that write; `failing` and `failTimes` stay (`failTimes`
    still counts writes, so a re-run after a freed disk is shown). Not replaced by the memory store's
    `refusing`: that one refuses by type, for the contract suite; this one, by position, for the
-   commands' unit tests, in each store kind (V7's unit half). Docs: `common.feature`'s "Refused, what one store took kept" rule
-   text ("keeps the ones before" goes); the comments on `signAndWriteWith` and `startSlice`.
+   commands' unit tests, in each store kind (V7's unit half). Docs: `common.feature`'s "Refused,
+   what one store took kept" rule text ("keeps the ones before" goes); the comments on
+   `signAndWriteWith` and `startSlice`.
 3. **Every store's batch declared and held: the contract.** `batches` on `FactStore` (6); Evolu's
    size check (5). The contract suite gains `refusing` in `Fresh` (7) and a section by `batches`:
    for `all-or-none`, through `exclusive` and outside it, a write whose second type is refused
@@ -232,12 +257,19 @@ by the paths named, never all of `tests/` (AGENTS.md).
    refusal naming it. Docs: `store.ts`'s contract comment (batches, the optimistic reader as
    Design 3 says it, the pair exempt); the README.
 4. **The pair, all or none, held open.** `Facts.openSqlite`, and `parityOver` through it (2, made
-   at 3.2); `devParityStore`'s write through `writeHeld` (2); the
-   pair's `batches: "completable"`; `CommitFailed` to `heldBy: "evolu"` (3); `refusalOf` in
+   at 3.2); `devParityStore`'s write through `writeHeld` (2), and its `exclusive` with `evoluStored`
+   (3); the pair's `batches: "completable"`; `CommitFailed` to `heldBy: "evolu"` (3); `refusalOf` in
    `storeAccess.ts`, used by `writeTo` and by `signAndWriteWith` and `signAndMaybeWrite` around
    `exclusive`. Contract suite, the pair's section: Evolu refusing under the hold, then none in
    either store; SQLite's commit failing after Evolu stored, then Evolu holding it and SQLite not,
    the list refusing with `StoreParityError`, then `copyFacts` (as `facts copy`) and the list whole.
+   **That case run both ways** (made at cl-rv1's review, finding 1): outside the lock, through
+   `writeHeld`; and through `exclusive`, as every command writes, the body's write held and Evolu
+   storing, then the COMMIT failing (step 1's real failing COMMIT, the deferred foreign key, if it
+   holds; else the SQLite part handed in, its `exclusive` throwing `CommitFailed` after the body),
+   then the error `heldBy: "evolu"`, and `signAndWriteWith`'s refusal naming `facts copy`, a unit
+   test in `signing.test.ts`. And a body whose write Evolu refused, then the COMMIT failing:
+   `heldBy: null`, run it again.
    `ALL-09a` changes: Evolu's folder read-only, the write refused, nothing written, run it again;
    a new scenario follows that advice (rule 11). Docs: `common.feature`'s rule text and `ALL-09a`;
    `devParityStore.ts`'s comment; `writeTo`'s.
@@ -249,15 +281,17 @@ by the paths named, never all of `tests/` (AGENTS.md).
    scenario runs with `Given DALBO_STORE is unset` (chosen 8), so it reads dalbo's own default; and
    it's shown failing once, `storeKindOf`'s default changed to `sqlite` in the working copy, the
    scenario red (`to sqlite`, Evolu holding none), then put back, never committed; the red run
-   named in the verification row. `pnpm check` timed before
-   and after (Timings). Docs: `docs/dalbo/features/README.md` (the sets, `@parity`, `{{store}}`, the
-   Background step); the Gherkin guide's rules 4 and 8 sent to their owner (Words, below).
+   named in the verification row. `pnpm check` timed before and after (Timings). Docs:
+   `docs/dalbo/features/README.md` (the sets, `@parity`, `{{store}}`, the Background step); the
+   Gherkin guide's rules 4 and 8 sent to their owner (Words, below).
 6. **Item 56 closed.** The re-run matched (9); `PLAN_WRITE_FAILED`'s words. Scenarios, in every
    set: `the store is read-only`, `slice start` refused, nothing written; `the store has been made
    writable again`, run again, it finishes (the done-when's fourth line); the plans folder
    read-only, `PLAN_WRITE_FAILED`, the plan's text on stdout; made writable, run again, the plan
    written and git's commands printed (the fifth). `SLICE_STARTED` kept for another author, and
-   for a field that differs, unit tests in `sliceStartAgain`'s and `sliceStart`'s files. **A risk,
+   for a field that differs, unit tests in `sliceStartAgain`'s and `sliceStart`'s files; and a
+   matched re-run with its plan file there (same hash: kept; other text: `PLAN_EXISTS`) and with its
+   branch made (switched to), unit tests in `sliceStart.test.ts` (cl-rv1's finding 2). **A risk,
    raised now:** in the SQLite set, SQLite's file made read-only and writable again meets backlog
    item 54 (its `-shm` left read-only, Node's stack: `ALL-09c`, `@fails`). The step makes the
    store's folder read-only with its files, and restores every file it changed. If item 54 still
@@ -306,8 +340,8 @@ by the paths named, never all of `tests/` (AGENTS.md).
 - **The checks:** `pnpm check`; then the oxfmt check on the paths changed, read by its exit code.
 - **The risk, and whom it asks:** the features' time, three sets in place of one, for devalbo
   (Timings); item 54 in the SQLite set (step 6), answered by devalbo at 3.2 (D2); Evolu's trigger
-  (step 3), raised as a difference if it doesn't hold. The hand-off asks cl-rv1 for the verification run, and devalbo
-  for the merge.
+  (step 3), raised as a difference if it doesn't hold. The hand-off asks cl-rv1 for the
+  verification run, and devalbo for the merge.
 
 ## Timings
 
