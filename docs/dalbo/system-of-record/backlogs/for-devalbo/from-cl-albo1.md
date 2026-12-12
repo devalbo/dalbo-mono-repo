@@ -11,7 +11,7 @@
 - **Done when:** the block's output pasted back, `git status` showing none of my files.
 - **Asked:** 2026-12-12 18:00, the latest of several turns.
 
-### cl-albo1 ask 2: read formats.md whole - open
+### cl-albo1 ask 2: read formats.md whole - closed
 
 - **Why:** "Whole, now, first" (slice-003a's interview): no plan of 003a's is approved before it.
   cl-rp1's review is closed; the paragraph after answer 21 holds what I took as cl-rp1
@@ -21,6 +21,8 @@
 - **Outcome:** formats.md approved, its "Designed, not approved" line changed.
 - **Done when:** your answer, quoted into formats.md and slice-003a's plan.
 - **Asked:** 2026-12-12 17:24, slice-003a's interview.
+- **Closed:** 2026-12-12 by cl-albo1: "i approve formats.md", at `bfeee85`; quoted into formats.md
+  and slice-003a's plan at `fdf61e8`.
 
 ### cl-albo1 ask 3: start slice-003a1 - open
 
