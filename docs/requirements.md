@@ -293,6 +293,15 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     writes the header (the time in UTC, the branch, its head's hash), prints it for devalbo to
     carry, and records it as a fact, so every slik between clankers is in the record. devalbo
     still carries every one.
+    **Every clanker's messages through it, its file in the sender's box** (devalbo, 2026-12-12:
+    "don't all messages go into an outbox or something at this point? clankers should always use a
+    dalbo messaging command, which would put the file in the right box, and also output content to
+    show to the user"): `slik` writes the message whole to the sender's box,
+    `sliks/messages/<agent>/msg-<N>.md` on `records`, numbered, timed and headed, and prints the
+    header, a summary line and the path for the maintainer (a short one whole). **Its first form,
+    files only:** no fact and no store, the box itself the record, with item 59's `inbox` and
+    `ping`; a quick slice of its own, ahead of the fact and the skeins. By hand until then
+    (`processes/messages.md`, Sending).
     Then: "we also need the concept of messages, which is chat between agents that could become a
     slice". Then: "we should have unique monikers for some of these concepts to keep them from
     shifting semantically... like maybe a message is a slik", and "we're going to repurpose slik";
