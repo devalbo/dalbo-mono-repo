@@ -929,6 +929,19 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     ("Concept store, and sokratic"); its commands and facts not yet designed. Sits beside
     observations (item 33) and nits (item 53).
 
+59. **`dalbo inbox` and `dalbo ping`: messages found, not pasted.** devalbo, 2026-12-12: "do we have
+    a dalbo type of command to "ping a clanker or agent" to check their messages since we think
+    they have a new one? if not, need to get that in there somewhere quick... might help to cut down
+    on some of this back and forth". By hand now: the maintainer types `ping` to the receiver,
+    which reads every box at the start of its turn (`processes/messages.md`, Pinging). **`dalbo
+    inbox`**, a read: every message file in any box on `records` addressed to the runner (`→
+    <agent>` in its header) and not yet in its `inbox.md`, oldest first, each one line: from, number,
+    time, its first line, its path; `--all` with those read. Small, files only, no store: a quick
+    slice of its own. **`dalbo ping <agent>`**: the line for the maintainer to type in the
+    receiver's session, and what's waiting for it (its `inbox` as it would read it); never a
+    message sent between sessions, which stays the maintainer's (AGENTS.md). Later, with `dalbo slik`
+    (item 25): a message a fact, and `inbox` read from the store.
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
