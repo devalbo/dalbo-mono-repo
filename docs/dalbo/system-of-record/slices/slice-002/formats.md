@@ -842,6 +842,15 @@ commit; the pair, which can't be all or none across two stores, completable inst
 said, and finished by a re-run or `facts copy`), with a test step that makes a store refuse a
 command's nth write (cl-vk7's finding on slice-002a2: a command refused partway keeps its earlier
 facts, and "run it again" can't finish it).
+**A fact signed by its author's key, someday; its author compared, now** (devalbo, 2026-12-12,
+of cl-rp1's finding 8 on slice-002a, that parity compares ids and not authors: "i think some type
+of signing content by author key is the way to go, so this'll have to evolve... let's compare for
+now, but be aware that verification with ID would be nice to have"). Now, in slice-002a's fixes:
+parity compares a fact's id and its author together, and `facts copy` never signs a fact as its
+runner when the fact had no author. Later, for 003a's format release to weigh: a fact's content
+signed with its author's key, so who said it can be verified, not only read; and whether the
+author's signature is part of the id, so that verifying the id verifies the author too.
+
 **The default during burn-in: the JSON store, with its `.md` renderings** (devalbo, 2026-12-11:
 "JSON with .MD renderings store is going to be the default store for burn-in since it's easiest to
 inspect with human agent"). Once 003a builds it, it's the store a repo uses unless it chooses
