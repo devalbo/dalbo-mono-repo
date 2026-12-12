@@ -1008,15 +1008,16 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     one (an amendment, asked). Shown unasked: at the start of an agent's session, its open asks; in
     the daily, asks open longest. By hand now: `backlogs/for-<agent>/` on `records`, a folder per agent, a file per asker in it. The guide's
     concepts, "Ask, and an agent's backlog".
-64. **The acting agent and the author, apart.** devalbo, 2026-12-12: "maybe we need to formalize
-    that "for clanker to process" concept like author and this new ping argument". The acting
-    agent is whose session a command runs in; an agent argument left out means it (`ping`,
+64. **The session clanker and the author, apart.** devalbo, 2026-12-12: "maybe we need to formalize
+    that "for clanker to process" concept like author and this new ping argument". The session
+    clanker is the clanker whose session a command runs in; an agent argument left out means it (`ping`,
     `backlog`, `inbox`, `slices --owner`), refused when none is known. The author is whose act a
-    write records, `--author`, else the acting agent. Today one variable, `DALBO_AUTHOR`, serves
+    write records, `--author`, else the session clanker. Today one variable, `DALBO_AUTHOR`, serves
     both, and a read is refused `AUTHOR_REQUIRED` though it records no act. Apart ("so let's not
-    overload the term author with the concept and tease them apart", devalbo): `DALBO_AGENT` for
-    the acting agent, set in each clanker's home worktree, all a read needs; the author only on a
-    write, `--author`, else the acting agent; `DALBO_AUTHOR` retired, or kept for a shell's writes
+    overload the term author with the concept and tease them apart", devalbo): `DALBO_CLANKER` (devalbo: "how about DALBO_CLANKER, since clankers have the soulds and act on
+    human agents behalf") for
+    the session clanker, set in each clanker's home worktree, all a read needs; the author only on a
+    write, `--author`, else the session clanker; `DALBO_AUTHOR` retired, or kept for a shell's writes
     all signed as another (decided with the slice); each run's log (item 4) records
     both. The guide's concepts, "Acting agent, and author"; by hand, `/dalbo`'s step 4.
 
