@@ -30,11 +30,19 @@ plans of 003a1 to 003a4 and those after, each a pointer, not a decision.
 - **003a2, purpose subslices in the id** (devalbo, 2026-12-12: "for the subslices, these are "for
   purpose", so in theory, should be the terminal leaves in the slice tree... how about a modified
   id format"; then "also, if the work got split up, it's at least bounded by the purpose of the
-  "for purpose" slice"; "yes, go ahead"). The guide's concepts, Subslice, has it whole. For the
-  format: `SLICE_ID` (`sliceSchema.ts`) takes an optional `.<purpose>` after the levels, then
-  levels again, a letter first; the purposes a closed set (`steps`, `validation`); `parentOf`
-  strips the last level, or the purpose when it's last; `slice add --purpose <purpose> --parent
-  <slice>` makes one, and a child under a purpose slice inherits it, never another purpose under
-  it. A branch is the id itself, no short name. The facts it changes: every one naming a slice,
-  so it's the format release's. slice-003a1's two, made by hand first, recorded then, or kept as
-  branches alone: for 003a2's plan to say.
+  "for purpose" slice"; "yes, go ahead"; then, on cl-rp1's msg 15, the purposes and parts named
+  "implementation / verification", the dot kept, "At the release"). The guide's concepts,
+  Subslice, has it whole. For the format:
+  - `SLICE_ID` (`sliceSchema.ts`) takes an optional `.<purpose>` after the levels, then levels
+    again, a letter first; the purposes a closed set, `implementation` and `verification`.
+  - `parentOf` strips the last level, or the purpose when it's last; `slice add --purpose
+    <purpose> --parent <slice>` makes one; a child under a purpose slice inherits it.
+  - **formats.md amended:** `PLAN_PARTS` becomes `small-slice-plan`, `design`, `implementation`,
+    `verification` (from `design-contract`, `implementation-plan`, `verification-plan`), as the
+    templates' files are named; its guards' names follow (`design-approved-at-its-blob`). Written
+    into formats.md when slice-003a's branch is next touched (P29), quoted.
+  - **Recorded at the release:** devalbo records each purpose subslice made by hand, from its
+    `by-hand.md` line (id, parent, branch, base commit, owner), as formats.md's answer 16 does.
+  - **The dot read as an extension** (cl-rp1's 8a, msg 15): code taking a name with `extname` or
+    `path.parse` would read `slice-003a1.verification` as `slice-003a1`. 003a2 searches for such
+    uses and tests an id with a purpose.

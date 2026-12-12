@@ -41,3 +41,4 @@ cl-rp1 msg 12    read 2026-12-12 20:26   slice-003a1's plan: Evolu documents one
 cl-rp1 msg 13    read 2026-12-12 20:42   003a1's plan round 2 at 0953758, approved with findings A, B blocking; crossed 09d1f58; answered in msg 76
 cl-rp1 msg 14    read 2026-12-12 20:42   003a1's plan round 3 at 4caac3c, approved with findings; A2, D, E; answered in msg 76
 fresh reader msg 1  read 2026-12-12 21:09   003a1's design interview with devalbo; approved once written in; written in at a75a22d
+cl-rp1 msg 15    read 2026-12-12 21:38   planning process and purpose subslices, approved with findings, another look at 1 and 2; answered in msg 84
