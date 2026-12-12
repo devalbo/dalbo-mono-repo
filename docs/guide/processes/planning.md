@@ -32,15 +32,17 @@ written from the design alone checks what was asked for, so a step that misses a
 found, not designed away ([principles: susfactor](../principles.md#susfactor); the one relation,
 not the author validates the author). **Why at once:** neither waits on the other.
 
-1. **Two subslices, onto the slice's branch**, started by the maintainer
-   (`slice start <subslice> --onto <slice's branch>`), each its own branch with one writer:
-   - **`<slice>a`, the steps,** owned by the builder: the plan's Implementation steps, Timings,
-     and anything the design left to the builder to design (said what was chosen, and why).
-   - **`<slice>b`, the validation,** owned by the verifier: the plan's Validation, a step per
-     done-when line, what each shows, the scenarios' tags.
+1. **Two purpose subslices, onto the slice's branch** ([concepts: subslice](../concepts.md#subslice)),
+   each its own branch with one writer:
+   - **`<slice>.steps`,** owned by the builder: the plan's Implementation steps, Timings, and
+     anything the design left to the builder to design (said what was chosen, and why).
+   - **`<slice>.validation`,** owned by the verifier: the plan's Validation, a step per done-when
+     line, what each shows, the scenarios' tags.
 
-   Each subslice's own plan is short: its part, named, and "done when the part is written and
-   merged"; the slice's plan holds the rest.
+   **By hand until 003a2:** the maintainer makes the two branches from the slice's branch head,
+   named as their ids, with no slice facts, and logs them in `by-hand.md`. Each writes only its
+   section of the slice's plan; the slice's plan holds the rest. Either may be split, its owner
+   proposing and the maintainer approving, each piece the same purpose.
 
 2. **The verifier doesn't read the steps** until both are merged: its validation is written from
    the approved design and the code as it is. The builder may read the validation as it's written.

@@ -85,6 +85,22 @@ its parent's branch through a candidate; its parent lands on `main`. Its id come
 next child. **Built** (as `--parent`; dalbo's output still says `part of`, backlog item 20). When subslices
 run in parallel, what they share is committed on the parent first ([P13](practices.md)).
 
+**A purpose subslice** is a subslice made for one kind of work on its parent: its steps, or its
+validation ([planning](processes/planning.md), step 2). Its id is its parent's, a dot, and the
+purpose: `slice-003a1.steps`, `slice-003a1.validation`; the purposes a closed set, `steps` and
+`validation` now. **Bounded by its purpose, not its depth** (devalbo, 2026-12-12: "for the
+subslices, these are "for purpose", so in theory, should be the terminal leaves in the slice
+tree... how about a modified id format"; then "also, if the work got split up, it's at least
+bounded by the purpose of the "for purpose" slice"): it may be split, its children inheriting its
+purpose, ids continuing below it, letter and number alternating (`slice-003a1.validation.a`,
+`slice-003a1.validation.a1`), and nothing under it of another kind; a split can divide the work,
+never change the parent's approved design, and is proposed by its owner and approved by the
+maintainer. Its branch is its id, a dot being legal in a git branch name, with no short name: the
+purpose is the name. **Designed** for 003a2's format release, since the id is in every fact's
+schema (`slices/slice-003a/notes.md`); **by hand** until then, the branches made by the maintainer
+with no slice facts, logged in [by-hand.md](../dalbo/system-of-record/by-hand.md), first for
+slice-003a1.
+
 ### Branch, its kind and its content
 
 What a branch is for is its **kind**: the evaluation, made when the branch is first seen, of what

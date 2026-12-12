@@ -27,3 +27,14 @@ plans of 003a1 to 003a4 and those after, each a pointer, not a decision.
   batch to other authors in parts (003a1's Design 3, readers optimistic). If a reader needs to
   know, a count in a command's first fact, say, that's a new field, and it goes in with the format
   release so the stores change once; or none needed, said so. The rest is backlog item 72.
+- **003a2, purpose subslices in the id** (devalbo, 2026-12-12: "for the subslices, these are "for
+  purpose", so in theory, should be the terminal leaves in the slice tree... how about a modified
+  id format"; then "also, if the work got split up, it's at least bounded by the purpose of the
+  "for purpose" slice"; "yes, go ahead"). The guide's concepts, Subslice, has it whole. For the
+  format: `SLICE_ID` (`sliceSchema.ts`) takes an optional `.<purpose>` after the levels, then
+  levels again, a letter first; the purposes a closed set (`steps`, `validation`); `parentOf`
+  strips the last level, or the purpose when it's last; `slice add --purpose <purpose> --parent
+  <slice>` makes one, and a child under a purpose slice inherits it, never another purpose under
+  it. A branch is the id itself, no short name. The facts it changes: every one naming a slice,
+  so it's the format release's. slice-003a1's two, made by hand first, recorded then, or kept as
+  branches alone: for 003a2's plan to say.
