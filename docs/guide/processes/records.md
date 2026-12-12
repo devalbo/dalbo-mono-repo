@@ -33,17 +33,25 @@ going to be a thing").
    anyone, and fails toward "not yet committed", never "committed half done". It's the step
    `dalbo records checkpoint <paths>` would take.
 
-   **And the check is in the block** (devalbo, 2026-12-12: "yes, make it part of every commit
-   block"): the paths in an array, the format check over them, then `git add` and `git commit`
-   joined to it by `&&`, so the commit runs only if the paths pass when the block runs, and a file
-   changed after the block was given is caught, not committed out of format (a brittleness smell,
-   [smell](../concepts.md#smell-and-its-types)). A failure shows oxfmt naming the file and no
-   commit; it goes back to the writer. So for every commit block given to the maintainer, on
-   `records` or any branch:
+   **And the check runs at the maintainer's, in a block of its own before the commit's**
+   (devalbo, 2026-12-12: "yes, make it part of every commit block"; then, of a block holding a
+   paths array and an `&&` chain: "i don't like these "programs in a command" like this... NO! bad
+   clanker!"). Two plain blocks, one command a line, no variables, no `&&`: the check, the format
+   check over the paths named; then the commit, `git add` and `git commit` naming the same paths,
+   and `git log --oneline -1`. The maintainer runs the commit's block only when the check's says
+   "All matched files use the correct format"; otherwise it goes back to the writer. So a file
+   changed after the blocks were given is caught at the check, not committed out of format.
 
    ```sh
-   P=(<path> <path>)
-   npx --prefix <main checkout> oxfmt --check --config <main checkout>/.oxfmtrc.json "${P[@]}" && git add -- "${P[@]}" && git commit -m "<subject>" -- "${P[@]}" && git log --oneline -1
+   cd <records worktree>
+   npx --prefix <main checkout> oxfmt --check --config <main checkout>/.oxfmtrc.json <path> <path>
+   ```
+
+   ```sh
+   cd <records worktree>
+   git add <path> <path>
+   git commit -m "<subject>" <path> <path>
+   git log --oneline -1
    ```
 
    The writer's own check before the block, reading the formatter's diff (step 3), stays: the
@@ -54,8 +62,8 @@ going to be a thing").
 
    - **Only files that are there are checked** (bfg's `handOffGit.ts`, `formatted`, filters out
      files gone before `oxfmt --check`): a path the block removes goes in its own list,
-     `R=(<path>)`, as `git rm -- "${R[@]}"`, never in `P`, so the check isn't failed by a file
-     that's meant to be gone.
+     `git rm <path>` in the commit's block, never named in the check's, so the check isn't failed
+     by a file that's meant to be gone.
    - **A docs-only change is checked by the formatter alone** (bfg's AGENTS: "sender formats, merge
      tool waives docs"): as `records` is here; the block's check is all it needs.
    - **The one handing off formats, before it hands off** (devalbo, 2026-12-12: "i think the one

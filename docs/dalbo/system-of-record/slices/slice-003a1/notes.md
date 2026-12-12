@@ -25,6 +25,13 @@ and see if it's a known issue and if not, contribute a bug report"). Read in `@e
   they're stored. In dalbo's `writerOver` (`evoluStore.ts`), a throw at upsert k rejects the
   write's promise, but upserts 0 to k-1 are stored: Evolu alone is not all or none then, and the
   refusal says nothing was written.
+- **No dry run** (devalbo, 2026-12-12: "does evolu support dry runs of changes?"): nothing runs a
+  change or a batch through the transaction and rolls it back. What there is: `getMutationSize`,
+  public and documented for checking before mutating (the size throw); `DbChange`, exported from
+  `@evolu/common/local-first`, but using it means building the change as `mutate` does inside,
+  silently wrong when that changes, so dalbo's own schemas stand in for the shape throw; the owner
+  assertions hold once, from how dalbo opens Evolu; a database failure no check can foresee, and
+  the transaction makes it all or none.
 - **So Evolu alone can be all or none,** if nothing throws partway: every fact checked before the
   first upsert (dalbo's own schemas, and `evolu.getMutationSize` against `maxMutationSize`), then
   the batch made in one tick. A database failure is then the batch's, whole.
@@ -39,6 +46,27 @@ and see if it's a known issue and if not, contribute a bug report"). Read in `@e
   comment reasons only about code after the call: "no row refers to the missing one"). A report
   would ask for both to be written down, and whether a throw should drop the tick's batch, or a
   way to make several mutations one, all or none.
+
+## A transaction asked by the app, resolved by the store: prior art
+
+devalbo, 2026-12-12: "i'm hoping to be able to accommodate it as a store option with that
+transaction concept that comes from app, but gets resolved by store... isn't that a concept someone
+else hopefully around has ideas/patterns around?" (Design 3, as amended). From cl-albo1's knowledge,
+for the design to check against, not yet read for this:
+
+- **SQL isolation levels:** the app asks for a level, a minimum; the database gives that or
+  stronger (PostgreSQL runs READ UNCOMMITTED as READ COMMITTED). A request resolved by the store.
+- **Declared capabilities:** `abstract-level`'s `db.supports` manifest (level-supports), JDBC's
+  `DatabaseMetaData.supportsTransactions()`: a store says what it gives before it's relied on.
+- **Atomic write batches:** LevelDB and RocksDB's `WriteBatch`, applied as one; Evolu's
+  same-tick batch is one.
+- **When a store can't:** CouchDB dropped `all_or_nothing` from bulk writes in 2.0; bulk writes
+  since, as PouchDB's `bulkDocs`, give a result per document, and the caller finishes the rest:
+  dalbo's "completable".
+- **Grouped at the app, whatever the store:** Yjs's `transact()`, Automerge's `change()`,
+  Replicache's mutators; Fowler's Unit of Work for the app's half.
+
+So: a minimum asked, a capability declared, a per-fact report where a store can't give all or none.
 
 ## The report to Evolu: a draft for devalbo to file
 
@@ -73,8 +101,10 @@ people beyond what's needed.
 >    `MutationOptions`)? We rely on it today only from reading the code.
 > 2. For writing a set all or none, is checking every change first (`getMutationSize` against
 >    `maxMutationSize`, and our own validation) and then making the mutations in one tick the
->    intended pattern? Or would you consider an API for it, such as a batch that's dropped
->    whole when one of its mutations throws?
+>    intended pattern? `DbChange` is exported, but checking a change with it means building the
+>    change as `mutate` does internally, which we'd rather not depend on. Would you consider an
+>    API for it: a way to check a mutation without making it (a dry run, beyond its size), or a
+>    batch that's dropped whole when one of its mutations throws?
 >
 > Happy to send a PR for the docs if (1) is a guarantee.
 

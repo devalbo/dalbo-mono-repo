@@ -122,8 +122,10 @@ dalbo
 ├── wishes                          every wish, newest first, catalogued or not             named: item 60
 ├── usage                           how dalbo is used: each command, by repo and agent      named: item 61
 │   └── [--command <cmd>]  [--agent <agent>]  [--repo <name>|all]  [--since <when>]  [--by-hand]
-├── block run <id>                  a framed block run, its commands and output recorded    named: item 71
+├── cmd <id>                        commands given to the maintainer, run and recorded      named: item 71 (was block run)
 │   └── [--not-logged "<why>"]
+├── cmds                            every cmd run, newest first, with its exit              named: item 71
+│   └── [--by <agent>]  [--since <when>]  [--failed]
 ├── upstream                        an issue reported to a project depended on               by hand (slice-003a1's notes); named: item 69
 │   └── <project> "<what was seen>"  [--draft]
 ├── completion <shell>              the shell's completion script                           designed: item 51
