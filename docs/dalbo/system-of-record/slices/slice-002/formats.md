@@ -2,9 +2,11 @@
 
 Template: design, version 3, 2026-12-09T23:48Z.
 
-Author: cl-albo1. Reviewer: devalbo. **Designed, not approved** (devalbo, 2026-12-10, of how it lands
-on `main` in slice-002's interim landing: "As designed, not approved"): a theory until slice-003a
-builds on it; devalbo's review comes before slice-003a's plan is approved.
+Author: cl-albo1. Reviewer: devalbo. **Approved** (devalbo, 2026-12-12, at `bfeee85`: "i approve
+formats.md"), after cl-rp1's two rounds and a fresh reader's interview and three looks
+(`slices/slice-003a/reviews/formats/` on `records`). It was designed, not approved, from slice-002's
+interim landing (devalbo, 2026-12-10: "As designed, not approved") until then. slice-003a builds on
+it; a change from here is an amendment, agreed and quoted.
 
 <!-- The combined format design (slice-002's plan, Interview 1, "Amended, 2026-12-07: the format
 pieces designed together, before 002b"), widened to slice-003 and slice-002f. -->

@@ -138,5 +138,10 @@ Dated entries; resume from the last.
   (`B_yWj0AF`), 003a3 (`tCYNqSA9`), 003a4 (`Vaq4XTBB`). 003a1 interviewed (its plan's rows): the
   default stays the pair until 003a3, sets for sqlite, evolu and parity, Evolu all or none if it
   can, its four done lines.
-- **Next:** devalbo reviews `formats.md` whole, cl-rp1 alongside; 003a1 started from its draft,
-  approved after that review.
+- **2026-12-12:** `formats.md` reviewed whole: cl-rp1's two rounds; then a fresh reader, no soul,
+  interviewed devalbo (15 decisions and nits) and confirmed cl-albo1's edits in three looks, the
+  last with no blockers (all kept on `records`, `slices/slice-003a/reviews/formats/`). Approved by
+  devalbo at `bfeee85`: "i approve formats.md". Backlog item 66 (a candidate's checks by the
+  packages and areas it touches) came of it, for 003c or after.
+- **Next:** 003a1 started from its draft (devalbo's ask 3), its plan reviewed and approved; 003a2's
+  plan drafted on the approved format.
