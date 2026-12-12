@@ -54,8 +54,9 @@ concern this way.
 
 ## Receiving
 
-1. **At the start of a turn,** read what's addressed to you, in anyone's folder or pasted, and not
-   yet in your `inbox.md`.
+1. **Only when the maintainer says,** by a ping or a pasted message, read what's addressed to you,
+   in anyone's folder, and not yet in your `inbox.md`; never on your own, at a turn's start or
+   between tasks (devalbo, 2026-12-12: "i only want clankers to look for messages when i tell them, though, because i'm worried they might get started on things using tokens i'm not expecting them to!").
 2. **Add its line** to your own `docs/dalbo/system-of-record/sliks/messages/by-<agent>/inbox.md`: its
    id, when it was read, and later the message that answers it
    (`cl-vk7 msg 16   read 00:12   answered by …`).
@@ -89,7 +90,10 @@ in `by-hand.md`, counted as a use of `ping`.
    `inbox.md`.
 2. **Acknowledged:** its first line answers, `pong: <what it found>`, as `pong: cl-albo1 msg 67`, or
    `pong: nothing new since <the last message read>`.
-3. **Maybe triggers something:** a request found is answered as any message is; a notice, filed.
+3. **Maybe triggers something, once the maintainer says so:** the pong says what was found and
+   what it would do (`pong: cl-albo1 msg 68, a review of slice-003a1's plan; I'd start it`), then
+   waits; work starts only on the maintainer's go-ahead, so no tokens are spent unasked (Receiving
+   1). A notice is filed, which costs nothing to wait on.
 
 The sender still shows the maintainer the message's line, so the maintainer knows whom to ping;
 pasting it instead is never wrong. **Designed:** `dalbo inbox` and `dalbo ping` (backlog item 59).

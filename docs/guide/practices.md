@@ -178,9 +178,10 @@ not repeated here; earlier decisions keep their quotes.
     directions: "inbox.md per agent"): an agent's inbox is every message, in anyone's folder, whose
     header names it; gathered from the headers, never copied. What the receiver keeps, in its own
     folder, is `inbox.md`, a line a message received: its id, when it was read, and the message
-    that answers it, if any (`cl-albo1 msg 37   read 00:07   answered by cl-vk7 msg 16`). At the
-    start of a turn, an agent reads what's addressed to it and not yet in its `inbox.md`, and adds
-    each line. So "Awaiting" is a request no answer names, and a message in someone's folder that
+    that answers it, if any (`cl-albo1 msg 37   read 00:07   answered by cl-vk7 msg 16`). When the
+    maintainer says (a ping or a paste, never on its own: devalbo, 2026-12-12, "i only want clankers
+    to look for messages when i tell them"), an agent reads what's addressed to it and not yet in
+    its `inbox.md`, and adds each line. So "Awaiting" is a request no answer names, and a message in someone's folder that
     never reaches its receiver's `inbox.md` wasn't delivered: seen, not guessed.
   - **A message that bypassed the maintainer is flagged in the reply** (adopted 2026-12-12, from
     bfg-mono-repo; clanker-1 msg 1): its receiver's answer says from whom it came, through what
