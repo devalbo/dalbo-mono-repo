@@ -830,6 +830,33 @@ behaviour, every fact's schema in it, so no later part changes the stores (the a
 2026-12-07, its "002b builds all three facts' schemas and one migration", moved to the first part
 built).
 
+**slice-003a's first part: each store on its own** (devalbo, 2026-12-11: "3a, 1st part is
+fine"; of where per-store test sets, the default store and the all-or-none test go). Before the
+format release: the feature suite run once per store, a set each (SQLite, Evolu, and the JSON store
+when it's built), so a failure names its store ("i don't know that dev parity store is very good for
+integration tests... we should probably have 3 sets/scenario outliesn, 1 per store"); the default
+store SQLite, the pair chosen on purpose (`DALBO_STORE=parity`), a tool for stressing and comparing
+("normal use is maybe a sqlite store and possibly a file system store"); a contract test every
+store passes, a command's facts all written or none (SQLite by a transaction, the JSON store by its
+commit; the pair, which can't be all or none across two stores, completable instead: what's missing
+said, and finished by a re-run or `facts copy`), with a test step that makes a store refuse a
+command's nth write (cl-vk7's finding on slice-002a2: a command refused partway keeps its earlier
+facts, and "run it again" can't finish it).
+**A fact signed by its author's key, someday; its author compared, now** (devalbo, 2026-12-12,
+of cl-rp1's finding 8 on slice-002a, that parity compares ids and not authors: "i think some type
+of signing content by author key is the way to go, so this'll have to evolve... let's compare for
+now, but be aware that verification with ID would be nice to have"). Now, in slice-002a's fixes:
+parity compares a fact's id and its author together, and `facts copy` never signs a fact as its
+runner when the fact had no author. Later, for 003a's format release to weigh: a fact's content
+signed with its author's key, so who said it can be verified, not only read; and whether the
+author's signature is part of the id, so that verifying the id verifies the author too.
+
+**The default during burn-in: the JSON store, with its `.md` renderings** (devalbo, 2026-12-11:
+"JSON with .MD renderings store is going to be the default store for burn-in since it's easiest to
+inspect with human agent"). Once 003a builds it, it's the store a repo uses unless it chooses
+another, while dalbo is being burned in: what's recorded can be read by a person, as files, at any
+point. Until it's built, SQLite is the default; the pair stays a tool.
+
 **What "in parity" means for 003a's store, for now** (cl-rp1's P28 on the second interim
 landing): this document governs until 003a's plan decides otherwise: the JSON store a third
 store, written by the same command as SQLite and Evolu, as 002a2's `DevParityStore` widened;

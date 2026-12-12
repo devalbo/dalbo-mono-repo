@@ -1,0 +1,155 @@
+Feature: dalbo facts copy
+
+  ```text
+  dalbo facts copy [--author <agent>] [--relay <ws url>]
+  ```
+
+  **On `main`: designed, not built.** slice-002a2 builds it; until slice-002 lands, `main` has no
+  `facts copy` ([where they stand](README.md#where-they-stand)).
+
+  Refills a lost or short store from the other (slice-002a2, Design 5; devalbo, 2026-12-07: "i
+  wouldn't be surprised if we occasionally delete our working DB files for this repo... we should
+  make backups or think about how to recover from this"). It writes every fact one side holds and
+  the other doesn't, each as it is, by its content id:
+
+  - **SQLite takes what the Evolu databases hold**, every author's, each fact written as its own
+    author, so it keeps who wrote it; never as the runner's: a fact with no author is left, said,
+    as COPY-05 says (cl-rp1's finding 8 on slice-002a). No command writes an Evolu fact with no
+    author, so `factsCopy.test.ts` holds that half; COPY-05's scenario holds SQLite's.
+  - **The running author's own Evolu database takes their facts from SQLite**, and never another
+    author's (devalbo: "facts copy should only write to its author's DB... shared groups are for
+    multi-user writes"). Another author's fact missing from every Evolu database is listed, for
+    that author to copy.
+
+  Nothing else is written or changed: it copies, and never patches. It's what `STORE_PARITY` and
+  `STORE_WRITE_FAILED` say to run (ALL-09, ALL-14). It ignores `DALBO_STORE`: it always works across
+  both. [Every command](common.feature) holds too.
+
+  Rule: Copied, each fact as its own author
+
+    What one side holds and the other doesn't is copied over (slice-002a2's validation, steps 8 and
+    9).
+
+    @COPY-02
+    Scenario: a fact in Evolu alone, copied to SQLite
+      Given slice-001 "first" has been added to Evolu alone
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then it prints:
+        """
+        dalbo: copied slice slice-001 … to sqlite
+        """
+      And it exits 0
+      And the stores hold 1 slice facts
+
+    # ALL-09a's and ALL-14's advice, followed (the Gherkin guide's rule 11): the store as they leave
+    # it, copied, and the commands run again.
+    @COPY-03a
+    Scenario: the running author's fact in SQLite alone, copied to their Evolu database
+      Given slice-001 "half written" has been added to SQLite alone
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then it prints:
+        """
+        dalbo: copied slice slice-001 … to evolu
+        """
+      And it exits 0
+      And the stores hold 1 slice facts
+      And slices lists:
+        """
+        slice-001  -  -  half written
+        """
+
+    # ALL-14e's and COPY-04's advice, followed (rule 11): cl-b runs what they were told to.
+    @COPY-03b
+    Scenario: another author's fact in SQLite alone, copied by them
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001's note "cl-b, in sqlite alone" has been set by cl-b in SQLite alone
+      When I run "pnpm dalbo facts copy --author cl-b"
+      Then it prints:
+        """
+        dalbo: copied sliceUpdate slice-001 … to evolu
+        """
+      And it exits 0
+      And the stores hold 1 sliceUpdate facts
+      And slices lists:
+        """
+        slice-001  -  -  first  note: cl-b, in sqlite alone
+        """
+
+    @COPY-06
+    Scenario Outline: after a copy, every store lists the same: <store>
+      Given slice-001 "half written" has been added to SQLite alone
+      And facts copy has been run
+      When I run "DALBO_STORE=<store> pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        slice-001  -  -  half written
+        """
+      And it exits 0
+
+      Examples:
+        | id       | store  |
+        | COPY-06a | parity |
+        | COPY-06b | sqlite |
+        | COPY-06c | evolu  |
+
+  Rule: Nothing to copy
+
+    @COPY-01
+    Scenario: the stores agree
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then it prints:
+        """
+        dalbo: nothing to copy
+        """
+      And it exits 0
+      And nothing was written
+
+  Rule: Left for whoever can copy it, nothing written
+
+    A fact no Evolu database of the running author's may take is said, with who copies it or what
+    to do, and the copy still succeeds.
+
+    @COPY-04
+    Scenario: another author's fact in SQLite alone
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001's note "cl-b, in sqlite alone" has been set by cl-b in SQLite alone
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then it prints:
+        """
+        dalbo: sliceUpdate slice-001 … isn't in evolu, and it's cl-b's
+          cl-b copies it: pnpm dalbo facts copy --author cl-b
+        """
+      And it exits 0
+      And nothing was written
+
+    @COPY-05
+    Scenario: a fact with no author in SQLite alone
+      Given SQLite holds a slice with no author
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then it prints:
+        """
+        dalbo: slice slice-009 … isn't in evolu, and has no author, so no Evolu database takes it
+          start the stores again, as a store gone wrong is
+        """
+      And it exits 0
+      And nothing was written
+
+  Rule: Refused, nothing written
+
+    @COPY-07
+    Scenario: no author (ALL-01)
+      When I run "pnpm dalbo facts copy"
+      Then it prints:
+        """
+        dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one
+          set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>
+        """
+      And it exits 2
+      And nothing was written

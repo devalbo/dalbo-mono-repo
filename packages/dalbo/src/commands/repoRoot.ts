@@ -43,5 +43,5 @@ export const repoOf = async (ctx: Context, root: FilePath): Promise<Repo> => {
       return manifest.data.name;
     }
   }
-  return repoSchema.parse((await ctx.git.rootCommit(root)).slice(0, 12));
+  return repoSchema.parse((await ctx.code.repoIdentity(root)).slice(0, 12));
 };

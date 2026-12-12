@@ -1,15 +1,19 @@
+import { seedBoth } from "../../helpers/fakeContext.ts";
+import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
 import {
   holdsState,
   SLICE_MOVES,
+  SMELLY_MOVES,
   SLICE_STATES,
   type SliceState,
 } from "../../../src/facts/sliceSchema.ts";
 import {
   asked,
   CLANKER,
+  DEVALBO,
   id,
   IN_REPO,
   note,
@@ -17,6 +21,8 @@ import {
   WRITE,
   workspace,
 } from "../../helpers/sliceCommands.ts";
+import { plainResult } from "../../helpers/plainError.ts";
+import { sliceFact } from "../../helpers/sliceFacts.ts";
 
 const SLICE = id("slice-001");
 
@@ -49,7 +55,7 @@ describe("slice set", () => {
       for (const to of SLICE_STATES) {
         const fake = await withSlice(from, PART);
         const result = await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: PART, state: to }));
-        expect(result.success).toBe(moves.includes(to));
+        expect(result.success).toBe(moves.includes(to) || to === from);
       }
     }
   });
@@ -59,30 +65,75 @@ describe("slice set", () => {
       success: false,
       error: {
         code: "SLICE_MOVE_INVALID",
-        message: "slice-001 has no parent to land on: a slice at the top lands on main",
+        message: "slice-001 has no parent to land on\na slice at the top lands on main",
       },
     };
     const fresh = await withSlice();
     const top = set({ slice: SLICE, state: "landed-on-parent" });
-    expect(await updateSlice(fresh.ctx, IN_REPO, WRITE, top)).toEqual(refused);
+    expect(plainResult(await updateSlice(fresh.ctx, IN_REPO, WRITE, top))).toEqual(refused);
     const building = await withSlice("building");
-    expect(await updateSlice(building.ctx, IN_REPO, WRITE, top)).toEqual(refused);
+    expect(plainResult(await updateSlice(building.ctx, IN_REPO, WRITE, top))).toEqual(refused);
     expect(holdsState("landed-on-main", false)).toBe(true);
   });
 });
 
 describe("slice set: refusals and the rest", () => {
   it("says which move it refused", async () => {
-    const fake = await withSlice("building");
+    const fake = await withSlice("landed-on-main");
     expect(
-      await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "planned" })),
+      plainResult(
+        await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "planned" })),
+      ),
     ).toEqual({
       success: false,
       error: {
         code: "SLICE_MOVE_INVALID",
-        message: "slice-001 can't move from building to planned",
+        message:
+          "slice-001 can't move from landed-on-main to planned\nthe moves are drawn in docs/dalbo/slice-lifecycle.md",
       },
     });
+  });
+
+  it("passes the state a slice is in already, writing nothing; or only what else is given (Design 18)", async () => {
+    const fake = await withSlice("building");
+    const before = fake.rows.sqlite.size;
+    const again = await updateSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: SLICE, state: "building" }),
+    );
+    expect(again).toEqual({
+      success: true,
+      data: { signed: null, already: "building", warning: null },
+    });
+    expect(fake.rows.sqlite.size).toBe(before);
+    const noted = await updateSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: SLICE, state: "building", note: note("still at it") }),
+    );
+    expect(noted.success && noted.data.already).toBe("building");
+    expect(noted.success && noted.data.signed?.fact).toMatchObject({
+      state: null,
+      note: "still at it",
+    });
+  });
+});
+
+describe("slice set: owner and note", () => {
+  it("says why when a store refuses the update", async () => {
+    const fake = workspace({ failing: "sqlite" });
+    const added = sliceFact();
+    seedBoth(fake.rows, added, DEVALBO);
+    const refused = await updateSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: SLICE, owner: CLANKER }),
+    );
+    expect(refused).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
   });
 
   it("sets an owner or a note alone, leaving the state, which then still moves from where it was", async () => {
@@ -93,7 +144,7 @@ describe("slice set: refusals and the rest", () => {
       WRITE,
       set({ slice: SLICE, owner: CLANKER, note: note("over to you") }),
     );
-    expect(owned.success && owned.data.fact).toMatchObject({ state: null, owner: CLANKER });
+    expect(owned.success && owned.data.signed?.fact).toMatchObject({ state: null, owner: CLANKER });
     expect(
       await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "landed-on-main" })),
     ).toMatchObject({ success: true });
@@ -106,10 +157,51 @@ describe("slice set: refusals and the rest", () => {
       error: { code: "NOTHING_TO_SET" },
     });
     expect(
-      await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "building" })),
+      plainResult(
+        await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "building" })),
+      ),
     ).toMatchObject({
       success: false,
-      error: { code: "SLICE_NOT_FOUND", message: "no slice slice-001: add it before setting it" },
+      error: { code: "SLICE_NOT_FOUND", message: "no slice slice-001\nadd it before setting it" },
     });
+  });
+});
+
+/** What `slice set` warns, moving `slice` from `from` (null: no state yet) to `to`, said plainly. */
+const warnedOf = async (from: SliceState | null, to: SliceState, slice = PART) => {
+  const fake = await withSlice(from, slice);
+  const done = await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice, state: to }));
+  if (!done.success) {
+    throw new Error(`${String(from)} to ${to} was refused`);
+  }
+  return done.data.warning === null ? null : formatMessage(done.data.warning, { quotes: false });
+};
+
+describe("slice set: smelly moves (Design 15)", () => {
+  it("makes each smelly move, and warns about it, saying what would have kept the record", async () => {
+    expect(await warnedOf("planned", "landed-on-parent")).toBe(
+      "slice-001a moved from planned to landed-on-parent without being building: allowed, and a smell\nnext time, when its work starts: pnpm dalbo slice set slice-001a --state building --author devalbo",
+    );
+    for (const [from, to] of SMELLY_MOVES) {
+      expect(await warnedOf(from, to)).toContain(`moved from ${from} to ${to}`);
+    }
+  });
+
+  it("warns about no other move, nor a first state", async () => {
+    for (const from of SLICE_STATES) {
+      for (const to of SLICE_MOVES[from]) {
+        if (!SMELLY_MOVES.some(([a, b]) => a === from && b === to)) {
+          expect(await warnedOf(from, to)).toBeNull();
+        }
+      }
+    }
+    expect(await warnedOf(null, "landed-on-main")).toBeNull();
+    const owner = await updateSlice(
+      (await withSlice()).ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: PART, owner: CLANKER }),
+    );
+    expect(owner.success && owner.data.warning).toBeNull();
   });
 });

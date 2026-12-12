@@ -14,7 +14,9 @@ goes.
   "<name>" [--parent <slice>] --author devalbo`, reads the id back with `pnpm dalbo slices`, and
   the item moves to "Promoted" below with that id, not off the page (devalbo, 2026-12-05: "they
   don't have IDs, per se, until they've been put into dalbo").
-- **Unordered.** The items under "Next" have no fixed order and can be reordered any time; their
+- **Up next, then unordered.** "Up next" holds what can be claimed now, in parallel, ordered by
+  the effort each saves the work after it, down to the first collision. The items under "Not yet
+  ordered" have no fixed order and can be reordered any time; their
   numbers are handles to point at ("after 4"), not ranks. What comes next is picked when it's
   picked (devalbo, 2026-12-06: "we should consider items in backlog as unordered or always subject
   to re-ordering"). An item that needs another first says so.
@@ -27,19 +29,69 @@ goes.
 
 ## Promoted
 
-| Slice     | Name                                                                                                                                                          | Plan                                                                                                               | Added                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| slice-001 | promote the minimum from the archive                                                                                                                          | `docs/dalbo/plans/slice-001-promote-minimum.md`                                                                    | 2026-12-05, `M5TvvRJa`, after the store's restart |
-| slice-002 | slice start and plan approval, with roles (to be renamed "slice start and plan approval": devalbo, 2026-12-10, roles dropped; `slice set --name` isn't built) | `docs/dalbo/plans/slice-002-slice-start.md`; its design, `docs/dalbo/system-of-record/slices/slice-002/formats.md` | 2026-12-05                                        |
-| slice-003 | dalbo runs its own merges: checks, hand-offs, candidates                                                                                                      | none yet; designed in slice-002's formats.md                                                                       | 2026-12-09                                        |
-| slice-004 | devalbo's bbn notes on consensus and hierarchy, into the principles                                                                                           | none yet; item 29                                                                                                  | 2026-12-10                                        |
-| slice-005 | spike: linked data and content addressing for dalbo's facts and references                                                                                    | none yet; item 31                                                                                                  | 2026-12-10                                        |
-| slice-006 | observations: dalbo observation add, assess, observations                                                                                                     | none yet; item 33                                                                                                  | 2026-12-10                                        |
-| slice-007 | spike: a slice mapped one to one to another tracker's issue                                                                                                   | none yet; item 47                                                                                                  | 2026-12-11, `q8NG5tM8`                            |
+| Slice     | Name                                                                                                                                                          | Plan                                                                                                                                           | Added                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| slice-001 | promote the minimum from the archive                                                                                                                          | `docs/dalbo/plans/slice-001-promote-minimum.md`                                                                                                | 2026-12-05, `M5TvvRJa`, after the store's restart |
+| slice-002 | slice start and plan approval, with roles (to be renamed "slice start and plan approval": devalbo, 2026-12-10, roles dropped; `slice set --name` isn't built) | `docs/dalbo/plans/slice-002-slice-start.md`, its parts' plans beside it; its design, `docs/dalbo/system-of-record/slices/slice-002/formats.md` | 2026-12-05                                        |
+| slice-003 | dalbo runs its own merges: checks, hand-offs, candidates                                                                                                      | none yet; designed in slice-002's formats.md                                                                                                   | 2026-12-09                                        |
+| slice-004 | devalbo's bbn notes on consensus and hierarchy, into the principles                                                                                           | none yet; item 29                                                                                                                              | 2026-12-10                                        |
+| slice-005 | spike: linked data and content addressing for dalbo's facts and references                                                                                    | none yet; item 31                                                                                                                              | 2026-12-10                                        |
+| slice-006 | observations: dalbo observation add, assess, observations                                                                                                     | none yet; item 33                                                                                                                              | 2026-12-10                                        |
+| slice-007 | spike: a slice mapped one to one to another tracker's issue                                                                                                   | none yet; item 47                                                                                                                              | 2026-12-11, `q8NG5tM8`                            |
+| slice-008 | the dalbo-work skill                                                                                                                                          | none yet; item 9                                                                                                                               | 2026-12-11, `Nw1cQbq6`                            |
+| slice-009 | the commit-msg hook checks a subject's kind                                                                                                                   | none yet; item 38                                                                                                                              | 2026-12-11, `7Mj3pebu`                            |
+| slice-010 | the linters and approved-list checks, wired in as a baseline                                                                                                  | none yet; item 1                                                                                                                               | 2026-12-11, `iG119auZ`                            |
 
-## Next
+## Up next
 
-1. **The linters that came over, wired in; and bfg's approved-list checks.** Not required, but
+Work that can be claimed now, each piece by a different agent, in parallel, with no two touching
+the same thing (devalbo, 2026-12-11: "when i say items, i mean individual slices or subslices
+specifically, such that if i had an army of agents, each could claim one and work on it
+independently... if there would be contention, the "up next" section would stop there because
+prioritization would be required to clear the logjam"). In order of what each makes the work after
+it take less effort ("let's use the selection criteria of an item's priority to be what will make
+subsequent work take less effort"), each with what it's blocked by and what it's blocking ("the
+blocked by/blocks syntax would help with this order"; item 36's words). In flight, not listed:
+slice-002a3, then slice-002a2's closeout (cl-vk7), which unblock everything below the stop line.
+
+0. ~~slice-008, the dalbo-work skill (item 9)~~: landed on `main` at `3a8c90b` "archive the records
+   at e4ec967", 2026-12-11, the first of "Up next" to land.
+1. **slice-009, the commit-msg hook checks a subject's kind** (item 38): _Blocked by:_ nothing.
+   _Blocking:_ the reviews' findings on commit subjects (cl-rv1's V5), caught when written instead.
+   _Touches:_ `.githooks/`, commitlint's config; nothing in `packages/dalbo/src`.
+2. **slice-005, spike: linked data and content addressing** (devalbo's): _Blocked by:_ nothing.
+   _Blocking:_ item 27's reference form, and with it every id's shape (item 53), and pinning by
+   content (item 52); design decided once, not per command. _Touches:_ its notes and finding.
+3. **slice-010, the linters and approved-list checks, as a baseline** (item 1): wired in, with
+   today's findings recorded as approved, so nothing in `src` changes. _Blocked by:_ nothing, as a
+   baseline (fixing code waits for 002a2). _Blocking:_ every later slice's review, the smells caught
+   by the check instead of a reader. _Touches:_ `moon.yml`, the linters' configs, `tooling/`.
+4. **slice-004, devalbo's BBN notes into the principles** (devalbo's, picked up 2026-12-11): _Blocked by:_ nothing.
+   _Blocking:_ the principles' open questions on consensus and harmony, settled from notes already
+   written. _Touches:_ `docs/guide/principles.md`, appended.
+
+**The stop line: the parser and the facts' schema.** Past here, work collides: the command line's
+parser and usage (`cli/sliceCli.ts`, `USAGE`), which slice-002a2 is changing, and the facts'
+schema, which slice-003a's format release changes once. Clearing it is prioritizing: slice-002a2
+landed on slice-002a, and 003a's plan (cl-rv1's V11, the split, what the format release holds).
+Waiting there, most effort saved first:
+
+- **Items 49 and 46, the command catalog and its constants:** _blocked by_ 002a2 (the parser);
+  _blocking_ items 10, 19, 51, and every command 003a adds.
+- **Item 4, the invocation log:** _blocked by_ 003a (a new fact); _blocking_ items 11, 35, 45, 48.
+- **Item 36, slice dependencies:** _blocked by_ 003a (a new fact); _blocking_ the roadmap's order
+  kept by dalbo, `slice show`'s dependencies, item 50's pool.
+- **Item 41, `slice set --name`:** _blocked by_ 003a (a field added); _blocking_ the store's stale
+  names (002d's "roles", 003a's "checks").
+- **slice-006, observations:** _blocked by_ 003a (new facts); _blocking_ item 36's reporting, bug
+  reports against the catalog (item 49).
+
+Outside both, with no order yet: slice-007 (spike: trackers), independent, below these five on
+effort saved; item 2 (codemods), independent, waiting on devalbo's approval of ts-morph.
+
+## Not yet ordered
+
+1. **The linters that came over, wired in; and bfg's approved-list checks** (slice-010, as a baseline). Not required, but
    high (devalbo, 2026-12-06: "those lintes aren't really required, but they should be high on roadmap"). `.oxlintrc.smells.json` (complexity, nesting, file and function length) is in the
    repo with no moon task running it; the unbranded-string search is still by hand; bfg's
    approved-list checks (`tooling/*.approved.json`: code smells, limits, folder sizes, lint
@@ -97,7 +149,7 @@ goes.
    different clankers know to use it?". With it, **what's waiting and what's stuck**: the record and
    git read side by side, and where they disagree said, so reconciling is a visible job (from
    bfg's "Splitting work, and landing it together" (`bfg-mono-repo/docs/principles/practices/SPLITTING_AND_LANDING_WORK.md`); devalbo, 2026-12-07, asked which of its practices to take up: "all").
-9. **The dalbo-work skill:** how clankers work with dalbo day to day. devalbo: "all of these should
+9. **The dalbo-work skill** (slice-008, built: landed on `main` at `3a8c90b`, 2026-12-11): how clankers work with dalbo day to day. devalbo: "all of these should
    be part of the dalbo skill". It holds: work is tracked in dalbo, and what it can't track is
    built first; the maintainer adds slices and runs dalbo's writes, the clanker changes content and
    commits on its slice branch; commands given exactly; ids read back, never guessed; read-only
@@ -119,7 +171,10 @@ goes.
     `message`, `ack` and `waiting` facts (`archive/dalbo/src/commands/comms.ts`, `coord.ts`,
     `slots.ts`) to start from. Beside 4, the command log. devalbo, 2026-12-06: "so... you have to
     run a tool to generate message preface? are there better ways to do this?", then "yes, add to
-    backlog".
+    backlog". The stamp in UTC, so clankers in any timezone agree and none runs `date` (devalbo,
+    2026-12-07: "if we used ETC timestamp, could you run date command inside model and not have to
+    run it from my machine?", "UTC timestamp (this is for inter-clanker message sending)", then
+    "put it in backlog"); until then, the sending clanker runs `date -u` in its own shell.
 14. **Store snapshots, kept automatically.** The stores live outside git, in
     `~/.local/share/dalbo/<repo-id>/`, with no copy (devalbo, 2026-12-07: "i wouldn't be surprised
     if we occasionally delete our working DB files for this repo... we should make backups or
@@ -273,7 +328,8 @@ goes.
     to the noun (its state now) and a memento (its state as of a fact, commit or time, never
     changing), with the noun's history as its TimeMap; mementos rebuilt from the facts, not saved.
     The user guide's concepts, "Reference". Also lowers susfactor: a claim names exactly what
-    it's about. The user guide's concepts, "Reference"; principles, "Susfactor".
+    it's about. The user guide's concepts, "Reference"; principles, "Susfactor". And every id's shape
+    decided with the reference's form: one pattern, the type readable in the id (item 53).
 28. **A web frontend, built from the atoms.** devalbo, 2026-12-10: "dalbo exists because i'm
     building a tool that should support these principles... it'd be nice to put a web/UI frontend
     on it, but we need the components/atoms before we can do that". After the concepts it shows
@@ -429,7 +485,7 @@ goes.
     concepts are. "Agent" is kept: the docs say "an agent, a person or a clanker" where it first
     appears, since "agent" alone is often read as an AI agent.
     The user guide's concepts, "Observation" and "Slik, and skein"; principles, "Susfactor".
-38. **The commit-msg hook checks a subject's kind.** devalbo, 2026-12-10, of cl-rv1's V5 on
+38. **The commit-msg hook checks a subject's kind** (slice-009). devalbo, 2026-12-10, of cl-rv1's V5 on
     slice-002: "with a branch being associated with a slice, i don't think it makes sense for a
     commit to include slice ID"; then "yes, start now and fold it into V5". On a slice branch a
     subject is `<kind>: <line>`, on `records` `<slice> <kind>: <line>` (AGENTS.md); the hook refuses
@@ -464,8 +520,17 @@ goes.
     first. Safe to repeat: it reads what's there and says so. Then, as each is built: the repo's
     workflow (`dalbo/workflows.json`, recorded at slice-002c's engine), the records branch
     (slice-003a), the commit hooks (a git write: given to the maintainer as a command). Needs
-    `agent add` (slice-002d); the archive's skill becomes the guide for what init can't do itself.
-    It brings dalbo in with the way of working the shipped skill `dalbo-init` sets out
+    `agent add` (slice-002d); the archive's skill becomes the guide for what init can't do itself. And
+    the package carries a copy of the user guide (`docs/guide/`), so a repo bringing dalbo in has the
+    guide the skill bootstraps from without reading dalbo-mono-repo's `main` (cl-rp1's nit on
+    slice-002's second interim landing, riding here: the skill promises it).
+    It asks first whether dalbo fits: where the repo and its people align with what dalbo is for,
+    and, where they don't, it warns that it's probably not a good fit, and stops unless they choose
+    to go on, the choice recorded (devalbo, 2026-12-11: "dalbo-init skill should require finding
+    alignment between repo/authors and benefits of dalbo, otherwise dalbo should warn integrator
+    it's probably not a good fit"); and it counts the agents the workflow needs, an author and two
+    reviewers who aren't the author, and short of them stops ("i think part of init might be to
+    require enough agents to handle those roles, otherwise eject the install"). It brings dalbo in with the way of working the shipped skill `dalbo-init` sets out
     (`packages/dalbo/skills/dalbo-init/`; devalbo: "put it in the skill we ship"), `/dalbo` and the
     user guide included, so a repo has every command from the start, by hand until built ("in
     theory, we can bootstrap dalbo with its own user guide") (devalbo, 2026-12-11: "i like this pattern and would like to use it in
@@ -488,6 +553,15 @@ goes.
     decide when/where the slice history gets kept an dwhen... i think the store decision needs to
     be made at dalbo init time"): init asks which store or stores the repo keeps, and records the
     choice; see item 43.
+    **Found through AGENTS.md alone** (bfg-mono-repo's clanker-1, msg 1, 2026-12-12: "dalbo-init
+    must work through AGENTS.md alone. bfg finds its skills through AGENTS.md and never links them
+    under .claude/"; taken by devalbo, 2026-12-12): what init brings in, its skills and `/dalbo`
+    included, is reachable from a line in the repo's AGENTS.md, and nothing depends on a link under
+    `.claude/`; where a repo has one, it's a convenience, never the way in.
+    **pnpm 12's `permissions.skills`** (found by the dailies' part 4, cl-ops1 msg 9, 2026-12-12):
+    pnpm would link the agent skills that packages ship (`drizzle-kit` and `@optique/core` ask) into
+    the repo's skill folders. How `dalbo-init` and `dalbo-work` ship is to be weighed against it:
+    whether dalbo's skills go that way, and whether a repo's `permissions.skills` lets them.
 43. **Several stores at once, unaware of each other, shown equal by export and import.** devalbo,
     2026-12-11: "we need to support multiple stores simultaneously (unaware of each other, but
     should be able to test for equivalence via imports/exports)". Each store is an implementation
@@ -544,10 +618,18 @@ goes.
     each line ticked or not; where its story is (the last step, the last entry); its hand-offs and
     the reviews owed, with their verdicts. `--plan` prints the plan whole. Each part says where it
     came from (a fact's id, a file at a commit), so what it shows can be checked. Where
-    `dalbo status` (item 22) is every slice in a line, this is one slice in a screen. Needs the
+    `dalbo status` (item 22) is every slice in a line, this is one slice in a screen. **And what it's
+    awaiting** (devalbo, 2026-12-11: "so, in theory, for any given slice, i should be able to query
+    for what's next, in terms of expected responses or work handoffs"): an "Awaiting" section, what
+    the slice waits on, from whom, since when (reviews asked at a head and not given, messages sent
+    and not answered, steps pending and who runs them, decisions owed, nits riding on what it will
+    touch); and `dalbo slices --awaiting [<agent>]`, every slice with something due, or due from one
+    agent, oldest first (item 22). Made from messages recorded with what they ask (items 25, 48)
+    and reviews asked at a head (slice-003b). By hand meanwhile: an "Awaiting" line at the end of
+    the coordinator's messages. Needs the
     plan's place to be known per slice (item 40) and a goal and definition of done read from the
     plan (item 34).
-45. **`dalbo daily`: the dailies, a changelog first.** devalbo, 2026-12-11: "i am also using the
+45. **`dalbo daily`: the dailies, the changelog and every part.** devalbo, 2026-12-11: "i am also using the
     concept of dailies and writing a "daily" changelog in bfg monorepo... let's start doing that
     here, maybe with a dalbo command?". bfg-mono-repo's dailies are one command its user runs once
     a day, its parts each a lane (main's e2e, the tests-only report, docs in step with code, the
@@ -564,6 +646,25 @@ goes.
     the latest versions, devalbo's standing want), each a lane, a failure in one leaving the rest.
     The daily itself recorded as a fact (`dailyRun`, its range of `main` and of the facts), so the
     next one starts where it ended.
+    **Every part bfg runs that we can, no-ops kept** (devalbo, 2026-12-12: "i'd like to do as many
+    of those as possible for us, even if some of them turn out to be no-ops"; mapped in cl-ops1 msg
+    4): the changelog; `main`'s checks and new flakes; tests-only exports (no tool: a no-op until
+    one is approved); docs in step with code (`dalbo help` against the catalog, each command against
+    its feature, the links); the dependencies (`pnpm outdated -r`, Node and pnpm against their
+    latest); fresh property seeds (none here: a no-op); a timing against its ceiling (the stores'
+    times, the machine's load beside each, no ceiling yet); upstream issues waited on (none yet);
+    and code smells (`.oxlintrc.smells.json`, counts by rule and folder, what the code did kept
+    apart from what the rules did; bfg's slice-424 builds the same; cl-ops1 msg 6). `main`'s checks
+    are skipped on a day a candidate already ran them at `main`'s head; and the branches behind
+    `main`, each suggested to merge it back in (devalbo, 2026-12-12: "another good dailies check is
+    to suggest branches staying up to date with main"). Each part's findings say what was added and
+    removed since the last daily, and what each led to. The preconditions checked once, before any
+    part. **Independent parts run side by side** (bfg's take 21 to 38 minutes with the machine 70%
+    idle; cl-ops1 msg 8): ours take seconds now, and it matters once `main`'s checks are the full
+    check. Each a step `dalbo daily` takes, a
+    failure in one leaving the rest, a skip no failure, what a part couldn't check flagged; its
+    report a record on `records`; a no-op part kept, so what isn't checked is seen. By hand until
+    then: the guide's `processes/dailies.md`.
 46. **Command words as constants, renamed from usage.** devalbo, 2026-12-11, after naming
     `waitson` and `blockedby`: "these commands, btw, should really be string constants to support
     renaming to integrate usage feedback". Today a command's word is written several times over:
@@ -717,6 +818,103 @@ goes.
     in Claude Code has no completion of its own; a clanker answering it resolves a partial id
     the same way, and says which it chose.
 
+52. **Retention: kept, temporary, rederivable; tombstones; offers to keep.** devalbo, 2026-12-11:
+    "the concept of a "temporary message" might be worth calling out, because some artifacts are
+    large and might not be considered worth saving (especially if it can be rederived)... this
+    could be important with respect to messaging/referencability/archival costs/decision making,
+    and offerings by different parties to share in load somehow (contribute funding/disk
+    space/whatever) based on their perceived value of the artifact that might be disposed of (like,
+    maybe i'd be willing to offer disk space to never have a merge squash happen)". Every artifact
+    says how long it's kept: kept, temporary (until a time or an event), or rederivable (its
+    command and inputs kept instead, with what's expected to differ). A reference to a temporary
+    one says so, and once it's gone resolves to a tombstone (its id, hash and size, when it went,
+    why, who let it go). Keeping or letting go a decision, recorded. An offer to keep (disk,
+    hosting, funding), recorded with who offered what for how long, keeps an artifact while it
+    holds, as content is pinned (slice-005's content addressing makes it anyone's to pin). The
+    guide's concepts, "Retention". Written here riding on item 53's change (practice P24).
+53. **Nits: the group's commons of nice-to-haves.** devalbo, 2026-12-11: "i like that nits are
+    riding as "todos" in next time to be touched... i think that's a cost-cognizant behavior";
+    then "it's like a group level concern backlog that's a "nice to have" that rides with when
+    someone next touches a certain item... means that a conscientious member might alwasy (if it's
+    easy enough) check to see if they can be helpful when they start a change... other
+    conscientious members might, if they have bandwidth, look for easy items to clear up that
+    backlog"; asked for commands, then "yes, record nit thing to backlog". By one grammar (item
+    36): `dalbo nit add <thing> --note "<text>" [--from <finding>] [--size small|medium]`, a nit
+    riding on a thing; `nit take <nit>`, an offer to do it, shown to others, lapsing if not done;
+    `nit clear <nit> --in <commit>`, made, by the signer; `nit drop <nit> --note "<why>"`, no
+    longer applies, kept as a tombstone. `dalbo nits`, every open nit, easiest first, with `--on
+    <thing>`, `--touching <slice>` (what the slice's plan says it changes), `--size small`,
+    `--raisedby` and `--clearedby <agent>`, `--taken`, `--cleared`, `--dropped`. Shown unasked:
+    `slice start` prints the nits riding on what the slice will change; a hand-off lists those it
+    cleared, and its review checks them; `slice show` and the daily (added, cleared, by whom); a
+    review finding marked a nit becomes a `nit add`. Not done, on purpose: no assignment (no one
+    owes a nit), no deadlines, no deletion. The guide's practices, P29 (P24 until 2026-12-11). **What `<thing>` is, and
+    every id's shape, nailed down with it** (devalbo: "i feel like we'll need to nail down <thing>
+    better at some point (we might want to be opinionated about IDs since types matter and they'll
+    be shown a lot, so we should make the patterns consistent so people can learn them/leverage
+    them)"): a nit rides on anything that has a reference (item 27), so `<thing>` is a reference,
+    its type in it; and dalbo is opinionated about every id: one pattern for all types, the type
+    readable in the id itself (as `slice-002a` says it's a slice), consistent enough that people
+    learn it once and can tell a nit from a fact, a block or a slice at a glance. Today's ids
+    differ by type with no rule (`slice-002a`, a fact's `q8NG5tM8`, a printed block's `d1`, a
+    finding's `P26`); the rule is designed with item 27's references, and every id moves to it.
+    **And a reference checked cheaply against what it claims** (devalbo, 2026-12-11: "refs/ IDs that
+    are hard to expand/get back to source/what it contains are a great attack vector, so there
+    should be some quick/very low energy mechanisms to semantically validate ID contents and what is
+    intended in context of messages"): every reference written with a label of what it claims to be
+    (a commit as its hash and its subject), and a check that resolves each reference in a message
+    and compares it with its label, flagging a mismatch, an id that doesn't resolve, or a short one
+    that matches two things; full ids for anything acted on. The guide's practices, P31; principles,
+    "When someone deceives", gap 4.
+
+54. **A SQLite store that can't be written says so, and recovers.** cl-vk7's second finding on
+    slice-002a2 (found on a scratch store, building ALL-09b): SQLite made read-only, then writable
+    again, crashes every later command with Node's stack at `BEGIN IMMEDIATE` (exit 1), not a
+    refusal, since SQLite left its `-shm` file read-only. A refusal that says what's wrong and what
+    to do, as every other refusal does; and a scenario that follows its advice and succeeds (the
+    Gherkin guide's rule 11). SQLite's alone. Independent: claimable from "Up next".
+
+55. **Smell checks on `slice set`: warnings that need more than the move.** slice-002a1's
+    `SMELLY_MOVES` warns about a move from its two states alone (landing from planned or backlog).
+    Other smells depend on what else dalbo knows about the slice, so they're checks beside the
+    table, warned and not refused, recorded either way (devalbo, 2026-12-07: "as long as the
+    transitions are captured, that can be assessed via reporting (although calling out smell as
+    it happens could enforce better behavior)"):
+    - **landed with git disagreeing:** set landed-on-parent or landed-on-main while `slices`
+      doesn't see the branch merged (slice-002a1's Design 12 reads whether it is). The record
+      contradicting itself; the strongest of them.
+    - **building with no start recorded:** work going on with no `slice start`, so no plan or
+      branch on record.
+    - **a landed state as the first:** a slice that never planned or built on record; fine when
+      backfilling history, so a warning.
+    - **moves under an ended parent:** a part set to building or landed-on-parent while its
+      parent is dropped or landed; Design 10's warning on `slice set` as well as `slice start`.
+    - **a parent landing with a subslice open:** decided as a warning already (the lifecycle's B5
+      and B6), not built.
+    - **churn**, building ⇄ planned again and again: a pattern across facts, not one move, so for
+      reporting rather than a warning.
+
+    devalbo, 2026-12-07, asked whether to build any into slice-002a1 or put them here: "yes,
+    backlog item".
+
+56. **A command's facts written all or none.** cl-vk7's first finding on slice-002a2 (tried in a
+    scratch unit test; cl-rv1's X3 and X4): a command that writes several facts writes them one at a
+    time, so a store refusing a later one leaves the earlier ones written, and the refusal's "they
+    weren't written: run it again" is false for them. `slice start` with SQLite refusing its second
+    fact keeps `sliceStarted`; run again, it's refused `SLICE_STARTED`, so its `planned` update and
+    its plan file never come. One store write a command, all or none, and a scenario that follows
+    the refusal's advice and succeeds (the Gherkin guide's rule 11). Where it's built: slice-003a,
+    whose change to the stores is the place for it (cl-rv1's X4). Until then ALL-09's Rule names the
+    partway case.
+
+57. **A merged branch, deleted before its slice is set landed, said so.** cl-rv1's F1 in slice-002a's
+    validation (2026-12-12, step 17; low priority, cl-albo1's msg 45): between "merged into …" and
+    the `slice set` that lands it, a slice whose branch is deleted reads as "isn't made", and `slices`
+    gives the commands to make it again, whose commit would have nothing to commit.
+    `branchSeenOf` (`sliceView.ts`) tells a merge only while the branch is there. A fix: a branch
+    missing, and the branch it started on holding its plan, reads as "merged, its branch deleted",
+    with the state to set, as SLICES-10 and SLICES-11 say it. A scenario for it, beside SLICES-12.
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's
@@ -758,6 +956,13 @@ goes.
 - **Hand-off and review as facts about commits**, not slice states. devalbo, 2026-12-05: "state of
   branch or commit... a branch/commit can always be traced up to a slice". Goes with "reviews
   asked, findings and their resolution" below.
+
+- **dalbo makes a slice's branch itself.** `slice start` (slice-002a) records the start and prints
+  the git commands for the maintainer (devalbo, 2026-12-06: "have me do the git commits for now,
+  and we can have dalbo take over as we progress"). Taken over, `Code`'s implementer writes the
+  branch and its one commit with git's plumbing (`hash-object`, `mktree`, `commit-tree`,
+  `update-ref`), without touching the checkout, `--switch` to move to it; the commit passes the
+  hooks' rules for messages. Then `slices` has nothing to say about a branch not made.
 
 - **Subslices prepped from their parent's plan.** devalbo, 2026-12-06: "i am ok if subslice plans get "auto-generated" after initial planning and subslices get auto prepped as well". Once a parent's plan is approved with its
   split, each part's plan is generated from it (the template, its title, the parent's design for

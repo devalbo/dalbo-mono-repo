@@ -17,7 +17,7 @@ export const CLANKER = agentSchema.parse("clanker-d-albo-1");
 export const IN_REPO = path("/repo/packages/p");
 
 export const WRITE = { author: DEVALBO, relay: null } as const;
-export const READ = { store: null, author: null, relay: null } as const;
+export const READ = { author: null, relay: null } as const;
 export const ALL = { state: null, owner: null } as const;
 
 export const id = (raw: string) => sliceIdSchema.parse(raw);
@@ -28,6 +28,8 @@ export const workspace = (options: Parameters<typeof fakeContext>[0] = {}) =>
   fakeContext({
     files: workspaceFiles(),
     clock: Array.from({ length: 50 }, (_, tick) => Date.UTC(2026, 11, 5, 23, 0, tick)),
+    // A shell with DALBO_AUTHOR set, as a working one is (slice-002a2, Design 2).
+    author: "devalbo",
     ...options,
   });
 

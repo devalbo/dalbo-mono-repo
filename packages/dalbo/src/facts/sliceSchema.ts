@@ -57,6 +57,47 @@ export type SliceName = Inferred<typeof sliceNameSchema>;
 export const planPathSchema = defaultBranded("PlanPath", z.string().min(1)).schema();
 export type PlanPath = Inferred<typeof planPathSchema>;
 
+/** Git's full hash: 40 hex digits (SHA-1), or 64 (SHA-256). */
+const FULL_HASH = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
+
+/** A commit, as git names it in full. */
+export const commitSchema = defaultBranded(
+  "Commit",
+  z.string().regex(FULL_HASH, "a commit is 40 or 64 hex digits"),
+).schema();
+export type Commit = Inferred<typeof commitSchema>;
+
+/**
+ * A file's contents as git keeps them, named in full: what a plan hashes to, committed (git can
+ * hash text without writing it, so it's known before the commit is made).
+ */
+export const blobSchema = defaultBranded(
+  "Blob",
+  z.string().regex(FULL_HASH, "a blob is 40 or 64 hex digits"),
+).schema();
+export type Blob = Inferred<typeof blobSchema>;
+
+/**
+ * A branch's name: a label only (devalbo, 2026-12-06: "i'm wondering if commit hashes are more
+ * important to record than branch names"), as `main` or `slice-003-some-short-name`. Held to what
+ * git allows in one, cut to letters, digits and `._/-`: no `..` or `//`, no `-` or `/` at the
+ * start, no `.` or `/` at the end, never `.lock` at the end.
+ */
+export const branchNameSchema = defaultBranded(
+  "BranchName",
+  z
+    .string()
+    .regex(
+      /^(?![-/])(?!.*(?:\.\.|\/\/|\.lock$|[./]$))[A-Za-z0-9._/-]+$/u,
+      "a branch name is letters, digits and ._/-, as git allows it",
+    ),
+).schema();
+export type BranchName = Inferred<typeof branchNameSchema>;
+
+/** The file a plan was given as (`--plan-from`), as given: its history before the branch. */
+export const planSourceSchema = defaultBranded("PlanSource", z.string().min(1)).schema();
+export type PlanSource = Inferred<typeof planSourceSchema>;
+
 /** A note on a change to a slice: why, or what's to know. */
 export const noteSchema = defaultBranded("Note", z.string().min(1)).schema();
 export type Note = Inferred<typeof noteSchema>;
@@ -79,9 +120,16 @@ export type SliceState = Inferred<typeof sliceStateSchema>;
 /**
  * The slice's state machine, as a type (devalbo, 2026-12-05: "state machine should map to types"):
  * the states each state can move to. Every state is a key, so one left out doesn't compile, and
- * every move is to a state that is one. The landed states and `dropped` are final. A slice has no
- * state until its first `slice set --state`, which may set any state it can hold (`holdsState`).
+ * every move is to a state that is one. The landed states are final. A slice has no state until
+ * its first `slice set --state`, which may set any state it can hold (`holdsState`).
  * docs/dalbo/slice-lifecycle.md draws this table, and a test holds the drawing to it.
+ *
+ * Every move people make is allowed at once, not added one at a time as each is met (devalbo,
+ * 2026-12-07: "get all moves implemented at once rather than trickle them in"): back to planned
+ * from building, a dropped slice taken up again, and landing from planned or backlog. Some of
+ * them are smells, allowed and warned as they're made (`SMELLY_MOVES`), not refused: "as long as
+ * the transitions are captured, that can be assessed via reporting (although calling out smell as
+ * it happens could enforce better behavior)".
  *
  * A slice ends landed, named for where its work arrived: `landed-on-parent` for a subslice whose
  * work is in its parent's branch, only as done as its parent; `landed-on-main` for a slice whose
@@ -93,18 +141,35 @@ export type SliceState = Inferred<typeof sliceStateSchema>;
  * means that those states wouldn't pertain").
  */
 export const SLICE_MOVES = {
-  planned: ["backlog", "building", "dropped"],
-  backlog: ["planned", "building", "dropped"],
-  building: ["landed-on-parent", "landed-on-main", "backlog", "dropped"],
+  planned: ["backlog", "building", "landed-on-parent", "landed-on-main", "dropped"],
+  backlog: ["planned", "building", "landed-on-parent", "landed-on-main", "dropped"],
+  building: ["planned", "backlog", "landed-on-parent", "landed-on-main", "dropped"],
   "landed-on-parent": [],
   "landed-on-main": [],
-  dropped: [],
+  dropped: ["planned", "backlog"],
 } as const satisfies { readonly [S in SliceState]: readonly SliceState[] };
 
 /** A move the table holds: from a state, to one it can move to. */
 export type SliceMove = {
   readonly [S in SliceState]: readonly [S, (typeof SLICE_MOVES)[S][number]];
 }[SliceState];
+
+/**
+ * The moves allowed but smelly, warned as they're made (devalbo, 2026-12-07: "can we maintain a
+ * "smelly transitions" table on the side to hold 1 & 2 and use it for user warning?"): a slice
+ * landed without ever being `building`, from `planned` or from `backlog`. Each is a move the table
+ * holds, or it doesn't compile.
+ */
+export const SMELLY_MOVES = [
+  ["planned", "landed-on-parent"],
+  ["planned", "landed-on-main"],
+  ["backlog", "landed-on-parent"],
+  ["backlog", "landed-on-main"],
+] as const satisfies readonly SliceMove[];
+
+/** Whether the move from `from` to `to` is one `SMELLY_MOVES` holds. */
+export const isSmelly = (from: SliceState, to: SliceState): boolean =>
+  SMELLY_MOVES.some(([smellyFrom, smellyTo]) => smellyFrom === from && smellyTo === to);
 
 /** States only a subslice can be in: a slice at the top has no parent to land on. */
 export const SUBSLICE_STATES = ["landed-on-parent"] as const satisfies readonly SliceState[];
@@ -145,4 +210,31 @@ const sliceUpdate = z.strictObject({
 });
 export type SliceUpdate = Inferred<typeof sliceUpdate>;
 
-export const SLICE_SCHEMAS = { slice, sliceUpdate } as const;
+/**
+ * A slice started (slice-002's plan, Design §1): the decision `slice start` records, once, that the
+ * slice starts with this plan on this branch. What git did is inferred when it's asked for, never
+ * stored: the commit that adds `plan` with `planBlob` on `branch` is the start, and its parent is
+ * where the branch started (devalbo, 2026-12-06: "if i didn't run the git command to get to the
+ * next place, that's a bug that happens to be my fault because i failed to run it").
+ */
+const sliceStarted = z.strictObject({
+  repo: repoSchema,
+  slice: sliceIdSchema,
+  /** The branch's name, a label. */
+  branch: branchNameSchema,
+  /**
+   * The branch it starts on, a label too: `main` for a slice at the top, or its parent's recorded
+   * branch (slice-002's plan, Design §1, amended: `--onto` when the parent has no start fact).
+   */
+  onto: branchNameSchema,
+  /** The plan's path on the branch. */
+  plan: planPathSchema,
+  /** The plan's hash as it's to be committed, its id and short name filled in. */
+  planBlob: blobSchema,
+  /** The file the plan was given as. */
+  from: planSourceSchema,
+  at: atSchema,
+});
+export type SliceStarted = Inferred<typeof sliceStarted>;
+
+export const SLICE_SCHEMAS = { slice, sliceUpdate, sliceStarted } as const;
