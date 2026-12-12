@@ -102,10 +102,10 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
 19. **Who's asked to review: `reviewAsked` facts** (devalbo, 2026-12-12, finding 2, "reviewAsked
     facts"): whoever hands off records each reviewer asked; `every-review-approves-at-head` waits on
     each one asked. A hand-off into a parent with none asked moves straight to
-    `handed-off-awaiting-candidate`. **Amended, 2026-12-12** (the fresh read of 2026-12-12 at `966573e`, devalbo's interview): a hand-off into `main`
+    `handed-off-awaiting-candidate`. **Amended, 2026-12-12** (the fresh read of 2026-12-12 at `966573e`, devalbo's interview, kept at `slices/slice-003a/reviews/formats/by-fresh-reader.md` on `records`): a hand-off into `main`
     is refused unless at least one review is asked, and `every-review-approves-at-head` refuses when
-    none was asked, never passing on nothing approved; so only a hand-off into a parent goes without
-    review. P36's whole review of a parent is a `reviewAsked` on the
+    none was asked, never passing on nothing approved, **except into a parent**, where none is
+    required (the fresh read's second confirmation, 2026-12-12, at `715d6fd`); so only a hand-off into a parent goes without review. P36's whole review of a parent is a `reviewAsked` on the
     parent's hand-off into `main`. Rejected: a count of approvals by target in `workflows.json`.
 20. **Version 1's moves kept, as warned moves** (devalbo, 2026-12-12, finding 8, "Keep them, as
     warned moves"): a dropped slice can go back to a state its move names (the amendment below), and a slice can land from before
@@ -118,8 +118,8 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
 21. **The default store, once the JSON store is built: all three in parity** (devalbo,
     2026-12-12, finding 9a, "All three in parity"): every write to SQLite, Evolu and the JSON
     store, reads checked equal; completable across stores, not all or none. Until 003a3 (the JSON
-store; slice-003a is four subslices, 003a1 each store on its own, 003a2 the format release, 003a3
-the JSON store, 003a4 the checks' verdict, in its plan), the pair
+    store; slice-003a is four subslices, 003a1 each store on its own, 003a2 the format release,
+    003a3 the JSON store, 003a4 the checks' verdict, in its plan), the pair
     (slice-003a1's plan, "Pair until 003a3"). Rejected: the JSON store alone, parity a tool.
     **Amended, 2026-12-12** (the fresh read of 2026-12-12 at `966573e`, devalbo's interview): "i want to operate all 3 in parallel for parity
     testing, but only the JSON store is what gets persisted... this might be a problem for parity
@@ -232,7 +232,7 @@ dependencies recorded: check by hand (backlog item 36)": a pass may carry words,
 2026-12-11, of cl-rp1's P23: "i'm OK with adding words for a guard"),
 `a-part-changed-since-approval`, `check-passed-at-head`, `every-review-approves-at-head`,
 `a-review-by-not-the-builder` (the builder is the `handOff`'s author), `a-review-asks-changes`, `candidate-failed`, `candidate-passed`,
-`has-parent`, `a-review-asked-into-main` and `no-review-asked` (both 19, as amended); and `no-open-part`, a warning, never a refusal (devalbo, 2026-12-06). No guard reads a
+`has-parent`, `has-no-parent`, `a-review-asked` and `no-review-asked` (19, as amended); and `no-open-part`, a warning, never a refusal (devalbo, 2026-12-06). No guard reads a
 role: there are none (13). `a-smelly-move`, a warning, on version 1's moves kept (20): out of
 `dropped` to the state its move names (20's amendment), and landing from before `building`. Two checks are on a write, not a move: `planApproved` is refused when its
 signer wrote any `planPart` for that part (`approver-not-author`) or the part's "Definition of done" is empty
@@ -240,7 +240,8 @@ signer wrote any `planPart` for that part (`approver-not-author`) or the part's 
 runs inside dalbo, so a `guardModule` is the repo's code, reviewed like any; the copy that runs is
 the one at the blob the slice's `sliceWorkflow` recorded. One blob pins one file, so **a
 `guardModule` is a single file**: one importing the repo's other files is refused when dalbo reads
-it (cl-albo1, from the fresh read's confirmation; devalbo, 2026-12-12: "i'm fine with being strict
+it; a package it imports (from `node_modules`) is allowed, pinned by the lockfile at the slice's
+commit, not by the blob (cl-albo1, from the fresh read's confirmation; devalbo, 2026-12-12: "i'm fine with being strict
 for guard module, at least to start").
 
 **The default** is this repo's own file, [`dalbo/workflows.json`](../../../../../dalbo/workflows.json),
@@ -469,9 +470,18 @@ the fresh read's confirmation, 2026-12-12, at `2ec20da`):
 - **Version 1's warned moves** (20, as amended): out of `dropped` to the state the move names, and
   landing from before `building`, each with `a-smelly-move` in its `warnings`; `final` as 20's
   amendment reads it.
-- **A hand-off into `main` needs a review asked** (19, as amended): the move from `building` and
-  `reworking-after-review` to `handed-off-awaiting-review` gains a new guard,
-  `a-review-asked-into-main`, refusing a hand-off into `main` with no `reviewAsked`.
+- **A hand-off to be reviewed needs a review asked** (19, as amended; the fresh read's second confirmation, 2026-12-12, at `715d6fd`): the move from
+  `building` and `reworking-after-review` to `handed-off-awaiting-review` gains a new guard,
+  `a-review-asked`, refusing a hand-off with no `reviewAsked`, whatever its target. With the
+  no-review move below, exactly one of `dalbo handoff`'s two moves passes: into `main` with none
+  asked, both refuse; into a parent with none asked, only the no-review move; any hand-off with a
+  review asked, only this one.
+- **A command's moves from one state are exclusive:** when more than one of the moves a command
+  could make passes its guards, the command is refused (`MOVES_AMBIGUOUS`), naming them, and the
+  file's own check warns of two moves by one command from one state whose guards could both pass.
+- **Guards see the command's own facts:** a move's guards run before anything is written, on the
+  store as it is plus the facts the command is about to write (a `reviewAsked` naming the
+  `handOff` the same command writes, say), read only; a refusal writes none of them.
 - **A hand-off into a parent with none asked** (19): a move of its own, from `building` and
   `reworking-after-review` to `handed-off-awaiting-candidate` by `dalbo handoff`, guarded by
   `check-passed-at-head`, `has-parent` and a new `no-review-asked`, so `a-review-by-not-the-builder`
@@ -483,7 +493,10 @@ the fresh read's confirmation, 2026-12-12, at `2ec20da`):
 - **A new head while `handed-off-awaiting-review`** (a fix for findings, another look asked, or
   approved with findings): `dalbo handoff` writes a new `handOff` at the new head with no move; the
   state stays, and the reviews asked are asked again at the new head (approvals carried as 17
-  says).
+  says). With no move there's no move's guard, so `dalbo handoff` checks `check-passed-at-head`
+  itself, as a check on the write: every hand-off is checked at its head.
+- **Landing on `main` only from the top:** the move from `in-candidate-being-checked` to
+  `landed-on-main` gains `has-no-parent`, so a subslice's candidate can't take it.
 
 Until a command exists, its move is made with `slice set --state` (given to devalbo, who runs every
 dalbo write for now), and the guards are checked by hand.
@@ -775,14 +788,14 @@ candidateLanded { candidate: FactRef, outcome: CandidateLandingOutcome,
 commands, one of which is land"; then "build, show and list, retry, abandon", and
 "candidateLanded, verbose"); their full usage is slice-003c's design:
 
-| Command                               | What it does                                                                                                        | Writes                                                                                                         |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Command                               | What it does                                                                                                        | Writes                                                                                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dalbo candidate build <branch>...`   | builds the merge onto the target, runs its stages                                                                   | `candidate`, `candidateBranch`, `candidateStage`, `candidateEnded`, `sliceUpdate` (in-candidate-being-checked; reworking-after-review when it fails) |
-| `dalbo candidate show [<candidate>]`  | one candidate in full: its branches, stages and outcome                                                             | nothing                                                                                                        |
-| `dalbo candidate list`                | every candidate, newest first, with its outcome                                                                     | nothing                                                                                                        |
-| `dalbo candidate retry <candidate>`   | a new attempt, rerunning from the stage that failed (`retryOf` names the first); it writes no stage before that one | as `build`                                                                                                     |
-| `dalbo candidate abandon <candidate>` | gives up a candidate that won't land; its slices go to `reworking-after-review`                                     | `candidateEnded` `abandoned-will-not-land`, `sliceUpdate` (reworking-after-review)                                                                     |
-| `dalbo candidate land <candidate>`    | fast-forwards the target to a passed candidate, or refuses, changing nothing                                        | `candidateLanded`, `sliceUpdate` (landed-on-main or landed-on-parent)                                          |
+| `dalbo candidate show [<candidate>]`  | one candidate in full: its branches, stages and outcome                                                             | nothing                                                                                                                                              |
+| `dalbo candidate list`                | every candidate, newest first, with its outcome                                                                     | nothing                                                                                                                                              |
+| `dalbo candidate retry <candidate>`   | a new attempt, rerunning from the stage that failed (`retryOf` names the first); it writes no stage before that one | as `build`                                                                                                                                           |
+| `dalbo candidate abandon <candidate>` | gives up a candidate that won't land; its slices go to `reworking-after-review`                                     | `candidateEnded` `abandoned-will-not-land`, `sliceUpdate` (reworking-after-review)                                                                   |
+| `dalbo candidate land <candidate>`    | fast-forwards the target to a passed candidate, or refuses, changing nothing                                        | `candidateLanded`, `sliceUpdate` (landed-on-main or landed-on-parent)                                                                                |
 
 **A candidate is a single branch** (devalbo, 2026-12-10: "we lose the capability for someone to
 checkout against a single branch if we don't work to convert a candidate to a single branch, with
