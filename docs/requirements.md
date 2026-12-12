@@ -1020,6 +1020,21 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     write, `--author`, else the session clanker; `DALBO_AUTHOR` retired, or kept for a shell's writes
     all signed as another (decided with the slice); each run's log (item 4) records
     both. The guide's concepts, "Acting agent, and author"; by hand, `/dalbo`'s step 4.
+65. **Spike: Petri nets for coordinating larger slices.** devalbo, 2026-12-12: "we should add a spike
+    to investigate if petrinets could help with some of the more complex coordination for larger
+    slices". What's coordinated now is already a net in all but name: the default workflow's states
+    and moves (places and transitions, guards on them; `dalbo/workflows.json`, formats.md), a
+    parent's subslices built side by side and joined when it lands (slice-003a's four), the reviews
+    asked of a hand-off all to arrive before it moves on (`reviewAsked`, formats.md 19; asks, item
+    63), and the archive's slots and locks (places with a capacity). **To find out:** whether a
+    workflow written as a Petri net (a workflow net) gives what dalbo can't check now: that no
+    slice can deadlock or be stranded in a state, that every slice can reach a landed or dropped
+    state, which work can run in parallel and where it must join; whether the guards fit as
+    transition conditions; and whether `workflows.json`'s format should say so, before slice-002c
+    builds the workflow engine. **Its finding:** a note, the default workflow and slice-003a's
+    parts modeled as a net, by hand or with a tool (a dependency only with devalbo's approval);
+    the checks that would run, on what, and their cost; adopt, adapt or leave. A spike, like
+    slice-005: a finding, no code kept. _Blocking:_ nothing yet; best before 002c.
 
 ## Found while drawing subslices
 
