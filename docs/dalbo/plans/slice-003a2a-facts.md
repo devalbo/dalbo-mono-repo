@@ -74,7 +74,11 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
    `candidateLanded`; and **slice-012's three** (**amended, 2026-12-13**, devalbo: "yes"), `slik`,
    `slikTo`, `slikSeen`, as slice-012's design has them, so the message tool needs no migration of its own. **`slik` has
    `from` and `slikSeen` has `by`** (cl-rp1's review of slice-012, 1): who sent and who saw are in the
-   fact's id, or two receivers seeing at one time are one fact.
+   fact's id, or two receivers seeing at one time are one fact. **Checked for the rest** (cl-rp1, slice-012's
+   review, round 2): `planApproved`, `review` and `reviewFindingFixed` are "by their signer" too, their
+   signer outside the id; written live, with times to the millisecond, two signers' can't share an id, so
+   they stay as formats.md has them; nothing imports them with coarser times. Said here so a later import
+   that would knows to add the signer.
    Each a strict object in `FACTS`, the closed sets as formats.md has them
    (`PLAN_PARTS` as amended), the new brands by `defaultBranded`.
    **`planPart`'s `author` is `planAuthor`** (devalbo, 2026-12-13; cl-rp1's finding 1, run): every store
