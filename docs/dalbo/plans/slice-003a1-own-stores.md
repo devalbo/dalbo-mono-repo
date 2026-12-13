@@ -102,6 +102,12 @@ cl-rp1's rounds 1 to 3 (msgs 10, 13, 14), then with devalbo's interview through 
    100% unit tested and must be; store implementations should also be 100% covered"): command and
    app logic reads and writes through `FactStore` alone, and is 100% covered by unit tests; each
    store implementation is 100% covered too.
+
+   **Clarified, 2026-12-12** (the reconciliation's M1, settled in round 1): "through `FactStore`
+   alone" is about calls. Commands and the CLI call no store implementation; they may import the
+   stores' error classes, to say a refusal in words (`StoreWriteError`, `StoreParityError`), an error
+   a store throws being the store speaking through the interface.
+
 2. **The default.** Unset `DALBO_STORE` opens the pair (`storeKindOf`) until 003a3 (devalbo: "Pair
    now; 003a3 decides"); formats.md's "SQLite the default" is superseded. What comes after, all
    three in parity and the JSON store the system of record (formats.md 21, as amended), is 003a3's
@@ -177,6 +183,11 @@ cl-rp1's rounds 1 to 3 (msgs 10, 13, 14), then with devalbo's interview through 
    under `exclusive` (SQLite); a change Evolu refuses at the call, nth in the batch, and a failure
    at its database while the batch commits (Evolu); Evolu refusing under the hold, and SQLite's
    commit failing after Evolu stored, then `facts copy` (the pair).
+
+   **Clarified, 2026-12-12** (the reconciliation's M2, settled in round 1): a failure at Evolu's
+   database is made on the real database, by a trigger in the author's file, or, where Evolu won't
+   fire it, by its folder made read-only; the test says which ran.
+
 5. **Item 56, closed by this slice.** `slice start` keeps its order, facts first and then the plan
    file (devalbo, on slice-002a: "shouldn't the file/plan being written depend on the facts being
    written?"; cl-rp1 withdrew its suggestion otherwise, msg 13). **A re-run finishes**:
@@ -461,3 +472,6 @@ Dated entries; resume from the last.
 - **2026-12-13:** The sign-off held at `fa0ab41` (cl-rv1 msg 18, round 2). Its finding 3, `undo`
   taking any string, fixed by its patch, read and committed by cl-vk7 at `3b82e1e`. **Next:** cl-rv1's
   sign-off extended to the new head, then the closeout.
+- **2026-12-13:** cl-rv1's sign-off at `4008083`, round 3, no findings open (its msg 20). The two
+  mismatches settled between the parts written into Designs 1 and 4 as clarifications, by
+  cl-albo1.
