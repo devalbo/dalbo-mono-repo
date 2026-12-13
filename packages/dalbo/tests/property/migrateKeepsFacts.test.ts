@@ -25,7 +25,10 @@ const aName = (random: Random): string =>
     ),
   ).join(" ");
 
-const someFacts = (random: Random): readonly Authored[] =>
+/** Slices alone, each with its author: what `slices` lists one line each. */
+type SliceRow = Authored & { readonly fact: ReturnType<typeof sliceFact> };
+
+const someFacts = (random: Random): readonly SliceRow[] =>
   Array.from({ length: 1 + random.below(6) }, (_, at) => ({
     author: AUTHORS[random.below(AUTHORS.length)] ?? "devalbo",
     fact: sliceFact({

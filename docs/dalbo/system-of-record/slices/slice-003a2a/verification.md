@@ -240,6 +240,31 @@ table, the old store aside, no `backups/`); Evolu's secrets all new, so what a r
 old ones can't be read (migration.md, "What it costs"). Anything else found is listed here, with who
 it touches and how they're told.
 
+## Where each check is held
+
+Mine, on this branch, each expected to fail until its code is there (`it.fails`, `@fails`), each seen
+failing once for the reason it names; `pnpm check` exit 0 with them, 825 passed, 42 expected fail.
+
+| Check                    | Where                                                                                                 | Fails today because                                   |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| V12, and V16's "current" | `tests/integration/storeRebuildHeld.test.ts`, each set: every read the same, aside, zip, then current | every read is the same, but no old store is aside     |
+| V14                      | the same file, `evolu` and `parity`: each secret new and 600, the old aside                           | the secrets are the same bytes                        |
+| V15                      | the same file: killed at 150 ms to 3 s, run again                                                     | no old store is aside                                 |
+| V5b                      | the same file: a name of 100,000 characters                                                           | it's added, exit 0                                    |
+| P3                       | `tests/property/rebuildKeepsFacts.test.ts`: six generated stores, each kind                           | no old store is aside                                 |
+| V20                      | `slice-add.feature`, ADD-08 to 13, each set                                                           | `--purpose` isn't an option; a purpose id isn't an id |
+| V21                      | `slice-start.feature`, START-33 (`@e2e`, slice-002e's) and START-34 to 36                             | a purpose id isn't an id                              |
+
+**Seen from outside, as rule 8 asks:** the design names no file the rebuild writes but its zip, nor the
+words it prints, so these hold to what's listed, read through each store as each author, and what's on
+disk: the old store found by its contents wherever it's moved, every file the same bytes and mode. No
+`sliceStarted` in these stores: `slices` asks git of a started slice, and tests never run git; its rows
+are V18's and E1's.
+
+**Still to write:** V13's export compared with the classified CSVs, once slice-003a2d's `facts export`
+lands on this slice's branch and the classified CSVs' place is built; V23, the write lines' new words,
+in the existing scenarios, taken at the reconciliation, where the builder's renames meet them.
+
 ## What "done" means
 
 - Every check above built, passing on the head handed off, each shown failing once when what it

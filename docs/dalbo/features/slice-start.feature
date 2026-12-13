@@ -692,3 +692,52 @@ Feature: dalbo slice start
         """
         {{plan-written-slice-001}}
         """
+
+  Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6)
+
+    It writes one part of its parent's plan, so its start writes none: `sliceStarted` with its own
+    branch, from its parent's, and no plan; the branch's command printed, with no commit. Expected to
+    fail until slice-003a2a builds it (cl-rv1's verification of slice-003a2a, V21).
+
+    @START-33 @e2e
+    Scenario: started, its branch from its parent's
+      Given these slices have been added:
+        | slice                     | name                    | parent    |
+        | slice-003a1               | own stores              |           |
+        | slice-003a1.verification  | verification: own stores | slice-003a1 |
+      When I run:
+        """
+        pnpm dalbo slice start slice-003a1.verification --author devalbo
+        """
+      Then it prints:
+        """
+        For the maintainer, git (from Code's by-hand implementer):
+          git switch -c slice-003a1.verification …
+        dalbo: slice-003a1.verification sliceStarted … to {{store}}
+        dalbo: slice-003a1.verification starts on slice-003a1.verification, from …, with no plan: it writes verification.md there
+        """
+      And it exits 0
+
+    @fails @refusals
+    Scenario Outline: a plan's option refused with it: <option>
+      Given these slices have been added:
+        | slice                  | name                | parent    |
+        | slice-001              | first               |           |
+        | slice-001.verification | verification: first | slice-001 |
+      When I run:
+        """
+        pnpm dalbo slice start slice-001.verification <option> --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: …
+          …
+        """
+      And it exits 2
+      And nothing was written
+
+      Examples:
+        | id       | option              |
+        | START-34 | --title "a title"   |
+        | START-35 | --plan-from plan.md |
+        | START-36 | --short checks      |

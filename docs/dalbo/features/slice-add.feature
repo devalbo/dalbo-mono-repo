@@ -141,3 +141,70 @@ Feature: dalbo slice add
       And it exits 2
       And nothing was written
 
+
+  Rule: A purpose subslice (slice-003a2a, Design 6)
+
+    `--purpose implementation|verification|reconciliation`, only with `--parent`: the subslice its
+    builder, verifier or reconciler writes its part of the plan on, one of each under a slice. Named
+    from its parent when `--name` is left out. Expected to fail until slice-003a2a builds it
+    (cl-rv1's verification of slice-003a2a, V20).
+
+    @ADD-08 @fails
+    Scenario: named from its parent
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run:
+        """
+        pnpm dalbo slice add --purpose verification --parent slice-001 --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: slice-001.verification … to {{store}}
+        """
+      And it exits 0
+      And slices lists:
+        """
+        slice-001  -  -  first
+          slice-001.verification  -  -  verification: first  part of slice-001
+        """
+
+    @ADD-09 @fails
+    Scenario: given a name
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run:
+        """
+        pnpm dalbo slice add --purpose implementation --parent slice-001 --name "the build" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: slice-001.implementation … to {{store}}
+        """
+      And it exits 0
+
+    @fails @refusals
+    Scenario Outline: a purpose refused: <case>
+      Given these slices have been added:
+        | slice                  | name                | parent    |
+        | slice-001              | first               |           |
+        | slice-001.verification | verification: first | slice-001 |
+      When I run:
+        """
+        <command>
+        """
+      Then it prints:
+        """
+        dalbo: …
+          …
+        """
+      And it exits 2
+      And nothing was written
+
+      Examples:
+        | id     | case                  | command                                                                                  |
+        | ADD-10 | with no parent        | pnpm dalbo slice add --purpose verification --name "checks" --author devalbo             |
+        | ADD-11 | under a slice not added | pnpm dalbo slice add --purpose verification --parent slice-009 --author devalbo        |
+        | ADD-12 | under a purpose       | pnpm dalbo slice add --purpose implementation --parent slice-001.verification --author devalbo |
+        | ADD-13 | that purpose there    | pnpm dalbo slice add --purpose verification --parent slice-001 --author devalbo          |

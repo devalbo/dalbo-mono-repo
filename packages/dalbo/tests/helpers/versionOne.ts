@@ -12,7 +12,7 @@ import {
   sqliteFileSchema,
 } from "../../src/facts/sqliteStore.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
-import { sliceFact } from "./sliceFacts.ts";
+import { sliceFact, sliceStartedFact, sliceUpdateFact } from "./sliceFacts.ts";
 import { VERSION_1 } from "./storeConfigs.ts";
 
 /**
@@ -40,7 +40,10 @@ const versionOneMigrations = async (count: number) => {
 /** A fact and who wrote it, as a store holds it. */
 export interface Authored {
   readonly author: string;
-  readonly fact: ReturnType<typeof sliceFact>;
+  readonly fact:
+    | ReturnType<typeof sliceFact>
+    | ReturnType<typeof sliceUpdateFact>
+    | ReturnType<typeof sliceStartedFact>;
 }
 
 const authorsOf = (facts: readonly Authored[]) => [...new Set(facts.map((each) => each.author))];
