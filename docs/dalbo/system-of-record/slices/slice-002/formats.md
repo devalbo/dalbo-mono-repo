@@ -782,6 +782,15 @@ Anything else it read that changed, and it doesn't carry: that reviewer is asked
 the builder never counts (`a-review-by-not-the-builder`). Worked out when read, never copied
 into a new fact. `every-review-approves-at-head` counts carried approvals.
 
+**Sliks (slice-012), added 2026-12-13 to this release** (devalbo: "yes", that the message tool's facts
+join it, so the stores change once):
+
+```ts
+slik     { repo, number: int, re: FactRef | null, replaces: FactRef | null, text: SlikText, at }
+slikTo   { slik: FactRef, to: Agent }   // a fact a receiver
+slikSeen { slik: FactRef, at }          // its author the receiver who saw it
+```
+
 **Candidates (slice-003c), from `mergeAttempt`, `mergeStage`, `mergeEnded`, `mergeLanded`:**
 
 ```ts

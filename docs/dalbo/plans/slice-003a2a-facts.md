@@ -39,6 +39,7 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 | 2026-12-13 | A value over its maximum?                                                                                                   | "Refuse, give the numbers (Recommended)"                                           | Nothing saved or cut; the words (Design 3).                                                                                                      |
 | 2026-12-13 | `--name` with `slice add --purpose`?                                                                                        | "Optional, filled in (Recommended)"                                                | Named from its parent when left out (Design 6).                                                                                                  |
 | 2026-12-13 | A purpose subslice started, after all?                                                                                      | "why can't it be started? it starts when planning starts, doesn't it?"; then "yes" | `slice start` starts it with no plan, its branch's commands printed (Design 6), replacing the refusal.                                           |
+| 2026-12-13 | The message tool's three facts (slice-012), joining this release?                                                           | "yes"                                                                              | 21 new facts: `slik`, `slikTo`, `slikSeen` with formats.md's 18, so the stores still change once (Design 1).                                     |
 
 ## Goal
 
@@ -51,7 +52,7 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 
 ## Done when
 
-- [ ] Each of the 18 new facts (Design 1) written to and listed from every store with the same fields and the same id, integers, booleans and nulls included: the contract suite, run for memory, SQLite, Evolu and the pair.
+- [ ] Each of the 21 new facts (Design 1) written to and listed from every store with the same fields and the same id, integers, booleans and nulls included: the contract suite, run for memory, SQLite, Evolu and the pair.
 - [ ] A fact its schema refuses, refused by every store, nothing of its write kept: the contract suite (Design 2).
 - [ ] No fact type with a field the stores keep for themselves: a test over every fact type (Design 1).
 - [ ] Every text brand has a maximum, a longer value refused naming the brand and its maximum; each fact type's maxima, times 3, under 640,000: a test over every fact type (Design 3).
@@ -66,11 +67,13 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 
 ## Design and contracts
 
-1. **The facts: 18 new, beside version 1's three.** Fields exactly as formats.md, "The facts, by who
+1. **The facts: 21 new, beside version 1's three.** Fields exactly as formats.md, "The facts, by who
    builds them": `agentAdded`; `sliceWorkflow`, `planPart`, `planApproved`, `sliceTakes`;
    `decision`; `runStarted`, `runEnded`, `taskRun`; `handOff`, `reviewAsked`, `review`,
    `reviewFindingFixed`; `candidate`, `candidateBranch`, `candidateStage`, `candidateEnded`,
-   `candidateLanded`. Each a strict object in `FACTS`, the closed sets as formats.md has them
+   `candidateLanded`; and **slice-012's three** (**amended, 2026-12-13**, devalbo: "yes"), `slik`,
+   `slikTo`, `slikSeen`, as slice-012's design has them, so the message tool needs no migration of its own.
+   Each a strict object in `FACTS`, the closed sets as formats.md has them
    (`PLAN_PARTS` as amended), the new brands by `defaultBranded`.
    **`planPart`'s `author` is `planAuthor`** (devalbo, 2026-12-13; cl-rp1's finding 1, run): every store
    keeps its own `author` with a fact, who wrote the fact, and it overwrote the plan's writer, then
@@ -180,7 +183,7 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
    the copy `facts migrate` makes are Node's; what compares versions isn't, and is written so by the
    store subslice, slice-003a2c.
 
-9. **Facts with no slice.** 12 of the 18 have no `slice` field (`agentAdded`, the runs, the
+9. **Facts with no slice.** 14 of the 21 have no `slice` field (`agentAdded`, the runs, the sliks, the
    reviews, the candidates), and version 1's code takes it that every fact has one: the parity
    refusal (`storeAccess.ts`, `gapWords`) and `facts copy` (`factsCopy.ts`, `Held.slice`). Each
    names the fact by its slice where it has one, by its type and id where it doesn't, and never
@@ -221,7 +224,7 @@ allowed"), in a store of its own (`DALBO_STORE_DIR`), never the shared one.
 ## Timings
 
 From dalbo's own timings (`DALBO_TIMINGS=1`), before and after, on a copy of the shared store:
-`slice add` and `slices`, for the async id (4) and the 18 new tables (10); `facts copy` and `facts
+`slice add` and `slices`, for the async id (4) and the 21 new tables (10); `facts copy` and `facts
 migrate`; and `pnpm check` whole.
 
 ## Verification record
@@ -281,5 +284,7 @@ Dated entries; resume from the last.
   `f9550a0`, this plan at `cd5f4be`. formats.md's amendments of the day (`planAuthor`, a run's machine,
   out of `dropped`) are on slice-003a2c's branch, and reach this one when slice-003a2c lands on
   slice-003a2 and this branch merges its parent.
+- **2026-12-13:** Amended by devalbo ("yes"): slice-012's three message facts join this release, 21
+  new facts in all.
 - **Next:** its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.
