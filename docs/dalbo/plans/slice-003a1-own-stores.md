@@ -13,7 +13,8 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: plan approved, 2026-12-12: building, by cl-vk7.** The design approved by devalbo through
+**State: built by cl-vk7, signed off by cl-rv1 at `4008083`, 2026-12-13: handed off to land on
+`slice-003a-format-release`** (the Closeout). The plan approved 2026-12-12: the design approved by devalbo through
 the fresh reader's interview ("Approve once written in"); the implementation
 (`slices/slice-003a1/implementation.md`, cl-vk7) and the verification
 (`slices/slice-003a1/verification.md`, cl-rv1) written apart from it, reconciled by cl-albo1
@@ -77,13 +78,13 @@ discovering it as you're working it"). A slice discovered as it's built names th
 is an amendment. The closeout ticks each against its proof; one unticked is finished, or moves to
 a named follow-up slice.
 
-- [ ] Each store's set its own project, a failure naming its store, each asserting the store kind it opened; command and app logic, reading and writing through `FactStore` alone, 100% covered by unit tests, and each store implementation 100% covered (Design 1).
-- [ ] SQLite all or none under `exclusive`: a contract test that writes a command's facts through `exclusive`, a fact refused partway, then lists none of them (Design 3, the first step).
-- [ ] A contract every store passes, `batches` declared and held: SQLite, Evolu alone, the in-memory store and the pair all or none for a command's facts, the pair completable only for a failed commit after Evolu stored, which `facts copy` finishes; through fault hooks each store gives, in `tests/helpers/factStoreContract.ts` (Design 3, 4).
-- [ ] Backlog item 56 closed: in each set, a store made read-only, `slice start` refused with nothing written; made writable, run again, it finishes (Design 4, the Gherkin guide's rule 11). **Amended at 3.2** (devalbo, 2026-12-12, D1: "yes"; D2: "@fails, ticked elsewhere"): the scenario written `@e2e`, as every `slice start` scenario that asks git is, run by `pnpm check` once slice-002e lands; its cases unit tests now, in each store kind; run by hand once in each set by cl-rv1 (V19). Ticked for Evolu and the pair; the SQLite set's scenario `@fails`, naming backlog item 54, and its case moved to item 54.
-- [ ] A `PLAN_WRITE_FAILED` start finished by a re-run: a scenario in each set (Design 5). **Amended at 3.2** (D1, as above): `@e2e`, its cases unit tests now, run by hand once in each set. And (D3: "Refused as now"): the same start by the same author, with its facts whole and its plan file in place, is refused `SLICE_STARTED`; only a start with a fact or its plan file missing is finished.
-- [ ] The default stays the pair: unset `DALBO_STORE` opens the pair, a test.
-- [ ] cl-rv1 approves: the Review section.
+- [x] Each store's set its own project, a failure naming its store, each asserting the store kind it opened; command and app logic, reading and writing through `FactStore` alone, 100% covered by unit tests, and each store implementation 100% covered (Design 1). **Holds:** `features-sqlite`, `features-evolu` and `features-parity` (`vitest.config.ts`), a failure named by its project (V1) and each checking the store it opened after every scenario (V3); no store implementation called from `src/commands` or `src/cli` (V4); the `unit` project alone, run at `4008083`, covers 100% (1,483 statements, 671 branches), the stores included.
+- [x] SQLite all or none under `exclusive`: a contract test that writes a command's facts through `exclusive`, a fact refused partway, then lists none of them (Design 3, the first step). **Holds:** `sqliteStore.test.ts`, "keeps none of a write refused partway under exclusive" (V5), and the contract's batches case under `exclusive`.
+- [x] A contract every store passes, `batches` declared and held: SQLite, Evolu alone, the in-memory store and the pair all or none for a command's facts, the pair completable only for a failed commit after Evolu stored, which `facts copy` finishes; through fault hooks each store gives, in `tests/helpers/factStoreContract.ts` (Design 3, 4). **Holds:** the contract run for memory, SQLite, Evolu and the pair, each store's `batches` checked (V6, V8, V11); the pair's failed COMMIT, then `copyFacts` (`devParityStore.test.ts`, V10).
+- [x] Backlog item 56 closed: in each set, a store made read-only, `slice start` refused with nothing written; made writable, run again, it finishes (Design 4, the Gherkin guide's rule 11). **Amended at 3.2** (devalbo, 2026-12-12, D1: "yes"; D2: "@fails, ticked elsewhere"): the scenario written `@e2e`, as every `slice start` scenario that asks git is, run by `pnpm check` once slice-002e lands; its cases unit tests now, in each store kind; run by hand once in each set by cl-rv1 (V19). Ticked for Evolu and the pair; the SQLite set's scenario `@fails`, naming backlog item 54, and its case moved to item 54. **Holds as amended:** `sliceStartRerun.test.ts` in each store kind (V12); START-31a and START-31b run by hand by cl-rv1 in each set (V19): whole in Evolu's and the pair's, START-31a in SQLite's. START-31b in SQLite's crashes, `@fails-sqlite`, with backlog item 54.
+- [x] A `PLAN_WRITE_FAILED` start finished by a re-run: a scenario in each set (Design 5). **Amended at 3.2** (D1, as above): `@e2e`, its cases unit tests now, run by hand once in each set. And (D3: "Refused as now"): the same start by the same author, with its facts whole and its plan file in place, is refused `SLICE_STARTED`; only a start with a fact or its plan file missing is finished. **Holds as amended:** `sliceStartRerun.test.ts` (V13, V14, B6), and START-32 run by hand by cl-rv1 in all three sets (V19); a whole start refused `SLICE_STARTED` (START-11).
+- [x] The default stays the pair: unset `DALBO_STORE` opens the pair, a test. **Holds:** ALL-19, `storeChoice.test.ts` and `bin.test.ts`.
+- [x] cl-rv1 approves: the Review section. **Holds:** at `4008083`, round 3.
 
 ## Design and contracts
 
@@ -241,6 +242,12 @@ after (cl-rp1's last run, 48 s, msg 5); and one command's write before and after
 store its facts in one `write`. Coverage stays at 100% across the three sets together, not in each:
 SQLite-only code doesn't run in the Evolu set.
 
+**As measured:** `pnpm check --force` 22 s before the slice (at `00a30f1`), 34 to 35 s after. `slice
+start` through the pair (`DALBO_TIMINGS=1`, five runs each in scratch clones and stores, at the
+closeout): 110 to 115 ms before, Evolu written twice, 25 to 31 ms; 99 to 102 ms at `4008083`, Evolu
+written once, 14 to 17 ms, within SQLite's held write. `slice add`, one fact, is as it was, about 78
+ms.
+
 ## Verification record
 
 One row per step: its commit, what was run, what came back.
@@ -255,8 +262,8 @@ One row per step: its commit, what was run, what came back.
 | 6, item 56 closed                                       | `e26261761b109f38a7d2f7ea15d965e11743db47`                                    | cl-vk7: red first, the new `sliceStartRerun.test.ts` run on step 5's `sliceStart.ts` and `slicePlan.ts` (put back after): 9 of 12 failed, each a re-run refused `SLICE_STARTED` or with the old words; V12's three passed there, a refused start keeping nothing since step 2. Then green: V12 in `sqlite`, `evolu` and `parity` (the start's second fact refused once, nothing kept, run again: both facts new, the plan written, git asked once); V13 (the plans folder read-only, `PLAN_WRITE_FAILED`, made writable, run again: both facts `(already there)`, the plan written, git asked `made: false`); V14 (another author, an author-less held start, the branch, the plan's hash, the plan's source, the branch to start on, each `SLICE_STARTED` naming it, held and given); B6 (the plan file kept and `planned` written; another text `PLAN_EXISTS`; its branch made, `made: true`); START-11's whole start, `SLICE_STARTED` saying so. START-31a, START-31b, START-32 written `@e2e` (D1), skipped in the three sets. `pnpm check --force` on Node v26.14.0: exit 0, 562 passed, 1 expected fail, 130 skipped, coverage 100%, 35 s | the re-run matched (`sliceStartChecks.ts`); `PLAN_WRITE_FAILED`'s and `SLICE_STARTED`'s words; item 56 closed in the backlog                                                                                                              |
 | 7, the docs review                                      | `25db15a365e0fee124f5b323aa8bba3366f1c0c2`                                    | cl-vk7: each step's docs read against the code, from the slice's whole diff (`00a30f1..e262617`, 53 files), and a sweep for the words it made stale (`one at a time`, `partRefusal`, `sqlite took them`, `written in part`, `--project features`, `failAfter`). Found and fixed: the package README's `slice start` bullet said nothing of a start run again (step 6's gap), and two comments had the pair's gap backwards, SQLite holding and Evolu not (`slicePlan.ts`'s `partStarted`, `startSlice`'s; step 4's gap). Read and true: the lifecycle, AGENTS.md, AGENT_CONDUCT.md, the plan template, the features README, every rule text this slice changed, `docs/requirements.md`'s item 56. `pnpm check --force` on Node v26.14.0: exit 0, 562 passed, 1 expected fail, 130 skipped, coverage 100%, 35 s                                                                                                                                                                                                                                                                                                                                  | the README's start; two comments                                                                                                                                                                                                          |
 | 7, from the docs review: `partStarted`'s advice         | `9ff79e725c70a5e6b6fc26ba4f090c350deb2379`                                    | cl-vk7, on devalbo's answer (cl-albo1 msg 103: "yes, have vk7 fix the partStarted advice first"): the pair's gap in a start now says "once they're copied, run this slice start again, which writes it and gives them", the plan's text still on stdout. Red first: `sliceStartPart.test.ts`'s words test on the old advice, 1 failed. Then the advice followed through (rule 11): the COMMIT failing once (the fake's `failingCommit` now takes `failTimes`), `copyFacts`, the same start run again: both facts `(already there)`, the plan written, git asked. `pnpm check --force` on Node v26.14.0: exit 0, 563 passed, 1 expected fail, 130 skipped, coverage 100%, 33 s                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `partStarted`'s words; the fake's failing COMMIT counted                                                                                                                                                                                  |
-| after the sign-off: cl-rv1's nit, and the stores' names | `3f70f335d8b666502e8310ec416a9818a9e6bf91`                                    | cl-vk7, on devalbo's answer (2026-12-13: "fix nits before closeout, make sure that we have conventions to distinguish between evolu sql file/location and non-evolu sql"): red first, 5 failed, each path's brand taking the other stores' paths (`storeWhere.test.ts`), and SQLite alone refusing with Drizzle's `Failed query` (`sqliteStore.test.ts`). Then `pnpm check --force`: exit 0, 569 passed, 1 expected fail, 130 skipped, coverage 100%, 35 s. By hand, a scratch SQLite store's file made read-only: `STORE_WRITE_FAILED: sqlite didn't take them (attempt to write a readonly database)`, exit 2; and a `dalbo-db-evolu/` made in the repo, ignored, its `group.secret` too.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| after the sign-off: cl-rv1's finding 3, `undo`          | `3b82e1e6b2b051b745ccac5564d4b7352980977c`                                    | cl-rv1's patch (its msg 19, on devalbo's "fix the nit and send new message; when else would it get fixed?"), read and committed by cl-vk7 as it was: `undo` takes only the two statements of `UNDO`, not any string; the SQL run is the same. Red, put back: `undo("COMMIT")` refused by the typecheck (TS2345). `pnpm check --force`: exit 0, 569 passed, 1 expected fail, 130 skipped, coverage 100%.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| after the sign-off: cl-rv1's nit, and the stores' names | `3f70f335d8b666502e8310ec416a9818a9e6bf91`                                    | cl-vk7, on devalbo's answer (2026-12-13: "fix nits before closeout, make sure that we have conventions to distinguish between evolu sql file/location and non-evolu sql"): red first, 5 failed, each path's brand taking the other stores' paths (`storeWhere.test.ts`), and SQLite alone refusing with Drizzle's `Failed query` (`sqliteStore.test.ts`). Then `pnpm check --force`: exit 0, 569 passed, 1 expected fail, 130 skipped, coverage 100%, 35 s. By hand, a scratch SQLite store's file made read-only: `STORE_WRITE_FAILED: sqlite didn't take them (attempt to write a readonly database)`, exit 2; and a `dalbo-db-evolu/` made in the repo, ignored, its `group.secret` too.                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `StoreWriteError` from SQLite's insert; `isNamed` in `storeWhere.ts`, each path's brand; `.gitignore`; the README's table                                                                                                                 |
+| after the sign-off: cl-rv1's finding 3, `undo`          | `3b82e1e6b2b051b745ccac5564d4b7352980977c`                                    | cl-rv1's patch (its msg 19, on devalbo's "fix the nit and send new message; when else would it get fixed?"), read and committed by cl-vk7 as it was: `undo` takes only the two statements of `UNDO`, not any string; the SQL run is the same. Red, put back: `undo("COMMIT")` refused by the typecheck (TS2345). `pnpm check --force`: exit 0, 569 passed, 1 expected fail, 130 skipped, coverage 100%.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `UNDO` in `sqliteStore.ts`                                                                                                                                                                                                                |
 
 ## What went differently from the plan, and why
 
@@ -358,7 +365,7 @@ learned. Never the plan rewritten.
   (`DALBO_STORE=sqlite` or `evolu`) refuses with what it threw (`disk full`), not `sqlite didn't
   take them`, which only the pair says; as before this step, now in `sliceStartPart.test.ts`.
 - **Step 2's timing, not taken:** the Timings row for `slice start` (two writes a store, then one)
-  needs a start run, which asks git; it's taken at step 4, with the hold, from a scratch clone,
+  needs a start run, which asks git (taken at the closeout: Timings); it's taken at step 4, with the hold, from a scratch clone,
   and one write a start is shown by `signing.test.ts`'s counting store meanwhile.
 - **Step 1's timing:** `pnpm check --force` took 22 s before the slice (at `00a30f1`) and 22 s
   after step 1, not cl-rp1's 48 s (another machine or run); `slice add`'s SQLite write, alone, 0.3
@@ -367,22 +374,77 @@ learned. Never the plan rewritten.
 
 ## Closeout
 
-Filled in when the slice ends, landed or not, and committed as the branch's last commit: each
-"Done when" criterion ticked against its proof (or finished, or moved to a named follow-up), the
-branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
-the landing, every fact about the slice from the store, the docs review, and what's left (which
-becomes subslices).
+### As it ended (2026-12-13)
+
+The merge and the landing come after this commit, so they're given as what happens next, and their
+record is git's, the store's and the slice's `landing.md` on `records`.
+
+- **Branch:** `slice-003a1-own-stores`. The build starts from the plan's merge, `00a30f1`: step 1
+  `580ce3e`, 2 `7f0c8a4`, 3 `a4bc462`, 4 `37524b1`, 5 `6ebbe8d`, 6 `e262617`, 7 `25db15a` with
+  `9ff79e7`; after the sign-off's first round, `3f70f33` and `3b82e1e`; each followed by its record.
+  Then cl-albo1's closeout entries, `ef16577`, and this closeout, the last commit.
+- **Final check:** `pnpm check --force` with this closeout in the working copy, on Node 26.14.0:
+  every task passed; dalbo 569 tests passed, 1 expected fail (ALL-09c, item 54), 130 skipped (the
+  `@e2e` ones, and `@parity` outside its set), coverage 100%; brands 55.
+- **Validation:** cl-rv1's, V1 to V21 and B1 to B6, V19 by hand in each set, at `1e643a5`, and again
+  at `fa0ab41`; the last code change, `3b82e1e`, compared with the patch it was made from.
+- **Done when:** every line holds, the fourth and fifth as amended at 3.2, each ticked above with
+  its proof.
+- **Changes from the plan:** D1 to D3, amended at 3.2 in Done when; the two clarifications in
+  Designs 1 and 4; and "What went differently", above.
+- **Merge:** next, devalbo's: into `slice-003a-format-release`. Tried without writing it, at
+  `4008083` (`git merge-tree`): no conflict, the parent's head `3833877` being where the two part.
+- **dalbo:** next, devalbo's, after the merge: `pnpm dalbo slice set slice-003a1 --state
+  landed-on-parent --author devalbo`. In the store now: `building`, owned by cl-vk7, part of
+  slice-003a, this plan.
+- **Docs review:** step 7's row, above; what changed after it brought its own docs (the README's
+  table of the stores' files, AGENTS.md).
+- **Left for later:**
+  - Backlog item 54: SQLite made read-only, then writable, crashes; START-31b's SQLite run and
+    ALL-09c wait for it.
+  - Backlog item 77: a read-only SQLite store folder crashes every command (cl-rv1's finding 1).
+  - slice-002e runs START-31a, START-31b and START-32, `@e2e`; its "the store is read-only" makes
+    SQLite's file read-only, not its folder.
+  - slice-003a3 decides the default store, and whether the pair stays.
+  - For devalbo: whether `.oxfmtignore`'s `README.md` was meant for the root's alone; it skips every
+    README.
+  - For the guide's owner: that a start run again finishes (`state.md`), and the stores' file names.
 
 ## Retro
 
-Written at the closeout: what went well, what didn't, and what to do differently next time.
+- **Went well:** SQLite's all or none was the first step, so each later one stood on it. Each
+  check was broken once and seen red before it was relied on, by the builder and again by the
+  verifier. The verification written apart from the implementation, the two compared before any
+  code, found the pair's gap said for a commit no command makes, when it cost a paragraph.
+- **Didn't:** the advice for the pair's gap in a start was left as it was when step 6 made better
+  advice possible, and only the docs review saw it. SQLite alone's refusal in Drizzle's words was
+  seen at step 2, written down as how it was, and not asked about; the sign-off found it again.
+  `undo` took a bare string, against the repo's rule, and no check caught it. The start's timing,
+  put off at step 2 and again at step 4, was only taken now. The sign-off took three rounds, two of
+  them for small fixes after the first.
+- **Next time:** when a step changes what a re-run does, read every refusal that gives advice about
+  it, in the same step. A shortcoming written in "What went differently" is asked about then, not
+  left for a reviewer. A measurement put off names the step that takes it, and that step's row says
+  it did.
 
 ## Review
 
-The reviewers' reports, their answers, the last round, and the maintainer's answer to each finding
-(a fix, an amendment or a follow-up subslice), verbatim and dated, as
-[the reviewers' briefs](../review-briefs.md) have them. A slice not reviewed on its own says so
-here, and where its work was reviewed (with its parent, say).
+On its own, at the plan and at the sign-off; it's read again with slice-003a, reviewed whole
+(practice P36). The reports are on `records`, in `docs/dalbo/system-of-record/slices/slice-003a1/`.
+
+- **The design:** cl-rp1's three rounds (msgs 10, 12, 13 and 14), approved; then devalbo's interview
+  through a fresh reader (`reviews/design/by-fresh-reader.md`): "Approve once written in".
+- **The implementation and the verification,** each by the other's author
+  (`reviews/plan/by-cl-rv1.md`, `by-cl-vk7.md`): the implementation approved at `6506cd2`, round 2,
+  its blocking finding fixed; the verification approved at `516e41a`.
+- **The sign-off,** by cl-rv1 (`reviews/sign-off/by-cl-rv1.md`): round 1 at `1e643a5`, round 2 at
+  `fa0ab41`, round 3 at `4008083`, each approved. Its findings, and devalbo's answers (2026-12-13):
+
+  | Finding                                                  | devalbo's answer                                                  | Where it went    |
+  | -------------------------------------------------------- | ----------------------------------------------------------------- | ---------------- |
+  | 1, a read-only SQLite store folder crashes every command | "add the crash to the backlog"                                    | backlog item 77  |
+  | 2, SQLite alone refuses in Drizzle's words               | "fix nits before closeout"                                        | fixed, `3f70f33` |
+  | 3, `undo` takes any string                               | "fix the nit and send new message; when else would it get fixed?" | fixed, `3b82e1e` |
 
 ## The story so far
 
@@ -475,3 +537,6 @@ Dated entries; resume from the last.
 - **2026-12-13:** cl-rv1's sign-off at `4008083`, round 3, no findings open (its msg 20). The two
   mismatches settled between the parts written into Designs 1 and 4 as clarifications, by
   cl-albo1.
+- **2026-12-13:** The closeout, by cl-vk7, on devalbo's "yes": every "Done when" line ticked with its
+  proof, `slice start` timed. **Next:** handed off to cl-ops1, to land on
+  `slice-003a-format-release`.
