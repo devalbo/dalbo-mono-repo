@@ -60,6 +60,7 @@ The answers that decide the rest are in slice-003a2's plan, its Interview.
 | 2026-12-13 | (of the last row) Defer backups?                                                                                | "i didn't mean backups, but figuring out automated restore logic"                                                                                                          | Backups made as designed; how one is put back, by hand or by dalbo, deferred to backlog item 78 (Design 2).                                                              |
 | 2026-12-13 | (cl-rp1's L) A pair's migration stopped partway comes out as one store: what should it do?                      | "facts migrate shouldn't work on a pair... it should be done one store at a time... if the config has a dev parity store, each of its stores need to migrate on their own" | `facts migrate` brings up one store, named by `DALBO_STORE`; a pair's are migrated one by one (Design 2).                                                                |
 | 2026-12-13 | (cl-rp1's M) Two stores and no `parity` entry?                                                                  | "Refuse it (Recommended)"                                                                                                                                                  | Refused as a config's mistake (Design 1).                                                                                                                                |
+| 2026-12-13 | (cl-vk7's msg 35) One writer's lock for dalbo, item 43's writes taking this one later?                          | "yes"                                                                                                                                                                      | `dalbo-store.lock` is dalbo's one writer's lock; here, taken for the store's shape only (Design 1).                                                                      |
 
 **It amends slice-003a2's approved Design 5,** whose four cases were read from SQLite's list alone
 ("SQLite's list, before any open"): the version is read from `dalbo-store.json` and SQLite's list
@@ -296,7 +297,9 @@ together. Approved with this design, 2026-12-13.
 
    **An entry taken out of the config** while its store is there is `unlisted` (cl-rp1's 6c): refused,
    naming the store and the file, since dalbo can't tell a mistake from a wish.
-   **One lock for the store's shape** (cl-rp1's 5). Making a store, making or changing the config, and
+   **One lock for the store's shape** (cl-rp1's 5). **It's dalbo's one writer's lock** (devalbo, 2026-12-13, of
+   cl-vk7's msg 35: "yes"): backlog item 43's writes take this lock later, not a second one, and not a
+   file whose being there is the lock, which a crash would leave to block every write. Making a store, making or changing the config, and
    the whole of `facts migrate` are done holding `dalbo-store.lock`, and the config is read again once
    it's held, so two first opens can't each write over the other. A command about to say older,
    for any reason, takes the lock and looks again first (cl-rp1's round 2, B: a store being made has
