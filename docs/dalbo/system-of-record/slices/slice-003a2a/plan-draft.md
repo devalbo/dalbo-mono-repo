@@ -38,7 +38,7 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 
 - dalbo can keep every fact formats.md designs, in SQLite and in Evolu, and give each back the same,
   under the same id. No command writes the new ones yet.
-- `pnpm dalbo facts migrate` brings an older store up to it, adding tables and changing nothing there.
+- `pnpm dalbo facts migrate` brings an older store up to it, adding tables and changing no fact.
 - `pnpm dalbo slice add --purpose verification --parent slice-003a1 --name "<name>"` adds
   `slice-003a1.verification`.
 - Every fact already stored keeps its id, its author and its words.
@@ -48,7 +48,7 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 - [ ] Each of the 18 new facts (Design 1) written to and listed from every store with the same fields and the same id, integers, booleans and nulls included: the contract suite, run for memory, SQLite, Evolu and the pair.
 - [ ] Every text brand has a maximum, a longer value refused naming the brand and its maximum; each fact type's maxima, times 3, under 640,000: a test over every fact type (Design 3).
 - [ ] dalbo's id equals Evolu's `createIdFromString` for every fact type, and each id of a fixture of version-1 facts is unchanged: tests (Design 4).
-- [ ] One new migration folder, the five there now untouched, and no version-1 table altered by it: a test on a version-1 store brought up by `facts migrate`, its tables' SQL and its rows the same before and after (Design 2, 5).
+- [ ] One new migration folder, the five there now untouched, and of version 1's tables only `slice_update` altered, its states' CHECK gone: a test on a version-1 store brought up by `facts migrate`, every row the same before and after, the other tables' SQL too, and a state of `dalbo/workflows.json` stored (Design 2, 5).
 - [ ] `slice add --purpose`, its children, its refusals; `parentOf`, `depthOf` and `nextChildId` on purpose ids: scenarios and unit tests (Design 6).
 - [ ] A JSON Schema file for each fact type, checked equal to its source by a test (Design 7).
 - [ ] The fences fail `pnpm lint` on an import they forbid, seen red once each (Design 8).
@@ -80,9 +80,13 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
    | null    | `null`                 | `NULL`, where the field allows | `null`                   |
 
    A boolean is translated on the way in and out, inside the store: the id is always of the fact
-   with `true` or `false` in it, never 0 or 1. **The CHECKs carry the kind, never the bound:** the
-   tables are generated from the schemas, so a maximum in a CHECK would change version 1's tables,
-   which this migration may not.
+   with `true` or `false` in it, never 0 or 1. **The CHECKs carry the kind, never a bound or a
+   closed set's values:** the tables are generated from the schemas, so a list that grows, or a
+   maximum changed, would mean a table made again each time. The schema refuses what a CHECK doesn't,
+   on every write and read.
+   **One of version 1's tables changes for it, `slice_update`** (devalbo, 2026-12-13: "while developing,
+   it's OK to use old data to rebuild so facts are equivalent"): its CHECK names version 1's six states, so no state of
+   `dalbo/workflows.json` could be stored.
 
 3. **Bounds** (the parent's 2). cl-vk7 proposes each maximum. The floor, the longest now in the
    shared store's SQLite, read 2026-12-13: a slice's name 83, a note 89, an agent 16, a branch 26, a
@@ -94,10 +98,12 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
    nothing is awaited between its inserts. Uses at `1e643a5`: one each in `signing.ts`,
    `evoluWriter.ts` and `sqliteStore.ts`, the rest in the tests.
 
-5. **The one migration** (the parent's 5), on the store subslice's `dalbo facts migrate`, built first
+5. **The one migration** (the parent's 5), on slice-003a2c's `dalbo facts migrate`, built first
    and as designed there. Every new fact a new table: SQLite's by drizzle-kit, one new folder, the
    five there now untouched; Evolu's made when `facts migrate` opens each author's database. Version
-   1's tables and facts aren't altered. The store's version is this migration from then on, with no
+   1's facts aren't altered, nor its tables but `slice_update`, made again without the CHECK that
+   names its six states, as drizzle-kit does it (a new table, its rows copied, the old one dropped),
+   every row the same. The store's version is this migration from then on, with no
    change to how it's read. Rehearsed on a copy of the shared store by cl-rv1 (the parent's 5).
 
 6. **Purpose ids** (the parent's 8). `SLICE_ID` gains `(\.(implementation|verification))` and the
@@ -126,7 +132,7 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 8. **The fences** (the parent's 9): `@evolu/*` only in `src/facts/evolu*.ts`, `relay.ts` renamed
    `evoluRelay.ts`; `node:*` in `src/facts` only in the Node stores. `src/facts/sqliteStore.ts` and
    the copy `facts migrate` makes are Node's; what compares versions isn't, and is written so by the
-   store subslice.
+   store subslice, slice-003a2c.
 
 9. **Facts with no slice.** 12 of the 18 have no `slice` field (`agentAdded`, the runs, the
    reviews, the candidates), and version 1's code takes it that every fact has one: the parity
@@ -212,4 +218,7 @@ Dated entries; resume from the last.
   refusal and `facts copy` take every fact to have (9); three functions wrong on a purpose id (6).
 - **2026-12-13:** The store's config, its version and `dalbo facts migrate` split out, built first:
   devalbo, "yes, split it, store part first" (`slices/slice-003a2/store-plan-draft.md` on `records`).
-- **Next:** the store subslice's design approved; then cl-rp1's review of this one.
+- **2026-12-13:** Found while drafting slice-003a2b: `slice_update`'s CHECK refuses every new state,
+  so this migration makes that table again (2, 5); devalbo: "it's OK to use old data to rebuild so
+  facts are equivalent".
+- **Next:** slice-003a2c's design, the store's, approved; then cl-rp1's review of this one.

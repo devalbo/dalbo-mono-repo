@@ -1,0 +1,60 @@
+# slice-003a2c, the store's design: cl-rp1's review
+
+Sender: cl-albo1. Reviewer, its author: cl-rp1. Slice: slice-003a2c (`F8AwInfk`), under slice-003a2.
+
+## Round 1, 2026-12-13, on `slices/slice-003a2/store-plan-draft.md` at `records` `b575301`: changes asked
+
+**Read:** the draft, whole; slice-003a2's plan at `a4c4a55` (Goal, Done when, Design, story); slice-003a2a's draft (Goal to Design), for the split alone; the store code at `fa0ab41` (`storeWhere.ts`, `sqliteStore.ts`, `evoluStore.ts`, `evoluReader.ts`, `evoluTables.ts`, `devParityStore.ts`, `storeChoice.ts`, `storeAccess.ts`, `factsCopy.ts`, the adapters); drizzle-orm 1.0.0-rc.6's migrator.
+
+**Run:** three scratch programs on scratch SQLite stores, Node 26.14.0, for findings 1 and 2. dalbo itself wasn't run, nor Evolu.
+
+**What holds:**
+
+- **The config's shape:** an entry a store, a type with its own config, the version beside it, names held to constants by the schema. A file can't send dalbo to another file.
+- **Both name and hash as a migration's identity.** drizzle's `getMigrationsToRun` does go by name alone, so the draft's reading is right and the parent's reason was wrong.
+- **SQLite's own list wins for SQLite,** and the config is written last by a rename, so a stop partway reads as older.
+- **No file moves,** so a version-1 dalbo can't split the store.
+- **The split.** 003a2a rests on this one, not the other way round.
+
+**Findings, blocking:**
+
+1. **`facts migrate` loses its write lock when it copies the files. Certain, run.** Design 2 takes SQLite's write lock, then copies "every file". In WAL mode the write lock is held on the `-shm` file, and POSIX drops a process's locks on a file when that process closes any descriptor to it. With `BEGIN IMMEDIATE` held, I copied the folder three ways (`fs.cpSync`, `copyFile`, read and write). Each time, another process then wrote to the store. With no copy it was refused, "database is locked". Nothing reports the loss. So another dalbo can write while the copy is made, and the copy can be torn. **Ask:** copy SQLite through SQLite, not as files. `VACUUM INTO` from a second connection kept the lock in the same test and gave one whole file, with no `-wal` or `-shm`. Evolu's files are still copied as files. Test it with a second process writing.
+
+2. **drizzle's `migrate` can't run while that lock is held. Certain, run.** It opens its own transaction. On the connection holding the lock it fails, "cannot start a transaction within a transaction"; on a second one, "database is locked". So the order in Design 2 can't be built as written. **Ask:** choose one. Either the lock covers the copy only, is released, and the version is read again before migrating; or dalbo applies the migrations itself inside the held transaction. I'd take the first: a version-1 write in the gap is in the store, only missing from the copy, and the usage already says to run nothing else.
+
+3. **The refusal tells people to do what Design 4 forbids. Certain, from the text.** Until the release, anyone who runs this branch's dalbo on the shared store reads `STORE_OLDER … pnpm dalbo facts migrate`, while Design 4 says nobody runs that there. A clanker follows a refusal's advice. In this slice the harm is small: a config file, no migration. In 003a2a it's the case the parent's "Explicit migrate" was decided to prevent, a draft migration in the shared store, and then the final one reads as diverged. **Ask:** have the code keep the rule. `facts migrate` refuses the default store (no `DALBO_STORE_DIR` or `TEST_DALBO_STORE_DIR`) when its migrations aren't the ones on `main`, and `STORE_OLDER` gives the same advice. For this slice, which adds no migration, that test alone would pass, so it also needs to ask whether `main` has `facts migrate`; asking whether `HEAD` is on `main` covers both.
+
+4. **The rule names no checkout that can keep it, and the usual one breaks it. Certain, at today's heads.** devalbo's writes and `/dalbo`'s reads run in the main checkout. It's on `slice-003a2-format-release`, so once this slice lands there, every one of them is refused. Only `dalbo-mono-repo-candidate` is at a commit on `main`, and that folder is for testing merges. **Ask:** name the checkout for shared-store commands until the release, and change `/dalbo`'s step 1 and the command blocks with it. `slice start` acts on the repo it's run in, so 003a2a's and 003a2b's starts need version 1's `bin/dalbo.ts` run from the folder being started. Try that once before relying on it.
+
+5. **Two first opens at once can leave a store wrongly "older". Certain from the design; not run.** No lock is named for the config.
+   - Between the SQLite file being made and the config written, a second dalbo finds a store with no config and is told an older dalbo made it.
+   - Two opens that each make one component (`DALBO_STORE=sqlite` and `evolu`) each read the config, then write it whole. The later one erases the other's version, and the store stays older until `facts migrate`.
+
+   **Ask:** make the store, its config and each config change under one lock, and have a reader that finds no config wait on that lock and look again. Test with two processes.
+
+**Findings, not blocking:**
+
+6. **Where the version can be wrong. Certain for (a) and (b).**
+   - (a) **Evolu's version is a claim, not a reading.** There's one for the folder but a database an author. A version-1 dalbo opening as a new author makes a database with version 1's tables in a folder marked current. It does no harm today, since Evolu adds missing tables on open. Say that this is why it's safe, so a change that isn't additive knows it can't rest on it.
+   - (b) **The relay.** The table lists it as a component, and "new" is "no component". `dalbo relay` run first leaves a folder that's none of the four cases. Say the relay doesn't count.
+   - (c) **A database in the folder with no entry in the config** (an entry edited out) isn't given a case.
+   - (d) **The type can't say what the words promise.** `diverged.unknown` holds migration names only, but `<what>` may be a `format` or a store type; `older` holds store types, but `<why>` needs the missing migrations.
+
+7. **A lost store is made again in silence. Likely worth changing.** "A store with a version and no file … is made again". The pair's refusal catches it, but `DALBO_STORE=sqlite` or `evolu` alone gives an empty store and no word. The config now knows the file should be there, which dalbo couldn't know before. I'd refuse, or at least say it.
+
+8. **Three fixtures aren't enough, and an invented fact needs no release. Certain, from the code.** With no new fact, a version-1 Evolu database already has every table, so nothing here shows `facts migrate` adding one. But `openSqliteStore` and `openEvoluStore` both take their schema as an argument. A test can pass one with an extra fact and a migrations folder of its own, and show the path 003a2a will use, Evolu included. Let the version and the migrate take the schema the same way. Also missing: a store stopped partway (`version: null` with the component there), and an Evolu-only older store, which Done when 1 asks for.
+
+9. **What `facts migrate` leaves. Certain, from the text.**
+   - Stopped after the copy and run again, it makes a second copy, secrets included. Only the first is the untouched store. Say which to keep, or name the earlier copies.
+   - `<name>` in the copy's folder name isn't defined.
+   - Say each author's Evolu database is opened as a reader is (`openEvoluReader`): no relay, no sync, and no database made for an `--author` who has none.
+
+10. **The version asked once a command. Likely.** It's asked in `ctx.facts.open` and `openSqlite`, and the pair calls those for SQLite, its own Evolu and every other author, so one `slices` judges the folder several times. Judge once, and have the opens take the result as a value they can't be called without. That holds "no command opens a store without it" by type.
+
+11. **A question for devalbo: `default` is shared by everyone.** `DALBO_STORE` is set a shell; `default` is in the one store all worktrees use. One person's edit to `sqlite` would stop every clanker's writes reaching Evolu, with nothing said until the pair is next opened. Is that wanted?
+
+**The sniff test:** silent brittleness in 1, 5 and 7; a rule kept by memory where code could keep it, in 3 and 4.
+
+**Verdict at `b575301`: changes asked.** Another look at 1 to 5. The rest can be taken with them, or answered.
+
+## Back and forth

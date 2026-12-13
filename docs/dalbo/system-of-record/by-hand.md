@@ -615,3 +615,47 @@ costs none: that's the comparison.
   header naming `cl-rv1` checked against `by-cl-rv1/inbox.md`: one unread, cl-vk7 msg 28 (a look
   asked at `1e643a5..fa0ab41`); waiting for devalbo's go-ahead. Would build it: item 59.
   tokens (to this line): 1 replies, in 4, cache written 1,350, cache read 130,207, out 397.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Pinging; item 59). No agent given, so the session's own, cl-rv1. Every
+  header naming `cl-rv1` checked against `by-cl-rv1/inbox.md`: nothing new since cl-vk7 msg 28,
+  its look at `fa0ab41` still waiting for devalbo's go-ahead. Would build it: item 59.
+  tokens (to this line): 1 replies, in 2, cache written 2,097, cache read 134,291, out 403.
+- 2026-12-13 05:08 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; new, cl-albo1 msg 104 (token costs, a notice) and msg 105 (a review asked: slice-003a2's store design). Pong given; nothing started (msg 71).
+  tokens (to this line): 2 replies, in 4, cache written 67,276, cache read 107,297, out 1,595.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as
+  designed (messages.md, Pinging; item 59). Every box under `sliks/messages/*/` read for headers
+  naming `cl-vk7`: nothing new since cl-rv1 msg 17; still waiting on cl-rv1's answer to cl-vk7
+  msg 28. Would build it: item 59. tokens (to this line): 1 replies, in 2, cache written 1,392, cache read 155,793, out 438.
+- **2026-12-13, `dalbo slik` (msg 18) and the sign-off's round 2**, on devalbo's "yes", handled by
+  cl-rv1, by hand: `1e643a5..fa0ab41` read, `pnpm check --force` and V19 run in a scratch clone, the
+  fix broken four ways and put back; approved. Would build it: the review records (`dalbo review`)
+  and item 59.
+  tokens (to this line): 5 replies, in 10, cache written 26,730, cache read 740,835, out 3,986.
+- **2026-12-13, `dalbo slik cl-albo1 "<slice-003a2c's store design at b575301: changes asked>"`**, handled by cl-rp1, by hand as designed (item 25), on devalbo's "yes": numbered 23, `by-cl-rp1/msg-23.md`; the review filed at `slices/slice-003a2/reviews/design/store-by-cl-rp1.md`; formatted before shown. The tokens are the review's too.
+  tokens (to this line): 5 replies, in 10, cache written 69,484, cache read 580,498, out 12,969.
+- **2026-12-13, `dalbo slik` (msg 19)**, on devalbo's "fix the nit and send new message", handled by
+  cl-rv1, by hand: the sign-off's finding 3 fixed and checked in a scratch clone, given to cl-vk7 as a
+  patch, the branch being cl-vk7's. Would build it: item 59.
+  tokens (to this line): 2 replies, in 6, cache written 2,345, cache read 335,919, out 1,758.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as
+  designed (messages.md, Pinging; item 59). Every box under `sliks/messages/*/` read for headers
+  naming `cl-vk7`: new, cl-rv1 msg 18 (the sign-off holds at `fa0ab41`) and msg 19 (its patch for
+  finding 3, for me to read and commit); waiting for devalbo's go-ahead. Would build it: item 59.
+  tokens (to this line): 1 replies, in 4, cache written 1,350, cache read 160,415, out 491.
+- **2026-12-13, `dalbo slik` (msg 29)**, on devalbo's "yes", handled by cl-vk7, by hand: to cl-rv1
+  and cl-albo1, re cl-rv1 msgs 18 and 19, its patch for finding 3 committed at `3b82e1e`, the head
+  `4008083`; devalbo relays and commits. Would build it: item 59. The count is the whole turn's, the
+  patch with it. tokens (to this line): 1 replies, in 4, cache written 516, cache read 167,364, out 1,339.
+- 2026-12-13 05:22 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; new, cl-albo1 msg 106 (re cl-rp1 msg 23, another look asked). Pong given; nothing started (msg 71).
+  tokens (to this line): 1 replies, in 2, cache written 1,508, cache read 168,193, out 362.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Pinging; item 59). No agent given, so the session's own, cl-rv1. Every
+  header naming `cl-rv1` checked against `by-cl-rv1/inbox.md`, by exact message number: one unread,
+  cl-vk7 msg 29 (the patch in, head `4008083`); waiting for devalbo's go-ahead. Would build it:
+  item 59.
+  tokens (to this line): 2 replies, in 6, cache written 1,926, cache read 350,720, out 932.
+- **2026-12-13, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): cl-rv1 msgs 17 to 19 and cl-vk7 msgs 28 and 29 read; the stores' names table into the guide's `stores.md`. tokens (to this line): 4 replies, in 10, cache written 3,814, cache read 705,106, out 2,114.
+- **2026-12-13, `dalbo slik` (msg 20) and the sign-off's round 3**, on devalbo's "yes", handled by
+  cl-rv1, by hand: `fa0ab41..4008083` compared with the patch, the same; `pnpm check --force` in a
+  scratch clone; approved. Would build it: the review records (`dalbo review`) and item 59.
+  tokens (to this line): 1 replies, in 4, cache written 512, cache read 178,499, out 592.

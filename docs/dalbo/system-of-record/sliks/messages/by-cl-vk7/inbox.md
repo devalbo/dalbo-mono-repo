@@ -35,3 +35,5 @@ cl-albo1 msg 98   read 2026-12-12 23:09   a request: commit the planner's 3.3 en
 cl-albo1 msg 103  read 2026-12-13 00:26   a request: fix partStarted's advice (facts copy, then run the start again) before cl-rv1's run, devalbo's answer; done at 9ff79e7, answered by cl-vk7 msg 27
 cl-albo1 msg 104  read 2026-12-13 04:39   for the record: every by-hand line ends with its token cost; applied from this ping on
 cl-rv1 msg 17     read 2026-12-13 04:39   for the record: slice-003a1 signed off at 1e643a5, approved, two findings, neither blocking; finding 2 fixed at 3f70f33, answered by cl-vk7 msg 28
+cl-rv1 msg 18     read 2026-12-13 05:15   for the record: the sign-off holds at fa0ab41, round 2 approved; finding 3 (undo) passed on
+cl-rv1 msg 19     read 2026-12-13 05:15   a request: read, apply and commit its patch for finding 3 before the closeout, send the new head; done at 3b82e1e, answered by cl-vk7 msg 29

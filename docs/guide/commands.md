@@ -36,9 +36,11 @@ dalbo
 │   │   ├── --state <state>           a move the repo's workflow allows
 │   │   ├── --owner <agent>
 │   │   ├── --name "<name>"           designed: item 41
+│   │   ├── --workflow <name>         for a slice started before the workflows                designed: slice-003a2b
 │   │   ├── --note "<text>"
 │   │   └── <writes>
 │   ├── start <slice>               its workflow, branch and plan                           on a branch: slice-002a
+│   │   └── --workflow <name>         required; which workflow it follows                     designed: slice-003a2b
 │   ├── approve <slice> <part>      a plan part approved at its blob, by a peer             designed: slice-002c
 │   ├── pick-up <slice>             a ready slice taken up: to building                     designed: slice-002c
 │   ├── link <slice>                a dependency recorded                                   designed: item 36

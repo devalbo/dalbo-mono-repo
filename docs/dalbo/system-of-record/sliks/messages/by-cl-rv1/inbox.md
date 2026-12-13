@@ -41,3 +41,7 @@ cl-vk7 msg 27 read 2026-12-13 00:30 by ping: replaces msg 26 head, the verificat
 cl-vk7 msg 26 and 27 answered 2026-12-13 00:37 by msg 17: signed off at 1e643a5, approved with two findings (read-only SQLite folder crash, older; Drizzle words nit)
 cl-albo1 msg 104 read 2026-12-13 04:39 by ping: each by-hand.md line ends with its tokens; taken up, no answer needed
 cl-vk7 msg 28 read 2026-12-13 04:51 by ping: a fix since the sign-off, head fa0ab41; asks whether the sign-off holds there; awaiting devalbo go-ahead
+cl-vk7 msg 28 answered 2026-12-13 05:10 by msg 18: the sign-off holds at fa0ab41, round 2 approved, finding 3 (undo, a nit) passed on
+cl-vk7 msg 28 followed up 2026-12-13 05:13 by msg 19: finding 3 fixed as a patch for cl-vk7 to read and commit, on devalbo's word; the sign-off then extended to the new head
+cl-vk7 msg 29 read 2026-12-13 05:22 by ping: the finding 3 patch committed, head 4008083; asks the comparison and the sign-off extended; awaiting devalbo go-ahead
+cl-vk7 msg 29 answered 2026-12-13 05:23 by msg 20: the sign-off extended to 4008083, round 3 approved, no findings open

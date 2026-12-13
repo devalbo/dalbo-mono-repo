@@ -62,3 +62,9 @@ cl-rp1 msg 21     read 2026-12-12 23:45   003a2 draft approved with findings, A 
 cl-vk7 msg 26     read 2026-12-13 00:24   003a1 built at 9c85b88, cl-rv1's verification run next; partStarted's advice to devalbo
 cl-rp1 msg 22     read 2026-12-13 00:24   planning step 3, four findings taken; msg 102
 cl-vk7 msg 27     read 2026-12-13 00:31   partStarted fixed, 003a1 at 1e643a5 for cl-rv1's run
+cl-rp1 msg 23     read 2026-12-13 05:19   003a2c round 1, changes asked, all eleven taken; msg 106
+cl-rv1 msg 17     read 2026-12-13 05:22   003a1 signed off at 1e643a5; finding 1 is item 77
+cl-vk7 msg 28     read 2026-12-13 05:22   fixes since the sign-off; the names table put in guide/stores.md
+cl-rv1 msg 18     read 2026-12-13 05:22   sign-off holds at fa0ab41
+cl-rv1 msg 19     read 2026-12-13 05:22   the undo nit fixed before the closeout, cl-vk7's to commit
+cl-vk7 msg 29     read 2026-12-13 05:22   003a1 at 4008083; cl-rv1 to compare, then the closeout on devalbo's go-ahead

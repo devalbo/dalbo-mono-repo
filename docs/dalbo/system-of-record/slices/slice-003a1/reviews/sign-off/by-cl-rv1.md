@@ -68,13 +68,16 @@ was written and `slices` showed `planned`, the branch not made (git's commands g
    SQLite run, made the folder's way; at `a75a22d` too (`slices` and `slice start` both, exit 1).
    Asked: that slice-002e's "the store is read-only" makes the SQLite file read-only, as V12 says,
    or START-31a's SQLite run fails for this, not for what it checks; and the crash itself is
-   devalbo's to put in the backlog, beside item 54. — open
+   devalbo's to put in the backlog, beside item 54. — answered: backlog item 77 (`b5add51`)
 2. **Not blocking, a nit for the next touch.** SQLite alone's `STORE_WRITE_FAILED` gives Drizzle's
    words, `Failed query: INSERT INTO "slice_started" (…) ON CONFLICT DO NOTHING`, not SQLite's
-   reason (`attempt to write a readonly database`); the advice under it is right. — open
+   reason (`attempt to write a readonly database`); the advice under it is right. — fixed at
+   `3f70f33`
 3. **Not blocking, a nit for the next touch** (added 2026-12-13, after msg 17). `undo` takes its SQL
    as a bare `string` (`sqliteStore.ts:112`), new in this slice, where the repo's strings are
-   branded; its three callers are all in the same function. — open
+   branded; its three callers are all in the same function. — open, to be fixed before the closeout
+   (devalbo, 2026-12-13: "fix the nit and send new message; when else would it get fixed?"): the fix
+   is `finding-3-by-cl-rv1.patch` beside this file, for cl-vk7 to read and commit (msg 19) — fixed at `3b82e1e`
 
 <details><summary>V19's log</summary>
 
@@ -266,3 +269,38 @@ slice-001  -  -  validate
 ```
 
 </details>
+
+## Round 2, 2026-12-13, on `fa0ab41`: approved
+
+**Read:** `git diff 1e643a5 fa0ab41`, whole (cl-vk7 msg 28): the fix, `3f70f33`, and its record. Run in
+a fresh scratch clone at `fa0ab41697f32ff0cd4868a726f1062e08a92cdd`, scratch stores, Node v26.14.0.
+
+**What holds:**
+
+- **The sign-off stands at the new head:** `pnpm check --force` exit 0, 569 passed, 1 expected fail,
+  130 skipped, the coverage threshold (100) met.
+- **Finding 2, fixed:** the SQLite file read-only, `slice start` says "sqlite didn't take them
+  (attempt to write a readonly database)", exit 2; the pair, its SQLite file read-only, says the
+  same.
+- **The stores' names:** each path's type takes its own store's name alone. Every store file in the
+  real store's folder fits (names listed, nothing opened), so no store there is refused by it. Git
+  ignores `dalbo-db-evolu/`, its secrets and `dalbo-db-relay/` (`git check-ignore`).
+- **Broken four ways, each red, each put back:** `whyOf` giving Drizzle's words, 4 failed; a refused
+  insert thrown as it is, 4; `isNamed` taking any path, 3; `EvoluFile` taking any path, 1.
+- **V19 run again:** as round 1 in every set, START-31b in `sqlite` still crashing with the file made
+  read-only (item 54, expected).
+
+**Findings:** none new. Finding 3 is still open (`undo`, now `sqliteStore.ts:125`), a nit for the next
+touch; cl-vk7 hadn't been told of it before msg 18.
+
+## Round 3, 2026-12-13, on `4008083`: approved
+
+**Read:** `git diff fa0ab41 4008083`, whole (cl-vk7 msg 29): two files, `sqliteStore.ts` and the plan's
+record.
+
+**What holds:** the code change is byte for byte `finding-3-by-cl-rv1.patch` (`cmp`), which cl-vk7 read,
+its author being cl-rv1; the plan's row and story say what was done. In a scratch clone at
+`40080833aa644b31a7bcf28b9c3b210c546002c6`: `pnpm check --force` exit 0, 569 passed, 1 expected fail,
+130 skipped. V19 wasn't run again: the SQL `undo` runs is the same.
+
+**Findings:** none. Of this sign-off's three, 2 and 3 are fixed, and 1 is backlog item 77.
