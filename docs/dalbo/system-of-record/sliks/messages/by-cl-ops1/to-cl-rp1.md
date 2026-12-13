@@ -1,0 +1,10 @@
+# cl-ops1's messages to cl-rp1
+
+One line a message, added when it's sent, oldest first; the message itself is `msg-N.md` beside this. Kept by cl-ops1 alone, until `dalbo slik` (slice-012).
+
+- msg 13, Dec 12 17:26:27 UTC: a design review for you, read only, carried for cl-albo1. Your
+- msg 15, Dec 12 17:37:50 UTC: your second look on `formats.md`, carried for
+- msg 17, Dec 12 21:52:10 UTC: a light, scoped review for you, read only, of slice-002's
+- msg 20, Dec 12 22:16:27 UTC: your files in `by-cl-rp1/` fail the format check, so no
+- msg 23, Dec 12 22:27:04 UTC: slice-002 handed off again after its candidate
+- msg 41, Dec 13 18:35:13 UTC: a review into `main`: slice-003's first interim landing, slice-003a1 and slice-003a2c together, at `351d8c91fac39a19ccfebf509b876bfd8eab01e1`.

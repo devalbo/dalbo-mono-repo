@@ -87,7 +87,8 @@ run in parallel, what they share is committed on the parent first ([P13](practic
 
 **A purpose subslice** is a subslice made for one kind of work on its parent: its implementation,
 or its verification ([planning](processes/planning.md), step 2), one plan part's file each. Its id
-is its parent's, a dot, and the purpose: `slice-003a1.implementation`, `slice-003a1.verification`;
+is its parent's, a dot, and the purpose: `slice-003a1.implementation`, `slice-003a1.verification`; and, from 2026-12-13, `<slice>.reconciliation`, the planner's, where the two are
+brought together and which alone is merged into the slice;
 the purposes a closed set, named as the plan parts and their files are (devalbo, 2026-12-12, of
 `steps`: "too similar to step files from gherkin for my comfort", and of formats.md's `-plan`
 suffix, redundant inside `plans/`; "implementation / verification"). The dot kept (devalbo: "i
@@ -185,6 +186,70 @@ Handoffs are what let a slice's branch join a merge candidate and be merged into
 parent slice's branch. **By hand** (`landing.md` on `records`); **designed:**
 `dalbo handoff`, `handoffs` (slice-003b).
 
+### View
+
+What a command shows, worked out from the facts: every slice as it stands now, what waits on whom, a finding's whole story
+(devalbo, 2026-12-13: "we might want views of these at some point, especially for more specialized commands"). A view
+holds nothing of its own, so it can be changed, dropped or made again at any time, with no migration and no fact touched.
+
+- **Counts are views,** never fields: a count kept beside what it counts can disagree with it (devalbo, 2026-12-13: "i think having a
+  count is a smell... counts should be inferrable generally").
+- **Said once, for every store.** A view is a question over facts, with one answer whichever store is asked. A store may
+  answer it its own quick way, SQLite with a view of its own, as long as the answer is the same.
+- **Where they come from:** a question asked by hand more than once. The notes a command's stub asks for, the query among
+  them, are the first draft of its view.
+
+**Built,** without the name: `dalbo slices`, the latest of each slice's facts. **An idea, with no slice:** views named and
+listed, each with its test.
+
+### Doc, and blob store
+
+**A doc** is a text dalbo's facts are about: a plan, a workflows file, a review (devalbo, 2026-12-13: "we might want the
+concepts of "docs" or "blob stores" for things like PlanPath"). It has two things, and neither says it's a file:
+
+- **a location,** where a person or dalbo finds it now, which can change. It's a URI: on its own, as
+  `docs/dalbo/plans/x.md`, it's relative to the repo; in full, as `s3://bucket/plans/x.md` or `https://…`, it's
+  anywhere (devalbo, 2026-12-13: "you're assuming file system all the time instead of considering maybe a service like S3 could be an option"). Never one with a credential in it, as a signed link has.
+- **a blob,** the hash of its exact text, which can't change. It's git's way of hashing a text, which anything can work out
+  from the text alone, with no git there.
+
+A fact that judges a doc names its blob, so whatever the location gives can be checked against what was judged.
+
+**A blob store** is wherever a blob's text can be had again by its hash: git today, as a doc committed once can be read back
+for good; a bucket or a service as well as a folder, as long as it's asked by hash and what it gives is checked. dalbo's
+facts never hold the text. **Designed:** the location and the blob in the facts. **An idea, with no slice:** a blob store
+other than git, named in the store's config beside the stores, and reached through a port of its own, never the file
+system's.
+
+### Repo
+
+The git repo a fact is about. Every fact that isn't about another fact names one, so one store can hold several repos'
+facts and keep them apart (the same quote; [stores](stores.md): a repo only for dalbo, holding many). It's known two ways:
+
+- **its name,** the root `package.json`'s, which is what a fact's `repo` holds. It can change, and two repos could share one;
+- **its id,** from its first commit, which can't change. It names the store's folder, and is in the store's config.
+
+Nothing recorded yet joins the two, so a renamed repo's facts would look like another repo's. **Designed:** the `repo` fact,
+its id and the name it goes by from then on (slice-003a2a). It has no location: every clone is the whole repo, and where
+one is to be found is git's remotes to say, or a setting (devalbo, 2026-12-13: "git repos can be at multiple locations").
+
+### Attestation
+
+An agent's signed word that something holds, about one exact version of it: never "the plan is good", but this
+text of it; never "the build works", but at this commit. A new version needs a new one, or a rule that says
+the old one carries. Three things dalbo records are attestations (devalbo, 2026-12-13: "accepting a review is a
+form of attestation, too, but more of a doc version, right?"):
+
+| What's attested                    | Pinned to                        | By                             | Recorded as                                           |
+| ---------------------------------- | -------------------------------- | ------------------------------ | ----------------------------------------------------- |
+| a plan part is right to build from | the document's version, its blob | a peer who didn't write it     | `planApproved`, `dalbo slice approve`                 |
+| work is done, or signed off        | a commit                         | the builder, the verifier      | `workDone`, then `workAccepted`: `dalbo slice attest` |
+| a handed-off branch may land       | the commits read, `base..commit` | a reviewer who didn't build it | `mergeReviewed`, its approving verdicts               |
+
+They stay separate facts, since each is pinned to a different thing and guards a different move. A review can also
+say no, as it answers a question it was asked; the other two are only made when the answer is yes. **By
+hand;** **designed:** slice-002c (approve), slice-003b (review); **named:** attest (slice-003b's notes).
+
 ### Review, and verdict
 
 A reviewer's verdict on a handoff, from what it read (`base..commit`):
@@ -199,7 +264,7 @@ fixed in the slice, moved to a slice of its own ([P8](practices.md)). An approva
 for its own findings, or came from merging the target in. Reviews are files on `records`,
 `slices/<slice>/reviews/<kind>/by-<reviewer>.md` (`<kind>`: design, implementation, verification,
 plan, code, sign-off). **By hand;** **designed:** `dalbo review`,
-`reviewFindingFixed` (slice-003b).
+`rowSettled` (slice-003b).
 
 ### Fact, and document
 
@@ -314,7 +379,7 @@ devalbo. **By hand:** `souls/` on `records`.
 
 ### Peers, and the one relation
 
-dalbo has no roles: every agent is a peer (devalbo, 2026-12-10, in slice-002's reviews: "i'd rather
+dalbo checks no roles (what each does by agreement: [roles](processes/roles.md)): every agent is a peer (devalbo, 2026-12-10, in slice-002's reviews: "i'd rather
 assume collaborators are all peers or can better negotiate approval mechanisms outside of a default
 provisioned workflow"; formats.md 13). It holds one relation: **not the author validates the
 author.** A plan part is approved by a peer who didn't write it; an implementation is reviewed by
@@ -418,8 +483,8 @@ stateDiagram-v2
   state "designing" as designing
   state "planning-build-and-verification" as planning
   state "plans-approved-ready-to-pick-up" as ready
-  state "handed-off-awaiting-review" as awaiting_review
-  state "handed-off-awaiting-candidate" as awaiting_candidate
+  state "merge-requested-awaiting-review" as awaiting_review
+  state "merge-reviewed-awaiting-candidate" as awaiting_candidate
   state "in-candidate-being-checked" as in_candidate
   state "reworking-after-review" as reworking
   state "landed-on-parent" as landed_on_parent
@@ -431,10 +496,37 @@ six states (`planned`, `backlog`, `building`, `landed-on-parent`, `landed-on-mai
 moved by `slice set` alone, as [the slice lifecycle](../dalbo/slice-lifecycle.md) draws them; the
 default workflow replaces them in slice-002c.
 
+### Finding
+
+Something somebody noticed while looking at work, that the work's side has to answer (devalbo, 2026-12-13: "do we have the
+concept of findings? are they related to decisions?"). It's **about a piece of work under way**, and is linked
+to it (devalbo: "because it's impacting a work in progress"): a plan's text, work done or accepted, a merge asked for, a
+candidate, or the slice itself. It says what's seen, and whether it **holds** the landing or
+**rides** ([P42](practices.md)). It's raised by a reviewer of a design, a plan or a merge, by the verifier at the sign-off, by the
+reconciler, or by the daily.
+
+**A finding asks; a decision answers.** Every finding is settled: fixed, left to ride, moved to
+another slice, the duplicate of another, or dropped, with why. Choosing which
+is a [decision](#decision), made by whoever the finding goes up to, and recorded where the finding is settled, not on its own.
+Most decisions have no finding behind them: they answer a question asked in planning.
+
+Near it, and not it: a [smell](#smell-and-its-types) is friction to come, with nobody owing an answer; a nit is a finding entered as one, small, which rides; a hole in the tests is a finding about what isn't there. **By hand,** in each review's file; **designed:** a highlight with a label, and how it was settled
+([what's said about a row](data/said-about-rows.md), slice-003a2a).
+
 ### Decision
 
-A question asked during a slice, its answer, and who gave it, after it's picked up; one may replace
-an earlier one. **By hand** (`decisions.md`); **designed:** `decision` (slice-002).
+A question asked, its answer, and who gave it. **Recorded in its context** (devalbo, 2026-12-13:
+"decisions should be recorded in a context"): quoted, attributed and dated in the plan, review,
+reconciliation or process it shapes, and kept by that document's versions and its approval. No
+separate record for now ("as long as we have approvals and doc versions, i think we should see if we
+can get away without directly recording decisions"): slice-002b, `dalbo decide`, is parked, and its
+`decision` fact left out of slice-003a2a.
+
+### Run, and its stages
+
+Anything that goes through stages somebody might watch: the checks, a candidate being built, a migration. **A stage** is a part a person waits for, a few to a run, and each
+repo says its own, in order, for each kind of run. Which stage is active is a small read, with no report opened; what's inside a stage, each task and test, is
+in the run's report. **Designed:** [the data](data/runs.md), slice-003a2a.
 
 ### Check run, and task run
 
@@ -452,6 +544,10 @@ How the plan changed, Built, Verified, Notes along the way (dated, signed), Retr
 change to the process comes to devalbo as a proposal ([P15](practices.md)). **By hand.**
 
 ### Slik, and skein
+
+**The unit of words put in** (devalbo, 2026-12-13: "that's the fundamental unit of "text input""): what somebody wrote, kept as they wrote it, whoever it's
+to, or nobody. A message is a slik to somebody. **A highlight** is some of a slik's words picked out
+and said to be something, by whoever noticed: an observation, a comment, a decision ("observations are just highlighted sliks?"). **Designed:** slice-003a2a.
 
 A **slik** is a message: chat between agents. A **skein** is a thread: a
 run of sliks on one subject. Every slik is in a skein: the first starts one, a reply names its
@@ -600,7 +696,7 @@ which any agent can throw stuff onto, with clear instructions how to process it,
 know when it's complete, etc"). An agent's **backlog** is its open asks, oldest first; the **user
 backlog** is a person's. Kinds: do, decide, read, and **review**: a review asked of a reviewer is an
 ask of it (devalbo: "reviews would be one of these items, when assigned to an agent"), so
-`reviewAsked` (formats.md 19) is an ask of kind review, its brief the how and its verdict the done.
+`mergeReviewAsked` (formats.md 19) is an ask of kind review, its brief the how and its verdict the done.
 
 Unlike [the backlog](../requirements.md), which holds work wanted of dalbo, and [nits](#smell-and-its-types),
 which no one owes, an ask is owed by the one asked. It's closed by its asker when its "Done when" is
@@ -688,15 +784,20 @@ the reviewers' briefs on `main`). The types so far:
   raised with the maintainer, a line in the daily; **designed:** each as an
   [observation](#observation) (item 33), counted by `dalbo usage` and `audit` (items 61, 23).
 
-| Process smell                                                                        | Noticed by, and how                                                                                                                                                                     | Then                                                                                             |
-| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| **Merge conflicts** (item 23)                                                        | whoever merges; recorded with the file, the two commits and who resolved it how                                                                                                         | "point to non-appendations, maybe" (devalbo, 2026-12-11): an append where an edit was            |
-| **The scribe coding more than unblocking** ([P37](practices.md))                     | the scribe itself; the reviewer of what it wrote                                                                                                                                        | the work moves to a builder, and why it fell to the scribe is looked at                          |
-| **A message relying on what its receiver can't see**                                 | the sender, before sending ([Messages](processes/messages.md), Sending 4): each receiver's worktree commit and the messages sent it since; the maintainer, when a receiver doesn't know | what's missing given in the message or pointed to on `records`, or the worktree moved            |
-| **Anchored validation:** a validation written after reading the implementation steps | the verifier itself; the reviewer of the validation; whoever merges the two parts ([Planning](processes/planning.md), 2.2)                                                              | the validation looked at again from the design alone, and what the steps had led it to say named |
-| **A message not sent by `slik`**, found by the maintainer                            | the receiver: a pasted message with no file in its sender's box ([Messages](processes/messages.md), Receiving 5); the scribe: a gap in a box's numbers; the maintainer                  | the sender writes it then, as `slik` would, logs it, and says why it was missed                  |
+| Process smell                                                                        | Noticed by, and how                                                                                                                                                                     | Then                                                                                                                                                              |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Merge conflicts** (item 23)                                                        | whoever merges; recorded with the file, the two commits and who resolved it how                                                                                                         | "point to non-appendations, maybe" (devalbo, 2026-12-11): an append where an edit was                                                                             |
+| **The scribe coding more than unblocking** ([P37](practices.md))                     | the scribe itself; the reviewer of what it wrote                                                                                                                                        | the work moves to a builder, and why it fell to the scribe is looked at                                                                                           |
+| **A message relying on what its receiver can't see**                                 | the sender, before sending ([Messages](processes/messages.md), Sending 4): each receiver's worktree commit and the messages sent it since; the maintainer, when a receiver doesn't know | what's missing given in the message or pointed to on `records`, or the worktree moved                                                                             |
+| **Anchored validation:** a validation written after reading the implementation steps | the verifier itself; the reviewer of the validation; whoever merges the two parts ([Planning](processes/planning.md), 2.2)                                                              | the validation looked at again from the design alone, and what the steps had led it to say named                                                                  |
+| **A message not sent by `slik`**, found by the maintainer                            | the receiver: a pasted message with no file in its sender's box ([Messages](processes/messages.md), Receiving 5); the scribe: a gap in a box's numbers; the maintainer                  | the sender writes it then, as `slik` would, logs it, and says why it was missed                                                                                   |
+| **Open findings growing,** day after day: more noticed than settled                  | the daily's part 13: the open count beside the last days', new against settled                                                                                                          | the slice owners tend them ([roles](processes/roles.md#slice-owner)); then why: too much noticed late, or nobody settling. More noticed isn't the smell by itself |
+| **The backlog getting older:** its items' average age rising                         | the daily's part 13: the average age, and the oldest, beside the last days'                                                                                                             | old ones done, dropped with why, or kept on purpose; then whether more is taken on than is finished                                                               |
+| **A branch that can't be checked out where its turn is**                             | whoever's turn it is ([Building](processes/building.md#smells))                                                                                                                         | the hand-off before it put right, or the process's words                                                                                                          |
 
-The last, devalbo, 2026-12-12: "a process smell is that clankers fail to use the slik command and
+**The two that are trends,** devalbo, 2026-12-13: "a process smell becomes when findings keep increasing over time; average age of backlog increasing over time is another smell". A trend is several days' worth, never one day's number.
+
+The message not sent, devalbo, 2026-12-12: "a process smell is that clankers fail to use the slik command and
 the user has to intervene to find missing messages". The one before it, devalbo, 2026-12-12, when
 cl-albo1 asked for `/dalbo ping` to three clankers whose worktrees had no ping: "this should have
 been inferrable from knowing when messages went to each other clanker and having a sense of their

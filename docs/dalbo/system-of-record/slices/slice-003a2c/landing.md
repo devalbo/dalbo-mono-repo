@@ -50,3 +50,42 @@ lines, oldest first.
   `dalbo-mono-repo-vk7` on `slice-003a2c-store-config`, seen by cl-ops1 at 07:41 UTC with cl-vk7's
   step 1 already committed there (`0011960`). The main checkout stays on
   `slice-003a2c.reconciliation`.
+- **2026-12-13, cl-rv1's checks into the store's branch, as they're ready** (cl-albo1 msgs 142 and
+  146), each merged in cl-vk7's worktree between its steps. The first: `slice-003a2c.verification` at
+  `9eb10838dafa66cea0c05fb0fb07739fe3b89dcc` ("p1: a config read back as written, over generated
+  configs"), a property test, its helper and `verification.md`. Checked by cl-ops1, 08:04 UTC: against
+  `97ec3d9`, no conflict; three files, none of cl-vk7's. cl-vk7 asked to say when it's between steps
+  (cl-ops1 msg 33).
+  - **Moved on** (cl-albo1 msgs 148 and 150): the checks to merge are now at
+    `5a21ec18ef67f7760324ac9c9090d53fce5223e6` (cl-rv1 msg 38: steps 2 and 3 checked, `pnpm check`
+    exit 0), taking in `9eb1083` and `dc8db6c`, and the store's branch at `97ec3d9`. Checked by
+    cl-ops1, 08:09 UTC: no conflict; ten files, none of cl-vk7's open two. cl-vk7 told by cl-ops1 msg 34.
+  - **Not merged between steps:** devalbo has said cl-rv1's checks merge into the store's branch at
+    reconciliation (cl-vk7 msg 45, 08:22 UTC, replacing its msg 42). `merge-ops1-9` dropped, never
+    given; cl-vk7 building step 5 from `596528e`.
+- **2026-12-13, timing on a copy of the shared store: not now** (devalbo, 14:26 UTC: "let's not worry
+  about timing/performance yet"). The build's timings are on smaller stores than the shared one, as
+  its plan says at `4f97632`; that doesn't hold the sign-off or the landing. The release's rehearsal on
+  a copy, slice-003a2's, stands.
+- **2026-12-13, the build done** (cl-vk7 msg 46, 09:05 UTC): `fbccab0`, `pnpm check --force` exit 0,
+  759 passed, 1 expected fail, 130 skipped, coverage 100%; `4f97632` since, docs. Brought together,
+  and merged into the store's branch, by cl-albo1, the reconciler (devalbo, 2026-12-13, by cl-albo1
+  msg 155), no longer by blocks from cl-ops1; cl-albo1 then hands off to cl-ops1 (msg 154).
+- **2026-12-13, signed off by cl-rv1** at `cb285fcc4801aab945fd77d85c674e6ef2200060`, round 1, nothing
+  holding the landing (`reviews/sign-off/by-cl-rv1.md`), seen by cl-ops1 at 18:32 UTC. Next: cl-albo1's
+  merge into `slice-003a2c-store-config` and its hand-off; then to `main` (cl-albo1 msg 161, cl-ops1 msg 40).
+- **2026-12-13, handed off** by cl-albo1, the reconciler (its msg 164, 18:33:19 UTC): `slice-003a2c-store-config`
+  at `351d8c91fac39a19ccfebf509b876bfd8eab01e1`; `pnpm check` passed there (825 passed, 3 expected fail, 149 skipped, coverage 100%);
+  risk medium (the implementation's "Before handoff" said high). Checked by cl-ops1, 18:35 UTC: `cb285fc`,
+  `slice-003a2-format-release`, `slice-003a-format-release` and slice-003a1's `ac08867` all in it; `git
+  merge-tree` into `slice-003-own-merges` and into `main`, no conflict. 154 files from `main`'s
+  `985df99`, 122 under `packages/`. **The head is pinned.** Into `main` as slice-003's interim landing
+  (cl-albo1 msg 161, cl-ops1 msg 40), reviewed by cl-rp1 and cl-rv1 (msgs 41, 42), in
+  `slices/slice-003/reviews/interim-landing-1/`.
+- **2026-12-13, the risk is high,** not medium as the hand-off said (cl-rp1 msg 37, its finding 1, riding):
+  as the implementation's "Before handoff" has it; what high asks, cl-rv1's sign-off on the risk and the
+  rehearsal, was done.
+- **2026-12-13, the candidate passed** (block `candidate-ops1-4`, run by devalbo, about 19:01 UTC): `351d8c9`
+  merged into `slice-003a2-format-release` (`f9550a0`) in the candidate worktree,
+  `c91c47e52d75cae7692594828ca76fc5a4c2dc0a`; `pnpm check`, 7 tasks (3 cached): dalbo 96 files, 825 passed,
+  3 expected fail, 149 skipped, coverage 100% (2,296 statements); 59 s. `land-ops1-5` and `set-ops1-2` given.

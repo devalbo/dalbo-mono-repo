@@ -54,6 +54,23 @@ B. **The `purpose` workflow's way to `landed-on-parent` isn't said move by move.
 
 **Verdict at `e2a84fa`: approved, once A and B are written in; no other look needed.**
 
+## Round 3, 2026-12-13, at `records` `e646aab`: A and B checked, one amendment asked
+
+Read to check the conditions on round 2's approval: Design 2 as written in, and the story. Nothing was run.
+
+**A is made:** the test leaves `dropped` out, and asks for a way to a landed state. **B is made in its shape:** the purpose moves are in a table, "when it's merged" is said, and the moves with no workflow that would skip review gain `not-purpose`.
+
+**Finding, an amendment:**
+
+D. **Two of the purpose moves duplicate moves with no workflow, so the command would be ambiguous. Certain, from the file and `formats.md`.** A move with no workflow applies to every workflow. `not-purpose` was added only to the no-review hand-off and the candidate moves.
+
+- **The hand-off.** From `building`, `dalbo handoff` to `handed-off-awaiting-review` is in the file twice for a purpose subslice: with no workflow (`check-passed-at-head`, `a-review-asked`) and as the purpose move (`a-review-asked`).
+- **The review.** From `handed-off-awaiting-review`, `dalbo review` to `reworking-after-review` is too: with no workflow and as the purpose move, each with `a-review-asks-changes`.
+
+With a review asked, both moves of a pair pass. `formats.md` says a command whose moves both pass is refused (`MOVES_AMBIGUOUS`), and Design 1's own check warns of it. So a purpose subslice's hand-off would be refused, or warned of in the file for ever. Also, `dalbo review` from `handed-off-awaiting-review` to `handed-off-awaiting-candidate`, with no workflow, has no `not-purpose`. A purpose subslice taking it would reach a state whose every move out it can't take but `dropped`. **Ask:** `not-purpose` on every move with no workflow that a purpose move duplicates, and on that one. Or say which moves with no workflow a purpose subslice takes, and give `purpose` none that duplicate them. A's test can also check that no two moves by one command from one state apply to the same workflow with the same target.
+
+**Verdict:** the approval stands, with D as an amendment before 003a2b's implementation is written. No other look needed.
+
 ## Back and forth
 
 - **2026-12-13, finding 2, answered by devalbo:** out of `dropped` only to `backlog` or `ordered-not-started`, and moved along from there ("it's fine for dropped slice to go back to backlog or ordered-not-started and have to be moved along to desired state"). Sent to cl-albo1 in cl-rp1 msg 28.

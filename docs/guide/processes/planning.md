@@ -14,23 +14,84 @@ file each** (formats.md's answer 3, "One file per part", each approved by its ow
 `docs/dalbo/system-of-record/templates/`: its **design** (Goal, Done when, Design and contracts),
 its **implementation** (the steps that build it), and its **verification** (what shows it holds),
 in `docs/dalbo/system-of-record/slices/<slice>/` as `design.md`, `implementation.md`,
-`verification.md`. Each has one writer; the maintainer approves the design before the other two
+`verification.md`. Each has one writer; the user approves the design before the other two
 are written. A slice planned before this, with one plan file (slice-003a1), keeps its design and
 story there and takes the other two as files of their own.
 
+**Planned to land at good enough** ([P42](../practices.md), devalbo, 2026-12-13): the design settles
+what's dear to change later, a fact's fields, what's written to disk, what could lose facts, and leaves
+the rest to the build. A design question that's neither goes to the backlog, not to another round.
+
+**The commands** that take these steps, and whose role each is: [commands](../commands.md#the-commands-by-process-and-role).
+
+## Where it starts, and where it goes
+
+- **In:** a slice taken off the backlog; or, from [building](building.md#2-brought-together), a design found
+  wrong as it's built, back to 1.4 for an amendment.
+- **Out, to another slice or subslice:** a design question too big to settle here (3.2), planned on its own.
+- **Out, to [building](building.md):** the implementation and verification plans approved and merged into the slice's branch (3.3). A slice too
+  small for multiple subslices goes there from 1.4 ([Exceptions](#exceptions)).
+
+## The flow
+
+The steps below, drawn; each box names its step and, in parentheses,
+who does it, or that [nobody's named](README.md#where-nobodys-named); a rounded end names another process. Where the two
+disagree, the one that's wrong is fixed in the same change (devalbo, 2026-12-13: "this process flow should
+really be included as a mermaid diagram and make sure the text and the flows agree").
+
+```mermaid
+flowchart TD
+  backlog(["A slice off the backlog"]) --> started["1.1 Slice started<br/>(user)"]
+  started --> design["1.2 Interviewed and designed<br/>(planner)"]
+  design --> reviewed["1.3 Design reviewed<br/>(plan reviewer)"]
+  reviewed --> approved{"1.4 Approved?<br/>(user)"}
+  back(["From building: the design is wrong"]) -->|"an amendment"| approved
+  approved -->|"no"| design
+  approved -->|"too small for multiple subslices"| small(["To building, with no reconciliation"])
+  approved -->|"yes"| sweep["2. Docs swept: notes since approval,<br/>taken in or left with why<br/>(slice owner)"]
+  sweep --> align{"2.1 Aligned with the code at hand:<br/>soul, capability, understanding?<br/>(builder)"}
+  align -->|"no: a gap named"| gap["2.1 Gap closed, or another builder named<br/>(slice owner, or who it goes up to)"]
+  gap --> align
+  align -->|"yes"| impl["2.1 Implementation plan written<br/>(builder)"]
+  sweep --> analysis["2.1 Analysis: what existing tests cover,<br/>what's new, and where to test it<br/>(verifier)"]
+  analysis -->|"a hole in the existing tests"| hole{"2.1 What to do about the hole?<br/>(slice owner, or who it goes up to)"}
+  hole -->|"covered here, or left, with why"| ver
+  hole -->|"covered on its own"| elsewhere
+  analysis --> ver["2.1 Verification plan written<br/>(verifier)"]
+  impl -->|"handed off, 2.3"| merged["3.1 Implementation and verification plans merged onto the reconciliation branch<br/>(reconciler)"]
+  ver -->|"handed off, first or at once, 2.3"| merged
+  merged --> rows{"3.2 Every row matches?<br/>(reconciler)"}
+  rows -->|"gap or mismatch: to its writer, in rounds"| rows
+  rows -->|"two rounds unsettled, or a gap in the design"| question{"3.2 Design question: answered here?<br/>(slice owner, or who it goes up to)"}
+  question -->|"yes: the design amended"| rows
+  question -->|"no: moved out, the design amended to say where"| rows
+  question -->|"what's moved out"| elsewhere(["Another slice or subslice, planned on its own,<br/>or the backlog"])
+  rows -->|"yes"| crossed{"3.3 Each approves the other's plan?<br/>(builder and verifier)"}
+  crossed -->|"changes asked"| rows
+  crossed -->|"yes"| into["3.3 Merged into the slice's branch<br/>(reconciler)"]
+  into --> building(["To building"])
+```
+
 ## 1. The design
 
-1. **Started.** The maintainer starts the slice (`slice start`), its branch made onto its parent's;
+1. **Started.** The user starts the slice (`slice start`), its branch made onto its parent's;
    the plan written there from the template.
 2. **Interviewed and designed** by the planner, on the slice's branch: every answer that decides it
    a row in its Interview, quoted and dated; the concept sweep run
    ([reviews](reviews.md#before-its-asked)).
-3. **Reviewed:** the design alone, by the plan reviewer, then as the maintainer wishes, a fresh
-   reader walking the maintainer through it ([reviews](reviews.md)).
-4. **Approved** by the maintainer: the design, quoted in the plan's State line. From here it changes
-   only by amendments agreed with the maintainer.
+3. **Reviewed:** the design alone, by the plan reviewer, then as the user wishes, a fresh
+   reader walking the user through it ([reviews](reviews.md)).
+   **A slice that changes what's stored has its data schemas reviewed too,** with the user, before 1.4 (devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review"):
+   every new or changed fact, field by field, what a null means, what it's named, and what it can't say; since
+   nothing is dearer to change once facts are written. Kept as `schema-review.md` in the slice's folder.
+4. **Approved** by the user: the design, quoted in the plan's State line. From here it changes
+   only by amendments agreed with the user.
 
 ## 2. The implementation and the verification, apart and at once
+
+**First, a docs sweep by the slice owner** (devalbo, 2026-12-13: "right before build, there should be a docs sweep by the slice owner when handing off work to builder and verifier for planning (builder and verifier can also do their own, and raise unaddressed post-initial design notes)"), when the design goes to the builder and the verifier: the slice's `notes.md`, its parent's,
+and anything written about it since the design was approved. Each is taken into the design as an amendment, with the user's word, or left with why, said where the builder and the verifier
+read it. **They sweep too,** and raise any note nobody has taken up, to the slice owner. A note found only after the build has started is a finding. **It's a clanker's judgement, not a check** (devalbo: "doesn't need to be mechanical so much as clanker assisted"): what bears on the design, and how, is read, not counted. What dalbo can do is hand it the list: what's been written about the slice since its design's approval. **And a reminder where the clanker will see it** (devalbo: "or start command output can add literal reminder that clanker would see"): `slice start` and `slice pick-up` end with a line, "notes about this slice since its design was approved: <path>; sweep them before the plans", a nudge, never a refusal. **Designed;** whichever slice next touches those commands adds it.
 
 **Why apart:** a verification written from the implementation checks what the builder chose to
 build; one written from the design alone checks what was asked for, so a step that misses a
@@ -40,61 +101,120 @@ other.
 
 1. **Two purpose subslices, onto the slice's branch** ([concepts: subslice](../concepts.md#subslice)),
    each its own branch, one writer, one file:
-   - **`<slice>.implementation`,** owned by the builder: `implementation.md`, its steps, Timings,
+   - **`<slice>.implementation`,** the builder's: `implementation.md`, its steps, Timings,
      and what the design left to the builder to design (said what was chosen, and why).
-   - **`<slice>.verification`,** owned by the verifier: `verification.md`, a step per done-when
-     line, what each shows, the scenarios' tags.
+   - **`<slice>.verification`,** the verifier's: `verification.md`, a step per done-when
+     line, what each shows, the scenarios' tags. From the template's version 6 (devalbo, 2026-12-13): the existing
+     tests read for what they already cover; integration weighed, the store and the system as they
+     run; e2e weighed, several commands to an objective; and no check of the implementation's shape,
+     only what's seen from outside, as good Gherkin says it. Property weighed with them (version 7).
+     **Its integration, e2e and property tests are the verifier's to build** (devalbo, 2026-12-13:
+     "the integration tests and e2e tests, and property tests... will ideally all be written in the
+     implementation branch/effort"; then "rv1 should build the checks, shouldn't they?"): during the
+     build, on the verification branch, brought together with the build in
+     [building](building.md#2-brought-together), when both are done
+     (devalbo, 2026-12-13: at reconciliation, "not between steps"), each failing
+     until the code it checks is there. The unit tests are the builder's, with its code.
+
+   **The builder's alignment comes before the implementation plan** (devalbo, 2026-12-13: "pre "implementaiton plan written" should have some alignment of soul/capability/understanding with the code at hand"): the builder, with the approved
+   design and the code it affects, read, says in a few lines how it stands to that code:
+   - **Soul:** the regions of code the design affects, which its soul names, and the concerns it'll hold to
+     in each ([code regions](../../dalbo/system-of-record/code-regions.md)).
+   - **Capability:** anything the work needs that it can't do, run or reach.
+   - **Understanding:** how the code works now where the design changes it, and anything that surprised it
+     or that the design seems to have wrong.
+
+   It opens `implementation.md`. A gap goes to the [slice owner](roles.md#slice-owner) before any step is written, who has it closed
+   (a question answered by the region's principal or the planner, a soul brought up to date) or names
+   another builder. It's the builder's own account, not a guard: any technical clanker may build in any
+   region (devalbo, 2026-12-13: "we'll assume all technical clankers have technical competence").
+
+   **The analysis comes before the verification plan** (devalbo, 2026-12-13: "before "Verification plan written verifier" should come an existing test coverage analysis/new features and where to test analysis"): the verifier, from the approved design and the
+   code as it is, says what the tests already in the area cover, read by file; what the design adds or
+   changes that they don't; and, for each of those, where it's best tested: unit, integration, e2e or
+   property. It opens `verification.md`, and the plan's checks follow from it.
+
+   **A hole in the existing tests is a decision of its own, the slice owner's** (devalbo, 2026-12-13: "if a test hold/coverage gap is noticed, that should become its own decision for maintainer"): something the code already
+   does that no test holds, as against what's new, which the plan covers anyway. Whoever notices one, here or
+   at any later step, names it by itself: what isn't held, where, and what could go wrong unseen. The
+   slice owner, or who it takes it up to, decides: covered in this slice, in another slice or subslice, put in the backlog, or left,
+   with why. The answer is recorded beside the hole, in the analysis; the rest of the plan needn't wait.
 
    Each writes its own file only: the slice's plan, its story and its State line, are the
    planner's, written as each part merges and through the reconciliation (cl-rp1's finding 2 on
    this process: a story entry on each side conflicts; the plan is the planner's file, never the
-   scribe's). Either may be split, its owner proposing and the maintainer approving, each piece the
-   same purpose. **By hand until 003a2:** the maintainer makes the two branches from the slice's
+   scribe's). Either may be split, its writer proposing and the user approving, each piece the
+   same purpose. **By hand until 003a2:** the user makes the two branches from the slice's
    branch head, named as their ids, with no slice facts, and logs each in `by-hand.md` with what
-   its recording will need: id, parent, branch, base commit, owner. **At 003a2's release** the
-   maintainer records each from that line (devalbo, 2026-12-12: "At the release"), as formats.md's
+   its recording will need: id, parent, branch, base commit, owner (who it's assigned to). **At 003a2's release** the
+   user records each from that line (devalbo, 2026-12-12: "At the release"), as formats.md's
    answer 16 does for slices started before the workflows.
+
+   **Both openings are checked when a plan is approved** (devalbo, 2026-12-13: "Check the section is there"): one
+   whose alignment, or whose analysis, is missing or empty isn't approved. By hand, by the one approving; then
+   `dalbo slice approve`'s to refuse (slice-002c). What they say is the approver's to judge.
 
 2. **The verifier reads neither the implementation nor any message about it** until both are
    merged (devalbo, 2026-12-12: "Rule + no redo"): its verification is written from the approved
    design and the code as it is, and a matter of the implementation goes to the builder alone. The
    builder may read the verification as it's written.
-3. **Each part handed off** when written: committed, the format check passed, the maintainer told,
-   naming the commit ([messages](messages.md)). **The verification first, or at once:** its
+3. **Each part handed off** when written: committed, the format check passed, the reconciler told, naming the commit, through the
+   user ([messages](messages.md)). **The verification first, or at once:** its
    hand-off commit is what shows, later, that it was written before the implementation was read.
 
 ## 3. Brought together
 
-1. **Merged** by the maintainer, each into the slice's branch, as a docs-only merge: the format check
-   on the files it changes, no candidate and no full check (devalbo, 2026-12-12: "Format check
-   only"; [merging](merging.md) asks more of a branch with code). **The order checked** (devalbo:
-   "Order + mark"): whoever merges confirms the verification's hand-off commit came before the
-   implementation was merged, and records it in the slice's `landing.md`, with the two commits;
-   the planner carries it into the slice's story. **Once both are handed off, the reconciliation
-   may begin before the merges** (devalbo, 2026-12-12: "Allow, and amend 3.1", for slice-003a1, the
-   first): the order the merges show is shown by the hand-offs, and the merges change neither
-   file.
+By **the reconciler**, twice: the implementation and verification plans here, then the build and the checks, in
+[building](building.md#2-brought-together). The planner does it (devalbo, 2026-12-12: "yes, planner acts as reconciler"), in its own worktree, on a third
+purpose subslice, **`<slice>.reconciliation`** (devalbo, 2026-12-13: "maybe there should be a slice purpose
+integration to bring together the implementation and verification branches"; the name, "reconciliation";
+then "this can be the branch that gets integrated into parent, also"). **Its git writes are the
+reconciler's own:** the branch, the merges onto it, and its merge into the slice's branch (devalbo,
+2026-12-13: "reconciler should create the branch and bring in the work, review changes, and run tests and
+validate them as part of the process"; then "actually, the reconciler should "do" the merge, but be
+notified by implementor and verifier"). Never a rebase, never forced. First for slice-003a2c.
+
+1. **The implementation and verification plans merged** by the reconciler, once both are handed off, onto the reconciliation branch, made
+   from the slice's branch: **the verification first,** so the order is in its history; docs only, so the
+   format check on the files changed and no full check (devalbo, 2026-12-12: "Format check only"). **The
+   order checked** (devalbo: "Order + mark"): the reconciler confirms the verification's hand-off commit
+   came before the implementation was merged, and tells the scribe, who records it in the slice's
+   `landing.md` with the two commits; the planner carries it into the slice's story. The reconciling may
+   begin before the merges (devalbo, 2026-12-12: "Allow, and amend 3.1"): they change neither file.
 2. **Reconciled, the planner running point** (devalbo, 2026-12-12: "there should be a little bit of
    ceremony bring the implementation and verification branches together and some clanker should
    run point to work through back and forth in case of mismatches in expectations"; then "yes,
    planner acts as reconciler"). The planner wrote the design, so what it meant is the planner's
    to say; it wrote neither part. **It isn't impartial** (cl-rp1's msg 22, 1): explaining the design
    is its author reading its own work. What holds it is that both parts' writers must say settled,
-   and two rounds unsettled go to the maintainer. By hand until `dalbo
+   and two rounds unsettled go to the slice owner. By hand until `dalbo
    reconcile` ([concepts: reconciliation](../concepts.md#reconciliation)):
    1. **The table:** `reconciliation.md` in the slice's folder, a row per done-when line: the
       implementation step that builds it, the verification step that proves it, and **match**,
       **gap** (one is missing) or **mismatch** (the two read the line differently).
    2. **A gap** goes to the part's writer, who adds the step; **a gap in the design itself**, a
-      done-when line neither part can build or prove, goes to the maintainer as a design question
-      (cl-rp1's msg 22, 4). **A mismatch** is a thread: in
-      rounds through the maintainer, each side saying what it reads the line as, the planner what
+      done-when line neither part can build or prove, goes to the slice owner as a design question (cl-rp1's msg 22, 4). **A mismatch** is a thread: in
+      rounds through the user, each side saying what it reads the line as, the planner what
       the design meant, until both say settled. A fix made here is marked "made at 3.2, after
-      reading the other part". **A settled mismatch is written into the design** (cl-rp1's msg 22,
+      reading the other part". **This is the trial of the planning** (devalbo: "reconciliation will be where the real trial of
+      how well the planning was done/contracts were specified"): the two parts, written apart, agree as
+      far as the design's contracts were specified, and every gap and mismatch is a place they weren't.
+      "What it took" names, for each, the contract it shows was underspecified and what the design
+      should have said, for the next design to learn from. **A mismatch about how something behaves is tried, not read** (devalbo, 2026-12-13, asked
+      whether a reconciliation runs tests: "yes, add it"): when the two parts disagree on what code,
+      a library or a store does, rather than on what the design means, the planner settles it by
+      running it, on scratch stores and copies, never the shared store, and the reconciliation records
+      what was run and what came back. Reconciling the implementation and verification plans runs no tests otherwise: there's no code yet, and
+      they're run in [building](building.md). **A settled mismatch is written into the design** (cl-rp1's msg 22,
       2): a dated clarification by the planner, beside the line it clarifies, linked to its row,
       so a later reader of the design meets it; a change of meaning is an amendment, quoted.
-   3. **Two rounds unsettled** goes to the maintainer as a design question; the answer is an
-      amendment to the design, quoted, and both parts follow it.
+   3. **Two rounds unsettled** goes to the [slice owner](roles.md#slice-owner) as a design question, as a gap in the
+      design does, who gets it answered, taking it up to the parent's slice owner or the user. The
+      answer is an amendment to the design, quoted, and both parts follow it: either it settles the question
+      here, or **it moves it out, to another slice or subslice** (devalbo, 2026-12-13: "could end up in another
+      slice or subslice"). Moved out, its done-when line leaves this design, which names where it went; its
+      row in the table says the same, and counts as settled; and the new slice starts at 1.1, or waits in the
+      backlog, with a link back. The rest of this slice goes on without it, unless it needs it first.
    4. **What it took,** kept at the table's end, every time (devalbo: "we should keep notes about
       what it takes to get reconciliation complete (best case is everything works with no
       issue)"): the rows matched first time, the gaps and mismatches, the rounds each took, any
@@ -102,20 +222,24 @@ other.
       msg 22, 3: the merges may come after). A
       reconciliation with nothing to do says so: that's the best case, and the count of them is
       how the process is judged.
-   5. **Done** when every row matches; the planner says so to the maintainer.
+   5. **Done** when every row matches; the planner says so to the slice owner.
 3. **Approved, each by the other's author** (formats.md's `each-plan-approved-by-the-others-author`;
-   devalbo, 2026-12-12: "i'm ok with builder approving validation and vice versa"): the verifier
-   approves the implementation, the builder the verification; the maintainer may too. Recorded in
-   the slice's story and State line, by the planner. Then the build starts, on the slice's branch,
-   by the builder. **Where the branch is in the builder's worktree,** the planner writes its entries
-   in a file of its own in the slice's folder on `records`, and the builder commits them verbatim,
-   `plan: <planner>'s entries` (devalbo, 2026-12-12, slice-003a1's: "cl-vk7 commits my text"): a
-   branch is checked out in one place.
+   devalbo, 2026-12-12: "i'm ok with builder approving validation and vice versa"), at the
+   reconciliation branch's head: the verifier approves the implementation, the builder the verification;
+   the user may too. Changes asked go back to 2. Recorded in the slice's story and State line, by
+   the planner. Then the reconciler merges the reconciliation branch into the slice's branch.
+
+What's next is [building](building.md).
+
+**The planner's entries,** while the slice's branch is in the builder's worktree, are written in a file of its
+own in the slice's folder on `records`, and the builder commits them verbatim, `plan: <planner>'s entries`
+(devalbo, 2026-12-12, slice-003a1's: "cl-vk7 commits my text").
 
 ## Exceptions
 
-A slice too small for two subslices: the maintainer's call, recorded in the plan's story, with the
-verifier still writing its verification before reading the implementation. **Open:** what counts as too
+A slice too small for multiple subslices: the user's call, recorded in the plan's story, with the
+verifier still writing its verification before reading the implementation. It's built with no reconciliation
+([building](building.md#exceptions)). **Open:** what counts as too
 small.
 
 ## Smells

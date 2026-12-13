@@ -7,7 +7,11 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-None.
+slice-003's interim landing 1 (19:04): up to `slice-003-own-merges` by `land-ops1-7`, candidate `7939386` passed; into `main` waits on cl-albo1 (msg 43): `slices/slice-003a2c/reconciliation.md` on `records` conflicts with the slice's, the archive stopped. Then the candidate into `main` with the records, the push, `dalbo init --store parity` first. `set-ops1-2`'s output not yet seen.
+
+cl-albo1 (msg 39, 14:27): dailies part 6's ceiling, 1 second for `dalbo slices`, mine to hold to from the next daily (devalbo, 2026-12-13: an upper boundary, "somewhat generous").
+
+None. cl-rv1's checks merge into `slice-003a2c-store-config` at reconciliation, not between steps (devalbo, by cl-vk7 msg 45); `merge-ops1-9` dropped.
 
 The 2026-12-13 daily (07:47): `dailies/2026-12-13.md`, `main` at `985df99`, `tests.md` begun; findings to devalbo and to cl-albo1 (msg 31); `push-ops1-4` run (07:50): six slice branches on origin; then the checkpoint, the archive and `records`' push.
 
@@ -87,6 +91,12 @@ dailies' parts in `dailies.md`, item 45 widened on `slice-002-slice-start` at `5
 cl-albo1's checkpoint-18, with devalbo.
 
 ## Command blocks given, not yet run back
+
+`push-ops1-6` (run, 08:08: origin at `b1c899d`), given Dec 13 07:59: `slice-003-own-merges` to origin.
+
+`merge-ops1-8` (run: `b1c899d`, check passed; told by msg 32), given Dec 13 07:55: `main` (`7ae8729`) into `slice-003-own-merges` (`08b27a8`), in cl-ops1's worktree (cl-albo1 msg 144).
+
+`archive-ops1-3` and `push-ops1-5` (run: `main` `7ae8729` and `records` `b459f08` on origin), given Dec 13 07:51: the records at `b459f08` (checkpoint-ops1-6) into `main`, in cl-ops1's worktree; then `records` and `main` pushed.
 
 `land-ops1-4` (run: `e86497b`), given Dec 13 07:27: `slice-003a2c-store-config` fast-forwarded to `e86497b`, once cl-rv1 confirms (msg 135).
 

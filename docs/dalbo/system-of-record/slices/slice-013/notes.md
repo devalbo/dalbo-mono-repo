@@ -1,0 +1,57 @@
+# slice-013: every command recorded, before any more are built
+
+Notes for its plan. Not started; numbered here for when it is.
+
+devalbo, 2026-12-13: "we gotta get commandRan implemented and recording before we implement more commands... gotta make sure we record its fields, too". So it lands right after slice-003a2a, which makes
+the row, and before slice-003a3 and slice-012.
+
+- **The wrapper:** every command, reads included, runs through one place that writes its `commandRan`, whatever happens, and every field [the data](../../../../guide/data/commands-run.md) gives: what
+  was typed, the full command it came to, when it started and how long it ran, how it ended, which dalbo, catalog, model and machine, the tokens where a clanker did it, and what prompted it.
+- **A test over every command** that its row is written and every field filled or said to be none; a command added later fails it until it is.
+- **Nothing secret kept:** a credential in an argument left out, and said to have been.
+- **`--because` and the prompting slik** on every command.
+- **`by-hand.md` read in:** its entries since 2026-12-11, with their tokens, so the record starts with what was done before.
+- **`dalbo usage`:** counts, time, cost, refusals, commands run together, options never used. Item 61.
+
+Brings in backlog items 4, 35 and 61. Analyses: `analyses/2026-12-13-by-hand-against-a-tool.md`, `analyses/2026-12-13-dalbo-its-first-days.md`.
+
+## Cost traced to slices
+
+devalbo, 2026-12-13: "if we start recording slikIds, i think we can probably attribute most of that back to slices/subslices and parts of the process, right?"; then "whatever can't be inferred immediately
+can be reasoned about and lumped into a bucket for deeper analysis later".
+
+- **The chain:** slik, to the command it prompted, to its cost; slik, to its highlight, to its row, to its slice. The part of the process is the slice's state at the time, worked out.
+- **`slik` takes `--about`,** or works it out from the branch, as `nit` does. One about nothing, or about several, is kept as it is, in the bucket for later.
+- **Work between commands is recorded too:** a `workSpent` row, about the slik that set the clanker on it, with what that work took: started, how long, model, the four token counts.
+  It's a measure, not an observation: nobody noticed it, it was counted. **Written by a hook, not by memory** (devalbo: "assuming it can remember to do that"): Claude Code's Stop hook runs when
+  a clanker's turn ends, reads the turn's usage from the transcript, and writes the row about the slik the turn was answering. A clanker that forgets loses nothing.
+- **What's left over,** work no slik prompted, goes to the bucket with its time and tokens, for reasoning about later.
+
+## Measurements, and the clankers' own hooks
+
+- **`measured`,** any measurement by a name from `dalbo/measures.json` (devalbo, 2026-12-13, "ok"). The first to move in: the daily's `dalbo slices` timing, test counts by kind, store sizes, and
+  the two trend smells' numbers, kept as text in documents today. A count dalbo can work out from rows isn't one.
+- **The skills taught to use it, through each clanker's own hooks** (devalbo: "updating skills to use this with clanker hooks (so each model can handle its own mechanism) should be done"). dalbo gives one
+  way in, `dalbo record work` and `dalbo record measure`, taking what was spent or measured. How it's called is the agent's: Claude Code's Stop hook reads its turn's usage and calls it; another
+  tool, or another model, uses whatever it has. The skills, dalbo-work and dalbo-init, say what to record and when, and show the Claude Code hook as one way.
+- **Set up by asking:** a hook changes how every session runs, so each clanker's is set up with devalbo's say, in its own worktree.
+
+## Which slik a turn is answering: entered and left
+
+devalbo, 2026-12-13: "seems like we might need to enter/exit a context when claude answers a slik?" Yes: the hook can't tell from a turn's words which slik it's for, so the clanker says.
+
+- **`dalbo slik take <slik>`** enters it: kept for the session, in the session's own scratch file, never the store. **`dalbo slik done`** leaves it, with a `workSpent` for all the turns between.
+- **Most of the time nobody types them:** `ping` takes the sliks it found, and the clanker's answer, a `slik --re`, leaves them. A turn with none taken goes to the bucket.
+- **One at a time,** for now. Taking another leaves the first.
+
+**`workSpent` stays its own row** (devalbo: "keep workspent its own thing since its bounded and we think we know what we mean"). **`measured` is for the rest:** "stuff that might be useful, but we
+want to get it out of our brain/into a recorder".
+
+## `dalbo status`, and what was seen
+
+devalbo, 2026-12-13: "it's a little sad a sender can't see if an agent has seen/acknowledged their message... also, maybe an agent could set its status somewhere so other agents can see (auto
+populate info about clankers/belief states for other agents)"; then "yes".
+
+- **`dalbo status`** (item 22), each agent, worked out from rows: what it's on, the slik it has taken; when it was last at work, its latest `workSpent`; what it waits on, its blocks; what it hasn't read.
+  And what it said itself: its latest slik labelled `status`, and those labelled `belief`. cl-ops1's board does this by hand today.
+- **`dalbo sliks --sent`:** what you sent, who has seen it and when (`slikSeen`), and who has answered it (a slik `--re` it). Answered is acknowledged; no row of its own.

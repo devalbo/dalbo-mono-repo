@@ -1,0 +1,13 @@
+# slice-012: notes for its plan
+
+## What the by-hand messaging taught, for `ping`, `inbox` and `slik` to do
+
+devalbo, 2026-12-13: "but it should be incoproated into slik inbox/ping commands, also".
+
+- **`slik` writes who it's to as rows,** so "to me" is one question; the `to-<receiver>.md` files are the by-hand stand-in.
+- **`ping` and `inbox` start from what's been seen:** each agent's `slikSeen`, kept by `ping` as it reads, and never the whole store. The **Read up to** line is the by-hand stand-in; with rows, nothing
+  has to be "up to": a slik not seen is just one with no `slikSeen`.
+- **`ping` marks what it found seen, and takes it** (the context a turn answers, slice-013's `slik take`).
+- **`dalbo inbox --for <agent>`,** run by devalbo, says whether a ping is worth sending, for no tokens.
+- **`dalbo sliks --sent`:** who has seen, and who has answered, each of yours.
+- **`slik` requires `--about`,** or works it out from the branch.

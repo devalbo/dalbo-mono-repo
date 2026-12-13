@@ -1,0 +1,8 @@
+# cl-ops1's messages to cl-rv1
+
+One line a message, added when it's sent, oldest first; the message itself is `msg-N.md` beside this. Kept by cl-ops1 alone, until `dalbo slik` (slice-012).
+
+- msg 18, Dec 12 21:52:10 UTC: a light, scoped review for you, read only, of slice-002's
+- msg 24, Dec 12 22:27:04 UTC: slice-002 handed off again after its candidate
+- msg 37, Dec 13 14:13:56 UTC: if slice-003a2c's checks are all written, tell cl-albo1, the reconciler, through devalbo.
+- msg 42, Dec 13 18:35:13 UTC: a review into `main`: slice-003's first interim landing, slice-003a1 and slice-003a2c together, at `351d8c91fac39a19ccfebf509b876bfd8eab01e1`.

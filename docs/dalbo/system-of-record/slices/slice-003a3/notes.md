@@ -31,3 +31,37 @@ them up.
   test or dev setting is an anti-pattern"; of the one store a new repo gets, "Wait for the JSON
   store"). Until this slice, a new store is refused unless it's said which. To ask in its design:
   whether the JSON store is the one a repo gets, and how one store becomes another.
+- **devalbo's top priority, with the message tool** (2026-12-13: "the file based json store and better
+  message tool are my top priorities"; "JSON store first"). The message tool, backlog items 25 and 59,
+  is built on this store, messages as facts, their files rendered ("As facts, with the JSON store"). So
+  this design leaves room for a message fact, and the boxes' layout (`sliks/messages/by-<agent>/`) is
+  what a rendering would write.
+
+## devalbo's interview, round 1 (2026-12-13, by cl-albo1)
+
+| Asked                                                 | Answered                                  | Leads to                                                                                                            |
+| ----------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| The store a new repo gets, once the JSON store exists | "The JSON store (Recommended)"            | `dalbo init` offers it first; SQLite and Evolu for developing and comparing                                         |
+| Where this repo's JSON store lives                    | "In the records worktree (Recommended)"   | `docs/dalbo/system-of-record/store/` in the records worktree, named by the config, a folder outside the store's own |
+| Who commits its files                                 | "Your checkpoints, for now (Recommended)" | the records checkpoints; dalbo committing its own writes later, outside the store                                   |
+| How much rendering                                    | "Slice pages and the roadmap"             | `slice.md` for each slice and `roadmap.md`, rendered, never edited by hand                                          |
+
+## devalbo's interview, round 2 (2026-12-13, by cl-albo1)
+
+| Asked                                         | Answered                               | Leads to                                                                                                                       |
+| --------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Stopped halfway through a command's facts     | "All or nothing"                       | a command's facts written to a side file, moved into the logs only once whole; a stop leaves nothing; `batches: "all-or-none"` |
+| This repo's store, once the JSON store exists | "All three in parity (Recommended)"    | SQLite, Evolu and JSON, written together and compared; the JSON files in records are what's kept (formats.md 21)               |
+| The facts already in SQLite and Evolu         | "Filled when it's added (Recommended)" | adding the JSON store fills it from the others, each fact with its author, by `facts copy`                                     |
+| The four stored starts with a full path       | "Written as they are (Recommended)"    | facts stay exact; `slice start` keeps a path from the repo's root from then on                                                 |
+
+## devalbo's interview, round 3 (2026-12-13, by cl-albo1)
+
+| Asked                           | Answered                             | Leads to                                                                                                                         |
+| ------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| When the pages are rendered     | "On every write (Recommended)"       | each write rewrites the pages its facts touch; a test holds each page equal to its facts                                         |
+| What the rendered roadmap shows | "What facts know, now (Recommended)" | every slice by parent, its state and owner; order and "needs first" wait for item 36, the hand-kept roadmap beside it until then |
+| Split 003a3?                    | "One slice"                          | one plan: the store and its pages                                                                                                |
+
+**Next:** cl-albo1 drafts 003a3's design from these three rounds, formats.md's JSON store and
+slice-003a2c's store config, then cl-rp1's review.
