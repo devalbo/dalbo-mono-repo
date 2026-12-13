@@ -90,6 +90,7 @@ describe("nodeFiles", () => {
     expect(await readFile(file)).toEqual(Buffer.from([0x50, 0x4b]));
     await expect(nodeFiles.writeBytes(file, new Uint8Array([1]))).rejects.toThrow(/EEXIST/u);
     expect(await readFile(file)).toEqual(Buffer.from([0x50, 0x4b]));
+    expect(await nodeFiles.readBytes(file)).toEqual(new Uint8Array([0x50, 0x4b]));
   });
 });
 

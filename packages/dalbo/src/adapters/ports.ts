@@ -73,6 +73,8 @@ export interface Processes {
 
 export interface Files {
   readonly readText: (path: FilePath) => Promise<FileText>;
+  /** What a file holds, as bytes: a zip `facts import` reads. */
+  readonly readBytes: (path: FilePath) => Promise<Uint8Array>;
   readonly exists: (path: FilePath) => Promise<boolean>;
   /** Writes `text` to `path`, making its folders. */
   readonly writeText: (path: FilePath, text: FileText) => Promise<void>;

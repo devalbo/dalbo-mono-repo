@@ -42,3 +42,58 @@ export const csvOf = (columns: readonly FieldName[], rows: readonly CsvRow[]): C
       .map((line) => `${line}\r\n`)
       .join(""),
   );
+
+/** A CSV read: its rows, each by the columns asked for; or why it isn't one `csvOf` writes. */
+export type CsvRead =
+  | { readonly is: "read"; readonly rows: readonly CsvRow[] }
+  | { readonly is: "refused"; readonly why: string };
+
+/** A cell, quoted or not, then what ends it: a comma, or a line's end. */
+const CELL = /(?:"(?:[^"]|"")*"|[^",\r\n]*)(?:,|\r\n)/uy;
+
+/** Each line's cells, as written: a quoted cell's doubled quotes made one; null when it isn't a CSV. */
+const linesIn = (text: CsvText): readonly (readonly string[])[] | null => {
+  const lines: string[][] = [];
+  let line: string[] = [];
+  CELL.lastIndex = 0;
+  while (CELL.lastIndex < text.length) {
+    const found = CELL.exec(text);
+    if (found === null) return null;
+    const [whole] = found;
+    const ended = whole.endsWith("\r\n");
+    const cell = whole.slice(0, ended ? -2 : -1);
+    line.push(cell.startsWith('"') ? cell.slice(1, -1).replaceAll('""', '"') : cell);
+    if (ended) {
+      lines.push(line);
+      line = [];
+    }
+  }
+  return lines;
+};
+
+/** A cell's value: an empty one null; a row has a cell a column, so none is missing. */
+const valueOf = (cell: string | undefined): FieldValue =>
+  cell === undefined || cell === "" ? null : cell;
+
+/**
+ * A CSV `csvOf` wrote, read back (`facts import`, slice-003a2d): its first line `columns`, then a
+ * row a line, each with a cell a column; an empty cell null.
+ */
+export const csvRowsOf = (text: CsvText, columns: readonly FieldName[]): CsvRead => {
+  const lines = linesIn(text);
+  if (lines === null) return { is: "refused", why: "it isn't a CSV as dalbo writes one" };
+  const [head, ...rest] = lines;
+  if (head?.join(",") !== columns.join(",")) {
+    return { is: "refused", why: `its columns aren't ${columns.join(",")}` };
+  }
+  const short = rest.findIndex((cells) => cells.length !== columns.length);
+  if (short !== -1) {
+    return { is: "refused", why: `its row ${String(short + 1)} hasn't a cell a column` };
+  }
+  return {
+    is: "read",
+    rows: rest.map(
+      (cells): CsvRow => new Map(columns.map((column, at) => [column, valueOf(cells.at(at))])),
+    ),
+  };
+};

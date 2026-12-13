@@ -54,6 +54,7 @@ export const nodeProcesses: Processes = {
 
 export const nodeFiles: Files = {
   readText: async (path) => fileTextSchema.parse(await readFile(path, "utf8")),
+  readBytes: async (path) => new Uint8Array(await readFile(path)),
   exists: (path) =>
     access(path).then(
       () => true,

@@ -48,11 +48,11 @@ const inOrder = (rows: readonly CsvRow[]): readonly CsvRow[] => {
   );
 };
 
+/** What an export reads of a store: its rows, a kind at a time. */
+export type Listing = Pick<FactStore<DalboFacts>, "list">;
+
 /** A kind's file: every row the store lists, as a CSV. */
-const kindFile = async (
-  store: FactStore<DalboFacts>,
-  type: FactType<DalboFacts>,
-): Promise<Counted> => {
+const kindFile = async (store: Listing, type: FactType<DalboFacts>): Promise<Counted> => {
   const columns = columnsOf(type);
   const rows = (await store.list(type)).map(
     (stored): CsvRow =>
@@ -68,6 +68,20 @@ const kindFile = async (
     bytes: new TextEncoder().encode(csvOf(columns, inOrder(rows))),
     rows: rows.length,
   };
+};
+
+/** A kind's file, and its kind. */
+export interface KindFile extends Counted {
+  readonly type: FactType<DalboFacts>;
+}
+
+/** Every kind's file, in the schema's order: what a store exports, but for its manifest. */
+export const kindFiles = async (store: Listing): Promise<readonly KindFile[]> => {
+  const kinds = [];
+  for (const type of FACT_TYPES) {
+    kinds.push({ type, ...(await kindFile(store, type)) });
+  }
+  return kinds;
 };
 
 /**
@@ -88,10 +102,7 @@ export const exportFacts = (
         message`${value(to)} is there already${lineBreak()}an export is written new, never over a file: name another`,
       );
     }
-    const kinds = [];
-    for (const type of FACT_TYPES) {
-      kinds.push({ type, ...(await kindFile(store, type)) });
-    }
+    const kinds = await kindFiles(store);
     const { repoId } = await storeWhereOf(ctx, writer.root, writer.kind);
     const manifest = await manifestFileOf(
       kinds,

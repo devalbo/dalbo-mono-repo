@@ -26,6 +26,10 @@ export const filesOver = (
       ? Promise.reject(new Error(`ENOENT: ${at}`))
       : Promise.resolve(fileTextSchema.parse(text));
   },
+  readBytes: (at) => {
+    const held = bytes.get(at);
+    return held === undefined ? Promise.reject(new Error(`ENOENT: ${at}`)) : Promise.resolve(held);
+  },
   exists: (at) =>
     Promise.resolve(
       [...files.keys(), ...bytes.keys()].some((file) => file === at || file.startsWith(`${at}/`)),

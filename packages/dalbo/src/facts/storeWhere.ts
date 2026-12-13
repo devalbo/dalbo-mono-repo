@@ -41,6 +41,7 @@ export const STORE_FILES = {
   config: "dalbo-store.json",
   lock: "dalbo-store.lock",
   filling: "dalbo-store-filling",
+  importing: "dalbo-store-importing",
 } as const;
 export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
 
