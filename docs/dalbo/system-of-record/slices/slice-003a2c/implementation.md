@@ -6,8 +6,8 @@ Author: cl-vk7. Reviewer: cl-rv1.
 
 How the design is built: the design is `docs/dalbo/plans/slice-003a2c-store-config.md`'s Goal, Done
 when, and Design and contracts, approved by devalbo on 2026-12-13, read at `453f433`; with its
-seven amendments at `a47da1d`; and as devalbo changed it, one store a repo, at `9f8b2aa` (the last
-section says where each went). This is written
+seven amendments at `a47da1d`; as devalbo changed it, one store a repo, at `9f8b2aa`; and with putting a backup back
+deferred to backlog item 78, at `5230eb5` (the last section says where each went). This is written
 on `slice-003a2c.implementation` and merged into `slice-003a2c-store-config` as docs only. The build
 is done there, by cl-vk7, once both parts are reconciled and approved, slice-003a1 has landed on
 slice-003a, and slice-003a2 has merged it. The code it changes was read at slice-003a1's `9310252`,
@@ -122,11 +122,11 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
      asked, so it's `<repo>-<time>`. Two in one second: the second takes the next free second.
    - **A repo's backups are found by its id** where it has one, so a renamed repo's are still counted.
      A `-partial` one isn't counted, and is said, to delete.
-   - **The printed lines** are the design's three, `mkdir`, `mv` and `cp -Rp` over `dalbo-*`, each path
-     in double quotes with `"`, `$`, `` ` `` and `\` escaped, outside the quotes the glob. The `-aside`
-     folder takes the time of the run that prints them.
-   - **`STORE_MISSING`'s words name the newest whole backup,** by the same listing: a lost Evolu's, and
-     one with no store left to copy from; with none, to move `dalbo-store.json` aside.
+   - **No lines to put it back are printed** (Design 2, as changed): that's backlog item 78's.
+   - **A refusal names the newest whole backup, and no more,** by the same listing: `STORE_MISSING`'s
+     for a lost Evolu and for no store left to copy from, `STORE_UNREADABLE`'s with one store; with
+     none, it says there's no backup. Each path in a printed command is in double quotes, with `"`,
+     `$`, `` ` `` and `\` escaped: `STORE_UNREADABLE`'s `mv` to set the file aside, with the time.
 
 9. **`facts copy` fills a lost SQLite file in a folder of its own:** `dalbo-store-filling/`, inside the
    store's folder, its file named `dalbo-db.sqlite`, since `SqliteFile` takes no other name
@@ -241,13 +241,15 @@ Each a commit, with its unit tests, at 100% coverage, `pnpm check` passing, and 
    **The largest step:** every test that opens a store by its folder changes, through one helper that
    makes it first, and each feature set's `DALBO_STORE` says which to make.
 4. **`facts copy` fills a lost store** (9), and goes on where every other command is refused; stopped
-   partway, still missing; with one store, nothing to copy between, exit 0. `STORE_MISSING`'s wordings
-   without a backup; with one, in step 5, which brings the listing.
+   partway, still missing; with one store, nothing to copy between, exit 0. A pair's unreadable SQLite
+   file set aside by `STORE_UNREADABLE`'s printed `mv`, then filled by `facts copy`. The refusals'
+   wordings without a backup; with one, in step 5, which brings the listing.
 5. **`facts migrate`:** `backup.ts`, `factsMigrate.ts`, the CLI and the usage. Version 1's stores made
    by the tests (Design 3's five), each brought up, every fact compared; the invented fact's tables in
    SQLite and Evolu; a stop after each step, then run again; a second process refused while it copies; a
-   fourth backup; a copy stopped partway, left `-partial` and not counted; the printed lines followed
-   twice, what isn't dalbo's not moved; `STORE_MISSING`'s words naming the newest backup. A folder with
+   fourth backup; a copy stopped partway, left `-partial` and not counted; the backup's files and
+   permissions compared with the store's, its relay folder with them; the refusals naming the newest
+   backup. A folder with
    no store, "no store", exit 0, nothing made; each store on its own, one missing passed over; a pair
    stopped with only SQLite made, one store after. `MIGRATE_FAILED` at each step, a fault made there.
    Every test's store folder has a parent of its own, so `backups/` is the test's alone (cl-rp1's K):
@@ -294,7 +296,7 @@ The four questions this asked at `51da192`, and cl-rp1's round 3, are amendments
 
 | Amendment                                                             | Where                               |
 | --------------------------------------------------------------------- | ----------------------------------- |
-| Q1, the `-aside` folder has the time; what else was in it stays there | choice 8; step 5, followed twice    |
+| Q1, the `-aside` folder has the time; what else was in it stays there | deferred to item 78, at `5230eb5`   |
 | Q2, changes not committed under `packages/dalbo` aren't released      | choice 7; step 6                    |
 | Q3, `STORE_LOCKED` and `STORE_UNREADABLE`                             | "Judged once a command"; steps 2, 3 |
 | Q4, a lost Evolu's words: its secrets, and the newest backup          | choice 8; steps 4, 5                |
@@ -306,17 +308,23 @@ The four questions this asked at `51da192`, and cl-rp1's round 3, are amendments
 **Changed again, at `9f8b2aa`** (devalbo, 2026-12-13: "having multiple stores other than in a test or
 dev setting is an anti-pattern"; cl-rv1's five questions answered):
 
-| Change                                                                      | Where                           |
-| --------------------------------------------------------------------------- | ------------------------------- |
-| A store made whole, what `DALBO_STORE` asks for, the config naming only it  | choice 3; step 3                |
-| No `version: null`, no `not-finished`, no store added later                 | choice 3; `judge`; step 1       |
-| Unset on a new folder, `STORE_NOT_CHOSEN`; after, `parity` or the one store | choice 3; "Judged once"; step 3 |
-| A command judges only the stores it opens                                   | choice 4; `judge`; steps 1, 3   |
-| `facts copy` with one store: nothing to copy between                        | choice 9; step 4                |
-| A backup put back by three commands over `dalbo-*`                          | choice 8; step 5                |
-| `facts migrate`: no store, said; each store on its own; `MIGRATE_FAILED`    | step 5                          |
-| `DALBO_UNRELEASED`; `STORE_CONFIG_INVALID`'s and `STORE_MISSING`'s words    | choice 8; steps 1, 4, 5, 6      |
-| No timing line for the judging; a test holds it once a command              | step 3; Timings                 |
+| Change                                                                      | Where                             |
+| --------------------------------------------------------------------------- | --------------------------------- |
+| A store made whole, what `DALBO_STORE` asks for, the config naming only it  | choice 3; step 3                  |
+| No `version: null`, no `not-finished`, no store added later                 | choice 3; `judge`; step 1         |
+| Unset on a new folder, `STORE_NOT_CHOSEN`; after, `parity` or the one store | choice 3; "Judged once"; step 3   |
+| A command judges only the stores it opens                                   | choice 4; `judge`; steps 1, 3     |
+| `facts copy` with one store: nothing to copy between                        | choice 9; step 4                  |
+| A backup put back by three commands over `dalbo-*`                          | deferred to item 78, at `5230eb5` |
+| `facts migrate`: no store, said; each store on its own; `MIGRATE_FAILED`    | step 5                            |
+| `DALBO_UNRELEASED`; `STORE_CONFIG_INVALID`'s and `STORE_MISSING`'s words    | choice 8; steps 1, 4, 5, 6        |
+| No timing line for the judging; a test holds it once a command              | step 3; Timings                   |
+
+**Changed again, at `5230eb5`** (devalbo, 2026-12-13: "i didn't mean backups, but figuring out
+automated restore logic"): how a backup is put back is backlog item 78's. The backup is still made as
+designed (choice 8; step 5); no lines to put it back are printed, and a refusal names the newest backup
+and no more (choice 8; steps 4, 5). `STORE_UNREADABLE` with the pair sets the file aside and fills it by
+`facts copy` (step 4).
 
 **Nothing is open.** Chosen here where the design is silent: a backup's name with no id under
 `TEST_DALBO_STORE_DIR`; another repo's config said so even when it's a newer dalbo's or has a mistake in
