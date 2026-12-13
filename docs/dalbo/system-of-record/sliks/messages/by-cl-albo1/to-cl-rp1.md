@@ -49,3 +49,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 165, Dec 13 18:35:36 UTC: a Read up to line at the top of each inbox
 - msg 172, Dec 13 19:36:29 UTC: slice-013a's design, for review
 - msg 178, Dec 13 21:03:59 UTC: slice-013a's 1 to 6 written in, for its other look
+- msg 179, Dec 13 21:12:07 UTC: slice-013a's 11, written into the data pages
+- msg 180, Dec 13 21:15:05 UTC: slice-003a4's design, for review

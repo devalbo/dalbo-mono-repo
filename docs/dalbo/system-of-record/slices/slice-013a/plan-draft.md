@@ -71,6 +71,7 @@ ended. `dalbo cmd <id>` runs a block of commands under one id, so whoever gave i
    row has its id from the start, and a torn last line is cut back before it's read.
 10. **Withheld is said of every argument,** options and positionals both, and `<withheld>` is written into `commandTyped` and `resolvedToCommand` too, never only the option's field.
 11. **A block is a run,** `runStarted` of kind `command-block`, each of its lines a stage (`runStageReached`), its commands' `commandRan`s pointing to it through `--prompted-by`'s sibling, the run's id.
+    **Written into the data pages** (cl-rp1's second look, msg 41): `commandRan.inRunId`, `command-block` in `RunKind`, and its stages `line-1` on, needing no list.
 12. **`dalbo cmd` runs no shell:** each line is dalbo's own command, or git with a subcommand on an allowed list (`switch`, `add`, `commit`, `merge`, `branch`, `log`, `status`, `diff`, `worktree`); `push`
     isn't on it, nor is any line through `sh`, `-C` with a push, or an alias. A block's `cd` sets the folder the next lines run in; `echo` lines are its markers, kept as said.
 13. **`askedByAgent`,** who asked for a command when it isn't its runner, filled by `/dalbo`'s skill for what devalbo typed (devalbo, 2026-12-13: "yes, add askedByAgent to commandRan").

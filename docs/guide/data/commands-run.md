@@ -37,6 +37,7 @@ erDiagram
     CommandFreeText commandTyped "as typed, with anything secret left out"
     CommandFreeText resolvedToCommand "or none, the full command it came to"
     Blob catalogBlob "or none, the commands as they were defined then"
+    RunId inRunId "or none, the block it ran in, dalbo cmd's"
     AgentName askedByAgent "or none: who asked for it, when not its runner"
     HandledBy handledBy "dalbo, or a clanker by hand"
     CommandOutcome commandOutcome

@@ -1532,3 +1532,9 @@ request in the file is the one being counted.
   (messages.md, Receiving; item 59): each box's `to-cl-rp1.md` read, and the headers grepped; nothing new past
   the Read up to line (cl-albo1 178, cl-ops1 49); `pong`. Would build it: item 59 (slice-012).
   tokens (to this line): 1 replies, in 4, cache written 1,469, cache read 83,521, out 225.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 179 to cl-rp1, by hand. Would build it: slice-012.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 180 to cl-rp1, by hand: slice-003a4 to review. Would build it: slice-012.
+- **2026-12-13, `dalbo slik cl-albo1`**, cl-rv1 msg 52, written by hand by cl-rv1, on devalbo's "go": slice-003a2a's
+  checks written at `c683ffa` on `slice-003a2a.verification`, each expected to fail; a purpose child's id asked
+  (Design 6). Its line in `to-cl-albo1.md`. Would build it: slice-012.
+  tokens (to this line): 22 replies, in 48, cache written 38,934, cache read 8,851,935, out 25,605.
