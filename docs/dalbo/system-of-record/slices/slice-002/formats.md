@@ -786,9 +786,9 @@ into a new fact. `every-review-approves-at-head` counts carried approvals.
 join it, so the stores change once):
 
 ```ts
-slik     { repo, number: int, re: FactRef | null, replaces: FactRef | null, text: SlikText, at }
+slik     { repo, from: Agent, number: int, re: FactRef | null, replaces: FactRef | null, text: SlikText, at }
 slikTo   { slik: FactRef, to: Agent }   // a fact a receiver
-slikSeen { slik: FactRef, at }          // its author the receiver who saw it
+slikSeen { slik: FactRef, by: Agent, at }   // by: the receiver who saw it, in the id (cl-rp1, slice-012's review, 1)
 ```
 
 **Candidates (slice-003c), from `mergeAttempt`, `mergeStage`, `mergeEnded`, `mergeLanded`:**
