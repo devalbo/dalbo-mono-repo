@@ -1,0 +1,32 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { sqliteFileSchema } from "../sqliteStore.ts";
+import type { StoreFolder } from "../storeWhere.ts";
+import { STORE_FILES } from "../storeWhere.ts";
+import { readConfig } from "./configRead.ts";
+import { readMigrations } from "./migrations.ts";
+import type { StoreSeen } from "./version.ts";
+
+/** The config's text, or null when there's none. */
+const configText = (folder: StoreFolder): string | null => {
+  try {
+    return readFileSync(join(folder, STORE_FILES.config), "utf8");
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
+    throw error;
+  }
+};
+
+/**
+ * What's in a store folder, for `judge`: its config read, SQLite's own list, whether Evolu's folder
+ * is there; changing nothing in it (slice-003a2c, Design 1). The relay's folder and the lock aren't
+ * looked at: neither says what the folder holds.
+ */
+export const lookAt = async (folder: StoreFolder, waitMs?: number): Promise<StoreSeen> => {
+  const file = sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite));
+  return {
+    config: readConfig(configText(folder)),
+    sqlite: existsSync(file) ? await readMigrations(file, waitMs) : "absent",
+    evolu: existsSync(join(folder, STORE_FILES.evolu)) ? "there" : "absent",
+  };
+};

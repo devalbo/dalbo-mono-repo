@@ -1,0 +1,74 @@
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { openEvoluReader } from "../evoluReader.ts";
+import { DALBO_EVOLU, evoluFolderSchema } from "../evoluStore.ts";
+import type { Agent } from "../sliceSchema.ts";
+import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../sqliteStore.ts";
+import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../storeWhere.ts";
+import type { StoreConfig } from "./config.ts";
+import { storeConfigSchema } from "./config.ts";
+import type { Kept } from "./setUp.ts";
+import { type JudgedStore, madeStoreOf } from "./version.ts";
+
+/**
+ * A store made whole, then closed (slice-003a2c, implementation, choice 3): SQLite's file made and
+ * migrated; Evolu's database for `author` opened as a reader is, one fact type listed, which makes
+ * its tables, with no relay waited for.
+ */
+export const makeStore = async (folder: StoreFolder, store: Kept, author: Agent): Promise<void> => {
+  await mkdir(folder, { recursive: true });
+  if (store === "sqlite") {
+    makeSqliteStore(DALBO_SQLITE, sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)));
+    return;
+  }
+  const evolu = await openEvoluReader(DALBO_EVOLU, {
+    folder: evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)),
+    author,
+  });
+  try {
+    await evolu.list("slice");
+  } finally {
+    await evolu.close();
+  }
+};
+
+/** The config as a person would want to read it: two spaces, the schema's order, a line end last. */
+export const configText = (config: StoreConfig): string =>
+  `${JSON.stringify(storeConfigSchema.parse(config), null, 2)}\n`;
+
+/**
+ * The config written whole: to `dalbo-store.json.new`, then renamed over, so a reader finds the old
+ * one, or none, or the new one, never a part (implementation, choice 10).
+ */
+export const writeConfig = async (folder: StoreFolder, config: StoreConfig): Promise<void> => {
+  const file = join(folder, STORE_FILES.config);
+  await mkdir(folder, { recursive: true });
+  await writeFile(`${file}.new`, configText(config));
+  await rename(`${file}.new`, file);
+};
+
+/** A lost SQLite file being filled, and how it's put in its place once it's closed. */
+export interface Filling {
+  readonly store: JudgedStore;
+  readonly done: () => Promise<void>;
+}
+
+/**
+ * A lost SQLite file filled in a folder of its own, `dalbo-store-filling/` (implementation, choice
+ * 9): one a stopped copy left is deleted first, and a store made there. Once it's filled and closed,
+ * `done` renames it into place, so one stopped partway is still missing, never a part-filled store.
+ */
+export const fillingSqlite = async (folder: StoreFolder): Promise<Filling> => {
+  const at = storeFolderSchema.parse(join(folder, STORE_FILES.filling));
+  const file = sqliteFileSchema.parse(join(at, STORE_FILES.sqlite));
+  await rm(at, { recursive: true, force: true });
+  await mkdir(at, { recursive: true });
+  makeSqliteStore(DALBO_SQLITE, file);
+  return {
+    store: madeStoreOf(at),
+    done: async () => {
+      await rename(file, join(folder, STORE_FILES.sqlite));
+      await rm(at, { recursive: true, force: true });
+    },
+  };
+};

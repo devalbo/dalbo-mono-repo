@@ -24,14 +24,31 @@ export type RepoId = Inferred<typeof repoIdSchema>;
 /**
  * The stores' names in their folder, each based on dalbo's own (devalbo, 2026-12-05: "database name
  * should be dalbo-name based"): the SQLite file, the Evolu folder (each author's database and
- * secret, and the group's), and the relay's folder. Defined here once.
+ * secret, and the group's), the relay's folder, and the folder's own two: its config, which says
+ * what stores it holds and at what version, and the lock its writers take (slice-003a2c, Design 1).
+ * Defined here once, and constant (devalbo,
+ * 2026-12-13: "i'm fine with using constant strings for expected filenames").
+ *
+ * Evolu's databases are SQLite files too, so the name says whose a file is: `.sqlite` is dalbo's own
+ * SQLite store, in the store folder itself; `.db` is Evolu's, and only ever inside
+ * `dalbo-db-evolu/` or `dalbo-db-relay/`. Each path's brand takes its own name alone
+ * (`SqliteFile`, `EvoluFolder`, `EvoluFile`, `RelayFolder`), so one can't be opened as another.
  */
 export const STORE_FILES = {
   sqlite: "dalbo-db.sqlite",
   evolu: "dalbo-db-evolu",
   relay: "dalbo-db-relay",
+  config: "dalbo-store.json",
+  lock: "dalbo-store.lock",
+  filling: "dalbo-store-filling",
 } as const;
 export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
+
+/** Whether a path's last part is a store's name: what each path's brand checks. */
+export const isNamed =
+  (name: StoreFile) =>
+  (path: string): boolean =>
+    path.split(/[\\/]/u).at(-1) === name;
 
 /**
  * The stores a command can open (`DALBO_STORE`): `parity`, both at once (`DevParityStore`, the

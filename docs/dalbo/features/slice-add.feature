@@ -15,6 +15,9 @@ Feature: dalbo slice add
   ADD-04 and ADD-05 say what to do on a line of their own since slice-002a1's Design 22 (devalbo,
   2026-12-07: "get them into 2a1").
 
+  Background:
+    Given the store is the set's
+
   Rule: Added, with the next id
 
     The id follows the slices already there, so each scenario says which are.
@@ -27,7 +30,7 @@ Feature: dalbo slice add
         """
       Then it prints:
         """
-        dalbo: slice-001 added … to sqlite and evolu
+        dalbo: slice-001 added … to {{store}}
         """
       And it exits 0
       And the stores hold 1 slice facts
@@ -43,7 +46,7 @@ Feature: dalbo slice add
         """
       Then it prints:
         """
-        dalbo: slice-002 added … to sqlite and evolu
+        dalbo: slice-002 added … to {{store}}
         """
       And it exits 0
 
@@ -58,7 +61,7 @@ Feature: dalbo slice add
         """
       Then it prints:
         """
-        dalbo: slice-001a added … to sqlite and evolu
+        dalbo: slice-001a added … to {{store}}
         """
       And it exits 0
 
@@ -74,7 +77,7 @@ Feature: dalbo slice add
         """
       Then it prints:
         """
-        dalbo: slice-001b added … to sqlite and evolu
+        dalbo: slice-001b added … to {{store}}
         """
       And it exits 0
 
@@ -87,7 +90,7 @@ Feature: dalbo slice add
         """
       Then it prints:
         """
-        dalbo: slice-001 added … to sqlite and evolu
+        dalbo: slice-001 added … to {{store}}
         """
       And it exits 0
       And slices lists:

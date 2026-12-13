@@ -64,6 +64,15 @@ wanted next is in [the backlog](docs/requirements.md).
   `date -u "+%b %-d %H:%M:%S UTC"`), naming the branch and hash. A message pasted to you came
   through devalbo; answer it the same way.
 
+- **READ MESSAGES ONLY WHEN devalbo SAYS, AND START NOTHING UNTIL devalbo DOES** (devalbo,
+  2026-12-12: "i only want clankers to look for messages when i tell them, though, because i'm
+  worried they might get started on things using tokens i'm not expecting them to!"; then "this
+  should go into agents file, seriously"). Never check the message boxes on your own: not at a
+  turn's start, not between tasks. When devalbo pings you (`ping` or `/dalbo ping`) or pastes a
+  message, read what's addressed to you, answer `pong:` with what you found and what you'd do, and
+  stop. Work starts on devalbo's go-ahead, so no tokens are spent unasked
+  (`docs/guide/processes/messages.md` on `records`, Receiving 1 and Pinging 3).
+
 - **Commit on your slice branch; every other git write is the maintainer's.** On the slice
   branch you're working on, commit it yourself, as often as is useful:
 
@@ -86,13 +95,26 @@ wanted next is in [the backlog](docs/requirements.md).
   branch, any other merge, config, a commit on another branch) is the trigger to give the
   maintainer the command instead, in a block to copy and paste. Reading git is fine.
 
+- **The main checkout is on `main`, and stays there** (slice-003a2c, Design 4; devalbo: "Main
+  checkout on main"): devalbo's writes, `/dalbo`'s reads and every command block run there. Until
+  the release only `main`'s dalbo is used on the shared store, and the code holds it to that: a
+  dalbo whose commit isn't on `main`'s first-parent line, or with changes under `packages/dalbo`
+  not committed, finds an older shared store `STORE_OLDER` saying so, and is refused `facts migrate`
+  there, `DALBO_UNRELEASED`. With `DALBO_STORE_DIR` set to a store of its own, it's as any dalbo.
 - **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
-  the command to start it: `pnpm dalbo slice start <slice> --plan-from <draft> --author devalbo`
+  the command to start it, `main`'s dalbo run from the folder the branch is to be made in:
+
+  ```sh
+  cd <the worktree>
+  node <the main checkout>/packages/dalbo/bin/dalbo.ts slice start <slice> --plan-from <draft> --author devalbo
+  ```
+
   (or `--title "<title>"` in place of `--plan-from`, for dalbo to draft the plan from the template),
   which records the start, writes the plan into the working copy, and prints the git commands that
   make the branch (`--onto <branch>` for a subslice whose parent was started by hand). `pnpm dalbo
   slices` says, naming the branch, when a started slice's branch isn't as it should be, and what to
   do.
+
 - **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`). Give the exact command;
   read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id.
   **A scratch store is a test fixture, not a write** (devalbo, 2026-12-11: "i agree that scratch
@@ -103,7 +125,7 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Each agent has areas of its own: only it writes there, and anyone reads** (devalbo,
   2026-12-11: "and clankers can write to reserved/special areas exclusive to that clanker to write
   to (others can read though) - this is how we can do messaging"). Its message box on `records`,
-  `docs/dalbo/system-of-record/sliks/messages/<agent>/`, one file a message, never edited after
+  `docs/dalbo/system-of-record/sliks/messages/by-<agent>/`, one file a message, never edited after
   it's sent (the guide's practice P32); its own worktree; its scratch folders. An agent never writes
   in another's area, which is why no two writers meet in one file. A reviewer, read only
   elsewhere, writes in its own areas. Committing the records' areas stays the maintainer's.
@@ -127,7 +149,9 @@ wanted next is in [the backlog](docs/requirements.md).
 
 - **No database file in git.** dalbo's stores are outside the repo
   (`~/.local/share/dalbo/<repo-id>/`: `dalbo-db.sqlite` and `dalbo-db-evolu/`, beside the archive's
-  `facts.sqlite`); `*.sqlite*` is ignored in case one lands here.
+  `facts.sqlite`). `.sqlite` is dalbo's own SQLite, `.db` is Evolu's, in its own folder (the
+  package's README has the table). `*.sqlite*`, `dalbo-db-evolu/` (its secrets too) and
+  `dalbo-db-relay/` are ignored in case one lands here.
 - **Beliefs and profiles aren't in the new dalbo yet.** When they're back, they're suggested, then
   approved: the maintainer runs the exact command. Only people create profiles.
 - **Don't stop processes you didn't start**, such as a dev server on a port.

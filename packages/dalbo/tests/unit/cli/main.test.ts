@@ -228,7 +228,9 @@ describe("dalbo's command line: slice start", () => {
       "start",
       "slice-001",
       "--plan-from",
-      "x.md",
+      "/repo/plans/new.md",
+      "--short",
+      "start-it",
       "--author",
       "devalbo",
     );

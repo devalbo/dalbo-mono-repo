@@ -3,6 +3,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll } from "vitest";
+import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -91,6 +92,24 @@ export const dalbo = async (
   return { code, stdout: toolOutputSchema.parse(stdout), stderr: toolOutputSchema.parse(stderr) };
 };
 
+/**
+ * A workspace whose store is set up by `dalbo init --store` (slice-003a2c): what every test that
+ * opens a store does first, as every person does once.
+ */
+export const setUpWorkspace = async (
+  store: "sqlite" | "evolu" | "parity" = "parity",
+): Promise<FilePath> => setUpWorkspaceIn(await freshWorkspace(), store);
+
+/** `workspace`'s store set up by `dalbo init --store`, refused if it isn't. */
+export const setUpWorkspaceIn = async (
+  workspace: FilePath,
+  store: "sqlite" | "evolu" | "parity" = "parity",
+): Promise<FilePath> => {
+  const run = await dalbo(workspace, ["init", "--store", store, "--author", "devalbo"]);
+  if (run.code !== 0) throw new Error(`init --store ${store} failed: ${run.stdout}${run.stderr}`);
+  return workspace;
+};
+
 /** Nothing listens on port 9 (discard): the address before the relay has started. */
 const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
 
@@ -102,7 +121,9 @@ export const relayForTests = (): (() => readonly ["--relay", RelayAddress]) => {
   const relay: { running?: RunningRelay } = {};
   beforeAll(async () => {
     relay.running = await startRelay(
-      relayFolderSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-bin-relay-"))),
+      relayFolderSchema.parse(
+        join(await mkdtemp(join(tmpdir(), "dalbo-bin-relay-")), STORE_FILES.relay),
+      ),
       0,
     );
   });

@@ -1,0 +1,71 @@
+import { mkdirSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
+import { backUp } from "../../../../src/facts/layout/backup.ts";
+import { bringUpEvolu, bringUpSqlite } from "../../../../src/facts/layout/bringUp.ts";
+import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import {
+  DALBO_SQLITE,
+  makeSqliteStore,
+  openSqliteStore,
+  type SqliteFile,
+} from "../../../../src/facts/sqliteStore.ts";
+import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import { INVENTED_EVOLU, sqliteUpTo } from "../../../helpers/invented.ts";
+import { sliceFact } from "../../../helpers/sliceFacts.ts";
+import { evoluAuthorMade, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+
+/** Two of cl-rv1's checks on slice-003a2c's `facts migrate`, below the command (V23, V28). */
+
+const AUTHOR = agentSchema.parse("cl-rv1");
+let place: ReturnType<typeof scratchFolder>;
+beforeEach(() => {
+  place = scratchFolder();
+});
+afterEach(() => {
+  place.done();
+});
+
+const written = async (file: SqliteFile, slice: string): Promise<void> => {
+  const store = openSqliteStore(DALBO_SQLITE, file, AUTHOR);
+  await store.write([sliceFact({ slice })]);
+  await store.close();
+};
+const slicesIn = async (file: SqliteFile): Promise<readonly string[]> => {
+  const store = openSqliteStore(DALBO_SQLITE, file, null);
+  const facts = await store.list("slice");
+  await store.close();
+  return facts.map((fact) => fact.slice).toSorted();
+};
+/** The folder's databases' bytes, each `-wal` with them. */
+const bytesIn = (folder: string): number =>
+  readdirSync(folder)
+    .filter((name) => name.includes(".db"))
+    .reduce((sum, name) => sum + statSync(join(folder, name)).size, 0);
+
+describe("facts migrate, between its steps (Design 2)", () => {
+  it("keeps a write made after the copy and before the migrations, in the store alone (V28)", async () => {
+    const file = sqliteIn(place.folder);
+    makeSqliteStore(sqliteUpTo(4), file);
+    await written(file, "slice-001");
+    const backup = await backUp(
+      storeFolderSchema.parse(place.folder),
+      { repo: "dalbo-mono-repo", id: null, store: "sqlite" },
+      Date.UTC(2026, 11, 13),
+    );
+    await written(file, "slice-002");
+    bringUpSqlite(DALBO_SQLITE, file);
+    expect(await slicesIn(file)).toEqual(["slice-001", "slice-002"]);
+    expect(await slicesIn(sqliteIn(backup))).toEqual(["slice-001"]);
+  });
+
+  it("makes a new fact's table in an author's Evolu, its files grown, seen without opening it (V23)", async () => {
+    const evolu = evoluFolderSchema.parse(join(place.folder, "dalbo-db-evolu"));
+    mkdirSync(evolu);
+    await evoluAuthorMade(evolu, AUTHOR);
+    const before = bytesIn(evolu);
+    await bringUpEvolu(INVENTED_EVOLU, evolu);
+    expect(bytesIn(evolu)).toBeGreaterThan(before);
+  });
+});

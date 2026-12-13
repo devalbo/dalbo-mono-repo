@@ -14,8 +14,11 @@ import type {
 } from "../facts/sliceSchema.ts";
 import type { Message } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
+import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
+import type { JudgedStore } from "../facts/layout/version.ts";
+import type { FolderPorts } from "./folderPorts.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
@@ -73,7 +76,19 @@ export interface Files {
   readonly exists: (path: FilePath) => Promise<boolean>;
   /** Writes `text` to `path`, making its folders. */
   readonly writeText: (path: FilePath, text: FileText) => Promise<void>;
+  /** `path` absolute, each link followed; as it's written, made absolute, where there's none there. */
+  readonly realPath: (path: FilePath) => Promise<FilePath>;
 }
+
+/**
+ * Whether dalbo's own code is released (slice-003a2c, Design 4): its commit on the first-parent line
+ * of its checkout's `main`, nothing under it uncommitted; not, by its commit or by its changes; or in
+ * no checkout, a package installed, which is released.
+ */
+export type Landed =
+  | { readonly is: "landed" }
+  | { readonly is: "not-a-checkout" }
+  | { readonly is: "not-landed"; readonly why: "commit" | "changes" };
 
 /** A file the first commit of a slice's branch added: its path in the repo, and its contents' hash. */
 export interface AddedFile {
@@ -145,6 +160,8 @@ export interface Code {
   readonly startSlice: (cwd: FilePath, asked: SliceStartAsked) => Promise<void>;
   /** Whether the working tree has changes not committed. */
   readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
+  /** Whether the dalbo whose code is at `folder` is released (Design 4); a throw when git fails. */
+  readonly landed: (folder: FilePath) => Promise<Landed>;
 }
 
 /**
@@ -158,11 +175,16 @@ export interface StoreChoice {
 }
 
 /** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
-export interface Facts {
-  /** Opens the chosen store, kept in `folder`, making the folder. */
-  readonly open: (folder: StoreFolder, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
-  /** The authors with an Evolu database in `folder`'s Evolu store. */
-  readonly authorsIn: (folder: StoreFolder) => Promise<readonly Agent[]>;
+export interface Facts extends FolderPorts {
+  /** Opens the chosen store, in a folder judged current for it (slice-003a2c, choice 5). */
+  readonly open: (store: JudgedStore, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
+  /**
+   * Opens SQLite as `author`, as the pair takes it: with its held write (`writeHeld`), which only
+   * SQLite has (slice-003a1, implementation, chosen 2, made at 3.2).
+   */
+  readonly openSqlite: (store: JudgedStore, author: Agent) => Promise<SqliteStore<DalboFacts>>;
+  /** The authors with an Evolu database in the judged folder's Evolu store. */
+  readonly authorsIn: (store: JudgedStore) => Promise<readonly Agent[]>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,
@@ -173,6 +195,8 @@ export interface Facts {
 
 export interface Environment {
   readonly home: FilePath;
+  /** Where dalbo's own code is, its package's folder: asked whether it's released (Design 4). */
+  readonly dalboFolder: FilePath;
   /** `DALBO_STORE_DIR`: where the stores live instead (a shared folder, or validation's own). */
   readonly storeDir: StoreFolder | null;
   /**
@@ -222,6 +246,23 @@ export interface Timings {
   readonly report: () => ShownWords | null;
 }
 
+/** One answer a question offers, and how it's said. */
+export interface Choice<T extends string> {
+  readonly value: T;
+  readonly words: ShownWords;
+}
+
+/** Questions for the person running dalbo, only in a terminal (slice-003a2c, choice 11). */
+export interface Ask {
+  /** Whether there's someone to ask: stdin and stderr both a terminal. */
+  readonly inTerminal: boolean;
+  /** Asks `question`, the choices numbered, until one is picked. */
+  readonly choose: <T extends string>(
+    question: ShownWords,
+    choices: readonly Choice<T>[],
+  ) => Promise<T>;
+}
+
 export interface Context {
   readonly processes: Processes;
   readonly files: Files;
@@ -243,4 +284,5 @@ export interface Context {
   readonly sayError: Say;
   /** dalbo's own timings, taken when `DALBO_TIMINGS` is set. */
   readonly timings: Timings;
+  readonly ask: Ask;
 }
