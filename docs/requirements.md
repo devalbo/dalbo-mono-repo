@@ -68,10 +68,7 @@ release from `main`. Beside it, cl-albo1 designs **slice-003a3**, the JSON store
 2. **slice-005, spike: linked data and content addressing** (devalbo's): _Blocked by:_ nothing.
    _Blocking:_ item 27's reference form, every id's shape (item 53), pinning by content (item 52); and
    now slice-003a3's paths in the JSON store's files. _Touches:_ its notes and finding.
-3. **Item 73, a versioned changelog, and tags:** _Blocked by:_ nothing. _Blocking:_ bfg's adoption
-   pinning a version. _Touches:_ `packages/dalbo/package.json`'s version, `CHANGELOG.md`, the dailies'
-   process on `records`.
-4. **Item 69, the sniff test and the review process as skills:** _Blocked by:_ nothing. _Blocking:_ every
+3. **Item 69, the sniff test and the review process as skills:** _Blocked by:_ nothing. _Blocking:_ every
    review's consistency. _Touches:_ `packages/dalbo/skills/`. (Item 75's skill, `fresh-reader`, with it;
    its command waits below.)
 
@@ -1235,6 +1232,10 @@ on devalbo's approval of ts-morph.
     with `main` (the dailies' part 11). For bfg's adoption once dalbo installs from GitHub, where a
     consumer pins a version. Open: what bumps which part (a fact format change, item 43's formats,
     a major?); who writes the entry (the scribe, at a landing?).
+    **Not wanted yet, 2026-12-13** (devalbo: "as long as we can show/record a text version of a
+    changelog, maybe per daily, that'll be enough - there's no rush to tag"): the dailies' changelog,
+    as text, is enough for now, and it's kept already (`processes/dailies.md`, part 0, on `records`).
+    Versions and tags wait for bfg's adoption, or until asked for. Off "Up next".
 74. **Commands through the ports, browser-ready.** slice-003a2's Design 9; devalbo, 2026-12-12: "i
     want this to be able to run in browsers eventually, so don't want to rely on node only
     libraries"; "Rule now, commands later". Six files in `src/commands` import `node:path`
