@@ -1444,6 +1444,12 @@ alternating a number and a letter ("i only want new slice ID pattern/shape").
   at some point, but not for a while... we handle this now by each user in a repo (and kind of
   assuming one repo per user) being trusted to only run one instance of an agent at a time". The
   user guide's principles, "Harmony, not consensus".
+- **Smell and lint thresholds set in a repo's config.** devalbo, 2026-12-13: "at some point, some of
+  the smell and lint thresholds should be repo config level, but not yet". What counts as a smell,
+  or a lint failure, at which size or count, set per repo rather than fixed in dalbo or its lint
+  presets; dalbo's own values the defaults. Not yet: which thresholds, and where a repo keeps
+  them, wait on smells (item 62), the linters' baseline (slice-010) and a repo's contract
+  (item 70).
 - **Commit messages start with the slice id** (`slice-NNN <what it did>`), as bfg's do, so git
   keeps which slice each commit belongs to after branches are gone. This repo's commits do so
   already, by habit.
