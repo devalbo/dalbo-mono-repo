@@ -1,6 +1,7 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
@@ -21,6 +22,8 @@ import { path } from "../../helpers/fakeContext.ts";
 const NODE = toolSchema.parse(process.execPath);
 const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
 const HERE = path(tmpdir());
+/** dalbo's package folder, found from this test's own place: three up from `tests/unit/adapters`. */
+const DALBO_FOLDER = fileURLToPath(new URL("../../..", import.meta.url)).replace(/\/$/u, "");
 
 describe("nodeProcesses", () => {
   it("runs a process and collects what it printed and its exit code", async () => {
@@ -65,6 +68,16 @@ describe("nodeFiles", () => {
     expect(await nodeFiles.readText(file)).toBe("one");
   });
 
+  it("follows a link to where it points, and makes a path absolute where there's none", async () => {
+    await mkdir(join(folder, "real"));
+    await symlink(join(folder, "real"), join(folder, "link"));
+    const real = await realpath(join(folder, "real"));
+    expect(await nodeFiles.realPath(path(join(folder, "link", "..", "link")))).toBe(real);
+    expect(await nodeFiles.realPath(path(join(folder, "none", "..", "nor")))).toBe(
+      join(folder, "nor"),
+    );
+  });
+
   it("writes a file, making its folders", async () => {
     const file = path(join(folder, "made", "here", "b.md"));
     await nodeFiles.writeText(file, fileTextSchema.parse("two"));
@@ -84,6 +97,7 @@ describe("environmentFrom", () => {
       }),
     ).toEqual({
       home: "/home/me",
+      dalboFolder: DALBO_FOLDER,
       storeDir: "/shared",
       testStoreDir: "/test",
       node: process.versions.node,
@@ -95,6 +109,7 @@ describe("environmentFrom", () => {
   it("takes an unset or empty override as none", () => {
     expect(environmentFrom({ HOME: "/home/me", DALBO_STORE_DIR: "", DALBO_AUTHOR: "" })).toEqual({
       home: "/home/me",
+      dalboFolder: DALBO_FOLDER,
       storeDir: null,
       testStoreDir: null,
       node: process.versions.node,

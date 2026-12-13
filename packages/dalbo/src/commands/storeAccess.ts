@@ -21,6 +21,7 @@ import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf, storeKindOf } from "./storeChoice.ts";
 import { type JudgedWhere, judgedFor } from "./store/judged.ts";
+import { sharedBaseOf } from "./store/released.ts";
 
 /**
  * The one store a command opens, and where it is (slice-002a2, Design 1): `DevParityStore`, which
@@ -56,7 +57,7 @@ export const storeFolderOf = async (ctx: Context, root: FilePath): Promise<Store
   if (ctx.env.testStoreDir !== null) {
     return ctx.env.testStoreDir;
   }
-  const base = ctx.env.storeDir ?? join(ctx.env.home, ".local", "share", "dalbo");
+  const base = ctx.env.storeDir ?? sharedBaseOf(ctx.env.home);
   return storeFolderSchema.parse(join(base, await repoIdOf(ctx, root)));
 };
 
@@ -178,6 +179,8 @@ export const whereOf = async (ctx: Context, place: Place): Promise<JudgedWhere> 
   folder: place.folder,
   repo: (await storeWhereOf(ctx, place.root, place.kind)).repoId,
   asMe: place.asMe,
+  repoName: place.repo,
+  now: ctx.now,
 });
 
 /**

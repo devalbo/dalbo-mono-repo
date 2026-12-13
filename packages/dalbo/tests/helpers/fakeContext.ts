@@ -5,6 +5,7 @@ import {
   type Code,
   type Context,
   type FilePath,
+  type Landed,
   envValueSchema,
   filePathSchema,
   type FileText,
@@ -25,6 +26,7 @@ import {
 } from "./fakeLayout.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { filesOver } from "./fakeFiles.ts";
+import { landedOver } from "./fakeLanded.ts";
 import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
@@ -41,6 +43,8 @@ export interface FakeOptions extends FakeLayoutOptions {
   /** Files by path, as text. */
   readonly files?: Readonly<Record<string, string>>;
   readonly storeDir?: string;
+  /** Links in the files, each one's path to where it points: followed by `realPath`. */
+  readonly links?: Readonly<Record<string, string>>;
   readonly testStoreDir?: string;
   /** Successive clock readings; the last repeats. */
   readonly clock?: readonly number[];
@@ -87,6 +91,9 @@ export interface FakeCode {
   readonly uncommitted?: boolean;
   /** The files each branch holds, by its name, as `holds` finds them; none unless said. */
   readonly holding?: Readonly<Record<string, readonly string[]>>;
+  /** Whether dalbo is released, landed unless said; "fails" as git failing. Each ask recorded. */
+  readonly landed?: Landed | "fails";
+  readonly landedAsked?: FilePath[];
 }
 
 /** The hash git gives text as a blob (SHA-1): `blob <length>\0<text>`, hashed. */
@@ -164,6 +171,7 @@ const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code => {
       return Promise.resolve();
     },
     hasUncommitted: () => Promise.resolve(state.uncommitted ?? false),
+    landed: landedOver(state.landed, state.landedAsked),
   };
 };
 
@@ -239,12 +247,13 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     processes: {
       run: (): Promise<ProcessOutput> => Promise.reject(new Error("the fake runs no processes")),
     },
-    files: filesOver(files, options.readOnly),
+    files: filesOver(files, options.readOnly, options.links),
     code: codeOver(options.code ?? {}, startsAsked),
     facts: parityOver({ ...factsOver(options, rows, opened), ...folder.facts }),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: {
       home: path("/home/me"),
+      dalboFolder: path("/repo/packages/dalbo"),
       storeDir: folderOrNull(options.storeDir),
       testStoreDir: folderOrNull(options.testStoreDir),
       node: nodeVersionSchema.parse(options.node ?? "26.14.0"),

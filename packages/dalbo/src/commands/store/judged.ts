@@ -1,11 +1,24 @@
-import { commandLine, envVar, lineBreak, message, value } from "@optique/core/message";
+import { envVar, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import type { Context } from "../../adapters/ports.ts";
 import type { StoreConfig, StoreEntry, StoreId } from "../../facts/layout/config.ts";
 import { storeIdSchema } from "../../facts/layout/config.ts";
 import type { ConfigRead } from "../../facts/layout/configRead.ts";
-import type { JudgedStore, OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
-import { judge, judgedStoreOf, storesIn } from "../../facts/layout/version.ts";
+import type { BackupPath } from "../../facts/layout/backup.ts";
+import {
+  configInvalid,
+  fileOf,
+  NEWER_ADVICE,
+  notSetUp,
+  olderUnreleased,
+  refusalFor,
+  storesOf,
+  unknownWords,
+  wrongRepo,
+} from "./refusals.ts";
+import { unreleasedOn } from "./released.ts";
+import type { JudgedStore, StoreVersion } from "../../facts/layout/version.ts";
+import { judge, judgedStoreOf, storesIn, toFillOf } from "../../facts/layout/version.ts";
 import type { RepoId, StoreFolder, StoreKind } from "../../facts/storeWhere.ts";
 import { STORE_FILES } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
@@ -27,34 +40,11 @@ export interface JudgedWhere {
   readonly folder: StoreFolder;
   readonly repo: RepoId | null;
   readonly asMe: ShownWords;
+  /** The repo's name, as its backups are named. */
+  readonly repoName: string;
+  /** The clock, read only for a file to set aside, named by its time. */
+  readonly now: () => number;
 }
-
-const NEWER_ADVICE =
-  "a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside";
-
-const wrongRepo = (
-  folder: StoreFolder,
-  name: string | undefined,
-  holds: RepoId,
-  repo: RepoId,
-): CommandResult<never> =>
-  failed(
-    "STORE_WRONG_REPO",
-    message`the store at ${value(folder)} is ${name ?? "another repo"}'s (${holds}), and this repo's id is ${repo}${lineBreak()}it was copied or renamed into this repo's place: move that folder aside`,
-  );
-
-const configInvalid = (folder: StoreFolder, lines: readonly string[]): CommandResult<never> =>
-  failed(
-    "STORE_CONFIG_INVALID",
-    message`${value(`${folder}/${STORE_FILES.config}`)} isn't a store's config${lineBreak()}${lines.join("\n")}${lineBreak()}put it right: dalbo won't change it`,
-  );
-
-const unknownWords = (unknown: Unknown): string => {
-  if ("migration" in unknown) return `its migration ${unknown.migration}`;
-  return "format" in unknown
-    ? `its config says format ${String(unknown.format)}`
-    : `its config says a store of type ${unknown.storeType}`;
-};
 
 /**
  * The folder's config, or null when it has none; refused when it's another repo's, a newer
@@ -80,7 +70,7 @@ export const configIn = (
 };
 
 /** The store `DALBO_STORE` names by its id, or, unset, the `parity` entry or the one store there is. */
-const entryFor = (
+export const entryFor = (
   ctx: Context,
   config: StoreConfig,
   folder: StoreFolder,
@@ -104,63 +94,87 @@ const entryFor = (
 const opensOf = (entry: StoreEntry): readonly StoreId[] =>
   entry.type === "parity" ? entry.config.stores : [entry.id];
 
-/** A store's file or folder in the store folder, by its entry's id. */
-const fileOf = (config: StoreConfig, id: StoreId): string => {
-  const entry = config.stores.find((each) => each.id === id);
-  return entry?.type === "evolu" ? STORE_FILES.evolu : STORE_FILES.sqlite;
+/** The newest whole backup of any of `stores`, by its time (choice 8): what a refusal names. */
+const newestOf = async (
+  ctx: Context,
+  where: JudgedWhere,
+  config: StoreConfig,
+  stores: readonly StoreId[],
+): Promise<BackupPath | null> => {
+  const types = config.stores.flatMap((entry) =>
+    entry.type !== "parity" && stores.includes(entry.id) ? [entry.type] : [],
+  );
+  const found = await Promise.all(
+    types.map(
+      async (store) =>
+        (await ctx.facts.backups(where.folder, { repo: where.repoName, id: where.repo, store }))
+          .whole,
+    ),
+  );
+  return (
+    found
+      .flat()
+      .toSorted((a, b) => a.time.localeCompare(b.time))
+      .at(-1)?.path ?? null
+  );
 };
 
-const olderWords = (why: readonly OlderWhy[]): string =>
-  why.map((each) => `${each.store} lacks ${each.missing.join(", ")}`).join("; ");
-
-/** What's in a folder with no config, for `STORE_NOT_SET_UP`. */
-const notSetUp = (found: readonly string[], { folder, asMe }: JudgedWhere): CommandResult<never> =>
-  failed(
-    "STORE_NOT_SET_UP",
-    message`${value(folder)} has no ${STORE_FILES.config}, ${found.length === 0 ? "and no store" : `and it holds ${found.join(" and ")}, made by an older dalbo`}${lineBreak()}set it up: ${commandLine(`pnpm dalbo init${asMe}`)}`,
-  );
-
-/** Each verdict but current, said as the design says it, with what to do. */
-export const refusalFor = (
+/**
+ * A verdict but current refused: a lost or unreadable store's naming the newest backup; an older
+ * shared store's, found by an unreleased dalbo, saying so (Design 4).
+ */
+export const refused = async (
+  ctx: Context,
   version: Exclude<StoreVersion, { readonly is: "current" }>,
   config: StoreConfig,
   where: JudgedWhere,
-): CommandResult<never> => {
-  const { folder, asMe } = where;
+): Promise<CommandResult<never>> => {
   if (version.is === "older") {
-    return failed(
-      "STORE_OLDER",
-      message`the store at ${value(folder)} was made by an older dalbo: ${olderWords(version.why)}${lineBreak()}bring it up to date, one store a run, the pair refused until both are: ${commandLine(version.why.map((each) => `DALBO_STORE=${each.store} pnpm dalbo facts migrate${asMe}`).join(", then "))}`,
-    );
-  }
-  if (version.is === "diverged") {
-    return failed(
-      "STORE_DIVERGED",
-      message`the store at ${value(folder)} is from a dalbo this one doesn't know: ${unknownWords(version.unknown)}${lineBreak()}${NEWER_ADVICE}`,
-    );
+    const unreleased = await unreleasedOn(ctx, where.folder, where.repo);
+    return unreleased === null
+      ? refusalFor(version, config, where)
+      : olderUnreleased(where.folder, unreleased);
   }
   if (version.is === "missing") {
-    return failed(
-      "STORE_MISSING",
-      message`${version.stores.map((id) => fileOf(config, id)).join(" and ")} isn't in ${value(folder)}, and ${STORE_FILES.config} says it was made${lineBreak()}fill it from the others: ${commandLine(`pnpm dalbo facts copy${asMe}`)}`,
-    );
+    return refusalFor(version, config, where, await newestOf(ctx, where, config, version.stores));
   }
-  if (version.is === "unlisted") {
-    return failed(
-      "STORE_UNLISTED",
-      message`${version.stores.map((type) => (type === "evolu" ? STORE_FILES.evolu : STORE_FILES.sqlite)).join(" and ")} is in ${value(folder)}, and ${STORE_FILES.config} doesn't name it${lineBreak()}put its entry back, or move it out of the folder`,
-    );
+  return version.is === "unreadable"
+    ? refusalFor(version, config, where, await newestOf(ctx, where, config, [version.store]))
+    : refusalFor(version, config, where);
+};
+
+/** How `facts copy` finds the folder: one store, nothing to copy between; or judged, or to fill. */
+export type CopyJudging =
+  | { readonly is: "one" }
+  | { readonly is: "judged"; readonly judged: JudgedStore }
+  | { readonly is: "missing"; readonly judged: JudgedStore; readonly sqlite: boolean };
+
+/**
+ * The folder judged for `facts copy`, the pair's (choice 9): with one store there's nothing to copy
+ * between, and nothing more is looked at; a store lost is filled, where every other command is
+ * refused; any other trouble is refused as it is for them.
+ */
+export const judgedToCopy = async (
+  ctx: Context,
+  where: JudgedWhere,
+): Promise<CommandResult<CopyJudging>> => {
+  const seen = await ctx.facts.look(where.folder);
+  const config = configIn(seen.config, where.folder, where.repo);
+  if (!config.success) return config;
+  const set = config.data;
+  if (set === null) return notSetUp(storesIn(seen), where);
+  const entry = entryFor(ctx, set, where.folder);
+  if (!entry.success) return entry;
+  if (entry.data.type !== "parity") return succeeded({ is: "one" });
+  const version = judge(seen, ctx.facts.known, where.repo, opensOf(entry.data));
+  if (version.is === "current") {
+    return succeeded({ is: "judged", judged: judgedStoreOf(where.folder, version) });
   }
-  if (version.is === "unreadable") {
-    return failed(
-      "STORE_UNREADABLE",
-      message`${value(`${folder}/${fileOf(config, version.store)}`)} isn't a SQLite database: ${version.why}${lineBreak()}move it aside and fill it from the other store, then: ${commandLine(`pnpm dalbo facts copy${asMe}`)}`,
-    );
+  if (version.is !== "missing" || storesOf(set).every((id) => version.stores.includes(id))) {
+    return refused(ctx, version, set, where);
   }
-  if (version.is === "not-set-up") return notSetUp(version.found, where);
-  return version.is === "wrong-repo"
-    ? wrongRepo(folder, undefined, version.holds, where.repo ?? version.holds)
-    : configInvalid(folder, version.lines);
+  const sqlite = version.stores.some((id) => fileOf(set, id) === STORE_FILES.sqlite);
+  return succeeded({ is: "missing", judged: toFillOf(where.folder, version), sqlite });
 };
 
 /** Judges the folder for the command, once; refused as the first trouble says (Design 1). */
@@ -177,5 +191,7 @@ export const judgedFor = async (
   const version = judge(seen, ctx.facts.known, where.repo, opensOf(entry.data));
   return version.is === "current"
     ? succeeded({ judged: judgedStoreOf(where.folder, version), kind: entry.data.type })
-    : refusalFor(version, config.data, where);
+    : refused(ctx, version, config.data, where);
 };
+
+export { lockedRefusal, notSetUp, refusalFor } from "./refusals.ts";

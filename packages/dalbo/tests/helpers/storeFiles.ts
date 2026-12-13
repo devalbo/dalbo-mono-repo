@@ -100,6 +100,15 @@ export const holdingStore = (file: SqliteFile, list: readonly Migration[]): Prom
 export const churningStore = (file: SqliteFile, list: readonly Migration[]): Promise<Helper> =>
   started("churnStore.ts", [file, ...rowsOf(list)]);
 
+/** A second process writing rows to `file`'s table `t` without pause; its counts in `counts`. */
+export const writingStore = (file: string, counts: string): Promise<Helper> =>
+  started("writeLoop.ts", [file, counts]);
+
+/** An author's Evolu database made by a second process, one slice in it, as an older dalbo made it. */
+export const evoluAuthorMade = async (folder: string, author: string): Promise<void> => {
+  await (await started("evoluAuthor.ts", [folder, author])).release();
+};
+
 /** A second process holding the folder's lock until it's released or killed. */
 export const lockHolder = (folder: StoreFolder): Promise<Helper> =>
   started("holdLock.ts", [folder]);

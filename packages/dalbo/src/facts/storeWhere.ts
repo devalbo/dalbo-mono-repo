@@ -40,6 +40,7 @@ export const STORE_FILES = {
   relay: "dalbo-db-relay",
   config: "dalbo-store.json",
   lock: "dalbo-store.lock",
+  filling: "dalbo-store-filling",
 } as const;
 export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
 

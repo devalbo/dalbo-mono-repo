@@ -17,9 +17,8 @@ import type { NodeVersion } from "../commands/nodeVersion.ts";
 import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
-import type { Migration, StoreConfig } from "../facts/layout/config.ts";
-import type { Kept } from "../facts/layout/setUp.ts";
-import type { JudgedStore, StoreSeen } from "../facts/layout/version.ts";
+import type { JudgedStore } from "../facts/layout/version.ts";
+import type { FolderPorts } from "./folderPorts.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
@@ -77,7 +76,19 @@ export interface Files {
   readonly exists: (path: FilePath) => Promise<boolean>;
   /** Writes `text` to `path`, making its folders. */
   readonly writeText: (path: FilePath, text: FileText) => Promise<void>;
+  /** `path` absolute, each link followed; as it's written, made absolute, where there's none there. */
+  readonly realPath: (path: FilePath) => Promise<FilePath>;
 }
+
+/**
+ * Whether dalbo's own code is released (slice-003a2c, Design 4): its commit on the first-parent line
+ * of its checkout's `main`, nothing under it uncommitted; not, by its commit or by its changes; or in
+ * no checkout, a package installed, which is released.
+ */
+export type Landed =
+  | { readonly is: "landed" }
+  | { readonly is: "not-a-checkout" }
+  | { readonly is: "not-landed"; readonly why: "commit" | "changes" };
 
 /** A file the first commit of a slice's branch added: its path in the repo, and its contents' hash. */
 export interface AddedFile {
@@ -149,6 +160,8 @@ export interface Code {
   readonly startSlice: (cwd: FilePath, asked: SliceStartAsked) => Promise<void>;
   /** Whether the working tree has changes not committed. */
   readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
+  /** Whether the dalbo whose code is at `folder` is released (Design 4); a throw when git fails. */
+  readonly landed: (folder: FilePath) => Promise<Landed>;
 }
 
 /**
@@ -162,7 +175,7 @@ export interface StoreChoice {
 }
 
 /** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
-export interface Facts {
+export interface Facts extends FolderPorts {
   /** Opens the chosen store, in a folder judged current for it (slice-003a2c, choice 5). */
   readonly open: (store: JudgedStore, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
   /**
@@ -172,23 +185,6 @@ export interface Facts {
   readonly openSqlite: (store: JudgedStore, author: Agent) => Promise<SqliteStore<DalboFacts>>;
   /** The authors with an Evolu database in the judged folder's Evolu store. */
   readonly authorsIn: (store: JudgedStore) => Promise<readonly Agent[]>;
-  /** This dalbo's migrations, by name and hash: what a store's version is judged against. */
-  readonly known: readonly Migration[];
-  /** What's in a store folder, read changing nothing in it (slice-003a2c, Design 1). */
-  readonly look: (folder: StoreFolder) => Promise<StoreSeen>;
-  /**
-   * Runs `body` holding the folder's lock, dalbo's one writer's (implementation, choice 2); not
-   * held when another dalbo kept it past the wait.
-   */
-  readonly holdingLock: <R>(
-    folder: StoreFolder,
-    body: () => Promise<R>,
-    waitMs?: number,
-  ) => Promise<{ readonly held: true; readonly value: R } | { readonly held: false }>;
-  /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
-  readonly make: (folder: StoreFolder, store: Kept, author: Agent) => Promise<void>;
-  /** Writes the folder's config whole, renamed over the old (choice 10). */
-  readonly writeConfig: (folder: StoreFolder, config: StoreConfig) => Promise<void>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,
@@ -199,6 +195,8 @@ export interface Facts {
 
 export interface Environment {
   readonly home: FilePath;
+  /** Where dalbo's own code is, its package's folder: asked whether it's released (Design 4). */
+  readonly dalboFolder: FilePath;
   /** `DALBO_STORE_DIR`: where the stores live instead (a shared folder, or validation's own). */
   readonly storeDir: StoreFolder | null;
   /**

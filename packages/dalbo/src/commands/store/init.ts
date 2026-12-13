@@ -7,7 +7,7 @@ import { foundIn, offersFor, setUpFor } from "../../facts/layout/setUp.ts";
 import type { StoreSeen } from "../../facts/layout/version.ts";
 import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
-import { configIn } from "./judged.ts";
+import { configIn, lockedRefusal } from "./judged.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
 
 /**
@@ -124,10 +124,5 @@ export const init = async (
   const done = await ctx.facts.holdingLock(folder, () =>
     setUpUnderLock(ctx, place.data, asked.data, repo),
   );
-  return done.held
-    ? succeeded({ folder, found, done: done.value })
-    : failed(
-        "STORE_LOCKED",
-        message`another dalbo is making or migrating the store at ${value(folder)}${lineBreak()}run this again once it's done`,
-      );
+  return done.held ? succeeded({ folder, found, done: done.value }) : lockedRefusal(folder);
 };

@@ -1,0 +1,47 @@
+import { type ShownWords } from "dalbo-brands";
+import { gitCodeByHand } from "../../src/adapters/git.ts";
+import {
+  type Paint,
+  type ProcessOutput,
+  type Processes,
+  type ToolArg,
+  type ToolInput,
+  toolOutputSchema,
+} from "../../src/adapters/ports.ts";
+
+/**
+ * `Code` in git, on processes that answer each git command from a script: no real git runs
+ * (AGENTS.md). Each test says what git prints for the commands it's asked, and what it was asked.
+ */
+
+export const out = (stdout: string, code = 0, stderr = ""): ProcessOutput => ({
+  code,
+  stdout: toolOutputSchema.parse(stdout),
+  stderr: toolOutputSchema.parse(stderr),
+});
+
+/** What git answers a command, by its arguments joined with spaces; unknown ones fail the test. */
+type Script = Readonly<Record<string, ProcessOutput>>;
+
+/** `Code` in git over scripted processes, recording each command, its stdin, and what it printed. */
+export const scripted = (script: Script, paint: Paint = (_style, words) => words) => {
+  const seen: { readonly args: readonly ToolArg[]; readonly input: ToolInput | null }[] = [];
+  const printed: ShownWords[] = [];
+  const processes: Processes = {
+    run: (_tool, args, _cwd, input = null) => {
+      seen.push({ args, input });
+      const answer = script[args.join(" ")];
+      return answer === undefined
+        ? Promise.reject(new Error(`unscripted: git ${args.join(" ")}`))
+        : Promise.resolve(answer);
+    },
+  };
+  const code = gitCodeByHand(
+    processes,
+    (words) => {
+      printed.push(words);
+    },
+    paint,
+  );
+  return { code, seen, printed };
+};
