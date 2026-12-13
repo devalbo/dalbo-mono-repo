@@ -583,6 +583,9 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     pnpm would link the agent skills that packages ship (`drizzle-kit` and `@optique/core` ask) into
     the repo's skill folders. How `dalbo-init` and `dalbo-work` ship is to be weighed against it:
     whether dalbo's skills go that way, and whether a repo's `permissions.skills` lets them.
+    **Begun, 2026-12-13, by slice-003a2c:** `dalbo init` sets up the store, its `dalbo-store.json`,
+    asking in a terminal or taking `--store` (devalbo: "dalbo init, now"); its first person and the
+    rest stay here.
 43. **Several stores at once, unaware of each other, shown equal by export and import.** devalbo,
     2026-12-11: "we need to support multiple stores simultaneously (unaware of each other, but
     should be able to test for equivalence via imports/exports)". Each store is an implementation
