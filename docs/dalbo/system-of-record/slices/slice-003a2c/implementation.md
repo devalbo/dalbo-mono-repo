@@ -154,7 +154,8 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
     a terminal, in `adapters/node.ts` where Node already is; the fake answers what a test gives it, and
     is refused when it isn't given one, so no test waits on a question. The Node side's few lines are
     tested by giving readline a stream pair. **What `init` offers** is the design's: with nothing there,
-    `sqlite` and `evolu`; with stores there, what's there, and the pair only when both are; a number a
+    `sqlite`, `evolu`, and the pair, said to be for developing dalbo, picking none; with stores there,
+    what's there, and the pair only when both are (M1); a number a
     choice, as `slice start`'s questions have none to follow, the shortest that's plain.
 
 ## Where it lives
@@ -265,7 +266,7 @@ Each a commit, with its unit tests, at 100% coverage, `pnpm check` passing, and 
    process that writes without pause; the lock between two processes, one killed. The processes are
    small scripts under `tests/helpers/`, started by the tests.
 3. **`dalbo init`:** `make.ts`, `store/init.ts`, `initCli.ts`, the `ask` port. Asked in a terminal, each
-   choice, through the fake; given `--store`, nothing asked, each of the three; neither, refused, saying
+   choice, through the fake, the pair offered on nothing and said to be for developing dalbo (M1); given `--store`, nothing asked, each of the three; neither, refused, saying
    the flag. On nothing (a folder with only the relay or the lock among it), each store made whole; on
    version 1's pair and on each of its stores, the config written with each at the version read, the
    stores' files unchanged; a store not kept left and named; a folder with a config, nothing changed,
@@ -276,7 +277,10 @@ Each a commit, with its unit tests, at 100% coverage, `pnpm check` passing, and 
    `STORE_NOT_SET_UP` on a folder with no config, saying what's in it, nothing made or changed; after
    `init`, unset opens the `parity` entry or the one store; `STORE_OLDER` one store a run, the pair
    refused until both are. An open during another's `init`. The scenarios' folder check comes to allow
-   the config and the lock (`features/README.md`, `expectSetStores`). **The largest step:** every test
+   the config and the lock (`features/README.md`, `expectSetStores`). **The scenarios' counts**
+   (`tests/helpers/storeCounts.ts`) open the stores, which changes an older or diverged one, and any
+   SQLite in WAL mode gains `-wal` and `-shm`: so "nothing was written" compares the folder's files,
+   by name, size and content, and facts are counted only on a current store (G1). **The largest step:** every test
    that opens a store by its folder sets it up first, through one helper that runs `init --store`, and
    each feature set's workspace step does the same with its set's store (Design 3).
 5. **`facts copy` fills a lost store** (9), and goes on where every other command is refused; stopped
@@ -377,7 +381,8 @@ a config's mistake (step 1); the lock dalbo's one writer's lock, with item 43 (c
 **Chosen here where the design is silent, approved by cl-albo1** (msgs 119 and 123): a backup's name
 with no id under `TEST_DALBO_STORE_DIR`; another repo's config said so even when it's a newer dalbo's
 or has a mistake in it; and two first opens asking for different stores, the second refused
-`VALUE_INVALID` by the config the first wrote (choice 3).
+`VALUE_INVALID` by the config the first wrote. **Replaced at `2ee9847`** (G2): no command but `init`
+makes a store, and a second `init` says the first's config, exit 0 (choice 3, its 1).
 
 **Changed again, at `2ee9847`** (devalbo, 2026-12-13: "on install or setup the config should be setup,
 or if the config is missing, dalbo should walk the user through setting it up"; "dalbo init, now";
