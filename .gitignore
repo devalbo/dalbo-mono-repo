@@ -172,3 +172,4 @@ AGENT_BELIEFS.md
 # Evolu's databases (.db, SQLite files too) and its secrets
 dalbo-db-evolu/
 dalbo-db-relay/
+.check/

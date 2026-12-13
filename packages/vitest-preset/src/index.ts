@@ -1,0 +1,31 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { ViteUserConfig } from "vitest/config";
+import { ownRunFor, packageManifestSchema, unitFor } from "./preset.ts";
+import type { PackageManifest } from "./preset.ts";
+
+/** The package's package.json, read by the preset's schema; a field it lacks is said by zod. */
+export const manifestIn = (root: string): PackageManifest =>
+  packageManifestSchema.parse(JSON.parse(readFileSync(join(root, "package.json"), "utf8")));
+
+/** A package's `vitest.config.ts`: `export default packageConfig(import.meta.dirname);`. */
+export const packageConfig = (root: string): ViteUserConfig => unitFor(root, manifestIn(root));
+
+/** A package's `vitest.integration.config.ts`, for its tests/integration. */
+export const packageIntegrationConfig = (root: string): ViteUserConfig =>
+  ownRunFor("integration")(root);
+
+/** A package's `vitest.property.config.ts`, for its tests/property. */
+export const packagePropertyConfig = (root: string): ViteUserConfig => ownRunFor("property")(root);
+
+export {
+  coverageMinimumSchema,
+  OWN_FOLDERS,
+  packageManifestSchema,
+  settingsOf,
+  TEST_TIMEOUT_MS,
+  workspacePackageNameSchema,
+} from "./preset.ts";
+export type { CoverageMinimum, OwnKind, PackageManifest, WorkspacePackageName } from "./preset.ts";
+export { COVERAGE_FOLDER, testKindSchema, testReportOf } from "./reports.ts";
+export type { TestKind } from "./reports.ts";
