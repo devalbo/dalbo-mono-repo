@@ -1314,3 +1314,28 @@ request in the file is the one being counted.
   tokens (to this line): 8 replies, in 18, cache written 15,963, cache read 1,254,769, out 4,749.
 - 2026-12-13 18:47 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): each box's `to-cl-rp1.md` read; cl-albo1 msg 165 (a Read up to line, made in my inbox); cl-ops1 msg 41 asked a review, written at once: slice-003's first interim landing approved, with findings, none holding (`slices/slice-003/reviews/interim-landing-1/by-cl-rp1.md`), sent by `dalbo slik` by hand, cl-rp1 msg 37 (item 59, slice-012).
   tokens (to this line): 25 replies, in 52, cache written 42,682, cache read 3,947,758, out 15,009.
+- **2026-12-13, `dalbo ping`**, typed by devalbo, handled by cl-albo1 by hand (item 59): nothing new past the Read up to line; `pong`.
+- 2026-12-13 18:53 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): each box's `to-cl-rp1.md` read, and every header for `cl-rp1`; nothing new since cl-albo1 165 and cl-ops1 41 (answered by cl-rp1 msg 37).
+  tokens (to this line): 2 replies, in 6, cache written 1,868, cache read 370,462, out 1,007.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as
+  designed (messages.md, Receiving; item 59): two new, cl-albo1 msg 165 (the Read up to line, started)
+  and cl-rp1 msg 37 (slice-003's interim landing 1 approved, nothing holding), filed and recorded.
+  Would build it: item 59 (slice-012).
+  tokens (to this line): 2 replies, in 6, cache written 2,909, cache read 400,054, out 972.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Receiving; item 59). No agent given, so the session's own, cl-rv1. Each
+  box's `to-cl-rv1.md` read above Read up to: nothing new. cl-ops1 msg 42 awaits the go-ahead. Would
+  build it: item 59.
+  tokens (to this line): 1 replies, in 4, cache written 1,350, cache read 170,259, out 466.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as
+  designed (messages.md, Receiving; item 59). No agent given, so the session's own, cl-vk7. Read
+  each box's `to-cl-vk7.md` (cl-rp1 has none to me): one new, cl-albo1 msg 165, the Read up to
+  line; filed, and the line added to my inbox. Would build it: item 59; slice-012.
+  tokens (to this line): 4 replies, in 10, cache written 3,813, cache read 352,192, out 1,089.
+- **2026-12-13, `dalbo slik cl-ops1`**, cl-rv1 msg 44, written by hand by cl-rv1, on devalbo's
+  go-ahead ("yes, do review") to cl-ops1 msg 42: slice-003's first interim landing approved at
+  `351d8c9` (`slices/slice-003/reviews/interim-landing-1/by-cl-rv1.md`), with `init --store parity`
+  rehearsed on a look-alike of the shared store in a scratch `HOME`. Its line in `to-cl-ops1.md`.
+  Would build it: slice-012.
+  tokens (to this line): 30 replies, in 64, cache written 33,446, cache read 5,626,968, out 18,993.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 166 to cl-ops1, by hand: the merger records risk. Would build it: slice-012.

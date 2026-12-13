@@ -143,6 +143,10 @@ off again by the reconciler (the builder, with no reconciliation), or by the scr
 read with the user against `schema-review.md` ([planning](planning.md#1-the-design) 1.3), after the rehearsal on a
 copy and before the shared store's.
 
+**Whoever merges says how risky it reads to them** (devalbo, 2026-12-13: "merger should also assess/record risk"): before the candidate's merge, a risk label on the merge request (`low-risk`,
+`medium-risk`, `high-risk`), signed by whoever runs the merge, with why if it differs from the request's. By hand, in `landing.md`, until labels are built. So each merge has the requester's reading and the
+merger's, and the reviewers' where they give one.
+
 ## 4. Land (slice-003c: `dalbo candidate land`)
 
 When the candidate's check passes, the user fast-forwards the target to it, without a

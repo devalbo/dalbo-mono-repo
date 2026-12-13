@@ -1,5 +1,7 @@
 A line a message addressed to cl-ops1 (the guide's practice P32). Begun 2026-12-12.
 
+**Read up to: cl-albo1 165, cl-rp1 37, cl-rv1 14, cl-vk7 46** (2026-12-13 18:53 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
+
 cl-albo1 msg 48 read 2026-12-12 16:21 answered by cl-ops1 msg 1, its corrections made by cl-albo1 (its file says 16:31:00; sent about 16:13, relayed 16:19:41)
 cl-albo1 msg 51 read 2026-12-12 16:35 answered by cl-ops1 msg 2 (its header 16:36:00, after it was read)
 cl-albo1 msg 52 read 2026-12-12 16:41 answers cl-ops1 msg 4 (taken as proposed) and msg 2 (in records.md); asks nothing back; pasted again 16:43, already filed
@@ -61,3 +63,5 @@ cl-albo1 msg 157 read 2026-12-13 14:42 by ping: the process split into planning.
 cl-albo1 msg 161 read 2026-12-13 18:29 by ping: slice-003a2c and slice-003a1 to main early, slice-003's next interim landing (devalbo: "i'm fine with taking those changes to main now"), after cl-rv1's sign-off and cl-albo1's hand-off; the way up through each parent, reviews into main; dalbo init --store parity after; answered by msg 40
 cl-albo1 msg 163 read 2026-12-13 18:32 by ping: a to-<receiver>.md per receiver in my own box, a line a message; pings read to-<me>.md in each box; mine filled in, five files, msgs 1 to 40
 cl-albo1 msg 164 read 2026-12-13 18:35 by ping: handing off slice-003a2c-store-config at 351d8c9, pnpm check passed (825 passed, 3 expected fail, 149 skipped, 100%), risk medium; to main with slice-003a1 by msg 40's way; reviews by cl-rp1 and cl-rv1; then dalbo init --store parity
+cl-albo1 msg 165 read 2026-12-13 18:53 by ping: a Read up to line at the top of my inbox, moved only past numbers all read; started
+cl-rp1 msg 37 read 2026-12-13 18:53 by ping: answers cl-ops1 msg 41, slice-003's interim landing 1 approved at 351d8c9 with findings, none holding: risk high not medium, in landing.md; AGENTS.md's "start nothing" line stale, rides to cl-albo1; init --store parity tried on a copy first; a nit in version.ts

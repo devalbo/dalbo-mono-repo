@@ -82,6 +82,12 @@ At any point beside it: `sliceStateSet`, `branchMergedIntoSlice`, anything label
 
 `SliceState`, `StageName` and `Label` are the repo's own lists, in its `dalbo/workflows.json`, `dalbo/stages.json` and `dalbo/labels.json`. A list may grow with no migration.
 
+**Every list is a zod enum** (devalbo, 2026-12-13: "all these labels should be zod enums so we can strictly bound/limit them to a known set"):
+
+- **dalbo's own lists,** the ones above, are `z.enum` in the code: a value not in one doesn't compile, and isn't stored.
+- **A repo's own lists,** its states, stages, labels and measures, are a `z.enum` made when the repo's file is read, the file itself parsed by a schema of dalbo's. So each is a known set too, the repo's,
+  and a value not in it is refused when it's written. dalbo ships a default for each, a `z.enum` in the code, which a repo's file starts from.
+
 ## The types
 
 - **Ids of rows,** `SlikId`, `RunId`, `CandidateId`, `MergeRequestId`, `HighlightId`, `BlockId`: each its own type, so one can't be put where another goes. `RowId`, with

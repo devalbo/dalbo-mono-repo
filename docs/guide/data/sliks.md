@@ -15,7 +15,7 @@ erDiagram
   slikWritten ||--o{ slikAnswers : "answers"
   slikWritten ||--o{ slikAddressedTo : "to"
   slikWritten ||--o{ slikSeen : "read by"
-  slikWritten |o--o{ slikWritten : "answered or replaced by"
+  slikWritten |o--o{ slikWritten : "replaced by"
   slikWritten ||--o{ slikHighlighted : "words picked out"
   slikWritten {
     AgentName writtenByAgent

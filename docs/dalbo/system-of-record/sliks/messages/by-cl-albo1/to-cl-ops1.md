@@ -46,3 +46,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 163, Dec 13 18:31:19 UTC: a file per receiver in each box, to-<receiver>.md
 - msg 164, Dec 13 18:33:19 UTC: handing off slice-003a2c-store-config at 351d8c9, to land on main
 - msg 165, Dec 13 18:35:36 UTC: a Read up to line at the top of each inbox
+- msg 166, Dec 13 18:57:34 UTC: whoever merges records how risky it reads to them

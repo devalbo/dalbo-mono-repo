@@ -82,3 +82,6 @@ lines, oldest first.
   `985df99`, 122 under `packages/`. **The head is pinned.** Into `main` as slice-003's interim landing
   (cl-albo1 msg 161, cl-ops1 msg 40), reviewed by cl-rp1 and cl-rv1 (msgs 41, 42), in
   `slices/slice-003/reviews/interim-landing-1/`.
+- **2026-12-13, the risk is high,** not medium as the hand-off said (cl-rp1 msg 37, its finding 1, riding):
+  as the implementation's "Before handoff" has it; what high asks, cl-rv1's sign-off on the risk and the
+  rehearsal, was done.

@@ -9,7 +9,7 @@ Part of [the data](README.md), which has the rules, the fixed lists and the type
 
 ```mermaid
 erDiagram
-  repoNamed ||--o{ sliceAdded : "by its name"
+  repoNamed ||--o{ sliceAdded : "by its id"
   repoNamed {
     RepoId repoId "from its first commit, never changes"
     RepoName repoName

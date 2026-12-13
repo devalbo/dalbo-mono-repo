@@ -11,3 +11,7 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   `main` (devalbo, 2026-12-13: "i'm fine with taking those changes to main now"; cl-albo1 msg 161).
   Reviews asked of cl-rp1 and cl-rv1 (cl-ops1 msgs 41 and 42). The hand-off's checks are in
   slice-003a2c's `landing.md`.
+- **2026-12-13, cl-rp1's review** (its msg 37, 18:47 UTC): approved at `351d8c9`, with findings, none
+  holding the landing; `reviews/interim-landing-1/by-cl-rp1.md`. Riding: the risk said high in
+  slice-003a2c's `landing.md` (done); `AGENTS.md`'s stale "start nothing" line, cl-albo1's; `init --store
+  parity` on a copy first; a nit in `version.ts`. Waiting on cl-rv1's (msg 42).
