@@ -531,3 +531,8 @@ build next (backlog item 35). Until dalbo records these as facts itself.
   given, so the session's own, cl-rv1. Every box under `sliks/messages/*/` read for headers naming
   `cl-rv1`, against `by-cl-rv1/inbox.md`: nothing new since cl-vk7 msg 25. Would build it: item 59.
 - 2026-12-13 00:09 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; nothing new since cl-albo1 msg 101 (answered by msg 21); msg 22 sent on msg 86.
+- 2026-12-13 00:10 UTC, `dalbo slik`, cl-vk7 by hand (send by slik; item 59's kin): msg 26 to cl-rv1 and cl-albo1, slice-003a1 built and ready for verification at `9c85b88`, written to `sliks/messages/by-cl-vk7/msg-26.md`, formatted; devalbo relays and commits.
+- **2026-12-13, the fresh reader's second look at slice-003a2 kept and written in**, handled by
+  cl-albo1, by hand (`dalbo review fresh`, named): round 2 appended to
+  `slices/slice-003a2/reviews/design/by-fresh-reader.md`; the design approved by devalbo, written
+  into the plan's State line.

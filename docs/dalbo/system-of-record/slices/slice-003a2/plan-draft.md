@@ -11,9 +11,11 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: drafted 2026-12-12, not approved yet.** A parent's plan: it says the split and what holds
-across both subslices. Each subslice has its own plan, its design from here, its implementation and
-verification written apart (`docs/guide/processes/planning.md` on `records`).
+**State: design approved by devalbo, 2026-12-13,** through the fresh reader's second look ("Approve
+once written in"), approved once its changes were written in, as they are here, with no other look.
+A parent's plan: it says the split and what holds across both subslices. Each subslice has its own
+plan, its design from here, its implementation and verification written apart
+(`docs/guide/processes/planning.md` on `records`).
 
 ## Why this slice
 
@@ -52,8 +54,8 @@ with different dates. Whether the slice should be split, and how, is always aske
 | 2026-12-12 | Fact ids: `store.ts` makes them with Evolu's `createIdFromString`; how is that fenced?                                             | "can we leverage json schema somehow? otherwise, we should just do 2nd implementation and maintain compatability"                                                                           | Found: Evolu's id is the first 16 bytes of SHA-256 over the canonical JSON, base64url, 22 characters. JSON Schema can state it, not compute it (next row).                                                                                                                                                                                                     |
 | 2026-12-12 | `relay.ts`, Evolu's sync relay, under the lint rule                                                                                | "Renamed evoluRelay.ts"                                                                                                                                                                     | Inside the fence by its name; the rule stays one pattern, `src/facts/evolu*.ts`.                                                                                                                                                                                                                                                                               |
 | 2026-12-12 | The id dalbo's own and compatible, and every fact's schema published as JSON Schema?                                               | "Both"                                                                                                                                                                                      | The id written down as a spec and computed by dalbo (how: the next rows), Evolu's tests checking it equals Evolu's for every fact; every fact's schema generated from zod (`toJSONSchema`, no new dependency) as files beside the code, checked equal to the source, the id's format a pattern in it, for the JSON store (003a3) and any other implementation. |
-| 2026-12-12 | (devalbo's own, on the id)                                                                                                         | "i want this to be able to run in browsers eventually, so don't want to rely on node only libraries"                                                                                        | No `node:crypto` for the id. Found: Node reaches past its edges, five files in `src/commands` importing `node:path` or `node:fs`.                                                                                                                                                                                                                              |
-| 2026-12-12 | Fence Node past its edges in 003a2a?                                                                                               | "Rule now, commands later"                                                                                                                                                                  | 003a2a's lint rule also refuses `node:*` in `src/facts` outside the Node stores; commands' `node:path` and `node:fs` to a backlog item, browser-ready commands through the ports, with its own rule.                                                                                                                                                           |
+| 2026-12-12 | (devalbo's own, on the id)                                                                                                         | "i want this to be able to run in browsers eventually, so don't want to rely on node only libraries"                                                                                        | No `node:crypto` for the id. Found: Node reaches past its edges, five files in `src/commands` importing `node:path` or `node:fs` (six, `node:path` only: the fresh reader).                                                                                                                                                                                    |
+| 2026-12-12 | Fence Node past its edges in 003a2a?                                                                                               | "Rule now, commands later"                                                                                                                                                                  | 003a2a's lint rule also refuses `node:*` in `src/facts` outside the Node stores; commands' `node:path` (six files, the fresh reader) to a backlog item, browser-ready commands through the ports, with its own rule.                                                                                                                                           |
 | 2026-12-12 | The id's hash: `@noble/hashes` (sync, a dependency) or Web Crypto (async)?                                                         | "how does async riplle with async? shouldn't stores be considering async pretty heavily?"                                                                                                   | Answered: every store's `write` and `list` is async already; ids are computed in about six places, all async but a refusal's words. The catch: `node:sqlite` is synchronous, so a store computes its ids before opening its transaction.                                                                                                                       |
 | 2026-12-12 | Then which?                                                                                                                        | "Web Crypto, async"                                                                                                                                                                         | `crypto.subtle.digest("SHA-256")`, native in browsers and Node 26, no dependency; `factId` async; ids computed before a store's transaction opens, a rule of the contract; tested equal to Evolu's.                                                                                                                                                            |
 | 2026-12-12 | (cl-rp1's finding 1) When do version-2 facts enter the shared store, version 1's `parseStored` throwing on any it can't read?      | "we only have a single implementation/reader (no relays) - does this change the proposal?"                                                                                                  | Answered: the skew is between worktrees on this machine, each running its commit's dalbo against the one shared store; no relays changes nothing there.                                                                                                                                                                                                        |
@@ -66,6 +68,11 @@ with different dates. Whether the slice should be split, and how, is always aske
 | 2026-12-12 | (the fresh reader) What goes into this plan of that, facts never changed and a wrong store restarted?                              | "a note for now, in case we need it; maybe we create a fact which can supercede facts that "got buggy""                                                                                     | A note: a fact superseding a fact that got buggy, additive, should data ever need it; no item yet.                                                                                                                                                                                                                                                             |
 | 2026-12-12 | (the fresh reader) `slice-lifecycle.md`, held by a test to `SLICE_MOVES`, which 003a2b replaces                                    | "003a2b"                                                                                                                                                                                    | 003a2b redraws it from `workflows.json` and moves its test.                                                                                                                                                                                                                                                                                                    |
 | 2026-12-12 | (the fresh reader) The verdict                                                                                                     | "Another round"                                                                                                                                                                             | Every change written in, then a fresh look, chiefly at the migrate command (Design 5).                                                                                                                                                                                                                                                                         |
+| 2026-12-13 | (the fresh reader, second look) Evolu keeps no version and makes tables on open: where is the store's version read?                | "SQLite's list, before any open"                                                                                                                                                            | `__drizzle_migrations` is the folder's version, read before any open; Evolu opened only on a new or current store; `facts migrate` opens every author's Evolu database.                                                                                                                                                                                        |
+| 2026-12-13 | (the fresh reader) "New", "older", read how?                                                                                       | "Entry by entry, four cases"                                                                                                                                                                | New, current, older, newer or diverged, by each migration's identity, one function.                                                                                                                                                                                                                                                                            |
+| 2026-12-13 | (the fresh reader) Which commands an older store refuses                                                                           | "Every store command"                                                                                                                                                                       | Every command that opens the fact store, reads included, but `facts migrate`.                                                                                                                                                                                                                                                                                  |
+| 2026-12-13 | (the fresh reader) `facts migrate` copying the folder first?                                                                       | "Copy aside first"                                                                                                                                                                          | Copied beside itself with a timestamp, the path printed, then applied; "already current" a success.                                                                                                                                                                                                                                                            |
+| 2026-12-13 | (the fresh reader) The verdict                                                                                                     | "Approve once written in"                                                                                                                                                                   | The design approved once these are written in, no other look.                                                                                                                                                                                                                                                                                                  |
 
 ## Goal
 
@@ -90,7 +97,7 @@ a named follow-up slice.
 - [ ] slice-003a2a landed on this branch, its own Done when ticked: its closeout.
 - [ ] slice-003a2b landed on this branch, its own Done when ticked: its closeout.
 - [ ] The fences built, by 003a2a (Design 9): 003a2a's Done when's fence line, ticked.
-- [ ] The shared store's migration rehearsed on a copy by cl-rv1, from this branch's head, by `dalbo facts migrate`: every fact's type, id and author exported before and after, the diff empty, and every fact listed through version 2's schemas, bounds included; the log kept with the sign-off (Design 2, 5).
+- [ ] The shared store's migration rehearsed on a copy by cl-rv1, from this branch's head, by `dalbo facts migrate`, the copy where this dalbo finds it (`<scratch>/<repo id>/`): every fact's type, id and author exported before and after, the diff empty, and every fact listed through version 2's schemas, bounds included; the log kept with the sign-off (Design 2, 5).
 - [ ] The release's commands written and handed to slice-003's interim landing: `dalbo facts migrate` first, then the purpose subslices' `slice add --purpose` and the `sliceWorkflow`s, each from `by-hand.md` and `pnpm dalbo slices`, in slice-003's `landing.md` (Design 6).
 - [ ] slice-003a2 reviewed whole by cl-rp1 and approved (P36): the Review section.
 
@@ -166,23 +173,52 @@ contract and these.
    devalbo: "Explicit migrate"; replacing cl-rp1's round 2 A, "the migration doesn't wait", since
    new tables are safe only for the final migration: a draft drizzle-kit regenerates during 003a2a,
    reaching the shared store from a worktree run without `DALBO_STORE_DIR`, would make the final
-   one fail or be skipped). Opening a store migrates it only when it's new and empty; a store at an
-   older version is refused in words, naming `dalbo facts migrate`, until that runs. The same for
-   Evolu's tables: made on open only for a new store, an existing one's by the command. One command
-   and one refusal, in 003a2a. `dalbo facts migrate` is a write, the maintainer's: it says what it
-   applied, and is a no-op on a store already current. In the catalog, named.
-   Before the interim landing, cl-rv1 copies the shared store to a scratch folder, runs `dalbo facts
-   migrate` there with this slice's dalbo, and exports every fact's type, id and author before and
-   after, the diff empty, and lists every fact through version 2's schemas (2), the log kept. Once 003a2 is done, slice-003 interim-lands on `main` (P20), and the
-   version-2 facts (6) are recorded from there.
-   **A store newer than its reader is refused in words** (cl-rp1's finding 1): a reader meeting a
-   fact or table it doesn't know says the store holds facts from a newer dalbo and to run it from a
-   checkout at `main`'s head or after, never a zod error. Built in 003a2a, so it holds from the next
-   release on (version 1 can't be taught it after the fact). **How it's told** (cl-rp1's round 2,
-   C), two signs: SQLite's applied migrations beyond the reader's own (`__drizzle_migrations`),
-   which is certainly newer; and a stored fact its schema refuses (a state or id it doesn't know),
-   which could be newer or damaged, so its words say both are possible (a state read as a malformed
-   `StateName`, 10). A table a reader doesn't know is invisible to it, and says nothing.
+   one fail or be skipped).
+   **The store's version** (the fresh reader's second look, 2026-12-13; devalbo: "SQLite's list,
+   before any open"): the migrations applied in SQLite's `__drizzle_migrations` are the version of
+   the whole store folder, read before SQLite or Evolu opens. Evolu keeps no version (it makes a
+   table or column it doesn't have whenever it opens, `evoluTables.ts`), so it's opened only on a
+   store found new or current.
+   **Four cases, entry by entry** (devalbo: "Entry by entry, four cases"), the store's applied
+   migrations against dalbo's own, by each one's identity (its hash, or its name if drizzle's table
+   holds one; 003a2a reads which), not drizzle's newest `created_at`, which misses a regenerated
+   draft:
+   - **new:** no SQLite file and no Evolu database in the folder: made on open, as today;
+   - **current:** the same list: opened;
+   - **older:** a prefix of dalbo's own: refused until `dalbo facts migrate`;
+   - **newer or diverged:** an entry dalbo doesn't know, from a newer dalbo or a draft: refused,
+     saying to run it from `main`'s head, or to move the store aside (`store restart`, item 5).
+
+   One function. **What it stops** (devalbo: "Every store command"): every command that opens the
+   fact store (`withStore`, `ctx.facts.open`), reads and `facts copy` included, `dalbo facts migrate`
+   alone excepted; commands that don't open it (`relay`) untouched. An older store's words name the
+   store's folder, its version and this dalbo's, and say `pnpm dalbo facts migrate`, or
+   `DALBO_STORE_DIR` for a store of one's own; newer and diverged have their own, above.
+   **`dalbo facts migrate`** (devalbo: "Copy aside first"): on an older store, it copies the store
+   folder beside itself with a timestamp and prints the path, then applies: SQLite's migrations,
+   printed by name, and every author's Evolu database opened (the author's own and each reader's),
+   so their tables are made, each printed. On a current store it copies nothing, says "already
+   current", and succeeds, so a second run is safe. Newer or diverged: refused. It writes no fact;
+   "the maintainer's" is a convention, dalbo having no roles (formats.md 13); its output kept in
+   slice-003's `landing.md`. In the catalog, named.
+   **The tests:** unit and contract tests, and every scenario under `TEST_DALBO_STORE_DIR`, open a
+   fresh folder, so "new", as today. 003a2a builds two fixtures: a version-1 store (the five
+   migration folders there now, version 1's Evolu tables) for "older" and the migrate; and a store
+   with an applied entry dalbo doesn't know, for "diverged". A scratch `DALBO_STORE_DIR` left from
+   version-1 runs is refused, rightly, its words saying what to do.
+   **The rehearsal:** before the interim landing, cl-rv1 copies the shared store into a scratch
+   folder where this slice's dalbo finds it, `<scratch>/<repo id>/` under `DALBO_STORE_DIR` (a
+   base, the repo id appended, `storeAccess.ts`) or exactly by `TEST_DALBO_STORE_DIR`, since a
+   migrate on a new, empty folder would give an empty diff for the wrong reason; runs `dalbo facts
+   migrate` there; and exports every fact's type, id and author before and after, the diff empty,
+   and lists every fact through version 2's schemas (2), the log kept. Once 003a2 is done, slice-003
+   interim-lands on `main` (P20), and the version-2 facts (6) are recorded from there.
+   **A stored fact its schema refuses** (cl-rp1's round 2, C): a state or id it doesn't know, read
+   in a store whose version is current, could be from a newer dalbo or damaged; its words say both
+   are possible (a state read as a malformed `StateName`, 10), never a zod error. Built in 003a2a,
+   so it holds from the next release on (version 1 can't be taught it after the fact). A newer
+   store's other sign, migrations dalbo doesn't know, is the fourth case above.
+
 6. **Recorded at the release, by devalbo, from cl-albo1's commands** (devalbo: "You, from my
    commands"; formats.md 16), **from `main`, after the interim landing** (5): first `dalbo facts
    migrate` on the shared store; then one `slice add
@@ -327,4 +363,10 @@ Dated entries; resume from the last.
   store; the purpose children's second dot; six command files, not five; the file judging a new
   move only, and a note on a superseding fact; `slice-lifecycle.md` to 003a2b. devalbo's verdict:
   "Another round". Written in by cl-albo1.
-- **Next:** a fresh look, chiefly at the migrate command (Design 5); then devalbo's approval.
+- **2026-12-13:** The same reader's second look, chiefly at `dalbo facts migrate` (round 2 in
+  `reviews/design/by-fresh-reader.md`). Changed: the store's version read from SQLite's applied
+  migrations before any open, Evolu opened only on a new or current store; four cases, entry by
+  entry; every store command refused on an older store but `facts migrate`; the command copies the
+  folder aside first; the tests' two fixtures; the rehearsal's copy where dalbo finds it. devalbo:
+  "Approve once written in". **Approved,** written in by cl-albo1.
+- **Next:** `slice start`, onto `slice-003a-format-release`; then 003a2a's design.

@@ -160,3 +160,140 @@ every `node:*`, `@evolu/*` and `drizzle-orm` import in `packages/dalbo/src` at
 Not checked: Evolu's behaviour on opening a store whose table changed; drizzle's migrator beyond
 what round 2 states; the shared store's real contents (no dalbo command run); zod's `toJSONSchema`
 output for the brands.
+
+---
+
+Round 2, kept by cl-albo1, 2026-12-13, from the same reader's scratchpad, as written (devalbo: "i think it's ok to use same reader for the 2nd pass"); its msg, pasted by devalbo, first.
+
+> the fresh reader 2 → cl-albo1 @ Dec 13 00:17:49 UTC [msg 1]: slice-003a2's plan design, second look
+> with devalbo, chiefly dalbo facts migrate, read at records 63191d5 (stores at slice-003a1-own-stores
+> 9c85b88). devalbo approves once you've written in the changes; no other look needed.
+
+## Round 2: devalbo's second look at the plan's design, chiefly `dalbo facts migrate`
+
+The fresh reader 2, for devalbo, to pass to cl-albo1. Plan read at `records` `63191d5` ("the fresh
+read written in, dalbo facts migrate named"), clean; the code at `slice-003a1-own-stores` `9c85b88`
+and `main` `985df99`. devalbo's answers quoted as given, 2026-12-13.
+
+### Design 5: `dalbo facts migrate`
+
+### Whether it holds, for SQLite and for Evolu
+
+Found: for SQLite it holds: `openSqliteStore` migrates on open (`sqliteStore.ts:177`), easily made
+conditional. For Evolu it doesn't, as written: "Evolu has no migrations: it makes a table or column
+it doesn't have when it opens, and never drops one" (`evoluTables.ts:36`). Evolu keeps no version
+to read "older" from; every open goes through `createEvolu(tables, …)` in `appIn`
+(`evoluStore.ts:154`), `openEvoluReader` included, which opens other authors' databases "to read"
+(`evoluReader.ts:32`) and so makes tables in their files; and "an existing one's by the command"
+means `facts migrate` opens every author's database in `dalbo-db-evolu/`, with their secrets from
+`authors/`. A draft reaching Evolu leaves tables or columns behind for good, but never breaks a
+read (columns selected by name); the hazard is SQLite's.
+
+devalbo chose: **"SQLite's list, before any open (Recommended)"**. **Changed:** the applied
+migrations in `__drizzle_migrations` are the version of the whole store folder, checked before
+SQLite or Evolu opens. Evolu opens only on a new or current store; `facts migrate` opens every
+author's Evolu database (their own and each reader's) so their tables are made.
+
+### "New and empty", "older", read from what
+
+Found: drizzle applies whatever is newer than the last `created_at`, which misses a regenerated
+draft, the case the command is for.
+
+devalbo chose: **"Entry by entry, four cases (Recommended)"**. **Changed:** a store's applied
+migrations compared with dalbo's own by each one's identity (its hash, or its name if drizzle's
+table holds one; 003a2a reads which):
+
+- **new:** no SQLite file and no Evolu database in the folder; made on open;
+- **current:** the same list; opened;
+- **older:** a prefix of dalbo's own; refused until `dalbo facts migrate`;
+- **newer or diverged:** an entry dalbo doesn't know, from a newer dalbo or a draft; refused: run
+  from `main`'s head, or move the store aside (`store restart`, item 5).
+
+One function; Design 5's "newer" sign (`__drizzle_migrations`) is its fourth case.
+
+### The refusal, and which commands it stops
+
+Found: every command reaches the store through `withStore` → `ctx.facts.open`
+(`storeAccess.ts:180`), and `facts copy` opens SQLite, the author's Evolu and each other author's
+reader (`factsCopy.ts:119`); on an older store a parity read or `facts copy`, listing every type,
+would meet a missing table as a raw SQL error.
+
+devalbo chose: **"Every store command (Recommended)"**. **Changed:** every command that opens the
+fact store, reads included, is refused on an older store, `facts migrate` alone excepted; commands
+that don't open it (`relay`) untouched. The words name the store's folder, its version and this
+dalbo's, and say `pnpm dalbo facts migrate`, or `DALBO_STORE_DIR` for a store of one's own. Newer
+and diverged have words of their own (above).
+
+### What it prints, and on a store already current
+
+Found: the plan says "it says what it applied, and is a no-op on a store already current"; dalbo
+has no roles (formats.md 13), so "the maintainer's" is a convention, not a check; it writes no fact
+(no fact type for it).
+
+devalbo chose, of copying the folder first: **"Copy aside first (Recommended)"**. **Changed:** on an
+older store it copies the store folder beside itself with a timestamp and prints the path, then
+applies; it prints the SQLite migrations applied, by name, and each author's Evolu database whose
+tables it made. On a current store it copies nothing, says "already current", and succeeds, so a
+second run is safe. Newer or diverged: refused. "The maintainer's" said as a convention; no fact
+written; its output kept in slice-003's `landing.md`.
+
+### Tests and scratch stores
+
+No question. Found: unit and contract tests open a fresh file, and every scenario under
+`TEST_DALBO_STORE_DIR` a fresh folder: "new", made on open, as today. **Changed:** 003a2a's tests
+build two fixtures: a version-1 store (the first five migration folders, version 1's Evolu tables)
+for "older" and the migrate, and a store with an applied entry dalbo doesn't know for "diverged". A
+scratch `DALBO_STORE_DIR` left from version-1 runs is refused, rightly, its words saying what to do.
+
+**The rehearsal (a gap, changed):** `DALBO_STORE_DIR` is a base, the repo id appended
+(`storeAccess.ts:58`), so cl-rv1's copy sits at `<scratch>/<repo id>/`, or is given exactly by
+`TEST_DALBO_STORE_DIR`; otherwise the migrate runs on a new empty folder and the diff is empty for
+the wrong reason.
+
+### The rest of the first reader's changes
+
+Checked, written in as asked: Goal; Design 2, 3, 4, 5, 6, 8, 9 and 10; `slice-lifecycle.md` in
+Affects and Design 1; the Interview's rows; the story; `backlog-items.md` at six files; the record
+kept as written in `reviews/design/by-fresh-reader.md`; `facts migrate` in `commands.md`, `named:
+slice-003a2`.
+
+Nits, to ride with the changes above:
+
+- The Interview's rows at `plan-draft.md:55–56` still say "five files … `node:path` or `node:fs`";
+  the first record asked their Leads-to be fixed (or, kept as history, "(six, the fresh reader)").
+- `plan-draft.md:178`, "a fact or table it doesn't know", against line 185, a table "is invisible
+  to it": now one check, Design 5's four cases.
+
+### For cl-albo1, in short
+
+- **Design 5, the version:** SQLite's applied migrations are the store folder's version, checked
+  before any open; Evolu opened only on a new or current store; `facts migrate` opens every
+  author's Evolu database.
+- **Design 5, the check:** entry by entry, four cases: new, current, older, newer or diverged.
+- **Design 5, the refusal:** every store command, reads included, but `facts migrate`; the words
+  as above.
+- **Design 5, the command:** copies the folder aside first and prints where; prints what it applied
+  and whose Evolu tables it made; "already current" and success on a current store; no fact; "the
+  maintainer's" a convention.
+- **Design 5, tests:** the two fixtures; **the rehearsal:** the copy at `<scratch>/<repo id>/`.
+- **Done when and the Interview:** brought to the above; today's answers as rows.
+- **The nits:** the Interview's five files; line 178.
+- **Approval:** approved once written in; no other look.
+
+### Verdict
+
+devalbo chose: **"Approve once written in (Recommended)"**: the design is approved once
+cl-albo1 has written in every change in this file, with no other look needed.
+
+### What the fresh reader 2 checked, and didn't
+
+Checked against the code: `openSqliteStore`'s migrate on open (`sqliteStore.ts:168–192`); `appIn`
+and `createEvolu` (`evoluStore.ts:151–170`); `evoluTableOf`'s comment (`evoluTables.ts:34–47`);
+`openEvoluReader`, `evoluFileOf`, `evoluAuthorsIn` (`evoluReader.ts`); `nodeEvoluDeps`
+(`evoluNode.ts`); `storeFolderOf`, `withStore` (`storeAccess.ts`); `copyFacts`' opens
+(`factsCopy.ts:109–137`); `STORE_FILES` (`storeWhere.ts`); the five migration folders; `parseStored`
+on `main`.
+
+Not checked: what `__drizzle_migrations` holds in the drizzle version used (hash, name,
+`created_at`); whether Evolu adding a table to another author's open file risks "database is
+locked"; the shared store's real contents (no dalbo command run).
