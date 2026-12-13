@@ -184,6 +184,24 @@ Feature: dalbo slice add
         """
       And it exits 0
 
+    # A purpose subslice's first child: `.a`, with a dot, then levels as any slice's (cl-albo1 msg 182;
+    # devalbo: "sounds good").
+    @ADD-14 @fails
+    Scenario: the first part under a purpose subslice
+      Given these slices have been added:
+        | slice                  | name                | parent    |
+        | slice-001              | first               |           |
+        | slice-001.verification | verification: first | slice-001 |
+      When I run:
+        """
+        pnpm dalbo slice add --name "a check" --parent slice-001.verification --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: slice-001.verification.a … to {{store}}
+        """
+      And it exits 0
+
     @fails @refusals
     Scenario Outline: a purpose refused: <case>
       Given these slices have been added:
