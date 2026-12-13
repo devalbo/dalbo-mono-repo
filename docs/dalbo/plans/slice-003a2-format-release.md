@@ -76,6 +76,7 @@ with different dates. Whether the slice should be split, and how, is always aske
 | 2026-12-13 | Split 003a2a, the store part first?                                                                                                | "yes, split it, store part first"                                                                                                                                                           | Three subslices: the store's config, its version and `dalbo facts migrate`, then 003a2a, the facts, then 003a2b (Design 1, amended).                                                                                                                                                                                                                           |
 | 2026-12-13 | SQLite's `slice_update` refuses any state but version 1's six: make it again in the one migration?                                 | "while developing, it's OK to use old data to rebuild so facts are equivalent"                                                                                                              | Design 5, amended: that table made again, its facts equivalent; the rehearsal's empty diff shows it.                                                                                                                                                                                                                                                           |
 | 2026-12-13 | Landing from before `building`, warned?                                                                                            | "let's be strict and see if that causes problems"                                                                                                                                           | formats.md 20 amended; slice-003a2b's Design 2.                                                                                                                                                                                                                                                                                                                |
+| 2026-12-13 | slice-003a2c's design, the store, approved as it stands, Design 5 amended by it?                                                   | "yes"                                                                                                                                                                                       | Design 5, amended: the store's version read from `dalbo-store.json` and SQLite's list together; the rehearsal's report.                                                                                                                                                                                                                                        |
 
 ## Goal
 
@@ -101,7 +102,7 @@ a named follow-up slice.
 - [ ] slice-003a2a landed on this branch, its own Done when ticked: its closeout.
 - [ ] slice-003a2b landed on this branch, its own Done when ticked: its closeout.
 - [ ] The fences built, by 003a2a (Design 9): 003a2a's Done when's fence line, ticked.
-- [ ] The shared store's migration rehearsed on a copy by cl-rv1, from this branch's head, by `dalbo facts migrate`, the copy where this dalbo finds it (`<scratch>/<repo id>/`): every fact's type, id and author exported before and after, the diff empty, and every fact listed through version 2's schemas, bounds included; the log kept with the sign-off (Design 2, 5).
+- [ ] The shared store's migration rehearsed on a copy by cl-rv1, from this branch's head, by `dalbo facts migrate`, the copy where this dalbo finds it (`<scratch>/<repo id>/`): every fact's type, id and author exported before and after, the diff empty, and every fact listed through version 2's schemas, bounds included; the log kept with the sign-off (Design 2, 5). **Added, 2026-12-13:** a short report of it for devalbo, the backup put back once and checked, and the commands to run (devalbo: "You see the rehearsal").
 - [ ] The release's commands written and handed to slice-003's interim landing: `dalbo facts migrate` first, then the purpose subslices' `slice add --purpose` and the `sliceWorkflow`s, each from `by-hand.md` and `pnpm dalbo slices`, in slice-003's `landing.md` (Design 6).
 - [ ] slice-003a2 reviewed whole by cl-rp1 and approved (P36): the Review section.
 
@@ -185,6 +186,14 @@ contract and these.
    new tables are safe only for the final migration: a draft drizzle-kit regenerates during 003a2a,
    reaching the shared store from a worktree run without `DALBO_STORE_DIR`, would make the final
    one fail or be skipped).
+   **Amended, 2026-12-13, by slice-003a2c's design, approved by devalbo** ("yes"), which is the fuller
+   word on everything from here to this item's end: a store's folder has a config,
+   `dalbo-store.json`, naming its repo and each store's id, type, config and version, and the version
+   is read from it and SQLite's list together, since Evolu keeps none and a folder can hold Evolu
+   alone; a store not listed, or listed and gone, or another repo's, is refused; a migration is known
+   by its name and hash; only a dalbo that has landed on `main` migrates the shared store; the copy is
+   a backup, in a folder of its own; and the main checkout stays on `main` from when slice-003a2c
+   lands here until the release.
    **The store's version** (the fresh reader's second look, 2026-12-13; devalbo: "SQLite's list,
    before any open"): the migrations applied in SQLite's `__drizzle_migrations` are the version of
    the whole store folder, read before SQLite or Evolu opens. Evolu keeps no version (it makes a
@@ -394,4 +403,7 @@ Dated entries; resume from the last.
   whatever its letter says.
 - **2026-12-13:** slice-003a2b's design drafted (`slices/slice-003a2b/plan-draft.md` on `records`);
   Design 5 and formats.md 20 amended on devalbo's answers. cl-rp1's round 1 on slice-003a2c taken in.
-- **Next:** cl-rp1's review of slice-003a2c's design, then devalbo's approval.
+- **2026-12-13:** slice-003a2c's design approved: by cl-rp1 over two rounds, then by devalbo after an
+  interview on it ("yes"). Design 5 amended with it. Backlog item 78 added.
+- **Next:** slice-003a2c started, its implementation and verification written apart; cl-rp1's review
+  of slice-003a2a's design (cl-albo1 msg 108).
