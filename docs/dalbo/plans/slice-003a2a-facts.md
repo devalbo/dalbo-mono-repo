@@ -14,7 +14,7 @@ devalbo, and what goes otherwise is assessed in "What went differently from the 
 in, and an interview on it, whose small changes cl-rp1 hasn't read. This is its design and contracts; cl-vk7
 writes its implementation and cl-rv1 its verification, apart, once it's approved.
 
-**Redesigned, 2026-12-13, not yet approved:** the schema review with devalbo replaced its facts with 35 kinds of row, defined in `docs/guide/data/` on `records` (at `d7b391d`), and its migration
+**Redesigned, 2026-12-13, and approved** by devalbo ("yes"), after cl-rp1's second review approved it (its msgs 35 and 36), **with export and import a subslice of their own, built first:** the schema review with devalbo replaced its facts with 35 kinds of row, defined in `docs/guide/data/` on `records` (at `d7b391d`), and its migration
 with export, classify and rebuild, in `docs/dalbo/system-of-record/slices/slice-003a2a/migration.md` there. Where they differ from Design 1 to 10 below and formats.md, they're the proposal. Asked of
 cl-rp1 for review, then devalbo's approval; export and import proposed as a subslice of their own, first.
 
@@ -325,5 +325,6 @@ Dated entries; resume from the last.
 - **2026-12-13:** `mergeReviewed` gains `doc` and `blob` (devalbo, 2026-12-13: "yes to mergeReviewed gain doc and blob"); a test that both are set or neither.
 - **2026-12-13:** `findingSettled` gains `duplicatesFinding`, and `how` `duplicate` and `dropped` (devalbo, 2026-12-13: "part of good discipline/maintenance becomes to review/curate/clean up findings"; then "use duplicatesFinding instead of sameAs"). A test for each `how`: its own
   field set, the others null, `why` set when dropped.
+- **2026-12-13:** The redesigned data approved by devalbo ("yes"): 36 kinds of row, `docs/guide/data/` on `records`, its migration `slices/slice-003a2a/migration.md`; export and import first, a subslice.
 - **Next:** its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.
