@@ -9,3 +9,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 18, Dec 13 05:10:09 UTC: the sign-off holds at `fa0ab41`
 - msg 19, Dec 13 05:13:34 UTC: the `undo` nit is to be fixed now, before slice-003a1's closeout, not at the next touch (devalbo, 2026-12-13
 - msg 20, Dec 13 05:23:24 UTC: slice-003a1's sign-off now covers `4008083`
+- msg 53, Dec 13 21:46:07 UTC: slice-003a2d, changes asked: an Evolu export unsynced holds one author's rows

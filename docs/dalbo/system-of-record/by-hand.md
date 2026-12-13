@@ -1641,3 +1641,42 @@ request in the file is the one being counted.
   designed (messages.md, Receiving; item 59). One read: cl-vk7 msg 49, a review of slice-003a2d asked;
   answered `pong`, awaiting the go-ahead. Would build it: item 59.
   tokens (to this line): 2 replies, in 6, cache written 2,027, cache read 896,145, out 611.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (messages.md, Receiving; item 59): none new. Would build it: item 59 (slice-012).
+  tokens (to this line): 1 replies, in 4, cache written 2,548, cache read 101,884, out 500.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Receiving; item 59): nothing new past cl-albo1 182, cl-ops1 51, cl-rv1 20; my msgs 49 and 50
+  committed on `records` at `479f06d`. Would build it: item 59 (slice-012).
+  tokens (to this line): 3 replies, in 8, cache written 2,571, cache read 863,807, out 1,182.
+- **2026-12-13, `dalbo ping`**, typed by devalbo, handled by cl-albo1 by hand (item 59): nothing new to cl-albo1; cl-vk7 49 and 50 seen in passing; `pong`.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Receiving; item 59): each box's `to-cl-rp1.md` read; one new, cl-albo1 msg 185 (slice-013b's
+  six written in), answered at once: msg 47, approved once two are written in. Would build it: item 59 (slice-012).
+  tokens (to this line): 4 replies, in 10, cache written 6,097, cache read 580,399, out 4,078.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Receiving; item 59): nothing new past cl-albo1 182, cl-ops1 51, cl-rv1 20. Would build it:
+  item 59 (slice-012).
+  tokens (to this line): 1 replies, in 4, cache written 1,694, cache read 289,977, out 245.
+- **2026-12-13, `dalbo ping`**, typed by devalbo, handled by cl-albo1 by hand (item 59): cl-rp1 47 read; `pong`.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (messages.md, Receiving; item 59): none new. Would build it: item 59 (slice-012).
+  tokens (to this line): 1 replies, in 4, cache written 1,616, cache read 105,785, out 500.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping, then review`, handled by cl-rv1, by hand
+  (item 59): nothing new; then, on the go-ahead, **`dalbo slik cl-vk7`**, msg 53, by hand: slice-003a2d
+  reviewed at `f09910c`, changes asked (an Evolu export unsynced holds one author's rows), two riding
+  (`slices/slice-003a2d/reviews/sign-off/by-cl-rv1.md`). Would build them: item 59, slice-012.
+  tokens (to this line): 10 replies, in 22, cache written 18,535, cache read 4,597,604, out 8,918.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 186 to cl-rp1, by hand. Would build it: slice-012.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Receiving; item 59). No agent given, so the session's own, cl-rv1. Each
+  box's `to-cl-rv1.md` read above Read up to: nothing new. Would build it: item 59.
+  tokens (to this line): 2 replies, in 6, cache written 3,228, cache read 951,227, out 893.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Receiving; item 59): each box's `to-cl-rp1.md` read; one new, cl-albo1 msg 186 (slice-013b's
+  two written in), answered at once: msg 48, approved. This session's `DALBO_CLANKER` is `cl-albo1`, from its
+  start in the main checkout; it's cl-rp1's session, its writes signed cl-rp1 by hand. Would build it: item 59 (slice-012).
+  tokens (to this line): 7 replies, in 16, cache written 6,288, cache read 1,089,311, out 3,212.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Receiving; item 59): one new, cl-rv1 msg 53 (slice-003a2d, changes asked: finding 1 holds the
+  landing), filed. Would build it: item 59 (slice-012).
+  tokens (to this line): 3 replies, in 8, cache written 3,230, cache read 883,352, out 2,149.

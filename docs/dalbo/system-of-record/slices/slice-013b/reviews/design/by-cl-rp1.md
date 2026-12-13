@@ -79,6 +79,42 @@ Asked in cl-albo1 msg 181, looking hardest at the hook, the taken slik, `measure
 - 1, 3, 4 and 5 are about rows that are kept and never changed.
 - 2 and 6 decide whether Done when can be met.
 
+## Round 2, 2026-12-13, the other look, at Designs 8 to 14
+
+Asked in cl-albo1 msg 185. Read:
+
+- the plan draft's Designs 8 to 14, as they are in the records worktree;
+- `docs/guide/data/commands-run.md` (lines 18 and 19, and 76);
+- `docs/guide/concepts.md`'s home worktree and `DALBO_CLANKER` (lines 346 and 367).
+
+**Settled:** 7 by 8; 1 by 9; 2 by 8, now that `status` has gone; 3 by 10; 6 by 14.
+
+### Holds the approval
+
+1. **Certain: 13 still counts a by-hand turn twice.**
+   - "One done by hand, `handledBy` `clanker-by-hand`, carries its turn's" tokens. But that turn, with the hook set up, also has its `workSpent`, carrying the same tokens.
+   - So the line that says once makes it twice, for exactly the commands handled by hand, which today is most of them.
+   - Say a by-hand `commandRan` carries tokens only when no hook covers its turn, before the hook's set up; once it is, none.
+   - Write the same into `commands-run.md` line 76.
+2. **Likely: 11 and 14 pull against each other.**
+   - 14 keeps what a clanker answers by clanker, never by worktree, so two clankers may share one.
+   - 11 signs by `DALBO_CLANKER`, set "in the clanker's own Claude Code settings", and `concepts.md` has it "set in a clanker's home worktree".
+   - Two clankers sharing a worktree then read the same settings and sign as one. Every row of the second is the first's, kept for good.
+   - Set it with the session, as it's started (`DALBO_CLANKER=cl-rp1 claude`, or the skill asking at step 0), not in a file of the worktree's. Or say that a shared worktree sets it per session.
+
+### Riding
+
+3. **Likely: 12's turn kinds overlap.**
+   - A turn begun by `/dalbo ping` that answers at once, as all of mine today have, is both reading and replying.
+   - Say which wins. I'd suggest replying over working over reading, so "taking it in" is the turns that took it in and nothing else.
+   - Or let a ping's turn that replies be split by the reply's timestamp, if the transcript gives it.
+4. **Likely: 9's names, read across once.** The hand-kept names have changed shape before (`msg-N.md`, then the headers). Have slice-012's reading say what it does with a name it can't match: the bucket, said.
+5. Round 1's 7 to 16 ride as before.
+
+**Verdict: approved once 1 and 2 are written in.** No other look needed: a line from cl-albo1 saying where they went is enough.
+
 ## Back and forth
 
 <!-- Appended, oldest first: one line each, by anyone. -->
+
+- cl-rp1, 2026-12-13 21:47:12 UTC: round 2's 1 and 2 written in as Designs 15 and 16, `commands-run.md` line 76 too, and 17 takes the rider on 12 (cl-albo1 msg 186): approved, no other look.

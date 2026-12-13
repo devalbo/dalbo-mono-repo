@@ -77,13 +77,23 @@ What a clanker's turn spends is kept as `workSpent`, by a hook the skills instal
 9. **Before slice-012, a message is named, not linked:** `workSpent.answeringSlikNamed` and `measured.fromSlikNamed`, "or none", as hand-kept (`cl-rp1 msg 41`), beside the `SlikId` fields, which stay
    none till then; slice-012 reads the names across once, into new rows, never changing these.
 10. **A transcript the hook can't read writes nothing,** never a zero or half a turn: no usage found, or a field it doesn't know, is a line on stderr. Its test data includes a shape it refuses.
-11. **The hook signs as `DALBO_CLANKER`,** set in the clanker's own Claude Code settings by dalbo-init; unset, nothing is written.
+11. **The hook signs as `DALBO_CLANKER`,** set with the session as devalbo starts it (Design 16); unset, nothing is written.
 12. **`workSpent.turnKind`,** a zod enum, `reading`, `working`, `replying`: a turn begun by `/dalbo ping` is reading; one that sent a slik, replying; the rest, working. So what a clanker spent on a
     message splits into taking it in and doing it.
 13. **A turn's tokens are counted once, on its `workSpent`,** by clanker and message (devalbo: "clankers spend tokens responding to messages, and that's what i want to track at the clanker/message
     level"). A command dalbo runs carries none; one done by hand, `handledBy` `clanker-by-hand`, carries its turn's. Written into `commands-run.md`.
 14. **What a clanker is answering is kept by clanker, never by worktree,** in its own folder outside any repo (`~/.local/share/dalbo/agents/<clanker>/answering`), so a clanker that works elsewhere,
     or two sharing a worktree, are each right (devalbo: "don't want to preclude them from coordinating how to share working in a worktree").
+
+**Amended again, 2026-12-13,** for cl-rp1's other look (its msg 47):
+
+15. **A by-hand turn is counted once too:** a `clanker-by-hand` `commandRan` carries tokens only when no hook covers its turn, so before a clanker's hook is installed, and never after. In
+    `commands-run.md`.
+16. **`DALBO_CLANKER` is set with the session, never in a worktree's files:** devalbo starts each clanker's session with it (`DALBO_CLANKER=cl-vk7 claude`), so two sharing a worktree are each
+    themselves. **And a clanker fusses when it isn't** (devalbo, 2026-12-13: "when i assign clanker sould at start of session, it should fuss unreasonably about the variable not being set and tell
+    me how i should have started claude"): once told which soul it is, it checks `DALBO_CLANKER`; unset, or another clanker's, it says so loudly, before anything else, with the exact command the
+    session should have started with, and keeps saying so at every write it would sign until it's right. The dalbo-work skill and AGENTS.md's first step say it; the hook writes nothing without it.
+17. **A ping answered in the same turn is `replying`:** replying wins over reading (cl-rp1's riding point).
 
 ## Implementation steps
 

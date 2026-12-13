@@ -364,7 +364,7 @@ formalize that "for clanker to process" concept like author and this new ping ar
 **Two words, never one for both** ("so let's not overload the term author with the concept and
 tease them apart"): the session clanker is never called the author, and the author is only ever
 whose act a write records. **Resolved one way, for every command:** the session clanker from
-`DALBO_CLANKER`, set in a clanker's home worktree (by hand, until it's set: the clanker's soul,
+`DALBO_CLANKER`, set with a clanker's session as it starts (by hand, until it's set: the clanker's soul,
 asked at its session's start); the author from `--author`, else the session clanker. With no
 session clanker, it's not a clanker context: an agent left out is refused, and a write needs
 `--author`. Today `DALBO_AUTHOR` is read for both, and a read with neither is refused
