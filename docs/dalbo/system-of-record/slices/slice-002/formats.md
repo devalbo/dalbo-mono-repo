@@ -790,6 +790,8 @@ ones until that's built. The commands, `dalbo handoff` and `dalbo review`, are s
   findings rather than a raw number?"): `finding` and `findingSettled`, below, in place of `mergeFindingFixed`. `fixed`, with the
   commit; `rides`, for the next touch, with neither; `moved-to-a-slice`, with `movedTo`, never called `slice`, which in every
   other fact is the slice it's about. Only `fixed` lets an approval carry.
+- **`mergeReviewed` says where its words are, and which** (devalbo, 2026-12-13: "yes to mergeReviewed gain doc and blob"): `doc`, a `DocLocation`, and `blob`, its exact
+  text; both, or neither for a review that's its verdict and note alone.
 - **`decision` is left out** of the release (devalbo, 2026-12-13: "and i agree with those 5 things; integrate them", and the four below).
 - **`workDone` names the slice itself,** never the purpose subslice the work was on: `of` says whose part.
 - **No fact says which dalbo wrote it:** the store's version does.
@@ -829,7 +831,7 @@ mergeRequested { repo, slice, branch: BranchName, commit: Commit, risk: Risk,
           note: Note | null, at }
 mergeReviewAsked   { request: FactRef, reviewer: Agent, why: Note | null, at }   // 19
 mergeReviewed      { request: FactRef, base: Commit, commit: Commit, verdict: Verdict,
-                     note: Note | null, at }   // read: base..commit
+                     doc: DocLocation | null, blob: Blob | null, note: Note | null, at }   // read: base..commit; doc, blob: the review's text
 ```
 
 A `mergeReviewed` is its author's; a newer one from the same author on the same handoff replaces it. What

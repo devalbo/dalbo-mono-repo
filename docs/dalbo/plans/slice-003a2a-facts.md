@@ -314,5 +314,6 @@ Dated entries; resume from the last.
 - **2026-12-13:** Findings made general (devalbo, 2026-12-13: "findings would ideally be linked to a row in a table for a given type, because it's impacting a work in progress"): `finding` and `findingSettled` in place of
   `mergeFinding` and `mergeFindingSettled`, each finding about a row of work, its type said. A test that `about` is a row of
   `aboutType`, refused otherwise. Still 24 new.
+- **2026-12-13:** `mergeReviewed` gains `doc` and `blob` (devalbo, 2026-12-13: "yes to mergeReviewed gain doc and blob"); a test that both are set or neither.
 - **Next:** its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.
