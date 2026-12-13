@@ -19,3 +19,8 @@ tasks:
     command: "vitest"
     args: ["run", "--coverage"]
     inputs: ["@group(sources)", "@group(tests)", "bin/**/*", "package.json", "vitest.config.ts"]
+  # A file left out of coverage has devalbo's approval (slice-014, bfg-mono-repo's check).
+  exclusions:
+    command: "node"
+    args: ["$workspaceRoot/packages/vitest-preset/bin/coverageExclusions.ts"]
+    inputs: ["package.json", "/coverage-exclusions.approved.json"]
