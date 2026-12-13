@@ -558,6 +558,8 @@ Abridged: every move is in the file (cl-rp1's round 2, D).
 PLAN_PARTS = ["small-slice-plan", "design", "implementation", "verification"];
 AGENT_KINDS = ["person", "clanker"];
 WORK_PARTS = ["build", "checks"]; // workDone.of, 2026-12-13
+NO_CHECKS = ["docs-only", "runs-not-recorded-yet"]; // why check is null, 2026-12-13
+FINDING_SETTLED_HOWS = ["fixed", "rides", "moved-to-a-slice"]; // 2026-12-13
 RISKS = ["low", "medium", "high"];
 VERDICTS = [
   "approved",
@@ -624,7 +626,7 @@ erDiagram
   runStarted |o--o{ mergeRequested : "the check at the head"
   mergeRequested ||--o{ mergeReviewed : "a verdict at the head"
   mergeRequested ||--o{ mergeReviewAsked : "who's asked"
-  mergeReviewed ||--o{ mergeFindingFixed : "a finding fixed at a commit"
+  mergeReviewed ||--o{ mergeFindingSettled : "a finding fixed at a commit"
   candidate ||--|{ candidateBranch : "in order"
   mergeRequested ||--o{ candidateBranch : "taken by"
   candidate ||--o{ candidateStage : "merge-built, dependencies-installed, full-check-run, records-archived"
@@ -752,9 +754,9 @@ to the reconciler that the tests should be good at a given commit"; the names "w
 approve the new facts and the renames"):
 
 ```ts
-workDone     { repo, slice, of: WorkPart, branch: BranchName, commit: Commit, check: FactRef | null,
+workDone     { repo, slice, of: WorkPart, branch: BranchName, commit: Commit, check: FactRef | null, noCheck: NoCheck | null,
                open: Note | null, slik: FactRef | null, at }   // of: "build", the builder's; "checks", the verifier's
-workAccepted { repo, slice, branch: BranchName, commit: Commit, check: FactRef | null,
+workAccepted { repo, slice, branch: BranchName, commit: Commit, check: FactRef | null, noCheck: NoCheck | null,
                open: Note | null, slik: FactRef | null, at }   // the verifier's, of the two brought together
 ```
 
@@ -764,27 +766,37 @@ builder's. Neither says no: what isn't good goes back as a message. A new commit
 
 **Renamed, 2026-12-13** (devalbo: "handoff and review are a little ambiguous in this context of slice state"; then
 "yes, approve the new facts and the renames"): `handOff` is `mergeRequested`, `reviewAsked` `mergeReviewAsked`, `review`
-`mergeReviewed`, `reviewFindingFixed` `mergeFindingFixed`, and a field naming a `mergeRequested` is `request`. A quote keeps
+`mergeReviewed`, `reviewFindingFixed` `mergeFindingSettled`, and a field naming a `mergeRequested` is `request`. A quote keeps
 its word. **The states too,** by slice-003a2b, with `dalbo/workflows.json`: `handed-off-awaiting-review` becomes
 `merge-requested-awaiting-review`, and `handed-off-awaiting-candidate` `merge-reviewed-awaiting-candidate`; this page has the old
 ones until that's built. The commands, `dalbo handoff` and `dalbo review`, are slice-003b's to name.
 
+**From the schema review, 2026-12-13** (devalbo's answers, `slices/slice-003a2a/schema-review.md` on `records`):
+
+- **A fact about one commit calls it `commit`,** which the rest is relative to ("a commit is a point in logical time and kind
+  of anchors these other, relative things"): `mergeRequested`'s was `head`. A second commit keeps a name that says
+  what it is: `base`, `targetNowAt`, a candidate's `merge` and `records`.
+- **`noCheck` says why `check` is null** ("Add a reason field"), and is null when it isn't: exactly one of the two is set.
+- **`mergeFindingSettled`, was `mergeFindingFixed`** ("How it was settled"): `fixed`, with the commit; `rides`, for the next
+  touch, with neither; `moved-to-a-slice`, with the slice. Only `fixed` lets an approval carry.
+
 **Handoffs and reviews (slice-003b), from `mergeRequested` and `verdict`:**
 
 ```ts
-mergeRequested { repo, slice, branch: BranchName, head: Commit, risk: Risk,
-          check: FactRef | null, behindBecause: Note | null,   // P20: why behind its target
-          note: Note | null, at }   // check null: docs only
+mergeRequested { repo, slice, branch: BranchName, commit: Commit, risk: Risk,
+          check: FactRef | null, noCheck: NoCheck | null, behindBecause: Note | null,   // P20: why behind its target
+          note: Note | null, at }
 mergeReviewAsked   { request: FactRef, reviewer: Agent, why: Note | null, at }   // 19
 mergeReviewed      { request: FactRef, base: Commit, commit: Commit, verdict: Verdict,
                      note: Note | null, at }   // read: base..commit
-mergeFindingFixed  { review: FactRef, finding: int, fixedAt: Commit, at }   // by the sender
+mergeFindingSettled { review: FactRef, finding: int, how: FindingSettledHow, commit: Commit | null,
+                      slice: SliceId | null, at }   // by the sender; commit when fixed, slice when moved
 ```
 
 A `mergeReviewed` is its author's; a newer one from the same author on the same handoff replaces it. What
 it read is `base..commit`, `base` where the branch meets its target. The words of a review (its
 findings, numbered) are its file, `reviews/<part>/by-<reviewer>.md`, until review logs are built
-(bfg's slice-390; asked as an amendment in slice-003b); a finding fixed is a `mergeFindingFixed`,
+(bfg's slice-390; asked as an amendment in slice-003b); a finding fixed is a `mergeFindingSettled`,
 by the sender, naming the commit that fixed it.
 
 The verdicts are bfg's four (devalbo, 2026-12-10: "add bfg's fourth verdict"; bfg-mono-repo's
@@ -800,7 +812,7 @@ review template, version 4):
 now: carry"; bfg's slice-414). A handoff at a new head is a new `mergeRequested`. A review that approved
 the old head (`approved`, `approved-with-findings`) counts at the new one when, in the files it read
 (those `base..commit` changed), every change between the two heads is in a commit named by a
-`mergeFindingFixed` of that review, or comes from merging the target in **with nothing resolved**:
+`mergeFindingSettled` of that review, or comes from merging the target in **with nothing resolved**:
 the merge's tree is git's automatic merge of its parents (devalbo, 2026-12-10, of cl-rp1's P17,
 "Narrow it now"). A merge that resolved a conflict wrote code no reviewer read, so it doesn't carry.
 Anything else it read that changed, and it doesn't carry: that reviewer is asked again. A review by
@@ -952,7 +964,7 @@ below are from the store's root.
 | `slice`, `sliceUpdate`, `sliceStarted`, `sliceTakes`, `sliceWorkflow`, `planPart`, `planApproved`, `workDone`, `workAccepted`, `mergeRequested` | `slices/<slice>/slice.log.jsonl`                              |
 | `agentAdded`                                                                                                                                    | `agents/agents.log.jsonl`                                     |
 | `decision`                                                                                                                                      | `slices/<slice>/decisions.log.jsonl`                          |
-| `mergeReviewed`, `mergeReviewAsked`, `mergeFindingFixed`                                                                                        | its handoff's slice's `slice.log.jsonl`                       |
+| `mergeReviewed`, `mergeReviewAsked`, `mergeFindingSettled`                                                                                      | its handoff's slice's `slice.log.jsonl`                       |
 | `runStarted`, `runEnded`, `taskRun`                                                                                                             | `runs/<yyyy-mm-dd>.log.jsonl`, by the run's start             |
 | `candidate…`, `candidateLanded`                                                                                                                 | `candidates/<yyyy-mm-dd>.log.jsonl`, by the candidate's start |
 
@@ -985,7 +997,7 @@ flowchart LR
 | Subslice   | Builds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Needs first                                            |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | slice-003a | **The format release:** **with the JSON store** (slice-002f's, folded in: the store, in parity; the layout module; renderings; `records migrate`; the link check); the field kinds, the brands, the closed sets, states as `StateName`s read from `dalbo/workflows.json` (the default shipped, its moves checked, no guards yet), every fact above, the stores' change (one additive migration, cl-rp1's P10 and finding 6), a `sliceWorkflow` for each started slice, recorded by devalbo (16); then `dalbo all`, `runs`, `verdict` on the run facts | slice-002a2 landed on slice-002, which slice-003 takes |
-| slice-003b | `handoff`, `handoffs`, `review` on `mergeRequested`, `mergeReviewed`, `mergeFindingFixed`; approvals carried                                                                                                                                                                                                                                                                                                                                                                                                                                          | 003a                                                   |
+| slice-003b | `handoff`, `handoffs`, `review` on `mergeRequested`, `mergeReviewed`, `mergeFindingSettled`; approvals carried                                                                                                                                                                                                                                                                                                                                                                                                                                        | 003a                                                   |
 | slice-003c | the `dalbo candidate` commands (build, show, list, retry, abandon, land) on the candidate facts                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 003b                                                   |
 | slice-002b | `decide`, `decisions`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 003a                                                   |
 | slice-002c | `slice approve`, `slice pick-up`, plan parts, the workflow engine: dalbo's guards, a repo's `guardModule`, each move's guards checked                                                                                                                                                                                                                                                                                                                                                                                                                 | 002b                                                   |
@@ -1074,6 +1086,6 @@ flowchart LR
 8. A workflow's version is its file's blob, recorded at a slice's start, and the slice held to it.
 9. The guards the default names. (Who held `assigner` for `backlog` → `ordered-not-started` and
    `dropped` is gone with the roles: any peer, 13.)
-10. An approval's carrying worked out from `base`, the files read, and `mergeFindingFixed`; a
+10. An approval's carrying worked out from `base`, the files read, and `mergeFindingSettled`; a
     merge of the target in stops it only if it resolved a conflict (17).
 11. `slice pick-up`, a command of its own for the move to `building`, setting the owner (14).

@@ -71,14 +71,14 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 1. **The facts: 23 new, beside version 1's three.** Fields exactly as formats.md, "The facts, by who
    builds them": `agentAdded`; `sliceWorkflow`, `planPart`, `planApproved`, `sliceTakes`;
    `decision`; `runStarted`, `runEnded`, `taskRun`; `mergeRequested`, `mergeReviewAsked`,
-   `mergeReviewed`, `mergeFindingFixed` (**renamed, 2026-12-13**, from `handOff`, `reviewAsked`, `review`,
+   `mergeReviewed`, `mergeFindingSettled` (**renamed, 2026-12-13**, from `handOff`, `reviewAsked`, `review`,
    `reviewFindingFixed`); **`workDone` and `workAccepted`** (**added, 2026-12-13**; both, devalbo: "yes, approve the new
    facts and the renames"); `candidate`, `candidateBranch`, `candidateStage`, `candidateEnded`,
    `candidateLanded`; and **slice-012's three** (**amended, 2026-12-13**, devalbo: "yes"), `slik`,
    `slikTo`, `slikSeen`, as slice-012's design has them, so the message tool needs no migration of its own. **`slik` has
    `from` and `slikSeen` has `by`** (cl-rp1's review of slice-012, 1): who sent and who saw are in the
    fact's id, or two receivers seeing at one time are one fact. **Checked for the rest** (cl-rp1, slice-012's
-   review, round 2): `planApproved`, `mergeReviewed`, `mergeFindingFixed`, `workDone` and `workAccepted` are "by their signer" too, their
+   review, round 2): `planApproved`, `mergeReviewed`, `mergeFindingSettled`, `workDone` and `workAccepted` are "by their signer" too, their
    signer outside the id; written live, with times to the millisecond, two signers' can't share an id, so
    they stay as formats.md has them; nothing imports them with coarser times. Said here so a later import
    that would knows to add the signer.
@@ -301,5 +301,8 @@ Dated entries; resume from the last.
 - **2026-12-13:** For the fences, from cl-vk7's msg 47: `commands/store/migrate.ts` imports `EvoluBringUpFailed` from
   `facts/layout/bringUp.ts`, which loads Node and the stores; the class wants a file of its own first.
 - **2026-12-13:** The data schemas to be reviewed with devalbo before the build, and before the migration (devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review").
+- **2026-12-13:** The schema review's first answers, by devalbo, in formats.md: `commit` for a fact's one commit,
+  `noCheck` saying why `check` is null, `mergeFindingSettled` for a finding fixed, riding or moved. A test each that
+  exactly one of `check` and `noCheck` is set, and that `commit` and `slice` go with `how`.
 - **Next:** its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.
