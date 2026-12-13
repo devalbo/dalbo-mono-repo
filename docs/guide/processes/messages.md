@@ -26,7 +26,13 @@ concern this way.
    The time from `date -u "+%b %-d %H:%M:%S UTC"`. A notice says so in its first words ("for the
    record: …"); anything else is a request, and asks for an answer without saying so.
 
-4. **Name** the branch and the full hash it's about.
+4. **Name** the branch and the full hash it's about. **Every path is from the repo's root,** never
+   absolute (devalbo, 2026-12-13: "maybe all paths expressed in messages should be relative to the
+   repo directly rather than absolute"), so it reads the same in anyone's checkout and carries no one's
+   user name: with the branch it's on when that isn't plain, as
+   `docs/dalbo/system-of-record/roadmap.md` on `records`. The path shown to the maintainer with a
+   message (6) too. A file outside the repo is said by what it is. Not the command blocks, whose
+   `cd` is absolute so they run from any folder ([P31](../practices.md)).
    **And check the receiver can see it** (devalbo, 2026-12-12: "this should have been inferrable
    from knowing when messages went to each other clanker and having a sense of their state at that
    time"): each clanker's worktree is at its own commit (`git worktree list`), moved only by the

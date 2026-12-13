@@ -97,4 +97,28 @@ H. **The lock file mustn't be opened for anything else** by a dalbo holding it, 
 
 **Verdict at `2b4cfa6`: approved, once A to C are written in; no other look needed.** D to H can be taken with them, or left to the implementation with a line saying so. The verdict holds for a commit whose only changes to the draft are those. When A to C are in, devalbo's approval is next.
 
+## Round 3, 2026-12-13, on what changed after the approval, at `records` `8ec8d18`: three amendments asked
+
+**Read:** the diff from `2b4cfa6` to `8ec8d18`, against the store code at `fa0ab41`. Not run.
+
+**What holds:** round 2's A to H are in. The repo's id in the config, checked at each open. Claiming nothing about who edits the file, since the parse and the judging do the work. Backups never deleted by dalbo. The first-parent rule for "released".
+
+**Findings, each an amendment to the approved design:**
+
+I. **A half-made backup looks like a whole one. Certain, from the text.** Design 2 makes the copy under its final name in `backups/`. Stopped partway, it leaves a partial folder there. The next run then says the stopped run's backup "is the store as it was before, and to keep that one", and the printed lines would put it back. **Ask:** make the copy under another name (`….partial`) and rename it once it's whole. Count and list only whole ones, and say when a partial one is there to delete.
+
+J. **`STORE_WRONG_REPO` gives advice that can't help. Certain, from the code.** `storeFolderOf` puts this repo's id on the end of whatever `DALBO_STORE_DIR` names, so pointing the variable wrongly finds another folder for this repo, never another repo's. A mismatch means the folder named for this repo holds another's store: it was copied or renamed. **Ask:** words that say so, and to move that folder aside. Also give the case a place in `StoreVersion`, judged first, since nothing else about the store matters then.
+
+K. **Under `TEST_DALBO_STORE_DIR`, "beside the stores' folders" is the shared temp folder. Certain, from the code.** That variable names the store folder itself, so `backups/` would land next to every test's folder and be shared between them. Tests would count each other's backups and leave secrets there. **Ask:** say where backups go for a test, or have the tests give a folder with a parent of its own.
+
+**Not blocking:**
+
+- **The relay and a backup.** Say whether `dalbo-db-relay/` is in it. The printed `mv` moves the whole folder aside, so a relay left out is gone from the store. One still running keeps writing to the folder that was moved. The steps should say to stop it first.
+- **The printed `mv` lines:** quote the paths, and give `-aside` the time. The second time, `mv` would put the folder inside the first `-aside`.
+- **Backups are named by the repo's name,** which may change, and two repos may share one. Adding the id keeps the count right.
+- **`facts copy` filling a store under another name:** `SqliteFile` takes only `dalbo-db.sqlite`, so it's another folder that's needed, not another file name. Close the store before the rename, or what's still in its `-wal` is left behind.
+- **Done when's rehearsal line** is "ticked there, not here", so this slice's closeout can't tick it. Move it to slice-003a2's list.
+
+**Verdict at `8ec8d18`:** the approval stands, with I to K as amendments before the implementation is written. No other look needed.
+
 ## Back and forth

@@ -45,3 +45,8 @@ cl-vk7 msg 28 answered 2026-12-13 05:10 by msg 18: the sign-off holds at fa0ab41
 cl-vk7 msg 28 followed up 2026-12-13 05:13 by msg 19: finding 3 fixed as a patch for cl-vk7 to read and commit, on devalbo's word; the sign-off then extended to the new head
 cl-vk7 msg 29 read 2026-12-13 05:22 by ping: the finding 3 patch committed, head 4008083; asks the comparison and the sign-off extended; awaiting devalbo go-ahead
 cl-vk7 msg 29 answered 2026-12-13 05:23 by msg 20: the sign-off extended to 4008083, round 3 approved, no findings open
+cl-albo1 msg 109 read 2026-12-13 05:37 by ping: slice-003a2c started, its verification mine to write on slice-003a2c.verification, apart from the implementation; awaiting devalbo go-ahead
+cl-albo1 msg 109 answered 2026-12-13 by msg 21: slice-003a2c's verification written at 9c17db1, five questions for devalbo
+cl-albo1 msg 110 read 2026-12-13 06:00 by ping: seven amendments to slice-003a2c's design at a47da1d, to merge and write the verification to; awaiting devalbo go-ahead
+cl-albo1 msg 112 read 2026-12-13 06:00 by ping: paths in messages from the repo's root, never absolute; taken up, no answer needed
+cl-albo1 msg 110 answered 2026-12-13 by msg 24: the seven amendments taken in at ff1c920, one question for devalbo on putting a backup back

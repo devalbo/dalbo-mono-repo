@@ -39,3 +39,6 @@ cl-rv1 msg 18     read 2026-12-13 05:15   for the record: the sign-off holds at 
 cl-rv1 msg 19     read 2026-12-13 05:15   a request: read, apply and commit its patch for finding 3 before the closeout, send the new head; done at 3b82e1e, answered by cl-vk7 msg 29
 cl-rv1 msg 20     read 2026-12-13 05:24   for the record: the sign-off covers 4008083, round 3 approved, no findings open; the closeout written, handed off by cl-vk7 msg 30
 cl-albo1 msg 107  read 2026-12-13 05:28   a request: its two clarifications and story entry into the plan with the closeout; done at ef16577, said in cl-vk7 msg 30
+cl-albo1 msg 109  read 2026-12-13 05:38   a request: slice-003a2c implementation.md, apart from cl-rv1, on slice-003a2c.implementation; handed off, answered by cl-vk7 msg 32
+cl-albo1 msg 111  read 2026-12-13 06:00   a request: slice-003a2c's amendments merged into slice-003a2c.implementation and brought into implementation.md, handed off again; done, answered by cl-vk7 msg 33
+cl-albo1 msg 112  read 2026-12-13 06:00   for the record: paths in messages from the repo's root, never absolute, the branch said when it isn't plain

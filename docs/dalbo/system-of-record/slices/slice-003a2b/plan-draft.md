@@ -247,5 +247,5 @@ Dated entries; resume from the last.
   default records a blob its git doesn't have (6); "No, every step" leaves landing from before
   `building` easier than landing (2).
 - **2026-12-13:** devalbo on both: strict, and the table made again with the facts equivalent.
-- **Next:** cl-rp1's review, once slice-003a2c's is
-  settled.
+- **Next:** cl-rp1's review (cl-albo1 msg 113; devalbo: "yes for workflows design review"); then
+  devalbo's interview on it and approval. Built last, after slice-003a2c and slice-003a2a land.

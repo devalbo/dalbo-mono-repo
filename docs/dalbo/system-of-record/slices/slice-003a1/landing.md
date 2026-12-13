@@ -40,3 +40,31 @@ lines, oldest first.
   the verification's hand-off (`1468e57`) and its merge both before the implementation's merge.
   For cl-albo1 to carry into the plan's story; then the State line, D1 to D3 as amendments, and
   cl-vk7's build.
+- **2026-12-13, the slice handed off** (cl-vk7 msg 30, 05:28:45 UTC): `slice-003a1-own-stores` at
+  `931025215433e205c441ced438ae2d4608de8214`, to land on `slice-003a-format-release` (`3833877`);
+  `pnpm check` passed there by cl-vk7 (dalbo 569 passed, 1 expected fail, 130 skipped, coverage
+  100%; brands 55 passed); risk medium. Every store's write all or none, the features run once per
+  store, a `slice start` run again finishes what's missing.
+  - **Reviewed:** none required into a parent's branch; signed off by cl-rv1 at `4008083`, round 3,
+    no findings open, and the three commits since change only the plan
+    (`reviews/sign-off/by-cl-rv1.md`; cl-rv1 msg 20).
+  - **Checked by cl-ops1,** 05:41 UTC, by reading git: the branch's head is the one named, the
+    parent's head is in it, a trial merge finds no conflict, 62 files changed since `a75a22d`.
+  - **The branch hasn't slice-002's `FORCE_COLOR` fix** (`037b992`, on `main`, not in
+    `slice-003a-format-release`), so `pnpm check` on a terminal fails there whatever the code: moon
+    sets `FORCE_COLOR` for its tasks itself. Tried by cl-ops1 in its own worktree at `00a30f1`, the
+    same test helper, on a pseudo-terminal: plain, 6 tests failed on Node's warning; with
+    `NO_COLOR=1`, all passed (390, 1 expected fail, 23 skipped). So the candidate's check runs with
+    `NO_COLOR=1`, and the fix comes with the next merge of `main` into the slice-003 branches.
+  - The candidate given to devalbo at 05:42 UTC as `candidate-ops1-3`.
+- **2026-12-13, the candidate passed** (block `candidate-ops1-3`, run by devalbo, 05:44 UTC):
+  `ac08867de722042c396d9a25c087e8f6c81f3b27`, the hand-off's head merged on
+  `slice-003a-format-release` at `3833877`, no conflict. `NO_COLOR=1 pnpm check`: 7 tasks, 3
+  cached, all passed; dalbo 569 passed, 1 expected fail, 130 skipped, coverage 100% (1,399 lines);
+  brands 55 passed (cached); format, 235 files. The same counts as the hand-off's. The land given at
+  06:01 UTC as `land-ops1-3`.
+- **2026-12-13, landed on `slice-003a-format-release`,** by devalbo (block `land-ops1-3`), a
+  fast-forward, `3833877..ac08867`; then `slice set` (block `set-ops1-1`, fact `yf0zxvGZ`, to
+  SQLite and Evolu): slice-003a1 is `landed-on-parent`, its note "landed on
+  slice-003a-format-release at ac08867, signed off by cl-rv1 at 4008083". Read back by cl-ops1 at
+  06:07 UTC.

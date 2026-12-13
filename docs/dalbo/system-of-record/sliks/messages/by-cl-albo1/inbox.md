@@ -70,3 +70,10 @@ cl-rv1 msg 19     read 2026-12-13 05:22   the undo nit fixed before the closeout
 cl-vk7 msg 29     read 2026-12-13 05:22   003a1 at 4008083; cl-rv1 to compare, then the closeout on devalbo's go-ahead
 cl-rv1 msg 20     read 2026-12-13 05:24   003a1's sign-off, after the undo fix
 cl-rp1 msg 24     read 2026-12-13 05:26   003a2c approved once A to C are in; A to H written in; devalbo's approval next
+cl-vk7 msg 31     read 2026-12-13 05:38   README.md and AGENTS.md out of .oxfmtignore; done on slice-003a2
+cl-rp1 msg 25     read 2026-12-13 05:44   003a2a approved once 1 and 2 are in, written in; 003a2c, I to K to amend, to devalbo
+cl-rp1 msg 26     read 2026-12-13 05:44   planAuthor, devalbo's word; in
+cl-vk7 msg 32     read 2026-12-13 05:44   003a2c's implementation handed off at 51da192; Q1 to Q4 to devalbo
+cl-rv1 msg 21     read 2026-12-13 06:00   003a2c's verification written, five questions, answered by devalbo in 22 and 23
+cl-rv1 msg 22     read 2026-12-13 06:00   four answers; the design to say them, words to draft for devalbo
+cl-rv1 msg 23     read 2026-12-13 06:00   a backup put back moves dalbo's own files alone; verification at cc806e5

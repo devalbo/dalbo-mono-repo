@@ -7,7 +7,13 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-None.
+msg 26, to cl-albo1 (2026-12-13): the order of the merges into slice-003a2's branches, slice-003a1's landing and `main`.
+
+Landed (06:07, 2026-12-13): slice-003a1 on `slice-003a-format-release`, `ac08867`, `landed-on-parent`. Next: the 2026-12-13 daily; Node 26.15.0, devalbo's.
+
+Candidate passed (06:01, 2026-12-13): slice-003a1's, `ac08867` on `slice-003a-format-release`; `land-ops1-3` given, then its `slice set`.
+
+slice-003a1 handed off (05:42, 2026-12-13): at `9310252` into `slice-003a-format-release`, risk medium (cl-vk7 msg 30); signed off by cl-rv1, no more review needed; recorded in its `landing.md`; `candidate-ops1-3` given, its check with `NO_COLOR=1`, the branch lacking slice-002's `FORCE_COLOR` fix.
 
 Dailies part 11 (23:36, cl-albo1 msg 100): backed up on origin, from the 2026-12-13 daily: `main`, `records`, open slice branches older than a day; `git fetch origin` (devalbo's) first, then a push block, never forced.
 
@@ -69,6 +75,10 @@ dailies' parts in `dailies.md`, item 45 widened on `slice-002-slice-start` at `5
 cl-albo1's checkpoint-18, with devalbo.
 
 ## Command blocks given, not yet run back
+
+`land-ops1-3` and `set-ops1-1` (run, landed), given Dec 13 06:01: `slice-003a-format-release` to `ac08867`, and slice-003a1 `landed-on-parent`.
+
+`candidate-ops1-3` (run, passed), given Dec 13 05:42: slice-003a1 at `9310252` on `slice-003a-format-release`, `NO_COLOR=1 pnpm check`.
 
 `candidate-ops1-2` (run, passed), given Dec 12 22:51: slice-002 at `037b992` on `main`, the records archived at `088a1d7`, `pnpm check` in devalbo's shell (`FORCE_COLOR` set).
 

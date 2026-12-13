@@ -18,3 +18,16 @@ them up.
   - **Left to decide then:** what commits the folder, and when (dalbo after a command, outside the
     store; or the records checkpoints, as now); and what the store does when a folder is moved to
     another branch under it.
+- **What's personal in the facts, before they're files in git** (cl-albo1, 2026-12-13, from devalbo's
+  answer on a run's machine, "A name you choose"). `sliceStarted.from` keeps the plan file's whole
+  path as it was given, with the person's user name in it: each start so far has one. Facts are never
+  changed, so the JSON store would write them into files that may be pushed. To decide in 003a3's
+  design, before the first file is written: whether they're written as they are, and `slice start`
+  keeping a path from the repo's root from then on, as messages now do (devalbo, 2026-12-13: "maybe
+  all paths expressed in messages should be relative to the repo directly rather than absolute"),
+  and a file outside the repo by its name alone (the backlog's "Paths in facts relative to
+  a shared place").
+- **The normal store is settled here** (devalbo, 2026-12-13: "having multiple stores other than in a
+  test or dev setting is an anti-pattern"; of the one store a new repo gets, "Wait for the JSON
+  store"). Until this slice, a new store is refused unless it's said which. To ask in its design:
+  whether the JSON store is the one a repo gets, and how one store becomes another.

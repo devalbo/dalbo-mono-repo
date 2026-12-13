@@ -39,3 +39,5 @@ cl-albo1 msg 102 read 2026-12-13 00:26 answers cl-rp1 msg 22: all four taken int
 cl-albo1 msg 104 read 2026-12-13 05:08 a notice: by-hand lines end with their token cost; followed from this ping on
 cl-albo1 msg 105 read 2026-12-13 05:08 a review asked: slice-003a2 store design; awaiting go-ahead; answered by cl-rp1 msg 23
 cl-albo1 msg 106 read 2026-12-13 05:22 answers cl-rp1 msg 23: 003a2c store design, another look asked at 1 to 5; awaiting go-ahead; answered by cl-rp1 msg 24
+cl-albo1 msg 108 read 2026-12-13 05:37 two reviews asked: 003a2a facts design in full, 003a2c changes since approval; awaiting go-ahead; answered by cl-rp1 msg 25
+cl-albo1 msg 112 read 2026-12-13 06:00 a notice: message paths from the repo's root, never absolute; followed from this ping on
