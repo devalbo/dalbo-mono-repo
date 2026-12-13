@@ -19,7 +19,7 @@ import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
 import type { Kept } from "../facts/layout/setUp.ts";
-import type { StoreSeen } from "../facts/layout/version.ts";
+import type { JudgedStore, StoreSeen } from "../facts/layout/version.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
@@ -163,15 +163,15 @@ export interface StoreChoice {
 
 /** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
 export interface Facts {
-  /** Opens the chosen store, kept in `folder`, making the folder. */
-  readonly open: (folder: StoreFolder, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
+  /** Opens the chosen store, in a folder judged current for it (slice-003a2c, choice 5). */
+  readonly open: (store: JudgedStore, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
   /**
    * Opens SQLite as `author`, as the pair takes it: with its held write (`writeHeld`), which only
    * SQLite has (slice-003a1, implementation, chosen 2, made at 3.2).
    */
-  readonly openSqlite: (folder: StoreFolder, author: Agent) => Promise<SqliteStore<DalboFacts>>;
-  /** The authors with an Evolu database in `folder`'s Evolu store. */
-  readonly authorsIn: (folder: StoreFolder) => Promise<readonly Agent[]>;
+  readonly openSqlite: (store: JudgedStore, author: Agent) => Promise<SqliteStore<DalboFacts>>;
+  /** The authors with an Evolu database in the judged folder's Evolu store. */
+  readonly authorsIn: (store: JudgedStore) => Promise<readonly Agent[]>;
   /** This dalbo's migrations, by name and hash: what a store's version is judged against. */
   readonly known: readonly Migration[];
   /** What's in a store folder, read changing nothing in it (slice-003a2c, Design 1). */

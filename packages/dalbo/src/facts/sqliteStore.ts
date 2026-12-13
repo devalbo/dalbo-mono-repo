@@ -188,11 +188,30 @@ const connectedTo = (file: SqliteFile, busyMs: number): DatabaseSync => {
   return client;
 };
 
+const MEMORY = ":memory:";
+
+/**
+ * Makes `file` a store at this dalbo's version: its tables made, or brought up, by the schema's
+ * migrations (slice-003a2c, choice 3). Run only by `dalbo init`, and by `facts migrate` to come.
+ */
+export const makeSqliteStore = <S extends FactSchemas<S>>(
+  schema: SqliteSchema<S>,
+  file: SqliteFile,
+): void => {
+  const client = connectedTo(file, 10_000);
+  try {
+    migrate(drizzle({ client }), { migrationsFolder: schema.migrations });
+  } finally {
+    client.close();
+  }
+};
+
 /**
  * The facts in one SQLite file, through Drizzle on Node's own `node:sqlite`. Every agent on the
  * machine opens the same file: WAL lets them read while one writes, and each write is one immediate
  * transaction, so writers queue rather than fail (for up to `busyMs`, after which a write rejects).
- * The file and its tables are made when missing, by the schema's migrations. A write is all or
+ * The file is opened as it is, never migrated: only a store judged current is opened, and
+ * `makeSqliteStore` makes one (slice-003a2c, choice 3); `:memory:`, made fresh each time, is. A write is all or
  * none: outside `exclusive`, its own transaction; under it, a savepoint, so a write refused partway
  * keeps nothing even when the body goes on and `exclusive` commits (slice-003a1, Design 3). A
  * refused insert throws `StoreWriteError`, in SQLite's words; a failed COMMIT undoes the
@@ -208,7 +227,9 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   const client = connectedTo(file, busyMs);
   let locked = false;
   const db = drizzle({ client });
-  migrate(db, { migrationsFolder: schema.migrations });
+  if (file === MEMORY) {
+    migrate(db, { migrationsFolder: schema.migrations });
+  }
   const insertAll = inserterOver(db, schema, author);
   const { transacted, savepointed } = transactionsOn(client);
   // In a promise, so a write held off past `busyMs` rejects rather than throws.

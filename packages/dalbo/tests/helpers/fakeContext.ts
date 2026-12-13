@@ -197,14 +197,14 @@ const factsOver = (
   const commitFails = commitFailing(options);
   const sqliteAs = (author: Agent) => heldOver(open("sqlite", author), rows.sqlite, commitFails);
   return {
-    open: (folder, choice) => {
-      opened.push({ folder, choice });
+    open: (judged, choice) => {
+      opened.push({ folder: judged.folder, choice });
       const { kind, author } = choice;
       // parityOver opens parity over these; a reader reads Evolu's rows, as every author's are here.
       return Promise.resolve(kind === "sqlite" ? sqliteAs(author) : open("evolu", author));
     },
-    openSqlite: (folder, author) => {
-      opened.push({ folder, choice: { kind: "sqlite", author } });
+    openSqlite: (judged, author) => {
+      opened.push({ folder: judged.folder, choice: { kind: "sqlite", author } });
       return Promise.resolve(sqliteAs(author));
     },
     // Every author's Evolu rows are kept together here: a reader reads them all, as `authors` names.

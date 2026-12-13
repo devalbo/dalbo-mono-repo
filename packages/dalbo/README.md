@@ -111,7 +111,8 @@ From the repo's root: `pnpm dalbo <command>`.
   which `facts copy` completes, as the refusal says; a read lists SQLite and every author's Evolu database in the
   folder (others' read only, never written, with no relay) and gives SQLite's facts when they
   agree. When they don't, the command refuses, `STORE_PARITY`, naming each fact and where it's
-  missing. `DALBO_STORE=sqlite|evolu|parity` picks one alone, for tests and diagnosis.
+  missing. `DALBO_STORE` names a store of the folder's config by its id (`sqlite`, `evolu` or
+  `parity`), one alone for tests and diagnosis; unset, the config's `parity` entry, or its one store.
 - **SQLite writes all or none** (slice-003a1, Design 3): a write is its own transaction, or, under
   `exclusive`, where every command writes, a savepoint, so a write refused partway keeps none of
   its facts even when the command goes on and the lock commits. A COMMIT that fails is undone and
@@ -127,8 +128,16 @@ From the repo's root: `pnpm dalbo <command>`.
   author's Evolu database holds, each fact as its own author; the running author's own Evolu
   database takes their facts from SQLite, never another author's, whose gaps are listed for them
   to copy. It copies, and never patches.
-- **`dalbo init` sets a store folder up** (slice-003a2c, Design 1; being built, so no other
-  command reads its config yet): it says what it found (nothing, or the stores an older dalbo made,
+- **Every command judges its store folder before it opens a store** (slice-003a2c, Design 1, step
+  4), once, from its config and each store's own list of migrations, and opens only what's current:
+  the opens take a judged store, never a folder. A folder with no `dalbo-store.json` is
+  `STORE_NOT_SET_UP`, saying what's in it and to run `dalbo init`; then, the first trouble said,
+  `STORE_WRONG_REPO`, `STORE_CONFIG_INVALID`, `STORE_DIVERGED`, `STORE_UNREADABLE`,
+  `STORE_UNLISTED`, `STORE_OLDER` (one store a run, by `facts migrate`) and `STORE_MISSING` (filled
+  by `facts copy`). Only the stores the command opens are judged, so one of the pair isn't stopped
+  by the other's trouble. Judging takes no lock, so a command beside `init` is never kept waiting.
+  SQLite is opened as it is, never migrated: `makeSqliteStore` makes one.
+- **`dalbo init` sets a store folder up** (slice-003a2c, Design 1): it says what it found (nothing, or the stores an older dalbo made,
   each at the version it reads), asks in a terminal which to keep (`sqlite`, `evolu`, or the pair,
   for developing dalbo), or takes `--store`, and is refused `STORE_REQUIRED` with neither. Under
   the folder's lock it looks again, makes whole what it keeps and isn't there, and writes
@@ -168,7 +177,7 @@ From the repo's root: `pnpm dalbo <command>`.
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bin/dalbo.ts`                      | The binary: runs the command line and exits once its output is flushed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `src/cli/`                          | The command line (Optique), its usage, and what it prints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `src/commands/`                     | What each command does, through the ports, so tests run them on fakes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `src/commands/`                     | What each command does, through the ports, so tests run them on fakes; `store/`, `init` and the judging every command's store goes through (`judged.ts`)                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `src/adapters/`                     | The ports (processes, files, `Code`, the stores, `paint`) and their Node versions; `Code` is where the code is kept, asked by intent, and `git.ts` resolves it in git, printing its one write (a slice's branch) for the maintainer                                                                                                                                                                                                                                                                                                                         |
 | `src/facts/`                        | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, `DevParityStore` over both (every author's Evolu database, others' read through `evoluReader.ts`), the relay                                                                                                                                                                                                                                                                                                                 |
 | `src/facts/layout/`                 | What's in a store's folder, read, judged and set up (slice-003a2c, being built): `dalbo-store.json`'s schema (`config.ts`), reading it in dalbo's words (`configRead.ts`), a store's own list of migrations read changing nothing in its folder, beside a store in use (`migrations.ts`), the folder looked at (`look.ts`), a folder's version against this dalbo's (`version.ts`), dalbo's one writer's lock, `dalbo-store.lock` (`lock.ts`), and what `init` finds, offers and writes (`setUp.ts`), a store made whole and the config written (`make.ts`) |

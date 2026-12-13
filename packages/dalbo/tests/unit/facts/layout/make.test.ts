@@ -5,6 +5,7 @@ import { factsOver } from "../../../../src/adapters/facts.ts";
 import { configText } from "../../../../src/facts/layout/make.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
+import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
 import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { lockHolder, scratchFolder } from "../../../helpers/storeFiles.ts";
@@ -32,7 +33,7 @@ describe("a store made whole (choice 3)", () => {
 
   it("makes the author's Evolu database, its tables made by a list", async () => {
     await facts.make(folder, "evolu", AUTHOR);
-    expect(await facts.authorsIn(folder)).toEqual([AUTHOR]);
+    expect(await facts.authorsIn(judgedStoreOf(folder, { is: "current" }))).toEqual([AUTHOR]);
     expect(existsSync(join(folder, STORE_FILES.sqlite))).toBe(false);
   });
 });

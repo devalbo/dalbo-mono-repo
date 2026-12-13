@@ -48,9 +48,13 @@ are developed").
 - **Every scenario runs in each store's set** (slice-003a1, Design 1): three vitest projects,
   `features-sqlite`, `features-evolu` and `features-parity`, each running dalbo with that
   `DALBO_STORE`, so a failure names its store. Each feature's Background says so, `Given the store
-  is the set's`; a write's line says `to {{store}}` (`sqlite`, `evolu`, or `sqlite and evolu`); `the
+  is the set's`, which sets the scenario's store up with `dalbo init --store` and the set's store
+  (slice-003a2c); a write's line says `to {{store}}` (`sqlite`, `evolu`, or `sqlite and evolu`); `the
   stores hold N` counts the set's stores, and any other none; and after each scenario the store's
-  folder holds only the set's stores, so a set whose store didn't reach dalbo fails. `Given
+  folder holds only the set's stores, with their config and lock, so a set whose store didn't reach
+  dalbo fails. `nothing was written` compares the stores' facts when they're current, and the folder's
+  files, by name, size and content, when they aren't, since opening one would change it (slice-003a2c,
+  G1). `Given
   DALBO_STORE is unset` runs dalbo's own default instead (ALL-19).
 - **`@parity` marks a scenario about the pair, or one store alone** (`STORE_PARITY`, `facts copy`,
   the timings, a store made read-only), run in the parity set only: skipped in the others by the
