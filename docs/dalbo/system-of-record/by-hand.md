@@ -1435,3 +1435,9 @@ request in the file is the one being counted.
   box's `to-cl-rv1.md` read above Read up to: nothing new; msg 47 unanswered. Would build it: item 59.
   tokens (to this line): 1 replies, in 4, cache written 2,669, cache read 319,639, out 462.
 - **2026-12-13, `dalbo slik`**, cl-albo1 msg 172 to cl-rp1, by hand: slice-013a's design to review. Would build it: slice-012.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 173 to cl-rv1, by hand: both holes covered. Would build it: slice-012.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Receiving; item 59). One read: cl-albo1 msg 173, both holes covered in
+  slice-003a2a; written in, and **`dalbo slik cl-albo1`**, msg 48, sent by hand saying so. Would build
+  them: item 59, slice-012.
+  tokens (to this line): 5 replies, in 12, cache written 5,048, cache read 1,628,081, out 3,083.

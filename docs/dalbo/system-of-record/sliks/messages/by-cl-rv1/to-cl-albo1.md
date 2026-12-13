@@ -41,3 +41,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 45, Dec 13 19:26:42 UTC: slice-003a2a's verification started; its branch not made yet
 - msg 46, Dec 13 19:28:34 UTC: slice-003a2a's sweep: three for the slice owner (Done when, repoId, the scope against slice-003a2d)
 - msg 47, Dec 13 19:35:22 UTC: slice-003a2a's verification written at `d0ee8f5`; two holes to decide
+- msg 48, Dec 13 19:39:18 UTC: both holes written in, V26 and V27

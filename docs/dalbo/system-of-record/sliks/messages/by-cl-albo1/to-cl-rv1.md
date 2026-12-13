@@ -48,3 +48,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 165, Dec 13 18:35:36 UTC: a Read up to line at the top of each inbox
 - msg 169, Dec 13 19:21:43 UTC: slice-003a2a's verification plan, yours to write now
 - msg 170, Dec 13 19:31:11 UTC: 003a2a's three settled: Done when, repoId, migrate runs the middle
+- msg 173, Dec 13 19:38:34 UTC: both holes covered in slice-003a2a
