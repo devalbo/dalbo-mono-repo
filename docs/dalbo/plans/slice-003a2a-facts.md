@@ -71,14 +71,14 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 1. **The facts: 24 new, beside version 1's three.** Fields exactly as formats.md, "The facts, by who
    builds them": `repo` (**added, 2026-12-13**), `agentAdded`; `sliceWorkflow`, `planPart`, `planApproved`, `sliceTakes`;
    `runStarted`, `runEnded`, `taskRun`; `mergeRequested`, `mergeReviewAsked`,
-   `mergeReviewed`, `mergeFinding` (**added, 2026-12-13**), `mergeFindingSettled` (**renamed, 2026-12-13**, from `handOff`, `reviewAsked`, `review`,
+   `mergeReviewed`, `finding` (**added, 2026-12-13**), `findingSettled` (**renamed, 2026-12-13**, from `handOff`, `reviewAsked`, `review`,
    `reviewFindingFixed`); **`workDone` and `workAccepted`** (**added, 2026-12-13**; both, devalbo: "yes, approve the new
    facts and the renames"); `candidate`, `candidateBranch`, `candidateStage`, `candidateEnded`,
    `candidateLanded`; and **slice-012's three** (**amended, 2026-12-13**, devalbo: "yes"), `slik`,
    `slikTo`, `slikSeen`, as slice-012's design has them, so the message tool needs no migration of its own. **`slik` has
    `from` and `slikSeen` has `by`** (cl-rp1's review of slice-012, 1): who sent and who saw are in the
    fact's id, or two receivers seeing at one time are one fact. **Checked for the rest** (cl-rp1, slice-012's
-   review, round 2): `planApproved`, `mergeReviewed`, `mergeFindingSettled`, `workDone` and `workAccepted` are "by their signer" too, their
+   review, round 2): `planApproved`, `mergeReviewed`, `findingSettled`, `workDone` and `workAccepted` are "by their signer" too, their
    signer outside the id; written live, with times to the millisecond, two signers' can't share an id, so
    they stay as formats.md has them; nothing imports them with coarser times. Said here so a later import
    that would knows to add the signer.
@@ -196,7 +196,7 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
    the copy `facts migrate` makes are Node's; what compares versions isn't, and is written so by the
    store subslice, slice-003a2c.
 
-9. **Facts with no slice.** 17 of the 24 have no `slice` field (`repo`, `agentAdded`, the runs, the sliks, the
+9. **Facts with no slice.** 16 of the 24 have no `slice` field (`repo`, `agentAdded`, the runs, the sliks, the
    reviews, the candidates), and version 1's code takes it that every fact has one: the parity
    refusal (`storeAccess.ts`, `gapWords`) and `facts copy` (`factsCopy.ts`, `Held.slice`). Each
    names the fact by its slice where it has one, by its type and id where it doesn't, and never
@@ -311,5 +311,8 @@ Dated entries; resume from the last.
 - **2026-12-13:** The schema review's next five, by devalbo ("and i agree with those 5 things; integrate them"): `decision`
   out, `repo` in, `planPart.doc` and `DocLocation`, `workDone` of the slice itself, no dalbo version in a fact. Still 23 new.
 - **2026-12-13:** `mergeFinding` joins (devalbo, 2026-12-13: "shouldn't mergeReviewed have a link table to findings rather than a raw number?"), a fact a finding; 24 new facts.
+- **2026-12-13:** Findings made general (devalbo, 2026-12-13: "findings would ideally be linked to a row in a table for a given type, because it's impacting a work in progress"): `finding` and `findingSettled` in place of
+  `mergeFinding` and `mergeFindingSettled`, each finding about a row of work, its type said. A test that `about` is a row of
+  `aboutType`, refused otherwise. Still 24 new.
 - **Next:** its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.
