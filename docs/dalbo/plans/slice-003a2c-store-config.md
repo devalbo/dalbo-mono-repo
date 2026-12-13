@@ -451,7 +451,8 @@ together. Approved with this design, 2026-12-13.
    backup, and i can delete it, but warn me if i end up creating too many backups"): in `backups/`,
    beside the stores' folders, each named for its repo (a `/` in the name written `-`) and the time,
    UTC. dalbo never deletes one. **Over 3 of a repo's, `facts migrate` says so** ("Over 3, when adding
-   one"), and no other command does: each, oldest first, with its date and size, and that they hold
+   one") (**clarified, 2026-12-13,** the reconciliation's M4: counted a store at a
+   time, since a run backs up one store, and its list that store's), and no other command does: each, oldest first, with its date and size, and that they hold
    secrets. **Amended, 2026-12-13** (cl-rp1's I): a
    backup is made under its name with `-partial` on the end, and renamed once every file and permission
    is in place, so one stopped partway is never taken for whole. Only whole ones are counted; a
