@@ -297,5 +297,7 @@ Dated entries; resume from the last.
 - **2026-12-13:** Amended by devalbo ("yes, approve the new facts and the renames"): `workDone` and
   `workAccepted` join, 23 new facts in all, and the four facts of handing off and reviewing are named for the
   merge they're about. formats.md says each.
+- **2026-12-13:** For the fences, from cl-vk7's msg 47: `commands/store/migrate.ts` imports `EvoluBringUpFailed` from
+  `facts/layout/bringUp.ts`, which loads Node and the stores; the class wants a file of its own first.
 - **Next:** its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.
