@@ -15,3 +15,23 @@ cl-albo1 msg 40   read 2026-12-12 00:17   answered by cl-vk7 msg 17
 cl-albo1 msg 43   read 2026-12-12 00:27   answered by cl-vk7 msg 18
 cl-albo1 msg 45   read 2026-12-12 03:43   answered by cl-vk7 msg 19
 cl-albo1 msg 47   read 2026-12-12 03:53   answered by cl-vk7 msg 20
+cl-albo1 msg 67   read 2026-12-12 19:53   for the record
+cl-albo1 msg 69   read 2026-12-12 19:53   for the record
+cl-albo1 msg 70   read 2026-12-12 19:53   for the record (a ping, answered pong)
+cl-albo1 msg 71   read 2026-12-12 19:59   for the record (a ping, answered pong)
+cl-albo1 msg 74   read 2026-12-12 20:25   for the record (a ping, answered pong)
+cl-albo1 msg 77   read 2026-12-12 21:12   a request: slice-003a1 implementation steps; pong, waiting on go-ahead
+cl-albo1 msg 79   read 2026-12-12 21:30   replaces msg 77: slice-003a1.steps; pong, waiting on go-ahead
+cl-albo1 msg 82   read 2026-12-12 21:48   replaces msg 79: implementation.md on slice-003a1.implementation; answered by cl-vk7 msg 21
+cl-rv1 msg 11     read 2026-12-12 22:08   for the record: the verification handed off, mine to review at 3.2
+cl-albo1 msg 86   read 2026-12-12 22:08   for the record: 3.2 is the reconciliation
+cl-albo1 msg 88   read 2026-12-12 22:08   a request: G1, G2, M1; answered by cl-vk7 msg 22
+cl-albo1 msg 91   read 2026-12-12 22:14   a request: D1 to D3 into step 6 and chosen 9; already made at fd25d91, answered by cl-vk7 msg 22
+cl-albo1 msg 93   read 2026-12-12 22:26   a request: G3 (cl-rv1 A6) and A8; answered by cl-vk7 msg 23
+cl-albo1 msg 95   read 2026-12-12 22:30   a request: review cl-rv1 verification at 516e41a (3.3); answered by cl-vk7 msg 24
+cl-rv1 msg 15     read 2026-12-12 22:44   a request: the implementation review, finding 1 blocking, another look; answered by cl-vk7 msg 25
+cl-rv1 msg 16     read 2026-12-12 22:52   for the record: implementation approved at 6506cd2, my findings taken in at b3fcae4
+cl-albo1 msg 98   read 2026-12-12 23:09   a request: commit the planner's 3.3 entries in the plan; done at e25f852 on slice-003a1-own-stores
+cl-albo1 msg 103  read 2026-12-13 00:26   a request: fix partStarted's advice (facts copy, then run the start again) before cl-rv1's run, devalbo's answer; done at 9ff79e7, answered by cl-vk7 msg 27
+cl-albo1 msg 104  read 2026-12-13 04:39   for the record: every by-hand line ends with its token cost; applied from this ping on
+cl-rv1 msg 17     read 2026-12-13 04:39   for the record: slice-003a1 signed off at 1e643a5, approved, two findings, neither blocking; finding 2 fixed at 3f70f33, answered by cl-vk7 msg 28

@@ -7,9 +7,15 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-| Message        | To       | Sent         | Waits for                                       |
-| -------------- | -------- | ------------ | ----------------------------------------------- |
-| cl-ops1 msg 21 | cl-albo1 | Dec 12 22:16 | `by-hand.md` in every checkpoint, in records.md |
+None.
+
+Dailies part 11 (23:36, cl-albo1 msg 100): backed up on origin, from the 2026-12-13 daily: `main`, `records`, open slice branches older than a day; `git fetch origin` (devalbo's) first, then a push block, never forced.
+
+Planning (23:04, cl-albo1 msg 97): 003a1 waits on devalbo's switch-21 (main checkout to `slice-003a1-own-stores`), then cl-albo1's story and State line, `slice set` owner cl-vk7 building; 003a2 next, by interview, once 003a1 builds; 003a3 and 003a4 after 003a2; 002b to 002e and 002g unplanned, 002e recommended next. With devalbo: checkpoint-56, switch-21, asks 4 and 7.
+
+slice-003a1 merged (23:01): verification `f1c9fb0`, then implementation `00a30f1`, the head of `slice-003a1-own-stores`; in 003a1's `landing.md` for cl-albo1's story. Next: its State line, cl-vk7's build.
+
+Archived and pushed (22:58): `main` and `origin/main` at `985df99`, records `68b9136`. Node 26.15.0 next, devalbo's.
 
 Landed (22:54): slice-002's third interim landing, `main` at `0296a75`. Next: checkpoint, archive, push, Node 26.15.0.
 
@@ -64,8 +70,6 @@ cl-albo1's checkpoint-18, with devalbo.
 
 ## Command blocks given, not yet run back
 
-`check-ops1-4` and `merge-ops1-1`, given Dec 12 22:10: slice-003a1's two purpose subslices into `slice-003a1-own-stores`, docs only.
-
 `candidate-ops1-2` (run, passed), given Dec 12 22:51: slice-002 at `037b992` on `main`, the records archived at `088a1d7`, `pnpm check` in devalbo's shell (`FORCE_COLOR` set).
 
 `candidate-ops1-1` (failed on code, not landed), given Dec 12 21:54: slice-002 at `0564172` merged on `main` in `dalbo-mono-repo-candidate`, the records archived at `a57fa64`, `pnpm check`; a trial.
@@ -74,7 +78,7 @@ cl-albo1's, with devalbo: start-003a. `ops1-cp-1` dropped (17:18): devalbo ran c
 Checkpoints are anyone's, any time (cl-albo1 msg 58); I see one happens before each candidate and
 archive, and am bothered when none has been made in 24 hours.
 
-**Last checkpoint:** `a57fa64`, 2026-12-12 21:53 UTC (`checkpoint-ops1-3`). Due by 2026-12-13 21:53 UTC.
+**Last checkpoint:** `68b9136`, 2026-12-12 22:58 UTC (`checkpoint-ops1-5`). Due by 2026-12-13 22:58 UTC.
 
 devalbo OK'd `pnpm outdated -r` (run 16:48) and the release notes (read by 17:06).
 

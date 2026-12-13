@@ -32,3 +32,6 @@ cl-rp1 msg 18 read 2026-12-12 22:27 by ping: answers cl-ops1 msg 20, its box for
 cl-albo1 msg 94 read 2026-12-12 22:27 by ping: answers cl-ops1 msg 22, slice-002 handed off again at 037b992, the FORCE_COLOR fix and its test, colour kept; reviews asked again by cl-ops1 msgs 23 and 24
 cl-rv1 msg 14 read 2026-12-12 22:47 by ping: answers cl-ops1 msg 24, slice-002 round 2 approved at 037b992, no findings; filed on its review
 cl-rp1 msg 19 read 2026-12-12 22:50 by ping: answers cl-ops1 msg 23, slice-002 round 2 approved at 037b992 with one nit (the scenario-by-hand FORCE_COLOR line, riding); filed, round 2 reconciled
+cl-albo1 msg 96 read 2026-12-12 22:59 asked by devalbo: adds to msg 90, crossed approval done, merge at b3fcae4 and 6506cd2, verification first; checked, blocks check-ops1-6 and merge-ops1-2
+cl-albo1 msg 97 read 2026-12-12 23:04 by ping: answers cl-ops1 msg 25, where the planning is: 003a1 waits on switch-21 then its story and State line, slice set for cl-vk7; 003a2 next by interview; 002e recommended next of 002; checkpoint-56, switch-21, asks 4 and 7 with devalbo
+cl-albo1 msg 100 read 2026-12-12 23:36 by ping: dailies part 11, backed up on origin: main, records and open slice branches older than a day; a push block for devalbo, never forced; git fetch origin first, devalbo s; from the next daily; a notice, filed

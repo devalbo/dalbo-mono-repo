@@ -231,6 +231,17 @@ by what being wrong would cost and by how far it trusts the facts' source; a che
 on facts from a trusted author goes ahead, a costly or lasting one waits for the rest or asks.
 Designed: slice-003a1's Design 3.
 
+**The store's config, `dalbo-store.json`** (designed: slice-003a2's store subslice, not approved yet). One file in the
+store's folder says what the folder holds: an entry a store, each with an `id`, its `type` (`sqlite`,
+`evolu`, `parity`), a `config` of that type's own fields, and the version it's at (devalbo,
+2026-12-13: "can we create a config object inside a standard dalbo-store.json config file, which
+provides config specifics (e.g. store type and store-specific config fields)?"). `DALBO_STORE` names
+an entry by its id (devalbo: "maybe DALBO_STORE defines a store ID in the store config?"); unset,
+the config's `default`, the pair. A zod schema is its source, parsed each time a store is opened
+(devalbo: "file contents config should be backed by a zod schema and parsed in at run time"). It's
+how an Evolu database is told from dalbo's own SQLite file, and how Evolu, which keeps no version,
+has one. It holds no secret; what isn't in it is left alone.
+
 ### System of record, and the `records` branch
 
 `docs/dalbo/system-of-record/`, on `records` and on each slice's branch, archived into `main`: what

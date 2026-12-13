@@ -61,3 +61,4 @@ cl-rp1 msg 20     read 2026-12-12 23:35   003a2 draft approved with findings, an
 cl-rp1 msg 21     read 2026-12-12 23:45   003a2 draft approved with findings, A to C taken in; to devalbo for approval
 cl-vk7 msg 26     read 2026-12-13 00:24   003a1 built at 9c85b88, cl-rv1's verification run next; partStarted's advice to devalbo
 cl-rp1 msg 22     read 2026-12-13 00:24   planning step 3, four findings taken; msg 102
+cl-vk7 msg 27     read 2026-12-13 00:31   partStarted fixed, 003a1 at 1e643a5 for cl-rv1's run
