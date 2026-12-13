@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 165, cl-ops1 44, cl-rp1 none, cl-vk7 29** (2026-12-13 19:12 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 169, cl-ops1 44, cl-rp1 none, cl-vk7 29** (2026-12-13 19:22 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -84,3 +84,4 @@ cl-albo1 msg 163 read 2026-12-13 18:32 by ping: a to-<receiver>.md file a receiv
 cl-albo1 msg 165 read 2026-12-13 18:52 by ping: a Read up to line atop each inbox; done, with the to-<receiver>.md files of msg 163
 cl-ops1 msg 42 read 2026-12-13 18:52 by ping: slice-003's first interim landing at 351d8c9, my sign-offs held there and init --store parity on the shared store's first meeting; answered by msg 44, approved
 cl-ops1 msg 44 read 2026-12-13 19:12 by ping: slice-003's first interim landing on main at cd9ebc0, the shared store set up; for the record, my branch done, nothing to answer
+cl-albo1 msg 169 read 2026-12-13 19:22 by ping: slice-003a2a's verification plan, on slice-003a2a.verification (not made yet); go-ahead 19:24, answered by msg 45

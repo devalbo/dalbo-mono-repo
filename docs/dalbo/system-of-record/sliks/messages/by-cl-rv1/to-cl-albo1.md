@@ -38,3 +38,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 41, Dec 13 14:26:11 UTC: slice-003a2c's checks are done, all 46 written or traced to a test
 - msg 42, Dec 13 14:26:11 UTC: yes, F2 takes cl-vk7's read-only retry as it's written in `e8d0ee6`
 - msg 43, Dec 13 17:51:08 UTC: slice-003a2c signed off at `cb285fc` on `slice-003a2c.reconciliation`
+- msg 45, Dec 13 19:26:42 UTC: slice-003a2a's verification started; its branch not made yet
+- msg 46, Dec 13 19:28:34 UTC: slice-003a2a's sweep: three for the slice owner (Done when, repoId, the scope against slice-003a2d)

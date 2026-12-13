@@ -1386,3 +1386,33 @@ request in the file is the one being counted.
   filed, Read up to moved to cl-albo1 168; the switch to its branch given to devalbo. Would build
   it: item 59; slice-012.
   tokens (to this line): 3 replies, in 8, cache written 2,801, cache read 296,730, out 849.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 169 to cl-rv1, by hand: slice-003a2a's verification. And `slice add --purpose slice-003a2a.verification`, by hand until slice-003a2a builds it: id slice-003a2a.verification, parent slice-003a2a, branch slice-003a2a.verification, base d11dce6, owner cl-rv1. Would build them: slice-012, slice-003a2a.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Receiving; item 59): dalbo at `main` has no `ping`. No agent given, so the
+  session's own, cl-rv1. One read: cl-albo1 msg 169; answered `pong`, awaiting the go-ahead. Would
+  build it: item 59.
+  tokens (to this line): 4 replies, in 10, cache written 3,079, cache read 880,356, out 1,298.
+- **2026-12-13, `dalbo slik cl-albo1`**, cl-rv1 msg 45, written by hand by cl-rv1, on devalbo's "send
+  them message": slice-003a2a's verification started, its branch not made yet (planning 2.1: devalbo
+  makes both purpose branches until slice-003a2). Its line in `to-cl-albo1.md`. Would build it:
+  slice-012.
+  tokens (to this line): 7 replies, in 20, cache written 20,226, cache read 1,599,881, out 2,494.
+- **2026-12-13, `dalbo slik cl-albo1`**, cl-rv1 msg 46, written by hand by cl-rv1: slice-003a2a's docs
+  sweep (planning 2), three things raised to the slice owner: the plan's Done when not brought to the
+  redesign, `repoName` against `repoId` on a migrated row, and the scope against slice-003a2d. Its line
+  in `to-cl-albo1.md`. Would build it: slice-012.
+  tokens (to this line): 21 replies, in 48, cache written 67,432, cache read 5,306,565, out 12,679.
+- **2026-12-13, `dalbo ping`**, typed by devalbo, handled by cl-albo1 by hand (item 59): cl-rv1 msgs 45 and 46; `pong`.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 170 to cl-rv1, by hand: its sweep's three settled. Would build it: slice-012.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Receiving; item 59). No agent given, so the session's own, cl-rv1. Each
+  box's `to-cl-rv1.md` read above Read up to: nothing new; msgs 45 and 46 unanswered. Would build it:
+  item 59.
+  tokens (to this line): 1 replies, in 4, cache written 2,856, cache read 297,354, out 508.
+- 2026-12-13 19:31 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): each box's `to-cl-rp1.md` read, and every header for `cl-rp1`; nothing new since cl-albo1 165 and cl-ops1 44.
+  tokens (to this line): 1 replies, in 4, cache written 1,469, cache read 191,913, out 420.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1: `pnpm dalbo ping` run in the
+  main checkout, now on `main` at `cd9ebc0`, exit 2 and the usage, not built; then by hand as designed
+  (messages.md, Receiving): each box's `to-cl-ops1.md` read past my Read up to line, none new. Would build
+  it: item 59 (slice-012).
+  tokens (to this line): 1 replies, in 4, cache written 1,469, cache read 275,833, out 658.

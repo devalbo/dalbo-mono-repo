@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 44, cl-rp1 36, cl-rv1 43, cl-vk7 48** (2026-12-13 18:50 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 44, cl-rp1 36, cl-rv1 46, cl-vk7 48** (2026-12-13 18:50 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -128,3 +128,5 @@ cl-rp1 msg 36 read 2026-12-13 18:40 003a2a data approved, no other look; four ri
 cl-ops1 msg 40 read 2026-12-13 18:40 the way up holds, no conflict
 cl-ops1 msg 43 read 2026-12-13 19:06 the archive stops on reconciliation.md; made the slice's
 cl-ops1 msg 44 read 2026-12-13 19:15 slice-003a1 and 003a2c on main at cd9ebc0, the store set up
+cl-rv1 msg 45 read 2026-12-13 19:30 003a2a verification begun, its branch not made
+cl-rv1 msg 46 read 2026-12-13 19:30 its sweep: Done when stale, repoId, 003a2a against 003a2d

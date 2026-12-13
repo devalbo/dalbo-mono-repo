@@ -72,3 +72,26 @@ devalbo, 2026-12-13: "this "command recording" concept is something i'd like to 
   fits and dropping what doesn't, so the record leans one way without saying so; and **bad observations**, something seen wrongly and kept as if right. Against them: keep what's measured whole and
   say what was left out and why (as the transcript's README does); say how each thing was seen (a hook, by hand, estimated); and let an observation be read again and disagreed with, never
   edited, so a bad one is found by a second reader.
+
+## devalbo's interview, 2026-12-13, by cl-albo1
+
+| Asked                             | Answered                                                                                                                                                                                                               | Leads to                                                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| What's recorded from day one      | "every command, including reads... i expect a lot of this code to be in a single implementation, not customized per command, and easy to integrate in for each command (kinda like a wrapper like a python decorator)" | one wrapper every command is declared through; nothing per command but its declaration                     |
+| When the clankers' hook is set up | "set it up as skill and install to clankers via skill, as part of slice 13"                                                                                                                                            | the hook shipped in a skill, installed by it, in this slice                                                |
+| `by-hand.md`'s history            | "Start fresh"                                                                                                                                                                                                          | recording begins when this lands; `by-hand.md` stays a document                                            |
+| How much analysis                 | "Record, and a simple dalbo usage (Recommended)"                                                                                                                                                                       | `dalbo usage`: counts, time, cost, refusals, by command and agent                                          |
+| Secrets in arguments              | "each options says if it's safe... throw exception if not since i'm expecting every option to be safe"                                                                                                                 | every option declares it's safe to keep; one that doesn't is an error, thrown when the command is declared |
+| A clanker's reason                | "Optional, filled in by the skill (Recommended)"                                                                                                                                                                       | `--because` and `--prompted-by` on every command, filled by the skill and the slik taken                   |
+| What else is in it                | "workSpent, from the hook", "measured", "slik take and done", "dalbo status"; "for some of these (e.g. measurement, maybe there should be an option to input multiple with a single command invocation)"               | all four; `dalbo record measure` takes several at once, all or none                                        |
+
+**Split in two** (devalbo, 2026-12-13: "yes, split it, wrapper and usage first"):
+
+- **slice-013a, every command recorded:** the wrapper every command is declared through, each option declaring itself safe, `commandRan` written for every command, reads too, `--because` and `--prompted-by`, and `dalbo usage`. Lands first, so what's built after is recorded from its first use.
+- **slice-013b, what a clanker's work costs, and where things stand:** `workSpent` from a hook shipped and installed by a skill; `slik take` and `done`, on the hand-kept message ids until slice-012's rows; `measured`, several at once; and `dalbo status`.
+
+## The blocks given to devalbo, recorded too
+
+devalbo, 2026-12-13, when cl-albo1 couldn't tell whether a block (send-1) had been run, and read git to find out: "this is where command log/tracker would be helpful". Item 71's `dalbo cmd <id>`:
+each block already starts `echo "dalbo: run <id>"` and ends `echo "dalbo: end <id>"`. **Run through dalbo instead, `dalbo cmd <id>`,** its commands are each a `commandRan`, under one block id: what ran, what
+each exited with, and when. So whoever gave the block asks dalbo whether it ran, and how far it got, instead of reading git or asking. In slice-013a, since it's the same wrapper.
