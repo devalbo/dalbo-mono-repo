@@ -561,7 +561,7 @@ WORK_PARTS = ["build", "checks"]; // workDone.of, 2026-12-13
 NO_CHECKS = ["docs-only", "runs-not-recorded-yet"]; // why check is null, 2026-12-13
 FINDING_ABOUTS = ["slice", "planPart", "workDone", "workAccepted", "mergeRequested", "candidate"]; // 2026-12-13
 FINDING_WEIGHTS = ["holds-the-landing", "rides"]; // 2026-12-13
-FINDING_SETTLED_HOWS = ["fixed", "rides", "moved-to-a-slice"]; // 2026-12-13
+FINDING_SETTLED_HOWS = ["fixed", "rides", "moved-to-a-slice", "duplicate", "dropped"]; // 2026-12-13
 RISKS = ["low", "medium", "high"];
 VERDICTS = [
   "approved",
@@ -814,12 +814,14 @@ location: a git repo is in many places at once ("git repos can be at multiple lo
 finding        { repo, slice, aboutType: FindingAbout, about: FactRef, raisedIn: FactRef | null,
                  number: int, weight: FindingWeight, summary: Note, at }
 findingSettled { finding: FactRef, how: FindingSettledHow, commit: Commit | null, movedTo: SliceId | null,
-                 why: Note | null, at }   // commit when fixed, movedTo when moved; why: the decision, in words
+                 duplicatesFinding: FactRef | null, why: Note | null, at }   // each set for its own `how`; why: the decision, in words
 ```
 
 - **`about` is the row of the work it affects,** in `aboutType`'s table: never empty, since a finding is about work under way.
   Where there's no row nearer, it's the `slice`'s own. A `FactRef` alone doesn't say its type, and every other field that is one
   names only one type; this names several, so it says which. `slice` is that row's slice.
+- **Tending them** (devalbo, 2026-12-13: "part of good discipline/maintenance becomes to review/curate/clean up findings"; then "use duplicatesFinding instead of sameAs"): `duplicate`, with `duplicatesFinding`, the other one, never itself; and `dropped`, not worth doing, whose
+  `why` is required. The latest `findingSettled` of a finding stands, so one that rode can be fixed later.
 - **`raisedIn`** is the `mergeReviewed` or `workAccepted` it was written with, all or none; null where what raised it isn't a fact: a
   design's review, the reconciling, the daily. `number` is its number there, from 1.
 
