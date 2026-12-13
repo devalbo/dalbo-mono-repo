@@ -1,0 +1,71 @@
+import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
+import { migrationSchema, storeConfigSchema } from "../../src/facts/layout/config.ts";
+
+/**
+ * Version 1's five migrations, by name and hash, as drizzle reads them: what the tests judge against,
+ * pinned so a migration added later doesn't move them (slice-003a2c's verification, "version 1").
+ */
+export const VERSION_1: readonly Migration[] = [
+  ["20261206015751_facts", "869c136370728765ec78a6b5553a4f162a3efb28f1a87e62c2de4874ff9e3fa5"],
+  ["20261206040501_facts", "0e3c58c54ce79f8f52ca44192d41da42eb86f4eaf60dcbf94b653ed54e5c3245"],
+  ["20261206042022_facts", "407bc91f56ef49d7dbfab050cc64500ced00e78d876209ac20062a433e5857bb"],
+  ["20261206052526_facts", "1c902d81765b77b1ac9652ad8df71a01bf5b2f5839421846b81d38758a61247f"],
+  ["20261206171733_facts", "8551454e4fe7b33f2bacf2620b59de46313cc8b1b66f5c0c790c72c10ba9c3cc"],
+].map(([name, hash]) => migrationSchema.parse({ name, hash }));
+
+const newest = VERSION_1.at(-1);
+
+const sqlite = {
+  id: "sqlite",
+  type: "sqlite",
+  config: { file: "dalbo-db.sqlite" },
+  version: newest,
+};
+const evolu = { id: "evolu", type: "evolu", config: { folder: "dalbo-db-evolu" }, version: newest };
+const parity = { id: "parity", type: "parity", config: { stores: ["sqlite", "evolu"] } };
+
+const THIS_REPO = { id: "a5e9d7879587", name: "dalbo-mono-repo" };
+
+/** A config as `init` would write it, for the stores given; this repo's, unless `repo` says. */
+export const configOf = (
+  stores: "sqlite" | "evolu" | "parity",
+  repo: { readonly id: string; readonly name: string } | null = THIS_REPO,
+): StoreConfig =>
+  storeConfigSchema.parse({
+    format: 1,
+    repo,
+    stores: { sqlite: [sqlite], evolu: [evolu], parity: [sqlite, evolu, parity] }[stores],
+    relay: { folder: "dalbo-db-relay" },
+  });
+
+const isRecord = (value: unknown): value is Record<PropertyKey, unknown> =>
+  typeof value === "object" && value !== null;
+
+/** The same, as plain data, to break a field of for a test. */
+export const rawConfigOf = (
+  stores: "sqlite" | "evolu" | "parity",
+): Record<PropertyKey, unknown> => {
+  const raw: unknown = JSON.parse(JSON.stringify(configOf(stores)));
+  if (!isRecord(raw)) throw new Error("a config is an object");
+  return raw;
+};
+
+/** Leaves a field out, where `changed` is given it. */
+export const LEFT_OUT = Symbol("left out");
+
+/** A config with one field changed or left out, by its path: `["stores", 0, "id"]`. */
+export const changed = (
+  stores: "sqlite" | "evolu" | "parity",
+  path: readonly (string | number)[],
+  value: unknown,
+): Record<PropertyKey, unknown> => {
+  const raw = rawConfigOf(stores);
+  const parent = path
+    .slice(0, -1)
+    .reduce<unknown>((at, part) => (isRecord(at) ? at[part] : at), raw);
+  const last = path.at(-1);
+  if (!isRecord(parent) || last === undefined) throw new Error(`no field at ${path.join(".")}`);
+  if (value === LEFT_OUT) Reflect.deleteProperty(parent, last);
+  else parent[last] = value;
+  return raw;
+};

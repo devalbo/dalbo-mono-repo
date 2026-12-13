@@ -1,53 +1,40 @@
-import { mkdtemp, readdir, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../src/adapters/facts.ts";
+import { judgedAt } from "../../helpers/storeFiles.ts";
 import { parityOver } from "../../../src/adapters/parity.ts";
 import { devParityStore, StoreParityError } from "../../../src/facts/devParityStore.ts";
-import { copyFacts } from "../../../src/commands/factsCopy.ts";
+import { copiedOver, freshStores, type FreshStores } from "../../helpers/parityStores.ts";
 import { StoreWriteError, whyOf } from "../../../src/facts/storeWriteError.ts";
-import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
-import {
-  DALBO_EVOLU,
-  type EvoluFolder,
-  evoluFolderSchema,
-  openEvoluStore,
-} from "../../../src/facts/evoluStore.ts";
+import { DALBO_EVOLU, type EvoluFolder, openEvoluStore } from "../../../src/facts/evoluStore.ts";
 import { relayAddressSchema } from "../../../src/facts/relay.ts";
 import { FACTS, type DalboFacts, type FactId } from "../../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE, openSqliteStore } from "../../../src/facts/sqliteStore.ts";
 import { type FactStore, factId } from "../../../src/facts/store.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { heldOver, memoryStore, type Row } from "../../helpers/memoryStore.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
 import { failingCommitsIn, readOnly, refusingIn } from "../../helpers/storeFaults.ts";
-import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
 const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
 const AGENT_A = agentSchema.parse("agent-a");
 const AGENT_B = agentSchema.parse("agent-b");
 
-/** A store folder, and its two stores' places, as `DevParityStore` finds them. */
-const freshStores = async () => {
-  const folder = storeFolderSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-parity-")));
-  return {
-    folder,
-    sqliteFile: sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite")),
-    evoluFolder: evoluFolderSchema.parse(join(folder, "dalbo-db-evolu")),
-  };
-};
-
 /** Nothing stops the tests' stores: no relay is served. */
 const NEVER = { once: () => null };
 
 const openAs =
-  (stores: Awaited<ReturnType<typeof freshStores>>) =>
-  (author: Agent): Promise<FactStore<DalboFacts>> =>
-    parityOver(factsOver(NEVER)).open(stores.folder, { kind: "parity", author, relay: NO_RELAY });
+  (stores: FreshStores) =>
+  async (author: Agent): Promise<FactStore<DalboFacts>> =>
+    parityOver(factsOver(NEVER)).open(await judgedAt(stores.folder), {
+      kind: "parity",
+      author,
+      relay: NO_RELAY,
+    });
 
 factStoreContract("DevParityStore", async () => {
   const stores = await freshStores();
@@ -222,15 +209,7 @@ describe("an author's Evolu database, found by its name", () => {
 });
 
 /** Facts copied as `dalbo facts copy` copies them, over the real stores in `stores.folder`. */
-const copiedIn = (stores: Awaited<ReturnType<typeof freshStores>>) =>
-  copyFacts(
-    {
-      ...fakeContext({ files: workspaceFiles(), testStoreDir: stores.folder }).ctx,
-      facts: parityOver(factsOver(NEVER)),
-    },
-    path("/repo/packages/p"),
-    { author: AGENT_A, relay: NO_RELAY },
-  );
+const copiedIn = (stores: FreshStores) => copiedOver(stores.folder, parityOver(factsOver(NEVER)));
 
 /** A write refused, as what it threw. */
 const refusalOf = (writing: Promise<unknown>): Promise<unknown> =>

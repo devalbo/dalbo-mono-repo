@@ -24,8 +24,10 @@ describe("where a store is", () => {
     expect(storeWhereSchema.safeParse({ ...where, kind: "postgres" }).success).toBe(false);
   });
 
-  it("keeps each store under a name based on dalbo's", () => {
-    expect(Object.values(STORE_FILES).filter((name) => !name.startsWith("dalbo-db"))).toEqual([]);
+  it("keeps each store under a name based on dalbo's, the folder's own as dalbo-store", () => {
+    expect(Object.values(STORE_FILES).filter((name) => !/^dalbo-(db|store)\b/u.test(name))).toEqual(
+      [],
+    );
   });
 });
 

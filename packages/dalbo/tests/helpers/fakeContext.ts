@@ -5,12 +5,11 @@ import {
   type Code,
   type Context,
   type FilePath,
+  type Landed,
   envValueSchema,
   filePathSchema,
-  type Files,
   type FileText,
   type ProcessOutput,
-  fileTextSchema,
   type Say,
   type SliceStartAsked,
   type StoreChoice,
@@ -19,7 +18,15 @@ import { type Blob, blobSchema, type Commit, commitSchema } from "../../src/fact
 import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
 import { factId } from "../../src/facts/store.ts";
 import { relayAddressSchema } from "../../src/facts/relay.ts";
+import {
+  type FakeLayout,
+  type FakeLayoutOptions,
+  fakeLayout,
+  type LayoutPorts,
+} from "./fakeLayout.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { filesOver } from "./fakeFiles.ts";
+import { landedOver } from "./fakeLanded.ts";
 import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
@@ -32,10 +39,12 @@ export const path = (raw: string): FilePath => filePathSchema.parse(raw);
 /** The fake repo's first commit, and its moniker's fallback, the first 12 of it. */
 export const ROOT_COMMIT: Commit = commitSchema.parse("0123456789abcdef0123456789abcdef01234567");
 
-export interface FakeOptions {
+export interface FakeOptions extends FakeLayoutOptions {
   /** Files by path, as text. */
   readonly files?: Readonly<Record<string, string>>;
   readonly storeDir?: string;
+  /** Links in the files, each one's path to where it points: followed by `realPath`. */
+  readonly links?: Readonly<Record<string, string>>;
   readonly testStoreDir?: string;
   /** Successive clock readings; the last repeats. */
   readonly clock?: readonly number[];
@@ -82,6 +91,9 @@ export interface FakeCode {
   readonly uncommitted?: boolean;
   /** The files each branch holds, by its name, as `holds` finds them; none unless said. */
   readonly holding?: Readonly<Record<string, readonly string[]>>;
+  /** Whether dalbo is released, landed unless said; "fails" as git failing. Each ask recorded. */
+  readonly landed?: Landed | "fails";
+  readonly landedAsked?: FilePath[];
 }
 
 /** The hash git gives text as a blob (SHA-1): `blob <length>\0<text>`, hashed. */
@@ -102,6 +114,7 @@ export interface Opened {
 export interface Fake {
   readonly ctx: Context;
   readonly printed: ShownWords[];
+  readonly layout: FakeLayout;
   /** What was printed on stderr. */
   readonly printedError: ShownWords[];
   /** Each store opened, in order. */
@@ -129,25 +142,6 @@ const commitFailing = (options: FakeOptions): (() => boolean) => {
     );
   };
 };
-
-/** A filesystem held in a map of path → text; a folder exists when it holds a file. */
-const filesOver = (files: Map<string, string>, readOnly: readonly string[] = []): Files => ({
-  readText: (at) => {
-    const text = files.get(at);
-    return text === undefined
-      ? Promise.reject(new Error(`ENOENT: ${at}`))
-      : Promise.resolve(fileTextSchema.parse(text));
-  },
-  exists: (at) =>
-    Promise.resolve(files.has(at) || [...files.keys()].some((file) => file.startsWith(`${at}/`))),
-  writeText: (at, text) => {
-    if (readOnly.some((folder) => at.startsWith(`${folder}/`))) {
-      return Promise.reject(new Error(`EACCES: permission denied, open '${at}'`));
-    }
-    files.set(at, text);
-    return Promise.resolve();
-  },
-});
 
 /**
  * `Code` answering from fixed state: the repo at /repo, its branches and how they began. A start
@@ -177,6 +171,7 @@ const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code => {
       return Promise.resolve();
     },
     hasUncommitted: () => Promise.resolve(state.uncommitted ?? false),
+    landed: landedOver(state.landed, state.landedAsked),
   };
 };
 
@@ -188,7 +183,7 @@ const factsOver = (
   options: FakeOptions,
   rows: Fake["rows"],
   opened: Opened[],
-): Context["facts"] => {
+): Omit<Context["facts"], LayoutPorts> => {
   const refused = { sqlite: 0, evolu: 0 };
   const open = (kind: "sqlite" | "evolu", author: Agent) => {
     const store = memoryStore(FACTS, rows[kind], author);
@@ -210,14 +205,14 @@ const factsOver = (
   const commitFails = commitFailing(options);
   const sqliteAs = (author: Agent) => heldOver(open("sqlite", author), rows.sqlite, commitFails);
   return {
-    open: (folder, choice) => {
-      opened.push({ folder, choice });
+    open: (judged, choice) => {
+      opened.push({ folder: judged.folder, choice });
       const { kind, author } = choice;
       // parityOver opens parity over these; a reader reads Evolu's rows, as every author's are here.
       return Promise.resolve(kind === "sqlite" ? sqliteAs(author) : open("evolu", author));
     },
-    openSqlite: (folder, author) => {
-      opened.push({ folder, choice: { kind: "sqlite", author } });
+    openSqlite: (judged, author) => {
+      opened.push({ folder: judged.folder, choice: { kind: "sqlite", author } });
       return Promise.resolve(sqliteAs(author));
     },
     // Every author's Evolu rows are kept together here: a reader reads them all, as `authors` names.
@@ -247,16 +242,18 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   };
   const clock = [...(options.clock ?? [0])];
   const startsAsked: SliceStartAsked[] = [];
+  const folder = fakeLayout(options);
   const ctx: Context = {
     processes: {
       run: (): Promise<ProcessOutput> => Promise.reject(new Error("the fake runs no processes")),
     },
-    files: filesOver(files, options.readOnly),
+    files: filesOver(files, options.readOnly, options.links),
     code: codeOver(options.code ?? {}, startsAsked),
-    facts: parityOver(factsOver(options, rows, opened)),
+    facts: parityOver({ ...factsOver(options, rows, opened), ...folder.facts }),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: {
       home: path("/home/me"),
+      dalboFolder: path("/repo/packages/dalbo"),
       storeDir: folderOrNull(options.storeDir),
       testStoreDir: folderOrNull(options.testStoreDir),
       node: nodeVersionSchema.parse(options.node ?? "26.14.0"),
@@ -274,8 +271,9 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     say,
     sayError: options.sayError ?? say,
     timings: { report: () => null },
+    ask: folder.ask,
   };
-  return { ctx, printed, printedError, opened, rows, startsAsked, files };
+  return { ctx, printed, printedError, opened, rows, startsAsked, files, layout: folder.layout };
 };
 
 /** A fact put in both stores' rows, as `DevParityStore` writes it, so they agree. */

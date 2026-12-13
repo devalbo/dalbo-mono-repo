@@ -33,7 +33,7 @@ slice-003's notes; here, what each means for the facts.
    bfg's modes, then (devalbo, 2026-12-10, asked what to call them: "this is one place where adding
    some verbosity might help"; then "there's a missing state between building and landed", and of
    the two offered, "Two states", moved "The commands, as they act") named for what's happening in
-   each: `ordered-not-started` (version 1's `planned`), `designing-contract`,
+   each: `ordered-not-started` (version 1's `planned`), `designing`,
    `planning-build-and-verification`, `plans-approved-awaiting-go-ahead` (now `plans-approved-ready-to-pick-up`, 14),
    `handed-off-awaiting-review`, `in-candidate-being-checked`, `reworking-after-review`;
    the moves below, in `dalbo/workflows.json`.
@@ -53,7 +53,7 @@ slice-003's notes; here, what each means for the facts.
 6. **Callers, "Record kind too":** → `agentAdded`, a person or a clanker.
 7. **A plan changed after the go-ahead, "decision, not blocked":** → `decision`, naming the part and
    its new blob.
-8. **Three-part rules and small's checks, "taken as stated":** → `planPart.author`; `requester`,
+8. **Three-part rules and small's checks, "taken as stated":** → `planPart.planAuthor`; `requester`,
    `assigner` as slice roles (clanker-1's point 4, "taken as stated"). **Superseded** by 13: the
    rules hold between peers; who asked and who assigned are history (the authors of `slice add` and
    `slice assign`), never permissions.
@@ -116,7 +116,12 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
     2026-12-12** (the fresh read of 2026-12-12 at `966573e`, devalbo's interview): the move out of `dropped` names its target state ("this should
     be set when moving, no defaults for a "smelly" action"); nothing is defaulted. And **`final`
     means no unwarned moves out**: a guarded move never leaves a final state; an `a-smelly-move`
-    move may.
+    move may. **Amended, 2026-12-13** (slice-003a2b's design): landing from before `building` isn't
+    kept (devalbo: "let's be strict and see if that causes problems"), nor added from `building`
+    ("No, every step"): a slice lands through every step the file has. The warned moves left are those
+    out of `dropped`. And those are two (devalbo: "it's fine for dropped slice to go back to backlog or
+    ordered-not-started and have to be moved along to desired state"): to `backlog` and to
+    `ordered-not-started`, with no workflow, the slice moved on from there like any other.
 21. **The default store, once the JSON store is built: all three in parity** (devalbo,
     2026-12-12, finding 9a, "All three in parity"): every write to SQLite, Evolu and the JSON
     store, reads checked equal; completable across stores, not all or none. Until 003a3 (the JSON
@@ -129,6 +134,11 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
     process to try to compensate". All three are written and read in parity; **the JSON store is
     the system of record**, the only one persisted (kept in git); a lost or wrong SQLite or Evolu
     store is rebuilt from it, and a daily backup of each only saves the time to rebuild.
+    **Amended, 2026-12-13:** parity is for developing and testing dalbo, never a repo's normal setting
+    (devalbo: "having multiple stores other than in a test or dev setting is an anti-pattern"). A repo
+    that uses dalbo has one store; this one keeps its stores in parity, as the place dalbo is
+    developed. Which one store is the normal one is slice-003a3's to settle ("Wait for the JSON
+    store"); until then the first command to make a store is told which.
 22. **The JSON store's logs: JSON Lines** (devalbo, 2026-12-12, cl-rp1's 9c, through cl-ops1 msg
     16: "JSON Lines (Recommended)"): one fact a line, appended; a torn last line detected and
     dropped. Rejected: one JSON array a file.
@@ -226,7 +236,7 @@ type Guard = (
 ) => { pass: true; words?: Note } | { pass: false; code: GuardCode; words: Note };
 ```
 
-dalbo's guards, for the default: `design-contract-approved-at-its-blob`, `plans-by-different-authors`,
+dalbo's guards, for the default: `design-approved-at-its-blob`, `plans-by-different-authors`,
 `each-plan-approved-by-the-others-author`, `every-part-approved-at-its-blob`,
 `every-dependency-landed` (each dependency `landed-on-main`, or `landed-on-parent` on a branch this
 slice takes, `sliceTakes`; item 36's links; until they're built, it passes with the words "no
@@ -261,7 +271,7 @@ guard, so it's tested by name and a repo can swap it:
   "states": [
     "backlog",
     "ordered-not-started",
-    "designing-contract",
+    "designing",
     "planning-build-and-verification",
     "plans-approved-ready-to-pick-up",
     "building",
@@ -294,7 +304,7 @@ guard, so it's tested by name and a repo can swap it:
     },
     {
       "from": ["ordered-not-started"],
-      "to": "designing-contract",
+      "to": "designing",
       "by": "slice start",
       "workflow": "three-part",
       "guards": [],
@@ -309,16 +319,16 @@ guard, so it's tested by name and a repo can swap it:
       "warnings": []
     },
     {
-      "from": ["designing-contract"],
+      "from": ["designing"],
       "to": "planning-build-and-verification",
       "by": "slice approve",
       "workflow": "three-part",
-      "guards": ["design-contract-approved-at-its-blob"],
+      "guards": ["design-approved-at-its-blob"],
       "warnings": []
     },
     {
       "from": ["planning-build-and-verification"],
-      "to": "designing-contract",
+      "to": "designing",
       "by": "slice set",
       "workflow": "three-part",
       "guards": [],
@@ -436,7 +446,7 @@ guard, so it's tested by name and a repo can swap it:
       "from": [
         "backlog",
         "ordered-not-started",
-        "designing-contract",
+        "designing",
         "planning-build-and-verification",
         "plans-approved-ready-to-pick-up",
         "building",
@@ -454,8 +464,8 @@ guard, so it's tested by name and a repo can swap it:
   ],
   "workflows": {
     "three-part": {
-      "start": "designing-contract",
-      "parts": ["design-contract", "implementation-plan", "verification-plan"]
+      "start": "designing",
+      "parts": ["design", "implementation", "verification"]
     },
     "small": {
       "start": "planning-build-and-verification",
@@ -469,9 +479,9 @@ guard, so it's tested by name and a repo can swap it:
 **Not yet in the file above, made in 003a2's plan where the file is built** (cl-rp1's round 2, C;
 the fresh read's confirmation, 2026-12-12, at `2ec20da`):
 
-- **Version 1's warned moves** (20, as amended): out of `dropped` to the state the move names, and
-  landing from before `building`, each with `a-smelly-move` in its `warnings`; `final` as 20's
-  amendment reads it.
+- **Version 1's warned moves** (20, as amended): out of `dropped` to the state the move names, with
+  `a-smelly-move` in its `warnings`; not landing from before `building` (20, as amended
+  2026-12-13); `final` as 20's amendment reads it.
 - **A hand-off to be reviewed needs a review asked** (19, as amended; the fresh read's second confirmation, 2026-12-12, at `715d6fd`): the move from
   `building` and `reworking-after-review` to `handed-off-awaiting-review` gains a new guard,
   `a-review-asked`, refusing a hand-off with no `reviewAsked`, whatever its target. With the
@@ -514,7 +524,7 @@ to `handed-off-awaiting-review` by `dalbo handoff`.
 ```mermaid
 stateDiagram-v2
   state "ordered-not-started" as ordered
-  state "designing-contract" as designing
+  state "designing" as designing
   state "planning-build-and-verification" as planning
   state "plans-approved-ready-to-pick-up" as ready
   state "handed-off-awaiting-review" as handedReview
@@ -528,7 +538,7 @@ stateDiagram-v2
   backlog --> ordered: slice set
   ordered --> designing: slice start, three-part
   ordered --> planning: slice start, small
-  designing --> planning: design-contract-approved-at-its-blob
+  designing --> planning: design-approved-at-its-blob
   planning --> ready: every-part-approved-at-its-blob
   ready --> planning: a part changed
   ready --> building: slice pick-up, every-dependency-landed
@@ -552,7 +562,7 @@ Abridged: every move is in the file (cl-rp1's round 2, D).
 ### Closed sets
 
 ```ts
-PLAN_PARTS = ["small-slice-plan", "design-contract", "implementation-plan", "verification-plan"];
+PLAN_PARTS = ["small-slice-plan", "design", "implementation", "verification"];
 AGENT_KINDS = ["person", "clanker"];
 RISKS = ["low", "medium", "high"];
 VERDICTS = [
@@ -579,6 +589,13 @@ CANDIDATE_LANDING_OUTCOMES = [
   "landing-refused-target-unchanged",
 ];
 ```
+
+**Amended, 2026-12-13, by slice-003a2's plan** (its Design 7): `PLAN_PARTS`' names are the parts'
+files' (devalbo, 2026-12-12, of cl-rp1's msg 15: "implementation / verification"), from
+`design-contract`, `implementation-plan` and `verification-plan`; the guard
+`design-contract-approved-at-its-blob` is `design-approved-at-its-blob`; and the state
+`designing-contract` is `designing` (devalbo, 2026-12-12: "Rename to designing"), here and in
+`dalbo/workflows.json`.
 
 The closed sets named for what they hold (devalbo, 2026-12-10: "we need to be more verbose"; then
 "yes, rename STAGE_STATES; CHECK_RUN_OUTCOMES is pretty good, but 2nd should be
@@ -642,7 +659,7 @@ P21: "agree, first agent bootstraps itself as a person").
 ```ts
 sliceWorkflow { repo, slice, workflow: WorkflowName, workflows: Blob, guards: Blob | null,
                 note: Note | null, at }   // the file's and the guardModule's blobs (10 of the fresh read); note: why, on a second (24)
-planPart      { repo, slice, part: PlanPart, blob: Blob, author: Agent, at }
+planPart      { repo, slice, part: PlanPart, blob: Blob, planAuthor: Agent, at }
 planApproved  { repo, slice, part: PlanPart, blob: Blob, commit: Commit, at }
 sliceTakes    { repo, slice, branch: BranchName, at }   // P20: a branch it merged in, a dependency's
 ```
@@ -650,15 +667,20 @@ sliceTakes    { repo, slice, branch: BranchName, at }   // P20: a branch it merg
 - `sliceWorkflow` at a slice's start; a second only by a person, with its reason in `note`,
   moving the slice to the file's new version (24), otherwise refused. Every slice has a plan, a
   subslice too, with its "Definition of done" (15): one line may do, as "agent X approves what's
-  been done".
-- `planPart` each time a part's text is set: its blob and who wrote it. `author` is a field: the
-  plan's writer isn't always who records it.
+  been done". **Amended, 2026-12-13:** but a purpose subslice, which writes one
+  part of its parent's plan and has none of its own (devalbo, of `slice start` on one: "no, explain
+  why not").
+- `planPart` each time a part's text is set: its blob and who wrote it. `planAuthor` is a field: the
+  plan's writer isn't always who records it. **Renamed, 2026-12-13,** from `author` (devalbo:
+  "planAuthor"), since every store keeps its own `author` with a fact, who wrote the fact, and it
+  overwrote this one (cl-rp1, run). No fact has a field called `id`, `author` or `type`, nor one of
+  Evolu's own columns.
 - `planApproved`, signed by the approver, on one part at one blob, at the slice branch's commit it was read at, where the plan is; its signer is
   the approver, no field of its own. Refused when its signer wrote **any `planPart` for that part**, or
   the part's "Definition of done" is empty (the fresh read of 2026-12-12 at `966573e`, devalbo's interview; it replaces the fuzzy "primary author" of
   devalbo, 2026-12-11, cl-rp1's P22: any author of the part's text is refused, not only the latest
   or the first). Three-part also holds:
-  `design-contract` approved before the others; `implementation-plan` and `verification-plan` by
+  `design` approved before the others; `implementation` and `verification` by
   different authors, each approved by the other's author.
 - Every part approved at its latest blob, the slice is `plans-approved-ready-to-pick-up`: in the
   queue. `slice pick-up` moves it to `building`, by any peer, the approver included, who becomes its
@@ -677,17 +699,17 @@ sequenceDiagram
   participant V as cl-rv1 (verifier)
   participant R as dalbo's records
   D->>R: slice add, slice assign (history: who asked, who assigned)
-  D->>R: slice start, sliceWorkflow three-part, state designing-contract
-  A->>R: planPart design-contract (author cl-albo1)
-  D->>R: planApproved design-contract (any peer but its author, first)
+  D->>R: slice start, sliceWorkflow three-part, state designing
+  A->>R: planPart design (author cl-albo1)
+  D->>R: planApproved design (any peer but its author, first)
   D->>R: state planning-build-and-verification
   par the two plans, by different hands
-    B->>R: planPart implementation-plan (author cl-vk7)
+    B->>R: planPart implementation (author cl-vk7)
   and
-    V->>R: planPart verification-plan (author cl-rv1)
+    V->>R: planPart verification (author cl-rv1)
   end
-  V->>R: planApproved implementation-plan (the other's author)
-  B->>R: planApproved verification-plan (the other's author)
+  V->>R: planApproved implementation (the other's author)
+  B->>R: planApproved verification (the other's author)
   V->>R: state plans-approved-ready-to-pick-up (in the queue)
   B->>R: slice pick-up: state building, owner cl-vk7 (every part approved at its latest blob)
   Note over B,V: from here, a change to a plan is a dialog, not a round of approval
@@ -730,6 +752,10 @@ runEnded   { run: FactRef, outcome: CheckRunOutcome, error: Note | null,
 taskRun    { repo, run: FactRef | null, task: TaskName, commit: Commit, ms: int, cached: boolean,
              status: Label, startedAt: FactTime | null, at }
 ```
+
+**Amended, 2026-12-13:** `machine` is a name a person chose (devalbo: "A name you choose"),
+`unnamed` until one is set, never the computer's own, since the record may be pushed; `worktree` is
+the folder's name alone, never its path.
 
 Dropped from the archive: `pid`, `source` (moon's own runs aren't recorded); `taskCount` and `smell`
 (with the smells, later); `owner` (the author).
@@ -950,7 +976,9 @@ flowchart LR
 
 slice-003a builds the format release because it's built first (003a2): **one additive migration**
 (cl-rp1's finding 6, signing taken as a later fact, 18): version 1's facts never rewritten, every new
-fact a new table, `sliceUpdate.state` still text, every id kept; the JSON store born at version 2.
+fact a new table, `sliceUpdate.state` still text, every id kept; the JSON store born at version 2. **Amended, 2026-12-13:** `slice_update` is made again by it, since version 1's CHECK on `state`
+names the six states and refuses any other; its facts are equivalent, ids and authors the same
+(devalbo: "while developing, it's OK to use old data to rebuild so facts are equivalent").
 003a2's plan checks Evolu takes new tables on an existing database. Before any subslice's
 behaviour, every fact's schema in it, so no later subslice changes the stores (the amendment of
 2026-12-07, its "002b builds all three facts' schemas and one migration", moved to the first
