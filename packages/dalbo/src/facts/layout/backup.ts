@@ -1,11 +1,13 @@
 import { existsSync } from "node:fs";
-import { chmod, cp, mkdir, readdir, rename, stat } from "node:fs/promises";
+import { chmod, cp, mkdir, readdir, readFile, rename, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { RepoId, StoreFolder } from "../storeWhere.ts";
+import type { Migration } from "./config.ts";
+import { readConfig } from "./configRead.ts";
 import { STORE_FILES } from "../storeWhere.ts";
 
 /** A backup's folder, under `backups/` beside the stores' folders (slice-003a2c, choice 8). */
@@ -19,11 +21,15 @@ export interface BackupOf {
   readonly store: "sqlite" | "evolu";
 }
 
-/** A whole backup: where, when (from its name) and how big. */
+/**
+ * A whole backup: where, when (from its name), how big, and the store's version in the config
+ * copied with it, the version it was at; null where that config has none.
+ */
 export interface Backup {
   readonly path: BackupPath;
   readonly time: string;
   readonly bytes: number;
+  readonly version: Migration | null;
 }
 
 /** A store's backups: whole ones oldest first, and any left partway, to delete. */
@@ -59,6 +65,17 @@ const bytesIn = async (path: string): Promise<number> => {
   return sizes.reduce((sum, size) => sum + size, 0);
 };
 
+/** The version of `store` in the config a backup at `path` holds; null with none, or none read. */
+const versionIn = async (path: string, store: BackupOf["store"]): Promise<Migration | null> => {
+  const file = join(path, STORE_FILES.config);
+  const read = readConfig(existsSync(file) ? await readFile(file, "utf8") : null);
+  if (read.is !== "read") return null;
+  return (
+    read.config.stores.flatMap((entry) => (entry.type === store ? [entry.version] : [])).at(0) ??
+    null
+  );
+};
+
 /** This repo's backups of one store (choice 8): `-partial` ones apart, never counted. */
 export const backupsOf = async (folder: StoreFolder, of: BackupOf): Promise<Backups> => {
   const at = backupsBeside(folder);
@@ -71,6 +88,7 @@ export const backupsOf = async (folder: StoreFolder, of: BackupOf): Promise<Back
         path: backupPathSchema.parse(join(at, name)),
         time: name.slice(-"2026-12-13T05-30-12Z".length),
         bytes: await bytesIn(join(at, name)),
+        version: await versionIn(join(at, name), of.store),
       })),
     ),
     partial: names

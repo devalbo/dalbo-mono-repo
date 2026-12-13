@@ -165,6 +165,19 @@ describe("facts migrate's backups said (Design 2: over 3; cl-rp1's I)", () => {
     expect(words).toMatch(/has 4 backups of evolu, each with the store's secrets:$/mu);
   });
 
+  it("names the whole backup a stopped run left as the store as it was before (V32)", async () => {
+    const backupsThere = ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"];
+    const stopped = { store: "sqlite", backupsThere, stoppedThere: "2026-12-12T08-00-00Z" };
+    expect((await migrated(SQLITE_OLDER, stopped)).words).toMatch(
+      new RegExp(
+        `^dalbo: ${BACKUP}-sqlite-2026-12-12T08-00-00Z was left by a run that stopped: it's the store as it was before, the one to keep$`,
+        "mu",
+      ),
+    );
+    const finished = await migrated(SQLITE_OLDER, { store: "sqlite", backupsThere });
+    expect(finished.words).not.toMatch(/a run that stopped/u);
+  });
+
   it("says a backup left partway, to delete, and doesn't count it", async () => {
     const { words } = await migrated(EVOLU_OLDER, { store: "evolu", partialThere: true });
     expect(words).toMatch(/-partial was stopped partway, so it isn't a backup: delete it$/mu);

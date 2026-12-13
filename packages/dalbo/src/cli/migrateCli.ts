@@ -35,6 +35,12 @@ export const printMigrated = (ctx: Context, { store, done }: MigrateSaid): numbe
       ? `sqlite: current, added ${done.added.join(", ")}`
       : `evolu: current, for ${done.authors.length === 0 ? "no author yet" : done.authors.join(", ")}`,
   );
+  if (done.before !== null) {
+    printWarning(
+      ctx,
+      message`${value(done.before)} was left by a run that stopped: it's the store as it was before, the one to keep`,
+    );
+  }
   for (const partial of done.backups.partial) {
     printWarning(
       ctx,

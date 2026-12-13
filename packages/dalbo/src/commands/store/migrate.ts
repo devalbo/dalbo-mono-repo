@@ -34,6 +34,8 @@ export interface MigrateSaid {
         readonly added: readonly MigrationName[];
         readonly authors: readonly Agent[];
         readonly backups: Backups;
+        /** A whole backup a stopped run left: the store as it was before, the one to keep. */
+        readonly before: BackupPath | null;
         /** The repo's name, as its backups are named. */
         readonly repo: string;
       };
@@ -73,6 +75,19 @@ const broughtUp = (config: StoreConfig, entry: OneStore, ctx: Context): StoreCon
   };
 };
 
+/**
+ * The newest whole backup a stopped run left, but this run's own: one at the version the store
+ * still has, made by a run that never wrote the config (Design 2: "names any whole one the stopped
+ * run left: that's the store as it was before, the one to keep"). A finished run's is older.
+ */
+const stoppedRun = (backups: Backups, own: BackupPath, entry: OneStore): BackupPath | null =>
+  backups.whole
+    .filter(
+      ({ path, version }) =>
+        path !== own && version?.name === entry.version.name && version.hash === entry.version.hash,
+    )
+    .at(-1)?.path ?? null;
+
 /** Backed up, brought up and the config written, each step's failure named (Design 2, 2 to 6). */
 const bringingUp = async (
   ctx: Context,
@@ -102,10 +117,11 @@ const bringingUp = async (
     return migrateFailed("the config", error, backup);
   }
   const backups = await ctx.facts.backups(folder, of);
+  const before = stoppedRun(backups, backup, entry);
   return succeeded({
     folder,
     store: entry.type,
-    done: { is: "brought-up", backup, added, authors, backups, repo: of.repo },
+    done: { is: "brought-up", backup, added, authors, backups, before, repo: of.repo },
   });
 };
 

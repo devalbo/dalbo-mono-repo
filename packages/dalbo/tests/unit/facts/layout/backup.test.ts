@@ -18,6 +18,8 @@ import {
   type StoreFolder,
   storeFolderSchema,
 } from "../../../../src/facts/storeWhere.ts";
+import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
+import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { scratchFolder, writingStore } from "../../../helpers/storeFiles.ts";
 
 const ID = repoIdSchema.parse("0123456789ab");
@@ -136,5 +138,17 @@ describe("a store's backup: Evolu's, and its name (choice 8)", () => {
       (await backupsOf(storeFolderSchema.parse(join(place.folder, "nowhere", "store")), SQLITE))
         .whole,
     ).toEqual([]);
+  });
+});
+
+describe("a store's backup: its version, from its config (Design 2, V32)", () => {
+  it("reads the store's version from the config copied with it, none where it names no such store", async () => {
+    sqliteWith(1);
+    writeFileSync(join(folder, STORE_FILES.config), JSON.stringify(configOf("sqlite", FAKE_REPO)));
+    await backUp(folder, SQLITE, NOON);
+    writeFileSync(join(folder, STORE_FILES.config), JSON.stringify(configOf("evolu", FAKE_REPO)));
+    await backUp(folder, SQLITE, NOON + 1000);
+    const versions = (await backupsOf(folder, SQLITE)).whole.map((each) => each.version);
+    expect(versions).toEqual([VERSION_1.at(-1), null]);
   });
 });

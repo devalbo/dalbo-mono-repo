@@ -28,6 +28,8 @@ export interface FakeLayoutOptions {
   readonly backupsThere?: readonly string[];
   /** A backup left partway already there. */
   readonly partialThere?: true;
+  /** The time of a backup there that a stopped run left, at version 1's fourth migration. */
+  readonly stoppedThere?: string;
   /** The authors whose Evolu databases `bringUp` opens: devalbo, unless given. */
   readonly evoluAuthors?: readonly string[];
   /** Answers to `ask`, in order; given, there's a terminal, and none left is refused. */
@@ -132,7 +134,12 @@ const fakeMigrate = (
     backups: (_folder, of) =>
       Promise.resolve({
         at: backupPathSchema.parse(BACKUPS),
-        whole: times.map((time) => ({ path: backupOf(of.store, time), time, bytes: 1_300_000 })),
+        whole: times.map((time) => ({
+          path: backupOf(of.store, time),
+          time,
+          bytes: 1_300_000,
+          version: time === options.stoppedThere ? (VERSION_1.at(3) ?? null) : null,
+        })),
         partial:
           options.partialThere === true ? [backupOf(of.store, "2026-12-12T08-00-00Z-partial")] : [],
       }),
