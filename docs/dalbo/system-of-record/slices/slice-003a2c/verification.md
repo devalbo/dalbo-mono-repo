@@ -35,23 +35,23 @@ unread.
 
 The plan's "Done when", a step for each, in its order, and the checks that show it:
 
-| #   | Done when                                                         | Checks                              |
-| --- | ----------------------------------------------------------------- | ----------------------------------- |
-| 1   | The version's cases, each opened or refused, the folder unchanged | V1 to V8; S1 to S4                  |
-| 2   | Two processes setting up a store                                  | V9 to V11                           |
-| 3   | No store opened without the folder judged, once a command         | V12, V13                            |
-| 4   | The config names every store, and stores are opened from it       | V14, V15                            |
-| 5   | Parsed by its schema at each open; each mistake refused in words  | V16 to V18; S5                      |
-| 6   | `STORE_NOT_SET_UP` and `dalbo init`; then `DALBO_STORE` an id     | V19, V20, V43, V46; S11, S14 to S17 |
-| 7   | `dalbo facts migrate`                                             | V21 to V34; S6 to S10, S12, S13; H1 |
-| 8   | Each refusal's words                                              | V11, V30, V36, V41, V42, V45        |
-| 9   | One of the pair not stopped by the other's trouble                | V44                                 |
-| 10  | An unreleased dalbo and the shared store                          | V35, V36; H2                        |
-| 11  | The main checkout's rule, and how a slice is started, in the docs | V37                                 |
-| 12  | A store for another repo refused                                  | V38, V39                            |
-| 13  | The config's JSON Schema file                                     | V40                                 |
-| 14  | The timings                                                       | the builder's record, read          |
-| 15  | Reviewed, `pnpm check`, coverage 100%                             | the sign-off                        |
+| #   | Done when                                                         | Checks                                      |
+| --- | ----------------------------------------------------------------- | ------------------------------------------- |
+| 1   | The version's cases, each opened or refused, the folder unchanged | V1 to V8; S1 to S4                          |
+| 2   | Two processes setting up a store                                  | V9 to V11                                   |
+| 3   | No store opened without the folder judged, once a command         | V12, V13                                    |
+| 4   | The config names every store, and stores are opened from it       | V14, V15                                    |
+| 5   | Parsed by its schema at each open; each mistake refused in words  | V16 to V18; S5                              |
+| 6   | `STORE_NOT_SET_UP` and `dalbo init`; then `DALBO_STORE` an id     | V19, V20, V43, V46; S11, S14 to S17         |
+| 7   | `dalbo facts migrate`                                             | V21 to V34; S6 to S10, S12, S13; E1, P2; H1 |
+| 8   | Each refusal's words                                              | V11, V30, V36, V41, V42, V45                |
+| 9   | One of the pair not stopped by the other's trouble                | V44                                         |
+| 10  | An unreleased dalbo and the shared store                          | V35, V36; H2                                |
+| 11  | The main checkout's rule, and how a slice is started, in the docs | V37                                         |
+| 12  | A store for another repo refused                                  | V38, V39                                    |
+| 13  | The config's JSON Schema file                                     | V40                                         |
+| 14  | The timings                                                       | the builder's record, read                  |
+| 15  | Reviewed, `pnpm check`, coverage 100%                             | the sign-off                                |
 
 The rehearsal's report is slice-003a2's to tick now, and still mine to write.
 
@@ -65,9 +65,11 @@ unit tests' to show, marked (unit). Past them:
   no binary: what's changed in the folder, what a WAL hides, what the backup holds. (processes) two
   real processes: the locks, which one process can't show.
 - **The binary:** (feature) the scenarios, S1 to S10, in each store's set: the words and the exit code.
-- **Property:** none by a library, and no dependency asked for one. V2 runs every prefix and every
-  single change of a list of five, which is all of them.
-- **Conformance, browser, repo, e2e:** none. Nothing here is a wire format or a page; V40's schema file
+- **Property** (amended, template 7): P1 and P2, below, over generated cases from a seeded generator
+  written in the tests, so no dependency is added. V2 needs none: every prefix and every single change
+  of a list of five is all of them.
+- **e2e** (amended, template 7): E1 and E2, below, as `@e2e` scenarios.
+- **Conformance, browser, repo:** none. Nothing here is a wire format or a page; V40's schema file
   is held to its source by a unit test; the one thing that asks git is faked (V35) and run by hand (H2).
 - **Misbehaviour:** V8, V10, V11, V27, V28, V30 to V32: stopped, killed, refused partway, a second writer.
 
@@ -125,7 +127,7 @@ a real version-1 dalbo made.
   `missing` naming the rest in order; the five are current; each one of the five changed in its name
   alone, in its hash alone, left out of the middle, or swapped with the next, is diverged, naming
   it; a sixth is diverged, naming it. Red: compared by name alone, and the hash cases pass as current.
-- **V3. Every `OlderWhy` and every `Unknown`** (unit): migrations missing in each; an unknown migration, `format` and store type.
+- **V3. Every reason a store is older or diverged** (unit; rule 8, by what's said, not by its type's name): migrations missing in each; an unknown migration, `format` and store type.
   Each in words, the migrations by name, the store by its id.
 - **V4. Evolu by the config, SQLite by its own list** (unit). The config's SQLite version wrong, either
   way, and the list right: current. Evolu's at an earlier migration: older, naming those after it.
@@ -376,6 +378,34 @@ doesn't know", "SQLite's file has been lost", "the config's … is …", "there 
 **"nothing was written" needs mending:** it counts facts by opening the stores (`storeCounts.ts`), and
 opening an older or diverged store changes it, which is the thing under test. For these it compares the
 folder, as V7 does, and the count is taken only when the store is current.
+
+## Amended, 2026-12-13: e2e and property (template 7)
+
+The template's version 7 (devalbo, 2026-12-13, cl-albo1's msgs 139 and 140) has integration, e2e and
+property weighed every time, checks said by what's seen from outside (rule 8), and every planned test
+written by the builder in the implementation's effort (rule 9). This was approved at version 5, with e2e
+and property "none"; these four are added before the build, for cl-vk7 to write with the steps.
+
+- **E1. A version-1 store, brought up and used** (`@e2e`, the pair's set; Designs 1, 2): a store version
+  1 made, with facts by two authors; `slices` refused, not set up; `init --store parity`, saying what it
+  found; `slices` refused, older, one store a run; `facts migrate` with `DALBO_STORE=sqlite`, then the
+  pair still refused naming `evolu`; with `DALBO_STORE=evolu`; then `slices` lists what it listed before
+  the migration, `slice add` writes, and `slices` lists it, by both stores. The objective: a person
+  bringing their store to this dalbo and carrying on.
+- **E2. A new repo's store** (`@e2e`, the SQLite set and the Evolu set; Design 1): a new folder;
+  `slices` refused, not set up; `init --store <the set's>`; `slice add`, `slice assign`, `slices`;
+  `facts migrate`, "already current", no backup made; `init` again, nothing changed. The objective: a
+  person starting with dalbo.
+- **P1. A config read back as written** (property; Design 1): for generated configs the schema takes
+  (one store or the pair, ids, a repo or none, a version each), written as dalbo writes it, then read:
+  equal, and taken by the JSON Schema file; for each generated one with a single field broken, refused
+  in words, the file unchanged.
+- **P2. A migration keeps every fact** (property; Designs 2, 3): for generated version-1 stores (some
+  of each fact type, one to three authors, a fact with no author in SQLite), `init` then `facts migrate`
+  for each store: every fact's type, id, author and fields the same before and after, in SQLite and in
+  each author's Evolu, and the store current. Fewer cases than P1: each is a store on disk.
+
+E1 and E2 are where a scenario says what the whole does; S1 to S17 stay, each one refusal or output.
 
 ## By hand, once
 
