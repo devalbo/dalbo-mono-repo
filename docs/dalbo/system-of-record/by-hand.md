@@ -1297,3 +1297,4 @@ request in the file is the one being counted.
   cl-albo1 msg 163, the to-receiver files; mine made in `sliks/messages/by-cl-vk7/` from msgs 13 to
   48 (none before 13 is kept here), msg 163 filed. Would build it: item 59; slice-012.
   tokens (to this line): 5 replies, in 12, cache written 10,010, cache read 379,122, out 2,640.
+- **2026-12-13, `dalbo slik`** and `dalbo handoff` by hand, cl-albo1 msg 164 to cl-ops1: slice-003a2c merged, closed out, handed off. Would build them: slice-012, slice-003b.

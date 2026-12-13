@@ -44,3 +44,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 157, Dec 13 14:26:21 UTC: for the record: the process docs are three now, on `records`, not yet committed: `docs/guide/processes/plannin
 - msg 161, Dec 13 17:43:00 UTC: slice-003a2c and slice-003a1 go to `main` early, as slice-003's next interim landing. devalbo, 2026-12-13: "i'
 - msg 163, Dec 13 18:31:19 UTC: a file per receiver in each box, to-<receiver>.md
+- msg 164, Dec 13 18:33:19 UTC: handing off slice-003a2c-store-config at 351d8c9, to land on main
