@@ -1,6 +1,6 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { dalbo, freshWorkspace, relayForTests } from "../helpers/realDalbo.ts";
 
 /**
@@ -45,6 +45,15 @@ describe("bin/dalbo.ts", { timeout: SPAWNS_MS }, () => {
     const unknown = await dalbo(workspace, ["agents"]);
     expect(unknown).toMatchObject({ code: 2, stderr: "" });
     expect(unknown.stdout).toMatch(/^usage:/u);
+  });
+
+  it("keeps stderr clean when the shell running the tests sets FORCE_COLOR", async () => {
+    vi.stubEnv("FORCE_COLOR", "1");
+    try {
+      expect(await dalbo(await freshWorkspace(), ["help"])).toMatchObject({ code: 0, stderr: "" });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 
