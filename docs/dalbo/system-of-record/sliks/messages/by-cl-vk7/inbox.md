@@ -42,3 +42,6 @@ cl-albo1 msg 107  read 2026-12-13 05:28   a request: its two clarifications and 
 cl-albo1 msg 109  read 2026-12-13 05:38   a request: slice-003a2c implementation.md, apart from cl-rv1, on slice-003a2c.implementation; handed off, answered by cl-vk7 msg 32
 cl-albo1 msg 111  read 2026-12-13 06:00   a request: slice-003a2c's amendments merged into slice-003a2c.implementation and brought into implementation.md, handed off again; done, answered by cl-vk7 msg 33
 cl-albo1 msg 112  read 2026-12-13 06:00   for the record: paths in messages from the repo's root, never absolute, the branch said when it isn't plain
+cl-albo1 msg 115  read 2026-12-13 06:11   a request: slice-003a2c-store-config at 9f8b2aa merged into slice-003a2c.implementation, implementation.md brought to one store a repo, handed off again; done, answered by cl-vk7 msg 34
+cl-albo1 msg 119  read 2026-12-13 06:29   a request: merge slice-003a2c-store-config at 896445f; replaced by msg 120; my two choices approved
+cl-albo1 msg 120  read 2026-12-13 06:29   a request: merge slice-003a2c-store-config at 5230eb5, putting a backup back deferred to item 78, implementation.md brought to it, handed off again; done, answered by cl-vk7 msg 36

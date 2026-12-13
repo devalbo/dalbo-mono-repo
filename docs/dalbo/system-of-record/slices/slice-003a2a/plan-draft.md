@@ -28,16 +28,17 @@ says what they leave open, and what the code as it stands makes of them, read at
 
 The answers that decide it are in slice-003a2's plan, its Interview, and aren't repeated here.
 
-| When       | Asked                                                                                                                       | Answered, in their words                   | Leads to                                                                                                                                         |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-12-13 | Should `slice start` work on a purpose subslice?                                                                            | "no, explain why not"                      | Refused, the refusal saying why (Design 6).                                                                                                      |
-| 2026-12-13 | One purpose subslice of each kind under a slice?                                                                            | "yes, until it becomes a real world issue" | A second is refused (Design 6); looked at again when someone needs two.                                                                          |
-| 2026-12-13 | Split 003a2a, the store part first?                                                                                         | "yes, split it, store part first"          | The store's config, version and `facts migrate` in a subslice of their own, built before 003a2a (slice-003a2's plan, Design 1 as amended).       |
-| 2026-12-13 | (cl-rp1's finding 1) `planPart`'s `author` is also every store's own column: what's the field called?                       | "planAuthor"                               | formats.md amended; no fact may have a field the stores keep for themselves (Design 1).                                                          |
-| 2026-12-13 | (cl-albo1's interview) All 18 facts now, or only what's needed next, now that `facts migrate` makes a later migration safe? | "All 18 now (Recommended)"                 | As planned (Design 1).                                                                                                                           |
-| 2026-12-13 | A run's fact says which machine: what does it keep, since the record may be pushed?                                         | "A name you choose (Recommended)"          | `machine` is a name a person sets, `unnamed` until then, never the computer's own (Design 1); formats.md amended; how it's set is slice-003a4's. |
-| 2026-12-13 | A value over its maximum?                                                                                                   | "Refuse, give the numbers (Recommended)"   | Nothing saved or cut; the words (Design 3).                                                                                                      |
-| 2026-12-13 | `--name` with `slice add --purpose`?                                                                                        | "Optional, filled in (Recommended)"        | Named from its parent when left out (Design 6).                                                                                                  |
+| When       | Asked                                                                                                                       | Answered, in their words                                                           | Leads to                                                                                                                                         |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-13 | Should `slice start` work on a purpose subslice?                                                                            | "no, explain why not"                                                              | Refused, the refusal saying why (Design 6).                                                                                                      |
+| 2026-12-13 | One purpose subslice of each kind under a slice?                                                                            | "yes, until it becomes a real world issue"                                         | A second is refused (Design 6); looked at again when someone needs two.                                                                          |
+| 2026-12-13 | Split 003a2a, the store part first?                                                                                         | "yes, split it, store part first"                                                  | The store's config, version and `facts migrate` in a subslice of their own, built before 003a2a (slice-003a2's plan, Design 1 as amended).       |
+| 2026-12-13 | (cl-rp1's finding 1) `planPart`'s `author` is also every store's own column: what's the field called?                       | "planAuthor"                                                                       | formats.md amended; no fact may have a field the stores keep for themselves (Design 1).                                                          |
+| 2026-12-13 | (cl-albo1's interview) All 18 facts now, or only what's needed next, now that `facts migrate` makes a later migration safe? | "All 18 now (Recommended)"                                                         | As planned (Design 1).                                                                                                                           |
+| 2026-12-13 | A run's fact says which machine: what does it keep, since the record may be pushed?                                         | "A name you choose (Recommended)"                                                  | `machine` is a name a person sets, `unnamed` until then, never the computer's own (Design 1); formats.md amended; how it's set is slice-003a4's. |
+| 2026-12-13 | A value over its maximum?                                                                                                   | "Refuse, give the numbers (Recommended)"                                           | Nothing saved or cut; the words (Design 3).                                                                                                      |
+| 2026-12-13 | `--name` with `slice add --purpose`?                                                                                        | "Optional, filled in (Recommended)"                                                | Named from its parent when left out (Design 6).                                                                                                  |
+| 2026-12-13 | A purpose subslice started, after all?                                                                                      | "why can't it be started? it starts when planning starts, doesn't it?"; then "yes" | `slice start` starts it with no plan, its branch's commands printed (Design 6), replacing the refusal.                                           |
 
 ## Goal
 
@@ -56,7 +57,7 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 - [ ] Every text brand has a maximum, a longer value refused naming the brand and its maximum; each fact type's maxima, times 3, under 640,000: a test over every fact type (Design 3).
 - [ ] dalbo's id equals Evolu's `createIdFromString` for every fact type, and each id of a fixture of version-1 facts is unchanged: tests (Design 4).
 - [ ] One new migration folder, the five there now untouched, and of version 1's tables only `slice_update` altered, its states' CHECK gone: a test on a version-1 store brought up by `facts migrate`, every row the same before and after, the other tables' SQL too, and a state of `dalbo/workflows.json` taken by the table, written as SQL, as the store refuses it until slice-003a2b (Design 2, 5).
-- [ ] `slice add --purpose`, its children, its refusals; `parentOf`, `depthOf` and `nextChildId` on purpose ids: scenarios and unit tests (Design 6).
+- [ ] `slice add --purpose`, its children, its refusals; `slice start` on one, no plan written, and its plan options refused; `parentOf`, `depthOf` and `nextChildId` on purpose ids: scenarios and unit tests (Design 6).
 - [ ] A JSON Schema file for each fact type, checked equal to its source by a test (Design 7).
 - [ ] The fences fail `pnpm lint` on an import they forbid, seen red once each (Design 8).
 - [ ] The parity refusal and `facts copy` name a fact that has no slice: tests (Design 9).
@@ -146,15 +147,25 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
    required, as now. It's refused with a parent not added,
    under a purpose slice already (its children inherit it: leave `--purpose` out), or when that
    purpose is there, naming the one there and how to split it (devalbo, of one of each: "yes, until
-   it becomes a real world issue"). **`slice start` on one is refused, saying why** (devalbo: "no,
-   explain why not"):
+   it becomes a real world issue"). **`slice start` on one starts it, with no plan** (devalbo, 2026-12-13, of cl-rp1's finding 1 on
+   slice-003a2b: "why can't it be started? it starts when planning starts, doesn't it?"; then "yes").
+   An earlier answer, "no, explain why not", was of a start that writes a plan from the template, and
+   that still never happens: a purpose subslice writes one part of its parent's plan. Its start records
+   `sliceStarted` with its id for its branch, its parent's branch to start on, and no plan; and prints
+   the git commands that make the branch, with no commit:
 
    ```text
-   dalbo: SLICE_INVALID: slice-003a1.verification is a purpose subslice, so there's nothing to start: it writes one part of slice-003a1's plan, and has no plan of its own
-     its branch is its id, made from slice-003a1's branch: git switch -c slice-003a1.verification <slice-003a1's branch>
+   $ pnpm dalbo slice start slice-003a1.verification --author devalbo
+   For the maintainer, git (from Code's by-hand implementer):
+     git switch -c slice-003a1.verification <slice-003a1's branch's head>
+   dalbo: slice-003a1.verification sliceStarted … to sqlite and evolu
+   dalbo: slice-003a1.verification starts on slice-003a1.verification, from slice-003a1-own-stores, with no plan: it writes verification.md there
    ```
 
-   The same for a child of one (`slice-003a1.verification.a`), its branch made from its parent's.
+   `--plan-from`, `--title` and `--short` are refused with it. `sliceStarted.plan` and `planBlob`
+   become nullable, for this alone: a schema change in this release, as every new field is. Its
+   workflow and state are slice-003a2b's (its `purpose` workflow); here it's started with
+   `ordered-not-started`'s update, as version 1's starts are. The same for a child of one.
 
 7. **JSON Schema files** (the parent's 4): `packages/dalbo/schemas/facts/<type>.schema.json`, one a
    fact type, of a stored line: `type`, `id`, `author`, and the fact's fields, strict. Written by a
@@ -260,5 +271,7 @@ Dated entries; resume from the last.
 - **2026-12-13:** devalbo's interview on it, by cl-albo1: all 18 kept; a machine's chosen name; a long
   value refused with its numbers; a purpose subslice named from its parent.
 - **2026-12-13:** **Approved** by devalbo ("yes").
+- **2026-12-13:** A purpose subslice is started by `slice start`, with no plan (devalbo: "yes"), in
+  place of the refusal; `sliceStarted.plan` and `planBlob` nullable for it.
 - **Next:** `slice start`, once cl-vk7's and cl-rv1's parts of slice-003a2c are done; then its own two
   parts, apart. Built after slice-003a2c lands.

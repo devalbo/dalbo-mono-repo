@@ -7,9 +7,11 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-msg 26, to cl-albo1 (2026-12-13): the order of the merges into slice-003a2's branches, slice-003a1's landing and `main`.
+None.
 
-Landed (06:07, 2026-12-13): slice-003a1 on `slice-003a-format-release`, `ac08867`, `landed-on-parent`. Next: the 2026-12-13 daily; Node 26.15.0, devalbo's.
+Merged (06:26, 2026-12-13), cl-albo1 msg 117's three, told by msg 27: `slice-003a-format-release` `f715a91` (`main` in); `slice-003a2-format-release` `f9550a0` (requirements.md resolved); `slice-003a2c-store-config` `a3aa0bf`; each `pnpm check` plain, passed. msg 26 answered by cl-albo1 msg 117.
+
+Landed (06:07, 2026-12-13): slice-003a1 on `slice-003a-format-release`, `ac08867`, `landed-on-parent`. Next: the 2026-12-13 daily, later (devalbo, 2026-12-13: "we're not going to run the daily until later"), `fetch-ops1-1` withdrawn until then; Node 26.15.0, devalbo's.
 
 Candidate passed (06:01, 2026-12-13): slice-003a1's, `ac08867` on `slice-003a-format-release`; `land-ops1-3` given, then its `slice set`.
 
@@ -75,6 +77,14 @@ dailies' parts in `dailies.md`, item 45 widened on `slice-002-slice-start` at `5
 cl-albo1's checkpoint-18, with devalbo.
 
 ## Command blocks given, not yet run back
+
+`merge-ops1-5` (run: `a3aa0bf`, check passed), given Dec 13 06:23: `slice-003a2-format-release` (`f9550a0`) into `slice-003a2c-store-config` (`5230eb5`), in the main checkout, no conflict in trial; then `pnpm check`; cl-ops1's worktree detached.
+
+`check-ops1-7` and `commit-ops1-1` (run: `f9550a0`), given Dec 13 06:20: merge 2's resolution committed in cl-ops1's worktree; `docs/requirements.md` as cl-albo1 msg 117 says (69 to 72, then 73 to 78, the paragraph dropped); format clean; plain `pnpm check` on a terminal passed, dalbo 570 passed, 1 expected fail, 130 skipped, coverage 100%.
+
+`merge-ops1-4` (run, stopped at the conflict as expected), given Dec 13 06:19: `slice-003a-format-release` (`f715a91`) into `slice-003a2-format-release` (`bff6a7e`), in cl-ops1's worktree; stops at the `docs/requirements.md` conflict, for cl-ops1 to resolve as cl-albo1 msg 117 says.
+
+`merge-ops1-3` (run: `f715a91`), given Dec 13 06:17: `main` (`985df99`) into `slice-003a-format-release` (`ac08867`), in cl-ops1's worktree; the first of cl-albo1 msg 117's three.
 
 `land-ops1-3` and `set-ops1-1` (run, landed), given Dec 13 06:01: `slice-003a-format-release` to `ac08867`, and slice-003a1 `landed-on-parent`.
 

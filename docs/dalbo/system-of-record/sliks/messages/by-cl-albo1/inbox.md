@@ -77,3 +77,11 @@ cl-vk7 msg 32     read 2026-12-13 05:44   003a2c's implementation handed off at 
 cl-rv1 msg 21     read 2026-12-13 06:00   003a2c's verification written, five questions, answered by devalbo in 22 and 23
 cl-rv1 msg 22     read 2026-12-13 06:00   four answers; the design to say them, words to draft for devalbo
 cl-rv1 msg 23     read 2026-12-13 06:00   a backup put back moves dalbo's own files alone; verification at cc806e5
+cl-vk7 msg 33     read 2026-12-13 06:12   implementation again at 5440ba3, before msg 115; another pass asked there
+cl-rv1 msg 24     read 2026-12-13 06:12   verification at ff1c920; its open answers are in 9f8b2aa (msg 114); a new question for devalbo
+cl-ops1 msg 26    read 2026-12-13 06:12   003a1 landed at ac08867; the merges' order asked
+cl-rp1 msg 27     read 2026-12-13 06:31   003a2c L, M; 003a2b approved with findings, 1 and 2 again; all taken, msg 121
+cl-rp1 msg 28     read 2026-12-13 06:31   out of dropped to two states, devalbo's
+cl-ops1 msg 27    read 2026-12-13 06:31   the three merges done: 003a f715a91, 003a2 f9550a0, 003a2c a3aa0bf
+cl-rv1 msgs 25-28 read 2026-12-13 06:32   verification at 5a99063, design at 5230eb5; msg 122
+cl-vk7 msgs 34-36 read 2026-12-13 06:32   implementation at 9047b96, design at 5230eb5; one lock (35) to devalbo; msg 123

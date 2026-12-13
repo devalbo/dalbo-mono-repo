@@ -50,3 +50,8 @@ cl-albo1 msg 109 answered 2026-12-13 by msg 21: slice-003a2c's verification writ
 cl-albo1 msg 110 read 2026-12-13 06:00 by ping: seven amendments to slice-003a2c's design at a47da1d, to merge and write the verification to; awaiting devalbo go-ahead
 cl-albo1 msg 112 read 2026-12-13 06:00 by ping: paths in messages from the repo's root, never absolute; taken up, no answer needed
 cl-albo1 msg 110 answered 2026-12-13 by msg 24: the seven amendments taken in at ff1c920, one question for devalbo on putting a backup back
+cl-albo1 msg 114 read 2026-12-13 06:10 by ping: the design at 9f8b2aa, msgs 21 to 23 answered and one store a repo; merge and bring the verification to it; awaiting devalbo go-ahead
+cl-albo1 msg 114 answered 2026-12-13 by msg 25: the verification brought to 9f8b2aa at 12e072a; Q6 still open
+cl-albo1 msg 118 read 2026-12-13 06:22 by ping: Q6 answered in the design at 896445f; replaced by msg 120
+cl-albo1 msg 120 read 2026-12-13 06:22 by ping: putting a backup back deferred to item 78, the design at 5230eb5 to merge; awaiting devalbo go-ahead
+cl-albo1 msgs 118 and 120 answered 2026-12-13 by msg 27: the verification brought to 5230eb5 at 8b7008d

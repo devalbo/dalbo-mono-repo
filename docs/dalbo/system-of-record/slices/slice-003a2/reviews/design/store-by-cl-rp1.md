@@ -121,4 +121,25 @@ K. **Under `TEST_DALBO_STORE_DIR`, "beside the stores' folders" is the shared te
 
 **Verdict at `8ec8d18`:** the approval stands, with I to K as amendments before the implementation is written. No other look needed.
 
+## Round 4, 2026-12-13, on what changed, `git diff 453f433 9f8b2aa -- docs/dalbo/plans/slice-003a2c-store-config.md` on `slice-003a2c-store-config`: two amendments asked
+
+**Read:** the diff, against the store code at `fa0ab41`. Not run.
+
+**What holds:** I to K are in. So are my lesser points: the backup's name with the repo's id, the relay in a backup, quoted `mv` lines, an aside folder new each time, and the rehearsal's line moved. Making a store whole, then the config, means no entry has a null version and `not-finished` is gone. Moving only `dalbo-*` back keeps the archive's `facts.sqlite`.
+
+**msg 116's question: does judging less let a command write to one of the pair and leave the other behind unseen? No. Certain, from the code.** With the pair in the config and `DALBO_STORE` unset, a command opens the `parity` entry, which judges and opens both. Only `DALBO_STORE=sqlite` or `evolu` writes to one alone, and it could before. What one store has and the other lacks is seen at the next read through the pair: `devParityStore`'s `list` throws `StoreParityError`, naming each fact, and `facts copy` fills it. Judging less adds one case: with Evolu `older` or `missing`, `DALBO_STORE=sqlite` now writes while the pair is refused. Those writes are still seen, once `facts migrate` or a backup brings Evolu back. Say so in Design 1, so nobody reads "judges only what it opens" as "the other is never compared".
+
+**Findings, each an amendment:**
+
+L. **A pair stopped partway becomes one store, without anyone asking. Certain, from the text.** "It finishes what's there: a pair stopped with only its SQLite file made comes out as one store". Someone asked for the pair with `DALBO_STORE=parity`. After a stop and a `facts migrate`, the config names SQLite alone. Unset then opens SQLite alone, and Evolu is never written again. "How one store becomes a pair isn't here", so there's no way back but moving the folder aside. It's also the only time dalbo chooses a store, and devalbo said "Wait for the JSON store". **Ask:** a folder with a store and no config, whose store isn't version 1's, is a making that stopped. Either the next command with the same `DALBO_STORE` finishes it, or `facts migrate` refuses, saying which was asked for. Since version 1 always made both, telling the two apart needs no guess: both there is version 1's, or a stopped pair; SQLite alone is a stopped pair or `DALBO_STORE=sqlite` at version 1. Ask the person, as `STORE_NOT_CHOSEN` does.
+
+M. **Unset is ambiguous for a config with `sqlite` and `evolu` and no `parity`. Certain, from the text.** The refinement allows it: one of each type at most, one `sqlite` or `evolu` at least, `parity` only if present. Then "unset, the `parity` entry if there is one, and otherwise the one store there is" has two. **Ask:** refuse that shape in the schema (two stores need a `parity` entry), or refuse unset there, naming the ids.
+
+**Not blocking:**
+
+- **Putting a backup back says "with no relay running".** It should say "with no dalbo running": a command holding SQLite open keeps writing to the file that was moved. Or take the store's lock first, if the steps become a command (`facts restore`, item 78).
+- **`facts copy` with one store** "says there's nothing to copy between, exit 0". That's right. But the `STORE_MISSING` words for the pair still send people to `facts copy` when the config holds one store. Those words should come only with the pair.
+
+**Verdict:** the approval stands, with L and M as amendments before the implementation goes on. No other look needed.
+
 ## Back and forth
