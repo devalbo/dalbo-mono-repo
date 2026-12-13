@@ -27,3 +27,21 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   | cl-rp1          | high          | as slice-003a2c's implementation said (its msg 37, finding 1)                                                                                                     |
   | cl-rv1          | not said      | its msg 44                                                                                                                                                        |
   | cl-ops1, merger | **high-risk** | every command now judges the store before it opens one, and refuses the shared store until `init` writes its config: the first run on the shared store changes it |
+
+- **2026-12-13, step 2 of the way up, its candidate passed:** `c91c47e` on `slice-003a2-format-release`
+  (slice-003a2c's `landing.md`). devalbo, of pasting the run: "that would prevent needing to copy/paste
+  entire console transcripts like this" (of `dalbo candidate build`, slice-003c, and `dalbo cmd`, item 71).
+  From `candidate-ops1-5` on, the check's output goes to a log in cl-ops1's scratch folder, which cl-ops1
+  reads, and only its last lines are pasted.
+- **2026-12-13, `land-ops1-5` run:** `slice-003a2-format-release` at `c91c47e`, slice-003a2c on it.
+- **2026-12-13, step 3, its candidate passed** (block `candidate-ops1-5`, about 19:03 UTC): `c91c47e` merged into
+  `slice-003a-format-release` (`f715a91`), `f082be6d024bfb46574b88315ba3d17e9a120da4`, its tree `c91c47e`'s;
+  `pnpm check`, 7 tasks, 6 from moon's cache (coverage `2e47f7a2`, the 825 passed of `candidate-ops1-4`), the
+  format check run, all files correct. `land-ops1-6` given; no `slice set`, an interim landing of slice-003a2.
+- **2026-12-13, step 4, its candidate passed** (block `candidate-ops1-6`, about 19:04 UTC): `f082be6` merged
+  into `slice-003-own-merges` (`b1c899d`), `793938615053389c8510bbba1767df3802283f4c`; nothing outside `docs/`
+  changed from `f082be6`, so moon took 6 of 7 tasks from its cache; the format check run, all files correct.
+  `land-ops1-6` seen run (`slice-003a-format-release` at `f082be6`); `land-ops1-7` given.
+- **2026-12-13, the archive with it stops on one file:** `git merge-tree` of `7939386` and `records` (`27cda5b`)
+  conflicts on `slices/slice-003a2c/reconciliation.md`, written on both since `b459f08`. Not resolved in the
+  candidate: to cl-albo1, its file (cl-ops1 msg 43). The candidate into `main` waits for it.

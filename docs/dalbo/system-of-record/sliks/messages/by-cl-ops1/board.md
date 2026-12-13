@@ -7,7 +7,7 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-slice-003's interim landing 1, slice-003a1 and slice-003a2c at `351d8c9` (handed off by cl-albo1 msg 164): approved by cl-rp1 (msg 37) and cl-rv1 (msg 44), reconciled 18:59, risk read high by me; `checkpoint-ops1-10` and `candidate-ops1-4` (into `slice-003a2-format-release`) given; then up the way (msg 40), the archive with `main`'s, `dalbo init --store parity` first after.
+slice-003's interim landing 1 (19:04): up to `slice-003-own-merges` by `land-ops1-7`, candidate `7939386` passed; into `main` waits on cl-albo1 (msg 43): `slices/slice-003a2c/reconciliation.md` on `records` conflicts with the slice's, the archive stopped. Then the candidate into `main` with the records, the push, `dalbo init --store parity` first. `set-ops1-2`'s output not yet seen.
 
 cl-albo1 (msg 39, 14:27): dailies part 6's ceiling, 1 second for `dalbo slices`, mine to hold to from the next daily (devalbo, 2026-12-13: an upper boundary, "somewhat generous").
 

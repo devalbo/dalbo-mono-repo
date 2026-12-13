@@ -85,3 +85,7 @@ lines, oldest first.
 - **2026-12-13, the risk is high,** not medium as the hand-off said (cl-rp1 msg 37, its finding 1, riding):
   as the implementation's "Before handoff" has it; what high asks, cl-rv1's sign-off on the risk and the
   rehearsal, was done.
+- **2026-12-13, the candidate passed** (block `candidate-ops1-4`, run by devalbo, about 19:01 UTC): `351d8c9`
+  merged into `slice-003a2-format-release` (`f9550a0`) in the candidate worktree,
+  `c91c47e52d75cae7692594828ca76fc5a4c2dc0a`; `pnpm check`, 7 tasks (3 cached): dalbo 96 files, 825 passed,
+  3 expected fail, 149 skipped, coverage 100% (2,296 statements); 59 s. `land-ops1-5` and `set-ops1-2` given.
