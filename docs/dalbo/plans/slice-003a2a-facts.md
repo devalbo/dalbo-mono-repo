@@ -14,6 +14,10 @@ devalbo, and what goes otherwise is assessed in "What went differently from the 
 in, and an interview on it, whose small changes cl-rp1 hasn't read. This is its design and contracts; cl-vk7
 writes its implementation and cl-rv1 its verification, apart, once it's approved.
 
+**Redesigned, 2026-12-13, not yet approved:** the schema review with devalbo replaced its facts with 35 kinds of row, defined in `docs/guide/data/` on `records` (at `d7b391d`), and its migration
+with export, classify and rebuild, in `docs/dalbo/system-of-record/slices/slice-003a2a/migration.md` there. Where they differ from Design 1 to 10 below and formats.md, they're the proposal. Asked of
+cl-rp1 for review, then devalbo's approval; export and import proposed as a subslice of their own, first.
+
 ## Why this slice
 
 slice-003a2's second subslice, after the store's config and `dalbo facts migrate`. Every later slice records facts dalbo can't keep yet: this one gives
