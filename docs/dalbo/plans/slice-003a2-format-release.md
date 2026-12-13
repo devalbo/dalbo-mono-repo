@@ -405,5 +405,8 @@ Dated entries; resume from the last.
   Design 5 and formats.md 20 amended on devalbo's answers. cl-rp1's round 1 on slice-003a2c taken in.
 - **2026-12-13:** slice-003a2c's design approved: by cl-rp1 over two rounds, then by devalbo after an
   interview on it ("yes"). Design 5 amended with it. Backlog item 78 added.
+- **2026-12-13:** All three designs approved by devalbo, each after cl-rp1's review and an interview:
+  slice-003a2c, the store (started); slice-003a2a, the facts; slice-003a2b, the workflows. Item 42's
+  `dalbo init` begun in slice-003a2c.
 - **Next:** slice-003a2c started, its implementation and verification written apart; cl-rp1's review
   of slice-003a2a's design (cl-albo1 msg 108).
