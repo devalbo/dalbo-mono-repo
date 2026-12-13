@@ -116,7 +116,10 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
     2026-12-12** (the fresh read of 2026-12-12 at `966573e`, devalbo's interview): the move out of `dropped` names its target state ("this should
     be set when moving, no defaults for a "smelly" action"); nothing is defaulted. And **`final`
     means no unwarned moves out**: a guarded move never leaves a final state; an `a-smelly-move`
-    move may.
+    move may. **Amended, 2026-12-13** (slice-003a2b's design): landing from before `building` isn't
+    kept (devalbo: "let's be strict and see if that causes problems"), nor added from `building`
+    ("No, every step"): a slice lands through every step the file has. The warned moves left are those
+    out of `dropped`.
 21. **The default store, once the JSON store is built: all three in parity** (devalbo,
     2026-12-12, finding 9a, "All three in parity"): every write to SQLite, Evolu and the JSON
     store, reads checked equal; completable across stores, not all or none. Until 003a3 (the JSON
@@ -469,9 +472,9 @@ guard, so it's tested by name and a repo can swap it:
 **Not yet in the file above, made in 003a2's plan where the file is built** (cl-rp1's round 2, C;
 the fresh read's confirmation, 2026-12-12, at `2ec20da`):
 
-- **Version 1's warned moves** (20, as amended): out of `dropped` to the state the move names, and
-  landing from before `building`, each with `a-smelly-move` in its `warnings`; `final` as 20's
-  amendment reads it.
+- **Version 1's warned moves** (20, as amended): out of `dropped` to the state the move names, with
+  `a-smelly-move` in its `warnings`; not landing from before `building` (20, as amended
+  2026-12-13); `final` as 20's amendment reads it.
 - **A hand-off to be reviewed needs a review asked** (19, as amended; the fresh read's second confirmation, 2026-12-12, at `715d6fd`): the move from
   `building` and `reworking-after-review` to `handed-off-awaiting-review` gains a new guard,
   `a-review-asked`, refusing a hand-off with no `reviewAsked`, whatever its target. With the
@@ -957,7 +960,9 @@ flowchart LR
 
 slice-003a builds the format release because it's built first (003a2): **one additive migration**
 (cl-rp1's finding 6, signing taken as a later fact, 18): version 1's facts never rewritten, every new
-fact a new table, `sliceUpdate.state` still text, every id kept; the JSON store born at version 2.
+fact a new table, `sliceUpdate.state` still text, every id kept; the JSON store born at version 2. **Amended, 2026-12-13:** `slice_update` is made again by it, since version 1's CHECK on `state`
+names the six states and refuses any other; its facts are equivalent, ids and authors the same
+(devalbo: "while developing, it's OK to use old data to rebuild so facts are equivalent").
 003a2's plan checks Evolu takes new tables on an existing database. Before any subslice's
 behaviour, every fact's schema in it, so no later subslice changes the stores (the amendment of
 2026-12-07, its "002b builds all three facts' schemas and one migration", moved to the first

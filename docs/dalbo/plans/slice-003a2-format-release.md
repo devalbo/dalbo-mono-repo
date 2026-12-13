@@ -74,6 +74,8 @@ with different dates. Whether the slice should be split, and how, is always aske
 | 2026-12-13 | (the fresh reader) `facts migrate` copying the folder first?                                                                       | "Copy aside first"                                                                                                                                                                          | Copied beside itself with a timestamp, the path printed, then applied; "already current" a success.                                                                                                                                                                                                                                                            |
 | 2026-12-13 | (the fresh reader) The verdict                                                                                                     | "Approve once written in"                                                                                                                                                                   | The design approved once these are written in, no other look.                                                                                                                                                                                                                                                                                                  |
 | 2026-12-13 | Split 003a2a, the store part first?                                                                                                | "yes, split it, store part first"                                                                                                                                                           | Three subslices: the store's config, its version and `dalbo facts migrate`, then 003a2a, the facts, then 003a2b (Design 1, amended).                                                                                                                                                                                                                           |
+| 2026-12-13 | SQLite's `slice_update` refuses any state but version 1's six: make it again in the one migration?                                 | "while developing, it's OK to use old data to rebuild so facts are equivalent"                                                                                                              | Design 5, amended: that table made again, its facts equivalent; the rehearsal's empty diff shows it.                                                                                                                                                                                                                                                           |
+| 2026-12-13 | Landing from before `building`, warned?                                                                                            | "let's be strict and see if that causes problems"                                                                                                                                           | formats.md 20 amended; slice-003a2b's Design 2.                                                                                                                                                                                                                                                                                                                |
 
 ## Goal
 
@@ -168,7 +170,9 @@ contract and these.
    contract covers a stored line's id and author too, not only a fact's fields, as the JSON store's
    lines carry them (the fresh reader).
 5. **One additive migration, rehearsed** (formats.md; devalbo: "Rehearsed on a copy"). Every new
-   fact a new table; version 1's tables and facts untouched; `sliceUpdate.state` still text. SQLite
+   fact a new table; version 1's tables and facts untouched; `sliceUpdate.state` still text. (**Amended,
+   2026-12-13:** but `slice_update`, made again without the CHECK naming version 1's six states, its
+   facts equivalent; found drafting 003a2b.) SQLite
    by drizzle-kit, one migration; Evolu by its tables, made when it opens (checked on a store made
    at version 1: Evolu takes new tables on an existing database). Booleans are 0/1 in SQLite and in
    Evolu (`SqliteBoolean`, translated in `src/facts/evolu*.ts` alone), themselves in JSON (cl-rp1's
@@ -388,4 +392,6 @@ Dated entries; resume from the last.
   written here when devalbo approves it.
 - **2026-12-13:** The store subslice added by devalbo, `slice-003a2c` (`F8AwInfk`); built first,
   whatever its letter says.
+- **2026-12-13:** slice-003a2b's design drafted (`slices/slice-003a2b/plan-draft.md` on `records`);
+  Design 5 and formats.md 20 amended on devalbo's answers. cl-rp1's round 1 on slice-003a2c taken in.
 - **Next:** cl-rp1's review of slice-003a2c's design, then devalbo's approval.
