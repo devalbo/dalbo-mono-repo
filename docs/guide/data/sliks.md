@@ -5,21 +5,26 @@ The words somebody wrote, and what they are taken to be.
 Part of [the data](README.md), which has the rules, the fixed lists and the types.
 
 - **`slikWritten`:** Words, as written.
+- **`slikAnswers`:** it answers, or adds to, that slik; as many as there are (cl-rp1's 6; devalbo, 2026-12-13, of cl-rp1's second review: "i agree with your recommendations for 2, 5 and 6").
 - **`slikAddressedTo`:** It is to this agent; a slik may be to nobody.
 - **`slikSeen`:** This agent has read it.
 - **`slikHighlighted`:** These words matter, and are about that row.
 
 ```mermaid
 erDiagram
+  slikWritten ||--o{ slikAnswers : "answers"
   slikWritten ||--o{ slikAddressedTo : "to"
   slikWritten ||--o{ slikSeen : "read by"
   slikWritten |o--o{ slikWritten : "answered or replaced by"
   slikWritten ||--o{ slikHighlighted : "words picked out"
   slikWritten {
     AgentName writtenByAgent
-    SlikId answersSlikId "or none"
     SlikId replacesSlikId "or none"
     SlikFreeText slikText
+  }
+  slikAnswers {
+    SlikId slikId
+    SlikId answersSlikId "one row each slik it answers or adds to"
   }
   slikAddressedTo {
     SlikId slikId

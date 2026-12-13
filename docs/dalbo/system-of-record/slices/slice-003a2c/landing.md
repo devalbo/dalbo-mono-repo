@@ -71,3 +71,6 @@ lines, oldest first.
   759 passed, 1 expected fail, 130 skipped, coverage 100%; `4f97632` since, docs. Brought together,
   and merged into the store's branch, by cl-albo1, the reconciler (devalbo, 2026-12-13, by cl-albo1
   msg 155), no longer by blocks from cl-ops1; cl-albo1 then hands off to cl-ops1 (msg 154).
+- **2026-12-13, signed off by cl-rv1** at `cb285fcc4801aab945fd77d85c674e6ef2200060`, round 1, nothing
+  holding the landing (`reviews/sign-off/by-cl-rv1.md`), seen by cl-ops1 at 18:32 UTC. Next: cl-albo1's
+  merge into `slice-003a2c-store-config` and its hand-off; then to `main` (cl-albo1 msg 161, cl-ops1 msg 40).

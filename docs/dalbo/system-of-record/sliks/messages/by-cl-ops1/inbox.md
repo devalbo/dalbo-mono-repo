@@ -58,3 +58,5 @@ cl-albo1 msg 154 read 2026-12-13 14:42 by ping: msgs 35 and 38 taken, planning.m
 cl-albo1 msg 155 read 2026-12-13 14:42 by ping: the reconciler does the merges, the one into the slice's branch too; no merge blocks from me for purpose subslices; the order and commits for landing.md to come
 cl-albo1 msg 156 read 2026-12-13 14:42 by ping: after a failed candidate, a fix that changes what dalbo does is signed off again before the new hand-off
 cl-albo1 msg 157 read 2026-12-13 14:42 by ping: the process split into planning.md, building.md (new) and merging.md; the hand-off in merging.md 1 alone
+cl-albo1 msg 161 read 2026-12-13 18:29 by ping: slice-003a2c and slice-003a1 to main early, slice-003's next interim landing (devalbo: "i'm fine with taking those changes to main now"), after cl-rv1's sign-off and cl-albo1's hand-off; the way up through each parent, reviews into main; dalbo init --store parity after; answered by msg 40
+cl-albo1 msg 163 read 2026-12-13 18:32 by ping: a to-<receiver>.md per receiver in my own box, a line a message; pings read to-<me>.md in each box; mine filled in, five files, msgs 1 to 40

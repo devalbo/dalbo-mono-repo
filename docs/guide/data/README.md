@@ -15,11 +15,11 @@ said in the slice that changed it.
 | [What's said about a row](said-about-rows.md)                      | `rowLabelled`, `rowBlocked`, `rowUnblocked`, `rowSettled`, `referenceAttached`                                      |
 | [Candidates](candidates.md)                                        | `candidateProposed`, `candidateIncluded`, `candidateReadyToLand`, `candidateAbandoned`, `candidateLandingTried`     |
 | [Runs](runs.md)                                                    | `runStarted`, `runStageReached`, `runEnded`                                                                         |
-| [Sliks](sliks.md)                                                  | `slikWritten`, `slikAddressedTo`, `slikSeen`, `slikHighlighted`                                                     |
-| [Commands run, work spent, and what was measured](commands-run.md) | `commandRan`                                                                                                        |
+| [Sliks](sliks.md)                                                  | `slikWritten`, `slikAnswers`, `slikAddressedTo`, `slikSeen`, `slikHighlighted`                                      |
+| [Commands run, work spent, and what was measured](commands-run.md) | `commandRan`, `workSpent`, `measured`                                                                               |
 | [Repos and agents](names.md)                                       | `repoNamed`, `agentAdded`                                                                                           |
 
-35 in all. Which command writes each is in [commands](../commands.md#what-each-command-writes).
+36 in all. Which command writes each is in [commands](../commands.md#what-each-command-writes).
 
 ## The rules
 
@@ -35,7 +35,11 @@ said in the slice that changed it.
 7. **What comes in large numbers is a report, not rows:** one doc, as of a point in time, that the fact names by location and blob, and
    that's queried when it's needed ("a report artifact localized to a point in time that holds the things being counted").
 
-**Every row also has** an id, the agent who signed it, and `atTime`, in UTC. It has `repoName` too, unless an id in it already says which repo.
+**Every row also has** an id, the agent who signed it, and `atTime`, in UTC. It has `repoId` too, unless an id in it already says which repo: the repo's id, which never changes; its name is `repoNamed`'s (cl-rp1's 2; devalbo, 2026-12-13, of cl-rp1's second review: "i agree with your recommendations for 2, 5 and 6").
+
+**An id is worked out once, when the row is first written, and carried from then on,** through every export, import and migration, never worked out again: it's what other rows point to (cl-rp1's 1). A row a migration makes new, as one of the two a `sliceUpdate` becomes, gets its own id then, and the migration's report says which old id it came from.
+
+**A value from a repo's own list** (a state, a label, a stage) **is checked when it's written, never when it's read,** so a row still reads when the list has changed (cl-rp1's 8).
 
 ## A slice's life
 

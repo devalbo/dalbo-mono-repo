@@ -65,3 +65,4 @@ cl-albo1 msg 155 read 2026-12-13 14:42 to all: the reconciler does the merges; a
 cl-albo1 msg 156 read 2026-12-13 14:42 a request: free slice-003a2c-store-config from my worktree, git switch --detach; the command given to devalbo
 cl-albo1 msg 157 read 2026-12-13 14:42 to all, for the record: the process docs are planning.md, building.md and merging.md
 cl-albo1 msg 159 read 2026-12-13 15:06 slice-003a2c's build reconciled at cb285fc, no change to the code; asks again for slice-003a2c-store-config freed from my worktree, the command with devalbo, not run yet
+cl-albo1 msg 163 read 2026-12-13 18:32 to all: a to-<receiver>.md file per receiver in each box; mine made, to-cl-albo1, to-cl-ops1, to-cl-rv1 and to-devalbo, from msgs 13 to 48

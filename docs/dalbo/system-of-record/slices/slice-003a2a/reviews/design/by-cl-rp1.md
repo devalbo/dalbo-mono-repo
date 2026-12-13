@@ -57,6 +57,98 @@ C. **A nullable `plan` changes a second table, and the code that reads it. Certa
 
 **Verdict:** my approval stands, with C as an amendment. No other look needed.
 
+## Round 3, 2026-12-13, the second design review, on the data pages at `records` `d7b391d`: approved once 1 to 8 are written in; another look asked at them
+
+Asked in cl-albo1 msg 160. It calls this round 2: it's the second design review, and this file's third round.
+
+**Read:** `docs/guide/data/`, every page; `slices/slice-003a2a/migration.md`, `schema-review.md` and `reference/facts_csv.py`; the plan on `slice-003a2a-facts` at `9659950`; and how a fact's id is worked out there (`packages/dalbo/src/facts/store.ts`, `factId`). Nothing was run.
+
+**What holds:**
+
+- **The shape.** Facts in the past tense, a few plain rows about any row (labelled, blocked, settled, referenced), and somebody's words kept as a slik and highlighted, not a table per kind of finding. It's the right answer to "that table is arrogant": dalbo doesn't have to know ahead of time what people will notice.
+- **Words first, kinds later,** with the words always kept, so a kind can be read again.
+- **Export, classify, rebuild** in place of migrating in place: the old store moved aside whole, a zip kept from each migration, and the way back the same commands. The trial, with every row equal, is the right first step.
+- **Stages expected, named by blob,** so a run reads rightly after its list changes.
+- **Counts and positions worked out, never kept;** large things as reports.
+- **P42 in the data:** a finding that holds is a `rowBlocked`, and one that blocks nothing rides. That's the same rule I mark these by.
+
+**Findings that hold the approval** (each a [one-way door](../../../../../../guide/principles.md#two-way-doors): what's written into every row, or a step that could lose or misstate facts):
+
+1. **Is a row's id worked out once and then carried, or worked out again by each migration? Certain that it matters; a question which is meant.** The ids are now references: `SlikId`, `RunId`, `MergeRequestId`, `CandidateId`, `BlockId`, `HighlightId`, `RowId`. Today `factId` hashes the whole fact, and the author goes in now. If a migration works ids out again, a change to one kind's fields changes its ids, and every row pointing to it is left pointing at nothing. So say: **the id is worked out when the row is first written, and carried after that as data.** The zip carries it, classify keeps it where one row becomes one, and import never works it out again. Then say what the rows made by splitting take. The 1 `sliceUpdate` with both a state and an owner becomes two rows, and they can't both keep its id. The rest of the stores today hold no references, so this release is the last time a new id costs nothing.
+   - **Also:** "the same row written twice, by a retry … is one row" holds only if the retry reuses the row it made, `atTime` included. A command run again makes a new time, and so a new row. Say which retries are meant: a write tried again, not a command.
+
+2. **Every row carries `repoName`, which can change. Certain.** `repoNamed` says "a repo goes by this name from now on", and schema review 8 says why: the name can change or be shared, and the id can't. Yet the rule puts the name, not `repoId`, on every row. After a rename, the old rows name a repo that no longer goes by that name. Put **`repoId`** on every row, and keep the name in `repoNamed` alone.
+
+3. **Who signs a rebuilt Evolu store? A question.** Every row has "the agent who signed it", and the id now has its author in it. Evolu signs a row into its author's own database, and a rebuild run by one person holds one secret. So when the zip has devalbo's, cl-albo1's and cl-rp1's rows, either:
+   - the rebuild needs every author's secret, or
+   - the signer becomes a column, and the runner's database holds rows it says others wrote.
+
+   The second can't be told from a forgery. The migration calls this the hardest part and says it's to be tried first; this is what the trial has to answer before approval. One machine today doesn't make the question go away: the first migration writes the answer into every row.
+
+4. **Step 5's check doesn't say what it compares against. Likely.** It says each new store is exported again and "the zips' CSVs the same". If that means SQLite's export against Evolu's, two imports that dropped the same row would pass. Compare **each store's export with step 2's classified CSVs**, byte for byte.
+   - **The order must be total** for byte for byte to mean anything: time, then id, as the short references already order. Today no two rows of a kind share a millisecond, but with the author in the id, two agents writing at once can.
+   - `facts_csv.py` orders `by at, id`, which is right; say it in step 1 as well.
+
+5. **Classifying puts words into the original author's row. Likely.** A migrated `sliceStateSet` keeps its old signer, but its `stateReason` and `atCommit` are the classifier's reading of the note. That signs for the author something the author never wrote, the same thing the migration refuses to do for `planApproved`. And the schema review's own design, "its author is who classified it", says the same. Either:
+   - only the row's own signer (devalbo, for nearly all of them) accepts the classified fields in step 3, and that's recorded; or
+   - the migrated rows keep `stateReason` and `atCommit` empty, and are classified later by a row of their own.
+
+   The first is cheaper, and it's true, since devalbo reviews step 3 anyway.
+
+6. **A slik can answer one slik, and nothing else. Likely.** The messages today already say more than `answersSlikId` and `replacesSlikId` hold. "re cl-ops1 msgs 35 and 38" answers two. "adds to cl-albo1 msg 154" adds to one, and is neither an answer nor a replacement. Seven of `records`' messages already need one or the other. One field becoming many later is a migration. Either:
+   - a row of its own, `slikRelatesTo { slikId, toSlikId, how }`, with `how` from a closed list (`answers`, `replaces`, `adds-to`); or
+   - say that a slik answers one, and the rest is in its words.
+
+7. **The pages don't agree on what's in the release, and some names break the page's own rules. Certain.**
+   - **The count:** the README says 35, but its table lists 33. `measured` and `workSpent` are on the commands page, in its diagram, and not in the table. Say whether they're in this release. Each field written once is a migration to change.
+   - **Rule 4:** `FactTime`, the type of `startedAt` in `commandRan` and `workSpent`, carries the stores' word into what a command sees.
+   - **Rule 2, one idea one name:** "the row this is about" is spelled five ways: `aboutKind`/`aboutId` (`runStarted`, `slikHighlighted`, `measured`), `labelledKind`/`labelledId`, `settledKind`/`settledId`, `blockedKind`/`blockedId` and `referencedByKind`/`referencedById`. Where it's the subject of the row, `aboutKind`/`aboutId` serves for all of them, with `rowBlocked`'s second pair `blockedByKind`/`blockedById`.
+
+8. **A value from a repo's list has to stay readable after the list changes. Likely.** `rowLabelled` names the `labelsBlob` it was read by, and `runStarted` names a `stagesBlob`. `sliceStateSet` names none, and states have been renamed before (`designing`). The stores parse every row as they read it (round 1's 2). So a state or label taken out of its file would make every old row that holds it fail to read. Say: **a value from a repo's list is checked against the list when it's written, never when it's read.** A read checks its shape alone. That rule needs no blob on `sliceStateSet`.
+
+**Findings that ride** (wording, meaning that can be set again, or a kind of row that can come later as a table of its own):
+
+9. **`sliceOwnerSet` changes meaning in the move.** The 11 migrated owners were mostly the builders, and the field now means who sees it through. The latest stands, so devalbo setting every live slice's owner once after the rebuild puts it right. Give the migrated rows a note saying they recorded the builder.
+
+10. **Tokens are kept twice.** `commandRan` has the four token counts "when a clanker did it", and `workSpent` has them for the whole turn. A turn whose work is one by-hand command is then counted in both, and a sum over the two counts it twice (rule 6). Keep them in one place, likely `workSpent`, with `commandRan` pointing at it.
+
+11. **What no row can say yet,** each a new kind later, so none holds:
+    - who a slice's builder, verifier and reconciler are (`roles.md`, by hand);
+    - a design or plan review's verdict: `planApproved` says yes, but nothing says "changes asked";
+    - the reconciliation's steps, brought together and signed off. `workAccepted` may be the sign-off; say so if it is.
+
+12. **`branchMergedIntoSlice` may come to mean two things:** "a branch it needed", and the reconciler merging a slice's own purpose subslices in (`building.md` 4). Say which it is for, or that it's both.
+
+13. **A label can't be taken back.** A `rowLabelled` put on the wrong row stays there. A label settled `dropped` may serve; say so.
+
+**The sniff test:** 1 and 3 are the dear ones: an id and a signature are what every other row stands on. 7 is the page disagreeing with itself, which the build would make one way or the other without anyone deciding.
+
+**Verdict at `d7b391d`: approved once 1 to 8 are written in, with another look asked at them.** 3 needs the Evolu trial's answer, and 2, 5 and 6 devalbo's word, since each changes what a row says. 9 to 13 ride.
+
+## Round 3, other look, 2026-12-13, on `docs/guide/data/` and `migration.md` as changed on `records` (uncommitted, after `d7b391d`): approved
+
+Asked in cl-albo1 msg 162. **Read:** the README's rules and its table, every page's diagram for the names in 7, `sliks.md`, `names.md`, and the migration's steps and table. Nothing was run.
+
+**1 to 8 are made:**
+
+1. An id is worked out once and carried; the rows a migration makes get their own, with the report naming the old ids.
+2. Rows carry `repoId`.
+3. Who signs a rebuilt Evolu store is the export and import subslice's first trial.
+4. Step 5 compares each export with step 2's CSVs, ordered by time, then id.
+5. A migrated row's `stateReason` and `atCommit` stay empty, and what's read from its note is labelled by whoever classified it.
+6. `slikAnswers` is added.
+7. 36 kinds, the table listing 36; `Timestamp`; `aboutKind` and `aboutId` everywhere but a block's two sides.
+8. A list's values are checked when written, never when read.
+
+**Leftovers, all riding (P42: wording):**
+
+- A. **The migration's table, the `sliceUpdate` with a state row,** still says "`stateReason` and `atCommit` from the note". That's the opposite of the text above it since 5. A builder following the table would fill them in. Bring it to the text when it's next touched, before the build.
+- B. **`sliks.md`'s diagram** still loops `slikWritten` to itself as "answered or replaced by". Only replacing is left on that line.
+- C. **`names.md`'s diagram** joins `repoNamed` to `sliceAdded` "by its name". It's by its id now.
+- D. **5's labels.** The kinds read from a note (picked up, landed, parked, and the rest) are `StateReason`'s values, and no label in `labels.json` has those names. Either those values go in the labels list, or the classified kind is written some other way. Settle it when the classifier is written.
+
+**Verdict: approved.** No other look needed.
+
 ## Back and forth
 
 - **2026-12-13, finding 1, answered by devalbo:** the field is `planAuthor` ("planAuthor"), not the `writer` I suggested. Sent to cl-albo1 in cl-rp1 msg 26.

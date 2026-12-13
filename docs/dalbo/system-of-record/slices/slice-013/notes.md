@@ -46,3 +46,12 @@ devalbo, 2026-12-13: "seems like we might need to enter/exit a context when clau
 
 **`workSpent` stays its own row** (devalbo: "keep workspent its own thing since its bounded and we think we know what we mean"). **`measured` is for the rest:** "stuff that might be useful, but we
 want to get it out of our brain/into a recorder".
+
+## `dalbo status`, and what was seen
+
+devalbo, 2026-12-13: "it's a little sad a sender can't see if an agent has seen/acknowledged their message... also, maybe an agent could set its status somewhere so other agents can see (auto
+populate info about clankers/belief states for other agents)"; then "yes".
+
+- **`dalbo status`** (item 22), each agent, worked out from rows: what it's on, the slik it has taken; when it was last at work, its latest `workSpent`; what it waits on, its blocks; what it hasn't read.
+  And what it said itself: its latest slik labelled `status`, and those labelled `belief`. cl-ops1's board does this by hand today.
+- **`dalbo sliks --sent`:** what you sent, who has seen it and when (`slikSeen`), and who has answered it (a slik `--re` it). Answered is acknowledged; no row of its own.

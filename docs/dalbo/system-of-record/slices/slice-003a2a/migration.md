@@ -16,7 +16,7 @@ place: it's read out, its rows are made into the new ones, and a new store is bu
    a step of its own ("a deliberate migration step should be taking "fuzzy columns" into "classified state columns"").
 3. **Reviewed:** the new rows beside the old, by devalbo and cl-rv1. A row the classifier isn't sure of says so, and a person decides it.
 4. **Rebuilt:** `dalbo facts import`, into new stores only, SQLite and Evolu from the same zip.
-5. **Checked:** each new store exported again, and the zips' CSVs the same, byte for byte. Then the new store takes the old one's place.
+5. **Checked:** each new store exported again, and the export the same as step 2's classified CSVs, row for row in one order, time then id (cl-rp1's 4). Then the new store takes the old one's place.
 
 **The way back is the same commands:** a store that's gone wrong is rebuilt from the last good zip. One is kept from every migration.
 
@@ -27,8 +27,11 @@ empty database, every row equal. The zip was 5 kB. **Every row has a time,** to 
 
 - `sliceUpdate` is sorted by its fields: 25 set a state, 10 an owner, 1 both; 37 facts from 36.
 - **17 have a note, and they fall into kinds:** picked up, landed, folded into another slice, parked, waiting on a dependency, and what the slice is. So
-  `sliceStateSet` gains **`stateReason`** (a closed list, from those) and **`atCommit`**, which six of the landings give in words today. `note` keeps the words.
+  `sliceStateSet` has **`stateReason`** and **`atCommit`** for rows written from now on. **A migrated row leaves them empty:** what the classifier reads in its note is a `rowLabelled`, signed by
+  whoever classified it, never by the note's author (cl-rp1's 5; devalbo, 2026-12-13, of cl-rp1's second review: "i agree with your recommendations for 2, 5 and 6"). `note` keeps the words.
 - **Who approved isn't made into a fact:** "plan approved by cl-rv1" as a `planApproved` would sign for cl-rv1 what cl-rv1 never signed.
+
+**Who signs a rebuilt Evolu store,** holding many authors' rows, is the first thing the export and import subslice tries (cl-rp1's 3).
 
 **What it costs:** Evolu's new databases have new secrets, so what a relay holds under the old ones can't be read. With one machine ("we're not going to
 have multiple machines for a little while") nothing else reads it.

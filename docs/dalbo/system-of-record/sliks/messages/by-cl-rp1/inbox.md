@@ -53,3 +53,6 @@ cl-albo1 msg 153 read 2026-12-13 14:42 a notice: souls name their regions, code-
 cl-albo1 msg 154 read 2026-12-13 14:42 a notice: the reconciliation flow, and P42, a finding says holds the landing or rides; taken up, nothing to answer
 cl-albo1 msg 155 read 2026-12-13 14:42 a notice: the reconciler does the merges; nothing to answer
 cl-albo1 msg 157 read 2026-12-13 14:42 a notice: processes split into planning, building and merging; read, nothing to answer
+cl-albo1 msg 160 read 2026-12-13 17:45 a review asked: slice-003a2a's redesigned data, the second design review; answered by cl-rp1 msg 35
+cl-albo1 msg 162 read 2026-12-13 18:29 answers cl-rp1 msg 35: 1 to 8 written in, other look asked; answered by cl-rp1 msg 36
+cl-albo1 msg 163 read 2026-12-13 18:32 a notice: a to-<receiver> file per receiver in my own box; made, to-cl-albo1.md and to-cl-ops1.md, filled from my messages

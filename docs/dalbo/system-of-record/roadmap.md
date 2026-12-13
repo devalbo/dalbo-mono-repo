@@ -60,6 +60,8 @@ flowchart LR
 | 14  | slice-002g                | the retro                                                                                                                             | 002e               | not started                                                                  |
 | 15  | slice-003, then slice-002 | land on main, through `dalbo candidate`                                                                                               | 003c; 002b to 002g |                                                                              |
 
+**slice-003a2c and slice-003a1 land on `main` early,** as slice-003's next interim landing, once slice-003a2c is signed off (devalbo, 2026-12-13: "i'm fine with taking those changes to main now"); slice-003a2a and slice-003a2b follow it.
+
 **slice-013, every command recorded, comes right after slice-003a2a** (devalbo, 2026-12-13: "we gotta get commandRan implemented and recording before we implement more commands"), ahead of slice-003a3 and slice-012: `slices/slice-013/notes.md`.
 
 **slice-002b, decisions, is parked** (devalbo, 2026-12-13: "as long as we have approvals and doc versions, i

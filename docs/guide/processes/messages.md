@@ -58,6 +58,9 @@ concern this way.
    message whole, a long one summarized with the link to the whole. The maintainer pastes that
    line or types `ping` to the receiver (Pinging, below); the box holds the message either way.
 
+**And a line in `to-<receiver>.md`,** in the sender's own folder, for each receiver: the number, the time and what it's about (devalbo, 2026-12-13: "yes, start the to-recipient files"). A
+receiver then reads one short file in each box, not every message, to find what's for it. Until `dalbo slik` (slice-012) keeps who it's to as rows.
+
 ## Receiving
 
 1. **Only when the maintainer says,** by a ping or a pasted message, read what's addressed to you,

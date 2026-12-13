@@ -15,7 +15,7 @@ erDiagram
   slikWritten ||--o{ workSpent : "set it going"
   workSpent {
     SlikId answeringSlikId "or none, the bucket for later"
-    FactTime startedAt
+    Timestamp startedAt
     DurationMs durationMs
     ModelName modelName
     TokenCount tokensIn
@@ -41,7 +41,7 @@ erDiagram
     CommandOutcome commandOutcome
     RefusalCode refusalCode "or none, such as COMMAND_NOT_BUILT"
     DurationMs durationMs "time to process, from asked to done"
-    FactTime startedAt "when it began; atTime is when it ended"
+    Timestamp startedAt "when it began; atTime is when it ended"
     SlikId promptedBySlikId "or none, the words that asked for it"
     BecauseFreeText invokedBecause "or none, a clanker's own words for why it ran it"
     DalboVersion dalboVersion "the commit dalbo ran from"

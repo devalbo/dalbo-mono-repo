@@ -119,3 +119,5 @@ cl-vk7 msg 47 read 2026-12-13 14:58 003a2c's build done at 4f97632
 cl-rv1 msg 41 read 2026-12-13 14:58 003a2c's checks done at 7a42f42; four differences to settle
 cl-rv1 msg 42 read 2026-12-13 14:58 F2 takes the read-only retry; to pass to cl-vk7
 cl-ops1 msg 39 read 2026-12-13 14:58 the dailies' part 6, a ceiling of 1 second, from devalbo
+cl-vk7 msg 48 read 2026-12-13 17:45 the store branch freed at 4f97632
+cl-rp1 msg 35 read 2026-12-13 17:50 003a2a data approved once 1 to 8 in, another look; 2, 5, 6 to devalbo

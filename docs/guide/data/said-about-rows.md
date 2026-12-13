@@ -24,8 +24,8 @@ erDiagram
   slikHighlighted ||--o{ rowSettled : "settled"
   slikHighlighted ||--o{ referenceAttached : "backed by"
   rowLabelled {
-    RowKind labelledKind
-    RowId labelledId
+    RowKind aboutKind
+    RowId aboutId
     Label label "one of the list"
     Blob labelsBlob "the list, as it defined the label then"
     LabelledAtEntry labelledAtEntry "yes when the writer called it that from the outset"
@@ -43,8 +43,8 @@ erDiagram
     BecauseFreeText unblockedBecause
   }
   rowSettled {
-    RowKind settledKind
-    RowId settledId
+    RowKind aboutKind
+    RowId aboutId
     SettledHow settledHow
     Commit fixedInCommit "or none, set when fixed"
     SliceId movedToSliceId "or none, set when moved"
@@ -52,8 +52,8 @@ erDiagram
     BecauseFreeText settledBecause "or none, always when dropped or accepted"
   }
   referenceAttached {
-    RowKind referencedByKind
-    RowId referencedById
+    RowKind aboutKind
+    RowId aboutId
     DocLocation referenceLocation
     Blob referenceBlob "or none"
     ReferenceFreeText referenceSaysWhat
@@ -67,19 +67,21 @@ The lines drawn are the usual ones: each of these may be about any kind of row.
 "i am OK with constraining labels to a pre-defined list" (devalbo, 2026-12-13). The list is a file in the repo, `dalbo/labels.json`, named here until it's designed, and dalbo ships
 this one. A label not in it is refused, with those that are. A word added is a line in that file, and no table changes.
 
-| Label                                                           | It means                                                         | Expects an answer | Blocks, at entry |
-| --------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------- | ---------------- |
-| `observation`                                                   | something noticed                                                | no                | no               |
-| `comment`                                                       | words on another row                                             | no                | no               |
-| `decision`                                                      | an answer that settles something                                 | no                | no               |
-| `finding`                                                       | something noticed that its slice has to answer, of no kind below | yes               | no               |
-| `nit`                                                           | small, about something there already                             | yes               | no               |
-| `smell`, and `process-smell`, `code-smell`, `brittleness-smell` | a source of friction to come                                     | yes               | no               |
-| `hole`                                                          | something the code does that no test holds                       | yes               | no               |
-| `gap`                                                           | one plan has what the other lacks                                | yes               | yes              |
-| `mismatch`                                                      | two plans read one line differently                              | yes               | yes              |
-| `wish`                                                          | a feature asked for, or a fix: something somebody wants to be so | yes               | no               |
-| `upstream-issue`                                                | a fault in something depended on                                 | yes               | no               |
+| Label                                                           | It means                                                                                | Expects an answer | Blocks, at entry |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------- | ---------------- |
+| `observation`                                                   | something noticed                                                                       | no                | no               |
+| `comment`                                                       | words on another row                                                                    | no                | no               |
+| `decision`                                                      | an answer that settles something                                                        | no                | no               |
+| `status`                                                        | what an agent is doing or waiting on, in its own words; the latest of each agent stands | no                | no               |
+| `belief`                                                        | what an agent takes to be true, for others to see                                       | no                | no               |
+| `finding`                                                       | something noticed that its slice has to answer, of no kind below                        | yes               | no               |
+| `nit`                                                           | small, about something there already                                                    | yes               | no               |
+| `smell`, and `process-smell`, `code-smell`, `brittleness-smell` | a source of friction to come                                                            | yes               | no               |
+| `hole`                                                          | something the code does that no test holds                                              | yes               | no               |
+| `gap`                                                           | one plan has what the other lacks                                                       | yes               | yes              |
+| `mismatch`                                                      | two plans read one line differently                                                     | yes               | yes              |
+| `wish`                                                          | a feature asked for, or a fix: something somebody wants to be so                        | yes               | no               |
+| `upstream-issue`                                                | a fault in something depended on                                                        | yes               | no               |
 
 - **A command is a label with its bookkeeping done:** `dalbo nit "<words>"` writes the slik, its highlight about the slice, and the label, with `labelledAtEntry` yes. A label somebody
   adds later has it no. So what was entered as a nit can be told from what was later judged one.
