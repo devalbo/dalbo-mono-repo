@@ -1,0 +1,135 @@
+import { describe, expect, it } from "vitest";
+import { readConfig } from "../../src/facts/layout/configRead.ts";
+import { generated, type Random } from "../helpers/seeded.ts";
+
+/**
+ * P1 (cl-rv1's verification of slice-003a2c, Design 1): a config the schema takes reads back as
+ * written, and one with a field broken is refused in dalbo's words. Over generated configs, by a
+ * seeded generator, so a failure names its seed and runs again the same.
+ */
+
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+const HEX = "0123456789abcdef";
+
+const of = (random: Random, alphabet: string, length: number): string =>
+  Array.from({ length }, () => alphabet[random.below(alphabet.length)]).join("");
+
+const anId = (random: Random): string =>
+  of(random, LETTERS, 1) + of(random, `${LETTERS}0123456789-`, random.below(12));
+
+const aVersion = (random: Random) => ({
+  name: `2026${of(random, "0123456789", 10)}_${of(random, `${LETTERS}0123456789_`, 1 + random.below(8))}`,
+  hash: of(random, HEX, 64),
+});
+
+const aRepo = (random: Random) =>
+  random.below(4) === 0
+    ? null
+    : { id: of(random, HEX, 12), name: of(random, `${LETTERS}0123456789`, 1 + random.below(20)) };
+
+/** An entry as generated: loose, so a check can break any field of it. */
+type Entry = { readonly type: string } & Record<string, unknown>;
+interface Config {
+  readonly format: number;
+  readonly repo: { readonly id: string; readonly name: string } | null;
+  stores: Entry[];
+  readonly relay: { readonly folder: string };
+}
+
+/** A config the schema takes: one store or the pair, ids distinct, a repo or none. */
+const aConfig = (random: Random): Config => {
+  const ids = new Set<string>();
+  while (ids.size < 3) ids.add(anId(random));
+  const [sqliteId, evoluId, parityId] = [...ids];
+  const sqlite = {
+    id: sqliteId,
+    type: "sqlite",
+    config: { file: "dalbo-db.sqlite" },
+    version: aVersion(random),
+  };
+  const evolu = {
+    id: evoluId,
+    type: "evolu",
+    config: { folder: "dalbo-db-evolu" },
+    version: aVersion(random),
+  };
+  const parity = {
+    id: parityId,
+    type: "parity",
+    config: { stores: random.below(2) === 0 ? [sqliteId, evoluId] : [evoluId, sqliteId] },
+  };
+  const shapes: Entry[][] = [[sqlite], [evolu], [sqlite, evolu, parity], [parity, evolu, sqlite]];
+  return {
+    format: 1,
+    repo: aRepo(random),
+    stores: shapes[random.below(shapes.length)] ?? [sqlite],
+    relay: { folder: "dalbo-db-relay" },
+  };
+};
+
+/** Each a way to break a config that leaves its repo's id readable: the field it breaks, and how. */
+const BREAKS: readonly ((config: Config, random: Random) => unknown)[] = [
+  (config) => Reflect.deleteProperty(config, "relay"),
+  (config) => Reflect.set(config, "extra", true),
+  (config) => Reflect.set(config.stores[0] ?? {}, "id", "Ab"),
+  (config) => Reflect.set(config.stores[0] ?? {}, "id", "1st"),
+  (config, random) =>
+    Reflect.set(
+      config.stores.find((entry) => entry.type === "sqlite") ?? config.stores[0] ?? {},
+      "config",
+      {
+        file: `../${of(random, LETTERS, 3)}/dalbo-db.sqlite`,
+      },
+    ),
+  (config) => Reflect.set(config.stores.find((entry) => "version" in entry) ?? {}, "version", null),
+  (config, random) =>
+    Reflect.set(config.stores.find((entry) => "version" in entry) ?? {}, "version", {
+      name: of(random, LETTERS, 8),
+      hash: of(random, HEX, 64),
+    }),
+  (config) => {
+    const first = config.stores[0];
+    if (first !== undefined) config.stores.push(structuredClone(first));
+  },
+  (config) => {
+    config.stores = config.stores.filter((entry) => entry.type === "parity");
+  },
+  (config) => {
+    config.stores = config.stores.filter((entry) => entry.type !== "parity");
+    const only = config.stores[0];
+    if (config.stores.length === 1 && only !== undefined) config.stores.push(only);
+  },
+  (config) => Reflect.set(config, "relay", { folder: "elsewhere" }),
+];
+
+/** dalbo's words: `<field>: <what's wrong>`, never zod's own text. */
+const DALBO_LINE = /^(the file|[a-z][\w]*(\[\d+\]|\.[a-z]\w*)*): \S/u;
+const ZODS_WORDS = /Invalid input|Expected|Received|invalid_type|too_small/u;
+
+describe("P1, a config read back as written (property)", () => {
+  it("reads every generated config back equal", () => {
+    generated(300, (random) => {
+      const config = aConfig(random);
+      const read = readConfig(`${JSON.stringify(config, null, 2)}\n`);
+      expect(read).toEqual({ is: "read", config, repoId: config.repo?.id ?? null });
+    });
+  });
+
+  it("refuses each with one field broken, in dalbo's words, its repo still said", () => {
+    generated(300, (random) => {
+      const config = aConfig(random);
+      const repoId = config.repo?.id ?? null;
+      const breakIt = BREAKS[random.below(BREAKS.length)];
+      breakIt?.(config, random);
+      const read = readConfig(JSON.stringify(config, null, 2));
+      expect(read.is).toBe("invalid");
+      if (read.is !== "invalid") return;
+      expect(read.repoId).toBe(repoId);
+      expect(read.lines.length).toBeGreaterThan(0);
+      for (const line of read.lines) {
+        expect(line).toMatch(DALBO_LINE);
+        expect(line).not.toMatch(ZODS_WORDS);
+      }
+    });
+  });
+});
