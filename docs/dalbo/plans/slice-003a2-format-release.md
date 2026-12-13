@@ -102,7 +102,7 @@ a named follow-up slice.
 - [ ] slice-003a2a landed on this branch, its own Done when ticked: its closeout.
 - [ ] slice-003a2b landed on this branch, its own Done when ticked: its closeout.
 - [ ] The fences built, by 003a2a (Design 9): 003a2a's Done when's fence line, ticked.
-- [ ] The shared store's migration rehearsed on a copy by cl-rv1, from this branch's head, by `dalbo facts migrate`, the copy where this dalbo finds it (`<scratch>/<repo id>/`): every fact's type, id and author exported before and after, the diff empty, and every fact listed through version 2's schemas, bounds included; the log kept with the sign-off (Design 2, 5). **Added, 2026-12-13:** a short report of it for devalbo, the backup put back once and checked, and the commands to run (devalbo: "You see the rehearsal").
+- [ ] The shared store's migration rehearsed on a copy by cl-rv1, from this branch's head, by `dalbo facts migrate`, the copy where this dalbo finds it (`<scratch>/<repo id>/`): every fact's type, id and author exported before and after, the diff empty, and every fact listed through version 2's schemas, bounds included; the log kept with the sign-off (Design 2, 5). **Added, 2026-12-13:** a short report of it for devalbo, the backup made and compared with the store, and the commands to run (putting one back deferred to item 78) (devalbo: "You see the rehearsal").
 - [ ] The release's commands written and handed to slice-003's interim landing: `dalbo facts migrate` first, then the purpose subslices' `slice add --purpose` and the `sliceWorkflow`s, each from `by-hand.md` and `pnpm dalbo slices`, in slice-003's `landing.md` (Design 6).
 - [ ] slice-003a2 reviewed whole by cl-rp1 and approved (P36): the Review section.
 
