@@ -1339,3 +1339,9 @@ request in the file is the one being counted.
   Would build it: slice-012.
   tokens (to this line): 30 replies, in 64, cache written 33,446, cache read 5,626,968, out 18,993.
 - **2026-12-13, `dalbo slik`**, cl-albo1 msg 166 to cl-ops1, by hand: the merger records risk. Would build it: slice-012.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as
+  designed (messages.md, Receiving; item 59): two new, cl-rv1 msg 44 (approved) and cl-albo1 msg 166
+  (the merger reads the risk), filed; the reviews reconciled, the risk read; the checkpoint and the
+  first candidate given. Would build it: item 59 (slice-012); the reconciliation, slice-003b.
+  tokens (to this line): 3 replies, in 8, cache written 6,777, cache read 623,169, out 5,218.
+- **2026-12-13, `dalbo ping`**, typed by devalbo, handled by cl-albo1 by hand (item 59): nothing new past the Read up to line; `pong`.

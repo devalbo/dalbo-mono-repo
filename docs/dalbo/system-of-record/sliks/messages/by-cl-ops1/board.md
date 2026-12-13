@@ -7,7 +7,7 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-slice-003's interim landing 1, slice-003a1 and slice-003a2c at `351d8c9` (handed off by cl-albo1 msg 164; 18:35): reviews by cl-rp1 (msg 41; approved 18:53, its msg 37, nothing holding) and cl-rv1 (msg 42, awaited), their worktrees put there by `review-ops1-1` (run 18:43, both at `351d8c9`); then the reconciliation of the reviews, the candidates up the way (msg 40), the archive, `dalbo init --store parity`.
+slice-003's interim landing 1, slice-003a1 and slice-003a2c at `351d8c9` (handed off by cl-albo1 msg 164): approved by cl-rp1 (msg 37) and cl-rv1 (msg 44), reconciled 18:59, risk read high by me; `checkpoint-ops1-10` and `candidate-ops1-4` (into `slice-003a2-format-release`) given; then up the way (msg 40), the archive with `main`'s, `dalbo init --store parity` first after.
 
 cl-albo1 (msg 39, 14:27): dailies part 6's ceiling, 1 second for `dalbo slices`, mine to hold to from the next daily (devalbo, 2026-12-13: an upper boundary, "somewhat generous").
 
