@@ -17,6 +17,9 @@ import type { NodeVersion } from "../commands/nodeVersion.ts";
 import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
+import type { Migration, StoreConfig } from "../facts/layout/config.ts";
+import type { Kept } from "../facts/layout/setUp.ts";
+import type { StoreSeen } from "../facts/layout/version.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
@@ -169,6 +172,23 @@ export interface Facts {
   readonly openSqlite: (folder: StoreFolder, author: Agent) => Promise<SqliteStore<DalboFacts>>;
   /** The authors with an Evolu database in `folder`'s Evolu store. */
   readonly authorsIn: (folder: StoreFolder) => Promise<readonly Agent[]>;
+  /** This dalbo's migrations, by name and hash: what a store's version is judged against. */
+  readonly known: readonly Migration[];
+  /** What's in a store folder, read changing nothing in it (slice-003a2c, Design 1). */
+  readonly look: (folder: StoreFolder) => Promise<StoreSeen>;
+  /**
+   * Runs `body` holding the folder's lock, dalbo's one writer's (implementation, choice 2); not
+   * held when another dalbo kept it past the wait.
+   */
+  readonly holdingLock: <R>(
+    folder: StoreFolder,
+    body: () => Promise<R>,
+    waitMs?: number,
+  ) => Promise<{ readonly held: true; readonly value: R } | { readonly held: false }>;
+  /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
+  readonly make: (folder: StoreFolder, store: Kept, author: Agent) => Promise<void>;
+  /** Writes the folder's config whole, renamed over the old (choice 10). */
+  readonly writeConfig: (folder: StoreFolder, config: StoreConfig) => Promise<void>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,
@@ -228,6 +248,23 @@ export interface Timings {
   readonly report: () => ShownWords | null;
 }
 
+/** One answer a question offers, and how it's said. */
+export interface Choice<T extends string> {
+  readonly value: T;
+  readonly words: ShownWords;
+}
+
+/** Questions for the person running dalbo, only in a terminal (slice-003a2c, choice 11). */
+export interface Ask {
+  /** Whether there's someone to ask: stdin and stderr both a terminal. */
+  readonly inTerminal: boolean;
+  /** Asks `question`, the choices numbered, until one is picked. */
+  readonly choose: <T extends string>(
+    question: ShownWords,
+    choices: readonly Choice<T>[],
+  ) => Promise<T>;
+}
+
 export interface Context {
   readonly processes: Processes;
   readonly files: Files;
@@ -249,4 +286,5 @@ export interface Context {
   readonly sayError: Say;
   /** dalbo's own timings, taken when `DALBO_TIMINGS` is set. */
   readonly timings: Timings;
+  readonly ask: Ask;
 }

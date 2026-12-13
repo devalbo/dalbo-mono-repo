@@ -5,6 +5,10 @@ import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../facts/evoluSt
 import { relayFolderSchema, startRelay } from "../facts/relay.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqliteStore.ts";
 import { STORE_FILES } from "../facts/storeWhere.ts";
+import { holdingLock, StoreLocked } from "../facts/layout/lock.ts";
+import { lookAt } from "../facts/layout/look.ts";
+import { makeStore, writeConfig } from "../facts/layout/make.ts";
+import { knownMigrations } from "../facts/layout/migrations.ts";
 import type { Facts } from "./ports.ts";
 
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */
@@ -29,6 +33,17 @@ const openSqlite: Facts["openSqlite"] = async (folder, author) => {
   );
 };
 
+/** The lock held while `body` runs; not held, said, when another kept it past the wait. */
+const holding: Facts["holdingLock"] = async (folder, body, waitMs) => {
+  await mkdir(folder, { recursive: true });
+  try {
+    return { held: true, value: await holdingLock(folder, body, waitMs) };
+  } catch (error) {
+    if (error instanceof StoreLocked) return { held: false };
+    throw error;
+  }
+};
+
 /**
  * The stores on this machine, under one folder, each named after dalbo (storeWhere.ts): SQLite in
  * `dalbo-db.sqlite`, Evolu in `dalbo-db-evolu/` (an author's database and secret each, and the
@@ -37,6 +52,11 @@ const openSqlite: Facts["openSqlite"] = async (folder, author) => {
  */
 export const factsOver = (stopper: Stopper): Facts => {
   return {
+    known: knownMigrations(DALBO_SQLITE.migrations),
+    look: (folder) => lookAt(folder),
+    holdingLock: holding,
+    make: makeStore,
+    writeConfig,
     openSqlite,
     open: async (folder, { kind, author, relay }) => {
       if (kind === "sqlite") {

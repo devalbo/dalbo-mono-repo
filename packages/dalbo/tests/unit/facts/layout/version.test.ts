@@ -4,10 +4,11 @@ import { migrationSchema, storeIdSchema } from "../../../../src/facts/layout/con
 import type { ConfigRead } from "../../../../src/facts/layout/configRead.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen, StoreVersion } from "../../../../src/facts/layout/version.ts";
-import { judge } from "../../../../src/facts/layout/version.ts";
+import { judge, sqliteWordsSchema } from "../../../../src/facts/layout/version.ts";
 import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
 import { configOf, rawConfigOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 
+const UNREADABLE = { unreadable: sqliteWordsSchema.parse("file is not a database") };
 const REPO = repoIdSchema.parse("a5e9d7879587");
 const ids = (...names: readonly string[]): readonly StoreId[] =>
   names.map((name) => storeIdSchema.parse(name));
@@ -163,9 +164,10 @@ describe("a folder's version, by what's in it (Design 1)", () => {
       is: "missing",
       stores: ["sqlite", "evolu"],
     });
-    expect(judge(seen({ sqlite: "unreadable" }), VERSION_1, REPO, PAIR)).toEqual({
+    expect(judge(seen({ sqlite: UNREADABLE }), VERSION_1, REPO, PAIR)).toEqual({
       is: "unreadable",
       store: "sqlite",
+      why: "file is not a database",
     });
     expect(judge(seen({ config: read("sqlite") }), VERSION_1, REPO, ids("sqlite"))).toEqual({
       is: "unlisted",
@@ -174,7 +176,7 @@ describe("a folder's version, by what's in it (Design 1)", () => {
   });
 
   it("judges the stores a command opens, and no other (Done when 9)", () => {
-    const evoluOlder = seen({ config: read("parity"), evolu: "there", sqlite: "unreadable" });
+    const evoluOlder = seen({ config: read("parity"), evolu: "there", sqlite: UNREADABLE });
     expect(judge(evoluOlder, VERSION_1, REPO, ids("evolu"))).toEqual({ is: "current" });
     expect(judge(seen({ evolu: "absent" }), VERSION_1, REPO, ids("sqlite"))).toEqual({
       is: "current",
@@ -193,7 +195,7 @@ describe("the worst of them, in order (V1)", () => {
     [
       "diverged over unreadable",
       seen({
-        sqlite: "unreadable",
+        sqlite: UNREADABLE,
         config: readConfig(
           JSON.stringify(configOf("parity")).replaceAll(
             JSON.stringify(VERSION_1.at(-1)),
@@ -205,7 +207,7 @@ describe("the worst of them, in order (V1)", () => {
     ],
     [
       "unreadable over unlisted",
-      { config: read("sqlite"), sqlite: "unreadable", evolu: "there" },
+      { config: read("sqlite"), sqlite: UNREADABLE, evolu: "there" },
       "unreadable",
     ],
     ["unlisted over older", { config: read("sqlite"), sqlite: older, evolu: "there" }, "unlisted"],

@@ -7,10 +7,8 @@ import {
   type FilePath,
   envValueSchema,
   filePathSchema,
-  type Files,
   type FileText,
   type ProcessOutput,
-  fileTextSchema,
   type Say,
   type SliceStartAsked,
   type StoreChoice,
@@ -19,7 +17,14 @@ import { type Blob, blobSchema, type Commit, commitSchema } from "../../src/fact
 import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
 import { factId } from "../../src/facts/store.ts";
 import { relayAddressSchema } from "../../src/facts/relay.ts";
+import {
+  type FakeLayout,
+  type FakeLayoutOptions,
+  fakeLayout,
+  type LayoutPorts,
+} from "./fakeLayout.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { filesOver } from "./fakeFiles.ts";
 import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
@@ -32,7 +37,7 @@ export const path = (raw: string): FilePath => filePathSchema.parse(raw);
 /** The fake repo's first commit, and its moniker's fallback, the first 12 of it. */
 export const ROOT_COMMIT: Commit = commitSchema.parse("0123456789abcdef0123456789abcdef01234567");
 
-export interface FakeOptions {
+export interface FakeOptions extends FakeLayoutOptions {
   /** Files by path, as text. */
   readonly files?: Readonly<Record<string, string>>;
   readonly storeDir?: string;
@@ -102,6 +107,7 @@ export interface Opened {
 export interface Fake {
   readonly ctx: Context;
   readonly printed: ShownWords[];
+  readonly layout: FakeLayout;
   /** What was printed on stderr. */
   readonly printedError: ShownWords[];
   /** Each store opened, in order. */
@@ -129,25 +135,6 @@ const commitFailing = (options: FakeOptions): (() => boolean) => {
     );
   };
 };
-
-/** A filesystem held in a map of path → text; a folder exists when it holds a file. */
-const filesOver = (files: Map<string, string>, readOnly: readonly string[] = []): Files => ({
-  readText: (at) => {
-    const text = files.get(at);
-    return text === undefined
-      ? Promise.reject(new Error(`ENOENT: ${at}`))
-      : Promise.resolve(fileTextSchema.parse(text));
-  },
-  exists: (at) =>
-    Promise.resolve(files.has(at) || [...files.keys()].some((file) => file.startsWith(`${at}/`))),
-  writeText: (at, text) => {
-    if (readOnly.some((folder) => at.startsWith(`${folder}/`))) {
-      return Promise.reject(new Error(`EACCES: permission denied, open '${at}'`));
-    }
-    files.set(at, text);
-    return Promise.resolve();
-  },
-});
 
 /**
  * `Code` answering from fixed state: the repo at /repo, its branches and how they began. A start
@@ -188,7 +175,7 @@ const factsOver = (
   options: FakeOptions,
   rows: Fake["rows"],
   opened: Opened[],
-): Context["facts"] => {
+): Omit<Context["facts"], LayoutPorts> => {
   const refused = { sqlite: 0, evolu: 0 };
   const open = (kind: "sqlite" | "evolu", author: Agent) => {
     const store = memoryStore(FACTS, rows[kind], author);
@@ -247,13 +234,14 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   };
   const clock = [...(options.clock ?? [0])];
   const startsAsked: SliceStartAsked[] = [];
+  const folder = fakeLayout(options);
   const ctx: Context = {
     processes: {
       run: (): Promise<ProcessOutput> => Promise.reject(new Error("the fake runs no processes")),
     },
     files: filesOver(files, options.readOnly),
     code: codeOver(options.code ?? {}, startsAsked),
-    facts: parityOver(factsOver(options, rows, opened)),
+    facts: parityOver({ ...factsOver(options, rows, opened), ...folder.facts }),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: {
       home: path("/home/me"),
@@ -274,8 +262,9 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     say,
     sayError: options.sayError ?? say,
     timings: { report: () => null },
+    ask: folder.ask,
   };
-  return { ctx, printed, printedError, opened, rows, startsAsked, files };
+  return { ctx, printed, printedError, opened, rows, startsAsked, files, layout: folder.layout };
 };
 
 /** A fact put in both stores' rows, as `DevParityStore` writes it, so they agree. */

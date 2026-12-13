@@ -11,7 +11,7 @@ import { repoIdSchema, STORE_FILES } from "../storeWhere.ts";
  * is generated from it.
  */
 
-export const CONFIG_FILE = "dalbo-store.json";
+export const CONFIG_FILE = STORE_FILES.config;
 
 /** An entry's id, what `DALBO_STORE` names: lowercase letters, digits and dashes, a letter first. */
 export const storeIdSchema = defaultBranded(
@@ -43,6 +43,7 @@ export type Migration = Inferred<typeof migrationSchema>;
 
 export const STORE_TYPES = ["sqlite", "evolu", "parity"] as const;
 export type StoreType = (typeof STORE_TYPES)[number];
+export const storeTypeSchema = z.enum(STORE_TYPES);
 
 const storeEntrySchema = z.discriminatedUnion("type", [
   z.strictObject({
