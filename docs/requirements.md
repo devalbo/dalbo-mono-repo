@@ -74,8 +74,6 @@ release from `main`. Beside it, cl-albo1 designs **slice-003a3**, the JSON store
 4. **Item 69, the sniff test and the review process as skills:** _Blocked by:_ nothing. _Blocking:_ every
    review's consistency. _Touches:_ `packages/dalbo/skills/`. (Item 75's skill, `fresh-reader`, with it;
    its command waits below.)
-5. **slice-011, spike: Petri nets for coordinating larger slices** (item 65): _Blocked by:_ nothing.
-   _Blocking:_ nothing yet; best before slice-002c builds the workflow engine. _Touches:_ its notes.
 
 **The stop line: what slice-003a2 is changing.** Past here, work collides with the main line, whose
 three subslices change the stores' opening and folder (`src/facts`, `storeAccess.ts`, `storeChoice.ts`),
@@ -101,7 +99,9 @@ lint config (the fences). Waiting there, most effort saved first:
 - **Items 66, 68 and 72:** after slice-003a3 and slice-003c (a candidate's checks; plans as facts in the
   JSON store; readers of other authors' facts).
 
-Outside both, with no order yet: slice-007 (spike: trackers), independent; item 2 (codemods), waiting
+Outside both, with no order yet: slice-011 (spike: Petri nets, item 65), independent, taken off the
+short list (devalbo, 2026-12-13: "the petri net spike doesn't have to be on the "short list" of what's
+up next"), its finding best had before slice-002c; slice-007 (spike: trackers), independent; item 2 (codemods), waiting
 on devalbo's approval of ts-morph.
 
 ## Not yet ordered
