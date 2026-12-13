@@ -98,3 +98,23 @@ how something behaves.
 (its msg 28), the verification first, head `d32e626`; this file committed there (written on `records`
 first). Next: approval crossed at this branch's head (3.3); then it alone merged into
 `slice-003a2c-store-config`.
+
+# After the build
+
+The code and the checks brought together by cl-albo1, 2026-12-13, once both had said done (cl-vk7's msg 47,
+cl-rv1's msg 41): the verification at `7a42f42`, then the build at `4f97632`, no conflict, at `5712038`.
+
+**First run there:** `pnpm check` exit 0: 823 passed, 5 expected to fail, coverage 100%. One is ALL-09c, item 54, from
+before this slice; the other four are where the code and the design differ:
+
+| What differs                                                                              | Settled                                     |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `STORE_WRONG_REPO` gives this repo's id, not its name too (V38)                           | wording: dalbo's words, the check's changed |
+| `STORE_UNREADABLE` adds SQLite's reason (ALL-28)                                          | wording: dalbo's words, the check's changed |
+| `DALBO_STORE` takes only `sqlite`, `evolu` and `parity`, not an id the config gives (V20) | a "Done when" line, so devalbo's: asked     |
+| `facts migrate` keeps the repo's old name in the config (V38)                             | behaviour, so devalbo's: asked              |
+
+**From cl-rv1's two smaller things:** the list of over 3 backups says "facts", not "secrets", and dalbo's words stand. A
+backup put back by hand, then migrated, is called a stopped run's: a nit, for item 78.
+
+**For cl-rv1 at the sign-off:** what changed here is those two checks' words.

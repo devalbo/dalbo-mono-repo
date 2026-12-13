@@ -7,8 +7,8 @@ import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 
 /**
- * The config's repo, renamed or another's (cl-rv1's V38 on slice-003a2c, Design 1). Both expected to
- * fail, the code and the design differing, until cl-albo1 settles which changes (cl-rv1's msg 41).
+ * The config's repo, renamed or another's (cl-rv1's V38 on slice-003a2c, Design 1). The first
+ * is expected to fail, the code and the design differing, until it's settled (cl-rv1's msg 41).
  */
 
 /** SQLite alone, a migration behind, its config written for `repo`. */
@@ -33,11 +33,11 @@ describe("the config's repo (V38)", () => {
     expect(fake.layout.written.map((config) => config.repo)).toEqual([FAKE_REPO]);
   });
 
-  // The design's line names both repos by name and id; dalbo gives this one's id alone.
-  it.fails("another's, is refused in the design's words, naming both", async () => {
+  // The design's line gives this repo's name too; dalbo's words stand, its id (cl-albo1, at the reconciliation).
+  it("another's, is refused, naming both", async () => {
     const { words } = await migrated(olderFor({ id: "ffffffffffff", name: "other" }));
     expect(words).toMatch(
-      /STORE_WRONG_REPO: the store at .* is other's \(ffffffffffff\), and this repo is dalbo-mono-repo \(0123456789ab\)\n/u,
+      /STORE_WRONG_REPO: the store at .* is other's \(ffffffffffff\), and this repo's id is 0123456789ab\n/u,
     );
   });
 });

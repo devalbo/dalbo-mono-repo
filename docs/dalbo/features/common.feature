@@ -591,9 +591,8 @@ Feature: Every dalbo command
       And it exits 2
 
     # S20: a file in SQLite's place that isn't a database, in the pair, the other store to fill from.
-    # @fails: these are the design's words, and dalbo adds SQLite's reason to the first line
-    # (": file is not a database"), until cl-albo1 settles which of them changes (cl-rv1's msg 40).
-    @ALL-28 @fails @parity
+    # dalbo's words, SQLite's reason after the design's (cl-albo1, at the reconciliation).
+    @ALL-28 @parity
     Scenario: SQLite's file, not a database
       Given these slices have been added:
         | slice     | name  |
@@ -602,7 +601,7 @@ Feature: Every dalbo command
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
-        dalbo: STORE_UNREADABLE: …/dalbo-db.sqlite isn't a SQLite database
+        dalbo: STORE_UNREADABLE: …/dalbo-db.sqlite isn't a SQLite database: …
           move it aside and fill it from the other store: mv "…/dalbo-db.sqlite" "…/dalbo-db.sqlite-aside-…", then pnpm dalbo facts copy --author devalbo
         """
       And it exits 2
