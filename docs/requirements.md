@@ -1299,6 +1299,32 @@ on devalbo's approval of ts-morph.
     `vitest list` finds no tests in a contract suite's file; the list and the counts printed, and kept
     as `docs/dalbo/system-of-record/tests.md`, a rendering once the JSON store is built. By hand until
     then, the dailies' part 12. Beside item 45, `dalbo daily`, which runs it.
+80. **A stub for every command that isn't built.** devalbo, 2026-12-13: "can we stub out implementations for all of these
+    commands with an instruction for the clanker to handle it as the "low cost" implementation? that way, the clanker
+    could implement a "good enough" version to the slice responsible or notes about how they implemented it (e.g. SQL
+    assembled to handle a particular case) and that becomes fodder for when the slice is set up to be worked on".
+
+    - **What it does:** `dalbo <command>` for one that's designed or named prints what it's for, how to do it by hand, the
+      slice or item that will build it, and where to note how it was done; its exit says it did nothing itself.
+    - **The notes are the point:** each time, the clanker adds to that slice's `notes.md` what it was asked, what it did, and any
+      query or script it put together. The slice's planner starts from real uses.
+    - **One source:** the stubs come from the catalog, `commands.md`, or the catalog from them, so the two can't differ.
+    - **A word that's a label needs no stub of its own** (devalbo, 2026-12-13: "the helps docs for dalbo nit, when it's not found in the catalog, would let a clanker know it can run a
+      qualified slik command"). With no command by that name, dalbo looks in the labels; found there, it prints the full `dalbo slik … --label <word>`, filled in with what was typed
+      (`COMMAND_NOT_BUILT`). Found in neither, it names the nearest commands and labels, and how to wish for one. So `slik` and the list are all that has to be built for every word to work.
+    - **The limits stand:** a stub never writes a fact, and a clanker's own SQL only reads, on a copy or read-only: a store's
+      facts are written by dalbo alone.
+
+    Near: item 35 (the by-hand log), 60 (`dalbo wish`), 61 (`dalbo usage`), and `/dalbo`, which does this from the catalog now.
+
+81. **Ids given out by one factory, under the store's lock.** devalbo, 2026-12-13: "we might need an ID generator/factory based on lock sometime soonish". Seen that day: a slice was planned in notes as
+    slice-013 before it was added, and adding another first would have taken its number. Today `slice add` works out the next free id from what's stored, and two adds at once could give the same one.
+
+    - **One place gives out ids,** for every kind that has a short one (slices, and later anything numbered), under `dalbo-store.lock`, the one writer's lock (slice-003a2c), so two can't take the same.
+    - **A number can be reserved before what it's for is added,** so notes, a plan or a message can name it: `dalbo slice reserve --name "<name>"`, the reservation a row, given up if never used.
+    - **Sliks' numbers too:** each sender's next, given out the same way, not counted from a folder.
+
+    Near: slice-003a2a's ids (worked out once, carried); slice-012, sliks' numbers; item 43, the lock.
 
 ## Found while drawing subslices
 
