@@ -73,6 +73,7 @@ with different dates. Whether the slice should be split, and how, is always aske
 | 2026-12-13 | (the fresh reader) Which commands an older store refuses                                                                           | "Every store command"                                                                                                                                                                       | Every command that opens the fact store, reads included, but `facts migrate`.                                                                                                                                                                                                                                                                                  |
 | 2026-12-13 | (the fresh reader) `facts migrate` copying the folder first?                                                                       | "Copy aside first"                                                                                                                                                                          | Copied beside itself with a timestamp, the path printed, then applied; "already current" a success.                                                                                                                                                                                                                                                            |
 | 2026-12-13 | (the fresh reader) The verdict                                                                                                     | "Approve once written in"                                                                                                                                                                   | The design approved once these are written in, no other look.                                                                                                                                                                                                                                                                                                  |
+| 2026-12-13 | Split 003a2a, the store part first?                                                                                                | "yes, split it, store part first"                                                                                                                                                           | Three subslices: the store's config, its version and `dalbo facts migrate`, then 003a2a, the facts, then 003a2b (Design 1, amended).                                                                                                                                                                                                                           |
 
 ## Goal
 
@@ -94,6 +95,7 @@ discovering it as you're working it"). A slice discovered as it's built names th
 is an amendment. The closeout ticks each against its proof; one unticked is finished, or moves to
 a named follow-up slice.
 
+- [ ] The store subslice landed on this branch, its own Done when ticked: its closeout (added 2026-12-13, Design 1 as amended).
 - [ ] slice-003a2a landed on this branch, its own Done when ticked: its closeout.
 - [ ] slice-003a2b landed on this branch, its own Done when ticked: its closeout.
 - [ ] The fences built, by 003a2a (Design 9): 003a2a's Done when's fence line, ticked.
@@ -110,7 +112,12 @@ ticked in slice-003's `landing.md` and slice-003a's plan, not here.
 What holds across both subslices. Each subslice's plan designs its own part in full from formats.md's
 contract and these.
 
-1. **Two subslices, in order** (devalbo: "Two"; "a, then b").
+1. **Two subslices, in order** (devalbo: "Two"; "a, then b"). **Amended, 2026-12-13: three, the store
+   first** (devalbo: "yes, split it, store part first"), since the store's version and `dalbo facts
+   migrate` (5) grew, in their design, a piece of work of their own.
+   - **The store** (its id given when it's added): the store's config, its version, and `dalbo facts
+     migrate`, with no new fact and no migration; built before 003a2a, which adds its migration
+     through it. What 5 says 003a2a builds of these is this subslice's.
    - **slice-003a2a, the facts:** every fact's schema in formats.md ("The facts, by who builds
      them"), the field kinds (text, integer, boolean, null), the brands, the closed sets
      (`PLAN_PARTS` as amended, 7), the bounds (2), purpose ids (8), the fact id (3), the JSON Schema
@@ -273,7 +280,7 @@ and the closeout.
 
 1. **This branch's first commit, by cl-albo1:** this plan; formats.md's `PLAN_PARTS` amended (7);
    the backlog's waiting items, `slices/slice-003a2/backlog-items.md` on `records`, the commands' Node imports (9) among them, numbered once 003a1's items are merged in.
-2. **slice-003a2a,** its own plan, design from here, its implementation and verification written
+2. **The store subslice, then slice-003a2a,** each the same way: its own plan, design from here, its implementation and verification written
    apart, reconciled, approved crossed; built, reviewed, landed on this branch; the rehearsal (5).
 3. **slice-003a2b,** the same way, designed while 2 builds.
 4. **The rehearsal, and the release's commands written** (5, 6): cl-rv1 migrates a copy of the
@@ -374,4 +381,9 @@ Dated entries; resume from the last.
   `dalbo/workflows.json` with it; backlog items 73 to 76 (the versioned changelog and tags,
   commands through the ports, `dalbo review fresh`, `slice start`'s printed subject), numbered
   after 003a1's 69 to 72.
-- **Next:** slice-003a2a's design, by cl-albo1, then its implementation and verification apart.
+- **2026-12-13:** Backlog item 77 added (`b5add51`). slice-003a2a's design drafted, then split on
+  devalbo's answer: the store's config, version and `dalbo facts migrate` first, then the facts
+  (Design 1, amended). The drafts are on `records`, `slices/slice-003a2/store-plan-draft.md` and
+  `slices/slice-003a2a/plan-draft.md`. The store's design changes Design 5 too; that amendment is
+  written here when devalbo approves it.
+- **Next:** cl-rp1's review of the store subslice's design, then devalbo's approval.
