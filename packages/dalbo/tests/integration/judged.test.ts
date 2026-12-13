@@ -1,0 +1,122 @@
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import type { FilePath } from "../../src/adapters/ports.ts";
+import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import {
+  dalbo,
+  freshWorkspace,
+  relayForTests,
+  setUpWorkspace,
+  setUpWorkspaceIn,
+  storeOf,
+} from "../helpers/realDalbo.ts";
+import { lockHolder } from "../helpers/storeFiles.ts";
+
+/** Each case spawns dalbo three times, one of them making the pair. */
+const SPAWNS_MS = 60_000;
+const viaRelay = relayForTests();
+const AS = { DALBO_AUTHOR: "devalbo" };
+
+/** Just what the test changes in the config, the rest kept as it was. */
+const configFileSchema = z.looseObject({
+  stores: z.array(
+    z.looseObject({ id: z.string(), version: z.looseObject({ name: z.string() }).optional() }),
+  ),
+});
+
+const configAt = (workspace: FilePath): string => join(storeOf(workspace), "dalbo-store.json");
+
+/** The config with each `version` of the entry `id` set to `name`, as a newer or older dalbo's. */
+const versionSet = async (workspace: FilePath, id: string, name: string): Promise<void> => {
+  const config = configFileSchema.parse(JSON.parse(await readFile(configAt(workspace), "utf8")));
+  for (const entry of config.stores) {
+    if (entry.id === id && entry.version !== undefined) entry.version.name = name;
+  }
+  await writeFile(configAt(workspace), JSON.stringify(config));
+};
+
+/** Evolu's trouble, made on real files. */
+const EVOLU_TROUBLE: Readonly<Record<string, (workspace: FilePath) => Promise<void>>> = {
+  older: (workspace) => versionSet(workspace, "evolu", "20261206040501_facts"),
+  diverged: (workspace) => versionSet(workspace, "evolu", "20261213000000_draft"),
+  missing: (workspace) => rm(join(storeOf(workspace), "dalbo-db-evolu"), { recursive: true }),
+};
+
+/** SQLite's trouble, made on real files. */
+const SQLITE_TROUBLE: Readonly<Record<string, (workspace: FilePath) => Promise<void>>> = {
+  older: (workspace) => {
+    const db = new DatabaseSync(join(storeOf(workspace), "dalbo-db.sqlite"));
+    db.exec(
+      "DELETE FROM __drizzle_migrations WHERE id = (SELECT max(id) FROM __drizzle_migrations)",
+    );
+    db.close();
+    return Promise.resolve();
+  },
+  diverged: (workspace) => {
+    const db = new DatabaseSync(join(storeOf(workspace), "dalbo-db.sqlite"));
+    db.exec(
+      `INSERT INTO __drizzle_migrations (hash, created_at, name) VALUES ('${"b".repeat(64)}', 0, '20261213000000_draft')`,
+    );
+    db.close();
+    return Promise.resolve();
+  },
+  missing: (workspace) => rm(join(storeOf(workspace), "dalbo-db.sqlite")),
+  unreadable: (workspace) =>
+    writeFile(join(storeOf(workspace), "dalbo-db.sqlite"), "x".repeat(200)),
+};
+
+const ADD = ["slice", "add", "--name", "a slice"];
+
+describe("one of the pair not stopped by the other's trouble (V44; Done when 9)", () => {
+  it.each(Object.entries(EVOLU_TROUBLE))(
+    "SQLite alone lists and writes beside an Evolu %s, and the pair is refused",
+    async (_, trouble) => {
+      const workspace = await setUpWorkspace();
+      await trouble(workspace);
+      const alone = { ...AS, DALBO_STORE: "sqlite" };
+      expect(await dalbo(workspace, [...ADD, ...viaRelay()], alone)).toMatchObject({ code: 0 });
+      expect((await dalbo(workspace, ["slices"], alone)).stdout).toMatch(/slice-001/u);
+      expect(await dalbo(workspace, ["slices", ...viaRelay()], AS)).toMatchObject({ code: 2 });
+    },
+    SPAWNS_MS,
+  );
+
+  it.each(Object.entries(SQLITE_TROUBLE))(
+    "Evolu alone lists and writes beside a SQLite %s, and the pair is refused",
+    async (_, trouble) => {
+      const workspace = await setUpWorkspace();
+      await trouble(workspace);
+      const alone = { ...AS, DALBO_STORE: "evolu" };
+      expect(await dalbo(workspace, [...ADD, ...viaRelay()], alone)).toMatchObject({ code: 0 });
+      expect((await dalbo(workspace, ["slices", ...viaRelay()], alone)).stdout).toMatch(
+        /slice-001/u,
+      );
+      expect(await dalbo(workspace, ["slices", ...viaRelay()], AS)).toMatchObject({ code: 2 });
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("an open during another's init (Design 1: an open that changes nothing doesn't take the lock)", () => {
+  it(
+    "isn't kept waiting: refused as not set up before the config, and opened after it",
+    async () => {
+      const workspace = await freshWorkspace();
+      await mkdir(storeOf(workspace), { recursive: true });
+      const held = await lockHolder(storeFolderSchema.parse(storeOf(workspace)));
+      const before = await dalbo(workspace, ["slices"], AS);
+      await held.release();
+      expect(before).toMatchObject({ code: 2 });
+      expect(before.stdout).toMatch(/STORE_NOT_SET_UP/u);
+      await setUpWorkspaceIn(workspace);
+      const again = await lockHolder(storeFolderSchema.parse(storeOf(workspace)));
+      const after = await dalbo(workspace, ["slices", ...viaRelay()], AS);
+      await again.release();
+      expect(after).toMatchObject({ code: 0 });
+    },
+    SPAWNS_MS,
+  );
+});

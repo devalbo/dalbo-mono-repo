@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { access, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { dirname, resolve as absolute } from "node:path";
+import { fileURLToPath } from "node:url";
+import { askOver } from "./ask.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "./git.ts";
@@ -61,7 +63,15 @@ export const nodeFiles: Files = {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, text, "utf8");
   },
+  realPath: (path) =>
+    realpath(path).then(
+      (real) => filePathSchema.parse(real),
+      () => filePathSchema.parse(absolute(path)),
+    ),
 };
+
+/** dalbo's package folder: two up from this file, in `src/adapters`. */
+const DALBO_FOLDER = fileURLToPath(new URL("../..", import.meta.url)).replace(/\/$/u, "");
 
 /** The variables dalbo reads. */
 type VarName =
@@ -97,6 +107,7 @@ export const environmentFrom = (
   };
   return {
     home: filePathSchema.parse(home),
+    dalboFolder: filePathSchema.parse(DALBO_FOLDER),
     storeDir: folder("DALBO_STORE_DIR"),
     testStoreDir: folder("TEST_DALBO_STORE_DIR"),
     node: nodeVersionSchema.parse(process.versions.node),
@@ -144,5 +155,6 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
     say,
     sayError,
     timings: timing?.timings ?? NO_TIMINGS,
+    ask: askOver(process.stdin, process.stderr),
   };
 };

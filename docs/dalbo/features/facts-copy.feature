@@ -99,6 +99,29 @@ Feature: dalbo facts copy
         | COPY-06b | sqlite |
         | COPY-06c | evolu  |
 
+  Rule: A store lost, filled from the other
+
+    Every other command is refused while a store the config names is lost (ALL-24); `facts copy`
+    alone goes on, and fills it from the other, apart, renamed into place once whole (slice-003a2c,
+    Design 1). cl-rv1's check, written before the code, and kept since slice-003a2c's step 5.
+
+    # S4 in slice-003a2c's verification: ALL-24's advice followed.
+    @COPY-08
+    Scenario: SQLite's file lost, filled
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file has been lost
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then what it prints names copied slice slice-001 and to sqlite
+      And it exits 0
+      And the stores hold 1 slice facts
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        """
+
   Rule: Nothing to copy
 
     @COPY-01

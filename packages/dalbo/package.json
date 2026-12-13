@@ -5,7 +5,8 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "db:generate": "drizzle-kit generate --name facts"
+    "db:generate": "drizzle-kit generate --name facts",
+    "schemas:generate": "node bin/generateSchemas.ts && oxfmt schemas"
   },
   "dependencies": {
     "@evolu/common": "8.30.0",

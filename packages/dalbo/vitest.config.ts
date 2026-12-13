@@ -14,7 +14,11 @@ const featureSet = (kind: "sqlite" | "evolu" | "parity"): TestProjectInlineConfi
   test: {
     name: `features-${kind}`,
     include: ["../../docs/dalbo/features/**/*.feature"],
-    setupFiles: ["tests/integration/steps.ts", "tests/integration/storeSteps.ts"],
+    setupFiles: [
+      "tests/integration/steps.ts",
+      "tests/integration/storeSteps.ts",
+      "tests/integration/storeVersionSteps.ts",
+    ],
     env: { DALBO_FEATURE_STORE: kind },
     testTimeout: 120_000,
   },

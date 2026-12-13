@@ -10,9 +10,16 @@ way to create a command interface where i use dalbo command structure and if it'
 clanker handles it?").
 
 1. **A read dalbo has, run it** (`slices`, `help`, and any command that writes nothing):
-   `pnpm dalbo $ARGUMENTS` in the main checkout, and report its output as is. Not while the main
-   checkout is on a branch that changes the store's schema: dalbo run from it would change the
-   shared store; say so instead.
+   `pnpm dalbo $ARGUMENTS` in the main checkout, which is on `main` and stays there, and report its
+   output as is. A dalbo from anywhere else that isn't released finds an older shared store refused
+   and can't migrate it (slice-003a2c, Design 4). A slice is started with `main`'s dalbo, run from
+   the folder its branch is to be made in:
+
+   ```sh
+   cd <the worktree>
+   node <the main checkout>/packages/dalbo/bin/dalbo.ts slice start <slice> --plan-from <draft> --author devalbo
+   ```
+
 2. **A write, never run.** Any command that writes (`slice add`, `assign`, `set`, and every command
    to come that records a fact), built or not, is given to devalbo to run, as the exact command,
    starting with an absolute `cd`, and signed by whoever's act it is: `--author cl-rv1` for

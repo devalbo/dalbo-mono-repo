@@ -24,7 +24,9 @@ export type RepoId = Inferred<typeof repoIdSchema>;
 /**
  * The stores' names in their folder, each based on dalbo's own (devalbo, 2026-12-05: "database name
  * should be dalbo-name based"): the SQLite file, the Evolu folder (each author's database and
- * secret, and the group's), and the relay's folder. Defined here once, and constant (devalbo,
+ * secret, and the group's), the relay's folder, and the folder's own two: its config, which says
+ * what stores it holds and at what version, and the lock its writers take (slice-003a2c, Design 1).
+ * Defined here once, and constant (devalbo,
  * 2026-12-13: "i'm fine with using constant strings for expected filenames").
  *
  * Evolu's databases are SQLite files too, so the name says whose a file is: `.sqlite` is dalbo's own
@@ -36,6 +38,9 @@ export const STORE_FILES = {
   sqlite: "dalbo-db.sqlite",
   evolu: "dalbo-db-evolu",
   relay: "dalbo-db-relay",
+  config: "dalbo-store.json",
+  lock: "dalbo-store.lock",
+  filling: "dalbo-store-filling",
 } as const;
 export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
 

@@ -102,7 +102,7 @@ a named follow-up slice.
 - [ ] slice-003a2a landed on this branch, its own Done when ticked: its closeout.
 - [ ] slice-003a2b landed on this branch, its own Done when ticked: its closeout.
 - [ ] The fences built, by 003a2a (Design 9): 003a2a's Done when's fence line, ticked.
-- [ ] The shared store's migration rehearsed on a copy by cl-rv1, from this branch's head, by `dalbo facts migrate`, the copy where this dalbo finds it (`<scratch>/<repo id>/`): every fact's type, id and author exported before and after, the diff empty, and every fact listed through version 2's schemas, bounds included; the log kept with the sign-off (Design 2, 5). **Added, 2026-12-13:** a short report of it for devalbo, the backup put back once and checked, and the commands to run (devalbo: "You see the rehearsal").
+- [ ] The shared store's migration rehearsed on a copy by cl-rv1, from this branch's head, by `dalbo facts migrate`, the copy where this dalbo finds it (`<scratch>/<repo id>/`): every fact's type, id and author exported before and after, the diff empty, and every fact listed through version 2's schemas, bounds included; the log kept with the sign-off (Design 2, 5). **Added, 2026-12-13:** a short report of it for devalbo, the backup made and compared with the store, and the commands to run (putting one back deferred to item 78) (devalbo: "You see the rehearsal").
 - [ ] The release's commands written and handed to slice-003's interim landing: `dalbo facts migrate` first, then the purpose subslices' `slice add --purpose` and the `sliceWorkflow`s, each from `by-hand.md` and `pnpm dalbo slices`, in slice-003's `landing.md` (Design 6).
 - [ ] slice-003a2 reviewed whole by cl-rp1 and approved (P36): the Review section.
 
@@ -254,7 +254,7 @@ contract and these.
    first commit, quoted.
 8. **Purpose subslices in the id** (slice-003a's notes): `SLICE_ID` takes an optional
    `.<purpose>` after the levels, then levels again, a letter first; the purposes a closed set,
-   `implementation` and `verification`; `parentOf` strips the last level, or the purpose when it's
+   `implementation`, `verification` and (**amended, 2026-12-13**, devalbo) `reconciliation`; `parentOf` strips the last level, or the purpose when it's
    last; `slice add --purpose <purpose> --parent <slice>` makes one; a child under a purpose slice
    inherits it, written as `docs/guide/concepts.md` has it, a second dot then the levels:
    `slice-003a1.verification.a`, `slice-003a1.verification.a1`. Code that reads a name with `extname` or `path.parse` is searched for and an id with
@@ -405,5 +405,8 @@ Dated entries; resume from the last.
   Design 5 and formats.md 20 amended on devalbo's answers. cl-rp1's round 1 on slice-003a2c taken in.
 - **2026-12-13:** slice-003a2c's design approved: by cl-rp1 over two rounds, then by devalbo after an
   interview on it ("yes"). Design 5 amended with it. Backlog item 78 added.
+- **2026-12-13:** All three designs approved by devalbo, each after cl-rp1's review and an interview:
+  slice-003a2c, the store (started); slice-003a2a, the facts; slice-003a2b, the workflows. Item 42's
+  `dalbo init` begun in slice-003a2c.
 - **Next:** slice-003a2c started, its implementation and verification written apart; cl-rp1's review
   of slice-003a2a's design (cl-albo1 msg 108).
