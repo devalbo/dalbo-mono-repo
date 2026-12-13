@@ -9,10 +9,12 @@ Feature: dalbo facts export
   **Being built: slice-003a2d.** Writes every row of the store the command opens (the pair, unless
   `DALBO_STORE` names one) to one zip: a CSV for each kind of row, its columns `id` and `author`
   first, then its fields, its rows in time order, then by id (Design 1). It reads the store as
-  `slices` does, and writes nothing to it, taking no lock (Design 2). The zip is written new, never
+  `slices` does, but for Evolu alone, read with every author's database as the pair reads it, so
+  its zip holds every author's rows, synced or not (cl-rv1's finding 1); and it writes nothing to
+  the store, taking no lock (Design 2). The zip is written new, never
   over a file. The same facts give the same zip, byte for byte, from SQLite, Evolu or the pair:
-  `tests/integration/export.test.ts` holds that, as a scenario's facts are written at the time it
-  runs. Written by cl-vk7, the builder, for cl-rv1's review (the `contracts` region's).
+  `tests/integration/export.test.ts` holds that, on stores synced through a relay and on stores
+  never synced, as a scenario's facts are written at the time it runs. Written by cl-vk7, the builder, for cl-rv1's review (the `contracts` region's).
 
   Background:
     Given the store is the set's

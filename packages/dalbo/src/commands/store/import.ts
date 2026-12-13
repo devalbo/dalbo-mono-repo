@@ -5,12 +5,13 @@ import type { ZipName } from "../../facts/export/zip.ts";
 import type { Importing } from "../../facts/layout/make.ts";
 import { type Kept, keptBy, setUpFor } from "../../facts/layout/setUp.ts";
 import type { StoreSeen } from "../../facts/layout/version.ts";
-import type { DalboFacts, FactType } from "../../facts/schema.ts";
+import type { DalboFacts } from "../../facts/schema.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
 import type { FactStore } from "../../facts/store.ts";
 import type { StoreFolder, StoreKind } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
+import { together } from "./everyEvolu.ts";
 import { kindFiles, type Listing } from "./export.ts";
 import { rowsOf, type ZipRows } from "./importRows.ts";
 import { lockedRefusal } from "./judged.ts";
@@ -62,7 +63,10 @@ interface ZipRead {
 /** The zip read, checked against its manifest, and its rows; or why it's refused. */
 const zipOf = async (ctx: Context, zip: FilePath): Promise<CommandResult<ZipRead>> => {
   const refused = (why: string): CommandResult<never> =>
-    failed("IMPORT_INVALID", message`${value(zip)} can't be imported: ${why}`);
+    failed(
+      "IMPORT_INVALID",
+      message`${value(zip)} can't be imported: ${why}${lineBreak()}import takes a zip as facts export wrote it, by this dalbo or an older one: name another, or export the store again`,
+    );
   if (!(await ctx.files.exists(zip))) return refused("it isn't there");
   const checked = await checkedZip(await ctx.files.readBytes(zip), ctx.facts.known);
   if (checked.is === "refused") return refused(checked.why);
@@ -96,14 +100,8 @@ const build = async (
 };
 
 /** Every row of `stores` once, by its id: what every author's Evolu databases hold together. */
-const together = (stores: readonly FactStore<DalboFacts>[]): Listing => ({
-  list: async <T extends FactType<DalboFacts>>(type: T) => [
-    ...new Map(
-      (await Promise.all(stores.map((store) => store.list(type))))
-        .flat()
-        .map((row) => [row.id, row]),
-    ).values(),
-  ],
+const listingOf = (stores: readonly FactStore<DalboFacts>[]): Listing => ({
+  list: async (type) => together(await Promise.all(stores.map((store) => store.list(type)))),
 });
 
 /** A kept store, read as an export reads it: SQLite; every author's Evolu database, together. */
@@ -134,7 +132,7 @@ const differing = async (
   for (const store of keptBy(place.kind)) {
     const opened = await openedToCheck(ctx, place, importing, store);
     try {
-      const again = await kindFiles(together(opened));
+      const again = await kindFiles(listingOf(opened));
       const changed = again.find(({ name, bytes }) => !same(bytes, files.get(name)));
       if (changed !== undefined) return `${store}'s ${changed.name}`;
     } finally {

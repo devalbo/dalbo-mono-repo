@@ -109,12 +109,16 @@ describe("facts import, refused", () => {
   });
 });
 
+/** What every IMPORT_INVALID says to do, its second line. */
+const INVALID_TODO =
+  "\n  import takes a zip as facts export wrote it, by this dalbo or an older one: name another, or export the store again";
+
 describe("facts import, refused for its zip", () => {
   it("is refused, IMPORT_INVALID, for a zip that isn't there", async () => {
     const fake = into(await exportedOf(FACTS));
     fake.bytes.delete(ZIP);
     expect(await refusal(fake)).toBe(
-      `dalbo: IMPORT_INVALID: ${ZIP} can't be imported: it isn't there`,
+      `dalbo: IMPORT_INVALID: ${ZIP} can't be imported: it isn't there${INVALID_TODO}`,
     );
   });
 
@@ -136,7 +140,7 @@ describe("facts import, refused for its zip", () => {
       ),
     );
     expect(await refusal(into(changed))).toMatch(
-      /can't be imported: slice\.csv isn't the one its manifest names$/u,
+      /can't be imported: slice\.csv isn't the one its manifest names\n {2}import takes a zip/u,
     );
   });
 
@@ -144,7 +148,7 @@ describe("facts import, refused for its zip", () => {
     const version = migrationSchema.parse({ name: "20991231000000_later", hash: "0".repeat(64) });
     const zip = await zipWith(textsOf(await exportedOf(FACTS)), { version });
     expect(await refusal(into(zip))).toMatch(
-      /can't be imported: it's from a dalbo this one doesn't know: 20991231000000_later$/u,
+      /can't be imported: it's from a dalbo this one doesn't know: 20991231000000_later\n {2}import takes a zip/u,
     );
   });
 

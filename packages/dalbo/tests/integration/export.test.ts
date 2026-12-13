@@ -58,3 +58,38 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
     SPAWNS_MS,
   );
 });
+
+describe("facts export of Evolu alone, never synced (slice-003a2d, cl-rv1's finding 1)", () => {
+  it(
+    "gives every author's rows from Evolu alone, though no author has synced (cl-rv1's finding 1)",
+    async () => {
+      const workspace = await setUpWorkspace();
+      const unsynced = ["--relay", "ws://localhost:9/"];
+      for (const { author, name } of [
+        { author: "devalbo", name: "one" },
+        { author: "cl-x", name: "two" },
+      ]) {
+        const added = await dalbo(
+          workspace,
+          ["slice", "add", "--name", name, ...unsynced],
+          as(author),
+        );
+        expect(added).toMatchObject({ code: 0 });
+      }
+      const zips = [];
+      for (const store of ["sqlite", "evolu"]) {
+        for (const author of ["devalbo", "cl-x"]) {
+          const zip = `${store}-${author}.zip`;
+          const exported = await dalbo(workspace, ["facts", "export", zip, ...unsynced], {
+            ...as(author),
+            DALBO_STORE: store,
+          });
+          expect(exported.stdout).toMatch(/^dalbo: exported 2 slice, /u);
+          zips.push(await readFile(join(workspace, zip)));
+        }
+      }
+      for (const zip of zips) expect(zip).toEqual(zips[0]);
+    },
+    SPAWNS_MS,
+  );
+});

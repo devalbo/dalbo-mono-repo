@@ -30,7 +30,11 @@ Feature: dalbo facts import
       And I run "pnpm dalbo facts export facts.zip --author devalbo"
       And the store hasn't been set up
       When I run "pnpm dalbo facts import facts.zip --author devalbo"
-      Then what it prints names imported 2 slice, 0 sliceUpdate, 0 sliceStarted into and dalbo: checked: the store exports as the zip
+      Then it prints:
+        """
+        dalbo: imported 2 slice, 0 sliceUpdate, 0 sliceStarted into …/store, as …, for devalbo
+        dalbo: checked: the store exports as the zip
+        """
       And it exits 0
       When I run "pnpm dalbo facts export again.zip --author devalbo"
       Then again.zip is facts.zip, byte for byte
@@ -44,7 +48,11 @@ Feature: dalbo facts import
         | slice-001 | one  |
       And I run "pnpm dalbo facts export facts.zip --author devalbo"
       When I run "pnpm dalbo facts import facts.zip --author devalbo"
-      Then what it prints names IMPORT_NOT_EMPTY, holds a store already: a config and import builds a new store only
+      Then it prints:
+        """
+        dalbo: IMPORT_NOT_EMPTY: …/store holds a store already: a config, …
+          import builds a new store only: name a folder with none in it, with DALBO_STORE_DIR
+        """
       And it exits 2
       And nothing was written
 
@@ -59,5 +67,6 @@ Feature: dalbo facts import
       Then it prints:
         """
         dalbo: IMPORT_INVALID: …/facts.zip can't be imported: it isn't a zip, or it has a comment
+          import takes a zip as facts export wrote it, by this dalbo or an older one: name another, or export the store again
         """
       And it exits 2

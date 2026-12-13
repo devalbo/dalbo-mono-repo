@@ -139,7 +139,8 @@ From the repo's root: `pnpm dalbo <command>`.
 - **`facts export <zip>` writes every row of the store to one zip** (slice-003a2d, being built), a CSV a kind,
   `<kind>.csv`, its columns `id` and `author` first, then its fields as `schema.ts` names them, its rows in time
   order, then by id, by their characters' codes; an empty cell is null. It reads the store as `slices` does, the
-  pair refused when its stores differ, and writes nothing to it; the zip is written new, refused over a file,
+  pair refused when its stores differ, but Evolu alone read with every author's database, synced or not, as the
+  pair reads it (`everyEvolu.ts`; cl-rv1's finding 1), and writes nothing to it; the zip is written new, refused over a file,
   `EXPORT_EXISTS`. Last in it, `manifest.json`: the repo, the store's version (the newest migration of
   the dalbo that wrote it, its name and hash), and each file's rows and SHA-256, which `facts import` checks
   (`checkedZip`). The zip is written by dalbo itself (`src/facts/export/`, web APIs alone): every file stored, not

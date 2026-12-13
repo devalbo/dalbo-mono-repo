@@ -16,6 +16,7 @@ import type { FactStore } from "../../facts/store.ts";
 import { FACT_TYPES } from "../factsCopy.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import { type ReadArgs, storeWhereOf, withStore } from "../storeAccess.ts";
+import { everyEvoluOver } from "./everyEvolu.ts";
 
 /** What `facts export` wrote: the zip, and each kind's rows. */
 export interface Exported {
@@ -86,8 +87,10 @@ export const kindFiles = async (store: Listing): Promise<readonly KindFile[]> =>
 
 /**
  * `dalbo facts export <zip>` (slice-003a2d): every row of the store the command opens, read as
- * `slices` reads it, to one zip, a CSV a kind, then its manifest (Design 1). It writes nothing to the
- * store and takes no lock (Design 2); the zip is written new, never over a file.
+ * `slices` reads it, to one zip, a CSV a kind, then its manifest (Design 1); Evolu alone read with
+ * every author's database, as the pair reads it, so its zip holds every author's rows, synced or not
+ * (cl-rv1's finding 1). It writes nothing to the store and takes no lock (Design 2); the zip is
+ * written new, never over a file.
  */
 export const exportFacts = (
   ctx: Context,
@@ -95,7 +98,7 @@ export const exportFacts = (
   args: ReadArgs,
   to: FilePath,
 ): Promise<CommandResult<Exported>> =>
-  withStore(ctx, from, args, async (store, writer) => {
+  withStore({ ...ctx, facts: everyEvoluOver(ctx.facts) }, from, args, async (store, writer) => {
     if (await ctx.files.exists(to)) {
       return failed(
         "EXPORT_EXISTS",
