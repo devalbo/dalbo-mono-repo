@@ -1,5 +1,7 @@
 # A backlog item, waiting to go in: ids given out under the lock
 
+**In the backlog, 2026-12-13:** `docs/requirements.md` on `slice-003a2a-facts`, items 80 and 81; this file was its draft.
+
 To go into `docs/requirements.md` with the stubs item, once a branch with the backlog is next touched.
 
 **Ids given out by one factory, under the store's lock.** devalbo, 2026-12-13: "we might need an ID generator/factory based on lock sometime soonish". Seen that day: a slice was planned in notes as
