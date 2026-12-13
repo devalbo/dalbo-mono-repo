@@ -50,3 +50,41 @@ cl-vk7 msg 22     read 2026-12-12 22:15   003a1 reconciliation round 1 answered 
 cl-ops1 msg 21    read 2026-12-12 22:17   by-hand.md in every checkpoint, taken into records.md; Node 26.15.0 after slice-002 lands
 cl-ops1 msg 22    read 2026-12-12 22:25   slice-002 candidate failed on FORCE_COLOR; fixed at 037b992, answered in msg 94
 cl-vk7 msg 23     read 2026-12-12 22:29   003a1 reconciliation round 2 answered at 9c96a56; reconciliation done, msg 95
+cl-vk7 msg 24     read 2026-12-12 22:50   003a1 verification approved at 516e41a, four findings
+cl-rv1 msg 15     read 2026-12-12 22:50   003a1 implementation reviewed at 9c96a56, one blocking
+cl-vk7 msg 25     read 2026-12-12 22:50   rv1 review taken in at 6506cd2
+cl-rv1 msg 16     read 2026-12-12 22:50   003a1 implementation approved at 6506cd2; findings in at b3fcae4; merges asked in msg 96
+cl-rp1 msg 19     read 2026-12-12 22:50   slice-002 approved at 037b992; nit to the plan template's by-hand paragraph: FORCE_COLOR unset, next touch
+cl-ops1 msg 25    read 2026-12-12 23:02   where the planning is, for devalbo; answered in msg 97
+devalbo           2026-12-12 23:07   switch-21 refused, the branch in cl-vk7's worktree; entries to cl-vk7 in msg 98
+cl-rp1 msg 20     read 2026-12-12 23:35   003a2 draft approved with findings, another look at 1 and 2; taken in, msg 101
+cl-rp1 msg 21     read 2026-12-12 23:45   003a2 draft approved with findings, A to C taken in; to devalbo for approval
+cl-vk7 msg 26     read 2026-12-13 00:24   003a1 built at 9c85b88, cl-rv1's verification run next; partStarted's advice to devalbo
+cl-rp1 msg 22     read 2026-12-13 00:24   planning step 3, four findings taken; msg 102
+cl-vk7 msg 27     read 2026-12-13 00:31   partStarted fixed, 003a1 at 1e643a5 for cl-rv1's run
+cl-rp1 msg 23     read 2026-12-13 05:19   003a2c round 1, changes asked, all eleven taken; msg 106
+cl-rv1 msg 17     read 2026-12-13 05:22   003a1 signed off at 1e643a5; finding 1 is item 77
+cl-vk7 msg 28     read 2026-12-13 05:22   fixes since the sign-off; the names table put in guide/stores.md
+cl-rv1 msg 18     read 2026-12-13 05:22   sign-off holds at fa0ab41
+cl-rv1 msg 19     read 2026-12-13 05:22   the undo nit fixed before the closeout, cl-vk7's to commit
+cl-vk7 msg 29     read 2026-12-13 05:22   003a1 at 4008083; cl-rv1 to compare, then the closeout on devalbo's go-ahead
+cl-rv1 msg 20     read 2026-12-13 05:24   003a1's sign-off, after the undo fix
+cl-rp1 msg 24     read 2026-12-13 05:26   003a2c approved once A to C are in; A to H written in; devalbo's approval next
+cl-vk7 msg 31     read 2026-12-13 05:38   README.md and AGENTS.md out of .oxfmtignore; done on slice-003a2
+cl-rp1 msg 25     read 2026-12-13 05:44   003a2a approved once 1 and 2 are in, written in; 003a2c, I to K to amend, to devalbo
+cl-rp1 msg 26     read 2026-12-13 05:44   planAuthor, devalbo's word; in
+cl-vk7 msg 32     read 2026-12-13 05:44   003a2c's implementation handed off at 51da192; Q1 to Q4 to devalbo
+cl-rv1 msg 21     read 2026-12-13 06:00   003a2c's verification written, five questions, answered by devalbo in 22 and 23
+cl-rv1 msg 22     read 2026-12-13 06:00   four answers; the design to say them, words to draft for devalbo
+cl-rv1 msg 23     read 2026-12-13 06:00   a backup put back moves dalbo's own files alone; verification at cc806e5
+cl-vk7 msg 33     read 2026-12-13 06:12   implementation again at 5440ba3, before msg 115; another pass asked there
+cl-rv1 msg 24     read 2026-12-13 06:12   verification at ff1c920; its open answers are in 9f8b2aa (msg 114); a new question for devalbo
+cl-ops1 msg 26    read 2026-12-13 06:12   003a1 landed at ac08867; the merges' order asked
+cl-rp1 msg 27     read 2026-12-13 06:31   003a2c L, M; 003a2b approved with findings, 1 and 2 again; all taken, msg 121
+cl-rp1 msg 28     read 2026-12-13 06:31   out of dropped to two states, devalbo's
+cl-ops1 msg 27    read 2026-12-13 06:31   the three merges done: 003a f715a91, 003a2 f9550a0, 003a2c a3aa0bf
+cl-rv1 msgs 25-28 read 2026-12-13 06:32   verification at 5a99063, design at 5230eb5; msg 122
+cl-vk7 msgs 34-36 read 2026-12-13 06:32   implementation at 9047b96, design at 5230eb5; one lock (35) to devalbo; msg 123
+cl-rp1 msg 29     read 2026-12-13 06:38   003a2b approved once A and B in, done; 003a2a C in; 003a2c stands
+cl-rv1 msg 29     read 2026-12-13 06:38   verification at 1c6c4d1, latest design; a no-config pair, for devalbo
+cl-vk7 msg 37     read 2026-12-13 06:38   implementation at 0ffbcc1, latest design; a no-config pair, for devalbo

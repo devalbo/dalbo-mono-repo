@@ -7,9 +7,33 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-| Message        | To       | Sent         | Waits for                                       |
-| -------------- | -------- | ------------ | ----------------------------------------------- |
-| cl-ops1 msg 21 | cl-albo1 | Dec 12 22:16 | `by-hand.md` in every checkpoint, in records.md |
+None.
+
+The 2026-12-13 daily (07:47): `dailies/2026-12-13.md`, `main` at `985df99`, `tests.md` begun; findings to devalbo and to cl-albo1 (msg 31); `push-ops1-4` run (07:50): six slice branches on origin; then the checkpoint, the archive and `records`' push.
+
+Dailies part 12 (07:40, cl-albo1 msg 141): tests by kind, counted at `main`'s head, new ones listed, kept in `tests.md`, mine to start at the next daily. cl-vk7's worktree on `slice-003a2c-store-config`, building (step 1, `0011960`).
+
+slice-003a2c's plan on the store's branch (07:30): `slice-003a2c-store-config` at `e86497b`, fast-forward; told by msg 30. Next: cl-vk7 builds; the main checkout's branch, devalbo's.
+
+slice-003a2c crossed approval in (07:26, cl-albo1 msg 134): verification `357a1b6` and implementation `d42a274` into the reconciliation, `check-ops1-9` and `merge-ops1-7` given.
+
+slice-003a2c's parts merged (07:01): `slice-003a2c.reconciliation` at `d32e626`, verification first; told by msg 28.
+
+Merged (06:26, 2026-12-13), cl-albo1 msg 117's three, told by msg 27: `slice-003a-format-release` `f715a91` (`main` in); `slice-003a2-format-release` `f9550a0` (requirements.md resolved); `slice-003a2c-store-config` `a3aa0bf`; each `pnpm check` plain, passed. msg 26 answered by cl-albo1 msg 117.
+
+Landed (06:07, 2026-12-13): slice-003a1 on `slice-003a-format-release`, `ac08867`, `landed-on-parent`. Next: the 2026-12-13 daily, later (devalbo, 2026-12-13: "we're not going to run the daily until later"), `fetch-ops1-1` withdrawn until then; Node 26.15.0, devalbo's.
+
+Candidate passed (06:01, 2026-12-13): slice-003a1's, `ac08867` on `slice-003a-format-release`; `land-ops1-3` given, then its `slice set`.
+
+slice-003a1 handed off (05:42, 2026-12-13): at `9310252` into `slice-003a-format-release`, risk medium (cl-vk7 msg 30); signed off by cl-rv1, no more review needed; recorded in its `landing.md`; `candidate-ops1-3` given, its check with `NO_COLOR=1`, the branch lacking slice-002's `FORCE_COLOR` fix.
+
+Dailies part 11 (23:36, cl-albo1 msg 100): backed up on origin, from the 2026-12-13 daily: `main`, `records`, open slice branches older than a day; `git fetch origin` (devalbo's) first, then a push block, never forced.
+
+Planning (23:04, cl-albo1 msg 97): 003a1 waits on devalbo's switch-21 (main checkout to `slice-003a1-own-stores`), then cl-albo1's story and State line, `slice set` owner cl-vk7 building; 003a2 next, by interview, once 003a1 builds; 003a3 and 003a4 after 003a2; 002b to 002e and 002g unplanned, 002e recommended next. With devalbo: checkpoint-56, switch-21, asks 4 and 7.
+
+slice-003a1 merged (23:01): verification `f1c9fb0`, then implementation `00a30f1`, the head of `slice-003a1-own-stores`; in 003a1's `landing.md` for cl-albo1's story. Next: its State line, cl-vk7's build.
+
+Archived and pushed (22:58): `main` and `origin/main` at `985df99`, records `68b9136`. Node 26.15.0 next, devalbo's.
 
 Landed (22:54): slice-002's third interim landing, `main` at `0296a75`. Next: checkpoint, archive, push, Node 26.15.0.
 
@@ -64,7 +88,23 @@ cl-albo1's checkpoint-18, with devalbo.
 
 ## Command blocks given, not yet run back
 
-`check-ops1-4` and `merge-ops1-1`, given Dec 12 22:10: slice-003a1's two purpose subslices into `slice-003a1-own-stores`, docs only.
+`land-ops1-4` (run: `e86497b`), given Dec 13 07:27: `slice-003a2c-store-config` fast-forwarded to `e86497b`, once cl-rv1 confirms (msg 135).
+
+`check-ops1-9` and `merge-ops1-7` (run: `e86497b`), given Dec 13 07:26: verification `357a1b6` then implementation `d42a274` into `slice-003a2c.reconciliation` at `a010a70`, in the main checkout.
+
+`check-ops1-8` and `merge-ops1-6` (run: `d32e626`), given Dec 13 06:58: `slice-003a2c.reconciliation` made from `1ec325b` in the main checkout, verification `4ed9e8d` then implementation `ae1875d` merged in (cl-albo1 msg 129).
+
+`merge-ops1-5` (run: `a3aa0bf`, check passed), given Dec 13 06:23: `slice-003a2-format-release` (`f9550a0`) into `slice-003a2c-store-config` (`5230eb5`), in the main checkout, no conflict in trial; then `pnpm check`; cl-ops1's worktree detached.
+
+`check-ops1-7` and `commit-ops1-1` (run: `f9550a0`), given Dec 13 06:20: merge 2's resolution committed in cl-ops1's worktree; `docs/requirements.md` as cl-albo1 msg 117 says (69 to 72, then 73 to 78, the paragraph dropped); format clean; plain `pnpm check` on a terminal passed, dalbo 570 passed, 1 expected fail, 130 skipped, coverage 100%.
+
+`merge-ops1-4` (run, stopped at the conflict as expected), given Dec 13 06:19: `slice-003a-format-release` (`f715a91`) into `slice-003a2-format-release` (`bff6a7e`), in cl-ops1's worktree; stops at the `docs/requirements.md` conflict, for cl-ops1 to resolve as cl-albo1 msg 117 says.
+
+`merge-ops1-3` (run: `f715a91`), given Dec 13 06:17: `main` (`985df99`) into `slice-003a-format-release` (`ac08867`), in cl-ops1's worktree; the first of cl-albo1 msg 117's three.
+
+`land-ops1-3` and `set-ops1-1` (run, landed), given Dec 13 06:01: `slice-003a-format-release` to `ac08867`, and slice-003a1 `landed-on-parent`.
+
+`candidate-ops1-3` (run, passed), given Dec 13 05:42: slice-003a1 at `9310252` on `slice-003a-format-release`, `NO_COLOR=1 pnpm check`.
 
 `candidate-ops1-2` (run, passed), given Dec 12 22:51: slice-002 at `037b992` on `main`, the records archived at `088a1d7`, `pnpm check` in devalbo's shell (`FORCE_COLOR` set).
 
@@ -74,7 +114,7 @@ cl-albo1's, with devalbo: start-003a. `ops1-cp-1` dropped (17:18): devalbo ran c
 Checkpoints are anyone's, any time (cl-albo1 msg 58); I see one happens before each candidate and
 archive, and am bothered when none has been made in 24 hours.
 
-**Last checkpoint:** `a57fa64`, 2026-12-12 21:53 UTC (`checkpoint-ops1-3`). Due by 2026-12-13 21:53 UTC.
+**Last checkpoint:** `68b9136`, 2026-12-12 22:58 UTC (`checkpoint-ops1-5`). Due by 2026-12-13 22:58 UTC.
 
 devalbo OK'd `pnpm outdated -r` (run 16:48) and the release notes (read by 17:06).
 

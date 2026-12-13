@@ -21,7 +21,8 @@ built.
 
 ```text
 dalbo
-├── init                            a repo set up: its stores chosen, its first person      designed: item 42
+├── init                            a repo set up: its store, then its first person          the store: slice-003a2c; the rest: item 42
+│   └── --store sqlite|evolu|parity   asks nothing; else it asks, in a terminal
 ├── agent add <agent>               a person or a clanker, with its kind                    designed: slice-002d
 ├── slice                           a piece of work
 │   ├── add                         a new slice; dalbo gives the id                         built
@@ -36,9 +37,11 @@ dalbo
 │   │   ├── --state <state>           a move the repo's workflow allows
 │   │   ├── --owner <agent>
 │   │   ├── --name "<name>"           designed: item 41
+│   │   ├── --workflow <name>         for a slice started before the workflows                designed: slice-003a2b
 │   │   ├── --note "<text>"
 │   │   └── <writes>
 │   ├── start <slice>               its workflow, branch and plan                           on a branch: slice-002a
+│   │   └── --workflow <name>         required; which workflow it follows                     designed: slice-003a2b
 │   ├── approve <slice> <part>      a plan part approved at its blob, by a peer             designed: slice-002c
 │   ├── pick-up <slice>             a ready slice taken up: to building                     designed: slice-002c
 │   ├── link <slice>                a dependency recorded                                   designed: item 36
@@ -61,6 +64,8 @@ dalbo
 ├── decide, decisions               decisions, recorded and reviewed                        designed: slice-002b
 ├── facts                           the facts themselves
 │   ├── copy                        a gap between stores closed                             on a branch: slice-002a2
+│   ├── migrate                     a store brought to dalbo's format                       named: slice-003a2
+│   ├── restore                     a backup put back, the store kept aside                 named: item 78
 │   ├── export                      byte-identical from any store                           designed: item 15
 │   │   └── --format prolog|datalog|souffle|prov                                            designed: item 37
 │   ├── import                      an export into an empty store                           designed: item 43
@@ -80,6 +85,7 @@ dalbo
 ├── all, runs, verdict              the checks, one verdict, a recorded run                 designed: slice-003a
 ├── handoff, handoffs               a branch at a pinned head, for review                   by hand (merging.md); designed: slice-003b
 ├── review                          a verdict on a handoff                                  by hand (merging.md); designed: slice-003b
+│   └── fresh <slice>               a fresh reader's walk-through of a design               by hand (reviews.md); named: backlog
 ├── candidate                       the target's proposed next commit                       by hand (merging.md); designed: slice-003c
 │   ├── build <branch>...           build the merge, run its stages
 │   ├── show [<candidate>]          one, in full
@@ -141,7 +147,7 @@ dalbo
 <writes>  [--author <agent>]  [--relay <ws url>]      to the repo's stores; the author, whose act it records
 <reads>   [--author <agent>]  [--relay <ws url>]      from the repo's stores, checked equal where a pair
 <state>   the repo's workflow's states (dalbo/workflows.json): backlog, ordered-not-started,
-          designing-contract, planning-build-and-verification, plans-approved-ready-to-pick-up,
+          designing, planning-build-and-verification, plans-approved-ready-to-pick-up,
           building, handed-off-awaiting-review, handed-off-awaiting-candidate,
           in-candidate-being-checked, reworking-after-review, landed-on-parent, landed-on-main, dropped
 ```

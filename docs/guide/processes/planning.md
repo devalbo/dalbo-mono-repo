@@ -78,21 +78,28 @@ other.
    ceremony bring the implementation and verification branches together and some clanker should
    run point to work through back and forth in case of mismatches in expectations"; then "yes,
    planner acts as reconciler"). The planner wrote the design, so what it meant is the planner's
-   to say, and it wrote neither part, so it judges neither its own. By hand until `dalbo
+   to say; it wrote neither part. **It isn't impartial** (cl-rp1's msg 22, 1): explaining the design
+   is its author reading its own work. What holds it is that both parts' writers must say settled,
+   and two rounds unsettled go to the maintainer. By hand until `dalbo
    reconcile` ([concepts: reconciliation](../concepts.md#reconciliation)):
    1. **The table:** `reconciliation.md` in the slice's folder, a row per done-when line: the
       implementation step that builds it, the verification step that proves it, and **match**,
       **gap** (one is missing) or **mismatch** (the two read the line differently).
-   2. **A gap** goes to the part's writer, who adds the step. **A mismatch** is a thread: in
+   2. **A gap** goes to the part's writer, who adds the step; **a gap in the design itself**, a
+      done-when line neither part can build or prove, goes to the maintainer as a design question
+      (cl-rp1's msg 22, 4). **A mismatch** is a thread: in
       rounds through the maintainer, each side saying what it reads the line as, the planner what
       the design meant, until both say settled. A fix made here is marked "made at 3.2, after
-      reading the other part".
+      reading the other part". **A settled mismatch is written into the design** (cl-rp1's msg 22,
+      2): a dated clarification by the planner, beside the line it clarifies, linked to its row,
+      so a later reader of the design meets it; a change of meaning is an amendment, quoted.
    3. **Two rounds unsettled** goes to the maintainer as a design question; the answer is an
       amendment to the design, quoted, and both parts follow it.
    4. **What it took,** kept at the table's end, every time (devalbo: "we should keep notes about
       what it takes to get reconciliation complete (best case is everything works with no
       issue)"): the rows matched first time, the gaps and mismatches, the rounds each took, any
-      design amendment, and the time from the second merge to the last row matched. A
+      design amendment, and the time from the second hand-off to the last row matched (cl-rp1's
+      msg 22, 3: the merges may come after). A
       reconciliation with nothing to do says so: that's the best case, and the count of them is
       how the process is judged.
    5. **Done** when every row matches; the planner says so to the maintainer.
@@ -100,7 +107,10 @@ other.
    devalbo, 2026-12-12: "i'm ok with builder approving validation and vice versa"): the verifier
    approves the implementation, the builder the verification; the maintainer may too. Recorded in
    the slice's story and State line, by the planner. Then the build starts, on the slice's branch,
-   by the builder.
+   by the builder. **Where the branch is in the builder's worktree,** the planner writes its entries
+   in a file of its own in the slice's folder on `records`, and the builder commits them verbatim,
+   `plan: <planner>'s entries` (devalbo, 2026-12-12, slice-003a1's: "cl-vk7 commits my text"): a
+   branch is checked out in one place.
 
 ## Exceptions
 

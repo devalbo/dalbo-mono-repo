@@ -231,6 +231,32 @@ by what being wrong would cost and by how far it trusts the facts' source; a che
 on facts from a trusted author goes ahead, a costly or lasting one waits for the rest or asks.
 Designed: slice-003a1's Design 3.
 
+**A repo has one store.** Several at once, kept equal (**parity**), is for developing and testing
+dalbo: "having multiple stores other than in a test or dev setting is an anti-pattern" (devalbo,
+2026-12-13). This repo keeps its stores in parity because dalbo is developed here. No store is
+picked by default until the JSON store settles which is the normal one (slice-003a3); until then the
+store is set up by `dalbo init`, which asks which, or takes `--store`; a folder with no config is
+refused by every other command (devalbo, 2026-12-13: "on install or setup the config should be setup,
+or if the config is missing, dalbo should walk the user through setting it up"). **Designed:**
+slice-003a2c; **built** today: the pair, always, unless `DALBO_STORE` says otherwise.
+
+**The writer's lock, `dalbo-store.lock`** (designed: slice-003a2c). One lock for whatever changes a
+store, in its folder: readers never wait for it, and writers take turns (devalbo, of backlog item 43:
+"ideally, things are always readable, but it's ok to make writers take turns"). It's let go when its
+holder ends, however it ends, so a crash never leaves it held. slice-003a2c takes it to make a store,
+change its config and migrate it; every write takes it once item 43 is built (devalbo, 2026-12-13:
+"yes", to one lock for both).
+
+**The store's config, `dalbo-store.json`** (designed: slice-003a2c, approved 2026-12-13). One file in the
+store's folder says what the folder holds: an entry a store, each with an `id`, its `type` (`sqlite`,
+`evolu`, `parity`), a `config` of that type's own fields, and the version it's at (devalbo,
+2026-12-13: "can we create a config object inside a standard dalbo-store.json config file, which
+provides config specifics (e.g. store type and store-specific config fields)?"). `DALBO_STORE` names
+an entry by its id (devalbo: "maybe DALBO_STORE defines a store ID in the store config?"); unset, the `parity` entry if there is one, or the one store there is. A zod schema is its source, parsed each time a store is opened
+(devalbo: "file contents config should be backed by a zod schema and parsed in at run time"). It's
+how an Evolu database is told from dalbo's own SQLite file, and how Evolu, which keeps no version,
+has one. It holds no secret; what isn't in it is left alone.
+
 ### System of record, and the `records` branch
 
 `docs/dalbo/system-of-record/`, on `records` and on each slice's branch, archived into `main`: what
@@ -370,10 +396,10 @@ stateDiagram-v2
   [*] --> backlog: slice add
   backlog --> ordered_not_started: slice set
   ordered_not_started --> backlog: slice set
-  ordered_not_started --> designing_contract: slice start, three-part
+  ordered_not_started --> designing: slice start, three-part
   ordered_not_started --> planning: slice start, small
-  designing_contract --> planning: slice approve, design contract approved at its blob
-  planning --> designing_contract: slice set
+  designing --> planning: slice approve, design approved at its blob
+  planning --> designing: slice set
   planning --> ready: slice approve, every part approved at its blob, by not its author
   ready --> planning: a plan part changed since approval
   ready --> building: slice pick-up, by any peer, what it needs first landed
@@ -389,7 +415,7 @@ stateDiagram-v2
   landed_on_parent --> [*]
   landed_on_main --> [*]
   state "ordered-not-started" as ordered_not_started
-  state "designing-contract" as designing_contract
+  state "designing" as designing
   state "planning-build-and-verification" as planning
   state "plans-approved-ready-to-pick-up" as ready
   state "handed-off-awaiting-review" as awaiting_review

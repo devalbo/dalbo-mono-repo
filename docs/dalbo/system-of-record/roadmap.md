@@ -10,44 +10,58 @@ needs first. Its sources: slice-002's
 backlog. Where they disagree, the sources win and this page is fixed. A theory, like any design:
 the order is borne out, or not, as slices land.
 
+**Why slice-003 is worked before slice-002 is done** (devalbo asked, 2026-12-12: "we're working on
+slice 3 when 2 isn't completed yet"): slice-002's remaining parts (002b to 002e) record facts that
+only 003a's format release makes (formats.md moved the release from 002b to 003a, "built first"),
+so 003a comes first, and slice-002 lands last, whole, through `dalbo candidate` once 003c builds
+it. What of 002 is done reached `main` meanwhile as interim landings (devalbo, 2026-12-12: "if 002
+has to go to main first for 3 to go, and it's going to take 2 a while, it's OK to branch from a
+subset", P20).
+
 ```mermaid
 flowchart LR
-  s1(["slice-001<br/>landed"]) --> a1
-  a1["002a1<br/>validation fixes<br/>landed on 002a"] --> a2["002a2<br/>stores in parity"]
-  a1 --> a3["002a3<br/>gherkin tests"]
-  a3a["002a3a<br/>features to the<br/>gherkin style guide"] --> a3
-  a3 -. "its validation as scenarios<br/>(decision 4), before its closeout" .-> a2
-  s1 --> i2(["slice-002 interim<br/>landed on main, ca1f06b"])
-  a3 --> la(["002a lands on 002"])
-  a2 --> c3a["003a<br/>format release, the JSON store,<br/>workflows.json shipped"]
-  c3a --> c3b["003b<br/>handoff, review"]
+  s1(["slice-001<br/>landed"]) --> a(["002a<br/>landed on 002"])
+  a --> i3(["slice-002 interim landings<br/>on main, the third 985df99"])
+  a --> a31["003a1<br/>each store on its own<br/>building"]
+  a31 --> a2s["003a2c, the store<br/>its config, facts migrate"]
+  a2s --> a2a["003a2a<br/>the facts, the one migration"]
+  a2a --> a2b["003a2b<br/>workflows.json, moves checked"]
+  a2b --> a3["003a3<br/>the JSON store"]
+  a2b --> a4["003a4<br/>dalbo all, runs, verdict"]
+  a3 --> c3b["003b<br/>handoff, review"]
+  a4 --> c3b
   c3b --> c3c["003c<br/>candidate, land"]
-  c3a --> b["002b<br/>decisions"]
-  b --> c["002c<br/>approval,<br/>workflow engine"]
+  a3 --> b["002b<br/>decisions"]
+  a4 --> b
+  b --> c["002c<br/>approval, workflow engine"]
   c --> d["002d<br/>agents"]
   d --> e["002e<br/>end to end"]
-  c3c --> l3(["slice-003 lands"])
-  la --> l2
   e --> g["002g<br/>retro"]
+  c3c --> l3(["slice-003 lands"])
   g --> l2(["slice-002 lands,<br/>through dalbo candidate"])
   l3 --> l2
 ```
 
-| #   | Slice                     | Lands                                                                                                                                                                                                                                                                                                                                                                                    | Needs first                                                                       | State, owner              |
-| --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------- |
-| 1   | slice-001                 | the slice commands and their two stores                                                                                                                                                                                                                                                                                                                                                  |                                                                                   | landed on main            |
-| 2   | slice-002a1               | validation fixes                                                                                                                                                                                                                                                                                                                                                                         |                                                                                   | landed on 002a, cl-vk7    |
-| 3   | slice-002a2               | stores in parity, `dalbo_author`                                                                                                                                                                                                                                                                                                                                                         | 002a1; 002a3, for its scenarios (decision 4: devalbo, 2026-12-11, "wait for 2a3") | building, cl-vk7          |
-| 4   | slice-002, interim        | slice-002's docs and data: formats.md (designed, not approved), workflows.json and branches.json (not read by code), the backlog, the rules                                                                                                                                                                                                                                              | its reviews, both approved                                                        | landed on main, `ca1f06b` |
-| 5   | slice-002a3               | Gherkin integration tests, the contracts as features                                                                                                                                                                                                                                                                                                                                     | 002a1 (its plan, decision 4)                                                      | building, cl-vk7          |
-| 6   | slice-003a                | the format release **with the JSON store** (slice-002f folded in: devalbo, 2026-12-11, "i am ok with folding it in"): field kinds, closed sets, **states read from `workflows.json`**, every fact's schema, the store change (one migration, or a new version: P10, in 003a's plan); the JSON store on records, in parity, its renderings and link check; `dalbo all`, `runs`, `verdict` | 002a2                                                                             | not started               |
-| 7   | slice-003b                | `handoff`, `handoffs`, `review`; approvals carried (P17's narrowed rule)                                                                                                                                                                                                                                                                                                                 | 003a                                                                              | not started               |
-| 8   | slice-003c                | `dalbo candidate` build, show, list, retry, abandon, land                                                                                                                                                                                                                                                                                                                                | 003b                                                                              | not started               |
-| 9   | slice-002b                | `decide`, `decisions`                                                                                                                                                                                                                                                                                                                                                                    | 003a                                                                              | not started               |
-| 10  | slice-002c                | `slice approve`, `slice pick-up`, plan parts, the workflow engine and its guards                                                                                                                                                                                                                                                                                                         | 002b                                                                              | not started               |
-| 11  | slice-002d                | `agent add`: who's a person, who's a clanker (no roles)                                                                                                                                                                                                                                                                                                                                  | 002c                                                                              | not started               |
-| 12  | slice-002e                | the end-to-end tier                                                                                                                                                                                                                                                                                                                                                                      | 002d                                                                              | not started               |
-| 13  | slice-003, then slice-002 | land on main, through `dalbo candidate`                                                                                                                                                                                                                                                                                                                                                  | 003c; 002a to 002e                                                                |                           |
+| #   | Slice                     | Lands                                                                                                                                 | Needs first        | State, owner (2026-12-13)                                                                       |
+| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
+| 1   | slice-001                 | the slice commands and their two stores                                                                                               |                    | landed on main                                                                                  |
+| 2   | slice-002a (a1 to a3a)    | `slice start`, the plan template, stores in parity, `DALBO_AUTHOR`, the Gherkin features                                              | 001                | landed on slice-002; on main by interim landing, `985df99`                                      |
+| 3   | slice-003a1               | each store on its own: a feature set per store, a command's facts all or none, item 56 closed                                         | 002a               | built, cl-vk7, at `4008083`; signed off by cl-rv1 at `fa0ab41`, one small fix since; not landed |
+| 4   | slice-003a2c, the store   | `dalbo-store.json`, `DALBO_STORE` naming an entry by its id, the store's version, `dalbo facts migrate`                               | 003a1              | design approved by devalbo, started; its two plans being written                                |
+| 5   | slice-003a2a              | the facts: every schema, bounds by brand, the fact id dalbo's own, JSON Schema, purpose ids, the one migration; Evolu and Node fenced | 003a2c             | design approved by devalbo; started after 003a2c's two plans                                    |
+| 6   | slice-003a2b              | `dalbo/workflows.json`, states read from it, `slice set --state` refusing a move it lacks, `sliceWorkflow`                            | 003a2a             | design approved by devalbo; started after 003a2c's two plans                                    |
+| 7   | slice-003a3               | the JSON store on records, a third in parity, its renderings; the default for burn-in                                                 | 003a2b             | not started                                                                                     |
+| 8   | slice-003a4               | `dalbo all`, `runs`, `verdict`                                                                                                        | 003a2b             | not started                                                                                     |
+| 9   | slice-003b                | `handoff`, `handoffs`, `review`; approvals carried                                                                                    | 003a               | not started                                                                                     |
+| 10  | slice-003c                | `dalbo candidate` build, show, list, retry, abandon, land                                                                             | 003b               | not started                                                                                     |
+| 11  | slice-002b                | `decide`, `decisions`                                                                                                                 | 003a               | not started                                                                                     |
+| 12  | slice-002c                | `slice approve`, `slice pick-up`, plan parts, the workflow engine and its guards                                                      | 002b               | not started                                                                                     |
+| 13  | slice-002d                | `agent add`: who's a person, who's a clanker                                                                                          | 002c               | not started                                                                                     |
+| 14  | slice-002e                | the end-to-end tier; runs the `@e2e` scenarios, item 56's among them                                                                  | 002d               | not started                                                                                     |
+| 15  | slice-002g                | the retro                                                                                                                             | 002e               | not started                                                                                     |
+| 16  | slice-003, then slice-002 | land on main, through `dalbo candidate`                                                                                               | 003c; 002b to 002g |                                                                                                 |
+
+slice-002f is dropped, folded into 003a3 (devalbo, 2026-12-11: "i am ok with folding it in").
 
 **Not ordered yet:** slice-004 (the BBN notes into the principles), slice-005 (spike: Linked Data
 and content addressing), slice-006 (observations), slice-007 (spike: a slice mapped to issues in other trackers, item 47), slice-008 to slice-010 (the dalbo-work skill, the hook's kind check, the linters as a baseline: in the backlog's "Up next", with slice-004 and slice-005, claimable in parallel), and the backlog's numbered items. They have no
