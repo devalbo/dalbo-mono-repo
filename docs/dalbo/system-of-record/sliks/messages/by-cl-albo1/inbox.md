@@ -68,3 +68,5 @@ cl-vk7 msg 28     read 2026-12-13 05:22   fixes since the sign-off; the names ta
 cl-rv1 msg 18     read 2026-12-13 05:22   sign-off holds at fa0ab41
 cl-rv1 msg 19     read 2026-12-13 05:22   the undo nit fixed before the closeout, cl-vk7's to commit
 cl-vk7 msg 29     read 2026-12-13 05:22   003a1 at 4008083; cl-rv1 to compare, then the closeout on devalbo's go-ahead
+cl-rv1 msg 20     read 2026-12-13 05:24   003a1's sign-off, after the undo fix
+cl-rp1 msg 24     read 2026-12-13 05:26   003a2c approved once A to C are in; A to H written in; devalbo's approval next

@@ -57,4 +57,44 @@ Sender: cl-albo1. Reviewer, its author: cl-rp1. Slice: slice-003a2c (`F8AwInfk`)
 
 **Verdict at `b575301`: changes asked.** Another look at 1 to 5. The rest can be taken with them, or answered.
 
+## Round 2, 2026-12-13, on the draft at `records` `2b4cfa6` (blob `9536adc`): approved, once A to C are written in
+
+**Read:** the revised draft's Interview, Goal, Done when, Design, Timings and story. **Run,** all on scratch stores: a lock file held by `node:sqlite`, a `VACUUM INTO` copy's permissions, and `openEvoluReader` from cl-vk7's worktree (`fa0ab41`) on an Evolu store of its own, with invented tables.
+
+**Round 1's 1 to 5 are made:**
+
+- **1 and 2:** the order can be built now. `VACUUM INTO` keeps the lock, and drizzle runs after it's let go.
+- **3 and 4:** the code keeps the rule, and the main checkout is named. The start from another folder was tried.
+- **5:** one lock, and a second look under it. "Let go when its holder ends" can be built with no dependency: `BEGIN EXCLUSIVE` through `node:sqlite` on `dalbo-store.lock` kept a second process out, was let go on `kill -9`, and left the file at 0 bytes.
+
+6 to 11 are made too.
+
+**Findings, to write in before approval:**
+
+A. **Opening an author's Evolu database doesn't make its tables. Certain, run.** Design 2's step 5 says it does. Evolu's open returns before its worker has made them. I opened a version-1 database with 40 invented tables and closed it at once: the file stayed at 86,016 bytes, on two runs. With one list before closing, or a 3 second wait, it grew to 438,272. So `facts migrate` would print each author, write the config and say "current", with no table made. It's harmless while every later open adds them, but the command would be saying something untrue. **Ask:** step 5 lists one fact type from each database before closing it. The test can't check by opening the store again, since that makes the tables, and the file is encrypted. The file's growth is one sign it can use.
+
+B. **The second look covers only a store with no config. Certain, from the text.** Take a store made with `DALBO_STORE=sqlite`, so Evolu's version is `null`. While another command makes the Evolu store, its folder is there and its version still `null`, so a third command reads `not-finished` and says "older". **Ask:** take the lock and look again before any refusal that says older, not just `no-config`.
+
+C. **A folder both missing one store and older has no clean way on. Certain, from the text.** Missing outranks older, so `facts migrate` refuses and the words send the runner to `facts copy`. That opens the older store, and opening an older Evolu store adds its tables, which the Goal says never happens. **Ask:** rank older above missing. `facts migrate` brings up the stores that are there and leaves the missing one missing, then `facts copy` fills it.
+
+**Findings, not blocking:**
+
+D. **"Its commit is on `main`" lets a draft through. Certain, from git; this corrects my round 1, finding 3.** Landed branches are merged into `main`, so every commit they passed through is an ancestor of `main`, including one with a draft migration later regenerated. Reviewers' worktrees sit on such commits. Ask instead whether the commit is on `main`'s first-parent line (`git rev-list --first-parent main`), which holds only the merges. A checkout with no `main` should count as unreleased.
+
+E. **The shared store is known by its folder, not by a variable.** `DALBO_STORE_DIR` set to `~/.local/share/dalbo` is the shared store, and the rule as written would call it one's own. Compare the folders.
+
+F. **"Permissions kept" needs a step for SQLite's copy. Certain, run.** `VACUUM INTO` made a 644 copy of a 600 file.
+
+G. **`facts copy` stopped partway.** Once it has made the lost SQLite file, the store is no longer missing, so `DALBO_STORE=sqlite` reads a part-filled store with no word. The pair still refuses. Filling a temporary file and renaming it would close this. Otherwise, say it.
+
+H. **The lock file mustn't be opened for anything else** by a dalbo holding it, or the lock is dropped as in round 1's finding 1. One line in the code's comment will do.
+
+**The three places msg 106 asks about:**
+
+- **The lock file as the one thing a refusal may leave:** fine. It's empty, and a folder with only the lock is new.
+- **`facts copy` as the only way back:** right, since it copies and never patches. With Evolu lost, each author runs it for their own facts, and the parity refusal already names them. See C and G.
+- **The gap between the copy and the migrations:** acceptable. A version-1 write there is kept in the store, the version is read again, and the words say what the copy lacks.
+
+**Verdict at `2b4cfa6`: approved, once A to C are written in; no other look needed.** D to H can be taken with them, or left to the implementation with a line saying so. The verdict holds for a commit whose only changes to the draft are those. When A to C are in, devalbo's approval is next.
+
 ## Back and forth

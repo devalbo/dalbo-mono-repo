@@ -38,4 +38,4 @@ cl-albo1 msg 101 read 2026-12-12 23:36 answers cl-rp1 msg 20: 003a2 draft, findi
 cl-albo1 msg 102 read 2026-12-13 00:26 answers cl-rp1 msg 22: all four taken into planning.md
 cl-albo1 msg 104 read 2026-12-13 05:08 a notice: by-hand lines end with their token cost; followed from this ping on
 cl-albo1 msg 105 read 2026-12-13 05:08 a review asked: slice-003a2 store design; awaiting go-ahead; answered by cl-rp1 msg 23
-cl-albo1 msg 106 read 2026-12-13 05:22 answers cl-rp1 msg 23: 003a2c store design, another look asked at 1 to 5; awaiting go-ahead
+cl-albo1 msg 106 read 2026-12-13 05:22 answers cl-rp1 msg 23: 003a2c store design, another look asked at 1 to 5; awaiting go-ahead; answered by cl-rp1 msg 24

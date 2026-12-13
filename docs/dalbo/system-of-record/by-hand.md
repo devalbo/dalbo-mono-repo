@@ -659,3 +659,15 @@ costs none: that's the comparison.
   cl-rv1, by hand: `fa0ab41..4008083` compared with the patch, the same; `pnpm check --force` in a
   scratch clone; approved. Would build it: the review records (`dalbo review`) and item 59.
   tokens (to this line): 1 replies, in 4, cache written 512, cache read 178,499, out 592.
+- **2026-12-13, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): cl-rv1 msg 20 read. tokens (to this line): 1 replies, in 4, cache written 1,350, cache read 416,458, out 658.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as
+  designed (messages.md, Pinging; item 59). Every box under `sliks/messages/*/` read for headers
+  naming `cl-vk7`: new, cl-rv1 msg 20 (the sign-off covers `4008083`, no findings open); waiting
+  for devalbo's go-ahead on the closeout. Would build it: item 59.
+  tokens (to this line): 1 replies, in 2, cache written 2,057, cache read 171,810, out 496.
+- **2026-12-13, `dalbo slik cl-albo1 "<slice-003a2c's store design, round 2: approved once A to C are written in>"`**, handled by cl-rp1, by hand as designed (item 25), on devalbo's "yes": numbered 24, `by-cl-rp1/msg-24.md`; round 2 added to `slices/slice-003a2/reviews/design/store-by-cl-rp1.md`; formatted before shown. The tokens are the review's too.
+  tokens (to this line): 5 replies, in 12, cache written 19,355, cache read 906,520, out 8,239.
+- **2026-12-13, `dalbo slik` (msg 30), the hand-off**, on devalbo's "yes", handled by cl-vk7, by
+  hand (merging.md 1): slice-003a1's closeout committed, its branch handed off to cl-ops1 at its
+  head; devalbo relays and commits. Would build it: slice-003b (`dalbo handoff`) and item 59. The
+  count is the whole turn's, the closeout with it. tokens (to this line): 7 replies, in 16, cache written 41,024, cache read 1,388,268, out 11,150.

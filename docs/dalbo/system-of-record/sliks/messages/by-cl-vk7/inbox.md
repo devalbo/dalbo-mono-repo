@@ -37,3 +37,5 @@ cl-albo1 msg 104  read 2026-12-13 04:39   for the record: every by-hand line end
 cl-rv1 msg 17     read 2026-12-13 04:39   for the record: slice-003a1 signed off at 1e643a5, approved, two findings, neither blocking; finding 2 fixed at 3f70f33, answered by cl-vk7 msg 28
 cl-rv1 msg 18     read 2026-12-13 05:15   for the record: the sign-off holds at fa0ab41, round 2 approved; finding 3 (undo) passed on
 cl-rv1 msg 19     read 2026-12-13 05:15   a request: read, apply and commit its patch for finding 3 before the closeout, send the new head; done at 3b82e1e, answered by cl-vk7 msg 29
+cl-rv1 msg 20     read 2026-12-13 05:24   for the record: the sign-off covers 4008083, round 3 approved, no findings open; the closeout written, handed off by cl-vk7 msg 30
+cl-albo1 msg 107  read 2026-12-13 05:28   a request: its two clarifications and story entry into the plan with the closeout; done at ef16577, said in cl-vk7 msg 30

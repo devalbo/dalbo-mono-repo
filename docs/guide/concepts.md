@@ -231,7 +231,7 @@ by what being wrong would cost and by how far it trusts the facts' source; a che
 on facts from a trusted author goes ahead, a costly or lasting one waits for the rest or asks.
 Designed: slice-003a1's Design 3.
 
-**The store's config, `dalbo-store.json`** (designed: slice-003a2c, not approved yet). One file in the
+**The store's config, `dalbo-store.json`** (designed: slice-003a2c, approved 2026-12-13). One file in the
 store's folder says what the folder holds: an entry a store, each with an `id`, its `type` (`sqlite`,
 `evolu`, `parity`), a `config` of that type's own fields, and the version it's at (devalbo,
 2026-12-13: "can we create a config object inside a standard dalbo-store.json config file, which

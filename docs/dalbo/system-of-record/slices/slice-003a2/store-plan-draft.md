@@ -10,7 +10,10 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: design drafted by cl-albo1, 2026-12-13, not approved yet.** This is its design and
+**State: design approved by devalbo, 2026-12-13** ("yes", asked whether they approved it as it stands,
+the amendment to slice-003a2's Design 5 included, with cl-rp1 reading the new parts afterwards). cl-rp1
+approved it at `2b4cfa6` with A to C, which are in; it reads what devalbo's interview changed since
+(the Interview's last eight rows) with slice-003a2a's review, and what it finds is an amendment. This is its design and
 contracts; cl-vk7 writes its implementation and cl-rv1 its verification, apart, once it's approved.
 
 ## Why this slice
@@ -37,10 +40,18 @@ The answers that decide the rest are in slice-003a2's plan, its Interview.
 | 2026-12-13 | Split 003a2a, the store part first?                                                      | "yes, split it, store part first"                                                                                                                                   | The store's config, version and `facts migrate` in a subslice of their own, built before 003a2a (slice-003a2's plan, Design 1 as amended).                               |
 | 2026-12-13 | (cl-rp1's finding 4) Which checkout runs commands on the shared store until the release? | "Main checkout on main (Recommended)"                                                                                                                               | The main checkout stays on `main`; cl-albo1 gets a worktree; a start is run with main's dalbo from the slice's folder (Design 4).                                        |
 | 2026-12-13 | (cl-rp1's finding 11) A `default` in the config, shared by everyone on the machine?      | "Drop it (Recommended)"                                                                                                                                             | No `default`: unset, `DALBO_STORE` is the `parity` entry (Design 1).                                                                                                     |
+| 2026-12-13 | One of the store's files is gone: what should dalbo do?                                  | "Refuse, name the fix (Recommended)"                                                                                                                                | Every command refused but `facts copy`, which fills it (Design 1).                                                                                                       |
+| 2026-12-13 | Who may change `dalbo-store.json`?                                                       | "i fail to see how you can really prevent #2"                                                                                                                       | Not claimed: anyone can edit a text file, so dalbo checks what it reads, each time (Design 1).                                                                           |
+| 2026-12-13 | What becomes of the copy `facts migrate` makes?                                          | "it should be there as an obvious backup, and i can delete it, but warn me if i end up creating too many backups"                                                   | A backup, named as one; dalbo deletes none; too many is said (Design 2).                                                                                                 |
+| 2026-12-13 | Should `dalbo-store.json` say which repo it's for?                                       | "Yes, and check it (Recommended)"                                                                                                                                   | Its `repo`, checked at each open (Design 1).                                                                                                                             |
+| 2026-12-13 | Where do backups go?                                                                     | "One backups folder (Recommended)"                                                                                                                                  | `backups/<repo>-<time>/`, beside the stores (Design 2).                                                                                                                  |
+| 2026-12-13 | How many is too many, and when is it said?                                               | "Over 3, when adding one (Recommended)"                                                                                                                             | At the fourth, by `facts migrate` alone, listing them (Design 2).                                                                                                        |
+| 2026-12-13 | A command to put a backup back?                                                          | "By hand, steps given (Recommended)"                                                                                                                                | The steps printed; `dalbo facts restore` to the backlog (Design 2).                                                                                                      |
+| 2026-12-13 | What would convince you the store part works?                                            | "You see the rehearsal (Recommended)"                                                                                                                               | A short report for devalbo before the release, the backup put back once in it (Done when).                                                                               |
 
 **It amends slice-003a2's approved Design 5,** whose four cases were read from SQLite's list alone
 ("SQLite's list, before any open"): the version is read from `dalbo-store.json` and SQLite's list
-together. The amendment is approved with this design, not before.
+together. Approved with this design, 2026-12-13.
 
 ## Goal
 
@@ -58,9 +69,11 @@ together. The amendment is approved with this design, not before.
 - [ ] `dalbo-store.json` names every store in the folder with its type, config and version, and a store is opened from it, after a first open in each store's set and after `facts migrate`: tests (Design 1).
 - [ ] `dalbo-store.json` parsed by its zod schema at each open: a bad field, a file or folder name that isn't its type's, an id given twice and no `parity` entry each refused in words, a `format` or type it doesn't know read as diverged, the file unchanged by each: tests, and a scenario for a bad field (Design 1).
 - [ ] `DALBO_STORE` opens the entry with that id, unset the `parity` entry, and an id not there is refused naming those that are; `sqlite`, `evolu` and `parity` mean what they do now: the features' three sets unchanged, ALL-16 and ALL-19 (Design 1).
-- [ ] `dalbo facts migrate` on a version-1 store: copied aside, secrets and permissions with it, each step printed, every fact's id, author and fields the same after; on one missing a migration, the migration applied; on a current store, "already current", exit 0, no copy; on a diverged one, refused; stopped after each step, finished by running it again, the earlier copies named; a second process's write refused while it copies; an invented fact's table made in SQLite and Evolu: tests, and scenarios in each store's set (Design 2, 3).
+- [ ] `dalbo facts migrate` on a version-1 store: copied aside, secrets and permissions with it, each step printed, every fact's id, author and fields the same after; on one missing a migration, the migration applied; on a current store, "already current", exit 0, no copy; on a diverged one, refused; stopped after each step, finished by running it again, a fourth backup said, with the list; the backup put back by the printed lines, the store then as it was; a second process's write refused while it copies; an invented fact's table made in SQLite and Evolu: tests, and scenarios in each store's set (Design 2, 3).
 - [ ] An unreleased dalbo refused `facts migrate` on the shared store and not on one of its own, and a released one not: tests, git faked (Design 4).
 - [ ] The main checkout's rule, and how a slice is started, in the README, AGENTS.md, the lifecycle and `/dalbo` (Design 4).
+- [ ] A store opened for another repo refused, naming both; none checked under `TEST_DALBO_STORE_DIR`: tests (Design 1).
+- [ ] Said in slice-003a2's rehearsal, before the release: a short report for devalbo, every fact the same before and after, the backup put back once and checked, and the commands to run (devalbo: "You see the rehearsal"). Written by cl-rv1; ticked there, not here.
 - [ ] The config's JSON Schema file, checked equal to its source by a test (Design 1).
 - [ ] The timings below measured, before and after.
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
@@ -91,6 +104,7 @@ together. The amendment is approved with this design, not before.
    ```json
    {
      "format": 1,
+     "repo": { "id": "a5e9d7879587", "name": "dalbo-mono-repo" },
      "stores": [
        {
          "id": "sqlite",
@@ -157,6 +171,7 @@ together. The amendment is approved with this design, not before.
 
    export const storeConfigSchema = z.strictObject({
      format: z.literal(1),
+     repo: z.strictObject({ id: repoIdSchema, name: repoSchema }).nullable(), // null: TEST_DALBO_STORE_DIR
      stores: z.array(storeEntrySchema),
      relay: z.strictObject({ folder: z.literal(STORE_FILES.relay) }),
    });
@@ -175,7 +190,15 @@ together. The amendment is approved with this design, not before.
      doesn't know is told apart from a mistake: it's a newer dalbo's, so the store is diverged.
    - Its JSON Schema is generated from it by a package script, for an editor or another reader,
      `packages/dalbo/schemas/dalbo-store.schema.json`, and held equal to it by a test.
-   - **Only dalbo writes it.** `config` is how to open a store, `version` what it's at.
+   - **Anyone can edit it, so dalbo trusts nothing in it unread** (devalbo, 2026-12-13, of only dalbo
+     writing it: "i fail to see how you can really prevent #2"). dalbo writes it, and a person has no
+     need to; a person who does is caught by the parse, or by the judging below, or has made an edit
+     that does no harm. The one edit it can't catch is Evolu's `version`, a claim already (below).
+   - **It says which repo the store is for, and dalbo checks** (devalbo: "Yes, and check it"): the repo's
+     id, which names the folder, and its name, for a person reading. Opened for a repo with another id,
+     it's refused (`STORE_WRONG_REPO`), naming both: a store folder copied or moved to the wrong
+     place. The name is never checked, since a repo may be renamed; `facts migrate` writes the one it
+     has now. Under `TEST_DALBO_STORE_DIR` git isn't asked for an id, so it's null, and not checked.
    - **A name in a `config` is its type's constant,** held by the schema: the file says where each
      store is, for whoever reads it, and can't send dalbo to another file. Should a store ever need
      another name, the literal widens then, and the file's shape doesn't change.
@@ -214,7 +237,9 @@ together. The amendment is approved with this design, not before.
    ```
 
    Each store is judged, SQLite by its own list, Evolu by the config, and the folder is the worst of
-   them: diverged, unlisted, missing, older, current. **A store that's there with no config, or whose
+   them: diverged, unlisted, older, missing, current. Older before missing (cl-rp1's round 2, C), or
+   `facts copy`, filling the missing one, would open the older, which changes it: `facts migrate`
+   brings up the stores that are there and leaves the missing one missing, then `facts copy` fills it. **A store that's there with no config, or whose
    `version` is null, is older:** version 1 made it, or its making was stopped partway. So Evolu
    alone has a version like any other. Where SQLite's list and the config disagree, SQLite's list is
    right for SQLite. **The relay doesn't count:** a folder with only `dalbo-db-relay/`, or only the
@@ -225,18 +250,23 @@ together. The amendment is approved with this design, not before.
    whenever it opens, and every change so far only adds. A change that doesn't can't rest on this
    version, and needs one an author.
    **A lost store isn't made again in silence** (cl-rp1's 7): with a version and no file, every
-   command is refused (`STORE_MISSING`), naming the file. `facts copy` alone goes on: it makes the
-   store and fills it from the others. With none left to copy from, the words say to move the folder
+   command is refused (`STORE_MISSING`), naming the file. `facts copy` alone goes on: it fills a
+   new store under another name from the others, then renames it into place, so one stopped partway is
+   still missing, never a part-filled store read as whole (G). Evolu's, filled by each author for
+   their own facts, can't be: there the parity refusal names who's left. With none left to copy from, the words say to move the folder
    aside.
    **An entry taken out of the config** while its store is there is `unlisted` (cl-rp1's 6c): refused,
    naming the store and the file, since dalbo can't tell a mistake from a wish.
    **One lock for the store's shape** (cl-rp1's 5). Making a store, making or changing the config, and
    the whole of `facts migrate` are done holding `dalbo-store.lock`, and the config is read again once
-   it's held, so two first opens can't each write over the other. A command that finds a store with no
-   config takes the lock and looks again before it says older. The lock is let go when its holder ends,
+   it's held, so two first opens can't each write over the other. A command about to say older,
+   for any reason, takes the lock and looks again first (cl-rp1's round 2, B: a store being made has
+   its folder before its version, so `not-finished` needs it as `no-config` does). The lock is let go when its holder ends,
    however it ends (so not a file whose being there is the lock), and is waited for as SQLite's is,
    then refused in words. An open that changes nothing doesn't take it. The lock file is the one thing
-   a refusal may leave in the folder. Tested with two processes: two first opens, each of one store;
+   a refusal may leave in the folder, and nothing else in dalbo opens it, or the lock is dropped as
+   SQLite's was (H). It can be had with no dependency: `BEGIN EXCLUSIVE` through `node:sqlite` on the
+   empty file kept a second process out and was let go on `kill -9` (cl-rp1, run). Tested with two processes: two first opens, each of one store;
    and an open during another's first.
    **The config is written last,** whole, to a temporary file then renamed over: when a store is first
    made, and at the end of `facts migrate`. Stopped partway, the folder reads as older, and `facts
@@ -260,12 +290,14 @@ together. The amendment is approved with this design, not before.
    ```text
    dalbo: STORE_OLDER: the store at <folder> was made by an older dalbo: <why>
      copy it aside and bring it up to date: pnpm dalbo facts migrate --author <me>
-   dalbo: STORE_OLDER: the store at <folder> was made by an older dalbo than this one, which isn't released: its commit isn't on main
+   dalbo: STORE_OLDER: the store at <folder> was made by an older dalbo than this one, which isn't released: its commit didn't land on main
      run main's dalbo on it, or set DALBO_STORE_DIR for a store of your own
    dalbo: STORE_DIVERGED: the store at <folder> is from a dalbo this one doesn't know: <what>
      a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside
    dalbo: STORE_MISSING: <file> isn't in <folder>, and dalbo-store.json says it was made
      fill it from the others: pnpm dalbo facts copy --author <me>
+   dalbo: STORE_WRONG_REPO: the store at <folder> is <name>'s (<id>), and this repo is <name> (<id>)
+     point DALBO_STORE_DIR at this repo's stores, or leave it unset
    dalbo: STORE_UNLISTED: <file> is in <folder>, and dalbo-store.json doesn't name it
      put its entry back, or move it out of the folder
    ```
@@ -284,34 +316,56 @@ together. The amendment is approved with this design, not before.
 
    ```text
    $ pnpm dalbo facts migrate --author devalbo
-   dalbo: copied to <folder>-before-migrate-<yyyymmddThhmmssZ>
-     it holds the store's secrets, as the store does: delete it once you've checked the store
+   dalbo: backed up to ~/.local/share/dalbo/backups/dalbo-mono-repo-2026-12-13T05-30-12Z
+     it holds the store's secrets, as the store does: yours to delete once you've checked the store
+     to put it back: mv <folder> <folder>-aside
+                     mv <the backup> <folder>
    dalbo: sqlite: nothing to add
    dalbo: evolu: devalbo, cl-albo1, cl-vk7, cl-ops1
    dalbo: the store at <folder> is current
    ```
 
-   In order, under the store's lock (1), each step as cl-rp1's runs have it (findings 1 and 2):
-   1. **Judged.** Current: "already current", nothing copied or changed, exit 0. Diverged, missing or
-      unlisted: refused as any command is. Older: on.
-   2. **Copied beside itself,** every file's permissions kept, the secrets with them (devalbo: "yes"),
+   In order, under the store's lock (1), each step as cl-rp1's runs have it (round 1's 1 and 2, round 2's A and F):
+   1. **Judged.** Current: "already current", nothing copied or changed, exit 0. Diverged,
+      unlisted, or only missing: refused as any command is. Older: on.
+   2. **Backed up,** every file's permissions kept, the secrets with them (devalbo: "yes"),
       since a copy without them can't be restored. **SQLite's file through SQLite,** `VACUUM INTO` from
       a second connection while the first holds the write lock: copying its files instead drops that
       lock in silence (POSIX lets go of a process's locks on a file when it closes any handle to it,
-      the `-shm` included), and another dalbo can write while the copy is made. Evolu's files are
+      the `-shm` included), and another dalbo can write while the copy is made.
+      The copy is then given the file's permissions, which `VACUUM INTO` doesn't keep: 600 became 644
+      (F, run). Evolu's files are
       copied as files; they've no lock to lose, or to hold.
    3. **The write lock let go, and the version read again,** since drizzle's `migrate` opens a
       transaction of its own and can't run inside one. A version-1 dalbo's write in the gap is in the
       store and not in the copy: kept, and why the usage says to run nothing else.
    4. **SQLite's migrations applied,** all or none, as drizzle does.
-   5. **Each author's Evolu database opened as a reader is** (`openEvoluReader`), which makes its
-      tables: no relay, no sync, and none made for an author who has none, the runner included.
+   5. **Each author's Evolu database opened as a reader is** (`openEvoluReader`), **and one fact type
+      listed from it before it's closed,** which is what makes its tables: Evolu's open returns before
+      its worker has made them, so one opened and closed at once gains none (cl-rp1's round 2, A, run).
+      No relay, no sync, and none made for an author who has none, the runner included. The test can't
+      look by opening it again, since that makes the tables; the file's growth is one sign.
    6. **The config written.**
 
    Stopped or failed at 2, nothing in the store has changed; at 3 to 5, it's still older, SQLite
-   whole either way, and running it again finishes it. It names the step that failed and the copy.
-   **Run again after a stop, it makes another copy, and names the earlier ones** (cl-rp1's 9): only the
-   oldest is the store as it was before any of this, and it says to keep that one.
+   whole either way, and running it again finishes it. It names the step that failed and the backup.
+   **Backups are kept where they're plainly backups** (devalbo: "it should be there as an obvious
+   backup, and i can delete it, but warn me if i end up creating too many backups"): in `backups/`,
+   beside the stores' folders, each named for its repo (a `/` in the name written `-`) and the time,
+   UTC. dalbo never deletes one. **Over 3 of a repo's, `facts migrate` says so** ("Over 3, when adding
+   one"), and no other command does: each, oldest first, with its date and size, and that they hold
+   secrets. A run after a stop makes another; it says the stopped run's is the store as it was before,
+   and to keep that one.
+
+   ```text
+   dalbo: dalbo-mono-repo has 4 backups, each with the store's secrets:
+     2026-12-13T05-30-12Z  1.3 MB
+     …
+     yours to delete, in ~/.local/share/dalbo/backups: the oldest first, once you've checked the store
+   ```
+
+   **Putting one back is by hand,** by the two lines printed ("By hand, steps given"), tested by
+   following them; `dalbo facts restore` is in the backlog.
    **This slice adds no migration,** so on the shared store it only copies, opens each author's
    Evolu database and writes `dalbo-store.json`; with migrations to add, SQLite's line names each.
    It prints no secret. Evolu has no lock across authors, which is why the usage says to run nothing else.
@@ -333,9 +387,12 @@ together. The amendment is approved with this design, not before.
    that** (cl-rp1's 3 and 4). Once this slice lands on slice-003a2, dalbo from that branch finds the
    shared store older, and refuses it.
    - **An unreleased dalbo never migrates the shared store.** `facts migrate` is refused, and
-     `STORE_OLDER` gives its second words, when the store is the shared one (neither `DALBO_STORE_DIR`
-     nor `TEST_DALBO_STORE_DIR` set) and this dalbo is run from a git checkout whose commit isn't on
-     that checkout's `main`. It asks about dalbo's own code, not the repo it's run on; a dalbo
+     `STORE_OLDER` gives its second words, when the store is the shared one and this dalbo is run from
+     a git checkout whose commit isn't on the first-parent line of that checkout's `main` (`git
+     rev-list --first-parent main`), or that has no `main`. The first-parent line holds only what
+     landed: a landed branch's own commits are in `main` too, a draft migration later made again among
+     them (cl-rp1's round 2, D). **The shared store is known by its folder,** the one dalbo uses with
+     no variable set, not by which variable is (E). It asks about dalbo's own code, not the repo it's run on; a dalbo
      installed as a package is in no checkout, and is released.
    - **The main checkout is on `main`, and stays there** (devalbo: "Main checkout on main"): devalbo's
      writes, `/dalbo`'s reads and every command block run there, as now. cl-albo1, whose branches it
@@ -431,5 +488,15 @@ Dated entries; resume from the last.
   shared store, the main checkout stays on `main` (4), one lock for the store's shape, a lost store
   refused, judged once a command, by type (1), an invented fact in the tests (3), and no `default`
   (devalbo: "Drop it").
-- **Next:** cl-rp1's look at 1 to 5 (cl-albo1 msg 106); then devalbo's approval, the amendment to
-  slice-003a2's Design 5 with it.
+- **2026-12-13:** cl-rp1's round 2 (msg 24, on `2b4cfa6`): approved, once A to C are written in, no
+  other look needed. All eight written in, A to H, and nothing else changed: one fact type listed so
+  Evolu makes its tables (A), a second look before any older (B), older before missing (C), released
+  by `main`'s first-parent line (D), the shared store by its folder (E), the copy's permissions (F), a
+  lost store filled under another name (G), the lock file opened by nothing else (H).
+- **2026-12-13:** devalbo's interview on the store, by cl-albo1 ("interview me about the store for
+  the design"). Changed: the config says which repo it's for, checked; nothing claimed about who
+  edits it; backups in a folder of their own, a fourth said, put back by two printed lines; the
+  rehearsal's report for devalbo. Kept: a lost store refused.
+- **2026-12-13:** **Approved** by devalbo ("yes"), slice-003a2's Design 5 amended with it.
+- **Next:** `slice start`; then cl-vk7's implementation and cl-rv1's verification, apart. Built once
+  slice-003a1 has landed on slice-003a and slice-003a2 has merged it.

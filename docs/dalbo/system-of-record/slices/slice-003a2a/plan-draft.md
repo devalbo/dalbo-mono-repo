@@ -100,7 +100,8 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 
 5. **The one migration** (the parent's 5), on slice-003a2c's `dalbo facts migrate`, built first
    and as designed there. Every new fact a new table: SQLite's by drizzle-kit, one new folder, the
-   five there now untouched; Evolu's made when `facts migrate` opens each author's database. Version
+   five there now untouched; Evolu's made when `facts migrate` opens each author's database and lists from
+   it (slice-003a2c's Design 2). Version
    1's facts aren't altered, nor its tables but `slice_update`, made again without the CHECK that
    names its six states, as drizzle-kit does it (a new table, its rows copied, the old one dropped),
    every row the same. The store's version is this migration from then on, with no

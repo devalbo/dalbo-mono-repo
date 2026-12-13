@@ -64,6 +64,7 @@ dalbo
 ├── facts                           the facts themselves
 │   ├── copy                        a gap between stores closed                             on a branch: slice-002a2
 │   ├── migrate                     a store brought to dalbo's format                       named: slice-003a2
+│   ├── restore                     a backup put back, the store kept aside                 named: item 78
 │   ├── export                      byte-identical from any store                           designed: item 15
 │   │   └── --format prolog|datalog|souffle|prov                                            designed: item 37
 │   ├── import                      an export into an empty store                           designed: item 43
