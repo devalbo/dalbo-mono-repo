@@ -86,10 +86,10 @@ Read at `ec1cc3d` (the code as it is: slice-003a2c landed, version 1's three fac
 
 ## Holes in the existing tests
 
-| What isn't held, and where                                                                                                                                                                        | What could go wrong unseen                                                                                                                                                                                              | Decided (here, another slice, the backlog, left and why), quoted |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| **Nothing holds that dalbo never reads Evolu's own `createdAt` or `updatedAt`.** cl-vk7's trial found none in `src` by searching; no test or lint says so.                                        | The rebuild gives every Evolu row a new `createdAt` (the trial: `.094Z` became `.429Z`). Code that came to read it, an order or a "since", would read the rebuilt store differently from the old, with no test failing. | open: the slice owner's (cl-rv1 msg 47)                          |
-| **Nothing holds that a fact's `at` is kept to the millisecond through every store.** The contract compares whole facts, but every fixture's time is whole seconds or one fixed millisecond value. | The migration's check orders by time, then id; a store that truncated or rounded would tie rows that aren't tied, and the order, and the check's byte-for-byte, would differ by store.                                  | open: the slice owner's (cl-rv1 msg 47)                          |
+| What isn't held, and where                                                                                                                                                                        | What could go wrong unseen                                                                                                                                                                                              | Decided (here, another slice, the backlog, left and why), quoted                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Nothing holds that dalbo never reads Evolu's own `createdAt` or `updatedAt`.** cl-vk7's trial found none in `src` by searching; no test or lint says so.                                        | The rebuild gives every Evolu row a new `createdAt` (the trial: `.094Z` became `.429Z`). Code that came to read it, an order or a "since", would read the rebuilt store differently from the old, with no test failing. | here, by a lint rule (V26): devalbo, 2026-12-13, "yes, cover both holes in 003a2a" (cl-albo1 msg 173)  |
+| **Nothing holds that a fact's `at` is kept to the millisecond through every store.** The contract compares whole facts, but every fixture's time is whole seconds or one fixed millisecond value. | The migration's check orders by time, then id; a store that truncated or rounded would tie rows that aren't tied, and the order, and the check's byte-for-byte, would differ by store.                                  | here, in the contract (V27): devalbo, 2026-12-13, "yes, cover both holes in 003a2a" (cl-albo1 msg 173) |
 
 ## Acceptance criteria
 
@@ -106,6 +106,7 @@ The Done when at `ec1cc3d`, each and the checks that show it:
 | The classifier, over the real values                                                                               | V17, V18, P4                         |
 | `slice add --purpose`, `slice start` on one                                                                        | V19 to V21                           |
 | A JSON Schema file a kind                                                                                          | V24                                  |
+| The two holes, covered (cl-albo1 msg 173)                                                                          | V26, V27                             |
 | The fences red once each                                                                                           | V25                                  |
 | The rehearsal on a copy of the shared store, read by devalbo                                                       | H1                                   |
 | The timings                                                                                                        | the builder's, in the plan's Timings |
@@ -214,6 +215,13 @@ On version-1 stores made by `versionOne.ts`, in a folder of their own, each stor
 - **V25. The fences** (Design 8): an `@evolu/*` import outside the Evolu files, and a `node:*` import in
   `src/facts` outside the Node stores, each fails `pnpm lint`, seen red once.
 
+## The two holes, covered (decided by devalbo, cl-albo1 msg 173)
+
+- **V26. Evolu's own times never read:** a lint rule fails on `createdAt` or `updatedAt` outside the
+  Evolu store's own files, seen red once.
+- **V27. A row's time keeps its milliseconds, every store:** the contract suite's rows written with
+  times to the millisecond, none whole seconds, and each store gives each time back the same.
+
 ## By hand, once
 
 - **E1. A store's life across the release** (e2e, until slice-002e): in a scratch clone and a scratch
@@ -235,7 +243,7 @@ it touches and how they're told.
 ## What "done" means
 
 - Every check above built, passing on the head handed off, each shown failing once when what it
-  checks is broken. V1 to V5b, V6, V7, V17 to V19, V22 and V24 are the unit tests', the builder's; V12
+  checks is broken. V1 to V5b, V6, V7, V17 to V19, V22, V24, V26 and V27 are the unit tests' and the lint's, the builder's; V12
   to V16, V20, V21, V23, P3 and P4 are mine, on this branch, merged in at the reconciliation, each
   `@fails` until its code is there.
 - Nothing regressed: the search of every test and fixture for what the slice changes, with what
