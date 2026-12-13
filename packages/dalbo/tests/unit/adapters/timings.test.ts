@@ -74,6 +74,18 @@ describe("dalbo's own timings", () => {
   });
 });
 
+describe("dalbo's own timings of a store folder's look (slice-003a2c)", () => {
+  it("times each look, and passes the folder's other ports through", async () => {
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    expect((await facts.look(FOLDER)).evolu).toBe("there");
+    expect(facts.known).toHaveLength(5);
+    expect(timing.timings.report()).toBe(
+      ["dalbo: timings, in ms, 6.0 in all:", "  store look  2.0"].join("\n"),
+    );
+  });
+});
+
 describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)", () => {
   it("times its open, and its held write beside its write", async () => {
     const timing = timingOn(stepping());

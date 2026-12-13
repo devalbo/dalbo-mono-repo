@@ -1,0 +1,52 @@
+import { PassThrough } from "node:stream";
+import { shownWords } from "dalbo-brands";
+import { describe, expect, it } from "vitest";
+import { askOver } from "../../../src/adapters/ask.ts";
+
+const CHOICES = [
+  { value: "sqlite", words: shownWords("sqlite: one SQLite file") },
+  { value: "evolu", words: shownWords("evolu: Evolu's databases") },
+] as const;
+
+/** A stream that says it's a terminal, as a TTY's does. */
+const terminal = (): PassThrough => Object.assign(new PassThrough(), { isTTY: true });
+
+/** Asks with `answers` typed one a line, and gives what was picked and what was shown. */
+const asked = async (answers: readonly string[]) => {
+  const input = new PassThrough();
+  const output = new PassThrough();
+  let shown = "";
+  output.on("data", (chunk: Buffer) => {
+    shown += chunk.toString();
+  });
+  const ask = askOver(input, output);
+  const picked = ask.choose(shownWords("which store?"), CHOICES);
+  input.end(answers.map((answer) => `${answer}\n`).join(""));
+  return { picked: await picked, shown };
+};
+
+describe("ask, over readline (choice 11)", () => {
+  it("shows the question and the choices numbered, and takes a number", async () => {
+    expect(await asked(["2"])).toEqual({
+      picked: "evolu",
+      shown:
+        "which store?\n  1. sqlite: one SQLite file\n  2. evolu: Evolu's databases\nwhich, 1 to 2? ",
+    });
+  });
+
+  it("asks again until a choice's number is given", async () => {
+    const { picked, shown } = await asked(["", "sqlite", "3", "1.0", " 1 "]);
+    expect(picked).toBe("sqlite");
+    expect(shown.split("which, 1 to 2? ")).toHaveLength(6);
+  });
+
+  it("is refused when the input ends with no choice made", async () => {
+    await expect(asked(["4"])).rejects.toThrow("no choice was made before the input ended");
+  });
+
+  it("says there's a terminal to ask in only when both ends are one", () => {
+    expect(askOver(terminal(), terminal()).inTerminal).toBe(true);
+    expect(askOver(terminal(), new PassThrough()).inTerminal).toBe(false);
+    expect(askOver(new PassThrough(), terminal()).inTerminal).toBe(false);
+  });
+});

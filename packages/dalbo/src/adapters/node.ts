@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { askOver } from "./ask.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "./git.ts";
@@ -144,5 +145,6 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
     say,
     sayError,
     timings: timing?.timings ?? NO_TIMINGS,
+    ask: askOver(process.stdin, process.stderr),
   };
 };

@@ -43,6 +43,7 @@ export type Migration = Inferred<typeof migrationSchema>;
 
 export const STORE_TYPES = ["sqlite", "evolu", "parity"] as const;
 export type StoreType = (typeof STORE_TYPES)[number];
+export const storeTypeSchema = z.enum(STORE_TYPES);
 
 const storeEntrySchema = z.discriminatedUnion("type", [
   z.strictObject({
