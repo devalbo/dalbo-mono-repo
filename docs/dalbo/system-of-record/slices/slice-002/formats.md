@@ -616,7 +616,8 @@ erDiagram
   slice ||--o{ sliceTakes : "the branches it takes from"
   slice ||--o{ planPart : "each part's blob, by its author"
   planPart ||--o{ planApproved : "approved at that blob"
-  slice ||--o{ decision : "after it's picked up"
+  repo ||--o{ slice : "by its name"
+  slice ||--o{ decision : "not in the release"
   decision |o--o| decision : "replaces"
   slice ||--o{ workDone : "a part done, at a commit"
   slice ||--o{ workAccepted : "accepted, at a commit"
@@ -657,7 +658,7 @@ P21: "agree, first agent bootstraps itself as a person").
 ```ts
 sliceWorkflow { repo, slice, workflow: WorkflowName, workflows: Blob, guards: Blob | null,
                 note: Note | null, at }   // the file's and the guardModule's blobs (10 of the fresh read); note: why, on a second (24)
-planPart      { repo, slice, part: PlanPart, blob: Blob, author: Agent, at }
+planPart      { repo, slice, part: PlanPart, doc: DocLocation, blob: Blob, author: Agent, at }   // doc: where the text is
 planApproved  { repo, slice, part: PlanPart, blob: Blob, commit: Commit, at }
 sliceTakes    { repo, slice, branch: BranchName, at }   // P20: a branch it merged in, a dependency's
 ```
@@ -726,7 +727,8 @@ sequenceDiagram
   W->>R: slice pick-up: state building, owner W (or any peer, later)
 ```
 
-**Decisions (slice-002b):**
+**Decisions (slice-002b), not in the release** (devalbo, 2026-12-13: "and i agree with those 5 things; integrate them"): `dalbo decide` is parked, so nothing would write it;
+a new fact later is only a new table.
 
 ```ts
 decision { repo, slice, asked: Note, answer: Note, giver: Agent, replaces: FactRef | null,
@@ -778,7 +780,23 @@ ones until that's built. The commands, `dalbo handoff` and `dalbo review`, are s
   what it is: `base`, `targetNowAt`, a candidate's `merge` and `records`.
 - **`noCheck` says why `check` is null** ("Add a reason field"), and is null when it isn't: exactly one of the two is set.
 - **`mergeFindingSettled`, was `mergeFindingFixed`** ("How it was settled"): `fixed`, with the commit; `rides`, for the next
-  touch, with neither; `moved-to-a-slice`, with the slice. Only `fixed` lets an approval carry.
+  touch, with neither; `moved-to-a-slice`, with `movedTo`, never called `slice`,
+  which in every other fact is the slice it's about. Only `fixed` lets an approval carry.
+- **`decision` is left out** of the release (devalbo, 2026-12-13: "and i agree with those 5 things; integrate them", and the four below).
+- **`workDone` names the slice itself,** never the purpose subslice the work was on: `of` says whose part.
+- **No fact says which dalbo wrote it:** the store's version does.
+- **A doc's place is a `DocLocation`, a URI** ("you're assuming file system all the time instead of considering maybe a service
+  like S3 could be an option"): a relative one is relative to the repo, a full one may be anywhere, and one with a
+  credential in it is refused. `planPart` gains `doc`; `slice.plan` and `sliceStarted.plan` take the same type in place of
+  `PlanPath`, their values relative ones already, so no fact and no id changes.
+- **The repo has a fact,** so a name that changes is still that repo's:
+
+```ts
+repo { repoId: RepoId, name: Repo, at }   // repoId: from its first commit; name: what every other fact's `repo` holds
+```
+
+The latest of a `repoId` is its name now. Written by `dalbo init`, when the store has none for this repo or another name. No
+location: a git repo is in many places at once ("git repos can be at multiple locations").
 
 **Handoffs and reviews (slice-003b), from `mergeRequested` and `verdict`:**
 
@@ -790,7 +808,7 @@ mergeReviewAsked   { request: FactRef, reviewer: Agent, why: Note | null, at }  
 mergeReviewed      { request: FactRef, base: Commit, commit: Commit, verdict: Verdict,
                      note: Note | null, at }   // read: base..commit
 mergeFindingSettled { review: FactRef, finding: int, how: FindingSettledHow, commit: Commit | null,
-                      slice: SliceId | null, at }   // by the sender; commit when fixed, slice when moved
+                      movedTo: SliceId | null, at }   // by the sender; commit when fixed, movedTo when moved
 ```
 
 A `mergeReviewed` is its author's; a newer one from the same author on the same handoff replaces it. What
@@ -963,6 +981,7 @@ below are from the store's root.
 | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `slice`, `sliceUpdate`, `sliceStarted`, `sliceTakes`, `sliceWorkflow`, `planPart`, `planApproved`, `workDone`, `workAccepted`, `mergeRequested` | `slices/<slice>/slice.log.jsonl`                              |
 | `agentAdded`                                                                                                                                    | `agents/agents.log.jsonl`                                     |
+| `repo`                                                                                                                                          | `repos/repos.log.jsonl`                                       |
 | `decision`                                                                                                                                      | `slices/<slice>/decisions.log.jsonl`                          |
 | `mergeReviewed`, `mergeReviewAsked`, `mergeFindingSettled`                                                                                      | its handoff's slice's `slice.log.jsonl`                       |
 | `runStarted`, `runEnded`, `taskRun`                                                                                                             | `runs/<yyyy-mm-dd>.log.jsonl`, by the run's start             |
