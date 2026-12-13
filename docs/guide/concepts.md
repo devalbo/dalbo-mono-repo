@@ -370,10 +370,10 @@ stateDiagram-v2
   [*] --> backlog: slice add
   backlog --> ordered_not_started: slice set
   ordered_not_started --> backlog: slice set
-  ordered_not_started --> designing_contract: slice start, three-part
+  ordered_not_started --> designing: slice start, three-part
   ordered_not_started --> planning: slice start, small
-  designing_contract --> planning: slice approve, design contract approved at its blob
-  planning --> designing_contract: slice set
+  designing --> planning: slice approve, design approved at its blob
+  planning --> designing: slice set
   planning --> ready: slice approve, every part approved at its blob, by not its author
   ready --> planning: a plan part changed since approval
   ready --> building: slice pick-up, by any peer, what it needs first landed
@@ -389,7 +389,7 @@ stateDiagram-v2
   landed_on_parent --> [*]
   landed_on_main --> [*]
   state "ordered-not-started" as ordered_not_started
-  state "designing-contract" as designing_contract
+  state "designing" as designing
   state "planning-build-and-verification" as planning
   state "plans-approved-ready-to-pick-up" as ready
   state "handed-off-awaiting-review" as awaiting_review

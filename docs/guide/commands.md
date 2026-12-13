@@ -143,7 +143,7 @@ dalbo
 <writes>  [--author <agent>]  [--relay <ws url>]      to the repo's stores; the author, whose act it records
 <reads>   [--author <agent>]  [--relay <ws url>]      from the repo's stores, checked equal where a pair
 <state>   the repo's workflow's states (dalbo/workflows.json): backlog, ordered-not-started,
-          designing-contract, planning-build-and-verification, plans-approved-ready-to-pick-up,
+          designing, planning-build-and-verification, plans-approved-ready-to-pick-up,
           building, handed-off-awaiting-review, handed-off-awaiting-candidate,
           in-candidate-being-checked, reworking-after-review, landed-on-parent, landed-on-main, dropped
 ```

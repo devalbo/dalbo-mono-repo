@@ -62,4 +62,7 @@ answers, the last round, and the maintainer's answer to each finding.
   with a skill, `fresh-reader`: dalbo writes the brief from the slice (its plan, interview, reviews,
   sources, the last fresh read's record), the maintainer pastes it into a new session, and the
   record comes back to `slices/<slice>/reviews/design/by-fresh-reader.md`. By hand until then: the
-  planner writes the brief, as for slice-003a2.
+  planner writes the brief, as for slice-003a2. **Another round goes to the same reader** (devalbo, 2026-12-13: "i think
+  it's ok to use same reader for the 2nd pass, since you're addressing their comments, though a
+  fresh reader has its benefits, too"): it knows what it asked, so it checks its changes went in as
+  meant; a new fresh reader is for a design much rewritten, or a read wanted with no history.

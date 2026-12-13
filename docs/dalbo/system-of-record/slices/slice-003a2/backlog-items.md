@@ -1,5 +1,9 @@
 # Backlog items waiting for a branch
 
+**In, 2026-12-13:** all three, as items 73 to 75 of `docs/requirements.md` on
+`slice-003a2-format-release` at `d4c0c9d`, with 76 (`slice start`'s printed subject); kept here as
+they were written.
+
 Items for `docs/requirements.md`, written here by cl-albo1 because the backlog is on several
 branches at once (`main`'s copy, `slice-003a-format-release` to item 68, `slice-003a1-own-stores`
 to item 72, that branch cl-vk7's now). Each goes in with slice-003a2's first commit, after 003a1's
