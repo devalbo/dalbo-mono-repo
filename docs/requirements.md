@@ -1130,6 +1130,12 @@ after them, so the two lists join when the branches meet.
     read-only; likely one fix. Until then, slice-002e's "the store is read-only" makes the SQLite
     file read-only, not its folder, or START-31a's SQLite run fails for this and not for what it
     checks (cl-rv1's ask).
+78. **`dalbo facts restore`: a backup put back.** devalbo, 2026-12-13, asked whether a store's backup
+    is put back by a command or by hand: "By hand, steps given", the command to the backlog.
+    slice-003a2c's `dalbo facts migrate` backs a store up and prints the two lines that put it back;
+    this would do it: the store as it is kept aside, the backup chosen from `backups/` moved into its
+    place, and the facts the store had that the backup doesn't, named before it's done. After
+    slice-003a2c.
 
 ## Found while drawing subslices
 
