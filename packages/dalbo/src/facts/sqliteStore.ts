@@ -108,6 +108,13 @@ const NOTHING = (): Promise<void> => Promise.resolve();
 /** The savepoint each write under `exclusive` makes, so it's all or none within the lock. */
 const SAVEPOINT = "dalbo_write";
 
+/** What undoes a transaction, and what undoes a savepoint, leaving its transaction open. */
+const UNDO = {
+  transaction: "ROLLBACK",
+  savepoint: `ROLLBACK TO ${SAVEPOINT}; RELEASE ${SAVEPOINT}`,
+} as const;
+type Undo = (typeof UNDO)[keyof typeof UNDO];
+
 /** How the SQLite store runs a body all or none: its own transaction, or a savepoint within one. */
 interface Transactions {
   /** `body` in a transaction of its own: committed once it resolves, undone if it throws. */
@@ -122,7 +129,7 @@ interface Transactions {
  * COMMIT is undone and thrown as `CommitFailed`.
  */
 const transactionsOn = (client: DatabaseSync): Transactions => {
-  const undo = (statements: string): void => {
+  const undo = (statements: Undo): void => {
     if (client.isTransaction) {
       client.exec(statements);
     }
@@ -134,13 +141,13 @@ const transactionsOn = (client: DatabaseSync): Transactions => {
       try {
         result = await body();
       } catch (error) {
-        undo("ROLLBACK");
+        undo(UNDO.transaction);
         throw error;
       }
       try {
         client.exec("COMMIT");
       } catch (thrown) {
-        undo("ROLLBACK");
+        undo(UNDO.transaction);
         throw new CommitFailed(thrown);
       }
       return result;
@@ -152,7 +159,7 @@ const transactionsOn = (client: DatabaseSync): Transactions => {
         client.exec(`RELEASE ${SAVEPOINT}`);
         return result;
       } catch (error) {
-        undo(`ROLLBACK TO ${SAVEPOINT}; RELEASE ${SAVEPOINT}`);
+        undo(UNDO.savepoint);
         throw error;
       }
     },
