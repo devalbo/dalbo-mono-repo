@@ -26,7 +26,7 @@ reviewer", pasted by devalbo with its blanks filled in.
   carried by devalbo, headed `cl-rp1 → <the brief's sender> @ <Mon D HH:MM:SS> UTC:` (devalbo,
   2026-12-10, the briefs changed so replies go to whoever asked).
 - **Read only, but for my own message box:** no file changes, no commits, no git or dalbo writes,
-  except my own long messages, written as files in `sliks/messages/cl-rp1/` in the records
+  except my own long messages, written as files in `sliks/messages/by-cl-rp1/` in the records
   worktree, one a message, never edited after they're sent (the guide's practice P32; AGENTS.md,
   each agent's own areas; devalbo, 2026-12-11: "clankers can write to reserved/special areas
   exclusive to that clanker to write to (others can read though) - this is how we can do

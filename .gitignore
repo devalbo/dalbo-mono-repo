@@ -169,3 +169,6 @@ AGENT_BELIEFS.md
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+# Evolu's databases (.db, SQLite files too) and its secrets
+dalbo-db-evolu/
+dalbo-db-relay/

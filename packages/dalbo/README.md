@@ -56,12 +56,19 @@ From the repo's root: `pnpm dalbo <command>`.
   hashes it, records `sliceStarted` (and `planned`, for a slice with no state), then writes it into
   the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already;
   if the write itself fails, the start stays recorded, the plan's text is printed on stdout, as
-  it's kept nowhere else, and the refusal, `PLAN_WRITE_FAILED`, on stderr, so `> plan.md` keeps it)
+  it's kept nowhere else, and the refusal, `PLAN_WRITE_FAILED`, on stderr, so `> plan.md` keeps it,
+  saying to run the start again)
   and prints the three git commands that make the branch `slice-NNN-<short>` with the plan as its
   first commit, on `main`, or on the parent's recorded branch for a subslice (`--onto` when the
   parent was started by hand). The maintainer runs them. A plan whose branch line names a slice
   but still says `<short>` is refused: both filled in, or neither. A part whose parent has ended
-  (dropped, or landed) starts all the same, and dalbo warns, naming the parent and its state.
+  (dropped, or landed) starts all the same, and dalbo warns, naming the parent and its state. A
+  start run again finishes what's missing (slice-003a1, Design 5; backlog item 56): when the same
+  author gives the same branch, branch to start on, plan's path, hash and source, its facts are
+  remade at the first run's time, so they're the same facts, written `(already there)` or new,
+  the plan file written unless it's there with that hash, and git's commands switch to the branch
+  if it's made. Anything else, or a start with nothing missing, is `SLICE_STARTED`, saying which
+  field differs or that it's whole.
   `slices` says, naming the branch, when a started slice's branch isn't made, has no commit of its
   own, its first commit doesn't add a file at the plan's path, or the branch it started on is
   gone, and what to do; then prints the commands again, saying first when the plan isn't in the
@@ -85,11 +92,36 @@ From the repo's root: `pnpm dalbo <command>`.
   `~/.local/share/dalbo/<repo-id>/` (the repo id is the start of its first commit), holding
   `dalbo-db.sqlite` and `dalbo-db-evolu/`. `DALBO_STORE_DIR` puts them elsewhere;
   `TEST_DALBO_STORE_DIR` is the folder itself, for tests of the real binary, with no git asked.
-- **One store a command, `DevParityStore`** (slice-002a2, Design 1): a write goes to SQLite, then
-  the author's own Evolu database; a read lists SQLite and every author's Evolu database in the
+- **Whose a database file is, by its name** (slice-003a1). Evolu's databases are SQLite files too,
+  so the names keep them apart, constants in `src/facts/storeWhere.ts` (`STORE_FILES`):
+
+  | What                   | Where, in the store's folder                     | Its type in the code      |
+  | ---------------------- | ------------------------------------------------ | ------------------------- |
+  | dalbo's SQLite store   | `dalbo-db.sqlite`                                | `SqliteFile`              |
+  | Evolu's, one an author | `dalbo-db-evolu/dalbo-db-<author>-<owner id>.db` | `EvoluFile`               |
+  | Evolu's relay          | `dalbo-db-relay/dalbo-db-relay.db`               | `RelayFolder`, its folder |
+
+  `.sqlite` is never Evolu's, and `.db` always is, in a folder of Evolu's own. Each type refuses the
+  others' paths. Evolu's authors' files are encrypted: read them through dalbo, not `sqlite3`.
+
+- **One store a command, `DevParityStore`** (slice-002a2, Design 1): a write goes to SQLite, held
+  open while the author's own Evolu database writes, and kept once Evolu has stored, so either
+  refusing keeps nothing (slice-003a1); SQLite's COMMIT failing after Evolu stored is its one gap,
+  which `facts copy` completes, as the refusal says; a read lists SQLite and every author's Evolu database in the
   folder (others' read only, never written, with no relay) and gives SQLite's facts when they
   agree. When they don't, the command refuses, `STORE_PARITY`, naming each fact and where it's
   missing. `DALBO_STORE=sqlite|evolu|parity` picks one alone, for tests and diagnosis.
+- **SQLite writes all or none** (slice-003a1, Design 3): a write is its own transaction, or, under
+  `exclusive`, where every command writes, a savepoint, so a write refused partway keeps none of
+  its facts even when the command goes on and the lock commits. A COMMIT that fails is undone and
+  said, `CommitFailed`, a `StoreWriteError`. The SQLite store also holds a write open while the pair
+  writes Evolu (`writeHeld`, opened through the `Facts` port's `openSqlite`, and timed as `sqlite
+  writeHeld`), undoing it if Evolu refuses.
+- **Each store declares its batches** (`batches`, slice-003a1): `all-or-none` (SQLite, Evolu, the
+  tests' memory store), a refused write keeping none of its facts; or `completable` (the pair), a
+  refused write that copying the facts over completes. Evolu measures every fact before its first
+  upsert, and refuses a write with one over its `maxMutationSize`, naming it. The contract suite
+  (`tests/helpers/factStoreContract.ts`) holds each store to what it declares.
 - **`facts copy` refills a lost or short store from the other** (Design 5): SQLite takes what any
   author's Evolu database holds, each fact as its own author; the running author's own Evolu
   database takes their facts from SQLite, never another author's, whose gaps are listed for them
@@ -124,14 +156,14 @@ From the repo's root: `pnpm dalbo <command>`.
 
 ## Where the code is
 
-| Folder                              | What                                                                                                                                                                                                                                        |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bin/dalbo.ts`                      | The binary: runs the command line and exits once its output is flushed                                                                                                                                                                      |
-| `src/cli/`                          | The command line (Optique), its usage, and what it prints                                                                                                                                                                                   |
-| `src/commands/`                     | What each command does, through the ports, so tests run them on fakes                                                                                                                                                                       |
-| `src/adapters/`                     | The ports (processes, files, `Code`, the stores, `paint`) and their Node versions; `Code` is where the code is kept, asked by intent, and `git.ts` resolves it in git, printing its one write (a slice's branch) for the maintainer         |
-| `src/facts/`                        | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, `DevParityStore` over both (every author's Evolu database, others' read through `evoluReader.ts`), the relay |
-| `tests/unit/`, `tests/integration/` | Unit tests on the fake context; the real binary on a store of its own, and `steps.ts`, the steps of [the commands' contracts](../../docs/dalbo/features/README.md), each scenario a test                                                    |
+| Folder                              | What                                                                                                                                                                                                                                                                                      |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bin/dalbo.ts`                      | The binary: runs the command line and exits once its output is flushed                                                                                                                                                                                                                    |
+| `src/cli/`                          | The command line (Optique), its usage, and what it prints                                                                                                                                                                                                                                 |
+| `src/commands/`                     | What each command does, through the ports, so tests run them on fakes                                                                                                                                                                                                                     |
+| `src/adapters/`                     | The ports (processes, files, `Code`, the stores, `paint`) and their Node versions; `Code` is where the code is kept, asked by intent, and `git.ts` resolves it in git, printing its one write (a slice's branch) for the maintainer                                                       |
+| `src/facts/`                        | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, `DevParityStore` over both (every author's Evolu database, others' read through `evoluReader.ts`), the relay                                               |
+| `tests/unit/`, `tests/integration/` | Unit tests on the fake context; the real binary on a store of its own, and `steps.ts` and `storeSteps.ts`, the steps of [the commands' contracts](../../docs/dalbo/features/README.md), each scenario a test in each store's set (`features-sqlite`, `features-evolu`, `features-parity`) |
 
 Every string is a brand (`dalbo-brands`, [`packages/brands`](../brands/README.md)), parsed where it comes in.
 Coverage is held at 100%.

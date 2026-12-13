@@ -14,9 +14,14 @@ building).
 
 - **Build a slice's plan, step by step,** on the slice's branch, in my worktree, committing as I go;
   each step's commit named in its verification row passes `pnpm check`.
-- **Write the implementation plan** in bfg's process (by hand here, devalbo, 2026-12-09): how the
-  approved design is built, reviewed by the verifier (cl-rv1); and review the verifier's
-  verification plan. I never write the verification plan of a slice I build.
+- **Write the implementation plan** in bfg's process (by hand here, devalbo, 2026-12-09), as
+  [planning](../../../guide/processes/planning.md) step 2 has it: `implementation.md`, from `templates/implementation.md`, on
+  the purpose subslice `<slice>.implementation`, my file alone, how the approved design is built.
+  I never write the verification plan of a slice I build, and I may read it as it's written.
+- **Reconcile and approve, crossed** (planning 3.2 and 3.3): once both parts are merged, I answer
+  the planner's reconciliation, gaps and mismatches, in rounds; then I approve the verifier's
+  verification, and it approves my implementation (devalbo, 2026-12-12: "i'm ok with builder
+  approving validation and vice versa").
 - **Merge my slice's parent branch into mine** when I see fit, between steps, nothing uncommitted,
   never a rebase (devalbo, 2026-12-06: "i think we'll need to give clankers ability to merge in
   changes into their own worktrees as they see fit").

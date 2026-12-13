@@ -44,7 +44,7 @@ describe("factsOver", () => {
       author: agentSchema.parse("agent-a"),
       relay: relayAddressSchema.parse("ws://localhost:9/"),
     });
-    expect(await store.write([sliceFact()])).toEqual({ written: 1, skipped: 0 });
+    expect(await store.write([sliceFact()])).toMatchObject({ written: 1, skipped: 0 });
     await store.close();
   });
 
@@ -60,7 +60,7 @@ describe("factsOver", () => {
       author: agentSchema.parse("agent-a"),
       relay: address,
     });
-    expect(await store.write([sliceFact()])).toEqual({ written: 1, skipped: 0 });
+    expect(await store.write([sliceFact()])).toMatchObject({ written: 1, skipped: 0 });
     await store.close();
     emit("SIGTERM");
   });
@@ -75,7 +75,7 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
       relay: relayAddressSchema.parse("ws://localhost:9/"),
     };
     const parity = await facts.open(folder, { kind: "parity", ...choice });
-    expect(await parity.write([sliceFact()])).toEqual({ written: 1, skipped: 0 });
+    expect(await parity.write([sliceFact()])).toMatchObject({ written: 1, skipped: 0 });
     await parity.close();
     for (const kind of ["sqlite", "evolu"] as const) {
       const one = await facts.open(folder, { kind, ...choice });

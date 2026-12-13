@@ -14,6 +14,7 @@ import type {
 } from "../facts/sliceSchema.ts";
 import type { Message } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
+import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
 
@@ -161,6 +162,11 @@ export interface StoreChoice {
 export interface Facts {
   /** Opens the chosen store, kept in `folder`, making the folder. */
   readonly open: (folder: StoreFolder, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
+  /**
+   * Opens SQLite as `author`, as the pair takes it: with its held write (`writeHeld`), which only
+   * SQLite has (slice-003a1, implementation, chosen 2, made at 3.2).
+   */
+  readonly openSqlite: (folder: StoreFolder, author: Agent) => Promise<SqliteStore<DalboFacts>>;
   /** The authors with an Evolu database in `folder`'s Evolu store. */
   readonly authorsIn: (folder: StoreFolder) => Promise<readonly Agent[]>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */

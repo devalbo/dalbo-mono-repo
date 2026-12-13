@@ -33,6 +33,8 @@ templates/                 the plans' templates, each versioned (from bfg-mono-r
   reviews/                 the review form (review.md) and each kind's guide
 roadmap.md                 by hand: the slices in the order they're meant to land, until rendered (below)
 by-hand.md                 by hand: commands asked through /dalbo that dalbo doesn't have yet
+concept-store.md           by hand: ideas parked before they are work: names in waiting, concepts, loose ideas
+backlogs/                  by hand: each agent's asks, a folder per agent, a file per asker; devalbo's the user backlog
 sliks/                     by hand: sliks and skeins kept raw, a folder per skein, until `dalbo slik`
 code-regions.md            by hand: the repo's code regions, each with its principal clanker
 souls/SOUL-<NAME>.md       by hand: each clanker's name, role and what it carries; a session's start
