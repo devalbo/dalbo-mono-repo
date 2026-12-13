@@ -1085,6 +1085,42 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     `readPlan` (`packages/dalbo/src/commands/planFile.ts`) on every draft before it's given to
     devalbo.
 
+Items 69 to 72 are on `slice-003a1-own-stores`, added there before its build; these are numbered
+after them, so the two lists join when the branches meet.
+
+73. **A versioned changelog, and tags.** devalbo, 2026-12-12, asked whether the dailies record a
+    changelog from the previous version: "yes, add versioned changelog to the backlog"; then "tags
+    are fine, too then". Today the dailies' changelog runs from the last daily
+    (`processes/dailies.md`, part 0), and dalbo has no version: `packages/dalbo/package.json` has
+    none and nothing is tagged. Wanted: dalbo gets a version; a landing on `main` that changes
+    `packages/dalbo` bumps it; `CHANGELOG.md` gets an entry per version, gathered from the
+    dailies' changelogs since the last bump, grouped as they are (by who would notice); each
+    version tagged, `dalbo-v<version>` on the landing's commit, the tag the maintainer's, pushed
+    with `main` (the dailies' part 11). For bfg's adoption once dalbo installs from GitHub, where a
+    consumer pins a version. Open: what bumps which part (a fact format change, item 43's formats,
+    a major?); who writes the entry (the scribe, at a landing?).
+74. **Commands through the ports, browser-ready.** slice-003a2's Design 9; devalbo, 2026-12-12: "i
+    want this to be able to run in browsers eventually, so don't want to rely on node only
+    libraries"; "Rule now, commands later". Six files in `src/commands` import `node:path`
+    (`nodeVersion.ts`, `repoRoot.ts`, `slicePlan.ts`, `sliceStart.ts`, `sliceStartAgain.ts`,
+    `storeAccess.ts`; the fresh reader's count); each reaches it through the ports instead, and a
+    lint rule refuses `node:*` in `src/commands`, as slice-003a2a's does in `src/facts`.
+75. **`dalbo review fresh <slice>`, and its skill, `fresh-reader`.** devalbo, 2026-12-12: "i feel
+    like this "clean clanker review" should be a command/skill"; the name, "dalbo review fresh
+    <slice>". A fresh reader, no soul and no history, walks the maintainer through a slice's design
+    a section at a time and hands back a record and a verdict; another round goes to the same
+    reader (devalbo, 2026-12-13: "i think it's ok to use same reader for the 2nd pass"). Done by
+    hand for slice-003a1's design and slice-003a2's. Wanted: dalbo writes the brief from the slice
+    (its plan, interview, reviews, sources, the last fresh read's record) and prints it to paste;
+    the skill holds how the reader works (read only, a section at a time, recommendation first,
+    answers quoted, the verdict, the line back); the record filed in `slices/<slice>/reviews/design/`.
+    In the catalog, named (`processes/reviews.md`, "After it").
+76. **`slice start`'s printed commit subject, to the rule.** It prints `git commit -m 'slice-NNN its
+    plan'`, a subject with the slice id, which the rule for a slice branch's commits refuses
+    (devalbo, 2026-12-10: "with a branch being associated with a slice, i don't think it makes
+    sense for a commit to include slice ID"); devalbo ran `plan: …` in its place for slice-003a2
+    (2026-12-13). It prints `plan: <the plan's title>`, and its scenario says so.
+
 ## Found while drawing subslices
 
 - **Paths in facts relative to a shared place.** `sliceStarted`'s `from` keeps the plan file's

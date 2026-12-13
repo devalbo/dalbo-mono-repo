@@ -33,7 +33,7 @@ slice-003's notes; here, what each means for the facts.
    bfg's modes, then (devalbo, 2026-12-10, asked what to call them: "this is one place where adding
    some verbosity might help"; then "there's a missing state between building and landed", and of
    the two offered, "Two states", moved "The commands, as they act") named for what's happening in
-   each: `ordered-not-started` (version 1's `planned`), `designing-contract`,
+   each: `ordered-not-started` (version 1's `planned`), `designing`,
    `planning-build-and-verification`, `plans-approved-awaiting-go-ahead` (now `plans-approved-ready-to-pick-up`, 14),
    `handed-off-awaiting-review`, `in-candidate-being-checked`, `reworking-after-review`;
    the moves below, in `dalbo/workflows.json`.
@@ -226,7 +226,7 @@ type Guard = (
 ) => { pass: true; words?: Note } | { pass: false; code: GuardCode; words: Note };
 ```
 
-dalbo's guards, for the default: `design-contract-approved-at-its-blob`, `plans-by-different-authors`,
+dalbo's guards, for the default: `design-approved-at-its-blob`, `plans-by-different-authors`,
 `each-plan-approved-by-the-others-author`, `every-part-approved-at-its-blob`,
 `every-dependency-landed` (each dependency `landed-on-main`, or `landed-on-parent` on a branch this
 slice takes, `sliceTakes`; item 36's links; until they're built, it passes with the words "no
@@ -261,7 +261,7 @@ guard, so it's tested by name and a repo can swap it:
   "states": [
     "backlog",
     "ordered-not-started",
-    "designing-contract",
+    "designing",
     "planning-build-and-verification",
     "plans-approved-ready-to-pick-up",
     "building",
@@ -294,7 +294,7 @@ guard, so it's tested by name and a repo can swap it:
     },
     {
       "from": ["ordered-not-started"],
-      "to": "designing-contract",
+      "to": "designing",
       "by": "slice start",
       "workflow": "three-part",
       "guards": [],
@@ -309,16 +309,16 @@ guard, so it's tested by name and a repo can swap it:
       "warnings": []
     },
     {
-      "from": ["designing-contract"],
+      "from": ["designing"],
       "to": "planning-build-and-verification",
       "by": "slice approve",
       "workflow": "three-part",
-      "guards": ["design-contract-approved-at-its-blob"],
+      "guards": ["design-approved-at-its-blob"],
       "warnings": []
     },
     {
       "from": ["planning-build-and-verification"],
-      "to": "designing-contract",
+      "to": "designing",
       "by": "slice set",
       "workflow": "three-part",
       "guards": [],
@@ -436,7 +436,7 @@ guard, so it's tested by name and a repo can swap it:
       "from": [
         "backlog",
         "ordered-not-started",
-        "designing-contract",
+        "designing",
         "planning-build-and-verification",
         "plans-approved-ready-to-pick-up",
         "building",
@@ -454,8 +454,8 @@ guard, so it's tested by name and a repo can swap it:
   ],
   "workflows": {
     "three-part": {
-      "start": "designing-contract",
-      "parts": ["design-contract", "implementation-plan", "verification-plan"]
+      "start": "designing",
+      "parts": ["design", "implementation", "verification"]
     },
     "small": {
       "start": "planning-build-and-verification",
@@ -514,7 +514,7 @@ to `handed-off-awaiting-review` by `dalbo handoff`.
 ```mermaid
 stateDiagram-v2
   state "ordered-not-started" as ordered
-  state "designing-contract" as designing
+  state "designing" as designing
   state "planning-build-and-verification" as planning
   state "plans-approved-ready-to-pick-up" as ready
   state "handed-off-awaiting-review" as handedReview
@@ -528,7 +528,7 @@ stateDiagram-v2
   backlog --> ordered: slice set
   ordered --> designing: slice start, three-part
   ordered --> planning: slice start, small
-  designing --> planning: design-contract-approved-at-its-blob
+  designing --> planning: design-approved-at-its-blob
   planning --> ready: every-part-approved-at-its-blob
   ready --> planning: a part changed
   ready --> building: slice pick-up, every-dependency-landed
@@ -552,7 +552,7 @@ Abridged: every move is in the file (cl-rp1's round 2, D).
 ### Closed sets
 
 ```ts
-PLAN_PARTS = ["small-slice-plan", "design-contract", "implementation-plan", "verification-plan"];
+PLAN_PARTS = ["small-slice-plan", "design", "implementation", "verification"];
 AGENT_KINDS = ["person", "clanker"];
 RISKS = ["low", "medium", "high"];
 VERDICTS = [
@@ -579,6 +579,13 @@ CANDIDATE_LANDING_OUTCOMES = [
   "landing-refused-target-unchanged",
 ];
 ```
+
+**Amended, 2026-12-13, by slice-003a2's plan** (its Design 7): `PLAN_PARTS`' names are the parts'
+files' (devalbo, 2026-12-12, of cl-rp1's msg 15: "implementation / verification"), from
+`design-contract`, `implementation-plan` and `verification-plan`; the guard
+`design-contract-approved-at-its-blob` is `design-approved-at-its-blob`; and the state
+`designing-contract` is `designing` (devalbo, 2026-12-12: "Rename to designing"), here and in
+`dalbo/workflows.json`.
 
 The closed sets named for what they hold (devalbo, 2026-12-10: "we need to be more verbose"; then
 "yes, rename STAGE_STATES; CHECK_RUN_OUTCOMES is pretty good, but 2nd should be
@@ -658,7 +665,7 @@ sliceTakes    { repo, slice, branch: BranchName, at }   // P20: a branch it merg
   the part's "Definition of done" is empty (the fresh read of 2026-12-12 at `966573e`, devalbo's interview; it replaces the fuzzy "primary author" of
   devalbo, 2026-12-11, cl-rp1's P22: any author of the part's text is refused, not only the latest
   or the first). Three-part also holds:
-  `design-contract` approved before the others; `implementation-plan` and `verification-plan` by
+  `design` approved before the others; `implementation` and `verification` by
   different authors, each approved by the other's author.
 - Every part approved at its latest blob, the slice is `plans-approved-ready-to-pick-up`: in the
   queue. `slice pick-up` moves it to `building`, by any peer, the approver included, who becomes its
@@ -677,17 +684,17 @@ sequenceDiagram
   participant V as cl-rv1 (verifier)
   participant R as dalbo's records
   D->>R: slice add, slice assign (history: who asked, who assigned)
-  D->>R: slice start, sliceWorkflow three-part, state designing-contract
-  A->>R: planPart design-contract (author cl-albo1)
-  D->>R: planApproved design-contract (any peer but its author, first)
+  D->>R: slice start, sliceWorkflow three-part, state designing
+  A->>R: planPart design (author cl-albo1)
+  D->>R: planApproved design (any peer but its author, first)
   D->>R: state planning-build-and-verification
   par the two plans, by different hands
-    B->>R: planPart implementation-plan (author cl-vk7)
+    B->>R: planPart implementation (author cl-vk7)
   and
-    V->>R: planPart verification-plan (author cl-rv1)
+    V->>R: planPart verification (author cl-rv1)
   end
-  V->>R: planApproved implementation-plan (the other's author)
-  B->>R: planApproved verification-plan (the other's author)
+  V->>R: planApproved implementation (the other's author)
+  B->>R: planApproved verification (the other's author)
   V->>R: state plans-approved-ready-to-pick-up (in the queue)
   B->>R: slice pick-up: state building, owner cl-vk7 (every part approved at its latest blob)
   Note over B,V: from here, a change to a plan is a dialog, not a round of approval

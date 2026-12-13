@@ -369,4 +369,9 @@ Dated entries; resume from the last.
   entry; every store command refused on an older store but `facts migrate`; the command copies the
   folder aside first; the tests' two fixtures; the rehearsal's copy where dalbo finds it. devalbo:
   "Approve once written in". **Approved,** written in by cl-albo1.
-- **Next:** `slice start`, onto `slice-003a-format-release`; then 003a2a's design.
+- **2026-12-13:** Started by devalbo onto `slice-003a-format-release` (`3833877`), its plan at
+  `9a0bb24`. Step 1 by cl-albo1: formats.md's `PLAN_PARTS`, guard and state renamed (Design 7),
+  `dalbo/workflows.json` with it; backlog items 73 to 76 (the versioned changelog and tags,
+  commands through the ports, `dalbo review fresh`, `slice start`'s printed subject), numbered
+  after 003a1's 69 to 72.
+- **Next:** slice-003a2a's design, by cl-albo1, then its implementation and verification apart.

@@ -4,7 +4,7 @@
   "states": [
     "backlog",
     "ordered-not-started",
-    "designing-contract",
+    "designing",
     "planning-build-and-verification",
     "plans-approved-ready-to-pick-up",
     "building",
@@ -37,7 +37,7 @@
     },
     {
       "from": ["ordered-not-started"],
-      "to": "designing-contract",
+      "to": "designing",
       "by": "slice start",
       "workflow": "three-part",
       "guards": [],
@@ -52,16 +52,16 @@
       "warnings": []
     },
     {
-      "from": ["designing-contract"],
+      "from": ["designing"],
       "to": "planning-build-and-verification",
       "by": "slice approve",
       "workflow": "three-part",
-      "guards": ["design-contract-approved-at-its-blob"],
+      "guards": ["design-approved-at-its-blob"],
       "warnings": []
     },
     {
       "from": ["planning-build-and-verification"],
-      "to": "designing-contract",
+      "to": "designing",
       "by": "slice set",
       "workflow": "three-part",
       "guards": [],
@@ -179,7 +179,7 @@
       "from": [
         "backlog",
         "ordered-not-started",
-        "designing-contract",
+        "designing",
         "planning-build-and-verification",
         "plans-approved-ready-to-pick-up",
         "building",
@@ -197,8 +197,8 @@
   ],
   "workflows": {
     "three-part": {
-      "start": "designing-contract",
-      "parts": ["design-contract", "implementation-plan", "verification-plan"]
+      "start": "designing",
+      "parts": ["design", "implementation", "verification"]
     },
     "small": {
       "start": "planning-build-and-verification",
