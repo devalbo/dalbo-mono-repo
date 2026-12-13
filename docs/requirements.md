@@ -631,6 +631,9 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     merged as a union) keeps mechanical, though the facts never conflict. The pair's first form is slice-002a2's `DevParityStore` (SQLite's and Evolu's, compared on every
     command), so 002a2 goes on unchanged; later it takes any two stores, not
     only those two.
+    **Amended, 2026-12-13:** its writers' lock is slice-003a2c's `dalbo-store.lock`, let go when its
+    holder ends, not a file left as git's `index.lock` is (devalbo, of cl-vk7's msg 35: "yes"): one
+    writer's lock for dalbo, taken by every write once this is built.
 44. **`dalbo slice show <slice>`: one slice at a glance.** devalbo, 2026-12-11, asked "what is 2a2
     plan?", answered by cl-albo1 reading the plan off its branch by hand: "there should be a dalbo
     command for me to see that quickly". One screen, from the store and the plan file read off the
