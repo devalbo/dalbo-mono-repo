@@ -254,7 +254,7 @@ contract and these.
    first commit, quoted.
 8. **Purpose subslices in the id** (slice-003a's notes): `SLICE_ID` takes an optional
    `.<purpose>` after the levels, then levels again, a letter first; the purposes a closed set,
-   `implementation` and `verification`; `parentOf` strips the last level, or the purpose when it's
+   `implementation`, `verification` and (**amended, 2026-12-13**, devalbo) `reconciliation`; `parentOf` strips the last level, or the purpose when it's
    last; `slice add --purpose <purpose> --parent <slice>` makes one; a child under a purpose slice
    inherits it, written as `docs/guide/concepts.md` has it, a second dot then the levels:
    `slice-003a1.verification.a`, `slice-003a1.verification.a1`. Code that reads a name with `extname` or `path.parse` is searched for and an id with
