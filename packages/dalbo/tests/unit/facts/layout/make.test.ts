@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
@@ -78,5 +78,21 @@ describe("the lock through the facts (choice 2)", () => {
     await expect(facts.holdingLock(folder, () => Promise.resolve(null))).rejects.toThrow(
       "file is not a database",
     );
+  });
+});
+
+describe("a lost SQLite file filled apart (choice 9)", () => {
+  it("deletes one a stopped copy left, makes it current, and puts it in place once done", async () => {
+    const left = join(folder, STORE_FILES.filling);
+    mkdirSync(left, { recursive: true });
+    writeFileSync(join(left, STORE_FILES.sqlite), "part of a store");
+    const filling = await facts.fillSqlite(folder);
+    expect(filling.store.folder).toBe(left);
+    expect((await facts.look(storeFolderSchema.parse(left))).sqlite).toEqual({
+      migrations: VERSION_1,
+    });
+    await filling.done();
+    expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
+    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_1 });
   });
 });

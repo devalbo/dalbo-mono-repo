@@ -23,6 +23,13 @@ const leftWords = ({
 
 /** What `facts copy` did: a line a fact copied, then each left for its author; or nothing to copy. */
 const printCopied = (ctx: Context, done: CopyDone): number => {
+  if (done.one) {
+    ctx.print(shownWords("dalbo: nothing to copy between: the store is one"));
+    return PASSED;
+  }
+  if (done.filled) {
+    ctx.print(shownWords("dalbo: made dalbo-db.sqlite again, filled from the others"));
+  }
   for (const { held, to } of done.copied) {
     ctx.print(
       shownWords(`dalbo: copied ${held.type} ${held.slice} ${held.id.slice(0, 8)} to ${to}`),
@@ -31,7 +38,7 @@ const printCopied = (ctx: Context, done: CopyDone): number => {
   for (const left of done.left) {
     printWarning(ctx, leftWords(left));
   }
-  if (done.copied.length === 0 && done.left.length === 0) {
+  if (done.copied.length === 0 && done.left.length === 0 && !done.filled) {
     ctx.print(shownWords("dalbo: nothing to copy"));
   }
   return PASSED;

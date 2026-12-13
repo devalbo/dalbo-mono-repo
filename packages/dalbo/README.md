@@ -127,7 +127,12 @@ From the repo's root: `pnpm dalbo <command>`.
 - **`facts copy` refills a lost or short store from the other** (Design 5): SQLite takes what any
   author's Evolu database holds, each fact as its own author; the running author's own Evolu
   database takes their facts from SQLite, never another author's, whose gaps are listed for them
-  to copy. It copies, and never patches.
+  to copy. It copies, and never patches. A store lost it fills, where every other command is
+  refused `STORE_MISSING` (slice-003a2c, choice 9): a SQLite file in `dalbo-store-filling/`, closed,
+  then renamed into place under the lock, so one stopped partway is still missing; Evolu's folder
+  made again under new secrets, what a relay holds under the old ones lost. An unreadable SQLite
+  file is set aside by the `mv` its refusal prints, then filled. With one store it says there's
+  nothing to copy between, and looks at nothing more.
 - **Every command judges its store folder before it opens a store** (slice-003a2c, Design 1, step
   4), once, from its config and each store's own list of migrations, and opens only what's current:
   the opens take a judged store, never a folder. A folder with no `dalbo-store.json` is

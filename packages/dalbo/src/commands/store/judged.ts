@@ -5,7 +5,7 @@ import type { StoreConfig, StoreEntry, StoreId } from "../../facts/layout/config
 import { storeIdSchema } from "../../facts/layout/config.ts";
 import type { ConfigRead } from "../../facts/layout/configRead.ts";
 import type { JudgedStore, OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
-import { judge, judgedStoreOf, storesIn } from "../../facts/layout/version.ts";
+import { judge, judgedStoreOf, storesIn, toFillOf } from "../../facts/layout/version.ts";
 import type { RepoId, StoreFolder, StoreKind } from "../../facts/storeWhere.ts";
 import { STORE_FILES } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
@@ -27,6 +27,8 @@ export interface JudgedWhere {
   readonly folder: StoreFolder;
   readonly repo: RepoId | null;
   readonly asMe: ShownWords;
+  /** The clock, read only for a file to set aside, named by its time. */
+  readonly now: () => number;
 }
 
 const NEWER_ADVICE =
@@ -120,6 +122,47 @@ const notSetUp = (found: readonly string[], { folder, asMe }: JudgedWhere): Comm
     message`${value(folder)} has no ${STORE_FILES.config}, ${found.length === 0 ? "and no store" : `and it holds ${found.join(" and ")}, made by an older dalbo`}${lineBreak()}set it up: ${commandLine(`pnpm dalbo init${asMe}`)}`,
   );
 
+/** Another dalbo held the folder's lock past the wait (choice 2). */
+export const lockedRefusal = (folder: StoreFolder): CommandResult<never> =>
+  failed(
+    "STORE_LOCKED",
+    message`another dalbo is making or migrating the store at ${value(folder)}${lineBreak()}run this again once it's done`,
+  );
+
+/** The config's stores, its pair left out. */
+const storesOf = (config: StoreConfig): readonly StoreId[] =>
+  config.stores.filter((entry) => entry.type !== "parity").map((entry) => entry.id);
+
+/** A time in a file's name: `20261213T082200Z`. */
+const stamp = (now: number): string =>
+  new Date(now).toISOString().replaceAll(/[-:]/gu, "").replace(/\.\d+/u, "");
+
+/** Where there's no store to fill from, and no backup yet (backups come with step 6). */
+const NO_BACKUP = message`there's no backup${lineBreak()}or start with an empty store: move ${STORE_FILES.config} aside`;
+
+/**
+ * A store lost (Design 1): filled from the others by `facts copy`; Evolu's under new secrets, what a
+ * relay holds under the old ones lost (cl-vk7's Q4); with none left to fill from, the backup named.
+ */
+const missingRefusal = (
+  stores: readonly StoreId[],
+  config: StoreConfig,
+  { folder, asMe }: JudgedWhere,
+): CommandResult<never> => {
+  const files = stores.map((id) => fileOf(config, id));
+  const lost = message`${files.join(" and ")} ${files.length === 1 ? "isn't" : "aren't"} in ${value(folder)}, and ${STORE_FILES.config} says it was made`;
+  const copy = commandLine(`pnpm dalbo facts copy${asMe}`);
+  if (storesOf(config).every((id) => stores.includes(id))) {
+    return failed("STORE_MISSING", message`${lost}${lineBreak()}${NO_BACKUP}`);
+  }
+  return failed(
+    "STORE_MISSING",
+    files.includes(STORE_FILES.evolu)
+      ? message`${lost}${lineBreak()}its secrets went with it, and no backup has them${lineBreak()}or fill it from the others under new secrets, what a relay holds under the old ones lost: ${copy}`
+      : message`${lost}${lineBreak()}fill it from the others: ${copy}`,
+  );
+};
+
 /** Each verdict but current, said as the design says it, with what to do. */
 export const refusalFor = (
   version: Exclude<StoreVersion, { readonly is: "current" }>,
@@ -139,12 +182,7 @@ export const refusalFor = (
       message`the store at ${value(folder)} is from a dalbo this one doesn't know: ${unknownWords(version.unknown)}${lineBreak()}${NEWER_ADVICE}`,
     );
   }
-  if (version.is === "missing") {
-    return failed(
-      "STORE_MISSING",
-      message`${version.stores.map((id) => fileOf(config, id)).join(" and ")} isn't in ${value(folder)}, and ${STORE_FILES.config} says it was made${lineBreak()}fill it from the others: ${commandLine(`pnpm dalbo facts copy${asMe}`)}`,
-    );
-  }
+  if (version.is === "missing") return missingRefusal(version.stores, config, where);
   if (version.is === "unlisted") {
     return failed(
       "STORE_UNLISTED",
@@ -152,15 +190,51 @@ export const refusalFor = (
     );
   }
   if (version.is === "unreadable") {
+    const file = `${folder}/${fileOf(config, version.store)}`;
+    const aside = `mv "${file}" "${file}-aside-${stamp(where.now())}", then pnpm dalbo facts copy${asMe}`;
     return failed(
       "STORE_UNREADABLE",
-      message`${value(`${folder}/${fileOf(config, version.store)}`)} isn't a SQLite database: ${version.why}${lineBreak()}move it aside and fill it from the other store, then: ${commandLine(`pnpm dalbo facts copy${asMe}`)}`,
+      message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${storesOf(config).length === 1 ? NO_BACKUP : message`move it aside and fill it from the other store: ${commandLine(aside)}`}`,
     );
   }
   if (version.is === "not-set-up") return notSetUp(version.found, where);
   return version.is === "wrong-repo"
     ? wrongRepo(folder, undefined, version.holds, where.repo ?? version.holds)
     : configInvalid(folder, version.lines);
+};
+
+/** How `facts copy` finds the folder: one store, nothing to copy between; or judged, or to fill. */
+export type CopyJudging =
+  | { readonly is: "one" }
+  | { readonly is: "judged"; readonly judged: JudgedStore }
+  | { readonly is: "missing"; readonly judged: JudgedStore; readonly sqlite: boolean };
+
+/**
+ * The folder judged for `facts copy`, the pair's (choice 9): with one store there's nothing to copy
+ * between, and nothing more is looked at; a store lost is filled, where every other command is
+ * refused; any other trouble is refused as it is for them.
+ */
+export const judgedToCopy = async (
+  ctx: Context,
+  where: JudgedWhere,
+): Promise<CommandResult<CopyJudging>> => {
+  const seen = await ctx.facts.look(where.folder);
+  const config = configIn(seen.config, where.folder, where.repo);
+  if (!config.success) return config;
+  const set = config.data;
+  if (set === null) return notSetUp(storesIn(seen), where);
+  const entry = entryFor(ctx, set, where.folder);
+  if (!entry.success) return entry;
+  if (entry.data.type !== "parity") return succeeded({ is: "one" });
+  const version = judge(seen, ctx.facts.known, where.repo, opensOf(entry.data));
+  if (version.is === "current") {
+    return succeeded({ is: "judged", judged: judgedStoreOf(where.folder, version) });
+  }
+  if (version.is !== "missing" || storesOf(set).every((id) => version.stores.includes(id))) {
+    return refusalFor(version, set, where);
+  }
+  const sqlite = version.stores.some((id) => fileOf(set, id) === STORE_FILES.sqlite);
+  return succeeded({ is: "missing", judged: toFillOf(where.folder, version), sqlite });
 };
 
 /** Judges the folder for the command, once; refused as the first trouble says (Design 1). */

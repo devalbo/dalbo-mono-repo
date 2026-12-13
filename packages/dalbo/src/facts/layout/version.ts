@@ -173,6 +173,18 @@ class Judged {
 
 export type JudgedStore = Judged;
 
+/** A store dalbo has just made, current by its making: `facts copy`'s filling (choice 9). */
+export const madeStoreOf = (folder: StoreFolder): JudgedStore => new Judged(folder);
+
+/**
+ * A folder whose one trouble is a store lost, judged for `facts copy`, which fills it (choice 9):
+ * the stores there are current, and Evolu's folder lost is made again as it opens.
+ */
+export const toFillOf = (
+  folder: StoreFolder,
+  _missing: Extract<StoreVersion, { readonly is: "missing" }>,
+): JudgedStore => new Judged(folder);
+
 /** The folder as a judged store: given only for a version judged current, which the type holds. */
 export const judgedStoreOf = (
   folder: StoreFolder,

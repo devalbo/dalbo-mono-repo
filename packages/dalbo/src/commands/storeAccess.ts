@@ -178,6 +178,7 @@ export const whereOf = async (ctx: Context, place: Place): Promise<JudgedWhere> 
   folder: place.folder,
   repo: (await storeWhereOf(ctx, place.root, place.kind)).repoId,
   asMe: place.asMe,
+  now: ctx.now,
 });
 
 /**

@@ -7,7 +7,7 @@ import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqlite
 import { STORE_FILES } from "../facts/storeWhere.ts";
 import { holdingLock, StoreLocked } from "../facts/layout/lock.ts";
 import { lookAt } from "../facts/layout/look.ts";
-import { makeStore, writeConfig } from "../facts/layout/make.ts";
+import { fillingSqlite, makeStore, writeConfig } from "../facts/layout/make.ts";
 import { knownMigrations } from "../facts/layout/migrations.ts";
 import type { Facts } from "./ports.ts";
 
@@ -56,6 +56,7 @@ export const factsOver = (stopper: Stopper): Facts => {
     look: (folder) => lookAt(folder),
     holdingLock: holding,
     make: makeStore,
+    fillSqlite: fillingSqlite,
     writeConfig,
     openSqlite,
     open: (judged, { kind, author, relay }) => {

@@ -4,8 +4,8 @@ import type { Ask, Facts } from "../../src/adapters/ports.ts";
 import type { StoreConfig } from "../../src/facts/layout/config.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
 import type { Kept } from "../../src/facts/layout/setUp.ts";
-import type { StoreSeen } from "../../src/facts/layout/version.ts";
-import type { StoreFolder } from "../../src/facts/storeWhere.ts";
+import { madeStoreOf, type StoreSeen } from "../../src/facts/layout/version.ts";
+import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { configOf, VERSION_1 } from "./storeConfigs.ts";
 
 /**
@@ -24,7 +24,7 @@ export interface FakeLayoutOptions {
 }
 
 /** The ports of `Facts` the fake folder answers. */
-export type LayoutPorts = "known" | "look" | "holdingLock" | "make" | "writeConfig";
+export type LayoutPorts = "known" | "look" | "holdingLock" | "make" | "fillSqlite" | "writeConfig";
 
 /** What the fake folder did, for a test to see. */
 export interface FakeLayout {
@@ -32,6 +32,8 @@ export interface FakeLayout {
   /** How many times the folder was looked at. */
   looks: number;
   readonly made: Kept[];
+  /** Each lost SQLite file filled: begun, and whether it was put in its place. */
+  readonly filled: ("begun" | "done")[];
   readonly written: StoreConfig[];
   readonly asked: { readonly question: ShownWords; readonly choices: readonly ShownWords[] }[];
 }
@@ -62,6 +64,21 @@ const fakeAsk = (given: readonly string[] | undefined, layout: FakeLayout): Ask 
   };
 };
 
+/** A lost SQLite file filled: begun, then done, the folder's SQLite current once it is. */
+const fakeFill =
+  (layout: FakeLayout): Facts["fillSqlite"] =>
+  (folder) => {
+    layout.filled.push("begun");
+    return Promise.resolve({
+      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.filling}`)),
+      done: () => {
+        layout.filled.push("done");
+        layout.seen = { ...layout.seen, sqlite: { migrations: VERSION_1 } };
+        return Promise.resolve();
+      },
+    });
+  };
+
 /** The fake folder's part of `Facts`, its `Ask`, and what they did. */
 export const fakeLayout = (
   options: FakeLayoutOptions,
@@ -74,6 +91,7 @@ export const fakeLayout = (
     seen: options.seen ?? SET_UP,
     looks: 0,
     made: [],
+    filled: [],
     written: [],
     asked: [],
   };
@@ -98,6 +116,7 @@ export const fakeLayout = (
         };
         return Promise.resolve();
       },
+      fillSqlite: fakeFill(layout),
       writeConfig: (_folder, config) => {
         layout.written.push(config);
         layout.seen = { ...layout.seen, config: readConfig(JSON.stringify(config)) };

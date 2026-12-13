@@ -19,6 +19,7 @@ import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
 import type { Kept } from "../facts/layout/setUp.ts";
+import type { Filling } from "../facts/layout/make.ts";
 import type { JudgedStore, StoreSeen } from "../facts/layout/version.ts";
 
 /**
@@ -187,6 +188,8 @@ export interface Facts {
   ) => Promise<{ readonly held: true; readonly value: R } | { readonly held: false }>;
   /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
   readonly make: (folder: StoreFolder, store: Kept, author: Agent) => Promise<void>;
+  /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */
+  readonly fillSqlite: (folder: StoreFolder) => Promise<Filling>;
   /** Writes the folder's config whole, renamed over the old (choice 10). */
   readonly writeConfig: (folder: StoreFolder, config: StoreConfig) => Promise<void>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */

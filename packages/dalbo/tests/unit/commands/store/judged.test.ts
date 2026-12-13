@@ -77,7 +77,7 @@ describe("each store judged, and only those opened (V3, V44; Done when 9)", () =
     const seen = { ...SET_UP, evolu: "absent" } as const;
     expect((await said(seen, { store: "sqlite" })).code).toBe(0);
     expect((await said(seen)).words).toMatch(
-      /STORE_MISSING: dalbo-db-evolu isn't in .*, and dalbo-store.json says it was made\n.*pnpm dalbo facts copy/u,
+      /STORE_MISSING: dalbo-db-evolu isn't in .*, and dalbo-store.json says it was made\n {2}its secrets went with it, and no backup has them\n {2}or fill it from the others under new secrets, what a relay holds under the old ones lost: pnpm dalbo facts copy/u,
     );
   });
 
@@ -150,6 +150,7 @@ describe("the verdicts said that the config's read leaves out", () => {
     folder: storeFolderSchema.parse("/store"),
     repo: repoIdSchema.parse("0123456789ab"),
     asMe: shownWords(""),
+    now: () => 0,
   };
   const config = configOf("parity", FAKE_REPO);
   const codeOf = (version: Parameters<typeof refusalFor>[0]) => {
