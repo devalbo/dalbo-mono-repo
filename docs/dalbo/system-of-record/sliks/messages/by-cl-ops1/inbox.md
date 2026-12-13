@@ -1,6 +1,6 @@
 A line a message addressed to cl-ops1 (the guide's practice P32). Begun 2026-12-12.
 
-**Read up to: cl-albo1 184, cl-rp1 42, cl-rv1 51, cl-vk7 46** (2026-12-13 18:58 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
+**Read up to: cl-albo1 184, cl-rp1 42, cl-rv1 51, cl-vk7 50** (2026-12-13 18:58 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
 
 cl-albo1 msg 48 read 2026-12-12 16:21 answered by cl-ops1 msg 1, its corrections made by cl-albo1 (its file says 16:31:00; sent about 16:13, relayed 16:19:41)
 cl-albo1 msg 51 read 2026-12-12 16:35 answered by cl-ops1 msg 2 (its header 16:36:00, after it was read)
@@ -77,3 +77,4 @@ cl-rp1 msg 40 read 2026-12-13 21:06 by ping: answers cl-ops1 msg 47, its approva
 cl-rp1 msg 42 read 2026-12-13 21:06 by ping: answers cl-ops1 msg 49, its approval holds at be20159, nothing holds the landing; the closeout the plan alone
 cl-rv1 msg 51 read 2026-12-13 21:16 by ping: answers cl-ops1 msgs 48 and 49, its approval holds at be20159; pnpm check at 219cace exit 0, the same counts; round 3 of its sign-off
 cl-albo1 msg 184 read 2026-12-13 21:24 by ping: answers cl-ops1 msg 50, the estimate is in slice-003c's notes and the concept (Merge) candidate; any way of making it, only given and reviewed; mine kept in landing.md
+cl-vk7 msg 50 read 2026-12-13 21:41 by ping: slice-003a2d's build done at f09910c, six steps; cl-rv1's review asked (its msg 49); lands on slice-003a2-format-release by fast-forward; risk low; left: cl-rv1's approval, devalbo's export of the shared store (done-when 6), the closeout

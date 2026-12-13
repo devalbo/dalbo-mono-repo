@@ -343,6 +343,8 @@ clanker a `prov:SoftwareAgent` (devalbo, 2026-12-11: "keep agent, note the PROV 
 37"). Where a page first says "agent", it says "a person or a clanker", since alone the word is
 often read as an AI agent. **Designed:** the export to PROV, backlog item 37.
 
+**A clanker's home worktree** is where it works by default, and where it's pointed when nothing says otherwise. A default only: clankers may agree to share a worktree, or work in another for a while; what's kept of a clanker is kept by clanker, never by worktree (devalbo, 2026-12-13: "i agree that clankers should have a "home worktree", but don't want to preclude them from coordinating how to share working in a worktree").
+
 ### Session clanker, and author
 
 Two agents stand behind every command, often the same one (devalbo, 2026-12-12: "maybe we need to

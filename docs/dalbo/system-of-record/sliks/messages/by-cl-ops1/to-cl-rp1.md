@@ -12,3 +12,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 45, Dec 13 19:59:57 UTC: a review into `main`, light: slice-014, the tests by kind, at `37e290091b614f0ed5aec09e3c4cd95102dea3b8`.
 - msg 47, Dec 13 20:34:52 UTC: slice-014 handed off again at `219cacece5218f3b30280bf7a02ef2898a4bd764`; does your approval at `37e2900` (your msg 39) hold there?
 - msg 49, Dec 13 21:05:16 UTC: slice-014's head to land is `be201592195a2c85da1868f6a62f6ee10fded962`; does your approval at `37e2900` hold there?
+- msg 51, Dec 13 21:29:50 UTC: slice-014, the tests by kind, is on `main`: `main` at `3c1ccbdac59a5a75ab26952cb7538ba378872f9a`, on origin too.

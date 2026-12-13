@@ -53,3 +53,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 180, Dec 13 21:15:05 UTC: slice-003a4's design, for review
 - msg 181, Dec 13 21:18:32 UTC: slice-013b's design, for review
 - msg 183, Dec 13 21:23:49 UTC: slice-003a4's 1 to 8 written in, for the other look
+- msg 185, Dec 13 21:40:39 UTC: slice-013b's six written in, for the other look

@@ -333,6 +333,10 @@ definition changed, or a command, is this table changed with it.
 
 **Every command, a read too, also writes a [`commandRan`](data/commands-run.md).**
 
+**`facts copy`, `facts migrate` and `facts import` write no row of their own:** they write rows
+already written, each as it was, its author kept, into a store (`facts import`: a new one, from an
+export; slice-003a2d).
+
 **Where the two don't meet yet:**
 
 - **Commands with no row to write:** `ask` (item 63), `slice set --name` (item 41). Each is a new kind of
@@ -475,27 +479,27 @@ says where it came from (a fact's id, a file at a commit). `--plan` prints the p
 Each is in the tree above, marked; its page here is written as its slice designs it, its concept
 first:
 
-| Command                                                             | Concept                                                                      | Brought by         |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------ |
-| `dalbo init`                                                        | [store](concepts.md#store), [agent](concepts.md#agent-a-person-or-a-clanker) | backlog 42         |
-| `dalbo agent add`                                                   | [agent](concepts.md#agent-a-person-or-a-clanker)                             | slice-002d         |
-| `dalbo slice start`                                                 | [workflow](concepts.md#workflow), [plan](concepts.md#plan-and-its-parts)     | slice-002a         |
-| `dalbo facts copy`; `DALBO_AUTHOR`                                  | [stores](stores.md#when-a-store-goes-wrong)                                  | slice-002a2        |
-| `dalbo decide`, `decisions`                                         | [decision](concepts.md#decision)                                             | slice-002b         |
-| `dalbo slice approve`, `pick-up`                                    | [plan](concepts.md#plan-and-its-parts)                                       | slice-002c         |
-| `dalbo all`, `runs`, `outcome`                                      | [check run](concepts.md#check-check-run-and-their-outcome)                   | slice-003a         |
-| `dalbo handoff`, `handoffs`, `review`                               | [handoff](concepts.md#handoff), [review](concepts.md#review-and-verdict)     | slice-003b         |
-| `dalbo candidate build`, `show`, `list`, `retry`, `abandon`, `land` | [candidate](concepts.md#merge-candidate), [landing](concepts.md#landing)     | slice-003c         |
-| `dalbo facts export`, `import`, `recover`                           | [store](concepts.md#store)                                                   | backlog 15, 16, 43 |
-| `dalbo daily`                                                       | [system of record](concepts.md#system-of-record-and-the-records-branch)      | backlog 45         |
-| `dalbo log`, `status`, `audit`                                      | [fact and document](concepts.md#fact-and-document)                           | backlog 4, 22, 23  |
-| `dalbo roadmap`, `next`                                             | [slice](concepts.md#slice)                                                   | backlog 36         |
-| `dalbo slik`, `skein`; `slice add --from-skein`                     | [slik and skein](concepts.md#slik-and-skein)                                 | backlog 25         |
-| `dalbo observation add`, `assess`; `observations`                   | [observation](concepts.md#observation)                                       | backlog 33         |
-| `dalbo nit add`, `take`, `clear`, `drop`; `nits`                    | nit (backlog 53)                                                             | backlog 53         |
-| `dalbo ask`, `ask done`, `drop`; `asks`; `user-backlog`             | [ask](concepts.md#ask-and-an-agents-backlog)                                 | backlog 63         |
-| `dalbo smell add`, `resolve`, `accept`; `smells`                    | [smell](concepts.md#smell-and-its-types)                                     | backlog 62         |
-| `dalbo wish`, `wishes`                                              | concept store (backlog 58)                                                   | backlog 60         |
-| `dalbo usage`                                                       | [fact and document](concepts.md#fact-and-document)                           | backlog 61         |
-| `dalbo inbox`, `ping`                                               | [slik and skein](concepts.md#slik-and-skein)                                 | backlog 59         |
-| `dalbo records checkpoint`, `archive`, `migrate`                    | [system of record](concepts.md#system-of-record-and-the-records-branch)      | slice-003a3        |
+| Command                                                             | Concept                                                                      | Brought by                         |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------- |
+| `dalbo init`                                                        | [store](concepts.md#store), [agent](concepts.md#agent-a-person-or-a-clanker) | backlog 42                         |
+| `dalbo agent add`                                                   | [agent](concepts.md#agent-a-person-or-a-clanker)                             | slice-002d                         |
+| `dalbo slice start`                                                 | [workflow](concepts.md#workflow), [plan](concepts.md#plan-and-its-parts)     | slice-002a                         |
+| `dalbo facts copy`; `DALBO_AUTHOR`                                  | [stores](stores.md#when-a-store-goes-wrong)                                  | slice-002a2                        |
+| `dalbo decide`, `decisions`                                         | [decision](concepts.md#decision)                                             | slice-002b                         |
+| `dalbo slice approve`, `pick-up`                                    | [plan](concepts.md#plan-and-its-parts)                                       | slice-002c                         |
+| `dalbo all`, `runs`, `outcome`                                      | [check run](concepts.md#check-check-run-and-their-outcome)                   | slice-003a                         |
+| `dalbo handoff`, `handoffs`, `review`                               | [handoff](concepts.md#handoff), [review](concepts.md#review-and-verdict)     | slice-003b                         |
+| `dalbo candidate build`, `show`, `list`, `retry`, `abandon`, `land` | [candidate](concepts.md#merge-candidate), [landing](concepts.md#landing)     | slice-003c                         |
+| `dalbo facts export`, `import`, `recover`                           | [store](concepts.md#store)                                                   | slice-003a2d; `recover` backlog 16 |
+| `dalbo daily`                                                       | [system of record](concepts.md#system-of-record-and-the-records-branch)      | backlog 45                         |
+| `dalbo log`, `status`, `audit`                                      | [fact and document](concepts.md#fact-and-document)                           | backlog 4, 22, 23                  |
+| `dalbo roadmap`, `next`                                             | [slice](concepts.md#slice)                                                   | backlog 36                         |
+| `dalbo slik`, `skein`; `slice add --from-skein`                     | [slik and skein](concepts.md#slik-and-skein)                                 | backlog 25                         |
+| `dalbo observation add`, `assess`; `observations`                   | [observation](concepts.md#observation)                                       | backlog 33                         |
+| `dalbo nit add`, `take`, `clear`, `drop`; `nits`                    | nit (backlog 53)                                                             | backlog 53                         |
+| `dalbo ask`, `ask done`, `drop`; `asks`; `user-backlog`             | [ask](concepts.md#ask-and-an-agents-backlog)                                 | backlog 63                         |
+| `dalbo smell add`, `resolve`, `accept`; `smells`                    | [smell](concepts.md#smell-and-its-types)                                     | backlog 62                         |
+| `dalbo wish`, `wishes`                                              | concept store (backlog 58)                                                   | backlog 60                         |
+| `dalbo usage`                                                       | [fact and document](concepts.md#fact-and-document)                           | backlog 61                         |
+| `dalbo inbox`, `ping`                                               | [slik and skein](concepts.md#slik-and-skein)                                 | backlog 59                         |
+| `dalbo records checkpoint`, `archive`, `migrate`                    | [system of record](concepts.md#system-of-record-and-the-records-branch)      | slice-003a3                        |

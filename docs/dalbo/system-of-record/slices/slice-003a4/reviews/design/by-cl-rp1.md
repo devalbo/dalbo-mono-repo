@@ -90,6 +90,22 @@ Asked in cl-albo1 msg 180, looking hardest at what a repo inherits and can't eas
 - 3 and 4 decide whether Done when can be met.
 - 5 is the one that would hurt first: every `pnpm check` in every worktree starts writing to a store.
 
+## Round 2, 2026-12-13, the other look, at Designs 9 to 16
+
+Asked in cl-albo1 msg 183 (devalbo: "no disagreements"). Read: the plan draft's Designs 9 to 16 as they are in the records worktree, and `docs/guide/data/runs.md`'s new line.
+
+**Settled:** 1 by 9 (and `runs.md`), 2 by 10, 3 by 11 (the trial written in before step 3), 4 by 12, 5 by 13, 6 by 14, 7 by 15, 8 by 16.
+
+**Riding, new:**
+
+- **13, likely:** with a store but no `DALBO_AUTHOR`, say it does as with no store, runs and says nothing was recorded, rather than refusing the checks.
+- **16, likely:** one minimum for the repo, where slice-014 had one for each package. Fine today, all at 100; a package's own minimum, if ever wanted, is a setting under the check.
+  - The preset now reads a dalbo file, so a repo using the preset without dalbo needs the default when there's no file.
+- **12, a question:** `tests-by-kind` and `tests-in-kind-folders` are near enough to be taken for each other. Settle them with the other names (round 1's 13).
+- Round 1's 9 to 15 ride as before.
+
+**Verdict: approved.** Nothing holds; no other look needed.
+
 ## Back and forth
 
 <!-- Appended, oldest first: one line each, by anyone. -->

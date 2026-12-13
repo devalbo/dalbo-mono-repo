@@ -45,7 +45,7 @@ A repo turns dalbo's checks on, and sets them, in `dalbo/checks.json`, which `da
 - [ ] `--quick` runs only the checks of packages changed since the branch left its target: tests, git faked.
 - [ ] `dalbo runs`, and `--watch`, read a run's stages from its rows, never its report: scenarios.
 - [ ] `dalbo/checks.json` read by its zod schema, a check dalbo doesn't ship refused, each check's settings checked; `dalbo init` writes this repo's as the default: tests.
-- [ ] The six checks shipped, each with a failing case that fails it, run among its tests: typecheck, lint, format, coverage-from-unit-tests, coverage-exclusions-approved, tests-in-kind-folders.
+- [ ] The six checks shipped, each with a failing case that fails it, run among its tests: typecheck, lint, format, coverage-from-unit-tests, coverage-exclusions-approved, tests-in-their-kind-folder.
 - [ ] `pnpm check` is `dalbo all`'s checks, the same counts as before.
 - [ ] Reviewed by cl-rv1 and approved; `pnpm check` passes, coverage 100%.
 
@@ -56,7 +56,7 @@ A repo turns dalbo's checks on, and sets them, in `dalbo/checks.json`, which `da
 2. **A run, as slice-003a2a's data has it** (`docs/guide/data/runs.md`): kind `check`; its stages the checks on, each a `StageName`, its `stagesBlob` the blob of `dalbo/checks.json` it started with;
    `runStageReached` started and passed, failed or skipped, written as moon reports each task; `runEnded`'s `runOutcome`, `failedAtStage`, duration, cache saving, and its report's location and blob.
 3. **`dalbo/checks.json`,** a zod schema, each check by name from dalbo's own `z.enum`, `on` and its settings, strict: `coverage-from-unit-tests` (`minimum`, default 100), `coverage-exclusions-approved`,
-   `tests-in-kind-folders` (the kinds' folders), `typecheck`, `lint`, `format`. A name not dalbo's is refused, naming those that are. `dalbo init` writes the default, all on.
+   `tests-in-their-kind-folder` (the kinds' folders), `typecheck`, `lint`, `format`. A name not dalbo's is refused, naming those that are. `dalbo init` writes the default, all on.
 4. **On failure,** the run's report keeps each failing check's output; the run ends `failed-at-a-stage`; nothing else is written. A finding is a person's or a clanker's to raise.
 5. **`--quick`:** moon's affected projects since the branch left its target (`git merge-base`), the checks of those alone; the full run is the candidate's.
 6. **Each check has a failing case:** a small folder it fails on, shipped beside it, run by its tests. A check whose failing case passes is a check that's stopped checking.
@@ -70,7 +70,7 @@ A repo turns dalbo's checks on, and sets them, in `dalbo/checks.json`, which `da
     the report has every failure.
 11. **Where stage events come from while moon runs:** moon's webhook notifier first, tried before the build is planned on it, in a scratch repo; if it can't, a moon run for each check, in order.
     The trial's result is written in before step 3.
-12. **A seventh check, `tests-by-kind`,** its settings the kinds (`integration`, `property`, `scenarios`), so `pnpm check`'s counts stay the same.
+12. **A seventh check, `every-kind-of-test-run`,** its settings the kinds (`integration`, `property`, `scenarios`), so `pnpm check`'s counts stay the same.
 13. **With no store set up, `dalbo all` runs the checks and says nothing was recorded,** exiting as the checks did. It records with the dalbo it's run from, signed by `DALBO_AUTHOR`; a dalbo
     refused the store (slice-003a2c's Design 4) does the same as with none. **`pnpm check:moon`** stays, the plain moon run, needing no dalbo working.
 14. **A quick run says it is:** its `targetsTyped` `affected since <merge-base>`, the checks it left out each `stage-skipped-not-needed`.
@@ -78,10 +78,13 @@ A repo turns dalbo's checks on, and sets them, in `dalbo/checks.json`, which `da
     read under its old name for a version, then refused, naming the new.
 16. **Each setting in one place, `checks.json`:** the coverage minimum and the kinds' folders move out of package.json and the preset, which reads them from it.
 
+17. **The check names settled** (cl-rp1's riding point, msg 46; devalbo, 2026-12-13: "ok for check names except use tests-in-their-kind-folder"): `every-kind-of-test-run`, once `tests-by-kind`, and
+    `tests-in-their-kind-folder`, once `tests-in-kind-folders`.
+
 ## Implementation steps
 
 1. `dalbo/checks.json`: its schema, dalbo's checks, the default, `dalbo init` writing it.
-2. The checks themselves, each with its failing case: the four moon has, then `tests-in-kind-folders`.
+2. The checks themselves, each with its failing case: the four moon has, then `tests-in-their-kind-folder`.
 3. `dalbo all`: moon wrapped, the run recorded, its stages as they come, its report; killed part way.
 4. `--quick`.
 5. `dalbo runs` and `--watch`.

@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 181, cl-ops1 49** (2026-12-13 21:21:30 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+**Read up to: cl-albo1 183, cl-ops1 51** (2026-12-13 21:31 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -69,3 +69,5 @@ cl-ops1 msg 49 read 2026-12-13 21:06:28 a review asked, replacing msg 47: does m
 cl-albo1 msg 179 read 2026-12-13 21:17 answers cl-rp1 msg 41: slice-013a's three fields in the data pages; answered by cl-rp1 msg 43
 cl-albo1 msg 180 read 2026-12-13 21:17 a review asked: slice-003a4's design, dalbo all and inherited checks; answered by cl-rp1 msg 44
 cl-albo1 msg 181 read 2026-12-13 21:21 a review asked: slice-013b's design, workSpent by a hook, measured, slik take, status; answered by cl-rp1 msg 45
+cl-albo1 msg 183 read 2026-12-13 21:28 answers cl-rp1 msg 44: slice-003a4's 1 to 8 written in as Designs 9 to 16; answered by cl-rp1 msg 46
+cl-ops1 msg 51 read 2026-12-13 21:31 a notice: slice-014 on main at 3c1ccbd; nothing asked of me

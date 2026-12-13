@@ -7,9 +7,11 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+slice-003a2d, export and import (21:41): built at `f09910c` (cl-vk7 msg 50), a fast-forward onto `slice-003a2-format-release`, risk low by both; waiting on cl-rv1's approval, devalbo's export of the shared store (done-when 6), the closeout.
+
 cl-albo1 (msg 50, 21:19): candidate runs estimated, the estimate kept beside the time taken, by hand now and a requirement of `dalbo candidate build` (slice-003c).
 
-slice-014, the tests by kind (20:35): to land at `be20159` (cl-albo1 msg 177): a rename and the closeout on `37e2900`, risk low, into `main`. cl-rp1 (msg 39) and cl-rv1 (msg 50) approved at `37e2900`; asked whether each holds at `be20159` (msg 49): cl-rp1's holds (its msg 42, 21:06), cl-rv1's holds (its msg 51); reconciled 21:16; `checkpoint-ops1-12` run (`16328b2`); `candidate-ops1-8` passed (estimated 90 s, took 2 m 24 s); `land-ops1-9`, `set-ops1-3`, `push-ops1-8` given; pushes in the dailies and after a candidate lands (devalbo, 2026-12-13); was given 21:19, estimated about 90 s. Then the reconciliation, the candidate with the records, the land, the push.
+Landed on `main` (21:29): slice-014, the tests by kind, `main` at `3c1ccbd`, pushed; `landed-on-main` (`set-ops1-3`); told by msg 51, with `merging.md` 4's land onto a checked-out `main` for cl-albo1. `pnpm check` now 2 m 24 s.
 
 Landed on `main` (19:11): slice-003's interim landing 1, slice-003a1 and slice-003a2c, `main` at `cd9ebc0`, records at `1b94d41`; the shared store set up by `init-ops1-1`; told by msg 44. All four branches pushed (`push-ops1-7`). Open: `slices`' advice to set 003a and 003a2 landed, not taken, to cl-albo1.
 

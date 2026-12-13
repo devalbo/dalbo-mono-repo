@@ -149,13 +149,30 @@ merger's, and the reviewers' where they give one.
 
 ## 4. Land (slice-003c: `dalbo candidate land`)
 
-When the candidate's check passes, the user fast-forwards the target to it, without a
-checkout and refusing anything but a fast-forward:
+When the candidate's check passes, the user fast-forwards the target to it, refusing anything but a fast-forward, in two blocks (cl-ops1, its msg 51; devalbo, 2026-12-13: "ok for merging.md"):
+
+**First the land, and the target's new head shown.** Onto `main`, which the main checkout always has checked out, a fast-forward there; onto a parent checked out nowhere, without a checkout:
+
+```sh
+cd <the main checkout>
+git merge --ff-only <candidate commit>
+git rev-parse main
+```
 
 ```sh
 git fetch . <candidate commit>:<target branch>
+git rev-parse <target branch>
+```
+
+`git fetch .` refuses a branch that's checked out, so it's never used for `main`.
+
+**Then the slice's state, once the head shows the candidate**, never before: run first, the store said `landed-on-main` for minutes while `main` hadn't moved (slice-014's landing):
+
+```sh
 pnpm dalbo slice set <slice> --state <landed-on-main|landed-on-parent> --author devalbo
 ```
+
+`dalbo candidate land` will do both, in that order (slice-003c).
 
 The scribe adds the landing to `landing.md`: the target, the commit it's at, and the slice's new
 state. The closeout follows.
