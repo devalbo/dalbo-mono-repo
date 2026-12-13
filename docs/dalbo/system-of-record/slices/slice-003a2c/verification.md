@@ -10,30 +10,28 @@ the code it's built on, slice-003a1's at `9310252`. The implementation, and any 
 unread. cl-rp1's round 3 (findings I to K) isn't in the design yet: where a check waits on it, it
 says so, and the amendment changes the check, not my reading of it.
 
-**Questions for devalbo, through cl-albo1,** each with what I'd recommend; the checks are written to
-the recommendation, and marked with the question:
+**Questions asked of devalbo, and the answers** (2026-12-13); one is open:
 
-- **Q1. What `facts migrate` does on a new folder.** Design 2's first step judges current, older,
-  diverged, unlisted and missing, and leaves out new. Recommended: "no store here yet: the first
-  command makes one", exit 0, and nothing made.
-- **Q2. What it prints when it leaves a store missing.** Older ranks before missing, so it brings up
-  the stores that are there; its last line, "the store at … is current", is then untrue, since the
-  next command is refused `STORE_MISSING`. Recommended: in place of the last line, the missing file
-  and `facts copy`'s command; exit 0. And a store not made yet (Evolu, in a store made with
-  `DALBO_STORE=sqlite`) has no line.
+- **Q1. What `facts migrate` does on a new folder,** which Design 2's first step leaves out: "agreed".
+  It says there's no store yet, exits 0, and makes nothing.
+- **Q2. What it prints when it brings one store up and another is missing:** "i don't see how we can get
+  into this situation, i don't think dev parity stores should be aware of each other via migration". It
+  takes a store that has a config, then a newer dalbo, and a file deleted before migrating: none of
+  today's stores can be in it, as version 1 has no config. Read as: each store is brought up on its own,
+  and `facts migrate` says nothing of one it didn't find. V25 holds that. The design's last line, "the
+  store at … is current", speaks for the whole folder, so it's cl-albo1's to reword.
 - **Q3. Words the design says are said, and doesn't give:** `STORE_CONFIG_INVALID`; the lock waited
-  for and not had; a missing store with none left to copy from; `STORE_DIVERGED` and `STORE_MISSING`
-  from `facts migrate` itself; a step of it that failed. The scenarios print them whole, so they're
-  settled before the scenarios are.
-- **Q4. Putting a backup back moves away what isn't dalbo's.** The backup leaves out what dalbo
-  doesn't own, and the printed lines move the whole folder aside. The shared store's folder holds the
-  archive's `facts.sqlite` (364,544 bytes) and `aside-2026-12-05/` today, so after the two lines
-  they're in `<folder>-aside`, not the store: not "the store then as it was". Beside cl-rp1's round 3
-  note on the relay, which is the same gap. Recommended: the printed lines move dalbo's own files
-  alone, or a third line says what's left in `-aside` to carry over.
-- **Q5. Whether `DALBO_TIMINGS` gains a line** for reading the config and the version. ALL-18 prints
-  every line of it. The Timings ask for that cost; recommended: one line, `store judged`, first, and
-  ALL-18 changed to have it.
+  for and not had; a missing store with none left to copy from; `facts migrate`'s own refusals; a step of
+  it that failed. "agreed": settled before the scenarios are written, which print them whole.
+- **Q4. Open: putting a backup back moves away what isn't dalbo's.** The store's folder,
+  `~/.local/share/dalbo/a5e9d7879587/`, holds dalbo's stores and also the archive's `facts.sqlite` and
+  `aside-2026-12-05/`. The backup leaves those two out, and the printed lines move the whole folder
+  aside, so they end up in `a5e9d7879587-aside/`, not in the store's folder. Recommended: the lines move
+  dalbo's own files alone.
+- **Q5. Whether `DALBO_TIMINGS` gains a line** for the judging: "no, we should be capturing this through
+  tests, shouldn't we?" No line, and ALL-18 is unchanged. V13 holds the work, the folder judged and the
+  config read once a command; a test of milliseconds would fail by the machine it's on, so those are
+  measured once, before and after, in the plan's Timings, from the "in all" figure.
 
 ## Acceptance criteria
 
@@ -164,8 +162,8 @@ a real version-1 dalbo made.
 - **V12. No store opened without it** (types). A line for each of `ctx.facts.open`, `openSqlite` and a
   reader, called with a folder alone, under `@ts-expect-error`, so `pnpm check`'s typecheck fails if one
   comes to compile; and one that a judged store can't be written by hand as an object.
-- **V13. Once a command** (unit). `slices` by the pair with three other authors judges the folder once,
-  counted on the fake. Red: judged in each open.
+- **V13. Once a command** (unit; Q5). `slices` by the pair with three other authors judges the folder
+  once and reads the config once, counted on the fake. Red: judged in each open.
 
 **Missing** (Design 1, "A lost store isn't made again in silence"):
 
@@ -197,8 +195,8 @@ a real version-1 dalbo made.
   `format` `"1"` or left out is a mistake. Red: parsed before `format` is looked at.
 - **V18. The file unchanged by each** of V16's and V17's, its bytes and mtime (files).
 - **V19. `DALBO_STORE` as now** (feature): the three sets, ALL-16 and ALL-19, pass with their words
-  unchanged; `git diff` of `docs/dalbo/features/` since `9310252` shows only what's added here, the
-  usage, and Q5's line. The diff is read at the sign-off.
+  unchanged; `git diff` of `docs/dalbo/features/` since `9310252` shows only what's added here and the
+  usage. The diff is read at the sign-off.
 - **V20. An id is an id** (files). A config whose SQLite entry is `main`, and `parity`'s list with it:
   `DALBO_STORE=main` opens SQLite, `DALBO_STORE=sqlite` is refused naming `main`, `evolu` and `parity`;
   unset opens the pair though its id is another word. On an older store, a `DALBO_STORE` not there says
@@ -216,9 +214,12 @@ a real version-1 dalbo made.
   Nothing opens Evolu to look, since opening makes the tables (cl-rp1's A). Red: the database opened and
   closed with nothing listed, and the file doesn't grow.
 - **V24. Current** (files): "already current", exit 0, no backup, V7's check on the folder. **Diverged
-  and unlisted**: refused as any command is, no backup. **Only missing**: refused. **New**: Q1.
-- **V25. Older and missing both** (files): the store that's there brought up, the missing one still
-  missing, its version kept in the config, then `facts copy` fills it and the folder is current (Q2).
+  and unlisted**: refused as any command is, no backup. **Only missing**: refused. **New**: no store yet, exit 0,
+  nothing made, the lock file aside.
+- **V25. Each store on its own** (files; Q2). An older store is brought up the same whether the other is
+  older, current, not made yet or missing: its facts, its line and its version the same in each, and
+  nothing printed of one that isn't there. The missing one's version is kept in the config, so it's
+  still missing after, and `facts copy` fills it.
 - **V26. The backup whole** (files). Every file of dalbo's in the folder, the config if there was one
   and the secrets among them, with its mode: a SQLite file at 600 is 600 in the copy. Opened as a store,
   its facts are V21's. What isn't dalbo's isn't in it, and isn't touched in the folder.
@@ -337,7 +338,7 @@ what's said of read-only stores today.
 
 - Every check above built, passing at the head handed off, each shown failing once: the red runs named
   above, and for the rest the builder's, a row each in the plan's verification record.
-- Q1 to Q5 answered, and cl-rp1's I to K settled, with the checks that wait on them made.
+- Q4 answered, Q3's words given, and cl-rp1's I to K settled, with the checks that wait on them made.
 - Nothing regressed: the search above, what matched read; `pnpm check` by its exit code, coverage 100%
   with nothing added to `coverage.exclude` and no ignore comment.
 - H1 and H2 run, their log kept.
