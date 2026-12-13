@@ -43,11 +43,16 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
      the system's temporary folder, read there, and the copy deleted.
 
    **In the last two, the files are compared before and after** (inode, size, time), and a read during
-   which either changed is thrown away and tried again. Any SQLite error but "not a database" is
-   tried again too, every 2 ms for up to 10 s, as a store being opened or closed gives "locked" or
-   "unable to open" for a moment. Tried against a process that wrote, checkpointed, closed and opened
-   without pause for 6 s: 1,983 reads, none torn and none older than the one before. On a copy of the
-   shared store a read takes 0.1 to 0.5 ms.
+   which either changed is thrown away and tried again. **Three errors are tried again** (cl-rv1's F2),
+   every 2 ms for up to 10 s: SQLite's busy (code 5, "database is locked", tried) and locked (6), and
+   "unable to open database file" (14) while the `-shm` or the file is there and was made or moved in
+   that time, as a store being opened, closed or made gives them for a moment (tried). **Any other**
+   ("file is not a database", "database disk image is malformed", a file that can't be read, a folder
+   where the file should be) is `STORE_UNREADABLE` at once, naming the file and SQLite's words, exit 2,
+   no stack; and so is one of the three still there when the 10 s run out, its words saying it was
+   waited for. Tried against a process that wrote, checkpointed, closed and opened without pause for 6
+   s: 1,983 reads, none torn and none older than the one before. On a copy of the shared store a read
+   takes 0.1 to 0.5 ms.
 
    A file with no `__drizzle_migrations` table is one whose making was stopped: its list is empty, so
    it's older, every migration missing.
@@ -66,11 +71,11 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
    `init`, `facts copy` and `facts migrate`. `init`, under the lock:
    1. **Looks again,** once it holds it: a config there now, from another `init`, is said and nothing
       changed, exit 0, whatever was asked for.
-   2. **Makes what it keeps and isn't there:** for `sqlite`, its file made and migrated, then closed; for
-      `evolu`, the author's database opened as a reader is, one fact type listed, which is what makes its
-      tables (cl-rp1's A), then closed. **What it finds, it doesn't open to write:** SQLite's version is its
-      list, read as choice 1 reads it; Evolu's is version 1's newest migration (`20261206171733_facts`, a
-      constant in `version.ts`).
+   2. **Makes what it keeps and isn't there:** for `sqlite`, its file made and migrated, then closed;
+      for `evolu`, the author's database opened as a reader is, one fact type listed, which is what
+      makes its tables (cl-rp1's A), then closed. **What it finds, it doesn't open to write:** SQLite's
+      version is its list, read as choice 1 reads it; Evolu's is version 1's newest migration
+      (`20261206171733_facts`, a constant in `version.ts`).
    3. **Writes the config** (10), each store kept at its version, the `parity` entry for the pair; then
       lets the lock go.
    - **No relay is waited for:** Evolu is made through `openEvoluReader`, which doesn't sync.
@@ -123,9 +128,13 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
 8. **A backup, as amended** (Design 2). It's written to `backups/<name>-partial/` and renamed to
    `backups/<name>/` once every file and permission is in place. What's left to say:
    - **What's in it:** the one store `facts migrate` was given (Design 2, as changed), and
-     `dalbo-store.json` when there is one: for `sqlite`, its file through `VACUUM INTO`; for `evolu`,
-     its folder and the relay's as files, the relay being Evolu's. Not the lock, which is made when it's
-     wanted, nor anything that isn't dalbo's.
+     `dalbo-store.json` when there is one: for `sqlite`, its file through `VACUUM INTO`, run on a second
+     connection while the first holds `BEGIN IMMEDIATE` for the whole of the copy, so another process's
+     write is refused, "database is locked", until the copy is whole, and the hold is let go after it
+     (cl-rv1's F1; tried by cl-albo1: without the hold, the write goes through); for `evolu`, its folder
+     and the relay's as files, which can't refuse a write, there being no lock across its authors
+     (Design 2, as clarified at `31d88d4`: the refused write is SQLite's), the relay being Evolu's. Not
+     the lock, which is made when it's wanted, nor anything that isn't dalbo's.
    - **Its name** is `<repo>-<id>-<store>-<time>`, as the design's output has it. Under
      `TEST_DALBO_STORE_DIR` there's no id, as git isn't asked, so it's `<repo>-<store>-<time>`. Two in
      one second: the second takes the next free second.
@@ -141,8 +150,9 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
 9. **`facts copy` fills a lost SQLite file in a folder of its own:** `dalbo-store-filling/`, inside the
    store's folder, its file named `dalbo-db.sqlite`, since `SqliteFile` takes no other name
    (slice-003a1). It's closed, so nothing is left in a `-wal`, then renamed into place, under the lock.
-   One left by a stopped copy is deleted at the next one's start. With one store, `facts copy` says
-   there's nothing to copy between, exit 0, and looks at nothing else.
+   One left by a stopped copy is deleted at the next one's start. **It isn't read as unlisted**
+   (cl-rv1's N2): the look passes over it by its name, as it does the lock, and a backup leaves it out.
+   With one store, `facts copy` says there's nothing to copy between, exit 0, and looks at nothing else.
 
 10. **The config written as a person would want to read it:** two spaces, its fields in the schema's
     order, a line end last. It's parsed by its own schema before it's written, to `dalbo-store.json.new`,
@@ -277,28 +287,34 @@ Each a commit, with its unit tests, at 100% coverage, `pnpm check` passing, and 
    opening what wasn't judged, and a test that a command judges once (cl-rv1's Q5, in place of a timing
    line). `STORE_NOT_SET_UP` on a folder with no config, saying what's in it, nothing made or changed;
    after `init`, unset opens the `parity` entry or the one store; `STORE_OLDER` one store a run, the
-   pair refused until both are. An open during another's `init`. The scenarios' folder check comes to
-   allow the config and the lock (`features/README.md`, `expectSetStores`). **The scenarios' counts**
-   (`tests/helpers/storeCounts.ts`) open the stores, which changes an older or diverged one, and any
-   SQLite in WAL mode gains `-wal` and `-shm`: so "nothing was written" compares the folder's files, by
-   name, size and content, and facts are counted only on a current store (G1). **The largest step:**
-   every test that opens a store by its folder sets it up first, through one helper that runs `init
-   --store`, and each feature set's workspace step does the same with its set's store (Design 3).
+   pair refused until both are. An open during another's `init`. **One of the pair not stopped by the
+   other's trouble, on real files** (V44; cl-rv1's N1): `DALBO_STORE=sqlite` lists and writes beside an
+   Evolu older, diverged, missing and unreadable in turn, and the same the other way. The scenarios'
+   folder check comes to allow the config and the lock (`features/README.md`, `expectSetStores`). **The
+   scenarios' counts** (`tests/helpers/storeCounts.ts`) open the stores, which changes an older or
+   diverged one, and any SQLite in WAL mode gains `-wal` and `-shm`: so "nothing was written" compares
+   the folder's files, by name, size and content, and facts are counted only on a current store (G1).
+   **The largest step:** every test that opens a store by its folder sets it up first, through one
+   helper that runs `init --store`, and each feature set's workspace step does the same with its set's
+   store (Design 3).
 5. **`facts copy` fills a lost store** (9), and goes on where every other command is refused; stopped
    partway, still missing; with one store, nothing to copy between, exit 0. A pair's unreadable SQLite
    file set aside by `STORE_UNREADABLE`'s printed `mv`, then filled by `facts copy`. The refusals'
    wordings without a backup; with one, in step 6, which brings the listing.
-6. **`facts migrate`:** `backup.ts`, `store/migrate.ts`, the CLI and the usage. Version 1's stores made by
-   the tests (Design 3's five), set up by `init`, each brought up, every fact compared; the invented
+6. **`facts migrate`:** `backup.ts`, `store/migrate.ts`, the CLI and the usage. Version 1's stores made
+   by the tests (Design 3's five), set up by `init`, each brought up, every fact compared; the invented
    fact's tables in SQLite and Evolu; a stop after each step, then run again; a second process refused
    while it copies; a fourth backup; a copy stopped partway, left `-partial` and not counted; the
    backup's files and permissions compared with the store's, its relay folder with them; the refusals
    naming the newest backup. A folder not set up, refused, saying `init`. One store at a time:
    `DALBO_STORE` `parity`, or unset with a pair, refused naming the stores to run it for; each of a pair
-   brought up by its own run, the other untouched, then current; a missing store refused.
-   `MIGRATE_FAILED` at each step, a fault made there. Every test's store folder has a parent of its own,
-   so `backups/` is the test's alone (cl-rp1's K): the features' world does already, and the unit tests'
-   folders come from one helper.
+   brought up by its own run, the other untouched, then current; a missing store refused. **Evolu
+   brought up** (Design 2, its 5; cl-rv1's F3): each author's database opened through `openEvoluReader`,
+   one fact type listed, then closed; no relay connected, and none made for an author who had none, the
+   runner included, as V29 holds. The SQLite hold over the copy (choice 8), a write from a second
+   process refused while it lasts. `MIGRATE_FAILED` at each step, a fault made there. Every test's store
+   folder has a parent of its own, so `backups/` is the test's alone (cl-rp1's K): the features' world
+   does already, and the unit tests' folders come from one helper.
 7. **Only a released dalbo on the shared store:** `Code.landed`, `dalboFolder`, `STORE_OLDER`'s second
    words, and `facts migrate` refused (`DALBO_UNRELEASED`); by the commit, and by changes not committed.
    Git faked, as every test has it. With it, Design 4's rule in the README, AGENTS.md, the lifecycle and

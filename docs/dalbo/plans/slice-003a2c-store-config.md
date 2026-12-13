@@ -565,13 +565,26 @@ From dalbo's own timings (`DALBO_TIMINGS=1`), before and after, on a copy of the
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                          | Commit                                     | Verified by                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Came back                                                                                                                                                    |
+| ----------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1, the config and the version | `f9790589698f799f7f147dd6de74c8e3be0b40f4` | cl-vk7: three red runs, each made in a scratch copy and put back, never committed. V1: `older` and `missing` swapped in the order of the worst, "older over missing" failed. V2: migrations compared by name alone, "is diverged by any one changed, left out or swapped" failed. V40: the config's `relay` renamed in `config.ts` and the file not made again, `configSchemaFile.test.ts` failed. Then green: `judge` a case a row, as the implementation's part 1 lists them, and every mistake in a config in its line, none in zod's words (V16), a newer dalbo's config read as that (V17); `config.ts`, `configRead.ts`, `version.ts` at 100%. `pnpm check --force` on Node v26.14.0: exit 0, 613 passed, 1 expected fail, 130 skipped, coverage 100%, 34 s | `config.ts`, `configRead.ts`, `version.ts`; `schemas/dalbo-store.schema.json` and `schemas:generate`; `storeConfigs.ts`'s `VERSION_1`; the README's code map |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
 learned. Never the plan rewritten.
+
+- **Step 1, `readConfig` in a file of its own** (`configRead.ts`), not in `config.ts` as the
+  implementation's table has it: the words for each of zod's issues, and the loose read that finds a
+  newer dalbo's config and the repo id whatever else is wrong, took the file past what one concern
+  should hold. `config.ts` is the schema alone, which the JSON Schema is made from.
+- **Step 1, `StoreVersion` has two more cases, `config-invalid` and `unreadable`**, beside the
+  design's seven: a config that's a mistake (`STORE_CONFIG_INVALID`, Design 1) and a SQLite file that
+  can't be read (`STORE_UNREADABLE`, choice 1) are each a verdict a command acts on, so `judge` says
+  them rather than a caller finding them first. `unreadable` sits after diverged in the order of the
+  worst, before unlisted.
+- **Step 1, the JSON Schema file held equal as JSON, not as text:** the formatter lays the file out
+  after `schemas:generate` writes it, so the test parses it and compares.
 
 ## Closeout
 
@@ -641,5 +654,7 @@ Dated entries; resume from the last.
 - **2026-12-13:** A folder with no config set up by `dalbo init`, built here, never by a side effect of
   another command (devalbo: "on install or setup the config should be setup..."; "dalbo init, now";
   "Asks in a terminal, flags too").
-- **Next:** both parts handed off, then reconciled. Built once slice-003a1 has landed on slice-003a
-  and slice-003a2 has merged it.
+- **2026-12-13:** Both parts reconciled and approved crossed, merged into this branch at `e86497b`;
+  devalbo: "start building 003a2c". Step 1 at `f979058`: the config, read in dalbo's words, and a
+  folder's version judged, read by nothing yet.
+- **Next:** step 2, the folder read and the lock (`migrations.ts`, `look.ts`, `lock.ts`).

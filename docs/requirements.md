@@ -56,6 +56,12 @@ blocked by/blocks syntax would help with this order"; item 36's words).
 **Brought up to date 2026-12-13** (devalbo: "i was alarmed by what i saw"): it still named
 slice-002a3 and slice-002a2 in flight, both landed, and placed nothing added since 2026-12-11.
 
+**devalbo's top priorities** (2026-12-13: "the file based json store and better message tool are my
+top priorities"): **slice-003a3, the JSON store,** designed first ("JSON store first"), then built once
+slice-003a2 lands; and **the message tool,** items 25 and 59, `dalbo slik`, `inbox` and `ping`, built
+on it, messages kept as facts in the JSON store, their files rendered ("As facts, with the JSON
+store"). Both on the main line, so neither is listed below.
+
 **In flight, the main line, not listed below:** slice-003a2, the format release, in three subslices,
 every design approved: **slice-003a2c**, the store (its plans reconciled; cl-vk7 builds it next);
 **slice-003a2a**, the facts; **slice-003a2b**, the workflows; then slice-003a2's rehearsal and the
@@ -65,10 +71,7 @@ release from `main`. Beside it, cl-albo1 designs **slice-003a3**, the JSON store
 1. **slice-009, the commit-msg hook checks a subject's kind** (item 38): _Blocked by:_ nothing.
    _Blocking:_ commit-subject findings in reviews, caught when written instead. _Touches:_ `.githooks/`,
    commitlint's config.
-2. **slice-005, spike: linked data and content addressing** (devalbo's): _Blocked by:_ nothing.
-   _Blocking:_ item 27's reference form, every id's shape (item 53), pinning by content (item 52); and
-   now slice-003a3's paths in the JSON store's files. _Touches:_ its notes and finding.
-3. **Item 69, the sniff test and the review process as skills:** _Blocked by:_ nothing. _Blocking:_ every
+2. **Item 69, the sniff test and the review process as skills:** _Blocked by:_ nothing. _Blocking:_ every
    review's consistency. _Touches:_ `packages/dalbo/skills/`. (Item 75's skill, `fresh-reader`, with it;
    its command waits below.)
 
@@ -96,7 +99,10 @@ lint config (the fences). Waiting there, most effort saved first:
 - **Items 66, 68 and 72:** after slice-003a3 and slice-003c (a candidate's checks; plans as facts in the
   JSON store; readers of other authors' facts).
 
-Outside both, with no order yet: slice-011 (spike: Petri nets, item 65), independent, taken off the
+Outside both, with no order yet: slice-005 (spike: linked data and content addressing, devalbo's),
+taken off the short list (devalbo, 2026-12-13, "i don't think we'll get much from the linked data spike
+in the short term, will we?", then "yes"), slice-003a3's paths answered more simply, from the repo's
+root; slice-011 (spike: Petri nets, item 65), independent, taken off the
 short list (devalbo, 2026-12-13: "the petri net spike doesn't have to be on the "short list" of what's
 up next"), its finding best had before slice-002c; slice-007 (spike: trackers), independent; item 2 (codemods), waiting
 on devalbo's approval of ts-morph.
@@ -325,6 +331,8 @@ on devalbo's approval of ts-morph.
     its skein (`--skein <skein>`); `dalbo skein <skein>` shows one; a skein can become a slice:
     `slice add --from-skein <skein>`, its notes naming the skein. The user guide's concepts,
     "Slik, and skein".
+    **A top priority, 2026-12-13** (devalbo): built on slice-003a3's JSON store, messages as facts,
+    their files rendered from them; designed after the JSON store.
 26. **Branch kinds and content, known to dalbo.** devalbo, 2026-12-10: "i think we need to classify
     "branch types" at this point since we have doc... and i guess non-doc?"; asked: "Kinds by
     name; content worked out". dalbo tells a branch's kind from its name (main, slice, candidate,
@@ -985,6 +993,9 @@ on devalbo's approval of ts-morph.
     between sessions, which stays the maintainer's (AGENTS.md). Later, with `dalbo slik`
     (item 25): a message a fact, and `inbox` read from the store, the same read as item 25's
     `sliks --to <me> --unread`, which it becomes. In the guide's command tree with this item.
+
+    **A top priority, 2026-12-13** (devalbo): built on slice-003a3's JSON store, messages as facts,
+    their files rendered from them; designed after the JSON store.
 
 60. **`dalbo wish`: a suggestion box for commands.** devalbo, 2026-12-12: "another good command
     would be a suggestion box command about expressing a desire/wish that a command existed, along
