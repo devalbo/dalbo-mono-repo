@@ -1,0 +1,137 @@
+# Roles
+
+Who does what in the [processes](README.md), a role at a time (devalbo, 2026-12-13: "i think we might need a roles.md doc to describe the different roles and their duties in these processes").
+Drafted by cl-albo1, for devalbo to review. The steps themselves are in the processes, each linked; here is
+what each role is for, its duties, and what it doesn't do.
+
+**A role is work taken on, not a permission.** dalbo checks no roles: every agent is a peer, and any peer may
+take any role, with one rule, **not the author validates the author**. One agent may hold several. Which
+clanker holds which now is in the [souls](../../dalbo/system-of-record/souls/), and only there.
+
+**The commands each role uses,** step by step: [commands](../commands.md#the-commands-by-process-and-role).
+
+## At a glance
+
+| Role                            | What it's for                                 | Planning                                                  | Building                                          | Merging                                                   |
+| ------------------------------- | --------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------- |
+| [User](#user)                   | decides what's built and what lands           | starts the slice, approves the design and its amendments  | agrees an amendment                               | answers findings, runs the candidate and the landing      |
+| [Slice owner](#slice-owner)     | sees the slice through, and gets it unblocked | first stop for a gap, a hole, a design question           | first stop for a design found wrong, a hole       | sees it landed                                            |
+| [Planner](#planner)             | says what's wanted, and why                   | interviews, writes the design, keeps the slice's story    | writes amendments in                              |                                                           |
+| [Plan reviewer](#plan-reviewer) | was this the right thing, in the right shape? | reviews the design                                        |                                                   | reviews what goes into `main`                             |
+| [Builder](#builder)             | makes it                                      | alignment, the implementation plan                        | the build, its unit tests                         | fixes; hands off a slice with no reconciliation           |
+| [Verifier](#verifier)           | shows it holds                                | the test analysis, the verification plan                  | integration, e2e and property tests; the sign-off | reviews what goes into `main`; signs off a fix again      |
+| [Reconciler](#reconciler)       | makes the two sides agree                     | brings the implementation and verification plans together | brings the build and the checks together          | hands off                                                 |
+| [Scribe](#scribe)               | keeps it moving and on record                 | records the order                                         |                                                   | reviews carried, the candidate, the record of the landing |
+
+## User
+
+The person the work is for. Today one person, for every slice.
+
+- **Decides what's built,** approves each design and its amendments ([planning](planning.md#1-the-design) 1.1, 1.4),
+  and answers a review's findings ([merging](merging.md) 2).
+- **Settles** what a slice owner brings to it.
+- **Runs** every dalbo write, and every git write but commits on a slice's branch and the reconciler's merges:
+  the candidate and the landing among them ([merging](merging.md) 3, 4).
+- **Carries every message** between clankers ([messages](messages.md)).
+
+## Slice owner
+
+**Shepherds a slice or subslice to completion and integration,** and reaches out to get it unblocked: to the
+slice owner a level up, its parent slice's, or to the user (devalbo, 2026-12-13: "their role is to shepherd the
+slice/subslice to completion/integration and reach out to the user or higher level slice owner to get things
+unblocked"). Every slice and subslice has one: who dalbo's `slices --owner` names.
+
+- **Knows where the slice stands,** from started to landed: which step it's on, who it waits on, and for what.
+- **Is the first stop for what's stuck:** the builder's gap, a hole in the existing tests, a design question
+  two rounds didn't settle, a design found wrong ([planning](planning.md) 2.1 and 3.2, [building](building.md) 2).
+- **Takes up what it can't settle,** with what's asked, what it would do, and what waits on it; and brings the
+  answer back to whoever's waiting.
+- **Curates its findings** (devalbo, 2026-12-13: "part of good discipline/maintenance becomes to review/curate/clean up findings"): when the slice is picked up, at its closeout, and when the daily says they've piled up.
+  Each is settled, joined to another that says the same, or left to ride on purpose; none is left only because nobody looked.
+- **Sees it integrated:** the hand-off made, the candidate through, the slice landed, or stopped and said so.
+
+Doesn't approve the design, or take over the planner's, builder's or verifier's work.
+
+**Who takes it:** often the planner, who knows what the slice is for, and often the reconciler too (devalbo, 2026-12-13: "reconciler
+and slice owner should often be the same party"; "slice owner owns open slices and they are often involved with
+planning"). Not a rule: any peer may. The owner dalbo records today is usually the builder, until each open
+slice is assigned to its slice owner.
+
+**What it may settle by itself is learned, not set** (devalbo, 2026-12-13: "i'm fine fielding those and we'll figure out what i'm OK
+with delegating"): each question goes up to the user. An answer that delegates a kind of question is written
+here, quoted, and from then on the slice owner settles that kind itself.
+
+| Delegated to the slice owner | By, when |
+| ---------------------------- | -------- |
+| nothing yet                  |          |
+
+## Planner
+
+- **Interviews** the user, and writes the design, every deciding answer quoted and dated
+  ([planning](planning.md#1-the-design) 1.2).
+- **Keeps the slice's plan:** its story, its State line, its amendments, its closeout.
+- **Says what the design meant** when it's read two ways, as a dated clarification ([planning](planning.md) 3.2).
+- **Keeps** the docs, the backlog and the roadmap; answers questions about scope.
+
+Doesn't write the implementation or the verification plan, and tells the verifier nothing of the
+implementation before the two are merged.
+
+## Plan reviewer
+
+- **Reviews the design** before it's approved ([planning](planning.md#1-the-design) 1.3, [reviews](reviews.md)).
+- **Reviews a slice going into `main`,** whole ([merging](merging.md) 2).
+- **Says of each finding** whether it holds the landing, and why, or rides ([P42](../practices.md)).
+
+Writes nothing but its reviews, and never reviews what it wrote.
+
+## Builder
+
+- **Says how it stands to the code at hand** first: soul, capability, understanding ([planning](planning.md) 2.1).
+- **Writes the implementation plan,** and approves the verifier's ([planning](planning.md) 2.1, 3.3).
+- **Builds it,** with its unit tests, on the slice's branch, its docs changed with each step
+  ([building](building.md) 1).
+- **Frees the branch, and says it's done,** unasked ([building](building.md) 1).
+- **Fixes** what comes back, from the reconciler, the sign-off, a review or a failed candidate.
+- **Hands off** a slice with no reconciliation ([merging](merging.md) 1).
+
+Doesn't write the verification plan, or the integration, e2e and property tests, of a slice it builds.
+
+## Verifier
+
+- **Analyses the tests there are** first: what they cover, what's new and where to test it, and any hole
+  ([planning](planning.md) 2.1).
+- **Writes the verification plan** from the design and the code as it is, and approves the builder's
+  ([planning](planning.md) 2.1, 3.3).
+- **Builds the integration, e2e and property tests,** takes their marks off once the code is there, and says
+  it's done, unasked ([building](building.md) 1).
+- **Signs off,** and again when a fix changes what the slice or subslice does ([building](building.md) 3).
+- **Reviews a slice going into `main`** ([merging](merging.md) 2).
+
+Reads neither the implementation plan nor a message about it before the two are merged.
+
+## Reconciler
+
+Often the [slice owner](#slice-owner), and today the planner as well. A planner isn't impartial here, having written the
+design; what holds it is that both sides must
+say settled ([planning](planning.md) 3.2).
+
+- **Brings the implementation and verification plans together:** merges them, makes every row agree, then
+  merges them into the slice's branch ([planning](planning.md#3-brought-together) 3).
+- **Brings the build and the checks together:** merges them, reviews, runs everything, and sends what's wrong
+  back to whose it is ([building](building.md#2-brought-together) 2).
+- **Merges into the slice's branch** once it's signed off ([building](building.md) 4).
+- **Decides it's done enough to land, and hands off** to the scribe ([merging](merging.md) 1).
+
+Doesn't sign off, and doesn't decide what neither side will settle: that goes to the slice owner.
+
+## Scribe
+
+Also called the integrator, for the candidate's merging.
+
+- **Keeps the record:** the board, each slice's `landing.md`, the reviews filed ([messages](messages.md#the-board)).
+- **Carries the reviews,** and reads them against the hand-off ([merging](merging.md) 2).
+- **Takes the candidate through:** writes its commands, runs its checks, records the landing
+  ([merging](merging.md) 3, 4).
+- **Archives the records, and writes the dailies** ([the records](records.md), [the dailies](dailies.md)).
+
+Never judges a finding. Codes only to unblock ([P37](../practices.md)).

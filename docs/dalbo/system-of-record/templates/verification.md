@@ -1,6 +1,6 @@
 # slice-NNN's verification: what shows it holds as the design says
 
-Template: verification, version 7, 2026-12-13T08:15Z.
+Template: verification, version 8, 2026-12-13T14:32Z.
 
 Author: <the verifier, named by the user, a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer:
 <the builder>.
@@ -31,6 +31,8 @@ HOW TO WRITE IT (the user's rules, 2026-12-09, all in one place):
    whether it's leveraged as it is, extended, or replaced. An existing test that helps
    verify, used or extended, beats a new one; nothing is built twice, and nothing that pinned the
    old behaviour is missed.
+   DO THIS BEFORE PLANNING ANY CHECK, then list what the design adds or changes that no test covers,
+   and where each is best tested. The checks follow from that list, and each row of it has one.
 
 4. Only tests that add value. Each new test says what it shows that no other test does; a test
    that adds nothing isn't planned.
@@ -60,11 +62,15 @@ HOW TO WRITE IT (the user's rules, 2026-12-09, all in one place):
 
 9. Built by the verifier, during the build. The integration, e2e and property tests this plans are
    the verifier's to write, in the implementation's effort: on the slice's verification branch, from
-   the slice's branch as it's built, merged in as each is ready, failing until the code they check is
-   there (devalbo, 2026-12-13: "rv1 should build the checks, shouldn't they?"). The unit tests are the
+   the slice's branch as it's built, merged in once, when the build is done, before the sign-off (devalbo,
+   2026-12-13, through cl-vk7's msg 45: "merged ... at reconciliation, not between steps"), each failing
+   until the code it checks is there (devalbo, 2026-12-13: "rv1 should build the checks, shouldn't they?"). The unit tests are the
    builder's, with its code, at 100% coverage.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 8, 2026-12-13T14:32Z: the analysis first, before any check is planned: the tests already in the area,
+  moved to the top, then what's new and where it's tested, a table (rule 3) (devalbo, 2026-12-13: "before "Verification plan written verifier" should come an existing test coverage analysis/new features and where to test analysis").
+  And holes in the existing tests, each the slice owner's decision (devalbo, 2026-12-13: "if a test hold/coverage gap is noticed, that should become its own decision for maintainer").
 - 7, 2026-12-13T08:15Z: property weighed with integration and e2e; the integration, e2e and property
   tests built by the verifier, in the implementation's effort (rule 9, corrected the same day) (devalbo, 2026-12-13: "additionally, the integration tests and e2e tests, and property tests (i forgot to mention them earlier) will ideally all be written in the implementation branch/effort, though reconciliation will be where the real trial of how well the planning was done/contracts were specified").
 - 6, 2026-12-13T08:00Z: existing tests read for what they cover; integration for the store and the
@@ -77,6 +83,27 @@ Versions (newest first; a change bumps the number and the time, and says what ch
 -->
 
 From design.md alone, as approved at <head>.
+
+## The tests already in the area, read
+
+- **Replaced:** <file: what it pins, and what takes its place>.
+- **Extended:** <file: what it gains>.
+- **Leveraged as they are:** <file: what it shows for this slice>.
+- **To read:** <files matching the search, each kept or changed>.
+
+## What's new, and where it's tested
+
+| What the design adds or changes | Covered already, by | Where it's best tested, and why    |
+| ------------------------------- | ------------------- | ---------------------------------- |
+| <a behaviour, its section>      | <test, part, none>  | <unit, integration, e2e, property> |
+
+## Holes in the existing tests
+
+<Each a decision of its own, the slice owner's, or who it goes up to; or none found.>
+
+| What isn't held, and where | What could go wrong unseen | Decided (here, another slice, the backlog, left and why), quoted |
+| -------------------------- | -------------------------- | ---------------------------------------------------------------- |
+| <a behaviour, file>        | <…>                        | <…>                                                              |
 
 ## Acceptance criteria
 
@@ -96,13 +123,6 @@ behaviours below marked as the unit tests' are theirs to show. Past them:
 - **e2e:** <several commands to an objective a person or agent has, as they'd run them; or none, and
   why>.
 - **Misbehaviour:** <…>.
-
-## The tests already in the area, read
-
-- **Replaced:** <file: what it pins, and what takes its place>.
-- **Extended:** <file: what it gains>.
-- **Leveraged as they are:** <file: what it shows for this slice>.
-- **To read:** <files matching the search, each kept or changed>.
 
 ## The schemas (the unit tests')
 

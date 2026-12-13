@@ -67,6 +67,7 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
 - [ ] Each slice's page and `slices.md` rewritten by every write that touches them, each equal to what its facts render, formatted, by a test (Design 7).
 - [ ] `slice start` keeps a plan's path from the repo's root (Design 8).
 - [ ] A feature set, `features-json`, every scenario passing in it (Validation).
+- [ ] `DALBO_STORE` names a store by the id its config gives, whatever it is, and an id that isn't there is refused, naming those that are (**added, 2026-12-13**, moved from slice-003a2c by devalbo, "yes"; cl-rv1's check for it is written, `tests/integration/storeRefusalsHeld.test.ts`, expected to fail until then).
 - [ ] formats.md amended (Design 9).
 - [ ] The timings below measured.
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.

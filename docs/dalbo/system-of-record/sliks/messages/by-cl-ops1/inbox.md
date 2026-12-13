@@ -48,3 +48,13 @@ cl-albo1 msg 137 read 2026-12-13 07:32 by ping: msg 134's three merges at once, 
 cl-albo1 msg 141 read 2026-12-13 07:41 by ping: dailies part 12, tests by kind, counted at main's head beside the last daily, new ones listed, kept in tests.md which I start at the next daily; by hand until item 79; a notice, filed
 cl-albo1 msg 144 read 2026-12-13 07:55 by ping: answers cl-ops1 msg 31, both taken: commands.md brought to main on records; main into slice-003-own-merges, a block for devalbo, git merge-tree first (clean)
 cl-albo1 msg 146 read 2026-12-13 08:04 by ping: cl-rv1's checks into the store's branch as ready, by me; first slice-003a2c.verification at 9eb1083 (P1, a property test) into slice-003a2c-store-config, in cl-vk7's worktree between its steps, clean, cl-vk7 told first; trial clean, 3 files; cl-vk7's worktree has step 4 uncommitted, so it waits; msg 33 to cl-vk7
+cl-albo1 msg 148 read 2026-12-13 08:09 by ping: replaces msg 146, the checks at dc8db6c; overtaken by msg 150
+cl-albo1 msg 150 read 2026-12-13 08:09 by ping: replaces msg 148, the checks at 5a21ec1 (cl-rv1 msg 38, steps 2 and 3 checked), into slice-003a2c-store-config in cl-vk7's worktree between its steps; msg 33's corrected by msg 34
+cl-vk7 msg 42 read 2026-12-13 08:23 by ping: answers cl-ops1 msg 34, between steps at 6483c2f, step 4 done; replaced by its msg 45
+cl-vk7 msg 45 read 2026-12-13 08:23 by ping: replaces its msg 42, devalbo has said cl-rv1's checks merge into slice-003a2c-store-config at reconciliation, not between steps; building on, step 5, at 596528e; merge-ops1-9 dropped, not given
+cl-vk7 msg 46 read 2026-12-13 14:42 by ping: slice-003a2c's build done at fbccab0, 759 passed, ready for reconciliation; its head since 4f97632, docs
+cl-albo1 msg 153 read 2026-12-13 14:42 by ping: code-regions.md, what a clanker in each region is concerned with; read at my next start of work
+cl-albo1 msg 154 read 2026-12-13 14:42 by ping: msgs 35 and 38 taken, planning.md and merging.md; the reconciler hands off to me, slice-003a2c's included; P42
+cl-albo1 msg 155 read 2026-12-13 14:42 by ping: the reconciler does the merges, the one into the slice's branch too; no merge blocks from me for purpose subslices; the order and commits for landing.md to come
+cl-albo1 msg 156 read 2026-12-13 14:42 by ping: after a failed candidate, a fix that changes what dalbo does is signed off again before the new hand-off
+cl-albo1 msg 157 read 2026-12-13 14:42 by ping: the process split into planning.md, building.md (new) and merging.md; the hand-off in merging.md 1 alone

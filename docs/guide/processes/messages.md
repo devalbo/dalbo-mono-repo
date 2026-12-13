@@ -108,6 +108,10 @@ in `by-hand.md`, counted as a use of `ping`.
    waits; work starts only on the maintainer's go-ahead, so no tokens are spent unasked (Receiving
    1). A notice is filed, which costs nothing to wait on.
 
+**The sender says whom to ping, by name, then what they'll find** (devalbo, 2026-12-13: "when you tell me to
+send a ping with a message number, that doesn't tell me "who" to ping"): a line for each receiver, "ping
+cl-vk7: msgs 154 and 156", never a message's number alone.
+
 The sender still shows the maintainer the message's line, so the maintainer knows whom to ping;
 pasting it instead is never wrong. **Designed:** `dalbo inbox` and `dalbo ping` (backlog item 59).
 

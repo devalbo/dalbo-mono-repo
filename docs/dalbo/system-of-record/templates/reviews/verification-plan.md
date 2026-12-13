@@ -1,6 +1,6 @@
 # Reviewing a verification plan
 
-Template: review guide: verification-plan, version 3, 2026-12-09T23:48Z.
+Template: review guide: verification-plan, version 4, 2026-12-13T14:32Z.
 
 <!--
 The guide for a verification plan's review, by the slice's builder
@@ -8,6 +8,7 @@ The guide for a verification plan's review, by the slice's builder
 review.md, at docs/dalbo/system-of-record/slices/<slice-NNN>/reviews/verification/by-<reviewer>.md.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 4, 2026-12-13T14:32Z: the analysis checked (3): what's new, and where each is tested.
 - 3, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
 - 2, 2026-12-09T04:10Z: review files by-<reviewer>.md, first from-; the slice's sign-off in sign-off/, first verification/.
 - 1, 2026-12-09T03:58Z: first.
@@ -21,7 +22,8 @@ Read verification.md whole, against design.md as approved, as the one who builds
    and plans each kind past them (integration and misbehaviour, property, conformance, browser,
    repo, e2e), or says why a kind isn't needed.
 3. **The tests already there:** the area's existing tests read by file, each leveraged, extended or
-   replaced; any you know of that it missed is a finding.
+   replaced; any you know of that it missed is a finding. Then what's new: everything the design adds or
+   changes has a row, where it's tested makes sense, and each row has its check.
 4. **Each new test earns its place:** it shows something no existing test does; logic is left to the
    unit tests; an integration test checks wiring or a new combination, never logic again. A test
    that adds no value is a finding.

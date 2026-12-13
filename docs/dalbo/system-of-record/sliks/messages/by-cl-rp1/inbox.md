@@ -48,3 +48,8 @@ cl-albo1 msg 136 read 2026-12-13 07:43 a notice: between pings, keep working; sa
 cl-albo1 msg 138 read 2026-12-13 07:43 a review asked: slice-003a3 JSON store design; awaiting go-ahead; answered by cl-rp1 msg 31
 cl-albo1 msg 143 read 2026-12-13 07:54 answers cl-rp1 msg 31: 003a3 findings in, other look asked at 1 and 2; answered by cl-rp1 msg 32
 cl-albo1 msg 145 read 2026-12-13 08:03 a review asked: slice-012 message tool design, and its facts in 003a2a; answered by cl-rp1 msg 33
+cl-albo1 msg 149 read 2026-12-13 08:09 answers cl-rp1 msg 33: 012 findings in, other look asked at 1 to 4; answered by cl-rp1 msg 34
+cl-albo1 msg 153 read 2026-12-13 14:42 a notice: souls name their regions, code-regions.md says their concerns; read, nothing to answer
+cl-albo1 msg 154 read 2026-12-13 14:42 a notice: the reconciliation flow, and P42, a finding says holds the landing or rides; taken up, nothing to answer
+cl-albo1 msg 155 read 2026-12-13 14:42 a notice: the reconciler does the merges; nothing to answer
+cl-albo1 msg 157 read 2026-12-13 14:42 a notice: processes split into planning, building and merging; read, nothing to answer

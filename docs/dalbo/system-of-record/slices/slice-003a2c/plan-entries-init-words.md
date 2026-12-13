@@ -43,3 +43,6 @@ dalbo: STORE_REQUIRED: <as built at step 3, `97ec3d9`, its two lines whole>
 
 Exit 0 for each of the first four; 2 for the refusal. A version not version 1's newest is named as it's
 read; "made by an older dalbo" only when there's no config.
+
+**Put in, 2026-12-13,** by cl-vk7 at `596528e` on `slice-003a2c-store-config`, brought to what step 3 built
+(its msg 44): the plan has the words now, not this file.

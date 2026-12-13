@@ -1,7 +1,7 @@
 # Reviews
 
 How a plan, a design or a change is reviewed, by kind of work ([processes](README.md)), by hand
-until `dalbo review` and the review facts (slice-003b; `reviewAsked`, formats.md 19). Moved here from
+until `dalbo review` and the review facts (slice-003b; `mergeReviewAsked`, formats.md 19). Moved here from
 the reviewers' briefs' "How a review goes" on 2026-12-12, its steps unchanged, the sniff test added;
 the briefs keep what each reviewer is asked and the rules that bind them
 (`docs/dalbo/review-briefs.md` on `main`).
@@ -24,7 +24,7 @@ Two weights (devalbo, 2026-12-12: "so a sniff check is a "light review" step"):
    `slice start`'s reader first (`readPlan`), until plans are facts (item 68).
 2. **Asked, by name.** The writer asks each reviewer in a message (`dalbo slik`,
    [messages](messages.md)), naming what, the branch and commit, and where to look hardest; the
-   maintainer carries it. Later, a `reviewAsked` fact for each (slice-003b).
+   maintainer carries it. Later, a `mergeReviewAsked` fact for each (slice-003b).
 
 3. **The concepts swept** (devalbo, 2026-12-12: "as due diligence, once could argue every concept
    should be reviewed for every slice on pickup or review"). At a slice's start and at its full

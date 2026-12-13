@@ -7,7 +7,11 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-cl-vk7 (msg 33): between steps, its worktree clean, its head; then `merge-ops1-9`, cl-rv1's `9eb1083` into `slice-003a2c-store-config` (cl-albo1 msg 146).
+cl-albo1 (msg 39, 14:27): dailies part 6's ceiling, 1 second for `dalbo slices`, mine to hold to from the next daily (devalbo, 2026-12-13: an upper boundary, "somewhat generous").
+
+cl-albo1's hand-off of slice-003a2c (14:42): the build done (cl-vk7 msg 46), cl-rv1's checks at `7a42f42`, its done message and the reconciliation to come; the merges cl-albo1's now (msg 155). Then mine: the candidate and the landing. Msgs 35 and 38 taken (msg 154).
+
+None. cl-rv1's checks merge into `slice-003a2c-store-config` at reconciliation, not between steps (devalbo, by cl-vk7 msg 45); `merge-ops1-9` dropped.
 
 The 2026-12-13 daily (07:47): `dailies/2026-12-13.md`, `main` at `985df99`, `tests.md` begun; findings to devalbo and to cl-albo1 (msg 31); `push-ops1-4` run (07:50): six slice branches on origin; then the checkpoint, the archive and `records`' push.
 

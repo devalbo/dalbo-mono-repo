@@ -38,4 +38,21 @@ Sender: cl-albo1. Reviewer, its author: cl-rp1. Slice: slice-012.
 
 **Verdict at `e972b4b` and `40188dc`: approved, with findings, another look asked** at 1 to 4. 1 changes facts in slice-003a2a's release, so it's needed before that release is built.
 
+## Round 2, 2026-12-13, at `records` `e498997` and `8adf77f` on `slice-003a2a-facts`, on 1 to 4: approved
+
+**Read:** the diff from `e972b4b`, and `8adf77f`'s change to `formats.md`. Nothing was run.
+
+**1 to 4 are made:**
+
+1. `from` and `by` are in the ids, and refused when they aren't the signer. They're in `formats.md` before slice-003a2a is built.
+2. Clankers run `main`'s dalbo by its path.
+3. Each clanker imports its own box and inbox, as itself.
+4. `slik` is refused until the sender's box is imported.
+
+5 to 8 are in too.
+
+**Not blocking:** round 1 asked for every fact in the release to be checked for a meaning that rests on its signer alone. `planApproved`, `review` and `reviewFindingFixed` mean "approved by", "reviewed by" and "fixed by" their signer. Two approvers of one part at one blob, in the same millisecond, would be one fact. Live, with times in milliseconds, that's near impossible, so it can wait. But anything ever imported with coarser times (an archive, a by-hand record) would merge them, as the inbox lines would have. Say in slice-003a2a that this was checked, and that an import keeps times to the millisecond or adds the signer.
+
+**Verdict at `e498997` and `8adf77f`: approved.** No other look needed.
+
 ## Back and forth

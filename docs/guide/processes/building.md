@@ -1,0 +1,116 @@
+# Building a slice
+
+From approved implementation and verification plans to a slice's branch built, checked and signed off: the build and its checks, made
+apart and at once, then brought together. By kind of work, never by clanker ([processes](README.md)). Split
+out of [planning](planning.md) on 2026-12-13, where these were its steps 3.4 to 3.7 (devalbo: "yes, split it
+into planning, building and merging and they should refer to each other where they couple/enter/exit").
+**By hand.**
+
+**The commands** that take these steps, and whose role each is: [commands](../commands.md#the-commands-by-process-and-role).
+
+## Where it starts, and where it goes
+
+- **In, from [planning](planning.md#3-brought-together):** the implementation and verification plans approved and merged into the slice's branch
+  (its 3.3), or a slice too small for multiple subslices (its 1.4).
+- **In again, from [merging](merging.md#3-the-candidate-slice-003c-dalbo-candidate-build):** a fix made there that changes
+  what the slice or subslice does, to be signed off again (3).
+- **Out, to [merging](merging.md#1-hand-off-slice-003b-dalbo-handoff):** signed off and merged into the slice's branch (4),
+  ready to hand off.
+- **Back, to [planning](planning.md#1-the-design):** a design found wrong, for an amendment (its 1.4).
+
+## The flow
+
+The steps below, drawn; each box names its step and, in parentheses,
+who does it, or that [nobody's named](README.md#where-nobodys-named); a rounded end names another process. Where the two
+disagree, the one that's wrong is fixed in the same change.
+
+```mermaid
+flowchart TD
+  planned(["From planning: implementation and verification plans approved"]) --> build["1. Build and its unit tests<br/>(builder)"]
+  planned --> checks["1. Integration, e2e and property tests<br/>(verifier)"]
+  build -->|"the branch freed, done said unasked"| together["2. Both brought onto the reconciliation branch,<br/>reviewed, every check run<br/>(reconciler)"]
+  checks -->|"marks off, done said unasked"| together
+  together --> holds{"2. Does what the design says?<br/>(reconciler)"}
+  holds -->|"the code is wrong"| build
+  holds -->|"a check is wrong"| checks
+  holds -->|"the design is wrong"| amend(["To planning: an amendment"])
+  holds -->|"only a check's wording is off"| words["2. The check takes the code's words,<br/>listed for the verifier<br/>(reconciler)"]
+  words --> signoff{"3. Signed off?<br/>(verifier)"}
+  holds -->|"yes"| signoff
+  signoff -->|"changes asked, of the code"| build
+  signoff -->|"changes asked, of a check"| checks
+  signoff -->|"yes"| into["4. Merged into the slice's branch<br/>(reconciler)"]
+  into --> merging(["To merging: the hand-off"])
+  fixed(["From merging: a fix that changes what the slice or subslice does"]) --> again{"3. Signed off again?<br/>(verifier)"}
+  again -->|"yes"| merging
+  again -->|"changes asked"| build
+  small(["From planning: too small for multiple subslices"]) --> alone["Exceptions: built, with no reconciliation<br/>(builder)"]
+  alone --> merging
+```
+
+## 1. Built, and the checks written, apart and at once
+
+The build and its unit tests by the builder, on the slice's branch; the integration, e2e and property tests
+by the verifier, on the verification branch ([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2.1).
+
+**Done is said, never asked for** (devalbo, 2026-12-13: "if they think they're done their work, they should
+ping the reconciler... we need to make that explicit in the process"): each tells the reconciler at once,
+through the user, `<from> → <reconciler> @ <time> UTC [msg N]: done, <branch> at <full head>; pnpm
+check there (<its summary line>); <what's open, or nothing>`. **It's an attestation,** the message and the record one
+act: the builder that its build is good at that commit, the verifier that its checks are (devalbo, 2026-12-13:
+"the message alerting them the work is ready should be the same as the attestation"). A commit after that head
+is a new one. Before saying it (both: devalbo, 2026-12-13, asked of it: "yeah"):
+
+- **The builder** frees the slice's branch from its worktree, `git switch --detach`, nothing uncommitted: a
+  branch is checked out in one place, and the reconciler merges into it at 4. The builder takes it up again
+  if the code comes back.
+- **The verifier** merges the finished build into its branch and takes the marks off the checks that waited on
+  the code, since they're its checks. One that still fails keeps its `@fails`, and is named in the message,
+  with why.
+
+## 2. Brought together
+
+By the reconciler, on the reconciliation branch, its git writes its own
+([planning](planning.md#3-brought-together)), when both have said done; with one in, it says who it waits on.
+
+1. Both merged onto the reconciliation branch, and what came in reviewed.
+2. `pnpm check` and every test run, the result held against the design, and what ran and what came back
+   recorded in `reconciliation.md`.
+3. Where it isn't what the design says, the code goes back to the builder or the check to the verifier, and
+   done is said again. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
+   ([planning](planning.md#1-the-design) 1.4), which may move it out to another slice or subslice (planning 3.2).
+4. **A check that fails only on wording,** the behaviour being the design's, takes the code's words, fixed by
+   the reconciler on its branch and listed for the verifier; it isn't a round ([P42](../practices.md)).
+
+**A hole in the existing tests noticed while building** is a decision of its own, the slice owner's or who it goes up to, as in
+[planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2.1. It holds the slice only if
+they say so.
+
+## 3. Signed off
+
+By the verifier, at the reconciliation branch's head: a second attestation, of what was brought together, since
+"work might be done in reconciliation that should be checked for alignment by verifier" (devalbo, 2026-12-13).
+It reads what the reconciler changed, and that the result still does what the design says. Changes asked go back to 1, to whoever's they are, and
+through 2 again. **A fix made while [merging](merging.md#3-the-candidate-slice-003c-dalbo-candidate-build)** that changes what
+the slice or subslice does is signed off again, at the fixed head of the slice's branch, before its new hand-off.
+
+## 4. Merged into the slice's branch
+
+By the reconciler (devalbo, 2026-12-13: "actually, the reconciler should "do" the merge, but be notified by
+implementor and verifier"). Then it decides whether the slice is done enough to land, and hands it off:
+[merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1, written there and only there.
+
+## Exceptions
+
+**A slice too small for multiple subslices** ([planning](planning.md#exceptions)) has no reconciliation: built by its
+builder on the slice's branch, and handed off by its builder
+([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff)).
+
+## Smells
+
+**A branch that can't be checked out in the worktree whose turn it is,** because the hand-off before it
+was janky: a [process smell](../concepts.md#smell-and-its-types), or someone's understanding of the
+process needs bringing up to date (devalbo, 2026-12-13: "if a branch can't be checked out into "correct"
+worktree because handoff is janked, that's a process smell or someone might need their process
+understanding updated"). It isn't worked around: whoever meets it says so, names the hand-off it came
+from, and the hand-off, or the process's words, is put right.

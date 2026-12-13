@@ -1,6 +1,6 @@
 # Reviewing an implementation plan
 
-Template: review guide: implementation, version 3, 2026-12-09T23:48Z.
+Template: review guide: implementation, version 4, 2026-12-13T14:33Z.
 
 <!--
 The guide for an implementation plan's review, by the slice's verifier
@@ -8,6 +8,7 @@ The guide for an implementation plan's review, by the slice's verifier
 review.md, at docs/dalbo/system-of-record/slices/<slice-NNN>/reviews/implementation/by-<reviewer>.md.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 4, 2026-12-13T14:33Z: the builder's alignment checked (8).
 - 3, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
 - 2, 2026-12-09T04:10Z: review files by-<reviewer>.md, first from-; the slice's sign-off in sign-off/, first verification/.
 - 1, 2026-12-09T03:58Z: first.
@@ -26,3 +27,5 @@ Read implementation.md whole, against design.md as approved. Check:
    flight.
 6. **Words in docs:** every doc naming what changes, whose it is, changed here or sent to its owner.
 7. **Before handoff:** the test search, main merged in, `--quick`, the risk and who it asks.
+8. **Aligned with the code at hand:** every region the design affects is named with its concerns, what it
+   says of the code as it is now is true, and no gap is left open.

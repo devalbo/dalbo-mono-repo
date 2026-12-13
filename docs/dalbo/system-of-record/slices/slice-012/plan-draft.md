@@ -10,7 +10,7 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: design drafted by cl-albo1, 2026-12-13, not approved yet;** devalbo's answers are in it.
+**State: design approved by devalbo, 2026-12-13** ("yes"), after cl-rp1's two rounds.
 
 ## Why this slice
 
@@ -178,4 +178,7 @@ Dated entries; resume from the last.
 - **2026-12-13:** Its facts added to slice-003a2a's release (devalbo: "yes").
 - **2026-12-13:** cl-rp1's review, round 1 (msg 33): approved, with findings, another look asked at 1 to 4.
   All eight written in; `from` and `by` in the facts on `slice-003a2a-facts` at `8adf77f`.
-- **Next:** cl-rp1's other look (cl-albo1 msg 149); then devalbo's approval.
+- **2026-12-13:** cl-rp1's other look (msg 34): **approved**, no other look needed; its note on the
+  signer-only facts answered in slice-003a2a's design.
+- **2026-12-13:** **Approved** by devalbo ("yes").
+- **Next:** `slice start`, once slice-003a3 is far enough on; built after it.

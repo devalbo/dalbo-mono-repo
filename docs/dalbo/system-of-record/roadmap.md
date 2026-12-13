@@ -54,12 +54,17 @@ flowchart LR
 | 8   | slice-003a4               | `dalbo all`, `runs`, `verdict`                                                                                                        | 003a2b             | not started                                                                  |
 | 9   | slice-003b                | `handoff`, `handoffs`, `review`; approvals carried                                                                                    | 003a               | not started                                                                  |
 | 10  | slice-003c                | `dalbo candidate` build, show, list, retry, abandon, land                                                                             | 003b               | not started                                                                  |
-| 11  | slice-002b                | `decide`, `decisions`                                                                                                                 | 003a               | not started                                                                  |
-| 12  | slice-002c                | `slice approve`, `slice pick-up`, plan parts, the workflow engine and its guards                                                      | 002b               | not started                                                                  |
-| 13  | slice-002d                | `agent add`: who's a person, who's a clanker                                                                                          | 002c               | not started                                                                  |
-| 14  | slice-002e                | the end-to-end tier; runs the `@e2e` scenarios, item 56's among them                                                                  | 002d               | not started                                                                  |
-| 15  | slice-002g                | the retro                                                                                                                             | 002e               | not started                                                                  |
-| 16  | slice-003, then slice-002 | land on main, through `dalbo candidate`                                                                                               | 003c; 002b to 002g |                                                                              |
+| 11  | slice-002c                | `slice approve`, `slice pick-up`, plan parts, the workflow engine and its guards                                                      | 003a               | not started                                                                  |
+| 12  | slice-002d                | `agent add`: who's a person, who's a clanker                                                                                          | 002c               | not started                                                                  |
+| 13  | slice-002e                | the end-to-end tier; runs the `@e2e` scenarios, item 56's among them                                                                  | 002d               | not started                                                                  |
+| 14  | slice-002g                | the retro                                                                                                                             | 002e               | not started                                                                  |
+| 15  | slice-003, then slice-002 | land on main, through `dalbo candidate`                                                                                               | 003c; 002b to 002g |                                                                              |
+
+**slice-013, every command recorded, comes right after slice-003a2a** (devalbo, 2026-12-13: "we gotta get commandRan implemented and recording before we implement more commands"), ahead of slice-003a3 and slice-012: `slices/slice-013/notes.md`.
+
+**slice-002b, decisions, is parked** (devalbo, 2026-12-13: "as long as we have approvals and doc versions, i
+think we should see if we can get away without directly recording decisions"): `slices/slice-002b/notes.md`.
+slice-002c needs slice-003a alone.
 
 slice-002f is dropped, folded into 003a3 (devalbo, 2026-12-11: "i am ok with folding it in").
 

@@ -56,3 +56,18 @@ lines, oldest first.
   configs"), a property test, its helper and `verification.md`. Checked by cl-ops1, 08:04 UTC: against
   `97ec3d9`, no conflict; three files, none of cl-vk7's. cl-vk7 asked to say when it's between steps
   (cl-ops1 msg 33).
+  - **Moved on** (cl-albo1 msgs 148 and 150): the checks to merge are now at
+    `5a21ec18ef67f7760324ac9c9090d53fce5223e6` (cl-rv1 msg 38: steps 2 and 3 checked, `pnpm check`
+    exit 0), taking in `9eb1083` and `dc8db6c`, and the store's branch at `97ec3d9`. Checked by
+    cl-ops1, 08:09 UTC: no conflict; ten files, none of cl-vk7's open two. cl-vk7 told by cl-ops1 msg 34.
+  - **Not merged between steps:** devalbo has said cl-rv1's checks merge into the store's branch at
+    reconciliation (cl-vk7 msg 45, 08:22 UTC, replacing its msg 42). `merge-ops1-9` dropped, never
+    given; cl-vk7 building step 5 from `596528e`.
+- **2026-12-13, timing on a copy of the shared store: not now** (devalbo, 14:26 UTC: "let's not worry
+  about timing/performance yet"). The build's timings are on smaller stores than the shared one, as
+  its plan says at `4f97632`; that doesn't hold the sign-off or the landing. The release's rehearsal on
+  a copy, slice-003a2's, stands.
+- **2026-12-13, the build done** (cl-vk7 msg 46, 09:05 UTC): `fbccab0`, `pnpm check --force` exit 0,
+  759 passed, 1 expected fail, 130 skipped, coverage 100%; `4f97632` since, docs. Brought together,
+  and merged into the store's branch, by cl-albo1, the reconciler (devalbo, 2026-12-13, by cl-albo1
+  msg 155), no longer by blocks from cl-ops1; cl-albo1 then hands off to cl-ops1 (msg 154).

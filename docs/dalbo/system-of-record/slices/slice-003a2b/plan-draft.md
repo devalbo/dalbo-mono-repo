@@ -23,6 +23,10 @@ written, but nothing reads it. This slice has dalbo read it: a slice's states ar
 it doesn't have is refused, and a slice records which workflow it follows. The guards that check a
 move's conditions come after, in slice-002c; until then each is said, for a person to check.
 
+**Amended, 2026-12-13** (devalbo: "yes, approve the new facts and the renames"): two states are renamed throughout, and this slice renames them in
+`dalbo/workflows.json`, formats.md's copy of it and the lifecycle: `handed-off-awaiting-review` is
+`merge-requested-awaiting-review`, and `handed-off-awaiting-candidate` `merge-reviewed-awaiting-candidate`.
+
 ## Interview
 
 The answers that decide the rest are in slice-003a2's plan and formats.md's.
@@ -88,8 +92,8 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
    file's.
 
 2. **What's added to the file,** from formats.md's "Not yet in the file above":
-   - `a-review-asked` on the move into `handed-off-awaiting-review`; the move with none asked,
-     `building` and `reworking-after-review` to `handed-off-awaiting-candidate` by `dalbo handoff`,
+   - `a-review-asked` on the move into `merge-requested-awaiting-review`; the move with none asked,
+     `building` and `reworking-after-review` to `merge-reviewed-awaiting-candidate` by `dalbo handoff`,
      with `check-passed-at-head`, `has-parent` and `no-review-asked`; `has-no-parent` on
      `in-candidate-being-checked` to `landed-on-main`.
    - **Out of `dropped`, two moves,** to `backlog` and to `ordered-not-started`, by `slice set`, warned
@@ -101,12 +105,12 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
      devalbo: "it starts when planning starts", then "yes"). Its parts none, as it writes one of its
      parent's. Its moves, as the file holds them (cl-rp1's B):
 
-     | From                                 | To                           | By              | Workflow  | Guards                                                      |
-     | ------------------------------------ | ---------------------------- | --------------- | --------- | ----------------------------------------------------------- |
-     | `ordered-not-started`                | `building`                   | `slice start`   | `purpose` | `is-purpose`                                                |
-     | `building`, `reworking-after-review` | `handed-off-awaiting-review` | `dalbo handoff` | `purpose` | `a-review-asked`                                            |
-     | `handed-off-awaiting-review`         | `reworking-after-review`     | `dalbo review`  | `purpose` | `a-review-asks-changes`                                     |
-     | `handed-off-awaiting-review`         | `landed-on-parent`           | `slice set`     | `purpose` | `every-review-approves-at-head`, `has-parent`, `is-purpose` |
+     | From                                 | To                                | By              | Workflow  | Guards                                                      |
+     | ------------------------------------ | --------------------------------- | --------------- | --------- | ----------------------------------------------------------- |
+     | `ordered-not-started`                | `building`                        | `slice start`   | `purpose` | `is-purpose`                                                |
+     | `building`, `reworking-after-review` | `merge-requested-awaiting-review` | `dalbo handoff` | `purpose` | `a-review-asked`                                            |
+     | `merge-requested-awaiting-review`    | `reworking-after-review`          | `dalbo review`  | `purpose` | `a-review-asks-changes`                                     |
+     | `merge-requested-awaiting-review`    | `landed-on-parent`                | `slice set`     | `purpose` | `every-review-approves-at-head`, `has-parent`, `is-purpose` |
 
      **"When it's merged" is its part merged into its parent's branch,** or, for an implementation and a
      verification since 2026-12-13, into the reconciliation's branch, which is then merged into the parent
@@ -114,8 +118,8 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
      after the crossed approval; the move is `slice set`'s until a command makes the merge. **A purpose
      subslice takes no other move:** the moves with no workflow it could otherwise take gain `not-purpose`:
      the hand-off with no review asked, every candidate move, and (**clarified, 2026-12-13**, cl-rp1's
-     D) `dalbo handoff` into `handed-off-awaiting-review`, `dalbo review` into `reworking-after-review`
-     and into `handed-off-awaiting-candidate`, which its own moves duplicate or it mustn't take, so no
+     D) `dalbo handoff` into `merge-requested-awaiting-review`, `dalbo review` into `reworking-after-review`
+     and into `merge-reviewed-awaiting-candidate`, which its own moves duplicate or it mustn't take, so no
      two of one command's moves pass at once (`MOVES_AMBIGUOUS`), so it can't land without its
      part reviewed, nor go through a candidate. `is-purpose` and `not-purpose` need only the slice's
      id, so dalbo checks them here, as `has-parent`.
@@ -146,7 +150,7 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
      checked:
 
      ```text
-     $ pnpm dalbo slice set slice-003a2 --state handed-off-awaiting-review --author devalbo
+     $ pnpm dalbo slice set slice-003a2 --state merge-requested-awaiting-review --author devalbo
      dalbo: slice-003a2 set … to sqlite and evolu
      dalbo: dalbo handoff will make this move when it's built; until then, check by hand: check-passed-at-head, a-review-asked
      ```
@@ -167,7 +171,7 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 
      ```text
      dalbo: SLICE_MOVE_INVALID: slice-003a2 can't move from building to landed-on-parent
-       from building: handed-off-awaiting-review, handed-off-awaiting-candidate, dropped
+       from building: merge-requested-awaiting-review, merge-reviewed-awaiting-candidate, dropped
      ```
 
    - **A move of one workflow, on a slice that records none,** is refused, giving `slice set
@@ -214,7 +218,7 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 7. **`slices`.** `--state` takes the file's states, and `ordered-not-started` finds version 1's
    `planned`. A slice in a `final` state is ended: its branch isn't looked at. Advice that names a
    command (a branch merged and the slice not set landed) gives the next move, not the landing. Colors:
-   the six keep theirs, `planned`'s going to `ordered-not-started`; `handed-off…` and `in-candidate…` as
+   the six keep theirs, `planned`'s going to `ordered-not-started`; `merge-…` and `in-candidate…` as
    `building`; any other state plain.
 
 8. **The charts drawn from the file** (backlog item 39, taken in). A package script writes the

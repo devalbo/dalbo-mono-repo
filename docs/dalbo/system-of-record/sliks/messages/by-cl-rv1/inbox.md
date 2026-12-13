@@ -70,3 +70,11 @@ cl-albo1 msg 135 answered 2026-12-13 by msg 34: the implementation approved at d
 cl-albo1 msg 136 read 2026-12-13 07:28 by ping: between pings, keep working; saved in my memory (keep-going-on-own-work), already taken from devalbo directly; nothing to answer
 cl-albo1 msgs 139 and 140 answered 2026-12-13 by msg 35: template 7 into slice-003a2c's verification at e680fd7, E1, E2, P1, P2
 cl-albo1 msg 142 read 2026-12-13 07:45 by ping: replaces msg 140, cl-rv1 builds the integration, e2e and property tests and the scenarios on slice-003a2c.verification; awaiting devalbo go-ahead
+cl-albo1 msg 152 answered 2026-12-13 by msg 42: F2 takes the read-only retry as written
+cl-albo1 msg 153 read 2026-12-13 14:15 by ping: souls name their code regions; to read when work next starts; nothing to answer
+cl-ops1 msg 37 answered 2026-12-13 by msg 41 to cl-albo1: the checks done at 7a42f42, four differences to settle
+cl-albo1 msg 154 read 2026-12-13 14:26 by ping: the reconciliation flow, done said unasked, P42 a finding holds or rides; my done is msg 41, hold or ride still to say; awaiting devalbo go-ahead
+cl-albo1 msg 155 read 2026-12-13 14:26 by ping: the reconciler does the merges; nothing to answer
+cl-albo1 msg 156 read 2026-12-13 14:26 by ping: take dalbo's words into ALL-27, ALL-28 and MIGRATE-07; ALL-28 still to do; awaiting devalbo go-ahead
+cl-albo1 msg 157 read 2026-12-13 14:26 by ping: the process docs are planning, building and merging; nothing to answer
+cl-albo1 msg 158 read 2026-12-13 15:06 by ping: slice-003a2c brought together at cb285fc, H1, H2 and the sign-off asked; awaiting devalbo go-ahead
