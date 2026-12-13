@@ -559,6 +559,7 @@ PLAN_PARTS = ["small-slice-plan", "design", "implementation", "verification"];
 AGENT_KINDS = ["person", "clanker"];
 WORK_PARTS = ["build", "checks"]; // workDone.of, 2026-12-13
 NO_CHECKS = ["docs-only", "runs-not-recorded-yet"]; // why check is null, 2026-12-13
+FINDING_WEIGHTS = ["holds-the-landing", "rides"]; // 2026-12-13
 FINDING_SETTLED_HOWS = ["fixed", "rides", "moved-to-a-slice"]; // 2026-12-13
 RISKS = ["low", "medium", "high"];
 VERDICTS = [
@@ -627,7 +628,8 @@ erDiagram
   runStarted |o--o{ mergeRequested : "the check at the head"
   mergeRequested ||--o{ mergeReviewed : "a verdict at the head"
   mergeRequested ||--o{ mergeReviewAsked : "who's asked"
-  mergeReviewed ||--o{ mergeFindingSettled : "a finding fixed at a commit"
+  mergeReviewed ||--o{ mergeFinding : "finds"
+  mergeFinding ||--o{ mergeFindingSettled : "settled"
   candidate ||--|{ candidateBranch : "in order"
   mergeRequested ||--o{ candidateBranch : "taken by"
   candidate ||--o{ candidateStage : "merge-built, dependencies-installed, full-check-run, records-archived"
@@ -782,6 +784,9 @@ ones until that's built. The commands, `dalbo handoff` and `dalbo review`, are s
 - **`mergeFindingSettled`, was `mergeFindingFixed`** ("How it was settled"): `fixed`, with the commit; `rides`, for the next
   touch, with neither; `moved-to-a-slice`, with `movedTo`, never called `slice`,
   which in every other fact is the slice it's about. Only `fixed` lets an approval carry.
+- **`mergeFinding`, one a finding** (devalbo, 2026-12-13: "shouldn't mergeReviewed have a link table to findings rather than a raw number?"): its review, its number in the review's file from 1, whether it holds the
+  landing or rides, and what it is in a line. Written with its `mergeReviewed`, all or none. `mergeFindingSettled` names the
+  finding, never a number, so one nobody has settled is a `mergeFinding` with none.
 - **`decision` is left out** of the release (devalbo, 2026-12-13: "and i agree with those 5 things; integrate them", and the four below).
 - **`workDone` names the slice itself,** never the purpose subslice the work was on: `of` says whose part.
 - **No fact says which dalbo wrote it:** the store's version does.
@@ -807,7 +812,8 @@ mergeRequested { repo, slice, branch: BranchName, commit: Commit, risk: Risk,
 mergeReviewAsked   { request: FactRef, reviewer: Agent, why: Note | null, at }   // 19
 mergeReviewed      { request: FactRef, base: Commit, commit: Commit, verdict: Verdict,
                      note: Note | null, at }   // read: base..commit
-mergeFindingSettled { review: FactRef, finding: int, how: FindingSettledHow, commit: Commit | null,
+mergeFinding       { review: FactRef, number: int, weight: FindingWeight, summary: Note, at }   // one a finding, written with its review
+mergeFindingSettled { finding: FactRef, how: FindingSettledHow, commit: Commit | null,
                       movedTo: SliceId | null, at }   // by the sender; commit when fixed, movedTo when moved
 ```
 
@@ -983,7 +989,7 @@ below are from the store's root.
 | `agentAdded`                                                                                                                                    | `agents/agents.log.jsonl`                                     |
 | `repo`                                                                                                                                          | `repos/repos.log.jsonl`                                       |
 | `decision`                                                                                                                                      | `slices/<slice>/decisions.log.jsonl`                          |
-| `mergeReviewed`, `mergeReviewAsked`, `mergeFindingSettled`                                                                                      | its handoff's slice's `slice.log.jsonl`                       |
+| `mergeReviewed`, `mergeReviewAsked`, `mergeFinding`, `mergeFindingSettled`                                                                      | its handoff's slice's `slice.log.jsonl`                       |
 | `runStarted`, `runEnded`, `taskRun`                                                                                                             | `runs/<yyyy-mm-dd>.log.jsonl`, by the run's start             |
 | `candidate…`, `candidateLanded`                                                                                                                 | `candidates/<yyyy-mm-dd>.log.jsonl`, by the candidate's start |
 
@@ -1016,7 +1022,7 @@ flowchart LR
 | Subslice   | Builds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Needs first                                            |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | slice-003a | **The format release:** **with the JSON store** (slice-002f's, folded in: the store, in parity; the layout module; renderings; `records migrate`; the link check); the field kinds, the brands, the closed sets, states as `StateName`s read from `dalbo/workflows.json` (the default shipped, its moves checked, no guards yet), every fact above, the stores' change (one additive migration, cl-rp1's P10 and finding 6), a `sliceWorkflow` for each started slice, recorded by devalbo (16); then `dalbo all`, `runs`, `verdict` on the run facts | slice-002a2 landed on slice-002, which slice-003 takes |
-| slice-003b | `handoff`, `handoffs`, `review` on `mergeRequested`, `mergeReviewed`, `mergeFindingSettled`; approvals carried                                                                                                                                                                                                                                                                                                                                                                                                                                        | 003a                                                   |
+| slice-003b | `handoff`, `handoffs`, `review` on `mergeRequested`, `mergeReviewed`, `mergeFinding`, `mergeFindingSettled`; approvals carried                                                                                                                                                                                                                                                                                                                                                                                                                        | 003a                                                   |
 | slice-003c | the `dalbo candidate` commands (build, show, list, retry, abandon, land) on the candidate facts                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 003b                                                   |
 | slice-002b | `decide`, `decisions`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 003a                                                   |
 | slice-002c | `slice approve`, `slice pick-up`, plan parts, the workflow engine: dalbo's guards, a repo's `guardModule`, each move's guards checked                                                                                                                                                                                                                                                                                                                                                                                                                 | 002b                                                   |

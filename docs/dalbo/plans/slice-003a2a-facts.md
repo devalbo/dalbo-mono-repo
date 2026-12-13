@@ -52,7 +52,7 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 
 ## Done when
 
-- [ ] Each of the 23 new facts (Design 1) written to and listed from every store with the same fields and the same id, integers, booleans and nulls included: the contract suite, run for memory, SQLite, Evolu and the pair.
+- [ ] Each of the 24 new facts (Design 1) written to and listed from every store with the same fields and the same id, integers, booleans and nulls included: the contract suite, run for memory, SQLite, Evolu and the pair.
 - [ ] A fact its schema refuses, refused by every store, nothing of its write kept: the contract suite (Design 2).
 - [ ] No fact type with a field the stores keep for themselves: a test over every fact type (Design 1).
 - [ ] Every text brand has a maximum, a longer value refused naming the brand and its maximum; each fact type's maxima, times 3, under 640,000: a test over every fact type (Design 3).
@@ -68,10 +68,10 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 
 ## Design and contracts
 
-1. **The facts: 23 new, beside version 1's three.** Fields exactly as formats.md, "The facts, by who
+1. **The facts: 24 new, beside version 1's three.** Fields exactly as formats.md, "The facts, by who
    builds them": `repo` (**added, 2026-12-13**), `agentAdded`; `sliceWorkflow`, `planPart`, `planApproved`, `sliceTakes`;
    `runStarted`, `runEnded`, `taskRun`; `mergeRequested`, `mergeReviewAsked`,
-   `mergeReviewed`, `mergeFindingSettled` (**renamed, 2026-12-13**, from `handOff`, `reviewAsked`, `review`,
+   `mergeReviewed`, `mergeFinding` (**added, 2026-12-13**), `mergeFindingSettled` (**renamed, 2026-12-13**, from `handOff`, `reviewAsked`, `review`,
    `reviewFindingFixed`); **`workDone` and `workAccepted`** (**added, 2026-12-13**; both, devalbo: "yes, approve the new
    facts and the renames"); `candidate`, `candidateBranch`, `candidateStage`, `candidateEnded`,
    `candidateLanded`; and **slice-012's three** (**amended, 2026-12-13**, devalbo: "yes"), `slik`,
@@ -96,7 +96,7 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
    name you choose"), since the record is kept in files that may be pushed: `unnamed` until one is set.
    The schema can't tell one from the other, so it's the writer's rule; how it's set is slice-003a4's,
    which writes the first run. `worktree` is the folder's name alone, never its path.
-   **Integers are whole and bounded:** `finding` and `order` from 1; `tasks`, `cached`, `ms` and
+   **Integers are whole and bounded:** `number` (a slik's, a finding's) and `order` from 1; `tasks`, `cached`, `ms` and
    `savedMs` from 0; none over `Number.MAX_SAFE_INTEGER`. What formats.md says a command refuses
    (an approval by the part's own author, a second `sliceWorkflow`) is that command's slice's, not
    the schema's.
@@ -196,15 +196,15 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
    the copy `facts migrate` makes are Node's; what compares versions isn't, and is written so by the
    store subslice, slice-003a2c.
 
-9. **Facts with no slice.** 16 of the 23 have no `slice` field (`repo`, `agentAdded`, the runs, the sliks, the
+9. **Facts with no slice.** 17 of the 24 have no `slice` field (`repo`, `agentAdded`, the runs, the sliks, the
    reviews, the candidates), and version 1's code takes it that every fact has one: the parity
    refusal (`storeAccess.ts`, `gapWords`) and `facts copy` (`factsCopy.ts`, `Held.slice`). Each
    names the fact by its slice where it has one, by its type and id where it doesn't, and never
    prints `undefined`. `ANY_FACT`, written out by hand, comes to hold every type, or doesn't
    compile.
 
-10. **What reading 26 types costs.** The Evolu write looks for its ids in every fact type's table
-    (`evoluWriter.ts`, `heldIds`), and `facts copy` lists every type: 3 queries an author become 26 (version 1's three and the 23).
+10. **What reading 27 types costs.** The Evolu write looks for its ids in every fact type's table
+    (`evoluWriter.ts`, `heldIds`), and `facts copy` lists every type: 3 queries an author become 27 (version 1's three and the 24).
     The write looks only in the tables of the types it's writing, since an id is a hash that covers
     the type. The rest is measured (Timings), and changed only if it shows.
 
@@ -237,7 +237,7 @@ allowed"), in a store of its own (`DALBO_STORE_DIR`), never the shared one.
 ## Timings
 
 From dalbo's own timings (`DALBO_TIMINGS=1`), before and after, on a copy of the shared store:
-`slice add` and `slices`, for the async id (4) and the 23 new tables (10); `facts copy` and `facts
+`slice add` and `slices`, for the async id (4) and the 24 new tables (10); `facts copy` and `facts
 migrate`; and `pnpm check` whole.
 
 ## Verification record
@@ -310,5 +310,6 @@ Dated entries; resume from the last.
   exactly one of `check` and `noCheck` is set, and that `commit` and `movedTo` go with `how`.
 - **2026-12-13:** The schema review's next five, by devalbo ("and i agree with those 5 things; integrate them"): `decision`
   out, `repo` in, `planPart.doc` and `DocLocation`, `workDone` of the slice itself, no dalbo version in a fact. Still 23 new.
+- **2026-12-13:** `mergeFinding` joins (devalbo, 2026-12-13: "shouldn't mergeReviewed have a link table to findings rather than a raw number?"), a fact a finding; 24 new facts.
 - **Next:** its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.
