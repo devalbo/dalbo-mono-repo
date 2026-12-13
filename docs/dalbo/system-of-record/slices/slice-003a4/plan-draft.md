@@ -63,6 +63,21 @@ A repo turns dalbo's checks on, and sets them, in `dalbo/checks.json`, which `da
 7. **`dalbo runs [--watch] [<run>]`:** the runs, newest first; one, its stages against those expected, which is on, which done; `--watch` reads again as stages arrive. From rows alone.
 8. **Lands after slice-003a2a,** whose rows these are.
 
+**Amended, 2026-12-13,** for cl-rp1's review (its msg 44), 1 to 8, devalbo: "no disagreements":
+
+9. **A check run's stages are its checks,** from `dalbo/checks.json`, in its order, as a `command-block`'s are its lines; `stages.json` keeps the other kinds. Written into `runs.md`.
+10. **A check is many moon tasks:** its stage starts at its first task, passes when all have, and fails at the first failure. When two fail, `failedAtStage` is the first in `checks.json`'s order;
+    the report has every failure.
+11. **Where stage events come from while moon runs:** moon's webhook notifier first, tried before the build is planned on it, in a scratch repo; if it can't, a moon run for each check, in order.
+    The trial's result is written in before step 3.
+12. **A seventh check, `tests-by-kind`,** its settings the kinds (`integration`, `property`, `scenarios`), so `pnpm check`'s counts stay the same.
+13. **With no store set up, `dalbo all` runs the checks and says nothing was recorded,** exiting as the checks did. It records with the dalbo it's run from, signed by `DALBO_AUTHOR`; a dalbo
+    refused the store (slice-003a2c's Design 4) does the same as with none. **`pnpm check:moon`** stays, the plain moon run, needing no dalbo working.
+14. **A quick run says it is:** its `targetsTyped` `affected since <merge-base>`, the checks it left out each `stage-skipped-not-needed`.
+15. **`dalbo/checks.json` has a `version` from the first, keyed by check name,** each setting with a default. A check dalbo ships later is off in a repo's file until turned on; a renamed one is
+    read under its old name for a version, then refused, naming the new.
+16. **Each setting in one place, `checks.json`:** the coverage minimum and the kinds' folders move out of package.json and the preset, which reads them from it.
+
 ## Implementation steps
 
 1. `dalbo/checks.json`: its schema, dalbo's checks, the default, `dalbo init` writing it.

@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 44, cl-rp1 41, cl-rv1 49, cl-vk7 48** (2026-12-13 18:50 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 50, cl-rp1 45, cl-rv1 52, cl-vk7 48** (2026-12-13 18:50 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -135,3 +135,7 @@ cl-rv1 msg 48 read 2026-12-13 19:58 both holes written in, V26 and V27
 cl-rv1 msg 49 read 2026-12-13 19:58 slice-014 approved, two ride; both made
 cl-rp1 msg 38 read 2026-12-13 20:20 slice-013a approved once 1 to 6 in, another look; 1 is devalbo's
 cl-rp1 msg 41 read 2026-12-13 21:14 slice-013a approved once 11's three are in; done
+cl-rv1 msg 52 read 2026-12-13 21:25 slice-003a2a checks at c683ffa; a purpose child's id asked
+cl-rp1 msgs 43-44 read 2026-12-13 21:25 013a approved; 003a4 held on 1 to 8
+cl-ops1 msg 50 read 2026-12-13 21:25 candidate estimates, for slice-003c
+cl-rp1 msg 45 read 2026-12-13 21:35 slice-013b held on 1 to 6; status waits for slice-012

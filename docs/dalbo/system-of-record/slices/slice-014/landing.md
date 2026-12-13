@@ -40,3 +40,18 @@ By hand, until its `slice.log.json` ([merging](../../../../guide/processes/mergi
 - **2026-12-13, cl-rv1's approval holds at `be20159`** (its msg 51, 21:07 UTC). **Reconciled** by cl-ops1, 21:16 UTC:
   `reviews/landing/reconciliation.md`, 6 rows, all matched. Next: the checkpoint, then the candidate into
   `main` with the records.
+- **2026-12-13, `candidate-ops1-8` given,** 21:19 UTC, into `main` with the records at `16328b2`. **Estimated: about 90
+  seconds** for `pnpm check`, from the last run that wasn't cached (`candidate-ops1-4`, 59 s for dalbo's one
+  coverage run, 825 tests) and the four runs slice-014 adds in its place (unit with coverage, integration,
+  property, scenarios; moon runs them side by side), plus `pnpm install` for the new package. The time it took
+  goes beside it (devalbo, 2026-12-13: "i have bfg's scribe clanker make estimates how long a candidate run will
+  take and record them... let's keep doing that").
+- **2026-12-13, the candidate passed** (block `candidate-ops1-8`, run by devalbo, its log 21:19:31 to 21:21:56
+  UTC): `be20159` merged into `main` (`cd9ebc0`), `22dc1cb`, then the records at `16328b2` archived,
+  `3c1ccbdac59a5a75ab26952cb7538ba378872f9a`. `pnpm check`, 16 tasks, none cached: dalbo unit 526 passed and 1
+  expected fail, coverage 100% (2,096 lines), 11 s; integration 43 and 1 expected fail, 2 m 21 s; property 4,
+  36 s; scenarios 252, 1 expected fail, 149 skipped, 1 m 53 s; brands 55 and the preset 16, each 100%; the format
+  check, all files correct. **Estimated about 90 s; took 2 m 24 s,** 60% over: the integration and scenario runs,
+  apart now and side by side, take longer than the one coverage run did (59 s at `candidate-ops1-4`), each
+  slowing the other. `pnpm check` is about two and a half times as long as before slice-014: to devalbo and
+  cl-albo1, riding (P42). The next estimate starts from this run.

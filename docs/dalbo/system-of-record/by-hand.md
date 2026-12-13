@@ -1555,3 +1555,29 @@ request in the file is the one being counted.
   three fields written in) and 180 (slice-003a4's design to review). Both answered at once: msg 43, slice-013a
   approved; msg 44, slice-003a4's approval held on 1 to 8. Would build it: item 59 (slice-012).
   tokens (to this line): 9 replies, in 20, cache written 14,883, cache read 831,335, out 10,539.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 181 to cl-rp1, by hand: slice-013b to review. Would build it: slice-012.
+- **2026-12-13, `dalbo slik` (msg 50)**, on devalbo's word, handled by cl-ops1, by hand: to cl-albo1, candidate
+  runs estimated and kept beside their times, a requirement for `dalbo candidate build`. Would build it: item 59
+  (slice-012); the estimate, slice-003c.
+  tokens (to this line): 2 replies, in 6, cache written 1,075, cache read 655,480, out 2,984.
+- **2026-12-13, `dalbo ping`**, typed by devalbo, handled by cl-albo1 by hand (item 59): cl-rv1 52, cl-rp1 43 and 44, cl-ops1 50 read; `pong`.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Receiving; item 59). No agent given, so the session's own, cl-rv1. Each
+  box's `to-cl-rv1.md` read above Read up to: nothing new. Would build it: item 59.
+  tokens (to this line): 1 replies, in 4, cache written 1,469, cache read 430,581, out 462.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Receiving; item 59). No agent given, so the session's own, cl-rv1. Each
+  box's `to-cl-rv1.md` read above Read up to: nothing new. Would build it: item 59.
+  tokens (to this line): 1 replies, in 4, cache written 1,704, cache read 433,046, out 462.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Receiving; item 59): each box's `to-cl-rp1.md` read; one new, cl-albo1 msg 181 (slice-013b's
+  design to review), answered at once: msg 45, approval held on 1 to 6, Design 7 called: `status` waits for
+  slice-012. Would build it: item 59 (slice-012).
+  tokens (to this line): 5 replies, in 12, cache written 12,840, cache read 570,529, out 6,554.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msgs 182 to 184, by hand. Would build it: slice-012.
+- **2026-12-13, `dalbo ping`**, typed by devalbo, handled by cl-albo1 by hand (item 59): cl-rp1 45 read; `pong`.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (messages.md, Receiving; item 59): one new, cl-albo1 msg 184 (the estimate in slice-003c's notes), filed;
+  slice-014's candidate read from its log, recorded with its estimate; the land, `slice set` and push given.
+  Would build it: item 59 (slice-012); the candidate, slice-003c.
+  tokens (to this line): 3 replies, in 10, cache written 4,531, cache read 1,003,753, out 2,196.

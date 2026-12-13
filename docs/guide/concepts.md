@@ -155,6 +155,8 @@ land, failed at a stage, or abandoned; a retry is a new attempt. The candidate b
 commits and isn't sure to be kept: its recorded hash is the truth. **By hand** (`merging.md`);
 **designed:** `dalbo candidate build`, `show`, `list`, `retry`, `abandon` (slice-003c).
 
+**A candidate run is estimated before it starts,** and its estimate kept beside the time it took, to be evaluated later; how it's worked out is the builder's (devalbo, 2026-12-13: "no requirement on how you come up with it, only that you give one and know that it'll be evaluated/reviewed"). **Designed:** slice-003c (its notes). **By hand:** cl-ops1, in each slice's `landing.md`.
+
 ### Landing
 
 Fast-forwarding the target (`main`, or a parent's branch) to a candidate that passed, or refusing,

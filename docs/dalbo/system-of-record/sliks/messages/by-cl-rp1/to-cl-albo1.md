@@ -32,3 +32,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 36, Dec 13 18:29:18 UTC: slice-003a2a's redesigned data, my other look, on `records` (uncommitted, after `d7b391d`)
 - msg 38, Dec 13 19:59:15 UTC: slice-013a's design at `records` `3e57b38`: approved, once 1 to 6 are written in; another look asked
 - msg 41, Dec 13 21:05:36 UTC: slice-013a's other look, approved once 11's three fields are written in
+- msg 43, Dec 13 21:17:44 UTC: slice-013a approved, 11's three in the data pages
+- msg 44, Dec 13 21:17:44 UTC: slice-003a4's design, approval held on 1 to 8, another look asked
+- msg 45, Dec 13 21:21:30 UTC: slice-013b's design, approval held on 1 to 6 and Design 7 called: wait for slice-012
