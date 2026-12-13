@@ -10,7 +10,7 @@ the code it's built on, slice-003a1's at `9310252`. The implementation, and any 
 unread. cl-rp1's round 3 (findings I to K) isn't in the design yet: where a check waits on it, it
 says so, and the amendment changes the check, not my reading of it.
 
-**Questions asked of devalbo, and the answers** (2026-12-13); one is open:
+**Questions asked of devalbo, and the answers** (2026-12-13):
 
 - **Q1. What `facts migrate` does on a new folder,** which Design 2's first step leaves out: "agreed".
   It says there's no store yet, exits 0, and makes nothing.
@@ -23,11 +23,10 @@ says so, and the amendment changes the check, not my reading of it.
 - **Q3. Words the design says are said, and doesn't give:** `STORE_CONFIG_INVALID`; the lock waited
   for and not had; a missing store with none left to copy from; `facts migrate`'s own refusals; a step of
   it that failed. "agreed": settled before the scenarios are written, which print them whole.
-- **Q4. Open: putting a backup back moves away what isn't dalbo's.** The store's folder,
+- **Q4. Putting a backup back moved away what isn't dalbo's.** The store's folder,
   `~/.local/share/dalbo/a5e9d7879587/`, holds dalbo's stores and also the archive's `facts.sqlite` and
-  `aside-2026-12-05/`. The backup leaves those two out, and the printed lines move the whole folder
-  aside, so they end up in `a5e9d7879587-aside/`, not in the store's folder. Recommended: the lines move
-  dalbo's own files alone.
+  `aside-2026-12-05/`, which the backup leaves out and the design's two lines would move aside with the
+  folder. "yes, only move dalbo's own files". V34 holds that.
 - **Q5. Whether `DALBO_TIMINGS` gains a line** for the judging: "no, we should be capturing this through
   tests, shouldn't we?" No line, and ALL-18 is unchanged. V13 holds the work, the folder judged and the
   config read once a command; a test of milliseconds would fail by the machine it's on, so those are
@@ -243,10 +242,14 @@ a real version-1 dalbo made.
 - **V33. Four backups** (files). The third says nothing; the fourth lists all four, oldest first, each
   with its date and size, and that they hold secrets; another repo's aren't counted; a `/` in the name is
   `-`. None is ever deleted. No other command says it. Where a test's go: waits on cl-rp1's K.
-- **V34. Put back by the printed lines** (files). The lines printed are the ones run, by a shell, taken
-  from the output and not written again in the test, on a folder whose path has a space in it: the store
-  is then V21's, at its old version, and `facts migrate` runs on it again. A second time, with an `-aside`
-  already there, nothing is lost inside it. What isn't dalbo's: Q4.
+- **V34. Put back by the printed lines** (files; Q4). The lines printed are the ones run, by a shell,
+  taken from the output and not written again in the test, on a folder whose path has a space in it: the
+  store is then V21's, at its old version, and `facts migrate` runs on it again. A second time, with
+  what was moved aside the first time still there, nothing is lost or put inside it.
+  - **Only dalbo's own files move:** `facts.sqlite` and an `aside-…/` in the folder are where they were,
+    the same bytes.
+  - **All of dalbo's move,** a `dalbo-db.sqlite-wal` and `-shm` too: left behind, SQLite could read the
+    newer store's `-wal` into the older file put back. Checked with facts still in the `-wal`.
 - **No secret printed:** the output of V21 to V34 holds none of any secret's contents (files).
 - **The author's needed,** as for every command: `AUTHOR_REQUIRED` with neither (unit).
 
@@ -338,7 +341,7 @@ what's said of read-only stores today.
 
 - Every check above built, passing at the head handed off, each shown failing once: the red runs named
   above, and for the rest the builder's, a row each in the plan's verification record.
-- Q4 answered, Q3's words given, and cl-rp1's I to K settled, with the checks that wait on them made.
+- Q3's words given, and cl-rp1's I to K settled, with the checks that wait on them made.
 - Nothing regressed: the search above, what matched read; `pnpm check` by its exit code, coverage 100%
   with nothing added to `coverage.exclude` and no ignore comment.
 - H1 and H2 run, their log kept.
