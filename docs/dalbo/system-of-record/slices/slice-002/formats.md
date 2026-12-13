@@ -119,7 +119,9 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
     move may. **Amended, 2026-12-13** (slice-003a2b's design): landing from before `building` isn't
     kept (devalbo: "let's be strict and see if that causes problems"), nor added from `building`
     ("No, every step"): a slice lands through every step the file has. The warned moves left are those
-    out of `dropped`.
+    out of `dropped`. And those are two (devalbo: "it's fine for dropped slice to go back to backlog or
+    ordered-not-started and have to be moved along to desired state"): to `backlog` and to
+    `ordered-not-started`, with no workflow, the slice moved on from there like any other.
 21. **The default store, once the JSON store is built: all three in parity** (devalbo,
     2026-12-12, finding 9a, "All three in parity"): every write to SQLite, Evolu and the JSON
     store, reads checked equal; completable across stores, not all or none. Until 003a3 (the JSON
