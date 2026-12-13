@@ -277,5 +277,9 @@ Dated entries; resume from the last.
 - **2026-12-13:** **Approved** by devalbo ("yes").
 - **2026-12-13:** A purpose subslice is started by `slice start`, with no plan (devalbo: "yes"), in
   place of the refusal; `sliceStarted.plan` and `planBlob` nullable for it.
-- **Next:** `slice start`, once cl-vk7's and cl-rv1's parts of slice-003a2c are done; then its own two
-  parts, apart. Built after slice-003a2c lands.
+- **2026-12-13:** **Approved** by devalbo; started by devalbo onto `slice-003a2-format-release` at
+  `f9550a0`, this plan at `cd5f4be`. formats.md's amendments of the day (`planAuthor`, a run's machine,
+  out of `dropped`) are on slice-003a2c's branch, and reach this one when slice-003a2c lands on
+  slice-003a2 and this branch merges its parent.
+- **Next:** its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
+  slice-003a2c's build; built after slice-003a2c lands.
