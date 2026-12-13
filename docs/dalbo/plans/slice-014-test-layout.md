@@ -35,13 +35,13 @@ out but files its package.json lists and devalbo has approved. Integration, prop
 
 ## Done when
 
-- [ ] `packages/vitest-preset`, copied from bfg-mono-repo's at `7ce6e0d`, cut to what dalbo uses (no DOM, stories, blob reports or worker pool), its own tests at 100%, its README saying where it came from.
-- [ ] dalbo's and brands' `vitest.config.ts` each `packageConfig(import.meta.dirname)`, with `coverageMinimum: 100` in each package.json.
-- [ ] Coverage from `tests/unit/` alone: dalbo's at 100% so measured, and a test that only an integration test reaches, failing coverage, seen red once.
-- [ ] `tests/integration/`, `tests/property/` and the scenario sets each a run of its own, with no coverage, every test still run by `pnpm check`: the counts before and after the same.
-- [ ] `coverage-exclusions-approved`, bfg's, copied: every file a package leaves out has devalbo's approval, with why; none today; its fixture failing.
-- [ ] The dailies' tests by kind read from the runs' names; the checks' docs and AGENTS.md say the layout.
-- [ ] Reviewed by cl-rv1 and approved; `pnpm check` passes.
+- [x] `packages/vitest-preset`, copied from bfg-mono-repo's at `7ce6e0d`, cut to what dalbo uses (no DOM, stories, blob reports or worker pool), its own tests at 100%, its README saying where it came from.
+- [x] dalbo's and brands' `vitest.config.ts` each `packageConfig(import.meta.dirname)`, with `coverageMinimum: 100` in each package.json.
+- [x] Coverage from `tests/unit/` alone: dalbo's at 100% so measured, and a test that only an integration test reaches, failing coverage, seen red once.
+- [x] `tests/integration/`, `tests/property/` and the scenario sets each a run of its own, with no coverage, every test still run by `pnpm check`: the counts before and after the same.
+- [x] `coverage-exclusions-approved`, bfg's, copied: every file a package leaves out has devalbo's approval, with why; none today; its fixture failing.
+- [x] The dailies' tests by kind read from the runs' names; the checks' docs and AGENTS.md say the layout.
+- [x] Reviewed by cl-rv1 and approved; `pnpm check` passes.
 
 ## Design and contracts
 
@@ -108,6 +108,11 @@ Filled in when the slice ends, landed or not, and committed as the branch's last
 branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
 the landing, every fact about the slice from the store, the docs review, and what's left (which
 becomes subslices).
+
+**Closed out, 2026-12-13, by cl-albo1.** Every Done when line holds, by the verification record: the preset at `1279cab`, every package on it at `d6378e0`, the red run, the exclusions check at
+`738283b`, the docs at `27f30dd`, cl-rv1's two findings at `37e2900`, the scenarios named at `219cace`. `pnpm check` passes: 825 passed, 3 expected fail, 149 skipped, as `main`. Reviewed by cl-rv1
+(signed off at `27f30dd`, holding at `37e2900`) and cl-rp1 (approved, light). **Riding,** cl-rp1's: a `v8 ignore` comment leaves code out of coverage unapproved, to be refused; the preset names
+`vitest` only through the root; the three scenario sets keep the run names `features-*`, with their folder.
 
 ## Retro
 
