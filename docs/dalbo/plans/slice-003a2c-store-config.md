@@ -79,21 +79,21 @@ together. Approved with this design, 2026-12-13.
 
 ## Done when
 
-- [ ] The store's version: new, current, older (each reason), diverged (each), missing and unlisted, for SQLite alone, Evolu alone and the pair, each opened or refused as Design 1 says, and nothing but the lock file changed in the folder by a refusal: tests, and scenarios for older, diverged and missing.
-- [ ] Two processes: two first opens at once, of the same store and of different ones, leave one store, whole and current; an open during another's first waits, and isn't told older: tests (Design 1).
-- [ ] No store opened without the folder judged, once a command: by type, shown by a line that doesn't compile (Design 1).
-- [ ] `dalbo-store.json` names every store in the folder with its type, config and version, and a store is opened from it, after a first open in each store's set and after `facts migrate`: tests (Design 1).
-- [ ] `dalbo-store.json` parsed by its zod schema at each open: a bad field, a file or folder name that isn't its type's, an id given twice and no store each refused in words, a `format` or type it doesn't know read as diverged, the file unchanged by each: tests, and a scenario for a bad field (Design 1).
-- [ ] Every command but `dalbo init` refused on a folder with no config (`STORE_NOT_SET_UP`), saying what's in it, nothing made or changed. `dalbo init`: asked in a terminal, each choice; given `--store`, nothing asked, each of the three; not in a terminal and not given, refused; on version 1's pair and on each of its stores, the config written with each at the version read, no store changed; a store not kept left and named; on a folder with a config, nothing changed; stopped, then run again: tests, and scenarios (Design 1). After `init`, `DALBO_STORE` opens the entry with that id (one of the three words; another name is slice-003a3's, amended); unset, the `parity` entry or the one store there is; an id not there refused, naming those that are: the features' three sets, ALL-16 and ALL-19 as they come to read (Design 1).
-- [ ] `dalbo facts migrate` on a version-1 store: copied aside, secrets and permissions with it, each step printed, every fact's id, author and fields the same after; on one missing a migration, the migration applied; on a current store, "already current", each exit 0 with nothing made, and on a folder not set up, refused; on a diverged one, refused; stopped after each step, a backup stopped partway never taken for whole, finished by running it again, a fourth backup said, with the list; the backup's files and permissions the store's, compared; a second process's write refused while it copies; an invented fact's table made in SQLite and Evolu: tests, and scenarios in each store's set (Design 2, 3).
-- [ ] `STORE_LOCKED`, `STORE_UNREADABLE`, `STORE_MISSING` in each of its wordings, `MIGRATE_FAILED` at each step and `DALBO_UNRELEASED`: tests (Designs 1, 2).
-- [ ] A command with one of the pair not stopped by the other's trouble: tests (Design 1).
-- [ ] An unreleased dalbo, by its commit or by changes not committed, refused `facts migrate` on the shared store and not on one of its own, and a released one not: tests, git faked (Design 4).
-- [ ] The main checkout's rule, and how a slice is started, in the README, AGENTS.md, the lifecycle and `/dalbo` (Design 4).
-- [ ] A store opened for another repo refused, naming both; none checked under `TEST_DALBO_STORE_DIR`: tests (Design 1).
-- [ ] The config's JSON Schema file, checked equal to its source by a test (Design 1).
-- [ ] The timings below measured, before and after.
-- [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
+- [x] The store's version: new, current, older (each reason), diverged (each), missing and unlisted, for SQLite alone, Evolu alone and the pair, each opened or refused as Design 1 says, and nothing but the lock file changed in the folder by a refusal: tests, and scenarios for older, diverged and missing.
+- [x] Two processes: two first opens at once, of the same store and of different ones, leave one store, whole and current; an open during another's first waits, and isn't told older: tests (Design 1).
+- [x] No store opened without the folder judged, once a command: by type, shown by a line that doesn't compile (Design 1).
+- [x] `dalbo-store.json` names every store in the folder with its type, config and version, and a store is opened from it, after a first open in each store's set and after `facts migrate`: tests (Design 1).
+- [x] `dalbo-store.json` parsed by its zod schema at each open: a bad field, a file or folder name that isn't its type's, an id given twice and no store each refused in words, a `format` or type it doesn't know read as diverged, the file unchanged by each: tests, and a scenario for a bad field (Design 1).
+- [x] Every command but `dalbo init` refused on a folder with no config (`STORE_NOT_SET_UP`), saying what's in it, nothing made or changed. `dalbo init`: asked in a terminal, each choice; given `--store`, nothing asked, each of the three; not in a terminal and not given, refused; on version 1's pair and on each of its stores, the config written with each at the version read, no store changed; a store not kept left and named; on a folder with a config, nothing changed; stopped, then run again: tests, and scenarios (Design 1). After `init`, `DALBO_STORE` opens the entry with that id (one of the three words; another name is slice-003a3's, amended); unset, the `parity` entry or the one store there is; an id not there refused, naming those that are: the features' three sets, ALL-16 and ALL-19 as they come to read (Design 1).
+- [x] `dalbo facts migrate` on a version-1 store: copied aside, secrets and permissions with it, each step printed, every fact's id, author and fields the same after; on one missing a migration, the migration applied; on a current store, "already current", each exit 0 with nothing made, and on a folder not set up, refused; on a diverged one, refused; stopped after each step, a backup stopped partway never taken for whole, finished by running it again, a fourth backup said, with the list; the backup's files and permissions the store's, compared; a second process's write refused while it copies; an invented fact's table made in SQLite and Evolu: tests, and scenarios in each store's set (Design 2, 3).
+- [x] `STORE_LOCKED`, `STORE_UNREADABLE`, `STORE_MISSING` in each of its wordings, `MIGRATE_FAILED` at each step and `DALBO_UNRELEASED`: tests (Designs 1, 2).
+- [x] A command with one of the pair not stopped by the other's trouble: tests (Design 1).
+- [x] An unreleased dalbo, by its commit or by changes not committed, refused `facts migrate` on the shared store and not on one of its own, and a released one not: tests, git faked (Design 4).
+- [x] The main checkout's rule, and how a slice is started, in the README, AGENTS.md, the lifecycle and `/dalbo` (Design 4).
+- [x] A store opened for another repo refused, naming both; none checked under `TEST_DALBO_STORE_DIR`: tests (Design 1).
+- [x] The config's JSON Schema file, checked equal to its source by a test (Design 1).
+- [x] The timings below measured, before and after.
+- [x] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
 
@@ -792,6 +792,12 @@ Filled in when the slice ends, landed or not, and committed as the branch's last
 branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
 the landing, every fact about the slice from the store, the docs review, and what's left (which
 becomes subslices).
+
+**Closed out, 2026-12-13, by cl-albo1, the reconciler.** Every "Done when" line holds, by the build's verification rows (steps 1 to 8) and cl-rv1's checks, two of them moved: `DALBO_STORE` by an id of
+another name to slice-003a3, and the repo's old name kept by `facts migrate` a nit (devalbo, "yes"). The build at `4f97632` and the checks at `7a42f42`, brought together at `5712038`, signed off by
+cl-rv1 at `cb285fc` (`reviews/sign-off/by-cl-rv1.md` on `records`; H1 and H2 run by hand), merged here at `527d6c7`: `pnpm check` exit 0, 825 passed, 3 expected fail, 149 skipped, coverage 100%.
+**Riding:** Ctrl-D at `init`'s question prints Node's stack; a refusal in a terminal of zero columns; AGENT_CONDUCT.md §3's start command (cl-rv1's 1 to 3); a relay address without its `/` crashing
+`slice add` (step 8). **What's left:** the landing, up to `main` with slice-003a1 (devalbo, "i'm fine with taking those changes to main now"), then `dalbo init --store parity` on the shared store.
 
 ## Retro
 
