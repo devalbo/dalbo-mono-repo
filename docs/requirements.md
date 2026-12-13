@@ -1120,6 +1120,16 @@ after them, so the two lists join when the branches meet.
     (devalbo, 2026-12-10: "with a branch being associated with a slice, i don't think it makes
     sense for a commit to include slice ID"); devalbo ran `plan: …` in its place for slice-003a2
     (2026-12-13). It prints `plan: <the plan's title>`, and its scenario says so.
+77. **A read-only SQLite store folder is refused in words, not a crash.** cl-rv1's first finding in
+    slice-003a1's sign-off (2026-12-13, by hand, V19); devalbo, 2026-12-13: "add the crash to the
+    backlog". With the store's folder read-only (not the file alone), every command, a read
+    included, ends in Node's stack and exit 1: opening runs `PRAGMA journal_mode = WAL`
+    (`sqliteStore.ts`, `connectedTo`), which writes. Older than slice-003a1: the same at `a75a22d`.
+    A refusal that says what's wrong and what to do, and a scenario that follows its advice and
+    succeeds. Beside item 54, whose crash is a later one, at `BEGIN IMMEDIATE` with the `-shm` left
+    read-only; likely one fix. Until then, slice-002e's "the store is read-only" makes the SQLite
+    file read-only, not its folder, or START-31a's SQLite run fails for this and not for what it
+    checks (cl-rv1's ask).
 
 ## Found while drawing subslices
 
