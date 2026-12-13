@@ -136,7 +136,9 @@ wanted next is in [the backlog](docs/requirements.md).
 
 - **No database file in git.** dalbo's stores are outside the repo
   (`~/.local/share/dalbo/<repo-id>/`: `dalbo-db.sqlite` and `dalbo-db-evolu/`, beside the archive's
-  `facts.sqlite`); `*.sqlite*` is ignored in case one lands here.
+  `facts.sqlite`). `.sqlite` is dalbo's own SQLite, `.db` is Evolu's, in its own folder (the
+  package's README has the table). `*.sqlite*`, `dalbo-db-evolu/` (its secrets too) and
+  `dalbo-db-relay/` are ignored in case one lands here.
 - **Beliefs and profiles aren't in the new dalbo yet.** When they're back, they're suggested, then
   approved: the maintainer runs the exact command. Only people create profiles.
 - **Don't stop processes you didn't start**, such as a dev server on a port.

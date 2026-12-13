@@ -133,7 +133,7 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
         (error: unknown) => error,
       ),
     );
-    expect(refused).toMatchObject({ cause: { message: "refused by the test" } });
+    expect(refused).toMatchObject({ message: "sqlite didn't take them (refused by the test)" });
     expect(await store.list("slice")).toEqual([]);
     expect(await store.write([sliceFact({ slice: "slice-002" })])).toMatchObject({
       written: 1,
@@ -147,7 +147,7 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
     const store = openSqliteStore(DALBO_SQLITE, file, null);
     refusingIn(file, "sliceUpdate");
     await expect(store.write([sliceFact(), sliceUpdateFact()])).rejects.toMatchObject({
-      cause: { message: "refused by the test" },
+      message: "sqlite didn't take them (refused by the test)",
     });
     expect(await store.list("slice")).toEqual([]);
     await store.close();
@@ -158,7 +158,7 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
     const store = openSqliteStore(DALBO_SQLITE, file, null);
     refusingIn(file, "sliceUpdate", "ROLLBACK");
     await expect(store.write([sliceFact(), sliceUpdateFact()])).rejects.toMatchObject({
-      cause: { message: "refused by the test" },
+      message: "sqlite didn't take them (refused by the test)",
     });
     // Under the lock, the refusal ends exclusive's transaction too, so its COMMIT finds none.
     await expect(
@@ -190,6 +190,22 @@ describe("the sqlite store's held write (slice-003a1, the pair's hold)", () => {
       await store.writeHeld([sliceFact({ slice: "slice-002" })], passing);
     });
     expect((await store.list("slice")).map((row) => row.slice)).toEqual(["slice-002"]);
+    await store.close();
+  });
+});
+
+describe("the sqlite store's refusal, in SQLite's words (cl-rv1's sign-off, finding 2)", () => {
+  it("names sqlite and gives SQLite's reason, not Drizzle's failed query", async () => {
+    const file = await freshFile();
+    const store = openSqliteStore(DALBO_SQLITE, file, null);
+    refusingIn(file, "slice");
+    const refused = await store.write([sliceFact()]).catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(StoreWriteError);
+    expect(refused).toMatchObject({
+      store: "sqlite",
+      heldBy: null,
+      message: "sqlite didn't take them (refused by the test)",
+    });
     await store.close();
   });
 });

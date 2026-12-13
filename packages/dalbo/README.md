@@ -92,6 +92,18 @@ From the repo's root: `pnpm dalbo <command>`.
   `~/.local/share/dalbo/<repo-id>/` (the repo id is the start of its first commit), holding
   `dalbo-db.sqlite` and `dalbo-db-evolu/`. `DALBO_STORE_DIR` puts them elsewhere;
   `TEST_DALBO_STORE_DIR` is the folder itself, for tests of the real binary, with no git asked.
+- **Whose a database file is, by its name** (slice-003a1). Evolu's databases are SQLite files too,
+  so the names keep them apart, constants in `src/facts/storeWhere.ts` (`STORE_FILES`):
+
+  | What                   | Where, in the store's folder                     | Its type in the code      |
+  | ---------------------- | ------------------------------------------------ | ------------------------- |
+  | dalbo's SQLite store   | `dalbo-db.sqlite`                                | `SqliteFile`              |
+  | Evolu's, one an author | `dalbo-db-evolu/dalbo-db-<author>-<owner id>.db` | `EvoluFile`               |
+  | Evolu's relay          | `dalbo-db-relay/dalbo-db-relay.db`               | `RelayFolder`, its folder |
+
+  `.sqlite` is never Evolu's, and `.db` always is, in a folder of Evolu's own. Each type refuses the
+  others' paths. Evolu's authors' files are encrypted: read them through dalbo, not `sqlite3`.
+
 - **One store a command, `DevParityStore`** (slice-002a2, Design 1): a write goes to SQLite, held
   open while the author's own Evolu database writes, and kept once Evolu has stored, so either
   refusing keeps nothing (slice-003a1); SQLite's COMMIT failing after Evolu stored is its one gap,

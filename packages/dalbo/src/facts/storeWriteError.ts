@@ -1,9 +1,16 @@
+import { DrizzleQueryError } from "drizzle-orm";
+
 /** Where a fact is missing, or which store refused a write: SQLite, or Evolu. */
 export type MissingFrom = "sqlite" | "evolu";
 
-/** Why something failed, in its own words: an error's message, or what was thrown. */
-export const whyOf = (thrown: unknown): string =>
-  thrown instanceof Error ? thrown.message : String(thrown);
+/**
+ * Why something failed, in its own words: an error's message, or what was thrown. Drizzle's error
+ * is the query it ran, so it's SQLite's reason under it that's given.
+ */
+export const whyOf = (thrown: unknown): string => {
+  const reason: unknown = thrown instanceof DrizzleQueryError ? thrown.cause : thrown;
+  return reason instanceof Error ? reason.message : String(reason);
+};
 
 /**
  * A write one of the stores under `DevParityStore` didn't take: which, and why, so the refusal can

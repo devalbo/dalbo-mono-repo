@@ -19,9 +19,22 @@ import {
 import { SQLITE_TABLES, type SqliteTables } from "./sqliteTables.ts";
 import { type FactStore, type Written, withIds, writtenOf } from "./store.ts";
 import { CommitFailed } from "./commitFailed.ts";
+import { StoreWriteError } from "./storeWriteError.ts";
+import { isNamed, STORE_FILES } from "./storeWhere.ts";
 
-/** Where a SQLite store is: a file, or `:memory:`. */
-export const sqliteFileSchema = defaultBranded("SqliteFile", z.string().min(1)).schema();
+/** SQLite's own name for a database in memory, with no file (tests). */
+const IN_MEMORY = ":memory:";
+
+/** Where the SQLite store is: a `dalbo-db.sqlite`, never an Evolu database, or `:memory:`. */
+export const sqliteFileSchema = defaultBranded(
+  "SqliteFile",
+  z
+    .string()
+    .refine(
+      (path) => path === IN_MEMORY || isNamed(STORE_FILES.sqlite)(path),
+      `the SQLite store's file is named ${STORE_FILES.sqlite}`,
+    ),
+).schema();
 export type SqliteFile = Inferred<typeof sqliteFileSchema>;
 
 /** The folder of migrations drizzle-kit wrote for a schema's tables. */
@@ -146,6 +159,19 @@ const transactionsOn = (client: DatabaseSync): Transactions => {
   };
 };
 
+/** Adds each fact not held yet, giving the ids it added; one refused is thrown as sqlite's refusal. */
+const inserterOver =
+  <S extends FactSchemas<S>>(db: Db, schema: SqliteSchema<S>, author: Agent | null) =>
+  (facts: readonly FactOf<S>[]): FactId[] => {
+    try {
+      return [...withIds(facts)]
+        .filter(([id, { type, ...rest }]) => insert(db, schema.tables[type], id, author, rest))
+        .map(([id]) => id);
+    } catch (thrown) {
+      throw new StoreWriteError("sqlite", thrown);
+    }
+  };
+
 /** The connection to the file: WAL, waiting `busyMs` for the lock, foreign keys on. */
 const connectedTo = (file: SqliteFile, busyMs: number): DatabaseSync => {
   const client = new DatabaseSync(file);
@@ -162,8 +188,9 @@ const connectedTo = (file: SqliteFile, busyMs: number): DatabaseSync => {
  * The file and its tables are made when missing, by the schema's migrations. A write is all or
  * none: outside `exclusive`, its own transaction; under it, a savepoint, so a write refused partway
  * keeps nothing even when the body goes on and `exclusive` commits (slice-003a1, Design 3). A
- * failed COMMIT undoes the transaction and throws `CommitFailed`. Foreign keys are kept on, as
- * SQLite's own checks are; dalbo's tables have none.
+ * refused insert throws `StoreWriteError`, in SQLite's words; a failed COMMIT undoes the
+ * transaction and throws `CommitFailed`. Foreign keys are kept on, as SQLite's own checks are;
+ * dalbo's tables have none.
  */
 export const openSqliteStore = <S extends FactSchemas<S>>(
   schema: SqliteSchema<S>,
@@ -175,10 +202,7 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   let locked = false;
   const db = drizzle({ client });
   migrate(db, { migrationsFolder: schema.migrations });
-  const insertAll = (facts: readonly FactOf<S>[]): FactId[] =>
-    [...withIds(facts)]
-      .filter(([id, { type, ...rest }]) => insert(db, schema.tables[type], id, author, rest))
-      .map(([id]) => id);
+  const insertAll = inserterOver(db, schema, author);
   const { transacted, savepointed } = transactionsOn(client);
   // In a promise, so a write held off past `busyMs` rejects rather than throws.
   const writeHeld: SqliteStore<S>["writeHeld"] = (facts, then) =>

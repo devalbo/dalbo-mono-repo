@@ -16,13 +16,14 @@ import {
   startRelay,
 } from "../../../src/facts/relay.ts";
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
 import { readOnly } from "../../helpers/storeFaults.ts";
 import { factId } from "../../../src/facts/store.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
 
 const freshFolder = async (): Promise<EvoluFolder> =>
-  evoluFolderSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-evolu-")));
+  evoluFolderSchema.parse(join(await mkdtemp(join(tmpdir(), "dalbo-evolu-")), STORE_FILES.evolu));
 
 const AGENT_A = agentSchema.parse("agent-a");
 const AGENT_B = agentSchema.parse("agent-b");
@@ -32,7 +33,7 @@ const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
 const relay: { running?: RunningRelay } = {};
 beforeAll(async () => {
   relay.running = await startRelay(
-    relayFolderSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-relay-"))),
+    relayFolderSchema.parse(join(await mkdtemp(join(tmpdir(), "dalbo-relay-")), STORE_FILES.relay)),
     0,
   );
 });
@@ -79,7 +80,7 @@ describe("the evolu store's folder", () => {
 
   it("fails when it can't keep a secret", async () => {
     const folder = await freshFolder();
-    await mkdir(join(folder, "authors"));
+    await mkdir(join(folder, "authors"), { recursive: true });
     await chmod(join(folder, "authors"), 0o500);
     await expect(
       openEvoluStore(DALBO_EVOLU, { folder, author: AGENT_A, relay: relayAddress() }),

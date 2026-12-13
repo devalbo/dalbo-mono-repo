@@ -38,10 +38,14 @@ import {
   parseStored,
 } from "./schema.ts";
 import { type FactStore, writtenOf } from "./store.ts";
+import { isNamed, STORE_FILES } from "./storeWhere.ts";
 import { waitFor } from "./waitFor.ts";
 
 /** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
-export const evoluFolderSchema = defaultBranded("EvoluFolder", z.string().min(1)).schema();
+export const evoluFolderSchema = defaultBranded(
+  "EvoluFolder",
+  z.string().refine(isNamed(STORE_FILES.evolu), `Evolu's folder is named ${STORE_FILES.evolu}`),
+).schema();
 export type EvoluFolder = Inferred<typeof evoluFolderSchema>;
 
 /** A file that keeps one secret: an author's, or the group's. */
