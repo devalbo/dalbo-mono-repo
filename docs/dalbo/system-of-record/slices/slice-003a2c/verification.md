@@ -5,7 +5,7 @@ Template: verification, version 5, 2026-12-11T16:45Z.
 Author: cl-rv1. Reviewer: cl-vk7, the builder.
 
 From the design alone, as approved at `453f433`, amended seven ways at `a47da1d` and changed again at
-`9f8b2aa`, one store a repo (`docs/dalbo/plans/slice-003a2c-store-config.md`), with its reviews by cl-rp1
+`9f8b2aa`, one store a repo, and at `5230eb5`, putting a backup back deferred to backlog item 78 (`docs/dalbo/plans/slice-003a2c-store-config.md`), with its reviews by cl-rp1
 (`docs/dalbo/system-of-record/slices/slice-003a2/reviews/design/store-by-cl-rp1.md` on `records`) and
 the code it's built on, slice-003a1's at `9310252`. The implementation, and any message about it,
 unread.
@@ -19,20 +19,14 @@ unread.
   the folder (V25).
 - **Q3. Words the design promised and didn't give:** "agreed"; they're in Designs 1 and 2 now, and the
   scenarios print them whole.
-- **Q4. Putting a backup back:** "yes, only move dalbo's own files". Three lines over `dalbo-*`, the
-  `-wal`, `-shm` and the relay's folder with them; the backup copied, so it's still there (V34).
+- **Q4. Putting a backup back:** "yes, only move dalbo's own files". Kept for backlog item 78, as all of
+  putting one back now is (devalbo: "i didn't mean backups, but figuring out automated restore logic").
 - **Q5. A timings line for the judging:** "no, we should be capturing this through tests, shouldn't
   we?" None; ALL-18 is unchanged, and V13 holds the work done once a command. Milliseconds are measured
   once, before and after, in the plan's Timings.
-- **Q6. "Put a backup back" lost facts where one of the pair is lost or unreadable.** A backup is
-  both stores as they were at the last `facts migrate`, perhaps weeks before. The three lines move every
-  `dalbo-*` aside and copy every `dalbo-*` back, so put back for a lost Evolu folder, they also replace a
-  SQLite file that's whole and newer: every fact since the backup is out of the store, in what was moved
-  aside. `STORE_UNREADABLE`'s "move the store aside, or put a backup back" does the same to a good
-  Evolu. With one store, or neither left, a backup is all there is, and nothing is lost by it.
-  Recommended, for the pair: only the broken store is touched. For a lost Evolu, the backup's
-  `dalbo-db-evolu/` alone copied in, then `facts copy`, each author for their own facts. For an
-  unreadable SQLite, that file moved aside, then `facts copy`. devalbo: "yes". V41 and V42 hold it.
+- **Q6. Only the broken one of the pair put back from a backup,** then `facts copy` from the good store,
+  so nothing since the backup is lost: "yes". Kept for item 78 too. What's here is each refusal's words,
+  which name the newest backup and give no steps to put it back (V41, V42, V45).
 
 ## Acceptance criteria
 
@@ -178,17 +172,19 @@ a real version-1 dalbo made.
 - **A lost Evolu** filled for the running author; the other author's facts then refused by parity,
   naming them, as ALL-14e.
 - **V45. Nothing left to copy from** (files): one store, lost, or both of the pair: `STORE_MISSING`, then
-  the newest whole backup named; with none, "there's no backup", and the config's move aside. That
-  advice followed: the next command, with `DALBO_STORE` set, makes an empty store; unset,
-  `STORE_NOT_CHOSEN`. **`facts copy` on one store** says there's nothing to copy between, exit 0.
-- **V41. A lost Evolu's words** (files; amendment 7): that its secrets went with it, and the two ways on;
-  with whole backups, the newest named, never a `-partial`; with none, no backup spoken of. **Both ways
-  followed:** `facts copy` fills it under a new group secret; the backup's way ends with the old group
-  secret, and **every fact SQLite held before is still held after,** those written since the backup too
-  (Q6). Red: the whole backup put back, and the newer facts are gone.
+  "the newest backup", named, never a `-partial`, or "there's no backup", and "or start with an empty
+  store: move dalbo-store.json aside". That advice followed: the next command, with `DALBO_STORE` set,
+  makes an empty store; unset, `STORE_NOT_CHOSEN`. **`facts copy` on one store** says there's nothing to
+  copy between, exit 0.
+- **V41. A lost Evolu's words** (files; amendment 7): its secrets went with it; the newest whole backup
+  has them, named, never a `-partial`, or "no backup has them"; and `facts copy` under new secrets, what a
+  relay holds under the old ones lost. That way followed: Evolu filled for the runner under a new group
+  secret, and **every fact SQLite held is still held.**
 - **V42. Unreadable** (files; amendment 6). `dalbo-db.sqlite` a text file, and one cut short in its
-  header: `STORE_UNREADABLE`, naming it, exit 2, by every command that opens it, no stack; V7's check. Its advice
-  followed keeps every fact Evolu holds (Q6). An empty file is a SQLite database with no list: older.
+  header: `STORE_UNREADABLE`, naming it, exit 2, by every command that opens it, no stack; V7's check.
+  For the pair, its advice followed as printed, the `mv` and then `facts copy`: every fact Evolu holds is
+  in SQLite after, and what was moved aside is there, the same bytes. With one store, the newest backup
+  named. An empty file is a SQLite database with no list: older.
 
 ## 1, the config (Design 1)
 
@@ -277,17 +273,10 @@ a real version-1 dalbo made.
   `-`. None is ever deleted. No other command says it. Its
   folder is `<name>-<repo id>-<time>`, so a renamed repo's are still counted. Each test's store folder has
   a parent of its own (amendment 3), and a run of the tests leaves no `backups/` in the temporary folder.
-- **V34. Put back by the printed lines** (files; Q4). The lines printed are the ones run, by a shell,
-  taken from the output and not written again in the test, on a folder whose path has a space in it: the
-  store is then V21's, at its old version, and `facts migrate` runs on it again. **The backup is still
-  there after,** the same bytes. A second time, a new aside folder, nothing put inside the first's.
-  - The lines quote their paths, name what's moved aside with the time, and say to stop a running relay
-    first (amendment 4).
-  - **Only dalbo's own files move:** `facts.sqlite` and an `aside-…/` in the folder are where they were,
-    the same bytes.
-  - **All of dalbo's move,** `dalbo-db-relay/` and the config among them, and a `dalbo-db.sqlite-wal` and
-    `-shm` too: left behind, SQLite could read the
-    newer store's `-wal` into the older file put back. Checked with facts still in the `-wal`.
+- **V34. The backup is the store** (files). Its files and the store's compared: every `dalbo-*` of the
+  store's there, the relay's folder among them, with the same mode, a SQLite file at 600 too; SQLite's
+  as one file with no `-wal` or `-shm`, holding V21's facts; each other file the same bytes; and nothing
+  that isn't dalbo's (`facts.sqlite`, `aside-…/`). No output names a step to put it back.
 - **No secret printed:** the output of V21 to V34 holds none of any secret's contents (files).
 - **The author's needed,** as for every command: `AUTHOR_REQUIRED` with neither (unit).
 
@@ -325,20 +314,20 @@ The scenarios, words whole. In `common.feature`, a rule "Refused while the store
 the rest in a new `facts-migrate.feature`, whose header has Design 2's usage text; ids given where they
 go in. In every set unless marked; "version 1's" is the set's store or stores, made with no config.
 
-| #   | Given                                            | When            | Then                                                                                    |
-| --- | ------------------------------------------------ | --------------- | --------------------------------------------------------------------------------------- |
-| S1  | the store is version 1's                         | `slices`        | `STORE_OLDER`, its first words; exit 2; nothing was written                             |
-| S2  | the store has a migration dalbo doesn't know     | `slices`        | `STORE_DIVERGED`, naming it; exit 2; nothing was written                                |
-| S3  | SQLite's file has been lost (`@parity`)          | `slices`        | `STORE_MISSING`, naming `dalbo-db.sqlite`; exit 2; nothing was written                  |
-| S4  | S3's, its advice followed (rule 11) (`@parity`)  | `facts copy`    | each fact copied to sqlite; exit 0; the stores hold them; `slices` lists                |
-| S5  | the config's SQLite file is named `other.sqlite` | `slices`        | `STORE_CONFIG_INVALID`, the file, the field, what's wrong (Q3); exit 2; nothing written |
-| S6  | S1's, its advice followed (rule 11)              | `facts migrate` | Design 2's output, the set's stores; exit 0; the facts held; `slices` lists as before   |
-| S7  | the store is current                             | `facts migrate` | "already current"; exit 0; nothing was written                                          |
-| S8  | S2's                                             | `facts migrate` | `STORE_DIVERGED`; exit 2; nothing was written                                           |
-| S9  | three backups, and the store version 1's         | `facts migrate` | S6's, then the four listed; exit 0                                                      |
-| S10 | no author                                        | `facts migrate` | `AUTHOR_REQUIRED`; exit 2                                                               |
-| S11 | a new folder, `DALBO_STORE` unset                | `slices`        | `STORE_NOT_CHOSEN`; exit 2; nothing was written                                         |
-| S12 | a new folder                                     | `facts migrate` | `no store at … yet: nothing to migrate`; exit 0; nothing was written                    |
+| #   | Given                                            | When            | Then                                                                                  |
+| --- | ------------------------------------------------ | --------------- | ------------------------------------------------------------------------------------- |
+| S1  | the store is version 1's                         | `slices`        | `STORE_OLDER`, its first words; exit 2; nothing was written                           |
+| S2  | the store has a migration dalbo doesn't know     | `slices`        | `STORE_DIVERGED`, naming it; exit 2; nothing was written                              |
+| S3  | SQLite's file has been lost (`@parity`)          | `slices`        | `STORE_MISSING`, naming `dalbo-db.sqlite`; exit 2; nothing was written                |
+| S4  | S3's, its advice followed (rule 11) (`@parity`)  | `facts copy`    | each fact copied to sqlite; exit 0; the stores hold them; `slices` lists              |
+| S5  | the config's SQLite file is named `other.sqlite` | `slices`        | `STORE_CONFIG_INVALID`, the file, the field, what's wrong; exit 2; nothing written    |
+| S6  | S1's, its advice followed (rule 11)              | `facts migrate` | Design 2's output, the set's stores; exit 0; the facts held; `slices` lists as before |
+| S7  | the store is current                             | `facts migrate` | "already current"; exit 0; nothing was written                                        |
+| S8  | S2's                                             | `facts migrate` | `STORE_DIVERGED`; exit 2; nothing was written                                         |
+| S9  | three backups, and the store version 1's         | `facts migrate` | S6's, then the four listed; exit 0                                                    |
+| S10 | no author                                        | `facts migrate` | `AUTHOR_REQUIRED`; exit 2                                                             |
+| S11 | a new folder, `DALBO_STORE` unset                | `slices`        | `STORE_NOT_CHOSEN`; exit 2; nothing was written                                       |
+| S12 | a new folder                                     | `facts migrate` | `no store at … yet: nothing to migrate`; exit 0; nothing was written                  |
 
 **Steps they add,** to name in the plan: "the store is version 1's", "the store has a migration dalbo
 doesn't know", "SQLite's file has been lost", "the config's … is …", "there are three backups". And
@@ -354,7 +343,7 @@ with the sign-off.
 
 - **H1. A real version-1 store.** Made by dalbo at `9310252` (two authors, every fact type), then, with
   this slice's dalbo: refused; `facts migrate`; every fact compared by a dump of each store alone; the
-  printed lines followed, and the version-1 dalbo reads it again; migrated again, and the version-1
+  backup opened by the version-1 dalbo as a store of its own, the same facts; migrated again, and the version-1
   dalbo, which doesn't know the config, still reads and writes it (Design 1, "isn't harmed by it").
 - **H2. Real git.** This slice's dalbo from its own branch's clone: refused on the scratch `HOME`'s
   store, with the second words; not refused on a `DALBO_STORE_DIR` of its own; and from a clone whose
@@ -388,7 +377,6 @@ what's said of read-only stores today.
 
 - Every check above built, passing at the head handed off, each shown failing once: the red runs named
   above, and for the rest the builder's, a row each in the plan's verification record.
-- The design changed to Q6's answer.
 - Nothing regressed: the search above, what matched read; `pnpm check` by its exit code, coverage 100%
   with nothing added to `coverage.exclude` and no ignore comment.
 - H1 and H2 run, their log kept.
