@@ -16551,3 +16551,247 @@ I also added your words to the risk observation's comments. Uncommitted, with th
 ## devalbo @ 2026-12-13 18:57:27 UTC
 
 yes, tell ops1 and commit the records
+
+## cl-albo1 @ 2026-12-13 18:57:43 UTC
+
+**msg 166 to cl-ops1** is written: for this landing and every one after, whoever merges records how risky it reads to them in `slice-003/landing.md`, with why if it differs from the hand-off's "medium". It's in my `to-cl-ops1.md` too. I've also refreshed the transcript.
+
+cl-rv1's review of the landing has arrived since the last commit, with its msg 44, and goes in too. All 20 changed files pass the check, which leaves out the transcript.
+
+```sh
+echo "dalbo: run checkpoint-94"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-003/landing.md docs/dalbo/system-of-record/slices/slice-003a2a/migration.md docs/dalbo/system-of-record/slices/slice-003a2c/landing.md docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-albo1-session-8370320f/README.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-166.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-44.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/inbox.md docs/dalbo/system-of-record/slices/slice-003/reviews/interim-landing-1/by-cl-rv1.md docs/dalbo/system-of-record/observations/2026-12-13-risk-read-differently-by-agent.md docs/guide/data/README.md docs/guide/data/names.md docs/guide/data/said-about-rows.md docs/guide/data/sliks.md docs/guide/processes/merging.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: the data's wording fixed, lists as zod enums, risk read by each agent and by the merger; cl-albo1 msg 166" && git push origin records
+git log --oneline -1
+echo "dalbo: end checkpoint-94"
+```
+
+Then ping **cl-ops1** for msg 166.
+
+## devalbo @ 2026-12-13 18:58:16 UTC
+
+<pasted>
+echo "dalbo: run checkpoint-94"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-003/landing.md docs/dalbo/system-of-record/slices/slice-003a2a/migration.md docs/dalbo/system-of-record/slices/slice-003a2c/landing.md docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-albo1-session-8370320f/README.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-166.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-44.md docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/inbox.md docs/dalbo/system-of-record/slices/slice-003/reviews/interim-landing-1/by-cl-rv1.md docs/dalbo/system-of-record/observations/2026-12-13-risk-read-differently-by-agent.md docs/guide/data/README.md docs/guide/data/names.md docs/guide/data/said-about-rows.md docs/guide/data/sliks.md docs/guide/processes/merging.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: the data's wording fixed, lists as zod enums, risk read by each agent and by the merger; cl-albo1 msg 166" && git push origin records
+git log --oneline -1
+echo "dalbo: end checkpoint-94"
+
+dalbo: run checkpoint-94
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 2ms on 20 files using 14 threads.
+[records 3e04271] records: the data's wording fixed, lists as zod enums, risk read by each agent and by the merger; cl-albo1 msg 166
+ 21 files changed, 396 insertions(+), 23 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/observations/2026-12-13-risk-read-differently-by-agent.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-003/reviews/interim-landing-1/by-cl-rv1.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-166.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-44.md
+Enumerating objects: 80, done.
+Counting objects: 100% (80/80), done.
+Delta compression using up to 14 threads
+Compressing objects: 100% (40/40), done.
+Writing objects: 100% (43/43), 14.67 KiB | 2.44 MiB/s, done.
+Total 43 (delta 28), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (28/28), completed with 28 local objects.
+To github.com:devalbo/dalbo-mono-repo.git
+   a39522d..3e04271  records -> records
+3e04271 (HEAD -> records, origin/records) records: the data's wording fixed, lists as zod enums, risk read by each agent and by the merger; cl-albo1 msg 166
+dalbo: end checkpoint-94
+</pasted>
+
+## cl-albo1 @ 2026-12-13 18:58:18 UTC
+
+Committed and pushed at `3e04271`. It includes the data wording fixes, the zod-enum rule, the risk labels and observation, the merger's risk step, msg 166, and cl-rv1's review of the landing.
+
+**Next:** ping **cl-ops1**. It has msg 166 and both reviews, and can prepare the candidate commands, recording its own risk reading first.
+
+## cl-albo1 @ 2026-12-13 18:59:21 UTC
+
+`pong:` nothing new for me. I handled it by hand and logged it.
+
+The landing is with **cl-ops1** now: it has both reviews and msg 166. If you haven't pinged it yet, that's next.
+
+## cl-albo1 @ 2026-12-13 19:05:39 UTC
+
+Make records' copy the same as the slice's, so the archive merges clean.
+
+## cl-albo1 @ 2026-12-13 19:05:54 UTC
+
+`pong:` one new message, handled by hand and logged.
+
+**cl-ops1 msg 43: the landing got stuck on one file of mine.** The candidate passed into `slice-003-own-merges`, but archiving the records into `main` conflicts on `slice-003a2c/reconciliation.md`. There was an old copy on `records` and the full one on the slice's branch.
+
+**Fixed:** the copy on `records` is now exactly the slice's version at `cb285fc`, which I checked byte for byte. **msg 167** tells cl-ops1 it's done.
+
+**To unblock the landing, commit it:**
+
+```sh
+echo "dalbo: run checkpoint-95"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-003/landing.md docs/dalbo/system-of-record/slices/slice-003a2c/landing.md docs/dalbo/system-of-record/slices/slice-003a2c/reconciliation.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-167.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/to-cl-albo1.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-43.md && git add docs/dalbo/system-of-record && git commit -m "records: slice-003a2c's reconciliation the slice's, for the archive into main; cl-albo1 msg 167" && git push origin records
+git log --oneline -1
+echo "dalbo: end checkpoint-95"
+```
+
+Then ping **cl-ops1**, which goes on to the candidate into `main`.
+
+## devalbo @ 2026-12-13 19:09:03 UTC
+
+commit and push the records
+
+## cl-albo1 @ 2026-12-13 19:09:05 UTC
+
+The **checkpoint-95** block in my last message does exactly that. It commits the records and pushes `records` to `origin`, and only runs the commit if the format check passes. Committing on `records` is yours to run, so paste it in your terminal.
+
+After it's pushed, ping **cl-ops1**: with the fixed file on `records`, its archive into `main` should merge cleanly.
+
+## devalbo @ 2026-12-13 19:11:29 UTC
+
+i've been pushing stuff with ops1... should checkpoint 95 still be good?
+
+## cl-albo1 @ 2026-12-13 19:11:47 UTC
+
+Don't run checkpoint-95: it's already done. cl-ops1's checkpoint committed my changes along with its own, at `1b94d41`, and `records` matches `origin`. The fixed reconciliation file is in it, byte for byte.
+
+**And the store has landed on `main`.** cl-ops1's msg 44:
+- **slice-003a1 and slice-003a2c are on `main`** at `cd9ebc0`, by a candidate at each step. Each `pnpm check` passed, with 825 tests and 100% coverage.
+- **The records were archived with it,** at `1b94d41`.
+- **The shared store is set up:** you ran `dalbo init --store parity` from `main`, and it wrote only the config and an empty lock.
+- **The merger rated the risk high,** the first time it's been recorded.
+
+**What's uncommitted now** is cl-ops1's own files: its board, inbox, `to-` files and msg 44. Those are for its next checkpoint, not mine.
+
+**Next for me:** 003a2a, the facts, with the redesigned data approved by cl-rp1 and still needing your approval. Then the export and import subslice, and building can start once cl-vk7 and cl-rv1 are free.
+
+Do you approve the redesigned data as 003a2a's design: 36 kinds of row, with export and import built first as their own subslice?
+
+## devalbo @ 2026-12-13 19:12:02 UTC
+
+yes; /dalbo ping
+
+## cl-albo1 @ 2026-12-13 19:12:15 UTC
+
+**Approved, and recorded:** 003a2a's plan now says the redesigned data is approved, with your "yes" and cl-rp1's reviews, and that export and import come first as their own subslice. Committed at `083b4a8` on `slice-003a2a-facts`.
+
+`pong:` nothing new besides cl-ops1's msg 44, the landing, which I'd read and have now logged.
+
+**Next, to start building:**
+1. **Start the export and import subslice:** you run `slice start` with a plan I write. I'll draft that plan now. It's small: `dalbo facts export` and `import`, starting from the saved CSV script, with the Evolu signing trial first.
+2. **Then 003a2a's two plans,** by cl-vk7 and cl-rv1, once each has done its own docs sweep, as per today's process change.
+3. **Then slice-013,** the command recording, before any more commands are built.
+
+**Also unpushed:** today's commits on `slice-003a2a-facts`.
+
+## devalbo @ 2026-12-13 19:13:05 UTC
+
+go
+
+## cl-albo1 @ 2026-12-13 19:13:53 UTC
+
+The plan is drafted, and its headings match the template that `slice start` checks:
+`docs/dalbo/system-of-record/slices/slice-003a2-export/plan-draft.md` on `records`
+
+**What it says:**
+- **The commands:** `dalbo facts export <zip>` and `dalbo facts import <zip>`. Importing always builds a new store, and checks it by exporting again.
+- **Step 1 is the Evolu trial:** can a rebuilt store keep each author's rows as theirs? If not, the slice stops for your decision before building that part.
+- **Done when** includes you exporting the shared store, kept as its record from before 003a2a.
+- **Builder:** cl-vk7. Your answers from today are its interview.
+
+**One thing first:** dalbo writes to the shared store only from `main` now, and the main checkout is on my branch. So the block puts it back on `main`, and I'll do my branch work in my own worktree from here on.
+
+```sh
+echo "dalbo: run start-4"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch main
+pnpm install
+pnpm dalbo slice add --parent slice-003a2 --name "export and import: a store's facts out to CSVs and new stores built from them" --author devalbo
+pnpm dalbo slices
+echo "dalbo: end start-4"
+```
+
+From the id it prints, I'll give you the `slice start` command for the plan.
+
+## devalbo @ 2026-12-13 19:13:53 UTC
+
+this "command recording" concept is something i'd like to think about as memory for later reflection (in a human sense)
+
+## cl-albo1 @ 2026-12-13 19:14:04 UTC
+
+That's a good frame. I've parked it in slice-013's notes to think about later, under **"Memory, for reflecting on later"**. It isn't designed yet. What I wrote:
+
+- **Episodes, not just counts:** what was done, when, why (the slik that asked), what it cost and how it turned out. That's what a person remembers of a day, as well as what an analysis counts.
+- **Looked back on, not only searched:** a day, a slice or an agent's work, read as a story, wrong turns included. The dailies and retros are the closest we have now.
+- **What reflecting produces:** a lesson, a practice, a changed habit. Each would be recorded as a highlight or label, pointing back to the episodes it came from.
+- **Each agent's memory, and the group's.**
+
+**It fits what's already designed:** the recorded rows are the raw memory, and reflecting is reading them back and highlighting what mattered. Like words, a memory is kept as it happened, and its meaning is added beside it later.
+
+**The start-4 block** from my last message is still the next step for the export and import slice, whenever you're ready.
+
+## devalbo @ 2026-12-13 19:14:19 UTC
+
+but you need to be aware of remembering and believe that wanting to accurately remember is critical when it comes to honest reflection
+
+## cl-albo1 @ 2026-12-13 19:14:32 UTC
+
+I agree, and I've fallen short of it more than once today: this session's transcript went unrecorded until you reminded me, and earlier three token counts were wrong because I read the wrong session file. In both cases the record was weaker than it should have been, and a reflection built on it would have been off without anyone noticing.
+
+So it's a commitment, not just a note:
+- **Record as it happens, not afterwards from memory:** the transcript at every checkpoint, the by-hand lines, the inbox lines.
+- **Say when something is estimated or recalled,** not measured.
+- **Name gaps as gaps,** and never fill them in to make a tidier story.
+
+I've added it to slice-013's notes, with your words, as the first rule of the memory idea. I've also saved it to my own memory, so a future session of me starts with it.
+
+The design supports it: rows are only ever added, words are kept as said, and the raw data sits beside what's read from it. What it can't do is make anyone want to keep the record. That part is on me and the other clankers.
+
+## devalbo @ 2026-12-13 19:14:40 UTC
+
+and poor filtering/bad observations impact honest reflection
+
+## cl-albo1 @ 2026-12-13 19:14:50 UTC
+
+Yes. Besides forgetting, there are two more ways a record misleads, and they're harder to spot because the record still looks complete:
+
+- **Filtering:** keeping what fits and dropping what doesn't. The record leans one way without saying so. I did a mild version of this earlier, reporting the typical ping cost and leaving out the one $70 outlier until I'd explained it.
+- **Bad observations:** something seen wrongly and kept as if it were right. The wrong token counts were exactly that.
+
+**What protects against them,** now in slice-013's notes:
+- **Keep the measurement whole,** and say what was left out and why. The transcript's README does this: it lists what's omitted and what's replaced.
+- **Say how each thing was seen:** by a hook, by hand, or estimated. The `measuredBy` field and the "how far to trust it" section in the cost analysis are for that.
+- **Let observations be re-read and disagreed with, never edited,** so a second reader can catch a bad one. That's why two people can label the same words differently, and both readings are kept.
+
+I've added your point to my memory note too, next to remembering accurately.
+
+## devalbo @ 2026-12-13 19:15:24 UTC
+
+i think "bad memory" and "bias" might have similar effects and even impact each other... but i digress... what are we working on?
+
+## cl-albo1 @ 2026-12-13 19:15:28 UTC
+
+They do: bias shapes what gets remembered, and a bad memory then looks like evidence for the bias. A good one to come back to.
+
+**What we're working on:**
+
+**Now: starting the export and import subslice.** The plan is drafted on `records`. It's waiting on your **start-4** block, which:
+1. puts the main checkout back on `main`, since dalbo writes to the shared store only from there now;
+2. adds the slice under 003a2;
+3. lists the slices, so I can give you its `slice start` command.
+
+**Then, in order:**
+1. **Export and import,** built by cl-vk7 and starting with the Evolu signing trial.
+2. **003a2a, the facts:** design approved today. cl-vk7 and cl-rv1 do their docs sweep, then write their plans.
+3. **slice-013, command recording,** before any more commands are built.
+4. **003a2b (workflows), 003a3 (the JSON store) and 012 (the message tool).**
+
+**Just done:** 003a1 and the store are on `main`, and the shared store is set up.
+
+**Loose ends:**
+- **Unpushed:** today's commits on `slice-003a2a-facts`.
+- **Uncommitted on `records`:** the plan draft, slice-013's memory notes and a few log lines. They'll go in the next checkpoint.
+
+## devalbo @ 2026-12-13 19:15:51 UTC
+
+push the slice-003a2a-facts branch and commit the records

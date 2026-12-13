@@ -55,3 +55,20 @@ populate info about clankers/belief states for other agents)"; then "yes".
 - **`dalbo status`** (item 22), each agent, worked out from rows: what it's on, the slik it has taken; when it was last at work, its latest `workSpent`; what it waits on, its blocks; what it hasn't read.
   And what it said itself: its latest slik labelled `status`, and those labelled `belief`. cl-ops1's board does this by hand today.
 - **`dalbo sliks --sent`:** what you sent, who has seen it and when (`slikSeen`), and who has answered it (a slik `--re` it). Answered is acknowledged; no row of its own.
+
+## Memory, for reflecting on later
+
+devalbo, 2026-12-13: "this "command recording" concept is something i'd like to think about as memory for later reflection (in a human sense)". Kept here to think about, not yet designed:
+
+- **Episodes, not just counts:** what was done, when, why (the slik that asked), what it cost, how it came out: what a person remembers of a day, and what an analysis counts.
+- **Looked back on, not only queried:** a day's, a slice's, an agent's, read as a story, with what it was like, the wrong turns too. The dailies and retros are the nearest now.
+- **What reflecting makes:** a lesson, a practice, a habit changed. Each recorded as what it is (a highlight, a label), pointing back to the episodes it came from.
+- **Each agent's own, and the group's:** what a clanker did and spent, and what the group did together.
+- **Remembering accurately comes first** (devalbo, 2026-12-13: "you need to be aware of remembering and believe that wanting to accurately remember is critical when it comes to honest
+  reflection"). A reflection is only as honest as what it reflects on: kept as it happened, gaps said as gaps, nothing smoothed after. The rules already in place serve it: rows only added, words
+  kept as said, the raw kept beside what's read from it. What breaks it is forgetting to keep, as this session's transcript went unkept for a day, and remembering wrongly, as three token counts once
+  were.
+- **And what's kept must be seen well** (devalbo, the same: "and poor filtering/bad observations impact honest reflection"). Two ways it goes wrong besides forgetting: **filtering**, keeping what
+  fits and dropping what doesn't, so the record leans one way without saying so; and **bad observations**, something seen wrongly and kept as if right. Against them: keep what's measured whole and
+  say what was left out and why (as the transcript's README does); say how each thing was seen (a hook, by hand, estimated); and let an observation be read again and disagreed with, never
+  edited, so a bad one is found by a second reader.
