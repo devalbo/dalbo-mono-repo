@@ -107,12 +107,12 @@ cl-rv1's msg 41): the verification at `7a42f42`, then the build at `4f97632`, no
 **First run there:** `pnpm check` exit 0: 823 passed, 5 expected to fail, coverage 100%. One is ALL-09c, item 54, from
 before this slice; the other four are where the code and the design differ:
 
-| What differs                                                                              | Settled                                     |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `STORE_WRONG_REPO` gives this repo's id, not its name too (V38)                           | wording: dalbo's words, the check's changed |
-| `STORE_UNREADABLE` adds SQLite's reason (ALL-28)                                          | wording: dalbo's words, the check's changed |
-| `DALBO_STORE` takes only `sqlite`, `evolu` and `parity`, not an id the config gives (V20) | a "Done when" line, so devalbo's: asked     |
-| `facts migrate` keeps the repo's old name in the config (V38)                             | behaviour, so devalbo's: asked              |
+| What differs                                                                              | Settled                                                                                |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `STORE_WRONG_REPO` gives this repo's id, not its name too (V38)                           | wording: dalbo's words, the check's changed                                            |
+| `STORE_UNREADABLE` adds SQLite's reason (ALL-28)                                          | wording: dalbo's words, the check's changed                                            |
+| `DALBO_STORE` takes only `sqlite`, `evolu` and `parity`, not an id the config gives (V20) | moved to slice-003a3 by devalbo ("yes"); the check waits there, still expected to fail |
+| `facts migrate` keeps the repo's old name in the config (V38)                             | a nit, by devalbo ("yes"); the check waits for the next touch                          |
 
 **From cl-rv1's two smaller things:** the list of over 3 backups says "facts", not "secrets", and dalbo's words stand. A
 backup put back by hand, then migrated, is called a stopped run's: a nit, for item 78.

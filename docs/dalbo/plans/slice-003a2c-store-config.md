@@ -84,7 +84,7 @@ together. Approved with this design, 2026-12-13.
 - [ ] No store opened without the folder judged, once a command: by type, shown by a line that doesn't compile (Design 1).
 - [ ] `dalbo-store.json` names every store in the folder with its type, config and version, and a store is opened from it, after a first open in each store's set and after `facts migrate`: tests (Design 1).
 - [ ] `dalbo-store.json` parsed by its zod schema at each open: a bad field, a file or folder name that isn't its type's, an id given twice and no store each refused in words, a `format` or type it doesn't know read as diverged, the file unchanged by each: tests, and a scenario for a bad field (Design 1).
-- [ ] Every command but `dalbo init` refused on a folder with no config (`STORE_NOT_SET_UP`), saying what's in it, nothing made or changed. `dalbo init`: asked in a terminal, each choice; given `--store`, nothing asked, each of the three; not in a terminal and not given, refused; on version 1's pair and on each of its stores, the config written with each at the version read, no store changed; a store not kept left and named; on a folder with a config, nothing changed; stopped, then run again: tests, and scenarios (Design 1). After `init`, `DALBO_STORE` opens the entry with that id; unset, the `parity` entry or the one store there is; an id not there refused, naming those that are: the features' three sets, ALL-16 and ALL-19 as they come to read (Design 1).
+- [ ] Every command but `dalbo init` refused on a folder with no config (`STORE_NOT_SET_UP`), saying what's in it, nothing made or changed. `dalbo init`: asked in a terminal, each choice; given `--store`, nothing asked, each of the three; not in a terminal and not given, refused; on version 1's pair and on each of its stores, the config written with each at the version read, no store changed; a store not kept left and named; on a folder with a config, nothing changed; stopped, then run again: tests, and scenarios (Design 1). After `init`, `DALBO_STORE` opens the entry with that id (one of the three words; another name is slice-003a3's, amended); unset, the `parity` entry or the one store there is; an id not there refused, naming those that are: the features' three sets, ALL-16 and ALL-19 as they come to read (Design 1).
 - [ ] `dalbo facts migrate` on a version-1 store: copied aside, secrets and permissions with it, each step printed, every fact's id, author and fields the same after; on one missing a migration, the migration applied; on a current store, "already current", each exit 0 with nothing made, and on a folder not set up, refused; on a diverged one, refused; stopped after each step, a backup stopped partway never taken for whole, finished by running it again, a fourth backup said, with the list; the backup's files and permissions the store's, compared; a second process's write refused while it copies; an invented fact's table made in SQLite and Evolu: tests, and scenarios in each store's set (Design 2, 3).
 - [ ] `STORE_LOCKED`, `STORE_UNREADABLE`, `STORE_MISSING` in each of its wordings, `MIGRATE_FAILED` at each step and `DALBO_UNRELEASED`: tests (Designs 1, 2).
 - [ ] A command with one of the pair not stopped by the other's trouble: tests (Design 1).
@@ -226,6 +226,9 @@ together. Approved with this design, 2026-12-13.
    if there is one, and otherwise the one store there is. Set, it names an entry by its `id` (devalbo,
    2026-12-13: "maybe DALBO_STORE defines a store ID in the store config?"), as `sqlite` alone for a
    look at one of the pair. The ids given are the three words it takes today.
+   **Amended, 2026-12-13** (devalbo, "yes", at the reconciliation; cl-rv1's msg 41, V20): it takes those three words
+   alone in this slice; an id of another name, which only a config edited by hand has, is slice-003a3's, where
+   stores are added that way.
    - **A store is made whole:** what's asked for, all of it, then the config, under the lock. So every
      entry has a version, and one never made isn't in the config. Nothing is added to a store after;
      how one store becomes a pair isn't here.
@@ -300,7 +303,8 @@ together. Approved with this design, 2026-12-13.
      always named by this repo's id, whatever `DALBO_STORE_DIR` says, so a mismatch means another
      repo's store was copied or renamed into this one's place, and what's to do is move it aside. It's
      judged first, since nothing else about the store matters then. The name is never checked, since a repo may be renamed; `facts migrate` writes the one it
-     has now. Under `TEST_DALBO_STORE_DIR` git isn't asked for an id, so it's null, and not checked.
+     has now (**amended, 2026-12-13,** devalbo, "yes": it keeps the old one for now, which nothing reads but a
+     refusal's words; a nit, for the next touch). Under `TEST_DALBO_STORE_DIR` git isn't asked for an id, so it's null, and not checked.
    - **A name in a `config` is its type's constant,** held by the schema: the file says where each
      store is, for whoever reads it, and can't send dalbo to another file. Should a store ever need
      another name, the literal widens then, and the file's shape doesn't change.
@@ -872,5 +876,8 @@ Dated entries; resume from the last.
   `DALBO_UNRELEASED`. The main checkout on `main`, and how a slice is started, in the four docs.
 - **2026-12-13:** Step 8 at `399692d`: the stopped run's backup named; the docs reviewed; the
   timings taken, a command as quick as before. The build's eight steps done.
-- **Next:** the reconciliation, cl-rv1's checks merged in (cl-ops1); then the review, and the
-  closeout once the slice ends.
+- **2026-12-13:** The build (`4f97632`) and cl-rv1's checks (`7a42f42`) brought together by cl-albo1 at `5712038`;
+  four differences settled, two in dalbo's words, two by devalbo's amendments: an id of another name to
+  slice-003a3, the repo's old name a nit.
+- **Next:** H1, H2 and the sign-off (cl-rv1); then merged into the store's branch, the closeout, and handed
+  off to land (cl-albo1).

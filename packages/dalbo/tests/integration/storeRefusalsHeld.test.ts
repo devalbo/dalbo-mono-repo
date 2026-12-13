@@ -162,6 +162,7 @@ describe("an id is an id, not its store's type (V20)", () => {
   // Expected to fail: DALBO_STORE is read as one of the three types before the config is, so an id
   // the config has is refused, and one it hasn't is refused naming the types, not the config's ids
   // (Design 1: "An id the config doesn't have is refused, naming the ids it has"). cl-rv1's msg 41.
+  // Slice-003a3's to build (devalbo, 2026-12-13).
   it.fails(
     "opens the store DALBO_STORE names by its id",
     async () => {

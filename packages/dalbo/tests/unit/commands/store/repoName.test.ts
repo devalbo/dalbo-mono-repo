@@ -8,7 +8,7 @@ import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 
 /**
  * The config's repo, renamed or another's (cl-rv1's V38 on slice-003a2c, Design 1). The first
- * is expected to fail, the code and the design differing, until it's settled (cl-rv1's msg 41).
+ * is expected to fail, the code and the design differing, a nit for the next touch (devalbo, 2026-12-13).
  */
 
 /** SQLite alone, a migration behind, its config written for `repo`. */
