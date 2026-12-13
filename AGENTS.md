@@ -163,7 +163,7 @@ Node 26 or later (`.nvmrc`; dalbo refuses an older one, saying `nvm use`), pnpm 
 
 ```sh
 pnpm install
-pnpm check                        # typecheck, lint, coverage and format, every package, through moon
+pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format: every package, through moon
 export DALBO_AUTHOR=<you>         # who you are, once per shell: every store command needs it
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
@@ -183,11 +183,12 @@ dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's resul
 From `packages/dalbo`:
 
 ```sh
-npx vitest run                                                               # the tests
+npx vitest run                                                               # the unit tests, with coverage at 100%
+npx vitest run --config vitest.integration.config.ts                         # the integration tests; .property. and .features. the same
 rm -r src/facts/migrations && pnpm exec drizzle-kit generate --name facts   # after changing the schema
 ```
 
-Coverage is held at 100%. A change isn't done until `pnpm check` passes.
+Coverage is held at 100%, **from the unit tests alone** (`tests/unit/`): each kind of test is a folder and a run of its own, and only the unit run counts toward coverage (slice-014, `packages/vitest-preset`, from bfg-mono-repo). A file left out of coverage needs devalbo's approval, in `coverage-exclusions.approved.json`. A change isn't done until `pnpm check` passes.
 
 ## Skills
 

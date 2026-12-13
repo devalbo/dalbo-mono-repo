@@ -84,10 +84,19 @@ get none of its facts or branches.
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                            | Commit                    | Verified by                                 | Came back                                                                                                      |
+| ------------------------------- | ------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1, the preset                   | `1279cab`                 | its own unit tests, `pnpm check`            | 9 passed, coverage 100%                                                                                        |
+| 2, dalbo and brands on it       | `d6378e0`                 | `pnpm check`, the counts beside before      | 825 passed, 3 expected fail, 149 skipped, before and after: unit 526, integration 43, property 4, features 252 |
+| 3, coverage from unit alone     | none: a red run, put back | a function only an integration test reaches | the unit run failed, functions 99.84% under 100%; the integration test passed                                  |
+| 4, coverage-exclusions-approved | `738283b`                 | its unit tests, `pnpm check`                | every package: no exclusions; an unapproved one and a stale approval each refused                              |
 
 ## What went differently from the plan, and why
+
+- **`pnpm check` named its tasks,** so the new runs were added to it: integration, property, features, exclusions.
+- **Property tests are a kind of a package's own,** as the plan said; bfg keeps them in packages of their own.
+- **The approvals file's reasons are two,** `starts-programs` and `stand-in`; bfg's `browser-glue` is left out, dalbo having no browser code.
+- **No fixture package for the exclusions check:** its unit tests make the failing cases in temporary folders.
 
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
 learned. Never the plan rewritten.
@@ -115,3 +124,4 @@ here, and where its work was reviewed (with its parent, say).
 
 - **2026-12-13:** Drafted by cl-albo1 from devalbo's answers the same day.
 - **2026-12-13:** Started by devalbo from `main` at `cd9ebc0`; approved ("yes, approve it and start building"); building begun by cl-albo1.
+- **2026-12-13:** Steps 1 to 4 built by cl-albo1, `1279cab` to `738283b`; every count the same; step 5, the docs.
