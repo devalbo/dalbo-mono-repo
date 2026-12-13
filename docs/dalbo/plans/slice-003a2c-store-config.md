@@ -618,7 +618,7 @@ branch's, three runs each, in ms, from `DALBO_TIMINGS`:
 | `pnpm check --force`, whole, wall | 33 s               | 45 s (759 tests)   |                               |
 
 The judging's reads take what SQLite's open no longer does (it migrates nothing now), so a command
-is as quick as before. `facts migrate`'s wall time is mostly Node's start; its backup and bring-up
+is as quick as before, on stores this small. `facts migrate`'s wall time is mostly Node's start; its backup and bring-up
 aren't wrapped in timings, so it gives no line for each. The check grew by the slice's tests on real
 files: the backup's hold, the invented fact, the second processes.
 
@@ -770,8 +770,10 @@ learned. Never the plan rewritten.
   wrote the config; a finished run's holds an older version. Said after the backup: "<path> was
   left by a run that stopped: it's the store as it was before, the one to keep".
 - **Step 8, the timings on scratch stores, not a copy of the shared store:** a copy would carry
-  devalbo's Evolu secrets, which aren't mine to handle unasked. Taken there with 18 slices, the
-  shared store's size; on a copy, if devalbo wants it.
+  devalbo's Evolu secrets, which aren't mine to handle unasked. Taken there with 18 slices,
+  smaller than the shared store: SQLite 32 KB against 48 KB, Evolu 124 KB against 652 KB. So they
+  hold for small stores, and Evolu's `facts migrate` may take longer on the real one. On a copy, if
+  devalbo wants it. (Corrected, 2026-12-13: this first said they were the shared store's size.)
 - **Step 8, found by the timings, older than this slice:** a relay given without its trailing `/`
   (`ws://localhost:47391`) crashes `slice add` with Evolu's stack, in both dalbos, where it should
   be refused `VALUE_INVALID`. A nit for the next time the relay's address is touched.
