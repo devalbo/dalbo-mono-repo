@@ -54,6 +54,20 @@ import <zip>` builds a new store from one, into a folder with none, and checks i
 5. **Checked, always:** import ends by exporting what it made and comparing it with the zip, and says so, or refuses and leaves the folder as it found it.
 6. **From the trial's script,** `facts_csv.py`, rewritten in the package's own way, brands and ports.
 
+## The builder's alignment
+
+cl-vk7, 2026-12-13, with the design and the code it affects read (planning 2.1).
+
+- **Soul:** the regions are `dalbo` (principal) and `contracts` (concerned, cl-rv1's); held to: browser-ready, Node and Evolu behind their fences, so the zip, the CSVs and the hashes are written in the core with web APIs (`crypto.subtle`, no `node:` import), and only the files' reading and writing sit in the adapters; every string branded, never cast; coverage 100%; no test runs real git; a store never patched, import only into a folder with none.
+- **Capability:** everything the steps need I can run, on scratch stores. Node has no zip writer, so the zip is written here, about a page: stored, not compressed, every time and attribute fixed, so the same facts give the same bytes on any machine and runtime (done-when 1); the shared store's zip is 5 kB compressed (the SQLite trial), so storing costs little. No dependency is asked for. The shared store's export, done-when 6, is devalbo's to run.
+- **Understanding:**
+  - A fact's id is its content's hash (`factId`), so rows written again keep their ids, with nothing to carry.
+  - SQLite names its columns in snake case (`plan_blob`, the trial's `slice_update.csv`) and Evolu in the fact's own names. For one zip from either, the files and columns are named as `schema.ts` names them, `sliceUpdate.csv` and `planBlob`: the stores' one word for them.
+  - Evolu's facts are each author's database, read together as `facts copy` reads them (`evoluAuthorsIn`, `openEvoluReader`). The pair is exported as `slices` reads it: one zip when its two stores agree, else refused, `STORE_PARITY`, as now.
+  - **Step 1 found it can be done** (observation `2026-12-13-evolu-rebuilds-by-author.md`, in my box on `records`): a store opened as each author in turn, writing their rows alone, gives every author's database back as it was, synced or not, under new secrets. Evolu's own row times (`createdAt`) are the rebuild's; dalbo never reads them, and a fact keeps its `at`.
+  - **One thing for devalbo, before step 4's Evolu:** import writes every author's database and makes their secrets, where `facts copy` writes only its runner's (devalbo, 2026-12-07: "facts copy should only write to its author's DB"). The other way re-signs every row as the one who runs it, as dalbo's Evolu writer puts its own author on each.
+  - "The dalbo that wrote it", in the manifest: dalbo's version, and the store's version as its migration's name and hash. "A dalbo it doesn't know" is a store version that isn't among import's known migrations.
+
 ## Implementation steps
 
 1. The Evolu trial, on scratch stores: several authors' rows into a new Evolu store, each read back as its author's; written up as an observation, whatever it finds.
@@ -87,8 +101,9 @@ get none of its facts or branches.
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                                                                               | Verified by                                                                                                                                                        | Came back                                                                                                                        |
+| ---- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | this commit; the trial and its write-up on `records`, in `sliks/messages/by-cl-vk7/` | cl-vk7: three authors on scratch stores, unsynced, then synced through a relay, rebuilt into new folders with dalbo's own Evolu code; scratch stores deleted after | each author's database the same as before, row for row, ids and authors; every secret new; Evolu's `createdAt` the rebuild's own |
 
 ## What went differently from the plan, and why
 
@@ -101,3 +116,4 @@ One row per step: its commit, what was run, what came back.
 ## The story so far
 
 - **2026-12-13:** Drafted by cl-albo1 from slice-003a2a's approved migration and the trial's script.
+- **2026-12-13:** cl-vk7's alignment written, and step 1 tried: Evolu can be built again by author. Step 4's Evolu waits on devalbo's word on import writing every author's database; steps 2 and 3 go on.
