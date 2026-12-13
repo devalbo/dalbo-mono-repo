@@ -132,6 +132,11 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
     process to try to compensate". All three are written and read in parity; **the JSON store is
     the system of record**, the only one persisted (kept in git); a lost or wrong SQLite or Evolu
     store is rebuilt from it, and a daily backup of each only saves the time to rebuild.
+    **Amended, 2026-12-13:** parity is for developing and testing dalbo, never a repo's normal setting
+    (devalbo: "having multiple stores other than in a test or dev setting is an anti-pattern"). A repo
+    that uses dalbo has one store; this one keeps its stores in parity, as the place dalbo is
+    developed. Which one store is the normal one is slice-003a3's to settle ("Wait for the JSON
+    store"); until then the first command to make a store is told which.
 22. **The JSON store's logs: JSON Lines** (devalbo, 2026-12-12, cl-rp1's 9c, through cl-ops1 msg
     16: "JSON Lines (Recommended)"): one fact a line, appended; a torn last line detected and
     dropped. Rejected: one JSON array a file.
