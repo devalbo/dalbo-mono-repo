@@ -37,3 +37,6 @@ By hand, until its `slice.log.json` ([merging](../../../../guide/processes/mergi
   `reviews/landing/by-cl-rp1.md`): only the word changed at `219cace`, only the plan at `be20159`. Riding: an old
   `.check/numbers/features-tests.json` left in a working copy; whether the sets become `scenarios-sqlite` and the
   rest. Waiting on cl-rv1's (msg 49).
+- **2026-12-13, cl-rv1's approval holds at `be20159`** (its msg 51, 21:07 UTC). **Reconciled** by cl-ops1, 21:16 UTC:
+  `reviews/landing/reconciliation.md`, 6 rows, all matched. Next: the checkpoint, then the candidate into
+  `main` with the records.
