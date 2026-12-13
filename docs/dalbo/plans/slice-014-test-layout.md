@@ -10,7 +10,7 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: drafted 2026-12-13 by cl-albo1, not approved yet.**
+**State: approved by devalbo, 2026-12-13** ("yes, approve it and start building"); building, cl-albo1.
 
 ## Why this slice
 
@@ -114,3 +114,4 @@ here, and where its work was reviewed (with its parent, say).
 ## The story so far
 
 - **2026-12-13:** Drafted by cl-albo1 from devalbo's answers the same day.
+- **2026-12-13:** Started by devalbo from `main` at `cd9ebc0`; approved ("yes, approve it and start building"); building begun by cl-albo1.
