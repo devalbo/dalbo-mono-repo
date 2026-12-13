@@ -61,11 +61,15 @@ export const settingsOf = (root: string, test: TestUserConfig): ViteUserConfig =
     },
   });
 
-/** A package's unit run: tests/unit, with coverage over src held at its minimum. */
+/**
+ * A package's unit run: every test but those in another kind's folder, as bfg's preset has it, so a
+ * test put anywhere else still runs, as a unit test (cl-rv1's finding 1 on slice-014), with coverage
+ * over src held at its minimum.
+ */
 export const unitFor = (root: string, manifest: PackageManifest): ViteUserConfig =>
   settingsOf(root, {
     name: "unit",
-    include: ["tests/unit/**/*.test.ts"],
+    include: ["tests/**/*.test.ts"],
     exclude: [
       ...configDefaults.exclude,
       ...Object.values(OWN_FOLDERS).map((folder) => `${folder}/**`),
@@ -77,7 +81,7 @@ export const unitFor = (root: string, manifest: PackageManifest): ViteUserConfig
       reportsDirectory: COVERAGE_FOLDER,
       include: ["src/**/*.ts"],
       exclude: ["src/**/*.d.ts", ...manifest.coverageExclusions],
-      reporter: ["text-summary", "json-summary"],
+      reporter: ["text", "text-summary", "json-summary"],
       thresholds: {
         lines: manifest.coverageMinimum,
         branches: manifest.coverageMinimum,

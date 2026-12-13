@@ -125,3 +125,4 @@ here, and where its work was reviewed (with its parent, say).
 - **2026-12-13:** Drafted by cl-albo1 from devalbo's answers the same day.
 - **2026-12-13:** Started by devalbo from `main` at `cd9ebc0`; approved ("yes, approve it and start building"); building begun by cl-albo1.
 - **2026-12-13:** Steps 1 to 4 built by cl-albo1, `1279cab` to `738283b`; every count the same; step 5, the docs.
+- **2026-12-13:** Approved by cl-rv1 with two findings riding (its msg 49); both made: the unit run takes every test but another kind's folder, as bfg's does, so none is left out; coverage names each file.

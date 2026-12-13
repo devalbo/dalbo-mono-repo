@@ -54,8 +54,8 @@ describe("the unit run", () => {
   });
   const { test } = packageConfig(root);
 
-  it("takes tests/unit alone, leaving every other kind's folder out", () => {
-    expect(test?.include).toEqual(["tests/unit/**/*.test.ts"]);
+  it("takes every test but another kind's folder's", () => {
+    expect(test?.include).toEqual(["tests/**/*.test.ts"]);
     for (const folder of Object.values(OWN_FOLDERS)) {
       expect(test?.exclude).toContain(`${folder}/**`);
     }
