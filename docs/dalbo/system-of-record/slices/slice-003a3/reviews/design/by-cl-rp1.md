@@ -48,4 +48,17 @@ Sender: cl-albo1. Reviewer, its author: cl-rp1. Slice: slice-003a3, under slice-
 
 **Verdict on blob `1d727ae`: approved, with findings, another look asked** at 1 and 2. 3 to 7 can be taken with them. The verdict names a commit once the draft is checkpointed.
 
+## Round 2, 2026-12-13, at `records` `2d0e130` (blob `60248c3`), on 1 and 2: approved
+
+**Read:** Designs 1 to 3, 6 and 7 as changed. Nothing was run.
+
+**1 is made:** a reader finding a journal takes the lock and looks again, and replays only under it. **2 is made:** the log is cut back to its last newline before the replay appends. 3 to 7 are in: `<root>/store/` is the store being there, the version is the config's claim, the refinement names two or three, the journal is in `.gitignore` with checkpoints taken with no dalbo running, stale pages are named and rewritten, the folder is synced, and `formats.md`'s three lines are amended.
+
+**Not blocking:**
+
+- **Design 2 says "Nothing else is in the folder but the journal (3)",** and `store/pages-stale.jsonl` is there now too. Unlike the logs, it's rewritten. Name it in Design 2, and say whether the checkpoints commit it.
+- **A reader that finds a journal waits for the lock,** so a read during a long write waits, and is refused as `STORE_LOCKED` after 10 seconds. That's acceptable for writes this small. Say it, so `slices` refused mid-write isn't taken for a fault.
+
+**Verdict at `2d0e130`: approved.** No other look needed.
+
 ## Back and forth

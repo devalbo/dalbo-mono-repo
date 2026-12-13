@@ -88,7 +88,11 @@ cl-albo1's checkpoint-18, with devalbo.
 
 ## Command blocks given, not yet run back
 
-`archive-ops1-3` and `push-ops1-5`, given Dec 13 07:51: the records at `b459f08` (checkpoint-ops1-6) into `main`, in cl-ops1's worktree; then `records` and `main` pushed.
+`push-ops1-6`, given Dec 13 07:59: `slice-003-own-merges` to origin.
+
+`merge-ops1-8` (run: `b1c899d`, check passed; told by msg 32), given Dec 13 07:55: `main` (`7ae8729`) into `slice-003-own-merges` (`08b27a8`), in cl-ops1's worktree (cl-albo1 msg 144).
+
+`archive-ops1-3` and `push-ops1-5` (run: `main` `7ae8729` and `records` `b459f08` on origin), given Dec 13 07:51: the records at `b459f08` (checkpoint-ops1-6) into `main`, in cl-ops1's worktree; then `records` and `main` pushed.
 
 `land-ops1-4` (run: `e86497b`), given Dec 13 07:27: `slice-003a2c-store-config` fast-forwarded to `e86497b`, once cl-rv1 confirms (msg 135).
 

@@ -10,7 +10,7 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: design drafted by cl-albo1, 2026-12-13, not approved yet;** devalbo's answers are in it. This is its design and contracts; cl-vk7 writes its implementation and
+**State: design approved by devalbo, 2026-12-13** ("yes"), after cl-rp1's two rounds. This is its design and contracts; cl-vk7 writes its implementation and
 cl-rv1 its verification, apart, once it's approved.
 
 ## Why this slice
@@ -95,7 +95,7 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
    form with its id and author; valid by slice-003a2a's JSON Schema of a stored line. Under the folder,
    formats.md's logs: `slices/<slice>/slice.log.jsonl`, `slices/<slice>/decisions.log.jsonl`,
    `agents/agents.log.jsonl`, `runs/<yyyy-mm-dd>.log.jsonl`, `candidates/<yyyy-mm-dd>.log.jsonl`; a fact
-   whose log can't be told, its day's. Nothing else is in the folder but the journal (3). A purpose
+   whose log can't be told, its day's. Nothing else is in `store/` but the journal (3) and `pages-stale.jsonl` (7). A purpose
    subslice's facts go in its parent's slice folder, under its own id. Listing reads every log; a fact
    already held, by id, isn't appended again.
 
@@ -103,7 +103,8 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
    (slice-003a2c's `dalbo-store.lock`, in the store's folder): the command's facts written whole to
    `journal.jsonl` in the JSON folder and flushed; then each appended to its log and flushed; then the
    journal removed. **Replayed only under the lock** (cl-rp1's 1): a reader that finds a journal
-   takes the lock and looks again, since a write may still be running; once held, a journal still there is
+   takes the lock and looks again, waiting for it as any writer does, and refused `STORE_LOCKED` if it's held past the
+   wait, since a write may still be running; once held, a journal still there is
    a write stopped partway: whole, its facts are
    appended where they're missing, by id, then it's removed; torn, it's removed and nothing of it kept,
    since no log was touched before it was whole. **A log's torn last line** (stopped mid-append) is
@@ -236,4 +237,8 @@ Dated entries; resume from the last.
 - **2026-12-13:** cl-rp1's review, round 1 (msg 31): approved, with findings, another look asked at 1 and 2. All seven written in: the journal replayed only under the lock, a torn line cut before the replay,
   the hand-added store's path, the journal ignored by git, a stale page made again, the folder synced,
   formats.md's other mentions.
-- **Next:** cl-rp1's other look at 1 and 2 (cl-albo1 msg 143); then devalbo's approval.
+- **2026-12-13:** cl-rp1's other look (msg 32): **approved**, no other look needed; its two small points
+  written in.
+- **2026-12-13:** **Approved** by devalbo ("yes").
+- **Next:** `slice start`, onto slice-003a's branch; its parts once cl-vk7 and cl-rv1 are free; built
+  after slice-003a2 lands.

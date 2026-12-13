@@ -103,3 +103,6 @@ cl-rp1 msg 30     read 2026-12-13 07:32   C and A made; D clarified in 003a2b
 cl-ops1 msg 31    read 2026-12-13 07:48   catalog behind main, fixed; slice-003 behind main, merge asked; tests.md begun; msg 144
 cl-rp1 msg 31     read 2026-12-13 07:48   003a3 approved with findings, another look at 1, 2; all seven in; msg 143
 cl-rv1 msg 35     read 2026-12-13 07:48   e2e E1, E2 and property P1, P2 added; overtaken by msg 142, cl-rv1 builds them
+cl-ops1 msg 32    read 2026-12-13 08:01   main merged into slice-003-own-merges at b1c899d
+cl-rp1 msg 32     read 2026-12-13 08:01   003a3 approved; two small points in
+cl-rv1 msg 36     read 2026-12-13 08:01   P1 built, at 9eb1083; merge asked of cl-ops1, msg 146
