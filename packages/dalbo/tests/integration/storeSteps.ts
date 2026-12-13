@@ -1,0 +1,60 @@
+import { Before, Given, Then } from "quickpickle";
+import { readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { expect } from "vitest";
+import { z } from "zod";
+import { Scenario, setStore } from "../helpers/featureWorld.ts";
+import { storeOf } from "../helpers/realDalbo.ts";
+
+/**
+ * The features' steps about the store (slice-003a1, Design 1, implementation, chosen 8): the set's
+ * store, dalbo's own default, and what each store holds, read by the set. Beside steps.ts, which
+ * holds the rest.
+ */
+
+// A scenario about the pair, or one store alone, in the parity set only (slice-003a1, chosen 8).
+Before((world: Scenario) => {
+  if (world.tagsMatch(["@parity"]) !== null && setStore() !== "parity") {
+    world.context.skip();
+  }
+  return Promise.resolve();
+});
+
+// Every feature's Background (the Gherkin style guide's rule 8): the set's store named, and the
+// scenario's store folder empty.
+Given("the store is the set's", async (world: Scenario) => {
+  const folder = storeOf(world.folder);
+  expect(setStore()).toMatch(/^(?:sqlite|evolu|parity)$/u);
+  expect(existsSync(folder) ? await readdir(folder) : []).toEqual([]);
+});
+
+// dalbo's own default, not the set's (G3): DALBO_STORE passed empty, which dalbo reads as unset.
+Given("DALBO_STORE is unset", (world: Scenario) => {
+  world.unsetStore();
+});
+
+const factTypeSchema = z.enum(["slice", "sliceUpdate", "sliceStarted"]);
+
+/** How many facts of `type` SQLite, or Evolu (every author's database together), holds. */
+const heldIn = async (world: Scenario, where: "sqlite" | "evolu", type: string): Promise<number> =>
+  (await world.storeCounts())[`${where} ${factTypeSchema.parse(type)}`] ?? 0;
+
+// The set's stores hold N, and any other none: SQLite N and Evolu 0 in the SQLite set; both N in
+// parity, as it reads them (cl-rv1's W1 on slice-002a3: "the store" said which).
+Then(
+  /^the stores hold (\d+) (\w+) facts$/u,
+  async (world: Scenario, count: string, type: string) => {
+    const kind = setStore();
+    expect([await heldIn(world, "sqlite", type), await heldIn(world, "evolu", type)]).toEqual([
+      kind === "evolu" ? 0 : Number(count),
+      kind === "sqlite" ? 0 : Number(count),
+    ]);
+  },
+);
+
+Then(
+  /^(SQLite|Evolu) holds (\d+) (\w+) facts$/u,
+  async (world: Scenario, where: string, count: string, type: string) => {
+    expect(await heldIn(world, where === "SQLite" ? "sqlite" : "evolu", type)).toBe(Number(count));
+  },
+);

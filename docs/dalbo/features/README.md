@@ -37,13 +37,25 @@ are developed").
   needs steps of its own, `@e2e` or `@fails`, stays a scenario.
 - **Shared texts are named once,** in [`texts/`](texts/), one file each: a scenario says the whole
   of one (`Then it prints the usage`) or places it in a doc string on a line of its own,
-  `{{git-slice-001}}`, and the step puts the text in before comparing.
+  `{{git-slice-001}}`, and the step puts the text in before comparing. One name goes within a
+  line: `{{store}}`, the set's words for where a write went (below).
 - **The scenario is the entry's test.** quickpickle runs it in vitest, in `pnpm check`, on the real
   binary with a workspace and store of its own, never real git. A unit test that holds an entry too
-  is named in a comment above it. From `packages/dalbo`, `npx vitest run --project features` runs
-  them all, and `-t @START-07` one.
+  is named in a comment above it. From `packages/dalbo`, `npx vitest run --project 'features-*'`
+  runs them all, and `-t @START-07` one.
+- **Every scenario runs in each store's set** (slice-003a1, Design 1): three vitest projects,
+  `features-sqlite`, `features-evolu` and `features-parity`, each running dalbo with that
+  `DALBO_STORE`, so a failure names its store. Each feature's Background says so, `Given the store
+  is the set's`; a write's line says `to {{store}}` (`sqlite`, `evolu`, or `sqlite and evolu`); `the
+  stores hold N` counts the set's stores, and any other none; and after each scenario the store's
+  folder holds only the set's stores, so a set whose store didn't reach dalbo fails. `Given
+  DALBO_STORE is unset` runs dalbo's own default instead (ALL-19).
+- **`@parity` marks a scenario about the pair, or one store alone** (`STORE_PARITY`, `facts copy`,
+  the timings, a store made read-only), run in the parity set only: skipped in the others by the
+  steps, not by quickpickle's tags, as the projects share one transform of each feature.
 - **The steps are few and fixed** (slice-002a3's plan, as slice-002a3a's and slice-002a2's amend it), in
-  [`packages/dalbo/tests/integration/steps.ts`](../../../packages/dalbo/tests/integration/steps.ts):
+  [`packages/dalbo/tests/integration/steps.ts`](../../../packages/dalbo/tests/integration/steps.ts),
+  and the store's in [`storeSteps.ts`](../../../packages/dalbo/tests/integration/storeSteps.ts):
   a scenario is written in those, and a plan names any step it adds.
 - **The words are the whole output,** line for line. `…` stands for what varies in a line (an id, a
   time, a path): one character or more of that line, never a line's end. Words are dalbo's
@@ -76,12 +88,19 @@ when it merged slice-002a, its own 17 (ALL-11 to ALL-17, START-26 to START-28, C
 and its changes to ALL-01, ALL-02 and ALL-09, with ALL-18, the timings, new; 87 entries, 109
 scenarios ([its plan](../plans/slice-002a2-parity-dalbo-author.md)):
 
-- **86 scenarios run in `pnpm check`,** 64 entries. All pass but one, ALL-09c, `@fails`: SQLite's
+- **86 scenarios run in `pnpm check`** (87 since slice-003a1), 64 entries. All pass but one, ALL-09c, `@fails`: SQLite's
   refusal says to run it again, and that crashes until backlog item 54 is built. START-25, both
   `--plan-from` and `--title` or neither, is the parser's refusal, its words then the usage
   (devalbo, 2026-12-11: "go with A, the parser's default"). cl-rp1's whole review of slice-002a added
   ALL-09c, ALL-14f and ALL-14g (a fact under two authors, and the stores started again).
-- **23 are `@e2e`,** skipped until slice-002e and not run yet: START-01 to START-07, START-11,
-  START-14 to START-17, START-30; SLICES-04 to SLICES-12, SLICES-14. Until then unit tests hold
+  slice-003a1 made ALL-09a nothing written, Evolu's refusal undoing SQLite's held write, and added
+  ALL-09d, its advice followed, and ALL-19, dalbo's default; then ran them in three sets: 87 pass
+  and one is `@fails` in the parity set, 62 pass in each of the SQLite and Evolu sets, the 26
+  `@parity` skipped there.
+- **26 are `@e2e`,** skipped until slice-002e and not run yet: START-01 to START-07, START-11,
+  START-14 to START-17, START-30, START-31a, START-31b, START-32 (slice-003a1's, a start run
+  again); SLICES-04 to SLICES-12, SLICES-14. `@fails-sqlite` marks START-31b as failing in the
+  SQLite set alone (backlog item 54), for slice-002e's tier to read: the sets share one transform,
+  so quickpickle's `@fails` can't name one set. Until then unit tests hold
   them, and slice-002a's validation in a scratch clone (its plan) shows all but SLICES-14 on real
   git. SLICES-09's words are the code's since that run, `not its plan` on the second line.

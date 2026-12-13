@@ -74,6 +74,24 @@ describe("dalbo's own timings", () => {
   });
 });
 
+describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)", () => {
+  it("times its open, and its held write beside its write", async () => {
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const sqlite = await facts.openSqlite(FOLDER, agentSchema.parse("agent-a"));
+    await sqlite.writeHeld([sliceFact()], () => Promise.resolve());
+    await sqlite.write([sliceFact({ slice: "slice-002" })]);
+    expect(timing.timings.report()).toBe(
+      [
+        "dalbo: timings, in ms, 14.0 in all:",
+        "  sqlite open  2.0",
+        "  sqlite writeHeld  2.0",
+        "  sqlite write  2.0",
+      ].join("\n"),
+    );
+  });
+});
+
 describe("dalbo's own timings of processes", () => {
   it("time each process by its tool and first argument, even when it fails", async () => {
     const timing = timingOn(stepping());

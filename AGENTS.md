@@ -64,6 +64,15 @@ wanted next is in [the backlog](docs/requirements.md).
   `date -u "+%b %-d %H:%M:%S UTC"`), naming the branch and hash. A message pasted to you came
   through devalbo; answer it the same way.
 
+- **READ MESSAGES ONLY WHEN devalbo SAYS, AND START NOTHING UNTIL devalbo DOES** (devalbo,
+  2026-12-12: "i only want clankers to look for messages when i tell them, though, because i'm
+  worried they might get started on things using tokens i'm not expecting them to!"; then "this
+  should go into agents file, seriously"). Never check the message boxes on your own: not at a
+  turn's start, not between tasks. When devalbo pings you (`ping` or `/dalbo ping`) or pastes a
+  message, read what's addressed to you, answer `pong:` with what you found and what you'd do, and
+  stop. Work starts on devalbo's go-ahead, so no tokens are spent unasked
+  (`docs/guide/processes/messages.md` on `records`, Receiving 1 and Pinging 3).
+
 - **Commit on your slice branch; every other git write is the maintainer's.** On the slice
   branch you're working on, commit it yourself, as often as is useful:
 
@@ -127,7 +136,9 @@ wanted next is in [the backlog](docs/requirements.md).
 
 - **No database file in git.** dalbo's stores are outside the repo
   (`~/.local/share/dalbo/<repo-id>/`: `dalbo-db.sqlite` and `dalbo-db-evolu/`, beside the archive's
-  `facts.sqlite`); `*.sqlite*` is ignored in case one lands here.
+  `facts.sqlite`). `.sqlite` is dalbo's own SQLite, `.db` is Evolu's, in its own folder (the
+  package's README has the table). `*.sqlite*`, `dalbo-db-evolu/` (its secrets too) and
+  `dalbo-db-relay/` are ignored in case one lands here.
 - **Beliefs and profiles aren't in the new dalbo yet.** When they're back, they're suggested, then
   approved: the maintainer runs the exact command. Only people create profiles.
 - **Don't stop processes you didn't start**, such as a dev server on a port.
