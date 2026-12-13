@@ -200,7 +200,8 @@ a real version-1 dalbo made.
   read back equal to what was written. No secret in it: none of the bytes of `group.secret` or any
   `authors/*.secret`.
 - **V15. Written last, whole** (files). Stopped before the rename, the old file, or none, is there
-  whole, and the folder reads as older; the next run finishes it and leaves no temporary file.
+  whole: with none, the folder is not set up, not older, and `init` run again finishes it, as V6 (M3);
+  with the old one, `facts migrate` run again finishes it. No temporary file is left.
 - **V16. Its schema** (unit). Takes: the design's example; one entry, of
   `sqlite` or `evolu`; `repo` null. Refuses, each
   naming the field in dalbo's words, no zod error's text or code in what's printed: not JSON; an empty
@@ -219,8 +220,8 @@ a real version-1 dalbo made.
 - **V20. An id is an id** (files). A config whose SQLite entry is `main`, and `parity`'s list with it:
   `DALBO_STORE=main` opens SQLite, `DALBO_STORE=sqlite` is refused naming `main`, `evolu` and `parity`;
   unset opens the pair though its id is another word; and
-  on a store of one entry, `evolu` with the id `mine`, unset opens it. On an older store, a `DALBO_STORE` not there says
-  `STORE_OLDER`, as the config is read first. Red: the id compared with the type.
+  on a store of one entry, `evolu` with the id `mine`, unset opens it. On an older store, a `DALBO_STORE` not there is
+  `VALUE_INVALID`, naming the config's ids, since it opens no store to judge (M2). Red: the id compared with the type.
 
 - **V43. Then `DALBO_STORE`** (files). After `init`, unset opens what it set up; `DALBO_STORE=sqlite`
   on the pair opens SQLite alone; on a store of SQLite alone, `DALBO_STORE=evolu` is refused naming
@@ -296,7 +297,8 @@ a real version-1 dalbo made.
   **Stopped while backing up** (amendment 1): what's left ends in `-partial`; the next run says it's there to
   delete, doesn't count it, and never names it as the one to keep. Stopped after the last file and
   before its permissions: still `-partial`. Red: made under its own name.
-- **V33. Four backups** (files). The third says nothing; the fourth lists all four, oldest first, each
+- **V33. Four backups** (files), counted a store at a time (M4): a pair's two runs make two backups, and
+  neither warns. A store's third says nothing; its fourth lists that store's four, the other's not among them, oldest first, each
   with its date and size, and that they hold secrets; another repo's aren't counted; a `/` in the name is
   `-`. None is ever deleted. No other command says it. Its
   folder is `<name>-<repo id>-<store>-<time>`, so a renamed repo's are still counted. Each test's store folder has
