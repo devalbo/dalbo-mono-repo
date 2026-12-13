@@ -252,7 +252,7 @@ failing once for the reason it names; `pnpm check` exit 0 with them, 825 passed,
 | V15                      | the same file: killed at 150 ms to 3 s, run again                                                     | no old store is aside                                 |
 | V5b                      | the same file: a name of 100,000 characters                                                           | it's added, exit 0                                    |
 | P3                       | `tests/property/rebuildKeepsFacts.test.ts`: six generated stores, each kind                           | no old store is aside                                 |
-| V20                      | `slice-add.feature`, ADD-08 to 13, each set                                                           | `--purpose` isn't an option; a purpose id isn't an id |
+| V20                      | `slice-add.feature`, ADD-08 to 14, each set                                                           | `--purpose` isn't an option; a purpose id isn't an id |
 | V21                      | `slice-start.feature`, START-33 (`@e2e`, slice-002e's) and START-34 to 36                             | a purpose id isn't an id                              |
 
 **Seen from outside, as rule 8 asks:** the design names no file the rebuild writes but its zip, nor the
