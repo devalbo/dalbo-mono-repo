@@ -60,18 +60,22 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 
 ## Done when
 
-- [ ] Each of the 24 new facts (Design 1) written to and listed from every store with the same fields and the same id, integers, booleans and nulls included: the contract suite, run for memory, SQLite, Evolu and the pair.
-- [ ] A fact its schema refuses, refused by every store, nothing of its write kept: the contract suite (Design 2).
-- [ ] No fact type with a field the stores keep for themselves: a test over every fact type (Design 1).
-- [ ] Every text brand has a maximum, a longer value refused naming the brand and its maximum; each fact type's maxima, times 3, under 640,000: a test over every fact type (Design 3).
-- [ ] dalbo's id equals Evolu's `createIdFromString` for every fact type, and each id of a fixture of version-1 facts is unchanged: tests (Design 4).
-- [ ] One new migration folder, the five there now untouched, and of version 1's tables only `slice_update` altered, its states' CHECK gone: a test on a version-1 store brought up by `facts migrate`, every row the same before and after, the other tables' SQL too, and a state of `dalbo/workflows.json` taken by the table, written as SQL, as the store refuses it until slice-003a2b (Design 2, 5).
-- [ ] `slice add --purpose`, its children, its refusals; `slice start` on one, no plan written, and its plan options refused; `parentOf`, `depthOf` and `nextChildId` on purpose ids: scenarios and unit tests (Design 6).
-- [ ] A JSON Schema file for each fact type, checked equal to its source by a test (Design 7).
-- [ ] The fences fail `pnpm lint` on an import they forbid, seen red once each (Design 8).
-- [ ] The parity refusal and `facts copy` name a fact that has no slice: tests (Design 9).
+**Amended, 2026-12-13,** to the redesign devalbo approved ("yes"): the pages in `docs/guide/data/` and `slices/slice-003a2a/migration.md` on `records` are the design; where Designs 1 to 10 below
+disagree with them, the pages win. cl-rv1's sweep found the old lines standing (its msg 46). devalbo, of where this slice ends: it does every step between slice-003a2d's export and import, and
+`dalbo facts migrate` runs them ("yes").
+
+- [ ] Every kind of row on the data pages, 36, written to and listed from every store with the same fields and id, its schema strict, every string and number branded, every list a zod enum: the contract suite, each store.
+- [ ] A row its schema refuses, refused by every store, nothing of its write kept; a value from a repo's list checked when written, never when read: the contract suite.
+- [ ] No field named as a store keeps for itself; every row's `repoId`, never the name: a test over every kind.
+- [ ] Every text brand has a maximum, a longer value refused naming it: a test over every kind.
+- [ ] An id worked out once, with its author, when a row is first written, and carried through every export and import, never worked out again: tests.
+- [ ] `dalbo facts migrate` on a version-1 store: exported (slice-003a2d), classified to the new rows, the table of old beside new written for review, rebuilt into new stores, each checked against the classified CSVs in time then id order, and the old store moved aside whole; stopped at each step, nothing lost: tests, and scenarios each store.
+- [ ] The classifier: one pure function, every value in today's shared store through it, each `sliceUpdate` split by its fields, a migrated row's `stateReason` and `atCommit` empty and what its note says a `rowLabelled` by the classifier, the report naming each old id's new ones: tests over the real values.
+- [ ] `slice add --purpose`, its children, its refusals; `slice start` on one: scenarios and unit tests.
+- [ ] A JSON Schema file for each kind of row, checked equal to its source.
+- [ ] The fences fail `pnpm lint` on an import they forbid, seen red once each.
+- [ ] The rehearsal: the shared store migrated on a copy, by cl-rv1, the review table read by devalbo.
 - [ ] The timings below measured, before and after.
-- [ ] The data schemas reviewed with devalbo, twice (**added, 2026-12-13**; devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review"): every fact's fields before the build, and the schema files and the migration as built, before it's run on the shared store. Kept in `schema-review.md`, in this slice's folder on `records`.
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
@@ -326,5 +330,6 @@ Dated entries; resume from the last.
 - **2026-12-13:** `findingSettled` gains `duplicatesFinding`, and `how` `duplicate` and `dropped` (devalbo, 2026-12-13: "part of good discipline/maintenance becomes to review/curate/clean up findings"; then "use duplicatesFinding instead of sameAs"). A test for each `how`: its own
   field set, the others null, `why` set when dropped.
 - **2026-12-13:** The redesigned data approved by devalbo ("yes"): 36 kinds of row, `docs/guide/data/` on `records`, its migration `slices/slice-003a2a/migration.md`; export and import first, a subslice.
+- **2026-12-13:** Done when brought to the redesign (cl-rv1's sweep, msg 46); this slice does the steps between export and import, run by `facts migrate` (devalbo, "yes").
 - **Next:** its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.
