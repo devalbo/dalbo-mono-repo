@@ -19,36 +19,48 @@ export const untilStopped = (stopper: Stopper): Promise<void> =>
     stopper.once("SIGTERM", resolve);
   });
 
+/** SQLite in `folder`, making the folder: the pair's, with its held write. */
+const openSqlite: Facts["openSqlite"] = async (folder, author) => {
+  await mkdir(folder, { recursive: true });
+  return openSqliteStore(
+    DALBO_SQLITE,
+    sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
+    author,
+  );
+};
+
 /**
  * The stores on this machine, under one folder, each named after dalbo (storeWhere.ts): SQLite in
  * `dalbo-db.sqlite`, Evolu in `dalbo-db-evolu/` (an author's database and secret each, and the
  * group's secret), the relay in `dalbo-db-relay/`. `parity` is opened over these, by `parityOver`
  * (parity.ts), so each store is timed apart.
  */
-export const factsOver = (stopper: Stopper): Facts => ({
-  open: async (folder, { kind, author, relay }) => {
-    await mkdir(folder, { recursive: true });
-    const evoluFolder = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
-    if (kind === "sqlite") {
-      return openSqliteStore(
-        DALBO_SQLITE,
-        sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
-        author,
+export const factsOver = (stopper: Stopper): Facts => {
+  return {
+    openSqlite,
+    open: async (folder, { kind, author, relay }) => {
+      if (kind === "sqlite") {
+        return openSqlite(folder, author);
+      }
+      await mkdir(folder, { recursive: true });
+      const evoluFolder = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
+      if (kind === "reader") {
+        return openEvoluReader(DALBO_EVOLU, { folder: evoluFolder, author });
+      }
+      if (kind === "evolu") {
+        return openEvoluStore(DALBO_EVOLU, { folder: evoluFolder, author, relay });
+      }
+      throw new Error("parity is opened over the stores, by parityOver");
+    },
+    authorsIn: (folder) => evoluAuthorsIn(evoluFolderSchema.parse(join(folder, STORE_FILES.evolu))),
+    serveRelay: async (folder, port, started) => {
+      const relay = await startRelay(
+        relayFolderSchema.parse(join(folder, STORE_FILES.relay)),
+        port,
       );
-    }
-    if (kind === "reader") {
-      return openEvoluReader(DALBO_EVOLU, { folder: evoluFolder, author });
-    }
-    if (kind === "evolu") {
-      return openEvoluStore(DALBO_EVOLU, { folder: evoluFolder, author, relay });
-    }
-    throw new Error("parity is opened over the stores, by parityOver");
-  },
-  authorsIn: (folder) => evoluAuthorsIn(evoluFolderSchema.parse(join(folder, STORE_FILES.evolu))),
-  serveRelay: async (folder, port, started) => {
-    const relay = await startRelay(relayFolderSchema.parse(join(folder, STORE_FILES.relay)), port);
-    started(relay.address);
-    await untilStopped(stopper);
-    await relay.stop();
-  },
-});
+      started(relay.address);
+      await untilStopped(stopper);
+      await relay.stop();
+    },
+  };
+};

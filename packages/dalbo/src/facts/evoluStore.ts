@@ -9,7 +9,6 @@ import {
   createQueryBuilder,
   createRun,
   createSharedOwner,
-  type Evolu,
   OwnerSecret,
   RelayUrl,
   type SharedOwner,
@@ -24,27 +23,29 @@ import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { nodeEvoluDeps } from "./evoluNode.ts";
-import { EVOLU_TABLES, type EvoluTables, FACT_ROW_ID, type FactRowId } from "./evoluTables.ts";
+import { type AnyTables, EVOLU_TABLES, type EvoluTables, type FactsEvolu } from "./evoluTables.ts";
+import { writerOver } from "./evoluWriter.ts";
 import type { RelayAddress } from "./relay.ts";
 import type { Agent } from "./sliceSchema.ts";
 import {
   type DalboFacts,
   FACTS,
-  type FactId,
-  type FactOf,
   type FactSchemas,
-  type FactShape,
   type FactTypeName,
   factTypeNameSchema,
   type FieldName,
   fieldNameSchema,
   parseStored,
 } from "./schema.ts";
-import { type FactStore, withIds } from "./store.ts";
-import { settlesBatch, waitFor } from "./waitFor.ts";
+import { type FactStore, writtenOf } from "./store.ts";
+import { isNamed, STORE_FILES } from "./storeWhere.ts";
+import { waitFor } from "./waitFor.ts";
 
 /** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
-export const evoluFolderSchema = defaultBranded("EvoluFolder", z.string().min(1)).schema();
+export const evoluFolderSchema = defaultBranded(
+  "EvoluFolder",
+  z.string().refine(isNamed(STORE_FILES.evolu), `Evolu's folder is named ${STORE_FILES.evolu}`),
+).schema();
 export type EvoluFolder = Inferred<typeof evoluFolderSchema>;
 
 /** A file that keeps one secret: an author's, or the group's. */
@@ -59,14 +60,6 @@ export interface EvoluSchema<S extends FactSchemas<S>> {
 
 /** dalbo's facts, as the Evolu store keeps them. */
 export const DALBO_EVOLU: EvoluSchema<DalboFacts> = { facts: FACTS, tables: EVOLU_TABLES };
-
-/**
- * Evolu's view of any store's tables: each a fact type's text fields, and the id. A store is
- * generic over its schema, and Evolu's own types check a schema they can see whole, so the store
- * hands Evolu its tables as this, which every `EvoluTables<S>` is.
- */
-type AnyTables = { readonly [type: string]: FactShape & { readonly id: FactRowId } };
-type FactsEvolu = Evolu<AnyTables>;
 
 /** What each author's Evolu app (and so their database file) is named after, with their name. */
 export const APP_PREFIX = "dalbo-db";
@@ -104,32 +97,6 @@ const rowsOf = (
         .where("isDeleted", "is not", 1),
     ),
   );
-
-/** The ids among these that the group holds already, looked for in every fact type's table. */
-const heldIds = async (
-  evolu: FactsEvolu,
-  tables: AnyTables,
-  group: SharedOwner,
-  ids: readonly FactId[],
-): Promise<ReadonlySet<FactId>> => {
-  const wanted = ids.map((raw) => FACT_ROW_ID.orThrow(raw));
-  const held = await Promise.all(
-    Object.keys(tables).map((raw) => {
-      const type = factTypeNameSchema.parse(raw);
-      return evolu.loadQuery(
-        createQueryBuilder(tables)((db) =>
-          db
-            .selectFrom(type)
-            .select("id")
-            .where("ownerId", "=", group.id)
-            .where("id", "in", wanted),
-        ),
-      );
-    }),
-  );
-  const heldSet = new Set<string>(held.flat().map((row) => row.id));
-  return new Set(ids.filter((raw) => heldSet.has(raw)));
-};
 
 /** This relay's status for the group: syncing, synced, unreachable, or failed. */
 const relayStatus = (
@@ -185,33 +152,6 @@ const ownersIn = async (folder: EvoluFolder, author: Agent) => {
   );
   return { appOwner, group };
 };
-
-/** Writes the facts the group doesn't hold yet, in one Evolu batch; gives how many it wrote. */
-const writerOver =
-  <S extends FactSchemas<S>>(
-    evolu: FactsEvolu,
-    tables: AnyTables,
-    group: SharedOwner,
-    author: Agent,
-  ) =>
-  async (facts: readonly FactOf<S>[]): Promise<number> => {
-    const ids = withIds(facts);
-    const held = await heldIds(evolu, tables, group, [...ids.keys()]);
-    const fresh = [...ids].filter(([id]) => !held.has(id));
-    await new Promise<void>((resolve, reject) => {
-      if (fresh.length === 0) {
-        resolve();
-      }
-      fresh.forEach(([id, { type, ...fields }], index) => {
-        evolu.upsert(
-          type,
-          { ...fields, id: FACT_ROW_ID.orThrow(id), author },
-          { owner: group, ...settlesBatch(index, fresh.length, resolve, reject) },
-        );
-      });
-    });
-    return fresh.length;
-  };
 
 /** An author's Evolu app over their own database in the store's folder, and how to end it. */
 export const appIn = async (tables: AnyTables, folder: EvoluFolder, author: Agent) => {
@@ -274,10 +214,11 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
   await synced();
   const writeFresh = writerOver<S>(evolu, tables, group, author);
   return {
+    batches: "all-or-none",
     write: async (facts) => {
-      const written = await writeFresh(facts);
+      const added = await writeFresh(facts);
       await synced();
-      return { written, skipped: facts.length - written };
+      return writtenOf(facts, added);
     },
     list: listerOver(schema, evolu, group),
     exclusive: (body) => body(),

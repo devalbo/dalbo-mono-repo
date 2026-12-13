@@ -14,16 +14,9 @@ review asks the same things. Change them here, by agreement, not in the paste.
 
 ## How a review goes
 
-1. **Alone.** Each reviewer writes its report without seeing the other's.
-2. **Answering.** The maintainer gives each the other's report. Each answers every point: agree,
-   disagree with why, or a question back. New points may be raised.
-3. **Once more,** on what's still disputed only. Then it stops: what's left goes to the maintainer
-   with both sides stated.
-4. **The maintainer answers** each finding: a fix (on the branch, before the merge), an amendment
-   (agreed, into the plan), or a follow-up subslice.
-
-The slice's builder puts it all into the plan's `## Review`, verbatim and dated: both reports, the
-answers, the last round, and the maintainer's answer to each finding.
+In the review process, `docs/guide/processes/reviews.md` on `records`: the writer's sniff test,
+asked by name, alone, answering, once more, the maintainer's answer, and the plan's `## Review`
+(moved there 2026-12-12).
 
 ## Rules for both reviewers
 
@@ -41,6 +34,12 @@ answers, the last round, and the maintainer's answer to each finding.
 - **Say how sure you are** of each point: certain (you ran something that shows it), likely, or a
   question.
 - **Be short.** One point is a few lines. Don't restate the plan; point at it.
+- **The sniff test.** Read what you review against every smell seen so far, each type, in the
+  smell concept ("Smell, and its types", `docs/guide/concepts.md` on `records`) and the daily's
+  part 8: a design that repeats one, or makes a new one likely, is a point, naming the smell (devalbo, 2026-12-12: "all of these smells
+  should be used as inputs when reviewing designs/plans, etc", then: "sniff test"). Brittleness
+  smells first: what's sensitive to small things, and fails silently. Whoever writes a design or
+  plan runs it too, before it goes for review.
 
 ## The plan reviewer
 
@@ -63,6 +62,7 @@ Your question: was this the right thing to build, in the right shape? Report, po
   dalbo's theme (manual processes moved into the tool, recorded by it).
 - What the plan should have decided and didn't; what it decided that it shouldn't have.
 - What follows from it that isn't written down: a follow-up subslice, a backlog item.
+- The sniff test: the smells it repeats or invites, each named by its type.
 
 Read only and report; you change nothing. Your report answers the brief's sender, through devalbo.
 ```

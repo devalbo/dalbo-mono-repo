@@ -1,3 +1,4 @@
+@parity
 Feature: dalbo facts copy
 
   ```text
@@ -25,6 +26,9 @@ Feature: dalbo facts copy
   `STORE_WRITE_FAILED` say to run (ALL-09, ALL-14). It ignores `DALBO_STORE`: it always works across
   both. [Every command](common.feature) holds too.
 
+  Background:
+    Given the store is the set's
+
   Rule: Copied, each fact as its own author
 
     What one side holds and the other doesn't is copied over (slice-002a2's validation, steps 8 and
@@ -41,8 +45,9 @@ Feature: dalbo facts copy
       And it exits 0
       And the stores hold 1 slice facts
 
-    # ALL-09a's and ALL-14's advice, followed (the Gherkin guide's rule 11): the store as they leave
-    # it, copied, and the commands run again.
+    # ALL-14's advice, followed (the Gherkin guide's rule 11), and STORE_WRITE_FAILED's when Evolu
+    # holds what SQLite's failed COMMIT didn't keep (slice-003a1): the store as they leave it,
+    # copied, and the commands run again.
     @COPY-03a
     Scenario: the running author's fact in SQLite alone, copied to their Evolu database
       Given slice-001 "half written" has been added to SQLite alone

@@ -14,7 +14,8 @@ Feature: dalbo slice assign
   "get them into 2a1").
 
   Background:
-    Given these slices have been added:
+    Given the store is the set's
+    And these slices have been added:
       | slice     | name  |
       | slice-001 | first |
 
@@ -27,7 +28,7 @@ Feature: dalbo slice assign
       When I run "pnpm dalbo slice assign slice-001 cl-vk7 --author devalbo"
       Then it prints:
         """
-        dalbo: slice-001 assigned … to sqlite and evolu
+        dalbo: slice-001 assigned … to {{store}}
         """
       And it exits 0
       And slices lists:
@@ -43,7 +44,7 @@ Feature: dalbo slice assign
         """
       Then it prints:
         """
-        dalbo: slice-001 assigned … to sqlite and evolu
+        dalbo: slice-001 assigned … to {{store}}
         """
       And it exits 0
       And slices lists:

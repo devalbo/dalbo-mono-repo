@@ -200,11 +200,29 @@ export const withStore = async <T>(
 };
 
 /**
- * Writes the facts to the store. A failure says which store didn't take them, and what to do: once
- * SQLite has taken them and Evolu hasn't, copying them over completes the write, so running it again
- * would make another (cl-rv1's validation, 2026-12-11); a write SQLite, or the one store opened,
- * didn't take wasn't written, so it's run again (Design 5).
+ * A write refused, said with what to do (slice-003a1, implementation, chosen 3): held by Evolu,
+ * SQLite's COMMIT having failed after Evolu stored, copying them to SQLite completes the write, so
+ * running it again would make another; anything else wasn't written, the pair's SQLite write undone
+ * when Evolu refused, so it's run again (Design 5). For `writeTo`, and for a COMMIT failing at the
+ * end of `exclusive`, after the body (`signAndWriteWith`).
  */
+export const refusalOf = (error: unknown, asMe: ShownWords): CommandResult<never> =>
+  error instanceof StoreWriteError && error.heldBy === "evolu"
+    ? {
+        success: false,
+        error: {
+          code: "STORE_WRITE_FAILED",
+          message: message`${whyOf(error)}${lineBreak()}evolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy${asMe}`,
+          // Evolu holds them: written in part, for a command that goes on after its facts to say so.
+          partly: true,
+        },
+      }
+    : failed(
+        "STORE_WRITE_FAILED",
+        message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
+      );
+
+/** Writes the facts to the store; a failure said as `refusalOf` says it. */
 export const writeTo = async (
   store: FactStore<DalboFacts>,
   facts: readonly FactOf<DalboFacts>[],
@@ -213,21 +231,7 @@ export const writeTo = async (
   try {
     return succeeded(await store.write(facts));
   } catch (error) {
-    if (error instanceof StoreWriteError && error.store === "evolu") {
-      // SQLite took it: written in part, for a command that goes on after its facts to say so.
-      return {
-        success: false,
-        error: {
-          code: "STORE_WRITE_FAILED",
-          message: message`${whyOf(error)}${lineBreak()}sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy${asMe}`,
-          partly: true,
-        },
-      };
-    }
-    return failed(
-      "STORE_WRITE_FAILED",
-      message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
-    );
+    return refusalOf(error, asMe);
   }
 };
 

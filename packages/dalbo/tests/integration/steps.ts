@@ -18,8 +18,15 @@ import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { expanded } from "../helpers/featureTexts.ts";
 import { sliceFact } from "../helpers/sliceFacts.ts";
 import { asShown } from "../helpers/featureWords.ts";
-import { MAINTAINER, NOTHING_WRITTEN, PLANS, Scenario } from "../helpers/featureWorld.ts";
+import {
+  MAINTAINER,
+  NOTHING_WRITTEN,
+  PLANS,
+  Scenario,
+  storeWords,
+} from "../helpers/featureWorld.ts";
 import { storeOf } from "../helpers/realDalbo.ts";
+import { readOnly } from "../helpers/storeFaults.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
@@ -31,13 +38,17 @@ import { storeOf } from "../helpers/realDalbo.ts";
 
 setWorldConstructor(Scenario);
 After(async (world: Scenario) => {
-  await world.remove();
+  try {
+    world.expectSetStores();
+  } finally {
+    await world.remove();
+  }
 });
 
 /** The whole of an output, matched line for line (asShown); its last line's end is left off. */
 const expectShown = async (shown: string, said: string): Promise<void> => {
   const whole = shown.replace(/\n$/u, "");
-  expect(whole).toBe(asShown(await expanded(said), whole));
+  expect(whole).toBe(asShown(await expanded(said, storeWords()), whole));
 };
 
 /** A slice add's command, its name quoted. */
@@ -145,15 +156,18 @@ Given("SQLite holds a slice with no author", async (world: Scenario) => {
   await store.close();
 });
 
-// A refusal as ALL-09b makes it, then the file as it was: for following its advice (rule 11).
+// A refusal as ALL-09b or ALL-09a makes it, then the store as it was: their advice followed (rule
+// 11). SQLite's file alone (ALL-09c), or Evolu's folder, whose database is encrypted (slice-003a1).
 Given(
-  /^a slice add of "(.+)" has been refused, SQLite's file read-only, then made writable again$/u,
-  async (world: Scenario, name: string) => {
-    const file = world.path(join("store", STORE_FILES.sqlite));
-    await chmod(file, 0o444);
+  /^a slice add of "(.+)" has been refused, (SQLite's file|the store's Evolu folder) read-only, then made writable again$/u,
+  async (world: Scenario, name: string, what: string) => {
+    const sqlite = world.path(join("store", STORE_FILES.sqlite));
+    const evolu = evoluFolderSchema.parse(world.path(join("store", STORE_FILES.evolu)));
+    await chmod(sqlite, what === "SQLite's file" ? 0o444 : 0o644);
+    const writable = what === "SQLite's file" ? () => chmod(sqlite, 0o644) : await readOnly(evolu);
     const refused = await world.run(`pnpm dalbo slice add --name "${name}" --author ${MAINTAINER}`);
     expect(refused.code).toBe(2);
-    await chmod(file, 0o644);
+    await writable();
   },
 );
 
@@ -222,7 +236,7 @@ Given(/^(\S+) holds:$/u, async (world: Scenario, path: string, text: DocString) 
     return;
   }
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, `${await expanded(text.toString())}\n`);
+  await writeFile(file, `${await expanded(text.toString(), storeWords())}\n`);
 });
 
 // The command.
@@ -260,30 +274,6 @@ Then("it exits {int}", (world: Scenario, code: number) => {
 Then(NOTHING_WRITTEN, async (world: Scenario) => {
   expect(await world.storeCounts()).toEqual(world.counted);
 });
-
-const factTypeSchema = z.enum(["slice", "sliceUpdate", "sliceStarted"]);
-
-/** How many facts of `type` SQLite, or Evolu (every author's database together), holds. */
-const heldIn = async (world: Scenario, where: "sqlite" | "evolu", type: string): Promise<number> =>
-  (await world.storeCounts())[`${where} ${factTypeSchema.parse(type)}`] ?? 0;
-
-// Both stores, as parity reads them (cl-rv1's W1 on slice-002a3: "the store" said which).
-Then(
-  /^the stores hold (\d+) (\w+) facts$/u,
-  async (world: Scenario, count: string, type: string) => {
-    expect([await heldIn(world, "sqlite", type), await heldIn(world, "evolu", type)]).toEqual([
-      Number(count),
-      Number(count),
-    ]);
-  },
-);
-
-Then(
-  /^(SQLite|Evolu) holds (\d+) (\w+) facts$/u,
-  async (world: Scenario, where: string, count: string, type: string) => {
-    expect(await heldIn(world, where === "SQLite" ? "sqlite" : "evolu", type)).toBe(Number(count));
-  },
-);
 
 // A read needs an author since slice-002a2: the maintainer's.
 Then("slices lists:", async (world: Scenario, said: DocString) => {
