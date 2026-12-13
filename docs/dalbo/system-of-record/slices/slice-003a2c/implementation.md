@@ -44,7 +44,7 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
 
    **In the last two, the files are compared before and after** (inode, size, time), and a read during
    which either changed is thrown away and tried again. **Three errors are tried again** (cl-rv1's F2),
-   every 2 ms for up to 10 s: "database is locked" and "database is busy" (SQLite's codes 5 and 6), and
+   every 2 ms for up to 10 s: SQLite's busy (code 5, "database is locked", tried) and locked (6), and
    "unable to open database file" (14) while the `-shm` or the file is there and was made or moved in
    that time, as a store being opened, closed or made gives them for a moment (tried). **Any other**
    ("file is not a database", "database disk image is malformed", a file that can't be read, a folder
