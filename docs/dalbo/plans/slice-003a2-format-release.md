@@ -95,7 +95,7 @@ discovering it as you're working it"). A slice discovered as it's built names th
 is an amendment. The closeout ticks each against its proof; one unticked is finished, or moves to
 a named follow-up slice.
 
-- [ ] The store subslice landed on this branch, its own Done when ticked: its closeout (added 2026-12-13, Design 1 as amended).
+- [ ] slice-003a2c, the store, landed on this branch, its own Done when ticked: its closeout (added 2026-12-13, Design 1 as amended).
 - [ ] slice-003a2a landed on this branch, its own Done when ticked: its closeout.
 - [ ] slice-003a2b landed on this branch, its own Done when ticked: its closeout.
 - [ ] The fences built, by 003a2a (Design 9): 003a2a's Done when's fence line, ticked.
@@ -115,7 +115,7 @@ contract and these.
 1. **Two subslices, in order** (devalbo: "Two"; "a, then b"). **Amended, 2026-12-13: three, the store
    first** (devalbo: "yes, split it, store part first"), since the store's version and `dalbo facts
    migrate` (5) grew, in their design, a piece of work of their own.
-   - **The store** (its id given when it's added): the store's config, its version, and `dalbo facts
+   - **slice-003a2c, the store:** the store's config, its version, and `dalbo facts
      migrate`, with no new fact and no migration; built before 003a2a, which adds its migration
      through it. What 5 says 003a2a builds of these is this subslice's.
    - **slice-003a2a, the facts:** every fact's schema in formats.md ("The facts, by who builds
@@ -280,7 +280,7 @@ and the closeout.
 
 1. **This branch's first commit, by cl-albo1:** this plan; formats.md's `PLAN_PARTS` amended (7);
    the backlog's waiting items, `slices/slice-003a2/backlog-items.md` on `records`, the commands' Node imports (9) among them, numbered once 003a1's items are merged in.
-2. **The store subslice, then slice-003a2a,** each the same way: its own plan, design from here, its implementation and verification written
+2. **slice-003a2c, the store, then slice-003a2a,** each the same way: its own plan, design from here, its implementation and verification written
    apart, reconciled, approved crossed; built, reviewed, landed on this branch; the rehearsal (5).
 3. **slice-003a2b,** the same way, designed while 2 builds.
 4. **The rehearsal, and the release's commands written** (5, 6): cl-rv1 migrates a copy of the
@@ -386,4 +386,6 @@ Dated entries; resume from the last.
   (Design 1, amended). The drafts are on `records`, `slices/slice-003a2/store-plan-draft.md` and
   `slices/slice-003a2a/plan-draft.md`. The store's design changes Design 5 too; that amendment is
   written here when devalbo approves it.
-- **Next:** cl-rp1's review of the store subslice's design, then devalbo's approval.
+- **2026-12-13:** The store subslice added by devalbo, `slice-003a2c` (`F8AwInfk`); built first,
+  whatever its letter says.
+- **Next:** cl-rp1's review of slice-003a2c's design, then devalbo's approval.
