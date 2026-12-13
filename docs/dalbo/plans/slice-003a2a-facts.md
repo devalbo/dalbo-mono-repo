@@ -18,6 +18,10 @@ writes its implementation and cl-rv1 its verification, apart, once it's approved
 with export, classify and rebuild, in `docs/dalbo/system-of-record/slices/slice-003a2a/migration.md` there. Where they differ from Design 1 to 10 below and formats.md, they're the proposal. Asked of
 cl-rp1 for review, then devalbo's approval; export and import proposed as a subslice of their own, first.
 
+**Every list a zod enum** (devalbo, 2026-12-13: "all these labels should be zod enums so we can strictly bound/limit them to a known set"; then "make sure it makes it into the design as well"):
+dalbo's own lists are `z.enum` in the code; a repo's own, its states, stages, labels and measures, are a `z.enum` made from its file, the file parsed by dalbo's schema, from a default `z.enum` dalbo ships.
+A value not in its list is refused when it's written, never when it's read (cl-rp1's 8). A test over every field from a list.
+
 ## Why this slice
 
 slice-003a2's second subslice, after the store's config and `dalbo facts migrate`. Every later slice records facts dalbo can't keep yet: this one gives
