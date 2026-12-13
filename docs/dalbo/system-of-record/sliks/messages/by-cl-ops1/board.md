@@ -7,11 +7,9 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-cl-albo1's merge of `cb285fc` into `slice-003a2c-store-config` and its hand-off (18:32): cl-rv1 has signed off at `cb285fc`, nothing holding the landing (`slices/slice-003a2c/reviews/sign-off/by-cl-rv1.md`).
+slice-003's interim landing 1, slice-003a1 and slice-003a2c at `351d8c9` (handed off by cl-albo1 msg 164; 18:35): reviews by cl-rp1 (msg 41) and cl-rv1 (msg 42), their worktrees put there by `review-ops1-1`; then the reconciliation of the reviews, the candidates up the way (msg 40), the archive, `dalbo init --store parity`.
 
 cl-albo1 (msg 39, 14:27): dailies part 6's ceiling, 1 second for `dalbo slices`, mine to hold to from the next daily (devalbo, 2026-12-13: an upper boundary, "somewhat generous").
-
-slice-003a2c and slice-003a1 to `main` (18:29, cl-albo1 msg 161; answered by msg 40): after cl-rv1's sign-off, cl-albo1 merges `cb285fc` into the store's branch and hands off; then mine: reviews by cl-rp1 and cl-rv1, their reconciliation, candidates up through `slice-003a2-format-release`, `slice-003a-format-release`, `slice-003-own-merges` and `main`; then `dalbo init --store parity`, devalbo's.
 
 None. cl-rv1's checks merge into `slice-003a2c-store-config` at reconciliation, not between steps (devalbo, by cl-vk7 msg 45); `merge-ops1-9` dropped.
 

@@ -48,11 +48,12 @@ flowchart TD
   back(["From building: the design is wrong"]) -->|"an amendment"| approved
   approved -->|"no"| design
   approved -->|"too small for multiple subslices"| small(["To building, with no reconciliation"])
-  approved -->|"yes"| align{"2.1 Aligned with the code at hand:<br/>soul, capability, understanding?<br/>(builder)"}
+  approved -->|"yes"| sweep["2. Docs swept: notes since approval,<br/>taken in or left with why<br/>(slice owner)"]
+  sweep --> align{"2.1 Aligned with the code at hand:<br/>soul, capability, understanding?<br/>(builder)"}
   align -->|"no: a gap named"| gap["2.1 Gap closed, or another builder named<br/>(slice owner, or who it goes up to)"]
   gap --> align
   align -->|"yes"| impl["2.1 Implementation plan written<br/>(builder)"]
-  approved -->|"yes"| analysis["2.1 Analysis: what existing tests cover,<br/>what's new, and where to test it<br/>(verifier)"]
+  sweep --> analysis["2.1 Analysis: what existing tests cover,<br/>what's new, and where to test it<br/>(verifier)"]
   analysis -->|"a hole in the existing tests"| hole{"2.1 What to do about the hole?<br/>(slice owner, or who it goes up to)"}
   hole -->|"covered here, or left, with why"| ver
   hole -->|"covered on its own"| elsewhere
@@ -87,6 +88,10 @@ flowchart TD
    only by amendments agreed with the user.
 
 ## 2. The implementation and the verification, apart and at once
+
+**First, a docs sweep by the slice owner** (devalbo, 2026-12-13: "right before build, there should be a docs sweep by the slice owner when handing off work to builder and verifier for planning (builder and verifier can also do their own, and raise unaddressed post-initial design notes)"), when the design goes to the builder and the verifier: the slice's `notes.md`, its parent's,
+and anything written about it since the design was approved. Each is taken into the design as an amendment, with the user's word, or left with why, said where the builder and the verifier
+read it. **They sweep too,** and raise any note nobody has taken up, to the slice owner. A note found only after the build has started is a finding. **It's a clanker's judgement, not a check** (devalbo: "doesn't need to be mechanical so much as clanker assisted"): what bears on the design, and how, is read, not counted. What dalbo can do is hand it the list: what's been written about the slice since its design's approval. **And a reminder where the clanker will see it** (devalbo: "or start command output can add literal reminder that clanker would see"): `slice start` and `slice pick-up` end with a line, "notes about this slice since its design was approved: <path>; sweep them before the plans", a nudge, never a refusal. **Designed;** whichever slice next touches those commands adds it.
 
 **Why apart:** a verification written from the implementation checks what the builder chose to
 build; one written from the design alone checks what was asked for, so a step that misses a

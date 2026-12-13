@@ -48,6 +48,7 @@ unblocked"). Every slice and subslice has one: who dalbo's `slices --owner` name
   answer back to whoever's waiting.
 - **Curates its findings** (devalbo, 2026-12-13: "part of good discipline/maintenance becomes to review/curate/clean up findings"): when the slice is picked up, at its closeout, and when the daily says they've piled up.
   Each is settled, joined to another that says the same, or left to ride on purpose; none is left only because nobody looked.
+- **Sweeps the docs** before the plans are written: every note about the slice since its design was approved, taken in or left with why ([planning](planning.md) 2).
 - **Sees it integrated:** the hand-off made, the candidate through, the slice landed, or stopped and said so.
 
 Doesn't approve the design, or take over the planner's, builder's or verifier's work.

@@ -42,6 +42,7 @@ dalbo
 │   │   ├── --note "<text>"
 │   │   └── <writes>
 │   ├── start <slice>               its workflow, branch and plan                           built
+│   │   └── ends with a reminder: the notes since the design's approval, to sweep          designed: planning 2
 │   │   └── --workflow <name>         required; which workflow it follows                     designed: slice-003a2b
 │   ├── approve <slice> <part>      a plan part approved at its blob, by a peer             designed: slice-002c
 │   ├── attest <slice>              work said good at a commit, its message with it         by hand (building 1, 3); named: slice-003b

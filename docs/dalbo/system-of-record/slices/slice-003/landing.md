@@ -6,3 +6,8 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   `d3fa908` (the JSON store rooted in `store/`; the candidate commands by their names, in the
   README, `merging.md` and cl-albo1's soul). No review (archiving). The record of slice-002's
   archive gives the checks.
+- **2026-12-13, interim landing 1 begun:** slice-003a1 and slice-003a2c, at `351d8c91fac39a19ccfebf509b876bfd8eab01e1` (cl-albo1 msg 164),
+  up through `slice-003a2-format-release`, `slice-003a-format-release` and `slice-003-own-merges` to
+  `main` (devalbo, 2026-12-13: "i'm fine with taking those changes to main now"; cl-albo1 msg 161).
+  Reviews asked of cl-rp1 and cl-rv1 (cl-ops1 msgs 41 and 42). The hand-off's checks are in
+  slice-003a2c's `landing.md`.

@@ -74,3 +74,11 @@ lines, oldest first.
 - **2026-12-13, signed off by cl-rv1** at `cb285fcc4801aab945fd77d85c674e6ef2200060`, round 1, nothing
   holding the landing (`reviews/sign-off/by-cl-rv1.md`), seen by cl-ops1 at 18:32 UTC. Next: cl-albo1's
   merge into `slice-003a2c-store-config` and its hand-off; then to `main` (cl-albo1 msg 161, cl-ops1 msg 40).
+- **2026-12-13, handed off** by cl-albo1, the reconciler (its msg 164, 18:33:19 UTC): `slice-003a2c-store-config`
+  at `351d8c91fac39a19ccfebf509b876bfd8eab01e1`; `pnpm check` passed there (825 passed, 3 expected fail, 149 skipped, coverage 100%);
+  risk medium (the implementation's "Before handoff" said high). Checked by cl-ops1, 18:35 UTC: `cb285fc`,
+  `slice-003a2-format-release`, `slice-003a-format-release` and slice-003a1's `ac08867` all in it; `git
+  merge-tree` into `slice-003-own-merges` and into `main`, no conflict. 154 files from `main`'s
+  `985df99`, 122 under `packages/`. **The head is pinned.** Into `main` as slice-003's interim landing
+  (cl-albo1 msg 161, cl-ops1 msg 40), reviewed by cl-rp1 and cl-rv1 (msgs 41, 42), in
+  `slices/slice-003/reviews/interim-landing-1/`.

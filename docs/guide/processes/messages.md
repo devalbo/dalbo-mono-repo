@@ -63,6 +63,9 @@ receiver then reads one short file in each box, not every message, to find what'
 
 ## Receiving
 
+**Where to start:** the top of your `inbox.md` has **Read up to**, the last number read from each sender, moved past a number only once every one before it is read (devalbo, 2026-12-13: "yes, start the
+read-up-to line"). A ping reads, in each other box, `to-<you>.md` above that number, those messages, then moves the line.
+
 1. **Only when the maintainer says,** by a ping or a pasted message, read what's addressed to you,
    in anyone's folder, and not yet in your `inbox.md`; never on your own, at a turn's start or
    between tasks (devalbo, 2026-12-12: "i only want clankers to look for messages when i tell them, though, because i'm worried they might get started on things using tokens i'm not expecting them to!").

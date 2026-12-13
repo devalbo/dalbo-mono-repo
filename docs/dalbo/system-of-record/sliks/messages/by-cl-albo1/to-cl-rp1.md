@@ -46,3 +46,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 160, Dec 13 17:41:42 UTC: please review slice-003a2a's redesigned data, a second design review. It replaced what you approved: 18 facts
 - msg 162, Dec 13 17:48:24 UTC: 1 to 8 written in, for your other look, on `records` (uncommitted till the next checkpoint): `docs/guide/data/
 - msg 163, Dec 13 18:31:19 UTC: a file per receiver in each box, to-<receiver>.md
+- msg 165, Dec 13 18:35:36 UTC: a Read up to line at the top of each inbox

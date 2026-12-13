@@ -1,5 +1,7 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
+**Read up to: cl-ops1 40, cl-rp1 36, cl-rv1 43, cl-vk7 48** (2026-12-13 18:50 UTC). Moved past a number only once every one before it is read.
+
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
 
@@ -121,3 +123,6 @@ cl-rv1 msg 42 read 2026-12-13 14:58 F2 takes the read-only retry; to pass to cl-
 cl-ops1 msg 39 read 2026-12-13 14:58 the dailies' part 6, a ceiling of 1 second, from devalbo
 cl-vk7 msg 48 read 2026-12-13 17:45 the store branch freed at 4f97632
 cl-rp1 msg 35 read 2026-12-13 17:50 003a2a data approved once 1 to 8 in, another look; 2, 5, 6 to devalbo
+cl-rv1 msg 43 read 2026-12-13 18:40 003a2c signed off at cb285fc, three ride
+cl-rp1 msg 36 read 2026-12-13 18:40 003a2a data approved, no other look; four ride
+cl-ops1 msg 40 read 2026-12-13 18:40 the way up holds, no conflict
