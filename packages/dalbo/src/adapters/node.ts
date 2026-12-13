@@ -63,6 +63,10 @@ export const nodeFiles: Files = {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, text, "utf8");
   },
+  writeBytes: async (path, bytes) => {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, bytes, { flag: "wx" });
+  },
   realPath: (path) =>
     realpath(path).then(
       (real) => filePathSchema.parse(real),

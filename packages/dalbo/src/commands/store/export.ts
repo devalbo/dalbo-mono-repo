@@ -1,0 +1,96 @@
+import { lineBreak, message, value } from "@optique/core/message";
+import { z } from "zod";
+import type { Context, FilePath } from "../../adapters/ports.ts";
+import { csvOf, type CsvRow } from "../../facts/export/csv.ts";
+import { type ZipFile, zipNameSchema, zipOf } from "../../facts/export/zip.ts";
+import {
+  type DalboFacts,
+  FACTS,
+  type FactType,
+  type FieldName,
+  fieldNameSchema,
+} from "../../facts/schema.ts";
+import { atSchema } from "../../facts/sliceSchema.ts";
+import type { FactStore } from "../../facts/store.ts";
+import { FACT_TYPES } from "../factsCopy.ts";
+import { type CommandResult, failed, succeeded } from "../result.ts";
+import { type ReadArgs, withStore } from "../storeAccess.ts";
+
+/** What `facts export` wrote: the zip, and each kind's rows. */
+export interface Exported {
+  readonly to: FilePath;
+  readonly rows: readonly { readonly type: FactType<DalboFacts>; readonly count: number }[];
+}
+
+/** A stored row, every column text or null: its id, its author and its fields. */
+const storedRowSchema = z.record(fieldNameSchema, z.string().nullable());
+
+/** A kind's columns: `id` and `author` first, then its fields, in its schema's order. */
+export const columnsOf = (type: FactType<DalboFacts>): readonly FieldName[] =>
+  ["id", "author", ...Object.keys(FACTS[type].shape)].map((raw) => fieldNameSchema.parse(raw));
+
+/** The time a row was written, in milliseconds, to order by. */
+const timeOf = (row: CsvRow): number =>
+  Date.parse(atSchema.parse(row.get(fieldNameSchema.parse("at"))));
+
+/** Two ids compared by their characters' codes, as no locale changes. */
+const byCode = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
+
+/**
+ * Rows in time order, then by id, so every store gives one order (Design 1). Ids by their
+ * characters' codes, never `localeCompare`, whose order is the machine's locale's.
+ */
+const inOrder = (rows: readonly CsvRow[]): readonly CsvRow[] => {
+  const id = fieldNameSchema.parse("id");
+  return rows.toSorted(
+    (a, b) => timeOf(a) - timeOf(b) || byCode(String(a.get(id)), String(b.get(id))),
+  );
+};
+
+/** A kind's file: every row the store lists, as a CSV. */
+const kindFile = async (
+  store: FactStore<DalboFacts>,
+  type: FactType<DalboFacts>,
+): Promise<ZipFile & { readonly count: number }> => {
+  const columns = columnsOf(type);
+  const rows = (await store.list(type)).map(
+    (stored): CsvRow =>
+      new Map(
+        Object.entries(storedRowSchema.parse(stored)).map(([raw, cell]) => [
+          fieldNameSchema.parse(raw),
+          cell,
+        ]),
+      ),
+  );
+  return {
+    name: zipNameSchema.parse(`${type}.csv`),
+    bytes: new TextEncoder().encode(csvOf(columns, inOrder(rows))),
+    count: rows.length,
+  };
+};
+
+/**
+ * `dalbo facts export <zip>` (slice-003a2d): every row of the store the command opens, read as
+ * `slices` reads it, to one zip, a CSV a kind (Design 1). It writes nothing to the store and takes
+ * no lock (Design 2); the zip is written new, never over a file.
+ */
+export const exportFacts = (
+  ctx: Context,
+  from: FilePath,
+  args: ReadArgs,
+  to: FilePath,
+): Promise<CommandResult<Exported>> =>
+  withStore(ctx, from, args, async (store) => {
+    if (await ctx.files.exists(to)) {
+      return failed(
+        "EXPORT_EXISTS",
+        message`${value(to)} is there already${lineBreak()}an export is written new, never over a file: name another`,
+      );
+    }
+    const kinds = [];
+    for (const type of FACT_TYPES) {
+      kinds.push({ type, ...(await kindFile(store, type)) });
+    }
+    await ctx.files.writeBytes(to, zipOf(kinds));
+    return succeeded({ to, rows: kinds.map(({ type, count }) => ({ type, count })) });
+  });

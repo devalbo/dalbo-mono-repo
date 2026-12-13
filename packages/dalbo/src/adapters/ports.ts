@@ -76,6 +76,8 @@ export interface Files {
   readonly exists: (path: FilePath) => Promise<boolean>;
   /** Writes `text` to `path`, making its folders. */
   readonly writeText: (path: FilePath, text: FileText) => Promise<void>;
+  /** Writes `bytes` to `path`, a file new there, making its folders; refused when one is there. */
+  readonly writeBytes: (path: FilePath, bytes: Uint8Array) => Promise<void>;
   /** `path` absolute, each link followed; as it's written, made absolute, where there's none there. */
   readonly realPath: (path: FilePath) => Promise<FilePath>;
 }

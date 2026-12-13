@@ -1,0 +1,60 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { filesOf } from "../../src/facts/export/zip.ts";
+import { dalbo, relayForTests, setUpWorkspace } from "../helpers/realDalbo.ts";
+
+/** Four spawns to write, three to export. */
+const SPAWNS_MS = 120_000;
+const viaRelay = relayForTests();
+const as = (author: string) => ({ DALBO_AUTHOR: author });
+
+describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
+  it(
+    "gives the same zip, byte for byte, from SQLite, Evolu and the pair, two authors' rows in it",
+    async () => {
+      const workspace = await setUpWorkspace();
+      for (const { author, name } of [
+        { author: "devalbo", name: "one" },
+        { author: "cl-vk7", name: "two" },
+      ]) {
+        const added = await dalbo(
+          workspace,
+          ["slice", "add", "--name", name, ...viaRelay()],
+          as(author),
+        );
+        expect(added).toMatchObject({ code: 0 });
+      }
+      const set = ["slice", "set", "slice-001", "--state", "building", ...viaRelay()];
+      expect(await dalbo(workspace, set, as("cl-vk7"))).toMatchObject({ code: 0 });
+      const zips = [];
+      for (const store of ["sqlite", "evolu", "parity"]) {
+        const zip = `${store}.zip`;
+        const exported = await dalbo(workspace, ["facts", "export", zip, ...viaRelay()], {
+          ...as("devalbo"),
+          DALBO_STORE: store,
+        });
+        expect(exported).toMatchObject({ code: 0 });
+        // Where it ran, links followed: macOS's temporary folder is under a link.
+        expect(exported.stdout).toMatch(
+          new RegExp(
+            `^dalbo: exported 2 slice, 1 sliceUpdate, 0 sliceStarted to /.+/${zip}\n$`,
+            "u",
+          ),
+        );
+        zips.push(await readFile(join(workspace, zip)));
+      }
+      expect(zips[1]).toEqual(zips[0]);
+      expect(zips[2]).toEqual(zips[0]);
+      const read = filesOf(new Uint8Array(zips[0] ?? []));
+      const slices = read.is === "read" ? new TextDecoder().decode(read.files[0]?.bytes) : "";
+      expect(slices.split("\r\n").map((line) => line.split(",").slice(1, 5))).toEqual([
+        ["author", "repo", "slice", "name"],
+        ["devalbo", "dalbo-mono-repo", "slice-001", "one"],
+        ["cl-vk7", "dalbo-mono-repo", "slice-002", "two"],
+        [],
+      ]);
+    },
+    SPAWNS_MS,
+  );
+});

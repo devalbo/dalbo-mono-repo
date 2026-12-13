@@ -1,11 +1,13 @@
-import { command, constant, object, or } from "@optique/core";
+import { resolve } from "node:path";
+import { argument, command, constant, object, or } from "@optique/core";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
+import { type Context, filePathSchema } from "../adapters/ports.ts";
 import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
+import { type Exported, exportFacts } from "../commands/store/export.ts";
 import { migrate } from "../commands/store/migrate.ts";
 import { printMigrated } from "./migrateCli.ts";
-import { type Handler, PASSED, settle, taking } from "./args.ts";
+import { type Handler, PASSED, settle, taking, value as valueOf } from "./args.ts";
 import { author, printWarning, relay, USAGE, writeOf } from "./sliceCli.ts";
 
 /**
@@ -46,16 +48,41 @@ const printCopied = (ctx: Context, done: CopyDone): number => {
   return PASSED;
 };
 
+/** What `facts export` wrote: each kind's rows, and where. */
+const printExported = (ctx: Context, { to, rows }: Exported): number => {
+  const counts = rows.map(({ type, count }) => `${String(count)} ${type}`).join(", ");
+  ctx.print(shownWords(`dalbo: exported ${counts} to ${to}`));
+  return PASSED;
+};
+
+/** Where `facts export` writes: a path, as given, read from where dalbo runs. */
+const ZIP = argument(valueOf(filePathSchema, "ZIP", filePathSchema.parse("facts.zip")));
+
 const factsWords = or(
   command("copy", object({ asked: constant("copy"), author, relay })),
   command("migrate", object({ asked: constant("migrate"), author })),
+  command("export", object({ asked: constant("export"), zip: ZIP, author, relay })),
 );
 
-/** `dalbo facts copy` (slice-002a2, Design 5) and `dalbo facts migrate` (slice-003a2c, Design 2). */
+/**
+ * `dalbo facts copy` (slice-002a2, Design 5), `dalbo facts migrate` (slice-003a2c, Design 2) and
+ * `dalbo facts export` (slice-003a2d).
+ */
 export const FACTS_HANDLERS: Readonly<Record<"facts", Handler>> = {
-  facts: taking(factsWords, USAGE, async (ctx, asked, cwd) =>
-    asked.asked === "copy"
-      ? settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) => printCopied(ctx, done))
-      : settle(ctx, await migrate(ctx, cwd, writeOf(asked)), (said) => printMigrated(ctx, said)),
-  ),
+  facts: taking(factsWords, USAGE, async (ctx, asked, cwd) => {
+    if (asked.asked === "copy") {
+      return settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) =>
+        printCopied(ctx, done),
+      );
+    }
+    if (asked.asked === "migrate") {
+      return settle(ctx, await migrate(ctx, cwd, writeOf(asked)), (said) =>
+        printMigrated(ctx, said),
+      );
+    }
+    const to = filePathSchema.parse(resolve(cwd, asked.zip));
+    return settle(ctx, await exportFacts(ctx, cwd, writeOf(asked), to), (done) =>
+      printExported(ctx, done),
+    );
+  }),
 };
