@@ -20,6 +20,8 @@ import {
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf, storeKindOf } from "./storeChoice.ts";
+import { type JudgedWhere, judgedFor } from "./store/judged.ts";
+import { sharedBaseOf } from "./store/released.ts";
 
 /**
  * The one store a command opens, and where it is (slice-002a2, Design 1): `DevParityStore`, which
@@ -55,7 +57,7 @@ export const storeFolderOf = async (ctx: Context, root: FilePath): Promise<Store
   if (ctx.env.testStoreDir !== null) {
     return ctx.env.testStoreDir;
   }
-  const base = ctx.env.storeDir ?? join(ctx.env.home, ".local", "share", "dalbo");
+  const base = ctx.env.storeDir ?? sharedBaseOf(ctx.env.home);
   return storeFolderSchema.parse(join(base, await repoIdOf(ctx, root)));
 };
 
@@ -172,6 +174,15 @@ export const placeOf = async (
   });
 };
 
+/** Where `place` judges: its folder, this repo's id (none under `TEST_DALBO_STORE_DIR`), as whom. */
+export const whereOf = async (ctx: Context, place: Place): Promise<JudgedWhere> => ({
+  folder: place.folder,
+  repo: (await storeWhereOf(ctx, place.root, place.kind)).repoId,
+  asMe: place.asMe,
+  repoName: place.repo,
+  now: ctx.now,
+});
+
 /**
  * Opens the command's store, as its author, for the repo at or above `from`, runs `body` on it,
  * and closes it. Every command that touches the stores says who runs it, so one without an author
@@ -187,10 +198,17 @@ export const withStore = async <T>(
   if (!place.success) {
     return place;
   }
-  const { folder, relay, ...writer } = place.data;
-  const choice = { kind: writer.kind, author: writer.me, relay };
+  const judging = await judgedFor(ctx, await whereOf(ctx, place.data));
+  if (!judging.success) {
+    return judging;
+  }
+  const { judged, kind } = judging.data;
+  const { folder: _folder, relay, ...rest } = place.data;
+  const writer = { ...rest, kind };
   try {
-    return await using(await ctx.facts.open(folder, choice), (store) => body(store, writer));
+    return await using(await ctx.facts.open(judged, { kind, author: writer.me, relay }), (store) =>
+      body(store, writer),
+    );
   } catch (error) {
     if (error instanceof StoreParityError) {
       return parityRefusal(error, writer);

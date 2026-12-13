@@ -462,3 +462,148 @@ Feature: Every dalbo command
       And it exits 0
       And nothing was written
       And the stores hold 1 sliceUpdate facts
+
+  Rule: Refused while the store isn't this dalbo's
+
+    A store is set up by `dalbo init`, and judged before any command opens it: one not set up,
+    made by an older dalbo, from a dalbo this one doesn't know, missing a store its config names,
+    or with a config dalbo can't read, is refused, saying what to do, and nothing is written
+    (slice-003a2c, Design 1). cl-rv1's checks, written before the code that keeps them, and
+    kept since slice-003a2c's steps 4 and 5 but for ALL-28, which says why above it.
+
+    # S11 in slice-003a2c's verification: a new folder.
+    @ALL-20
+    Scenario: a store not set up
+      Given the store hasn't been set up
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json, and no store
+          set it up: pnpm dalbo init --author devalbo
+        """
+      And it exits 2
+      And nothing was written
+
+    # S12's first half: stores version 1 made, which no config names yet.
+    @ALL-21
+    Scenario: a store version 1 made, not set up
+      Given the store is version 1's
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json, and it holds …, made by an older dalbo
+          set it up: pnpm dalbo init --author devalbo
+        """
+      And it exits 2
+      And nothing was written
+
+    # S1: set up, and older: a migration behind, since a store version 1 made is current here.
+    # Its reason's words are the line's rest; one store a run.
+    @ALL-22
+    Scenario: a store made by an older dalbo
+      Given the store has been set up a migration behind
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_OLDER: the store at … was made by an older dalbo: …
+          bring it up to date, one store a run, the pair refused until both are: DALBO_STORE=… pnpm dalbo facts migrate --author devalbo
+        """
+      And it exits 2
+      And nothing was written
+
+    # S2: a migration a newer dalbo, or a draft, applied.
+    @ALL-23
+    Scenario: a store from a dalbo this one doesn't know
+      Given the store is version 1's
+      And the store has been set up
+      And the store has a migration dalbo doesn't know
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_DIVERGED: the store at … is from a dalbo this one doesn't know: …
+          a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside
+        """
+      And it exits 2
+      And nothing was written
+
+    # S3: SQLite's file deleted from a pair; facts copy fills it (S4, facts-copy.feature).
+    @ALL-24 @parity
+    Scenario: a store its config names, lost
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file has been lost
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_MISSING: dalbo-db.sqlite isn't in …, and dalbo-store.json says it was made
+          fill it from the others: pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+
+    # S5: a config edited by hand, its first store's file (or Evolu's folder) renamed.
+    @ALL-25
+    Scenario: a config dalbo can't read
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the config's first store is named "other"
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_CONFIG_INVALID: …/dalbo-store.json isn't a store's config
+          stores[0].config.…: …
+          put it right: dalbo won't change it
+        """
+      And it exits 2
+      And nothing was written
+
+    # S18 in slice-003a2c's verification: one store, lost, none left to fill it from, and no backup.
+    @ALL-26 @one-store
+    Scenario: the one store, lost
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the set's store has been lost
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_MISSING: … isn't in …, and dalbo-store.json says it was made
+          there's no backup
+          or start with an empty store: move dalbo-store.json aside
+        """
+      And it exits 2
+
+    # S19: Evolu's folder lost from the pair, its secrets with it, and no backup has them.
+    @ALL-27 @parity
+    Scenario: Evolu's folder lost, with its secrets
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And Evolu's folder has been lost
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_MISSING: dalbo-db-evolu isn't in …, and dalbo-store.json says it was made
+          its secrets went with it, and no backup has them
+          or fill it from the others under new secrets, what a relay holds under the old ones lost: pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+
+    # S20: a file in SQLite's place that isn't a database, in the pair, the other store to fill from.
+    # @fails: these are the design's words, and dalbo adds SQLite's reason to the first line
+    # (": file is not a database"), until cl-albo1 settles which of them changes (cl-rv1's msg 40).
+    @ALL-28 @fails @parity
+    Scenario: SQLite's file, not a database
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file isn't a database
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_UNREADABLE: …/dalbo-db.sqlite isn't a SQLite database
+          move it aside and fill it from the other store: mv "…/dalbo-db.sqlite" "…/dalbo-db.sqlite-aside-…", then pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+

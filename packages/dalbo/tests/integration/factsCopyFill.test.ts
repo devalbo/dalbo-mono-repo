@@ -1,0 +1,108 @@
+import { existsSync } from "node:fs";
+import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import type { FilePath } from "../../src/adapters/ports.ts";
+import { dalbo, relayForTests, setUpWorkspace, storeOf } from "../helpers/realDalbo.ts";
+
+/** Each case spawns dalbo up to six times, one making the pair. */
+const SPAWNS_MS = 90_000;
+const viaRelay = relayForTests();
+const AS = { DALBO_AUTHOR: "devalbo" };
+
+const sqliteOf = (workspace: FilePath): string => join(storeOf(workspace), "dalbo-db.sqlite");
+
+/** The pair set up, a slice added to both. */
+const withASlice = async (): Promise<FilePath> => {
+  const workspace = await setUpWorkspace();
+  const added = await dalbo(workspace, ["slice", "add", "--name", "a slice", ...viaRelay()], AS);
+  expect(added).toMatchObject({ code: 0 });
+  return workspace;
+};
+
+const slices = (workspace: FilePath) => dalbo(workspace, ["slices", ...viaRelay()], AS);
+const copy = (workspace: FilePath) => dalbo(workspace, ["facts", "copy", ...viaRelay()], AS);
+
+describe("facts copy fills a lost store, on real files (choice 9)", () => {
+  it(
+    "fills a lost SQLite file from Evolu, every other command refused until it has",
+    async () => {
+      const workspace = await withASlice();
+      await rm(sqliteOf(workspace));
+      expect((await slices(workspace)).stdout).toMatch(/STORE_MISSING: dalbo-db.sqlite isn't in/u);
+      const copied = await copy(workspace);
+      expect(copied).toMatchObject({ code: 0 });
+      expect(copied.stdout).toMatch(
+        /^dalbo: made dalbo-db.sqlite again, filled from the others$/mu,
+      );
+      expect(copied.stdout).toMatch(/^dalbo: copied slice slice-001 [\w-]{8} to sqlite$/mu);
+      expect((await slices(workspace)).stdout).toMatch(/slice-001/u);
+      expect(existsSync(join(storeOf(workspace), "dalbo-store-filling"))).toBe(false);
+    },
+    SPAWNS_MS,
+  );
+
+  it(
+    "leaves one stopped partway still missing, not unlisted, and the next copy starts again",
+    async () => {
+      const workspace = await withASlice();
+      await rm(sqliteOf(workspace));
+      const left = join(storeOf(workspace), "dalbo-store-filling");
+      await mkdir(left);
+      await writeFile(join(left, "dalbo-db.sqlite"), "part of a store");
+      expect((await slices(workspace)).stdout).toMatch(/STORE_MISSING: dalbo-db.sqlite isn't in/u);
+      expect(await copy(workspace)).toMatchObject({ code: 0 });
+      expect((await slices(workspace)).stdout).toMatch(/slice-001/u);
+      expect(existsSync(left)).toBe(false);
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("facts copy on real files: a file set aside, Evolu lost, one store (choice 9)", () => {
+  it(
+    "fills an unreadable SQLite file once it's set aside by the mv its refusal prints",
+    async () => {
+      const workspace = await withASlice();
+      await writeFile(sqliteOf(workspace), "x".repeat(200));
+      const refused = await slices(workspace);
+      const [, from, to] = /mv "([^"]+)" "([^"]+)"/u.exec(refused.stdout) ?? [];
+      expect([from, to?.startsWith(`${sqliteOf(workspace)}-aside-`)]).toEqual([
+        sqliteOf(workspace),
+        true,
+      ]);
+      await rename(from ?? "", to ?? "");
+      expect(await copy(workspace)).toMatchObject({ code: 0 });
+      expect((await slices(workspace)).stdout).toMatch(/slice-001/u);
+    },
+    SPAWNS_MS,
+  );
+
+  it(
+    "makes a lost Evolu folder again, the author's own facts copied back under new secrets",
+    async () => {
+      const workspace = await withASlice();
+      await rm(join(storeOf(workspace), "dalbo-db-evolu"), { recursive: true });
+      expect((await slices(workspace)).stdout).toMatch(/its secrets went with it/u);
+      const copied = await copy(workspace);
+      expect(copied.stdout).toMatch(/^dalbo: copied slice slice-001 [\w-]{8} to evolu$/mu);
+      expect((await slices(workspace)).stdout).toMatch(/slice-001/u);
+    },
+    SPAWNS_MS,
+  );
+
+  it(
+    "says there's nothing to copy between with one store, the folder unchanged",
+    async () => {
+      const workspace = await setUpWorkspace("sqlite");
+      const before = (await readdir(storeOf(workspace))).toSorted();
+      const said = await dalbo(workspace, ["facts", "copy"], AS);
+      expect(said).toMatchObject({
+        code: 0,
+        stdout: "dalbo: nothing to copy between: the store is one\n",
+      });
+      expect((await readdir(storeOf(workspace))).toSorted()).toEqual(before);
+    },
+    SPAWNS_MS,
+  );
+});

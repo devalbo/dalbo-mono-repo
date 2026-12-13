@@ -1,0 +1,65 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { lookAt } from "../../../../src/facts/layout/look.ts";
+import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
+import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { scratchFolder, snapshot, sqliteIn, storeWithList } from "../../../helpers/storeFiles.ts";
+
+let place: ReturnType<typeof scratchFolder>;
+let folder: StoreFolder;
+beforeEach(() => {
+  place = scratchFolder();
+  folder = storeFolderSchema.parse(place.folder);
+});
+afterEach(() => {
+  place.done();
+});
+
+const at = (name: string): string => join(place.folder, name);
+
+describe("a store folder, looked at (Design 1)", () => {
+  it("is nothing in an empty folder, or one with only the relay and the lock", async () => {
+    expect(await lookAt(folder)).toEqual({
+      config: { is: "none" },
+      sqlite: "absent",
+      evolu: "absent",
+    });
+    mkdirSync(at(STORE_FILES.relay));
+    writeFileSync(at(STORE_FILES.lock), "");
+    expect(await lookAt(folder)).toEqual({
+      config: { is: "none" },
+      sqlite: "absent",
+      evolu: "absent",
+    });
+  });
+
+  it("reads the config, SQLite's own list and Evolu's folder, changing nothing", async () => {
+    writeFileSync(at(STORE_FILES.config), JSON.stringify(configOf("parity")));
+    storeWithList(sqliteIn(place.folder), VERSION_1.slice(0, 3));
+    mkdirSync(at(STORE_FILES.evolu));
+    const before = snapshot(place.folder);
+    expect(await lookAt(folder)).toEqual({
+      config: { is: "read", config: configOf("parity"), repoId: "a5e9d7879587" },
+      sqlite: { migrations: VERSION_1.slice(0, 3) },
+      evolu: "there",
+    });
+    expect(snapshot(place.folder)).toEqual(before);
+  });
+
+  it("says SQLite's words for a file it can't read, and a config that's a mistake", async () => {
+    writeFileSync(at(STORE_FILES.config), "{");
+    writeFileSync(sqliteIn(place.folder), "x".repeat(200));
+    expect(await lookAt(folder)).toEqual({
+      config: { is: "invalid", lines: ["the file: isn't JSON"], repoId: null },
+      sqlite: { unreadable: "file is not a database" },
+      evolu: "absent",
+    });
+  });
+
+  it("throws what isn't a config's absence, as a folder where the config should be", async () => {
+    mkdirSync(at(STORE_FILES.config));
+    await expect(lookAt(folder)).rejects.toThrow(/EISDIR/u);
+  });
+});

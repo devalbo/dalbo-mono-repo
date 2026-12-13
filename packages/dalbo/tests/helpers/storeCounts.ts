@@ -8,7 +8,11 @@ import { type DalboFacts, FACTS, type FactId, type FactType } from "../../src/fa
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
 import type { FactStore } from "../../src/facts/store.ts";
-import { STORE_FILES } from "../../src/facts/storeWhere.ts";
+import { STORE_FILES, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { lookAt } from "../../src/facts/layout/look.ts";
+import { knownMigrations } from "../../src/facts/layout/migrations.ts";
+import { judge } from "../../src/facts/layout/version.ts";
+import { snapshot } from "./storeFiles.ts";
 
 /**
  * What a store folder holds, counted for the features' store steps (slice-002a3a, cl-rv1's V27;
@@ -17,8 +21,36 @@ import { STORE_FILES } from "../../src/facts/storeWhere.ts";
  * opened by `openEvoluReader`, with no relay and no sync, which refuses a write.
  */
 
-/** How many facts of each type each side holds: `sqlite <type>` and `evolu <type>`. */
-export type Counts = Readonly<Record<string, number>>;
+/**
+ * How many facts of each type each side holds, `sqlite <type>` and `evolu <type>`, on a store that's
+ * current; on one that isn't, which opening would change, its files by name, size and content (G1).
+ */
+export type Counts = Readonly<Record<string, number | string>>;
+
+const KNOWN = knownMigrations(DALBO_SQLITE.migrations);
+
+/** Whether each store the folder's config names is current: only then are its facts counted. */
+const isCurrent = async (store: FilePath): Promise<boolean> => {
+  const seen = await lookAt(storeFolderSchema.parse(store));
+  if (seen.config.is !== "read") return false;
+  const ids = seen.config.config.stores.flatMap((entry) =>
+    entry.type === "parity" ? [] : [entry.id],
+  );
+  return judge(seen, KNOWN, null, ids).is === "current";
+};
+
+/** The folder's files, the lock left out, by name, size and content: what a refused command keeps. */
+const filesIn = (store: FilePath): Counts =>
+  existsSync(store)
+    ? Object.fromEntries(
+        Object.entries(snapshot(store))
+          .filter(([name]) => name !== STORE_FILES.lock)
+          .map(([name, seen]) => {
+            const [size, , hash] = seen.split(" ");
+            return [`file ${name}`, `${size ?? ""} ${hash ?? ""}`];
+          }),
+      )
+    : {};
 
 const FACT_TYPES = Object.keys(FACTS).filter((name): name is FactType<DalboFacts> => name in FACTS);
 
@@ -39,7 +71,10 @@ const idsIn = async (
  * left so, since opening one makes it. Evolu is every author whose secret is in the store, each
  * fact once, by its id.
  */
-export const storeCounts = async (store: FilePath): Promise<Counts> => {
+export const storeCounts = async (store: FilePath): Promise<Counts> =>
+  (await isCurrent(store)) ? factCounts(store) : filesIn(store);
+
+const factCounts = async (store: FilePath): Promise<Counts> => {
   const sqlite = join(store, STORE_FILES.sqlite);
   const evolu = join(store, STORE_FILES.evolu);
   const counts: Record<string, number> = {};
