@@ -408,7 +408,7 @@ record is git's, the store's and the slice's `landing.md` on `records`.
   - slice-003a3 decides the default store, and whether the pair stays.
   - For devalbo: whether `.oxfmtignore`'s `README.md` was meant for the root's alone; it skips every
     README.
-  - For the guide's owner: that a start run again finishes (`state.md`), and the stores' file names.
+  - For the guide's owner: that a start run again finishes (`state.md`).
 
 ## Retro
 
