@@ -266,23 +266,24 @@ Each a commit, with its unit tests, at 100% coverage, `pnpm check` passing, and 
    process that writes without pause; the lock between two processes, one killed. The processes are
    small scripts under `tests/helpers/`, started by the tests.
 3. **`dalbo init`:** `make.ts`, `store/init.ts`, `initCli.ts`, the `ask` port. Asked in a terminal, each
-   choice, through the fake, the pair offered on nothing and said to be for developing dalbo (M1); given `--store`, nothing asked, each of the three; neither, refused, saying
-   the flag. On nothing (a folder with only the relay or the lock among it), each store made whole; on
-   version 1's pair and on each of its stores, the config written with each at the version read, the
-   stores' files unchanged; a store not kept left and named; a folder with a config, nothing changed,
-   exit 0; stopped after making, then run again; two at once, between two processes, one store and the
-   other said. Nothing reads the config yet.
-4. **Every command judged:** `store/judged.ts`, the ports, `storeChoice.ts`. `@ts-expect-error` on opening
-   what wasn't judged, and a test that a command judges once (cl-rv1's Q5, in place of a timing line).
-   `STORE_NOT_SET_UP` on a folder with no config, saying what's in it, nothing made or changed; after
-   `init`, unset opens the `parity` entry or the one store; `STORE_OLDER` one store a run, the pair
-   refused until both are. An open during another's `init`. The scenarios' folder check comes to allow
-   the config and the lock (`features/README.md`, `expectSetStores`). **The scenarios' counts**
+   choice, through the fake, the pair offered on nothing and said to be for developing dalbo (M1); given
+   `--store`, nothing asked, each of the three; neither, refused, saying the flag. On nothing (a folder
+   with only the relay or the lock among it), each store made whole; on version 1's pair and on each of
+   its stores, the config written with each at the version read, the stores' files unchanged; a store
+   not kept left and named; a folder with a config, nothing changed, exit 0; stopped after making, then
+   run again; two at once, between two processes, one store and the other said. Nothing reads the config
+   yet.
+4. **Every command judged:** `store/judged.ts`, the ports, `storeChoice.ts`. `@ts-expect-error` on
+   opening what wasn't judged, and a test that a command judges once (cl-rv1's Q5, in place of a timing
+   line). `STORE_NOT_SET_UP` on a folder with no config, saying what's in it, nothing made or changed;
+   after `init`, unset opens the `parity` entry or the one store; `STORE_OLDER` one store a run, the
+   pair refused until both are. An open during another's `init`. The scenarios' folder check comes to
+   allow the config and the lock (`features/README.md`, `expectSetStores`). **The scenarios' counts**
    (`tests/helpers/storeCounts.ts`) open the stores, which changes an older or diverged one, and any
-   SQLite in WAL mode gains `-wal` and `-shm`: so "nothing was written" compares the folder's files,
-   by name, size and content, and facts are counted only on a current store (G1). **The largest step:** every test
-   that opens a store by its folder sets it up first, through one helper that runs `init --store`, and
-   each feature set's workspace step does the same with its set's store (Design 3).
+   SQLite in WAL mode gains `-wal` and `-shm`: so "nothing was written" compares the folder's files, by
+   name, size and content, and facts are counted only on a current store (G1). **The largest step:**
+   every test that opens a store by its folder sets it up first, through one helper that runs `init
+   --store`, and each feature set's workspace step does the same with its set's store (Design 3).
 5. **`facts copy` fills a lost store** (9), and goes on where every other command is refused; stopped
    partway, still missing; with one store, nothing to copy between, exit 0. A pair's unreadable SQLite
    file set aside by `STORE_UNREADABLE`'s printed `mv`, then filled by `facts copy`. The refusals'
