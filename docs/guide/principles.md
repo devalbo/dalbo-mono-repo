@@ -194,7 +194,7 @@ into the next commands. So a command's output is written to be read and acted on
 clanker: what it did, what it recorded, and what's next.
 
 _How dalbo embodies it:_ a [candidate](concepts.md#merge-candidate)'s full check is accountable
-for what lands, not whoever asked for the merge; a [check run](concepts.md#check-run-and-task-run)
+for what lands, not whoever asked for the merge; a [check run](concepts.md#check-check-run-and-their-outcome)
 and a [review](concepts.md#review-and-verdict) are recorded against the commit they judged. For
 now devalbo runs every write past a slice branch, and so holds that accountability by hand; as
 each step becomes a dalbo command whose facts are recorded and measured, the accountability moves
@@ -526,6 +526,10 @@ command has one word, from one catalog (item 49), a constant the code imports (i
 grammar for every relation, so a word means the same in every command (item 36); a rename keeps
 the old word as an alias that says the new one, and is recorded, so history reads the same; a
 printed block's id is an explicit reference, its kind named with it (item 48).
+
+**And a name can change as what it names is better understood** (devalbo, 2026-12-13: "as we go forward, i want us to be in the habit of being able to change names evolutionarily as we reflect/incorporate experience and more formed opinions"). Words brought in, from bfg-mono-repo or anywhere, are read against the catalog first, and a word that clashes, or says less
+than it could, is changed while it's cheap: `features` became `scenarios`, a check's `verdict` its `outcome`. A name is changed in one go, everywhere it's used, the old said where it was, and kept in
+what's already recorded; and what's stored is renamed by a migration, as slice-003a2a's are. Changing a name isn't a failure of the first one: it's the experience the first one made possible.
 
 ## A change changes only what it says
 

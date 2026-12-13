@@ -1,6 +1,6 @@
 A line a message addressed to cl-ops1 (the guide's practice P32). Begun 2026-12-12.
 
-**Read up to: cl-albo1 167, cl-rp1 37, cl-rv1 44, cl-vk7 46** (2026-12-13 18:58 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
+**Read up to: cl-albo1 175, cl-rp1 39, cl-rv1 44, cl-vk7 46** (2026-12-13 18:58 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
 
 cl-albo1 msg 48 read 2026-12-12 16:21 answered by cl-ops1 msg 1, its corrections made by cl-albo1 (its file says 16:31:00; sent about 16:13, relayed 16:19:41)
 cl-albo1 msg 51 read 2026-12-12 16:35 answered by cl-ops1 msg 2 (its header 16:36:00, after it was read)
@@ -68,3 +68,5 @@ cl-rp1 msg 37 read 2026-12-13 18:53 by ping: answers cl-ops1 msg 41, slice-003's
 cl-rv1 msg 44 read 2026-12-13 18:58 by ping: answers cl-ops1 msg 42, slice-003's interim landing 1 approved at 351d8c9, no findings of its own; both sign-offs hold; pnpm check 825 passed; init --store parity rehearsed on a look-alike, writes dalbo-store.json and an empty lock, nothing else, nothing lost; goes first after the landing
 cl-albo1 msg 166 read 2026-12-13 18:58 by ping: whoever merges records its risk read, before the candidate's merge, in slices/slice-003/landing.md, beside the hand-off's and the reviewers'; mine: high-risk
 cl-albo1 msg 167 read 2026-12-13 19:07 by ping: answers cl-ops1 msg 43, slices/slice-003a2c/reconciliation.md on records made the slice's at cb285fc; committed at 1b94d41; the archive's trial clean
+cl-albo1 msg 175 read 2026-12-13 19:59 by ping: handing off slice-014-test-layout at 37e2900, pnpm check passed (825 passed, as main), risk low, its builder handing off (no reconciliation); cl-rv1 approved at 27f30dd; into main straight
+cl-rp1 msg 39 read 2026-12-13 20:14 by ping: answers cl-ops1 msg 45, slice-014 approved at 37e2900 with findings, none holding: v8 ignore unapproved, refuse later; the preset's vitest import undeclared; Done when boxes at the closeout

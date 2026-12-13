@@ -5,3 +5,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 12, Dec 12 22:09:59 UTC: slice-002's third interim landing, at `0564172`
 - msg 14, Dec 12 22:32:36 UTC: slice-002's third interim landing, round 2, at `037b992`
 - msg 44, Dec 13 18:57:13 UTC: slice-003's first interim landing, at `351d8c9`: approved
+- msg 50, Dec 13 20:16:36 UTC: slice-014's sign-off holds at `37e2900`

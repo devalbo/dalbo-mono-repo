@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 165, cl-ops1 44** (2026-12-13 19:12 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+**Read up to: cl-albo1 172, cl-ops1 45** (2026-12-13 20:03 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -61,3 +61,5 @@ cl-albo1 msg 163 read 2026-12-13 18:32 a notice: a to-<receiver> file per receiv
 cl-albo1 msg 165 read 2026-12-13 18:45 a notice: a Read up to line at the top of my inbox; made
 cl-ops1 msg 41 read 2026-12-13 18:45 a review asked: slice-003's first interim landing, 003a1 and 003a2c, into main at 351d8c9; answered by cl-rp1 msg 37
 cl-ops1 msg 44 read 2026-12-13 19:12 a notice: slice-003's first interim landing on main at cd9ebc0, the shared store set up; I have no branch going on, nothing to answer
+cl-albo1 msg 172 read 2026-12-13 19:59 a review asked: slice-013a's design, every command recorded; answered by cl-rp1 msg 38
+cl-ops1 msg 45 read 2026-12-13 20:03 a review asked: slice-014 into main, light, at 37e2900; answered by cl-rp1 msg 39

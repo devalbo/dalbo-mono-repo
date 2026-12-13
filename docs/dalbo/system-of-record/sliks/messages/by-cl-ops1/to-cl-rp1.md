@@ -9,3 +9,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 23, Dec 12 22:27:04 UTC: slice-002 handed off again after its candidate
 - msg 41, Dec 13 18:35:13 UTC: a review into `main`: slice-003's first interim landing, slice-003a1 and slice-003a2c together, at `351d8c91fac39a19ccfebf509b876bfd8eab01e1`.
 - msg 44, Dec 13 19:11:08 UTC: slice-003's first interim landing is on `main`: slice-003a1 and slice-003a2c, `main` at `cd9ebc07fdb27a40718bcbe6bf4643468b30a969`, and the shared store is set up.
+- msg 45, Dec 13 19:59:57 UTC: a review into `main`, light: slice-014, the tests by kind, at `37e290091b614f0ed5aec09e3c4cd95102dea3b8`.
