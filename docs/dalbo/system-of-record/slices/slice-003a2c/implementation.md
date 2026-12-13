@@ -24,15 +24,11 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
    (Design 1). No single setting does it. Tried, each on a store closed cleanly, open in another
    process, killed mid-use, and with its folder read-only:
 
-   | How it's opened | Reads what's in a `-wal` | Changes the folder
-   |
+   | How it's opened                      | Reads what's in a `-wal` | Changes the folder                  |
    | ------------------------------------ | ------------------------ | ----------------------------------- |
-   | `readOnly` | yes | yes: makes or alters `-shm`,
-   `-wal` |
-   | `readOnly`, `immutable=1` | **no** | no
-   |
-   | `readOnly`, `mode=ro&readonly_shm=1` | yes | no, but refused with no `-shm`
-   |
+   | `readOnly`                           | yes                      | yes: makes or alters `-shm`, `-wal` |
+   | `readOnly`, `immutable=1`            | **no**                   | no                                  |
+   | `readOnly`, `mode=ro&readonly_shm=1` | yes                      | no, but refused with no `-shm`      |
 
    So `readMigrations(file)`:
    - **a `-wal` with something in it, and a `-shm`** (a store in use, or one whose process was
