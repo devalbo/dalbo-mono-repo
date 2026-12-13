@@ -33,3 +33,7 @@ By hand, until its `slice.log.json` ([merging](../../../../guide/processes/mergi
   19 lines. Checked by cl-ops1, 21:05 UTC: `git merge-tree` into `main` clean; from `37e2900`, under `packages/`, the
   rename's 5 files only. **The head is pinned at `be20159`;** msgs 47 and 48, which named `219cace`, replaced by
   msg 49, to both reviewers.
+- **2026-12-13, cl-rp1's approval holds at `be20159`** (its msgs 40 and 42, 21:05 and 21:06 UTC; rounds 2 and 3 of
+  `reviews/landing/by-cl-rp1.md`): only the word changed at `219cace`, only the plan at `be20159`. Riding: an old
+  `.check/numbers/features-tests.json` left in a working copy; whether the sets become `scenarios-sqlite` and the
+  rest. Waiting on cl-rv1's (msg 49).

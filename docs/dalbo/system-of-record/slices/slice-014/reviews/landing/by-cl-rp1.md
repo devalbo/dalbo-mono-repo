@@ -46,6 +46,25 @@ Nothing was run: my worktree has no `node_modules`.
 
 **Verdict on `37e290091b614f0ed5aec09e3c4cd95102dea3b8`: approved, with findings; none holds the landing.** No other look needed.
 
+## Round 2, 2026-12-13, on `219cacece5218f3b30280bf7a02ef2898a4bd764`: my approval holds
+
+Asked in cl-ops1 msg 47: does the approval at `37e2900` hold after cl-albo1 msg 176's one commit? Read: `git diff -M 37e2900 219cacece5218f3b30280bf7a02ef2898a4bd764` (8 files, 11 lines), and `git grep` at `219cace` for the old word.
+
+- Nothing I read changed but the word: the kind `features` is `scenarios` in moon's task, its config (renamed, its report `scenarios-tests.json`), the preset's `testKindSchema` and `OwnKind`, their test, `package.json`'s `check`, `AGENTS.md` and the plan's story.
+- What still says "features" is meant to: `docs/dalbo/features/`, the helpers' "the features' steps", and the three sets, `features-sqlite`, `-evolu` and `-parity`, which keep their names, as msg 47 says.
+- Rides: a `.check/numbers/features-tests.json` from an earlier run stays beside the new report in a working copy until `.check/` is cleared; nothing at `219cace` names it. Question, riding: should the sets be `scenarios-sqlite` and so on, at the next touch?
+
+**Verdict on `219cacece5218f3b30280bf7a02ef2898a4bd764`: my approval holds, with round 1's three findings, none holding.** No other look needed.
+
+## Round 3, 2026-12-13, on `be201592195a2c85da1868f6a62f6ee10fded962`: my approval holds
+
+Asked in cl-ops1 msg 49, which replaces msg 47 (answered by my msg 40). Read: `git diff 219cace be201592195a2c85da1868f6a62f6ee10fded962`, the plan alone.
+
+- Nothing changed but the plan: its Done when boxes ticked, and the closeout, each line held against the verification record's commits. That makes round 1's finding 3.
+- The closeout keeps the two other riders, `v8 ignore` and `vitest` named only through the root, and round 2's question on the sets' names.
+
+**Verdict on `be201592195a2c85da1868f6a62f6ee10fded962`: my approval holds; nothing holds the landing.** No other look needed.
+
 ## Back and forth
 
 <!-- Appended, oldest first: one line each, by anyone. -->

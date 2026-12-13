@@ -73,7 +73,8 @@ ended. `dalbo cmd <id>` runs a block of commands under one id, so whoever gave i
 11. **A block is a run,** `runStarted` of kind `command-block`, each of its lines a stage (`runStageReached`), its commands' `commandRan`s pointing to it through `--prompted-by`'s sibling, the run's id.
 12. **`dalbo cmd` runs no shell:** each line is dalbo's own command, or git with a subcommand on an allowed list (`switch`, `add`, `commit`, `merge`, `branch`, `log`, `status`, `diff`, `worktree`); `push`
     isn't on it, nor is any line through `sh`, `-C` with a push, or an alias. A block's `cd` sets the folder the next lines run in; `echo` lines are its markers, kept as said.
-13. **Step 3 waits for slice-003a2a,** which builds `commandRan`.
+13. **`askedByAgent`,** who asked for a command when it isn't its runner, filled by `/dalbo`'s skill for what devalbo typed (devalbo, 2026-12-13: "yes, add askedByAgent to commandRan").
+14. **Step 3 waits for slice-003a2a,** which builds `commandRan`.
 
 ## Implementation steps
 

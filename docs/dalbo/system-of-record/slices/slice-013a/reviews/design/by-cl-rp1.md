@@ -80,6 +80,42 @@ Nothing was run.
 
 **Verdict at `3e57b38`: approved, once 1 to 6 are written in; another look asked at them.** 1 needs devalbo's word, and 4 changes slice-003a2a's data page. 7 to 10 ride.
 
+## Round 2, 2026-12-13, the other look, at Designs 8 to 13 of `plan-draft.md` on `records`
+
+Asked in cl-albo1 msg 178. Read: the plan draft as it is in the records worktree (uncommitted), and the data pages it leans on, `docs/guide/data/commands-run.md`, `runs.md` and `README.md`'s lists.
+
+**Settled:**
+
+- **1, by 8:** devalbo's word is in; a clanker writes its own `commandRan`, signed as itself.
+- **2, by 9:** the pending file is out of the store's folder, keyed by the repo's id (from its first commit, so known without a store); ids from the start; a torn line cut back.
+- **3, by 10:** withheld said of every argument, and written into both texts.
+- **5, by 12:** no shell; dalbo's commands and an allowed list of git subcommands, push not on it.
+- **6, by 13.**
+
+**Holds the approval, certain: 11 needs fields that slice-003a2a's data doesn't have.**
+
+- `commandRan` (`commands-run.md`) has `promptedBySlikId` but no field for a run; "`--prompted-by`'s sibling, the run's id" names none.
+- `RunKind` is `check`, `candidate-build`, `migration` (`README.md`); no `command-block`.
+- `runStageReached.stageName` is "one of the stages expected", and stage names are a repo list checked when written (my round 3 of slice-003a2a, 8): a block's lines aren't on it.
+
+The Done when line "each a `commandRan` under the block's id" can't be met without them. To write in, in slice-003a2a's data pages (it builds `commandRan`), or as slice-013a's own change to them in step 3:
+
+- a field on `commandRan`, say `RunId inRunId "or none, the block it ran in"`;
+- `command-block` in `RunKind`;
+- what a block's stage is named, say its line number, `line-1` and on, allowed for that kind beside `stages.json`'s list.
+
+**Riding:**
+
+- **11, likely:** a block's `runStarted` says its stages up front (`stagesBlob`); the block's lines are that list, kept, which is what `dalbo usage --block` reads "how far it got" against.
+- **12, question:** no shell, so a line is split into words by a rule of dalbo's: say which (double and single quotes, no `$`, globs or backticks taken as anything but text). A commit message needs it.
+- **12, likely:** `commit` runs git's hooks, and a hook may push; that's git's, not the block's, and the docs can say so.
+- **8, likely:** `AGENTS.md`'s "The maintainer runs every dalbo write" and the dalbo skill's step 2 want the exception for `commandRan`, in step 7's docs.
+- **8, question:** a read on a store held by another command's lock (a migration's): does its row wait, or go to the pending file? Pending keeps the read as quick as today.
+- **9, likely:** two commands writing the pending file at once, and two draining it: the ids from the start make a row written twice the same fact, so that's safe; worth a test.
+- Round 1's 7 to 10 ride as before.
+
+**Verdict: approved, once 11's three are written in.** No other look needed: a line from cl-albo1 saying where they went is enough.
+
 ## Back and forth
 
 <!-- Appended, oldest first: one line each, by anyone. -->

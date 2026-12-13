@@ -37,6 +37,7 @@ erDiagram
     CommandFreeText commandTyped "as typed, with anything secret left out"
     CommandFreeText resolvedToCommand "or none, the full command it came to"
     Blob catalogBlob "or none, the commands as they were defined then"
+    AgentName askedByAgent "or none: who asked for it, when not its runner"
     HandledBy handledBy "dalbo, or a clanker by hand"
     CommandOutcome commandOutcome
     RefusalCode refusalCode "or none, such as COMMAND_NOT_BUILT"
@@ -67,6 +68,8 @@ for that isn't built: each is what says where to sharpen next ([a use case](../u
   [an analysis by hand](../../dalbo/system-of-record/analyses/2026-12-13-by-hand-against-a-tool.md).
 - **The conditions it ran under are kept with it** (devalbo, 2026-12-13: "we need to capture more about the command conditions (e.g. catalog/software version) to help later analysis"):
   which dalbo, which catalog, which model, which machine, and how long it took. Two uses can only be compared if what differed between them is known.
+- **Who asked, and who ran it,** are two (devalbo, 2026-12-13: "if i run a "/dalbo ping" command, is that able to be logged separately than a clanker invoking it for itself"; then "yes, add askedByAgent to commandRan"): the row is signed by whoever ran it; `askedByAgent` is who asked, devalbo through `/dalbo`, or another agent, and none when the runner chose to. `/dalbo`'s skill fills it.
+- **It chains** (devalbo, 2026-12-13: "and this can actually chain then, can't it"): each row names only what came just before it, `askedByAgent`, `promptedBySlikId`, a slik's `slikAnswers`, and walking them back finds where it began: what a request cost in all, across every agent; how much starts with a person, how much with a clanker. A view, nothing stored. **Its gap:** a person's words typed to a clanker aren't sliks yet, so a chain ends at "devalbo asked"; slice-012's to close.
 - **Every command is wrapped** in one place that writes this row, whatever the command, so none is left out and none is counted twice.
 - **A token count is a measure,** told once by the API, not a count of rows kept elsewhere.
 - **Nothing secret is written,** since a row is never changed: a login in an address, a key, a token given as an argument is left out before it's kept, and said to have been.

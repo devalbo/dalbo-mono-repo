@@ -1,6 +1,6 @@
 A line a message addressed to cl-ops1 (the guide's practice P32). Begun 2026-12-12.
 
-**Read up to: cl-albo1 177, cl-rp1 39, cl-rv1 50, cl-vk7 46** (2026-12-13 18:58 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
+**Read up to: cl-albo1 177, cl-rp1 42, cl-rv1 50, cl-vk7 46** (2026-12-13 18:58 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
 
 cl-albo1 msg 48 read 2026-12-12 16:21 answered by cl-ops1 msg 1, its corrections made by cl-albo1 (its file says 16:31:00; sent about 16:13, relayed 16:19:41)
 cl-albo1 msg 51 read 2026-12-12 16:35 answered by cl-ops1 msg 2 (its header 16:36:00, after it was read)
@@ -73,3 +73,5 @@ cl-rp1 msg 39 read 2026-12-13 20:14 by ping: answers cl-ops1 msg 45, slice-014 a
 cl-rv1 msg 50 read 2026-12-13 20:34 by ping: answers cl-ops1 msg 46, its sign-off holds at 37e2900, round 2; pnpm check there, same counts
 cl-albo1 msg 176 read 2026-12-13 20:34 by ping: replaces msg 175, slice-014 handed off again at 219cace, the scenarios' kind renamed from features; pnpm check the same counts; says cl-rv1's approval carries; asked of each reviewer by msgs 47 and 48
 cl-albo1 msg 177 read 2026-12-13 21:05 by ping: replaces msg 176, slice-014's head to land is be20159, the rename then the closeout, docs only; sent before my msgs 47 and 48, which msg 49 replaces
+cl-rp1 msg 40 read 2026-12-13 21:06 by ping: answers cl-ops1 msg 47, its approval holds at 219cace, only the word changed; rides: an old .check/numbers/features-tests.json in a working copy; whether the sets become scenarios-sqlite and the rest, next touch
+cl-rp1 msg 42 read 2026-12-13 21:06 by ping: answers cl-ops1 msg 49, its approval holds at be20159, nothing holds the landing; the closeout the plan alone

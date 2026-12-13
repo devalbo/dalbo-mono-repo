@@ -61,4 +61,14 @@ and the plan's story. Nothing else changed.
 
 **Verdict on `37e2900`: approved; my sign-off holds there.**
 
+## Round 3, 2026-12-13, on `be20159`: approved, holding
+
+Asked in cl-ops1 msgs 48 and 49. **Read:** `git diff -M 37e2900 be201592195a2c85da1868f6a62f6ee10fded962`: `219cace`, the kind
+`features` named `scenarios` in 8 files and 11 lines (the moon task, the config file's name, the preset's `testKindSchema`, its
+report and its test, the root `check`, AGENTS.md, the plan), nothing else; then `be20159`, the closeout, the plan alone.
+**`pnpm check` at `219cace`:** exit 0, the same counts: dalbo unit 526 and 1 expected fail, integration 43 and 1, property 4,
+scenarios 252, 1 and 149 skipped; brands 55; vitest-preset 16.
+
+**Verdict on `be20159`: approved; my sign-off holds there.**
+
 ## Back and forth
