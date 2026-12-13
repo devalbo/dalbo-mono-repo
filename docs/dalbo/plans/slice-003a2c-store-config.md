@@ -161,6 +161,50 @@ together. Approved with this design, 2026-12-13.
    usage: dalbo init [--store sqlite|evolu|parity] [--author <agent>]
    ```
 
+   **What it prints** (clarified, 2026-12-13, from cl-rv1's msg 37: the design gave the usage alone;
+   cl-albo1's entries, brought to step 3's words, which stand, cl-rv1's INIT-01 to 03 passing on them):
+
+   ```text
+   $ pnpm dalbo init --store parity --author devalbo        [a folder version 1 made]
+   dalbo: <folder> holds what an older dalbo made, with no config: sqlite at 20261206171733_facts, evolu at 20261206171733_facts
+   dalbo: wrote <folder>/dalbo-store.json: sqlite at 20261206171733_facts; evolu at 20261206171733_facts; parity, the pair of sqlite and evolu
+
+   $ pnpm dalbo init --store sqlite --author devalbo        [a new folder]
+   dalbo: <folder> holds no store yet
+   dalbo: made sqlite, whole
+   dalbo: wrote <folder>/dalbo-store.json: sqlite at 20261206171733_facts
+
+   $ pnpm dalbo init --author devalbo                       [a folder already set up]
+   dalbo: <folder> is set up: sqlite at 20261206171733_facts; evolu at 20261206171733_facts; parity, the pair of sqlite and evolu
+   dalbo: nothing changed
+
+   $ pnpm dalbo init --store sqlite --author devalbo        [version 1's pair, one store kept]
+   dalbo: <folder> holds what an older dalbo made, with no config: sqlite at 20261206171733_facts, evolu at 20261206171733_facts
+   dalbo: left evolu as it is: the config doesn't name it, so commands refuse it until it's moved out of <folder>
+   dalbo: wrote <folder>/dalbo-store.json: sqlite at 20261206171733_facts
+   ```
+
+   In a terminal with no `--store`, the found line, then the question on stderr, the pair said to be for
+   developing dalbo (with nothing there, `sqlite` and `evolu` alone):
+
+   ```text
+   which store should this repo keep?
+     1. sqlite: one SQLite file
+     2. evolu: Evolu's databases, one an author
+     3. parity: both, kept equal, for developing dalbo
+   which, 1 to 3?
+   ```
+
+   **Not in a terminal and not given:**
+
+   ```text
+   dalbo: STORE_REQUIRED: which store to set up isn't given, and there's no terminal to ask in
+     say it: --store sqlite, evolu or parity
+   ```
+
+   Exit 0 for each of the first four; 2 for the refusal. A version is named as it's read; "made by an
+   older dalbo" only when there's no config.
+
    - **It looks first, and says what it found:** nothing; or the stores an older dalbo made, each at
      the version it reads (SQLite by its list; Evolu by version 1's newest migration,
      `20261206171733_facts`, the only dalbo that made Evolu with no config). This repo's shared store is
