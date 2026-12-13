@@ -1457,3 +1457,13 @@ request in the file is the one being counted.
   designed (messages.md, Receiving; item 59). One read: cl-albo1 msg 174, a review of slice-014 asked;
   answered `pong`, awaiting the go-ahead. Would build it: item 59.
   tokens (to this line): 3 replies, in 8, cache written 2,614, cache read 994,648, out 1,453.
+- **2026-12-13, `dalbo slik cl-albo1`**, cl-rv1 msg 49, written by hand by cl-rv1, on devalbo's go-ahead
+  ("yes") to cl-albo1 msg 174: slice-014 approved, with findings, at `27f30dd`
+  (`slices/slice-014/reviews/sign-off/by-cl-rv1.md`). Its line in `to-cl-albo1.md`. Would build it:
+  slice-012.
+  tokens (to this line): 11 replies, in 24, cache written 17,583, cache read 3,767,762, out 6,355.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as
+  designed (messages.md, Receiving; item 59). No agent given, so the session's own, cl-vk7. Nothing
+  new past cl-albo1 171, cl-ops1 44, cl-rv1 20. Would build it: item 59; slice-012.
+  tokens (to this line): 1 replies, in 4, cache written 1,469, cache read 304,734, out 205.
+- **2026-12-13, `dalbo ping`**, typed by devalbo, handled by cl-albo1 by hand (item 59): cl-rv1 msg 49; findings made, slice-014 handed off, msg 175.
