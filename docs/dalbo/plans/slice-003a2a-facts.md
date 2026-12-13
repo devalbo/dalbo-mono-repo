@@ -63,6 +63,7 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 - [ ] The fences fail `pnpm lint` on an import they forbid, seen red once each (Design 8).
 - [ ] The parity refusal and `facts copy` name a fact that has no slice: tests (Design 9).
 - [ ] The timings below measured, before and after.
+- [ ] The data schemas reviewed with devalbo, twice (**added, 2026-12-13**; devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review"): every fact's fields before the build, and the schema files and the migration as built, before it's run on the shared store. Kept in `schema-review.md`, in this slice's folder on `records`.
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
@@ -299,5 +300,6 @@ Dated entries; resume from the last.
   merge they're about. formats.md says each.
 - **2026-12-13:** For the fences, from cl-vk7's msg 47: `commands/store/migrate.ts` imports `EvoluBringUpFailed` from
   `facts/layout/bringUp.ts`, which loads Node and the stores; the class wants a file of its own first.
+- **2026-12-13:** The data schemas to be reviewed with devalbo before the build, and before the migration (devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review").
 - **Next:** its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.
