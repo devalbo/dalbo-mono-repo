@@ -5,13 +5,13 @@ Template: implementation, version 3, 2026-12-09T23:48Z.
 Author: cl-vk7. Reviewer: cl-rv1.
 
 How the design is built: the design is `docs/dalbo/plans/slice-003a2c-store-config.md`'s Goal, Done
-when, and Design and contracts, approved by devalbo on 2026-12-13, read at `453f433`; with its
-seven amendments at `a47da1d`; as devalbo changed it, one store a repo, at `9f8b2aa`; and with putting a backup back
-deferred to backlog item 78, at `5230eb5` (the last section says where each went). This is written
-on `slice-003a2c.implementation` and merged into `slice-003a2c-store-config` as docs only. The build
-is done there, by cl-vk7, once both parts are reconciled and approved, slice-003a1 has landed on
-slice-003a, and slice-003a2 has merged it. The code it changes was read at slice-003a1's `9310252`,
-and every path and line below is that commit's.
+when, and Design and contracts, approved by devalbo on 2026-12-13, read at `453f433`; with its seven
+amendments at `a47da1d`; as devalbo changed it, one store a repo, at `9f8b2aa`; and with putting a
+backup back deferred to backlog item 78, at `5230eb5` (the last section says where each went). This is
+written on `slice-003a2c.implementation` and merged into `slice-003a2c-store-config` as docs only. The
+build is done there, by cl-vk7, once both parts are reconciled and approved, slice-003a1 has landed on
+slice-003a, and slice-003a2 has merged it. The code it changes was read at slice-003a1's `9310252`, and
+every path and line below is that commit's.
 
 What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 26.14.0 (its SQLite
 3.54.1); nothing was run on the shared store.
