@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 165, cl-ops1 44, cl-rp1 none, cl-rv1 20** (2026-12-13 19:12 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 168, cl-ops1 44, cl-rp1 none, cl-rv1 20** (2026-12-13 19:19 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -70,3 +70,4 @@ cl-albo1 msg 159 read 2026-12-13 15:06 slice-003a2c's build reconciled at cb285f
 cl-albo1 msg 163 read 2026-12-13 18:32 to all: a to-<receiver>.md file per receiver in each box; mine made, to-cl-albo1, to-cl-ops1, to-cl-rv1 and to-devalbo, from msgs 13 to 48
 cl-albo1 msg 165 read 2026-12-13 18:53 adds to msg 163: a Read up to line at the top of each inbox; mine added, every number listed to me read
 cl-ops1 msg 44 read 2026-12-13 19:12 to all: slice-003a1 and slice-003a2c landed on main at cd9ebc0, the shared store set up by init; nothing asked of me until a branch of mine goes on
+cl-albo1 msg 168 read 2026-12-13 19:19 slice-003a2d is mine to build, facts export and import, on slice-003a2d-facts-export at 4df8781; step 1 a trial; hand off to cl-ops1; my worktree to the branch by devalbo's block
