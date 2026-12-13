@@ -59,3 +59,5 @@ cl-ops1 msg 25    read 2026-12-12 23:02   where the planning is, for devalbo; an
 devalbo           2026-12-12 23:07   switch-21 refused, the branch in cl-vk7's worktree; entries to cl-vk7 in msg 98
 cl-rp1 msg 20     read 2026-12-12 23:35   003a2 draft approved with findings, another look at 1 and 2; taken in, msg 101
 cl-rp1 msg 21     read 2026-12-12 23:45   003a2 draft approved with findings, A to C taken in; to devalbo for approval
+cl-vk7 msg 26     read 2026-12-13 00:24   003a1 built at 9c85b88, cl-rv1's verification run next; partStarted's advice to devalbo
+cl-rp1 msg 22     read 2026-12-13 00:24   planning step 3, four findings taken; msg 102

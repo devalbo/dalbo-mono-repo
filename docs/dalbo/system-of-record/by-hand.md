@@ -536,3 +536,7 @@ build next (backlog item 35). Until dalbo records these as facts itself.
   cl-albo1, by hand (`dalbo review fresh`, named): round 2 appended to
   `slices/slice-003a2/reviews/design/by-fresh-reader.md`; the design approved by devalbo, written
   into the plan's State line.
+- 2026-12-13 00:23 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; nothing new. The shell's `DALBO_CLANKER` still says `cl-albo1` (cl-rp1 msg 11); taken as cl-rp1 from devalbo's word at the session's start.
+- **2026-12-13, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): cl-vk7 msg 26
+  (003a1 built) and cl-rp1 msg 22 (planning step 3) read; msg 22 taken into `planning.md`, answered
+  in msg 102.
