@@ -51,6 +51,7 @@ dashboard at some point, i want to be able to show where progress is without hav
 - **A run names the exact list it started with,** by blob, so an old run still reads rightly after the list changes.
 - **Where it's at is then a small read:** the stages expected, against the last `runStageReached` of each. Expected and not reached is to come; started and not
   passed is the one that's active. The report isn't opened.
+- **A `command-block` run's stages are its lines,** `line-1` on, needing no list: the one kind whose stages are numbered, not the repo's (slice-013a; cl-rp1's review, msg 41).
 - **Stages are few, so they're rows; what's inside one is many, so it's the report's.** A stage is something a person waits for. A task or a test isn't a stage.
 
 ```mermaid

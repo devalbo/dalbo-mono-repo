@@ -73,7 +73,7 @@ At any point beside it: `sliceStateSet`, `branchMergedIntoSlice`, anything label
 | `ReviewVerdict`    | `approved`, `approved-with-findings`, `approved-with-findings-another-look-asked`, `changes-asked` |
 | `SettledHow`       | `fixed`, `moved-to-a-slice`, `duplicate`, `dropped`, `accepted`, `answered`                        |
 | `LandingOutcome`   | `target-fast-forwarded-to-candidate`, `landing-refused-target-unchanged`                           |
-| `RunKind`          | `check`, `candidate-build`, `migration`                                                            |
+| `RunKind`          | `check`, `candidate-build`, `migration`, `command-block`                                           |
 | `StageProgress`    | `stage-started`, `stage-passed`, `stage-failed`, `stage-skipped-not-needed`                        |
 | `RunOutcome`       | `every-stage-passed`, `failed-at-a-stage`, `unable-to-run`, `stopped`                              |
 | `HandledBy`        | `dalbo`, `clanker-by-hand`                                                                         |

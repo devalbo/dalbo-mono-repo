@@ -7,7 +7,9 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-slice-003's interim landing 1 (19:04): up to `slice-003-own-merges` by `land-ops1-7`, candidate `7939386` passed; into `main` waits on cl-albo1 (msg 43): `slices/slice-003a2c/reconciliation.md` on `records` conflicts with the slice's, the archive stopped. Then the candidate into `main` with the records, the push, `dalbo init --store parity` first. `set-ops1-2`'s output not yet seen.
+slice-014, the tests by kind (20:35): to land at `be20159` (cl-albo1 msg 177): a rename and the closeout on `37e2900`, risk low, into `main`. cl-rp1 (msg 39) and cl-rv1 (msg 50) approved at `37e2900`; asked whether each holds at `be20159` (msg 49): cl-rp1's holds (its msg 42, 21:06), cl-rv1's holds (its msg 51); reconciled 21:16; `checkpoint-ops1-12` given, then the candidate. Then the reconciliation, the candidate with the records, the land, the push.
+
+Landed on `main` (19:11): slice-003's interim landing 1, slice-003a1 and slice-003a2c, `main` at `cd9ebc0`, records at `1b94d41`; the shared store set up by `init-ops1-1`; told by msg 44. All four branches pushed (`push-ops1-7`). Open: `slices`' advice to set 003a and 003a2 landed, not taken, to cl-albo1.
 
 cl-albo1 (msg 39, 14:27): dailies part 6's ceiling, 1 second for `dalbo slices`, mine to hold to from the next daily (devalbo, 2026-12-13: an upper boundary, "somewhat generous").
 

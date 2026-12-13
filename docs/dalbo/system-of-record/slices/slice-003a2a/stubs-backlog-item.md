@@ -1,5 +1,7 @@
 # A backlog item, waiting to go in: a stub for every command not built
 
+**In the backlog, 2026-12-13:** `docs/requirements.md` on `slice-003a2a-facts`, items 80 and 81; this file was its draft.
+
 To go into `docs/requirements.md` as item 80, once slice-003a2c's branch has landed (79 is there).
 
 **80. A stub for every command that isn't built.** devalbo, 2026-12-13: "can we stub out implementations for all of these

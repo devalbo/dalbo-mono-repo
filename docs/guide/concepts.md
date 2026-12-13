@@ -528,20 +528,42 @@ Anything that goes through stages somebody might watch: the checks, a candidate 
 repo says its own, in order, for each kind of run. Which stage is active is a small read, with no report opened; what's inside a stage, each task and test, is
 in the run's report. **Designed:** [the data](data/runs.md), slice-003a2a.
 
-### Check run, and task run
+### Check, check run, and their outcome
 
-What `dalbo all` records: one go of the repo's checks at a commit (through moon), with each task's time, whether it was
-cached, and its status, ending in one verdict: `every-check-passed`, `at-least-1-check-failed` or
-`unable-to-run-checks`. **Designed:** `dalbo all` (with `runs` and `verdict`), `runStarted`, `taskRun`, `runEnded`
-(slice-003a). A **quick** check run is the sender's, the **full** one the candidate's ([P6](practices.md)). A
-failure put down to a flake is logged first, as a **suspected flake**
-([P7](practices.md)). **By hand:** `pnpm check`.
+**A check** is one named thing the repo holds itself to, which dalbo ships and a repo turns on and sets in `dalbo/checks.json`: typecheck, lint, format, coverage from unit tests, coverage exclusions
+approved, every test in a kind's folder. Each comes with a **failing case**, something made to fail it, so a check that has stopped checking is found. (bfg-mono-repo calls a check a _gate_, and its
+failing case a _fixture_; here a fixture is test data, so the words aren't taken over.)
+
+**A check run** is what `dalbo all` records: one go of the repo's checks at a commit, through moon, a [run](data/runs.md) of kind `check`, each task a stage with its time, whether it was cached, and its
+status, ending in one **outcome**: `every-stage-passed`, `failed-at-a-stage`, `unable-to-run`, `stopped`. Not a verdict: a verdict is a review's. A **quick** run is the sender's, of what's changed since the
+branch left its target; the **full** one the candidate's ([P6](practices.md)). A failure put down to a flake is logged first, as a **suspected flake** ([P7](practices.md)). **Designed:** `dalbo all`,
+`runs`, `outcome` (slice-003a4). **By hand:** `pnpm check`.
+
+### The kinds of test, and coverage
+
+Each kind of test is a folder of its own and a run of its own (slice-014, from bfg-mono-repo): **unit**, `tests/unit/`, the only kind counted toward **coverage**; **integration**, `tests/integration/`, the
+real binary; **property**, `tests/property/`, laws over generated cases; the **scenarios**, the commands' contracts in Gherkin, a set for each store; and **e2e**, tagged `@e2e`, several commands to an
+objective, slice-002e's. A package's **coverage minimum** is in its package.json, 100 here. A file it leaves out of coverage is an **exclusion**, and needs the user's approval, with why
+(`coverage-exclusions.approved.json`). **On a branch:** slice-014.
 
 ### Story
 
 A slice's account of itself, on its branch, in fixed sections: Plan as started (never edited),
 How the plan changed, Built, Verified, Notes along the way (dated, signed), Retro; a retro's
 change to the process comes to devalbo as a proposal ([P15](practices.md)). **By hand.**
+
+### Queue time, time to first response, and turnaround
+
+How long a message takes, in three parts, by the industry's names (devalbo, 2026-12-13: "the amount of time it takes for a clanker to respond to a message (or at least to first response... there's
+probably an industry term for it, actually)"):
+
+- **Queue time:** from a slik written to its receiver reading it. While devalbo carries every message, it's how long until the receiver is pinged.
+- **Time to first response:** from a slik written to the receiver's first that answers it.
+- **Turnaround:** from a slik written to what it asked being done.
+
+Each is worked out, never stored: from `slikWritten`, `slikSeen` and `slikAnswers` (slice-012); turnaround from what marks the thing done (a `workDone`, a review, a slice landed). Not to be mixed up
+with a model's **time to first token**, how long one API call takes to begin. **By hand:** the message headers and each `inbox.md`; the first measure, 2026-12-13:
+[message response times](../dalbo/system-of-record/analyses/2026-12-13-message-response-times.md), typically 3 minutes waiting and 7 to the first answer.
 
 ### Slik, and skein
 

@@ -45,3 +45,22 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
 - **2026-12-13, the archive with it stops on one file:** `git merge-tree` of `7939386` and `records` (`27cda5b`)
   conflicts on `slices/slice-003a2c/reconciliation.md`, written on both since `b459f08`. Not resolved in the
   candidate: to cl-albo1, its file (cl-ops1 msg 43). The candidate into `main` waits for it.
+- **2026-12-13, the archive's trial, again:** `7939386` with `records` at `1b94d41` (cl-albo1 msg 167), clean,
+  19:07 UTC. `candidate-ops1-7` given: into `main`, the records with it.
+- **2026-12-13, step 5, the candidate into `main` passed** (block `candidate-ops1-7`, about 19:08 UTC): `7939386`
+  merged into `main` (`7ae8729`), `55890f5`, then `records` at `1b94d41` archived with it,
+  `cd9ebc07fdb27a40718bcbe6bf4643468b30a969`; `packages/` the same as `7939386`'s, so moon took 6 of 7 tasks from
+  its cache (825 passed, coverage 100%); the format check run, all files correct. `land-ops1-7` not yet run;
+  given with `land-ops1-8`, `init-ops1-1` and `push-ops1-7`.
+- **2026-12-13, landed on `main`:** `land-ops1-7`, `slice-003-own-merges` `b1c899d..7939386`; `land-ops1-8`, `main`
+  `7ae8729..cd9ebc0`, fast-forwards. slice-003a1 and slice-003a2c are on `main`, with the records at `1b94d41`.
+  slice-003 stays `building`, an interim landing; no `slice set`. Pushed (`push-ops1-7`): `main`, `slice-003-own-merges`,
+  `slice-003a-format-release` and `slice-003a2-format-release`, each a fast-forward.
+- **2026-12-13, the shared store set up** (block `init-ops1-1`, in the candidate worktree at `cd9ebc0`, `main`'s
+  head): `dalbo init --store parity --author devalbo` found "what an older dalbo made, with no config: sqlite at
+  20261206171733_facts, evolu at 20261206171733_facts", and wrote `dalbo-store.json` (format 1; `sqlite`,
+  `evolu`, `parity` the pair; the relay folder named) and an empty `dalbo-store.lock`; no other file's time
+  changed, read by cl-ops1 at 19:11 UTC. `slices` read the store after it, as before.
+  - **Advice from `slices` not to take:** for slice-003a and slice-003a2, "merged into `<parent>`, set its state to
+    landed-on-parent". Both are interim landings, their other subslices not built (003a2a, 003a2b, 003a3,
+    003a4): dalbo reads a branch merged as a slice landed. Not run; to cl-albo1 (cl-ops1 msg 44).

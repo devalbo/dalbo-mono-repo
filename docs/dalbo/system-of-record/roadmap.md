@@ -62,7 +62,7 @@ flowchart LR
 
 **slice-003a2c and slice-003a1 land on `main` early,** as slice-003's next interim landing, once slice-003a2c is signed off (devalbo, 2026-12-13: "i'm fine with taking those changes to main now"); slice-003a2a and slice-003a2b follow it.
 
-**slice-013, every command recorded, comes right after slice-003a2a** (devalbo, 2026-12-13: "we gotta get commandRan implemented and recording before we implement more commands"), ahead of slice-003a3 and slice-012: `slices/slice-013/notes.md`.
+**slice-013, every command recorded, comes right after slice-003a2a,** in two: 013a, the wrapper and `dalbo usage`, then 013b, the hook, `workSpent`, `measured`, `slik take` and `dalbo status` (devalbo, 2026-12-13: "we gotta get commandRan implemented and recording before we implement more commands"), ahead of slice-003a3 and slice-012: `slices/slice-013/notes.md`.
 
 **slice-002b, decisions, is parked** (devalbo, 2026-12-13: "as long as we have approvals and doc versions, i
 think we should see if we can get away without directly recording decisions"): `slices/slice-002b/notes.md`.
