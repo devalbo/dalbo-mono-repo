@@ -51,7 +51,7 @@ export interface FakeOptions {
   readonly failAtFact?: number;
   /**
    * SQLite's COMMIT failing, as a full disk makes it, what it wrote undone (`heldOver`): at the end
-   * of `exclusive`, as every command's (slice-003a1, V10).
+   * of `exclusive`, as every command's (slice-003a1, V10); `failTimes` times, when that's given.
    */
   readonly failingCommit?: true;
   /** Folders whose files can't be written, as a read-only folder refuses them. */
@@ -117,6 +117,18 @@ export interface Fake {
   /** The files, by path, as text: those given, and those written. */
   readonly files: Map<string, string>;
 }
+
+/** Whether SQLite's COMMIT fails, asked at each: `failTimes` times when that's given, then taken. */
+const commitFailing = (options: FakeOptions): (() => boolean) => {
+  let asked = 0;
+  return () => {
+    asked += 1;
+    return (
+      options.failingCommit === true &&
+      (options.failTimes === undefined || asked <= options.failTimes)
+    );
+  };
+};
 
 /** A filesystem held in a map of path → text; a folder exists when it holds a file. */
 const filesOver = (files: Map<string, string>, readOnly: readonly string[] = []): Files => ({
@@ -195,8 +207,8 @@ const factsOver = (
         }
       : store;
   };
-  const sqliteAs = (author: Agent) =>
-    heldOver(open("sqlite", author), rows.sqlite, options.failingCommit === true);
+  const commitFails = commitFailing(options);
+  const sqliteAs = (author: Agent) => heldOver(open("sqlite", author), rows.sqlite, commitFails);
   return {
     open: (folder, choice) => {
       opened.push({ folder, choice });

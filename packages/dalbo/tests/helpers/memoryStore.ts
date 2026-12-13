@@ -83,14 +83,14 @@ const undoIn = <S extends FactSchemas<S>>(
 
 /**
  * A memory store as the pair takes SQLite (slice-003a1, implementation, chosen 2): its held write
- * undone when what it waits on throws. With `failingCommit`, its COMMIT fails as a full disk makes
+ * undone when what it waits on throws. While `failingCommit` says so, its COMMIT fails as a full disk makes
  * it, what it wrote undone and `CommitFailed` thrown: at the end of `exclusive`, after the body,
  * for what the body wrote; outside it, after each held write.
  */
 export const heldOver = <S extends FactSchemas<S>>(
   store: FactStore<S>,
   rows: Map<FactId, Row<S>>,
-  failingCommit = false,
+  failingCommit: () => boolean = () => false,
 ): SqliteStore<S> => {
   const failed = (ids: Iterable<FactId>): CommitFailed => {
     undoIn(rows, ids);
@@ -110,7 +110,7 @@ export const heldOver = <S extends FactSchemas<S>>(
       for (const id of written.ids) {
         inBody.add(id);
       }
-    } else if (failingCommit) {
+    } else if (failingCommit()) {
       throw failed(written.ids);
     }
     return written;
@@ -125,7 +125,7 @@ export const heldOver = <S extends FactSchemas<S>>(
         inBody = written;
         try {
           const result = await body();
-          if (failingCommit) {
+          if (failingCommit()) {
             throw failed(written);
           }
           return result;

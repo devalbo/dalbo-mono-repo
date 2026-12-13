@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
+import { copyFacts } from "../../../src/commands/factsCopy.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";
 import type { FactId } from "../../../src/facts/schema.ts";
 import type { Row } from "../../helpers/memoryStore.ts";
@@ -18,8 +19,10 @@ import { start, starting } from "../../helpers/sliceStarting.ts";
  * completes, the plan's text given.
  */
 
+const PLAN_PATH = "docs/dalbo/plans/slice-001-plan-the-start.md";
+
 const PLAN_LINE =
-  "slice-001's plan isn't written, nor git's commands printed: its text is on stdout (this on stderr); save it as docs/dalbo/plans/slice-001-plan-the-start.md";
+  "slice-001's plan isn't written to docs/dalbo/plans/slice-001-plan-the-start.md, nor git's commands printed: once they're copied, run this slice start again, which writes it and gives them (its text is on stdout, this on stderr)";
 
 /** slice-001 added, then started on `fake`; its refusal, with what it gives on stdout. */
 const refusedStart = async (fake: ReturnType<typeof starting>) => {
@@ -86,5 +89,20 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
     expect(result.success ? null : result.error.output).toMatch(/^# slice-001: /u);
     expect(typesIn(fake.rows.sqlite)).toEqual(["slice"]);
     expect(typesIn(fake.rows.evolu)).toEqual(["slice", "sliceStarted", "sliceUpdate"]);
+  });
+
+  it("finishes as the advice says: copied, then the same start run again (rule 11)", async () => {
+    const fake = starting({ failingCommit: true, failTimes: 1 });
+    seedBoth(fake.rows, sliceFact(), null);
+    expect((await startSlice(fake.ctx, IN_REPO, WRITE, start())).success).toBe(false);
+    expect((await copyFacts(fake.ctx, IN_REPO, WRITE)).success).toBe(true);
+    expect(typesIn(fake.rows.sqlite)).toEqual(["slice", "sliceStarted", "sliceUpdate"]);
+    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    expect(again.success && again.data.signed.map(({ written }) => written)).toEqual([
+      false,
+      false,
+    ]);
+    expect(fake.files.get(`/repo/${PLAN_PATH}`)).toMatch(/^# slice-001: /u);
+    expect(fake.startsAsked).toMatchObject([{ planPath: PLAN_PATH, made: false }]);
   });
 });

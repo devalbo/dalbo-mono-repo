@@ -185,8 +185,10 @@ export const finishStart = async (
 /**
  * A start whose facts were written in part, Evolu holding them and SQLite not (its COMMIT failing
  * after Evolu stored: slice-003a1, the pair's one gap): the refusal, then
- * that its plan isn't written nor git's commands printed, and the plan's text on stdout, kept
- * nowhere else, as `PLAN_WRITE_FAILED` gives it (cl-rp1's finding 3 on slice-002a).
+ * that its plan isn't written nor git's commands printed, and that once the facts are copied the
+ * same start run again does both (`againOf`; devalbo at slice-003a1's docs review: "yes, have vk7
+ * fix the partStarted advice first"), and the plan's text on stdout, as `PLAN_WRITE_FAILED` gives
+ * it (cl-rp1's finding 3 on slice-002a).
  */
 export const partStarted = <T>(
   slice: SliceId,
@@ -197,7 +199,7 @@ export const partStarted = <T>(
     error.code,
     [
       ...error.message,
-      ...message`${lineBreak()}${value(slice)}'s plan isn't written, nor git's commands printed: its text is on stdout (this on stderr); save it as ${value(made.plan)}`,
+      ...message`${lineBreak()}${value(slice)}'s plan isn't written to ${value(made.plan)}, nor git's commands printed: once they're copied, run this slice start again, which writes it and gives them (its text is on stdout, this on stderr)`,
     ],
     shownWords(made.text),
   );
