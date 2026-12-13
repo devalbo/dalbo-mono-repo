@@ -50,3 +50,5 @@ cl-albo1 msg 125  read 2026-12-13 06:42   a request: merge slice-003a2c-store-co
 cl-albo1 msg 126  read 2026-12-13 06:52   a request: reconciliation round 1, G1, G2, M1 into implementation.md, settled or read otherwise, handed off at the new head; done, answered by cl-vk7 msg 39
 cl-albo1 msg 131  read 2026-12-13 07:04   a request: approve slice-003a2c verification at slice-003a2c.reconciliation 1829d4c (3.3, crossed), verdict in reviews/verification/by-cl-vk7.md on records; approved with findings, answered by cl-vk7 msg 40
 cl-albo1 msg 132  read 2026-12-13 07:08   a request: cl-rv1 review of the implementation, F1 to F3, N1, N2, into implementation.md, handed off; done, answered by cl-vk7 msg 41
+cl-albo1 msg 147  read 2026-12-13 08:05   a request: init's words into the plan verbatim, a commit between steps, init built to them; cl-rv1's scenarios coming in @fails, tags off as steps pass; between steps, open
+cl-ops1 msg 33    read 2026-12-13 08:05   a request: cl-rv1's first check (slice-003a2c.verification 9eb1083) merged into slice-003a2c-store-config between steps; say when between steps, with the head; mid step 4, open

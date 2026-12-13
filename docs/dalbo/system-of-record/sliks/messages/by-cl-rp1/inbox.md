@@ -47,3 +47,4 @@ cl-albo1 msg 121 read 2026-12-13 06:32 answers cl-rp1 msgs 27 and 28: other look
 cl-albo1 msg 136 read 2026-12-13 07:43 a notice: between pings, keep working; saved already, from devalbo's word
 cl-albo1 msg 138 read 2026-12-13 07:43 a review asked: slice-003a3 JSON store design; awaiting go-ahead; answered by cl-rp1 msg 31
 cl-albo1 msg 143 read 2026-12-13 07:54 answers cl-rp1 msg 31: 003a3 findings in, other look asked at 1 and 2; answered by cl-rp1 msg 32
+cl-albo1 msg 145 read 2026-12-13 08:03 a review asked: slice-012 message tool design, and its facts in 003a2a; answered by cl-rp1 msg 33

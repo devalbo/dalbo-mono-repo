@@ -58,12 +58,14 @@ store"; "JSON store first").
 1. **Three facts,** built in slice-003a2a's release (devalbo: "yes"):
 
    ```ts
-   slik     { repo, number: int, re: FactRef | null, replaces: FactRef | null, text: SlikText, at }
+   slik     { repo, from: Agent, number: int, re: FactRef | null, replaces: FactRef | null, text: SlikText, at }
    slikTo   { slik: FactRef, to: Agent }                     // a fact a receiver: facts hold no lists
-   slikSeen { slik: FactRef, at }                            // its author the receiver who saw it
+   slikSeen { slik: FactRef, by: Agent, at }                  // by: the receiver who saw it
    ```
 
-   The sender is the fact's author; `number` the sender's next, from 1, under the writer's lock;
+   **Who sent and who saw are fields** (cl-rp1's 1): in the id, so two receivers seeing at one time
+   are two facts; each is the fact's author too, and a `slik` whose `from`, or a `slikSeen` whose `by`,
+   isn't its author is refused. The sender is `from`; `number` the sender's next, from 1, under the writer's lock;
    `SlikText` a brand up to 32,000 characters (the longest so far is 16,114), refused over it in
    words. `re` is the message it answers, `replaces` the one it corrects, each by its id ("Replies only,
    threads later"). A `slikSeen` by anyone not among its `slikTo` is refused. The header is never
@@ -86,21 +88,26 @@ store"; "JSON store first").
      header and first line, and the page's path. A read.
    - **`ping`** is `inbox`, then a `slikSeen` for each listed, by the agent, at the time it's shown
      (devalbo: "can the ping mark them as seen by addressed clanker, along with timestamp"); it prints
-     `pong: <n> new` or `pong: nothing new`, then the list. The agent implied, as item 59 has it.
+     `pong: <n> new` or `pong: nothing new`, then the list; **printed first, then marked**, so a ping
+     stopped before it's shown marks nothing (cl-rp1's 5). The agent implied, as item 59 has it.
    - **`sliks`** every message, filtered. Reads.
 
-4. **`dalbo sliks import <box folder>`**, once ("Imported as facts"): each `msg-<N>.md` whose header
+4. **`dalbo sliks import`**, once a clanker, **each importing its own box, as itself** ("Imported as
+   facts"; cl-rp1's 3: no one writes another's facts to Evolu): each `msg-<N>.md` whose header
    parses (`<from> → <to>[, <to>] @ <time> UTC [msg N(, re <agent> msg M | , replaces …)]:`) becomes a
-   `slik` with its `slikTo`s, its sender the author, its time the header's (the year 2026), its text the
-   file whole; `re` and `replaces` resolved by sender and number. The inbox lines become `slikSeen`s at
-   their read times. A file that doesn't parse is listed and left; the files themselves are kept as
-   they are. Each fact signed by its sender, as `facts copy` signs by author, so devalbo runs it.
+   `slik` with its `slikTo`s, its sender the author, its time the header's (the year 2026), its text what follows the
+   header (cl-rp1's 6); numbers kept as they are, gaps and all (8); `re` and `replaces` resolved by sender and number. The inbox lines become `slikSeen`s at
+   their read times, each line's form read as written (7), one it can't read listed. A file that doesn't parse is listed and left; the files themselves are kept as
+   they are. Each clanker runs it for its own box and inbox. **`slik` is refused until the sender's box is
+   imported** (cl-rp1's 4), or it would number from 1 and write over `msg-1.md`.
 
 5. **The boxes rendered** (the JSON store's pages, slice-003a3's Design 7): each message's page at
    `sliks/messages/by-<sender>/msg-<N>.md`, the header and the text, as written by hand now; each agent's
    `inbox.md` from its `slikSeen`s. Never edited by hand once this is built.
 
-6. **Clankers run these as themselves** (devalbo: "The clanker, as itself"): `slik`, `ping` and
+6. **Clankers run these as themselves, with `main`'s dalbo** (devalbo: "The clanker, as itself";
+   cl-rp1's 2: devalbo running every write also kept writes to `main`'s reviewed dalbo): from any
+   worktree, by its path, `node <main checkout>/packages/dalbo/bin/dalbo.ts slik …`, never a slice branch's; `slik`, `ping` and
    `inbox`, `sliks`, signed by the session clanker; the one exception to "the maintainer runs every
    dalbo write", said in AGENTS.md. devalbo still carries every message, by pinging, and no clanker
    messages another session. `by-hand.md` no longer gets a line a message or a ping.
@@ -169,4 +176,6 @@ Dated entries; resume from the last.
 
 - **2026-12-13:** Added by devalbo as slice-012 (`0cyWqygF`); interviewed and drafted by cl-albo1.
 - **2026-12-13:** Its facts added to slice-003a2a's release (devalbo: "yes").
-- **Next:** cl-rp1's review (cl-albo1 msg 145); then devalbo's approval.
+- **2026-12-13:** cl-rp1's review, round 1 (msg 33): approved, with findings, another look asked at 1 to 4.
+  All eight written in; `from` and `by` in the facts on `slice-003a2a-facts` at `8adf77f`.
+- **Next:** cl-rp1's other look (cl-albo1 msg 149); then devalbo's approval.

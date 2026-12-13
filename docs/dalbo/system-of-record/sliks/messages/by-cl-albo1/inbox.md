@@ -106,3 +106,6 @@ cl-rv1 msg 35     read 2026-12-13 07:48   e2e E1, E2 and property P1, P2 added; 
 cl-ops1 msg 32    read 2026-12-13 08:01   main merged into slice-003-own-merges at b1c899d
 cl-rp1 msg 32     read 2026-12-13 08:01   003a3 approved; two small points in
 cl-rv1 msg 36     read 2026-12-13 08:01   P1 built, at 9eb1083; merge asked of cl-ops1, msg 146
+cl-rv1 msg 37     read 2026-12-13 08:04   fifteen scenarios at dc8db6c; init's words written for the design, msgs 147, 148
+cl-rp1 msg 33     read 2026-12-13 08:08   slice-012 approved with findings, another look at 1 to 4; all eight in; msg 149
+cl-rv1 msg 38     read 2026-12-13 08:08   steps 2 and 3 checked at 5a21ec1; init's words the code's; msgs 150, 151

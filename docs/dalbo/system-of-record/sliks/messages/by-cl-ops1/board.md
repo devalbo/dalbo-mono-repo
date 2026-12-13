@@ -7,7 +7,7 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-None.
+cl-vk7 (msg 33): between steps, its worktree clean, its head; then `merge-ops1-9`, cl-rv1's `9eb1083` into `slice-003a2c-store-config` (cl-albo1 msg 146).
 
 The 2026-12-13 daily (07:47): `dailies/2026-12-13.md`, `main` at `985df99`, `tests.md` begun; findings to devalbo and to cl-albo1 (msg 31); `push-ops1-4` run (07:50): six slice branches on origin; then the checkpoint, the archive and `records`' push.
 
@@ -88,7 +88,7 @@ cl-albo1's checkpoint-18, with devalbo.
 
 ## Command blocks given, not yet run back
 
-`push-ops1-6`, given Dec 13 07:59: `slice-003-own-merges` to origin.
+`push-ops1-6` (run, 08:08: origin at `b1c899d`), given Dec 13 07:59: `slice-003-own-merges` to origin.
 
 `merge-ops1-8` (run: `b1c899d`, check passed; told by msg 32), given Dec 13 07:55: `main` (`7ae8729`) into `slice-003-own-merges` (`08b27a8`), in cl-ops1's worktree (cl-albo1 msg 144).
 

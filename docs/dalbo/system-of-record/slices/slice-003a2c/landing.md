@@ -50,3 +50,9 @@ lines, oldest first.
   `dalbo-mono-repo-vk7` on `slice-003a2c-store-config`, seen by cl-ops1 at 07:41 UTC with cl-vk7's
   step 1 already committed there (`0011960`). The main checkout stays on
   `slice-003a2c.reconciliation`.
+- **2026-12-13, cl-rv1's checks into the store's branch, as they're ready** (cl-albo1 msgs 142 and
+  146), each merged in cl-vk7's worktree between its steps. The first: `slice-003a2c.verification` at
+  `9eb10838dafa66cea0c05fb0fb07739fe3b89dcc` ("p1: a config read back as written, over generated
+  configs"), a property test, its helper and `verification.md`. Checked by cl-ops1, 08:04 UTC: against
+  `97ec3d9`, no conflict; three files, none of cl-vk7's. cl-vk7 asked to say when it's between steps
+  (cl-ops1 msg 33).
