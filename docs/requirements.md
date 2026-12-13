@@ -1299,6 +1299,13 @@ on devalbo's approval of ts-morph.
     `vitest list` finds no tests in a contract suite's file; the list and the counts printed, and kept
     as `docs/dalbo/system-of-record/tests.md`, a rendering once the JSON store is built. By hand until
     then, the dailies' part 12. Beside item 45, `dalbo daily`, which runs it.
+80. **`dalbo agent start <clanker>`: a clanker's session start command, from its soul.** devalbo,
+    2026-12-13: "each soul should have its own starting command somewhere in its docs"; then, of this
+    item, "do the backlog item as well". Prints the commands that start the clanker's session, the
+    folder and `DALBO_CLANKER=<its short name> claude`, read from its soul, so the start command is
+    written once and never retyped. By hand until then: each soul on `records` holds its own, under
+    its "Signs as" line. Beside item 64, the session clanker and the author apart, whose
+    `DALBO_CLANKER` this sets, and AGENTS.md's step 0, which checks it.
 
 ## Found while drawing subslices
 
