@@ -10,7 +10,7 @@ From the design alone, as approved at `453f433`, amended seven ways at `a47da1d`
 the code it's built on, slice-003a1's at `9310252`. The implementation, and any message about it,
 unread.
 
-**Questions asked of devalbo, and the answers** (2026-12-13); Q6 is open:
+**Questions asked of devalbo, and the answers** (2026-12-13):
 
 - **Q1. `facts migrate` on a new folder:** "agreed": `no store at <folder> yet: nothing to migrate`,
   exit 0, nothing made.
@@ -24,7 +24,7 @@ unread.
 - **Q5. A timings line for the judging:** "no, we should be capturing this through tests, shouldn't
   we?" None; ALL-18 is unchanged, and V13 holds the work done once a command. Milliseconds are measured
   once, before and after, in the plan's Timings.
-- **Q6. Open: "put a backup back" loses facts where one of the pair is lost or unreadable.** A backup is
+- **Q6. "Put a backup back" lost facts where one of the pair is lost or unreadable.** A backup is
   both stores as they were at the last `facts migrate`, perhaps weeks before. The three lines move every
   `dalbo-*` aside and copy every `dalbo-*` back, so put back for a lost Evolu folder, they also replace a
   SQLite file that's whole and newer: every fact since the backup is out of the store, in what was moved
@@ -32,7 +32,7 @@ unread.
   Evolu. With one store, or neither left, a backup is all there is, and nothing is lost by it.
   Recommended, for the pair: only the broken store is touched. For a lost Evolu, the backup's
   `dalbo-db-evolu/` alone copied in, then `facts copy`, each author for their own facts. For an
-  unreadable SQLite, that file moved aside, then `facts copy`. V41 and V42 are written to that.
+  unreadable SQLite, that file moved aside, then `facts copy`. devalbo: "yes". V41 and V42 hold it.
 
 ## Acceptance criteria
 
@@ -187,7 +187,7 @@ a real version-1 dalbo made.
   secret, and **every fact SQLite held before is still held after,** those written since the backup too
   (Q6). Red: the whole backup put back, and the newer facts are gone.
 - **V42. Unreadable** (files; amendment 6). `dalbo-db.sqlite` a text file, and one cut short in its
-  header: `STORE_UNREADABLE`, naming it, exit 2, by every command, no stack; V7's check. Its advice
+  header: `STORE_UNREADABLE`, naming it, exit 2, by every command that opens it, no stack; V7's check. Its advice
   followed keeps every fact Evolu holds (Q6). An empty file is a SQLite database with no list: older.
 
 ## 1, the config (Design 1)
@@ -388,7 +388,7 @@ what's said of read-only stores today.
 
 - Every check above built, passing at the head handed off, each shown failing once: the red runs named
   above, and for the rest the builder's, a row each in the plan's verification record.
-- Q6 answered, and the design changed to it.
+- The design changed to Q6's answer.
 - Nothing regressed: the search above, what matched read; `pnpm check` by its exit code, coverage 100%
   with nothing added to `coverage.exclude` and no ignore comment.
 - H1 and H2 run, their log kept.
