@@ -252,7 +252,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     priorities "In the owning soul"; "By hand now, a slice later". Drawn by hand on `records`
     (`code-regions.md`); the slice gives dalbo a `codeRegion` fact and commands, from the archive's
     design 015 ("Areas of code"), with runs, slices and hand-offs mapped to regions on read, and a
-    hand-off naming the principals of the regions it changes among its reviewers.
+    hand-off naming the principals of the regions it changes among its reviewers. **Near** (devalbo, 2026-12-12: "i think we alreayd have packages as code areas or regions, so i
+    think these support each other"): items 21, 66 and 70 read one path map, most specific wins,
+    each a property of it (a region's principal, a candidate's checks, a location context's format
+    spec); whether it's one map is decided with all three (the guide's concepts, "Location
+    context").
 22. **`dalbo status`: what's going on, from the facts** (practice P2, "Designed: dalbo renders it";
     P10). The slices and their states, the blockers, each clanker's state (idle, building,
     handed off, in review, paused), the reviews owed, and open slices overlapping in a code region.
@@ -914,7 +918,10 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     devalbo, 2026-12-07, asked whether to build any into slice-002a1 or put them here: "yes,
     backlog item".
 
-56. **A command's facts written all or none.** cl-vk7's first finding on slice-002a2 (tried in a
+56. ~~**A command's facts written all or none.**~~ **Closed by slice-003a1** (2026-12-12, its
+    steps 1 to 4 and 6): each store's write all or none, the pair's held open; and a start run
+    again finishes what's missing (START-31a, START-31b, START-32, `@e2e` until slice-002e; their
+    cases unit tests now). In the SQLite set, START-31b waits for item 54, as ALL-09c does. cl-vk7's first finding on slice-002a2 (tried in a
     scratch unit test; cl-rv1's X3 and X4): a command that writes several facts writes them one at a
     time, so a store refusing a later one leaves the earlier ones written, and the refusal's "they
     weren't written: run it again" is false for them. `slice start` with SQLite refusing its second
@@ -1024,6 +1031,14 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     write, `--author`, else the session clanker; `DALBO_AUTHOR` retired, or kept for a shell's writes
     all signed as another (decided with the slice); each run's log (item 4) records
     both. The guide's concepts, "Acting agent, and author"; by hand, `/dalbo`'s step 4.
+    **No default clanker where clankers share a checkout** (devalbo, 2026-12-12: "maybe main
+    SHOULDN'T OFFER A DEFAULT CLANKER? that seems like a smell - providing a default for what i'd
+    say is an important startup decision"; cl-rp1's msg 11: a session in the records worktree was
+    told it was cl-albo1, the main checkout's value, and nothing refused it). `DALBO_CLANKER` is
+    set only in a clanker's own worktree (`by-` in P40's terms), never in the main checkout or
+    `records`, which any clanker's session may start in; there, the session asks which soul it is
+    (AGENTS.md step 0). And the slice checks it: a session whose `DALBO_CLANKER` disagrees with
+    the soul it was given is refused, said, not guessed.
 65. **Spike: Petri nets for coordinating larger slices.** devalbo, 2026-12-12: "we should add a spike
     to investigate if petrinets could help with some of the more complex coordination for larger
     slices". What's coordinated now is already a net in all but name: the default workflow's states
@@ -1047,7 +1062,11 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     candidate evaluation process: from the files a candidate's branches change, the packages (moon
     projects) and code regions touched, and the checks run over those; into `main`, every one.
     Designed for slice-003c or after; formats.md records the direction, its candidate facts and
-    stages unchanged.
+    stages unchanged. **Near** (devalbo, 2026-12-12: "i think we alreayd have packages as code areas or regions, so i
+    think these support each other"): items 21, 66 and 70 read one path map, most specific wins,
+    each a property of it (a region's principal, a candidate's checks, a location context's format
+    spec); whether it's one map is decided with all three (the guide's concepts, "Location
+    context").
 67. **The record's home: a branch, a companion repo, or a submodule.** devalbo, 2026-12-12: "with
     system of record repo, i am wondering if git submodules would make sense vs companion repos or
     would keeping hashes in sync be a pain in the neck?"; then, of cl-albo1's answer, "yes, add the
@@ -1084,6 +1103,109 @@ effort saved; item 2 (codemods), independent, waiting on devalbo's approval of t
     slice-003a3's JSON store and renderings; beside item 40. Until then, cl-albo1 runs
     `readPlan` (`packages/dalbo/src/commands/planFile.ts`) on every draft before it's given to
     devalbo.
+
+69. **The sniff test and the review process as skills.** devalbo, 2026-12-12, of the sniff test, the
+    review process (`docs/guide/processes/reviews.md` on `records`) and recording a smell: "these
+    would be good "skills", too". Beside `dalbo-init` and `dalbo-work` in `packages/dalbo/skills/`,
+    shipped with dalbo:
+    - **`dalbo-sniff`:** given a design, plan or diff, read it against every smell type and the
+      smells seen so far (the smell concept, the daily's part 8, `dalbo smells` once built), and
+      report each repeated or invited, named by type, brittleness first: a light review (devalbo:
+      "so a sniff check is a "light review" step"), for a writer before review, and a reviewer
+      during it.
+    - **`dalbo-review`:** the review process for a reviewer: its brief, read only, numbered points,
+      how sure, the sniff test, the report as a file in its area and a slik to the sender.
+    - **`dalbo-smell`:** recording a smell seen, by type, with what it's about and how it's
+      resolved, by hand until `dalbo smell add` (item 62).
+
+    - **`dalbo-upstream`:** reporting an issue to a project dalbo or a repo depends on, as a good
+      open source steward (devalbo, 2026-12-12: "reporting issues this way should be another dalbo
+      skill, since being a good open source steward decreases friction and we want to try to make
+      it as frictionless as possible"): read the project's own source at the installed version;
+      search its tracker, issues and discussions, for the case; reproduce it minimally in a scratch
+      folder; draft the report to the project's templates and guide, a question where it's a gap
+      in what's promised rather than a bug; the draft to the maintainer, who files it from their
+      own account; the link recorded where the friction was seen (P41). First done by hand for
+      Evolu's batching (`slices/slice-003a1/notes.md` on `records`); `dalbo upstream` in the
+      catalog, `named:`.
+
+    Each links the process and concept it carries out rather than repeating them, so the steps keep
+    one home; `dalbo-work` points to each. A small slice of its own, any time: no code needed.
+
+70. **Formatting per content type, a repo's contract.** devalbo, 2026-12-12, after making the
+    format check part of every commit block and having the one handing off format first: "i guess
+    this means that consistent, agreed upon formatting per content type is a repo or project level
+    concern/constraint/requirement". Sender and receiver must format alike, so a repo declares once,
+    for each content type (`.md`, `.ts`, `.json`, `.jsonl`, `.yml`, …), its formatter, config,
+    version and what's left out, and every sender, receiver, check and renderer reads that, dalbo's
+    included. Seen 2026-12-12:
+    - `records` has no config of its own: its checks borrow the main checkout's `.oxfmtrc.json` and
+      oxfmt `0.81.0` (`npx --prefix`), so a branch with a different config or version could pass at
+      the sender and fail at the receiver, silently (a brittleness smell).
+    - The checks disagree on what's left out: `pnpm check` skips `sliks/` (`.oxfmtignore`), while a
+      checkpoint's check names message files and checks them.
+    - Content with no formatter agreed: the JSON store's `.log.jsonl` and renderings (003a3; its
+      notes: rendered, formatted, then committed, as bfg's merge record is); and an adopting repo's
+      own (bfg's is its `@brute-force-games/oxfmt-config` package).
+
+    **Decided, for now: one definition, in dalbo, inherited by every repo, modeled on bfg's**
+    (devalbo, 2026-12-12: "each repo can define its own formats/tools down the road... everyone
+    should inherit what's defined in dalbo for now (which means we leverage how bfg does it, since
+    that's primary consumer)"). bfg's, at `7ce6e0de0`: the style a package of its own,
+    `packages/config/oxfmt-config`, exporting `REPO_STYLE` (`proseWrap: "always"`, `sortImports`
+    with no blank lines between, `jsdoc` balanced), a package because oxfmt has no `extends`; the
+    root's `oxfmt.config.ts` spreads it and adds the repo's own `ignorePatterns`; oxfmt `0.81.0`, as
+    here. So:
+    - **The style moves into dalbo,** exported for every repo's `oxfmt.config.ts`, bfg's included,
+      its package then importing dalbo's; this repo's `.oxfmtrc.json` becomes an `oxfmt.config.ts`
+      taking it.
+    - **What's left out stays each repo's** (bfg's fixtures; here `archive/`, `sliks/`). Sent
+      messages and kept transcripts stay left out: they're never edited, so never reformatted.
+    - **By content type and location context** (devalbo, 2026-12-12: "we might also need concept
+      of "location context" in addition to format spec and doc type so that different regions or
+      document purposes can use different formatters"): a file's format spec is looked up by its
+      content type and the most specific context covering its path, so one type may be handled
+      differently by purpose (the guide's concepts, "Location context", on `records`). Its contexts
+      and item 21's code regions support each other: one path map, drawn once (items 21 and 66).
+    - **The style's cost here:** `proseWrap: "always"` rewraps every `.md` once, here and on
+      `records`, a format change of its own (bfg's AGENTS: format changes ganged up where they share
+      a one-time cost), as its own slice; and it wraps a plan's branch line, which `slice start`'s
+      reader needs on one line (`planFile.ts`, `AFFECTS_LINE`): the reader taking a wrapped branch
+      line first, or item 68 first.
+
+    Each repo's own formats and tools come later, declared at `dalbo init` (item 42), beside the
+    store; what dalbo's commands do with them (check at hand-off, format renderings as written) is
+    theirs (003a3, 003b). Until the slice, this repo's contract is `.oxfmtrc.json`, `.oxfmtignore`
+    and `package.json`'s oxfmt, and `records.md`'s checkpoint block.
+
+71. **A given command's run and output recorded: `dalbo cmd`.** devalbo, 2026-12-12: "maybe we
+    should wrap commands and log command outputs similarly so that records of commands and their
+    outputs get recorded in system of record... need to make sure we don't do anything with secret
+    values, but we aren't as far as i remember"; named first `dalbo block run`, then renamed ("not
+    sure i like block in this context"; asked between `exec`, `given`, `record` and `transcript`:
+    "did you consider "dalbo cmd". i like that or dalbo exec"): `dalbo cmd <id>` runs one and
+    records it, `dalbo cmds` lists them, a noun as `slice` is, where `exec`, a verb, can't grow. A framed block (`echo "dalbo: run <id>"` … `echo "dalbo: end <id>"`, P31) run through a
+    wrapper: shown as now, and its commands, output and exit code written to a dated file on
+    `records`, later a fact and its log in the JSON store, as runs are (`runStarted`, `taskRun`;
+    003a). In place of the maintainer's paste as the only record of what ran. **Secrets:** the
+    environment never logged, only the commands as typed and what they print; output passed
+    through a redaction that says what it redacted (`https://user:token@`, token shapes); a block
+    needing a secret not logged, and recorded as "not logged: needs a secret"; none so far (git
+    over ssh, keys never printed; `origin` an ssh URL). **To settle in its slice:** a block that
+    commits to `records` can't hold its own log in that commit, so the log waits for the next
+    checkpoint; long output kept or rederivable (the guide's concepts, Retention).
+
+72. **Readers optimistic, judging what they read.** devalbo, 2026-12-12: "readers who didn't do the
+    writing should be OK with operating on partial information, with the understanding they might
+    have to update once the message is complete... i.e. optimistic execution"; then "readers should
+    "use their judgement" about partial facts and risk of being wrong or untrustworthiness of fact
+    source". The principle is in slice-003a1's plan (Design 3) and the guide's concepts (Store);
+    the work wasn't checkable there, its sets one author each (cl-rp1's D, msg 14): which commands
+    read another author's facts, how far each acts on partial ones (an undoable step goes ahead; a
+    lasting one, an approval or a landing, waits or says what's missing), how far it trusts their
+    author (item 64's signer checks), and a test with two authors syncing through a relay. How a
+    reader tells a command's facts are whole is 003a2's question, so a field, if one is needed,
+    goes in with the format release. The pair is exempt: its refusal for a gap is its purpose.
 
 ## Found while drawing subslices
 

@@ -3,6 +3,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll } from "vitest";
+import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -94,7 +95,9 @@ export const relayForTests = (): (() => readonly ["--relay", RelayAddress]) => {
   const relay: { running?: RunningRelay } = {};
   beforeAll(async () => {
     relay.running = await startRelay(
-      relayFolderSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-bin-relay-"))),
+      relayFolderSchema.parse(
+        join(await mkdtemp(join(tmpdir(), "dalbo-bin-relay-")), STORE_FILES.relay),
+      ),
       0,
     );
   });

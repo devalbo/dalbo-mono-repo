@@ -4,7 +4,7 @@ import { createRelay, createRelayDeps } from "@evolu/nodejs";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { STORE_FILES } from "./storeWhere.ts";
+import { isNamed, STORE_FILES } from "./storeWhere.ts";
 import "./evoluNode.ts";
 
 /** Where a relay is: a WebSocket address (`ws://localhost:4398/`). */
@@ -18,7 +18,10 @@ export type RelayAddress = Inferred<typeof relayAddressSchema>;
 export const DALBO_RELAY = relayAddressSchema.parse("ws://localhost:4398/");
 
 /** The folder a relay keeps what it relays in: the store folder's `dalbo-db-relay`. */
-export const relayFolderSchema = defaultBranded("RelayFolder", z.string().min(1)).schema();
+export const relayFolderSchema = defaultBranded(
+  "RelayFolder",
+  z.string().refine(isNamed(STORE_FILES.relay), `the relay's folder is named ${STORE_FILES.relay}`),
+).schema();
 export type RelayFolder = Inferred<typeof relayFolderSchema>;
 
 /** The port a relay listens on; 0 takes any free port (tests). */

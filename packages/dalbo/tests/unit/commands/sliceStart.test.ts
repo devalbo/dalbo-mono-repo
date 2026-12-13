@@ -78,7 +78,7 @@ describe("slice start: the plan in the working copy", () => {
   });
 
   it("writes no plan and asks for no branch when a store refuses the facts", async () => {
-    const fake = starting({ failAfter: 1 });
+    const fake = starting({ failAtFact: 2 });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     expect(await refused(fake)).toMatchObject({ code: "STORE_WRITE_FAILED" });
     expect(fake.files.has("/repo/docs/dalbo/plans/slice-001-plan-the-start.md")).toBe(false);
@@ -92,7 +92,7 @@ describe("slice start: the plan in the working copy", () => {
     expect(result.success ? null : plainError(result.error)).toEqual({
       code: "PLAN_WRITE_FAILED",
       message:
-        "slice-001 is started, but its plan couldn't be written to docs/dalbo/plans/slice-001-plan-the-start.md: Error: EACCES: permission denied, open '/repo/docs/dalbo/plans/slice-001-plan-the-start.md'\nits text is on stdout (this on stderr): make docs/dalbo/plans writable and save it there; pnpm dalbo slices then gives the git commands",
+        "slice-001 is started, but its plan couldn't be written to docs/dalbo/plans/slice-001-plan-the-start.md: Error: EACCES: permission denied, open '/repo/docs/dalbo/plans/slice-001-plan-the-start.md'\nits text is on stdout (this on stderr): make docs/dalbo/plans writable, then run this slice start again, which writes it and gives the git commands",
     });
     expect(result.success ? null : result.error.output).toBe(
       PLAN.replace("# slice-NNN", "# slice-001").replace(
@@ -177,7 +177,7 @@ describe("slice start: the slice and its plan", () => {
     expect(await refused(fake)).toEqual({
       code: "SLICE_STARTED",
       message:
-        "slice-001 started already, at 2026-12-05T23:00:02.000Z, with docs/dalbo/plans/slice-001-plan-the-start.md on slice-001-plan-the-start\na slice starts once: pnpm dalbo slices says how its branch stands",
+        "slice-001 started already, at 2026-12-05T23:00:02.000Z, with docs/dalbo/plans/slice-001-plan-the-start.md on slice-001-plan-the-start\nits facts and its plan file are all there: nothing to finish\na slice starts once: pnpm dalbo slices says how its branch stands",
     });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: id("slice-002"), state: "building" }));

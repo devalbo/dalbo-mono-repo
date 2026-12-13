@@ -57,11 +57,12 @@ describe("withStore (slice-002a2, Design 1)", () => {
       { author: null, relay: null },
       nothing,
     );
-    // Parity is SQLite and the author's own Evolu, opened over the fake's stores (parityOver).
+    // Parity is SQLite (through openSqlite, which takes no relay) and the author's own Evolu,
+    // opened over the fake's stores (parityOver).
     expect(fake.opened.map(({ choice }) => choice)).toEqual([
-      { kind: "sqlite", author: ME, relay: DALBO_RELAY },
+      { kind: "sqlite", author: ME },
       { kind: "evolu", author: ME, relay: DALBO_RELAY },
-      { kind: "sqlite", author: ME, relay: OTHER_RELAY },
+      { kind: "sqlite", author: ME },
       { kind: "evolu", author: ME, relay: OTHER_RELAY },
     ]);
   });
@@ -159,15 +160,9 @@ describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002
 });
 
 describe("writeTo", () => {
-  it.each([
-    ["sqlite", "they weren't written: run it again"],
-    [
-      "evolu",
-      "sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy --author clanker-d-albo-1",
-    ],
-  ] as const)(
-    "names %s when it fails under parity, keeps what SQLite took before it, and says what then",
-    async (failing, then) => {
+  it.each(["sqlite", "evolu"] as const)(
+    "names %s when it fails under parity, keeping none in either, and says run it again (V10)",
+    async (failing) => {
       const fake = inWorkspace({ failing });
       const result = await withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) =>
         writeTo(store, [sliceFact()], asMe),
@@ -176,13 +171,28 @@ describe("writeTo", () => {
         success: false,
         error: {
           code: "STORE_WRITE_FAILED",
-          message: `${failing} didn't take them (disk full)\n${then}`,
+          message: `${failing} didn't take them (disk full)\nthey weren't written: run it again`,
         },
       });
-      expect(fake.rows.sqlite.size).toBe(failing === "sqlite" ? 0 : 1);
-      expect(fake.rows.evolu.size).toBe(0);
+      expect(fake.rows.sqlite.size + fake.rows.evolu.size).toBe(0);
     },
   );
+
+  it("says copying completes a write Evolu holds, SQLite's COMMIT having failed after it", async () => {
+    const fake = inWorkspace({ failingCommit: true });
+    const result = await withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) =>
+      writeTo(store, [sliceFact()], asMe),
+    );
+    expect(plainResult(result)).toEqual({
+      success: false,
+      error: {
+        code: "STORE_WRITE_FAILED",
+        message:
+          "sqlite didn't take them (disk full)\nevolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author clanker-d-albo-1",
+      },
+    });
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([0, 1]);
+  });
 });
 
 describe("serveRelay", () => {

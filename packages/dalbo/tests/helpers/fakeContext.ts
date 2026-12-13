@@ -20,7 +20,7 @@ import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/fact
 import { factId } from "../../src/facts/store.ts";
 import { relayAddressSchema } from "../../src/facts/relay.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
-import { memoryStore, type Row } from "./memoryStore.ts";
+import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
@@ -41,10 +41,19 @@ export interface FakeOptions {
   readonly clock?: readonly number[];
   /** A kind of store whose writes fail, as a full disk would make them. */
   readonly failing?: "sqlite" | "evolu";
-  /** How many times it then fails before taking writes again, as a disk freed; always unless given. */
+  /** How many writes it refuses before taking them again, as a disk freed; always unless given. */
   readonly failTimes?: number;
-  /** How many writes the failing store takes before it fails; none unless given. */
-  readonly failAfter?: number;
+  /**
+   * The fact of a write the failing store refuses, counted from 1, keeping none of that write, as a
+   * store all or none does (slice-003a1, implementation, step 2); a write of fewer facts is taken.
+   * The first unless given.
+   */
+  readonly failAtFact?: number;
+  /**
+   * SQLite's COMMIT failing, as a full disk makes it, what it wrote undone (`heldOver`): at the end
+   * of `exclusive`, as every command's (slice-003a1, V10); `failTimes` times, when that's given.
+   */
+  readonly failingCommit?: true;
   /** Folders whose files can't be written, as a read-only folder refuses them. */
   readonly readOnly?: readonly string[];
   /** Where the code is kept, as the fake `Code` answers it. */
@@ -86,7 +95,8 @@ export const gitBlobOf = (text: FileText): Blob =>
 /** A store opened through the fake: where, and as which choice. */
 export interface Opened {
   readonly folder: StoreFolder;
-  readonly choice: StoreChoice;
+  /** What was chosen; SQLite opened for the pair (`openSqlite`) takes no relay. */
+  readonly choice: StoreChoice | { readonly kind: "sqlite"; readonly author: Agent };
 }
 
 export interface Fake {
@@ -107,6 +117,18 @@ export interface Fake {
   /** The files, by path, as text: those given, and those written. */
   readonly files: Map<string, string>;
 }
+
+/** Whether SQLite's COMMIT fails, asked at each: `failTimes` times when that's given, then taken. */
+const commitFailing = (options: FakeOptions): (() => boolean) => {
+  let asked = 0;
+  return () => {
+    asked += 1;
+    return (
+      options.failingCommit === true &&
+      (options.failTimes === undefined || asked <= options.failTimes)
+    );
+  };
+};
 
 /** A filesystem held in a map of path → text; a folder exists when it holds a file. */
 const filesOver = (files: Map<string, string>, readOnly: readonly string[] = []): Files => ({
@@ -167,29 +189,36 @@ const factsOver = (
   rows: Fake["rows"],
   opened: Opened[],
 ): Context["facts"] => {
-  const taken = { sqlite: 0, evolu: 0 };
+  const refused = { sqlite: 0, evolu: 0 };
   const open = (kind: "sqlite" | "evolu", author: Agent) => {
     const store = memoryStore(FACTS, rows[kind], author);
     return options.failing === kind
       ? {
           ...store,
           write: (facts: Parameters<typeof store.write>[0]) => {
-            taken[kind] += 1;
-            const after = options.failAfter ?? 0;
-            const failing =
-              taken[kind] > after &&
-              (options.failTimes === undefined || taken[kind] <= after + options.failTimes);
-            return failing ? Promise.reject(new Error("disk full")) : store.write(facts);
+            if (facts.length < (options.failAtFact ?? 1)) {
+              return store.write(facts);
+            }
+            refused[kind] += 1;
+            return options.failTimes === undefined || refused[kind] <= options.failTimes
+              ? Promise.reject(new Error("disk full"))
+              : store.write(facts);
           },
         }
       : store;
   };
+  const commitFails = commitFailing(options);
+  const sqliteAs = (author: Agent) => heldOver(open("sqlite", author), rows.sqlite, commitFails);
   return {
     open: (folder, choice) => {
       opened.push({ folder, choice });
       const { kind, author } = choice;
       // parityOver opens parity over these; a reader reads Evolu's rows, as every author's are here.
-      return Promise.resolve(open(kind === "sqlite" ? "sqlite" : "evolu", author));
+      return Promise.resolve(kind === "sqlite" ? sqliteAs(author) : open("evolu", author));
+    },
+    openSqlite: (folder, author) => {
+      opened.push({ folder, choice: { kind: "sqlite", author } });
+      return Promise.resolve(sqliteAs(author));
     },
     // Every author's Evolu rows are kept together here: a reader reads them all, as `authors` names.
     authorsIn: () => Promise.resolve((options.authors ?? []).map((raw) => agentSchema.parse(raw))),
