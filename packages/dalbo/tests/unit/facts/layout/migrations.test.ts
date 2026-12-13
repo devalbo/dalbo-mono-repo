@@ -132,9 +132,10 @@ const locked = (): never => {
 };
 
 describe("what's tried again, and for how long (F2)", () => {
-  it("tries SQLite's busy, locked and can't-open again, and a read the files moved under", async () => {
-    // 261 is busy while the -wal is recovered, 517 busy on a snapshot: busy's extended codes
-    for (const errcode of [5, 6, 14, 261, 517]) {
+  it("tries SQLite's busy, locked, read-only and can't-open again, and a read the files moved under", async () => {
+    // 261 is busy while the -wal is recovered, 517 busy on a snapshot: busy's extended codes; 264
+    // read-only needing a recovery, as a reader with readonly_shm is given
+    for (const errcode of [5, 6, 8, 14, 261, 264, 517]) {
       let tries = 0;
       const once = (): readonly Migration[] | null => {
         tries += 1;

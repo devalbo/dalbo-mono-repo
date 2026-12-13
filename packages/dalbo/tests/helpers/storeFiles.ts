@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
+import { mkdir } from "node:fs/promises";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,7 +8,10 @@ import { DatabaseSync } from "node:sqlite";
 import type { Migration } from "../../src/facts/layout/config.ts";
 import type { SqliteFile } from "../../src/facts/sqliteStore.ts";
 import type { StoreFolder } from "../../src/facts/storeWhere.ts";
-import { sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
+import type { JudgedStore } from "../../src/facts/layout/version.ts";
+import { judgedStoreOf } from "../../src/facts/layout/version.ts";
+import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
+import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 
 /** A folder of its own for a test, inside one of its own, deleted by `done`. */
 export const scratchFolder = (): { readonly folder: string; readonly done: () => void } => {
@@ -99,3 +103,13 @@ export const churningStore = (file: SqliteFile, list: readonly Migration[]): Pro
 /** A second process holding the folder's lock until it's released or killed. */
 export const lockHolder = (folder: StoreFolder): Promise<Helper> =>
   started("holdLock.ts", [folder]);
+
+/**
+ * A folder as a judged store, for tests of the stores themselves, below the judging: the folder
+ * made, as `init` would make it. Commands get theirs only by being judged.
+ */
+export const judgedAt = async (folder: StoreFolder): Promise<JudgedStore> => {
+  await mkdir(folder, { recursive: true });
+  makeSqliteStore(DALBO_SQLITE, sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)));
+  return judgedStoreOf(folder, { is: "current" });
+};

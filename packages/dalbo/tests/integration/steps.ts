@@ -23,6 +23,7 @@ import {
   NOTHING_WRITTEN,
   PLANS,
   Scenario,
+  setStore,
   storeWords,
 } from "../helpers/featureWorld.ts";
 import { storeOf } from "../helpers/realDalbo.ts";
@@ -195,10 +196,12 @@ Given(
   },
 );
 
-// A store gone wrong, started again as the rule says: its folder moved aside, never patched.
+// A store gone wrong, started again as the rule says: its folder moved aside, never patched, and
+// set up again with the set's store (slice-003a2c).
 Given("the stores have been started again", async (world: Scenario) => {
   const folder = storeOf(world.folder);
   await rename(folder, `${folder}-gone-wrong`);
+  await world.setUp(`pnpm dalbo init --store ${setStore()} --author ${MAINTAINER}`);
 });
 
 Given("facts copy has been run", async (world: Scenario) => {

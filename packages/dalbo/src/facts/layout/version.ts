@@ -1,7 +1,7 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { RepoId } from "../storeWhere.ts";
+import type { RepoId, StoreFolder } from "../storeWhere.ts";
 import type { Migration, MigrationName, StoreEntry, StoreId, StoreType } from "./config.ts";
 import type { ConfigLine, ConfigRead, NewerStoreType } from "./configRead.ts";
 
@@ -115,7 +115,8 @@ const together = (a: StoreVersion, b: StoreVersion): StoreVersion => {
   return WORST.indexOf(b.is) < WORST.indexOf(a.is) ? b : a;
 };
 
-const foundIn = (seen: StoreSeen): readonly StoreType[] => {
+/** The stores in a folder, by their type: a file or folder there, whether or not it reads. */
+export const storesIn = (seen: StoreSeen): readonly StoreType[] => {
   const found: StoreType[] = [];
   if (seen.sqlite !== "absent") found.push("sqlite");
   if (seen.evolu !== "absent") found.push("evolu");
@@ -136,7 +137,7 @@ export const judge = (
   opens: readonly StoreId[],
 ): StoreVersion => {
   const { config } = seen;
-  if (config.is === "none") return { is: "not-set-up", found: foundIn(seen) };
+  if (config.is === "none") return { is: "not-set-up", found: storesIn(seen) };
   if (repo !== null && config.repoId !== null && config.repoId !== repo) {
     return { is: "wrong-repo", holds: config.repoId };
   }
@@ -144,7 +145,7 @@ export const judge = (
   if (config.is === "invalid") return { is: "config-invalid", lines: config.lines };
   const entries = config.config.stores.filter((entry): entry is Opened => entry.type !== "parity");
   const listed: readonly StoreType[] = entries.map((entry) => entry.type);
-  const unlisted = foundIn(seen).filter((type) => !listed.includes(type));
+  const unlisted = storesIn(seen).filter((type) => !listed.includes(type));
   const judged = entries
     .filter((entry) => opens.includes(entry.id))
     .map((entry) => judgeOne(entry, seen, known));
@@ -152,3 +153,28 @@ export const judge = (
     unlisted.length === 0 ? { is: "current" } : { is: "unlisted", stores: unlisted };
   return judged.reduce((sofar, next) => together(sofar, next), start);
 };
+
+/**
+ * A store folder judged current for the stores a command opens: what the opens take in place of a
+ * folder, so none is opened unjudged (implementation, choice 5). A class with a private field, so
+ * an object shaped like one isn't one; only `judgedStoreOf` makes one.
+ */
+class Judged {
+  readonly #folder: StoreFolder;
+
+  constructor(folder: StoreFolder) {
+    this.#folder = folder;
+  }
+
+  get folder(): StoreFolder {
+    return this.#folder;
+  }
+}
+
+export type JudgedStore = Judged;
+
+/** The folder as a judged store: given only for a version judged current, which the type holds. */
+export const judgedStoreOf = (
+  folder: StoreFolder,
+  _current: Extract<StoreVersion, { readonly is: "current" }>,
+): JudgedStore => new Judged(folder);

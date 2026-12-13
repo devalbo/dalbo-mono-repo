@@ -23,15 +23,15 @@ export const untilStopped = (stopper: Stopper): Promise<void> =>
     stopper.once("SIGTERM", resolve);
   });
 
-/** SQLite in `folder`, making the folder: the pair's, with its held write. */
-const openSqlite: Facts["openSqlite"] = async (folder, author) => {
-  await mkdir(folder, { recursive: true });
-  return openSqliteStore(
-    DALBO_SQLITE,
-    sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
-    author,
+/** SQLite in the judged folder: the pair's, with its held write. */
+const openSqlite: Facts["openSqlite"] = (judged, author) =>
+  Promise.resolve(
+    openSqliteStore(
+      DALBO_SQLITE,
+      sqliteFileSchema.parse(join(judged.folder, STORE_FILES.sqlite)),
+      author,
+    ),
   );
-};
 
 /** The lock held while `body` runs; not held, said, when another kept it past the wait. */
 const holding: Facts["holdingLock"] = async (folder, body, waitMs) => {
@@ -58,21 +58,21 @@ export const factsOver = (stopper: Stopper): Facts => {
     make: makeStore,
     writeConfig,
     openSqlite,
-    open: async (folder, { kind, author, relay }) => {
+    open: (judged, { kind, author, relay }) => {
       if (kind === "sqlite") {
-        return openSqlite(folder, author);
+        return openSqlite(judged, author);
       }
-      await mkdir(folder, { recursive: true });
-      const evoluFolder = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
+      const evoluFolder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
       if (kind === "reader") {
         return openEvoluReader(DALBO_EVOLU, { folder: evoluFolder, author });
       }
       if (kind === "evolu") {
         return openEvoluStore(DALBO_EVOLU, { folder: evoluFolder, author, relay });
       }
-      throw new Error("parity is opened over the stores, by parityOver");
+      return Promise.reject(new Error("parity is opened over the stores, by parityOver"));
     },
-    authorsIn: (folder) => evoluAuthorsIn(evoluFolderSchema.parse(join(folder, STORE_FILES.evolu))),
+    authorsIn: (judged) =>
+      evoluAuthorsIn(evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu))),
     serveRelay: async (folder, port, started) => {
       const relay = await startRelay(
         relayFolderSchema.parse(join(folder, STORE_FILES.relay)),

@@ -13,7 +13,8 @@ import {
 import type { Agent, SliceId } from "../facts/sliceSchema.ts";
 import type { FactStore } from "../facts/store.ts";
 import { type CommandResult, succeeded } from "./result.ts";
-import { placeOf, using, type WriteArgs } from "./storeAccess.ts";
+import { judgedFor } from "./store/judged.ts";
+import { placeOf, using, whereOf, type WriteArgs } from "./storeAccess.ts";
 
 /** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */
 export const ANY_FACT = z.discriminatedUnion("type", [
@@ -115,11 +116,16 @@ export const copyFacts = async (
   if (!place.success) {
     return place;
   }
-  const { me, folder, relay } = place.data;
+  const judging = await judgedFor(ctx, await whereOf(ctx, place.data));
+  if (!judging.success) {
+    return judging;
+  }
+  const { judged } = judging.data;
+  const { me, relay } = place.data;
   const open = (kind: "sqlite" | "evolu" | "reader", author: Agent) =>
-    ctx.facts.open(folder, { kind, author, relay });
+    ctx.facts.open(judged, { kind, author, relay });
   const inSqlite = await using(await open("sqlite", me), heldIn);
-  const others = (await ctx.facts.authorsIn(folder)).filter((each) => each !== me);
+  const others = (await ctx.facts.authorsIn(judged)).filter((each) => each !== me);
   const inOthers = await Promise.all(
     others.map(async (each) => using(await open("reader", each), heldIn)),
   );

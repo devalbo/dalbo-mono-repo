@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { openEvoluReader } from "../evoluReader.ts";
 import { DALBO_EVOLU, evoluFolderSchema } from "../evoluStore.ts";
 import type { Agent } from "../sliceSchema.ts";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../sqliteStore.ts";
+import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../sqliteStore.ts";
 import type { StoreFolder } from "../storeWhere.ts";
 import { STORE_FILES } from "../storeWhere.ts";
 import type { StoreConfig } from "./config.ts";
@@ -18,12 +18,7 @@ import type { Kept } from "./setUp.ts";
 export const makeStore = async (folder: StoreFolder, store: Kept, author: Agent): Promise<void> => {
   await mkdir(folder, { recursive: true });
   if (store === "sqlite") {
-    const sqlite = openSqliteStore(
-      DALBO_SQLITE,
-      sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
-      author,
-    );
-    await sqlite.close();
+    makeSqliteStore(DALBO_SQLITE, sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)));
     return;
   }
   const evolu = await openEvoluReader(DALBO_EVOLU, {

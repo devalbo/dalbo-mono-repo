@@ -37,11 +37,12 @@ export type ListRead = Exclude<StoreSeen["sqlite"], "absent">;
 const unreadable = (words: string): ListRead => ({ unreadable: sqliteWordsSchema.parse(words) });
 
 /**
- * SQLite's busy, locked, and can't-open: what a store being opened, closed or made gives a moment.
- * Compared by the primary code, the low byte, so busy's extended codes are busy too: a reader
- * beside a store being opened is given 261, busy while the `-wal` is recovered.
+ * SQLite's busy, locked, read-only and can't-open: what a store being opened, closed or made gives a
+ * moment. Compared by the primary code, the low byte, so the extended codes count too: a reader
+ * beside a store being opened is given 261, busy while the `-wal` is recovered, and one that reads
+ * with `readonly_shm` is given read-only (8) when the `-wal` needs a recovery it can't write.
  */
-const MOMENTARY = new Set([5, 6, 14]);
+const MOMENTARY = new Set([5, 6, 8, 14]);
 const primary = (code: number): number => code % 256;
 
 const errcodeOf = (error: unknown): number | null =>

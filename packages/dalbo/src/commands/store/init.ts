@@ -2,12 +2,12 @@ import { lineBreak, message, optionName, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import type { Choice, Context, FilePath } from "../../adapters/ports.ts";
 import type { StoreConfig, StoreType } from "../../facts/layout/config.ts";
-import type { ConfigRead } from "../../facts/layout/configRead.ts";
 import type { FoundStore, SetUp } from "../../facts/layout/setUp.ts";
 import { foundIn, offersFor, setUpFor } from "../../facts/layout/setUp.ts";
 import type { StoreSeen } from "../../facts/layout/version.ts";
 import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
+import { configIn } from "./judged.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
 
 /**
@@ -32,32 +32,6 @@ export interface InitSaid {
 export interface InitArgs extends WriteArgs {
   readonly store: StoreType | null;
 }
-
-/** Another repo's, a newer dalbo's or a mistake: refused as any command refuses it (V46). */
-const configRefusal = (
-  config: ConfigRead,
-  folder: StoreFolder,
-  repo: RepoId | null,
-): CommandResult<never> | null => {
-  if (config.is === "none") return null;
-  if (repo !== null && config.repoId !== null && config.repoId !== repo) {
-    const name = config.is === "read" ? config.config.repo?.name : undefined;
-    return failed(
-      "STORE_WRONG_REPO",
-      message`the store at ${value(folder)} is ${name ?? "another repo"}'s (${config.repoId}), and this repo's id is ${repo}${lineBreak()}it was copied or renamed into this repo's place: move that folder aside`,
-    );
-  }
-  if (config.is === "read") return null;
-  return config.is === "newer"
-    ? failed(
-        "STORE_DIVERGED",
-        message`the store at ${value(folder)} is from a dalbo this one doesn't know: its config says ${"format" in config.what ? `format ${String(config.what.format)}` : `a store of type ${config.what.storeType}`}${lineBreak()}a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside`,
-      )
-    : failed(
-        "STORE_CONFIG_INVALID",
-        message`${value(`${folder}/dalbo-store.json`)} isn't a store's config${lineBreak()}${config.lines.join("\n")}${lineBreak()}put it right: dalbo won't change it`,
-      );
-};
 
 /** A SQLite file found that can't be read, or holds a migration this dalbo doesn't know. */
 const storeRefusal = (
@@ -136,12 +110,14 @@ export const init = async (
   const { folder } = place.data;
   const { repoId } = await storeWhereOf(ctx, place.data.root, place.data.kind);
   const seen = await ctx.facts.look(folder);
-  const refused = configRefusal(seen.config, folder, repoId) ?? storeRefusal(ctx, seen, folder);
-  if (refused !== null) return refused;
+  const config = configIn(seen.config, folder, repoId);
+  if (!config.success) return config;
   const found = foundIn(seen);
-  if (seen.config.is === "read") {
-    return succeeded({ folder, found, done: { is: "had", config: seen.config.config } });
+  if (config.data !== null) {
+    return succeeded({ folder, found, done: { is: "had", config: config.data } });
   }
+  const refused = storeRefusal(ctx, seen, folder);
+  if (refused !== null) return refused;
   const asked = await askedFor(ctx, args, found);
   if (!asked.success) return asked;
   const repo = repoId === null ? null : { id: repoId, name: place.data.repo };

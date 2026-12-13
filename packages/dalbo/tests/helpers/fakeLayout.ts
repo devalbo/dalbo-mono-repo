@@ -29,6 +29,8 @@ export type LayoutPorts = "known" | "look" | "holdingLock" | "make" | "writeConf
 /** What the fake folder did, for a test to see. */
 export interface FakeLayout {
   seen: StoreSeen;
+  /** How many times the folder was looked at. */
+  looks: number;
   readonly made: Kept[];
   readonly written: StoreConfig[];
   readonly asked: { readonly question: ShownWords; readonly choices: readonly ShownWords[] }[];
@@ -44,6 +46,22 @@ export const SET_UP: StoreSeen = {
   evolu: "there",
 };
 
+/** The person asked: answering what's given, in order; given none, there's no terminal. */
+const fakeAsk = (given: readonly string[] | undefined, layout: FakeLayout): Ask => {
+  const answers = [...(given ?? [])];
+  return {
+    inTerminal: given !== undefined,
+    choose: (question, choices) => {
+      layout.asked.push({ question, choices: choices.map((choice) => choice.words) });
+      const wanted = answers.shift();
+      const answer = choices.find((choice) => choice.value === wanted);
+      return answer === undefined
+        ? Promise.reject(new Error("the fake was asked, and given no answer it offers"))
+        : Promise.resolve(answer.value);
+    },
+  };
+};
+
 /** The fake folder's part of `Facts`, its `Ask`, and what they did. */
 export const fakeLayout = (
   options: FakeLayoutOptions,
@@ -52,13 +70,21 @@ export const fakeLayout = (
   readonly ask: Ask;
   readonly layout: FakeLayout;
 } => {
-  const layout: FakeLayout = { seen: options.seen ?? SET_UP, made: [], written: [], asked: [] };
-  const answers = [...(options.answers ?? [])];
+  const layout: FakeLayout = {
+    seen: options.seen ?? SET_UP,
+    looks: 0,
+    made: [],
+    written: [],
+    asked: [],
+  };
   return {
     layout,
     facts: {
       known: VERSION_1,
-      look: () => Promise.resolve(layout.seen),
+      look: () => {
+        layout.looks += 1;
+        return Promise.resolve(layout.seen);
+      },
       holdingLock: async <R>(_folder: StoreFolder, body: () => Promise<R>) => {
         if (options.locked === true) return { held: false };
         options.underLock?.(layout);
@@ -78,17 +104,7 @@ export const fakeLayout = (
         return Promise.resolve();
       },
     },
-    ask: {
-      inTerminal: options.answers !== undefined,
-      choose: (question, choices) => {
-        layout.asked.push({ question, choices: choices.map((choice) => choice.words) });
-        const wanted = answers.shift();
-        const answer = choices.find((choice) => choice.value === wanted);
-        return answer === undefined
-          ? Promise.reject(new Error("the fake was asked, and given no answer it offers"))
-          : Promise.resolve(answer.value);
-      },
-    },
+    ask: fakeAsk(options.answers, layout),
   };
 };
 
