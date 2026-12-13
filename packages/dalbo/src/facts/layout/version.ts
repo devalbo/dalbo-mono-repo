@@ -1,16 +1,26 @@
+import { defaultBranded } from "dalbo-brands";
+import type { Inferred } from "dalbo-brands";
+import { z } from "zod";
 import type { RepoId } from "../storeWhere.ts";
 import type { Migration, MigrationName, StoreEntry, StoreId, StoreType } from "./config.ts";
-import type { ConfigRead } from "./configRead.ts";
+import type { ConfigLine, ConfigRead, NewerStoreType } from "./configRead.ts";
 
 /**
  * A store folder's version, judged from what was read of it, changing nothing (slice-003a2c, Design
  * 1). Pure: nothing of Node's or Evolu's (Design 5), so every case is a row of a table test.
  */
 
+/** Why SQLite couldn't read a store's file, in its words, and whether it was waited for. */
+export const sqliteWordsSchema = defaultBranded("SqliteWords", z.string().min(1)).schema();
+export type SqliteWords = Inferred<typeof sqliteWordsSchema>;
+
 /** What was read of a folder: the config, and whether each store is there, SQLite's own list. */
 export interface StoreSeen {
   readonly config: ConfigRead;
-  readonly sqlite: "absent" | "unreadable" | { readonly migrations: readonly Migration[] };
+  readonly sqlite:
+    | "absent"
+    | { readonly unreadable: SqliteWords }
+    | { readonly migrations: readonly Migration[] };
   readonly evolu: "absent" | "there";
 }
 
@@ -24,17 +34,17 @@ export type OlderWhy = {
 export type Unknown =
   | { readonly migration: MigrationName }
   | { readonly format: number }
-  | { readonly storeType: string };
+  | { readonly storeType: NewerStoreType };
 
 export type StoreVersion =
   // no config; found may be none
   | { readonly is: "not-set-up"; readonly found: readonly StoreType[] }
   | { readonly is: "wrong-repo"; readonly holds: RepoId }
-  | { readonly is: "config-invalid"; readonly lines: readonly string[] }
+  | { readonly is: "config-invalid"; readonly lines: readonly ConfigLine[] }
   | { readonly is: "current" }
   | { readonly is: "older"; readonly why: readonly OlderWhy[] }
   | { readonly is: "diverged"; readonly unknown: Unknown }
-  | { readonly is: "unreadable"; readonly store: StoreId }
+  | { readonly is: "unreadable"; readonly store: StoreId; readonly why: SqliteWords }
   // a version, and no file
   | { readonly is: "missing"; readonly stores: readonly StoreId[] }
   // there, and not in the config
@@ -79,7 +89,9 @@ const judgeOne = (entry: Opened, seen: StoreSeen, known: readonly Migration[]): 
       : claimAgainst(entry.id, entry.version, known);
   }
   if (seen.sqlite === "absent") return { is: "missing", stores: [entry.id] };
-  if (seen.sqlite === "unreadable") return { is: "unreadable", store: entry.id };
+  if ("unreadable" in seen.sqlite) {
+    return { is: "unreadable", store: entry.id, why: seen.sqlite.unreadable };
+  }
   return listAgainst(entry.id, seen.sqlite.migrations, known);
 };
 

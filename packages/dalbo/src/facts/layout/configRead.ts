@@ -1,3 +1,4 @@
+import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { RepoId } from "../storeWhere.ts";
@@ -11,14 +12,29 @@ import { storeConfigSchema, STORE_TYPES } from "./config.ts";
  * Each read says the repo id it found, if any could be read, since another repo's store is said
  * first, whatever else is wrong with it (cl-rp1's J).
  */
+/** One mistake in a config, in dalbo's words: `<field>: <what it should be>`. */
+export const configLineSchema = defaultBranded("ConfigLine", z.string().min(1)).schema();
+export type ConfigLine = Inferred<typeof configLineSchema>;
+
+/** A store type a newer dalbo wrote: well formed, and not this one's. */
+export const newerStoreTypeSchema = defaultBranded(
+  "NewerStoreType",
+  z.string().regex(/^[a-z][a-z0-9-]*$/u),
+).schema();
+export type NewerStoreType = Inferred<typeof newerStoreTypeSchema>;
+
 export type ConfigRead =
   | { readonly is: "none" }
   | { readonly is: "read"; readonly config: StoreConfig; readonly repoId: RepoId | null }
   | { readonly is: "newer"; readonly what: Newer; readonly repoId: RepoId | null }
-  | { readonly is: "invalid"; readonly lines: readonly string[]; readonly repoId: RepoId | null };
+  | {
+      readonly is: "invalid";
+      readonly lines: readonly ConfigLine[];
+      readonly repoId: RepoId | null;
+    };
 
 /** What a newer dalbo wrote that this one doesn't know. */
-export type Newer = { readonly format: number } | { readonly storeType: string };
+export type Newer = { readonly format: number } | { readonly storeType: NewerStoreType };
 
 /** Only what tells the three apart: anything else in the file is the strict parse's. */
 const looseSchema = z.looseObject({
@@ -30,17 +46,16 @@ type Loose = Inferred<typeof looseSchema>;
 const looseRepoSchema = z.looseObject({ id: repoIdSchema });
 const looseTypesSchema = z.array(z.looseObject({ type: z.unknown() }));
 
-const wordLike = /^[a-z][a-z0-9-]*$/u;
-
 /** A `format` or a store `type` that's well formed and unknown: a newer dalbo wrote it. */
 const newerIn = (loose: Loose): Newer | null => {
   if (typeof loose.format === "number" && loose.format !== 1) return { format: loose.format };
   const known: readonly unknown[] = STORE_TYPES;
   const stores = looseTypesSchema.safeParse(loose.stores);
-  const unknownType = (stores.success ? stores.data : [])
-    .map((entry) => entry.type)
-    .find((type) => typeof type === "string" && wordLike.test(type) && !known.includes(type));
-  return typeof unknownType === "string" ? { storeType: unknownType } : null;
+  for (const entry of stores.success ? stores.data : []) {
+    const type = newerStoreTypeSchema.safeParse(entry.type);
+    if (type.success && !known.includes(type.data)) return { storeType: type.data };
+  }
+  return null;
 };
 
 const repoIdIn = (loose: Loose): RepoId | null => {
@@ -67,7 +82,7 @@ const valueAt = (data: unknown, path: readonly PropertyKey[]): unknown =>
 const aOrAn = (kind: string): string => `${/^[aeiou]/u.test(kind) ? "an" : "a"} ${kind}`;
 
 /** One issue in dalbo's words, `<field>: <what it should be>`; never zod's own text. */
-export const lineOf =
+const wordsOf =
   (data: unknown) =>
   (issue: z.core.$ZodIssue): string => {
     const field = fieldOf(issue.path);
@@ -95,19 +110,30 @@ export const lineOf =
     return `${field}: isn't what a store's config holds`;
   };
 
+export const lineOf =
+  (data: unknown) =>
+  (issue: z.core.$ZodIssue): ConfigLine =>
+    configLineSchema.parse(wordsOf(data)(issue));
+
+const fileLine = (words: string): ConfigRead => ({
+  is: "invalid",
+  lines: [configLineSchema.parse(`the file: ${words}`)],
+  repoId: null,
+});
+
 /** Reads a config's text, or its absence (null), into one of the four. */
 export const readConfig = (text: string | null): ConfigRead => {
   if (text === null) return { is: "none" };
-  if (text.trim() === "") return { is: "invalid", lines: ["the file: empty"], repoId: null };
+  if (text.trim() === "") return fileLine("empty");
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    return { is: "invalid", lines: ["the file: isn't JSON"], repoId: null };
+    return fileLine("isn't JSON");
   }
   const loose = looseSchema.safeParse(data);
   if (!loose.success) {
-    return { is: "invalid", lines: ["the file: should be an object"], repoId: null };
+    return fileLine("should be an object");
   }
   const repoId = repoIdIn(loose.data);
   const newer = newerIn(loose.data);

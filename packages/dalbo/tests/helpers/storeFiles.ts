@@ -1,0 +1,101 @@
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import type { Migration } from "../../src/facts/layout/config.ts";
+import type { SqliteFile } from "../../src/facts/sqliteStore.ts";
+import type { StoreFolder } from "../../src/facts/storeWhere.ts";
+import { sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
+
+/** A folder of its own for a test, inside one of its own, deleted by `done`. */
+export const scratchFolder = (): { readonly folder: string; readonly done: () => void } => {
+  const parent = mkdtempSync(join(tmpdir(), "dalbo-test-"));
+  const folder = join(parent, "store");
+  mkdirSync(folder);
+  return {
+    folder,
+    done: () => {
+      rmSync(parent, { recursive: true, force: true });
+    },
+  };
+};
+
+export const sqliteIn = (folder: string): SqliteFile =>
+  sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
+
+/** A SQLite file whose list is `list`, closed cleanly: no `-wal`, no `-shm` left. */
+export const storeWithList = (file: SqliteFile, list: readonly Migration[]): void => {
+  const db = new DatabaseSync(file);
+  db.exec(
+    "CREATE TABLE __drizzle_migrations (id INTEGER PRIMARY KEY, hash text NOT NULL, created_at numeric, name text, applied_at TEXT)",
+  );
+  const insert = db.prepare("INSERT INTO __drizzle_migrations (name, hash) VALUES (?, ?)");
+  for (const migration of list) insert.run(migration.name, migration.hash);
+  db.close();
+};
+
+/** Every file in a folder, by name: its size, its time and its content's hash, to compare. */
+export const snapshot = (folder: string): Readonly<Record<string, string>> =>
+  Object.fromEntries(
+    readdirSync(folder, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => {
+        const path = join(entry.parentPath, entry.name);
+        const at = statSync(path);
+        const hash = createHash("sha256").update(readFileSync(path)).digest("hex");
+        return [path.slice(folder.length + 1), `${String(at.size)} ${String(at.mtimeMs)} ${hash}`];
+      }),
+  );
+
+/** A helper process, started and said ready; `release` closes its stdin, `kill` kills it. */
+export interface Helper {
+  readonly release: () => Promise<void>;
+  readonly kill: () => Promise<void>;
+}
+
+const started = async (script: string, args: readonly string[]): Promise<Helper> => {
+  const child = spawn(process.execPath, [join(import.meta.dirname, script), ...args], {
+    stdio: ["pipe", "pipe", "inherit"],
+  });
+  const exited = new Promise<void>((resolve) => {
+    child.once("exit", () => {
+      resolve();
+    });
+  });
+  await new Promise<void>((resolve, reject) => {
+    child.stdout.once("data", () => {
+      resolve();
+    });
+    child.once("error", reject);
+  });
+  return {
+    release: async () => {
+      child.stdin.end();
+      await exited;
+    },
+    kill: async () => {
+      child.kill("SIGKILL");
+      await exited;
+    },
+  };
+};
+
+const rowsOf = (list: readonly Migration[]): readonly string[] =>
+  list.map((m) => `${m.name}=${m.hash}`);
+
+/**
+ * A second process holding `file` open in WAL mode, its list written to the `-wal` and not
+ * checkpointed, until it's released and has closed.
+ */
+export const holdingStore = (file: SqliteFile, list: readonly Migration[]): Promise<Helper> =>
+  started("holdStore.ts", [file, ...rowsOf(list)]);
+
+/** A second process writing beside `file`'s list without pause, opening and closing it each time. */
+export const churningStore = (file: SqliteFile, list: readonly Migration[]): Promise<Helper> =>
+  started("churnStore.ts", [file, ...rowsOf(list)]);
+
+/** A second process holding the folder's lock until it's released or killed. */
+export const lockHolder = (folder: StoreFolder): Promise<Helper> =>
+  started("holdLock.ts", [folder]);
