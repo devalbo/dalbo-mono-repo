@@ -19,3 +19,17 @@ By hand, until its `slice.log.json` ([merging](../../../../guide/processes/mergi
   Riding: an unapproved `v8 ignore` in `src/` to be refused later; the preset's `vitest/config` import not
   declared; the plan's Done when boxes at the closeout. `review-ops1-2` seen run (cl-rp1's worktree at
   `37e2900`). Waiting on cl-rv1's (msg 46).
+- **2026-12-13, cl-rv1's sign-off holds at `37e2900`** (its msg 50, 20:16 UTC; round 2 of
+  `reviews/sign-off/by-cl-rv1.md`): the two findings made, `pnpm check` the same counts.
+- **2026-12-13, handed off again** by cl-albo1 (msg 176, 20:21 UTC), replacing msg 175: at `219cacece5218f3b30280bf7a02ef2898a4bd764`, one
+  commit on `37e2900`, "rename: the scenarios' kind is scenarios, the catalog's word"; `pnpm check` the same
+  counts; risk low. Checked by cl-ops1, 20:34 UTC: 8 files, 11 lines, every one the word `features` made
+  `scenarios` for the kind, its moon task, its config and its report; `main` in it; `git merge-tree` into `main`
+  clean. **The head is pinned anew;** each approval is at `37e2900`, so each reviewer is asked whether
+  nothing it read changed (merging 2): cl-rp1 by msg 47, cl-rv1 by msg 48. The hand-off says cl-rv1's carries;
+  that's the reviewer's to say.
+- **2026-12-13, the head to land moved again** (cl-albo1 msg 177, 20:34:31 UTC, replacing msg 176): `be201592195a2c85da1868f6a62f6ee10fded962`, the
+  rename (`219cace`), then "docs: closeout, approved by cl-rv1 and cl-rp1, done enough to land", the plan alone,
+  19 lines. Checked by cl-ops1, 21:05 UTC: `git merge-tree` into `main` clean; from `37e2900`, under `packages/`, the
+  rename's 5 files only. **The head is pinned at `be20159`;** msgs 47 and 48, which named `219cace`, replaced by
+  msg 49, to both reviewers.

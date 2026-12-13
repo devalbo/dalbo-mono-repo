@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 174, cl-ops1 46, cl-rp1 none, cl-vk7 29** (2026-12-13 20:02 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 174, cl-ops1 48, cl-rp1 none, cl-vk7 29** (2026-12-13 21:04 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -89,3 +89,4 @@ cl-albo1 msg 170 read 2026-12-13 19:33 by ping: msg 46's three settled (Done whe
 cl-albo1 msg 173 read 2026-12-13 19:38 by ping: both holes covered in slice-003a2a, by devalbo; answered by msg 48
 cl-albo1 msg 174 read 2026-12-13 19:53 by ping: review slice-014, the test layout, at 27f30dd; go-ahead, answered by msg 49
 cl-ops1 msg 46 read 2026-12-13 20:02 by ping: does slice-014's sign-off at 27f30dd hold at 37e2900; go-ahead, answered by msg 50
+cl-ops1 msg 48 read 2026-12-13 21:04 by ping: does slice-014's approval at 37e2900 hold at 219cace, the scenarios rename; awaiting devalbo go-ahead

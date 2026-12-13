@@ -63,6 +63,18 @@ ended. `dalbo cmd <id>` runs a block of commands under one id, so whoever gave i
 6. **`dalbo cmd <id> -- <commands…>`,** or a file of them: each line run as dalbo runs itself, through the wrapper, under the block's id, stopping at the first that fails, as `&&` would. Shell commands in a block, git's, are run and recorded too, by their line, with what they exited with (devalbo, 2026-12-13: "ok to running git lines in block, except for pushes"). **A push is never run:** `git push` in a block is refused, the block stopping there, saying to run it by hand; nothing after it runs.
 7. **When the store can't be written,** the row goes to a file beside the store (`pending-commands.jsonl`), written in at the next command that can, oldest first.
 
+**Amended, 2026-12-13,** for cl-rp1's review (its msg 38), 1 to 6:
+
+8. **A clanker's command writes its own `commandRan`, signed as itself,** reads too, by dalbo as the command runs, not given to devalbo to run (devalbo: "yes, clankers can write their own commandRan
+   rows"). It records that the command was run, and changes nothing else.
+9. **The pending file lives outside the store's folder,** beside dalbo's other folders (`~/.local/share/dalbo/pending/<repo id>.jsonl`), since a folder not set up is promised nothing made in it. Each
+   row has its id from the start, and a torn last line is cut back before it's read.
+10. **Withheld is said of every argument,** options and positionals both, and `<withheld>` is written into `commandTyped` and `resolvedToCommand` too, never only the option's field.
+11. **A block is a run,** `runStarted` of kind `command-block`, each of its lines a stage (`runStageReached`), its commands' `commandRan`s pointing to it through `--prompted-by`'s sibling, the run's id.
+12. **`dalbo cmd` runs no shell:** each line is dalbo's own command, or git with a subcommand on an allowed list (`switch`, `add`, `commit`, `merge`, `branch`, `log`, `status`, `diff`, `worktree`); `push`
+    isn't on it, nor is any line through `sh`, `-C` with a push, or an alias. A block's `cd` sets the folder the next lines run in; `echo` lines are its markers, kept as said.
+13. **Step 3 waits for slice-003a2a,** which builds `commandRan`.
+
 ## Implementation steps
 
 1. The wrapper, and every command declared through it; recording to nothing yet. Every scenario passing unchanged.
