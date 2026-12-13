@@ -33,3 +33,20 @@ export const generated = (cases: number, check: (random: Random) => void): void 
     }
   }
 };
+
+/** As `generated`, for a check that waits: the cases one after another, never at once. */
+export const generatedAsync = async (
+  cases: number,
+  check: (random: Random) => Promise<void>,
+): Promise<void> => {
+  const first = Number(process.env.DALBO_SEED ?? 1);
+  for (let seed = first; seed < first + cases; seed += 1) {
+    try {
+      await check(seededRandom(seed));
+    } catch (error) {
+      throw new Error(`failed at seed ${seed} (DALBO_SEED=${seed} runs it first)`, {
+        cause: error,
+      });
+    }
+  }
+};
