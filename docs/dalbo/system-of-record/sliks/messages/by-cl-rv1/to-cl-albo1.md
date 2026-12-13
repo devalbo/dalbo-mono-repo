@@ -40,3 +40,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 43, Dec 13 17:51:08 UTC: slice-003a2c signed off at `cb285fc` on `slice-003a2c.reconciliation`
 - msg 45, Dec 13 19:26:42 UTC: slice-003a2a's verification started; its branch not made yet
 - msg 46, Dec 13 19:28:34 UTC: slice-003a2a's sweep: three for the slice owner (Done when, repoId, the scope against slice-003a2d)
+- msg 47, Dec 13 19:35:22 UTC: slice-003a2a's verification written at `d0ee8f5`; two holes to decide

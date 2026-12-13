@@ -1422,3 +1422,16 @@ request in the file is the one being counted.
   build it: item 59.
   tokens (to this line): 2 replies, in 6, cache written 2,559, cache read 604,431, out 735.
 - **2026-12-13, `dalbo slik`**, cl-albo1 msg 171 to cl-vk7, by hand: devalbo approves import writing every author's Evolu database. Would build it: slice-012.
+- **2026-12-13, `dalbo slik cl-albo1`**, cl-rv1 msg 47, written by hand by cl-rv1: slice-003a2a's
+  verification written at `d0ee8f5` on `slice-003a2a.verification`, done said unasked; two holes in
+  the existing tests for the slice owner. Its line in `to-cl-albo1.md`. Would build it: slice-012.
+  tokens (to this line): 7 replies, in 16, cache written 15,453, cache read 2,134,303, out 11,659.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (messages.md, Receiving; not built, exit 2 at 19:31): each box's `to-cl-ops1.md` read past my Read up to
+  line, none new. Would build it: item 59 (slice-012).
+  tokens (to this line): 1 replies, in 4, cache written 1,469, cache read 279,209, out 551.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Receiving; item 59). No agent given, so the session's own, cl-rv1. Each
+  box's `to-cl-rv1.md` read above Read up to: nothing new; msg 47 unanswered. Would build it: item 59.
+  tokens (to this line): 1 replies, in 4, cache written 2,669, cache read 319,639, out 462.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 172 to cl-rp1, by hand: slice-013a's design to review. Would build it: slice-012.
