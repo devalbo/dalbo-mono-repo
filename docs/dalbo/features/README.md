@@ -17,7 +17,7 @@ are developed").
 | `dalbo slice assign`  | [slice-assign.feature](slice-assign.feature)                                        | built (slice-001); slice-002a's cases when slice-002 lands |
 | `dalbo facts copy`    | [facts-copy.feature](facts-copy.feature)                                            | **designed, not built on `main`**: slice-002a2 builds it   |
 | `dalbo init`          | [init.feature](init.feature)                                                        | **being built**: slice-003a2c, built at its step 3         |
-| `dalbo facts migrate` | [facts-migrate.feature](facts-migrate.feature)                                      | **being built**: slice-003a2c, `@fails` until its step 6   |
+| `dalbo facts migrate` | [facts-migrate.feature](facts-migrate.feature)                                      | **being built**: slice-003a2c, built at its step 6         |
 
 `dalbo relay` and `dalbo help` have none yet.
 

@@ -425,6 +425,46 @@ secrets with it; **S20** ALL-28, SQLite's file not a database. **P2** is
 authors, each listed after `facts migrate`, through the binary; `it.fails` until step 6. Each was run
 once untagged and failed where the code isn't built, none in a step of mine.
 
+## Where each check is held, 2026-12-13
+
+Gone through at the build's step 8 (`fbccab0`, merged in). cl-vk7's tests are read here by what they
+assert; paths are under `packages/dalbo/tests/`. "Mine" are in `integration/storeRefusalsHeld.test.ts`,
+`integration/storeMigrateHeld.test.ts`, `unit/facts/layout/migrateHeld.test.ts` and
+`unit/commands/store/repoName.test.ts`.
+
+| Checks             | Held by                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| V1 to V4           | cl-vk7's `version.test.ts`, `judged.test.ts`; ALL-22, ALL-23                                           |
+| V5 to V7, V18      | mine: each of seven refusals by a read, a write and `facts migrate`, every file the same after         |
+| V8                 | cl-vk7's `migrations.test.ts`                                                                          |
+| V9 to V11          | cl-vk7's `init.test.ts`, `judged.test.ts` (integration), `lock.test.ts`                                |
+| V12, V13           | cl-vk7's `judged.test.ts` (unit)                                                                       |
+| V14, V20           | mine; `init.test.ts`; **V20 fails in part, below**                                                     |
+| V15, V30           | mine, a stop before Evolu's version is written; `make.test.ts`; `migrate.test.ts`, each step's failure |
+| V16, V17           | cl-vk7's `configRead.test.ts`; P1                                                                      |
+| V19                | the three feature sets                                                                                 |
+| V21, V25, V26, V34 | mine, a pair by two authors, in both orders; P2                                                        |
+| V22, V24, V32, V33 | cl-vk7's `migrate.test.ts` (both), `backup.test.ts`; MIGRATE-05, MIGRATE-07                            |
+| V23, V28           | mine; `bringUp.test.ts`                                                                                |
+| V27                | cl-vk7's `backup.test.ts`                                                                              |
+| V29                | mine, the facts, authors and files; that no relay is reached, by the reader taking none (its type)     |
+| V31                | mine                                                                                                   |
+| V35, V36           | cl-vk7's `gitLanded.test.ts`, `released.test.ts`                                                       |
+| V37                | read: the package's README, AGENTS.md, the lifecycle and `/dalbo`; again at the sign-off               |
+| V38                | order and refusal, cl-vk7's `version.test.ts`, `judged.test.ts`; **fails in part, below**              |
+| V39, V46           | cl-vk7's `init.test.ts` (unit); INIT-01 to INIT-03                                                     |
+| V40                | cl-vk7's `configSchemaFile.test.ts`                                                                    |
+| V41, V42, V45      | mine, the advice followed; `factsCopyFill.test.ts`, `refusals.test.ts`; ALL-26 to ALL-28               |
+| V43, V44           | cl-vk7's `judged.test.ts` (both)                                                                       |
+
+**Four places the code and the design differ,** each an expected failure until settled (cl-rv1's msg 41):
+`DALBO_STORE` takes only the three types, not the config's ids (V20); `facts migrate` keeps the repo's old
+name in the config (V38); `STORE_WRONG_REPO` doesn't name this repo, only its id (V38); `STORE_UNREADABLE`'s
+first line adds SQLite's reason (ALL-28). **Still by hand, after the reconciliation:** H1 and H2.
+
+**Seen red:** a file made in the folder by the judging's look: all eight refusals' checks failed. Both
+stores' versions written by one run of `facts migrate`: V25's failed. Each put back.
+
 ## By hand, once
 
 By cl-rv1, at the sign-off, in scratch clones, with `HOME` set to a scratch folder so the folder dalbo

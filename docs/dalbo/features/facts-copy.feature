@@ -103,10 +103,10 @@ Feature: dalbo facts copy
 
     Every other command is refused while a store the config names is lost (ALL-24); `facts copy`
     alone goes on, and fills it from the other, apart, renamed into place once whole (slice-003a2c,
-    Design 1). cl-rv1's check, written before the code: `@fails` until slice-003a2c's step 5.
+    Design 1). cl-rv1's check, written before the code, and kept since slice-003a2c's step 5.
 
     # S4 in slice-003a2c's verification: ALL-24's advice followed.
-    @COPY-08 @fails
+    @COPY-08
     Scenario: SQLite's file lost, filled
       Given these slices have been added:
         | slice     | name  |

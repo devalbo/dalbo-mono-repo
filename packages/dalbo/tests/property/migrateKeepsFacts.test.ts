@@ -10,7 +10,6 @@ import { type Authored, makeVersionOne } from "../helpers/versionOne.ts";
  * P2 (cl-rv1's verification of slice-003a2c, Design 2): `facts migrate` keeps every fact. Over
  * generated stores, each a migration behind, with slices by several authors: once SQLite is brought
  * up, `slices` lists every one, as it was written. Through the real binary, as a person runs it.
- * `it.fails` until slice-003a2c's step 6 builds `facts migrate`, then it comes off.
  */
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
@@ -40,7 +39,7 @@ const someFacts = (random: Random): readonly Authored[] =>
 const SPAWNS_MS = 300_000;
 
 describe("P2: facts migrate keeps every fact (slice-003a2c, Design 2)", () => {
-  it.fails(
+  it(
     "lists each slice written before, by its id and name, once SQLite is brought up",
     async () => {
       await generatedAsync(10, async (random) => {

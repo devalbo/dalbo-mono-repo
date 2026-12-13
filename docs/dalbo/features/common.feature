@@ -468,8 +468,8 @@ Feature: Every dalbo command
     A store is set up by `dalbo init`, and judged before any command opens it: one not set up,
     made by an older dalbo, from a dalbo this one doesn't know, missing a store its config names,
     or with a config dalbo can't read, is refused, saying what to do, and nothing is written
-    (slice-003a2c, Design 1). cl-rv1's checks, written before the code that keeps them: `@fails`
-    until slice-003a2c's step 4 judges every command, and then the tag comes off.
+    (slice-003a2c, Design 1). cl-rv1's checks, written before the code that keeps them, and
+    kept since slice-003a2c's steps 4 and 5 but for ALL-28, which says why above it.
 
     # S11 in slice-003a2c's verification: a new folder.
     @ALL-20
@@ -559,7 +559,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # S18 in slice-003a2c's verification: one store, lost, none left to fill it from, and no backup.
-    @ALL-26 @fails @one-store
+    @ALL-26 @one-store
     Scenario: the one store, lost
       Given these slices have been added:
         | slice     | name  |
@@ -575,7 +575,7 @@ Feature: Every dalbo command
       And it exits 2
 
     # S19: Evolu's folder lost from the pair, its secrets with it, and no backup has them.
-    @ALL-27 @fails @parity
+    @ALL-27 @parity
     Scenario: Evolu's folder lost, with its secrets
       Given these slices have been added:
         | slice     | name  |
@@ -585,12 +585,14 @@ Feature: Every dalbo command
       Then it prints:
         """
         dalbo: STORE_MISSING: dalbo-db-evolu isn't in …, and dalbo-store.json says it was made
-          its secrets went with it; no backup has them
+          its secrets went with it, and no backup has them
           or fill it from the others under new secrets, what a relay holds under the old ones lost: pnpm dalbo facts copy --author devalbo
         """
       And it exits 2
 
     # S20: a file in SQLite's place that isn't a database, in the pair, the other store to fill from.
+    # @fails: these are the design's words, and dalbo adds SQLite's reason to the first line
+    # (": file is not a database"), until cl-albo1 settles which of them changes (cl-rv1's msg 40).
     @ALL-28 @fails @parity
     Scenario: SQLite's file, not a database
       Given these slices have been added:

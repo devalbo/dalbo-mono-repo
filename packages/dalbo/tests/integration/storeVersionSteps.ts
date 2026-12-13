@@ -60,12 +60,13 @@ Given("SQLite's file isn't a database", async (world: Scenario) => {
   await writeFile(file, "not a database, written over\n");
 });
 
-// Three backups made as a person would make them: three times over, the store a migration behind
-// and SQLite brought up, each run backing it up (Design 2). The fourth run is the scenario's.
+// Three backups, each a finished run's: SQLite at version 1's first migration, then its second and
+// its third, brought up each time (Design 2). Each holds an older version than the scenario's own
+// store, or dalbo would rightly take it for a stopped run's. With no facts: the early tables differ.
 Given("SQLite has been backed up 3 times", async (world: Scenario) => {
-  for (let run = 0; run < 3; run += 1) {
+  for (const migrations of [1, 2, 3]) {
     await emptied(world);
-    await makeVersionOne(storeOf(world.folder), setStore(), world.relay, VERSION_1.length - 1);
+    await makeVersionOne(storeOf(world.folder), setStore(), world.relay, migrations, []);
     await world.setUp(`pnpm dalbo init --store ${setStore()} --author ${MAINTAINER}`);
     await world.setUp(`DALBO_STORE=sqlite pnpm dalbo facts migrate --author ${MAINTAINER}`);
   }
