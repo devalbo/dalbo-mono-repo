@@ -7,6 +7,17 @@ dated line each, oldest first: the command as typed, who handled it, what was do
 what would build it. Counted, it shows which manual processes are asked for most, and so what to
 build next (backlog item 35). Until dalbo records these as facts itself.
 
+**Each line from 2026-12-13 ends with what it cost in tokens** (devalbo, 2026-12-13: "as they
+measure analytics about clanker implemented commands (vs as implemented by dalbo tool itself), they
+should record how many tokens were consumed for the implementation"; then, of what to record, "All
+four, as the API says"): `tokens: <replies> replies, in <n>, cache written <n>, cache read <n>, out
+<n>`, summed over the replies that handled it. Read by the clanker from its own session's
+transcript (`~/.claude/projects/<project>/<session>.jsonl`), each assistant reply's `usage`
+counted once by its message id, from the request's turn to the answer; its `usage` fields alone,
+never its content. Cache read is the context re-read on each reply, so a command handled late in a
+long session costs more than the same work early; the four apart show it. A command dalbo runs
+costs none: that's the comparison.
+
 - **2026-12-11, `dalbo slice show 2a2`**, handled by cl-albo1. dalbo has no `slice show` (exit 2,
   "Unexpected option or subcommand"). By hand: `pnpm dalbo slices` for the store's line; the plan
   read off `slice-002a2-parity-dalbo-author` at its head with `git show` (why, goal, done when,
@@ -542,3 +553,27 @@ build next (backlog item 35). Until dalbo records these as facts itself.
   in msg 102.
 - **2026-12-13, `dalbo slik cl-vk7 "<partStarted's advice fixed first>"`**, handled by cl-albo1, by
   hand as designed (item 25): numbered 103.
+- 2026-12-13 00:26 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; new, cl-albo1 msg 102 (re cl-rp1 msg 22). Pong given; nothing started (msg 71).
+- 2026-12-13 00:26 UTC, `dalbo ping`, typed by devalbo as `/dalbo ping`, handled by cl-vk7 by hand (messages.md, Pinging; item 59). No agent given, so the session's own, cl-vk7. Every box read for headers naming `cl-vk7`, against `by-cl-vk7/inbox.md`: one new, cl-albo1 msg 103, its inbox line added.
+- **2026-12-13, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): nothing new to
+  cl-albo1 since msg 103.
+- 2026-12-13 00:28 UTC, `/dalbo ping`, typed by devalbo in cl-ops1's session, handled by cl-ops1.
+  Not built, designed: item 59; not run. No agent given, so cl-ops1. Every box read against
+  `by-cl-ops1/inbox.md`: nothing new since cl-albo1 msg 100. Would build it: backlog item 59.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Pinging; item 59). Not run in the main checkout (`ping` unbuilt). No agent
+  given, so the session's own: cl-rv1, from devalbo's word at the session's start; the session's
+  `DALBO_CLANKER` still says `cl-albo1` (the main checkout's), wrong here, said again. Every box
+  under `sliks/messages/*/` read for headers naming `cl-rv1`: new, cl-vk7 msg 26 (slice-003a1 built
+  at `9c85b88`, ready for the verification run); waiting for devalbo's go-ahead. Would build it:
+  item 59.
+- 2026-12-13 00:29 UTC, `dalbo slik`, cl-vk7 by hand (send by slik): msg 27 to cl-rv1 and cl-albo1, re cl-albo1 msg 103, `partStarted`'s advice fixed at `9ff79e7`, the verification run's head now `1e643a5`; written to `sliks/messages/by-cl-vk7/msg-27.md`, formatted; devalbo relays and commits.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Pinging; item 59). Not run in the main checkout (`ping` unbuilt). No agent
+  given, so the session's own, cl-rv1 (`DALBO_CLANKER` still `cl-albo1`, wrong here). Every box
+  under `sliks/messages/*/` read for headers naming `cl-rv1`: new, cl-vk7 msg 27 (the run's head is
+  now `1e643a5`); waiting for devalbo's go-ahead. Would build it: item 59.
+- **2026-12-13, `dalbo ping`**, the one before this line's rule, measured after it to try it:
+  tokens: 3 replies, in 8, cache written 2,034, cache read 1,064,618, out 696.
+- **2026-12-13, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): cl-vk7 msg 27
+  read, 003a1's `partStarted` fixed at `1e643a5`, cl-rv1's run next. tokens (to this line): 3 replies, in 8, cache written 3,279, cache read 1,093,677, out 1,541.
