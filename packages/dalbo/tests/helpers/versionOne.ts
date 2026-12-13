@@ -37,41 +37,45 @@ const versionOneMigrations = async (count: number) => {
   return migrationsFolderSchema.parse(folder);
 };
 
-const authorsOf = () => [...new Set(VERSION_1_FACTS.map((each) => each.author))];
+/** A fact and who wrote it, as a store holds it. */
+export interface Authored {
+  readonly author: string;
+  readonly fact: ReturnType<typeof sliceFact>;
+}
+
+const authorsOf = (facts: readonly Authored[]) => [...new Set(facts.map((each) => each.author))];
 
 /**
  * Makes `store` (a store's folder) as version 1 did, for the set's kind of store; with `migrations`
- * fewer than five, SQLite as a dalbo before version 1's last migration left it (V22's store).
+ * fewer than five, SQLite as a dalbo before version 1's last migration left it (V22's store); with
+ * `facts`, those in place of version 1's two (P2's).
  */
 export const makeVersionOne = async (
   store: string,
   kind: "sqlite" | "evolu" | "parity",
   relay: RelayAddress,
   migrations = VERSION_1.length,
+  facts: readonly Authored[] = VERSION_1_FACTS,
 ): Promise<void> => {
   await mkdir(store, { recursive: true });
   if (kind !== "evolu") {
     const schema = { ...DALBO_SQLITE, migrations: await versionOneMigrations(migrations) };
     const file = sqliteFileSchema.parse(join(store, STORE_FILES.sqlite));
     makeSqliteStore(schema, file);
-    for (const author of authorsOf()) {
+    for (const author of authorsOf(facts)) {
       const sqlite = openSqliteStore(schema, file, agentSchema.parse(author));
-      await sqlite.write(
-        VERSION_1_FACTS.filter((each) => each.author === author).map((each) => each.fact),
-      );
+      await sqlite.write(facts.filter((each) => each.author === author).map((each) => each.fact));
       await sqlite.close();
     }
   }
   if (kind !== "sqlite") {
-    for (const author of authorsOf()) {
+    for (const author of authorsOf(facts)) {
       const evolu = await openEvoluStore(DALBO_EVOLU, {
         folder: evoluFolderSchema.parse(join(store, STORE_FILES.evolu)),
         author: agentSchema.parse(author),
         relay,
       });
-      await evolu.write(
-        VERSION_1_FACTS.filter((each) => each.author === author).map((each) => each.fact),
-      );
+      await evolu.write(facts.filter((each) => each.author === author).map((each) => each.fact));
       await evolu.close();
     }
   }

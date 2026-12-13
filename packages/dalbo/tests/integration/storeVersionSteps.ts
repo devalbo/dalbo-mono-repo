@@ -1,7 +1,7 @@
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { Given, Then, When } from "quickpickle";
+import { Before, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { CONFIG_FILE } from "../../src/facts/layout/config.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
@@ -15,6 +15,15 @@ import { makeVersionOne } from "../helpers/versionOne.ts";
  * made, set up, and gone wrong in each way the design names. Each `Given` makes the situation as it
  * would come about, the store's own files written only where no command writes them.
  */
+
+// A scenario about one store alone, with no other to fill it from: the SQLite and Evolu sets, never
+// the pair's (as @parity is the pair's alone, storeSteps.ts).
+Before((world: Scenario) => {
+  if (world.tagsMatch(["@one-store"]) !== null && setStore() === "parity") {
+    world.context.skip();
+  }
+  return Promise.resolve();
+});
 
 /** The scenario's store folder emptied, whatever its set-up made of it. */
 const emptied = async (world: Scenario): Promise<void> => {
@@ -30,6 +39,46 @@ Given("the store hasn't been set up", async (world: Scenario) => {
 Given("the store is version 1's", async (world: Scenario) => {
   await emptied(world);
   await makeVersionOne(storeOf(world.folder), setStore(), world.relay);
+});
+
+// Lost, as by a person's `rm`: the set's first store, SQLite's file or Evolu's folder.
+Given("the set's store has been lost", async (world: Scenario) => {
+  const lost = setStore() === "evolu" ? STORE_FILES.evolu : STORE_FILES.sqlite;
+  await rm(join(storeOf(world.folder), lost), { recursive: true, force: true });
+});
+
+// Lost from the pair, with its secrets: Evolu's folder, as by a person's `rm -r`.
+Given("Evolu's folder has been lost", async (world: Scenario) => {
+  await rm(join(storeOf(world.folder), STORE_FILES.evolu), { recursive: true, force: true });
+});
+
+// A file in SQLite's place that isn't a database, as an editor or a bad copy leaves one.
+Given("SQLite's file isn't a database", async (world: Scenario) => {
+  const file = join(storeOf(world.folder), STORE_FILES.sqlite);
+  await rm(`${file}-wal`, { force: true });
+  await rm(`${file}-shm`, { force: true });
+  await writeFile(file, "not a database, written over\n");
+});
+
+// Three backups made as a person would make them: three times over, the store a migration behind
+// and SQLite brought up, each run backing it up (Design 2). The fourth run is the scenario's.
+Given("SQLite has been backed up 3 times", async (world: Scenario) => {
+  for (let run = 0; run < 3; run += 1) {
+    await emptied(world);
+    await makeVersionOne(storeOf(world.folder), setStore(), world.relay, VERSION_1.length - 1);
+    await world.setUp(`pnpm dalbo init --store ${setStore()} --author ${MAINTAINER}`);
+    await world.setUp(`DALBO_STORE=sqlite pnpm dalbo facts migrate --author ${MAINTAINER}`);
+  }
+  await emptied(world);
+});
+
+// The backups beside the store's folder, `backups/` (Design 2; cl-rp1's K): those whole, by count.
+Then(/^there are (\d+) backups of sqlite$/u, async (world: Scenario, count: string) => {
+  const backups = join(storeOf(world.folder), "..", "backups");
+  const whole = (await readdir(backups)).filter(
+    (name) => name.includes("-sqlite-") && !name.endsWith("-partial"),
+  );
+  expect(whole).toHaveLength(Number(count));
 });
 
 // Set up as a person would, `init` told the set's store, so nothing is asked (Design 1).

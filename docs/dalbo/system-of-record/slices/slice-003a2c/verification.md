@@ -416,6 +416,15 @@ MIGRATE-06, S7 MIGRATE-05, S8 MIGRATE-02, S10 MIGRATE-04, S11 ALL-20, S13 MIGRAT
 S15 INIT-02, S17 INIT-03. Still to write: S4 with step 5, S9 once step 6 names a backup, S16 in INIT-01's
 second run.
 
+**Added, 2026-12-13, written from the design's words, not the code** (devalbo: "you're supposed to have
+contract, not be looking at code"): S4 COPY-08 and S9 MIGRATE-07, and three refusals the design gives
+words for that no S had: **S18** ALL-26, the one store lost, nothing to fill it from and no backup
+(`@one-store`, the SQLite and Evolu sets); **S19** ALL-27, Evolu's folder lost from the pair, its
+secrets with it; **S20** ALL-28, SQLite's file not a database. **P2** is
+`tests/property/migrateKeepsFacts.test.ts`: ten generated stores a migration behind, slices by several
+authors, each listed after `facts migrate`, through the binary; `it.fails` until step 6. Each was run
+once untagged and failed where the code isn't built, none in a step of mine.
+
 ## By hand, once
 
 By cl-rv1, at the sign-off, in scratch clones, with `HOME` set to a scratch folder so the folder dalbo

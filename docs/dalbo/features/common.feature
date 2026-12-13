@@ -557,3 +557,51 @@ Feature: Every dalbo command
         """
       And it exits 2
       And nothing was written
+
+    # S18 in slice-003a2c's verification: one store, lost, none left to fill it from, and no backup.
+    @ALL-26 @fails @one-store
+    Scenario: the one store, lost
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the set's store has been lost
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_MISSING: … isn't in …, and dalbo-store.json says it was made
+          there's no backup
+          or start with an empty store: move dalbo-store.json aside
+        """
+      And it exits 2
+
+    # S19: Evolu's folder lost from the pair, its secrets with it, and no backup has them.
+    @ALL-27 @fails @parity
+    Scenario: Evolu's folder lost, with its secrets
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And Evolu's folder has been lost
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_MISSING: dalbo-db-evolu isn't in …, and dalbo-store.json says it was made
+          its secrets went with it; no backup has them
+          or fill it from the others under new secrets, what a relay holds under the old ones lost: pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+
+    # S20: a file in SQLite's place that isn't a database, in the pair, the other store to fill from.
+    @ALL-28 @fails @parity
+    Scenario: SQLite's file, not a database
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file isn't a database
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_UNREADABLE: …/dalbo-db.sqlite isn't a SQLite database
+          move it aside and fill it from the other store: mv "…/dalbo-db.sqlite" "…/dalbo-db.sqlite-aside-…", then pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+

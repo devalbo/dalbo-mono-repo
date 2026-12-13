@@ -121,3 +121,28 @@ Feature: dalbo facts migrate
         dalbo: slice-003 added … to sqlite and evolu
         """
       And the stores hold 3 slice facts
+
+  Rule: Backups kept, and said when there are many
+
+    # S9 in slice-003a2c's verification: a fourth backup of a repo's store, and each listed, oldest
+    # first, with its size; dalbo deletes none.
+    @MIGRATE-07 @fails @parity
+    Scenario: a fourth backup
+      Given SQLite has been backed up 3 times
+      And the store has been set up a migration behind
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+      Then it prints:
+        """
+        dalbo: backed up sqlite to …
+          it holds the store, as the store does: yours to delete once you've checked it
+        dalbo: sqlite: current, …
+        dalbo: … has 4 backups, each with the store's secrets:
+          …  …
+          …  …
+          …  …
+          …  …
+          yours to delete, in …: the oldest first, once you've checked the store
+        """
+      And it exits 0
+      And there are 4 backups of sqlite
+
