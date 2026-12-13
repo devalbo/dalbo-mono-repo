@@ -56,12 +56,19 @@ From the repo's root: `pnpm dalbo <command>`.
   hashes it, records `sliceStarted` (and `planned`, for a slice with no state), then writes it into
   the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already;
   if the write itself fails, the start stays recorded, the plan's text is printed on stdout, as
-  it's kept nowhere else, and the refusal, `PLAN_WRITE_FAILED`, on stderr, so `> plan.md` keeps it)
+  it's kept nowhere else, and the refusal, `PLAN_WRITE_FAILED`, on stderr, so `> plan.md` keeps it,
+  saying to run the start again)
   and prints the three git commands that make the branch `slice-NNN-<short>` with the plan as its
   first commit, on `main`, or on the parent's recorded branch for a subslice (`--onto` when the
   parent was started by hand). The maintainer runs them. A plan whose branch line names a slice
   but still says `<short>` is refused: both filled in, or neither. A part whose parent has ended
-  (dropped, or landed) starts all the same, and dalbo warns, naming the parent and its state.
+  (dropped, or landed) starts all the same, and dalbo warns, naming the parent and its state. A
+  start run again finishes what's missing (slice-003a1, Design 5; backlog item 56): when the same
+  author gives the same branch, branch to start on, plan's path, hash and source, its facts are
+  remade at the first run's time, so they're the same facts, written `(already there)` or new,
+  the plan file written unless it's there with that hash, and git's commands switch to the branch
+  if it's made. Anything else, or a start with nothing missing, is `SLICE_STARTED`, saying which
+  field differs or that it's whole.
   `slices` says, naming the branch, when a started slice's branch isn't made, has no commit of its
   own, its first commit doesn't add a file at the plan's path, or the branch it started on is
   gone, and what to do; then prints the commands again, saying first when the plan isn't in the

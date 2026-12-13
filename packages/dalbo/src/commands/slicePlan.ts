@@ -183,7 +183,8 @@ export const finishStart = async (
 };
 
 /**
- * A start whose facts were written in part, SQLite holding them and Evolu not: the refusal, then
+ * A start whose facts were written in part, Evolu holding them and SQLite not (its COMMIT failing
+ * after Evolu stored: slice-003a1, the pair's one gap): the refusal, then
  * that its plan isn't written nor git's commands printed, and the plan's text on stdout, kept
  * nowhere else, as `PLAN_WRITE_FAILED` gives it (cl-rp1's finding 3 on slice-002a).
  */
