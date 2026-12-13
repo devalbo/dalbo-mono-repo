@@ -184,7 +184,7 @@ From `packages/dalbo`:
 
 ```sh
 npx vitest run                                                               # the unit tests, with coverage at 100%
-npx vitest run --config vitest.integration.config.ts                         # the integration tests; .property. and .features. the same
+npx vitest run --config vitest.integration.config.ts                         # the integration tests; .property. and .scenarios. the same
 rm -r src/facts/migrations && pnpm exec drizzle-kit generate --name facts   # after changing the schema
 ```
 

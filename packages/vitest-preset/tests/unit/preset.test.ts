@@ -95,8 +95,8 @@ describe("the other kinds' runs", () => {
 });
 
 describe("the kinds", () => {
-  it("are unit, integration, property and features, each with a report of its own", () => {
-    expect(testKindSchema.options).toEqual(["unit", "integration", "property", "features"]);
+  it("are unit, integration, property and scenarios, each with a report of its own", () => {
+    expect(testKindSchema.options).toEqual(["unit", "integration", "property", "scenarios"]);
     expect(new Set(testKindSchema.options.map(testReportOf)).size).toBe(4);
   });
 });

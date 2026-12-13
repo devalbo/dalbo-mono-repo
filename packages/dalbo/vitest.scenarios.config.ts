@@ -27,6 +27,6 @@ const featureSet = (kind: "sqlite" | "evolu" | "parity"): TestProjectInlineConfi
 
 export default settingsOf(import.meta.dirname, {
   reporters: ["default", "json"],
-  outputFile: { json: testReportOf("features") },
+  outputFile: { json: testReportOf("scenarios") },
   projects: [featureSet("sqlite"), featureSet("evolu"), featureSet("parity")],
 });

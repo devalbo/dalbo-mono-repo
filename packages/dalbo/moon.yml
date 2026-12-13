@@ -25,9 +25,9 @@ tasks:
     args: ["run", "--config", "vitest.property.config.ts"]
     inputs:
       ["@group(sources)", "@group(tests)", "bin/**/*", "package.json", "vitest.property.config.ts"]
-  features:
+  scenarios:
     command: "vitest"
-    args: ["run", "--config", "vitest.features.config.ts"]
+    args: ["run", "--config", "vitest.scenarios.config.ts"]
     inputs:
       [
         "@group(sources)",
@@ -35,5 +35,5 @@ tasks:
         "@group(docs)",
         "bin/**/*",
         "package.json",
-        "vitest.features.config.ts",
+        "vitest.scenarios.config.ts",
       ]

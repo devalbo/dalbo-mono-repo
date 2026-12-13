@@ -40,7 +40,7 @@ export const packageManifestSchema = z.object({
 export type PackageManifest = Inferred<typeof packageManifestSchema>;
 
 /** The kinds run apart from the unit tests, each from its folder. */
-export type OwnKind = Exclude<TestKind, "unit" | "features">;
+export type OwnKind = Exclude<TestKind, "unit" | "scenarios">;
 
 export const OWN_FOLDERS: Readonly<Record<OwnKind, string>> = {
   integration: "tests/integration",
