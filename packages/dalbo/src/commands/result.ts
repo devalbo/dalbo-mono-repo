@@ -44,7 +44,8 @@ export interface CommandError {
    */
   readonly output?: ShownWords;
   /**
-   * Some of what was asked was written before the refusal (cl-rp1's finding 3 on slice-002a): a
+   * What was asked was written to one store before the other refused it, SQLite's taken and Evolu's
+   * not (cl-rp1's finding 3 on slice-002a; slice-003a1 makes a write all or none in each store): a
    * command that goes on after its facts says what it didn't do.
    */
   readonly partly?: true;

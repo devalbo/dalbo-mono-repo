@@ -15,8 +15,20 @@ import type { FactSchemas } from "./schema.ts";
 import { type Agent, agentSchema } from "./sliceSchema.ts";
 import type { FactStore } from "./store.ts";
 
-/** An author's Evolu database: `dalbo-db-<author>-<owner id>.db` in the Evolu store's folder. */
-export const evoluFileSchema = defaultBranded("EvoluFile", z.string().min(1)).schema();
+/**
+ * An author's Evolu database: `dalbo-db-<author>-<owner id>.db` in the Evolu store's folder. A
+ * SQLite file too, encrypted: its `.db` and its folder tell it from the SQLite store's
+ * `dalbo-db.sqlite` (storeWhere.ts).
+ */
+export const evoluFileSchema = defaultBranded(
+  "EvoluFile",
+  z
+    .string()
+    .regex(
+      /[\\/]dalbo-db-evolu[\\/]dalbo-db-[^\\/]+-[\w-]{22}\.db$/u,
+      "an author's Evolu database is dalbo-db-evolu/dalbo-db-<author>-<owner id>.db",
+    ),
+).schema();
 export type EvoluFile = Inferred<typeof evoluFileSchema>;
 
 /**
@@ -31,6 +43,8 @@ export const openEvoluReader = async <S extends FactSchemas<S>>(
 ): Promise<FactStore<S>> => {
   const { evolu, group, end } = await appIn(schema.tables, options.folder, options.author);
   return {
+    // It refuses every write, keeping none.
+    batches: "all-or-none",
     write: () =>
       Promise.reject(
         new Error(`${options.author}'s Evolu database is open to read: it's never written`),

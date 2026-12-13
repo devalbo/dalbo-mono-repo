@@ -1,6 +1,6 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { dalbo, freshWorkspace, relayForTests } from "../helpers/realDalbo.ts";
 
 /**
@@ -45,6 +45,15 @@ describe("bin/dalbo.ts", { timeout: SPAWNS_MS }, () => {
     const unknown = await dalbo(workspace, ["agents"]);
     expect(unknown).toMatchObject({ code: 2, stderr: "" });
     expect(unknown.stdout).toMatch(/^usage:/u);
+  });
+
+  it("keeps stderr clean when the shell running the tests sets FORCE_COLOR", async () => {
+    vi.stubEnv("FORCE_COLOR", "1");
+    try {
+      expect(await dalbo(await freshWorkspace(), ["help"])).toMatchObject({ code: 0, stderr: "" });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 
@@ -91,7 +100,8 @@ describe("bin/dalbo.ts: its own timings", { timeout: SPAWNS_MS }, () => {
     expect(added.code).toBe(0);
     expect(added.stdout).toMatch(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu\n$/u);
     expect(added.stderr).toMatch(/^dalbo: timings, in ms, [\d.]+ in all:\n/u);
-    for (const part of ["sqlite open", "sqlite write", "evolu open", "evolu write"]) {
+    // The pair's SQLite write is held open while Evolu writes (slice-003a1): `sqlite writeHeld`.
+    for (const part of ["sqlite open", "sqlite writeHeld", "evolu open", "evolu write"]) {
       expect(added.stderr).toMatch(new RegExp(`\n  ${part}(?: ×\\d+)?  [\\d.]+\n`, "u"));
     }
   });

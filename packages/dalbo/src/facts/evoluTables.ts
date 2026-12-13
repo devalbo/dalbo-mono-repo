@@ -1,4 +1,4 @@
-import { id, type TableId } from "@evolu/common";
+import { type Evolu, id, type TableId } from "@evolu/common";
 import type { z } from "zod";
 import { agentSchema } from "./sliceSchema.ts";
 import {
@@ -52,3 +52,13 @@ export const EVOLU_TABLES = {
   sliceUpdate: evoluTableOf(FACTS.sliceUpdate),
   sliceStarted: evoluTableOf(FACTS.sliceStarted),
 } as const satisfies EvoluTables<DalboFacts>;
+
+/**
+ * Evolu's view of any store's tables: each a fact type's text fields, and the id. A store is
+ * generic over its schema, and Evolu's own types check a schema they can see whole, so the store
+ * hands Evolu its tables as this, which every `EvoluTables<S>` is.
+ */
+export type AnyTables = { readonly [type: string]: FactShape & { readonly id: FactRowId } };
+
+/** An Evolu app over a store's tables. */
+export type FactsEvolu = Evolu<AnyTables>;

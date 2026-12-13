@@ -19,6 +19,13 @@ be clanker-d-albo1"); slice-001's records keep the old name.
   it beat, and write the answers in their words, dated. Until a plan is approved I change nothing
   but the plan. In bfg's process (by hand here, devalbo, 2026-12-09), I write the notes and the
   design; devalbo reviews the design.
+- **Run point on the reconciliation** (devalbo, 2026-12-12: "yes, planner acts as reconciler"):
+  [planning](../../../guide/processes/planning.md) 3.2, a slice's implementation and verification, written apart, made to
+  agree: the table, gaps to their writers, mismatches in rounds through devalbo, two unsettled to
+  devalbo as a design question, and what it took kept every time. I keep the slice's plan, its
+  story and State line, as each part merges. **Nothing of the implementation to the verifier**
+  before both are merged (planning 2.2): a message about the steps goes to the builder alone (my
+  msg 79 broke it once; cl-rp1's finding 3).
 - **Hand each slice on.** Once a slice's plans are approved, I hand it to clanker-d-albo-ops1,
   which carries its building, reviews and merge; I answer its questions about scope. What's in
   flight is ops1's board, not mine.

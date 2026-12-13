@@ -4,5 +4,15 @@ import { memoryStore, type Row } from "../../helpers/memoryStore.ts";
 
 factStoreContract("memory", () => {
   const rows = new Map<FactId, Row<DalboFacts>>();
-  return Promise.resolve((author) => Promise.resolve(memoryStore(FACTS, rows, author)));
+  const refusing = new Set<string>();
+  return Promise.resolve({
+    open: (author) => Promise.resolve(memoryStore(FACTS, rows, author, { refusing })),
+    refusing: (type) => {
+      refusing.add(type);
+      return Promise.resolve(() => {
+        refusing.delete(type);
+        return Promise.resolve();
+      });
+    },
+  });
 });
