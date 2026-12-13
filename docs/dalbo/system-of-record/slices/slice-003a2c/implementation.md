@@ -6,8 +6,9 @@ Author: cl-vk7. Reviewer: cl-rv1.
 
 How the design is built: the design is `docs/dalbo/plans/slice-003a2c-store-config.md`'s Goal, Done
 when, and Design and contracts, approved by devalbo on 2026-12-13, read at `453f433`; with its seven
-amendments at `a47da1d`; as devalbo changed it, one store a repo, at `9f8b2aa`; and with putting a
-backup back deferred to backlog item 78, at `5230eb5` (the last section says where each went). This is
+amendments at `a47da1d`; as devalbo changed it, one store a repo, at `9f8b2aa`; with putting a
+backup back deferred to backlog item 78, at `5230eb5`; and with `facts migrate` one store at a time, at
+`a71f84e`, which brings `main` and slice-003a1 in (the last section says where each went). This is
 written on `slice-003a2c.implementation` and merged into `slice-003a2c-store-config` as docs only. The
 build is done there, by cl-vk7, once both parts are reconciled and approved, slice-003a1 has landed on
 slice-003a, and slice-003a2 has merged it. The code it changes was read at slice-003a1's `9310252`, and
@@ -56,6 +57,8 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
    in one process, as a test makes, would have the waiter stop the holder from ever finishing. Tried:
    a second process waits, gets it when the first lets go, and gets it after a `kill -9`; the file
    stays at 0 bytes with nothing beside it. A comment there says nothing else may open it (H).
+   **It's dalbo's one writer's lock** (Design 1, as changed; cl-vk7's msg 35): backlog item 43's writes
+   take it later, through the same `holdingLock`, not a second lock.
 
 3. **A store is made apart from being opened, so the lock is never held while waiting for a relay.**
    `openEvoluStore` waits up to 5 s for a relay, and two opens behind it would pass the lock's 10 s.
@@ -115,12 +118,15 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
 
 8. **A backup, as amended** (Design 2). It's written to `backups/<name>-partial/` and renamed to
    `backups/<name>/` once every file and permission is in place. What's left to say:
-   - **What's in it:** `dalbo-store.json` when there is one, SQLite through `VACUUM INTO`, Evolu's folder
-     and the relay's as files. Not the lock, which is made when it's wanted, nor anything that isn't
-     dalbo's.
-   - **Its name** is `<repo>-<id>-<time>`. Under `TEST_DALBO_STORE_DIR` there's no id, as git isn't
-     asked, so it's `<repo>-<time>`. Two in one second: the second takes the next free second.
-   - **A repo's backups are found by its id** where it has one, so a renamed repo's are still counted.
+   - **What's in it:** the one store `facts migrate` was given (Design 2, as changed), and
+     `dalbo-store.json` when there is one: for `sqlite`, its file through `VACUUM INTO`; for `evolu`,
+     its folder and the relay's as files, the relay being Evolu's. Not the lock, which is made when it's
+     wanted, nor anything that isn't dalbo's.
+   - **Its name** is `<repo>-<id>-<store>-<time>`, as the design's output has it. Under
+     `TEST_DALBO_STORE_DIR` there's no id, as git isn't asked, so it's `<repo>-<store>-<time>`. Two in
+     one second: the second takes the next free second.
+   - **A repo's backups are found by its id** where it has one, so a renamed repo's are still counted,
+     and counted a store at a time: a fourth of that store's is said.
      A `-partial` one isn't counted, and is said, to delete.
    - **No lines to put it back are printed** (Design 2, as changed): that's backlog item 78's.
    - **A refusal names the newest whole backup, and no more,** by the same listing: `STORE_MISSING`'s
@@ -137,6 +143,18 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
 10. **The config written as a person would want to read it:** two spaces, its fields in the schema's
     order, a line end last. It's parsed by its own schema before it's written, to `dalbo-store.json.new`,
     then renamed.
+
+11. **A folder with no config, its stores there** (version 1's, or a making stopped; the design reads
+    both as older). Its first `facts migrate`, for one store, writes the config whole, as making does,
+    naming every store that's there: the one run for at its new version; any other at version 1's
+    newest migration (`20261206171733_facts`, a constant in `version.ts`), what version 1 made it at,
+    so it's judged by that and its own run brings it up; and the `parity` entry when there are two.
+    **Why:** a config naming the one store alone would leave the other `unlisted`, refused; and a
+    `version` can't be null. **And the next open doesn't finish a stopped making:** a folder with no
+    config is older and goes through `facts migrate`, since an open can't tell a stopped making from
+    version 1's store, and finishing would change that. The design's "the next open finishes what was
+    asked for" is then only for a making stopped after its config was written, which has nothing left
+    to do. **For cl-albo1 to confirm** (last section).
 
 ## Where it lives
 
@@ -227,7 +245,8 @@ Each a commit, with its unit tests, at 100% coverage, `pnpm check` passing, and 
    its script and the test that holds it equal. A row a case for `judge`: another repo's, new, current,
    each reason for older (no `not-finished` now), each for diverged, missing, unlisted, only the relay,
    only the lock; and the order of the worst, two at a time; one of the pair in trouble, judged and not,
-   by which the command opens. Each mistake in a config, in words, `STORE_CONFIG_INVALID`'s.
+   by which the command opens. Each mistake in a config, in words, `STORE_CONFIG_INVALID`'s, two
+   stores and no `parity` entry among them.
 2. **The folder read, and the lock:** `migrations.ts`, `look.ts`, `lock.ts`. Choice 1's states, each on a
    real store, its folder compared before and after by name, size, time and content; a reader beside a
    process that writes without pause; the lock between two processes, one killed. The processes are
@@ -249,9 +268,10 @@ Each a commit, with its unit tests, at 100% coverage, `pnpm check` passing, and 
    SQLite and Evolu; a stop after each step, then run again; a second process refused while it copies; a
    fourth backup; a copy stopped partway, left `-partial` and not counted; the backup's files and
    permissions compared with the store's, its relay folder with them; the refusals naming the newest
-   backup. A folder with
-   no store, "no store", exit 0, nothing made; each store on its own, one missing passed over; a pair
-   stopped with only SQLite made, one store after. `MIGRATE_FAILED` at each step, a fault made there.
+   backup. A folder with no store, "no store", exit 0, nothing made. One store at a time: `DALBO_STORE`
+   `parity`, or unset with a pair, refused naming the stores to run it for; each of a pair brought up
+   by its own run, the other untouched, then current; a missing store refused. A version-1 pair, with no
+   config, brought up by two runs (choice 11). `MIGRATE_FAILED` at each step, a fault made there.
    Every test's store folder has a parent of its own, so `backups/` is the test's alone (cl-rp1's K):
    the features' world does already, and the unit tests' folders come from one helper.
 6. **Only a released dalbo on the shared store:** `Code.landed`, `dalboFolder`, `STORE_OLDER`'s second
@@ -316,7 +336,7 @@ dev setting is an anti-pattern"; cl-rv1's five questions answered):
 | A command judges only the stores it opens                                   | choice 4; `judge`; steps 1, 3     |
 | `facts copy` with one store: nothing to copy between                        | choice 9; step 4                  |
 | A backup put back by three commands over `dalbo-*`                          | deferred to item 78, at `5230eb5` |
-| `facts migrate`: no store, said; each store on its own; `MIGRATE_FAILED`    | step 5                            |
+| `facts migrate`: no store, said; `MIGRATE_FAILED`                           | step 5                            |
 | `DALBO_UNRELEASED`; `STORE_CONFIG_INVALID`'s and `STORE_MISSING`'s words    | choice 8; steps 1, 4, 5, 6        |
 | No timing line for the judging; a test holds it once a command              | step 3; Timings                   |
 
@@ -326,10 +346,19 @@ designed (choice 8; step 5); no lines to put it back are printed, and a refusal 
 and no more (choice 8; steps 4, 5). `STORE_UNREADABLE` with the pair sets the file aside and fills it by
 `facts copy` (step 4).
 
-**Nothing is open.** Chosen here where the design is silent: a backup's name with no id under
-`TEST_DALBO_STORE_DIR`; another repo's config said so even when it's a newer dalbo's or has a mistake in
-it; and two first opens asking for different stores, the second refused `VALUE_INVALID` by the config
-the first wrote (choice 3).
+**Changed again, at `a71f84e`** (devalbo, 2026-12-13: "facts migrate shouldn't work on a pair... it
+should be done one store at a time"; cl-rp1's L and M): `facts migrate` takes the store `DALBO_STORE`
+names, its backup that store's and named with it (choice 8; step 5); two stores and no `parity` entry
+a config's mistake (step 1); the lock dalbo's one writer's lock, with item 43 (choice 2).
+
+**Chosen here where the design is silent, approved by cl-albo1** (msgs 119 and 123): a backup's name
+with no id under `TEST_DALBO_STORE_DIR`; another repo's config said so even when it's a newer dalbo's
+or has a mistake in it; and two first opens asking for different stores, the second refused
+`VALUE_INVALID` by the config the first wrote (choice 3).
+
+**Open, for cl-albo1: choice 11.** A folder with no config holding a pair can't be told by its files
+from a pair whose making stopped. The design has the first read as older and `facts migrate` finishing
+it, and the second finished by the next open; and `facts migrate` now writes one store's version alone.
 
 ## Before handoff
 
