@@ -1,10 +1,39 @@
 tags: ["tool"]
 layer: "tool"
+fileGroups:
+  # The lifecycle doc's state diagram is held to SLICE_MOVES by a test, and plans are read against
+  # the plan template by one; the commands' contracts are tests. A change to any reruns them.
+  docs:
+    ["/docs/dalbo/slice-lifecycle.md", "/docs/dalbo/plans/TEMPLATE.md", "/docs/dalbo/features/**/*"]
 tasks:
   coverage:
-    # The lifecycle doc's state diagram is held to SLICE_MOVES by a test, and plans are read against
-    # the plan template by one; the commands' contracts are tests. A change to any reruns them.
+    inputs: ["@group(docs)"]
+  # Each kind of test but unit runs apart, with no coverage (slice-014; dalbo-vitest-preset).
+  integration:
+    command: "vitest"
+    args: ["run", "--config", "vitest.integration.config.ts"]
     inputs:
-      - "/docs/dalbo/slice-lifecycle.md"
-      - "/docs/dalbo/plans/TEMPLATE.md"
-      - "/docs/dalbo/features/**/*"
+      [
+        "@group(sources)",
+        "@group(tests)",
+        "bin/**/*",
+        "package.json",
+        "vitest.integration.config.ts",
+      ]
+  property:
+    command: "vitest"
+    args: ["run", "--config", "vitest.property.config.ts"]
+    inputs:
+      ["@group(sources)", "@group(tests)", "bin/**/*", "package.json", "vitest.property.config.ts"]
+  features:
+    command: "vitest"
+    args: ["run", "--config", "vitest.features.config.ts"]
+    inputs:
+      [
+        "@group(sources)",
+        "@group(tests)",
+        "@group(docs)",
+        "bin/**/*",
+        "package.json",
+        "vitest.features.config.ts",
+      ]
