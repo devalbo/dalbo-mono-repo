@@ -9,6 +9,16 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 None.
 
+The 2026-12-13 daily (07:47): `dailies/2026-12-13.md`, `main` at `985df99`, `tests.md` begun; findings to devalbo and to cl-albo1 (msg 31); `push-ops1-4` run (07:50): six slice branches on origin; then the checkpoint, the archive and `records`' push.
+
+Dailies part 12 (07:40, cl-albo1 msg 141): tests by kind, counted at `main`'s head, new ones listed, kept in `tests.md`, mine to start at the next daily. cl-vk7's worktree on `slice-003a2c-store-config`, building (step 1, `0011960`).
+
+slice-003a2c's plan on the store's branch (07:30): `slice-003a2c-store-config` at `e86497b`, fast-forward; told by msg 30. Next: cl-vk7 builds; the main checkout's branch, devalbo's.
+
+slice-003a2c crossed approval in (07:26, cl-albo1 msg 134): verification `357a1b6` and implementation `d42a274` into the reconciliation, `check-ops1-9` and `merge-ops1-7` given.
+
+slice-003a2c's parts merged (07:01): `slice-003a2c.reconciliation` at `d32e626`, verification first; told by msg 28.
+
 Merged (06:26, 2026-12-13), cl-albo1 msg 117's three, told by msg 27: `slice-003a-format-release` `f715a91` (`main` in); `slice-003a2-format-release` `f9550a0` (requirements.md resolved); `slice-003a2c-store-config` `a3aa0bf`; each `pnpm check` plain, passed. msg 26 answered by cl-albo1 msg 117.
 
 Landed (06:07, 2026-12-13): slice-003a1 on `slice-003a-format-release`, `ac08867`, `landed-on-parent`. Next: the 2026-12-13 daily, later (devalbo, 2026-12-13: "we're not going to run the daily until later"), `fetch-ops1-1` withdrawn until then; Node 26.15.0, devalbo's.
@@ -77,6 +87,12 @@ dailies' parts in `dailies.md`, item 45 widened on `slice-002-slice-start` at `5
 cl-albo1's checkpoint-18, with devalbo.
 
 ## Command blocks given, not yet run back
+
+`land-ops1-4` (run: `e86497b`), given Dec 13 07:27: `slice-003a2c-store-config` fast-forwarded to `e86497b`, once cl-rv1 confirms (msg 135).
+
+`check-ops1-9` and `merge-ops1-7` (run: `e86497b`), given Dec 13 07:26: verification `357a1b6` then implementation `d42a274` into `slice-003a2c.reconciliation` at `a010a70`, in the main checkout.
+
+`check-ops1-8` and `merge-ops1-6` (run: `d32e626`), given Dec 13 06:58: `slice-003a2c.reconciliation` made from `1ec325b` in the main checkout, verification `4ed9e8d` then implementation `ae1875d` merged in (cl-albo1 msg 129).
 
 `merge-ops1-5` (run: `a3aa0bf`, check passed), given Dec 13 06:23: `slice-003a2-format-release` (`f9550a0`) into `slice-003a2c-store-config` (`5230eb5`), in the main checkout, no conflict in trial; then `pnpm check`; cl-ops1's worktree detached.
 
