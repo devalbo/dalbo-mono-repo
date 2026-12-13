@@ -746,6 +746,10 @@ taskRun    { repo, run: FactRef | null, task: TaskName, commit: Commit, ms: int,
              status: Label, startedAt: FactTime | null, at }
 ```
 
+**Amended, 2026-12-13:** `machine` is a name a person chose (devalbo: "A name you choose"),
+`unnamed` until one is set, never the computer's own, since the record may be pushed; `worktree` is
+the folder's name alone, never its path.
+
 Dropped from the archive: `pid`, `source` (moon's own runs aren't recorded); `taskCount` and `smell`
 (with the smells, later); `owner` (the author).
 
