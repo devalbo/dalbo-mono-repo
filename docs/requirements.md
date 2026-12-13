@@ -65,10 +65,7 @@ release from `main`. Beside it, cl-albo1 designs **slice-003a3**, the JSON store
 1. **slice-009, the commit-msg hook checks a subject's kind** (item 38): _Blocked by:_ nothing.
    _Blocking:_ commit-subject findings in reviews, caught when written instead. _Touches:_ `.githooks/`,
    commitlint's config.
-2. **slice-005, spike: linked data and content addressing** (devalbo's): _Blocked by:_ nothing.
-   _Blocking:_ item 27's reference form, every id's shape (item 53), pinning by content (item 52); and
-   now slice-003a3's paths in the JSON store's files. _Touches:_ its notes and finding.
-3. **Item 69, the sniff test and the review process as skills:** _Blocked by:_ nothing. _Blocking:_ every
+2. **Item 69, the sniff test and the review process as skills:** _Blocked by:_ nothing. _Blocking:_ every
    review's consistency. _Touches:_ `packages/dalbo/skills/`. (Item 75's skill, `fresh-reader`, with it;
    its command waits below.)
 
@@ -96,7 +93,10 @@ lint config (the fences). Waiting there, most effort saved first:
 - **Items 66, 68 and 72:** after slice-003a3 and slice-003c (a candidate's checks; plans as facts in the
   JSON store; readers of other authors' facts).
 
-Outside both, with no order yet: slice-011 (spike: Petri nets, item 65), independent, taken off the
+Outside both, with no order yet: slice-005 (spike: linked data and content addressing, devalbo's),
+taken off the short list (devalbo, 2026-12-13, "i don't think we'll get much from the linked data spike
+in the short term, will we?", then "yes"), slice-003a3's paths answered more simply, from the repo's
+root; slice-011 (spike: Petri nets, item 65), independent, taken off the
 short list (devalbo, 2026-12-13: "the petri net spike doesn't have to be on the "short list" of what's
 up next"), its finding best had before slice-002c; slice-007 (spike: trackers), independent; item 2 (codemods), waiting
 on devalbo's approval of ts-morph.
