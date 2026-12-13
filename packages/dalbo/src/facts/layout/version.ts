@@ -1,0 +1,142 @@
+import type { RepoId } from "../storeWhere.ts";
+import type { Migration, MigrationName, StoreEntry, StoreId, StoreType } from "./config.ts";
+import type { ConfigRead } from "./configRead.ts";
+
+/**
+ * A store folder's version, judged from what was read of it, changing nothing (slice-003a2c, Design
+ * 1). Pure: nothing of Node's or Evolu's (Design 5), so every case is a row of a table test.
+ */
+
+/** What was read of a folder: the config, and whether each store is there, SQLite's own list. */
+export interface StoreSeen {
+  readonly config: ConfigRead;
+  readonly sqlite: "absent" | "unreadable" | { readonly migrations: readonly Migration[] };
+  readonly evolu: "absent" | "there";
+}
+
+export type OlderWhy = {
+  readonly why: "migrations";
+  readonly store: StoreId;
+  readonly missing: readonly MigrationName[];
+};
+
+/** What a newer dalbo, or a draft, wrote. */
+export type Unknown =
+  | { readonly migration: MigrationName }
+  | { readonly format: number }
+  | { readonly storeType: string };
+
+export type StoreVersion =
+  // no config; found may be none
+  | { readonly is: "not-set-up"; readonly found: readonly StoreType[] }
+  | { readonly is: "wrong-repo"; readonly holds: RepoId }
+  | { readonly is: "config-invalid"; readonly lines: readonly string[] }
+  | { readonly is: "current" }
+  | { readonly is: "older"; readonly why: readonly OlderWhy[] }
+  | { readonly is: "diverged"; readonly unknown: Unknown }
+  | { readonly is: "unreadable"; readonly store: StoreId }
+  // a version, and no file
+  | { readonly is: "missing"; readonly stores: readonly StoreId[] }
+  // there, and not in the config
+  | { readonly is: "unlisted"; readonly stores: readonly StoreType[] };
+
+type Opened = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" }>;
+
+const same = (a: Migration, b: Migration): boolean => a.name === b.name && a.hash === b.hash;
+
+/** A store's list against dalbo's: a prefix is older, the whole is current, anything else diverged. */
+const listAgainst = (
+  store: StoreId,
+  list: readonly Migration[],
+  known: readonly Migration[],
+): StoreVersion => {
+  const strange = list.find((migration, at) => {
+    const ours = known[at];
+    return ours === undefined || !same(migration, ours);
+  });
+  if (strange !== undefined) return { is: "diverged", unknown: { migration: strange.name } };
+  if (list.length === known.length) return { is: "current" };
+  const missing = known.slice(list.length).map((migration) => migration.name);
+  return { is: "older", why: [{ why: "migrations", store, missing }] };
+};
+
+/** Evolu's version is the config's claim (cl-rp1's 6a): where it is in dalbo's list. */
+const claimAgainst = (
+  store: StoreId,
+  claim: Migration,
+  known: readonly Migration[],
+): StoreVersion => {
+  const at = known.findIndex((migration) => same(migration, claim));
+  return at === -1
+    ? { is: "diverged", unknown: { migration: claim.name } }
+    : listAgainst(store, known.slice(0, at + 1), known);
+};
+
+const judgeOne = (entry: Opened, seen: StoreSeen, known: readonly Migration[]): StoreVersion => {
+  if (entry.type === "evolu") {
+    return seen.evolu === "absent"
+      ? { is: "missing", stores: [entry.id] }
+      : claimAgainst(entry.id, entry.version, known);
+  }
+  if (seen.sqlite === "absent") return { is: "missing", stores: [entry.id] };
+  if (seen.sqlite === "unreadable") return { is: "unreadable", store: entry.id };
+  return listAgainst(entry.id, seen.sqlite.migrations, known);
+};
+
+/** The worst first: what's said is the first of these a judged store is (Design 1). */
+const WORST: readonly StoreVersion["is"][] = [
+  "wrong-repo",
+  "diverged",
+  "unreadable",
+  "unlisted",
+  "older",
+  "missing",
+  "current",
+];
+
+/** Two of the same kind are said together, so one run says every store that's older or missing. */
+const together = (a: StoreVersion, b: StoreVersion): StoreVersion => {
+  if (a.is === "older" && b.is === "older") return { is: "older", why: [...a.why, ...b.why] };
+  if (a.is === "missing" && b.is === "missing") {
+    return { is: "missing", stores: [...a.stores, ...b.stores] };
+  }
+  return WORST.indexOf(b.is) < WORST.indexOf(a.is) ? b : a;
+};
+
+const foundIn = (seen: StoreSeen): readonly StoreType[] => {
+  const found: StoreType[] = [];
+  if (seen.sqlite !== "absent") found.push("sqlite");
+  if (seen.evolu !== "absent") found.push("evolu");
+  return found;
+};
+
+/**
+ * Judges a folder for a command that opens `opens` (Design 1: the stores it opens, and no other),
+ * against this dalbo's migrations, `known`, for the repo `repo` (null under `TEST_DALBO_STORE_DIR`,
+ * where it isn't checked). Another repo's is said first, whatever else the file says (cl-rp1's J);
+ * a folder with no config is judged no further; a store there and not in the config is unlisted,
+ * whichever the command opens.
+ */
+export const judge = (
+  seen: StoreSeen,
+  known: readonly Migration[],
+  repo: RepoId | null,
+  opens: readonly StoreId[],
+): StoreVersion => {
+  const { config } = seen;
+  if (config.is === "none") return { is: "not-set-up", found: foundIn(seen) };
+  if (repo !== null && config.repoId !== null && config.repoId !== repo) {
+    return { is: "wrong-repo", holds: config.repoId };
+  }
+  if (config.is === "newer") return { is: "diverged", unknown: config.what };
+  if (config.is === "invalid") return { is: "config-invalid", lines: config.lines };
+  const entries = config.config.stores.filter((entry): entry is Opened => entry.type !== "parity");
+  const listed: readonly StoreType[] = entries.map((entry) => entry.type);
+  const unlisted = foundIn(seen).filter((type) => !listed.includes(type));
+  const judged = entries
+    .filter((entry) => opens.includes(entry.id))
+    .map((entry) => judgeOne(entry, seen, known));
+  const start: StoreVersion =
+    unlisted.length === 0 ? { is: "current" } : { is: "unlisted", stores: unlisted };
+  return judged.reduce((sofar, next) => together(sofar, next), start);
+};
