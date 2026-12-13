@@ -61,6 +61,7 @@ dalbo
 ├── decide, decisions               decisions, recorded and reviewed                        designed: slice-002b
 ├── facts                           the facts themselves
 │   ├── copy                        a gap between stores closed                             on a branch: slice-002a2
+│   ├── migrate                     a store brought to dalbo's format                       named: slice-003a2
 │   ├── export                      byte-identical from any store                           designed: item 15
 │   │   └── --format prolog|datalog|souffle|prov                                            designed: item 37
 │   ├── import                      an export into an empty store                           designed: item 43
@@ -80,6 +81,7 @@ dalbo
 ├── all, runs, verdict              the checks, one verdict, a recorded run                 designed: slice-003a
 ├── handoff, handoffs               a branch at a pinned head, for review                   by hand (merging.md); designed: slice-003b
 ├── review                          a verdict on a handoff                                  by hand (merging.md); designed: slice-003b
+│   └── fresh <slice>               a fresh reader's walk-through of a design               by hand (reviews.md); named: backlog
 ├── candidate                       the target's proposed next commit                       by hand (merging.md); designed: slice-003c
 │   ├── build <branch>...           build the merge, run its stages
 │   ├── show [<candidate>]          one, in full

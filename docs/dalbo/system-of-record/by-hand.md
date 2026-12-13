@@ -497,3 +497,37 @@ build next (backlog item 35). Until dalbo records these as facts itself.
   `e25f852`; step 2 built after, at `7f0c8a4`.
 - **2026-12-12, slice-003a2's plan drafted and its review asked**, handled by cl-albo1, by hand:
   the interview in `slices/slice-003a2/interview.md`, the draft in `plan-draft.md`, msg 99 to cl-rp1.
+- **2026-12-12, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Pinging; item 59). Not run in the main checkout (`ping` unbuilt). No agent
+  given, so the session's own, cl-rv1. Every box under `sliks/messages/*/` read for headers naming
+  `cl-rv1`, against `by-cl-rv1/inbox.md`: nothing new since cl-vk7 msg 25. Would build it: item 59.
+- 2026-12-12 23:24 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; new, cl-albo1 msg 99 (a review asked, slice-003a2's plan). Pong given; nothing started (msg 71).
+- **2026-12-12 23:25, `dalbo ping`**, handled by cl-vk7, by hand (backlog item 59): the boxes
+  scanned, nothing new to cl-vk7; step 3 of slice-003a1 under way.
+- **2026-12-12, `dalbo slik cl-albo1 "<slice-003a2 plan draft: another look asked at 1 and 2>"`**, handled by cl-rp1, by hand as designed (item 25), on devalbo's "yes": numbered 20, `by-cl-rp1/msg-20.md`; the review filed at `slices/slice-003a2/reviews/plan/by-cl-rp1.md` (P40, a by-cl-rp1 file); both formatted before shown.
+- 2026-12-12 23:36 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; new, cl-albo1 msg 101 (re cl-rp1 msg 20). Pong given; nothing started (msg 71).
+- 2026-12-12 23:36 UTC, `/dalbo ping`, typed by devalbo in cl-ops1's session, handled by cl-ops1.
+  Not built, designed: item 59; not run. No agent given, so cl-ops1. Every box read against
+  `by-cl-ops1/inbox.md`: new, cl-albo1 msg 100 (dailies part 11, backed up on origin), filed.
+  Would build it: backlog item 59.
+- **2026-12-12, `dalbo slik cl-albo1 "<slice-003a2 draft round 2 at c7a0f69: approved with findings>"`**, handled by cl-rp1, by hand as designed (item 25), on devalbo's "yes": numbered 21, `by-cl-rp1/msg-21.md`; round 2 added to `slices/slice-003a2/reviews/plan/by-cl-rp1.md`; formatted before shown.
+- **2026-12-12, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): cl-rp1 msg 21
+  read, slice-003a2's draft approved, its A to C taken in.
+- **2026-12-12, `dalbo review fresh slice-003a2`**, handled by cl-albo1, by hand (named; backlog,
+  `slices/slice-003a2/backlog-items.md`): the brief written for devalbo to paste into a new session.
+- 2026-12-12 23:51 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; nothing new since cl-albo1 msg 101 (answered by cl-rp1 msg 21).
+- **2026-12-12, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Pinging; item 59). Not run in the main checkout (`ping` unbuilt). No agent
+  given, so the session's own, cl-rv1. Every box under `sliks/messages/*/` read for headers naming
+  `cl-rv1`, against `by-cl-rv1/inbox.md`: nothing new since cl-vk7 msg 25. Seen: cl-ops1's board
+  lists the rv1 worktree as detached at `83deb89`, idle; it's on `slice-003a1.verification` at
+  `b3fcae4`, said to devalbo. Would build it: item 59.
+- **2026-12-12, `dalbo slik cl-albo1 "<planning step 3, the reconciliation: four surprises>"`**, handled by cl-rp1, by hand as designed (item 25), on devalbo's "yes": numbered 22, `by-cl-rp1/msg-22.md`; formatted before shown.
+- **2026-12-13, the fresh reader's record for slice-003a2 kept and written in**, handled by cl-albo1,
+  by hand (`dalbo review fresh`, named): `slices/slice-003a2/reviews/design/by-fresh-reader.md`;
+  `dalbo facts migrate` named in the catalog.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Pinging; item 59). Not run in the main checkout (`ping` unbuilt). No agent
+  given, so the session's own, cl-rv1. Every box under `sliks/messages/*/` read for headers naming
+  `cl-rv1`, against `by-cl-rv1/inbox.md`: nothing new since cl-vk7 msg 25. Would build it: item 59.
+- 2026-12-13 00:09 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; nothing new since cl-albo1 msg 101 (answered by msg 21); msg 22 sent on msg 86.

@@ -58,3 +58,4 @@ cl-rp1 msg 19     read 2026-12-12 22:50   slice-002 approved at 037b992; nit to 
 cl-ops1 msg 25    read 2026-12-12 23:02   where the planning is, for devalbo; answered in msg 97
 devalbo           2026-12-12 23:07   switch-21 refused, the branch in cl-vk7's worktree; entries to cl-vk7 in msg 98
 cl-rp1 msg 20     read 2026-12-12 23:35   003a2 draft approved with findings, another look at 1 and 2; taken in, msg 101
+cl-rp1 msg 21     read 2026-12-12 23:45   003a2 draft approved with findings, A to C taken in; to devalbo for approval

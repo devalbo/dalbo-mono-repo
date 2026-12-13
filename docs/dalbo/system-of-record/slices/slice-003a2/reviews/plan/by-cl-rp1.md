@@ -61,4 +61,34 @@ Read, not run.
 
 **Verdict on the draft: approved, with findings, another look asked.** The other look is at 1 and 2. The rest can be taken in with them, or left to the subslices' plans with a line saying so.
 
+## Round 2, 2026-12-12, on the draft at `c7a0f69`: approved, with findings
+
+**Read:** `plan-draft.md` at `records` `c7a0f69`: the Interview's last three rows, Goal, Done when, Design 2 to 11 and the story. Checked against `sqliteStore.ts` and `evoluStore.ts` at `slice-003a1-own-stores`.
+
+**What holds:**
+
+- **2 is made in my words.** Ids are computed before the write's own transaction or savepoint, with nothing awaited between its inserts; the reason is stated, and so is the ripple.
+- **1 is taken as (a), and sooner, by devalbo's "Interim landing first".** Version-2 facts reach the shared store only from `main`, and a store newer than its reader is refused in words, built in 003a2a.
+- **3 to 5 are made:** version 1's enum through 003a2a, the 003a3 home for `records migrate` and the link check, `designing`, the proofs named, a fences line, and the bytes rule with a test.
+
+**Findings:**
+
+A. **Not blocking, but make it now. "The migration waits" isn't enforced: every version-2 dalbo migrates whatever store it opens. Certain, from the code.** `openSqliteStore` runs drizzle's `migrate` on every open (`sqliteStore.ts:177`), and Evolu makes its tables when it opens. So the first version-2 dalbo to open the shared store migrates it, before any interim landing. That could be cl-vk7 trying a command in its worktree during 003a2a, a scenario run by hand without `DALBO_STORE_DIR`, or the rehearsal pointed at the wrong folder. That's silent brittleness. New tables alone don't break version 1 (drizzle's migrator applies only migrations newer than the last one applied, and version 1 never reads the new tables), but it's the change design 5 says waits. Either:
+
+- (a) say that until the interim landing, every version-2 run uses a store of its own (`DALBO_STORE_DIR` or the tests' folder), and make 003a2a's implementation refuse to migrate the shared store's folder from a commit that isn't on `main`; or
+- (b) drop "the migration waits", since new tables are safe, and keep the wait for version-2 facts only.
+
+(b) is simpler and true. (a) holds the plan's word.
+
+B. **Not blocking. Done when 4 to 7 can't be ticked in this slice's closeout. Certain, from the process.** A closeout is "committed as the branch's last commit" (the plan's Closeout section), before the slice lands on slice-003a. But lines 4 to 7 come after slice-003 interim-lands on `main`, which needs 003a2 landed first. Move them to where they happen: slice-003's interim landing (its `landing.md` and slice-003a's plan) as "the release recorded", or a small follow-up. This slice's own Done when should end at "ready for the interim landing".
+
+C. **Not blocking. Say how "newer than its reader" is detected. Likely.** A reader only queries the tables it knows, so a table it doesn't know is invisible to it. Two signs can be read cheaply:
+
+- SQLite's applied migrations beyond the reader's own folder (`__drizzle_migrations`);
+- a stored fact its schema refuses, such as a state or id it doesn't know.
+
+Name both in 003a2a's design. The second can't tell a newer store from a damaged one, so its words should say both are possible.
+
+**Verdict on the draft at `c7a0f69`: approved, with findings.** No other look needed: A to C are wording, plus one guard for 003a2a's design. I'll check them in the whole review (P36).
+
 ## Back and forth

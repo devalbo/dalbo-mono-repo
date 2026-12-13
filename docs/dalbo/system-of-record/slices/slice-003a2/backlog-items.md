@@ -18,10 +18,21 @@ items are merged in, numbered then, and is struck from here once it's in.
   writes the entry (the scribe, at a landing?).
 - **Commands through the ports, browser-ready** (slice-003a2's Design 9; devalbo, 2026-12-12: "i
   want this to be able to run in browsers eventually, so don't want to rely on node only
-  libraries"; "Rule now, commands later"). Five files in `src/commands` import `node:path` or
-  `node:fs` (`nodeVersion.ts`, `repoRoot.ts`, `slicePlan.ts`, `sliceStart.ts`,
-  `sliceStartAgain.ts`); each reaches them through the ports instead, and a lint rule refuses
-  `node:*` in `src/commands`, as 003a2a's does in `src/facts`.
+  libraries"; "Rule now, commands later"). Six files in `src/commands` import `node:path`
+  (`nodeVersion.ts`, `repoRoot.ts`, `slicePlan.ts`, `sliceStart.ts`, `sliceStartAgain.ts`,
+  `storeAccess.ts`; the fresh reader's count, 2026-12-12; none `node:fs`); each reaches it through
+  the ports instead, and a lint rule refuses `node:*` in `src/commands`, as 003a2a's does in `src/facts`.
+
+- **`dalbo review fresh <slice>`, and its skill, `fresh-reader`** (devalbo, 2026-12-12: "i feel
+  like this "clean clanker review" should be a command/skill"; the name chosen, "dalbo review fresh
+  <slice>"). A fresh reader, no soul and no history, walks the maintainer through a slice's design a
+  section at a time and hands back a record and a verdict (slice-003a1's, slice-003a2's). Done by
+  hand twice: the planner wrote the brief, devalbo pasted it into a new session, the planner kept
+  the record. Wanted: dalbo writes the brief from the slice (its plan, interview, reviews, sources,
+  the last fresh read's record) and prints it to paste; the skill holds how the reader works (read
+  only, a section at a time, recommendation first, answers quoted, the verdict, the line back);
+  the record filed in `slices/<slice>/reviews/design/`. In the catalog, named
+  (`processes/reviews.md`, "After it").
 
 **Seen while writing these:** the backlog on several branches at once is itself a smell (a
 document kept where its writer happens to be committing). Backlog item 6, dalbo keeping the

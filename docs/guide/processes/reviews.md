@@ -54,4 +54,12 @@ answers, the last round, and the maintainer's answer to each finding.
 - **A smell a review found is recorded** as one, by type ([smell](../concepts.md#smell-and-its-types);
   `dalbo smell add`, item 62, by hand until then), so the next sniff test has it.
 - **A fresh reader** (no soul, little context) may be asked for a design whole, as `formats.md` was
-  on 2026-12-12; its reports kept word for word on `records`, beside the slice's reviews.
+  on 2026-12-12; its reports kept word for word on `records`, beside the slice's reviews. **It walks
+  the maintainer through the design,** a section at a time, asking where there's a choice, quoting
+  the answers, and ends with the maintainer's verdict and a record the planner writes in (slice-003a1's
+  design, 2026-12-12; slice-003a2's). **`dalbo review fresh <slice>`** (devalbo, 2026-12-12: "i feel
+  like this "clean clanker review" should be a command/skill"; named "dalbo review fresh <slice>"),
+  with a skill, `fresh-reader`: dalbo writes the brief from the slice (its plan, interview, reviews,
+  sources, the last fresh read's record), the maintainer pastes it into a new session, and the
+  record comes back to `slices/<slice>/reviews/design/by-fresh-reader.md`. By hand until then: the
+  planner writes the brief, as for slice-003a2.
