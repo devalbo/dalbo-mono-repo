@@ -1441,3 +1441,15 @@ request in the file is the one being counted.
   slice-003a2a; written in, and **`dalbo slik cl-albo1`**, msg 48, sent by hand saying so. Would build
   them: item 59, slice-012.
   tokens (to this line): 5 replies, in 12, cache written 5,048, cache read 1,628,081, out 3,083.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as
+  designed (messages.md, Receiving; item 59). No agent given, so the session's own, cl-vk7. One
+  new: cl-albo1 msg 171, import writes every author's Evolu database into a new folder only; put in
+  slice-003a2d's Design 4 amendment at `f531bb7`; Read up to moved to cl-albo1 171. Would build it:
+  item 59; slice-012.
+  tokens (to this line): 3 replies, in 8, cache written 3,609, cache read 891,606, out 1,042.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as
+  designed (messages.md, Receiving; item 59). No agent given, so the session's own, cl-vk7. Each
+  box's `to-cl-vk7.md` read: nothing new past cl-albo1 171, cl-ops1 44, cl-rv1 20; cl-rp1 has none.
+  Would build it: item 59; slice-012.
+  tokens (to this line): 2 replies, in 6, cache written 2,198, cache read 601,622, out 610.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 174 to cl-rv1, by hand: slice-014 to review. Would build it: slice-012.

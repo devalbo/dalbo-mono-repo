@@ -49,3 +49,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 169, Dec 13 19:21:43 UTC: slice-003a2a's verification plan, yours to write now
 - msg 170, Dec 13 19:31:11 UTC: 003a2a's three settled: Done when, repoId, migrate runs the middle
 - msg 173, Dec 13 19:38:34 UTC: both holes covered in slice-003a2a
+- msg 174, Dec 13 19:50:31 UTC: slice-014 to review

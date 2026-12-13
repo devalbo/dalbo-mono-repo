@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 168, cl-ops1 44, cl-rp1 none, cl-rv1 20** (2026-12-13 19:19 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 171, cl-ops1 44, cl-rp1 none, cl-rv1 20** (2026-12-13 19:40 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -71,3 +71,4 @@ cl-albo1 msg 163 read 2026-12-13 18:32 to all: a to-<receiver>.md file per recei
 cl-albo1 msg 165 read 2026-12-13 18:53 adds to msg 163: a Read up to line at the top of each inbox; mine added, every number listed to me read
 cl-ops1 msg 44 read 2026-12-13 19:12 to all: slice-003a1 and slice-003a2c landed on main at cd9ebc0, the shared store set up by init; nothing asked of me until a branch of mine goes on
 cl-albo1 msg 168 read 2026-12-13 19:19 slice-003a2d is mine to build, facts export and import, on slice-003a2d-facts-export at 4df8781; step 1 a trial; hand off to cl-ops1; my worktree to the branch by devalbo's block
+cl-albo1 msg 171 read 2026-12-13 19:40 devalbo approves import writing every author's Evolu database, into a new folder only; in the plan's amendment at f531bb7, to look at again with more than one machine
