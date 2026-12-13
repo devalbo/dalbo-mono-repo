@@ -1136,6 +1136,14 @@ after them, so the two lists join when the branches meet.
     this would do it: the store as it is kept aside, the backup chosen from `backups/` moved into its
     place, and the facts the store had that the backup doesn't, named before it's done. After
     slice-003a2c.
+    **Widened, 2026-12-13:** all of putting a backup back is here, deferred from slice-003a2c
+    (devalbo: "i didn't mean backups, but figuring out automated restore logic"), by hand or by
+    dalbo. Settled already, there: only what's gone wrong is put back, then `facts copy` from the
+    good store, so no fact since the backup is lost (devalbo, of cl-rv1's msg 24 on slice-003a2c:
+    "yes"); dalbo's own files alone, `dalbo-*` with SQLite's `-wal` and `-shm` and the relay's
+    folder, the rest of the folder left ("yes, only move dalbo's own files"); the aside folder named
+    with the time, the paths quoted (cl-vk7's Q1); a lost Evolu's secrets come back only from a
+    backup (cl-vk7's Q4).
 
 ## Found while drawing subslices
 
