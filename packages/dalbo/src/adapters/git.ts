@@ -13,6 +13,7 @@ import {
   type Code,
   type FilePath,
   filePathSchema,
+  type Landed,
   type Paint,
   type ProcessOutput,
   type Processes,
@@ -100,6 +101,24 @@ interface Runner {
   ) => Promise<{ readonly args: readonly ToolArg[]; readonly result: ProcessOutput }>;
   readonly git: (cwd: FilePath, ...raw: readonly string[]) => Promise<ToolOutput>;
 }
+
+/**
+ * Whether dalbo at `folder` is released (slice-003a2c, Design 4; choice 7). Asked of dalbo's own
+ * checkout, not the repo it's run on: its `package.json` not tracked there is a package installed,
+ * in someone else's checkout or none, so released. Its commit on the first-parent line of `main`,
+ * what landed, and nothing under `folder` uncommitted, a new file included. No `main`, not landed.
+ */
+const landedIn = async (runner: Runner, folder: FilePath): Promise<Landed> => {
+  const tracked = await runner.run(folder, null, ["ls-files", "--error-unmatch", "package.json"]);
+  if (tracked.result.code !== 0) return { is: "not-a-checkout" };
+  const head = await runner.git(folder, "rev-parse", "HEAD");
+  const main = await runner.run(folder, null, ["rev-list", "--first-parent", "main"]);
+  if (main.result.code !== 0 || !main.result.stdout.split("\n").includes(head)) {
+    return { is: "not-landed", why: "commit" };
+  }
+  const changes = await runner.git(folder, "status", "--porcelain", "--", ".");
+  return changes === "" ? { is: "landed" } : { is: "not-landed", why: "changes" };
+};
 
 const runnerOver = (processes: Processes): Runner => {
   // Its arguments are this file's own words, branded as they go.
@@ -233,5 +252,6 @@ export const gitCodeByHand = (
       return Promise.resolve();
     },
     hasUncommitted: async (cwd) => (await runner.git(cwd, "status", "--porcelain")) !== "",
+    landed: (folder) => landedIn(runner, folder),
   };
 };

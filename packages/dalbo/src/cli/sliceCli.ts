@@ -54,6 +54,8 @@ export const USAGE: Usage = usageSchema.parse(`usage:
   dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
   dalbo slices [--state <state>] [--owner <agent>] <reads>
   dalbo facts copy <writes>
+  DALBO_STORE=<store> dalbo facts migrate [--author <agent>]
+  dalbo init [--store sqlite|evolu|parity] [--author <agent>]
   dalbo relay [--port 4398]
   dalbo help
 

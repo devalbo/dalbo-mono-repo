@@ -82,12 +82,11 @@ export const timingOn = (clock: Clock): Timing => {
   return {
     timings: { report: () => summary(totals, clock() - began) },
     facts: (facts) => ({
-      openSqlite: async (folder, author) =>
-        sqliteStore(await time("sqlite open", () => facts.openSqlite(folder, author))),
-      open: async (folder, choice) =>
-        store(choice.kind, await time(`${choice.kind} open`, () => facts.open(folder, choice))),
-      authorsIn: (folder) => facts.authorsIn(folder),
-      serveRelay: (folder, port, started) => facts.serveRelay(folder, port, started),
+      ...facts,
+      openSqlite: async (judged, author) =>
+        sqliteStore(await time("sqlite open", () => facts.openSqlite(judged, author))),
+      open: async (judged, choice) =>
+        store(choice.kind, await time(`${choice.kind} open`, () => facts.open(judged, choice))),
     }),
     processes: (processes) => ({
       run: (tool, args, cwd, input) =>

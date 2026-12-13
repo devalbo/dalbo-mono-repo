@@ -53,7 +53,7 @@ slice-003's notes; here, what each means for the facts.
 6. **Callers, "Record kind too":** → `agentAdded`, a person or a clanker.
 7. **A plan changed after the go-ahead, "decision, not blocked":** → `decision`, naming the part and
    its new blob.
-8. **Three-part rules and small's checks, "taken as stated":** → `planPart.author`; `requester`,
+8. **Three-part rules and small's checks, "taken as stated":** → `planPart.planAuthor`; `requester`,
    `assigner` as slice roles (clanker-1's point 4, "taken as stated"). **Superseded** by 13: the
    rules hold between peers; who asked and who assigned are history (the authors of `slice add` and
    `slice assign`), never permissions.
@@ -119,7 +119,9 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
     move may. **Amended, 2026-12-13** (slice-003a2b's design): landing from before `building` isn't
     kept (devalbo: "let's be strict and see if that causes problems"), nor added from `building`
     ("No, every step"): a slice lands through every step the file has. The warned moves left are those
-    out of `dropped`.
+    out of `dropped`. And those are two (devalbo: "it's fine for dropped slice to go back to backlog or
+    ordered-not-started and have to be moved along to desired state"): to `backlog` and to
+    `ordered-not-started`, with no workflow, the slice moved on from there like any other.
 21. **The default store, once the JSON store is built: all three in parity** (devalbo,
     2026-12-12, finding 9a, "All three in parity"): every write to SQLite, Evolu and the JSON
     store, reads checked equal; completable across stores, not all or none. Until 003a3 (the JSON
@@ -132,6 +134,11 @@ P8 and P17, 2026-12-10, in `reviews/interim-landing/`):
     process to try to compensate". All three are written and read in parity; **the JSON store is
     the system of record**, the only one persisted (kept in git); a lost or wrong SQLite or Evolu
     store is rebuilt from it, and a daily backup of each only saves the time to rebuild.
+    **Amended, 2026-12-13:** parity is for developing and testing dalbo, never a repo's normal setting
+    (devalbo: "having multiple stores other than in a test or dev setting is an anti-pattern"). A repo
+    that uses dalbo has one store; this one keeps its stores in parity, as the place dalbo is
+    developed. Which one store is the normal one is slice-003a3's to settle ("Wait for the JSON
+    store"); until then the first command to make a store is told which.
 22. **The JSON store's logs: JSON Lines** (devalbo, 2026-12-12, cl-rp1's 9c, through cl-ops1 msg
     16: "JSON Lines (Recommended)"): one fact a line, appended; a torn last line detected and
     dropped. Rejected: one JSON array a file.
@@ -652,7 +659,7 @@ P21: "agree, first agent bootstraps itself as a person").
 ```ts
 sliceWorkflow { repo, slice, workflow: WorkflowName, workflows: Blob, guards: Blob | null,
                 note: Note | null, at }   // the file's and the guardModule's blobs (10 of the fresh read); note: why, on a second (24)
-planPart      { repo, slice, part: PlanPart, blob: Blob, author: Agent, at }
+planPart      { repo, slice, part: PlanPart, blob: Blob, planAuthor: Agent, at }
 planApproved  { repo, slice, part: PlanPart, blob: Blob, commit: Commit, at }
 sliceTakes    { repo, slice, branch: BranchName, at }   // P20: a branch it merged in, a dependency's
 ```
@@ -660,9 +667,14 @@ sliceTakes    { repo, slice, branch: BranchName, at }   // P20: a branch it merg
 - `sliceWorkflow` at a slice's start; a second only by a person, with its reason in `note`,
   moving the slice to the file's new version (24), otherwise refused. Every slice has a plan, a
   subslice too, with its "Definition of done" (15): one line may do, as "agent X approves what's
-  been done".
-- `planPart` each time a part's text is set: its blob and who wrote it. `author` is a field: the
-  plan's writer isn't always who records it.
+  been done". **Amended, 2026-12-13:** but a purpose subslice, which writes one
+  part of its parent's plan and has none of its own (devalbo, of `slice start` on one: "no, explain
+  why not").
+- `planPart` each time a part's text is set: its blob and who wrote it. `planAuthor` is a field: the
+  plan's writer isn't always who records it. **Renamed, 2026-12-13,** from `author` (devalbo:
+  "planAuthor"), since every store keeps its own `author` with a fact, who wrote the fact, and it
+  overwrote this one (cl-rp1, run). No fact has a field called `id`, `author` or `type`, nor one of
+  Evolu's own columns.
 - `planApproved`, signed by the approver, on one part at one blob, at the slice branch's commit it was read at, where the plan is; its signer is
   the approver, no field of its own. Refused when its signer wrote **any `planPart` for that part**, or
   the part's "Definition of done" is empty (the fresh read of 2026-12-12 at `966573e`, devalbo's interview; it replaces the fuzzy "primary author" of
@@ -740,6 +752,10 @@ runEnded   { run: FactRef, outcome: CheckRunOutcome, error: Note | null,
 taskRun    { repo, run: FactRef | null, task: TaskName, commit: Commit, ms: int, cached: boolean,
              status: Label, startedAt: FactTime | null, at }
 ```
+
+**Amended, 2026-12-13:** `machine` is a name a person chose (devalbo: "A name you choose"),
+`unnamed` until one is set, never the computer's own, since the record may be pushed; `worktree` is
+the folder's name alone, never its path.
 
 Dropped from the archive: `pid`, `source` (moon's own runs aren't recorded); `taskCount` and `smell`
 (with the smells, later); `owner` (the author).

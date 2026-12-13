@@ -95,13 +95,26 @@ wanted next is in [the backlog](docs/requirements.md).
   branch, any other merge, config, a commit on another branch) is the trigger to give the
   maintainer the command instead, in a block to copy and paste. Reading git is fine.
 
+- **The main checkout is on `main`, and stays there** (slice-003a2c, Design 4; devalbo: "Main
+  checkout on main"): devalbo's writes, `/dalbo`'s reads and every command block run there. Until
+  the release only `main`'s dalbo is used on the shared store, and the code holds it to that: a
+  dalbo whose commit isn't on `main`'s first-parent line, or with changes under `packages/dalbo`
+  not committed, finds an older shared store `STORE_OLDER` saying so, and is refused `facts migrate`
+  there, `DALBO_UNRELEASED`. With `DALBO_STORE_DIR` set to a store of its own, it's as any dalbo.
 - **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
-  the command to start it: `pnpm dalbo slice start <slice> --plan-from <draft> --author devalbo`
+  the command to start it, `main`'s dalbo run from the folder the branch is to be made in:
+
+  ```sh
+  cd <the worktree>
+  node <the main checkout>/packages/dalbo/bin/dalbo.ts slice start <slice> --plan-from <draft> --author devalbo
+  ```
+
   (or `--title "<title>"` in place of `--plan-from`, for dalbo to draft the plan from the template),
   which records the start, writes the plan into the working copy, and prints the git commands that
   make the branch (`--onto <branch>` for a subslice whose parent was started by hand). `pnpm dalbo
   slices` says, naming the branch, when a started slice's branch isn't as it should be, and what to
   do.
+
 - **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`). Give the exact command;
   read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id.
   **A scratch store is a test fixture, not a write** (devalbo, 2026-12-11: "i agree that scratch

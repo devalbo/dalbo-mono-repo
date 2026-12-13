@@ -1,7 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { dalbo, freshWorkspace, relayForTests } from "../helpers/realDalbo.ts";
+import { dalbo, freshWorkspace, relayForTests, setUpWorkspace } from "../helpers/realDalbo.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process: what the unit tests' fakes can't show,
@@ -38,7 +38,7 @@ const SLICES = [
 
 describe("bin/dalbo.ts", { timeout: SPAWNS_MS }, () => {
   it("prints its usage for help and exits 0; exits 2 for a command it doesn't know", async () => {
-    const workspace = await freshWorkspace();
+    const workspace = await setUpWorkspace();
     const help = await dalbo(workspace, ["help"]);
     expect(help).toMatchObject({ code: 0, stderr: "" });
     expect(help.stdout).toMatch(/^usage:\n {2}dalbo slice add/u);
@@ -59,7 +59,7 @@ describe("bin/dalbo.ts", { timeout: SPAWNS_MS }, () => {
 
 describe("bin/dalbo.ts: validation's commands", { timeout: SPAWNS_MS }, () => {
   it("runs validation's commands, writing both stores and reading each", async () => {
-    const workspace = await freshWorkspace();
+    const workspace = await setUpWorkspace();
     expect(await dalbo(workspace, ["slices"], AS_DEVALBO)).toEqual({
       code: 0,
       stdout: "dalbo: no slices\n",
@@ -89,13 +89,15 @@ describe("bin/dalbo.ts: validation's commands", { timeout: SPAWNS_MS }, () => {
     expect((await readdir(join(workspace, "store"))).toSorted()).toEqual([
       "dalbo-db-evolu",
       "dalbo-db.sqlite",
+      "dalbo-store.json",
+      "dalbo-store.lock",
     ]);
   });
 });
 
 describe("bin/dalbo.ts: its own timings", { timeout: SPAWNS_MS }, () => {
   it("prints them on stderr after the output, with DALBO_TIMINGS, the output unchanged", async () => {
-    const workspace = await freshWorkspace();
+    const workspace = await setUpWorkspace();
     const added = await dalbo(workspace, [...ADD, ...viaRelay()], { DALBO_TIMINGS: "1" });
     expect(added.code).toBe(0);
     expect(added.stdout).toMatch(/^dalbo: slice-001 added [\w-]{8} to sqlite and evolu\n$/u);
@@ -109,7 +111,7 @@ describe("bin/dalbo.ts: its own timings", { timeout: SPAWNS_MS }, () => {
 
 describe("bin/dalbo.ts: refusals", { timeout: SPAWNS_MS }, () => {
   it("refuses what validation expects it to, on stdout, with exit code 2", async () => {
-    const workspace = await freshWorkspace();
+    const workspace = await setUpWorkspace();
     await dalbo(workspace, [...ADD, ...viaRelay()]);
     await dalbo(workspace, [
       "slice",
@@ -157,7 +159,7 @@ describe("bin/dalbo.ts: refusals", { timeout: SPAWNS_MS }, () => {
 
 describe("bin/dalbo.ts: stores that differ (slice-002a2, Design 1)", { timeout: SPAWNS_MS }, () => {
   it("refuses every command once a fact is in SQLite alone, naming it and facts copy", async () => {
-    const workspace = await freshWorkspace();
+    const workspace = await setUpWorkspace();
     const sqliteAlone = { ...AS_DEVALBO, DALBO_STORE: "sqlite" };
     expect(
       (await dalbo(workspace, ["slice", "add", "--name", "one store"], sqliteAlone)).code,
@@ -174,7 +176,7 @@ describe("bin/dalbo.ts: stores that differ (slice-002a2, Design 1)", { timeout: 
 
 describe("bin/dalbo.ts: facts copy (slice-002a2, Design 5)", { timeout: SPAWNS_MS }, () => {
   it("copies what each store is missing, another author's Evolu fact too, and parity holds", async () => {
-    const workspace = await freshWorkspace();
+    const workspace = await setUpWorkspace();
     const mine = await dalbo(workspace, ["slice", "add", "--name", "mine"], {
       ...AS_DEVALBO,
       DALBO_STORE: "sqlite",

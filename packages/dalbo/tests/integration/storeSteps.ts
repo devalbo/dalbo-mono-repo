@@ -20,12 +20,14 @@ Before((world: Scenario) => {
   return Promise.resolve();
 });
 
-// Every feature's Background (the Gherkin style guide's rule 8): the set's store named, and the
-// scenario's store folder empty.
+// Every feature's Background (the Gherkin style guide's rule 8): the set's store named, the
+// scenario's store folder empty, then set up by `init --store` with the set's store (slice-003a2c).
 Given("the store is the set's", async (world: Scenario) => {
   const folder = storeOf(world.folder);
-  expect(setStore()).toMatch(/^(?:sqlite|evolu|parity)$/u);
+  const store = setStore();
+  expect(store).toMatch(/^(?:sqlite|evolu|parity)$/u);
   expect(existsSync(folder) ? await readdir(folder) : []).toEqual([]);
+  await world.setUp(`pnpm dalbo init --store ${store} --author devalbo`);
 });
 
 // dalbo's own default, not the set's (G3): DALBO_STORE passed empty, which dalbo reads as unset.
@@ -37,7 +39,7 @@ const factTypeSchema = z.enum(["slice", "sliceUpdate", "sliceStarted"]);
 
 /** How many facts of `type` SQLite, or Evolu (every author's database together), holds. */
 const heldIn = async (world: Scenario, where: "sqlite" | "evolu", type: string): Promise<number> =>
-  (await world.storeCounts())[`${where} ${factTypeSchema.parse(type)}`] ?? 0;
+  z.number().parse((await world.storeCounts())[`${where} ${factTypeSchema.parse(type)}`] ?? 0);
 
 // The set's stores hold N, and any other none: SQLite N and Evolu 0 in the SQLite set; both N in
 // parity, as it reads them (cl-rv1's W1 on slice-002a3: "the store" said which).
