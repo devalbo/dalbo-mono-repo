@@ -605,6 +605,23 @@ From dalbo's own timings (`DALBO_TIMINGS=1`), before and after, on a copy of the
 `slice add` and `slices`, for the config and version read at each open (1); `facts migrate`; and
 `pnpm check` whole (33 s at `1e643a5`).
 
+**Taken, 2026-12-13, at `399692d`** (cl-vk7), on scratch stores rather than a copy of the shared
+store (below), each with 18 slices, through a relay of their own; dalbo at `1e643a5` beside this
+branch's, three runs each, in ms, from `DALBO_TIMINGS`:
+
+| Command                           | Before (`1e643a5`) | After              | SQLite's open, before / after |
+| --------------------------------- | ------------------ | ------------------ | ----------------------------- |
+| `slice add`                       | 99.0, 100.6, 97.7  | 100.8, 99.3, 103.7 | 2.1 / 0.5                     |
+| `slices`                          | 71.2, 71.5, 71.6   | 71.5, 71.3, 73.4   | 2.2 / 0.5                     |
+| `facts migrate`, SQLite (32 KB)   | (none)             | 10.9; 209 wall     |                               |
+| `facts migrate`, Evolu (124 KB)   | (none)             | 32.0; 230 wall     |                               |
+| `pnpm check --force`, whole, wall | 33 s               | 45 s (759 tests)   |                               |
+
+The judging's reads take what SQLite's open no longer does (it migrates nothing now), so a command
+is as quick as before. `facts migrate`'s wall time is mostly Node's start; its backup and bring-up
+aren't wrapped in timings, so it gives no line for each. The check grew by the slice's tests on real
+files: the backup's hold, the invented fact, the second processes.
+
 ## Verification record
 
 One row per step: its commit, what was run, what came back.
@@ -618,6 +635,7 @@ One row per step: its commit, what was run, what came back.
 | 5, `facts copy` fills a lost store           | `bd0a99fcbc162244a699f8e9b1f9032a92e1bd17` | cl-vk7: red first, each made in the working copy and put back. The second look under the lock taken out: "finds another copy's filling, and fills nothing again" and four more failed. A stopped copy's filling not deleted first: "deletes one a stopped copy left" and, on real files, "leaves one stopped partway still missing … and the next copy starts again" failed. One store not said: "says there's nothing to copy between" and two more failed. Then `pnpm check --force`, exit 0: 712 passed, 1 expected fail, 130 skipped, coverage 100%, 47 s.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 6, `facts migrate`                           | `3831a9abd588337084b0f5dfa18313e3853125f8` | cl-vk7: red first, each made in the working copy and put back. SQLite's copy without `BEGIN IMMEDIATE` held: "refuses another process's write for the whole of SQLite's copy" failed, the second process's writes all kept. No fact type listed in each author's Evolu database: "opens each author's database …" and "names the author …" failed, the invented fact's table never made. A `-partial` backup counted: "… leaves a stopped one -partial, uncounted" failed. Three backups listed: "lists none at 3" failed, a test added when the first try of that red passed everything. The oldest backup named: both refusals' tests failed. Then `pnpm check --force`, exit 0: 745 passed, 1 expected fail, 130 skipped, coverage 100%, 45 s.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | 7, only a released dalbo on the shared store | `684303c3b02798c6d196a6babd62ba0efedb7ac3` | cl-vk7: red first, each made in the working copy and put back. The folders compared as written, no link followed: "knows the shared store by its folder …" failed, by the link. An untracked `package.json` taken as not landed: "is in no checkout …" failed. `main`'s first-parent line not read for the head: "isn't, by its commit …" failed. `TEST_DALBO_STORE_DIR` not kept from git: passed everything, the repo's id being null there, so the clause was dropped as redundant (below). Then `pnpm check --force`, exit 0: 757 passed, 1 expected fail, 130 skipped, coverage 100%, 45 s.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 8, the docs review and the timings           | `399692d7ffa39cdc6aa3e518621e0b17cd62b99b` | cl-vk7: red first, made in the working copy and put back. Every earlier backup taken as a stopped run's: "names the whole backup a stopped run left …" failed, the finished run's named. Then `pnpm check --force`, exit 0: 759 passed, 1 expected fail, 130 skipped, coverage 100%, 45 s.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ## What went differently from the plan, and why
 
@@ -747,6 +765,19 @@ learned. Never the plan rewritten.
 - **Step 7, the scripted git of git's tests is a helper now** (`tests/helpers/scriptedGit.ts`), for
   `landed`'s tests in a file of their own; `fakeContext.ts` keeps under 300 lines with its fake
   `landed` in `fakeLanded.ts`.
+- **Step 8, the stopped run's backup named** (step 6's "not yet"; V32): a whole backup at the
+  version the store still has, read from the config copied with it, is one a run left before it
+  wrote the config; a finished run's holds an older version. Said after the backup: "<path> was
+  left by a run that stopped: it's the store as it was before, the one to keep".
+- **Step 8, the timings on scratch stores, not a copy of the shared store:** a copy would carry
+  devalbo's Evolu secrets, which aren't mine to handle unasked. Taken there with 18 slices, the
+  shared store's size; on a copy, if devalbo wants it.
+- **Step 8, found by the timings, older than this slice:** a relay given without its trailing `/`
+  (`ws://localhost:47391`) crashes `slice add` with Evolu's stack, in both dalbos, where it should
+  be refused `VALUE_INVALID`. A nit for the next time the relay's address is touched.
+- **Step 8, what the docs review left for the landing:** the catalog's `facts migrate` row on
+  `records` (`named: slice-003a2`) becomes built, and `init`'s store part with it, when the slice
+  lands.
 
 ## Closeout
 
@@ -837,4 +868,7 @@ Dated entries; resume from the last.
 - **2026-12-13:** Step 7 at `684303c`: only a released dalbo on the shared store; an unreleased
   one finds an older shared store `STORE_OLDER` saying so, and is refused `facts migrate`,
   `DALBO_UNRELEASED`. The main checkout on `main`, and how a slice is started, in the four docs.
-- **Next:** step 8, the docs review, the timings, the validation and the closeout.
+- **2026-12-13:** Step 8 at `399692d`: the stopped run's backup named; the docs reviewed; the
+  timings taken, a command as quick as before. The build's eight steps done.
+- **Next:** the reconciliation, cl-rv1's checks merged in (cl-ops1); then the review, and the
+  closeout once the slice ends.
