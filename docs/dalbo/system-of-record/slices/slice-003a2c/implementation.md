@@ -5,7 +5,8 @@ Template: implementation, version 3, 2026-12-09T23:48Z.
 Author: cl-vk7. Reviewer: cl-rv1.
 
 How the design is built: the design is `docs/dalbo/plans/slice-003a2c-store-config.md`'s Goal, Done
-when, and Design and contracts, approved by devalbo on 2026-12-13, read at `453f433`. This is written
+when, and Design and contracts, approved by devalbo on 2026-12-13, read at `453f433`, then with its
+seven amendments at `a47da1d` (the last section says where each went). This is written
 on `slice-003a2c.implementation` and merged into `slice-003a2c-store-config` as docs only. The build
 is done there, by cl-vk7, once both parts are reconciled and approved, slice-003a1 has landed on
 slice-003a, and slice-003a2 has merged it. The code it changes was read at slice-003a1's `9310252`,
@@ -66,9 +67,10 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
 
 4. **The judging is a pure function over what was read** (Design 5: free of `node:*` and `@evolu/*`).
    `lookAt(folder)` reads, and gives a `StoreSeen`: the config's text or null, whether each store's
-   file or folder is there, SQLite's list or null. `judge(seen, known)` takes that and the migrations
-   this dalbo has, and gives the `StoreVersion` the design writes. Every case in Done when's first
-   line is then a row of a table test with no disk, and a few on real folders show the reading.
+   file or folder is there, SQLite's list or null. `judge(seen, known, repo)` takes that, the
+   migrations this dalbo has and this repo's id, and gives the `StoreVersion` the design writes. Every
+   case in Done when's first line is then a row of a table test with no disk, and a few on real folders
+   show the reading.
 
 5. **"Judged" held by type: a class with a private field, its instances given by the judging alone**
    (cl-rp1's 10). `JudgedStore` is exported as a type only, and `judgedStoreOf(seen, version)` gives
@@ -79,9 +81,11 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
    take. **Why a class and not a brand:** a brand is had by parsing, and its schema could be parsed
    anywhere.
 
-6. **Told apart before the parse: a newer dalbo's config, and a mistake** (Design 1). The strict schema
-   would refuse both. So the text is read in two goes: `JSON.parse` and a loose schema that looks at
-   `format` and each entry's `type` alone; one that's a number or a word dalbo doesn't know is
+6. **Three things told apart before the strict parse: another repo's config, a newer dalbo's, and a
+   mistake** (Design 1). The strict schema would refuse all three alike. So the text is read in two
+   goes: `JSON.parse` and a loose schema that looks at `repo.id`, `format` and each entry's `type`
+   alone. A readable `repo.id` that isn't this repo's is `wrong-repo`, whatever else the file says,
+   since it's judged first (cl-rp1's J); then a `format` or `type` that's well formed and unknown is
    `diverged`. Then the strict schema, whose issues are said in dalbo's words, one line each, as
    `<field>: <what's wrong>`, by the issue's code (tried: each kind of mistake gives a code and a path).
    Never zod's own message.
@@ -94,19 +98,30 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
      asked whether its user's repo is on `main`. So it first asks whether git tracks dalbo's own
      `package.json` there (`git ls-files --error-unmatch`): not tracked is `not-a-checkout`, so
      released. Tried: tracked in this repo, not tracked under `node_modules`.
+   - **Changes not committed under `packages/dalbo` are `not-landed` too** (Design 4, as amended): `git
+     status --porcelain` run there for that folder alone, a file git doesn't know counting. A plan's
+     draft elsewhere in the checkout doesn't.
    - It's asked only when the store is older and its folder is the shared one, both paths resolved
      through links, so no other command runs git for it. `git rev-list --first-parent main` is 65
      commits today, and takes 10 ms.
 
-8. **A backup is made under a name that says it isn't whole, then renamed.** It's written to
-   `backups/<name>-partial/` and renamed to `backups/<name>/` once every file and permission is in
-   place, so a copy stopped partway is never taken for a backup. A `-partial` left behind is listed
-   with the backups as what it is. Two backups in one second: the second takes the next free second.
+8. **A backup, as amended** (Design 2). It's written to `backups/<name>-partial/` and renamed to
+   `backups/<name>/` once every file and permission is in place. What's left to say:
+   - **What's in it:** `dalbo-store.json` when there is one, SQLite through `VACUUM INTO`, Evolu's folder
+     and the relay's as files. Not the lock, which is made when it's wanted, nor anything that isn't
+     dalbo's.
+   - **Its name** is `<repo>-<id>-<time>`. Under `TEST_DALBO_STORE_DIR` there's no id, as git isn't
+     asked, so it's `<repo>-<time>`. Two in one second: the second takes the next free second.
+   - **A repo's backups are found by its id** where it has one, so a renamed repo's are still counted.
+     A `-partial` one isn't counted, and is said, to delete.
+   - **The printed lines** put each path in double quotes, as the design has them, with `"`, `$`, `` ` ``
+     and `\` escaped, and the `-aside` folder takes the backup's own time.
+   - **A lost Evolu's refusal names the newest whole backup,** by the same listing.
 
 9. **`facts copy` fills a lost SQLite file in a folder of its own:** `dalbo-store-filling/`, inside the
    store's folder, its file named `dalbo-db.sqlite`, since `SqliteFile` takes no other name
-   (slice-003a1). It's renamed into place once closed, under the lock. One left by a stopped copy is
-   deleted at the next one's start.
+   (slice-003a1). It's closed, so nothing is left in a `-wal`, then renamed into place, under the lock.
+   One left by a stopped copy is deleted at the next one's start.
 
 10. **The config written as a person would want to read it:** two spaces, its fields in the schema's
     order, a line end last. It's parsed by its own schema before it's written, to `dalbo-store.json.new`,
@@ -143,11 +158,15 @@ their own, `layout/`, which holds 7. `src/commands` gains two.
 type KnownMigration = { readonly name: MigrationName; readonly hash: MigrationHash };
 interface StoreSeen {
   readonly folder: StoreFolder;
-  readonly config: ConfigRead; // none, read, newer (a format or type unknown), or invalid with its lines
-  readonly sqlite: "absent" | { readonly migrations: readonly KnownMigration[] };
+  readonly config: ConfigRead; // none, read, newer, or invalid with its lines; each with the repo id read (6)
+  readonly sqlite: "absent" | "unreadable" | { readonly migrations: readonly KnownMigration[] };
   readonly evolu: "absent" | "there";
 }
-const judge: (seen: StoreSeen, known: readonly KnownMigration[]) => StoreVersion;
+const judge: (
+  seen: StoreSeen,
+  known: readonly KnownMigration[],
+  repo: RepoId | null, // null under TEST_DALBO_STORE_DIR: not checked
+) => StoreVersion;
 const judgedStoreOf: (seen: StoreSeen, version: StoreVersion) => JudgedStore | null;
 
 // layout/migrations.ts
@@ -158,8 +177,12 @@ const readMigrations: (file: SqliteFile, waitMs?: number) => Promise<readonly Kn
 const holdingLock: <R>(folder: StoreFolder, body: () => Promise<R>, waitMs?: number) => Promise<R>;
 
 // layout/backup.ts
-const backUp: (from: StoreFolder, repo: Repo, at: At) => Promise<BackupFolder>;
-const backupsOf: (beside: StoreFolder, repo: Repo) => Promise<readonly Backup[]>;
+interface BackupOf {
+  readonly folder: StoreFolder;
+  readonly repo: { readonly id: RepoId | null; readonly name: Repo };
+}
+const backUp: (of: BackupOf, at: At) => Promise<BackupFolder>;
+const backupsOf: (of: BackupOf) => Promise<readonly Backup[]>; // oldest first, each whole or partial
 
 // adapters/ports.ts, Code
 readonly landed: (folder: FilePath) => Promise<"landed" | "not-landed" | "not-a-checkout">;
@@ -174,9 +197,11 @@ migrations and Evolu's facts and tables. `judge` gets its migrations from the sa
 an invented fact changes what's current and what's migrated together.
 
 **Judged once a command:** `withStore` and `copyFacts` call `judgedFor` once, after the place is known and
-before any open, and pass what it gives. Its order: the config's parse (`STORE_CONFIG_INVALID`), the repo
-(`STORE_WRONG_REPO`), the version, then `DALBO_STORE`'s id (`VALUE_INVALID`). On a new store the id is
-checked against the config it would be given, before anything is made.
+before any open, and pass what it gives. Its order, the first that fails the one said: the repo
+(`STORE_WRONG_REPO`), the config's parse (`STORE_CONFIG_INVALID`), SQLite's file
+(`STORE_UNREADABLE`), the version, then `DALBO_STORE`'s id (`VALUE_INVALID`). `STORE_LOCKED` is said
+wherever the lock was wanted and not had, `facts copy` and `facts migrate` included. On a new store the
+id is checked against the config it would be given, before anything is made.
 
 **The fakes:** `fakeContext`'s `Facts` holds a `StoreSeen` a test can set, current unless it does, and goes
 through the same `judge`. So a command's refusals are unit tests with no disk.
@@ -186,9 +211,9 @@ through the same `judge`. So a command's refusals are unit tests with no disk.
 Each a commit, with its unit tests, at 100% coverage, `pnpm check` passing, and its docs in it.
 
 1. **The config and the version, read by nothing yet:** `config.ts`, `version.ts`, the JSON Schema with
-   its script and the test that holds it equal. A row a case for `judge`: new, current, each reason for
-   older, each for diverged, missing, unlisted, only the relay, only the lock; and the order of the
-   worst, two at a time. Each mistake in a config, in words.
+   its script and the test that holds it equal. A row a case for `judge`: another repo's, new, current,
+   each reason for older, each for diverged, missing, unlisted, only the relay, only the lock; and the
+   order of the worst, two at a time. Each mistake in a config, in words.
 2. **The folder read, and the lock:** `migrations.ts`, `look.ts`, `lock.ts`. Choice 1's states, each on a
    real store, its folder compared before and after by name, size, time and content; a reader beside a
    process that writes without pause; the lock between two processes, one killed. The processes are
@@ -200,14 +225,18 @@ Each a commit, with its unit tests, at 100% coverage, `pnpm check` passing, and 
    **The largest step:** every test that opens a store by its folder changes, through one helper that
    makes it first.
 4. **`facts copy` fills a lost store** (9), and goes on where every other command is refused; stopped
-   partway, still missing.
+   partway, still missing. A lost Evolu's words, with a backup and without: without one, until step 5
+   brings the listing.
 5. **`facts migrate`:** `backup.ts`, `factsMigrate.ts`, the CLI and the usage. Version 1's stores made by
    the tests (Design 3's five), each brought up, every fact compared; the invented fact's tables in
    SQLite and Evolu; a stop after each step, then run again; a second process refused while it copies; a
-   fourth backup; the printed lines followed.
+   fourth backup; a copy stopped partway, left `-partial` and not counted; the printed lines followed
+   twice; a lost Evolu's words naming the newest backup. Every test's store folder has a parent of its
+   own, so `backups/` is the test's alone (cl-rp1's K): the features' world does already, and the unit
+   tests' folders come from one helper.
 6. **Only a released dalbo on the shared store:** `Code.landed`, `dalboFolder`, `STORE_OLDER`'s second
-   words, `facts migrate` refused. Git faked, as every test has it. With it, Design 4's rule in the
-   README, AGENTS.md, the lifecycle and `/dalbo`.
+   words, `facts migrate` refused; by the commit, and by changes not committed. Git faked, as every test
+   has it. With it, Design 4's rule in the README, AGENTS.md, the lifecycle and `/dalbo`.
 7. **The docs review,** then the timings below taken, then the validation and the closeout.
 
 From step 3 until step 5, this branch's dalbo refuses an older store and names a command it doesn't have
@@ -239,36 +268,31 @@ there (as now) and the copy brought up by `facts migrate` before the "after" run
 **Backlog item 77 stays open:** with the store's folder read-only, the look works (tried) but the open
 after it still crashes, as now. A refusal there is that item's.
 
-## For cl-albo1, on the design
+## For cl-albo1, on the design: answered
 
-Four things the design doesn't settle, or that a run says otherwise. What I'd build is named for each, and
-none is built unless the design says so.
+The four questions this asked at `51da192`, and cl-rp1's round 3, are amendments approved by devalbo on
+2026-12-13 ("yes, approve all seven amendments"), in the design at `a47da1d`. Where each is here:
 
-- **Q1. The printed restore can put the store inside an old one.** `mv <folder> <folder>-aside` moves the
-  store _into_ `<folder>-aside` if one is there already, from an earlier restore (tried). And what isn't
-  dalbo's, the archive's `facts.sqlite`, and the relay's folder go aside with it and don't come back.
-  **I'd** name it `<folder>-aside-<time>`, and add a line: "what else was in it stays in the `-aside`
-  folder".
-- **Q2. A draft migration not committed, in a checkout on `main`, counts as released,** since only the
-  commit is asked about. **I'd** also count as not landed a checkout with uncommitted changes under
-  `packages/dalbo`, and only there, as the main checkout often holds a plan's draft.
-- **Q3. Two refusals have no code:** the lock not had in 10 s, and a `dalbo-db.sqlite` that isn't a
-  database. **I'd** add `STORE_LOCKED` ("another dalbo is making or migrating the store at `<folder>`: run
-  this again once it's done") and `STORE_UNREADABLE` ("`<file>` isn't a SQLite database: move the store
-  aside, or put a backup back").
-- **Q4. An Evolu folder that's lost has lost its secrets too.** `facts copy` makes a new `group.secret`, so
-  the facts come back, but nothing the relay or another machine holds under the old one is read again.
-  **I'd** have `STORE_MISSING` say so when the missing store is Evolu's, and name the backup if there is
-  one, as that has the secrets.
+| Amendment                                                             | Where                               |
+| --------------------------------------------------------------------- | ----------------------------------- |
+| Q1, the `-aside` folder has the time; what else was in it stays there | choice 8; step 5, followed twice    |
+| Q2, changes not committed under `packages/dalbo` aren't released      | choice 7; step 6                    |
+| Q3, `STORE_LOCKED` and `STORE_UNREADABLE`                             | "Judged once a command"; steps 2, 3 |
+| Q4, a lost Evolu's words: its secrets, and the newest backup          | choice 8; steps 4, 5                |
+| I, a backup stopped partway never taken for whole                     | choice 8; step 5                    |
+| J, `STORE_WRONG_REPO` judged first, its new words                     | choice 6; `judge`; step 1           |
+| K, a test's store folder has a parent of its own                      | step 5                              |
+| The repo's id in a backup's name, the relay's folder in a backup      | choice 8                            |
 
-And one correction: Design 1's note that SQLite opened read only with no `-shm` is refused isn't what
-Node's does. It opens, and makes `-shm` and `-wal` (1's table). The choice there doesn't rest on it.
+**Nothing is open.** Chosen here where the design is silent: a backup's name with no id under
+`TEST_DALBO_STORE_DIR`, and another repo's config said so even when it's a newer dalbo's or has a
+mistake in it.
 
 ## Before handoff
 
-- **Every test and fixture searched for what this changes:** `storeKindOf`, `STORE_KINDS`, `openSqliteStore(`,
-  `openEvoluStore(`, `facts.open(`, `authorsIn(`, `STORE_FILES`, `expectSetStores`, and each place that
-  lists a store's folder.
+- **Every test and fixture searched for what this changes:** `storeKindOf`, `STORE_KINDS`,
+  `openSqliteStore(`, `openEvoluStore(`, `facts.open(`, `authorsIn(`, `STORE_FILES`, `expectSetStores`,
+  and each place that lists a store's folder.
 - **slice-003a2c's branch up to date with slice-003a2's,** merged in between steps.
 - **`pnpm check --force`** at the head handed off.
 - **Risk: high.** Every command goes through the judging before it opens a store, and `facts migrate` copies
