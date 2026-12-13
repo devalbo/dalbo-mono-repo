@@ -17,10 +17,8 @@ import type { NodeVersion } from "../commands/nodeVersion.ts";
 import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
-import type { Migration, StoreConfig } from "../facts/layout/config.ts";
-import type { Kept } from "../facts/layout/setUp.ts";
-import type { Filling } from "../facts/layout/make.ts";
-import type { JudgedStore, StoreSeen } from "../facts/layout/version.ts";
+import type { JudgedStore } from "../facts/layout/version.ts";
+import type { FolderPorts } from "./folderPorts.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
@@ -163,7 +161,7 @@ export interface StoreChoice {
 }
 
 /** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
-export interface Facts {
+export interface Facts extends FolderPorts {
   /** Opens the chosen store, in a folder judged current for it (slice-003a2c, choice 5). */
   readonly open: (store: JudgedStore, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
   /**
@@ -173,25 +171,6 @@ export interface Facts {
   readonly openSqlite: (store: JudgedStore, author: Agent) => Promise<SqliteStore<DalboFacts>>;
   /** The authors with an Evolu database in the judged folder's Evolu store. */
   readonly authorsIn: (store: JudgedStore) => Promise<readonly Agent[]>;
-  /** This dalbo's migrations, by name and hash: what a store's version is judged against. */
-  readonly known: readonly Migration[];
-  /** What's in a store folder, read changing nothing in it (slice-003a2c, Design 1). */
-  readonly look: (folder: StoreFolder) => Promise<StoreSeen>;
-  /**
-   * Runs `body` holding the folder's lock, dalbo's one writer's (implementation, choice 2); not
-   * held when another dalbo kept it past the wait.
-   */
-  readonly holdingLock: <R>(
-    folder: StoreFolder,
-    body: () => Promise<R>,
-    waitMs?: number,
-  ) => Promise<{ readonly held: true; readonly value: R } | { readonly held: false }>;
-  /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
-  readonly make: (folder: StoreFolder, store: Kept, author: Agent) => Promise<void>;
-  /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */
-  readonly fillSqlite: (folder: StoreFolder) => Promise<Filling>;
-  /** Writes the folder's config whole, renamed over the old (choice 10). */
-  readonly writeConfig: (folder: StoreFolder, config: StoreConfig) => Promise<void>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,

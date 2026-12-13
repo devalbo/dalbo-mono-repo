@@ -1,8 +1,10 @@
-import { command, constant, object } from "@optique/core";
+import { command, constant, object, or } from "@optique/core";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
 import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
+import { migrate } from "../commands/store/migrate.ts";
+import { printMigrated } from "./migrateCli.ts";
 import { type Handler, PASSED, settle, taking } from "./args.ts";
 import { author, printWarning, relay, USAGE, writeOf } from "./sliceCli.ts";
 
@@ -44,11 +46,16 @@ const printCopied = (ctx: Context, done: CopyDone): number => {
   return PASSED;
 };
 
-const factsWords = command("copy", object({ asked: constant("copy"), author, relay }));
+const factsWords = or(
+  command("copy", object({ asked: constant("copy"), author, relay })),
+  command("migrate", object({ asked: constant("migrate"), author })),
+);
 
-/** `dalbo facts copy` (slice-002a2, Design 5). */
+/** `dalbo facts copy` (slice-002a2, Design 5) and `dalbo facts migrate` (slice-003a2c, Design 2). */
 export const FACTS_HANDLERS: Readonly<Record<"facts", Handler>> = {
   facts: taking(factsWords, USAGE, async (ctx, asked, cwd) =>
-    settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) => printCopied(ctx, done)),
+    asked.asked === "copy"
+      ? settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) => printCopied(ctx, done))
+      : settle(ctx, await migrate(ctx, cwd, writeOf(asked)), (said) => printMigrated(ctx, said)),
   ),
 };

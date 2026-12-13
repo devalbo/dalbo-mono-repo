@@ -1,0 +1,140 @@
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { z } from "zod";
+import { backUp, backupsOf } from "../../../../src/facts/layout/backup.ts";
+import {
+  repoIdSchema,
+  STORE_FILES,
+  type StoreFolder,
+  storeFolderSchema,
+} from "../../../../src/facts/storeWhere.ts";
+import { scratchFolder, writingStore } from "../../../helpers/storeFiles.ts";
+
+const ID = repoIdSchema.parse("0123456789ab");
+const SQLITE = { repo: "dalbo-mono-repo", id: ID, store: "sqlite" } as const;
+const EVOLU = { ...SQLITE, store: "evolu" } as const;
+const NOON = Date.UTC(2026, 11, 13, 12, 0, 0);
+const COUNTS = z.object({ refused: z.number() });
+
+let place: ReturnType<typeof scratchFolder>;
+let folder: StoreFolder;
+beforeEach(() => {
+  place = scratchFolder();
+  folder = storeFolderSchema.parse(place.folder);
+});
+afterEach(() => {
+  place.done();
+});
+
+/** A SQLite file with `rows` rows in table `t`, closed, at mode 600. */
+const sqliteWith = (rows: number): string => {
+  const file = join(folder, STORE_FILES.sqlite);
+  const db = new DatabaseSync(file);
+  db.exec("PRAGMA journal_mode = WAL; CREATE TABLE t (id INTEGER PRIMARY KEY, at, pad TEXT)");
+  db.exec("BEGIN");
+  const insert = db.prepare("INSERT INTO t (at, pad) VALUES (0, ?)");
+  for (let row = 0; row < rows; row += 1) insert.run("x".repeat(200));
+  db.exec("COMMIT");
+  db.close();
+  chmodSync(file, 0o600);
+  return file;
+};
+
+const rowsIn = (file: string): number => {
+  const db = new DatabaseSync(file, { readOnly: true });
+  const { n } = db.prepare("SELECT count(*) AS n FROM t").get() ?? {};
+  db.close();
+  return Number(n);
+};
+
+describe("a store's backup (choice 8)", () => {
+  it("copies SQLite through SQLite, with its permissions and the config, named for the repo and time", async () => {
+    const file = sqliteWith(10);
+    writeFileSync(join(folder, STORE_FILES.config), "{}");
+    const made = await backUp(folder, SQLITE, NOON);
+    expect(made).toBe(
+      join(
+        dirname(place.folder),
+        "backups",
+        "dalbo-mono-repo-0123456789ab-sqlite-2026-12-13T12-00-00Z",
+      ),
+    );
+    expect(readdirSync(made).toSorted()).toEqual([STORE_FILES.sqlite, STORE_FILES.config]);
+    expect(rowsIn(join(made, STORE_FILES.sqlite))).toBe(10);
+    expect(statSync(join(made, STORE_FILES.sqlite)).mode & 0o777).toBe(statSync(file).mode & 0o777);
+  });
+
+  it("refuses another process's write for the whole of SQLite's copy, which is whole (cl-rv1's F1)", async () => {
+    const file = sqliteWith(60_000);
+    const counts = join(place.folder, "..", "counts.json");
+    const writer = await writingStore(file, counts);
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
+    const before = rowsIn(file);
+    const made = await backUp(folder, SQLITE, NOON);
+    const after = rowsIn(file);
+    await writer.release();
+    const { refused } = COUNTS.parse(JSON.parse(readFileSync(counts, "utf8")));
+    expect(refused).toBeGreaterThan(0);
+    const copied = rowsIn(join(made, STORE_FILES.sqlite));
+    expect(copied).toBeGreaterThanOrEqual(before);
+    expect(copied).toBeLessThanOrEqual(after);
+  });
+});
+
+describe("a store's backup: Evolu's, and its name (choice 8)", () => {
+  it("copies Evolu's folder and the relay's as files, permissions kept, the secrets with them", async () => {
+    mkdirSync(join(folder, STORE_FILES.evolu, "authors"), { recursive: true });
+    writeFileSync(join(folder, STORE_FILES.evolu, "authors", "cl-vk7.secret"), "s", {
+      mode: 0o600,
+    });
+    mkdirSync(join(folder, STORE_FILES.relay));
+    writeFileSync(join(folder, STORE_FILES.relay, "relay.db"), "r");
+    const made = await backUp(folder, EVOLU, NOON);
+    const secret = join(made, STORE_FILES.evolu, "authors", "cl-vk7.secret");
+    expect([readFileSync(secret, "utf8"), statSync(secret).mode & 0o777]).toEqual(["s", 0o600]);
+    expect(existsSync(join(made, STORE_FILES.relay, "relay.db"))).toBe(true);
+  });
+
+  it("takes the next free second for two in one, and leaves a stopped one -partial, uncounted", async () => {
+    sqliteWith(1);
+    const first = await backUp(folder, SQLITE, NOON);
+    const second = await backUp(folder, SQLITE, NOON);
+    expect(second.endsWith("2026-12-13T12-00-01Z")).toBe(true);
+    mkdirSync(`${first.replace("12-00-00Z", "11-00-00Z")}-partial`);
+    const listed = await backupsOf(folder, SQLITE);
+    expect(listed.whole.map((each) => each.time)).toEqual([
+      "2026-12-13T12-00-00Z",
+      "2026-12-13T12-00-01Z",
+    ]);
+    expect(listed.partial).toHaveLength(1);
+    expect(listed.whole[0]?.bytes).toBeGreaterThan(0);
+  });
+
+  it("finds a repo's by its id, its name changed, a store at a time; with no id, by its name", async () => {
+    sqliteWith(1);
+    await backUp(folder, SQLITE, NOON);
+    expect((await backupsOf(folder, { ...SQLITE, repo: "renamed" })).whole).toHaveLength(1);
+    expect((await backupsOf(folder, EVOLU)).whole).toHaveLength(0);
+    await backUp(folder, { ...SQLITE, id: null }, NOON);
+    const byName = await backupsOf(folder, { ...SQLITE, id: null });
+    expect(byName.whole.map((each) => each.path.split("/").at(-1))).toEqual([
+      "dalbo-mono-repo-sqlite-2026-12-13T12-00-00Z",
+    ]);
+    expect(
+      (await backupsOf(storeFolderSchema.parse(join(place.folder, "nowhere", "store")), SQLITE))
+        .whole,
+    ).toEqual([]);
+  });
+});

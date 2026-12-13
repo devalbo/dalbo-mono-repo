@@ -8,6 +8,8 @@ import { STORE_FILES } from "../facts/storeWhere.ts";
 import { holdingLock, StoreLocked } from "../facts/layout/lock.ts";
 import { lookAt } from "../facts/layout/look.ts";
 import { fillingSqlite, makeStore, writeConfig } from "../facts/layout/make.ts";
+import { backUp, backupsOf } from "../facts/layout/backup.ts";
+import { bringUpIn } from "../facts/layout/bringUp.ts";
 import { knownMigrations } from "../facts/layout/migrations.ts";
 import type { Facts } from "./ports.ts";
 
@@ -57,6 +59,9 @@ export const factsOver = (stopper: Stopper): Facts => {
     holdingLock: holding,
     make: makeStore,
     fillSqlite: fillingSqlite,
+    backUp,
+    backups: backupsOf,
+    bringUp: bringUpIn,
     writeConfig,
     openSqlite,
     open: (judged, { kind, author, relay }) => {

@@ -150,6 +150,7 @@ describe("the verdicts said that the config's read leaves out", () => {
     folder: storeFolderSchema.parse("/store"),
     repo: repoIdSchema.parse("0123456789ab"),
     asMe: shownWords(""),
+    repoName: "dalbo-mono-repo",
     now: () => 0,
   };
   const config = configOf("parity", FAKE_REPO);
