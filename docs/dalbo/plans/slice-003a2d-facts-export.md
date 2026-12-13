@@ -51,7 +51,7 @@ import <zip>` builds a new store from one, into a folder with none, and checks i
 2. **Export reads, and writes nothing to the store:** it takes no lock, and reads as `slices` does.
 3. **Import makes a new store only,** in the folder `DALBO_STORE_DIR` names, which must hold none, and writes its config as `init` does; the rows keep their ids and authors as given.
 4. **Evolu, each author's rows as that author's:** step 1's trial says how. If it can't be, the slice says so and stops for devalbo's word before step 4.
-   **Amended, 2026-12-13,** from step 1: import opens the new Evolu store as each author in turn and writes that author's rows alone, making each one's secret (devalbo, asked whether import writes each author's rows as that author, where `facts copy` writes only its runner's: "Yes, as each author"). `facts copy`'s rule stays as it is.
+   **Amended, 2026-12-13,** from step 1: import opens the new Evolu store as each author in turn and writes that author's rows alone, making each one's secret (devalbo, asked whether import writes each author's rows as that author, where `facts copy` writes only its runner's: "Yes, as each author"). `facts copy`'s rule stays as it is. **Into a new folder only;** devalbo approved it again through cl-albo1 (msg 171: "yes"). To be looked at again when there's more than one machine.
 5. **Checked, always:** import ends by exporting what it made and comparing it with the zip, and says so, or refuses and leaves the folder as it found it.
 6. **From the trial's script,** `facts_csv.py`, rewritten in the package's own way, brands and ports.
 
