@@ -1,0 +1,177 @@
+import {
+  commandLine,
+  envVar,
+  lineBreak,
+  type Message,
+  message,
+  value,
+} from "@optique/core/message";
+import type { BackupPath } from "../../facts/layout/backup.ts";
+import type { StoreConfig, StoreId } from "../../facts/layout/config.ts";
+import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
+import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
+import { STORE_FILES } from "../../facts/storeWhere.ts";
+import { type CommandResult, failed } from "../result.ts";
+import type { JudgedWhere } from "./judged.ts";
+
+/**
+ * What a store folder's refusals say (slice-003a2c, Design 1), each with what to do: the judging's
+ * verdicts in words, and the lock's. The judging itself is `judged.ts`.
+ */
+
+export const NEWER_ADVICE =
+  "a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside";
+
+export const wrongRepo = (
+  folder: StoreFolder,
+  name: string | undefined,
+  holds: RepoId,
+  repo: RepoId,
+): CommandResult<never> =>
+  failed(
+    "STORE_WRONG_REPO",
+    message`the store at ${value(folder)} is ${name ?? "another repo"}'s (${holds}), and this repo's id is ${repo}${lineBreak()}it was copied or renamed into this repo's place: move that folder aside`,
+  );
+
+export const configInvalid = (
+  folder: StoreFolder,
+  lines: readonly string[],
+): CommandResult<never> =>
+  failed(
+    "STORE_CONFIG_INVALID",
+    message`${value(`${folder}/${STORE_FILES.config}`)} isn't a store's config${lineBreak()}${lines.join("\n")}${lineBreak()}put it right: dalbo won't change it`,
+  );
+
+export const unknownWords = (unknown: Unknown): string => {
+  if ("migration" in unknown) return `its migration ${unknown.migration}`;
+  return "format" in unknown
+    ? `its config says format ${String(unknown.format)}`
+    : `its config says a store of type ${unknown.storeType}`;
+};
+
+/** A store's file or folder in the store folder, by its entry's id. */
+export const fileOf = (config: StoreConfig, id: StoreId): string => {
+  const entry = config.stores.find((each) => each.id === id);
+  return entry?.type === "evolu" ? STORE_FILES.evolu : STORE_FILES.sqlite;
+};
+
+export const olderWords = (why: readonly OlderWhy[]): string =>
+  why.map((each) => `${each.store} lacks ${each.missing.join(", ")}`).join("; ");
+
+/** What's in a folder with no config, for `STORE_NOT_SET_UP`. */
+export const notSetUp = (
+  found: readonly string[],
+  { folder, asMe }: JudgedWhere,
+): CommandResult<never> =>
+  failed(
+    "STORE_NOT_SET_UP",
+    message`${value(folder)} has no ${STORE_FILES.config}, ${found.length === 0 ? "and no store" : `and it holds ${found.join(" and ")}, made by an older dalbo`}${lineBreak()}set it up: ${commandLine(`pnpm dalbo init${asMe}`)}`,
+  );
+
+/** Another dalbo held the folder's lock past the wait (choice 2). */
+export const lockedRefusal = (folder: StoreFolder): CommandResult<never> =>
+  failed(
+    "STORE_LOCKED",
+    message`another dalbo is making or migrating the store at ${value(folder)}${lineBreak()}run this again once it's done`,
+  );
+
+/** The config's stores, its pair left out. */
+export const storesOf = (config: StoreConfig): readonly StoreId[] =>
+  config.stores.filter((entry) => entry.type !== "parity").map((entry) => entry.id);
+
+/** A time in a file's name: `20261213T082200Z`. */
+export const stamp = (now: number): string =>
+  new Date(now).toISOString().replaceAll(/[-:]/gu, "").replace(/\.\d+/u, "");
+
+/** Where there's no store to fill from: the newest backup, or none (choice 8). */
+export const backupWords = (newest: BackupPath | null): Message =>
+  message`${newest === null ? message`there's no backup` : message`the newest backup: ${value(newest)}`}${lineBreak()}or start with an empty store: move ${STORE_FILES.config} aside`;
+
+/** A path in a printed command: in double quotes, `"`, `$`, `` ` `` and `\` escaped (choice 8). */
+export const quoted = (path: string): string =>
+  `"${path.replaceAll(/["$`\\]/gu, String.raw`\$&`)}"`;
+
+/**
+ * A store lost (Design 1): filled from the others by `facts copy`; Evolu's under new secrets, what a
+ * relay holds under the old ones lost (cl-vk7's Q4); with none left to fill from, the backup named.
+ */
+export const missingRefusal = (
+  stores: readonly StoreId[],
+  config: StoreConfig,
+  { folder, asMe }: JudgedWhere,
+  newest: BackupPath | null,
+): CommandResult<never> => {
+  const files = stores.map((id) => fileOf(config, id));
+  const lost = message`${files.join(" and ")} ${files.length === 1 ? "isn't" : "aren't"} in ${value(folder)}, and ${STORE_FILES.config} says it was made`;
+  const copy = commandLine(`pnpm dalbo facts copy${asMe}`);
+  if (storesOf(config).every((id) => stores.includes(id))) {
+    return failed("STORE_MISSING", message`${lost}${lineBreak()}${backupWords(newest)}`);
+  }
+  return failed(
+    "STORE_MISSING",
+    files.includes(STORE_FILES.evolu)
+      ? message`${lost}${lineBreak()}${newest === null ? message`its secrets went with it, and no backup has them` : message`its secrets went with it; the newest backup has them: ${value(newest)}`}${lineBreak()}or fill it from the others under new secrets, what a relay holds under the old ones lost: ${copy}`
+      : message`${lost}${lineBreak()}fill it from the others: ${copy}`,
+  );
+};
+
+/** What an unreleased dalbo is told to do on the shared store (Design 4). */
+const MAIN_ADVICE = message`run main's dalbo on it, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`;
+
+/**
+ * An older shared store, found by an unreleased dalbo (Design 4): `STORE_OLDER`'s second words,
+ * which never name `facts migrate`.
+ */
+export const olderUnreleased = (folder: StoreFolder, why: string): CommandResult<never> =>
+  failed(
+    "STORE_OLDER",
+    message`the store at ${value(folder)} was made by an older dalbo than this one, which isn't released: ${why}${lineBreak()}${MAIN_ADVICE}`,
+  );
+
+/** `facts migrate` by an unreleased dalbo on the shared store (Design 4). */
+export const unreleasedRefusal = (why: string): CommandResult<never> =>
+  failed(
+    "DALBO_UNRELEASED",
+    message`this dalbo isn't released: ${why}${lineBreak()}run main's dalbo on the shared store, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`,
+  );
+
+/** Each verdict but current, said as the design says it, with what to do. */
+export const refusalFor = (
+  version: Exclude<StoreVersion, { readonly is: "current" }>,
+  config: StoreConfig,
+  where: JudgedWhere,
+  newest: BackupPath | null = null,
+): CommandResult<never> => {
+  const { folder, asMe } = where;
+  if (version.is === "older") {
+    return failed(
+      "STORE_OLDER",
+      message`the store at ${value(folder)} was made by an older dalbo: ${olderWords(version.why)}${lineBreak()}bring it up to date, one store a run, the pair refused until both are: ${commandLine(version.why.map((each) => `DALBO_STORE=${each.store} pnpm dalbo facts migrate${asMe}`).join(", then "))}`,
+    );
+  }
+  if (version.is === "diverged") {
+    return failed(
+      "STORE_DIVERGED",
+      message`the store at ${value(folder)} is from a dalbo this one doesn't know: ${unknownWords(version.unknown)}${lineBreak()}${NEWER_ADVICE}`,
+    );
+  }
+  if (version.is === "missing") return missingRefusal(version.stores, config, where, newest);
+  if (version.is === "unlisted") {
+    return failed(
+      "STORE_UNLISTED",
+      message`${version.stores.map((type) => (type === "evolu" ? STORE_FILES.evolu : STORE_FILES.sqlite)).join(" and ")} is in ${value(folder)}, and ${STORE_FILES.config} doesn't name it${lineBreak()}put its entry back, or move it out of the folder`,
+    );
+  }
+  if (version.is === "unreadable") {
+    const file = `${folder}/${fileOf(config, version.store)}`;
+    const aside = `mv ${quoted(file)} ${quoted(`${file}-aside-${stamp(where.now())}`)}, then pnpm dalbo facts copy${asMe}`;
+    return failed(
+      "STORE_UNREADABLE",
+      message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${storesOf(config).length === 1 ? backupWords(newest) : message`move it aside and fill it from the other store: ${commandLine(aside)}`}`,
+    );
+  }
+  if (version.is === "not-set-up") return notSetUp(version.found, where);
+  return version.is === "wrong-repo"
+    ? wrongRepo(folder, undefined, version.holds, where.repo ?? version.holds)
+    : configInvalid(folder, version.lines);
+};

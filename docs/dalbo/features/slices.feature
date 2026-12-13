@@ -14,6 +14,9 @@ Feature: dalbo slices
   It reads both stores and refuses when they differ (ALL-14); it writes nothing. [Every
   command](common.feature) holds too.
 
+  Background:
+    Given the store is the set's
+
   Rule: Listed
 
     Slices that were never started are listed from their facts alone, git never asked.

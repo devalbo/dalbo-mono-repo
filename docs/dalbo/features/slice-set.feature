@@ -18,6 +18,9 @@ Feature: dalbo slice set
   or `dropped`; from `dropped` back to `planned` or `backlog`. The landings are final. Only a part
   can be `landed-on-parent`.
 
+  Background:
+    Given the store is the set's
+
   Rule: Set
 
     What's given is written as a `sliceUpdate`; what isn't stays as it was.
@@ -31,7 +34,7 @@ Feature: dalbo slice set
       When I run "pnpm dalbo slice set slice-001 --state building --author devalbo"
       Then it prints:
         """
-        dalbo: slice-001 set … to sqlite and evolu
+        dalbo: slice-001 set … to {{store}}
         """
       And it exits 0
       And slices lists:
@@ -48,7 +51,7 @@ Feature: dalbo slice set
       When I run "pnpm dalbo slice set slice-001 --owner cl-vk7 --author devalbo"
       Then it prints:
         """
-        dalbo: slice-001 set … to sqlite and evolu
+        dalbo: slice-001 set … to {{store}}
         """
       And it exits 0
       And slices lists:
@@ -69,7 +72,7 @@ Feature: dalbo slice set
         """
       Then it prints:
         """
-        dalbo: slice-001 set … to sqlite and evolu
+        dalbo: slice-001 set … to {{store}}
         """
       And it exits 0
       And slices lists:
@@ -86,7 +89,7 @@ Feature: dalbo slice set
       When I run "pnpm dalbo slice set slice-001 --state planned --author devalbo"
       Then it prints:
         """
-        dalbo: slice-001 set … to sqlite and evolu
+        dalbo: slice-001 set … to {{store}}
         """
       And it exits 0
 
@@ -100,7 +103,7 @@ Feature: dalbo slice set
       When I run "pnpm dalbo slice set slice-002 --state backlog --author devalbo"
       Then it prints:
         """
-        dalbo: slice-002 set … to sqlite and evolu
+        dalbo: slice-002 set … to {{store}}
         """
       And it exits 0
 
@@ -119,7 +122,7 @@ Feature: dalbo slice set
       When I run "pnpm dalbo slice set slice-002 --state landed-on-main --author devalbo"
       Then it prints:
         """
-        dalbo: slice-002 set … to sqlite and evolu
+        dalbo: slice-002 set … to {{store}}
         dalbo: slice-002 moved from backlog to landed-on-main without being building: allowed, and a smell
           next time, when its work starts: pnpm dalbo slice set slice-002 --state building --author devalbo
         """
@@ -134,7 +137,7 @@ Feature: dalbo slice set
       When I run "pnpm dalbo slice set slice-001 --state landed-on-main --author devalbo"
       Then it prints:
         """
-        dalbo: slice-001 set … to sqlite and evolu
+        dalbo: slice-001 set … to {{store}}
         dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell
           next time, when its work starts: pnpm dalbo slice set slice-001 --state building --author devalbo
         """

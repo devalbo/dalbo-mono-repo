@@ -2,7 +2,9 @@ import { chmod, copyFile, mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { QuickPickleWorld } from "quickpickle";
 import { expect } from "vitest";
+import { existsSync } from "node:fs";
 import { type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
+import { STORE_FILES, type StoreKind, storeKindSchema } from "../../src/facts/storeWhere.ts";
 import type { RelayAddress } from "../../src/facts/relay.ts";
 import { commandSchema, readCommand } from "./featureWords.ts";
 import {
@@ -29,12 +31,30 @@ export const NOTHING_WRITTEN = "nothing was written";
 
 const viaRelay = relayForTests();
 
+/**
+ * The set's store: its project's `DALBO_FEATURE_STORE` (vitest.config.ts; slice-003a1, Design 1),
+ * which every scenario's commands are run with; a project without one is refused, never defaulted.
+ */
+export const setStore = (): StoreKind => {
+  const raw = process.env["DALBO_FEATURE_STORE"];
+  if (raw === undefined) {
+    throw new Error("the features run in a set: DALBO_FEATURE_STORE names its store");
+  }
+  return storeKindSchema.parse(raw);
+};
+
+/** The set's words for where a write went: `{{store}}` within a doc string's line. */
+export const storeWords = (): string =>
+  ({ sqlite: "sqlite", evolu: "evolu", parity: "sqlite and evolu" })[setStore()];
+
 /** A scenario: its folder, what's read-only in it, what its last command did, and the stores before it. */
 export class Scenario extends QuickPickleWorld {
   private at: FilePath | null = null;
   private readonly locked: FilePath[] = [];
   private last: RealRun | null = null;
   private before: Counts | null = null;
+  /** `Given DALBO_STORE is unset`: dalbo's own default, not the set's (G3). */
+  private storeUnset = false;
 
   override async init(): Promise<void> {
     await super.init();
@@ -84,11 +104,38 @@ export class Scenario extends QuickPickleWorld {
     return viaRelay()[1];
   }
 
-  /** Runs a command; a slice command meets Evolu at the tests' relay. */
+  /** The scenario's commands run with `DALBO_STORE` empty, which dalbo reads as unset. */
+  unsetStore(): void {
+    this.storeUnset = true;
+  }
+
+  /**
+   * Runs a command with the set's store, unless the scenario unset it or the command names its
+   * own; a slice command meets Evolu at the tests' relay.
+   */
   run(command: string): Promise<RealRun> {
     const { vars, args } = readCommand(commandSchema.parse(command));
     const relay = args[0] === "slice" || args[0] === "slices" ? viaRelay() : [];
-    return dalbo(this.folder, [...args, ...relay], vars);
+    const store = this.storeUnset ? "" : setStore();
+    return dalbo(this.folder, [...args, ...relay], { DALBO_STORE: store, ...vars });
+  }
+
+  /**
+   * The store folder holds only the set's stores (cl-rp1's 5a): no Evolu folder in the SQLite set,
+   * no SQLite file in the Evolu set; so a set whose store didn't reach dalbo fails.
+   */
+  expectSetStores(): void {
+    const store = storeOf(this.folder);
+    const kind = setStore();
+    expect(
+      {
+        sqlite: existsSync(join(store, STORE_FILES.sqlite)),
+        evolu: existsSync(join(store, STORE_FILES.evolu)),
+      },
+      `the ${kind} set opened another store`,
+    ).toMatchObject(
+      kind === "sqlite" ? { evolu: false } : kind === "evolu" ? { sqlite: false } : {},
+    );
   }
 
   /** Runs set-up that has to do what it says: it exits 0, or the scenario fails there. */

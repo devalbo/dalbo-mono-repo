@@ -1,8 +1,11 @@
-import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
+import { lineBreak, message, optionName, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { join, resolve } from "node:path";
 import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
+import type { Again } from "./sliceStartChecks.ts";
 import {
+  type BranchName,
+  type Commit,
   type PlanPath,
   type PlanSource,
   planSourceSchema,
@@ -140,15 +143,51 @@ export const writePlan = async (
   } catch (error) {
     return failed(
       "PLAN_WRITE_FAILED",
-      message`${value(slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}its text is on stdout (this on stderr): make ${value(PLANS)} writable and save it there; ${commandLine("pnpm dalbo slices")} then gives the git commands`,
+      message`${value(slice)} is started, but its plan couldn't be written to ${value(prepared.plan)}: ${String(error)}${lineBreak()}its text is on stdout (this on stderr): make ${value(PLANS)} writable, then run this slice start again, which writes it and gives the git commands`,
       shownWords(prepared.text),
     );
   }
 };
 
 /**
- * A start whose facts were written in part: the refusal, then that its plan isn't written nor git's
- * commands printed, and the plan's text on stdout, kept nowhere else, as `PLAN_WRITE_FAILED` gives
+ * After the facts: the plan written into the working copy, unless a start run again found it there,
+ * and git asked for the branch, switched to when it's made already.
+ */
+export const finishStart = async (
+  ctx: Context,
+  root: FilePath,
+  slice: SliceId,
+  prepared: {
+    readonly plan: PlanPath;
+    readonly text: PlanText;
+    readonly branch: BranchName;
+    readonly ontoCommit: Commit;
+    readonly again: Again | null;
+  },
+): Promise<CommandResult<null>> => {
+  const plan =
+    prepared.again?.planKept === true
+      ? succeeded(null)
+      : await writePlan(ctx, root, slice, prepared);
+  if (!plan.success) {
+    return plan;
+  }
+  await ctx.code.startSlice(root, {
+    slice,
+    branch: prepared.branch,
+    onto: prepared.ontoCommit,
+    planPath: prepared.plan,
+    made: prepared.again?.made ?? false,
+  });
+  return succeeded(null);
+};
+
+/**
+ * A start whose facts were written in part, Evolu holding them and SQLite not (its COMMIT failing
+ * after Evolu stored: slice-003a1, the pair's one gap): the refusal, then
+ * that its plan isn't written nor git's commands printed, and that once the facts are copied the
+ * same start run again does both (`againOf`; devalbo at slice-003a1's docs review: "yes, have vk7
+ * fix the partStarted advice first"), and the plan's text on stdout, as `PLAN_WRITE_FAILED` gives
  * it (cl-rp1's finding 3 on slice-002a).
  */
 export const partStarted = <T>(
@@ -160,7 +199,7 @@ export const partStarted = <T>(
     error.code,
     [
       ...error.message,
-      ...message`${lineBreak()}${value(slice)}'s plan isn't written, nor git's commands printed: its text is on stdout (this on stderr); save it as ${value(made.plan)}`,
+      ...message`${lineBreak()}${value(slice)}'s plan isn't written to ${value(made.plan)}, nor git's commands printed: once they're copied, run this slice start again, which writes it and gives them (its text is on stdout, this on stderr)`,
     ],
     shownWords(made.text),
   );

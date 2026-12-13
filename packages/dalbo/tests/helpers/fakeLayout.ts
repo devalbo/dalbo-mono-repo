@@ -1,0 +1,210 @@
+import { shownWords } from "dalbo-brands";
+import type { ShownWords } from "dalbo-brands";
+import type { Ask, Facts } from "../../src/adapters/ports.ts";
+import type { StoreConfig } from "../../src/facts/layout/config.ts";
+import { readConfig } from "../../src/facts/layout/configRead.ts";
+import type { Kept } from "../../src/facts/layout/setUp.ts";
+import { madeStoreOf, type StoreSeen } from "../../src/facts/layout/version.ts";
+import { backupPathSchema } from "../../src/facts/layout/backup.ts";
+import { EvoluBringUpFailed } from "../../src/facts/layout/bringUp.ts";
+import { agentSchema } from "../../src/facts/sliceSchema.ts";
+import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { configOf, VERSION_1 } from "./storeConfigs.ts";
+
+/**
+ * A store folder in memory, for the unit tests of what reads and sets one up (slice-003a2c): what
+ * `look` finds, the lock, the stores made and the config written; and the person `ask` asks.
+ */
+export interface FakeLayoutOptions {
+  /** What's in the store folder: set up as the pair at version 1 unless given. */
+  readonly seen?: StoreSeen;
+  /** Another dalbo holds the lock past the wait. */
+  readonly locked?: true;
+  /** Run inside the lock, before the second look: another `init`, say. */
+  readonly underLock?: (layout: FakeLayout) => void;
+  /** `facts migrate`'s step that fails: the backup, SQLite's migrations, an author's Evolu, the config. */
+  readonly migrateFails?: "backUp" | "sqlite" | "evolu" | "writeConfig";
+  /** The store's backups already there, whole: their times. */
+  readonly backupsThere?: readonly string[];
+  /** A backup left partway already there. */
+  readonly partialThere?: true;
+  /** The time of a backup there that a stopped run left, at version 1's fourth migration. */
+  readonly stoppedThere?: string;
+  /** The authors whose Evolu databases `bringUp` opens: devalbo, unless given. */
+  readonly evoluAuthors?: readonly string[];
+  /** Answers to `ask`, in order; given, there's a terminal, and none left is refused. */
+  readonly answers?: readonly string[];
+}
+
+/** The ports of `Facts` the fake folder answers. */
+export type LayoutPorts =
+  | "known"
+  | "look"
+  | "holdingLock"
+  | "make"
+  | "fillSqlite"
+  | "writeConfig"
+  | "backUp"
+  | "backups"
+  | "bringUp";
+
+/** What the fake folder did, for a test to see. */
+export interface FakeLayout {
+  seen: StoreSeen;
+  /** How many times the folder was looked at. */
+  looks: number;
+  readonly made: Kept[];
+  /** Each backup made, and each store brought up, in order. */
+  readonly migrated: string[];
+  /** Each lost SQLite file filled: begun, and whether it was put in its place. */
+  readonly filled: ("begun" | "done")[];
+  readonly written: StoreConfig[];
+  readonly asked: { readonly question: ShownWords; readonly choices: readonly ShownWords[] }[];
+}
+
+/** The fake repo: its first commit's start, as the fake `Code` gives it, and its package's name. */
+export const FAKE_REPO = { id: "0123456789ab", name: "dalbo-mono-repo" };
+
+/** The pair, set up at version 1 for the fake repo: what most commands' tests run on. */
+export const SET_UP: StoreSeen = {
+  config: readConfig(JSON.stringify(configOf("parity", FAKE_REPO))),
+  sqlite: { migrations: VERSION_1 },
+  evolu: "there",
+};
+
+/** The person asked: answering what's given, in order; given none, there's no terminal. */
+const fakeAsk = (given: readonly string[] | undefined, layout: FakeLayout): Ask => {
+  const answers = [...(given ?? [])];
+  return {
+    inTerminal: given !== undefined,
+    choose: (question, choices) => {
+      layout.asked.push({ question, choices: choices.map((choice) => choice.words) });
+      const wanted = answers.shift();
+      const answer = choices.find((choice) => choice.value === wanted);
+      return answer === undefined
+        ? Promise.reject(new Error("the fake was asked, and given no answer it offers"))
+        : Promise.resolve(answer.value);
+    },
+  };
+};
+
+/** A lost SQLite file filled: begun, then done, the folder's SQLite current once it is. */
+const fakeFill =
+  (layout: FakeLayout): Facts["fillSqlite"] =>
+  (folder) => {
+    layout.filled.push("begun");
+    return Promise.resolve({
+      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.filling}`)),
+      done: () => {
+        layout.filled.push("done");
+        layout.seen = { ...layout.seen, sqlite: { migrations: VERSION_1 } };
+        return Promise.resolve();
+      },
+    });
+  };
+
+const BACKUPS = "/home/me/.local/share/dalbo/backups";
+
+const backupOf = (store: string, time: string) =>
+  backupPathSchema.parse(`${BACKUPS}/dalbo-mono-repo-0123456789ab-${store}-${time}`);
+
+/** The config written, or "disk full" when the fake says so. */
+const fakeWriteConfig =
+  (options: FakeLayoutOptions, layout: FakeLayout): Facts["writeConfig"] =>
+  (_folder, config) => {
+    if (options.migrateFails === "writeConfig") return Promise.reject(new Error("disk full"));
+    layout.written.push(config);
+    layout.seen = { ...layout.seen, config: readConfig(JSON.stringify(config)) };
+    return Promise.resolve();
+  };
+
+/** `facts migrate`'s ports: a backup made, the store brought up, the backups listed. */
+const fakeMigrate = (
+  options: FakeLayoutOptions,
+  layout: FakeLayout,
+): Pick<Facts, "backUp" | "backups" | "bringUp"> => {
+  const times = [...(options.backupsThere ?? [])];
+  return {
+    backUp: (_folder, of) => {
+      if (options.migrateFails === "backUp") return Promise.reject(new Error("no space left"));
+      layout.migrated.push(`backed up ${of.store}`);
+      times.push("2026-12-13T08-00-00Z");
+      return Promise.resolve(backupOf(of.store, "2026-12-13T08-00-00Z"));
+    },
+    backups: (_folder, of) =>
+      Promise.resolve({
+        at: backupPathSchema.parse(BACKUPS),
+        whole: times.map((time) => ({
+          path: backupOf(of.store, time),
+          time,
+          bytes: 1_300_000,
+          version: time === options.stoppedThere ? (VERSION_1.at(3) ?? null) : null,
+        })),
+        partial:
+          options.partialThere === true ? [backupOf(of.store, "2026-12-12T08-00-00Z-partial")] : [],
+      }),
+    bringUp: (_folder, store) => {
+      if (options.migrateFails === store) {
+        return Promise.reject(
+          store === "evolu"
+            ? new EvoluBringUpFailed(agentSchema.parse("cl-albo1"), new Error("database is locked"))
+            : new Error("no such table: slice"),
+        );
+      }
+      layout.migrated.push(`brought up ${store}`);
+      layout.seen =
+        store === "sqlite" ? { ...layout.seen, sqlite: { migrations: VERSION_1 } } : layout.seen;
+      const authors = (options.evoluAuthors ?? ["devalbo"]).map((each) => agentSchema.parse(each));
+      return Promise.resolve(store === "evolu" ? authors : []);
+    },
+  };
+};
+
+/** The fake folder's part of `Facts`, its `Ask`, and what they did. */
+export const fakeLayout = (
+  options: FakeLayoutOptions,
+): {
+  readonly facts: Pick<Facts, LayoutPorts>;
+  readonly ask: Ask;
+  readonly layout: FakeLayout;
+} => {
+  const layout: FakeLayout = {
+    seen: options.seen ?? SET_UP,
+    looks: 0,
+    made: [],
+    filled: [],
+    migrated: [],
+    written: [],
+    asked: [],
+  };
+  return {
+    layout,
+    facts: {
+      known: VERSION_1,
+      look: () => {
+        layout.looks += 1;
+        return Promise.resolve(layout.seen);
+      },
+      holdingLock: async <R>(_folder: StoreFolder, body: () => Promise<R>) => {
+        if (options.locked === true) return { held: false };
+        options.underLock?.(layout);
+        return { held: true, value: await body() };
+      },
+      make: (_folder, store) => {
+        layout.made.push(store);
+        layout.seen = {
+          ...layout.seen,
+          ...(store === "sqlite" ? { sqlite: { migrations: VERSION_1 } } : { evolu: "there" }),
+        };
+        return Promise.resolve();
+      },
+      fillSqlite: fakeFill(layout),
+      ...fakeMigrate(options, layout),
+      writeConfig: fakeWriteConfig(options, layout),
+    },
+    ask: fakeAsk(options.answers, layout),
+  };
+};
+
+export const NOTHING: StoreSeen = { config: { is: "none" }, sqlite: "absent", evolu: "absent" };
+export const asked = (words: string): ShownWords => shownWords(words);

@@ -11,6 +11,8 @@ export const ERROR_CODES = [
   "AUTHOR_REQUIRED",
   "BRANCH_EXISTS",
   "BRANCH_NOT_FOUND",
+  "MIGRATE_FAILED",
+  "DALBO_UNRELEASED",
   "NODE_TOO_OLD",
   "NOTHING_TO_SET",
   "ONTO_INVALID",
@@ -22,8 +24,18 @@ export const ERROR_CODES = [
   "SLICE_MOVE_INVALID",
   "SLICE_NOT_FOUND",
   "SLICE_STARTED",
+  "STORE_CONFIG_INVALID",
+  "STORE_DIVERGED",
+  "STORE_LOCKED",
+  "STORE_MISSING",
+  "STORE_NOT_SET_UP",
+  "STORE_OLDER",
   "STORE_PARITY",
+  "STORE_REQUIRED",
+  "STORE_UNLISTED",
+  "STORE_UNREADABLE",
   "STORE_WRITE_FAILED",
+  "STORE_WRONG_REPO",
   "VALUE_INVALID",
 ] as const;
 export const errorCodeSchema = z.enum(ERROR_CODES);
@@ -44,7 +56,8 @@ export interface CommandError {
    */
   readonly output?: ShownWords;
   /**
-   * Some of what was asked was written before the refusal (cl-rp1's finding 3 on slice-002a): a
+   * What was asked was written to one store before the other refused it, SQLite's taken and Evolu's
+   * not (cl-rp1's finding 3 on slice-002a; slice-003a1 makes a write all or none in each store): a
    * command that goes on after its facts says what it didn't do.
    */
   readonly partly?: true;

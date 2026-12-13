@@ -1,3 +1,4 @@
+@parity
 Feature: dalbo facts copy
 
   ```text
@@ -25,6 +26,9 @@ Feature: dalbo facts copy
   `STORE_WRITE_FAILED` say to run (ALL-09, ALL-14). It ignores `DALBO_STORE`: it always works across
   both. [Every command](common.feature) holds too.
 
+  Background:
+    Given the store is the set's
+
   Rule: Copied, each fact as its own author
 
     What one side holds and the other doesn't is copied over (slice-002a2's validation, steps 8 and
@@ -41,8 +45,9 @@ Feature: dalbo facts copy
       And it exits 0
       And the stores hold 1 slice facts
 
-    # ALL-09a's and ALL-14's advice, followed (the Gherkin guide's rule 11): the store as they leave
-    # it, copied, and the commands run again.
+    # ALL-14's advice, followed (the Gherkin guide's rule 11), and STORE_WRITE_FAILED's when Evolu
+    # holds what SQLite's failed COMMIT didn't keep (slice-003a1): the store as they leave it,
+    # copied, and the commands run again.
     @COPY-03a
     Scenario: the running author's fact in SQLite alone, copied to their Evolu database
       Given slice-001 "half written" has been added to SQLite alone
@@ -93,6 +98,29 @@ Feature: dalbo facts copy
         | COPY-06a | parity |
         | COPY-06b | sqlite |
         | COPY-06c | evolu  |
+
+  Rule: A store lost, filled from the other
+
+    Every other command is refused while a store the config names is lost (ALL-24); `facts copy`
+    alone goes on, and fills it from the other, apart, renamed into place once whole (slice-003a2c,
+    Design 1). cl-rv1's check, written before the code, and kept since slice-003a2c's step 5.
+
+    # S4 in slice-003a2c's verification: ALL-24's advice followed.
+    @COPY-08
+    Scenario: SQLite's file lost, filled
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file has been lost
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then what it prints names copied slice slice-001 and to sqlite
+      And it exits 0
+      And the stores hold 1 slice facts
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        """
 
   Rule: Nothing to copy
 

@@ -45,6 +45,9 @@ Feature: Every dalbo command
   option unknown, missing, or given twice, or slice start's plan options both or neither) are still
   its words, then the usage.
 
+  Background:
+    Given the store is the set's
+
   Rule: Help
 
     `dalbo help` prints the usage, whatever else is wrong, so it can always be read.
@@ -72,7 +75,7 @@ Feature: Every dalbo command
       When I run "DALBO_AUTHOR=devalbo pnpm dalbo slice add --name first"
       Then it prints:
         """
-        dalbo: slice-001 added … to sqlite and evolu
+        dalbo: slice-001 added … to {{store}}
         """
       And it exits 0
       And the stores hold 1 slice facts
@@ -98,7 +101,7 @@ Feature: Every dalbo command
       When I run "DALBO_AUTHOR=devalbo pnpm dalbo slice set slice-001 --state landed-on-main --author cl-vk7"
       Then it prints:
         """
-        dalbo: slice-001 set … to sqlite and evolu
+        dalbo: slice-001 set … to {{store}}
         dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell
           next time, when its work starts: pnpm dalbo slice set slice-001 --state building --author cl-vk7
         """
@@ -113,7 +116,7 @@ Feature: Every dalbo command
       When I run "DALBO_AUTHOR=devalbo pnpm dalbo slice set slice-001 --state landed-on-main"
       Then it prints:
         """
-        dalbo: slice-001 set … to sqlite and evolu
+        dalbo: slice-001 set … to {{store}}
         dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell
           next time, when its work starts: pnpm dalbo slice set slice-001 --state building
         """
@@ -124,11 +127,27 @@ Feature: Every dalbo command
     Parity reads SQLite and every author's Evolu database; `DALBO_STORE` reads one alone
     (slice-002a2's validation, step 5).
 
+    # dalbo's own default, not the set's (slice-003a1, Design 2; the done-when's sixth line): the
+    # pair, a write said to both and held by both.
+    @ALL-19 @parity
+    Scenario: the pair, unless DALBO_STORE picks one
+      Given DALBO_STORE is unset
+      When I run:
+        """
+        pnpm dalbo slice add --name "first" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: slice-001 added … to sqlite and evolu
+        """
+      And it exits 0
+      And the stores hold 1 slice facts
+
     # The timings' figures vary; their lines are SQLite's, the author's Evolu (evolu) and another
     # author's (reader, cl-vk7's) apart. No git line: the store's folder is given
     # (TEST_DALBO_STORE_DIR), so dalbo asks git nothing; run in a clone, `git rev-list` comes first
     # (cl-rv1's X2).
-    @ALL-18
+    @ALL-18 @parity
     Scenario: the timings, each store's apart
       Given these slices have been added:
         | slice     | name  |
@@ -162,7 +181,7 @@ Feature: Every dalbo command
 
     # Each store alone, told apart by a fact SQLite holds and Evolu doesn't, which parity refuses
     # (ALL-14): it holds whether or not a relay syncs the authors' databases (cl-rv1's X1).
-    @ALL-15a
+    @ALL-15a @parity
     Scenario: SQLite alone
       Given these slices have been added:
         | slice     | name  |
@@ -176,7 +195,7 @@ Feature: Every dalbo command
         """
       And it exits 0
 
-    @ALL-15b
+    @ALL-15b @parity
     Scenario: Evolu alone
       Given these slices have been added:
         | slice     | name  |
@@ -251,7 +270,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # --store went in slice-002a2: Optique's words, then its suggestion, then the usage.
-    @ALL-17
+    @ALL-17 @parity
     Scenario: --store given
       When I run "pnpm dalbo slices --store evolu --author devalbo"
       Then it prints:
@@ -264,16 +283,18 @@ Feature: Every dalbo command
       And it exits 2
       And nothing was written
 
-  Rule: Refused, what one store took kept
+  Rule: Refused, none of it kept
 
-    A write is to SQLite, then the author's Evolu database. When Evolu refuses what SQLite took,
-    copying it over completes the write; when SQLite refuses a command's one fact, nothing was
-    written, and it's run again (slice-002a2's validation, step 6, and cl-rv1's finding on it). A
-    command that writes several facts, refused partway, keeps the ones before, and running it again
-    may not finish it: a finding carried in slice-002a2's closeout (cl-rv1's X3).
+    A command's facts are one write, all or none (slice-003a1, Design 3): to SQLite, held open while
+    the author's Evolu database writes, and kept once Evolu has stored. Refused by either, nothing
+    was written, and it's run again (slice-002a2's validation, step 6, and cl-rv1's finding on it);
+    a command that writes several, refused partway, keeps none of them (cl-rv1's X3, carried from
+    slice-002a2's closeout, closed). The one write kept in part: SQLite's COMMIT failing after Evolu
+    stored, which copying completes, as the refusal says (a unit test's, no scenario's: nothing a
+    scenario can do makes a COMMIT fail).
 
-    @ALL-09a
-    Scenario: Evolu refuses a write SQLite took
+    @ALL-09a @parity
+    Scenario: Evolu refuses a write, and SQLite's is undone
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
@@ -285,13 +306,32 @@ Feature: Every dalbo command
       Then it prints:
         """
         dalbo: STORE_WRITE_FAILED: evolu didn't take them (Evolu didn't store the facts: UnknownError: attempt to write a readonly database)
-          sqlite took them, so copying them to evolu completes the write: pnpm dalbo facts copy --author devalbo
+          they weren't written: run it again
         """
       And it exits 2
-      And SQLite holds 2 slice facts
+      And SQLite holds 1 slice facts
       And Evolu holds 1 slice facts
 
-    @ALL-09b
+    # ALL-09a's advice, followed (the Gherkin guide's rule 11).
+    @ALL-09d @parity
+    Scenario: run again, as Evolu's refusal says
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And a slice add of "second" has been refused, the store's Evolu folder read-only, then made writable again
+      When I run:
+        """
+        pnpm dalbo slice add --name "second" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: slice-002 added … to sqlite and evolu
+        """
+      And it exits 0
+      And SQLite holds 2 slice facts
+      And Evolu holds 2 slice facts
+
+    @ALL-09b @parity
     Scenario: SQLite refuses a write
       Given these slices have been added:
         | slice     | name  |
@@ -313,7 +353,7 @@ Feature: Every dalbo command
     # ALL-09b's advice, followed (the Gherkin guide's rule 11), and it fails: once SQLite's file was
     # read-only, SQLite left its -shm file so, and the next command crashes with Node's stack
     # (backlog item 54). Tagged @fails until item 54 is built; devalbo places it.
-    @ALL-09c @fails
+    @ALL-09c @fails @parity
     Scenario: run again, as SQLite's refusal says
       Given these slices have been added:
         | slice     | name  |
@@ -335,7 +375,7 @@ Feature: Every dalbo command
     over: a fact missing from Evolu by its own author (slice-002a2's validation, steps 7 and 9, and
     cl-rv1's finding on step 9).
 
-    @ALL-14
+    @ALL-14 @parity
     Scenario Outline: refused while the stores differ: <case>
       Given these slices have been added:
         | slice     | name   |
@@ -361,7 +401,7 @@ Feature: Every dalbo command
         | ALL-14c | slice set   | pnpm dalbo slice set slice-001 --note "blocked" --author devalbo |
         | ALL-14d | slice assign | pnpm dalbo slice assign slice-002 cl-vk7 --author devalbo     |
 
-    @ALL-14e
+    @ALL-14e @parity
     Scenario: another author's gap, theirs to copy
       Given these slices have been added:
         | slice     | name  |
@@ -379,7 +419,7 @@ Feature: Every dalbo command
     # cl-rp1's finding 8 on slice-002a (devalbo: "let's compare for now, but be aware that
     # verification with ID would be nice to have"): parity compares a fact's author too. No command
     # writes one fact under two authors, so the step writes each store directly.
-    @ALL-14f
+    @ALL-14f @parity
     Scenario: one fact under two authors
       Given slice-001 has been written as devalbo's to SQLite and as cl-b's to Evolu
       When I run "pnpm dalbo slices --author devalbo"
@@ -393,7 +433,7 @@ Feature: Every dalbo command
 
     # ALL-14f's advice, and COPY-05's, followed (the Gherkin guide's rule 11): the store's folder
     # moved aside, the first command makes it again, empty.
-    @ALL-14g
+    @ALL-14g @parity
     Scenario: the stores started again
       Given slice-001 has been written as devalbo's to SQLite and as cl-b's to Evolu
       And the stores have been started again
@@ -422,3 +462,147 @@ Feature: Every dalbo command
       And it exits 0
       And nothing was written
       And the stores hold 1 sliceUpdate facts
+
+  Rule: Refused while the store isn't this dalbo's
+
+    A store is set up by `dalbo init`, and judged before any command opens it: one not set up,
+    made by an older dalbo, from a dalbo this one doesn't know, missing a store its config names,
+    or with a config dalbo can't read, is refused, saying what to do, and nothing is written
+    (slice-003a2c, Design 1). cl-rv1's checks, written before the code that keeps them, and
+    kept since slice-003a2c's steps 4 and 5 but for ALL-28, which says why above it.
+
+    # S11 in slice-003a2c's verification: a new folder.
+    @ALL-20
+    Scenario: a store not set up
+      Given the store hasn't been set up
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json, and no store
+          set it up: pnpm dalbo init --author devalbo
+        """
+      And it exits 2
+      And nothing was written
+
+    # S12's first half: stores version 1 made, which no config names yet.
+    @ALL-21
+    Scenario: a store version 1 made, not set up
+      Given the store is version 1's
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json, and it holds …, made by an older dalbo
+          set it up: pnpm dalbo init --author devalbo
+        """
+      And it exits 2
+      And nothing was written
+
+    # S1: set up, and older: a migration behind, since a store version 1 made is current here.
+    # Its reason's words are the line's rest; one store a run.
+    @ALL-22
+    Scenario: a store made by an older dalbo
+      Given the store has been set up a migration behind
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_OLDER: the store at … was made by an older dalbo: …
+          bring it up to date, one store a run, the pair refused until both are: DALBO_STORE=… pnpm dalbo facts migrate --author devalbo
+        """
+      And it exits 2
+      And nothing was written
+
+    # S2: a migration a newer dalbo, or a draft, applied.
+    @ALL-23
+    Scenario: a store from a dalbo this one doesn't know
+      Given the store is version 1's
+      And the store has been set up
+      And the store has a migration dalbo doesn't know
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_DIVERGED: the store at … is from a dalbo this one doesn't know: …
+          a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside
+        """
+      And it exits 2
+      And nothing was written
+
+    # S3: SQLite's file deleted from a pair; facts copy fills it (S4, facts-copy.feature).
+    @ALL-24 @parity
+    Scenario: a store its config names, lost
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file has been lost
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_MISSING: dalbo-db.sqlite isn't in …, and dalbo-store.json says it was made
+          fill it from the others: pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+
+    # S5: a config edited by hand, its first store's file (or Evolu's folder) renamed.
+    @ALL-25
+    Scenario: a config dalbo can't read
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the config's first store is named "other"
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_CONFIG_INVALID: …/dalbo-store.json isn't a store's config
+          stores[0].config.…: …
+          put it right: dalbo won't change it
+        """
+      And it exits 2
+      And nothing was written
+
+    # S18 in slice-003a2c's verification: one store, lost, none left to fill it from, and no backup.
+    @ALL-26 @one-store
+    Scenario: the one store, lost
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the set's store has been lost
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_MISSING: … isn't in …, and dalbo-store.json says it was made
+          there's no backup
+          or start with an empty store: move dalbo-store.json aside
+        """
+      And it exits 2
+
+    # S19: Evolu's folder lost from the pair, its secrets with it, and no backup has them.
+    @ALL-27 @parity
+    Scenario: Evolu's folder lost, with its secrets
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And Evolu's folder has been lost
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_MISSING: dalbo-db-evolu isn't in …, and dalbo-store.json says it was made
+          its secrets went with it, and no backup has them
+          or fill it from the others under new secrets, what a relay holds under the old ones lost: pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+
+    # S20: a file in SQLite's place that isn't a database, in the pair, the other store to fill from.
+    # dalbo's words, SQLite's reason after the design's (cl-albo1, at the reconciliation).
+    @ALL-28 @parity
+    Scenario: SQLite's file, not a database
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file isn't a database
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_UNREADABLE: …/dalbo-db.sqlite isn't a SQLite database: …
+          move it aside and fill it from the other store: mv "…/dalbo-db.sqlite" "…/dalbo-db.sqlite-aside-…", then pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+
