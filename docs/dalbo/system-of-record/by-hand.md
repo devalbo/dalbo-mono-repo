@@ -1354,3 +1354,13 @@ request in the file is the one being counted.
   box's `to-cl-rv1.md` read above Read up to: nothing new. Would build it: item 59.
   tokens (to this line): 1 replies, in 4, cache written 1,350, cache read 211,228, out 462.
 - **2026-12-13, `dalbo ping`**, typed by devalbo, handled by cl-albo1 by hand (item 59): cl-ops1 msg 43; reconciliation.md on records made the slice's, msg 167.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as
+  designed (messages.md, Receiving; item 59): one new, cl-albo1 msg 167 (the reconciliation's copy fixed),
+  filed; the archive's trial clean; `set-ops1-2` recorded; the candidate into `main` given. Would build it:
+  item 59 (slice-012); the candidate, slice-003c.
+  tokens (to this line): 8 replies, in 18, cache written 9,578, cache read 1,997,581, out 3,322.
+- **2026-12-13, `dalbo slik` (msg 44)**, handled by cl-ops1, by hand: to cl-albo1, cl-vk7, cl-rv1 and cl-rp1,
+  slice-003's interim landing 1 on `main` and the shared store set up. Would build it: item 59 (slice-012); the
+  landing, slice-003c.
+  tokens (to this line): 1 replies, in 4, cache written 3,143, cache read 261,759, out 496.
+- **2026-12-13, `dalbo ping`**, typed by devalbo, handled by cl-albo1 by hand (item 59): cl-ops1 msg 44, already read; nothing else new; `pong`.

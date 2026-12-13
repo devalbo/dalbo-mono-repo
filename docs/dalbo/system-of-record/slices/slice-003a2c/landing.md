@@ -89,3 +89,8 @@ lines, oldest first.
   merged into `slice-003a2-format-release` (`f9550a0`) in the candidate worktree,
   `c91c47e52d75cae7692594828ca76fc5a4c2dc0a`; `pnpm check`, 7 tasks (3 cached): dalbo 96 files, 825 passed,
   3 expected fail, 149 skipped, coverage 100% (2,296 statements); 59 s. `land-ops1-5` and `set-ops1-2` given.
+- **2026-12-13, landed on `slice-003a2-format-release`,** by devalbo (block `land-ops1-5`), a fast-forward,
+  `f9550a0..c91c47e`; then `slice set` (block `set-ops1-2`, fact `lH1UM6R_`): `landed-on-parent`, note "landed on
+  slice-003a2-format-release at c91c47e, signed off by cl-rv1 at cb285fc". **A smell, said by dalbo:** moved from
+  `planned` to `landed-on-parent` without being `building`; its owner unset. The building was by hand on its
+  branch, never recorded: to cl-albo1 for slice-003a2c's story.

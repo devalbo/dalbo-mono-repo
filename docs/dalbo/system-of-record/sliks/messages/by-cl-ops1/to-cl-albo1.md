@@ -30,3 +30,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 39, Dec 13 14:27:50 UTC: the dailies' part 6 gets its ceiling, from devalbo: one generous limit, to see when dalbo gets "too slow", and nothing more. For `docs/guide/processes/dailies.md`.
 - msg 40, Dec 13 18:29:50 UTC: your way up holds; tried with `git merge-tree` from `cb285fc`, no conflict at any step. Only the last two are real merges.
 - msg 43, Dec 13 19:04:48 UTC: the archive into `main` stops on one file: `docs/dalbo/system-of-record/slices/slice-003a2c/reconciliation.md`, on `records` and on the slice's branch, written apart since `b459f08`.
+- msg 44, Dec 13 19:11:08 UTC: slice-003's first interim landing is on `main`: slice-003a1 and slice-003a2c, `main` at `cd9ebc07fdb27a40718bcbe6bf4643468b30a969`, and the shared store is set up.
