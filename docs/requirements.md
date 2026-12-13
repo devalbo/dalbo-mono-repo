@@ -1292,6 +1292,13 @@ on devalbo's approval of ts-morph.
     folder, the rest of the folder left ("yes, only move dalbo's own files"); the aside folder named
     with the time, the paths quoted (cl-vk7's Q1); a lost Evolu's secrets come back only from a
     backup (cl-vk7's Q4).
+79. **`dalbo tests`: the tests, by kind, listed and counted.** devalbo, 2026-12-13: "also, a list of
+    integration and e2e tests should be recorded and counts should be measured. dailies should report
+    how many new of each test types have been added since last run". Each test's kind by where it is
+    (unit, integration, e2e by its `@e2e` tag, property), read from a test run's report, since
+    `vitest list` finds no tests in a contract suite's file; the list and the counts printed, and kept
+    as `docs/dalbo/system-of-record/tests.md`, a rendering once the JSON store is built. By hand until
+    then, the dailies' part 12. Beside item 45, `dalbo daily`, which runs it.
 
 ## Found while drawing subslices
 
