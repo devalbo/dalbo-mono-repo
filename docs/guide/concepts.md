@@ -87,7 +87,8 @@ run in parallel, what they share is committed on the parent first ([P13](practic
 
 **A purpose subslice** is a subslice made for one kind of work on its parent: its implementation,
 or its verification ([planning](processes/planning.md), step 2), one plan part's file each. Its id
-is its parent's, a dot, and the purpose: `slice-003a1.implementation`, `slice-003a1.verification`;
+is its parent's, a dot, and the purpose: `slice-003a1.implementation`, `slice-003a1.verification`; and, from 2026-12-13, `<slice>.reconciliation`, the planner's, where the two are
+brought together and which alone is merged into the slice;
 the purposes a closed set, named as the plan parts and their files are (devalbo, 2026-12-12, of
 `steps`: "too similar to step files from gherkin for my comfort", and of formats.md's `-plan`
 suffix, redundant inside `plans/`; "implementation / verification"). The dot kept (devalbo: "i

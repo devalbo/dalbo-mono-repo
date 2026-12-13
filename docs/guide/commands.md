@@ -12,7 +12,7 @@ internally it should be self consistent at a point in time"). Each command and o
 as it's designed to work, then marked: **built** (on `main`), **built, differs** (on `main`, but not
 yet as described; how it differs is said), **on a branch** (built, not landed), **by hand** (a
 clanker does it through `/dalbo`, as described here), or **designed** (the slice or backlog item
-that brings it). As of 2026-12-12: `main` at `3a8c90b`; the contracts are `.md` tables on `main` until slice-002 lands, `.feature` files on its branch.
+that brings it). As of 2026-12-13: `main` at `985df99`, with slice-002's landing (`d0926d5`); the contracts are `.feature` files, on `main` and every branch (cl-ops1's daily, 2026-12-13, part 10).
 
 From the repo's root, every command is `pnpm dalbo <command>`; `pnpm dalbo help` prints the ones
 built.
@@ -40,7 +40,7 @@ dalbo
 │   │   ├── --workflow <name>         for a slice started before the workflows                designed: slice-003a2b
 │   │   ├── --note "<text>"
 │   │   └── <writes>
-│   ├── start <slice>               its workflow, branch and plan                           on a branch: slice-002a
+│   ├── start <slice>               its workflow, branch and plan                           built
 │   │   └── --workflow <name>         required; which workflow it follows                     designed: slice-003a2b
 │   ├── approve <slice> <part>      a plan part approved at its blob, by a peer             designed: slice-002c
 │   ├── pick-up <slice>             a ready slice taken up: to building                     designed: slice-002c
@@ -63,7 +63,7 @@ dalbo
 │   └── <reads>
 ├── decide, decisions               decisions, recorded and reviewed                        designed: slice-002b
 ├── facts                           the facts themselves
-│   ├── copy                        a gap between stores closed                             on a branch: slice-002a2
+│   ├── copy                        a gap between stores closed                             built
 │   ├── migrate                     a store brought to dalbo's format                       named: slice-003a2
 │   ├── restore                     a backup put back, the store kept aside                 named: item 78
 │   ├── export                      byte-identical from any store                           designed: item 15
@@ -226,7 +226,7 @@ until it's designed; dropped ones stay, marked so.
   on the next line.
 - **Color** only on a terminal, none with `NO_COLOR`. `DALBO_TIMINGS=1` adds timings on stderr.
 
-Every case: [common](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Every case: [common](../dalbo/features/README.md).
 
 ## `dalbo slice`: add, assign, set
 
@@ -248,7 +248,7 @@ $ pnpm dalbo slice add --parent slice-002a --name "gherkin integration tests" --
 dalbo: slice-002a3 added v-bbcFUp to sqlite and evolu
 ```
 
-Contract: [slice-add](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Contract: [slice-add](../dalbo/features/README.md).
 
 ### `dalbo slice assign`: an owner
 
@@ -260,7 +260,7 @@ pnpm dalbo slice assign <slice> <agent> [--note "<text>"] --author <agent>
 $ pnpm dalbo slice assign slice-002a3 cl-vk7 --author devalbo
 ```
 
-Contract: [slice-assign](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Contract: [slice-assign](../dalbo/features/README.md).
 
 ### `dalbo slice set`: a state, an owner or a note
 
@@ -278,7 +278,7 @@ warned about; the workflow's states and moves come with slice-003a, its guards w
 $ pnpm dalbo slice set slice-002a3 --state building --author devalbo
 ```
 
-Contract: [slice-set](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Contract: [slice-set](../dalbo/features/README.md).
 
 ## `dalbo slices`: list the slices
 
@@ -301,7 +301,7 @@ For a started slice still open, it asks git what its branch holds, and says so u
 when it isn't as it should be (the branch not made, merged but not set landed), with the commands
 to fix it.
 
-Contract: [slices](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Contract: [slices](../dalbo/features/README.md).
 
 ## `dalbo relay`
 
@@ -317,7 +317,7 @@ Prints `usage:`, a line a command, then what writes, reads and states take. It w
 so it's there even when the others refuse an older one. A command dalbo doesn't have prints the
 same, and exits 2.
 
-Contract: ALL-05 to ALL-07 in [common](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Contract: ALL-05 to ALL-07 in [common](../dalbo/features/README.md).
 
 ## `dalbo slice show`: one slice at a glance
 

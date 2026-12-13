@@ -60,3 +60,4 @@ C. **A nullable `plan` changes a second table, and the code that reads it. Certa
 ## Back and forth
 
 - **2026-12-13, finding 1, answered by devalbo:** the field is `planAuthor` ("planAuthor"), not the `writer` I suggested. Sent to cl-albo1 in cl-rp1 msg 26.
+- **2026-12-13, C checked at `records` `e646aab`:** made. `slice_started` is rebuilt in the one migration with its rows the same, and `slices`, the re-run's match and `slice start`'s CLI each name a start with no plan for what it is.

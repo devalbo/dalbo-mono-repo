@@ -1,6 +1,6 @@
 # slice-NNN's verification: what shows it holds as the design says
 
-Template: verification, version 5, 2026-12-11T16:45Z.
+Template: verification, version 7, 2026-12-13T08:15Z.
 
 Author: <the verifier, named by the user, a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer:
 <the builder>.
@@ -26,8 +26,9 @@ HOW TO WRITE IT (the user's rules, 2026-12-09, all in one place):
    the design promises (a schema's refusals, an engine's cases, a service's scenarios), it lists
    them as what the unit tests must show, never as extra tests beside them.
 
-3. Existing tests first. EXAMINE THE TESTS THAT ALREADY EXIST in the area: read them, by file, and
-   say of each whether it's leveraged as it is, extended, or replaced. An existing test that helps
+3. Existing tests first, and what they cover. EXAMINE THE TESTS THAT ALREADY EXIST in the area: read
+   them, by file, say what they already cover of the design and what they don't, and say of each
+   whether it's leveraged as it is, extended, or replaced. An existing test that helps
    verify, used or extended, beats a new one; nothing is built twice, and nothing that pinned the
    old behaviour is missed.
 
@@ -35,22 +36,40 @@ HOW TO WRITE IT (the user's rules, 2026-12-09, all in one place):
    that adds nothing isn't planned.
 
 5. The kinds past unit, each with what it adds or why the slice needs none (TEST_PLAN.md places
-   them):
-   - Integration (and misbehaviour): for wiring and new combinations, never logic again. Wiring:
-     a configuration, a command reaching what it should. A new combination: a new implementation
-     interchangeable with the one it replaces, a new adapter connecting as the others do.
-   - Property: laws that must hold over many cases, where enumerating them wouldn't do.
-   - Conformance: the wire format against the spec's fixtures.
-   - Browser: the package's code in a real browser.
-   - Repo: what reads the real repo (its files, its settings).
-   - e2e: a site in a browser, on the dev server; new specs, or a regression run, and why.
+   them). Three are always weighed (versions 6 and 7):
+   - Integration: the system as it runs. A command, through the real binary, against its real stores
+     and files, showing the store or the system does what the design says (what's written, what's
+     refused, what's left on disk); and wiring, and a new implementation interchangeable with the one
+     it replaces. Never the logic again.
+   - e2e: several commands, in order, to a higher-level objective a person or an agent has (a store
+     set up, used, migrated and used again; a slice started, moved and landed), as they'd run them;
+     dalbo's `@e2e` tier, by hand until slice-002e builds it.
+   - Property: laws that hold over many cases (a parse and its rendering, an id and its fact, a
+     migration and the facts it keeps), where listing cases wouldn't do.
+   - Misbehaviour, conformance, browser, repo: where the design calls for them.
 
 6. Affordable: no check reaches past an interface it isn't testing, and no full check, real
    candidate or other heavy run inside a test; a command that starts one is checked at its runner.
 
 7. Say what "done" means, ending in the sign-off.
 
+8. Not the implementation's shape. A check says what's seen from outside: output, exit code, the
+   facts, the files, as a person or an agent would see them; never a function, a type, a module or a
+   code path, which are the implementation's to choose and the unit tests' to reach. Written as good
+   Gherkin is (the guide's gherkin.md): behaviour, in the user's words, so it holds however it's built.
+
+9. Built by the verifier, during the build. The integration, e2e and property tests this plans are
+   the verifier's to write, in the implementation's effort: on the slice's verification branch, from
+   the slice's branch as it's built, merged in as each is ready, failing until the code they check is
+   there (devalbo, 2026-12-13: "rv1 should build the checks, shouldn't they?"). The unit tests are the
+   builder's, with its code, at 100% coverage.
+
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 7, 2026-12-13T08:15Z: property weighed with integration and e2e; the integration, e2e and property
+  tests built by the verifier, in the implementation's effort (rule 9, corrected the same day) (devalbo, 2026-12-13: "additionally, the integration tests and e2e tests, and property tests (i forgot to mention them earlier) will ideally all be written in the implementation branch/effort, though reconciliation will be where the real trial of how well the planning was done/contracts were specified").
+- 6, 2026-12-13T08:00Z: existing tests read for what they cover; integration for the store and the
+  system as they run, e2e for several commands to an objective, both always weighed; checks never
+  of the implementation's shape (rule 8) (devalbo, 2026-12-13: "make sure that process for coming up with verification plan evaluates existing test coverage, but considers integration to confirm store/system level operation, and e2e for tests across commands to perform higher level objectives as well, and not be too specific about implementation of tool (like good gherkin shouldn't be, anyway)").
 - 4, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
 - 3, 2026-12-09T04:14Z: its author's field, and its reviewer's, as caller ids.
 - 2, 2026-12-09T04:10Z: review files by-<reviewer>.md, first from-; the slice's sign-off in sign-off/, first verification/.
@@ -68,13 +87,14 @@ From design.md alone, as approved at <head>.
 The implementation brings <package>'s unit tests to 100% coverage of what it adds and changes; the
 behaviours below marked as the unit tests' are theirs to show. Past them:
 
-- **Integration:** <wiring or a new combination, each test with what only it shows; or none, and
-  why>.
+- **Integration:** <the system as it runs, a command against its real stores and files; wiring;
+  each test with what only it shows; or none, and why>.
 - **Property:** <laws held over many cases, or none and why>.
 - **Conformance:** <…>.
 - **Browser:** <…>.
 - **Repo:** <…>.
-- **e2e:** <new specs, or a regression run, and why>.
+- **e2e:** <several commands to an objective a person or agent has, as they'd run them; or none, and
+  why>.
 - **Misbehaviour:** <…>.
 
 ## The tests already in the area, read

@@ -28,5 +28,10 @@ Read verification.md whole, against design.md as approved, as the one who builds
 5. **Buildable and affordable:** each check can be built at the interface it names; no full check,
    real candidate or other heavy run inside a test.
 6. **Every refusal and every example run** in the design has its check.
-7. **"Done":** each check shown failing once; the regression search, `--quick`, the full check; the
+7. **Integration, e2e and property weighed** (verification template, versions 6 and 7): the store or
+   system shown as it runs, by a command against its real stores; an objective reached by several
+   commands, as a person would; laws held over many cases; or why the slice needs none.
+8. **Not the implementation's shape:** no check names a function, type, module or code path; each says
+   what's seen from outside, as good Gherkin does.
+9. **"Done":** each check shown failing once; the regression search, `--quick`, the full check; the
    e2e named; the sign-off.

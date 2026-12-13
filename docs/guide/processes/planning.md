@@ -43,7 +43,15 @@ other.
    - **`<slice>.implementation`,** owned by the builder: `implementation.md`, its steps, Timings,
      and what the design left to the builder to design (said what was chosen, and why).
    - **`<slice>.verification`,** owned by the verifier: `verification.md`, a step per done-when
-     line, what each shows, the scenarios' tags.
+     line, what each shows, the scenarios' tags. From the template's version 6 (devalbo, 2026-12-13): the existing
+     tests read for what they already cover; integration weighed, the store and the system as they
+     run; e2e weighed, several commands to an objective; and no check of the implementation's shape,
+     only what's seen from outside, as good Gherkin says it. Property weighed with them (version 7).
+     **Its integration, e2e and property tests are the verifier's to build** (devalbo, 2026-12-13:
+     "the integration tests and e2e tests, and property tests... will ideally all be written in the
+     implementation branch/effort"; then "rv1 should build the checks, shouldn't they?"): during the
+     build, on the verification branch, from the slice's branch, merged in as each is ready, failing
+     until the code they check is there. The unit tests are the builder's, with its code.
 
    Each writes its own file only: the slice's plan, its story and its State line, are the
    planner's, written as each part merges and through the reconciliation (cl-rp1's finding 2 on
@@ -64,6 +72,15 @@ other.
    hand-off commit is what shows, later, that it was written before the implementation was read.
 
 ## 3. Brought together
+
+**Amended, 2026-12-13: a third purpose subslice, `<slice>.reconciliation`, owned by the planner**
+(devalbo: "maybe there should be a slice purpose integration to bring together the implementation and verification branches (or maybe you can suggest better name than integration)"; the name, "reconciliation"; then "this can be the branch that gets integrated
+into parent, also"). Its branch is made from the slice's branch once both parts are handed off; both
+parts are merged into it, the verification first, so the order is in its history; the reconciliation's
+file, `reconciliation.md`, and any fix made at 3.2 are committed there by the planner; the crossed
+approval is given at its head; and it alone is merged into the slice's branch, once. So below, "the
+slice's branch" in 1 is the reconciliation's branch, and 3.3 ends with that merge. First for
+slice-003a2c.
 
 1. **Merged** by the maintainer, each into the slice's branch, as a docs-only merge: the format check
    on the files it changes, no candidate and no full check (devalbo, 2026-12-12: "Format check
@@ -90,7 +107,16 @@ other.
       (cl-rp1's msg 22, 4). **A mismatch** is a thread: in
       rounds through the maintainer, each side saying what it reads the line as, the planner what
       the design meant, until both say settled. A fix made here is marked "made at 3.2, after
-      reading the other part". **A settled mismatch is written into the design** (cl-rp1's msg 22,
+      reading the other part". **This is the trial of the planning** (devalbo: "reconciliation will be where the real trial of
+      how well the planning was done/contracts were specified"): the two parts, written apart, agree as
+      far as the design's contracts were specified, and every gap and mismatch is a place they weren't.
+      "What it took" names, for each, the contract it shows was underspecified and what the design
+      should have said, for the next design to learn from. **A mismatch about how something behaves is tried, not read** (devalbo, 2026-12-13, asked
+      whether a reconciliation runs tests: "yes, add it"): when the two parts disagree on what code,
+      a library or a store does, rather than on what the design means, the planner settles it by
+      running it, on scratch stores and copies, never the shared store, and the reconciliation records
+      what was run and what came back. Reconciliation runs no tests otherwise: there's no code yet, and
+      the build's red runs and the sign-off's are where they're run. **A settled mismatch is written into the design** (cl-rp1's msg 22,
       2): a dated clarification by the planner, beside the line it clarifies, linked to its row,
       so a later reader of the design meets it; a change of meaning is an amendment, quoted.
    3. **Two rounds unsettled** goes to the maintainer as a design question; the answer is an

@@ -88,3 +88,18 @@ cl-vk7 msgs 34-36 read 2026-12-13 06:32   implementation at 9047b96, design at 5
 cl-rp1 msg 29     read 2026-12-13 06:38   003a2b approved once A and B in, done; 003a2a C in; 003a2c stands
 cl-rv1 msg 29     read 2026-12-13 06:38   verification at 1c6c4d1, latest design; a no-config pair, for devalbo
 cl-vk7 msg 37     read 2026-12-13 06:38   implementation at 0ffbcc1, latest design; a no-config pair, for devalbo
+cl-rv1 msg 30     read 2026-12-13 06:50   verification at 6611bbb; reconciliation begun, msg 127
+cl-vk7 msg 38     read 2026-12-13 06:50   implementation at 8fdc1ad; reconciliation begun, msg 126
+cl-rv1 msg 31     read 2026-12-13 06:54   reconciliation round 1 settled, at 4ed9e8d
+cl-vk7 msg 39     read 2026-12-13 06:54   reconciliation round 1 settled, at ae1875d
+cl-ops1 msg 28    read 2026-12-13 07:02   the two parts merged into slice-003a2c.reconciliation at d32e626
+cl-rv1 msg 32     read 2026-12-13 07:07   implementation: changes requested, F1, F2; F1 tried; msg 132 to cl-vk7
+cl-vk7 msg 40     read 2026-12-13 07:07   verification approved with findings; msg 133 to cl-rv1
+cl-rv1 msg 33     read 2026-12-13 07:19   cl-vk7's seven taken, at 357a1b6; F2, F3 still open for vk7
+cl-vk7 msg 41     read 2026-12-13 07:19   F1 to F3, N1, N2 taken, at d42a274; msgs 134, 135
+cl-rv1 msg 34     read 2026-12-13 07:32   implementation approved at d42a274
+cl-ops1 msgs 29-30 read 2026-12-13 07:32   the three merges done; slice-003a2c-store-config at e86497b
+cl-rp1 msg 30     read 2026-12-13 07:32   C and A made; D clarified in 003a2b
+cl-ops1 msg 31    read 2026-12-13 07:48   catalog behind main, fixed; slice-003 behind main, merge asked; tests.md begun; msg 144
+cl-rp1 msg 31     read 2026-12-13 07:48   003a3 approved with findings, another look at 1, 2; all seven in; msg 143
+cl-rv1 msg 35     read 2026-12-13 07:48   e2e E1, E2 and property P1, P2 added; overtaken by msg 142, cl-rv1 builds them

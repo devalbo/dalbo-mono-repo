@@ -135,7 +135,8 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
    every row the same. The store's version is this migration from then on, with no
    change to how it's read. Rehearsed on a copy of the shared store by cl-rv1 (the parent's 5).
 
-6. **Purpose ids** (the parent's 8). `SLICE_ID` gains `(\.(implementation|verification))` and the
+6. **Purpose ids** (the parent's 8). `SLICE_ID` gains `(\.(implementation|verification|reconciliation))` (**amended, 2026-12-13:** the third
+   purpose, devalbo: "reconciliation", the planner's, `planning.md` 3) and the
    levels after it, a letter first; one purpose in an id, never two. What the code at `1e643a5` gets
    wrong on one, each a test: `nextChildId` reads `slice-003a1.implementation` as ending in a letter,
    so its child would be a number; `depthOf` counts the purpose's letters as levels; `parentOf`

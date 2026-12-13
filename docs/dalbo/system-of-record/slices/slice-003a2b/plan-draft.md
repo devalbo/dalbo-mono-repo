@@ -108,10 +108,15 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
      | `handed-off-awaiting-review`         | `reworking-after-review`     | `dalbo review`  | `purpose` | `a-review-asks-changes`                                     |
      | `handed-off-awaiting-review`         | `landed-on-parent`           | `slice set`     | `purpose` | `every-review-approves-at-head`, `has-parent`, `is-purpose` |
 
-     **"When it's merged" is its part merged into its parent's branch,** docs only (`planning.md` 3.1),
+     **"When it's merged" is its part merged into its parent's branch,** or, for an implementation and a
+     verification since 2026-12-13, into the reconciliation's branch, which is then merged into the parent
+     (`planning.md` 3, amended); docs only (`planning.md` 3.1),
      after the crossed approval; the move is `slice set`'s until a command makes the merge. **A purpose
-     subslice takes no other move:** the moves with no workflow it could otherwise take, the hand-off
-     with no review asked and every candidate move, gain `not-purpose`, so it can't land without its
+     subslice takes no other move:** the moves with no workflow it could otherwise take gain `not-purpose`:
+     the hand-off with no review asked, every candidate move, and (**clarified, 2026-12-13**, cl-rp1's
+     D) `dalbo handoff` into `handed-off-awaiting-review`, `dalbo review` into `reworking-after-review`
+     and into `handed-off-awaiting-candidate`, which its own moves duplicate or it mustn't take, so no
+     two of one command's moves pass at once (`MOVES_AMBIGUOUS`), so it can't land without its
      part reviewed, nor go through a candidate. `is-purpose` and `not-purpose` need only the slice's
      id, so dalbo checks them here, as `has-parent`.
      **The test over the file** (cl-rp1's A): from every state but a final one and `dropped`, every

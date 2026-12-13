@@ -1,0 +1,239 @@
+# slice-003a3: the JSON store, a third in parity, its pages
+
+Branch `slice-003a3-json-store`. Onto slice-003a's branch. Designed by cl-albo1; built by cl-vk7, signing as `cl-vk7`; verified by cl-rv1; the plan reviewed by cl-rp1. Decided by devalbo.
+
+Affects: `packages/dalbo`: facts (a store of files, its config type, its journal), then the pair made a trio (`devParityStore.ts`), then commands (`dalbo init`, `facts copy` filling a store added by hand, `slice start`'s `from`), then the pages rendered on write; `docs/dalbo/features/` (a set for it); formats.md (amended); the records worktree's `docs/dalbo/system-of-record/store/`.
+
+This document is the story of the branch: why it was made, what was decided, how the work went,
+and how it ended, landed or stopped. The plan proper (design and contracts, implementation,
+validation) is approved before work starts; once it has, it changes only by amendments agreed with
+devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
+(docs/AGENT_CONDUCT.md §13).
+
+**State: design drafted by cl-albo1, 2026-12-13, not approved yet;** devalbo's answers are in it. This is its design and contracts; cl-vk7 writes its implementation and
+cl-rv1 its verification, apart, once it's approved.
+
+## Why this slice
+
+devalbo's top priority with the message tool (2026-12-13: "the file based json store and better
+message tool are my top priorities"; "JSON store first"). dalbo's facts are in SQLite and Evolu,
+on one machine, unreadable without dalbo; the record a repo keeps should be files a person can read
+and git can keep (devalbo, 2026-12-11: "JSON with .MD renderings store is going to be the default
+store for burn-in since it's easiest to inspect with human agent"). formats.md designs it (21, 22,
+"Where each fact is kept in the JSON store"): logs of JSON Lines, one fact a line, under one folder,
+with pages rendered for people. This slice builds it, on slice-003a2's store config and facts, and
+the message tool (items 25 and 59) is built on it after.
+
+## Interview
+
+devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-003a3/notes.md` on
+`records`, carried here.
+
+| When       | Asked                                        | Answered, in their words                                                                                                                        | Leads to                                                                                               |
+| ---------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 2026-12-13 | Where the JSON store lives, for "my machine" | "for now, it's my machine and we should support that... from a store perspective, the store shouldn't care if the folders are persisted in git" | A folder anywhere it's given; the store never asks git or commits (Design 1).                          |
+| 2026-12-13 | The store a new repo gets                    | "The JSON store (Recommended)"                                                                                                                  | `dalbo init` offers it first (Design 6).                                                               |
+| 2026-12-13 | Where this repo's lives                      | "In the records worktree (Recommended)"                                                                                                         | `docs/dalbo/system-of-record/store/` there (Design 1).                                                 |
+| 2026-12-13 | Who commits its files                        | "Your checkpoints, for now (Recommended)"                                                                                                       | The records checkpoints (Design 1).                                                                    |
+| 2026-12-13 | How much rendering                           | "Slice pages and the roadmap"                                                                                                                   | Design 7.                                                                                              |
+| 2026-12-13 | Stopped halfway through a command's facts    | "All or nothing"                                                                                                                                | A journal (Design 3).                                                                                  |
+| 2026-12-13 | This repo's stores                           | "All three in parity (Recommended)"                                                                                                             | The trio (Design 5).                                                                                   |
+| 2026-12-13 | The facts already held                       | "Filled when it's added (Recommended)"                                                                                                          | by hand, then `facts copy` (Design 6).                                                                 |
+| 2026-12-13 | The four starts with a full path             | "Written as they are (Recommended)"                                                                                                             | Written exact; `slice start` keeps a path from the repo's root (Design 8).                             |
+| 2026-12-13 | When the pages are rendered                  | "On every write (Recommended)"                                                                                                                  | Design 7.                                                                                              |
+| 2026-12-13 | What the rendered roadmap shows              | "What facts know, now (Recommended)"                                                                                                            | Design 7.                                                                                              |
+| 2026-12-13 | Split it?                                    | "One slice"                                                                                                                                     | One plan.                                                                                              |
+| 2026-12-13 | The rendered list of every slice's name      | "slices.md is fine"                                                                                                                             | `slices.md`, the hand-kept `roadmap.md` beside it (Design 7).                                          |
+| 2026-12-13 | A new repo's JSON store, not told where      | "no defaults, user has to give root system of record dir"                                                                                       | `--root` required, asked in a terminal; the store in its `store/`, the pages beside (Designs 1, 6, 7). |
+| 2026-12-13 | Adding a store to one set up                 | "no command for adding stores yet... manual config of store file is fine"                                                                       | By hand: the entry written into `dalbo-store.json`, then `facts copy` fills it (Design 6).             |
+
+## Goal
+
+- A store of files: each fact a line of JSON in a log, under one folder, readable without dalbo,
+  committed by whoever keeps the folder.
+- This repo writes SQLite, Evolu and JSON together and reads them compared; the JSON store, in the
+  records worktree, holds every fact there is.
+- Each slice has a page, and there's a page of every slice, rendered from the facts as they're written.
+- A new repo's `dalbo init` offers the JSON store first.
+
+## Done when
+
+- [ ] The JSON store passes the store contract suite, as SQLite and Evolu do, `batches` `all-or-none` (Design 3).
+- [ ] Every fact type written and listed back the same, under the same id, its line valid by slice-003a2a's JSON Schema files (Design 2).
+- [ ] Stopped at each point of a write, the store holds all of the command's facts or none, after its next open; a torn last line dropped and said (Design 3).
+- [ ] The trio: every command's facts written to the three and read compared; a gap in any said, as the pair's are; `facts copy` fills any from the others (Design 5).
+- [ ] A JSON store added to this repo's pair by hand, as Design 6's words say, then `facts copy`, holds every fact with its author, the trio then current: a scenario, and the rehearsal on a copy (Design 6).
+- [ ] `dalbo init` offers JSON first and makes it at the root given; with `--store json` and no `--root`, refused (Design 6).
+- [ ] Each slice's page and `slices.md` rewritten by every write that touches them, each equal to what its facts render, formatted, by a test (Design 7).
+- [ ] `slice start` keeps a plan's path from the repo's root (Design 8).
+- [ ] A feature set, `features-json`, every scenario passing in it (Validation).
+- [ ] formats.md amended (Design 9).
+- [ ] The timings below measured.
+- [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
+
+## Design and contracts
+
+1. **A store is a folder; git is someone else's** (devalbo: "the store shouldn't care if the folders are
+   persisted in git"). The JSON store reads and writes files under the folder its config names, and
+   nothing else: no git, no commit. Its entry in `dalbo-store.json` (slice-003a2c's), a new type:
+
+   ```json
+   { "id": "json", "type": "json", "config": { "root": "/…/dalbo-mono-repo-records/docs/dalbo/system-of-record" }, "version": { … } }
+   ```
+
+   Its `root` is the system of record's folder, which the person gives, never a default (devalbo,
+   2026-12-13: "no defaults, user has to give root system of record dir"): the logs are under its
+   `store/`, the pages beside them (7). The one type whose folder may be outside the store's own: an
+   absolute path on this machine, which the config, per machine and never in git, may hold. Its version is the facts' schema it was written at,
+   as the others'. For this repo, the records worktree's `docs/dalbo/system-of-record/` ("In the records
+   worktree"), its `store/` committed by the records checkpoints ("Your checkpoints, for now"), taken
+   with no dalbo command running, and `store/journal.jsonl` in `.gitignore` (cl-rp1's 4); dalbo
+   committing its own writes is later, outside the store.
+
+2. **The files** (formats.md 22 and its table). One fact a line, appended, never rewritten:
+   `{"type", "id", "author", …its fields}`, its keys in RFC 8785's order, so a line is the fact's canonical
+   form with its id and author; valid by slice-003a2a's JSON Schema of a stored line. Under the folder,
+   formats.md's logs: `slices/<slice>/slice.log.jsonl`, `slices/<slice>/decisions.log.jsonl`,
+   `agents/agents.log.jsonl`, `runs/<yyyy-mm-dd>.log.jsonl`, `candidates/<yyyy-mm-dd>.log.jsonl`; a fact
+   whose log can't be told, its day's. Nothing else is in the folder but the journal (3). A purpose
+   subslice's facts go in its parent's slice folder, under its own id. Listing reads every log; a fact
+   already held, by id, isn't appended again.
+
+3. **All or nothing, by a journal** (devalbo: "All or nothing"). A write, under the writer's lock
+   (slice-003a2c's `dalbo-store.lock`, in the store's folder): the command's facts written whole to
+   `journal.jsonl` in the JSON folder and flushed; then each appended to its log and flushed; then the
+   journal removed. **Replayed only under the lock** (cl-rp1's 1): a reader that finds a journal
+   takes the lock and looks again, since a write may still be running; once held, a journal still there is
+   a write stopped partway: whole, its facts are
+   appended where they're missing, by id, then it's removed; torn, it's removed and nothing of it kept,
+   since no log was touched before it was whole. **A log's torn last line** (stopped mid-append) is
+   dropped on read and said; under the lock, before the replay appends, the log is cut back to its last
+   newline, so the replayed line never joins a torn one (cl-rp1's 2).
+   **Flushed whole:** each file written and the folder it's in synced, so a made or removed file
+   survives a crash too (cl-rp1's 6). So a command's facts are all
+   there, or none, once the store is next opened; a reader mid-write may see some (readers optimistic,
+   item 72). `batches: "all-or-none"`.
+
+4. **What it costs.** Reading lists every log: at this repo's size (about 60 facts), small. A list of one
+   type reads every file; an index is for when the timings show the need.
+
+5. **The trio** (devalbo: "All three in parity"; formats.md 21: the JSON store the system of record).
+   The pair's `DevParityStore` becomes one over the stores its `parity` entry names, two or three: a
+   write to each, all or none where each can be, completable across them as the pair is (the gap said,
+   `facts copy` finishing it); a read of each, compared, every gap said with the store it's missing from.
+   SQLite's write held open until the others have taken it, as today for Evolu. The order of writing,
+   and which gap is said how, is cl-vk7's to design. **The JSON store is what's kept** (21): a lost SQLite
+   or Evolu is filled from it.
+
+6. **Making it, and adding it** (devalbo: "The JSON store (Recommended)"; "Filled when it's added").
+   - **`dalbo init`** offers `json` first, then `sqlite`, `evolu`, and the pair or the trio for developing
+     dalbo. **The JSON store's root has no default:** `init` asks for it in a terminal, and with `--store
+     json` it's `--root <folder>`, refused without it.
+   - **Adding a store is by hand, no command yet** (devalbo: "no command for adding stores yet...
+     manual config of store file is fine"): its entry written into `dalbo-store.json`, its version the
+     others', and its id into the `parity` entry's list. The next command then finds it listed and
+     not there, so missing (cl-rp1's 3: the JSON store is there when `<root>/store/` is; its version, as
+     Evolu's, is the config's claim; and slice-003a2c's refinement widened, a `parity` entry naming two or
+     three stores, one of each type), and refuses as slice-003a2c has it, naming `facts copy`, which fills it with every
+     fact the others hold, each with its author ("Filled when it's added"). This repo's, at or after
+     slice-003's interim landing, done by devalbo, rehearsed by cl-rv1 on a copy, the edit given as words
+     to follow. A command for it is the backlog's.
+
+7. **The pages, rendered on every write** (devalbo: "Slice pages and the roadmap"; "On every write"):
+   - **A slice's page,** `slices/<slice>/slice.md` beside the slice's other documents (on `records`, the
+     slice's folder there): its name, parent, state and owner, its start and plan, every fact about it
+     from its logs, newest last.
+   - **`slices.md`** (devalbo: "slices.md is fine"), at the top: every slice by parent, its state and owner ("What facts know,
+     now"); order and "needs first" wait for item 36's facts, the hand-kept `roadmap.md` beside it.
+   - Each says it's rendered, from which logs, and is never edited by hand. Rewritten by each write
+     whose facts it shows, after the facts, under the same lock. **A page that can't be written** is said,
+     the facts kept, and named in `store/pages-stale.jsonl`; every write rewrites the stale pages first,
+     and removes their names once written (cl-rp1's 5). **Formatted as written:** dalbo writes what the format check passes, held by a test
+     (slice-003a's notes, from bfg's merge tool).
+   - Written under the JSON store's root, beside `store/`: for this repo, `docs/dalbo/system-of-record/`.
+
+8. **The facts already held, and paths from now** (devalbo: "Written as they are"). Every fact is written
+   exact, the four `sliceStarted.from` with full paths among them. From this slice, `slice start` keeps a
+   plan's path from the repo's root (the messages' rule, devalbo, 2026-12-13), and a file outside the repo
+   by its name alone.
+
+9. **formats.md amended** (cl-rp1's 7, widened): 9b ("the JSON store commits its own paths by name"),
+   its chart's "one commit a write, on records", line 949's "dalbo commits its own writes under the
+   lock", and 003a1's "by its commit" become: the store writes files and no commits, all or none by its
+   journal, committed by whoever keeps the folder; `dalbo/branches.json` (922, 950) is no longer where the
+   store is found, its config is; and 21's "the default" is this repo's parity, a repo's own being one
+   store, the JSON store offered first.
+
+10. **Room for the message tool** (items 25 and 59, after this): a message is a fact, its log by its
+    sender, rendered as the boxes are now (`sliks/messages/by-<agent>/msg-<N>.md`). Designed then, not
+    here; nothing here may make it harder. **No dependency added or upgraded.**
+
+## Implementation steps
+
+cl-vk7's, in `implementation.md` on `slice-003a3.implementation`, brought together with the verification
+on `slice-003a3.reconciliation` (`planning.md` 3, as amended 2026-12-13).
+
+## Validation
+
+### 1. Automated
+
+`pnpm check`: typecheck, lint, format, coverage at 100%, every package.
+
+### 2. The scenarios
+
+cl-rv1's, in `verification.md` on `slice-003a3.verification`, written without reading the
+implementation. A fourth feature set, `features-json`, beside the three, and the parity set's three
+stores.
+
+Running them by hand is never required, and allowed (devalbo, 2026-12-10: "Never required,
+allowed"), in a store of its own, never the shared one.
+
+## Timings
+
+From dalbo's own timings, before and after, on a copy of the shared store with the JSON store added:
+`slice add` and `slices` (a write to three stores, a list of three, the pages rewritten); `facts copy` filling it
+on the copy; and `pnpm check` whole.
+
+## Verification record
+
+One row per step: its commit, what was run, what came back.
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
+learned. Never the plan rewritten.
+
+## Closeout
+
+Filled in when the slice ends, landed or not, and committed as the branch's last commit: each
+"Done when" criterion ticked against its proof (or finished, or moved to a named follow-up), the
+branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
+the landing, every fact about the slice from the store, the docs review, and what's left (which
+becomes subslices).
+
+## Retro
+
+Written at the closeout: what went well, what didn't, and what to do differently next time.
+
+## Review
+
+The reviewers' reports, their answers, the last round, and the maintainer's answer to each finding
+(a fix, an amendment or a follow-up subslice), verbatim and dated, as
+[the reviewers' briefs](../review-briefs.md) have them. A slice not reviewed on its own says so
+here, and where its work was reviewed (with its parent, say).
+
+## The story so far
+
+Dated entries; resume from the last.
+
+- **2026-12-13:** Interviewed by cl-albo1 in three rounds (`slices/slice-003a3/notes.md`), then drafted
+  from them, formats.md's JSON store, and slice-003a2c's store config and `init`.
+- **2026-12-13:** devalbo's answers to the three open questions: `slices.md`; no default root; a store
+  added by hand to the config, no command.
+- **2026-12-13:** cl-rp1's review, round 1 (msg 31): approved, with findings, another look asked at 1 and 2. All seven written in: the journal replayed only under the lock, a torn line cut before the replay,
+  the hand-added store's path, the journal ignored by git, a stale page made again, the folder synced,
+  formats.md's other mentions.
+- **Next:** cl-rp1's other look at 1 and 2 (cl-albo1 msg 143); then devalbo's approval.

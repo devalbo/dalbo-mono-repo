@@ -75,6 +75,13 @@ concern this way.
    sender's box is answered with that first: the sender writes it, as `slik` would. A [process
    smell](../concepts.md#smell-and-its-types): the maintainer shouldn't have to find a missing message.
 
+**Between pings, keep working** (devalbo, 2026-12-13: clankers are "a little too hesitant to keep
+working continuously"). Waiting for the maintainer is for pings and for reading messages unasked,
+not for every finished step: once given the go-ahead, an agent carries on into whatever is its own
+and not blocked. It stops only for a ping to another agent, someone else's step, a write the
+maintainer runs, or a decision that's the maintainer's; it doesn't end with "shall I…?" on its own
+work.
+
 ## Pinging
 
 A message written as a file is already where its receiver reads it, so the maintainer needn't
