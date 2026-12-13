@@ -5,8 +5,9 @@ Template: implementation, version 3, 2026-12-09T23:48Z.
 Author: cl-vk7. Reviewer: cl-rv1.
 
 How the design is built: the design is `docs/dalbo/plans/slice-003a2c-store-config.md`'s Goal, Done
-when, and Design and contracts, approved by devalbo on 2026-12-13, read at `453f433`, then with its
-seven amendments at `a47da1d` (the last section says where each went). This is written
+when, and Design and contracts, approved by devalbo on 2026-12-13, read at `453f433`; with its
+seven amendments at `a47da1d`; and as devalbo changed it, one store a repo, at `9f8b2aa` (the last
+section says where each went). This is written
 on `slice-003a2c.implementation` and merged into `slice-003a2c-store-config` as docs only. The build
 is done there, by cl-vk7, once both parts are reconciled and approved, slice-003a1 has landed on
 slice-003a, and slice-003a2 has merged it. The code it changes was read at slice-003a1's `9310252`,
@@ -21,11 +22,15 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
    (Design 1). No single setting does it. Tried, each on a store closed cleanly, open in another
    process, killed mid-use, and with its folder read-only:
 
-   | How it's opened                      | Reads what's in a `-wal` | Changes the folder                  |
+   | How it's opened | Reads what's in a `-wal` | Changes the folder
+   |
    | ------------------------------------ | ------------------------ | ----------------------------------- |
-   | `readOnly`                           | yes                      | yes: makes or alters `-shm`, `-wal` |
-   | `readOnly`, `immutable=1`            | **no**                   | no                                  |
-   | `readOnly`, `mode=ro&readonly_shm=1` | yes                      | no, but refused with no `-shm`      |
+   | `readOnly` | yes | yes: makes or alters `-shm`,
+   `-wal` |
+   | `readOnly`, `immutable=1` | **no** | no
+   |
+   | `readOnly`, `mode=ro&readonly_shm=1` | yes | no, but refused with no `-shm`
+   |
 
    So `readMigrations(file)`:
    - **a `-wal` with something in it, and a `-shm`** (a store in use, or one whose process was
@@ -54,23 +59,26 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
 
 3. **A store is made apart from being opened, so the lock is never held while waiting for a relay.**
    `openEvoluStore` waits up to 5 s for a relay, and two opens behind it would pass the lock's 10 s.
-   So making, under the lock, is: SQLite's file made and migrated, then closed; the author's Evolu
-   database opened as a reader is, one fact type listed, which is what makes its tables (cl-rp1's A),
-   then closed; the config written; the lock let go. The command then opens the store as now. It
-   costs one more Evolu open (about 30 ms), on a store's first use only.
+   So making, under the lock, is: the store `DALBO_STORE` asks for, whole (Design 1, as changed): for
+   `sqlite`, its file made and migrated, then closed; for `evolu`, the author's database opened as a
+   reader is, one fact type listed, which is what makes its tables (cl-rp1's A), then closed; for
+   `parity`, both; then the config, naming only what was made, each entry with its version; the lock
+   let go. The command then opens the store as now. It costs one more Evolu open (about 30 ms), on a
+   store's first use only.
    - `openSqliteStore` stops running `migrate`. `makeSqliteStore` runs it, for a new store and for
      `facts migrate`. `:memory:` can't be made and then opened again, so it's still migrated as it
      opens: it's always new, and only tests use it.
-   - **Only the stores the command opens are made,** so `DALBO_STORE=sqlite` on a new folder leaves
-     `evolu` at `version: null` with no folder, which is current. The first command to want it makes
-     it, under the lock, judged again first.
+   - **Two first opens at once** (Done when): the second, under the lock, looks again and finds what
+     the first made. Asking for the same store, it opens it; asking for another, its id isn't in the
+     config, and it's refused naming the one that is (`VALUE_INVALID`), nothing more made.
+   - **Unset on a new folder** is refused before the lock is wanted (`STORE_NOT_CHOSEN`), nothing made.
 
 4. **The judging is a pure function over what was read** (Design 5: free of `node:*` and `@evolu/*`).
-   `lookAt(folder)` reads, and gives a `StoreSeen`: the config's text or null, whether each store's
-   file or folder is there, SQLite's list or null. `judge(seen, known, repo)` takes that, the
-   migrations this dalbo has and this repo's id, and gives the `StoreVersion` the design writes. Every
-   case in Done when's first line is then a row of a table test with no disk, and a few on real folders
-   show the reading.
+   `lookAt(folder)` reads, and gives a `StoreSeen`: the config's text or null, whether each store's file
+   or folder is there, SQLite's list or null. `judge(seen, known, repo, opens)` takes that, the
+   migrations this dalbo has, this repo's id and the stores the command opens, and gives the
+   `StoreVersion` the design writes. Every case in Done when's first line is then a row of a table test
+   with no disk, and a few on real folders show the reading.
 
 5. **"Judged" held by type: a class with a private field, its instances given by the judging alone**
    (cl-rp1's 10). `JudgedStore` is exported as a type only, and `judgedStoreOf(seen, version)` gives
@@ -114,14 +122,17 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
      asked, so it's `<repo>-<time>`. Two in one second: the second takes the next free second.
    - **A repo's backups are found by its id** where it has one, so a renamed repo's are still counted.
      A `-partial` one isn't counted, and is said, to delete.
-   - **The printed lines** put each path in double quotes, as the design has them, with `"`, `$`, `` ` ``
-     and `\` escaped, and the `-aside` folder takes the backup's own time.
-   - **A lost Evolu's refusal names the newest whole backup,** by the same listing.
+   - **The printed lines** are the design's three, `mkdir`, `mv` and `cp -Rp` over `dalbo-*`, each path
+     in double quotes with `"`, `$`, `` ` `` and `\` escaped, outside the quotes the glob. The `-aside`
+     folder takes the time of the run that prints them.
+   - **`STORE_MISSING`'s words name the newest whole backup,** by the same listing: a lost Evolu's, and
+     one with no store left to copy from; with none, to move `dalbo-store.json` aside.
 
 9. **`facts copy` fills a lost SQLite file in a folder of its own:** `dalbo-store-filling/`, inside the
    store's folder, its file named `dalbo-db.sqlite`, since `SqliteFile` takes no other name
    (slice-003a1). It's closed, so nothing is left in a `-wal`, then renamed into place, under the lock.
-   One left by a stopped copy is deleted at the next one's start.
+   One left by a stopped copy is deleted at the next one's start. With one store, `facts copy` says
+   there's nothing to copy between, exit 0, and looks at nothing else.
 
 10. **The config written as a person would want to read it:** two spaces, its fields in the schema's
     order, a line end last. It's parsed by its own schema before it's written, to `dalbo-store.json.new`,
@@ -129,24 +140,24 @@ What was **tried** was run on 2026-12-13, on scratch stores and copies, on Node 
 
 ## Where it lives
 
-| Module                                       | Holds                                                                                             | Depends on                                |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `src/facts/layout/config.ts`, new            | `storeConfigSchema` and its types; `readConfig(text)`: the config, or why not (6)                 | `storeWhere.ts`, zod                      |
-| `src/facts/layout/version.ts`, new           | `StoreSeen`, `StoreVersion`, `judge`, `JudgedStore`, `FillableStore`, `OlderStore` (4, 5)         | `config.ts`; nothing of Node's or Evolu's |
-| `src/facts/layout/migrations.ts`, new        | this dalbo's migrations, by name and hash, from a folder; `readMigrations`, a store's (1)         | `node:sqlite`, `node:fs`                  |
-| `src/facts/layout/look.ts`, new              | `lookAt(folder)`                                                                                  | `migrations.ts`, `node:fs`                |
-| `src/facts/layout/lock.ts`, new              | `holdingLock(folder, body)` (2)                                                                   | `node:sqlite`                             |
-| `src/facts/layout/make.ts`, new              | makes a store, and writes the config (3, 10)                                                      | the stores, `config.ts`                   |
-| `src/facts/layout/backup.ts`, new            | the backup, and the list of a repo's (8)                                                          | `node:sqlite`, `node:fs`                  |
-| `src/facts/storeWhere.ts`                    | `STORE_FILES` gains the config and the lock; `StoreId`                                            | as now                                    |
-| `src/facts/sqliteStore.ts`                   | `makeSqliteStore`; `openSqliteStore` no longer migrates (3)                                       | as now                                    |
-| `src/adapters/ports.ts`, and each `Facts`    | `look`, `holdingLock`, `make`, `backUp`, `bringUp`; the opens take a `JudgedStore`; `Code.landed` | `version.ts`                              |
-| `src/commands/storeJudged.ts`, new           | judges once a command, the second look under the lock, makes what's missing, each refusal's words | the ports                                 |
-| `src/commands/storeChoice.ts`                | `DALBO_STORE` read as an id of the config, in place of `storeKindOf`                              | `config.ts`                               |
-| `src/commands/factsMigrate.ts`, new          | `dalbo facts migrate`, its steps in order                                                         | `storeJudged.ts`, the ports               |
-| `src/commands/factsCopy.ts`                  | takes a store that's missing one (9)                                                              | as now                                    |
-| `src/cli/factsCli.ts`, `src/cli/sliceCli.ts` | the command, its output, the usage                                                                | as now                                    |
-| `packages/dalbo/schemas/`, new               | `dalbo-store.schema.json`, made by `pnpm --filter dalbo schemas:generate`                         | `config.ts`                               |
+| Module                                       | Holds                                                                                                     | Depends on                                |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `src/facts/layout/config.ts`, new            | `storeConfigSchema` and its types; `readConfig(text)`: the config, or why not (6)                         | `storeWhere.ts`, zod                      |
+| `src/facts/layout/version.ts`, new           | `StoreSeen`, `StoreVersion`, `judge`, `JudgedStore`, `FillableStore`, `OlderStore` (4, 5)                 | `config.ts`; nothing of Node's or Evolu's |
+| `src/facts/layout/migrations.ts`, new        | this dalbo's migrations, by name and hash, from a folder; `readMigrations`, a store's (1)                 | `node:sqlite`, `node:fs`                  |
+| `src/facts/layout/look.ts`, new              | `lookAt(folder)`                                                                                          | `migrations.ts`, `node:fs`                |
+| `src/facts/layout/lock.ts`, new              | `holdingLock(folder, body)` (2)                                                                           | `node:sqlite`                             |
+| `src/facts/layout/make.ts`, new              | makes a store, and writes the config (3, 10)                                                              | the stores, `config.ts`                   |
+| `src/facts/layout/backup.ts`, new            | the backup, and the list of a repo's (8)                                                                  | `node:sqlite`, `node:fs`                  |
+| `src/facts/storeWhere.ts`                    | `STORE_FILES` gains the config and the lock; `StoreId`                                                    | as now                                    |
+| `src/facts/sqliteStore.ts`                   | `makeSqliteStore`; `openSqliteStore` no longer migrates (3)                                               | as now                                    |
+| `src/adapters/ports.ts`, and each `Facts`    | `look`, `holdingLock`, `make`, `backUp`, `bringUp`; the opens take a `JudgedStore`; `Code.landed`         | `version.ts`                              |
+| `src/commands/storeJudged.ts`, new           | judges once a command, the second look under the lock, makes what's asked for, each refusal's words       | the ports                                 |
+| `src/commands/storeChoice.ts`                | `DALBO_STORE` read as an id of the config, unset the `parity` entry or the one store; the stores it opens | `config.ts`                               |
+| `src/commands/factsMigrate.ts`, new          | `dalbo facts migrate`, its steps in order                                                                 | `storeJudged.ts`, the ports               |
+| `src/commands/factsCopy.ts`                  | takes a store that's missing one (9)                                                                      | as now                                    |
+| `src/cli/factsCli.ts`, `src/cli/sliceCli.ts` | the command, its output, the usage                                                                        | as now                                    |
+| `packages/dalbo/schemas/`, new               | `dalbo-store.schema.json`, made by `pnpm --filter dalbo schemas:generate`                                 | `config.ts`                               |
 
 `src/facts` holds 17 files, over code-style-rule-49's twelve already, so the new ones go in a folder of
 their own, `layout/`, which holds 7. `src/commands` gains two.
@@ -166,6 +177,7 @@ const judge: (
   seen: StoreSeen,
   known: readonly KnownMigration[],
   repo: RepoId | null, // null under TEST_DALBO_STORE_DIR: not checked
+  opens: readonly StoreId[], // judged, and no other (Design 1)
 ) => StoreVersion;
 const judgedStoreOf: (seen: StoreSeen, version: StoreVersion) => JudgedStore | null;
 
@@ -188,7 +200,7 @@ const backupsOf: (of: BackupOf) => Promise<readonly Backup[]>; // oldest first, 
 readonly landed: (folder: FilePath) => Promise<"landed" | "not-landed" | "not-a-checkout">;
 
 // commands/storeJudged.ts
-const judgedFor: (ctx: Context, place: Place) => Promise<CommandResult<JudgedStore>>;
+const judgedFor: (ctx: Context, place: Place) => Promise<CommandResult<JudgedStore>>; // once a command
 ```
 
 **The schema a store is brought to is an argument** (Design 3): `factsOver(stopper, schemas)`, with
@@ -196,15 +208,16 @@ const judgedFor: (ctx: Context, place: Place) => Promise<CommandResult<JudgedSto
 migrations and Evolu's facts and tables. `judge` gets its migrations from the same value, so a test with
 an invented fact changes what's current and what's migrated together.
 
-**Judged once a command:** `withStore` and `copyFacts` call `judgedFor` once, after the place is known and
-before any open, and pass what it gives. Its order, the first that fails the one said: the repo
-(`STORE_WRONG_REPO`), the config's parse (`STORE_CONFIG_INVALID`), SQLite's file
-(`STORE_UNREADABLE`), the version, then `DALBO_STORE`'s id (`VALUE_INVALID`). `STORE_LOCKED` is said
-wherever the lock was wanted and not had, `facts copy` and `facts migrate` included. On a new store the
-id is checked against the config it would be given, before anything is made.
+**Judged once a command:** `withStore` and `copyFacts` call `judgedFor` once, after the place is known
+and before any open, and pass what it gives. Its order, the first that fails the one said: the repo
+(`STORE_WRONG_REPO`), the config's parse (`STORE_CONFIG_INVALID`), `DALBO_STORE`'s id against it
+(`VALUE_INVALID`; on a new folder, unset is `STORE_NOT_CHOSEN`), then for each store it opens, and no
+other, SQLite's file (`STORE_UNREADABLE`) and the version. `STORE_LOCKED` is said wherever the lock was
+wanted and not had, `facts copy` and `facts migrate` included. On a new folder the id is checked against
+the three words, before anything is made.
 
-**The fakes:** `fakeContext`'s `Facts` holds a `StoreSeen` a test can set, current unless it does, and goes
-through the same `judge`. So a command's refusals are unit tests with no disk.
+**The fakes:** `fakeContext`'s `Facts` holds a `StoreSeen` a test can set, current unless it does, and
+goes through the same `judge`. So a command's refusals are unit tests with no disk.
 
 ## The parts, in order
 
@@ -212,31 +225,37 @@ Each a commit, with its unit tests, at 100% coverage, `pnpm check` passing, and 
 
 1. **The config and the version, read by nothing yet:** `config.ts`, `version.ts`, the JSON Schema with
    its script and the test that holds it equal. A row a case for `judge`: another repo's, new, current,
-   each reason for older, each for diverged, missing, unlisted, only the relay, only the lock; and the
-   order of the worst, two at a time. Each mistake in a config, in words.
+   each reason for older (no `not-finished` now), each for diverged, missing, unlisted, only the relay,
+   only the lock; and the order of the worst, two at a time; one of the pair in trouble, judged and not,
+   by which the command opens. Each mistake in a config, in words, `STORE_CONFIG_INVALID`'s.
 2. **The folder read, and the lock:** `migrations.ts`, `look.ts`, `lock.ts`. Choice 1's states, each on a
    real store, its folder compared before and after by name, size, time and content; a reader beside a
    process that writes without pause; the lock between two processes, one killed. The processes are
    small scripts under `tests/helpers/`, started by the tests.
 3. **Every command judged, and stores made under the lock:** `make.ts`, `storeJudged.ts`, the ports,
-   `storeChoice.ts`, the timings (`store look`, `store make`). `@ts-expect-error` on opening what wasn't
-   judged. Two first opens at once, each of one store; an open during another's first. The scenarios'
+   `storeChoice.ts`. `@ts-expect-error` on opening what wasn't judged, and a test that a command judges
+   once (cl-rv1's Q5, in place of a timing line). `STORE_NOT_CHOSEN`, nothing made; each of the three
+   made whole, the config naming only it; unset after, the `parity` entry or the one store. Two first
+   opens at once, of the same store and of different ones; an open during another's first. The scenarios'
    folder check comes to allow the config and the lock (`features/README.md`, `expectSetStores`).
    **The largest step:** every test that opens a store by its folder changes, through one helper that
-   makes it first.
+   makes it first, and each feature set's `DALBO_STORE` says which to make.
 4. **`facts copy` fills a lost store** (9), and goes on where every other command is refused; stopped
-   partway, still missing. A lost Evolu's words, with a backup and without: without one, until step 5
-   brings the listing.
-5. **`facts migrate`:** `backup.ts`, `factsMigrate.ts`, the CLI and the usage. Version 1's stores made by
-   the tests (Design 3's five), each brought up, every fact compared; the invented fact's tables in
+   partway, still missing; with one store, nothing to copy between, exit 0. `STORE_MISSING`'s wordings
+   without a backup; with one, in step 5, which brings the listing.
+5. **`facts migrate`:** `backup.ts`, `factsMigrate.ts`, the CLI and the usage. Version 1's stores made
+   by the tests (Design 3's five), each brought up, every fact compared; the invented fact's tables in
    SQLite and Evolu; a stop after each step, then run again; a second process refused while it copies; a
    fourth backup; a copy stopped partway, left `-partial` and not counted; the printed lines followed
-   twice; a lost Evolu's words naming the newest backup. Every test's store folder has a parent of its
-   own, so `backups/` is the test's alone (cl-rp1's K): the features' world does already, and the unit
-   tests' folders come from one helper.
+   twice, what isn't dalbo's not moved; `STORE_MISSING`'s words naming the newest backup. A folder with
+   no store, "no store", exit 0, nothing made; each store on its own, one missing passed over; a pair
+   stopped with only SQLite made, one store after. `MIGRATE_FAILED` at each step, a fault made there.
+   Every test's store folder has a parent of its own, so `backups/` is the test's alone (cl-rp1's K):
+   the features' world does already, and the unit tests' folders come from one helper.
 6. **Only a released dalbo on the shared store:** `Code.landed`, `dalboFolder`, `STORE_OLDER`'s second
-   words, `facts migrate` refused; by the commit, and by changes not committed. Git faked, as every test
-   has it. With it, Design 4's rule in the README, AGENTS.md, the lifecycle and `/dalbo`.
+   words, and `facts migrate` refused (`DALBO_UNRELEASED`); by the commit, and by changes not committed.
+   Git faked, as every test has it. With it, Design 4's rule in the README, AGENTS.md, the lifecycle and
+   `/dalbo`.
 7. **The docs review,** then the timings below taken, then the validation and the closeout.
 
 From step 3 until step 5, this branch's dalbo refuses an older store and names a command it doesn't have
@@ -247,13 +266,13 @@ yet. That's on this branch alone, where only scratch stores are opened.
 `DALBO_TIMINGS=1`, five runs each, on a copy of the shared store made for it, with a relay that isn't
 there (as now) and the copy brought up by `facts migrate` before the "after" runs.
 
-- **`slice add` and `slices`,** before (at the commit the build starts from) and after. The new line is
-  `store look`: the config parsed and SQLite's list read. **Expected:** under 2 ms, from 0.1 to 0.5 ms for
-  the list alone. More than 5 ms is said, and looked into.
+- **`slice add` and `slices`,** before (at the commit the build starts from) and after, read from the
+  whole's line: there's no line of its own for the judging (cl-rv1's Q5). **Expected:** under 2 ms more,
+  from 0.1 to 0.5 ms for SQLite's list alone. More than 5 ms is said, and looked into.
 - **A new store's first command,** before and after: one more Evolu open, about 30 ms (3).
 - **`facts migrate`,** each step its own line. Nothing to compare it with.
-- **`pnpm check` whole,** 33 s at `9310252`. The tests that start processes and wait on locks are the ones
-  that could slow it.
+- **`pnpm check` whole,** 33 s at `9310252`. The tests that start processes and wait on locks are the
+  ones that could slow it.
 
 ## Words, in docs
 
@@ -284,9 +303,25 @@ The four questions this asked at `51da192`, and cl-rp1's round 3, are amendments
 | K, a test's store folder has a parent of its own                      | step 5                              |
 | The repo's id in a backup's name, the relay's folder in a backup      | choice 8                            |
 
+**Changed again, at `9f8b2aa`** (devalbo, 2026-12-13: "having multiple stores other than in a test or
+dev setting is an anti-pattern"; cl-rv1's five questions answered):
+
+| Change                                                                      | Where                           |
+| --------------------------------------------------------------------------- | ------------------------------- |
+| A store made whole, what `DALBO_STORE` asks for, the config naming only it  | choice 3; step 3                |
+| No `version: null`, no `not-finished`, no store added later                 | choice 3; `judge`; step 1       |
+| Unset on a new folder, `STORE_NOT_CHOSEN`; after, `parity` or the one store | choice 3; "Judged once"; step 3 |
+| A command judges only the stores it opens                                   | choice 4; `judge`; steps 1, 3   |
+| `facts copy` with one store: nothing to copy between                        | choice 9; step 4                |
+| A backup put back by three commands over `dalbo-*`                          | choice 8; step 5                |
+| `facts migrate`: no store, said; each store on its own; `MIGRATE_FAILED`    | step 5                          |
+| `DALBO_UNRELEASED`; `STORE_CONFIG_INVALID`'s and `STORE_MISSING`'s words    | choice 8; steps 1, 4, 5, 6      |
+| No timing line for the judging; a test holds it once a command              | step 3; Timings                 |
+
 **Nothing is open.** Chosen here where the design is silent: a backup's name with no id under
-`TEST_DALBO_STORE_DIR`, and another repo's config said so even when it's a newer dalbo's or has a
-mistake in it.
+`TEST_DALBO_STORE_DIR`; another repo's config said so even when it's a newer dalbo's or has a mistake in
+it; and two first opens asking for different stores, the second refused `VALUE_INVALID` by the config
+the first wrote (choice 3).
 
 ## Before handoff
 
@@ -295,6 +330,6 @@ mistake in it.
   and each place that lists a store's folder.
 - **slice-003a2c's branch up to date with slice-003a2's,** merged in between steps.
 - **`pnpm check --force`** at the head handed off.
-- **Risk: high.** Every command goes through the judging before it opens a store, and `facts migrate` copies
-  secrets and changes a store's files. Asked of cl-rv1 at the sign-off, and rehearsed on a copy before the
-  release (slice-003a2's).
+- **Risk: high.** Every command goes through the judging before it opens a store, and `facts migrate`
+  copies secrets and changes a store's files. Asked of cl-rv1 at the sign-off, and rehearsed on a copy
+  before the release (slice-003a2's).
