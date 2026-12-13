@@ -56,6 +56,7 @@ The answers that decide the rest are in slice-003a2's plan, its Interview.
 | 2026-12-13 | (cl-rv1's Q4) A backup put back: the folder, or dalbo's own files?                                              | "yes, only move dalbo's own files"                                                                                                                                  | Three commands over `dalbo-*` (Design 2).                                                                                                                                |
 | 2026-12-13 | (cl-rv1's Q1 and Q3) `facts migrate` with no store; the words not given?                                        | "Approve all three (Recommended)"                                                                                                                                   | Nothing made, said, exit 0 (Design 2); the words (Designs 1, 2).                                                                                                         |
 | 2026-12-13 | (cl-rv1's Q5) A line in `DALBO_TIMINGS` for the judging?                                                        | "no, we should be capturing this through tests, shouldn't we?"                                                                                                      | None: a test holds it judged once a command; the Timings are read from the whole's.                                                                                      |
+| 2026-12-13 | (cl-rv1's msg 24) Put back from a backup the whole store, or only the part that's gone wrong?                   | "yes"                                                                                                                                                               | Only the bad part, then `facts copy` from the good one, so no fact since the backup is lost (Design 1).                                                                  |
 
 **It amends slice-003a2's approved Design 5,** whose four cases were read from SQLite's list alone
 ("SQLite's list, before any open"): the version is read from `dalbo-store.json` and SQLite's list
@@ -285,8 +286,10 @@ together. Approved with this design, 2026-12-13.
 
    ```text
    dalbo: STORE_MISSING: dalbo-db-evolu isn't in <folder>, and dalbo-store.json says it was made
-     its secrets went with it: put a backup back, which has them: <backup>
-     or fill it from the others under new secrets, what a relay holds under the old ones lost: pnpm dalbo facts copy --author <me>
+     its secrets went with it: copy them back from the newest backup, then fill it from sqlite, each author their own:
+       cp -Rp "<backup>/dalbo-db-evolu" "<folder>"
+       pnpm dalbo facts copy --author <me>
+     [with no backup] fill it under new secrets, what a relay holds under the old ones lost: pnpm dalbo facts copy --author <me>
    ```
 
    **An entry taken out of the config** while its store is there is `unlisted` (cl-rp1's 6c): refused,
@@ -337,7 +340,7 @@ together. Approved with this design, 2026-12-13.
    dalbo: STORE_UNLISTED: <file> is in <folder>, and dalbo-store.json doesn't name it
      put its entry back, or move it out of the folder
    dalbo: STORE_MISSING: <file> isn't in <folder>, and dalbo-store.json says it was made   [no store left to copy from]
-     put a backup back: <newest backup>
+     put it back from the newest backup, every fact since then lost: <backup>
      [or, with none] there's no backup: move dalbo-store.json aside to start with an empty store
    dalbo: STORE_CONFIG_INVALID: <folder>/dalbo-store.json isn't a store's config
      <field>: <what it should be>   [a line each]
@@ -345,7 +348,8 @@ together. Approved with this design, 2026-12-13.
    dalbo: STORE_LOCKED: another dalbo is making or migrating the store at <folder>
      run this again once it's done
    dalbo: STORE_UNREADABLE: <file> isn't a SQLite database
-     move the store aside, or put a backup back
+     move it aside and fill it from the other store: mv "<file>" "<file>-aside-<time>", then pnpm dalbo facts copy --author <me>
+     [with one store] put that file back from a backup: <backup>
    ```
 
    `<why>` is each `OlderWhy` in words, the migrations by name; `<what>` the `Unknown`. The second
@@ -433,7 +437,11 @@ together. Approved with this design, 2026-12-13.
      yours to delete, in ~/.local/share/dalbo/backups: the oldest first, once you've checked the store
    ```
 
-   **Putting one back is by hand,** by the lines printed ("By hand, steps given"), tested by
+   **Only what's gone wrong is put back** (devalbo, 2026-12-13, of cl-rv1's msg 24: "yes"): a backup is
+   the store as it was at the last migration, so putting it all back loses every fact since from the
+   store that was fine. So a store that's lost or unreadable is put back on its own, and filled from the
+   other by `facts copy`; the whole backup only when there's nothing else, the words saying what's lost.
+   **Putting one back whole is by hand,** by the lines printed ("By hand, steps given"), tested by
    following them, twice. **Amended, 2026-12-13** (cl-vk7's Q1; cl-rv1's Q4, devalbo: "yes, only move
    dalbo's own files"): they move dalbo's own files, each named `dalbo-…`, and leave the rest, the
    archive's `facts.sqlite` among it. SQLite's `-wal` and `-shm` go with it, which left behind could be
@@ -586,5 +594,7 @@ Dated entries; resume from the last.
   each on its own; a backup put back by dalbo's own files; the words filled in. A store being made
   whole, a config's `version` is never null, and Evolu isn't added later by the first command to want
   it.
+- **2026-12-13:** devalbo, of cl-rv1's msg 24: only the bad part put back from a backup, then
+  `facts copy` ("yes").
 - **Next:** both parts handed off, then reconciled. Built once slice-003a1 has landed on slice-003a
   and slice-003a2 has merged it.
