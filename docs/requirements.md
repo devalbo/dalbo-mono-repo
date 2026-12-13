@@ -51,47 +51,58 @@ independently... if there would be contention, the "up next" section would stop 
 prioritization would be required to clear the logjam"). In order of what each makes the work after
 it take less effort ("let's use the selection criteria of an item's priority to be what will make
 subsequent work take less effort"), each with what it's blocked by and what it's blocking ("the
-blocked by/blocks syntax would help with this order"; item 36's words). In flight, not listed:
-slice-002a3, then slice-002a2's closeout (cl-vk7), which unblock everything below the stop line.
+blocked by/blocks syntax would help with this order"; item 36's words).
 
-0. ~~slice-008, the dalbo-work skill (item 9)~~: landed on `main` at `3a8c90b` "archive the records
-   at e4ec967", 2026-12-11, the first of "Up next" to land.
+**Brought up to date 2026-12-13** (devalbo: "i was alarmed by what i saw"): it still named
+slice-002a3 and slice-002a2 in flight, both landed, and placed nothing added since 2026-12-11.
+
+**In flight, the main line, not listed below:** slice-003a2, the format release, in three subslices,
+every design approved: **slice-003a2c**, the store (its plans reconciled; cl-vk7 builds it next);
+**slice-003a2a**, the facts; **slice-003a2b**, the workflows; then slice-003a2's rehearsal and the
+release from `main`. Beside it, cl-albo1 designs **slice-003a3**, the JSON store. And slice-004, devalbo's.
+
+0. ~~slice-008, the dalbo-work skill (item 9)~~: landed on `main` at `3a8c90b`, 2026-12-11.
 1. **slice-009, the commit-msg hook checks a subject's kind** (item 38): _Blocked by:_ nothing.
-   _Blocking:_ the reviews' findings on commit subjects (cl-rv1's V5), caught when written instead.
-   _Touches:_ `.githooks/`, commitlint's config; nothing in `packages/dalbo/src`.
+   _Blocking:_ commit-subject findings in reviews, caught when written instead. _Touches:_ `.githooks/`,
+   commitlint's config.
 2. **slice-005, spike: linked data and content addressing** (devalbo's): _Blocked by:_ nothing.
-   _Blocking:_ item 27's reference form, and with it every id's shape (item 53), and pinning by
-   content (item 52); design decided once, not per command. _Touches:_ its notes and finding.
-3. **slice-010, the linters and approved-list checks, as a baseline** (item 1): wired in, with
-   today's findings recorded as approved, so nothing in `src` changes. _Blocked by:_ nothing, as a
-   baseline (fixing code waits for 002a2). _Blocking:_ every later slice's review, the smells caught
-   by the check instead of a reader. _Touches:_ `moon.yml`, the linters' configs, `tooling/`.
-4. **slice-004, devalbo's BBN notes into the principles** (devalbo's, picked up 2026-12-11): _Blocked by:_ nothing.
-   _Blocking:_ the principles' open questions on consensus and harmony, settled from notes already
-   written. _Touches:_ `docs/guide/principles.md`, appended.
-5. **slice-011, spike: Petri nets for coordinating larger slices** (item 65; added by devalbo,
-   2026-12-12): _Blocked by:_ nothing. _Blocking:_ nothing yet; best before slice-002c builds the
-   workflow engine, while `workflows.json`'s format can still take its finding. _Touches:_ its notes
-   and finding.
+   _Blocking:_ item 27's reference form, every id's shape (item 53), pinning by content (item 52); and
+   now slice-003a3's paths in the JSON store's files. _Touches:_ its notes and finding.
+3. **Item 73, a versioned changelog, and tags:** _Blocked by:_ nothing. _Blocking:_ bfg's adoption
+   pinning a version. _Touches:_ `packages/dalbo/package.json`'s version, `CHANGELOG.md`, the dailies'
+   process on `records`.
+4. **Item 69, the sniff test and the review process as skills:** _Blocked by:_ nothing. _Blocking:_ every
+   review's consistency. _Touches:_ `packages/dalbo/skills/`. (Item 75's skill, `fresh-reader`, with it;
+   its command waits below.)
+5. **slice-011, spike: Petri nets for coordinating larger slices** (item 65): _Blocked by:_ nothing.
+   _Blocking:_ nothing yet; best before slice-002c builds the workflow engine. _Touches:_ its notes.
 
-**The stop line: the parser and the facts' schema.** Past here, work collides: the command line's
-parser and usage (`cli/sliceCli.ts`, `USAGE`), which slice-002a2 is changing, and the facts'
-schema, which slice-003a's format release changes once. Clearing it is prioritizing: slice-002a2
-landed on slice-002a, and 003a's plan (cl-rv1's V11, the split, what the format release holds).
-Waiting there, most effort saved first:
+**The stop line: what slice-003a2 is changing.** Past here, work collides with the main line, whose
+three subslices change the stores' opening and folder (`src/facts`, `storeAccess.ts`, `storeChoice.ts`),
+every fact's schema, `slice start` and `slice set`, the CLI's commands (`init`, `facts migrate`), and the
+lint config (the fences). Waiting there, most effort saved first:
 
-- **Items 49 and 46, the command catalog and its constants:** _blocked by_ 002a2 (the parser);
-  _blocking_ items 10, 19, 51, and every command 003a adds.
-- **Item 4, the invocation log:** _blocked by_ 003a (a new fact); _blocking_ items 11, 35, 45, 48.
-- **Item 36, slice dependencies:** _blocked by_ 003a (a new fact); _blocking_ the roadmap's order
-  kept by dalbo, `slice show`'s dependencies, item 50's pool.
-- **Item 41, `slice set --name`:** _blocked by_ 003a (a field added); _blocking_ the store's stale
-  names (002d's "roles", 003a's "checks").
-- **slice-006, observations:** _blocked by_ 003a (new facts); _blocking_ item 36's reporting, bug
-  reports against the catalog (item 49).
+- **slice-010, the linters and approved-list checks:** _blocked by_ slice-003a2a, which adds the fences
+  to the same lint config (moved below the line, 2026-12-13); _blocking_ every later review.
+- **Items 49 and 46, the command catalog and its constants:** _blocked by_ slice-003a2 (two commands
+  added, the parser changed); _blocking_ items 10, 19, 51, 75's command.
+- **Item 4, the invocation log, and item 71, a command's run recorded:** _blocked by_ slice-003a2a (new
+  facts come once); _blocking_ items 11, 35, 45, 48.
+- **Item 36, slice dependencies:** _blocked by_ slice-003a2a; _blocking_ the roadmap kept by dalbo,
+  `slice show` (item 44), item 50's pool.
+- **Item 41, `slice set --name`:** _blocked by_ slice-003a2a (a field); _blocking_ the stale names.
+- **slice-006, observations:** _blocked by_ slice-003a2a; _blocking_ item 36's reporting.
+- **Items 54, 77 and 78, the SQLite store unwritable or lost, and `facts restore`:** _blocked by_
+  slice-003a2c, which changes how a store is opened and backed up.
+- **Items 74 and 76, commands through the ports and `slice start`'s subject:** _blocked by_ slice-003a2a
+  (the fences; `slice start` for purpose subslices).
+- **Item 67, the record's home, and item 70, formatting per content type:** _blocked by_ nothing in
+  code, but they're slice-003a3's design questions: answered there, not apart.
+- **Items 66, 68 and 72:** after slice-003a3 and slice-003c (a candidate's checks; plans as facts in the
+  JSON store; readers of other authors' facts).
 
-Outside both, with no order yet: slice-007 (spike: trackers), independent, below these five on
-effort saved; item 2 (codemods), independent, waiting on devalbo's approval of ts-morph.
+Outside both, with no order yet: slice-007 (spike: trackers), independent; item 2 (codemods), waiting
+on devalbo's approval of ts-morph.
 
 ## Not yet ordered
 
