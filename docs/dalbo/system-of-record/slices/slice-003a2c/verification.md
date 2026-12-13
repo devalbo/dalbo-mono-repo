@@ -407,6 +407,15 @@ and property "none"; these four are added before the build, for cl-vk7 to write 
 
 E1 and E2 are where a scenario says what the whole does; S1 to S17 stay, each one refusal or output.
 
+**Corrected, 2026-12-13, building them:** a store version 1 made is **current** once `init` sets it up,
+since slice-003a2c adds no migration. So S1's and E1's "older" store, and S6's, is one a migration
+behind: version 1's first four migrations, Evolu's version in the config the one before the last, as
+V22's. S12 is two: `slices` on a store version 1 made and not set up (ALL-21), and `facts migrate` on a
+new folder (MIGRATE-01). The scenarios' ids: S1 ALL-22, S2 ALL-23, S3 ALL-24, S5 ALL-25, S6 and E1
+MIGRATE-06, S7 MIGRATE-05, S8 MIGRATE-02, S10 MIGRATE-04, S11 ALL-20, S13 MIGRATE-03, S14 and E2 INIT-01,
+S15 INIT-02, S17 INIT-03. Still to write: S4 with step 5, S9 once step 6 names a backup, S16 in INIT-01's
+second run.
+
 ## By hand, once
 
 By cl-rv1, at the sign-off, in scratch clones, with `HOME` set to a scratch folder so the folder dalbo

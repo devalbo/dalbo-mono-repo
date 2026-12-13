@@ -462,3 +462,98 @@ Feature: Every dalbo command
       And it exits 0
       And nothing was written
       And the stores hold 1 sliceUpdate facts
+
+  Rule: Refused while the store isn't this dalbo's
+
+    A store is set up by `dalbo init`, and judged before any command opens it: one not set up,
+    made by an older dalbo, from a dalbo this one doesn't know, missing a store its config names,
+    or with a config dalbo can't read, is refused, saying what to do, and nothing is written
+    (slice-003a2c, Design 1). cl-rv1's checks, written before the code that keeps them: `@fails`
+    until slice-003a2c's step 4 judges every command, and then the tag comes off.
+
+    # S11 in slice-003a2c's verification: a new folder.
+    @ALL-20 @fails
+    Scenario: a store not set up
+      Given the store hasn't been set up
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json and no store
+          set it up: pnpm dalbo init --author devalbo
+        """
+      And it exits 2
+      And nothing was written
+
+    # S12's first half: stores version 1 made, which no config names yet.
+    @ALL-21 @fails
+    Scenario: a store version 1 made, not set up
+      Given the store is version 1's
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json: it holds …, made by an older dalbo
+          set it up: pnpm dalbo init --author devalbo
+        """
+      And it exits 2
+      And nothing was written
+
+    # S1: set up, and older: a migration behind, since a store version 1 made is current here.
+    # Its reason's words are the line's rest; one store a run.
+    @ALL-22 @fails
+    Scenario: a store made by an older dalbo
+      Given the store has been set up a migration behind
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_OLDER: the store at … was made by an older dalbo: …
+          bring it up to date, one store a run, the pair refused until both are: DALBO_STORE=<store> pnpm dalbo facts migrate --author devalbo
+        """
+      And it exits 2
+      And nothing was written
+
+    # S2: a migration a newer dalbo, or a draft, applied.
+    @ALL-23 @fails
+    Scenario: a store from a dalbo this one doesn't know
+      Given the store is version 1's
+      And the store has been set up
+      And the store has a migration dalbo doesn't know
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_DIVERGED: the store at … is from a dalbo this one doesn't know: …
+          a newer dalbo's, or a draft's: run dalbo from main's head, or move the store aside
+        """
+      And it exits 2
+      And nothing was written
+
+    # S3: SQLite's file deleted from a pair; facts copy fills it (S4, facts-copy.feature).
+    @ALL-24 @fails @parity
+    Scenario: a store its config names, lost
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And SQLite's file has been lost
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_MISSING: dalbo-db.sqlite isn't in …, and dalbo-store.json says it was made
+          fill it from the others: pnpm dalbo facts copy --author devalbo
+        """
+      And it exits 2
+
+    # S5: a config edited by hand, its SQLite file renamed.
+    @ALL-25 @fails
+    Scenario: a config dalbo can't read
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the config's SQLite file is named "other.sqlite"
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_CONFIG_INVALID: …/dalbo-store.json isn't a store's config
+          stores[0].config.file: …
+          put it right: dalbo won't change it
+        """
+      And it exits 2
+      And nothing was written
