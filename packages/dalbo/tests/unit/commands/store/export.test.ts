@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../../src/commands/sliceAdd.ts";
 import { exportFacts } from "../../../../src/commands/store/export.ts";
+import { sha256Of } from "../../../../src/facts/export/manifest.ts";
 import { filesOf } from "../../../../src/facts/export/zip.ts";
 import { factId } from "../../../../src/facts/store.ts";
 import { cli } from "../../../helpers/cli.ts";
@@ -17,6 +18,7 @@ import {
 import { sliceFact, sliceUpdateFact } from "../../../helpers/sliceFacts.ts";
 
 const ZIP = "/repo/packages/p/facts.zip";
+const text = (words: string | undefined) => new TextEncoder().encode(words);
 
 /** The zip written, each file's name to its text. */
 const written = (fake: ReturnType<typeof workspace>, at = ZIP): Record<string, string> => {
@@ -37,13 +39,35 @@ describe("facts export", () => {
       code: 0,
       printed: [`dalbo: exported 0 slice, 0 sliceUpdate, 0 sliceStarted to ${ZIP}`],
     });
-    expect(written(fake)).toEqual({
+    const { "manifest.json": manifest, ...kinds } = written(fake);
+    expect(kinds).toEqual({
       "slice.csv": "id,author,repo,slice,name,parent,plan,at\r\n",
       "sliceUpdate.csv": "id,author,repo,slice,state,owner,note,at\r\n",
       "sliceStarted.csv": "id,author,repo,slice,branch,onto,plan,planBlob,from,at\r\n",
     });
+    expect(Object.keys(written(fake)).at(-1)).toBe("manifest.json");
+    expect(JSON.parse(manifest ?? "")).toEqual({
+      format: 1,
+      repo: { id: "0123456789ab", name: "dalbo-mono-repo" },
+      version: fake.ctx.facts.known.at(-1),
+      files: [
+        { name: "slice.csv", rows: 0, sha256: await sha256Of(text(kinds["slice.csv"])) },
+        {
+          name: "sliceUpdate.csv",
+          rows: 0,
+          sha256: await sha256Of(text(kinds["sliceUpdate.csv"])),
+        },
+        {
+          name: "sliceStarted.csv",
+          rows: 0,
+          sha256: await sha256Of(text(kinds["sliceStarted.csv"])),
+        },
+      ],
+    });
   });
+});
 
+describe("facts export's rows", () => {
   it("writes every row, in time order then by id, each with its author", async () => {
     const fake = workspace();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());

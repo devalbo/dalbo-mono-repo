@@ -2,7 +2,8 @@ import { lineBreak, message, value } from "@optique/core/message";
 import { z } from "zod";
 import type { Context, FilePath } from "../../adapters/ports.ts";
 import { csvOf, type CsvRow } from "../../facts/export/csv.ts";
-import { type ZipFile, zipNameSchema, zipOf } from "../../facts/export/zip.ts";
+import { type Counted, manifestFileOf } from "../../facts/export/manifest.ts";
+import { zipNameSchema, zipOf } from "../../facts/export/zip.ts";
 import {
   type DalboFacts,
   FACTS,
@@ -14,7 +15,7 @@ import { atSchema } from "../../facts/sliceSchema.ts";
 import type { FactStore } from "../../facts/store.ts";
 import { FACT_TYPES } from "../factsCopy.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
-import { type ReadArgs, withStore } from "../storeAccess.ts";
+import { type ReadArgs, storeWhereOf, withStore } from "../storeAccess.ts";
 
 /** What `facts export` wrote: the zip, and each kind's rows. */
 export interface Exported {
@@ -51,7 +52,7 @@ const inOrder = (rows: readonly CsvRow[]): readonly CsvRow[] => {
 const kindFile = async (
   store: FactStore<DalboFacts>,
   type: FactType<DalboFacts>,
-): Promise<ZipFile & { readonly count: number }> => {
+): Promise<Counted> => {
   const columns = columnsOf(type);
   const rows = (await store.list(type)).map(
     (stored): CsvRow =>
@@ -65,14 +66,14 @@ const kindFile = async (
   return {
     name: zipNameSchema.parse(`${type}.csv`),
     bytes: new TextEncoder().encode(csvOf(columns, inOrder(rows))),
-    count: rows.length,
+    rows: rows.length,
   };
 };
 
 /**
  * `dalbo facts export <zip>` (slice-003a2d): every row of the store the command opens, read as
- * `slices` reads it, to one zip, a CSV a kind (Design 1). It writes nothing to the store and takes
- * no lock (Design 2); the zip is written new, never over a file.
+ * `slices` reads it, to one zip, a CSV a kind, then its manifest (Design 1). It writes nothing to the
+ * store and takes no lock (Design 2); the zip is written new, never over a file.
  */
 export const exportFacts = (
   ctx: Context,
@@ -80,7 +81,7 @@ export const exportFacts = (
   args: ReadArgs,
   to: FilePath,
 ): Promise<CommandResult<Exported>> =>
-  withStore(ctx, from, args, async (store) => {
+  withStore(ctx, from, args, async (store, writer) => {
     if (await ctx.files.exists(to)) {
       return failed(
         "EXPORT_EXISTS",
@@ -91,6 +92,12 @@ export const exportFacts = (
     for (const type of FACT_TYPES) {
       kinds.push({ type, ...(await kindFile(store, type)) });
     }
-    await ctx.files.writeBytes(to, zipOf(kinds));
-    return succeeded({ to, rows: kinds.map(({ type, count }) => ({ type, count })) });
+    const { repoId } = await storeWhereOf(ctx, writer.root, writer.kind);
+    const manifest = await manifestFileOf(
+      kinds,
+      { id: repoId, name: writer.repo },
+      ctx.facts.known.at(-1),
+    );
+    await ctx.files.writeBytes(to, zipOf([...kinds, manifest]));
+    return succeeded({ to, rows: kinds.map(({ type, rows }) => ({ type, count: rows })) });
   });
