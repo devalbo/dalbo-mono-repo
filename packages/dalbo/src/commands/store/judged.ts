@@ -10,11 +10,13 @@ import {
   fileOf,
   NEWER_ADVICE,
   notSetUp,
+  olderUnreleased,
   refusalFor,
   storesOf,
   unknownWords,
   wrongRepo,
 } from "./refusals.ts";
+import { unreleasedOn } from "./released.ts";
 import type { JudgedStore, StoreVersion } from "../../facts/layout/version.ts";
 import { judge, judgedStoreOf, storesIn, toFillOf } from "../../facts/layout/version.ts";
 import type { RepoId, StoreFolder, StoreKind } from "../../facts/storeWhere.ts";
@@ -117,13 +119,22 @@ const newestOf = async (
   );
 };
 
-/** A verdict but current refused, a lost or unreadable store's naming the newest backup. */
+/**
+ * A verdict but current refused: a lost or unreadable store's naming the newest backup; an older
+ * shared store's, found by an unreleased dalbo, saying so (Design 4).
+ */
 export const refused = async (
   ctx: Context,
   version: Exclude<StoreVersion, { readonly is: "current" }>,
   config: StoreConfig,
   where: JudgedWhere,
 ): Promise<CommandResult<never>> => {
+  if (version.is === "older") {
+    const unreleased = await unreleasedOn(ctx, where.folder, where.repo);
+    return unreleased === null
+      ? refusalFor(version, config, where)
+      : olderUnreleased(where.folder, unreleased);
+  }
   if (version.is === "missing") {
     return refusalFor(version, config, where, await newestOf(ctx, where, config, version.stores));
   }

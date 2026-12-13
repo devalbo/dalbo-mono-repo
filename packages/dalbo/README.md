@@ -148,6 +148,23 @@ From the repo's root: `pnpm dalbo <command>`.
   person to delete once the store's checked; one left `-partial` it says to delete, and doesn't
   count. A refusal for a lost or unreadable store with none left to fill from names the newest
   backup, and the `mv` a refusal prints quotes its paths.
+- **Until the release, only `main`'s dalbo on the shared store** (slice-003a2c, Design 4). The
+  shared store is known by its folder, the one dalbo uses with no variable set, each link followed,
+  whatever variable named it. A dalbo that isn't released finds it older `STORE_OLDER` with its
+  second words ("which isn't released: …", run `main`'s dalbo on it, or set `DALBO_STORE_DIR`), and
+  is refused `facts migrate` there, `DALBO_UNRELEASED`. Released is asked of dalbo's own checkout,
+  not the repo it's run on (`Code.landed`): its commit on the first-parent line of `main` and
+  nothing under `packages/dalbo` uncommitted, a new file included; git failing is never released;
+  a dalbo installed as a package, its `package.json` not tracked, is. Git is asked only for an
+  older store in the shared folder, and never with `TEST_DALBO_STORE_DIR` set. The main checkout
+  is on `main`, and a slice is started with its dalbo, run from the folder the branch is to be made
+  in:
+
+  ```sh
+  cd <the worktree>
+  node <the main checkout>/packages/dalbo/bin/dalbo.ts slice start <slice> --plan-from <draft> --author devalbo
+  ```
+
 - **Every command judges its store folder before it opens a store** (slice-003a2c, Design 1, step
   4), once, from its config and each store's own list of migrations, and opens only what's current:
   the opens take a judged store, never a folder. A folder with no `dalbo-store.json` is

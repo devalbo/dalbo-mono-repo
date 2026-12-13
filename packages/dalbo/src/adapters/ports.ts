@@ -76,7 +76,19 @@ export interface Files {
   readonly exists: (path: FilePath) => Promise<boolean>;
   /** Writes `text` to `path`, making its folders. */
   readonly writeText: (path: FilePath, text: FileText) => Promise<void>;
+  /** `path` absolute, each link followed; as it's written, made absolute, where there's none there. */
+  readonly realPath: (path: FilePath) => Promise<FilePath>;
 }
+
+/**
+ * Whether dalbo's own code is released (slice-003a2c, Design 4): its commit on the first-parent line
+ * of its checkout's `main`, nothing under it uncommitted; not, by its commit or by its changes; or in
+ * no checkout, a package installed, which is released.
+ */
+export type Landed =
+  | { readonly is: "landed" }
+  | { readonly is: "not-a-checkout" }
+  | { readonly is: "not-landed"; readonly why: "commit" | "changes" };
 
 /** A file the first commit of a slice's branch added: its path in the repo, and its contents' hash. */
 export interface AddedFile {
@@ -148,6 +160,8 @@ export interface Code {
   readonly startSlice: (cwd: FilePath, asked: SliceStartAsked) => Promise<void>;
   /** Whether the working tree has changes not committed. */
   readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
+  /** Whether the dalbo whose code is at `folder` is released (Design 4); a throw when git fails. */
+  readonly landed: (folder: FilePath) => Promise<Landed>;
 }
 
 /**
@@ -181,6 +195,8 @@ export interface Facts extends FolderPorts {
 
 export interface Environment {
   readonly home: FilePath;
+  /** Where dalbo's own code is, its package's folder: asked whether it's released (Design 4). */
+  readonly dalboFolder: FilePath;
   /** `DALBO_STORE_DIR`: where the stores live instead (a shared folder, or validation's own). */
   readonly storeDir: StoreFolder | null;
   /**

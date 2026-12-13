@@ -1,4 +1,6 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
+import { unreleasedRefusal } from "./refusals.ts";
+import { unreleasedOn } from "./released.ts";
 import { whyOf } from "../../facts/storeWriteError.ts";
 import type { Context, FilePath } from "../../adapters/ports.ts";
 import type { BackupOf, BackupPath, Backups } from "../../facts/layout/backup.ts";
@@ -127,6 +129,8 @@ const underLock = async (
     return succeeded({ folder: where.folder, store: one.type, done: { is: "current" } });
   }
   if (version.is !== "older") return refused(ctx, version, set, where);
+  const unreleased = await unreleasedOn(ctx, where.folder, where.repo);
+  if (unreleased !== null) return unreleasedRefusal(unreleased);
   const added = version.why.flatMap((each) => each.missing);
   const of = { repo: place.repo, id: where.repo, store: one.type };
   return bringingUp(ctx, where, set, one, of, added);

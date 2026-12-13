@@ -1,4 +1,11 @@
-import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
+import {
+  commandLine,
+  envVar,
+  lineBreak,
+  type Message,
+  message,
+  value,
+} from "@optique/core/message";
 import type { BackupPath } from "../../facts/layout/backup.ts";
 import type { StoreConfig, StoreId } from "../../facts/layout/config.ts";
 import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
@@ -107,6 +114,26 @@ export const missingRefusal = (
       : message`${lost}${lineBreak()}fill it from the others: ${copy}`,
   );
 };
+
+/** What an unreleased dalbo is told to do on the shared store (Design 4). */
+const MAIN_ADVICE = message`run main's dalbo on it, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`;
+
+/**
+ * An older shared store, found by an unreleased dalbo (Design 4): `STORE_OLDER`'s second words,
+ * which never name `facts migrate`.
+ */
+export const olderUnreleased = (folder: StoreFolder, why: string): CommandResult<never> =>
+  failed(
+    "STORE_OLDER",
+    message`the store at ${value(folder)} was made by an older dalbo than this one, which isn't released: ${why}${lineBreak()}${MAIN_ADVICE}`,
+  );
+
+/** `facts migrate` by an unreleased dalbo on the shared store (Design 4). */
+export const unreleasedRefusal = (why: string): CommandResult<never> =>
+  failed(
+    "DALBO_UNRELEASED",
+    message`this dalbo isn't released: ${why}${lineBreak()}run main's dalbo on the shared store, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`,
+  );
 
 /** Each verdict but current, said as the design says it, with what to do. */
 export const refusalFor = (
