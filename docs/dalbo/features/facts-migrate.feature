@@ -25,7 +25,7 @@ Feature: dalbo facts migrate
       When I run "pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
-        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json and no store
+        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json, and no store
           set it up: pnpm dalbo init --author devalbo
         """
       And it exits 2

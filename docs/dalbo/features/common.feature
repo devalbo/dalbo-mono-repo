@@ -472,26 +472,26 @@ Feature: Every dalbo command
     until slice-003a2c's step 4 judges every command, and then the tag comes off.
 
     # S11 in slice-003a2c's verification: a new folder.
-    @ALL-20 @fails
+    @ALL-20
     Scenario: a store not set up
       Given the store hasn't been set up
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
-        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json and no store
+        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json, and no store
           set it up: pnpm dalbo init --author devalbo
         """
       And it exits 2
       And nothing was written
 
     # S12's first half: stores version 1 made, which no config names yet.
-    @ALL-21 @fails
+    @ALL-21
     Scenario: a store version 1 made, not set up
       Given the store is version 1's
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
-        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json: it holds …, made by an older dalbo
+        dalbo: STORE_NOT_SET_UP: … has no dalbo-store.json, and it holds …, made by an older dalbo
           set it up: pnpm dalbo init --author devalbo
         """
       And it exits 2
@@ -499,20 +499,20 @@ Feature: Every dalbo command
 
     # S1: set up, and older: a migration behind, since a store version 1 made is current here.
     # Its reason's words are the line's rest; one store a run.
-    @ALL-22 @fails
+    @ALL-22
     Scenario: a store made by an older dalbo
       Given the store has been set up a migration behind
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         dalbo: STORE_OLDER: the store at … was made by an older dalbo: …
-          bring it up to date, one store a run, the pair refused until both are: DALBO_STORE=<store> pnpm dalbo facts migrate --author devalbo
+          bring it up to date, one store a run, the pair refused until both are: DALBO_STORE=… pnpm dalbo facts migrate --author devalbo
         """
       And it exits 2
       And nothing was written
 
     # S2: a migration a newer dalbo, or a draft, applied.
-    @ALL-23 @fails
+    @ALL-23
     Scenario: a store from a dalbo this one doesn't know
       Given the store is version 1's
       And the store has been set up
@@ -527,7 +527,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # S3: SQLite's file deleted from a pair; facts copy fills it (S4, facts-copy.feature).
-    @ALL-24 @fails @parity
+    @ALL-24 @parity
     Scenario: a store its config names, lost
       Given these slices have been added:
         | slice     | name  |
@@ -541,18 +541,18 @@ Feature: Every dalbo command
         """
       And it exits 2
 
-    # S5: a config edited by hand, its SQLite file renamed.
-    @ALL-25 @fails
+    # S5: a config edited by hand, its first store's file (or Evolu's folder) renamed.
+    @ALL-25
     Scenario: a config dalbo can't read
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
-      And the config's SQLite file is named "other.sqlite"
+      And the config's first store is named "other"
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
         dalbo: STORE_CONFIG_INVALID: …/dalbo-store.json isn't a store's config
-          stores[0].config.file: …
+          stores[0].config.…: …
           put it right: dalbo won't change it
         """
       And it exits 2

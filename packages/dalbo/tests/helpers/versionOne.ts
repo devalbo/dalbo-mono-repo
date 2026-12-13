@@ -7,6 +7,7 @@ import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import {
   DALBO_SQLITE,
   migrationsFolderSchema,
+  makeSqliteStore,
   openSqliteStore,
   sqliteFileSchema,
 } from "../../src/facts/sqliteStore.ts";
@@ -52,6 +53,7 @@ export const makeVersionOne = async (
   if (kind !== "evolu") {
     const schema = { ...DALBO_SQLITE, migrations: await versionOneMigrations(migrations) };
     const file = sqliteFileSchema.parse(join(store, STORE_FILES.sqlite));
+    makeSqliteStore(schema, file);
     for (const author of authorsOf()) {
       const sqlite = openSqliteStore(schema, file, agentSchema.parse(author));
       await sqlite.write(

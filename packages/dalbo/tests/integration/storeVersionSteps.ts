@@ -118,9 +118,11 @@ Given("SQLite's file has been lost", async (world: Scenario) => {
   await rm(join(storeOf(world.folder), STORE_FILES.sqlite));
 });
 
-// A config edited by hand: the SQLite entry's file renamed (Design 1, the schema's refusals).
-Given(/^the config's SQLite file is named "(.+)"$/u, async (world: Scenario, name: string) => {
+// A config edited by hand: its first store's file, or folder, renamed (Design 1, the schema's
+// refusals). SQLite's entry names a file and Evolu's a folder, so whichever the set's first is.
+Given(/^the config's first store is named "(.+)"$/u, async (world: Scenario, name: string) => {
   await configChanged(world, (config) => {
-    entryField(config, "sqlite", "config", { file: name });
+    const type = setStore() === "evolu" ? "evolu" : "sqlite";
+    entryField(config, type, "config", type === "evolu" ? { folder: name } : { file: name });
   });
 });
