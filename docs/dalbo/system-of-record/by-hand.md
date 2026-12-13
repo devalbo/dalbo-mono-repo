@@ -540,3 +540,5 @@ build next (backlog item 35). Until dalbo records these as facts itself.
 - **2026-12-13, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): cl-vk7 msg 26
   (003a1 built) and cl-rp1 msg 22 (planning step 3) read; msg 22 taken into `planning.md`, answered
   in msg 102.
+- **2026-12-13, `dalbo slik cl-vk7 "<partStarted's advice fixed first>"`**, handled by cl-albo1, by
+  hand as designed (item 25): numbered 103.
