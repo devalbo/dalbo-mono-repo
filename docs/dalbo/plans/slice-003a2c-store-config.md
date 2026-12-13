@@ -425,7 +425,12 @@ together. Approved with this design, 2026-12-13.
       the `-shm` included), and another dalbo can write while the copy is made.
       The copy is then given the file's permissions, which `VACUUM INTO` doesn't keep: 600 became 644
       (F, run). Evolu's files are
-      copied as files; they've no lock to lose, or to hold.
+      copied as files; they've no lock to lose, or to hold. **Clarified, 2026-12-13** (the crossed approval, cl-rv1's F1,
+      tried by cl-albo1 on a scratch store): SQLite's writes are refused while it copies because the
+      first connection holds `BEGIN IMMEDIATE` the whole time, the second running `VACUUM INTO`; without
+      the hold, another process wrote during the copy. Evolu's aren't refused: no lock spans its
+      authors, so its copy is whole only if nothing else runs, as the usage says. The done-when line's
+      "a second process's write refused" is SQLite's.
    3. **The write lock let go, and the version read again,** since drizzle's `migrate` opens a
       transaction of its own and can't run inside one. A version-1 dalbo's write in the gap is in the
       store and not in the copy: kept, and why the usage says to run nothing else.
