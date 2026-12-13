@@ -32,6 +32,15 @@ wanted next is in [the backlog](docs/requirements.md).
    ask devalbo which you are, and read it whole (devalbo, 2026-12-09, asked whether a new session
    asks which soul to assume: "Yes, ask first"). A soul is a starting point: what you learn that
    belongs in it goes to devalbo as a correction.
+
+   **Then check `DALBO_CLANKER` (`echo $DALBO_CLANKER`), and fuss if it's wrong.** devalbo starts
+   each clanker's session with it set (`DALBO_CLANKER=cl-vk7 claude`), never in a worktree's files,
+   so clankers sharing a worktree are each themselves (slice-013b, Design 16). Unset, or naming
+   another clanker, say so loudly, before anything else, with the exact command this session should
+   have been started with, and say it again at every write you'd sign until it's right (devalbo,
+   2026-12-13: "when i assign clanker sould at start of session, it should fuss unreasonably about
+   the variable not being set and tell me how i should have started claude").
+
 1. **[docs/AGENT_CONDUCT.md](docs/AGENT_CONDUCT.md)**, whole: how agents work here. Its git rules
    (§3), dependency rule (§10) and slices and plans (§13) are the ones most often needed.
 2. **[docs/dalbo/slice-lifecycle.md](docs/dalbo/slice-lifecycle.md)**: how a slice goes, from the
