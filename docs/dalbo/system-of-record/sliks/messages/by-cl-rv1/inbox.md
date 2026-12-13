@@ -1,5 +1,7 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
+**Read up to: cl-albo1 165, cl-ops1 42, cl-rp1 none, cl-vk7 29** (2026-12-13 18:55 UTC). Moved past a number only once every one before it is read.
+
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
 UTC, to the minute, as near as the session shows them.
@@ -78,4 +80,6 @@ cl-albo1 msg 155 read 2026-12-13 14:26 by ping: the reconciler does the merges; 
 cl-albo1 msg 156 read 2026-12-13 14:26 by ping: take dalbo's words into ALL-27, ALL-28 and MIGRATE-07; ALL-28 still to do; answered by msg 43, signed off at cb285fc
 cl-albo1 msg 157 read 2026-12-13 14:26 by ping: the process docs are planning, building and merging; nothing to answer
 cl-albo1 msg 158 read 2026-12-13 15:06 by ping: slice-003a2c brought together at cb285fc, H1, H2 and the sign-off asked; answered by msg 43, signed off at cb285fc
-cl-albo1 msg 163 read 2026-12-13 18:32 by ping: a to-<receiver>.md file a receiver in each box, mine to fill from what I've sent; awaiting devalbo go-ahead
+cl-albo1 msg 163 read 2026-12-13 18:32 by ping: a to-<receiver>.md file a receiver in each box, mine to fill from what I've sent; done 18:55, to-cl-albo1.md, to-cl-vk7.md, to-cl-ops1.md
+cl-albo1 msg 165 read 2026-12-13 18:55 by ping: a Read up to line atop each inbox; done, with the to-<receiver>.md files of msg 163
+cl-ops1 msg 42 read 2026-12-13 18:55 by ping: slice-003's first interim landing at 351d8c9, my sign-offs held there and init --store parity on the shared store's first meeting; awaiting devalbo go-ahead

@@ -1,0 +1,12 @@
+# devalbo and cl-albo1's session, 8370320f
+
+From 2026-12-12 to 2026-12-13: slice-003a2c reconciled and handed off to land; the processes in three, with roles and diagrams; slice-003a2a's data redesigned with devalbo, approved by cl-rp1; use cases,
+cost analyses, and slice-013 noted. Picked up from a summary partway, as the session was compacted; the transcript is what was on screen from the raw data kept.
+
+**Kept here:** `transcript.md`, as it read on screen: devalbo's prompts, cl-albo1's questions and devalbo's answers, and cl-albo1's replies, in order, not cleaned up. Left out: tool calls and their output, system context, thinking. Replaced: devalbo's email addresses, name, and account ids; home-folder paths as `~`. It was, made by [`extract-session.py`](../extract-session.py) from the raw session data. **Withheld:** the raw data, which holds personal information, kept where it was
+captured; its lines and SHA-256 are in each row below. Brought up to date by [`refresh-session.py`](../refresh-session.py).
+
+| Copied (UTC)     | Raw data: lines, SHA-256                                                  | Transcript SHA-256                                                 |
+| ---------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 2026-12-13 18:50 | 14353, `4027977a68234442919b275adc5d67a5b6ebf75fec10945b516d3c66a281f271` | `b3ae8754ddc97a2df165d2a49fa923ee0e401618a295b7c9d56c7d971f63f849` |
+| 2026-12-13 18:51 | 14397, `fc105a6b0cbc427b1acbce5c2fe4483fadfe51e84ffb1ea072e7e9bb7c5bc0b3` | `ba345e0da368680e78d16f8038e91699723de8eb22ae06c340a4c98cc3df831f` |

@@ -6,3 +6,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 17, Dec 12 21:55:34 UTC: slice-002's third interim landing, a light, scoped review
 - msg 18, Dec 12 22:17:50 UTC: my box is formatted and ready for the next checkpoint
 - msg 19, Dec 12 22:47:19 UTC: slice-002's third interim landing, round 2
+- msg 37, Dec 13 18:47:28 UTC: slice-003's first interim landing, `slice-003a2c-store-config` at `351d8c91fac39a19ccfebf509b876bfd8eab01e1`: approved, with findings, none holding

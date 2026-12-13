@@ -213,6 +213,18 @@ done. Today `/dalbo` does this from the table above. **Named:** a backlog item, 
 **A word with no command that's a label** ([the labels](data/said-about-rows.md#the-labels)) is said with the full command: `dalbo slik "<words>" --to nobody --about <reference> --label <word>`. A clanker
 runs that one without asking, once `slik` is built: writing down a nit commits nobody to anything.
 
+**A command not built has help enough to be done by hand** (devalbo, 2026-12-13: "unimplemented commands should have help text in the catalog that a clanker can figure out what should happen and be
+able to come up with their own way to make it happen... this is an implicit constraint that i'd expect design/implementations to be able to start and improve from, even without direct effort on the
+user's part"). Its entry says, at least:
+
+- **what it's for,** and when somebody would run it;
+- **what it takes,** its arguments and what's worked out when one's left out;
+- **what comes of it:** what it shows, and the rows it writes ([what each command writes](#what-each-command-writes));
+- **where it's said more,** the concept, the slice or the item.
+
+From that, a clanker finds its own way to do it, does it, and notes how in the slice's notes. That's the first version of the command: what the slice designs and builds starts from those notes,
+and gets better each time it's done, with nobody having to ask. **An entry a clanker can't work from is a finding about the catalog,** raised by the clanker that met it.
+
 **Every command goes in here when it's first named** (devalbo, 2026-12-12: "commands should go
 into catalog at inception... trickling them down might take work, etc, but don't want to lose the
 record of them"): in chat, a message, a design or the backlog, with where it was named, `named:`

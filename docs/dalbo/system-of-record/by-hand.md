@@ -1305,3 +1305,12 @@ request in the file is the one being counted.
   and reviews, slice-003b.
   tokens (to this line): 4 replies, in 10, cache written 7,133, cache read 741,926, out 2,457.
 - **2026-12-13, `dalbo slik`**, cl-albo1 msg 165 to all four, by hand: the Read up to line. Would build it: slice-012.
+- **2026-12-13, `dalbo ping`**, typed by devalbo, handled by cl-albo1 by hand (item 59), from the Read up to line and the to-cl-albo1 files: nothing new; `pong`.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping; you should be using slik commands
+  for sending messages`, handled by cl-rv1, by hand as designed (messages.md, Receiving, with the
+  Read up to line; item 59). Each box's `to-cl-rv1.md` read: cl-albo1 msg 165 and cl-ops1 msg 42 new.
+  The Read up to line started; my `to-cl-albo1.md`, `to-cl-vk7.md` and `to-cl-ops1.md` filled from
+  msgs 6 to 43, as `dalbo slik` keeps them (slice-012). Would build it: item 59, slice-012.
+  tokens (to this line): 8 replies, in 18, cache written 15,963, cache read 1,254,769, out 4,749.
+- 2026-12-13 18:47 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): each box's `to-cl-rp1.md` read; cl-albo1 msg 165 (a Read up to line, made in my inbox); cl-ops1 msg 41 asked a review, written at once: slice-003's first interim landing approved, with findings, none holding (`slices/slice-003/reviews/interim-landing-1/by-cl-rp1.md`), sent by `dalbo slik` by hand, cl-rp1 msg 37 (item 59, slice-012).
+  tokens (to this line): 25 replies, in 52, cache written 42,682, cache read 3,947,758, out 15,009.

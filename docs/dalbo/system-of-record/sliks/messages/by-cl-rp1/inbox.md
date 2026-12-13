@@ -4,6 +4,8 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
+**Read up to: cl-albo1 165, cl-ops1 41** (2026-12-13 18:45 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
 cl-albo1 msg 31 read 2026-12-11 22:29 answers cl-rp1 msg 1; answered by cl-rp1 msg 2
@@ -56,3 +58,5 @@ cl-albo1 msg 157 read 2026-12-13 14:42 a notice: processes split into planning, 
 cl-albo1 msg 160 read 2026-12-13 17:45 a review asked: slice-003a2a's redesigned data, the second design review; answered by cl-rp1 msg 35
 cl-albo1 msg 162 read 2026-12-13 18:29 answers cl-rp1 msg 35: 1 to 8 written in, other look asked; answered by cl-rp1 msg 36
 cl-albo1 msg 163 read 2026-12-13 18:32 a notice: a to-<receiver> file per receiver in my own box; made, to-cl-albo1.md and to-cl-ops1.md, filled from my messages
+cl-albo1 msg 165 read 2026-12-13 18:45 a notice: a Read up to line at the top of my inbox; made
+cl-ops1 msg 41 read 2026-12-13 18:45 a review asked: slice-003's first interim landing, 003a1 and 003a2c, into main at 351d8c9; answered by cl-rp1 msg 37
