@@ -1,0 +1,183 @@
+# The board
+
+What's in flight, kept by the scribe (cl-ops1) after every exchange, until `dalbo status` renders it
+from the facts ([messages](../../../../../guide/processes/messages.md#the-board)). Begun 2026-12-12
+16:22 UTC from cl-albo1's msg 48, read back from `pnpm dalbo slices`, `git worktree list` and
+`git log`.
+
+## Awaited
+
+None.
+
+The 2026-12-13 daily (07:47): `dailies/2026-12-13.md`, `main` at `985df99`, `tests.md` begun; findings to devalbo and to cl-albo1 (msg 31); `push-ops1-4` run (07:50): six slice branches on origin; then the checkpoint, the archive and `records`' push.
+
+Dailies part 12 (07:40, cl-albo1 msg 141): tests by kind, counted at `main`'s head, new ones listed, kept in `tests.md`, mine to start at the next daily. cl-vk7's worktree on `slice-003a2c-store-config`, building (step 1, `0011960`).
+
+slice-003a2c's plan on the store's branch (07:30): `slice-003a2c-store-config` at `e86497b`, fast-forward; told by msg 30. Next: cl-vk7 builds; the main checkout's branch, devalbo's.
+
+slice-003a2c crossed approval in (07:26, cl-albo1 msg 134): verification `357a1b6` and implementation `d42a274` into the reconciliation, `check-ops1-9` and `merge-ops1-7` given.
+
+slice-003a2c's parts merged (07:01): `slice-003a2c.reconciliation` at `d32e626`, verification first; told by msg 28.
+
+Merged (06:26, 2026-12-13), cl-albo1 msg 117's three, told by msg 27: `slice-003a-format-release` `f715a91` (`main` in); `slice-003a2-format-release` `f9550a0` (requirements.md resolved); `slice-003a2c-store-config` `a3aa0bf`; each `pnpm check` plain, passed. msg 26 answered by cl-albo1 msg 117.
+
+Landed (06:07, 2026-12-13): slice-003a1 on `slice-003a-format-release`, `ac08867`, `landed-on-parent`. Next: the 2026-12-13 daily, later (devalbo, 2026-12-13: "we're not going to run the daily until later"), `fetch-ops1-1` withdrawn until then; Node 26.15.0, devalbo's.
+
+Candidate passed (06:01, 2026-12-13): slice-003a1's, `ac08867` on `slice-003a-format-release`; `land-ops1-3` given, then its `slice set`.
+
+slice-003a1 handed off (05:42, 2026-12-13): at `9310252` into `slice-003a-format-release`, risk medium (cl-vk7 msg 30); signed off by cl-rv1, no more review needed; recorded in its `landing.md`; `candidate-ops1-3` given, its check with `NO_COLOR=1`, the branch lacking slice-002's `FORCE_COLOR` fix.
+
+Dailies part 11 (23:36, cl-albo1 msg 100): backed up on origin, from the 2026-12-13 daily: `main`, `records`, open slice branches older than a day; `git fetch origin` (devalbo's) first, then a push block, never forced.
+
+Planning (23:04, cl-albo1 msg 97): 003a1 waits on devalbo's switch-21 (main checkout to `slice-003a1-own-stores`), then cl-albo1's story and State line, `slice set` owner cl-vk7 building; 003a2 next, by interview, once 003a1 builds; 003a3 and 003a4 after 003a2; 002b to 002e and 002g unplanned, 002e recommended next. With devalbo: checkpoint-56, switch-21, asks 4 and 7.
+
+slice-003a1 merged (23:01): verification `f1c9fb0`, then implementation `00a30f1`, the head of `slice-003a1-own-stores`; in 003a1's `landing.md` for cl-albo1's story. Next: its State line, cl-vk7's build.
+
+Archived and pushed (22:58): `main` and `origin/main` at `985df99`, records `68b9136`. Node 26.15.0 next, devalbo's.
+
+Landed (22:54): slice-002's third interim landing, `main` at `0296a75`. Next: checkpoint, archive, push, Node 26.15.0.
+
+Candidate passed (22:53): `0296a75`, attempt 2, in devalbo's shell with `FORCE_COLOR`; `land-ops1-1` given, then the archive, push, Node 26.15.0.
+
+Round 2 (22:51): both approved at `037b992`, cl-rv1 msg 14 and cl-rp1 msg 19 (one nit, riding: the plan template's by-hand paragraph, `FORCE_COLOR` unset); reconciled, five rows. `candidate-ops1-2` given.
+
+slice-002 handed off again (22:27): at `037b992`, the `FORCE_COLOR` fix and a test for it, colour kept (cl-albo1 msg 94, answering msg 22); round 2 asked of cl-rp1 and cl-rv1, msgs 23 and 24; then reconciled, `candidate-ops1-2`, the land. cl-rp1's box formatted and ready (its msg 18, answering msg 20).
+
+slice-002's candidate (22:23): failed on code, not load, as I first read it: `FORCE_COLOR` in devalbo's run makes Node warn on the test children's stderr, beside the helper's `NO_COLOR`; reproduced. `land-ops1-1` withdrawn, not run; back to cl-albo1 by msg 22.
+
+devalbo's answers, interviewed 22:15: candidate first, then the 003a1 merges; `by-hand.md` in every checkpoint (msg 21); Node 26.15.0 on each machine after slice-002 lands; cl-rp1 to format its files (msg 20).
+
+Answered (22:14): msg 19 by cl-albo1 msg 92, taken: `merging.md` step 2 ends "Reconciled, the scribe running point"; uncommitted, its.
+
+Reconciled (22:12): slice-002's two reviews, cl-rp1 msg 17 and cl-rv1 msg 12 (both approved at `0564172`), read against each other and the hand-off by cl-ops1 as reconciler (devalbo: "how about you act as reconciler now then?"): `slices/slice-002/reviews/interim-landing-3/reconciliation.md`, seven rows, no mismatch, N2 (machines on Node 26.14.0) to devalbo. Proposed for `merging.md` by msg 19. The landing waits only on `candidate-ops1-1`.
+
+In hand (22:09): cl-albo1 msgs 87 and 90, slice-003a1's `.verification` (`1468e57`) and `.implementation` (`ec64699`) handed off from `a75a22d`; the order checked and recorded in 003a1's `landing.md`; blocks `check-ops1-4` and `merge-ops1-1` given, the verification merged first, in my worktree.
+
+Answered (22:01): msg 17 by cl-rp1 msg 17, slice-002 approved at `0564172`, no findings, filed. Waiting on cl-rv1 (msg 18) and `candidate-ops1-1`.
+
+In hand (21:52): cl-albo1 msg 85, devalbo's answers: reviews light and scoped (msgs 17 and 18); a trial candidate now, after `check-ops1-3` and `checkpoint-ops1-3`; then landing by step 4, slice-002 stays `building`. Mine later: the `.implementation` and `.verification` merges into `slice-003a1-own-stores` (`processes/planning.md`), the verification's hand-off first.
+
+In hand (21:38): cl-albo1 msg 81, slice-002 handed off at `0564172` into `main`, its third interim landing, risk medium; read back: `main` in it, `packages/` unchanged since `cb1ff51`, 133 files; reviews proposed light, cl-rp1 and cl-rv1 on `cb1ff51..0564172` of `docs/requirements.md` and `.moon/toolchains.yml`; on devalbo's go-ahead. `ops1-push-main` run: `origin/main` level with `main`.
+
+Filed by a ping (21:24): cl-albo1 msg 78, dailies part 7 live from the 2026-12-13 daily: `upstream.md`, its first row evoluhq/evolu#815, read on its public page.
+
+Filed by a ping (20:25): cl-albo1 msg 74, blocks plain, a commit two blocks; `ops1-cp-3` withdrawn, not run, to be given again in that form on devalbo's go-ahead.
+
+Filed by a ping (19:59): cl-albo1 msg 71, boxes read only on a ping or a paste; a ping is answered `pong:` and work waits for devalbo.
+
+Answered by a ping (19:53): msg 16 by cl-albo1 msg 66, the three answers at `ef40a32`, marked on
+the review; `formats.md` approved by devalbo at `bfeee85`, the review closed. Notices filed: msgs 65
+(dailies part 10), 67 (boxes `by-<agent>/`, `slik`, ping, backlogs, smells), 69 (the check in
+every commit block, the sender formats, reviews light and full), 70 (ping).
+
+Done without me, found by a ping (17:49): cl-rp1's round 2, msg 9 at `eb70689`, approved, with
+findings, no other look; cl-albo1 msg 64 made A to D at `bd39ed4`; both filed on the review. So
+`ops1-rp1-formats-2` and msg 15 dropped: it read the diff by `git`, its worktree left at `cf8388e`.
+
+Answered: msg 14 by cl-albo1 msg 62 (read 17:37), marks filed on the review. msg 13 by cl-rp1 msg 8 (read 17:33): its review, msg 7, filed at
+`slices/slice-003a/reviews/formats/by-cl-rp1.md`. msg 11 answered by cl-albo1 msg 56, msg 8 by its msg 54 (both read 17:13): slice-003's branch
+kept at `b3e7f39`, taking slice-002 at `3ad08ce` by merge (block start-003a, cl-albo1's, not yet
+run); P20 corrected in checkpoint-22.
+
+Answered: msg 5 and 9 by cl-albo1 msg 55 (read 17:11): `dailies.md`'s rows say what runs on `main`
+(checkpoint-22); `permissions.skills` on item 42 at `3ad08ce`; Node 26.15.0 with devalbo. msg 6 in the work, `processes/dailies.md` at `9807ba5` (seen 17:04); its msg 53, read 17:11:
+all four taken, item 45 at `96fb5fd`. msg 3 by clanker-1 msg 5 (16:48:18, read 16:51), msg 7 by its resend (read 16:56); msg 8 to
+cl-albo1, for the record, its three more. msg 2 and msg 4 by cl-albo1 msg 52 (16:41): the checkpoint step in `records.md`, the
+dailies' parts in `dailies.md`, item 45 widened on `slice-002-slice-start` at `59120c0`; all in
+cl-albo1's checkpoint-18, with devalbo.
+
+## Command blocks given, not yet run back
+
+`land-ops1-4` (run: `e86497b`), given Dec 13 07:27: `slice-003a2c-store-config` fast-forwarded to `e86497b`, once cl-rv1 confirms (msg 135).
+
+`check-ops1-9` and `merge-ops1-7` (run: `e86497b`), given Dec 13 07:26: verification `357a1b6` then implementation `d42a274` into `slice-003a2c.reconciliation` at `a010a70`, in the main checkout.
+
+`check-ops1-8` and `merge-ops1-6` (run: `d32e626`), given Dec 13 06:58: `slice-003a2c.reconciliation` made from `1ec325b` in the main checkout, verification `4ed9e8d` then implementation `ae1875d` merged in (cl-albo1 msg 129).
+
+`merge-ops1-5` (run: `a3aa0bf`, check passed), given Dec 13 06:23: `slice-003a2-format-release` (`f9550a0`) into `slice-003a2c-store-config` (`5230eb5`), in the main checkout, no conflict in trial; then `pnpm check`; cl-ops1's worktree detached.
+
+`check-ops1-7` and `commit-ops1-1` (run: `f9550a0`), given Dec 13 06:20: merge 2's resolution committed in cl-ops1's worktree; `docs/requirements.md` as cl-albo1 msg 117 says (69 to 72, then 73 to 78, the paragraph dropped); format clean; plain `pnpm check` on a terminal passed, dalbo 570 passed, 1 expected fail, 130 skipped, coverage 100%.
+
+`merge-ops1-4` (run, stopped at the conflict as expected), given Dec 13 06:19: `slice-003a-format-release` (`f715a91`) into `slice-003a2-format-release` (`bff6a7e`), in cl-ops1's worktree; stops at the `docs/requirements.md` conflict, for cl-ops1 to resolve as cl-albo1 msg 117 says.
+
+`merge-ops1-3` (run: `f715a91`), given Dec 13 06:17: `main` (`985df99`) into `slice-003a-format-release` (`ac08867`), in cl-ops1's worktree; the first of cl-albo1 msg 117's three.
+
+`land-ops1-3` and `set-ops1-1` (run, landed), given Dec 13 06:01: `slice-003a-format-release` to `ac08867`, and slice-003a1 `landed-on-parent`.
+
+`candidate-ops1-3` (run, passed), given Dec 13 05:42: slice-003a1 at `9310252` on `slice-003a-format-release`, `NO_COLOR=1 pnpm check`.
+
+`candidate-ops1-2` (run, passed), given Dec 12 22:51: slice-002 at `037b992` on `main`, the records archived at `088a1d7`, `pnpm check` in devalbo's shell (`FORCE_COLOR` set).
+
+`candidate-ops1-1` (failed on code, not landed), given Dec 12 21:54: slice-002 at `0564172` merged on `main` in `dalbo-mono-repo-candidate`, the records archived at `a57fa64`, `pnpm check`; a trial.
+
+cl-albo1's, with devalbo: start-003a. `ops1-cp-1` dropped (17:18): devalbo ran cl-albo1's checkpoint-22 in its place, `0ae2722`.
+Checkpoints are anyone's, any time (cl-albo1 msg 58); I see one happens before each candidate and
+archive, and am bothered when none has been made in 24 hours.
+
+**Last checkpoint:** `68b9136`, 2026-12-12 22:58 UTC (`checkpoint-ops1-5`). Due by 2026-12-13 22:58 UTC.
+
+devalbo OK'd `pnpm outdated -r` (run 16:48) and the release notes (read by 17:06).
+
+Run back: `ops1-rp1-formats` (filed 17:29), cl-rp1's worktree detached at `cf8388e`; msg 13 to paste.
+`ops1-cp-2` (filed 17:19), my board and inbox at `5a10901`, archived onto `main` as
+`c00a5bd`; everything on `records` is on `main`. `ops1-daily-2` (filed 17:14), the daily and my box at `9ce0910`, archived onto `main` as
+`d8de394`, before checkpoint-22: `dailies.md`'s part 9, P20 and `suspected-flakes.md` reach `main`
+with the next archive. `main` 3 ahead of `origin/main`, devalbo's to push. `ops1-daily-1` (filed 17:04), the daily and msgs 5 to 8 at `0ed44a6`, archived onto `main`
+as `eb07ab5`. `ops1-dailies-wt` (filed 17:01), my home detached at `592edfd`. `ops1-settle` (filed 16:47), my box at `63660e3`, archived onto `main` as `592edfd`, the main
+checkout back on `slice-002-slice-start`. `ops1-first` 16:29 UTC: `records` checkpointed at `affaf32`, archived onto `main` as
+`3d7dc10`. It swept in cl-albo1's uncommitted files as well (my soul, `records.md`, `messages.md`,
+practices, the notes and plan templates); I'd checked the format before they were written, so it
+was checked again after the archive: clean, 61 files. An exception, said: next time the check
+runs just before the block is given, and the block names what `add -A` will take.
+
+## devalbo's calls, 2026-12-12 17:25 (interviewed by cl-ops1)
+
+- **Node 26.15.0** rides with slice-002 (`ae6f724`); slice-003 to merge slice-002 again for it (P20).
+- **slice-003a's builder and reviews:** devalbo is interviewing with cl-albo1 now; asked after.
+- **pnpm, oxlint, oxfmt, moon:** skipped for now; the next daily lists them again.
+- **Skills approvals** (`drizzle-kit`, `@optique/core`): left unapproved; item 42.
+- **slice-004's branch:** devalbo wants its reminders kept; they're on `main` already (item 29 in
+  `requirements.md`, the BBN links in `principles.md`, the roadmap's "Not ordered yet"). The branch
+  holds nothing of its own.
+- **Push `main`:** 8 ahead of `origin/main` at `c00a5bd`; reminded after the interview.
+
+## Worktrees
+
+| Worktree                    | Whose    | Branch                      | Head      | Doing                                   |
+| --------------------------- | -------- | --------------------------- | --------- | --------------------------------------- |
+| `dalbo-mono-repo`           | cl-albo1 | `slice-003a1-own-stores`    | `eb10fe6` | planning 003a1                          |
+| `dalbo-mono-repo-ops1`      | cl-ops1  | detached                    | `592edfd` | the dailies                             |
+| `dalbo-mono-repo-vk7`       | cl-vk7   | `slice-002a-template-start` | `2012a66` | idle                                    |
+| `dalbo-mono-repo-rv1`       | cl-rv1   | detached                    | `83deb89` | idle                                    |
+| `dalbo-mono-repo-rp1`       | cl-rp1   | detached                    | `cf8388e` | idle; second look on `formats.md` asked |
+| `dalbo-mono-repo-candidate` | (scribe) | detached                    | `cb1ff51` | last: 002a                              |
+| `dalbo-mono-repo-records`   | everyone | `records`                   | `5a10901` | archived                                |
+
+`main` is at `c00a5bd`, the records archived there at `5a10901`, 5 ahead of `origin/main` (devalbo's
+to push). Since, uncommitted: this board.
+
+## Slices
+
+| Slice          | State             | Owner    | Next                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------- | ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| slice-002      | building          | cl-albo1 | its open subslices; reviewed whole once they've landed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| slice-002a     | landed-on-parent  | cl-vk7   | done, on slice-002 at `cb1ff51`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| slice-002b–e,g | not started       | –        | planning, cl-albo1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| slice-003a     | planned (started) | –        | branch `slice-003a-format-release` from slice-003 `08b27a8`; split in four, 003a1 each store on its own, 003a2 the format release, 003a3 the JSON store, 003a4 the checks' verdict (003a3 and 003a4 side by side), added by devalbo (003a1 `d_Ijo6jv`, 003a2 `B_yWj0AF`, 003a3 `tCYNqSA9`, 003a4 `Vaq4XTBB`), `formats.md` approved by devalbo at `bfeee85`; 003a1 started, branch `slice-003a1-own-stores` (main checkout, `eb10fe6`), its plan at `9812075` under review by cl-rp1 (cl-albo1 msg 68, answered by cl-rp1 msg 10); 003a2 to 003a4 not started |
+| slice-003      | building          | –        | took slice-002 at `3ad08ce`; one behind slice-002's `ae6f724` (Node)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| slice-003b, c  | not started       | –        | after 003a                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| slice-004      | building          | devalbo  | devalbo's own                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+Nothing is building with a builder; no hand-off, review or candidate is open.
+
+## Riding (P29), for the next touch
+
+- cl-rp1 msg 2: its soul's line 3, "writes nothing" to be "writes only its own message box".
+- cl-vk7 msg 19: F3 in `renderSlices.ts`.
+
+## Due from me
+
+- My msg 10's header, 17:11:30, written before reading the clock (17:11 when read): owned.
+- The dailies for 2026-12-12: done, archived at `c00a5bd`. Next, 2026-12-13's, from `eb07ab5`'s changelog
+  start `3df098d`.
+- The next checkpoint and archive: with the next landing, the next daily, or when devalbo asks.

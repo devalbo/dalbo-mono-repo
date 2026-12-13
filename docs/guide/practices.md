@@ -19,7 +19,7 @@ not repeated here; earlier decisions keep their quotes.
   _How dalbo embodies it:_ Nothing to enforce; `dalbo status` (P2) shows who's working on what.
 - **P2. A live status: designed** ("Designed: dalbo renders it"). A `dalbo status` renders, from the
   facts, the slices, the blockers, each clanker's state and the reviews owed. Until then, cl-ops1
-  keeps it on its board, `sliks/messages/cl-ops1/board.md` (cl-albo1 gave it in its replies until
+  keeps it on its board, `sliks/messages/by-cl-ops1/board.md` (cl-albo1 gave it in its replies until
   2026-12-12). Backlog item 22.
   _How dalbo embodies it:_ `dalbo status`: slices, blockers, each clanker's state and the reviews owed, rendered from the facts (backlog item 22).
 - **P3. The scribe's work: kept by any peer, cl-ops1 now** (adopted 2026-12-10 as "A role, held
@@ -168,7 +168,7 @@ not repeated here; earlier decisions keep their quotes.
     have their contents stored in files and linked, ideally in a message box folder, but yeah, we
     gotta get sliks in at some point"; then "if we're keeping transcripts in system-of-record,
     those messages should be in the same store"): its sender writes it whole, header and all, to
-    `docs/dalbo/system-of-record/sliks/messages/<agent>/msg-<N>.md` in the records worktree, its
+    `docs/dalbo/system-of-record/sliks/messages/by-<agent>/msg-<N>.md` in the records worktree, its
     own folder, never another's, and never edits it after it's sent; what the maintainer carries is
     one line, the header, a few words of what it is, and the path. A short message may still go
     inline. One file a message, so no two writers touch one file. The files are committed with the
@@ -178,9 +178,10 @@ not repeated here; earlier decisions keep their quotes.
     directions: "inbox.md per agent"): an agent's inbox is every message, in anyone's folder, whose
     header names it; gathered from the headers, never copied. What the receiver keeps, in its own
     folder, is `inbox.md`, a line a message received: its id, when it was read, and the message
-    that answers it, if any (`cl-albo1 msg 37   read 00:07   answered by cl-vk7 msg 16`). At the
-    start of a turn, an agent reads what's addressed to it and not yet in its `inbox.md`, and adds
-    each line. So "Awaiting" is a request no answer names, and a message in someone's folder that
+    that answers it, if any (`cl-albo1 msg 37   read 00:07   answered by cl-vk7 msg 16`). When the
+    maintainer says (a ping or a paste, never on its own: devalbo, 2026-12-12, "i only want clankers
+    to look for messages when i tell them"), an agent reads what's addressed to it and not yet in
+    its `inbox.md`, and adds each line. So "Awaiting" is a request no answer names, and a message in someone's folder that
     never reaches its receiver's `inbox.md` wasn't delivered: seen, not guessed.
   - **A message that bypassed the maintainer is flagged in the reply** (adopted 2026-12-12, from
     bfg-mono-repo; clanker-1 msg 1): its receiver's answer says from whom it came, through what
@@ -199,8 +200,14 @@ not repeated here; earlier decisions keep their quotes.
   slice's story, gathered in the daily (devalbo, 2026-12-11: "i also think that constant
   re-evaluation of the mechanics of what the tool is doing and reporting how it's working in
   alignment and straining against working practices of repo should be there in some form";
-  cl-rp1's question 10 on slice-008's plan, the fixed form). _How dalbo embodies it:_ by hand;
-  read in as observations once slice-006 is built.
+  cl-rp1's question 10 on slice-008's plan, the fixed form). **What's hard by hand argues for the
+  tool, sooner** (devalbo, 2026-12-12, of pinging, where each clanker reads every box against its
+  inbox by hand: "if it's harder for a clanker to do that implementation, it makes pushing that
+  functionality into a tool sooner a more rationalizable argument"): a step done by hand records
+  what it cost (`by-hand.md`'s line: the steps, the time, what went wrong), and the cost, summed
+  with how often it's asked, is the case for building it, weighed when the backlog is ordered.
+  _How dalbo embodies it:_ by hand; read in as observations once slice-006 is built; the costs
+  counted by `dalbo usage` (backlog item 61).
 
 - **P34. A repo's own rules beside dalbo's: adopted.** dalbo's way of working is every repo's; what's
   one repo's alone (its code style, its dependencies, its checks) is in that repo's `AGENTS.md`, and
@@ -308,6 +315,18 @@ not repeated here; earlier decisions keep their quotes.
 - **P20. Branches: adopted** ("Adopt all three"). A slice's branch is kept after it lands (a
   candidate's branch still isn't sure to be); no `git stash` in any worktree; a branch is brought
   up to its target (merged, never rebased) before it's handed off, or its handoff says why not.
+  **A slice may branch from what it depends on, not yet on `main`** (devalbo, 2026-12-12, asked
+  where slice-003 starts while slice-002a's code is only on slice-002's branch: "let's think this
+  long term... what's the likelihood of one slice/subslice in terms of dependency being merged into
+  main vs. the other... i think the principal is that if 002 has to go to main first for 3 to go,
+  and it's going to take 2 a while, it's OK to branch from a subset, and if that subset makes it
+  easier for the larger chunk of work to merge later, that's a net-benefit... it also means that
+  branches should check frequently to merge main back into THEIR work"): when a slice needs another
+  slice's work that will be a while reaching `main`, its branch takes that slice's branch (or the
+  part of it that's landed on it) and goes on; **every branch merges `main` back in often**, and
+  the branch it took from, so it stays current with both; and the daily says which branches are
+  behind `main` ([dailies](processes/dailies.md), part 9). slice-003 is the first: its branch, made from `main` at `b3e7f39` on 2026-12-10, takes
+  slice-002's branch by merging it in (start-003a, 2026-12-12), not remade (cl-ops1 msg 11).
   _How dalbo embodies it:_ `dalbo handoff` refuses a branch behind its target unless `--behind-because "<why>"` (slice-003b).
 - **P21. Pushes, tags and CI: adopted** ("Adopt"). Only devalbo pushes, tags or starts CI; clankers
   run no `gh` command that writes (reading is fine).
@@ -360,6 +379,15 @@ dalbo embodies it; adopted here as practice (devalbo, 2026-12-10).
   [The principle](principles.md#trust-is-paramount-the-simulated-model).
 - **P28. Seek two-way doors, and ask for help finding one: adopted.**
   [The principle](principles.md#two-way-doors).
+- **P41. An association is recorded while it's known: adopted** (devalbo, 2026-12-12, of the
+  degrees-per-agent idea pointed to from slice-004's notes: "this potential association is the
+  critical fact to record while it's in our memory - that's what prevents it from becoming future
+  computation"). When an idea, a smell, a concept or a finding is seen to bear on a slice, a backlog
+  item or another concept, the link is written down then, where the other end will be read: a
+  slice's notes (`slices/<slice>/notes.md`), a backlog item's "Near", a concept's. Unrecorded, it's
+  work done and lost: a later sweep has to find it again, if it does. Recorded, the sweep at pickup
+  is a read; the full sweep ([reviews](processes/reviews.md), "The concepts swept") stays as the
+  fallback for what nobody saw. A potential association is enough: it's a pointer, not a decision.
 
 ## Docs
 
@@ -373,7 +401,35 @@ dalbo embodies it; adopted here as practice (devalbo, 2026-12-10).
     command doesn't arrive without its concept (devalbo: "i think we need handoff to become a
     concept in that doc if we have a command for it").
   - **Mermaid for every workflow:** each workflow or lifecycle drawn beside its text.
-    _How dalbo embodies it:_ The dailies check the user guide against `dalbo help` and every command's noun against the concepts (backlog item 17).
+  - **Every command catalogued when it's first named** (devalbo, 2026-12-12: "you should complain
+    if we add a command but it won't be in the catalog", then "commands should go into catalog at
+    inception... trickling them down might take work, etc, but don't want to lose the record of
+    them"): a `dalbo <command>` named anywhere (chat, a message, a design, the backlog, the
+    archive) goes into [the command tree](commands.md) in the same change, with where it was
+    named, `named:` until it's designed, kept when dropped, marked so; one left out is said aloud.
+    _How dalbo embodies it:_ The dailies check the user guide against `dalbo help` and every command's noun against the concepts (backlog item 17), and every `dalbo <command>` named in the docs against the tree.
+- **P40. Paths say who writes them: adopted** (devalbo, 2026-12-12, asked whether `backlogs/devalbo/`
+  should be `for-devalbo/`: "should folder name be for-devalbo instead of just devalbo?"; then
+  "should we adopt this addressing pattern across the project"; "alternative is to have 2 patterns,
+  one when there's an address, and one when there's a broadcast/general request"; "are there
+  alternatives to bare <agent>, maybe suited for purpose?"; "i'm ok with taking the cost for future
+  cleanliness"; "adopt it!"). An agent's name in a path always carries a prefix saying how:
+
+  | Form              | Means                                                                   | As                                      |
+  | ----------------- | ----------------------------------------------------------------------- | --------------------------------------- |
+  | `by-<agent>/`     | its own area: only it writes, anyone reads                              | `sliks/messages/by-cl-albo1/`           |
+  | `by-<agent>.md`   | a file only it writes, in a shared place, for anyone; owed by no one    | `reviews/plan/by-cl-rp1.md`             |
+  | `for-<agent>/`    | addressed to it: others write, it reads, and what's in it is owed to it | `backlogs/for-devalbo/`                 |
+  | `from-<agent>.md` | its file in another's `for-` folder: what it asked of that agent        | `backlogs/for-devalbo/from-cl-albo1.md` |
+
+  So the path alone says who may write a file and whether it's owed. `from-` is only ever inside a
+  `for-` folder, and `by-` never is. A bare agent name, a `from-` outside a `for-`, or a `by-`
+  inside one is a [doc smell](concepts.md#smell-and-its-types). What's already recorded keeps the
+  paths it was written with; the message boxes were renamed `by-<agent>/` on 2026-12-12 (cl-ops1,
+  at a checkpoint). `by-hand.md` reads as `by-<agent>` and is renamed with backlog ask 5.
+  _How dalbo embodies it:_ the JSON store's layout module (slice-003a3) and every path dalbo writes
+  follow it; item 53's id rules weigh it; the dailies' part 3 checks the paths.
+
 - **P38. Processes apart from who does them: adopted** (devalbo, 2026-12-12: "maybe we need a
   "processes" section of docs or folder area, to describe the "how things are done" independent of
   soul assignments"; the location, [processes/](processes/README.md) in the guide: "location is

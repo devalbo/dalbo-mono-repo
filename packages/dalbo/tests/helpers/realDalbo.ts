@@ -49,6 +49,14 @@ export const freshWorkspace = async (): Promise<FilePath> => {
 export const storeOf = (workspace: FilePath): FilePath =>
   filePathSchema.parse(join(workspace, "store"));
 
+/**
+ * The running shell's environment, without `FORCE_COLOR`: beside the `NO_COLOR` a run sets, Node
+ * warns on the child's stderr, so a test's result would depend on the shell it runs in (slice-002's
+ * candidate, cl-ops1 msg 22).
+ */
+const shellEnv = (): Readonly<Record<string, string | undefined>> =>
+  Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== "FORCE_COLOR"));
+
 /** Runs dalbo with `args` in `workspace`, its store in the workspace's `store`. */
 export const dalbo = async (
   workspace: FilePath,
@@ -59,7 +67,7 @@ export const dalbo = async (
   const child = spawn(process.execPath, [BIN, ...args], {
     cwd: workspace,
     env: {
-      ...process.env,
+      ...shellEnv(),
       NO_COLOR: "1",
       DALBO_TIMINGS: "",
       TEST_DALBO_STORE_DIR: storeOf(workspace),

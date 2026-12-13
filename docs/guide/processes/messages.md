@@ -26,18 +26,44 @@ concern this way.
    The time from `date -u "+%b %-d %H:%M:%S UTC"`. A notice says so in its first words ("for the
    record: …"); anything else is a request, and asks for an answer without saying so.
 
-4. **Name** the branch and the full hash it's about.
-5. **A long message is a file:** written whole, header and all, to
-   `docs/dalbo/system-of-record/sliks/messages/<agent>/msg-<N>.md` in the records worktree, the
-   sender's own folder, never edited after it's sent. What the maintainer carries is one line: the
-   header, a few words, and the path. A short message may go inline.
-6. **Give it to the maintainer** to paste.
+4. **Name** the branch and the full hash it's about. **Every path is from the repo's root,** never
+   absolute (devalbo, 2026-12-13: "maybe all paths expressed in messages should be relative to the
+   repo directly rather than absolute"), so it reads the same in anyone's checkout and carries no one's
+   user name: with the branch it's on when that isn't plain, as
+   `docs/dalbo/system-of-record/roadmap.md` on `records`. The path shown to the maintainer with a
+   message (6) too. A file outside the repo is said by what it is. Not the command blocks, whose
+   `cd` is absolute so they run from any folder ([P31](../practices.md)).
+   **And check the receiver can see it** (devalbo, 2026-12-12: "this should have been inferrable
+   from knowing when messages went to each other clanker and having a sense of their state at that
+   time"): each clanker's worktree is at its own commit (`git worktree list`), moved only by the
+   maintainer, so what's on a branch it isn't at, it can't read, and a rule or command it hasn't
+   been told of, it doesn't know. Before sending, for each receiver: is what the message names or
+   relies on (a file, a command like `/dalbo ping`, a brief, a practice) at its worktree's commit,
+   or on `records`, which every agent reads as it is; and which messages has it been sent since
+   that changed. What it can't see is given in the message, or pointed to on `records`, or the
+   maintainer is asked to move its worktree. Missing it is a process smell: a message relying on
+   what its receiver can't see ([smell](../concepts.md#smell-and-its-types)).
+5. **Every message is a file, in the sender's box, its outbox:** written whole, header and all, to
+   `docs/dalbo/system-of-record/sliks/messages/by-<agent>/msg-<N>.md` in the records worktree, the
+   sender's own folder, never edited after it's sent; short ones too, so a ping finds every one
+   (devalbo, 2026-12-12: "clankers should always use a dalbo messaging command, which would put the
+   file in the right box, and also output content to show to the user - end effect is still the
+   same, i see the message (ideally a summary with link to complete content for longer messages)
+   and the complete content is in the box"). Sending is the command `dalbo slik <to> "<text>"`
+   (backlog item 25), invoked by the sender whether it's built or not (devalbo: "you should
+   really be writing a slik command to yourself, and the outcome of that is the message should end
+   up where you want it to go"); unbuilt, it's handled by hand as designed, the file first, then
+   what's shown, and logged in `by-hand.md`, so every message counts as a use of it.
+6. **Show the maintainer** the header and its summary, a line, and the file's path: a short
+   message whole, a long one summarized with the link to the whole. The maintainer pastes that
+   line or types `ping` to the receiver (Pinging, below); the box holds the message either way.
 
 ## Receiving
 
-1. **At the start of a turn,** read what's addressed to you, in anyone's folder or pasted, and not
-   yet in your `inbox.md`.
-2. **Add its line** to your own `docs/dalbo/system-of-record/sliks/messages/<agent>/inbox.md`: its
+1. **Only when the maintainer says,** by a ping or a pasted message, read what's addressed to you,
+   in anyone's folder, and not yet in your `inbox.md`; never on your own, at a turn's start or
+   between tasks (devalbo, 2026-12-12: "i only want clankers to look for messages when i tell them, though, because i'm worried they might get started on things using tokens i'm not expecting them to!").
+2. **Add its line** to your own `docs/dalbo/system-of-record/sliks/messages/by-<agent>/inbox.md`: its
    id, when it was read, and later the message that answers it
    (`cl-vk7 msg 16   read 00:12   answered by …`).
 3. **Answer** a request, naming it (`re <agent> msg M`). A message that arrives twice is the same
@@ -45,6 +71,38 @@ concern this way.
 4. **Flag a bypass:** a message that didn't come through the maintainer is answered through the
    maintainer, saying from whom it came, through what tool or channel, and what it asked
    ([P32](../practices.md)).
+5. **Flag a message with no file:** one pasted, or found anywhere, whose `msg-<N>.md` isn't in its
+   sender's box is answered with that first: the sender writes it, as `slik` would. A [process
+   smell](../concepts.md#smell-and-its-types): the maintainer shouldn't have to find a missing message.
+
+## Pinging
+
+A message written as a file is already where its receiver reads it, so the maintainer needn't
+paste it (devalbo, 2026-12-12: "ping a clanker or agent" to check their messages, "might help to
+cut down on some of this back and forth"). **A ping is the command `/dalbo ping [<agent>]`**, typed in
+the receiver's session, nothing else ("the point of a ping message is to be short, be acknowledged,
+and _maybe_ trigger something"; "i should type "/dalbo ping" with maybe the clanker id"): through
+`/dalbo`, as any command dalbo hasn't built, so each ping is handled by its catalog status and logged
+in `by-hand.md`, counted as a use of `ping`.
+
+1. **Short:** the maintainer types `/dalbo ping` in the receiver's session. **The agent is implied**
+   (devalbo, 2026-12-12: "if i type it in a clanker's command thingie, it's implied the clanker whose
+   command thingie it is should do the ping for themselves... but if not in a clanker context, it's
+   an error... so clanker needs to implicitly add the argument for themselves"): the clanker adds
+   its own name, as `--author` is filled from `DALBO_AUTHOR`, and pings itself. Where no agent is
+   known (a shell with neither), it's refused, as a write with no author is. An agent named that
+   isn't the session's is said back, and the ping is still the session's own. The receiver finds what's new itself: Receiving step 1,
+   every box under `sliks/messages/*/` read for what's addressed to it and not yet in its
+   `inbox.md`.
+2. **Acknowledged:** its first line answers, `pong: <what it found>`, as `pong: cl-albo1 msg 67`, or
+   `pong: nothing new since <the last message read>`.
+3. **Maybe triggers something, once the maintainer says so:** the pong says what was found and
+   what it would do (`pong: cl-albo1 msg 68, a review of slice-003a1's plan; I'd start it`), then
+   waits; work starts only on the maintainer's go-ahead, so no tokens are spent unasked (Receiving
+   1). A notice is filed, which costs nothing to wait on.
+
+The sender still shows the maintainer the message's line, so the maintainer knows whom to ping;
+pasting it instead is never wrong. **Designed:** `dalbo inbox` and `dalbo ping` (backlog item 59).
 
 ## Awaiting
 

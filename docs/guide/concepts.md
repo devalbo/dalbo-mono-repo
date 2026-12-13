@@ -85,6 +85,27 @@ its parent's branch through a candidate; its parent lands on `main`. Its id come
 next child. **Built** (as `--parent`; dalbo's output still says `part of`, backlog item 20). When subslices
 run in parallel, what they share is committed on the parent first ([P13](practices.md)).
 
+**A purpose subslice** is a subslice made for one kind of work on its parent: its implementation,
+or its verification ([planning](processes/planning.md), step 2), one plan part's file each. Its id
+is its parent's, a dot, and the purpose: `slice-003a1.implementation`, `slice-003a1.verification`;
+the purposes a closed set, named as the plan parts and their files are (devalbo, 2026-12-12, of
+`steps`: "too similar to step files from gherkin for my comfort", and of formats.md's `-plan`
+suffix, redundant inside `plans/`; "implementation / verification"). The dot kept (devalbo: "i
+think we need . since these IDs might be in URLs someday": a `+` reads as a space in a URL's
+query). **Bounded by its purpose, not its depth** (devalbo, 2026-12-12: "for the subslices, these
+are "for purpose", so in theory, should be the terminal leaves in the slice tree... how about a
+modified id format"; then "also, if the work got split up, it's at least bounded by the purpose of
+the "for purpose" slice"): it may be split, its children inheriting its purpose, ids continuing
+below it, letter and number alternating (`slice-003a1.verification.a`,
+`slice-003a1.verification.a1`), and nothing under it of another kind; a split can divide the work,
+never change the parent's approved design, and is proposed by its owner and approved by the
+maintainer. Its branch is its id, a dot being legal in a git branch name, with no short name: the
+purpose is the name. **Designed** for 003a2's format release, since the id is in every fact's
+schema (`slices/slice-003a/notes.md`); **by hand** until then, the branches made by the maintainer
+with no slice facts, each logged in [by-hand.md](../dalbo/system-of-record/by-hand.md) with its id,
+parent, branch, base commit and owner, and **recorded by the maintainer at 003a2's release** from
+that line (devalbo: "At the release"); first for slice-003a1.
+
 ### Branch, its kind and its content
 
 What a branch is for is its **kind**: the evaluation, made when the branch is first seen, of what
@@ -192,6 +213,50 @@ Where facts are kept: SQLite and Evolu per machine now, a JSON store on the `rec
 designed. What each requires, and what makes one fit to be the system of record:
 [stores](stores.md).
 
+**A write asked as a transaction, honored by the store** (designed: slice-003a1). A command gives
+each store its facts in one write, asking all or none; each store honors it its own way and
+declares which it gives: **all or none** (SQLite, Evolu alone once every fact is checked first,
+the JSON store), or **completable** (the pair: what's missing is said, and a re-run or `facts copy`
+finishes it) (devalbo, 2026-12-12: "we might have to offer to be able to do things as batches we'd
+like transactions for, but it's up to store to decide how to honor them").
+
+**Readers optimistic.** All or none is the writing store's promise. Another author reading through
+the relay can see a command's facts arrive in parts, and acts on what has arrived, deciding again
+when the rest does (devalbo, 2026-12-12: "readers who didn't do the writing should be OK with
+operating on partial information, with the understanding they might have to update once the
+message is complete... i.e. optimistic execution"). **And judges what it reads** (devalbo,
+2026-12-12: "readers should "use their judgement" about partial facts and risk of being wrong or
+untrustworthiness of fact source"): how far to act on partial facts is the reader's call, weighed
+by what being wrong would cost and by how far it trusts the facts' source; a cheap, undoable step
+on facts from a trusted author goes ahead, a costly or lasting one waits for the rest or asks.
+Designed: slice-003a1's Design 3.
+
+**A repo has one store.** Several at once, kept equal (**parity**), is for developing and testing
+dalbo: "having multiple stores other than in a test or dev setting is an anti-pattern" (devalbo,
+2026-12-13). This repo keeps its stores in parity because dalbo is developed here. No store is
+picked by default until the JSON store settles which is the normal one (slice-003a3); until then the
+store is set up by `dalbo init`, which asks which, or takes `--store`; a folder with no config is
+refused by every other command (devalbo, 2026-12-13: "on install or setup the config should be setup,
+or if the config is missing, dalbo should walk the user through setting it up"). **Designed:**
+slice-003a2c; **built** today: the pair, always, unless `DALBO_STORE` says otherwise.
+
+**The writer's lock, `dalbo-store.lock`** (designed: slice-003a2c). One lock for whatever changes a
+store, in its folder: readers never wait for it, and writers take turns (devalbo, of backlog item 43:
+"ideally, things are always readable, but it's ok to make writers take turns"). It's let go when its
+holder ends, however it ends, so a crash never leaves it held. slice-003a2c takes it to make a store,
+change its config and migrate it; every write takes it once item 43 is built (devalbo, 2026-12-13:
+"yes", to one lock for both).
+
+**The store's config, `dalbo-store.json`** (designed: slice-003a2c, approved 2026-12-13). One file in the
+store's folder says what the folder holds: an entry a store, each with an `id`, its `type` (`sqlite`,
+`evolu`, `parity`), a `config` of that type's own fields, and the version it's at (devalbo,
+2026-12-13: "can we create a config object inside a standard dalbo-store.json config file, which
+provides config specifics (e.g. store type and store-specific config fields)?"). `DALBO_STORE` names
+an entry by its id (devalbo: "maybe DALBO_STORE defines a store ID in the store config?"); unset, the `parity` entry if there is one, or the one store there is. A zod schema is its source, parsed each time a store is opened
+(devalbo: "file contents config should be backed by a zod schema and parsed in at run time"). It's
+how an Evolu database is told from dalbo's own SQLite file, and how Evolu, which keeps no version,
+has one. It holds no secret; what isn't in it is left alone.
+
 ### System of record, and the `records` branch
 
 `docs/dalbo/system-of-record/`, on `records` and on each slice's branch, archived into `main`: what
@@ -210,6 +275,35 @@ The word is W3C PROV's, the provenance standard: a `prov:Agent`, a person a `pro
 clanker a `prov:SoftwareAgent` (devalbo, 2026-12-11: "keep agent, note the PROV mapping in item
 37"). Where a page first says "agent", it says "a person or a clanker", since alone the word is
 often read as an AI agent. **Designed:** the export to PROV, backlog item 37.
+
+### Session clanker, and author
+
+Two agents stand behind every command, often the same one (devalbo, 2026-12-12: "maybe we need to
+formalize that "for clanker to process" concept like author and this new ping argument"):
+
+- **The session clanker:** the clanker whose session the command runs in, the one who'll process
+  what it asks; only a clanker has a session and a [soul](#soul), and it acts on a person's behalf
+  (devalbo: "how about DALBO_CLANKER, since clankers have the soulds and act on human agents
+  behalf"). An agent argument left out means it: `ping` pings it, `backlog`, `inbox` and `slices
+  --owner` read its own ("if i type it in a clanker's command thingie, it's implied the clanker
+  whose command thingie it is should do the ping for themselves... but if not in a clanker
+  context, it's an error").
+- **The author:** whose act a write records, who signs it, a person or a clanker. It defaults to
+  the session clanker, and differs when one records another's act: devalbo, at a shell, running
+  cl-rv1's approval, `--author cl-rv1`.
+
+**Two words, never one for both** ("so let's not overload the term author with the concept and
+tease them apart"): the session clanker is never called the author, and the author is only ever
+whose act a write records. **Resolved one way, for every command:** the session clanker from
+`DALBO_CLANKER`, set in a clanker's home worktree (by hand, until it's set: the clanker's soul,
+asked at its session's start); the author from `--author`, else the session clanker. With no
+session clanker, it's not a clanker context: an agent left out is refused, and a write needs
+`--author`. Today `DALBO_AUTHOR` is read for both, and a read with neither is refused
+`AUTHOR_REQUIRED`: the overload item 64 takes apart. In PROV's terms (item 37), the session clanker
+is a `prov:SoftwareAgent` that `prov:actedOnBehalfOf` the person it works for, associated with the
+command run (`prov:wasAssociatedWith`); the author is whom its fact is attributed to
+(`prov:wasAttributedTo`). **Built:** the author (`--author`, `DALBO_AUTHOR`, slice-002a2); **by
+hand:** the session clanker (`/dalbo`'s step 4); **designed:** the two apart, backlog item 64.
 
 ### Soul
 
@@ -251,6 +345,35 @@ are definable along the axes of intentional change and where surprises can be li
 a region's edge is a finding about the region: its line is in the wrong place, or a contract is
 missing.
 
+### Location context
+
+Where a file sits, as it decides how the file is handled (devalbo, 2026-12-12: "we might also need
+concept of "location context" in addition to format spec and doc type so that different regions or
+document purposes can use different formatters"). A file's handling is looked up by its **content
+type** (`.md`, `.ts`, `.jsonl`, …) and its **location context**, a named set of paths matched as a
+[code region](#code-region) is, the most specific covering it: one content type may be handled
+differently by purpose. What a context says, so far: its **format spec** (a formatter and style, or
+"left as written"), and whether its files are **ever edited** (as sent messages and the archive
+aren't; [retention](#retention-kept-temporary-and-rederivable)). Seen 2026-12-12, all `.md`:
+
+| Context                      | Paths, here                         | Handled                                     |
+| ---------------------------- | ----------------------------------- | ------------------------------------------- |
+| sent messages, kept sessions | `sliks/`                            | left as written; never edited               |
+| the archive                  | `archive/`                          | left as written; frozen                     |
+| fixtures built to fail       | the archive's `tests/fixtures/`     | left as written; formatting would undo them |
+| plans                        | `docs/dalbo/plans/`, a slice's plan | the style, but the branch line on one line  |
+| everything else              | the rest                            | the repo's style (dalbo's, item 70)         |
+
+**It and the code region support each other** (devalbo, 2026-12-12: "i think we alreayd have
+packages as code areas or regions, so i think these support each other"): a package is a code
+region, and a region or a folder inside one is a location context (`packages/dalbo/` its owner and
+the repo's style; `tests/fixtures/` inside it left as written). Both are path maps, most specific
+wins; drawn once, with properties of each: who owns it (a region's principal), how it's handled (a
+context's format spec, whether it's edited), and what a change to it costs to check (a candidate's
+checks by the packages and areas touched, backlog item 66). Whether it's one map is a slice's
+design to decide, items 21, 66 and 70 together. **By hand:** `.oxfmtignore` (left as written, or not), and the checkpoint block's paths.
+**Designed:** backlog item 70, with each repo's formats at `dalbo init` (item 42).
+
 ### Workflow
 
 A repo's own states for its slices and the moves between them. Each move names the command that
@@ -273,10 +396,10 @@ stateDiagram-v2
   [*] --> backlog: slice add
   backlog --> ordered_not_started: slice set
   ordered_not_started --> backlog: slice set
-  ordered_not_started --> designing_contract: slice start, three-part
+  ordered_not_started --> designing: slice start, three-part
   ordered_not_started --> planning: slice start, small
-  designing_contract --> planning: slice approve, design contract approved at its blob
-  planning --> designing_contract: slice set
+  designing --> planning: slice approve, design approved at its blob
+  planning --> designing: slice set
   planning --> ready: slice approve, every part approved at its blob, by not its author
   ready --> planning: a plan part changed since approval
   ready --> building: slice pick-up, by any peer, what it needs first landed
@@ -292,7 +415,7 @@ stateDiagram-v2
   landed_on_parent --> [*]
   landed_on_main --> [*]
   state "ordered-not-started" as ordered_not_started
-  state "designing-contract" as designing_contract
+  state "designing" as designing
   state "planning-build-and-verification" as planning
   state "plans-approved-ready-to-pick-up" as ready
   state "handed-off-awaiting-review" as awaiting_review
@@ -368,6 +491,80 @@ So the tools for programs apply: a trace of the chain from devalbo's request dow
 answer shows where the work went and where it stalled (a message lost is a frame that never
 returned), and the retro (slice-002g) can read the slice's stacks as a program's are read.
 
+### Reconciliation
+
+Bringing a slice's implementation and verification together, written apart, and making them agree
+before the build ([planning](processes/planning.md), 3.2): a row per done-when line, matched, a gap
+or a mismatch; gaps filled by their writers, mismatches worked through in rounds, the planner
+running point, the maintainer deciding what doesn't settle (devalbo, 2026-12-12: "some clanker
+should run point to work through back and forth in case of mismatches in expectations"; "yes,
+planner acts as reconciler and command concept makes sense"). A **mismatch** is two readings of one
+line, which no one part shows; it's what writing the parts apart is meant to bring out. Each keeps
+**what it took**, and a reconciliation with nothing to do is the best case (devalbo: "best case is
+everything works with no issue"), so the record shows how often a design is read one way by both.
+**At a merge too** ([merging](processes/merging.md), step 2; cl-ops1's msg 19, from slice-002's
+third interim landing): the hand-off and the reviews read against each other before the candidate,
+the scribe running point. One concept, two places: where two accounts of one thing, written apart,
+are made to agree before what depends on them. **By hand;** **named:** `dalbo reconcile`.
+
+### Semantic interference
+
+**Named** (devalbo, 2026-12-12: "i want to add concept of "semantic interference", where due to
+complex terms/flow/concepts and loud and/or many comm participants (in a lossy or lossless system
+so there's hopefully no signal integrity issues but at least if there are, it should be
+detectable), it's hard for listeners to get to the "final intention" on the part of a sender...
+especially because new messages might change the meaning of "final intention"").
+
+What a sender finally means is hard for a receiver to reach, though every word arrives intact. Not
+noise: sliks are files in git, lossless, and a damaged one is caught (a hash, a check), so signal
+integrity is a separate, detectable question. The interference is in the meaning, from:
+
+- **Complex terms and flow:** coined words, scoped references, long chains of `re`s; a receiver
+  holding a different sense of a term (see [context and transmissibility](../dalbo/system-of-record/concept-store.md))
+  reads a different message from the same words.
+- **Many or loud participants:** several agents writing at once, one subject spread over many
+  skeins, a long or emphatic message crowding out a short one that changes it.
+- **A moving final intention:** a later slik can change what an earlier one meant. A correction
+  (`[msg 74, corrects cl-albo1 msg 69]`), an amendment, sliks that cross in flight (cl-rp1's msg 12
+  and cl-albo1's msgs 72 and 73, each written before the other was read), a plan's commit moved on
+  after the slik naming it was written (msg 75, pointed again from `09d1f58` to `4caac3c`). The
+  receiver must read them all, in the right order, to know what's meant now, and can't tell from
+  one slik whether a later one changes it.
+
+**What lowers it, by hand now:** a header saying what a slik changes (`re`, `replaces`, `corrects`,
+P32); every reference with its hash and subject, so what was read is pinned; the sender checking
+what the receiver can see before sending (Sending 4); a correction as its own slik, read first.
+**Open:** how a receiver finds the final intention without reading every slik: a skein's current
+state, what's asked, what's withdrawn, what's settled, rendered from its sliks (`dalbo skein`, item
+25), as a stack trace resolves calls; and a smell for it (process smells), sliks read against a
+skein whose later sliks weren't.
+
+### Semantic propagation
+
+**Named** (devalbo, 2026-12-12: "another concept for noting... semantic propagation... in a comms
+tree, can you trace how an idea moves and evolves in a string of communications/messages?"). An idea
+followed through the messages, reviews and documents it passes through: who said it first, who
+took it up, what each changed, and what it became. The other face of [semantic
+interference](#semantic-interference): that asks why a receiver missed what was meant; this asks
+where a meaning came from and how it grew.
+
+**Traceable by hand now,** because of what's already kept: every decision quoted and dated in the
+maintainer's words; every slik headed with what it answers (`re`, `replaces`, `corrects`, P32);
+findings numbered and taken in by number; plans' stories and interviews dated; an association
+recorded while it's known (P41). So one idea can be walked back, as a chain of quotes and `re`s.
+**An example, 2026-12-12:** the store's transaction. devalbo, "we might have to offer to be able to
+do things as batches we'd like transactions for, but it's up to store to decide how to honor them"
+→ slice-003a1's Design 3, a batch asked and each store deciding → cl-rp1's C, msg 13, declared
+once as `batches`, not said per write → the fresh reader's interview, devalbo: "maybe that
+non-atomicity is a design smell" → the pair made all or none by holding SQLite's write open → cl-vk7's
+`writeHeld`, chosen in the implementation. Each step reworded it; the quotes keep each wording.
+
+**Open:** an idea's identity across rewording (the same idea under another name: "batch",
+"transaction", "all or none", "one logical group"), so a trace finds every step, not only those
+that quote the last; a trace rendered from the record, as `dalbo skein` would a skein's state
+(item 25); and drift seen, where an idea changed meaning along the way and no one said so. Ties to
+[reference](#reference) (scoped ids to walk up) and the concept store's degrees per agent.
+
 ### Observation
 
 A fact about something seen, recorded with where it was seen and by whom, from anywhere: in the
@@ -393,6 +590,124 @@ with their sources and the assessments agents make of them (backlog item 33, sli
   its own; agents can weigh the same observation differently.
 - `dalbo observations [--about <reference>] [--of <agent>] [--by <agent>]`: `--of` is how anyone
   reviews the observations made of them.
+
+### Ask, and an agent's backlog
+
+What one agent needs another to do, put on the other's backlog by any agent, with everything needed
+to do it: what, why, how (the steps, or the command block to run), the outcome wanted, and how the
+asker will know it's done (devalbo, 2026-12-12: "we might need the concept of a "user backlog",
+which any agent can throw stuff onto, with clear instructions how to process it, desired outcome,
+know when it's complete, etc"). An agent's **backlog** is its open asks, oldest first; the **user
+backlog** is a person's. Kinds: do, decide, read, and **review**: a review asked of a reviewer is an
+ask of it (devalbo: "reviews would be one of these items, when assigned to an agent"), so
+`reviewAsked` (formats.md 19) is an ask of kind review, its brief the how and its verdict the done.
+
+Unlike [the backlog](../requirements.md), which holds work wanted of dalbo, and [nits](#smell-and-its-types),
+which no one owes, an ask is owed by the one asked. It's closed by its asker when its "Done when" is
+seen: done, with what showed it, or dropped, with why. It isn't a [message](#slik-and-skein): a
+message says something; an ask waits until something's done, and a message can carry one. **By
+hand:** [`backlogs/`](../dalbo/system-of-record/backlogs/README.md) on `records`, a folder per agent
+(its backlog; `backlogs/for-devalbo/` the user backlog), a file per asker in it;
+**designed:** `dalbo ask`, `asks`, and **`dalbo backlog [<agent>]`**, the query for an agent's
+backlog, the runner's own when none's named, `--all` every agent's (devalbo, 2026-12-12: "we'll
+also need a way to query for each agents backlog via dalbo") (backlog item 63).
+
+### Concept store, and sokratic
+
+A place to park ideas before they're work (devalbo, 2026-12-12: "just a place to park individual
+ideas grouped at at least a conceptual level, and also a place to park unorganized ideas in a
+"conceptual backlog""), in three parts:
+
+- **Names in waiting:** coined names kept for concepts that may need one someday ("a backlog of
+  "units" or "types" or "names" for concepts that might need names at some point in the future"),
+  each with its plural and what it might name. The first is **sokratic**, plural **sokratixi**: a
+  coined name ending in c is pluralized with -xi, said like "csi" (devalbo). What it names is open.
+- **Concepts, grouped:** ideas parked under the concept they're about.
+- **The conceptual backlog:** loose ideas, not yet grouped.
+
+Nothing in it is decided or owed, unlike [the backlog](../requirements.md), which holds work wanted;
+an idea leaves the store by being grouped, or taken into the backlog or a slice, and says where it
+went. It sits beside [observations](#observation) (what was seen) and nits (small work riding on a
+thing): a concept store holds what was thought of. **By hand:**
+[`concept-store.md`](../dalbo/system-of-record/concept-store.md) on `records`, kept by cl-albo1;
+**designed:** a kind of thing dalbo keeps, its commands and facts not yet designed (backlog item 58).
+
+### Smell, and its types
+
+**A first-class concept** (devalbo, 2026-12-12: "Smell types (code, process, maybe others) should be
+a first class dalbo concept... something that doesn't stop shit from happening immediately, but
+could become a source of future friction, so it should be monitored as part of daily ops"). A smell
+is something allowed that could become a source of future friction: **warned and recorded, never
+refused**, and **monitored daily** (the dailies' part 8, every type). Each smell has a **type**, an
+open set a repo can add to as its workflows are its own; dalbo ships the first ones below. A smell is
+about a thing with a reference (a file, a slice, a move, a message, an agent's act), says what was
+seen and by whom, and stays open until it's resolved (the cause fixed, with its commit or fact) or
+accepted (kept on purpose, with why) (devalbo,
+2026-12-07: "as long as the transitions are captured, that can be assessed via reporting (although
+calling out smell as it happens could enforce better behavior)"). A smell is called out when it
+happens, to whoever caused it, and counted later, so a pattern shows. **And every smell seen is
+an input to review: the sniff test, a light review** (devalbo, 2026-12-12: "all of these smells should be used as
+inputs when reviewing designs/plans, etc", then: "sniff test"): a design, plan or change is read
+against every type's smells so far, by its reviewers and first by its writer, and one it repeats
+or invites is a finding, named by its type ([the review process](processes/reviews.md);
+the reviewers' briefs on `main`). The types so far:
+
+- **Code smells:** what a linter flags beyond the checks (`.oxlintrc.smells.json`; the dailies'
+  part 8; the archive's `dalbo smells`). **By hand** (the daily); **designed:** slice-010.
+- **Smelly moves and smell checks:** a slice's move the workflow allows but that's suspect.
+  Landing from `planned` or `backlog` (`SMELLY_MOVES`, **built**, slice-002a1; in the new workflow
+  `a-smelly-move`, formats.md 20); and checks that need more than the move (backlog item 55, **designed**):
+  landed while git disagrees, building with no start, a landed state first, moves under an ended
+  parent, a parent landed holding none of an open subslice's work (B5, B6: "a warning/code/process
+  smell", devalbo, 2026-12-06).
+- **Brittleness smells:** a process or command sensitive to small things, whose failure
+  surprises and isn't easy to see (devalbo, 2026-12-12: "a process or command that is sensitive to
+  this type of thing and is surprising without being easy to detect is something that is a smell").
+  The worst are silent: nothing is refused, and the result is wrong. Each is resolved by making the
+  thing robust (structure in fields, not layout; a check that refuses, not one read by eye) or by
+  making the failure loud. **By hand** (the daily's part 8); the first seen, 2026-12-12:
+
+  | Seen                                                                                                                                                                                                                                                                         | Silent? | Resolve by                                                                                                               |
+  | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+  | `slice start` prints the `--onto` branch's tip as read when it runs; a commit on that branch between the block given and run makes the branch start one behind, said nowhere                                                                                                 | yes     | `dalbo slices` saying a branch's base differs from its `sliceStarted`; the git block naming the tip it read and the time |
+  | `slice start` prints an old-style commit subject (`slice-003a1 its plan`), against AGENTS.md's kind first and no slice id                                                                                                                                                    | yes     | the printed subject fixed (a nit riding since slice-002a2)                                                               |
+  | `slice start` refused a hand-written plan for an example heading cut onto its own line, then for a branch line wrapped onto two (`PLAN_INVALID`)                                                                                                                             | no      | plans as facts, the `.md` a rendering (item 68); until then, `readPlan` on every draft                                   |
+  | the format check read by its last line, the same for a pass and a failure; two commits through out of format, caught by a fresh reader                                                                                                                                       | yes     | read by its exit code (`records.md`, Checkpoints 3)                                                                      |
+  | a check and a commit joined by `;`: the commit ran when the check failed                                                                                                                                                                                                     | yes     | `&&`, the commit only on a pass                                                                                          |
+  | zsh not splitting `$P` into paths: the checks ran on nothing and said nothing                                                                                                                                                                                                | yes     | an array, `"${P[@]}"`                                                                                                    |
+  | the formatter's fix to a list changed its meaning: a paragraph after a list indented into its last item                                                                                                                                                                      | yes     | the formatter's diff read before it's taken (`records.md`, Checkpoints 3)                                                |
+  | a default for a startup decision: the main checkout's `DALBO_CLANKER` set to `cl-albo1`, so a session started in a shared checkout was told it was cl-albo1 whoever it was (cl-rp1 msg 11; devalbo: "providing a default for what i'd say is an important startup decision") | yes     | no default where clankers share a checkout; the session asks (item 64)                                                   |
+
+- **Others, to come as they're seen** ("maybe others"), each added here with where it was first
+  seen: a type is named when its first smell is. Likely: **doc smells** (a rule written in two
+  places, a link that goes nowhere, a catalog behind what's built, a path breaking [P40](practices.md)'s
+  addressing); **store smells** (a parity gap,
+  a fact with no author); **dependency smells** (a package behind its latest, an unapproved one);
+  **review smells** (a review loop closed within one group; a nit riding long).
+- **Process smells:** a process not followed, as a pattern. **By hand,** each noticed as below and
+  raised with the maintainer, a line in the daily; **designed:** each as an
+  [observation](#observation) (item 33), counted by `dalbo usage` and `audit` (items 61, 23).
+
+| Process smell                                                                        | Noticed by, and how                                                                                                                                                                     | Then                                                                                             |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Merge conflicts** (item 23)                                                        | whoever merges; recorded with the file, the two commits and who resolved it how                                                                                                         | "point to non-appendations, maybe" (devalbo, 2026-12-11): an append where an edit was            |
+| **The scribe coding more than unblocking** ([P37](practices.md))                     | the scribe itself; the reviewer of what it wrote                                                                                                                                        | the work moves to a builder, and why it fell to the scribe is looked at                          |
+| **A message relying on what its receiver can't see**                                 | the sender, before sending ([Messages](processes/messages.md), Sending 4): each receiver's worktree commit and the messages sent it since; the maintainer, when a receiver doesn't know | what's missing given in the message or pointed to on `records`, or the worktree moved            |
+| **Anchored validation:** a validation written after reading the implementation steps | the verifier itself; the reviewer of the validation; whoever merges the two parts ([Planning](processes/planning.md), 2.2)                                                              | the validation looked at again from the design alone, and what the steps had led it to say named |
+| **A message not sent by `slik`**, found by the maintainer                            | the receiver: a pasted message with no file in its sender's box ([Messages](processes/messages.md), Receiving 5); the scribe: a gap in a box's numbers; the maintainer                  | the sender writes it then, as `slik` would, logs it, and says why it was missed                  |
+
+The last, devalbo, 2026-12-12: "a process smell is that clankers fail to use the slik command and
+the user has to intervene to find missing messages". The one before it, devalbo, 2026-12-12, when
+cl-albo1 asked for `/dalbo ping` to three clankers whose worktrees had no ping: "this should have
+been inferrable from knowing when messages went to each other clanker and having a sense of their
+state at that time". A smell found that isn't here is added here,
+with its words.
+
+**Designed** (backlog item 62): `dalbo smell add <type> <reference> "<what was seen>"`, a fact,
+signed; `smell resolve <smell> --in <commit|fact>` and `smell accept <smell> --note "<why>"`;
+`dalbo smells [--type <type>] [--about <reference>] [--open] [--since <when>]`, which the daily
+reads. Checks that find smells (a linter's, `slice set`'s, the catalog against `dalbo help`) record
+them as they're seen, so the count over time is what's watched, not any one.
 
 ### Retention: kept, temporary, and rederivable
 

@@ -47,6 +47,23 @@ read changed. Changes asked send the branch back to building. The scribe never j
 the maintainer answers each, with a fix, an amendment or a follow-up; a nit rides to the next touch
 ([P29](../practices.md)).
 
+**Reconciled, the scribe running point** (cl-ops1's proposal, msg 19, from the first, slice-002's
+third interim landing; devalbo, 2026-12-12: "how about you act as reconciler now then?"). Once the
+reviews asked are in, before the candidate is called the candidate, the scribe reads the hand-off
+and each review against each other in `slices/<slice>/reviews/<part>/reconciliation.md`, as
+[planning](planning.md) 3.2 does for a plan's two parts:
+
+1. **The table:** a row per question the reviews were asked, and per claim any of them makes beyond
+   it; for each, what the hand-off said, what each review found, and **match**, **gap** (one says
+   what the other doesn't) or **mismatch** (two say it differently).
+2. **A gap** is placed: to the branch's owner, to a reviewer, or to the maintainer, as what it asks
+   needs. **A mismatch** goes in rounds through the maintainer, each side saying what it read, until
+   both say settled; two rounds unsettled go to the maintainer to decide. The scribe lays them side
+   by side and never judges one (above).
+3. **What it took,** kept every time: the rows, matched first time, the gaps and mismatches and
+   where each went, the rounds, and the time. Nothing to do is the best case.
+4. **Done** when every row matches or is placed; then the candidate.
+
 ## 3. The candidate (slice-003c: `dalbo candidate build`)
 
 When every review asked has approved, the scribe gives the maintainer the commands. The candidate

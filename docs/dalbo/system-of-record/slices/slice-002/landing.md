@@ -197,3 +197,50 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   no answer names) and `--from <agent>`; `dalbo slik show <id>`, one whole, with what it answers and
   what answers it; `dalbo slik read <id>`, the inbox line as a fact; and sending gains `--re <id>`.
   In the guide's command tree too. By hand meanwhile: the message folders read against `inbox.md`.
+- **2026-12-12, handed off again, interim, the third:** at
+  `056417261f259c19206f277836c2b93acf16f442` ("merge main into slice-002, the archives since
+  2ae1a0b"), by cl-albo1 msg 81 (devalbo: "can we get slice 2 landed as is?"); risk medium, code
+  reaching `main`, all of it reviewed at `cb1ff51`; `pnpm check` passed there. Reviews light and
+  scoped (devalbo: "Light, scoped"; cl-albo1 msg 85): cl-rp1 (its msg 17) and cl-rv1 (its msg 12),
+  both approved at `0564172`, no findings; reconciled by cl-ops1, seven rows, no mismatch
+  (`reviews/interim-landing-3/`).
+- **2026-12-12, the candidate, a trial** (devalbo: "Trial now"), in `dalbo-mono-repo-candidate`
+  from `main` at `c00a5bd` (block `candidate-ops1-1`): `1e92b28` the slice merged `--no-ff`, then
+  `d03759a` "archive the records at a57fa64". **Attempt 1, devalbo, about 22:18 UTC: failed**,
+  `dalbo:coverage`, 6 tests (their names scrolled off; the tail shows the timings test's output),
+  task hash `b18483bb`; the machine's load 11.4 a minute later. **Attempt 2, cl-ops1, 22:20 UTC:
+  passed**, the same task hash, so the same inputs: 7 tasks, 5 cached; dalbo 48 files, 390 tests
+  passed, 1 expected fail, 23 skipped, in 21s; the format check 235 files clean. Run before it, by
+  hand, the same tests on Node 26.14.0 and on 26.15.0 with coverage: both passed. **Corrected 22:23 UTC, from the 6 tests' names (devalbo pasted them): not load.** The
+  failing test's stderr began "(node:8687) Warning: The 'NO_COLOR' env is ignored due to the
+  'FORCE_COLOR' env being set": `tests/helpers/realDalbo.ts` sets `NO_COLOR` on the child and passes
+  the parent's environment through, so where `FORCE_COLOR` is set (devalbo's run had it; cl-ops1's,
+  no terminal, didn't), Node warns on every child's stderr and the tests reading stderr fail.
+  Reproduced by cl-ops1 in the candidate: `FORCE_COLOR=1 npx vitest run tests/integration/bin.test.ts`,
+  5 of its 6 tests fail. In slice-002's code since `07c3867` (slice-002a's merge). **Not the
+  candidate:** a failure is fixed on the branch, never in the target; `land-ops1-1` withdrawn,
+  slice-002 back to cl-albo1 (cl-ops1 msg 22). A brittleness smell: a test that passes or fails by
+  the shell it runs in.
+- **2026-12-12, handed off again, interim, the third, with the fix:** at
+  `037b99270ff1cabf2b2c34b6ca83a30ce9480fb7` ("fix: the test helper keeps the shell's FORCE_COLOR
+  from dalbo, so stderr stays clean"), one commit on `0564172`, two test files (cl-albo1 msg 94).
+  Round 2: cl-rv1 (its msg 14) approved; cl-rp1 (its msg 19) approved with one nit, riding (the plan
+  template's by-hand paragraph). Reconciled by cl-ops1, five rows, no mismatch.
+- **2026-12-12, the candidate, attempt 2** (block `candidate-ops1-2`), devalbo, in
+  `dalbo-mono-repo-candidate` from `main` at `c00a5bd`, in devalbo's shell with `FORCE_COLOR`
+  set, the case that failed: `d0926d5` the slice merged `--no-ff`, then `0296a75` "archive the
+  records at 088a1d7". **Passed**, 22:52 UTC: 7 tasks, 3 cached; dalbo 48 files, 391 tests passed, 1
+  expected fail, 23 skipped, 21.2s; coverage 100% (1304 lines); format clean. The candidate:
+  `0296a75b11971b9ee9e24d0c04ddd3a5a6427953`. Land given as `land-ops1-1`.
+- **2026-12-12, landed on `main`, interim, the third:** `main` fast-forwarded `c00a5bd..0296a75`
+  by devalbo (block `land-ops1-1`), 22:54 UTC: slice-002a whole, `slice start` and its plan
+  template, the stores in parity and `DALBO_AUTHOR`, the Gherkin features, the `FORCE_COLOR` fix;
+  the records archived at `088a1d7`. slice-002 stays `building` (002b to 002e and 002g to come); no
+  `slice set`. Next: the records since `088a1d7` archived, `main` pushed, Node 26.15.0 on each
+  machine (devalbo: "After slice-002 lands").
+- **2026-12-12, pushed:** `origin/main` `c00a5bd..0296a75` by devalbo (block `push-ops1-1`), the
+  third interim landing on GitHub. The archive of `68b9136`: `archive-ops1-1` failed, cl-ops1 had typed the hash wrong (`68b91361`), nothing changed; run again as `archive-ops1-2`.
+- **2026-12-12, archived:** `records` at `68b9136e4f46fb8f3504454d363fc029afac863a` into `main`, now
+  `985df99`, pushed (block `push-ops1-3`). Carried for slice-002: both review rounds, the
+  reconciliation, this file to the landing. Checked first: the docs format check, 81 files clean;
+  a trial merge, no conflict. Next: Node 26.15.0 on each machine (devalbo: "After slice-002 lands").

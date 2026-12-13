@@ -1,0 +1,52 @@
+# slice-003a2c: landing
+
+By hand, until its `slice.log.json` ([merging](../../../../guide/processes/merging.md)). Dated
+lines, oldest first.
+
+- **2026-12-13, the purpose subslices merged into the reconciliation**
+  ([planning](../../../../guide/processes/planning.md) 3, amended 2026-12-13: a third purpose
+  subslice, `slice-003a2c.reconciliation`, the planner's; cl-albo1 msg 129, in place of msg 128):
+  - `slice-003a2c.reconciliation` made from `slice-003a2c-store-config` at
+    `1ec325bb7eabcd5674d7ef3fb30e2b2659689306`, in the main checkout, which stays on it until it's
+    merged.
+  - `slice-003a2c.verification` at `4ed9e8dd80907a8ed7ebdf9a6e1042aaacb1e043` ("verification: the
+    reconciliation's m2 to m4 settled"), merged first; it adds `verification.md`.
+  - `slice-003a2c.implementation` at `ae1875d0efad024e7d826f2329aef8f55ad419d7` ("fix: the
+    implementation's long lines wrapped"), merged second; it adds `implementation.md`.
+  - **Checked by cl-ops1,** 06:58 UTC: each branch changes only its one file against the store's branch;
+    both worktrees clean at those heads; the format check over both, exit 0; the two merged in turn
+    by `git merge-tree`, no conflict. Reconciled before the merges, every row matched in one round
+    (`reconciliation.md`, cl-albo1 msg 128). Given as `check-ops1-8` and `merge-ops1-6`.
+- **2026-12-13, merged into `slice-003a2c.reconciliation`, docs only,** by devalbo (block
+  `merge-ops1-6`, after `check-ops1-8`), in the main checkout, which is on it: the verification
+  first, `6fb0ea31bd12016f8f5ca90031e06d2cf15476fa`; then the implementation, `d32e6269f26f83bd190cb61b3dbbaa699b42208d`, the branch's head. Next: cl-albo1 commits
+  `reconciliation.md` there, then the crossed approval at its head, then its merge into
+  `slice-003a2c-store-config`, cl-ops1's to give.
+- **2026-12-13, approved crossed** (planning 3.3; cl-albo1 msg 134): the heads to merge into the
+  reconciliation moved on from the first merges.
+  - `slice-003a2c.verification` at `357a1b6e8385dec2d436909dbab58c285f756336` ("verification: cl-vk7's
+    seven findings, v27 sqlite's alone").
+  - `slice-003a2c.implementation` at `d42a2744c0c5bae6392a291f3557904cd89e5267` ("fix: sqlite's busy
+    and locked codes named as sqlite gives them").
+  - Checked by cl-ops1, 07:26 UTC: against `slice-003a2c.reconciliation` at `a010a70`, each merge
+    changes only its one file; both worktrees clean at those heads; the format check over both, exit
+    0; merged in turn by `git merge-tree`, no conflict. The verification first. Given as
+    `check-ops1-9` and `merge-ops1-7`. The reconciliation into `slice-003a2c-store-config` waits
+    for cl-rv1's confirmation (msg 135); the store's branch is already in it, so that merge is a
+    fast-forward.
+- **2026-12-13, merged into `slice-003a2c.reconciliation` again, docs only,** by devalbo (block
+  `merge-ops1-7`, after `check-ops1-9`), in the main checkout: the verification first, `203e59daeee69806c8fca439668bf34f66425c45`;
+  then the implementation, `e86497b515c3692b5c36ec5089e708681ac828fd`, the branch's head. The merge into `slice-003a2c-store-config`, a
+  fast-forward, given at 07:27 UTC as `land-ops1-4`, to run once cl-rv1 confirms its approval at this
+  head.
+  - **Confirmed by cl-rv1** (its msg 34, 07:20:37 UTC, answering cl-albo1 msg 135): the
+    implementation approved at `d42a274`, round 2, nothing open before the build. So `land-ops1-4`
+    can run.
+- **2026-12-13, the reconciliation merged into `slice-003a2c-store-config`,** by devalbo (block
+  `land-ops1-4`), a fast-forward, `1ec325b..e86497b`. The plan's three parts are on the store's
+  branch, the verification's merges before the implementation's. Next: cl-vk7's build, from
+  `e86497b`. The main checkout is on `slice-003a2c.reconciliation`, at the same commit.
+- **2026-12-13, cl-vk7's worktree on the store's branch** (cl-albo1 msg 137; block `switch-ops1-1`):
+  `dalbo-mono-repo-vk7` on `slice-003a2c-store-config`, seen by cl-ops1 at 07:41 UTC with cl-vk7's
+  step 1 already committed there (`0011960`). The main checkout stays on
+  `slice-003a2c.reconciliation`.

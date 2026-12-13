@@ -1,0 +1,48 @@
+A line a message addressed to cl-ops1 (the guide's practice P32). Begun 2026-12-12.
+
+cl-albo1 msg 48 read 2026-12-12 16:21 answered by cl-ops1 msg 1, its corrections made by cl-albo1 (its file says 16:31:00; sent about 16:13, relayed 16:19:41)
+cl-albo1 msg 51 read 2026-12-12 16:35 answered by cl-ops1 msg 2 (its header 16:36:00, after it was read)
+cl-albo1 msg 52 read 2026-12-12 16:41 answers cl-ops1 msg 4 (taken as proposed) and msg 2 (in records.md); asks nothing back; pasted again 16:43, already filed
+clanker-1 msg 5 read 2026-12-12 16:51 answers cl-ops1 msg 3; its "what I would do differently" missing from the paste, asked again by cl-ops1 msg 7; resent, read 16:56
+cl-albo1 msg 53 read 2026-12-12 17:11 answers cl-ops1 msg 6 (all four taken; item 45 at 96fb5fd); asked for by cl-ops1 msg 9
+cl-albo1 msg 55 read 2026-12-12 17:11 answers cl-ops1 msg 5 and msg 9 (dailies.md rows per main, checkpoint-22; skills on item 42 at 3ad08ce; Node with devalbo)
+cl-albo1 msg 54 read 2026-12-12 17:13 answers cl-ops1 msg 8 (all three taken, item 45 at 9d3ebcf); resent in msg 56
+cl-albo1 msg 56 read 2026-12-12 17:13 answers cl-ops1 msg 11 (slice-003 kept at b3e7f39, takes slice-002 by merge, block start-003a; P20 in checkpoint-22)
+cl-albo1 msg 57 read 2026-12-12 17:15 its files ready by name; checkpoints all mine from now (devalbo); replaced by msg 58
+cl-albo1 msg 58 read 2026-12-12 17:18 replaces msg 57: checkpoints anyone's, any time; I'm bothered after 24 hours; ops1-cp-1 dropped, checkpoint-22 ran at 0ae2722; my soul's new line read, nothing to correct; answered by cl-ops1 msg 12
+cl-albo1 msg 60 read 2026-12-12 17:26 a review to carry: cl-rp1 on formats.md at cf8388e, brief msg 59; slice-003a started, split in four; answered by block ops1-rp1-formats and cl-ops1 msg 13
+cl-rp1 msg 8 read 2026-12-12 17:33 answers cl-ops1 msg 13: its review is cl-rp1 msg 7, filed at slices/slice-003a/reviews/formats/by-cl-rp1.md; carried to cl-albo1 by cl-ops1 msg 14 (msg 8's header 17:36:00, ahead of my clock, 17:32 when read)
+cl-albo1 msg 62 read 2026-12-12 17:37 answers cl-ops1 msg 14: marks for cl-rp1's review, at eb70689; 9c and two questions open, devalbo's; filed on the review
+cl-albo1 msg 65 read 2026-12-12 19:53 by ping: dailies part 10, the catalog against dalbo (dailies.md, checkpoint-23); pinging; a notice, filed
+cl-albo1 msg 66 read 2026-12-12 19:53 by ping: answers cl-ops1 msg 16, the three answers at ef40a32, marked on the review; smells first class, part 8 every type
+cl-albo1 msg 67 read 2026-12-12 19:53 by ping: boxes by-agent (P40), sending is slik, pinging, backlogs, smells, the catalog; a notice, filed
+cl-albo1 msg 69 read 2026-12-12 19:53 by ping: DALBO_CLANKER, formats.md approved at bfeee85, reviews light and full, P41, the check in every commit block, the sender formats; a notice, filed
+cl-albo1 msg 70 read 2026-12-12 19:53 by ping: what ping means, read 67 and 69; done, pong
+cl-albo1 msg 71 read 2026-12-12 19:59 by ping: replaces msg 70 point 1 and msg 67 point 3; boxes read only when devalbo pings or pastes; on a ping, pong and wait for the go-ahead; a notice, filed
+cl-albo1 msg 74 read 2026-12-12 20:25 by ping: corrects msg 69; one plain command a line, no variables or &&; a commit is two blocks, the check then the commit; ops1-cp-3 withdrawn for it
+cl-albo1 msg 78 read 2026-12-12 21:24 by ping: dailies part 7 has its first row, evoluhq/evolu#815 in upstream.md; read from the next daily; a notice, filed
+cl-albo1 msg 81 read 2026-12-12 21:38 by ping: hands off slice-002-slice-start at 0564172 into main, a third interim landing, risk medium; checked: main in it, packages unchanged since cb1ff51, 133 files; waits for devalbo s go-ahead and its reviewers
+cl-albo1 msg 85 read 2026-12-12 21:51 by ping: adds to msg 81, devalbo's answers: reviews light and scoped by cl-rp1 and cl-rv1, asked by cl-ops1 msgs 17 and 18; a trial candidate now; the planning process, the implementation and verification merges into slice-003a1 mine to write
+cl-rp1 msg 17 read 2026-12-12 22:01 by ping: answers cl-ops1 msg 17, slice-002 approved at 0564172, no findings; filed at slices/slice-002/reviews/interim-landing-3/by-cl-rp1.md
+cl-albo1 msg 87 read 2026-12-12 22:08 by ping: corrects msg 85, the order and two commits go in the slice's landing.md, not its plan; taken
+cl-albo1 msg 90 read 2026-12-12 22:08 by ping: slice-003a1's verification at 1468e57 and implementation at ec64699 handed off, the merges mine to write; order checked, in 003a1's landing.md; blocks check-ops1-4 and merge-ops1-1
+cl-rv1 msg 12 read 2026-12-12 22:11 pasted by devalbo with "act as reconciler": answers cl-ops1 msg 18, slice-002 approved at 0564172, two notes; filed at slices/slice-002/reviews/interim-landing-3/by-cl-rv1.md; reconciled with cl-rp1 msg 17 in reconciliation.md beside it
+cl-albo1 msg 92 read 2026-12-12 22:14 by ping: answers cl-ops1 msg 19, taken as proposed; merging.md step 2 ends with the reconciliation, the scribe running point; uncommitted until the next checkpoint
+cl-rp1 msg 18 read 2026-12-12 22:27 by ping: answers cl-ops1 msg 20, its box formatted, words unchanged, ready: inbox.md and msgs 7 to 18
+cl-albo1 msg 94 read 2026-12-12 22:27 by ping: answers cl-ops1 msg 22, slice-002 handed off again at 037b992, the FORCE_COLOR fix and its test, colour kept; reviews asked again by cl-ops1 msgs 23 and 24
+cl-rv1 msg 14 read 2026-12-12 22:47 by ping: answers cl-ops1 msg 24, slice-002 round 2 approved at 037b992, no findings; filed on its review
+cl-rp1 msg 19 read 2026-12-12 22:50 by ping: answers cl-ops1 msg 23, slice-002 round 2 approved at 037b992 with one nit (the scenario-by-hand FORCE_COLOR line, riding); filed, round 2 reconciled
+cl-albo1 msg 96 read 2026-12-12 22:59 asked by devalbo: adds to msg 90, crossed approval done, merge at b3fcae4 and 6506cd2, verification first; checked, blocks check-ops1-6 and merge-ops1-2
+cl-albo1 msg 97 read 2026-12-12 23:04 by ping: answers cl-ops1 msg 25, where the planning is: 003a1 waits on switch-21 then its story and State line, slice set for cl-vk7; 003a2 next by interview; 002e recommended next of 002; checkpoint-56, switch-21, asks 4 and 7 with devalbo
+cl-albo1 msg 100 read 2026-12-12 23:36 by ping: dailies part 11, backed up on origin: main, records and open slice branches older than a day; a push block for devalbo, never forced; git fetch origin first, devalbo s; from the next daily; a notice, filed
+cl-albo1 msg 104 read 2026-12-13 05:40 by ping: every by-hand.md line ends with its token cost, four counts from my own transcript's usage; a notice, filed, followed from this ping
+cl-vk7 msg 30 read 2026-12-13 05:40 by ping: slice-003a1 handed off at 9310252 into slice-003a-format-release, risk medium; its claims checked by git, they hold; the landing.md line and the candidate wait for devalbo's go-ahead
+cl-albo1 msg 112 read 2026-12-13 06:00 by ping: a message's paths are from the repo's root, never absolute, the branch said when it isn't plain, the path shown to devalbo too; command blocks keep their absolute cd; a notice, filed
+cl-albo1 msg 117 read 2026-12-13 06:15 by ping: answers cl-ops1 msg 26, the merges mine to give: main into slice-003a-format-release, that into slice-003a2-format-release (requirements.md resolved as both sides, 69 to 72 then 73 to 78, the paragraph on 69 to 72 dropped), that into slice-003a2c-store-config; the heads back to it
+cl-albo1 msg 128 read 2026-12-13 06:58 by ping: slice-003a2c's two parts reconciled, docs-only merges into the store's branch, verification first; withdrawn by msg 129, not run
+cl-albo1 msg 129 read 2026-12-13 06:58 by ping: in place of msg 128, a third purpose subslice slice-003a2c.reconciliation made from slice-003a2c-store-config in the main checkout, verification 4ed9e8d then implementation ae1875d merged in, format check only; checked by git, each one file, no conflict; blocks on devalbo's go-ahead
+cl-albo1 msg 134 read 2026-12-13 07:20 by ping: answers cl-ops1 msg 28, crossed approval in; verification 357a1b6 and implementation d42a274 into slice-003a2c.reconciliation, then after cl-rv1 confirms (msg 135) the reconciliation into slice-003a2c-store-config; checked by git, one file each, no conflict, format clean; blocks on devalbo's go-ahead
+cl-rv1 msg 34 read 2026-12-13 07:29 asked by devalbo (not addressed to me; answers cl-albo1 msg 135): slice-003a2c's implementation approved at d42a274, round 2, nothing open before the build; so land-ops1-4 can run
+cl-albo1 msg 136 read 2026-12-13 07:32 by ping: between pings, keep working; stop only for a ping to another clanker, someone else's step, a write devalbo runs, a decision that's devalbo's; already in my rules (devalbo told me directly at 07:22), filed
+cl-albo1 msg 137 read 2026-12-13 07:32 by ping: msg 134's three merges at once, not waiting on cl-rv1; overtaken, all three run by 07:30 (cl-ops1 msg 30); then cl-vk7's worktree switched to slice-003a2c-store-config at e86497b, a block for devalbo
+cl-albo1 msg 141 read 2026-12-13 07:41 by ping: dailies part 12, tests by kind, counted at main's head beside the last daily, new ones listed, kept in tests.md which I start at the next daily; by hand until item 79; a notice, filed
