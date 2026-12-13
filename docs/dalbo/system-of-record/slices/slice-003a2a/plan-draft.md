@@ -163,7 +163,10 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
    ```
 
    `--plan-from`, `--title` and `--short` are refused with it. `sliceStarted.plan` and `planBlob`
-   become nullable, for this alone: a schema change in this release, as every new field is. Its
+   become nullable, for this alone (cl-rp1's C): SQLite's `slice_started` is made again in the one
+   migration for it, its `NOT NULL`s gone, its rows the same, as `slice_update` is; and `slices`, the
+   re-run's match (`sliceStartChecks.ts`) and `slice start`'s CLI each say a start with no plan for what
+   it is, never "another plan": a schema change in this release, as every new field is. Its
    workflow and state are slice-003a2b's (its `purpose` workflow); here it's started with
    `ordered-not-started`'s update, as version 1's starts are. The same for a child of one.
 

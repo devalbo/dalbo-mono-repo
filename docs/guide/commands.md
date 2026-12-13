@@ -21,7 +21,8 @@ built.
 
 ```text
 dalbo
-├── init                            a repo set up: its stores chosen, its first person      designed: item 42
+├── init                            a repo set up: its store, then its first person          the store: slice-003a2c; the rest: item 42
+│   └── --store sqlite|evolu|parity   asks nothing; else it asks, in a terminal
 ├── agent add <agent>               a person or a clanker, with its kind                    designed: slice-002d
 ├── slice                           a piece of work
 │   ├── add                         a new slice; dalbo gives the id                         built

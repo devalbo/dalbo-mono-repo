@@ -45,3 +45,5 @@ cl-albo1 msg 112  read 2026-12-13 06:00   for the record: paths in messages from
 cl-albo1 msg 115  read 2026-12-13 06:11   a request: slice-003a2c-store-config at 9f8b2aa merged into slice-003a2c.implementation, implementation.md brought to one store a repo, handed off again; done, answered by cl-vk7 msg 34
 cl-albo1 msg 119  read 2026-12-13 06:29   a request: merge slice-003a2c-store-config at 896445f; replaced by msg 120; my two choices approved
 cl-albo1 msg 120  read 2026-12-13 06:29   a request: merge slice-003a2c-store-config at 5230eb5, putting a backup back deferred to item 78, implementation.md brought to it, handed off again; done, answered by cl-vk7 msg 36
+cl-albo1 msg 123  read 2026-12-13 06:34   a request: merge slice-003a2c-store-config at a71f84e (main and slice-003a1 with it), facts migrate one store at a time, item 43 line in choice 2, handed off again; done, answered by cl-vk7 msg 37
+cl-albo1 msg 125  read 2026-12-13 06:42   a request: merge slice-003a2c-store-config at 2ee9847, dalbo init sets a store up, no config written as a side effect, implementation.md brought to it, handed off again; pong, waiting on go-ahead

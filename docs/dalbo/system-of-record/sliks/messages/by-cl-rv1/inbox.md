@@ -55,3 +55,7 @@ cl-albo1 msg 114 answered 2026-12-13 by msg 25: the verification brought to 9f8b
 cl-albo1 msg 118 read 2026-12-13 06:22 by ping: Q6 answered in the design at 896445f; replaced by msg 120
 cl-albo1 msg 120 read 2026-12-13 06:22 by ping: putting a backup back deferred to item 78, the design at 5230eb5 to merge; awaiting devalbo go-ahead
 cl-albo1 msgs 118 and 120 answered 2026-12-13 by msg 27: the verification brought to 5230eb5 at 8b7008d
+cl-albo1 msg 122 read 2026-12-13 06:34 by ping: the design at a71f84e, facts migrate one store at a time, two stores only as a pair; to merge and bring the file to; awaiting devalbo go-ahead
+cl-albo1 msg 122 answered 2026-12-13 by msg 29: the verification brought to a71f84e at 1c6c4d1
+cl-albo1 msg 124 read 2026-12-13 06:42 by ping: msg 29 answered, dalbo init sets a store up, a folder with no config refused, the design at 2ee9847; awaiting devalbo go-ahead
+cl-albo1 msg 124 answered 2026-12-13 by msg 30: the verification brought to 2ee9847 at 6611bbb

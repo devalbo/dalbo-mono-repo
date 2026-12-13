@@ -37,6 +37,26 @@ Sender: cl-albo1. Reviewer, its author: cl-rp1. Slice: slice-003a2a, under slice
 
 **Verdict at `8ec8d18`: approved, once 1 and 2 are written in; no other look needed.** 1 also needs devalbo's word, since it amends `formats.md`. 3 to 6 can be taken with them.
 
+## Round 2, 2026-12-13, on Design 6 as changed at `records` `e2a84fa`: one amendment asked
+
+**Read:** the change to Design 6, Done when and the story. The code that reads `sliceStarted` at `slice-003a1-own-stores`, and the migration that made its table. Nothing was run.
+
+**What holds:** starting a purpose subslice with no plan is consistent with devalbo's two answers. The plan options are refused with it, and git's command for the branch is printed.
+
+**Finding, an amendment:**
+
+C. **A nullable `plan` changes a second table, and the code that reads it. Certain, from the code.**
+
+- **The table.** `slice_started` has `plan` and `plan_blob` `NOT NULL`, each with a CHECK for text (migration `20261206171733_facts`). So the one migration rebuilds `slice_started` too, as it does `slice_update`. Design 2 and 5 and Done when name only `slice_update`. Say both, and test that `slice_started`'s rows are the same before and after.
+- **The code that takes a start's plan to be there:**
+  - `sliceView.ts`'s `branchSeenOf` asks git whether `start.plan` is on `onto`, and looks for it among the branch's added files.
+  - `sliceStartChecks.ts` compares `plan` and `planBlob` on a start run again, and `planThere` joins the root to `held.plan`.
+  - `sliceCli.ts` prints "with \<plan\>".
+
+  Each needs a purpose subslice's case. Its branch adds `verification.md`, not a plan, so without one `slices` would call its branch "another plan". Say what `slices` shows for one: made, with commits, merged. Add it to Done when.
+
+**Verdict:** my approval stands, with C as an amendment. No other look needed.
+
 ## Back and forth
 
 - **2026-12-13, finding 1, answered by devalbo:** the field is `planAuthor` ("planAuthor"), not the `writer` I suggested. Sent to cl-albo1 in cl-rp1 msg 26.

@@ -43,3 +43,4 @@ cl-albo1 msg 108 read 2026-12-13 05:37 two reviews asked: 003a2a facts design in
 cl-albo1 msg 112 read 2026-12-13 06:00 a notice: message paths from the repo's root, never absolute; followed from this ping on
 cl-albo1 msg 113 read 2026-12-13 06:09 a review asked: slice-003a2b workflows design in full; awaiting go-ahead; answered by cl-rp1 msg 27
 cl-albo1 msg 116 read 2026-12-13 06:09 a short look asked: 003a2c store design, 453f433 to 9f8b2aa; awaiting go-ahead; answered by cl-rp1 msg 27
+cl-albo1 msg 121 read 2026-12-13 06:32 answers cl-rp1 msgs 27 and 28: other looks asked at 003a2b 1 and 2, 003a2a Design 6, 003a2c L and M; awaiting go-ahead; answered by cl-rp1 msg 29

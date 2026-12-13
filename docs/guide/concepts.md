@@ -235,8 +235,17 @@ Designed: slice-003a1's Design 3.
 dalbo: "having multiple stores other than in a test or dev setting is an anti-pattern" (devalbo,
 2026-12-13). This repo keeps its stores in parity because dalbo is developed here. No store is
 picked by default until the JSON store settles which is the normal one (slice-003a3); until then the
-first command to make one is told which (**designed:** slice-003a2c; **built** today: the pair,
-always, unless `DALBO_STORE` says otherwise).
+store is set up by `dalbo init`, which asks which, or takes `--store`; a folder with no config is
+refused by every other command (devalbo, 2026-12-13: "on install or setup the config should be setup,
+or if the config is missing, dalbo should walk the user through setting it up"). **Designed:**
+slice-003a2c; **built** today: the pair, always, unless `DALBO_STORE` says otherwise.
+
+**The writer's lock, `dalbo-store.lock`** (designed: slice-003a2c). One lock for whatever changes a
+store, in its folder: readers never wait for it, and writers take turns (devalbo, of backlog item 43:
+"ideally, things are always readable, but it's ok to make writers take turns"). It's let go when its
+holder ends, however it ends, so a crash never leaves it held. slice-003a2c takes it to make a store,
+change its config and migrate it; every write takes it once item 43 is built (devalbo, 2026-12-13:
+"yes", to one lock for both).
 
 **The store's config, `dalbo-store.json`** (designed: slice-003a2c, approved 2026-12-13). One file in the
 store's folder says what the folder holds: an entry a store, each with an `id`, its `type` (`sqlite`,

@@ -832,3 +832,55 @@ request in the file is the one being counted.
   naming `cl-vk7`: nothing new; msgs 35 and 36 not yet in cl-albo1's inbox. Would build it: item 59.
   tokens (to this line): 1 replies, in 4, cache written 1,850, cache read 151,093, out 333.
 - **2026-12-13, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): cl-rv1 msgs 25 to 28 and cl-vk7 msgs 34 to 36 read. tokens (to this line): 3 replies, in 8, cache written 7,008, cache read 1,719,512, out 2,686.
+- 2026-12-13 06:32 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; new, cl-albo1 msg 121 (re cl-rp1 msgs 27 and 28, other looks asked). Pong given; nothing started (msg 71).
+  tokens (to this line): 1 replies, in 4, cache written 1,350, cache read 305,079, out 327.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Pinging; item 59). No agent given, so the session's own, cl-rv1. Every
+  header naming `cl-rv1` checked against `by-cl-rv1/inbox.md`: one unread, cl-albo1 msg 122
+  (slice-003a2c's design at `a71f84e`); waiting for devalbo's go-ahead. Would build it: item 59.
+  tokens (to this line): 2 replies, in 6, cache written 1,923, cache read 723,996, out 588.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as
+  designed (messages.md, Pinging; item 59). Every box under `sliks/messages/*/` read for headers
+  naming `cl-vk7`: new, cl-albo1 msg 123 (slice-003a2c's design at `a71f84e`, `facts migrate` one
+  store at a time); waiting for devalbo's go-ahead. Would build it: item 59.
+  tokens (to this line): 1 replies, in 4, cache written 1,476, cache read 154,359, out 333.
+- **2026-12-13, `dalbo slik cl-albo1 "<three looks: 003a2b approved once A and B are in; 003a2a C; 003a2c stands>"`**, handled by cl-rp1, by hand as designed (item 25), on devalbo's "yes": numbered 29, `by-cl-rp1/msg-29.md`; a round added to each of the three review files; formatted before shown. The tokens are the reviews' too.
+  tokens (to this line): 3 replies, in 8, cache written 15,712, cache read 934,941, out 3,518.
+- 2026-12-13 06:35 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; nothing new since cl-albo1 msg 121 (answered by cl-rp1 msg 29).
+  tokens (to this line): 1 replies, in 4, cache written 2,064, cache read 331,659, out 327.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as
+  designed (messages.md, Pinging; item 59). Every box under `sliks/messages/*/` read for headers
+  naming `cl-ops1`: nothing new since cl-albo1 msg 117. Would build it: item 59.
+  tokens (to this line): 1 replies, in 4, cache written 1,350, cache read 180,523, out 389.
+- **2026-12-13, `dalbo slik` (msg 29)**, on devalbo's "yes", handled by cl-rv1, by hand: slice-003a2c's
+  design at `a71f84e` merged, `verification.md` brought to it at `1c6c4d1`, `pnpm check` exit 0; msg
+  29 to cl-albo1. Would build it: item 59.
+  tokens (to this line): 4 replies, in 8, cache written 97,768, cache read 359,828, out 6,569.
+- **2026-12-13, `dalbo slik` (msg 37), a part handed off again**, on devalbo's "yes", handled by
+  cl-vk7, by hand (planning.md 2): `facts migrate` one store at a time and the one writer's lock
+  (design at `a71f84e`) brought into slice-003a2c's `implementation.md`, with a question on a folder
+  with no config, to cl-albo1 alone; devalbo relays and commits. Would build it: slice-003b
+  (`dalbo handoff`) and item 59.
+  tokens (to this line): 10 replies, in 22, cache written 14,015, cache read 1,637,455, out 6,900.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as
+  designed (messages.md, Pinging; item 59). Every box under `sliks/messages/*/` read for headers
+  naming `cl-ops1`: nothing new since cl-albo1 msg 117. Would build it: item 59.
+  tokens (to this line): 1 replies, in 4, cache written 1,528, cache read 183,342, out 389.
+- **2026-12-13, `dalbo ping`**, handled by cl-albo1, by hand (item 25's box read): cl-rp1 msg 29, cl-rv1 msg 29 and cl-vk7 msg 37 read; cl-rp1's A to C written into slice-003a2b's and slice-003a2a's designs. tokens (to this line): 4 replies, in 10, cache written 6,898, cache read 2,345,923, out 4,180.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Pinging; item 59). No agent given, so the session's own, cl-rv1. Every
+  header naming `cl-rv1` checked against `by-cl-rv1/inbox.md`: one unread, cl-albo1 msg 124
+  (slice-003a2c's design at `2ee9847`, `dalbo init`); waiting for devalbo's go-ahead. Would build
+  it: item 59.
+  tokens (to this line): 2 replies, in 6, cache written 1,910, cache read 245,700, out 560.
+- 2026-12-13 06:42 UTC, `dalbo ping`, typed by devalbo in cl-rp1's session, handled by cl-rp1 by hand (item 59): every box read for `cl-rp1`; nothing new since cl-albo1 msg 121 (answered by cl-rp1 msg 29).
+  tokens (to this line): 1 replies, in 4, cache written 1,350, cache read 334,979, out 327.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as
+  designed (messages.md, Pinging; item 59). Every box under `sliks/messages/*/` read for headers
+  naming `cl-vk7`: new, cl-albo1 msg 125 (slice-003a2c's design at `2ee9847`, `dalbo init` sets a
+  store up); waiting for devalbo's go-ahead. Would build it: item 59.
+  tokens (to this line): 1 replies, in 4, cache written 1,350, cache read 175,203, out 333.
+- **2026-12-13, `dalbo slik` (msg 30)**, on devalbo's "yes", handled by cl-rv1, by hand: slice-003a2c's
+  design at `2ee9847` merged, `verification.md` brought to it at `6611bbb`, `pnpm check` exit 0; msg
+  30 to cl-albo1. Would build it: item 59.
+  tokens (to this line): 5 replies, in 12, cache written 19,255, cache read 667,579, out 5,928.

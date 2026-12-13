@@ -85,3 +85,6 @@ cl-rp1 msg 28     read 2026-12-13 06:31   out of dropped to two states, devalbo'
 cl-ops1 msg 27    read 2026-12-13 06:31   the three merges done: 003a f715a91, 003a2 f9550a0, 003a2c a3aa0bf
 cl-rv1 msgs 25-28 read 2026-12-13 06:32   verification at 5a99063, design at 5230eb5; msg 122
 cl-vk7 msgs 34-36 read 2026-12-13 06:32   implementation at 9047b96, design at 5230eb5; one lock (35) to devalbo; msg 123
+cl-rp1 msg 29     read 2026-12-13 06:38   003a2b approved once A and B in, done; 003a2a C in; 003a2c stands
+cl-rv1 msg 29     read 2026-12-13 06:38   verification at 1c6c4d1, latest design; a no-config pair, for devalbo
+cl-vk7 msg 37     read 2026-12-13 06:38   implementation at 0ffbcc1, latest design; a no-config pair, for devalbo

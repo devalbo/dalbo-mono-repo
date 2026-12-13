@@ -10,7 +10,8 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: design drafted by cl-albo1, 2026-12-13, not approved yet.** devalbo's answers are in it. This is its design and contracts; cl-vk7 writes its implementation and
+**State: design approved by devalbo, 2026-12-13** ("yes"), after cl-rp1's two rounds and an interview
+on it. This is its design and contracts; cl-vk7 writes its implementation and
 cl-rv1 its verification, apart, once it's approved. Built last of slice-003a2's three.
 
 ## Why this slice
@@ -37,6 +38,10 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 | 2026-12-13 | (cl-rp1's finding 2) Out of `dropped` to any state skips every guard: where may a dropped slice go? | "it's fine for dropped slice to go back to backlog or ordered-not-started and have to be moved along to desired state" | Two moves out of `dropped`, warned; formats.md 20 amended (Design 2).                                                         |
 | 2026-12-13 | (cl-rp1's finding 3) `slice start` puts a slice whose design is approved in `designing`?            | "Expected, one set after (Recommended)"                                                                                | A `slice set` after, naming the check by hand, until `slice approve` (Design 5).                                              |
 | 2026-12-13 | (cl-rp1's finding 1) A purpose subslice's way to an end                                             | "why can't it be started? it starts when planning starts, doesn't it?"; then "yes"                                     | A `purpose` workflow, started by `slice start`, ending `landed-on-parent` (Design 2).                                         |
+| 2026-12-13 | Moves whose command isn't built yet?                                                                | "slice set, with a reminder (Recommended)"                                                                             | `slice set` makes them, naming the command and the checks to do by hand (Design 4).                                           |
+| 2026-12-13 | The file changes while a slice is under way?                                                        | "Keep their version (Recommended)"                                                                                     | A slice keeps the file's version from its start; a deliberate move with a reason (Designs 5, 6).                              |
+| 2026-12-13 | Started slices at the release?                                                                      | "Count first, then run (Recommended)"                                                                                  | The commands listed with a total before any is run (Design 9).                                                                |
+| 2026-12-13 | A repo with no file of its own?                                                                     | "Always its own file"                                                                                                  | `dalbo init` writes it from the default; none on `main` refused (Design 6).                                                   |
 
 ## Goal
 
@@ -58,7 +63,7 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 - [ ] `slice start` refused with no `--workflow`, and with one the file hasn't; with one, `sliceStarted`, `sliceWorkflow` and the state written in one write, the same start run again finishing it: scenarios (Design 5).
 - [ ] `slice set --workflow` on a slice started before the workflows, and again with a note, held to the new version: scenarios (Design 5).
 - [ ] A slice held to the file as it was at its start, after `main`'s has changed: a test with the two files (Design 6).
-- [ ] A repo with no file uses the default dalbo ships, and this repo's is the same, byte for byte: tests (Design 6).
+- [ ] `dalbo init` writes the file from the default into a repo with none, and never over one; a repo with none on `main` refused, naming `dalbo init`; the default the same as this repo's, byte for byte: tests (Design 6).
 - [ ] The lifecycle's chart, and formats.md's embedded copy, each failing a test when they differ from the file (Design 8).
 - [ ] `SLICE_STATES`, `SLICE_MOVES`, `SMELLY_MOVES` and what reads them gone from `src/`.
 - [ ] The guide's catalog and concepts say what's built (on `records`).
@@ -93,14 +98,26 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
      a move to any state skipped every guard). From there it goes through the file's moves like any
      slice; formats.md 20 amended to say so.
    - **A third workflow, `purpose`,** for a purpose subslice (cl-rp1's finding 1: it had no move on;
-     devalbo: "it starts when planning starts", then "yes"). Its `start` is `building`, by `slice
-     start`, from `ordered-not-started`, when its parent's planning starts; its parts none, as it
-     writes one of its parent's. Then `handed-off-awaiting-review` when its part is handed off (by
-     `dalbo handoff`, `slice set` until built); `reworking-after-review` and back, as a reconciliation
-     round sends it; and `landed-on-parent` when it's merged into its parent, guarded by `has-parent`
-     and a new `is-purpose`. `slice start` with a purpose subslice takes this workflow and no other, and
-     a purpose subslice no other; `--workflow` may be left out for it. **A test over the file:** from
-     every state that isn't final, every workflow has a way to a final one.
+     devalbo: "it starts when planning starts", then "yes"). Its parts none, as it writes one of its
+     parent's. Its moves, as the file holds them (cl-rp1's B):
+
+     | From                                 | To                           | By              | Workflow  | Guards                                                      |
+     | ------------------------------------ | ---------------------------- | --------------- | --------- | ----------------------------------------------------------- |
+     | `ordered-not-started`                | `building`                   | `slice start`   | `purpose` | `is-purpose`                                                |
+     | `building`, `reworking-after-review` | `handed-off-awaiting-review` | `dalbo handoff` | `purpose` | `a-review-asked`                                            |
+     | `handed-off-awaiting-review`         | `reworking-after-review`     | `dalbo review`  | `purpose` | `a-review-asks-changes`                                     |
+     | `handed-off-awaiting-review`         | `landed-on-parent`           | `slice set`     | `purpose` | `every-review-approves-at-head`, `has-parent`, `is-purpose` |
+
+     **"When it's merged" is its part merged into its parent's branch,** docs only (`planning.md` 3.1),
+     after the crossed approval; the move is `slice set`'s until a command makes the merge. **A purpose
+     subslice takes no other move:** the moves with no workflow it could otherwise take, the hand-off
+     with no review asked and every candidate move, gain `not-purpose`, so it can't land without its
+     part reviewed, nor go through a candidate. `is-purpose` and `not-purpose` need only the slice's
+     id, so dalbo checks them here, as `has-parent`.
+     **The test over the file** (cl-rp1's A): from every state but a final one and `dropped`, every
+     workflow has a way to a landed state, `dropped` left out, since every state reaches it and the
+     test would pass a slice with no other move.
+
    - **Not added: landing from before `building`** (devalbo: "let's be strict and see if that causes
      problems"), nor from `building` ("No, every step"). So `a-smelly-move` is only on the moves out of
      `dropped`.
@@ -182,10 +199,12 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
      implementer, and the tests' fake holds files by branch.
    - **A blob is read once a command,** kept by its hash for the command's life (cl-rp1's 7); the
      Timings show whether more is wanted.
-     \1 the default dalbo ships, a copy of this repo's kept in the package, equal by
-     a test. A repo that starts slices on it records its blob, which that repo's git doesn't have, so
-     **dalbo keeps every default it has shipped,** by blob, and finds it there. One it can't find in
-     either is refused, naming the blob and `slice set --workflow`.
+   - **A repo always has its own file** (devalbo, 2026-12-13: "Always its own file"), so a slice's blob
+     is always in the repo's git and dalbo keeps no history of defaults. `dalbo init` (slice-003a2c's)
+     writes `dalbo/workflows.json` into the working copy from the default dalbo ships, a copy of this
+     repo's kept equal by a test, when the repo has none, and says to commit it; it never overwrites
+     one. A command that reads the file, finding none on `main`, is refused (`WORKFLOWS_MISSING`),
+     naming `dalbo init`.
 
 7. **`slices`.** `--state` takes the file's states, and `ordered-not-started` finds version 1's
    `planned`. A slice in a `final` state is ended: its branch isn't looked at. Advice that names a
@@ -201,7 +220,8 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 9. **At the release, for each slice already started** (slice-003a2's 6), cl-albo1's commands for
    devalbo: `slice set <slice> --workflow <name>`, then the moves to where it really is. Every step
    being its own command, the slices that land before the release are landed at version 1, and cl-albo1
-   lists the rest with their number of commands before any is run.
+   lists the rest with their commands and a total before any is run (devalbo: "Count first, then
+   run"); devalbo then says whether any stay where they read.
 
 10. **Not here:** the guards (slice-002c), a repo's `guardModule` run (002c), the commands the moves
     name, and who may make a move. **No dependency added or upgraded.**
@@ -274,4 +294,11 @@ Dated entries; resume from the last.
 - **2026-12-13:** devalbo on both: strict, and the table made again with the facts equivalent.
 - **2026-12-13:** cl-rp1's review, round 1 (msgs 27 and 28): approved, with findings, another look
   asked at 1 and 2. 2 settled by devalbo (out of `dropped` to two states); 3 to 7 taken. 1, a purpose subslice with no move on: a `purpose` workflow (devalbo, "yes")
-- **Next:** cl-rp1's other look at 1 and 2 (cl-albo1 msg 121); then devalbo's approval.
+- **2026-12-13:** cl-rp1's other look (msg 29): approved, once A and B are written in; written in: the
+  `purpose` workflow's moves as the file holds them, `not-purpose` on the rest, the test leaving
+  `dropped` out.
+- **2026-12-13:** devalbo's interview on it, by cl-albo1: unbuilt moves by `slice set` with a reminder; a
+  slice kept to its file's version; the release counted first; a repo always has its own file.
+- **2026-12-13:** **Approved** by devalbo ("yes").
+- **Next:** `slice start`, once slice-003a2c's two parts are reconciled; built last, after slice-003a2c
+  and slice-003a2a land.

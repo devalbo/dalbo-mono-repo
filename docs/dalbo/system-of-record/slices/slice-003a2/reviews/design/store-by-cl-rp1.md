@@ -142,4 +142,18 @@ M. **Unset is ambiguous for a config with `sqlite` and `evolu` and no `parity`. 
 
 **Verdict:** the approval stands, with L and M as amendments before the implementation goes on. No other look needed.
 
+## Round 5, 2026-12-13, on L and M, `git diff 9f8b2aa a777d4b -- docs/dalbo/plans/slice-003a2c-store-config.md` on `slice-003a2c-store-config`: the approval stands
+
+**Read:** the diff, word by word. Not read: `a71f84e`, the lock made dalbo's one writer's lock, which came after and wasn't asked.
+
+**L is made,** better than I asked. `facts migrate` takes one store, named by `DALBO_STORE`, and refuses the pair. A stop leaves that one store older, never a pair made into one. **M is refused,** as devalbo answered. My "no" on judging less is said.
+
+**Not blocking:**
+
+- **The first `STORE_OLDER` words** still say `pnpm dalbo facts migrate --author <me>`. With the pair, that's refused. Name each store, `DALBO_STORE=sqlite …` then `DALBO_STORE=evolu …`, as the example does.
+- **Between the two runs the pair is refused:** one store current, the other older. That's right. Say it in the usage, so nobody runs a command between them expecting the pair.
+- **Putting a backup back is deferred to item 78,** and no words give its steps. Check that `STORE_MISSING`'s Evolu words, "put a backup back, which has them", still read as advice and not as a command dalbo has.
+
+**Verdict:** the approval stands. Nothing asked.
+
 ## Back and forth
