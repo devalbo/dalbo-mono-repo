@@ -55,3 +55,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 163, Dec 13 18:31:19 UTC: a file per receiver in each box, to-<receiver>.md
 - msg 165, Dec 13 18:35:36 UTC: a Read up to line at the top of each inbox
 - msg 168, Dec 13 19:18:37 UTC: slice-003a2d, export and import, yours to build
+- msg 171, Dec 13 19:33:47 UTC: import may write every author's Evolu database, into a new folder only

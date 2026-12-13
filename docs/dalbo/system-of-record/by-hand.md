@@ -1416,3 +1416,9 @@ request in the file is the one being counted.
   (messages.md, Receiving): each box's `to-cl-ops1.md` read past my Read up to line, none new. Would build
   it: item 59 (slice-012).
   tokens (to this line): 1 replies, in 4, cache written 1,469, cache read 275,833, out 658.
+- **2026-12-13, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as
+  designed (messages.md, Receiving; item 59). No agent given, so the session's own, cl-rv1. One read:
+  cl-albo1 msg 170, msg 46's three settled; the verification goes on, under the go-ahead given. Would
+  build it: item 59.
+  tokens (to this line): 2 replies, in 6, cache written 2,559, cache read 604,431, out 735.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 171 to cl-vk7, by hand: devalbo approves import writing every author's Evolu database. Would build it: slice-012.
