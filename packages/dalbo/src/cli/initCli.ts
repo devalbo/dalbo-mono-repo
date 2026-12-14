@@ -12,8 +12,9 @@ import { PASSED, settle, valued } from "./args.ts";
 import { author } from "./sliceCli.ts";
 import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
+import { safe } from "../recording/marks.ts";
 
-const store = valued("--store", storeTypeSchema, "STORE", "sqlite");
+const store = safe(valued("--store", storeTypeSchema, "STORE", "sqlite"));
 const initWords = object({ store, author });
 
 const foundWords = (found: readonly FoundStore[]): string =>

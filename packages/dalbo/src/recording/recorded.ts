@@ -1,6 +1,7 @@
 import { map, type Parser } from "@optique/core";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { CommandName } from "../facts/kinds/brands.ts";
+import { checkMarked } from "./marks.ts";
 
 /** What a command does with its options read: gives the exit code. */
 export type Body<T> = (ctx: Context, asked: T, cwd: FilePath) => Promise<number>;
@@ -14,6 +15,8 @@ export type Bound = (ctx: Context, cwd: FilePath) => Promise<number>;
  */
 export interface Declared {
   readonly name: CommandName;
+  /** Its options as it reads them, for what's kept of a run (`resolvedToCommand`). */
+  readonly options: Parser;
   readonly parser: Parser<"sync", Bound>;
 }
 
@@ -32,12 +35,16 @@ export const recorded = <T>(
   name: CommandName,
   options: Parser<"sync", T>,
   body: Body<T>,
-): Declared => ({
-  name,
-  parser: map(
+): Declared => {
+  checkMarked(name, options);
+  return {
+    name,
     options,
-    (asked): Bound =>
-      (ctx, cwd) =>
-        run(ctx, cwd, body, asked),
-  ),
-});
+    parser: map(
+      options,
+      (asked): Bound =>
+        (ctx, cwd) =>
+          run(ctx, cwd, body, asked),
+    ),
+  };
+};

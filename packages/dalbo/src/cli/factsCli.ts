@@ -15,6 +15,7 @@ import { PASSED, settle, value as valueOf } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
 import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
+import { safe } from "../recording/marks.ts";
 import { printWarning } from "./slicePrint.ts";
 
 /**
@@ -80,7 +81,7 @@ const printImported = (ctx: Context, { counts, into, kind, authors }: Imported):
 };
 
 /** Where `facts export` writes: a path, as given, read from where dalbo runs. */
-const ZIP = argument(valueOf(filePathSchema, "ZIP", filePathSchema.parse("facts.zip")));
+const ZIP = safe(argument(valueOf(filePathSchema, "ZIP", filePathSchema.parse("facts.zip"))));
 
 /** `dalbo facts copy` (slice-002a2, Design 5): each fact another store lacks, copied there. */
 export const FACTS_COPY = recorded(
@@ -96,7 +97,7 @@ export const FACTS_MIGRATE = recorded(
   object({
     author,
     reviewed: optional(
-      option("--reviewed", valueOf(givenHashSchema, "HASH", givenHashSchema.parse("0"))),
+      safe(option("--reviewed", valueOf(givenHashSchema, "HASH", givenHashSchema.parse("0")))),
     ),
   }),
   async (ctx, asked, cwd) => {

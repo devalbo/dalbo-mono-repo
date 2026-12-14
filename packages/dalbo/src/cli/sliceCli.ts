@@ -29,6 +29,7 @@ import {
 } from "../facts/sliceSchema.ts";
 import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
+import { safe, withheld } from "../recording/marks.ts";
 import { PASSED, refuse, settle, UNABLE, type Usage, usageSchema, value, valued } from "./args.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
 import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
@@ -61,12 +62,12 @@ export const USAGE: Usage = usageSchema.parse(`usage:
 const SLICE = sliceIdSchema.parse("slice-001");
 const AGENT = agentSchema.parse("devalbo");
 
-const sliceArg = argument(value(sliceIdSchema, "SLICE", SLICE));
-export const author = valued("--author", agentSchema, "AGENT", AGENT);
-export const relay = valued("--relay", relayAddressSchema, "URL", DALBO_RELAY);
-const state = valued("--state", sliceStateSchema, "STATE", "planned");
-const owner = valued("--owner", agentSchema, "AGENT", AGENT);
-const note = valued("--note", noteSchema, "TEXT", noteSchema.parse("-"));
+const sliceArg = safe(argument(value(sliceIdSchema, "SLICE", SLICE)));
+export const author = safe(valued("--author", agentSchema, "AGENT", AGENT));
+export const relay = withheld(valued("--relay", relayAddressSchema, "URL", DALBO_RELAY));
+const state = safe(valued("--state", sliceStateSchema, "STATE", "planned"));
+const owner = safe(valued("--owner", agentSchema, "AGENT", AGENT));
+const note = safe(valued("--note", noteSchema, "TEXT", noteSchema.parse("-")));
 
 /** `slice assign`'s words besides its agent. */
 export const writeOf = (words: {
@@ -78,10 +79,10 @@ export const writeOf = (words: {
 });
 
 const addWords = object({
-  name: valued("--name", sliceNameSchema, "NAME", sliceNameSchema.parse("-")),
-  parent: valued("--parent", sliceIdSchema, "SLICE", SLICE),
-  purpose: valued("--purpose", purposeSchema, "PURPOSE", "verification"),
-  plan: valued("--plan", planPathSchema, "PATH", planPathSchema.parse("-")),
+  name: safe(valued("--name", sliceNameSchema, "NAME", sliceNameSchema.parse("-"))),
+  parent: safe(valued("--parent", sliceIdSchema, "SLICE", SLICE)),
+  purpose: safe(valued("--purpose", purposeSchema, "PURPOSE", "verification")),
+  plan: safe(valued("--plan", planPathSchema, "PATH", planPathSchema.parse("-"))),
   author,
   relay,
 });
@@ -93,7 +94,7 @@ const assignWords = object({
   note,
   author,
   relay,
-  agent: optional(argument(value(agentSchema, "AGENT", AGENT))),
+  agent: safe(optional(argument(value(agentSchema, "AGENT", AGENT)))),
   owner,
 });
 
@@ -105,8 +106,8 @@ const setWords = object({ slice: sliceArg, state, owner, note, author, relay });
 const startWords = merge(
   object({
     slice: sliceArg,
-    short: valued("--short", shortNameSchema, "NAME", shortNameSchema.parse("x")),
-    onto: valued("--onto", branchNameSchema, "BRANCH", branchNameSchema.parse("main")),
+    short: safe(valued("--short", shortNameSchema, "NAME", shortNameSchema.parse("x"))),
+    onto: safe(valued("--onto", branchNameSchema, "BRANCH", branchNameSchema.parse("main"))),
     author,
     relay,
   }),
@@ -115,10 +116,12 @@ const startWords = merge(
   optional(
     or(
       object({
-        planFrom: option("--plan-from", value(filePathSchema, "FILE", filePathSchema.parse("-"))),
+        planFrom: safe(
+          option("--plan-from", value(filePathSchema, "FILE", filePathSchema.parse("-"))),
+        ),
       }),
       object({
-        title: option("--title", value(planTitleSchema, "TITLE", planTitleSchema.parse("-"))),
+        title: safe(option("--title", value(planTitleSchema, "TITLE", planTitleSchema.parse("-")))),
       }),
     ),
   ),
@@ -261,7 +264,7 @@ export const SLICES = recorded(
 const PORT_RANGE = "a port is a whole number from 1 to 65535";
 const portSchema = z.coerce.number().int(PORT_RANGE).min(1, PORT_RANGE).max(65_535, PORT_RANGE);
 
-const relayWords = object({ port: valued("--port", portSchema, "PORT", RELAY_PORT) });
+const relayWords = object({ port: safe(valued("--port", portSchema, "PORT", RELAY_PORT)) });
 
 /** `dalbo relay`: a relay the stores sync through, until stopped. */
 export const RELAY = recorded(
