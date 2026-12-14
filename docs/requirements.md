@@ -1433,6 +1433,7 @@ on devalbo's approval of ts-morph.
     printing the commands, then confirming each was done by reading back what it changed (a `confirm` step, refused
     till it has); **run**, running them. The level a store's config names, a low-trust place pinning by hand; callers
     never change with it. The user guide's principles, "Trust grows by implementations behind one interface".
+94. **slice-013a's riders.** Put on the backlog by its retro (cl-vk7, its owner, msg 105, 2026-12-14; `slices/slice-013a/retro.md` on `records`): a run killed mid-drain strands every author's pending rows in `.draining-`, not its own alone (cl-rv1); `usage` counts a block's git lines under "(not a command)", with the usage errors (cl-rv1); a `cd` to a file passes `cmd`'s check (cl-rp1's finding 5). Each a fix, small, in `src/recording/` and `src/commands/cmd/`; cl-vk7's to build as a slice of fixes whenever given. The fourth rider, what a block may do (Design 12's list), is item 93's.
 
 ## Found while drawing subslices
 
