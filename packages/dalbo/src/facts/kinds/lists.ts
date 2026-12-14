@@ -1,4 +1,4 @@
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import {
   type Label,
@@ -208,3 +208,34 @@ const LINE_STAGE = /^line-[1-9]\d*$/u;
  */
 export const isKnown = (word: string, known: readonly string[], list: keyof RepoLists): boolean =>
   known.includes(word) || (list === "stages" && LINE_STAGE.test(word));
+
+/** A brand's name, as a field's JSON Schema gives it. */
+export const brandNameSchema = defaultBranded("BrandName", z.string()).schema();
+export type BrandName = Inferred<typeof brandNameSchema>;
+
+/** Which of a repo's lists a field's words come from, by the field's brand. */
+const LIST_OF_BRAND: ReadonlyMap<string, keyof RepoLists> = new Map([
+  ["SliceState", "states"],
+  ["Label", "labels"],
+  ["StageName", "stages"],
+  ["MeasureName", "measures"],
+]);
+
+/** The list a field of `brand` takes its words from, if any. */
+export const listOfBrand = (brand?: BrandName): keyof RepoLists | undefined =>
+  brand === undefined ? undefined : LIST_OF_BRAND.get(brand);
+
+/** A row's word not on the repo's list it comes from, refused at write (`VALUE_UNKNOWN`). */
+export class ValueUnknown extends Error {
+  readonly field: string;
+  readonly value: string;
+  readonly list: keyof RepoLists;
+  constructor(field: string, value: string, list: keyof RepoLists, known: readonly string[]) {
+    super(
+      `${field}: ${value} isn't on the repo's ${list}: ${known.length === 0 ? "the list is empty" : known.join(", ")}`,
+    );
+    this.field = field;
+    this.value = value;
+    this.list = list;
+  }
+}

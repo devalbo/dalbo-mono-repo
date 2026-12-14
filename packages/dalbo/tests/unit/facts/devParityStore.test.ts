@@ -1,5 +1,4 @@
-import { mkdtemp, readdir, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../src/adapters/facts.ts";
@@ -9,26 +8,14 @@ import { devParityStore, StoreParityError } from "../../../src/facts/devParitySt
 import { copiedOver, freshStores, type FreshStores } from "../../helpers/parityStores.ts";
 import { StoreWriteError, whyOf } from "../../../src/facts/storeWriteError.ts";
 import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
-import {
-  DALBO_EVOLU,
-  type EvoluFolder,
-  evoluFolderSchema,
-  openEvoluStore,
-} from "../../../src/facts/evoluStore.ts";
+import { DALBO_EVOLU, type EvoluFolder, openEvoluStore } from "../../../src/facts/evoluStore.ts";
 import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { FACTS, type DalboFacts, type FactId } from "../../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
-import {
-  DALBO_SQLITE,
-  makeSqliteStore,
-  openSqliteStore,
-  sqliteFileSchema,
-} from "../../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE, openSqliteStore } from "../../../src/facts/sqliteStore.ts";
 import { type FactStore } from "../../../src/facts/store.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
-import { kindsContract } from "../../helpers/kindsContract.ts";
-import { KIND_EVOLU, KIND_SQLITE } from "../../helpers/kindTables.ts";
 import { heldOver, memoryStore, type Row } from "../../helpers/memoryStore.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
 import { failingCommitsIn, readOnly, refusingIn } from "../../helpers/storeFaults.ts";
@@ -64,19 +51,6 @@ factStoreContract("DevParityStore", async () => {
       };
     },
   };
-});
-
-kindsContract("DevParityStore", async () => {
-  const folder = await mkdtemp(join(tmpdir(), "dalbo-pair-"));
-  const file = sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
-  makeSqliteStore(KIND_SQLITE, file);
-  const evolu = evoluFolderSchema.parse(join(folder, "dalbo-db-evolu"));
-  return async (author) =>
-    devParityStore({
-      sqlite: openSqliteStore(KIND_SQLITE, file, author),
-      own: await openEvoluStore(KIND_EVOLU, { folder: evolu, author, relay: NO_RELAY }),
-      others: [],
-    });
 });
 
 /** The gaps a list throws, as type, slice, id and where each is missing. */

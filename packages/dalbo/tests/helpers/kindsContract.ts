@@ -1,13 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { KINDS, type Kinds } from "../../src/facts/kinds/all.ts";
-import { ROW_KINDS } from "../../src/facts/kinds/lists.ts";
+import { measureNameSchema, stageNameSchema } from "../../src/facts/kinds/brands.ts";
+import {
+  DEFAULT_LISTS,
+  type RepoLists,
+  ROW_KINDS,
+  ValueUnknown,
+} from "../../src/facts/kinds/lists.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import type { FactStore } from "../../src/facts/store.ts";
 import { factFrom, factOf } from "./kindFacts.ts";
 import { emptyRawOf, fullRawOf } from "./kindRowsFilled.ts";
 
-/** Opens a store under the kinds, as an author, on the same storage each time within one test. */
-export type OpenKinds = (author: Agent) => Promise<FactStore<Kinds>>;
+/**
+ * Opens a store under the kinds, as an author, with the repo's lists, on the same storage each time
+ * within one test.
+ */
+export type OpenKinds = (author: Agent, lists: RepoLists) => Promise<FactStore<Kinds>>;
+
+/** dalbo's lists, with the measure and the stage the rows here name. */
+const LISTS: RepoLists = {
+  ...DEFAULT_LISTS,
+  stages: [stageNameSchema.parse("build")],
+  measures: [measureNameSchema.parse("check-time")],
+};
 
 const AGENT = agentSchema.parse("agent-a");
 
@@ -48,12 +64,12 @@ const keepingEvery = (fresh: () => Promise<OpenKinds>) => {
       factFrom(kind, fullRawOf(kind)),
       factFrom(kind, emptyRawOf(kind)),
     ]);
-    await using(await open(AGENT), async (store) => {
+    await using(await open(AGENT, LISTS), async (store) => {
       expect((await store.write(facts)).written).toBe(
         ROW_KINDS.filter((kind) => writtenOf(kind).length === 2).length + 36,
       );
     });
-    await using(await open(AGENT), async (store) => {
+    await using(await open(AGENT, LISTS), async (store) => {
       for (const kind of ROW_KINDS) {
         expect(rowsOf(await store.list(kind)), kind).toEqual(writtenOf(kind));
       }
@@ -67,7 +83,7 @@ const keepingEvery = (fresh: () => Promise<OpenKinds>) => {
       factOf("runStarted", { cacheIgnored: false }),
       factOf("runEnded", { durationMs: 0, savedByCacheMs: 0 }),
     ];
-    await using(await open(AGENT), async (store) => {
+    await using(await open(AGENT, LISTS), async (store) => {
       expect(await store.write(facts)).toMatchObject({ written: 3 });
       const started = await store.list("runStarted");
       expect(started.filter((row) => row.cacheIgnored)).toHaveLength(1);
@@ -84,7 +100,7 @@ const refusingEach = (fresh: () => Promise<OpenKinds>) => {
     "refuses row %i its schema refuses, keeping none of the write and the rows there as they were (V2)",
     async (_at, bad) => {
       const open = await fresh();
-      await using(await open(AGENT), async (store) => {
+      await using(await open(AGENT, LISTS), async (store) => {
         await store.write([factOf("agentAdded")]);
         await expect(store.write([factOf("repoNamed"), bad])).rejects.toThrow(Error);
         expect(await store.list("repoNamed")).toEqual([]);
@@ -92,6 +108,40 @@ const refusingEach = (fresh: () => Promise<OpenKinds>) => {
       });
     },
   );
+};
+
+const listing = (fresh: () => Promise<OpenKinds>) => {
+  it("takes a word on the repo's list, and a stage of a line on any list; refuses one on none (V3)", async () => {
+    const open = await fresh();
+    await using(await open(AGENT, LISTS), async (store) => {
+      const taken = [
+        factOf("runStageReached", { stageName: "build" }),
+        factOf("runStageReached", { stageName: "line-7" }),
+      ];
+      expect(await store.write(taken)).toMatchObject({ written: 2 });
+      for (const [fields, kind] of [
+        [{ stageName: "lin-1" }, "runStageReached"],
+        [{ label: "frob" }, "rowLabelled"],
+        [{ sliceState: "done" }, "sliceStateSet"],
+        [{ measureName: "build-time" }, "measured"],
+      ] as const) {
+        await expect(store.write([factOf("agentAdded"), factOf(kind, fields)])).rejects.toThrow(
+          ValueUnknown,
+        );
+      }
+      expect(await store.list("agentAdded")).toEqual([]);
+    });
+  });
+
+  it("reads a row whose word has since gone from its list, as it was written (V3)", async () => {
+    const open = await fresh();
+    await using(await open(AGENT, LISTS), async (store) => {
+      await store.write([factOf("runStageReached", { stageName: "build" })]);
+    });
+    await using(await open(AGENT, DEFAULT_LISTS), async (store) => {
+      expect((await store.list("runStageReached")).map((row) => row.stageName)).toEqual(["build"]);
+    });
+  });
 };
 
 /**
@@ -103,5 +153,6 @@ export const kindsContract = (name: string, fresh: () => Promise<OpenKinds>): vo
   describe(`${name}: under the 36 kinds (slice-003a2a, part 4)`, () => {
     keepingEvery(fresh);
     refusingEach(fresh);
+    listing(fresh);
   });
 };

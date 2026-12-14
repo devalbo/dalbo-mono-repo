@@ -61,7 +61,8 @@ factStoreContract("evolu", async () => {
 
 kindsContract("evolu", async () => {
   const folder = await freshFolder();
-  return (author) => openEvoluStore(KIND_EVOLU, { folder, author, relay: relayAddress() });
+  return (author, lists) =>
+    openEvoluStore({ ...KIND_EVOLU, lists }, { folder, author, relay: relayAddress() });
 });
 
 describe("the evolu store's folder", () => {

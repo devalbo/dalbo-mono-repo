@@ -6,6 +6,7 @@ import { drizzle } from "drizzle-orm/node-sqlite";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
 import { z } from "zod";
 import type { Agent } from "./sliceSchema.ts";
+import type { RepoLists } from "./kinds/lists.ts";
 import { type DalboFacts, FACTS, type FactOf, type FactSchemas, parseStored } from "./schema.ts";
 import { SQLITE_TABLES, type SqliteTables } from "./sqliteTables.ts";
 import type { FactStore, KeptOf, Written } from "./store.ts";
@@ -40,6 +41,8 @@ export interface SqliteSchema<S extends FactSchemas<S>> {
   readonly facts: S;
   readonly tables: SqliteTables<S>;
   readonly migrations: MigrationsFolder;
+  /** The repo's lists, checked at write alone; dalbo's defaults unless given. */
+  readonly lists?: RepoLists;
 }
 
 /** dalbo's facts, as the SQLite store keeps them. */

@@ -1,4 +1,5 @@
 import type { FactId, FactOf, FactSchemas, FactType } from "../../src/facts/schema.ts";
+import type { RepoLists } from "../../src/facts/kinds/lists.ts";
 import { parseStored } from "../../src/facts/schema.ts";
 import { CommitFailed } from "../../src/facts/commitFailed.ts";
 import type { Agent } from "../../src/facts/sliceSchema.ts";
@@ -29,6 +30,8 @@ export interface MemoryOptions {
    * all-or-none store refuses (slice-003a1, implementation, chosen 7); none unless given.
    */
   readonly refusing?: ReadonlySet<string>;
+  /** The repo's lists, checked at write alone; dalbo's defaults unless given. */
+  readonly lists?: RepoLists;
   /** Keeps only its own author's rows, as an Evolu database does; any author's, as SQLite, unless. */
   readonly ownRowsOnly?: boolean;
 }
@@ -65,7 +68,7 @@ export const memoryStore = <S extends FactSchemas<S>>(
   facts: S,
   rows: Map<FactId, Row<S>>,
   author: Agent | null,
-  { refusing = new Set(), ownRowsOnly = false }: MemoryOptions = {},
+  { refusing = new Set(), ownRowsOnly = false, lists }: MemoryOptions = {},
 ): FactStore<S> => ({
   batches: "all-or-none",
   exclusive: (body) => {
@@ -84,7 +87,7 @@ export const memoryStore = <S extends FactSchemas<S>>(
     if (refused !== undefined) {
       throw new Error(`${refused.type} refused by the test`);
     }
-    checkFacts(facts, written);
+    checkFacts(facts, written, lists);
     const fresh = [...(await withIds(written))].filter(([id]) => !rows.has(id));
     for (const [id, fact] of fresh) {
       rows.set(id, { fact, author });

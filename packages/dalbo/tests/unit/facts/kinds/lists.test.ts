@@ -3,8 +3,11 @@ import {
   DEFAULT_LABELS,
   DEFAULT_LISTS,
   isKnown,
+  brandNameSchema,
+  listOfBrand,
   ROW_KINDS,
   settledHowSchema,
+  ValueUnknown,
 } from "../../../../src/facts/kinds/lists.ts";
 
 /** A label as dalbo defines it. */
@@ -49,6 +52,26 @@ describe("the lists (slice-003a2a; the data's closed lists)", () => {
       expect(isKnown(stage, DEFAULT_LISTS.stages, "stages"), stage).toBe(false);
     }
     expect(isKnown("line-1", DEFAULT_LISTS.labels, "labels")).toBe(false);
+  });
+});
+
+describe("a repo's words, checked at write (slice-003a2a, V3)", () => {
+  it("refuses a word off its list naming the field, the word and the list's words, or that it's empty", () => {
+    const refused = new ValueUnknown("label", "frob", "labels", ["nit", "wish"]);
+    expect([refused.field, refused.value, refused.list]).toEqual(["label", "frob", "labels"]);
+    expect(refused.message).toBe("label: frob isn't on the repo's labels: nit, wish");
+    expect(new ValueUnknown("measureName", "check-time", "measures", []).message).toBe(
+      "measureName: check-time isn't on the repo's measures: the list is empty",
+    );
+  });
+
+  it("finds a field's list by its brand, and none for a brand of no list", () => {
+    expect(
+      ["SliceState", "Label", "StageName", "MeasureName", "NoteFreeText"].map((brand) =>
+        listOfBrand(brandNameSchema.parse(brand)),
+      ),
+    ).toEqual(["states", "labels", "stages", "measures", undefined]);
+    expect(listOfBrand()).toBeUndefined();
   });
 
   it("holds dalbo's own lists as enums: a value not in one isn't taken", () => {

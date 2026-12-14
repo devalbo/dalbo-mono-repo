@@ -5,6 +5,14 @@ import {
   type FactType,
   type StoredOf,
 } from "./schema.ts";
+import { fieldKindsOf } from "./fieldKinds.ts";
+import {
+  DEFAULT_LISTS,
+  isKnown,
+  listOfBrand,
+  type RepoLists,
+  ValueUnknown,
+} from "./kinds/lists.ts";
 import type { Agent } from "./sliceSchema.ts";
 
 /**
@@ -37,18 +45,34 @@ const takenBy = <S extends FactSchemas<S>>(schemas: S, fact: FactOf<S>): boolean
   return schemas[type].safeParse(fields).success;
 };
 
+/** A fact's words each on the repo's list they come from; a stage of a command block's line is on any. */
+const checkListed = <S extends FactSchemas<S>>(schemas: S, fact: FactOf<S>, lists: RepoLists) => {
+  const { type, ...fields } = fact;
+  for (const [field, kind] of fieldKindsOf(schemas[type])) {
+    const list = kind.type === "string" ? listOfBrand(kind.brand) : undefined;
+    const value: unknown = Object.entries(fields).find(([name]) => name === field)?.[1];
+    if (list !== undefined && typeof value === "string" && !isKnown(value, lists[list], list)) {
+      throw new ValueUnknown(field, value, list, lists[list]);
+    }
+  }
+};
+
 /**
  * Each fact checked by its kind's schema before a store writes it (slice-003a2a, V2): a field it
- * hasn't got, a value off its enum or of the wrong kind refused, the write with it.
+ * hasn't got, a value off its enum or of the wrong kind refused, the write with it; and each word
+ * from one of the repo's lists on it, checked at write and never at read (V3), so a row written
+ * with a word since taken off its list still reads.
  */
 export const checkFacts = <S extends FactSchemas<S>>(
   schemas: S,
   facts: readonly FactOf<S>[],
+  lists: RepoLists = DEFAULT_LISTS,
 ): void => {
   const refused = facts.find((fact) => !takenBy(schemas, fact));
   if (refused !== undefined) {
     throw new Error(`a ${refused.type} this dalbo doesn't write: its kind's schema refuses it`);
   }
+  for (const fact of facts) checkListed(schemas, fact, lists);
 };
 
 /** Each kept row checked by its kind's schema, so a store keeps only what it would write. */

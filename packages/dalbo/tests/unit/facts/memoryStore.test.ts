@@ -6,7 +6,9 @@ import { memoryStore, type Row } from "../../helpers/memoryStore.ts";
 
 kindsContract("memory", () => {
   const rows = new Map<FactId, Row<Kinds>>();
-  return Promise.resolve((author) => Promise.resolve(memoryStore(KINDS, rows, author)));
+  return Promise.resolve((author, lists) =>
+    Promise.resolve(memoryStore(KINDS, rows, author, { lists })),
+  );
 });
 
 factStoreContract("memory", () => {

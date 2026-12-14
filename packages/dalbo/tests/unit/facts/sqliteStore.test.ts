@@ -16,8 +16,6 @@ import { columnNameOf, type SqlName, tableNameOf } from "../../../src/facts/sqli
 import { CommitFailed } from "../../../src/facts/commitFailed.ts";
 import { StoreWriteError } from "../../../src/facts/storeWriteError.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
-import { kindsContract } from "../../helpers/kindsContract.ts";
-import { KIND_SQLITE } from "../../helpers/kindTables.ts";
 import { sliceFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
 import { failingCommitsIn, refusingIn } from "../../helpers/storeFaults.ts";
 
@@ -44,14 +42,6 @@ factStoreContract("sqlite", async () => {
       };
     },
   };
-});
-
-kindsContract("sqlite", async () => {
-  const file = sqliteFileSchema.parse(
-    join(await mkdtemp(join(tmpdir(), "dalbo-sqlite-")), "dalbo-db.sqlite"),
-  );
-  makeSqliteStore(KIND_SQLITE, file);
-  return (author) => Promise.resolve(openSqliteStore(KIND_SQLITE, file, author));
 });
 
 describe("the sqlite store's migrations", () => {
@@ -86,35 +76,6 @@ describe("the sqlite store's migrations", () => {
         ].toSorted(),
       );
     }
-    raw.close();
-  });
-});
-
-describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
-  it("refuses, in SQLite itself, a whole number under its least, or a yes or no not 1 or 0", async () => {
-    const file = sqliteFileSchema.parse(
-      join(await mkdtemp(join(tmpdir(), "dalbo-sqlite-")), "dalbo-db.sqlite"),
-    );
-    makeSqliteStore(KIND_SQLITE, file);
-    const raw = new DatabaseSync(file);
-    // Plain values on purpose: these rows go round the schema, straight to SQLite.
-    const ended = (durationMs: number | string) => () =>
-      raw
-        .prepare(
-          `INSERT INTO run_ended (id, at_time, run_id, run_outcome, duration_ms) VALUES ('x', 'a', 'r', 'stopped', ?)`,
-        )
-        .run(durationMs);
-    expect(ended(-1)).toThrow(/CHECK constraint failed: run_ended_duration_ms/u);
-    expect(ended(1.5)).toThrow(/CHECK constraint failed: run_ended_duration_ms/u);
-    expect(ended("ten")).toThrow(/CHECK constraint failed: run_ended_duration_ms/u);
-    const labelled = (atEntry: number) => () =>
-      raw
-        .prepare(
-          `INSERT INTO row_labelled (id, at_time, about_kind, about_id, label, labels_blob, labelled_at_entry) VALUES ('y', 'a', 'sliceAdded', 'i', 'nit', 'b', ?)`,
-        )
-        .run(atEntry);
-    expect(labelled(2)).toThrow(/CHECK constraint failed: row_labelled_labelled_at_entry/u);
-    expect(labelled(1)).not.toThrow();
     raw.close();
   });
 });

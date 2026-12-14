@@ -44,6 +44,7 @@ import {
   parseStored,
 } from "./schema.ts";
 import { withIds } from "./factId.ts";
+import type { RepoLists } from "./kinds/lists.ts";
 import { checkFacts, checkKept, type FactStore, writtenOf } from "./store.ts";
 import { isNamed, STORE_FILES } from "./storeWhere.ts";
 import { waitFor } from "./waitFor.ts";
@@ -63,6 +64,8 @@ type SecretFile = Inferred<typeof secretFileSchema>;
 export interface EvoluSchema<S extends FactSchemas<S>> {
   readonly facts: S;
   readonly tables: EvoluTables<S>;
+  /** The repo's lists, checked at write alone; dalbo's defaults unless given. */
+  readonly lists?: RepoLists;
 }
 
 /** dalbo's facts, as the Evolu store keeps them. */
@@ -223,7 +226,7 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
   return {
     batches: "all-or-none",
     write: async (facts) => {
-      checkFacts(schema.facts, facts);
+      checkFacts(schema.facts, facts, schema.lists);
       const added = await writeFresh(await withIds(facts));
       await synced();
       return writtenOf(facts, added);

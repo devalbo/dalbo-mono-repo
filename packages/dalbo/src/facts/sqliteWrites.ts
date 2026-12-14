@@ -85,7 +85,7 @@ export const heldWrites = <S extends FactSchemas<S>>(
   return {
     writeHeld: (facts, then) =>
       Promise.resolve().then(async () => {
-        checkFacts(schema.facts, facts);
+        checkFacts(schema.facts, facts, schema.lists);
         const rows = [...(await withIds(facts))].map(([id, fact]) => ({ id, author, fact }));
         return writtenOf(facts, await held(rows, then));
       }),

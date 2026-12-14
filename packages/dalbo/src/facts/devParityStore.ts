@@ -10,6 +10,7 @@ import type { Agent } from "./sliceSchema.ts";
 import { CommitFailed } from "./commitFailed.ts";
 import type { SqliteStore } from "./sqliteStore.ts";
 import type { FactStore, Written } from "./store.ts";
+import { ValueUnknown } from "./kinds/lists.ts";
 import { type MissingFrom, StoreWriteError } from "./storeWriteError.ts";
 
 /**
@@ -90,11 +91,13 @@ const gapsIn = <S extends FactSchemas<S>, T extends FactType<S>>(
 };
 
 /**
- * What SQLite threw under the hold, as the pair says it: Evolu's refusal as it is (SQLite's write
+ * What SQLite threw under the hold, as the pair says it: a word off the repo's list as it is, the
+ * writer's to put right, before either store was asked (slice-003a2a, V3); Evolu's refusal as it is (SQLite's write
  * undone, so nothing is held); SQLite's COMMIT failing after Evolu stored, held by Evolu, so copying
  * completes it; anything else SQLite's, nothing held (slice-003a1, implementation, chosen 3).
  */
 const heldError = (thrown: unknown, evoluStored: boolean): unknown => {
+  if (thrown instanceof ValueUnknown) return thrown;
   if (thrown instanceof CommitFailed && evoluStored) {
     return new StoreWriteError("sqlite", thrown.cause, "evolu");
   }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { enumLiteralSchema } from "./enumLiteral.ts";
+import { brandNameSchema } from "./kinds/lists.ts";
 import { type FactSchema, type FieldName, fieldNameSchema, type FieldValue } from "./schema.ts";
 
 /**
@@ -13,6 +14,7 @@ import { type FactSchema, type FieldName, fieldNameSchema, type FieldValue } fro
 const jsonTextSchema = z.object({
   type: z.literal("string"),
   enum: z.array(enumLiteralSchema).optional(),
+  brand: brandNameSchema.optional(),
 });
 const jsonIntegerSchema = z.object({ type: z.literal("integer"), minimum: z.number() });
 const jsonBooleanSchema = z.object({ type: z.literal("boolean") });
