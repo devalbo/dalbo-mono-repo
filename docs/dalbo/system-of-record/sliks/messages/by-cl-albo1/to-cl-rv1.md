@@ -72,3 +72,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 222, Dec 14 04:15:20 UTC: slice-003a2a reconciled at `8e269d8`, for your sign-off
 - msg 224, Dec 14 04:19:36 UTC: slice-013a's plans reconciled at `cf820e7`; G1, a check for `--keep-output`
 - msg 227, Dec 14 04:27:39 UTC: work ahead: slice-003a2b's verification plan, after G1
+- msg 229, Dec 14 04:31:30 UTC: slice-003a2b's Q1 to Q4 settled, Q2 the other way; commit once its branch is there
+- msg 231, Dec 14 04:43:22 UTC: `slice-003a2b-workflows` at `a68b959`; your purpose branch from it
+- msg 232, Dec 14 04:45:02 UTC: slice-003a2b: your verification committed first, then the implementation at `4a8bfc3` to review
+- msg 233, Dec 14 04:52:00 UTC: the rule both ways: neither reads the other's plan until its own is handed off
+- msg 234, Dec 14 04:53:49 UTC: shape each design's contracts and test access before approval; a hard test is a smell

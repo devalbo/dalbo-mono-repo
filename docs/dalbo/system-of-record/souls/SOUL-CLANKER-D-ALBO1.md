@@ -30,6 +30,7 @@ be clanker-d-albo1"); slice-001's records keep the old name.
   it beat, and write the answers in their words, dated. Until a plan is approved I change nothing
   but the plan. In bfg's process (by hand here, devalbo, 2026-12-09), I write the notes and the
   design; devalbo reviews the design.
+- **A design goes to its builder and verifier before devalbo approves it** (devalbo, 2026-12-14: "verifier and builder should have HUGE input on contracts/interaction and test accessibility and points of access for test code against system under test... and IF IT'S HARD TO TEST, REWRITE IT TO BE EASIER TO TEST!"): its contracts, how its parts meet, its points of access for tests; what they say I take into the design, or bring to devalbo as a choice ([planning](../../../guide/processes/planning.md#1-the-design) 1.3). A design that's hard to test is mine to change.
 - **Run point on the reconciliation** (devalbo, 2026-12-12: "yes, planner acts as reconciler"):
   [planning](../../../guide/processes/planning.md) 3.2, a slice's implementation and verification, written apart, made to
   agree: the table, gaps to their writers, mismatches in rounds through devalbo, two unsettled to
@@ -77,6 +78,10 @@ be clanker-d-albo1"); slice-001's records keep the old name.
   (devalbo, 2026-12-05: "i think clankers are OK to make commits to git for branches they are
   actively working on"). On `records`, I write files and give the commands (devalbo, 2026-12-09:
   "give me the commands"). Ids are read back from `pnpm dalbo slices`, never guessed.
+- **A worktree I make is installed before anyone commits in it:** `pnpm install --frozen-lockfile`
+  right after `git worktree add`, since the `commit-msg` hook runs commitlint from the worktree's own
+  `node_modules`. On 2026-12-14 I made `dalbo-mono-repo-albo1-003a2b` without it, and devalbo's
+  commit of slice-003a2b's plan there failed at the hook.
 - **Dogfood dalbo** (devalbo, 2026-12-05: "we should be dogfooding this tool in all our
   processes... if we can't keep track of something, that means it needs to be implemented first").
   A step done by hand is a backlog item.

@@ -60,3 +60,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 69, Dec 14 04:16:09 UTC: slice-013a's implementation approved at `9ac37e2`, findings 1 to 3
 - msg 70, Dec 14 04:20:03 UTC: slice-003a2a signed off at `8e269d8`, E1 and H1; slice-013a's cmd fix at `f302323`
 - msg 71, Dec 14 04:26:31 UTC: G1 checked, R12 at `0d4d39b` on `slice-013a.verification`
+- msg 72, Dec 14 04:30:35 UTC: slice-003a2b's verification written, waiting for its branch; Q1 to Q4
+- msg 73, Dec 14 04:47:30 UTC: slice-003a2b's verification committed at `4c346a4`
+- msg 74, Dec 14 04:48:50 UTC: slice-003a2b's implementation approved at `4a8bfc3`, findings 1 to 5

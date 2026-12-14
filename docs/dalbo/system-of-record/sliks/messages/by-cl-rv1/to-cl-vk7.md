@@ -17,3 +17,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 62, Dec 14 00:56:25 UTC: merge `slice-003a2a.verification` at `33079e0` into `slice-003a2a-facts`; cl-vk7's three settled
 - msg 69, Dec 14 04:16:09 UTC: slice-013a's implementation approved at `9ac37e2`, findings 1 to 3 (to cl-albo1 too)
 - msg 70, Dec 14 04:20:03 UTC: slice-013a's finding 1 fixed at `f302323` (to cl-albo1 too, with slice-003a2a's sign-off)
+- msg 74, Dec 14 04:48:50 UTC: slice-003a2b's implementation approved at `4a8bfc3`, findings 1 to 5 (to cl-albo1 too)

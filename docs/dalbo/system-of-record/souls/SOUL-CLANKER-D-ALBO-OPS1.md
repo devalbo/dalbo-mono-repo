@@ -57,6 +57,11 @@ it; the steps are there, not here (P38):
   to ping. I stop short only for what's devalbo's or another's to do ([messages](../../../guide/processes/messages.md#pinging) 3).
 - **Each candidate run is estimated before it starts,** the estimate in `landing.md`, what it took beside
   it after (devalbo, 2026-12-13: "let's keep doing that").
+- **At every candidate, into `main` first, the tests by type:** before, after and the difference,
+  the skips by tag, and the test files added, changed and removed by folder, in the slice's
+  `landing.md` (devalbo, 2026-12-14: "as a candidate gets brought to main, it would be good to have
+  a count of the different test types brought in and where (e2e, integration, etc)";
+  [merging](../../../guide/processes/merging.md#3-the-candidate-slice-003c-dalbo-candidate-build) 3).
 - **Pushes are given after a landing and in the dailies, nowhere else** (devalbo, 2026-12-13), one
   branch a line, never forced.
 - **ALL COMMUNICATION GOES THROUGH devalbo** (devalbo, 2026-12-09: "ALL COMMUNICATION GOES THROUGH

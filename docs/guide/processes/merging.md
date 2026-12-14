@@ -134,7 +134,11 @@ changed.
 The scribe then runs, in the candidate worktree, `pnpm install` where a lockfile or `package.json`
 changed, then `pnpm check`, the full check (and, once slice-002e is in, the e2e tier). The result
 goes in the slice's `landing.md`: the candidate's commit, each check's summary, the time, and why
-any earlier try failed. **A failure is never patched in the target:** fixed on the branch and handed
+any earlier try failed. **Into `main`, the tests counted by kind** (devalbo, 2026-12-14: "as a candidate gets brought to main, it would be good to have a count of the different test types brought in and where (e2e, integration, etc)"):
+unit, property, integration, the scenarios by store set, and e2e, each passed, expected to fail and skipped, the
+target's last check against the candidate's and the difference; the skipped by their tag (`@e2e`, `@parity`,
+`@designed`, `@by-hand`); and the test files added, changed and removed, by folder. By hand until
+`dalbo candidate build` writes it (backlog item 79). **A failure is never patched in the target:** fixed on the branch and handed
 off again by the reconciler (the builder, with no reconciliation), or by the scribe when the fix only unblocks ([P37](../practices.md)).
 **A fix that changes what the slice or subslice does is signed off again** by the verifier
 ([building](building.md#3-signed-off)), before that hand-off (devalbo, 2026-12-13, asked of it: "yeah").

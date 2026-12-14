@@ -800,6 +800,11 @@ the reviewers' briefs on `main`). The types so far:
   | the formatter's fix to a list changed its meaning: a paragraph after a list indented into its last item                                                                                                                                                                      | yes     | the formatter's diff read before it's taken (`records.md`, Checkpoints 3)                                                |
   | a default for a startup decision: the main checkout's `DALBO_CLANKER` set to `cl-albo1`, so a session started in a shared checkout was told it was cl-albo1 whoever it was (cl-rp1 msg 11; devalbo: "providing a default for what i'd say is an important startup decision") | yes     | no default where clankers share a checkout; the session asks (item 64)                                                   |
 
+- **Test smells:** a test that isn't simple to write (devalbo, 2026-12-14: "tests should be simple
+  to write, and if they aren't, that's a smell!!!!"): a long setup, a real git or clock or network, a
+  check reaching past a contract, a fixture copied from test to test. It's the code's smell, said to the
+  slice owner, and the code rewritten to be easy to test
+  ([principles](principles.md#hard-to-test-is-a-design-fault-rewrite-it); [planning](processes/planning.md#smells)).
 - **Others, to come as they're seen** ("maybe others"), each added here with where it was first
   seen: a type is named when its first smell is. Likely: **doc smells** (a rule written in two
   places, a link that goes nowhere, a catalog behind what's built, a path breaking [P40](practices.md)'s

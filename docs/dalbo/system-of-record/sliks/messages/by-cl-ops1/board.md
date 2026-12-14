@@ -9,7 +9,7 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 slice-013a (Dec 14 04:24, cl-albo1 msgs 223 and 224): its two plans reviewed and reconciled at `cf820e7`, choice 14 at `e9914bf` for cl-albo1 to merge; then the build, cl-vk7's. Mine once built.
 
-slice-003a2a handed off (Dec 14 04:27, cl-albo1 msg 225): `8e269d8`, risk high, my read the same; `candidate-ops1-11` given, onto `slice-003a2-format-release` (`d86e797`). Next: its result, then the land `land-ops1-13` and `set` to `landed-on-parent`.
+Landed on the parent (Dec 14 04:37): slice-003a2a, `slice-003a2-format-release` at `0c28396`, set `landed-on-parent` (`ovmgvdwp`, run before the land, an exception), pushed (`push-ops1-10`); told by msg 60. Next on slice-003a2: slice-003a2b, started, `slice-003a2b-workflows` at `a68b959` with the parent merged in (cl-albo1 msg 231), its plans written ahead, then the parent's whole review and the release.
 
 Landed on `main` (Dec 14 00:50): slice-003a2d, slice-003's interim landing 2, `main` at `d3a34db`, pushed (`push-ops1-9`); the shared store exported, done-when 6, SHA-256 `54db88f…`; told by msg 56. Nothing of mine awaited; next, slice-003a2a's build.
 
@@ -210,7 +210,7 @@ Read back from `pnpm dalbo slices`, 2026-12-13 23:41 UTC. The ones in flight, or
 | slice-003a   | planned          | -        | `slices` advises `landed-on-parent`: not to be taken, only its interim landing is on `slice-003-own-merges`; told to cl-albo1 by msg 44 |
 | slice-003a1  | landed-on-parent | cl-vk7   | done, on `slice-003a-format-release` at `ac08867`                                                                                       |
 | slice-003a2  | planned          | -        | `slices` advises `landed-on-parent`: not to be taken, as 003a; 003a2a, 003a2b, 003a2d still to come                                     |
-| slice-003a2a | building         | cl-vk7   | built by cl-vk7 from `5f5b6eb`; verified by cl-rv1, its rehearsal on a copy of the shared store once built; reconciled by cl-albo1      |
+| slice-003a2a | landed-on-parent | cl-vk7   | built by cl-vk7 from `5f5b6eb`; verified by cl-rv1, its rehearsal on a copy of the shared store once built; reconciled by cl-albo1      |
 | slice-003a2b | -                | -        | the workflows; not started                                                                                                              |
 | slice-003a2c | landed-on-parent | -        | done, on `slice-003a2-format-release` at `c91c47e`                                                                                      |
 | slice-003a2d | planned          | -        | built, fixed at `ef75701`; approved by cl-rv1 (msg 54); then done-when 6, the closeout, the land                                        |

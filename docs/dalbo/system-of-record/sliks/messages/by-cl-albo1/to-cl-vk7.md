@@ -73,3 +73,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 221, Dec 14 04:15:20 UTC: reconciled at `8e269d8`; two catalog lines left behind; free the slice's branch
 - msg 223, Dec 14 04:19:36 UTC: slice-013a's plans reconciled at `cf820e7`; M1 for chosen 14, G3 for part 7
 - msg 226, Dec 14 04:27:39 UTC: work ahead: slice-003a2b's implementation plan, once it's started
+- msg 228, Dec 14 04:31:30 UTC: slice-003a2b's two asked settled; commit once its branch is there
+- msg 231, Dec 14 04:43:22 UTC: `slice-003a2b-workflows` at `a68b959`; your purpose branch from it
+- msg 233, Dec 14 04:52:00 UTC: the rule both ways: neither reads the other's plan until its own is handed off
+- msg 234, Dec 14 04:53:49 UTC: shape each design's contracts and test access before approval; a hard test is a smell
