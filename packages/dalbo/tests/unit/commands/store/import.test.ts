@@ -10,12 +10,12 @@ import { exportedOf, textsOf, ZIP, zipWith } from "../../../helpers/exportZips.t
 import { path } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { CLANKER, DEVALBO, IN_REPO, WRITE, workspace } from "../../../helpers/sliceCommands.ts";
-import { sliceAddedFact, sliceStartedFact, sliceUpdateFact } from "../../../helpers/sliceFacts.ts";
+import { sliceAddedFact, sliceStartedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 
 const FACTS = [
   { fact: sliceAddedFact(), author: DEVALBO },
   { fact: sliceAddedFact({ sliceId: "slice-002", atTime: "2026-12-06T00:00:00.000Z" }), author: CLANKER },
-  { fact: sliceUpdateFact({ note: 'a note, "quoted"\nover two lines' }), author: CLANKER },
+  { fact: stateSetFact({ note: 'a note, "quoted"\nover two lines' }), author: CLANKER },
   { fact: sliceStartedFact(), author: DEVALBO },
 ];
 
@@ -28,7 +28,7 @@ const into = (zip: Uint8Array, options: Parameters<typeof workspace>[0] = {}) =>
 
 /** Each row a store holds: its type, its slice, its author. */
 const held = (
-  rows: ReadonlyMap<unknown, { fact: { type: string; slice: string }; author: unknown }>,
+  rows: ReadonlyMap<unknown, { fact: { type: string; sliceId?: string }; author: unknown }>,
 ) =>
   [...rows.values()]
     .map(({ fact, author }) => `${fact.type} ${fact.sliceId} ${String(author)}`)
@@ -45,7 +45,7 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
       expect(done).toEqual({
         code: 0,
         printed: [
-          `dalbo: imported 2 slice, 1 sliceUpdate, 1 sliceStarted into /home/me/.local/share/dalbo/0123456789ab, as ${store}, for devalbo, clanker-d-albo-1`,
+          `dalbo: imported 2 sliceAdded, 1 sliceStateSet, 1 sliceStartedOnBranch into /home/me/.local/share/dalbo/0123456789ab, as ${store}, for devalbo, clanker-d-albo-1`,
           "dalbo: checked: the store exports as the zip",
         ],
       });
@@ -70,7 +70,7 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
     const fake = into(await exportedOf([]), { store: "sqlite" });
     const done = await cli(fake, "facts", "import", "facts.zip");
     expect(done.printed[0]).toBe(
-      "dalbo: imported 0 slice, 0 sliceUpdate, 0 sliceStarted into /home/me/.local/share/dalbo/0123456789ab, as sqlite, for no one's",
+      "dalbo: imported no rows into /home/me/.local/share/dalbo/0123456789ab, as sqlite, for no one's",
     );
     expect(fake.layout.imported).toEqual(["begun", "made sqlite", "done"]);
   });
@@ -129,7 +129,7 @@ describe("facts import, refused for its zip", () => {
     const files = read.is === "read" ? read.files : [];
     const changed = zipOf(
       files.map(({ name, bytes }) =>
-        name === "slice.csv"
+        name === "sliceAdded.csv"
           ? {
               name,
               bytes: new TextEncoder().encode(
@@ -140,7 +140,7 @@ describe("facts import, refused for its zip", () => {
       ),
     );
     expect(await refusal(into(changed))).toMatch(
-      /can't be imported: slice\.csv isn't the one its manifest names\n {2}import takes a zip/u,
+      /can't be imported: sliceAdded\.csv isn't the one its manifest names\n {2}import takes a zip/u,
     );
   });
 
@@ -154,8 +154,8 @@ describe("facts import, refused for its zip", () => {
 
   it("is refused for a kind's rows dalbo couldn't take", async () => {
     const texts = textsOf(await exportedOf(FACTS));
-    const zip = await zipWith({ ...texts, "slice.csv": "id\r\n" });
-    expect(await refusal(into(zip))).toMatch(/can't be imported: slice\.csv: its columns aren't /u);
+    const zip = await zipWith({ ...texts, "sliceAdded.csv": "id\r\n" });
+    expect(await refusal(into(zip))).toMatch(/can't be imported: sliceAdded\.csv: its columns aren't /u);
   });
 });
 
@@ -189,20 +189,20 @@ describe("facts import, refused for another repo's zip", () => {
 describe("facts import's check (Design 5)", () => {
   it("is refused, IMPORT_CHECK_FAILED, when what it built doesn't export as the zip, keeping none", async () => {
     const texts = textsOf(await exportedOf(FACTS));
-    const slices = texts["slice.csv"] ?? "";
+    const slices = texts["sliceAdded.csv"] ?? "";
     // Its rows in another order than export writes them: the store keeps them, and exports them in its own.
     const [columns = "", first = "", second = "", ...rest] = slices.split("\r\n");
     const swapped = [columns, second, first, ...rest].join("\r\n");
-    const fake = into(await zipWith({ ...texts, "slice.csv": swapped }), { store: "sqlite" });
+    const fake = into(await zipWith({ ...texts, "sliceAdded.csv": swapped }), { store: "sqlite" });
     expect(await refusal(fake)).toBe(
-      `dalbo: IMPORT_CHECK_FAILED: the store built from ${ZIP} doesn't export as it: sqlite's slice.csv differs\n  nothing was kept: its rows aren't as dalbo writes them`,
+      `dalbo: IMPORT_CHECK_FAILED: the store built from ${ZIP} doesn't export as it: sqlite's sliceAdded.csv differs\n  nothing was kept: its rows aren't as dalbo writes them`,
     );
     expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
   });
 
   it("is refused when Evolu's authors together don't hold what was written", async () => {
     const fake = into(await exportedOf(FACTS), { store: "evolu", authors: [] });
-    expect(await refusal(fake)).toContain("evolu's slice.csv differs");
+    expect(await refusal(fake)).toContain("evolu's sliceAdded.csv differs");
     expect(fake.layout.imported.at(-1)).toBe("dropped");
   });
 
