@@ -718,6 +718,35 @@ Feature: dalbo slice start
         For the maintainer, git (from Code's by-hand implementer):
           git switch -c slice-003a1.verification …
         dalbo: slice-003a1.verification sliceStartedOnBranch … to {{store}}
+        dalbo: slice-003a1.verification sliceStateSet … to {{store}}
+        dalbo: slice-003a1.verification starts on slice-003a1.verification, from slice-003a1-own-stores, with no plan: it writes verification.md there
+        """
+      And it exits 0
+
+    # Made by hand already, as clankers make their purpose branches (AGENTS.md, 2026-12-14): its
+    # branch is its id, with no --short to name another, so it's switched to, not refused
+    # (cl-vk7's choice, agreed by cl-albo1, msg 217).
+    @START-38 @e2e
+    Scenario: started, its branch there already, switched to
+      Given these slices have been added:
+        | slice       | name       |
+        | slice-003a1 | own stores |
+      And slice-003a1 has been started with the title "Own stores"
+      And slice-003a1's branch has been made with its plan committed
+      And these slices have been added:
+        | slice                    | name                     | parent      |
+        | slice-003a1.verification | verification: own stores | slice-003a1 |
+      And branch slice-003a1.verification has been made from slice-003a1-own-stores
+      When I run:
+        """
+        pnpm dalbo slice start slice-003a1.verification --author devalbo
+        """
+      Then it prints:
+        """
+        For the maintainer, git (from Code's by-hand implementer):
+          git switch slice-003a1.verification
+        dalbo: slice-003a1.verification sliceStartedOnBranch … to {{store}}
+        dalbo: slice-003a1.verification sliceStateSet … to {{store}}
         dalbo: slice-003a1.verification starts on slice-003a1.verification, from slice-003a1-own-stores, with no plan: it writes verification.md there
         """
       And it exits 0

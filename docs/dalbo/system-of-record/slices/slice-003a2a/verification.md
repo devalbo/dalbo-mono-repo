@@ -342,8 +342,15 @@ became, its first row keeping its id and author, a label signed by the migrator 
 said of, the notes not read those `readNote` gives nothing for, and no row from nothing. Each shown
 failing with the classifier broken on a copy: V13 with an update dropped, naming its id; P4 with the
 owner half of an update with both dropped. The fixture has no `sliceStarted`, as `slices` would ask
-git, so V13 holds a start through P4 and the unit tests. **Still to read:** V23, the write lines' new
-words in the existing scenarios, cl-vk7's to change and mine to read, at the reconciliation.
+git, so V13 holds a start through P4 and the unit tests. **Read at the build's end** (`506b38f`, merged as `ef8a13a`):
+V23 holds. Where a write line names a kind, it's the new one: `sliceStartedOnBranch` 8 times and
+`sliceStateSet` 7, where `main` has `sliceStarted` 6 and `sliceUpdate` 5; neither old name is left
+in a scenario. `added`, `assigned` and `set` name the command's act, not a kind, on `main` as here,
+so V23's list (`sliceAdded`, `sliceOwnerSet`) was wider than what's printed; read as the lines that
+name a kind. Checked as built, from cl-vk7's msg 65 and cl-albo1's msg 218: START-33 given the
+`sliceStateSet` line a purpose start writes (it's `@e2e`, run by slice-002e); START-38, `@e2e`, a
+purpose subslice's branch there already, switched to with `git switch`, as `src/adapters/git.ts`
+prints it; SET-02b, a note alone refused `NOTHING_TO_SET`, the builder's, run and passing.
 
 ## What "done" means
 
