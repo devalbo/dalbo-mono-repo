@@ -36,10 +36,14 @@ export const snapshotOf = async (folder: string): Promise<Snapshot> => {
   return new Map(pairs);
 };
 
-/** A store's own files, those `facts migrate` is to keep whole: not the lock, which only marks a hold. */
+/**
+ * A store's own files, those `facts migrate` is to keep whole: not the lock, which only marks a hold,
+ * nor its journal, which a run killed holding it leaves and the next open removes (V15's flake,
+ * 2026-12-14).
+ */
 export const storeFilesOf = async (workspace: FilePath): Promise<Snapshot> => {
   const all = await snapshotOf(storeOf(workspace));
-  return new Map([...all].filter(([path]) => path !== "dalbo-store.lock"));
+  return new Map([...all].filter(([path]) => !path.startsWith("dalbo-store.lock")));
 };
 
 export type Kind = "sqlite" | "evolu" | "parity";

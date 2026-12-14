@@ -282,7 +282,7 @@ Feature: dalbo slices
 
     `--state` takes the file's states; `planned`, version 1's, is refused, giving
     `ordered-not-started`, which finds it. Each `@fails` until its code is there (cl-rv1's
-    verification, W1 and W2); `…` holds words the design doesn't give.
+    verification, W1 and W2); each refusal's code first, `…` matched on the names the design gives (G2).
 
     @SLICES-15 @fails
     Scenario: a workflows file that doesn't parse
@@ -324,7 +324,7 @@ Feature: dalbo slices
       When I run "pnpm dalbo slices --state planned --author devalbo"
       Then it prints:
         """
-        dalbo: …planned…
+        dalbo: STATE_RENAMED: …planned…
           …ordered-not-started…
         """
       And it exits 2
