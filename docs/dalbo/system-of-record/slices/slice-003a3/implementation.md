@@ -11,7 +11,10 @@ by devalbo 2026-12-13, amended by the slice owner at `aaecebb` and `4e5aba6` fro
 2026-12-14: "cl-rp1"; cl-albo1 msg 255). cl-vk7 builds it. Written from the plan alone: of the verification I've seen
 only the first lines of cl-rv1's msg 85 and cl-albo1's msg 254, as `processes/messages.md` Receiving 6 allows, and
 nothing on `slice-003a3.verification`. Built on `slice-003a3-json-store`, which lands on slice-003a's branch,
-`slice-003a-format-release`; everything below is read at `edd5732`, which has `main` with slice-003a2 in.
+`slice-003a-format-release`; everything below is read at `edd5732`, which has `main` with slice-003a2 in. **The
+build comes after slice-003a3 merges `main` with slice-013a in,** so where slice-013a changes what this plan
+touches (`src/adapters/`, the recorded runs' types), it's read at `slice-013a.implementation` `0b0a37b` (cl-vk7's
+read as builder, its msgs 90 and 91; cl-albo1 msg 266).
 
 ## Aligned with the code at hand
 
@@ -29,7 +32,14 @@ nothing on `slice-003a3.verification`. Built on `slice-003a3-json-store`, which 
     `sqlite`, `evolu` or a `reader`, and `parityOver` (`adapters/parity.ts`) builds `parity` over them, SQLite, the
     author's Evolu and every other's. A `JudgedStore` is a folder, judged current by `judge`
     (`facts/layout/version.ts`), and holds nothing else. The JSON store's root comes from its entry, so the open
-    needs the entry, not just the folder.
+    needs the entry, not just the folder. `facts import` and `facts migrate` open through the same port.
+  - **slice-013a's recorded runs know two stores.** At `0b0a37b`, `HeldStore` is `"sqlite" | "evolu"`
+    (`adapters/recordingPorts.ts`). `Judging.holds` lists the config's stores but `parity`
+    (`commands/store/judged.ts`). `joinedIn`'s `into` is the pair's both, or one (`commands/signing.ts`). So a
+    pending row's `missing` and the rows a write carries know nothing of the JSON store until they're told.
+  - **`src/adapters/` is full once slice-013a lands:** twelve files with `checkout.ts`, `filesPort.ts` and
+    `recordingPorts.ts`.
+  - **`ctx.sayError` words a message and doesn't print it;** `ctx.printError` prints.
   - **`DALBO_STORE` is read two ways.** `entryFor` (`commands/store/judged.ts`) reads it as an entry's id, as Done
     when 10 wants; `storeKindOf` (`commands/storeChoice.ts`) still reads it as one of `sqlite`, `evolu` or `parity`,
     for `StoreWhere.kind`. cl-rv1's `tests/integration/storeRefusalsHeld.test.ts` holds the id reading, and is
@@ -153,6 +163,19 @@ And chosen 3 below, `init --store trio`, is a contract, so it's taken into Desig
 8. **The root is what `--root` gives, under test as anywhere** (Design 11; the reconciliation's M1, cl-albo1 msg
    260): `<test folder>/records/` is where the tests put it, by `--root`, not where the binary forces it. No
    override under `TEST_DALBO_STORE_DIR`.
+9. **How `Facts.open` gets the JSON root** (cl-vk7's 2): the judgment carries it. `judgedStoreOf`, `madeStoreOf`
+   and `toFillOf` take the config they were judged with. The `JudgedStore` they make gives `jsonRoot`: the root of
+   the config's `json` entry, or null when there's none. So a store is never opened at a root that wasn't judged,
+   as a folder never is (slice-003a2c, choice 5). `StoreChoice` gains `held: LockHold | null` (chosen 2) and
+   nothing else. `factsOver.open`, `kind: "json"`, opens the JSON store at `jsonRoot`, and `parityOver` adds it when
+   `jsonRoot` isn't null.
+   - **`facts import`** makes its store's config first, and passes it to `madeStoreOf`. Importing into a trio
+     fills the JSON store at the root its config names, under the lock it already holds, by its hold.
+   - **`facts migrate`** rebuilds SQLite and Evolu alone (slice-003a2a). Its judged folder's `jsonRoot` is passed
+     through and nothing opens it, so the JSON store isn't touched by a migration.
+10. **Node's implementations of the ports in `src/adapters/node/`** (cl-vk7's 1): `fileOps.ts` and `lock.ts`, new,
+    and `filesPort.ts` moved there as `files.ts`, since it's Node's `Files`. `src/adapters/` then holds eleven files
+    and the folder; `node/` holds three. Nothing else moves.
 
 ## Where it lives
 
@@ -164,8 +187,8 @@ And chosen 3 below, `init --store trio`, is a contract, so it's taken into Desig
 | `src/facts/json/jsonStore.ts`                  | `openJsonStore`: the `FactStore` over `FileOps` and the lock                                                               | `logs.ts`, `journal.ts`, `pages.ts`, `store.ts`, `factId.ts` |
 | `src/facts/json/pages.ts`                      | Pure: `slicePage`, `slicesPage`, `pagesTouched`; and `rewritePages`, over `FileOps`, with `pages-stale.jsonl`              | `logs.ts`, the slice kinds                                   |
 | `src/facts/json/lockHeld.ts`                   | The lock's core: `holdLock(port, clock, folder, body, waitMs)`, its wait by the clock, the hold passed down (chosen 2)     | a `LockPort`, a `Clock`                                      |
-| `src/adapters/nodeFileOps.ts`                  | `FileOps` on `node:fs/promises`: `appendFile`, `truncate`, `rm`, `readdir`, `fsync` on the file and its folder             | Node                                                         |
-| `src/adapters/nodeLock.ts`                     | `LockPort` on `dalbo-store.lock`, moved from `facts/layout/lock.ts`: one try, never a wait                                 | `node:sqlite`                                                |
+| `src/adapters/node/fileOps.ts`                 | `FileOps` on `node:fs/promises`: `appendFile`, `truncate`, `rm`, `readdir`, `fsync` on the file and its folder             | Node                                                         |
+| `src/adapters/node/lock.ts`                    | `LockPort` on `dalbo-store.lock`, moved from `facts/layout/lock.ts`: one try, never a wait                                 | `node:sqlite`                                                |
 | `src/facts/layout/lock.ts`                     | Kept as `StoreLocked` and `holdingLock` over `holdLock` and Node's port, so its callers don't change                       | `json/lockHeld.ts`                                           |
 | `src/facts/layout/config.ts`                   | The `json` entry; the refinements for two or three; `withStoreAdded` (Design 11)                                           | as today                                                     |
 | `src/facts/layout/look.ts`, `version.ts`       | `StoreSeen.json`, its `store/` there or not; `judgeOne` for `json`, by the config's claim                                  | as today                                                     |
@@ -173,7 +196,7 @@ And chosen 3 below, `init --store trio`, is a contract, so it's taken into Desig
 | `src/facts/devParityStore.ts`                  | Over two or three; `gapsIn` over every store; the trio's order (chosen 1)                                                  | as today                                                     |
 | `src/facts/storeWriteError.ts`                 | `MissingFrom` with `json`; `heldBy` a list                                                                                 | as today                                                     |
 | `src/facts/storeWhere.ts`                      | `STORE_KINDS` with `json`; `STORE_FILES`' three new names (chosen 7)                                                       | as today                                                     |
-| `src/adapters/facts.ts`, `parity.ts`           | `json` opened from its entry; `parityOver` adding it                                                                       | `json/jsonStore.ts`, `nodeFileOps.ts`                        |
+| `src/adapters/facts.ts`, `parity.ts`           | `json` opened at `jsonRoot`; `parityOver` adding it                                                                        | `json/jsonStore.ts`, `node/fileOps.ts`                       |
 | `src/adapters/node.ts`, `ports.ts`             | `TEST_DALBO_NOW`; `Ask.text`; `Environment.testNow`                                                                        | as today                                                     |
 | `src/commands/storeChoice.ts`                  | `storeKindOf` gone: the kind is the entry's type, `DALBO_STORE` an id (Done when 10)                                       | `judged.ts`                                                  |
 | `src/commands/factsCopy.ts`                    | Every store's facts to every store that takes them; a lost JSON store filled                                               | as today                                                     |
@@ -182,7 +205,8 @@ And chosen 3 below, `init --store trio`, is a contract, so it's taken into Desig
 | `tests/helpers/memoryFileOps.ts`               | `FileOps` in memory: each operation recorded, stoppable after any                                                          | `fileOps.ts`                                                 |
 | `vitest.scenarios.config.ts`                   | `features-json`'s project, `json: "scenarios-on-json-store"`; the parity set's three stores                                | quickpickle                                                  |
 
-`src/facts/json/` holds 6; `src/adapters/` goes from 9 to 11; nothing new goes in `src/facts`, `src/facts/layout`
+`src/facts/json/` holds 6; `src/adapters/node/` holds 3, `src/adapters/` 11 and that folder (chosen 10); nothing new
+goes in `src/facts`, `src/facts/layout`
 or `src/commands/store`, each at or over twelve already.
 
 ## The functions
@@ -241,7 +265,7 @@ export interface JsonPlace {
 export const openJsonStore: <S extends FactSchemas<S>>(
   schemas: S,
   place: JsonPlace,
-  ports: { readonly ops: FileOps; readonly lock: LockPort; readonly clock: Clock; readonly said: (words: ShownWords) => void },
+  ports: { readonly ops: FileOps; readonly lock: LockPort; readonly clock: Clock; readonly said: (message: Message) => void },
   author: Agent,
   held: LockHold | null, // given: its writes use it and never take the lock (chosen 2)
   lists?: RepoLists,
@@ -274,7 +298,8 @@ export const gapsIn: (lists: { readonly sqlite: readonly Row[]; readonly evolu: 
 ```
 
 Every port is in the context or built from it: `ops` and `lock` by `factsOver`, Node's; `clock` from `ctx.now` and a
-`sleep` beside it; `said` from `ctx.sayError`. In the tests: `memoryFileOps`, a lock in memory, and a stepped clock
+`sleep` beside it; `said` as `(message) => ctx.printError(ctx.sayError(message))`, since `sayError` words a
+message and doesn't print it (cl-vk7's 4). In the tests: `memoryFileOps`, a lock in memory, and a stepped clock
 whose `sleep` moves `now`.
 
 ## The parts, in order
@@ -338,11 +363,16 @@ Each part is a commit, compiles, and has its unit tests at 100% coverage.
      naming those there are; `storeRefusalsHeld.test.ts`'s expected fail taken off (Done when 10).
    - `factsOver.open` opening `json` from its entry, its root the entry's, under test too (chosen 8).
 5. **The trio.** `devParityStore` over two or three in chosen 1's order; `gapsIn` naming each gap's store;
-   `StoreWriteError` and `heldBy` widened; `parityOver` opening the JSON store when the entry names one. Unit tests:
+   `StoreWriteError` and `heldBy` widened; `parityOver` opening the JSON store when the judged `jsonRoot` isn't
+   null (chosen 9). **slice-013a's types over the trio** (cl-vk7's 3): `HeldStore` gains `json`; `Judging.holds`
+   lists it when the config has a `json` entry; `joinedIn`'s `into` is the parity entry's stores, the JSON store
+   among them, or `["json"]` alone. So a pending row's `missing` names the JSON store, and the trio's write carries
+   the run's rows into all three, in the same write and under the same undo (chosen 1). Unit tests:
    - every refusal at every store, what's held after, and what's said: nothing anywhere for each refusal, `[json]`
      for a failed undo, `[json, evolu]` for SQLite's COMMIT (chosen 1);
    - the lock taken before SQLite's write opens (chosen 1, cl-rv1's 3);
    - a list with a fact missing from each store in turn;
+   - a pending row missing from the JSON store named so, and carried into it by the trio's next write;
    - the pair's tests unchanged and passing (Done when 4).
 6. **`facts copy` over the trio.** SQLite and the JSON store each take every signed fact another store holds, as
    its author; the author's Evolu takes theirs; another author's Evolu gap is left for them, as today. A JSON store
