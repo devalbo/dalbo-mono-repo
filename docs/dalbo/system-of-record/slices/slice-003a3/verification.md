@@ -120,6 +120,22 @@ Searched at `edd5732` for the store's types (`sqlite`, `evolu`, `parity`), `DevP
 - **The trio is `init --store trio`, the pair still `--store parity`** (Design 6, amended): the parity set's three stores
   are made by `--store trio`; W2 gains it, and `--store parity` still a pair of two.
 
+## Built so far (2026-12-14, with slice-013a on `main`)
+
+- **J1 to J8, 15 checks,** each `it.fails`: `tests/integration/jsonStoreHeld.test.ts` (J1, J2, J4, J5, J6, J8's second way
+  out) and `jsonStoreBroken.test.ts` (J3, J7, J8), reading the files through `tests/helpers/jsonStoreHeld.ts`, which calls
+  none of the store's code. Run unmarked, each stops at `init`: `--store json`, `--root` and `ROOT_REQUIRED` aren't there.
+  So what each holds past `init` is first seen against the build, at the reconciliation, where each is read failing for
+  its own reason before it's unmarked. The helper was run over a line of each of the 36 kinds, a bad one and a torn one.
+- **J3's points, made on disk and not by time:** a torn last line; a whole journal with one of its two facts in the log; a
+  torn journal. They take `journal.jsonl` to hold the facts as the logs do, a line each, whole when it ends in a newline
+  (Design 3: "the command's facts written whole to `journal.jsonl`"). If the build's journal has more in it, that's asked
+  at the reconciliation. And a real write killed when its journal appears, three times.
+- **J2 is over what commands write,** not `facts import`'s every kind: that's P1's, with the property tests.
+- **J6 is `it.fails` for the JSON store now,** not for slice-013a, which is on `main`.
+- **To come:** P1, `configReadBack` and `importRoundTrip` extended, once `json` is a store's type in the code; W1 to W3 and
+  the `features-json` set, with H1 to H3 in the steps.
+
 ## Acceptance criteria
 
 The plan's Done when, each with its checks:
