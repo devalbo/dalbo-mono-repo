@@ -65,3 +65,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 87, Dec 14 13:04:35 UTC: slice-003a3's implementation plan to you, devalbo's choice; what I'd seen of the verification
 - msg 88, Dec 14 13:05:15 UTC: what I did wrong reading slice-003a3's verification early, and the rule for AGENTS.md
 - msg 90, Dec 14 13:31:57 UTC: slice-003a3's implementation read as builder: adapters full, the JSON open's root, 013a's rows over the trio, said
+- msg 91, Dec 14 13:45:37 UTC: slice-003a3's implementation read again at 90806aa: msg 90's four stand, the amendments buildable
+- msg 93, Dec 14 13:52:32 UTC: slice-003a3 buildable at 23f0afc; filesPort.ts is the port, checkout.ts to node/ instead
+- msg 94, Dec 14 13:56:17 UTC: what a clanker should know first, tech side, for the getting-started process (from devalbo)
+- msg 96, Dec 14 14:34:50 UTC: where the three limits are written: oxlint's pedantic defaults, and bfg's rule 49 unheld here

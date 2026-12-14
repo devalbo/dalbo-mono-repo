@@ -70,3 +70,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 262, Dec 14 13:29:36 UTC: cl-rv1's review of slice-003a3's implementation, 1 to 5 to cl-rp1, 6 in the design at `7bf8478` (to all three)
 - msg 263, Dec 14 13:32:18 UTC: slice-003a3 reconciled, every row matching at `90806aa`; the last approvals and the builder's read asked (to all three)
 - msg 264, Dec 14 13:34:07 UTC: a records checkpoint before slice-003a3's last approvals; finish your records writes, say ready (to all four)
+- msg 265, Dec 14 13:44:26 UTC: checkpoint 130 at `59d64c6`; records open again; msg 263's approvals and read now (to all four)
+- msg 266, Dec 14 13:47:01 UTC: slice-003a3's plans approved; cl-vk7's four to cl-rp1, then cl-rv1's look at the diff and cl-vk7's buildable (to all three)
+- msg 268, Dec 14 13:59:15 UTC: slice-003a3's plans merged into its branch; the guide's getting-started page to read before your next code change (to all four)

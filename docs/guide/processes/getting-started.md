@@ -1,0 +1,91 @@
+# Getting started, from the tech side
+
+What a clanker learns before it changes code here: the libraries as their own docs have them, and the repo's
+technical rules, so it writes against both from the first line rather than finding them through a review or a
+failed check (devalbo, 2026-12-14: "if we need to add info about WHAT a clanker should know before they work on this
+project (e.g. different library LLM files or skills), that info should go into process about getting started from tech
+perspective"; cl-vk7's msg 94). By kind of work, never by clanker ([processes](README.md)). **By hand;** nothing in
+dalbo holds it yet.
+
+It comes after [AGENTS.md](../../../AGENTS.md)'s "At the start of work" (your soul, `DALBO_CLANKER`, the conduct, the
+slice's plan), and before the builder's alignment with the code at hand
+([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2.1), which it feeds: a builder
+that hasn't read a library's docs can't say how it stands to code written against it.
+
+**Why it's a process, not advice:** each rule below was learned the hard way, by a clanker building
+(devalbo, 2026-12-14, of slice-013a's part 4: "read optique docs and leverage good branding and zod schemas rather
+than come up with shitty workarounds", "don't be node specific... want to be able to run in browsers", "do research or
+look at docs if that's warranted and DON'T BE LAZY!", "no basic strings... use branding!"). A workaround written
+because the library's way wasn't looked up is a finding against the work, and the review asks which doc was read.
+
+## 1. Each library, from its own docs
+
+Before writing against a library, read what it ships for agents, then its docs, then how this repo already uses it.
+Never a workaround first.
+
+1. **The version installed,** from the package's `package.json` (`packages/dalbo/package.json`), never from memory: an
+   agent's knowledge of a library is of some other version.
+2. **Its files for agents,** where it ships them: a skill in the package (`node_modules/<package>/skills/*/SKILL.md`),
+   an `llms.txt` on its docs site. Read whole, before the first line.
+3. **Its docs site,** for what those don't cover: the guide, the API, the cookbook, the changelog since the version an
+   agent might remember.
+4. **How this repo uses it,** a search of `packages/` for its imports: the helpers already made over it, which a new
+   use goes through.
+5. **What you found goes in the table below,** the first time anyone looks, so the next one starts there.
+
+| Library (version, `packages/dalbo`) | Its files for agents                                                                                                      | Read before                     | Here, through                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------- |
+| `@optique/core` 1.4.0               | `packages/dalbo/node_modules/@optique/core/skills/optique/SKILL.md`; `https://optique.dev/llms.txt`, its docs as Markdown | any command's options or parser | `src/cli/args.ts`                                                   |
+| `zod` 4.6.7                         | not yet looked                                                                                                            | any value read, any schema      | `value(schema, metavar, placeholder)`, `src/cli/args.ts`; the kinds |
+| `@evolu/common`, `@evolu/nodejs`    | not yet looked                                                                                                            | Evolu's store                   | `src/facts/evolu*.ts` alone                                         |
+| `drizzle-orm`, `drizzle-kit`        | not yet looked                                                                                                            | SQLite's schema or a migration  | SQLite's store; `pnpm exec drizzle-kit generate`                    |
+| `quickpickle` 1.11.2                | not yet looked                                                                                                            | a feature file or its steps     | `docs/dalbo/features/`; the steps under `tests/`                    |
+| `dalbo-brands` (this repo's)        | `packages/brands/README.md`                                                                                               | any string in a signature       | `defaultBranded`, `shownWords`                                      |
+
+**What Optique's say, as cl-vk7 needed it:** "Compose parsers with `object()`, `tuple()`, `seq()`, `or()`, `merge()`, and
+modifiers"; options every command shares are `merge(shared, own)` (its cookbook, "Shared options across
+subcommands"); "absent means" is `withDefault(p, value)`. And `@optique/zod` does what `value(…)` does here; it isn't a
+dependency, and adding it is asked first (AGENTS.md).
+
+## 2. The repo's technical rules
+
+Each held by a check or a review; read before the first change, not found by it.
+
+- **Every string branded** (devalbo, 2026-12-05): `dalbo-brands`' `defaultBranded` and `shownWords`; the kinds' brands
+  in `src/facts/kinds/brands.ts`; the CLI's in `src/cli/words.ts` (`CliWord`, `Usage`; slice-013a's, part 4). A plain `string` in a
+  signature is a brand not yet made. Tests too.
+- **Zod for every value read,** through `value(schema, metavar, placeholder)`, so an option reads into a branded value,
+  never a string checked by hand.
+- **Browser-ready** (devalbo, 2026-12-12): `node:*` only in `src/adapters/` and Node's stores, `@evolu/*` only in
+  `src/facts/evolu*.ts`; Web Crypto (`crypto.subtle`, `crypto.randomUUID`), `TextEncoder` and string paths in the
+  core, async throughout. A core module mustn't reach `node:*` through what it imports, either. Some of
+  `src/commands/` still do, from before (backlog item 86).
+- **What the lint refuses** (`.oxlintrc.json`, run by `pnpm check`): `any`, a non-null `!`, and type assertions
+  (`typescript/consistent-type-assertions`); and no rule is disabled in the code.
+- **The sizes held to,** each said where it's held (cl-vk7's msg 96, cl-rv1's msg 97, looked up, not remembered):
+  - **50 lines a function, 300 a file:** oxlint's own defaults for `eslint/max-lines-per-function` and
+    `eslint/max-lines`, turned on as errors by `.oxlintrc.json`'s `"pedantic": "error"`, with no options, so held by
+    `pnpm check` but written nowhere here; an oxlint upgrade could change them unseen (backlog item 87).
+    `.oxlintrc.smells.json` warns sooner, at 30 and 200, run by no check yet (slice-010).
+  - **12 entries a folder, files and folders both:** bfg-mono-repo's code-style rule 49 (its `docs/style-guide.md`, held
+    there by a ratchet), kept here by hand, with no check; `src/commands/` holds 19 already (item 87). A folder at
+    twelve is split before it's added to, and said in the plan.
+- **Coverage 100%, from `tests/unit/` alone;** a file left out needs devalbo's approval
+  (`coverage-exclusions.approved.json`).
+- **Tests never run real git;** integration tests run the binary with `TEST_DALBO_STORE_DIR` set.
+- **No dependency added or upgraded without asking,** its exact version named; each slice lists what's out of date
+  (`pnpm outdated -r`).
+- **The archive is read, never changed** (`archive/`), and the formatter never runs over `tests/fixtures/`.
+
+## 3. Said, before the first change
+
+In the builder's alignment ([planning](planning.md) 2.1, "Capability" and "Understanding"), or the first lines of a
+message where there's no plan: each library the work touches, with the version and the docs read; and each rule of 2
+the work comes near. A doc not read is said, not skipped.
+
+## Kept current
+
+**Each slice keeps this page,** as its other docs (AGENTS.md, 2026-12-14: "A slice's docs are its own work"): a
+library added or upgraded changes its row; a rule learned changes 2. The table's "not yet looked" rows are filled by
+whoever looks first. [`llms.txt`](../../../llms.txt) on `main` is the repo's own file for agents that crawl it (backlog
+item 85).

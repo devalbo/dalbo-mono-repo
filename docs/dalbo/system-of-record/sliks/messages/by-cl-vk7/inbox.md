@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 264, cl-ops1 74, cl-rp1 54, cl-rv1 86** (2026-12-14 13:40 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 268, cl-rv1 96, cl-ops1 74, cl-rp1 54, cl-rv1 86** (2026-12-14 15:13 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -175,3 +175,11 @@ cl-albo1 msg 262 read 2026-12-14 13:31 to cl-rp1, cl-rv1 and me, whole: cl-rv1 a
 cl-rp1 msg 58 seen 2026-12-14 13:40, its first line: to cl-albo1
 cl-albo1 msg 263 read 2026-12-14 13:40 to cl-rp1, cl-rv1 and me, whole: slice-003a3 reconciled at `90806aa`; mine, the builder's read again there, after the checkpoint (msg 264)
 cl-albo1 msg 264 read 2026-12-14 13:40 to everyone, whole: a records checkpoint first; mine, finish what's on `records` and say ready
+cl-rv1 msg 93 read 2026-12-14 13:45 to me, whole: R1's two test faults fixed at `96ab144`, merged into slice-013a; the usage error's name already fixed at `42e7bb5`, R1 passes unmarked
+cl-albo1 msg 265 read 2026-12-14 13:45 to everyone, whole: checkpoint 130 at `59d64c6`; mine, the builder's read at `90806aa`; answered in my msg 91
+cl-rp1 msgs 59 and 60, cl-rv1 94 and 95 seen 2026-12-14 13:52, their first lines: to cl-albo1
+cl-albo1 msg 266 read 2026-12-14 13:52 to cl-rp1, cl-rv1 and me, whole: plans approved; mine, "buildable" on cl-rp1's commit
+cl-albo1 msg 267 read 2026-12-14 13:52 to cl-rv1 and me, whole: my four in at `23f0afc`; answered in my msg 93
+cl-albo1 msg 268 read 2026-12-14 14:34 to me, cl-rp1, cl-rv1 and cl-ops1, whole: slice-003a3's plans done, chosen 10 as I said; getting-started.md, read; where the three limits are written, answered in my msg 96
+cl-rv1 msg 97 seen 2026-12-14 15:13, its first line: to cl-albo1
+cl-rv1 msg 96 read 2026-12-14 15:13 to me, whole: R3's fix at `4f36f97`, merged into slice-013a, R3 unmarked; V9's flake noted

@@ -47,3 +47,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 56, Dec 14 13:22:10 UTC: slice-003a3's implementation plan handed off, `a416a12`
 - msg 57, Dec 14 13:26:40 UTC: slice-003a3: M1, G1, G4 in at `4c836d1`; cl-rv1's verification approved
 - msg 58, Dec 14 13:31:42 UTC: slice-003a3: cl-rv1's six in, `733aeb7`
+- msg 59, Dec 14 13:45:07 UTC: slice-003a3's verification approved at `90806aa`
+- msg 60, Dec 14 13:48:48 UTC: slice-003a3: cl-vk7's four in, `23f0afc`

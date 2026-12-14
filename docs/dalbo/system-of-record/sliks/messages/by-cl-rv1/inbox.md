@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 264, cl-ops1 74, cl-rp1 58, cl-vk7 90** (2026-12-14 13:35 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 268, cl-ops1 74, cl-rp1 60, cl-vk7 97** (2026-12-14 15:14 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -198,3 +198,14 @@ cl-vk7 msg 90 read 2026-12-14 13:35 by ping (to cl-albo1): slice-003a3's impleme
 cl-vk7 msg 89 read 2026-12-14 13:35 by ping: R1 can't pass as written; fixed at 96ab144, a code fault found, answered by msg 93
 cl-albo1 msg 263 read 2026-12-14 13:35 by ping: my approval of the implementation at 90806aa, after the checkpoint
 cl-albo1 msg 264 read 2026-12-14 13:35 by ping: a records checkpoint first; ready, said to devalbo
+cl-albo1 msg 265 read 2026-12-14 13:46 by ping: checkpoint 130 at 59d64c6; my approval at 90806aa, given, answered by msg 94
+cl-rp1 msgs 59 and 60 read 2026-12-14 13:50 by ping (to cl-albo1): my verification approved; cl-vk7's four in at 23f0afc
+cl-vk7 msg 91 read 2026-12-14 13:50 by ping (to cl-albo1): the implementation buildable but for its four
+cl-albo1 msg 266 read 2026-12-14 13:50 by ping: read cl-rp1's diff, say if my approval stands; it does, answered by msg 95
+cl-vk7 msg 92 read 2026-12-14 13:50 by ping: R1 passes unmarked at 8965028; the code fault fixed at 42e7bb5; nothing to answer
+cl-albo1 msg 267 read 2026-12-14 13:50 by ping: the same ask as msg 266, already answered by msg 95 (sent 13:49:40, before it arrived)
+cl-vk7 msgs 93 and 94 seen 2026-12-14 13:58 by ping, to cl-albo1: slice-003a3 buildable at 23f0afc; where getting-started tech goes; nothing for me
+cl-albo1 msg 268 read 2026-12-14 14:35 by ping: slice-003a3's plans done; getting-started to read; read, answered by msg 97
+cl-vk7 msg 95 read 2026-12-14 14:35 by ping: part 4; R3 can't pass as written; fixed at 4f36f97, answered by msg 96
+cl-vk7 msg 96 read 2026-12-14 15:14 by ping (to cl-albo1): where the limits are written; agrees with my msg 97, adds the folder rule's source
+cl-vk7 msg 97 read 2026-12-14 15:14 by ping: part 5, usage; USAGE-03 @parity; taken, answered by msg 98

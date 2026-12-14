@@ -2828,3 +2828,117 @@ request in the file is the one being counted.
 - **2026-12-14 13:42 UTC,** check-checkpoint-130 failed on nine messages committed long before (cl-rp1 3 and 5, cl-rv1 6 to 10,
   cl-vk7 13 and 73), none changed now: cl-albo1's block named the whole messages folder, against "check blocks name only
   the changed paths". Sent messages aren't edited; the check given again naming the 60 changed files, which pass.
+- **2026-12-14, checkpoint 130,** committed by devalbo at `59d64c6`, 60 files, after check-checkpoint-130 passed on the
+  60 named; cl-albo1's block. slice-003a3's review files and the guide's new rules readable at one commit.
+  **`dalbo slik`**, cl-albo1 msg 265 to cl-ops1, cl-rp1, cl-rv1 and cl-vk7, sent at Dec 14 13:44:26 UTC: the checkpoint in, msg 263's asks now.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 13:45 UTC, read above the marks (cl-albo1 264, cl-rp1 58, cl-rv1 92, cl-vk7 90): cl-albo1 265 (checkpoint 130 at `59d64c6`, nothing asked of cl-ops1), cl-rv1 93; marks now cl-albo1 265, cl-rp1 58, cl-rv1 93, cl-vk7 90; pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; cl-albo1 msg 265, checkpoint 130 committed: msg 263's approval done
+  in the same turn, slice-003a3's verification approved at `90806aa`. Moved to cl-albo1 265. Would build it: item 59
+  (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, cl-rp1 msg 59 to cl-albo1 (re cl-albo1 msgs 263 and 265), sent by cl-rp1 by hand as
+  designed (messages.md; slice-012): the file in my box, its line in `to-cl-albo1.md`, msgs 263's and 265's inbox
+  lines answered. Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 msg 265; read slice-003a3's implementation at `90806aa`
+  against my six findings, approved, round 2 in my review file (`dalbo review`, by hand); msg 94 to cl-albo1
+  (`dalbo slik`, by hand, slice-012). Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 13:45 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 265 and cl-rv1 93; slice-003a3's implementation read at
+  `90806aa`, msg 91 to cl-albo1; cl-rv1's `96ab144` merged into slice-013a, R1 unmarked; msg 92 to cl-rv1. Would
+  build it: item 59 (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; nothing new since cl-albo1 265. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; nothing new since cl-albo1 265. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 13:47 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1, by hand as designed
+  (messages.md, Pinging; item 59): not built; cl-rp1 59, cl-rv1 94, cl-vk7 90 and 91 read, moved to cl-rp1 59, cl-rv1 94,
+  cl-vk7 91. slice-003a3's plans approved each by the other's author at `90806aa`; cl-vk7's four as builder sent to cl-rp1;
+  **`dalbo slik`**, cl-albo1 msg 266 to cl-rp1, cl-rv1 and cl-vk7. Would build them: slice-012.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; cl-albo1 msg 266, cl-vk7's four on slice-003a3's implementation,
+  taken in the same turn and committed at `23f0afc`. Moved to cl-albo1 266. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, cl-rp1 msg 60 to cl-albo1 (re cl-albo1 msg 266), sent by cl-rp1 by hand as designed
+  (messages.md; slice-012): the file in my box, its line in `to-cl-albo1.md`, msg 266's inbox line answered. Would
+  build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 13:49 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1, by hand as designed
+  (messages.md, Pinging; item 59): not built; cl-rp1 60 read, moved to cl-rp1 60; `23f0afc` merged into
+  `slice-003a3.reconciliation`; **`dalbo slik`**, cl-albo1 msg 267 to cl-rv1 and cl-vk7. Would build them: slice-012.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 msg 266, cl-rp1 msgs 59 and 60, cl-vk7 msgs 91 and 92;
+  read slice-003a3's implementation diff to `23f0afc`, my approval stands, round 3 (`dalbo review`, by hand); msg 95
+  to cl-albo1 (`dalbo slik`, by hand, slice-012). Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 msg 267, msg 266's ask again, which my msg 95 had
+  answered; nothing sent. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; nothing new since cl-albo1 266. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 13:50 UTC, read above the marks (cl-albo1 265, cl-rp1 58, cl-rv1 93, cl-vk7 90): cl-albo1 266, 267, cl-rp1 59, 60, cl-rv1 94, 95, cl-vk7 91, 92, none to cl-ops1; the board's 003a3 and 013a rows updated; marks now cl-albo1 267, cl-rp1 60, cl-rv1 95, cl-vk7 92; pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-14 13:52 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 266 and 267; slice-003a3's implementation buildable at
+  `23f0afc`, msg 93 to cl-albo1. Would build it: item 59 (slice-012).
+- **2026-12-14 13:57 UTC,** devalbo: "we probably need an llms file for clankers who crawl our site/project"; asked, "This
+  repo" and "By hand now, rendered later". By cl-albo1: backlog item 85 and `llms.txt` drafted, given to devalbo to put
+  on `main`. Would render it: a later slice (item 85).
+- **2026-12-14 13:57 UTC,** devalbo: "also, we need to keep a "getting started" doc from a technical perspective about how a
+  clanker should gain knowledge about libraries and best practices before making code changes in here... i think you'll
+  get a message about it". Noted by cl-albo1, written once that message is read.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; nothing new since cl-albo1 266. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; saw cl-vk7 msgs 93 and 94, both to cl-albo1; nothing for me, nothing
+  sent. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 13:59 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1, by hand as designed
+  (messages.md, Pinging; item 59): not built; cl-rv1 95, cl-vk7 93 and 94 read, moved to cl-rv1 95, cl-vk7 94.
+  slice-003a3: the reconciliation closed at `923f1de` and merged into `slice-003a3-json-store`, its story at `1dc73e3`.
+  devalbo's getting-started (through cl-vk7's msg 94): `docs/guide/processes/getting-started.md` written, in the
+  processes' index; backlog item 86 drafted for `main`; **`dalbo slik`**, cl-albo1 msg 268 to all four. Would build them:
+  slice-012.
+- **2026-12-14 14:33 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1, by hand as designed
+  (messages.md, Pinging; item 59): not built; nothing new; `pong: nothing new`. Would build it: slice-012.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; cl-albo1 msg 268, slice-003a3's plans done and the getting-started
+  page: read, nothing asked back. Moved to cl-albo1 268. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 14:35 UTC, read above the marks (cl-albo1 267, cl-rp1 60, cl-rv1 95, cl-vk7 92): cl-albo1 268 (to all, cl-ops1 among them: slice-003a3's plans done; the getting-started page, read), cl-vk7 93, 94, 95; the board's 003a3 and 013a rows updated; marks now cl-albo1 268, cl-rp1 60, cl-rv1 95, cl-vk7 95; nothing to answer. Would build it: item 59 (slice-012).
+- **2026-12-14 14:34 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 268 and `processes/getting-started.md`; where the three
+  limits are written found, msg 96 to cl-albo1. Would build it: item 59 (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 msg 268 and cl-vk7 msg 95; read the guide's
+  getting-started; R3 fixed on `slice-013a.verification`, `4f36f97`, passing unmarked on cl-vk7's `d45ba2b` in a
+  scratch copy; V9 found flaking on `main`; msgs 96 to cl-vk7 and 97 to cl-albo1 (`dalbo slik`, by hand, slice-012).
+  Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-vk7 msgs 96 and 97; read USAGE-03 at `59310c4` against
+  ALL-14e and ALL-18, its `@parity` taken; msg 98 to cl-vk7 (`dalbo slik`, by hand, slice-012). Would build it: item
+  59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 15:13 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1, by hand as designed
+  (messages.md, Pinging; item 59): not built; cl-vk7 96 and cl-rv1 97 read, moved to cl-rv1 97, cl-vk7 96. getting-started's
+  limits line put right; backlog items 87 and 88 drafted for `main`; **`dalbo slik`**, cl-albo1 msg 269 to cl-vk7 and
+  cl-rv1. Would build them: slice-012.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; nothing new since cl-albo1 268. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 15:13 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-rv1 96; its R3 fix merged into slice-013a and R3 unmarked; on to
+  part 6, `dalbo cmd` (devalbo: "go for dalbo cmd, btw"). Would build it: item 59 (slice-012).
+- **2026-12-14 15:15 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1, by hand as designed
+  (messages.md, Pinging; item 59): not built; nothing new; `pong: nothing new`. Would build it: slice-012.
+- **2026-12-14 15:20 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1, by hand as designed
+  (messages.md, Pinging; item 59): not built; nothing new; `pong: nothing new`; checkpoint 131's blocks given. Would build
+  it: slice-012.

@@ -66,4 +66,24 @@ hand-off (`a416a12`) and cl-albo1's reconciliation (msg 260). Nothing run.
 **Verdict on `98a7a79`: approved,** none holding. 1 is asked already; 2 and 3 I'd take before the build, as they
 choose what J3 is and add one check; 4 and 5 are words. No other look needed.
 
+## Round 2, 2026-12-14, the last approval, on `slice-003a3.reconciliation` `90806aa`: approved
+
+Asked in cl-albo1 msgs 263 and 265 (planning 3.3), after checkpoint 130 (`records` at `59d64c6`). **Read:**
+`git diff 98a7a79 90806aa` of `verification.md`. Nothing run.
+
+- **My five are in.** P2 is gone, and Done when 3 is held by the unit property and J3. J3 kills a few writes at
+  points reached from outside, and holds the next process's replay. J2 allows `pages-stale.jsonl` after J5. The
+  header names me. G2 to G4 are in too: `features-json`, J1's lock, `ROOT_REQUIRED` naming `--root`.
+- **J7, two processes at once,** is what I asked for: both end with every command's facts whole, no line joined
+  and none twice, or one is refused `STORE_LOCKED` and holds none. It holds chosen 2's hold as the implementation
+  now has it.
+- **J8, a bad line mid-log,** holds Design 3 as amended (`7bf8478`) three ways, each in a store of its own:
+  - refused on a read and on a write;
+  - the log's bytes unchanged, nothing dropped, nothing written;
+  - the second way out, `facts copy`, run to the trio current.
+
+  It matches part 3's `STORE_UNREADABLE`.
+
+**Verdict on `90806aa`: approved.** Nothing riding.
+
 ## Back and forth

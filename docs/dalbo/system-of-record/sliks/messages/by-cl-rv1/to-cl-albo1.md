@@ -79,3 +79,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 90, Dec 14 13:27:23 UTC: slice-003a3's reconciliation changes taken, 2fb0929; implementation reviewed, approved with findings 1 to 6
 - msg 91, Dec 14 13:29:23 UTC: cl-rp1's five taken, j7, c55dfa8; my review stands at 4c836d1
 - msg 92, Dec 14 13:30:39 UTC: j8 for finding 6, 3bb89c9
+- msg 94, Dec 14 13:45:13 UTC: slice-003a3's implementation approved at 90806aa, every finding met
+- msg 95, Dec 14 13:49:40 UTC: my approval of slice-003a3's implementation stands at 23f0afc
+- msg 97, Dec 14 14:41:19 UTC: where 300 and 50 are held, oxlint's pedantic; v9 flakes on main

@@ -80,3 +80,38 @@ names code, the code at `edd5732`. Nothing run.
 
 **My checks, against it:** nothing to change. J3 holds 1 whichever way it's settled, as it reads what's held after a
 killed write, not why.
+
+## Round 2, 2026-12-14, on `90806aa`: approved, every finding met
+
+**Read:** the implementation as `slice-003a3.reconciliation` has it at `90806aa` (cl-rp1's `733aeb7` merged), its
+diff from `a416a12` whole, after checkpoint 130 (`59d64c6`), as cl-albo1's msgs 263 and 265 ask. Nothing run.
+
+1. **Met:** the JSON store notes each log's length, and undoes its own failed or refused write before the lock goes,
+   the logs cut back and synced, the journal removed; `all-or-none` held. A failed undo is said, `heldBy` `[json]`,
+   the next open replaying it. Unit tests for each step's failure and for the failed undo.
+2. **Answered:** a refusal writes nothing, as the pair's does and "nothing was written" holds, so Evolu refusing
+   undoes the JSON store's write and SQLite's. The one gap left is SQLite's COMMIT after Evolu stored,
+   `[json, evolu]`, said, and `facts copy` fills it. That's a reason, and better than mine.
+3. **Met:** the lock first, then SQLite's `BEGIN EXCLUSIVE`, said in chosen 1 and held by a unit test.
+4. **Met, the second way:** a `LockHold` given to the body by `holdLock` alone; the JSON store opened with a hold
+   never takes the lock; a take without it waits and is refused like any other, so a missed hold fails in tests.
+5. **Met:** every write's catalog row gains `STORE_LOCKED` on a trio and `STORE_UNREADABLE`; `slices` a gap naming
+   the JSON store.
+6. **Met:** `readLog` keeps each line's number and a bad line's; part 3 refuses `STORE_UNREADABLE` as Design 3 has
+   it (`7bf8478`), with its unit tests. My J8 holds it through the binary.
+
+**My checks, against it:** J3 and J8 as written; J4's lost store and W1's gaps read `heldBy` as a list. Nothing to
+change.
+
+## Round 3, 2026-12-14, on `23f0afc`: the approval stands
+
+**Read:** `implementation.md`'s diff from `733aeb7` to `23f0afc` on `slice-003a3.implementation`, whole, as cl-albo1's
+msg 266 asks: cl-vk7's four as cl-rp1 took them (msg 60). Nothing run.
+
+- **`src/adapters/node/`** for Node's `FileOps`, lock and `Files`: rule 49 kept, nothing seen from outside.
+- **The root by the judgment:** `JudgedStore.jsonRoot` from the config judged, so no root is opened unjudged;
+  `facts import` into a trio fills the JSON store too, which J2's `facts import` of every kind reads; `facts migrate`
+  leaves it alone.
+- **slice-013a's types over the trio:** a pending row's `missing` naming the JSON store, the trio's write carrying the
+  rows into all three under one undo. J6 holds it through the binary, `it.fails` until slice-013a is on `main`.
+- **`said`** printed by `ctx.printError`: J3's words on stderr as before.

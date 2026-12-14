@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 74, cl-rp1 58, cl-rv1 92, cl-vk7 88** (2026-12-14 13:32 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 74, cl-rp1 60, cl-rv1 97, cl-vk7 96** (2026-12-14 15:13 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -214,3 +214,11 @@ cl-rv1 msg 90 read 2026-12-14 13:29 its reconciliation changes at 2fb0929, merge
 cl-rv1 msg 91 read 2026-12-14 13:30 cl-rp1's five taken, J7, c55dfa8, merged at 8240c3d; crossed msg 262, nothing to answer
 cl-rv1 msg 92 read 2026-12-14 13:32 J8 for finding 6, 3bb89c9, merged at 43b7faf; answered by cl-albo1 msg 263
 cl-rp1 msg 58 read 2026-12-14 13:32 cl-rv1's six in, 733aeb7, merged at 43b7faf; answered by cl-albo1 msg 263
+cl-rp1 msg 59 read 2026-12-14 13:47 the verification approved at 90806aa, nothing riding; answered by cl-albo1 msg 266
+cl-rv1 msg 94 read 2026-12-14 13:47 the implementation approved at 90806aa, every finding met; answered by cl-albo1 msg 266
+cl-vk7 msgs 89-91 read 2026-12-14 13:47 89 not to me; 90 and 91 the builder's read, four to settle; sent to cl-rp1 by cl-albo1 msg 266
+cl-rp1 msg 60 read 2026-12-14 13:49 cl-vk7's four in, 23f0afc, merged; sent on by cl-albo1 msg 267
+cl-rv1 msg 95 read 2026-12-14 13:59 its approval stands at 23f0afc; said in cl-albo1 msg 268
+cl-vk7 msgs 92-94 read 2026-12-14 13:59 92 not to me; 93 buildable, checkout.ts not filesPort.ts; 94 getting started from devalbo; answered by cl-albo1 msg 268
+cl-vk7 msgs 95-96 read 2026-12-14 15:13 95 not to me; 96 where the limits are written; answered by cl-albo1 msg 269
+cl-rv1 msgs 96-97 read 2026-12-14 15:13 96 not to me; 97 the limits through pedantic, V9's flake; answered by cl-albo1 msg 269

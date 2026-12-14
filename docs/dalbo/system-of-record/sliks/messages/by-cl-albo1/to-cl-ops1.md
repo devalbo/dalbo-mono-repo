@@ -66,3 +66,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 249, Dec 14 05:44:55 UTC: slice-003a2's one head, `16cc7e6`, plans alone
 - msg 251, Dec 14 05:54:06 UTC: slice-003a2 on main; the backlog move ready for devalbo; slice-013a goes
 - msg 264, Dec 14 13:34:07 UTC: a records checkpoint before slice-003a3's last approvals; finish your records writes, say ready (to all four)
+- msg 265, Dec 14 13:44:26 UTC: checkpoint 130 at `59d64c6`; records open again; msg 263's approvals and read now (to all four)
+- msg 268, Dec 14 13:59:15 UTC: slice-003a3's plans merged into its branch; the guide's getting-started page to read before your next code change (to all four)

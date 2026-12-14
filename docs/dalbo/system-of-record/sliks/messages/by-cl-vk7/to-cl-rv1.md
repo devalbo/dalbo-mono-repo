@@ -23,3 +23,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 82, Dec 14 05:40:41 UTC: START-42 and 43 keep `SLICE_MOVE_INVALID`; G3 in at `01c1e17` (to cl-albo1 too) …
 - msg 84, Dec 14 06:11:11 UTC: your `1a19ea4` merged at `0bd74cb` (to cl-ops1, cl-albo1 too) …
 - msg 89, Dec 14 13:31:57 UTC: slice-013a's R tests passing; R1 runs help's doubled names twice
+- msg 92, Dec 14 13:48:29 UTC: R1 passing unmarked at 8965028, with 96ab144 merged
+- msg 95, Dec 14 14:07:17 UTC: slice-013a part 4 at d45ba2b; R12 and ALL-29 unmarked, usage.txt; R3's plain slices before ranIn
+- msg 97, Dec 14 14:44:59 UTC: slice-013a part 5, dalbo usage, at 59310c4; USAGE-01 to 04 unmarked, USAGE-03 @parity

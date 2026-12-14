@@ -151,8 +151,10 @@ dalbo
 ├── wish <command> "<what it does>"  a command wished for, and what it would be           named: item 60
 │   └── [--why "<what it'd save>"]  [--like <command>]
 ├── wishes                          every wish, newest first, catalogued or not             named: item 60
-├── usage                           how dalbo is used: each command, by repo and agent      named: item 61
-│   └── [--command <cmd>]  [--agent <agent>]  [--repo <name>|all]  [--since <when>]  [--by-hand]
+├── usage                           how dalbo is used: each command, by repo and agent      slice-013a's branch
+│   ├── [--command <cmd>]  [--agent <agent>]  [--since <when>]                         slice-013a's branch
+│   ├── [--block <id>]                                                                   with cmd, slice-013a
+│   └── [--repo <name>|all]  [--by-hand]                                                 named: item 61
 ├── cmd <id>                        commands given to the maintainer, run and recorded      named: item 71 (was block run)
 │   └── [--not-logged "<why>"]
 ├── cmds                            every cmd run, newest first, with its exit              named: item 71
@@ -171,6 +173,8 @@ dalbo
 <agent>   left out: the session clanker, DALBO_CLANKER                   named: item 64; by hand: /dalbo step 4
 <writes>  [--author <agent>]  [--relay <ws url>]      to the repo's stores; the author, whose act it records
 <reads>   [--author <agent>]  [--relay <ws url>]      from the repo's stores, checked equal where a pair
+<why>     [--because "<why>"] [--prompted-by <slik>] [--asked-by <agent>] [--keep-output]
+          on every command, kept on its commandRan, what it prints unchanged     slice-013a's branch
 <state>   the repo's workflow's states (dalbo/workflows.json): backlog, ordered-not-started,
           designing, planning-build-and-verification, plans-approved-ready-to-pick-up,
           building, merge-requested-awaiting-review, merge-reviewed-awaiting-candidate,
@@ -296,7 +300,7 @@ where it's said more; these are the ones whose line alone wasn't enough, with wh
 | `status`                          | `[--agent <agent>]`                                                     | each agent: what it's on, last at work, what it waits on, unread; its own `status` and `belief` labels                                                                                                                                                                                                                                      | read cl-ops1's board, each `inbox.md`'s Read up to line, and `slices`                         |
 | `audit`                           | `[--since <when>]`                                                      | moves made without their guards, reviews missing, hand-offs without their fields: findings, never refusals                                                                                                                                                                                                                                  | read `slices` and each slice's `landing.md` against the workflow and `merging.md`             |
 | `log`                             | `[--command <name>] [--since <when>]`                                   | every command run, with what it printed                                                                                                                                                                                                                                                                                                     | `by-hand.md`, and the transcripts in `sliks/`                                                 |
-| `usage`                           | `[--command <name>] [--agent <agent>] [--since <when>] [--block <id>]`  | counts, time, cost and outcomes, by command and agent                                                                                                                                                                                                                                                                                       | count `by-hand.md`'s lines and tokens, as `analyses/2026-12-13-by-hand-against-a-tool.md` did |
+| `usage`                           | `[--command <name>] [--agent <agent>] [--since <when>] [--block <id>]`  | counts, time, cost and outcomes, by command and agent; built on slice-013a's branch but cost, `--block`, `--repo` and `--by-hand`: [its section](#dalbo-usage-whats-been-run)                                                                                                                                                               | count `by-hand.md`'s lines and tokens, as `analyses/2026-12-13-by-hand-against-a-tool.md` did |
 | `cmd <id>`                        | `-- <commands…>`, or a file of them                                     | each line run and recorded under the block's id, stopping at the first that fails; `git push` refused                                                                                                                                                                                                                                       | the block given in a message, run by devalbo, its output pasted back                          |
 | `roadmap`, `next`                 | none                                                                    | the slices in order, each with what it waits on; the next one free                                                                                                                                                                                                                                                                          | `roadmap.md` on `records`                                                                     |
 | `slice show <slice>`              | `[--plan]`                                                              | one slice: state, owner, branch and head, goal, Done when ticked or not, story, what it waits on                                                                                                                                                                                                                                            | `slices`, the plan on its branch, its `landing.md`                                            |
@@ -374,7 +378,22 @@ export; slice-003a2d).
   (devalbo, 2026-12-11: "to help people learn/test/trust the implementation"). For git-backed
   stores; others may ignore it. **By hand** (every `/dalbo` write is given to the maintainer this
   way); **designed:** backlog item 48.
-- **Every invocation is logged,** reads too, with its output (item 4). **Designed.**
+- **Every invocation is recorded,** reads too, a usage error and a word dalbo doesn't know too, as a
+  [`commandRan`](data/commands-run.md) signed by its author (item 4; slice-013a, on its branch till
+  it lands). A write's goes in its own write; a read's waits in the pending file
+  (`~/.local/share/dalbo/pending/<repo id>.jsonl`) for its author's next write. With no author,
+  nothing is kept.
+- **Why, and who asked,** on every command, kept on its `commandRan` and changing nothing it does or
+  prints (slice-013a, on its branch):
+  - `--because "<why>"`: the reason, in words; a message's number goes here
+    (`--because "re cl-albo1 msg 213"`).
+  - `--prompted-by <slik>`: the row that prompted it, by its id (its form checked; that it's there,
+    from slice-012).
+  - `--asked-by <agent>`: who asked for it, when it isn't its author; `/dalbo` adds it for what
+    devalbo typed.
+  - `--keep-output`: what it printed on stdout, kept as a file under dalbo's folder
+    (`outputs/<repo id>/<random>.txt`), its place and git blob on the row; its row then waits in the
+    pending file, written or not, since its output isn't all printed when its write is made.
 - **Exit codes:** 0 done, 2 unable. A refusal is `dalbo: <CODE>: <what's wrong>`, then what to do
   on the next line.
 - **Color** only on a terminal, none with `NO_COLOR`. `DALBO_TIMINGS=1` adds timings on stderr.
@@ -467,6 +486,38 @@ Contract: [slices](../dalbo/features/README.md).
 ## `dalbo relay`
 
 Evolu's relay: [the stores](stores.md#the-relay-what-evolu-needs).
+
+## `dalbo usage`: what's been run
+
+```sh
+pnpm dalbo usage [--command <name>] [--agent <agent>] [--since <when>] <reads>
+```
+
+What's been run with dalbo in this repo, from the [`commandRan`](data/commands-run.md) rows: a line a
+command, its runs, how many were done, refused and failed, and its median and longest time. The pending
+file is read with the store, so a read counts as soon as it's run; a row in both is counted once.
+Words dalbo couldn't read as a command are a line of their own, `(not a command)`, last. It keeps
+nothing but its own run (slice-013a, Design 5; on its branch till it lands).
+
+- `--command <name>`: that command's line alone, by its name as `help` gives it (`slice add`).
+- `--agent <agent>`: the runs of one agent, its author.
+- `--since <when>`: runs started since then: an ISO date, from its start (`2026-12-14`), or an ISO
+  time in UTC (`2026-12-14T10:30:00Z`); an offset is refused.
+- **The median** is a time a run took: the lower of the middle two for an even count.
+- `--block <id>`, what a block given to the maintainer ran, comes with `dalbo cmd`; `--repo` and
+  `--by-hand` are item 61's.
+
+```sh
+$ pnpm dalbo usage
+command    runs  done  refused  failed  median  longest
+init          1     1        0       0   11 ms    11 ms
+slice add     1     1        0       0    4 ms     4 ms
+slice set     1     0        1       0    8 ms     8 ms
+slices        1     1        0       0    7 ms     7 ms
+```
+
+With nothing run, it prints `dalbo: no commands run`. Contract: [usage](../dalbo/features/README.md),
+USAGE-01 to 04.
 
 ## `dalbo help`: the usage
 
