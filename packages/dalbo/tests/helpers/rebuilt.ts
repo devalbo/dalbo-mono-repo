@@ -87,6 +87,18 @@ export const lostFrom = async (
   return [...before].filter(([, seen]) => !held.has(seen)).map(([path]) => path);
 };
 
+/**
+ * The files of `before` that aren't in the store's folder as they were: none after a first run, which
+ * changes no store. What it makes beside them there, its review and its zips, isn't the store's.
+ */
+export const changedSince = async (
+  workspace: FilePath,
+  before: Snapshot,
+): Promise<readonly string[]> => {
+  const now = await storeFilesOf(workspace);
+  return [...before].filter(([path, seen]) => now.get(path) !== seen).map(([path]) => path);
+};
+
 /** The zips under `workspace`: the export the rebuild was made from (migration.md 1). */
 export const zipsUnder = async (workspace: FilePath): Promise<readonly string[]> =>
   (await filesUnder(workspace)).filter((file) => file.endsWith(".zip"));
@@ -136,7 +148,7 @@ export const rebuild = async (
 export const migrateEach = async (workspace: FilePath, kind: Kind): Promise<string> => {
   const before = await storeFilesOf(workspace);
   const hash = await reviewHash(workspace);
-  expect(await storeFilesOf(workspace)).toEqual(before);
+  expect(await changedSince(workspace, before)).toEqual([]);
   for (const store of storesOfKind(kind)) await rebuild(workspace, store, hash);
   return hash;
 };

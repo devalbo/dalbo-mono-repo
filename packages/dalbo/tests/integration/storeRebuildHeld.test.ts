@@ -15,6 +15,7 @@ import {
   type OneStore,
   asItStands,
   asideOf,
+  changedSince,
   lostFrom,
   migrateEach,
   ownFilesOf,
@@ -143,8 +144,7 @@ describe("V15: stopped at any moment, nothing lost, and the next run finishes", 
       const before = await storeFilesOf(workspace);
       await killedAfter(workspace, ["facts", "migrate", "--author", "devalbo"], "", ms);
       // Beside them, a stop may leave what SQLite keeps of an open file: nothing of the store's.
-      const after = await storeFilesOf(workspace);
-      expect([...before].filter(([path, seen]) => after.get(path) !== seen)).toEqual([]);
+      expect(await changedSince(workspace, before)).toEqual([]);
       await migrateEach(workspace, "parity");
       expect(await readsOf(workspace, "parity", AUTHORS)).toEqual(
         readsExpected(ROWS, "parity", AUTHORS),

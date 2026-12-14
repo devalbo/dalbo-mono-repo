@@ -13,7 +13,8 @@ migrate` (cl-albo1 msg 170, devalbo "yes"). Written without reading the implemen
 about it.
 
 **What's marked "made at 3.2"** was changed at the reconciliation (cl-albo1 msg 193, round 1), after
-reading what it said of the other part; `implementation.md` itself not read.
+reading what it said of the other part; `implementation.md` itself not read. **"Made at 3.3"** is after
+reading `implementation.md`, to review it.
 
 **The sweep, before this** (planning 2): the plan at `d11dce6`, every data page, `migration.md`,
 `schema-review.md`, the `workDone`/`workAccepted` amendment, the stubs item, cl-rp1's design review
@@ -183,7 +184,8 @@ On version-1 stores made by `versionOne.ts`, in a folder of their own, each stor
 
 - **V12. A version-1 store brought up** (migration.md 1 to 5; made at 3.2), in two runs, since a person
   reviews between. The first, without `DALBO_STORE`, takes every store in the config, changes none of
-  them, stops after the review table and prints the hash to go on with. The second, once a store, is
+  them (its own files may be beside them in the folder: made at 3.3), stops after the review table and
+  prints the hash to go on with. The second, once a store, is
   `DALBO_STORE=<store> … facts migrate --reviewed <hash>`. Each exits 0, and after the second the store
   in place is the new one, at this dalbo's version; the old one is in `backups/`, beside the store's
   folder, whole: that store's own files and the config as it stood, the same bytes and modes. Every read
