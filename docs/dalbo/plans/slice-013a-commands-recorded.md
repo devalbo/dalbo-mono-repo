@@ -79,6 +79,20 @@ ended. `dalbo cmd <id>` runs a block of commands under one id, so whoever gave i
 13. **`askedByAgent`,** who asked for a command when it isn't its runner, filled by `/dalbo`'s skill for what devalbo typed (devalbo, 2026-12-13: "yes, add askedByAgent to commandRan").
 14. **Step 3 waits for slice-003a2a,** which builds `commandRan`.
 
+**Clarified by the slice owner, 2026-12-14,** for cl-rv1's verification (its msg 63), the gaps the design left; no meaning changed but where said:
+
+15. **A refused command's `commandRan` isn't a stray write.** "Nothing was written", in the scenarios and tests, counts every kind but `commandRan`; the `commandRan` is held by its own checks.
+16. **On one store of a pair** (`DALBO_STORE=<store>`), a command's `commandRan` goes to both stores, always: to the one it ran on, and to the other through the pending file (9), written in when it can be. The pending file is written in before the pair is compared, so `commandRan` is held to parity like any row, with no exception (devalbo, 2026-12-14: "yes, keep it in both stores... migrating should only happen 1 store at a time anyway"). A migration's own `commandRan` reaches the store it rebuilt at the first command that finds it current, its times saying when it ran. Settled first, the same day, as the one store alone and left out of the comparison; devalbo chose both.
+17. **Exports compared** for equality leave out `commandRan.csv`, said where each comparison is.
+18. **A command with no author** (none given, no `DALBO_AUTHOR`: `help`, a usage error) keeps no `commandRan`: a row is signed, or isn't kept.
+19. **`dalbo cmd` checks the whole block before running a line:** a line not allowed (`git push`, a git subcommand off the list, anything not dalbo's) refuses the block, naming the line, and nothing runs. Design 12 read so.
+20. **A block's form:** after `--`, each argument a line; in a file, a line each, blank lines skipped, nothing else (no comments, as the blocks given devalbo). A dalbo line is `dalbo …` or `pnpm dalbo …`, kept as typed.
+21. **`--since`** takes an ISO date or time, UTC.
+22. **A pending row is written in only by a command of its own author,** the rest left in the file for theirs (Evolu takes only its own author's rows).
+23. **`dalbo relay` stopped by a signal** is kept, as `done`.
+24. **"A few milliseconds" is 10 ms,** on the median of `slices` and `slice add`, each store, against the commit before.
+25. **Withheld today: `--relay`,** whose address can hold a login. Every other option is safe; a new one is marked when it's added.
+
 ## Implementation steps
 
 1. The wrapper, and every command declared through it; recording to nothing yet. Every scenario passing unchanged.
@@ -144,3 +158,7 @@ here, and where its work was reviewed (with its parent, say).
 
 - **2026-12-13:** Drafted by cl-albo1 from devalbo's interview the same day.
 - **2026-12-14:** **Approved** by devalbo; the catalog and docs line added, as every slice now has it.
+- **2026-12-14:** **Started** by devalbo onto `main` at `fbee95e` (`--onto main`: slice-013 groups 013a and 013b and has no branch of its own), its plan committed at `3d46679`. `slice-013a.verification` made from it, in cl-rv1's second worktree, `dalbo-mono-repo-rv1-013a`.
+- **2026-12-14:** cl-rv1's verification written, at `c0030e9` on `slice-013a.verification` (its msg 63); its three holes and nine questions settled by the slice owner (15 to 25), 16 flagged as devalbo's to overrule.
+- **2026-12-14:** 16 changed by devalbo: a `commandRan` kept in both stores, the other through the pending file.
+- **Next:** cl-rv1 writes `docs/dalbo/system-of-record/slices/slice-013a/verification.md` on `slice-013a.verification`, from this plan's design and done-when alone; cl-vk7 writes `implementation.md` once slice-003a2a is built. Step 3 waits for slice-003a2a's `commandRan` (Design 14). cl-albo1 reconciles the two.
