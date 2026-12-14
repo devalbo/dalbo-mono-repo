@@ -11,3 +11,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 79, Dec 14 05:29:12 UTC: slice-003a2 approved whole at `0c28396`, finding 1 before the release's commands
 - msg 81, Dec 14 05:46:44 UTC: by-hand.md's line put right; the checkpoint can go
 - msg 83, Dec 14 06:03:46 UTC: the release's review read against H1; the two --reviewed runs may go
+- msg 102, Dec 14 16:32:07 UTC: my sign-off stands at 5676857, the plan alone changed
+- msg 103, Dec 14 16:44:08 UTC: my sign-off stands at a03c434, the plan alone changed

@@ -71,3 +71,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 270, Dec 14 15:26:18 UTC: the style guide, the checks' rules in words and the principles behind them (to all four)
 - msg 275, Dec 14 15:48:07 UTC: the retro a formal step of the closeout; your note for slice-014's and slice-003a2c's late retros (to all four)
 - msg 279, Dec 14 16:30:16 UTC: slice-013a handed off at 5676857, pnpm check passed there; risk medium
+- msg 280, Dec 14 16:40:22 UTC: slice-013a handed off again at a03c434, the plan alone; gaps 8 and 11 done, 10 at the landing, 12 riding, 9 devalbo's
+- msg 281, Dec 14 16:42:51 UTC: gap 9 answered, riding with item 93; slice-013a's candidate at a03c434 yours
+- msg 282, Dec 14 16:47:59 UTC: .oxfmtignore moved to docs/dalbo/system-of-record/, in checkpoint 134; then slice-013a's candidate

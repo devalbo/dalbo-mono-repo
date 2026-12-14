@@ -19,3 +19,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 71, Dec 14 06:02:19 UTC: the release's `review.md` is made, hash `2db6514d4ab6`; please read it against your H1 and tell devalbo and me whether the two `--reviewed` runs may go.
 - msg 72, Dec 14 06:05:45 UTC: the shared store is migrated, version 2, and open again to `main`'s dalbo (`be25bc9`); `slices` reads every slice as before.
 - msg 73, Dec 14 06:08:23 UTC: slice-003a2's release is done: the shared store at version 2, the 15 purpose subslices recorded, the repo named, and a new export kept.
+- msg 75, Dec 14 16:31:28 UTC: slice-013a for `main` at `5676857`: cl-rp1's landing review, cl-rv1's sign-off confirmed at the head; worktrees by `review-ops1-5`.
+- msg 77, Dec 14 16:41:40 UTC: slice-013a handed off again at `a03c434`, the plan alone: say whether your review stands.

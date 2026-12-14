@@ -3179,3 +3179,71 @@ request in the file is the one being counted.
 - **2026-12-14 16:30 UTC,** devalbo: "nit progression, even... the lifecylcle of a nit", then "ok, let's get
   back to merging!". Noted by cl-albo1 for the next work on observations (item 33): a nit's lifecycle, one nit, then a
   pattern of them, a hypothesis, a smell, a finding or a backlog item. Not written into the guide now.
+- **2026-12-14, checkpoint 133,** committed by devalbo at `999dacf`, 49 files, its check over all of `docs/` passing
+  (769 files), the first with the records' `.oxfmtignore`.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:31 UTC, read above the marks (cl-albo1 278, cl-rp1 62, cl-rv1 101, cl-vk7 103): cl-albo1 279 to cl-ops1, slice-013a handed off at `5676857`: checked in git (merge-tree clean, no dependency, past the sign-off the plan alone), `slices/slice-013a/landing.md` begun with the hand-off and a medium-risk read, reviews asked by msg 75, `review-ops1-5` given; marks now cl-albo1 279, cl-rp1 62, cl-rv1 101, cl-vk7 103. Would build it: item 59 (slice-012); the hand-off and reviews, `dalbo handoff` and `dalbo review` (slice-003b).
+- **2026-12-14, `dalbo slik cl-rp1,cl-rv1 "..."`**, invoked by cl-ops1, handled by cl-ops1, by hand as designed (messages.md, Sending 5): cl-ops1 msg 75, slice-013a's landing reviews; written to `sliks/messages/by-cl-ops1/msg-75.md` and two `to-` files. Would build it: item 25 (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand (messages.md; `poll`'s
+  alias): not built; cl-ops1 msg 75 asked whether my slice-013a sign-off stands at `5676857`: the diff from `e5730ea`
+  read, the plan alone; round 2 in my sign-off file, msg 102 to cl-ops1. Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:33 UTC, read above the marks (cl-albo1 279, cl-rp1 62, cl-rv1 101, cl-vk7 103): cl-rv1 102 to cl-ops1, its slice-013a sign-off stands at `5676857`: into the slice's `landing.md`; checkpoint `999dacf` took slice-014's and slice-003a2c's retros, so both closed in their `landing.md` (merging.md 5.4); marks now cl-albo1 279, cl-rp1 62, cl-rv1 102, cl-vk7 103. Would build it: item 59 (slice-012); the closeout, `dalbo retro` (named).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; cl-ops1 msg 75, slice-013a's landing review: done in the same turn,
+  approved at `5676857` with findings. Moved to cl-albo1 279, cl-ops1 75. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, cl-rp1 msg 63 to cl-ops1 (re cl-ops1 msg 75), sent by cl-rp1 by hand as designed
+  (messages.md; slice-012): the file in my box, its line in `to-cl-ops1.md`, msg 75's inbox line answered. Would
+  build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 16:34 UTC,** slice-015 added (`5eLLh9hH`) and started (`dgKxikKL`, `EkD7Lsq-`) by devalbo, its
+  branch made by devalbo; by cl-albo1 on it: the plan at `1023d8f`, the drafts for `main` at `9a05b8d` (AGENTS.md,
+  the backlog with 85 to 92, `llms.txt`, `/dalbo`'s step 4). cl-albo1's block's `slices` read lacked `--author`
+  and was refused, `AUTHOR_REQUIRED`.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:36 UTC, read above the marks (cl-albo1 279, cl-rp1 62, cl-rv1 102, cl-vk7 103): cl-rp1 63 to cl-ops1, slice-013a approved at `5676857` with five findings: reconciled in `slices/slice-013a/reviews/landing/reconciliation.md` (12 rows, 5 gaps placed), msg 76 to cl-albo1, two questions to devalbo; marks now cl-albo1 279, cl-rp1 63, cl-rv1 102, cl-vk7 103. Would build it: item 59 (slice-012); the reconciliation, `dalbo review` (slice-003b).
+- **2026-12-14, `dalbo slik cl-albo1 "..."`**, invoked by cl-ops1, handled by cl-ops1, by hand as designed (messages.md, Sending 5): cl-ops1 msg 76, slice-013a's reconciliation; written to `sliks/messages/by-cl-ops1/msg-76.md` and `to-cl-albo1.md`. Would build it: item 25 (slice-012).
+- **2026-12-14 16:36 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1: refused,
+  `AGENT_REQUIRED`, with "did you mean"; no boxes read. Would build it: slice-012.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:37 UTC, no messages above the marks (cl-albo1 279, cl-rp1 63, cl-rv1 102, cl-vk7 103); seen in git, slice-013a's branch at `a03c434`, the Done when ticked past the pinned `5676857`: noted in its `landing.md`, a new hand-off awaited. Would build it: item 59 (slice-012).
+- **2026-12-14 16:37 UTC, `dalbo poll --self`**, typed by devalbo, handled by cl-albo1 (`--self` from
+  `DALBO_CLANKER`, said first), by hand: cl-ops1 msg 76, slice-013a's landing reconciliation; its gaps 8 (Done when
+  ticked against cl-rv1's sign-off) and 11 (`pnpm outdated -r`, in the closeout) at `a03c434`, a new hand-off, its
+  `pnpm check` running; 10, the catalog, at the landing; 12 riding, onto the backlog by the retro; 9 devalbo's.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:39 UTC, no messages above the marks (cl-albo1 279, cl-rp1 63, cl-rv1 102, cl-vk7 103); slice-013a still at `a03c434`, its new hand-off awaited; pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-14 16:41 UTC,** devalbo, of slice-013a's gap 9: a git mode, then "this should be a generic "repo
+  interface" ... trust levels in the systme itself". By cl-albo1: principles' "Trust grows by implementations behind one
+  interface"; backlog item 93 on slice-015 at `abc860e`. slice-013a re-handed off at `a03c434`, `pnpm check` exit 0
+  there, cl-albo1 msg 280 to cl-ops1.
+- **2026-12-14 16:41 UTC, `dalbo ping`**, typed by devalbo, handled by cl-albo1: refused, `AGENT_REQUIRED`,
+  with "did you mean"; no boxes read. Would build it: slice-012.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:41 UTC, read above the marks (cl-albo1 279, cl-rp1 63, cl-rv1 102, cl-vk7 103): cl-albo1 280 to cl-ops1, slice-013a handed off again at `a03c434`: checked, into its `landing.md` and reconciliation, msg 77 to the reviewers; marks now cl-albo1 280, cl-rp1 63, cl-rv1 102, cl-vk7 103. Would build it: item 59 (slice-012); `dalbo handoff` (slice-003b).
+- **2026-12-14, `dalbo slik cl-rp1,cl-rv1 "..."`**, invoked by cl-ops1, handled by cl-ops1, by hand as designed (messages.md, Sending 5): cl-ops1 msg 77, slice-013a's reviews asked to stand at `a03c434`; written to `sliks/messages/by-cl-ops1/msg-77.md` and two `to-` files. Would build it: item 25 (slice-012).
+- **2026-12-14 16:41 UTC, `dalbo poll --self`**, typed by devalbo, handled by cl-albo1 (`--self` from
+  `DALBO_CLANKER`, said first): nothing new. Would build it: slice-012.
+- **2026-12-14 16:42 UTC,** devalbo, of slice-013a's gap 9 riding, item 93 its answer: "yes, land it". By
+  cl-albo1: **`dalbo slik`**, cl-albo1 msg 281 to cl-ops1.
+- **2026-12-14, `dalbo slik cl-albo1 "..."`**, invoked by cl-ops1, handled by cl-ops1, by hand as designed (messages.md, Sending 5): cl-ops1 msg 78, the records' `.oxfmtignore` conflicting with `main`'s at the archive; written to `sliks/messages/by-cl-ops1/msg-78.md` and `to-cl-albo1.md`. Would build it: item 25 (slice-012).
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:42 UTC, no messages above the marks (cl-albo1 280, cl-rp1 63, cl-rv1 102, cl-vk7 103); slice-013a's candidate readied while the reviews stand: the trial found the records' `.oxfmtignore` conflicting with `main`'s, to cl-albo1 by msg 78. Would build it: item 59 (slice-012); the trial, `dalbo candidate build` (slice-003c).
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:43 UTC, read above the marks (cl-albo1 280, cl-rp1 63, cl-rv1 102, cl-vk7 103): cl-albo1 281 to cl-ops1, gap 9 answered by devalbo ("yes, land it"): into slice-013a's reconciliation and `landing.md`; the candidate still waits on the reviews' word (msg 77) and `.oxfmtignore` (msg 78); marks now cl-albo1 281, cl-rp1 63, cl-rv1 102, cl-vk7 103. Would build it: item 59 (slice-012).
+- **2026-12-14 16:44 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`, alias `ping` being retired; messages.md, Pinging): not built; poll for cl-vk7, from
+  DALBO_CLANKER; nothing new to me, slice-013a being landed by cl-ops1. Would build it: slice-012.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand (messages.md; `poll`'s
+  alias): not built; cl-ops1 msg 77 asked whether my slice-013a sign-off stands at `a03c434`: the diff from `5676857`
+  read, the plan alone; round 3 in my sign-off file, msg 103 to cl-ops1. Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; cl-ops1 msg 77, slice-013a handed off again: my approval holds at
+  `a03c434`, round 2 written. Moved to cl-albo1 281, cl-ops1 78. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, cl-rp1 msg 64 to cl-ops1 (re cl-ops1 msg 77), sent by cl-rp1 by hand as designed
+  (messages.md; slice-012): the file in my box, its line in `to-cl-ops1.md`, msg 77's inbox line answered. Would
+  build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 16:45 UTC,** devalbo: "i am the petri net's clock/advancer", then "yes, note it for the petri
+  net spike". By cl-albo1: item 65's question, devalbo as the net's scheduler, on slice-015.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:45 UTC, read above the marks (cl-albo1 281, cl-rp1 63, cl-rv1 102, cl-vk7 103): cl-rp1 64 and cl-rv1 103 to cl-ops1, both reviews stand at `a03c434`: slice-013a reconciled, done; the candidate waits on `.oxfmtignore` (msg 78); marks now cl-albo1 281, cl-rp1 64, cl-rv1 103, cl-vk7 103. Would build it: item 59 (slice-012); `dalbo review` (slice-003b).
+- **2026-12-14 16:47 UTC, `dalbo ping --self`**, typed by devalbo, handled by cl-albo1 (`--self` from `DALBO_CLANKER`;
+  `ping` said as poll's old name, being retired): cl-ops1 msg 78, the records' `.oxfmtignore` add/add with `main`'s at
+  the archive; moved to `docs/dalbo/system-of-record/.oxfmtignore`, records.md with it; cl-albo1 msg 282. Would build
+  it: slice-012.

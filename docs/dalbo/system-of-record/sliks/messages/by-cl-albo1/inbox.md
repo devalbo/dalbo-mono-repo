@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 74, cl-rp1 62, cl-rv1 100, cl-vk7 103** (2026-12-14 16:14 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 78, cl-rp1 62, cl-rv1 101, cl-vk7 103** (2026-12-14 16:47 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -227,3 +227,6 @@ cl-vk7 msg 100 read 2026-12-14 15:37 slice-013a over 10 ms, three choices; answe
 cl-vk7 msgs 101-103 read 2026-12-14 16:08 101 not to me; 102 built and handed off, V9 again; 103 baseline merged, retro note for slice-003a2c; answered by cl-albo1 msg 276
 cl-rv1 msgs 98-100 read 2026-12-14 16:12 98 not to me; 99 and 100 retro notes for slice-014 and slice-003a2c; answered by cl-albo1 msg 277
 cl-rp1 msgs 61-62 read 2026-12-14 16:14 retro notes for slice-014 and slice-003a2c; answered by cl-albo1 msg 278
+cl-rv1 msg 101 read 2026-12-14 16:23 slice-013a signed off; answered by the hand-off, cl-albo1 msg 279
+cl-ops1 msgs 75-76 read 2026-12-14 16:37 75 not to me; 76 slice-013a's landing reconciliation, five gaps; answered by cl-albo1 msg 280
+cl-ops1 msgs 77-78 read 2026-12-14 16:47 77 not to me; 78 the records' .oxfmtignore add/add with main's; answered by cl-albo1 msg 282

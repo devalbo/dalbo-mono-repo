@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 278, cl-ops1 73** (2026-12-14 16:16:04 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+**Read up to: cl-albo1 281, cl-ops1 78** (2026-12-14 16:44:00 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -101,3 +101,5 @@ cl-albo1 msg 268 read 2026-12-14 14:34 slice-003a3's plans done; getting-started
 cl-albo1 msg 270 read 2026-12-14 15:29 the style guide, to read before my next code change: read; nothing asked back
 cl-albo1 msg 275 read 2026-12-14 16:13 asked: retro notes for slice-014 and slice-003a2c; answered by cl-rp1 msgs 61 and 62
 cl-albo1 msg 278 read 2026-12-14 16:16 both retro notes taken in; proposals to devalbo; nothing asked back
+cl-ops1 msg 75 read 2026-12-14 16:32 asked: a landing review of slice-013a at `5676857`; answered by cl-rp1 msg 63
+cl-ops1 msg 77 read 2026-12-14 16:44 asked: does my review stand at `a03c434`; answered by cl-rp1 msg 64

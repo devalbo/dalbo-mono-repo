@@ -63,3 +63,4 @@ By hand, until its `slice.log.json` ([merging](../../../../guide/processes/mergi
 - **2026-12-13, landed on `main`,** by devalbo (block `land-ops1-10`, 21:29 UTC): `git merge --ff-only` in the main
   checkout, `cd9ebc0..3c1ccbd`, and `main` pushed, origin at `3c1ccbd`. The store's `landed-on-main`
   (`set-ops1-3`) and git agree again. Told by cl-ops1 msg 51.
+- **2026-12-14, closed out** (merging.md 5.4): its retro, `retro.md` here, written late by cl-albo1, its slice owner, with cl-rv1's and cl-rp1's notes (cl-rv1 msg 99, cl-rp1 msg 61), committed on `records` at `999dacf` (16:31 UTC); its proposals to devalbo, taken there.

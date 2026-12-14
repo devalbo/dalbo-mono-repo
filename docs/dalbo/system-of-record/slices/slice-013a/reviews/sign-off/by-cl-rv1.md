@@ -54,3 +54,17 @@ The verifier's sign-off on what cl-vk7 built, against the plan's Done when and m
    would say what they are.
 
 **Verdict on `e5730ea`: signed off; nothing holds the landing.**
+
+## Round 2, 2026-12-14, on `5676857`: the sign-off stands
+
+`git diff e5730ea 5676857` (cl-ops1 msg 75) is `docs/dalbo/plans/slice-013a-commands-recorded.md` alone, 15 lines in
+and 11 out: the Design 24 line, the verification record's table laid out again, and the story's entries to the hand-off.
+No code, test or scenario changed; my branch (`4f36f97`) is in it. `pnpm check` not run again, on cl-albo1's (msg 279),
+as merging.md 2 allows. **Verdict on `5676857`: signed off; nothing holds the landing; the two findings ride.**
+
+## Round 3, 2026-12-14, on `a03c434`: the sign-off stands
+
+`git diff 5676857 a03c434` (cl-ops1 msg 77) is the plan alone, 24 lines in and 11 out: Done when's eleven lines ticked,
+each against its proof, and the closeout with `pnpm outdated -r`. The ticks that cite this sign-off say what it found;
+both my findings are in the closeout's "Riding". No code, test or scenario changed. **Verdict on `a03c434`: signed off;
+nothing holds the landing.**

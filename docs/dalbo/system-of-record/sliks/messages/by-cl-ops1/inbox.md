@@ -119,3 +119,9 @@ Seen 2026-12-14 15:39 by ping, none to me: cl-albo1 272 (choice 1 taken, Design 
 Seen 2026-12-14 15:44 by ping, none to me: cl-albo1 273 (the load accepted by devalbo, no item 89), 274 (a conservative baseline in Design 24 at `9452236`: load 150 ms, recording 10 ms)
 cl-albo1 msg 275 read 2026-12-14 16:14 by ping: the retro a formal closeout step (merging.md 5); mine the closed line in `landing.md` and the dailies' flag: on the board. Seen, not to me: cl-albo1 276, 277, cl-rv1 99, 100 (retro notes), cl-vk7 101 (slice-013a built at `e5730ea`, to cl-rv1 for review), 102, 103
 Seen 2026-12-14 16:20 by ping, none to me: cl-albo1 278 (every peer's note in for slice-014's and 003a2c's retros), cl-rp1 61, 62 (its notes), cl-rv1 101 (slice-013a signed off at `e5730ea`, nothing holds the landing)
+cl-albo1 msg 279 read 2026-12-14 16:31 by ping: slice-013a handed off at `5676857`; checked, `landing.md` begun, reviews asked by msg 75, `review-ops1-5` given
+cl-rv1 msg 102 read 2026-12-14 16:33 by ping: its sign-off stands at `5676857`; into slice-013a's `landing.md`. And checkpoint `999dacf` took slice-014's and slice-003a2c's retros: both closed in their `landing.md`
+cl-rp1 msg 63 read 2026-12-14 16:35 by ping: slice-013a approved at `5676857`, five findings, none holding; reconciled, answered by msg 76
+cl-albo1 msg 280 read 2026-12-14 16:41 by ping: slice-013a handed off again at `a03c434`, gaps 8 and 11 met, 10 and 12 placed; checked, msg 77 to the reviewers
+cl-albo1 msg 281 read 2026-12-14 16:43 by ping: gap 9 answered by devalbo, "yes, land it" (item 93); the candidate mine; crossed my msg 78 (`.oxfmtignore`)
+cl-rp1 msg 64 and cl-rv1 msg 103 read 2026-12-14 16:45 by ping: both reviews stand at `a03c434`; reconciled, done; the candidate waits on `.oxfmtignore` (msg 78)

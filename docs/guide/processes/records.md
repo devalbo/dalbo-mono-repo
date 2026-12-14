@@ -49,12 +49,12 @@ going to be a thing").
 
    ```sh
    cd <records worktree>
-   npx --prefix <main checkout> oxfmt --check --config <main checkout>/.oxfmtrc.json --ignore-path .oxfmtignore docs
+   npx --prefix <main checkout> oxfmt --check --config <main checkout>/.oxfmtrc.json --ignore-path docs/dalbo/system-of-record/.oxfmtignore docs
    ```
 
    **The whole of `docs/`, not a list of paths** (devalbo, 2026-12-14: "can we get all mesasges cleaned up so i can just
    format all records rather than have lots of lines before i can commit a checkpoint?"): what can't be formatted
-   without being edited is named in the records' own `.oxfmtignore`, and everything else is checked each time. Today it
+   without being edited is named in the records' own `.oxfmtignore`, `docs/dalbo/system-of-record/.oxfmtignore`, its paths from that folder, and everything else is checked each time. Not at the root, where `main` has its own: the two met add/add at the archive (cl-ops1 msg 78, 2026-12-14). Today it
    names nine sent messages (a sent message is never edited, and formatting two of them would renumber a list and
    change a quoted line) and the two saved sessions, kept raw. A file added to it says why, in its comment; a message
    sent from now on is formatted before it's sent, so the list doesn't grow.
@@ -137,7 +137,7 @@ archive comes at least with each daily, not only with each landing.
    same check as a checkpoint's. From the records worktree:
 
    ```sh
-   npx --prefix /Users/ajb/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config /Users/ajb/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json --ignore-path .oxfmtignore docs
+   npx --prefix /Users/ajb/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config /Users/ajb/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json --ignore-path docs/dalbo/system-of-record/.oxfmtignore docs
    ```
 
 2. **Merged,** by the maintainer, in the main checkout, with nothing uncommitted there, then
