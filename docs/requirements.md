@@ -985,7 +985,15 @@ on devalbo's approval of ts-morph.
     which reads every box at the start of its turn (`processes/messages.md`, Pinging). **`dalbo
     inbox`**, a read: every message file in any box on `records` addressed to the runner (`→
     <agent>` in its header) and not yet in its `inbox.md`, oldest first, each one line: from, number,
-    time, its first line, its path; `--all` with those read. Small, files only, no store: a quick
+    time, its first line, its path; `--all` with those read. **`--unread`, every agent's not yet read,** by agent, each
+    sender's messages past the reader's "Read up to" line, so the maintainer's own shell, with no agent, can see who
+    has what waiting (devalbo, 2026-12-14: "no, how about an --unread type of argument", asked whether a bare `inbox`
+    should list every clanker's; a bare one with no agent stays refused). **Settled 2026-12-14, the catalog's (`docs/guide/commands.md` on
+    `records`):** `poll`, with `ping` its alias by Optique's `aliases`, being retired and saying so when used (devalbo:
+    "poll should be canonical, shouldn't it, since we want to retire the usage of ping?"); `poll` takes the runner's name or
+    `--self` (devalbo: "i thought poll would require a --self argument"), said first, any other name refused; `inbox` with no agent refused, `AGENT_REQUIRED`, in every
+    session; `--self` the agent running it, from `DALBO_CLANKER`, said first; a command the same in a session and a
+    shell (devalbo: "i want commands to run identically from CLI and agent session to support copy/pasteability"). Small, files only, no store: a quick
     slice of its own. **`dalbo ping [<agent>]`**, typed by the maintainer in the receiver's session
     (devalbo, 2026-12-12: "i should type "/dalbo ping" with maybe the clanker id"): the agent reads
     its boxes (its `inbox`) and answers `pong: <what it found>`; the agent implied, its own name
@@ -1367,6 +1375,44 @@ on devalbo's approval of ts-morph.
     hand. A parent with no start, at the top, has `main` as its children's target; under a started
     slice, its branch. dalbo works that out and says so, leaving `--onto` for the rare other case.
     (82 and 83 came to `main` with slice-003a2; this was 82 until then, cl-albo1 msg 199.)
+85. **An `llms.txt` for the agents that crawl the project, by hand now, rendered by dalbo later.** devalbo,
+    2026-12-14: "we probably need an llms file for clankers who crawl our site/project"; asked where, "This repo"
+    (over devalbo.com's site too, or the site alone), and how, "By hand now, rendered later" (over rendered by dalbo
+    only, or by hand only). `llms.txt` at the repo's root, as llmstxt.org has it: what dalbo is, a line, then the
+    docs worth reading, linked (the README, AGENTS.md, the backlog, the slice lifecycle, the guide, the packages).
+    Written by cl-albo1, kept with each slice's docs until dalbo renders it from the system of record, as slice-003a3
+    renders the slices' pages, so it can't go stale. devalbo.com's own is for later, asked again then.
+86. **No `node:*` in the core's commands.** Found by cl-vk7, 2026-12-14, building slice-013a's part 4 (its msg 94):
+    `src/commands/` still imports `node:path` in `nodeVersion`, `storeAccess`, `sliceStartChecks`, `repoRoot`,
+    `sliceStartAgain` and `slicePlan`, and `cli/factsCli` too, from before slice-013a, against "dalbo will run in
+    browsers" (devalbo, 2026-12-12: "i want this to be able to run in browsers eventually, so don't want to rely on node
+    only libraries"). Each moved to string paths in the core, or behind a port in `src/adapters/`, and the lint made to
+    refuse `node:*` outside the adapters and Node's stores, so it can't come back.
+87. **The size limits written and checked here.** Found 2026-12-14 (cl-vk7's msg 96, cl-rv1's msg 97, asked for the
+    guide's getting-started page): 50 lines a function and 300 a file are oxlint's defaults, turned on by
+    `.oxlintrc.json`'s `"pedantic": "error"` and written nowhere, so an upgrade could move them unseen; 12 entries a
+    folder is bfg-mono-repo's code-style rule 49, kept here by hand with no check, and `src/commands/` holds 19. The
+    numbers put in `.oxlintrc.json` as options, and a folder count checked by `pnpm check`, bfg's ratchet
+    (`tooling/scripts/src/ratchets/folderSizes/`) the model, today's folders over it named and held from growing.
+88. **`init.test.ts`'s V9 flakes.** Seen by cl-rv1, 2026-12-14 (its msg 97): V9, two `init`s at once (slice-003a2c),
+    failed one `pnpm check` (`dalbo: nothing changed` not among the last lines), then once in six alone, then not in ten
+    more; its output not caught. Found, its cause named, and fixed, as V15's was (`4d0ca11`). Failed again in cl-vk7's whole check at slice-013a's `348a26f`
+    (its msg 102: `expected [ …(2) ] to include 'dalbo: nothing changed'`), passing next; the assertion cuts what the two
+    `init`s printed, so first make it print both on failure, then find the cause.
+89. **A check for what nothing reaches: dead code, and tests no run takes in.** From slice-014's retro (cl-rv1's note,
+    its msg 99: a test file outside the three folders ran in no run at all, found only because it tried one), and
+    devalbo, 2026-12-14, of the proposal to check a move leaves nothing unseen: "i think this might be a dead code
+    check?". A check in `pnpm check` that names each source file nothing imports and each test file no run collects,
+    and fails on one not approved. Its tool (knip, say) asked of devalbo with its exact version first (AGENTS.md).
+90. **`v8 ignore` comments refused.** A rider of slice-014 (cl-rp1's landing review), put on the backlog by its retro
+    (merging.md 5.3, devalbo 2026-12-14: "retro is what gets them onto backlog"): a `/* v8 ignore */` comment leaves
+    code out of coverage without `coverage-exclusions.approved.json`; the exclusions check refuses one.
+91. **`vitest` named in each package that runs it.** A rider of slice-014 (cl-rp1's): the preset reaches `vitest` only
+    through the root's dependencies; each package that runs it names it.
+92. **slice-003a2c's four riders.** Put on the backlog by its retro (cl-rv1's 1 to 3, and step 8's): Ctrl-D at `init`'s
+    question prints Node's stack, not dalbo's words; a refusal in a terminal of zero columns; AGENT_CONDUCT.md §3's start
+    command, out of step with AGENTS.md's; a relay address given without its trailing `/` crashes `slice add`. Each a
+    fix, small; a slice of fixes, or each with the slice that next touches its file.
 
 ## Found while drawing subslices
 
