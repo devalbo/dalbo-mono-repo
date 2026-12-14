@@ -98,7 +98,10 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
    form with its id and author; valid by slice-003a2a's JSON Schema of a stored line. Under the folder,
    formats.md's logs: `slices/<slice>/slice.log.jsonl`, `slices/<slice>/decisions.log.jsonl`,
    `agents/agents.log.jsonl`, `runs/<yyyy-mm-dd>.log.jsonl`, `candidates/<yyyy-mm-dd>.log.jsonl`; a fact
-   whose log can't be told, its day's. Nothing else is in `store/` but the journal (3) and `pages-stale.jsonl` (7). A purpose
+   whose log can't be told, its day's: `days/<yyyy-mm-dd>.log.jsonl` (amended 2026-12-14, cl-rp1's msg 55, 1: formats.md
+   names no general folder by day; `commandRan`, the sliks, `workSpent`, `measured`, the labels and `repoNamed` go
+   there). **`decisions.log.jsonl` waits** for a kind that's a decision: none of today's is, so nothing is written
+   there, and Design 9's amendment to formats.md says so (cl-rp1's 2). Nothing else is in `store/` but the journal (3) and `pages-stale.jsonl` (7). A purpose
    subslice's facts go in its parent's slice folder, under its own id. Listing reads every log; a fact
    already held, by id, isn't appended again.
 
@@ -111,7 +114,9 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
    a write stopped partway: whole, its facts are
    appended where they're missing, by id, then it's removed; torn, it's removed and nothing of it kept,
    since no log was touched before it was whole. **A log's torn last line** (stopped mid-append) is
-   dropped on read and said; under the lock, before the replay appends, the log is cut back to its last
+   dropped on read and said, on stderr, once a read, in these words (amended 2026-12-14, cl-rp1's msg 55, 3: Design
+   11 promised words and gave none): `dalbo: <log, from the root>: its last line was torn, a write stopped partway;
+   dropped (<n> bytes)`; under the lock, before the replay appends, the log is cut back to its last
    newline, so the replayed line never joins a torn one (cl-rp1's 2).
    **Flushed whole:** each file written and the folder it's in synced, so a made or removed file
    survives a crash too (cl-rp1's 6). So a command's facts are all
@@ -131,7 +136,8 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
 
 6. **Making it, and adding it** (devalbo: "The JSON store (Recommended)"; "Filled when it's added").
    - **`dalbo init`** offers `json` first, then `sqlite`, `evolu`, and the pair or the trio for developing
-     dalbo. **The JSON store's root has no default:** `init` asks for it in a terminal, and with `--store
+     dalbo. The trio is `--store trio` (amended 2026-12-14, cl-rp1's msg 55: its config's `parity` entry naming the
+     three; the pair stays `--store parity`). **The JSON store's root has no default:** `init` asks for it in a terminal, and with `--store
      json` it's `--root <folder>`, refused without it.
    - **Adding a store is by hand, no command yet** (devalbo: "no command for adding stores yet...
      manual config of store file is fine"): its entry written into `dalbo-store.json`, its version the
@@ -258,4 +264,5 @@ Dated entries; resume from the last.
 - **2026-12-14:** cl-vk7's testability pass (msg 76): its 1 to 3, and 5 and 6, taken in as Design 11, contracts for testing, what the store does unchanged; a log's day by the fact's own time, UTC, said where 2 left it open.
 - **2026-12-14:** cl-rv1's testability pass (msg 78, its 1 to 5): taken into Design 11, a clock seam, the root's folder in tests, adding a store as one function, the trio's words, a torn line on stderr.
 - **2026-12-14:** **Decided by devalbo: `commandRan` kept in the JSON store** ("keep commandRan in the json store"), asked with the other two ways (out of the JSON store, on this machine alone; or in it, in a folder git ignores): every command's row in Design 2's log by day under `store/`, apart from the slices' logs and pages, committed with the records' checkpoints. Assigned to cl-vk7, its purpose subslices added and assigned (devalbo's `assign-003a3`). The start refused `--onto main` (`ONTO_INVALID`): slice-003a has a branch, `slice-003a-format-release`, brought up to `main` first.
+- **2026-12-14:** **Amended by the slice owner** (cl-albo1 msg 258, from cl-rp1's msg 55, writing the implementation): a fact with no log of its own goes in `days/<yyyy-mm-dd>.log.jsonl`; `decisions.log.jsonl` waits for a kind that's a decision; a torn line's words on stderr given (Designs 2 and 3); the trio is `init --store trio` (Design 6).
 - **Next:** `slice start`, onto slice-003a's branch; its plans ahead, as they're free.
