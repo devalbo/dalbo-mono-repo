@@ -1,0 +1,357 @@
+# slice-003a3's implementation: how the design is built
+
+Template: implementation, version 5, 2026-12-14T01:04Z.
+
+Author: cl-rp1. Reviewer: cl-rv1.
+
+How the plan's Design (`docs/dalbo/plans/slice-003a3-json-store.md`, 1 to 11 and the clarification after them, approved
+by devalbo 2026-12-13, amended by the slice owner at `aaecebb` and `4e5aba6` from my Asked below) is built, with its
+2026-12-14 interview row ("keep commandRan in the json store"). Written on
+`slice-003a3.implementation`, from `slice-003a3-json-store` at `edd5732`, by cl-rp1 in cl-vk7's place (devalbo,
+2026-12-14: "cl-rp1"; cl-albo1 msg 255). cl-vk7 builds it. Written from the plan alone: of the verification I've seen
+only the first lines of cl-rv1's msg 85 and cl-albo1's msg 254, as `processes/messages.md` Receiving 6 allows, and
+nothing on `slice-003a3.verification`. Built on `slice-003a3-json-store`, which lands on slice-003a's branch,
+`slice-003a-format-release`; everything below is read at `edd5732`, which has `main` with slice-003a2 in.
+
+## Aligned with the code at hand
+
+- **Soul:** I write this plan and don't build it. The builder is principal of `dalbo` (every part); concerned with
+  `contracts` (the `features-json` set: cl-rv1's scenarios, the builder's wiring), `docs` (the catalog, concepts,
+  README, AGENTS.md's stores line), `system-of-record` (this repo's `store/` and pages on `records`, and formats.md,
+  on `records`) and `repo-tooling` (the scenarios' fourth project, in `packages/dalbo/vitest.scenarios.config.ts`,
+  the package's own). Held to there: browser-ready, so the new store's core is pure over ports, and Node is only in
+  `src/adapters/`; every string branded, no casts; coverage 100% from the unit tests; no test runs real git; facts
+  never changed, a line never rewritten; append-only on `records`; no dependency added (Design 10).
+- **Capability:** nothing the work needs that cl-vk7 can't run. I've read the code but run nothing, and none of
+  the timings below is measured yet.
+- **Understanding**, at `edd5732`:
+  - **A store is opened by its kind.** `Facts.open(judged, { kind, author, relay })` (`adapters/facts.ts`) opens
+    `sqlite`, `evolu` or a `reader`, and `parityOver` (`adapters/parity.ts`) builds `parity` over them, SQLite, the
+    author's Evolu and every other's. A `JudgedStore` is a folder, judged current by `judge`
+    (`facts/layout/version.ts`), and holds nothing else. The JSON store's root comes from its entry, so the open
+    needs the entry, not just the folder.
+  - **`DALBO_STORE` is read two ways.** `entryFor` (`commands/store/judged.ts`) reads it as an entry's id, as Done
+    when 10 wants; `storeKindOf` (`commands/storeChoice.ts`) still reads it as one of `sqlite`, `evolu` or `parity`,
+    for `StoreWhere.kind`. cl-rv1's `tests/integration/storeRefusalsHeld.test.ts` holds the id reading, and is
+    expected to fail.
+  - **The config admits the pair only.** `facts/layout/config.ts`: `STORE_TYPES` is `sqlite`, `evolu` and `parity`.
+    A refinement says "the parity entry names one sqlite and one evolu entry", and "two stores only with a parity
+    entry" counts exactly two. Its JSON Schema is generated from the zod schema
+    (`schemas/dalbo-store.schema.json`).
+  - **The judging looks in the store's folder only.** `lookAt` (`facts/layout/look.ts`) reads the config, SQLite's
+    migrations, and whether `dalbo-db-evolu/` is there. The JSON store's root is elsewhere, its `store/` too, so
+    `StoreSeen` needs a field for it. Evolu's version is the config's claim (`claimAgainst`), and the JSON store's
+    can be judged the same way.
+  - **The pair is two by its types.** `devParityStore` (`facts/devParityStore.ts`) holds SQLite's write open while
+    Evolu writes. `ParityGap.missingFrom` and `StoreWriteError` (`facts/storeWriteError.ts`) are typed
+    `"sqlite" | "evolu"`, and `heldBy` is `"evolu" | null`. `facts copy`'s `copyBetween` (`commands/factsCopy.ts`) is
+    pairwise: SQLite takes what the Evolu databases hold, and the author's own Evolu takes their facts from SQLite.
+  - **Only some commands take the folder's lock.** `holdingLock` (`facts/layout/lock.ts`) is `BEGIN EXCLUSIVE` on
+    `dalbo-store.lock`, its wait by `Date.now()` and `setTimeout`. `init`, `facts copy`, `facts import` and
+    `facts migrate` take it. An ordinary write (`slice add`) doesn't: SQLite's own `BEGIN EXCLUSIVE` is its lock.
+    Design 3 has every JSON write take `dalbo-store.lock`. Two things follow:
+    - Every trio write now takes it, which the timings show.
+    - A command already holding it (`facts copy`) that writes to the JSON store would wait on itself, a second
+      connection from the same process, and be refused `STORE_LOCKED` after 10 s. Chosen 2 is my answer.
+  - **`Files` can read, write whole, ask if a file exists and give its real path, and no more**
+    (`adapters/ports.ts`). The durability port (Design 11) is new: append, cut back, remove, list and sync.
+  - **Every kind has `atTime`,** an ISO time to the millisecond (`timestampSchema`), so a log's day is its first ten
+    characters, UTC (Design 11). The kinds with a `sliceId`: the six slice kinds, the four plan and work kinds,
+    and `mergeRequested`. `agentAdded` is the one agent kind. Runs are `runStarted`, `runStageReached` and
+    `runEnded`; candidates, the five `candidate…`. **No kind is a decision:** after slice-003a2a's redesign, Design
+    2's `decisions.log.jsonl` has nothing to hold (Asked, 2).
+  - **`slice start` keeps an absolute path.** `draftOf` (`commands/slicePlan.ts`) keeps `resolve(from, planFrom)`,
+    and the template's file, as `planDraftedIn`. `Code.repoRoot(cwd)` gives the repo's root, and is faked under
+    `TEST_DALBO_STORE_DIR`.
+  - **The test folders:** `realDalbo` (`tests/helpers/realDalbo.ts`) makes a workspace and sets
+    `TEST_DALBO_STORE_DIR` to its `store/`. So Design 11's `<test folder>/records/` is that workspace's `records/`,
+    beside it.
+  - **The feature sets** are a project each in `vitest.scenarios.config.ts` (`SET_NAMES`), told their store by
+    `DALBO_FEATURE_STORE`. `@parity` scenarios run in the parity set alone.
+  - **The folders are full:** `src/facts` holds 28 entries, `src/facts/layout` 12 and `src/commands/store` 13,
+    against code-style-rule-49's twelve. So the store's new files go in a folder of their own (Where it lives).
+  - **What the design seemed to have wrong:** only the decisions log (Asked, 2), and the torn line's words, which
+    Design 11 said were given and weren't (Asked, 3). Both are in the design now.
+
+## Asked of the slice owner
+
+1. **The folder of a day's log** for a kind with no log of its own (Design 2: "its day's"; the clarification:
+   sliks, `commandRan`, `workSpent`, `measured`, the labels, `repoNamed`). formats.md names `runs/` and
+   `candidates/` by day and no general one. I'd take `days/<yyyy-mm-dd>.log.jsonl`, beside them.
+2. **`decisions.log.jsonl`:** no kind of the 36 goes there. I'd write nothing there, and say in formats.md's
+   amendment (Design 9) that it waits for a kind that's a decision, rather than send `rowSettled` there.
+3. **A torn line's words on stderr:** Design 11, from cl-rv1's pass (its msg 78): "a torn line is said on
+   stderr, its words given". The words aren't in the plan, and msg 78 isn't mine to read now. Until given, part 3
+   uses `dalbo: <log, from the root>: its last line was torn, a write stopped partway; dropped (<n> bytes)`, one line
+   a log, and changes to the words given.
+
+**Answered by the slice owner, 2026-12-14** (cl-albo1 msg 258), each in the design:
+
+1. **`days/<yyyy-mm-dd>.log.jsonl`,** the day of the fact's own time, UTC (Design 2, `aaecebb`).
+2. **`decisions.log.jsonl` waits** for a kind that's a decision; nothing is written there, and Design 9's amendment
+   to formats.md says so (Design 2).
+3. **The words, as written above,** on stderr, once a read (Design 3).
+
+And chosen 3 below, `init --store trio`, is a contract, so it's taken into Design 6 (`4e5aba6`) and sent to cl-rv1.
+
+## What the design left to me, chosen, and why
+
+1. **The trio's order** (Design 5, "the order of writing, and which gap is said how", the builder's): SQLite's
+   write opened and held, then the JSON store's write, whole by its journal, then the author's Evolu, then SQLite's
+   COMMIT.
+   - The JSON store refusing undoes SQLite's, and nothing is held anywhere.
+   - Evolu refusing after the JSON store took it undoes SQLite's. The facts are then held by the JSON store
+     alone: `completable`, and `facts copy` fills Evolu and SQLite from it.
+   - SQLite's COMMIT failing leaves them held by the JSON store and Evolu.
+   - Whatever fails, the JSON store holds a write or nothing of it, so it's "what's kept" (Design 5, formats.md
+     21). `StoreWriteError.heldBy` becomes a list of stores (`readonly MissingFrom[]`).
+   - On the pair alone, unchanged: no JSON store, the same order as today.
+2. **The lock taken once a process** (Design 3, and Understanding's self-wait): the lock's core keeps a count for
+   the folder in the running process. A take while this process holds it goes straight to `body`; the lock is let
+   go when the outermost `body` ends. One command runs in one process, and nothing else in it takes the lock, so a
+   process can't hold off itself, and another process still waits. The lock is also taken once a command, never
+   once a store: the trio's write takes it around all three, when there's a JSON store.
+3. **The trio named in `init`** (Design 6: "the pair or the trio"; now Design 6's own, `4e5aba6`): `--store` takes `json`, `sqlite`, `evolu`,
+   `parity` (the pair, as today) and `trio`. Both pair and trio write a `parity` entry, over two or over three. The
+   config has no `trio` type: a `parity` entry names two or three stores, one of each type (cl-rp1's 3 on the
+   design).
+4. **A purpose subslice's page:** its rows go in its parent's folder (Design 2), so they're on its parent's
+   `slice.md`, under a heading of their own id. It gets no `slice.md` of its own, and is a line under its parent in
+   `slices.md`.
+5. **The pages' form:** headings and lists, never tables, so what dalbo writes is what the formatter leaves. The
+   golden pages are the test (Design 11). A page's first line after its title says it's rendered, from which logs,
+   and not to edit it (Design 7).
+6. **`--root` asked in a terminal** (Design 6): `Ask` gains `text(question)`, answered in a terminal and refused
+   elsewhere, as `choose` is. Outside one, `init --store json` with no `--root` is refused `ROOT_REQUIRED`. The
+   root is kept as an absolute path, `realPath` of what's given, in the config, per machine (Design 1).
+7. **The `store/` and its names, in `STORE_FILES`:** `store` (the folder under the root), `journal.jsonl`,
+   `pages-stale.jsonl`. They're constants, as the store folder's names are.
+8. **The root under `TEST_DALBO_STORE_DIR`** (Design 11): `join(dirname(testStoreDir), "records")`, whatever the
+   config says. `init` writes it there under test, so a scenario's steps find it without reading the config.
+
+## Where it lives
+
+| Module                                         | Holds                                                                                                                      | Depends on                                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `src/facts/json/fileOps.ts`                    | The durability port, `FileOps`: its operations and paths' brands. Types only                                               | `dalbo-brands`                                               |
+| `src/facts/json/logs.ts`                       | Pure: `logOf` (a row to its log), `lineOf` (a row to its line), `readLog` (a log's text to its rows, a torn last line cut) | `factId.ts`'s canonical form, `schema.ts`, `parentOf`        |
+| `src/facts/json/journal.ts`                    | Pure: `replayOf` (a journal's text and the logs' rows to what to append, cut and remove)                                   | `logs.ts`                                                    |
+| `src/facts/json/jsonStore.ts`                  | `openJsonStore`: the `FactStore` over `FileOps` and the lock                                                               | `logs.ts`, `journal.ts`, `pages.ts`, `store.ts`, `factId.ts` |
+| `src/facts/json/pages.ts`                      | Pure: `slicePage`, `slicesPage`, `pagesTouched`; and `rewritePages`, over `FileOps`, with `pages-stale.jsonl`              | `logs.ts`, the slice kinds                                   |
+| `src/facts/json/lockHeld.ts`                   | The lock's core: `holdLock(port, clock, folder, body, waitMs)`, its wait by the clock, once a process (chosen 2)           | a `LockPort`, a `Clock`                                      |
+| `src/adapters/nodeFileOps.ts`                  | `FileOps` on `node:fs/promises`: `appendFile`, `truncate`, `rm`, `readdir`, `fsync` on the file and its folder             | Node                                                         |
+| `src/adapters/nodeLock.ts`                     | `LockPort` on `dalbo-store.lock`, moved from `facts/layout/lock.ts`: one try, never a wait                                 | `node:sqlite`                                                |
+| `src/facts/layout/lock.ts`                     | Kept as `StoreLocked` and `holdingLock` over `holdLock` and Node's port, so its callers don't change                       | `json/lockHeld.ts`                                           |
+| `src/facts/layout/config.ts`                   | The `json` entry; the refinements for two or three; `withStoreAdded` (Design 11)                                           | as today                                                     |
+| `src/facts/layout/look.ts`, `version.ts`       | `StoreSeen.json`, its `store/` there or not; `judgeOne` for `json`, by the config's claim                                  | as today                                                     |
+| `src/facts/layout/setUp.ts`                    | `json` kept and offered first; `trio`                                                                                      | as today                                                     |
+| `src/facts/devParityStore.ts`                  | Over two or three; `gapsIn` over every store; the trio's order (chosen 1)                                                  | as today                                                     |
+| `src/facts/storeWriteError.ts`                 | `MissingFrom` with `json`; `heldBy` a list                                                                                 | as today                                                     |
+| `src/facts/storeWhere.ts`                      | `STORE_KINDS` with `json`; `STORE_FILES`' three new names (chosen 7)                                                       | as today                                                     |
+| `src/adapters/facts.ts`, `parity.ts`           | `json` opened from its entry; `parityOver` adding it                                                                       | `json/jsonStore.ts`, `nodeFileOps.ts`                        |
+| `src/adapters/node.ts`, `ports.ts`             | `TEST_DALBO_NOW`; `Ask.text`; `Environment.testNow`                                                                        | as today                                                     |
+| `src/commands/storeChoice.ts`                  | `storeKindOf` gone: the kind is the entry's type, `DALBO_STORE` an id (Done when 10)                                       | `judged.ts`                                                  |
+| `src/commands/factsCopy.ts`                    | Every store's facts to every store that takes them; a lost JSON store filled                                               | as today                                                     |
+| `src/commands/store/init.ts`, `cli/initCli.ts` | `--root`, `json` first, `trio`                                                                                             | `setUp.ts`                                                   |
+| `src/commands/slicePlan.ts`                    | `planDraftedIn` from the repo's root (Design 8)                                                                            | `Code.repoRoot`                                              |
+| `tests/helpers/memoryFileOps.ts`               | `FileOps` in memory: each operation recorded, stoppable after any                                                          | `fileOps.ts`                                                 |
+| `vitest.scenarios.config.ts`                   | `features-json`'s project, `json: "scenarios-on-json-store"`; the parity set's three stores                                | quickpickle                                                  |
+
+`src/facts/json/` holds 6; `src/adapters/` goes from 9 to 11; nothing new goes in `src/facts`, `src/facts/layout`
+or `src/commands/store`, each at or over twelve already.
+
+## The functions
+
+```ts
+// json/fileOps.ts: the durability port (Design 11). Each resolves once done; none waits on another.
+export interface FileOps {
+  readonly read: (path: JsonPath) => Promise<FileText | null>; // null when there's no file
+  readonly append: (path: JsonPath, text: FileText) => Promise<void>; // makes the file and its folders
+  readonly writeWhole: (path: JsonPath, text: FileText) => Promise<void>;
+  readonly cutTo: (path: JsonPath, length: number) => Promise<void>; // bytes kept
+  readonly remove: (path: JsonPath) => Promise<void>;
+  readonly list: (folder: JsonPath) => Promise<readonly JsonPath[]>; // every file under it, deep
+  readonly sync: (path: JsonPath) => Promise<void>; // the file, then the folder it's in
+}
+
+// json/lockHeld.ts
+export interface LockPort {
+  readonly tryTake: (folder: StoreFolder) => Promise<(() => Promise<void>) | null>; // its release, or null when held
+}
+export interface Clock {
+  readonly now: () => number;
+  readonly sleep: (ms: number) => Promise<void>;
+}
+export const holdLock: <R>(
+  port: LockPort, clock: Clock, folder: StoreFolder, body: () => Promise<R>, waitMs?: number,
+) => Promise<R>; // throws StoreLocked past waitMs; once a process (chosen 2)
+
+// json/logs.ts
+export type LogPath = Branded<string, "LogPath">; // from the root's store/: "slices/slice-003a3/slice.log.jsonl"
+export const logOf: (row: StoredOf<DalboFacts, FactType<DalboFacts>>) => LogPath;
+//   a sliceId: slices/<parentOf if a purpose, else itself>/slice.log.jsonl; agentAdded: agents/agents.log.jsonl;
+//   run…: runs/<day>; candidate…: candidates/<day>; every other: days/<day> (Design 2); day = atTime's first ten
+export const lineOf: (row: StoredOf<DalboFacts, FactType<DalboFacts>>) => FileText; // RFC 8785's order, "\n" last
+export interface LogRead {
+  readonly rows: readonly unknown[]; // each line parsed as JSON, validated by the caller's schemas
+  readonly torn: { readonly keep: number; readonly dropped: number } | null; // bytes to its last newline, and after
+}
+export const readLog: (text: FileText) => LogRead;
+
+// json/journal.ts
+export interface Replay {
+  readonly cuts: readonly { readonly log: LogPath; readonly to: number }[];
+  readonly appends: readonly { readonly log: LogPath; readonly lines: FileText }[];
+  readonly whole: boolean; // false: the journal's torn, nothing of it kept
+}
+export const replayOf: (journal: FileText, logs: ReadonlyMap<LogPath, LogRead>) => Replay;
+
+// json/jsonStore.ts
+export interface JsonPlace {
+  readonly root: JsonRoot; // the system of record's folder; store/ and the pages under it
+  readonly lockFolder: StoreFolder; // the store folder, whose dalbo-store.lock is taken
+}
+export const openJsonStore: <S extends FactSchemas<S>>(
+  schemas: S,
+  place: JsonPlace,
+  ports: { readonly ops: FileOps; readonly lock: LockPort; readonly clock: Clock; readonly said: (words: ShownWords) => void },
+  author: Agent,
+  lists?: RepoLists,
+) => Promise<FactStore<S>>; // replays a journal under the lock as it opens; batches "all-or-none"
+
+// json/pages.ts
+export const slicePage: (slice: SliceId, rows: readonly SliceRow[]) => FileText;
+export const slicesPage: (rows: readonly SliceRow[]) => FileText;
+export const pagesTouched: (rows: readonly SliceRow[]) => readonly PagePath[]; // each slice's, and slices.md if any
+export const rewritePages: (ops: FileOps, root: JsonRoot, touched: readonly PagePath[], all: () => Promise<readonly SliceRow[]>) => Promise<readonly PagePath[]>; // those it couldn't write
+
+// layout/config.ts (Design 11, cl-rv1's pass)
+export const withStoreAdded: (config: StoreConfig, entry: StoreEntry) => StoreConfig; // zod-checked; its id into parity's list
+
+// facts/devParityStore.ts
+export interface ParityParts<S extends FactSchemas<S>> {
+  readonly sqlite: SqliteStore<S>;
+  readonly own: FactStore<S>;
+  readonly others: readonly FactStore<S>[];
+  readonly json: FactStore<S> | null;
+}
+export const gapsIn: (lists: { readonly sqlite: readonly Row[]; readonly evolu: readonly Row[]; readonly json: readonly Row[] | null }) => readonly ParityGap[];
+```
+
+Every port is in the context or built from it: `ops` and `lock` by `factsOver`, Node's; `clock` from `ctx.now` and a
+`sleep` beside it; `said` from `ctx.sayError`. In the tests: `memoryFileOps`, a lock in memory, and a stepped clock
+whose `sleep` moves `now`.
+
+## The parts, in order
+
+Each part is a commit, compiles, and has its unit tests at 100% coverage.
+
+1. **The ports, and the clock under test.** `FileOps` with Node's implementation and the one in memory. `LockPort`
+   and `holdLock`, `facts/layout/lock.ts` rebuilt on them and its callers unchanged. Unit tests:
+   - `STORE_LOCKED` past the wait, by a stepped clock (Design 11), and a take within the process going straight
+     through (chosen 2).
+   - `memoryFileOps` stopping after each operation.
+
+   Also `TEST_DALBO_NOW` in `adapters/node.ts`: under `TEST_DALBO_STORE_DIR` alone, `now` is its value, refused
+   when it doesn't parse as a time. Nothing a command does changes.
+
+2. **The pure cores:** `logOf`, `lineOf`, `readLog`, `replayOf`. A table test for every kind's log, and a
+   property test: a row's line read back gives the row, under the same id. Also every replay:
+   - a whole journal, its rows appended where missing by id;
+   - a torn journal, nothing of it kept;
+   - a log's torn last line, cut before any append (Design 3).
+3. **The JSON store.** `openJsonStore`'s write and keep:
+   - checked as SQLite's, by `checkFacts` and `checkKept`;
+   - ids worked out by `factId.ts`;
+   - under the lock: a journal replayed, held ids left, the journal written whole and synced, each line appended
+     and synced, the journal removed and its folder synced.
+
+   `list` reads every log under `store/` but the journal and `pages-stale.jsonl`, says a torn line once a read in
+   Design 3's words, and
+   parses each row by its kind's schema. A list that finds a journal takes the lock and replays, waiting as a
+   writer does. `exclusive` holds the lock around `body`.
+
+   Unit tests:
+   - The contract suite (`tests/helpers/factStoreContract.ts`) over it, on `memoryFileOps`, `batches`
+     `all-or-none` (Done when 1).
+   - Every kind written and listed back, each line valid by slice-003a2a's JSON Schema file for its kind (Done
+     when 2).
+   - The property of Design 11: for each operation of a write, stopped there and reopened, all of the command's
+     facts or none (Done when 3).
+
+4. **The config and the judging.**
+   - The `json` entry. The refinements: a `parity` entry names two or three stores, one of each type, and a
+     store set has one store at least.
+   - `withStoreAdded`. The JSON Schema file regenerated.
+   - `StoreSeen.json` and `judgeOne` for it, missing when `<root>/store/` isn't there.
+   - `STORE_KINDS` with `json`. `storeKindOf` replaced by the entry's type, so `DALBO_STORE` names an id, refused
+     naming those there are; `storeRefusalsHeld.test.ts`'s expected fail taken off (Done when 10).
+   - `factsOver.open` opening `json` from its entry, the root under test as chosen 8.
+5. **The trio.** `devParityStore` over two or three in chosen 1's order; `gapsIn` naming each gap's store;
+   `StoreWriteError` and `heldBy` widened; `parityOver` opening the JSON store when the entry names one. Unit tests:
+   - every refusal at every store, what's held after, and what's said;
+   - a list with a fact missing from each store in turn;
+   - the pair's tests unchanged and passing (Done when 4).
+6. **`facts copy` over the trio.** SQLite and the JSON store each take every signed fact another store holds, as
+   its author; the author's Evolu takes theirs; another author's Evolu gap is left for them, as today. A JSON store
+   listed and missing (`<root>/store/` not there) is filled under the lock, whole by its journal: one `keep`. A
+   scenario of Design 6's words, by `withStoreAdded` (Done when 5).
+7. **`init`.** `json` offered first, then `sqlite`, `evolu`, `parity` and `trio` (chosen 3). `--root` taken, asked
+   by `Ask.text` in a terminal, `ROOT_REQUIRED` elsewhere without it (Done when 6). `<root>/store/` made.
+8. **The pages.** `slicePage`, `slicesPage`, `pagesTouched`, `rewritePages`:
+   - rewritten after a write's facts, under the same lock, the stale ones first;
+   - a page that can't be written said and named in `pages-stale.jsonl`, the facts kept;
+   - the golden pages in `tests/unit/json/pages/`, which `pnpm check`'s format step covers;
+   - a test that each page written equals its golden one (Done when 7).
+9. **`slice start`'s path.** `planDraftedIn` from `Code.repoRoot`, or the file's name alone when it's outside the
+   repo; the template's the same (Done when 8).
+10. **The feature set, the docs, the timings, formats.md.**
+    - `features-json`'s project, beside the three; the parity set's stores three, by its config.
+    - cl-rv1's scenarios passing in each set (Done when 9).
+    - The docs (Words, in docs) and formats.md (Done when 11).
+    - The timings measured (Done when 12).
+
+**After the land, not a part:** this repo's JSON store, added by devalbo at or after slice-003's next landing on
+`main` (Design 6):
+
+1. cl-rv1 rehearses it on a copy of the shared store.
+2. devalbo follows the edit's words (Words, in docs): the entry and `parity`'s list in `dalbo-store.json`, root the
+   records worktree's `docs/dalbo/system-of-record/`.
+3. devalbo runs `facts copy`, and `slices` reads the trio current.
+4. `store/journal.jsonl` and `store/pages-stale.jsonl` go into `records`' `.gitignore`, and the first checkpoint
+   after commits `store/` and the pages. That's devalbo's, by cl-ops1's block, with no dalbo command running
+   (Design 1).
+
+## Words, in docs
+
+In the same commit as the part that makes them true:
+
+- **`docs/guide/commands.md` on `records`** (cl-vk7's):
+  - `init`: `--store json` and `trio`, `--root`, `ROOT_REQUIRED` (part 7).
+  - `facts copy`: over two or three, and filling a JSON store (part 6).
+  - `DALBO_STORE`: an id the config gives (part 4).
+  - `slice start`: the plan's path from the repo's root (part 9).
+- **`docs/guide/concepts.md`, the stores** (cl-vk7's): the JSON store, its logs and journal, the trio, its pages
+  rendered and never edited (parts 3, 5, 8).
+- **The data pages:** no row is added or changed; the logs each row goes to, in the data pages' index (part 2).
+- **`docs/guide/processes/records.md`, Checkpoints** (cl-ops1's, given the words by cl-vk7): `store/` and the pages
+  are committed with no dalbo command running; the journal is never committed (the land's steps).
+- **formats.md,** `slices/slice-002/formats.md` on `records` (cl-albo1's): Design 9's amendments, the day's log
+  (Asked, 1) and the decisions log (Asked, 2) (part 10).
+- **The edit to add a store, as words to follow** (Design 6), in the package's README under the stores, and the
+  stores' table there with the JSON store (cl-vk7's, part 6).
+- **AGENTS.md's** "No database file in git" and dalbo-work's stores line: the JSON store's logs are files, and
+  kept in git on `records` (cl-vk7's, part 10).
+- **The features:** cl-rv1's.
+
+## Before handoff
+
+- **Searched for what it changes:**
+  - every test and fixture that names `parity`, `MissingFrom`, `heldBy`, `storeKindOf`, `STORE_KINDS` or
+    `planDraftedIn`;
+  - every scenario that counts the stores ("the stores hold N");
+  - `tests/fixtures/` left alone, as AGENTS.md has it.
+- **Merged in:** `slice-003a-format-release` and `main`, then `pnpm check --quick`, then whole.
+- **The handoff's risk: high.** It changes every write path (the trio's order, the lock on every write) and what a
+  `parity` entry may name. It asks cl-rv1 for the whole review: every refusal of the trio's write, and the stopped
+  write's property.
