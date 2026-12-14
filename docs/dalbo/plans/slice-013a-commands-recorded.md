@@ -39,7 +39,7 @@ ended. `dalbo cmd <id>` runs a block of commands under one id, so whoever gave i
 
 ## Done when
 
-- [x] Every command dalbo has, reads too, writes one `commandRan` when it ends, done, refused or failed, every field [the data page](../../../../guide/data/commands-run.md) gives filled or said to be none: a test over every command, and a command added later fails it till it's wrapped. **Ticked:** R1 to R13 (`commandsRecorded.test.ts`), each failing when a run's row isn't kept (cl-rv1's sign-off, 1 and 2).
+- [x] Every command dalbo has, reads too, writes one `commandRan` when it ends, done, refused or failed, every field [the data page](../../guide/data/commands-run.md) gives filled or said to be none: a test over every command, and a command added later fails it till it's wrapped. **Ticked:** R1 to R13 (`commandsRecorded.test.ts`), each failing when a run's row isn't kept (cl-rv1's sign-off, 1 and 2).
 - [x] A command's option with no safety mark throws where the command is declared; one marked not safe is kept as left out, and said so: tests. **Ticked:** step 2's tests (`7565384`, `ed7b882`); R10 failing when a withheld value is kept (sign-off 2).
 - [x] `--because` and `--prompted-by` on every command, kept: tests, and a scenario. **Ticked:** step 4's tests (`d45ba2b`) and ALL-29 (sign-off 1).
 - [x] A command that can't open the store, as on a folder not set up, still has its `commandRan`, kept aside and written the next time one can: tests. **Ticked:** `commandsReadLate.test.ts` (R1 to R13's pending half), failing when pending rows aren't written in (sign-off 2).
