@@ -1334,15 +1334,6 @@ on devalbo's approval of ts-morph.
     "adds" some 350 files "not its plan", and named each on one line. Its plan was committed long
     before. The rule: the first commit is looked for among the branch's own, merges left out; and a
     list of files in a warning has a limit, as "5 named, and 345 more".
-82. **A slice that only groups others starts its children on its target, unasked.** Seen by cl-albo1,
-    2026-12-14, starting slice-013a: slice-013 groups 013a and 013b and has no branch, so `slice
-    start` refused, `ONTO_INVALID: slice-013 has no start recorded`, and took `--onto main` by
-    hand. A parent with no start, at the top, has `main` as its children's target; under a started
-    slice, its branch. dalbo works that out and says so, leaving `--onto` for the rare other case.
-    (82 and 83 are on `slice-003a2a-facts`, cl-albo1 msg 199.)
-
-81 is `main`'s, an interim landing isn't a landing (`21fdd9f`), here once `main` comes in through this branch's parent; this line holds its place till then.
-
 82. **A stub for every command that isn't built.** devalbo, 2026-12-13: "can we stub out implementations for all of these
     commands with an instruction for the clanker to handle it as the "low cost" implementation? that way, the clanker
     could implement a "good enough" version to the slice responsible or notes about how they implemented it (e.g. SQL
@@ -1369,6 +1360,13 @@ on devalbo's approval of ts-morph.
     - **Sliks' numbers too:** each sender's next, given out the same way, not counted from a folder.
 
     Near: slice-003a2a's ids (worked out once, carried); slice-012, sliks' numbers; item 43, the lock.
+
+84. **A slice that only groups others starts its children on its target, unasked.** Seen by cl-albo1,
+    2026-12-14, starting slice-013a: slice-013 groups 013a and 013b and has no branch, so `slice
+    start` refused, `ONTO_INVALID: slice-013 has no start recorded`, and took `--onto main` by
+    hand. A parent with no start, at the top, has `main` as its children's target; under a started
+    slice, its branch. dalbo works that out and says so, leaving `--onto` for the rare other case.
+    (82 and 83 came to `main` with slice-003a2; this was 82 until then, cl-albo1 msg 199.)
 
 ## Found while drawing subslices
 
