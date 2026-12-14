@@ -231,6 +231,7 @@ One row per step: its commit, what was run, what came back.
 | 4    | `e78e5df` | cl-vk7: `pnpm check --force` | exit 0: unit 1174 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 78, V20's expected fail taken off as built                                                                                                 |
 | 5    | `c7df897` | cl-vk7: `pnpm check --force` | exit 0: unit 1234 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 78. The JSON store's undo, and its journal written again first, each taken out by hand: the trio's tests fail                              |
 | 6    | `2d988b7` | cl-vk7: `pnpm check --force` | exit 0: unit 1252 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 79. The hold not passed, the store's folder not made, and another author's fact given to Evolu, each broken by hand: the copy's tests fail |
+| 7    | `1898f28` | cl-vk7: `pnpm check --force` | exit 0: unit 1267 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 81. The JSON store's making taken out of `init` by hand: its tests fail                                                                    |
 
 ## What went differently from the plan, and why
 
@@ -321,6 +322,16 @@ learned. Never the plan rewritten.
 - **Part 6, Done when 5's scenario is an integration test** (`tests/integration/jsonStoreAdded.test.ts`), on the real
   binary and real files: the features are cl-rv1's, and a scenario of the same is its to add or not.
 - **Part 6, `stores.md` in the guide still says the JSON store is designed:** to be put right with part 10's docs.
+- **Part 7, a JSON store already under the root is kept as it is,** and said (`kept json as it is, at <root>/store`): a
+  clone of the repo has its logs already, and `init` there writes only this machine's config.
+- **Part 7, what's typed as the root:** read from where dalbo is run, `~/` as the home folder; `--root` with a store that
+  isn't the JSON store's, `/` itself, and a folder that can't be written in are refused `VALUE_INVALID`. The JSON
+  store is made before the others, so that last one leaves nothing made. A root not there is made, so a mistyped one is too:
+  the path it made is printed.
+- **Part 7, with stores already in the folder** `init` offers what it did before, not `json` or `trio`: adding a store is
+  by hand (Design 6). `--store` takes them all the same.
+- **Part 7, `init.feature`'s usage and INIT-03's words changed here,** and `usage.txt`'s: the features are cl-rv1's, told in
+  cl-vk7's msg 109. `import` still builds SQLite, Evolu or the pair.
 - **Part 3, the store split by what it does:** `jsonFiles.ts` (where its files are, from its root), `jsonRead.ts`
   (every log read and checked, `StoreUnreadable`), `jsonWrite.ts` (the write, its undo and the replay, `JournalLeft`)
   and `jsonStore.ts` (the port over them), each well under 300 lines.
