@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
 import { z } from "zod";
 import { FACTS } from "../../../src/facts/schema.ts";
 import {
@@ -22,7 +23,7 @@ const takes = (column: EvoluTable[string] | undefined, value: unknown): boolean 
 describe("evolu's tables", () => {
   it("make a table for every fact type, with its fields, the id and the author", () => {
     expect(Object.keys(EVOLU_TABLES).toSorted()).toEqual(Object.keys(FACTS).toSorted());
-    for (const type of ["slice", "sliceUpdate", "sliceStarted"] as const) {
+    for (const type of FACT_TYPES) {
       expect(Object.keys(EVOLU_TABLES[type]).toSorted()).toEqual(
         [...Object.keys(FACTS[type].shape), "id", "author"].toSorted(),
       );
@@ -30,9 +31,9 @@ describe("evolu's tables", () => {
   });
 
   it("check each column with the fact's own schema, and keep yes or no as 1 or 0", () => {
-    const table = evoluTableOf(FACTS.slice);
-    expect(takes(table.slice, "not-a-slice")).toBe(false);
-    expect(takes(table.slice, "slice-001")).toBe(true);
+    const table = evoluTableOf(FACTS.sliceAdded);
+    expect(takes(table.sliceId, "not-a-slice")).toBe(false);
+    expect(takes(table.sliceId, "slice-001")).toBe(true);
     expect(takes(table.author, null)).toBe(true);
     expect(takes(table.author, "Not An Agent")).toBe(false);
     const started = evoluTableOf(KINDS.runStarted);
@@ -70,7 +71,7 @@ describe("a fact's yes or no in evolu (slice-003a2a)", () => {
   });
 
   it("take a fact's content id as a row's id", () => {
-    const id = idOf(sliceAddedFact());
+    const id = idOf(sliceAddedFact(), "devalbo");
     expect(FACT_ROW_ID.orThrow(id)).toBe(id);
   });
 });

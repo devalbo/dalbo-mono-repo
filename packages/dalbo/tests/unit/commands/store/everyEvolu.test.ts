@@ -45,9 +45,13 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
   });
 
   it("keeps an author's row over one with no author under the same id, either way round", async () => {
-    const [none, theirs] = [databaseOf(null), databaseOf("cl-x")];
     const fact = sliceAddedFact();
-    await none.keep([{ id: idOf(fact, "cl-x"), author: null, fact }]);
+    // A row with no author under an author's id, as an older store's kept row can be.
+    const unsignedRows = new Map<FactId, Row<DalboFacts>>([
+      [idOf(fact, "cl-x"), { fact, author: null }],
+    ]);
+    const none = memoryStore(FACTS, unsignedRows, null);
+    const theirs = databaseOf("cl-x");
     await theirs.write([fact]);
     const [unsigned, signed] = [await none.list("sliceAdded"), await theirs.list("sliceAdded")];
     expect(together([unsigned, signed])).toEqual(signed);
@@ -73,7 +77,9 @@ describe("an Evolu store read with every author's database, as the runner's own"
       closing("second", databaseOf("cl-y")),
     ]);
     expect(store.batches).toBe(own.batches);
-    expect(await store.exclusive(() => store.write([sliceAddedFact()]))).toMatchObject({ written: 1 });
+    expect(await store.exclusive(() => store.write([sliceAddedFact()]))).toMatchObject({
+      written: 1,
+    });
     expect(await own.list("sliceAdded")).toHaveLength(1);
     expect(await other.list("sliceAdded")).toHaveLength(0);
     const kept = sliceAddedFact({ sliceId: "slice-002" });

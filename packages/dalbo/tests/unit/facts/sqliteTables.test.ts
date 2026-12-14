@@ -2,6 +2,7 @@ import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
 import { FACTS, factTypeNameSchema, fieldNameSchema } from "../../../src/facts/schema.ts";
 import {
   columnNameOf,
@@ -10,7 +11,7 @@ import {
   tableNameOf,
 } from "../../../src/facts/sqliteTables.ts";
 
-const TYPES = ["slice", "sliceUpdate", "sliceStarted"] as const;
+const TYPES = FACT_TYPES;
 
 describe("the SQLite tables, made from the fact schemas", () => {
   it.each(TYPES)("%s has the fact's fields, an id and an author, and nothing else", (type) => {
@@ -26,14 +27,12 @@ describe("the SQLite tables, made from the fact schemas", () => {
   });
 
   it("names a table, and a column, in snake case", () => {
-    expect(TYPES.map((type) => tableNameOf(factTypeNameSchema.parse(type)))).toEqual([
-      "slice",
-      "slice_update",
-      "slice_started",
-    ]);
-    expect(columnNameOf(fieldNameSchema.parse("planBlob"))).toBe("plan_blob");
-    const columns = new Map(Object.entries(getTableColumns(SQLITE_TABLES.sliceStarted)));
-    expect(columns.get("planBlob")?.name).toBe("plan_blob");
+    expect(
+      ["sliceAdded", "sliceStartedOnBranch"].map((type) => tableNameOf(factTypeNameSchema.parse(type))),
+    ).toEqual(["slice_added", "slice_started_on_branch"]);
+    expect(columnNameOf(fieldNameSchema.parse("docBlob"))).toBe("doc_blob");
+    const columns = new Map(Object.entries(getTableColumns(SQLITE_TABLES.sliceStartedOnBranch)));
+    expect(columns.get("docBlob")?.name).toBe("doc_blob");
   });
 
   it("refuses a kind of field the stores don't keep: a number not whole", () => {

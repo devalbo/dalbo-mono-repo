@@ -70,7 +70,7 @@ describe("dalbo's own timings", () => {
         "dalbo: timings, in ms, 22.0 in all:",
         "  sqlite open  2.0",
         "  sqlite write ×2  4.0",
-        "  sqlite list slice  2.0",
+        "  sqlite list sliceAdded  2.0",
         "  sqlite close  2.0",
       ].join("\n"),
     );
@@ -110,8 +110,8 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
     const author = agentSchema.parse("agent-a");
     const sqlite = await facts.openSqlite(JUDGED, author);
     const row = (slice: string) => {
-      const fact = sliceAddedFact({ slice });
-      return { id: idOf(fact), author, fact };
+      const fact = sliceAddedFact({ sliceId: slice });
+      return { id: idOf(fact, author), author, fact };
     };
     await sqlite.keepHeld([row("slice-001")], () => Promise.resolve());
     await sqlite.keep([row("slice-002")]);
