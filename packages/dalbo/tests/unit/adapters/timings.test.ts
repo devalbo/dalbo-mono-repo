@@ -13,6 +13,7 @@ import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { fakeContext, path } from "../../helpers/fakeContext.ts";
 import { idOf } from "../../helpers/idOf.ts";
+import { configOf } from "../../helpers/storeConfigs.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 
 /**
@@ -29,7 +30,7 @@ const stepping = () => {
 };
 
 const FOLDER = storeFolderSchema.parse("/store");
-const JUDGED = judgedStoreOf(FOLDER, { is: "current" });
+const JUDGED = judgedStoreOf(FOLDER, { is: "current" }, configOf("parity"));
 const GIT = toolSchema.parse("git");
 const args = (...raw: string[]) => raw.map((arg) => toolArgSchema.parse(arg));
 const answering: Processes = {
@@ -53,6 +54,7 @@ describe("dalbo's own timings", () => {
       kind: "sqlite",
       author: agentSchema.parse("agent-a"),
       relay: relayAddressSchema.parse("ws://localhost:9/"),
+      held: null,
     });
     await store.write([sliceAddedFact()]);
     await store.write([sliceAddedFact()]);

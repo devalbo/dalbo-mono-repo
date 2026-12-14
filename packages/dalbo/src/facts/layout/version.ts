@@ -2,7 +2,16 @@ import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { RepoId, StoreFolder } from "../storeWhere.ts";
-import type { Migration, MigrationName, StoreEntry, StoreId, StoreType } from "./config.ts";
+import type { JsonRoot } from "../json/jsonFiles.ts";
+import {
+  jsonRootOf,
+  type Migration,
+  type MigrationName,
+  type StoreConfig,
+  type StoreEntry,
+  type StoreId,
+  type StoreType,
+} from "./config.ts";
 import type { ConfigLine, ConfigRead, NewerStoreType } from "./configRead.ts";
 
 /**
@@ -22,6 +31,8 @@ export interface StoreSeen {
     | { readonly unreadable: SqliteWords }
     | { readonly migrations: readonly Migration[] };
   readonly evolu: "absent" | "there";
+  /** The JSON store's `<root>/store/`, at the root the config's `json` entry names (slice-003a3, part 4). */
+  readonly json: "absent" | "there";
 }
 
 export type OlderWhy = {
@@ -50,7 +61,7 @@ export type StoreVersion =
   // there, and not in the config
   | { readonly is: "unlisted"; readonly stores: readonly StoreType[] };
 
-type Opened = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" }>;
+type Opened = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" | "json" }>;
 
 const same = (a: Migration, b: Migration): boolean => a.name === b.name && a.hash === b.hash;
 
@@ -83,8 +94,9 @@ const claimAgainst = (
 };
 
 const judgeOne = (entry: Opened, seen: StoreSeen, known: readonly Migration[]): StoreVersion => {
-  if (entry.type === "evolu") {
-    return seen.evolu === "absent"
+  // Evolu's and the JSON store's version are the config's claim (slice-003a3, cl-rp1's 3)
+  if (entry.type === "evolu" || entry.type === "json") {
+    return seen[entry.type] === "absent"
       ? { is: "missing", stores: [entry.id] }
       : claimAgainst(entry.id, entry.version, known);
   }
@@ -115,11 +127,15 @@ const together = (a: StoreVersion, b: StoreVersion): StoreVersion => {
   return WORST.indexOf(b.is) < WORST.indexOf(a.is) ? b : a;
 };
 
-/** The stores in a folder, by their type: a file or folder there, whether or not it reads. */
+/**
+ * The stores in a folder, by their type: a file or folder there, whether or not it reads. The JSON
+ * store is looked for only where a config names its root, so it's never found unlisted.
+ */
 export const storesIn = (seen: StoreSeen): readonly StoreType[] => {
   const found: StoreType[] = [];
   if (seen.sqlite !== "absent") found.push("sqlite");
   if (seen.evolu !== "absent") found.push("evolu");
+  if (seen.json !== "absent") found.push("json");
   return found;
 };
 
@@ -161,20 +177,34 @@ export const judge = (
  */
 class Judged {
   readonly #folder: StoreFolder;
+  readonly #jsonRoot: JsonRoot | null;
 
-  constructor(folder: StoreFolder) {
+  constructor(folder: StoreFolder, config: StoreConfig | null) {
     this.#folder = folder;
+    this.#jsonRoot = config === null ? null : jsonRootOf(config);
   }
 
   get folder(): StoreFolder {
     return this.#folder;
   }
+
+  /**
+   * The JSON store's root, as the config judged names it, or null with no `json` entry: so the JSON
+   * store is never opened at a root that wasn't judged (slice-003a3, chosen 9).
+   */
+  get jsonRoot(): JsonRoot | null {
+    return this.#jsonRoot;
+  }
 }
 
 export type JudgedStore = Judged;
 
-/** A store dalbo has just made, current by its making: `facts copy`'s filling (choice 9). */
-export const madeStoreOf = (folder: StoreFolder): JudgedStore => new Judged(folder);
+/**
+ * A store dalbo has just made, current by its making: `facts copy`'s filling (choice 9), and
+ * `import`'s; with the config it's made under, or none yet.
+ */
+export const madeStoreOf = (folder: StoreFolder, config: StoreConfig | null): JudgedStore =>
+  new Judged(folder, config);
 
 /**
  * A folder whose one trouble is a store lost, judged for `facts copy`, which fills it (choice 9):
@@ -183,10 +213,12 @@ export const madeStoreOf = (folder: StoreFolder): JudgedStore => new Judged(fold
 export const toFillOf = (
   folder: StoreFolder,
   _missing: Extract<StoreVersion, { readonly is: "missing" }>,
-): JudgedStore => new Judged(folder);
+  config: StoreConfig,
+): JudgedStore => new Judged(folder, config);
 
 /** The folder as a judged store: given only for a version judged current, which the type holds. */
 export const judgedStoreOf = (
   folder: StoreFolder,
   _current: Extract<StoreVersion, { readonly is: "current" }>,
-): JudgedStore => new Judged(folder);
+  config: StoreConfig,
+): JudgedStore => new Judged(folder, config);

@@ -8,10 +8,10 @@ import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
 import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { configOf, VERSION_2 } from "../../../helpers/storeConfigs.ts";
-import { lockHolder, scratchFolder } from "../../../helpers/storeFiles.ts";
+import { lockHolder, SAID_NOTHING, scratchFolder } from "../../../helpers/storeFiles.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
-const facts = factsOver({ once: () => null });
+const facts = factsOver({ once: () => null }, SAID_NOTHING);
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;
@@ -33,7 +33,9 @@ describe("a store made whole (choice 3)", () => {
 
   it("makes the author's Evolu database, its tables made by a list", async () => {
     await facts.make(folder, "evolu", AUTHOR);
-    expect(await facts.authorsIn(judgedStoreOf(folder, { is: "current" }))).toEqual([AUTHOR]);
+    expect(
+      await facts.authorsIn(judgedStoreOf(folder, { is: "current" }, configOf("parity"))),
+    ).toEqual([AUTHOR]);
     expect(existsSync(join(folder, STORE_FILES.sqlite))).toBe(false);
   });
 });

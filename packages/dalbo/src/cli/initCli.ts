@@ -2,7 +2,7 @@ import { merge, object } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { shownWords } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
-import { storeTypeSchema } from "../facts/layout/config.ts";
+import { builtKindSchema } from "../facts/layout/setUp.ts";
 import type { StoreEntry } from "../facts/layout/config.ts";
 import type { FoundStore } from "../facts/layout/setUp.ts";
 import { type InitSaid, init, type Named } from "../commands/store/init.ts";
@@ -15,7 +15,7 @@ import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
 import { safe } from "../recording/marks.ts";
 
-const store = safe(valued("--store", storeTypeSchema, "STORE", "sqlite"));
+const store = safe(valued("--store", builtKindSchema, "STORE", "sqlite"));
 const initWords = merge(object({ store, author }), WHY);
 
 const foundWords = (found: readonly FoundStore[]): string =>

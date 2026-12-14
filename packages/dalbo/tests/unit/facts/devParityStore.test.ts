@@ -2,7 +2,7 @@ import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../src/adapters/facts.ts";
-import { judgedAt } from "../../helpers/storeFiles.ts";
+import { judgedAt, SAID_NOTHING } from "../../helpers/storeFiles.ts";
 import { parityOver } from "../../../src/adapters/parity.ts";
 import { devParityStore, StoreParityError } from "../../../src/facts/devParityStore.ts";
 import { copiedOver, freshStores, type FreshStores } from "../../helpers/parityStores.ts";
@@ -31,10 +31,11 @@ const NEVER = { once: () => null };
 const openAs =
   (stores: FreshStores) =>
   async (author: Agent): Promise<FactStore<DalboFacts>> =>
-    parityOver(factsOver(NEVER)).open(await judgedAt(stores.folder), {
+    parityOver(factsOver(NEVER, SAID_NOTHING)).open(await judgedAt(stores.folder), {
       kind: "parity",
       author,
       relay: NO_RELAY,
+      held: null,
     });
 
 factStoreContract("DevParityStore", async () => {
@@ -236,7 +237,8 @@ describe("an author's Evolu database, found by its name", () => {
 });
 
 /** Facts copied as `dalbo facts copy` copies them, over the real stores in `stores.folder`. */
-const copiedIn = (stores: FreshStores) => copiedOver(stores.folder, parityOver(factsOver(NEVER)));
+const copiedIn = (stores: FreshStores) =>
+  copiedOver(stores.folder, parityOver(factsOver(NEVER, SAID_NOTHING)));
 
 /** A write refused, as what it threw. */
 const refusalOf = (writing: Promise<unknown>): Promise<unknown> =>

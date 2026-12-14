@@ -4,8 +4,8 @@ import type { DalboFacts, FactOf } from "../facts/schema.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
 import type { RepoId } from "../facts/storeWhere.ts";
 
-/** A store a pair holds, or one alone: what a row has to reach. */
-export const heldStoreSchema = z.enum(["sqlite", "evolu"]);
+/** A store a pair or trio holds, or one alone: what a row has to reach (slice-003a3, Design 5). */
+export const heldStoreSchema = z.enum(["sqlite", "evolu", "json"]);
 export type HeldStore = z.output<typeof heldStoreSchema>;
 
 /** Where a run's store is, once judged. */

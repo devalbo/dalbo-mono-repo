@@ -21,8 +21,11 @@ import {
 } from "../facts/storeWhere.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { asMeOf, authorOf, storeKindOf } from "./storeChoice.ts";
-import { type JudgedWhere, judgedFor } from "./store/judged.ts";
+import { asMeOf, authorOf } from "./storeChoice.ts";
+import { StoreUnreadable } from "../facts/json/jsonRead.ts";
+import { StoreLocked } from "../facts/json/storeLocked.ts";
+import { type JudgedWhere, judgedFor, lockedRefusal } from "./store/judged.ts";
+import { logUnreadable } from "./store/refusals.ts";
 import { sharedBaseOf } from "../facts/storeWhere.ts";
 
 /**
@@ -64,15 +67,10 @@ export const storeFolderOf = async (ctx: Context, root: FilePath): Promise<Store
 };
 
 /** Where a store of `kind` for the repo at `root` is: its folder, the repo id, its kind. */
-export const storeWhereOf = async (
-  ctx: Context,
-  root: FilePath,
-  kind: StoreKind,
-): Promise<StoreWhere> =>
+export const storeWhereOf = async (ctx: Context, root: FilePath): Promise<StoreWhere> =>
   storeWhereSchema.parse({
     folder: await storeFolderOf(ctx, root),
     repoId: ctx.env.testStoreDir === null ? await repoIdOf(ctx, root) : null,
-    kind,
   });
 
 /**
@@ -163,14 +161,15 @@ const parityRefusal = (error: StoreParityError, writer: Writer): CommandResult<n
   );
 
 /** Where a command runs and as whom: its writer, its store folder, and its relay. */
-export interface Place extends Omit<Writer, "holds"> {
+export interface Place extends Omit<Writer, "holds" | "kind"> {
   readonly folder: StoreFolder;
   readonly relay: RelayAddress;
 }
 
 /**
- * The repo at or above `from`, the author (`--author`, or `DALBO_AUTHOR`), the store `DALBO_STORE`
- * picks, and the store folder; or the first of these that can't be had.
+ * The repo at or above `from`, the author (`--author`, or `DALBO_AUTHOR`), and the store folder; or
+ * the first of these that can't be had. Which store `DALBO_STORE` names is the config's to say, so
+ * it's read as the folder is judged (`entryFor`), or, by `import`, which has no config yet, as a type.
  */
 export const placeOf = async (
   ctx: Context,
@@ -185,16 +184,11 @@ export const placeOf = async (
   if (!author.success) {
     return author;
   }
-  const kind = storeKindOf(ctx);
-  if (!kind.success) {
-    return kind;
-  }
   return succeeded({
     me: author.data,
     asMe: asMeOf(args.author),
-    kind: kind.data,
     repo: await repoOf(ctx, root.data),
-    repoId: (await storeWhereOf(ctx, root.data, kind.data)).repoId ?? NO_REPO_ID,
+    repoId: (await storeWhereOf(ctx, root.data)).repoId ?? NO_REPO_ID,
     root: root.data,
     folder: await storeFolderOf(ctx, root.data),
     relay: args.relay ?? DALBO_RELAY,
@@ -204,7 +198,7 @@ export const placeOf = async (
 /** Where `place` judges: its folder, this repo's id (none under `TEST_DALBO_STORE_DIR`), as whom. */
 export const whereOf = async (ctx: Context, place: Place): Promise<JudgedWhere> => ({
   folder: place.folder,
-  repo: (await storeWhereOf(ctx, place.root, place.kind)).repoId,
+  repo: (await storeWhereOf(ctx, place.root)).repoId,
   asMe: place.asMe,
   repoName: place.repo,
   now: ctx.now,
@@ -234,13 +228,14 @@ export const withStore = async <T>(
   const writer = { ...rest, kind, holds };
   ctx.recording?.placed({ repoId: writer.repoId, holds });
   try {
-    return await using(await ctx.facts.open(judged, { kind, author: writer.me, relay }), (store) =>
-      body(store, writer),
+    return await using(
+      await ctx.facts.open(judged, { kind, author: writer.me, relay, held: null }),
+      (store) => body(store, writer),
     );
   } catch (error) {
-    if (error instanceof StoreParityError) {
-      return parityRefusal(error, writer);
-    }
+    if (error instanceof StoreParityError) return parityRefusal(error, writer);
+    if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
+    if (error instanceof StoreLocked) return lockedRefusal(judged.folder);
     throw error;
   }
 };

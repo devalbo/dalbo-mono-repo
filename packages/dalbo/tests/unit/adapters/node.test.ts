@@ -18,6 +18,12 @@ import {
   toolSchema,
 } from "../../../src/adapters/ports.ts";
 import { path } from "../../helpers/fakeContext.ts";
+import { configOf } from "../../helpers/storeConfigs.ts";
+import { storeConfigSchema } from "../../../src/facts/layout/config.ts";
+import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
+import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 
 const NODE = toolSchema.parse(process.execPath);
 const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
@@ -222,5 +228,36 @@ describe("nodeContext", () => {
     expect(nodeContext({ HOME: "/home/me" }).timings.report()).toBeNull();
     const timed = nodeContext({ HOME: "/home/me", DALBO_TIMINGS: "1" });
     expect(timed.timings.report()).toMatch(/^dalbo: timings, in ms, [\d.]+ in all:$/u);
+  });
+});
+
+describe("nodeContext, the JSON store's words", () => {
+  it("says what the JSON store says of a torn line on stderr, in dalbo's words (slice-003a3)", async () => {
+    const folder = await mkdtemp(join(tmpdir(), "dalbo-node-json-"));
+    const store = storeFolderSchema.parse(join(folder, "store"));
+    await mkdir(store);
+    await mkdir(join(folder, "records", "store", "agents"), { recursive: true });
+    await writeFile(join(folder, "records", "store", "agents", "agents.log.jsonl"), "{");
+    const config = configOf("trio");
+    const trio = storeConfigSchema.parse({
+      ...config,
+      stores: config.stores.map((entry) =>
+        entry.type === "json" ? { ...entry, config: { root: join(folder, "records") } } : entry,
+      ),
+    });
+    const write = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    const ctx = nodeContext({ HOME: "/home/me", NO_COLOR: "1" });
+    const opened = await ctx.facts.open(judgedStoreOf(store, { is: "current" }, trio), {
+      kind: "json",
+      author: agentSchema.parse("cl-vk7"),
+      relay: relayAddressSchema.parse("ws://localhost:9/"),
+      held: null,
+    });
+    await opened.list("agentAdded");
+    expect(write).toHaveBeenCalledWith(
+      "dalbo: store/agents/agents.log.jsonl: its last line was torn, a write stopped partway; dropped (1 bytes)\n",
+    );
+    write.mockRestore();
+    await rm(folder, { recursive: true });
   });
 });

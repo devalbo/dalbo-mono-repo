@@ -1,3 +1,5 @@
+import type { Inferred } from "dalbo-brands";
+import { z } from "zod";
 import type { Repo } from "../sliceSchema.ts";
 import type { RepoId } from "../storeWhere.ts";
 import { STORE_FILES } from "../storeWhere.ts";
@@ -10,8 +12,13 @@ import type { StoreSeen } from "./version.ts";
  * 11). Pure, as the judging is: the making and the writing are `make.ts`'s.
  */
 
-/** A store that keeps facts: what `init` makes, finds or leaves. */
-export type Kept = Exclude<StoreType, "parity">;
+/** A store `init` and `import` make, find or leave: SQLite or Evolu (the JSON store's, slice-003a3's part 7). */
+export type Kept = "sqlite" | "evolu";
+
+/** What `init` and `import` are asked to keep: one of those, or the pair. */
+export const BUILT_KINDS = ["sqlite", "evolu", "parity"] as const satisfies readonly StoreType[];
+export const builtKindSchema = z.enum(BUILT_KINDS);
+export type Built = Inferred<typeof builtKindSchema>;
 
 /**
  * Evolu's version when it's found with no config: version 1's newest migration, since only version
@@ -48,7 +55,7 @@ export const foundIn = (seen: StoreSeen): readonly FoundStore[] => {
  * what's there, and the pair only when both are (M1). Picking none: the JSON store will settle which
  * is the normal one (slice-003a3).
  */
-export const offersFor = (found: readonly FoundStore[]): readonly StoreType[] => {
+export const offersFor = (found: readonly FoundStore[]): readonly Built[] => {
   if (found.length === 0) return ["sqlite", "evolu", "parity"];
   return found.length === 2 ? ["sqlite", "evolu", "parity"] : found.map((each) => each.store);
 };
@@ -61,7 +68,7 @@ export interface SetUp {
 }
 
 /** The stores `asked` keeps: the pair's both. */
-export const keptBy = (asked: StoreType): readonly Kept[] =>
+export const keptBy = (asked: Built): readonly Kept[] =>
   asked === "parity" ? ["sqlite", "evolu"] : [asked];
 
 const ENTRY_CONFIG = {
@@ -75,7 +82,7 @@ const ENTRY_CONFIG = {
  */
 export const setUpFor = (
   found: readonly FoundStore[],
-  asked: StoreType,
+  asked: Built,
   known: readonly Migration[],
   repo: { readonly id: RepoId; readonly name: Repo } | null,
 ): SetUp => {

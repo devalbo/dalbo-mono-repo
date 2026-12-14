@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { storeConfigSchema } from "../../../../src/facts/layout/config.ts";
+import {
+  storeConfigSchema,
+  storeEntrySchema,
+  withStoreAdded,
+} from "../../../../src/facts/layout/config.ts";
 import { lineOf, readConfig } from "../../../../src/facts/layout/configRead.ts";
 import { changed, configOf, LEFT_OUT, rawConfigOf } from "../../../helpers/storeConfigs.ts";
 
@@ -37,28 +41,45 @@ const MISTAKES: readonly (readonly [unknown, string])[] = [
   [changed("sqlite", ["stores", 0, "version"], null), "stores[0].version: should be an object"],
   [
     changed("sqlite", ["stores", 0, "type"], 3),
-    "stores[0].type: should be one of sqlite, evolu, parity",
+    "stores[0].type: should be one of sqlite, evolu, json, parity",
   ],
   [changed("sqlite", ["stores"], 5), "stores: should be an array"],
   [changed("sqlite", ["repo", "name"], 5), "repo.name: should be a string"],
-  [
-    changed("sqlite", ["stores"], []),
-    "stores: one sqlite or evolu entry at least: there's no store",
-  ],
+  [changed("sqlite", ["stores"], []), "stores: one store at least: there's no store"],
   [changed("parity", ["stores", 1, "id"], "sqlite"), "stores: an id is given once: sqlite"],
+  [
+    changed("json", ["stores", 0, "config", "root"], "docs/dalbo/system-of-record"),
+    "stores[0].config.root: an absolute path, as /…/docs/dalbo/system-of-record",
+  ],
+  [
+    changed("json", ["stores", 0, "config"], {}),
+    "stores[0].config.root: missing, and should be a string",
+  ],
+  [
+    changed("trio", ["stores", 3, "config", "stores"], ["sqlite", "evolu", "sqlite"]),
+    "stores: the parity entry names two or three stores by their ids, one of each type",
+  ],
+  [
+    changed("trio", ["stores", 3, "config", "stores"], ["sqlite"]),
+    "stores: the parity entry names two or three stores by their ids, one of each type",
+  ],
+  [
+    changed("trio", ["stores", 3, "config", "stores"], ["sqlite", "parity"]),
+    "stores: the parity entry names two or three stores by their ids, one of each type",
+  ],
   [
     changed("sqlite", ["stores", 1], { ...configOf("sqlite").stores[0], id: "again" }),
     "stores: one entry of each type at most: sqlite",
   ],
   [
     changed("parity", ["stores", 2, "config", "stores"], ["sqlite", "nowhere"]),
-    "stores: the parity entry names one sqlite and one evolu entry by their ids",
+    "stores: the parity entry names two or three stores by their ids, one of each type",
   ],
 ];
 
 describe("a store's config, read (slice-003a2c, Design 1)", () => {
   it("takes the design's example, one store of each kind, and a repo of null", () => {
-    for (const stores of ["sqlite", "evolu", "parity"] as const) {
+    for (const stores of ["sqlite", "evolu", "json", "parity", "trio"] as const) {
       expect(read(configOf(stores))).toEqual({
         is: "read",
         config: configOf(stores),
@@ -83,13 +104,34 @@ describe("a store's config, read (slice-003a2c, Design 1)", () => {
   it("refuses two stores with no parity entry (cl-rp1's M)", () => {
     const pair = configOf("parity");
     expect(linesOf({ ...pair, stores: pair.stores.slice(0, 2) })).toEqual([
-      "stores: two stores only with a parity entry",
+      "stores: two stores or three only with a parity entry",
     ]);
   });
 
   it("is what the schema parses: a config written reads back the same", () => {
     const config = configOf("parity");
     expect(storeConfigSchema.parse(JSON.parse(JSON.stringify(config)))).toEqual(config);
+  });
+});
+
+describe("the trio's config (slice-003a3, Design 5)", () => {
+  it("refuses three stores with no parity entry (slice-003a3, Design 5)", () => {
+    const trio = configOf("trio");
+    expect(linesOf({ ...trio, stores: trio.stores.slice(0, 3) })).toEqual([
+      "stores: two stores or three only with a parity entry",
+    ]);
+  });
+
+  it("takes a parity entry over any two of the three (slice-003a3, cl-rp1's 3)", () => {
+    const trio = configOf("trio");
+    for (const two of [
+      ["sqlite", "json"],
+      ["evolu", "json"],
+      ["sqlite", "evolu"],
+    ]) {
+      const parity = { ...trio.stores[3], config: { stores: two } };
+      expect(read({ ...trio, stores: [...trio.stores.slice(0, 3), parity] }).is).toBe("read");
+    }
   });
 });
 
@@ -129,5 +171,29 @@ describe("a mistake the schema can't make, in general words", () => {
         "repo.id: missing, and should be an object",
       );
     }
+  });
+});
+
+const JSON_ENTRY = storeEntrySchema.parse(configOf("json").stores[0]);
+
+describe("a store added to a config (slice-003a3, Design 6 and 11)", () => {
+  it("adds the JSON store to the pair, its id into the parity entry's list", () => {
+    expect(withStoreAdded(configOf("parity"), JSON_ENTRY)).toEqual(configOf("trio"));
+  });
+
+  it("makes a parity entry over a store alone and the one added", () => {
+    const added = withStoreAdded(configOf("sqlite"), JSON_ENTRY);
+    expect(added.stores.map(({ id }) => id)).toEqual(["sqlite", "json", "parity"]);
+    expect(added.stores.at(-1)).toEqual({
+      id: "parity",
+      type: "parity",
+      config: { stores: ["sqlite", "json"] },
+    });
+  });
+
+  it("is refused by the schema, as a person's edit is, when the store is there already", () => {
+    expect(() => withStoreAdded(configOf("trio"), JSON_ENTRY)).toThrow(
+      /an id is given once: json/u,
+    );
   });
 });

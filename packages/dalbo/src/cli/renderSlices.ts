@@ -26,6 +26,7 @@ const STORES_SAID = {
   parity: "sqlite and evolu",
   sqlite: "sqlite",
   evolu: "evolu",
+  json: "json",
 } as const satisfies Record<Signed["into"], string>;
 
 /** A write: `dalbo: slice-001 added 3m9drLmV to sqlite and evolu`, and where it was already. */

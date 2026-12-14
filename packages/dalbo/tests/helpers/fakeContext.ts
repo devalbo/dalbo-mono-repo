@@ -10,7 +10,8 @@ import {
   type StoreChoice,
 } from "../../src/adapters/ports.ts";
 import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
-import type { Written } from "../../src/facts/store.ts";
+import type { FactStore, Written } from "../../src/facts/store.ts";
+import type { JudgedStore } from "../../src/facts/layout/version.ts";
 import { idOf } from "./idOf.ts";
 import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import {
@@ -23,6 +24,7 @@ import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.
 import { filesOver } from "./fakeFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
 import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
+import { type JsonStorage, jsonStorage } from "./jsonStores.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
@@ -98,6 +100,8 @@ export interface Fake {
     readonly sqlite: Map<FactId, Row<DalboFacts>>;
     readonly evolu: Map<FactId, Row<DalboFacts>>;
   };
+  /** The JSON store's files, lock and words, in memory, at whatever root is judged (slice-003a3). */
+  readonly json: JsonStorage;
   /** Each slice's branch `Code` was asked to make, in order. */
   readonly startsAsked: SliceStartAsked[];
   /** The files, by path, as text: those given, and those written. */
@@ -121,10 +125,28 @@ const commitFailing = (options: FakeOptions): (() => boolean) => {
 const folderOrNull = (raw: string | undefined): StoreFolder | null =>
   raw === undefined ? null : storeFolderSchema.parse(raw);
 
+/** The relay, served nowhere: said started at once, and stopped. */
+const servedRelay: Context["facts"]["serveRelay"] = (_folder, _port, started) => {
+  started(relayAddressSchema.parse("ws://localhost:4398/"));
+  return Promise.resolve();
+};
+
+/** The JSON store in memory, at the root judged, under the judged folder's lock (slice-003a3). */
+const jsonOpened = (
+  json: JsonStorage,
+  judged: JudgedStore,
+  { author, held }: StoreChoice,
+): Promise<FactStore<DalboFacts>> => {
+  const root = judged.jsonRoot;
+  return root === null
+    ? Promise.reject(new Error("the fake opens the JSON store only at a judged root"))
+    : json.open(author, { held, at: { root, lockFolder: judged.folder } });
+};
+
 /** Stores in memory, SQLite's rows and Evolu's kept apart, a failing one failing as `options` say. */
 const factsOver = (
   options: FakeOptions,
-  rows: Fake["rows"],
+  { rows, json }: Pick<Fake, "rows" | "json">,
   opened: Opened[],
 ): Omit<Context["facts"], LayoutPorts> => {
   const refused = { sqlite: 0, evolu: 0 };
@@ -157,6 +179,7 @@ const factsOver = (
     open: (judged, choice) => {
       opened.push({ folder: judged.folder, choice });
       const { kind, author } = choice;
+      if (kind === "json") return jsonOpened(json, judged, choice);
       // parityOver opens parity over these; a reader reads Evolu's rows, as every author's are here.
       return Promise.resolve(kind === "sqlite" ? sqliteAs(author) : open("evolu", author));
     },
@@ -166,10 +189,7 @@ const factsOver = (
     },
     // Every author's Evolu rows are kept together here: a reader reads them all, as `authors` names.
     authorsIn: () => Promise.resolve((options.authors ?? []).map((raw) => agentSchema.parse(raw))),
-    serveRelay: (_folder, _port, started) => {
-      started(relayAddressSchema.parse("ws://localhost:4398/"));
-      return Promise.resolve();
-    },
+    serveRelay: servedRelay,
   };
 };
 
@@ -208,6 +228,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     sqlite: new Map<FactId, Row<DalboFacts>>(),
     evolu: new Map<FactId, Row<DalboFacts>>(),
   };
+  const json = jsonStorage();
   const clock = [...(options.clock ?? [0])];
   const startsAsked: SliceStartAsked[] = [];
   const folder = fakeLayout(options);
@@ -217,7 +238,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     },
     files: filesOver(files, options.readOnly, options.links, bytes),
     code: codeOver(options.code ?? {}, startsAsked),
-    facts: parityOver({ ...factsOver(options, rows, opened), ...folder.facts }),
+    facts: parityOver({ ...factsOver(options, { rows, json }, opened), ...folder.facts }),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: envOf(options),
     print: (words) => {
@@ -239,6 +260,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     printedError,
     opened,
     rows,
+    json,
     startsAsked,
     files,
     bytes,

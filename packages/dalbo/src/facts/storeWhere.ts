@@ -64,10 +64,11 @@ export const isNamed =
     path.split(/[\\/]/u).at(-1) === name;
 
 /**
- * The stores a command can open (`DALBO_STORE`): `parity`, both at once (`DevParityStore`, the
- * default), or SQLite or Evolu alone, for tests and diagnosis (slice-002a2, Design 1).
+ * The stores a command can open, by the type of the config's entry `DALBO_STORE` names: `parity`,
+ * two or three at once (`DevParityStore`), or one alone (slice-002a2, Design 1; slice-003a3, Design
+ * 1 and 5).
  */
-export const STORE_KINDS = ["sqlite", "evolu", "parity"] as const;
+export const STORE_KINDS = ["sqlite", "evolu", "json", "parity"] as const;
 export const storeKindSchema = z.enum(STORE_KINDS);
 export type StoreKind = Inferred<typeof storeKindSchema>;
 
@@ -78,7 +79,6 @@ export type StoreKind = Inferred<typeof storeKindSchema>;
 export const storeWhereSchema = z.strictObject({
   folder: storeFolderSchema,
   repoId: repoIdSchema.nullable(),
-  kind: storeKindSchema,
 });
 export type StoreWhere = Inferred<typeof storeWhereSchema>;
 

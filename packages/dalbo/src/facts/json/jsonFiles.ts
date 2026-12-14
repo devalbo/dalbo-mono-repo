@@ -13,7 +13,10 @@ import { type LogPath, logPathSchema } from "./logs.ts";
  */
 
 /** The JSON store's root: the system of record's folder, absolute, never a default (Design 1). */
-export const jsonRootSchema = defaultBranded("JsonRoot", z.string().min(1)).schema();
+export const jsonRootSchema = defaultBranded(
+  "JsonRoot",
+  z.string().regex(/^\/./u, "an absolute path, as /…/docs/dalbo/system-of-record"),
+).schema();
 export type JsonRoot = Inferred<typeof jsonRootSchema>;
 
 export interface JsonFiles {

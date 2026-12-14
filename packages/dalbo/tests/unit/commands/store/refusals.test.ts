@@ -18,6 +18,7 @@ const oneSqlite = (sqlite: StoreSeen["sqlite"]): StoreSeen => ({
   config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO))),
   sqlite,
   evolu: "absent",
+  json: "absent",
 });
 const UNREADABLE = { unreadable: sqliteWordsSchema.parse("file is not a database") };
 

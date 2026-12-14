@@ -3,7 +3,7 @@ import { z } from "zod";
 import { type FactSchema, type FactSchemas, factIdSchema, type StoredHead } from "../schema.ts";
 import { agentSchema } from "../sliceSchema.ts";
 import type { FileOps, JsonPath } from "./fileOps.ts";
-import { type JsonFiles } from "./jsonFiles.ts";
+import { type JsonFiles, type JsonRoot } from "./jsonFiles.ts";
 import { type LogPath, type LogRead, readLog } from "./logs.ts";
 
 /**
@@ -14,14 +14,17 @@ import { type LogPath, type LogRead, readLog } from "./logs.ts";
 
 /** A log's line that isn't the last and isn't a valid fact: every read refused (Design 3, amended). */
 export class StoreUnreadable extends Error {
+  /** The JSON store's root, where its `store/` is, for what to do. */
+  readonly root: JsonRoot;
   /** The log, from the JSON store's root: `store/slices/slice-1/slice.log.jsonl`. */
   readonly log: string;
   readonly line: number;
   readonly why: string;
 
-  constructor(log: string, line: number, why: string) {
+  constructor(root: JsonRoot, log: string, line: number, why: string) {
     super(`${log}, line ${String(line)}: ${why}`);
     this.name = "StoreUnreadable";
+    this.root = root;
     this.log = log;
     this.line = line;
     this.why = why;
@@ -80,10 +83,12 @@ const readOne = async <S extends FactSchemas<S>>(
   const log = files.logOf(path);
   const read = readLog((await ops.read(path)) ?? files.empty);
   if (read.bad !== null)
-    throw new StoreUnreadable(files.fromRoot(log), read.bad.line, read.bad.why);
+    throw new StoreUnreadable(files.root, files.fromRoot(log), read.bad.line, read.bad.why);
   const rows = read.rows.map(({ line, row }) => {
     const found = checked(schemas, row);
-    if (typeof found === "string") throw new StoreUnreadable(files.fromRoot(log), line, found);
+    if (typeof found === "string") {
+      throw new StoreUnreadable(files.root, files.fromRoot(log), line, found);
+    }
     return found;
   });
   return { log, read, rows };

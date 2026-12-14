@@ -18,11 +18,11 @@ export const parityOver = (facts: Facts): Facts => ({
     }
     const { author, relay } = choice;
     const sqlite = await facts.openSqlite(folder, author);
-    const own = await facts.open(folder, { kind: "evolu", author, relay });
+    const own = await facts.open(folder, { kind: "evolu", author, relay, held: null });
     const others: FactStore<DalboFacts>[] = [];
     for (const other of await facts.authorsIn(folder)) {
       if (other !== author) {
-        others.push(await facts.open(folder, { kind: "reader", author: other, relay }));
+        others.push(await facts.open(folder, { kind: "reader", author: other, relay, held: null }));
       }
     }
     return devParityStore({ sqlite, own, others });

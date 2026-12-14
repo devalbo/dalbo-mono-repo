@@ -10,15 +10,16 @@ import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import { repoIdSchema, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { shownWords } from "dalbo-brands";
 import { cli } from "../../../helpers/cli.ts";
+import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import type { FakeOptions } from "../../../helpers/fakeContext.ts";
 import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { configOf, type Held, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 
 const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
 const fakeOn = (seen: StoreSeen, more: FakeOptions = {}) =>
   fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
-const setUpAs = (stores: "sqlite" | "evolu" | "parity"): StoreSeen["config"] =>
+const setUpAs = (stores: Held): StoreSeen["config"] =>
   readConfig(JSON.stringify(configOf(stores, FAKE_REPO)));
 const said = async (seen: StoreSeen, more: FakeOptions = {}) => {
   const fake = fakeOn(seen, more);
@@ -62,6 +63,74 @@ describe("DALBO_STORE, an id of the config (V20, V43)", () => {
       /VALUE_INVALID: DALBO_STORE: evolu isn't a store .* names\n.*give sqlite, or leave it unset/u,
     );
     expect(refused.fake.opened).toEqual([]);
+  });
+});
+
+describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20)", () => {
+  const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), json: "there" };
+  it("opens the JSON store at the root its entry names, under the store folder's lock", async () => {
+    const { fake, code } = await said(TRIO, { store: "json" });
+    expect(code).toBe(0);
+    expect(fake.opened.map((o) => [o.folder, o.choice.kind])).toEqual([[FOLDER, "json"]]);
+  });
+
+  it("opens a store by an id that isn't its type, and refuses a type that's no id there", async () => {
+    const raw = configOf("parity", FAKE_REPO);
+    const renamed = JSON.stringify(raw).replaceAll('"sqlite","type"', '"main","type"');
+    const ids = readConfig(renamed.replace('"stores":["sqlite"', '"stores":["main"'));
+    const main = await said({ ...SET_UP, config: ids }, { store: "main" });
+    expect(main.fake.opened.map((o) => o.choice.kind)).toEqual(["sqlite"]);
+    expect((await said({ ...SET_UP, config: ids }, { store: "sqlite" })).words).toMatch(
+      /VALUE_INVALID: DALBO_STORE: sqlite isn't a store .* names\n.*give main, evolu, parity/u,
+    );
+  });
+
+  it("refuses the trio with its JSON store missing, naming its folder and facts copy", async () => {
+    const { words, fake } = await said({ ...TRIO, json: "absent" });
+    expect(words).toBe(
+      "dalbo: STORE_MISSING: /records/docs/dalbo/system-of-record/store isn't there, and dalbo-store.json names it\n  fill it from the others: pnpm dalbo facts copy",
+    );
+    expect(fake.opened).toEqual([]);
+  });
+
+  it("names the JSON store's folder beside a store lost from the store folder", async () => {
+    const { words } = await said({ ...TRIO, evolu: "absent", json: "absent" });
+    expect(words).toMatch(
+      /^dalbo: STORE_MISSING: dalbo-db-evolu isn't in .*, and dalbo-store.json says it was made; \/records\/docs\/dalbo\/system-of-record\/store isn't there, and dalbo-store.json names it\n/u,
+    );
+  });
+});
+
+describe("the JSON store refusing a command (slice-003a3, Design 3, amended)", () => {
+  const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), json: "there" };
+  const LOG = jsonPathSchema.parse(
+    "/records/docs/dalbo/system-of-record/store/agents/agents.log.jsonl",
+  );
+  it("refuses a line before the last that isn't a fact, naming it and what to do", async () => {
+    const fake = fakeOn(TRIO, { store: "json" });
+    fake.json.files.set(LOG, 'not json\n{"type":"agentAdded"}\n');
+    const ran = await cli(fake, "slices");
+    const [first, ...todo] = ran.printed.join("\n").split("\n");
+    expect([ran.code, first]).toEqual([
+      2,
+      expect.stringMatching(
+        /^dalbo: STORE_UNREADABLE: store\/agents\/agents.log.jsonl, line 1: not JSON: /u,
+      ),
+    ]);
+    expect(todo).toEqual([
+      "  put the line back from git, in /records/docs/dalbo/system-of-record: git log -p -- store/agents/agents.log.jsonl",
+      "  or move /records/docs/dalbo/system-of-record/store aside and fill it from the others: pnpm dalbo facts copy",
+    ]);
+  });
+
+  it("refuses a write while another holds the store folder's lock past the wait", async () => {
+    const fake = fakeOn(TRIO, { store: "json" });
+    await fake.json.lock.port.tryTake(storeFolderSchema.parse(FOLDER));
+    const ran = await cli(fake, "slice", "add", "--name", "one");
+    expect([ran.code, ran.printed.join("\n")]).toEqual([
+      2,
+      `dalbo: STORE_LOCKED: another dalbo is making or migrating the store at ${FOLDER}\n  run this again once it's done`,
+    ]);
   });
 });
 
@@ -184,7 +253,11 @@ describe("the opens take a judged store, and nothing else (choice 5)", () => {
     expectTypeOf<{ readonly folder: StoreFolder }>().not.toExtend<Takes>();
     expectTypeOf<JudgedStore>().toEqualTypeOf<Takes>();
     const { ctx } = fakeOn(SET_UP);
-    const judged = judgedStoreOf(storeFolderSchema.parse("/store"), { is: "current" });
+    const judged = judgedStoreOf(
+      storeFolderSchema.parse("/store"),
+      { is: "current" },
+      configOf("parity"),
+    );
     await expect(ctx.facts.authorsIn(judged)).resolves.toEqual([]);
   });
 });

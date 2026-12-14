@@ -66,7 +66,7 @@ export const fillingSqlite = async (folder: StoreFolder): Promise<Filling> => {
   await mkdir(at, { recursive: true });
   makeSqliteStore(DALBO_SQLITE, file);
   return {
-    store: madeStoreOf(at),
+    store: madeStoreOf(at, null),
     done: async () => {
       await rename(file, join(folder, STORE_FILES.sqlite));
       await rm(at, { recursive: true, force: true });
@@ -95,7 +95,7 @@ export const importingInto = async (folder: StoreFolder): Promise<Importing> => 
   await drop();
   await mkdir(at, { recursive: true });
   return {
-    store: madeStoreOf(at),
+    store: madeStoreOf(at, null),
     done: async () => {
       for (const name of [STORE_FILES.sqlite, STORE_FILES.evolu]) {
         if (existsSync(join(at, name))) await rename(join(at, name), join(folder, name));

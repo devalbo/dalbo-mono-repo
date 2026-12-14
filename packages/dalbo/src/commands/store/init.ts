@@ -1,9 +1,9 @@
 import { lineBreak, message, optionName, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import type { Choice, Context, FilePath } from "../../adapters/ports.ts";
-import type { StoreConfig, StoreType } from "../../facts/layout/config.ts";
+import type { StoreConfig } from "../../facts/layout/config.ts";
 import type { FoundStore, SetUp } from "../../facts/layout/setUp.ts";
-import { foundIn, offersFor, setUpFor } from "../../facts/layout/setUp.ts";
+import { type Built, foundIn, offersFor, setUpFor } from "../../facts/layout/setUp.ts";
 import type { StoreSeen } from "../../facts/layout/version.ts";
 import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "../result.ts";
@@ -45,7 +45,7 @@ export type Named =
   | { readonly is: "refused"; readonly error: CommandError };
 
 export interface InitArgs extends WriteArgs {
-  readonly store: StoreType | null;
+  readonly store: Built | null;
 }
 
 /** A SQLite file found that can't be read, or holds a migration this dalbo doesn't know. */
@@ -74,7 +74,7 @@ const storeRefusal = (
       );
 };
 
-const STORE_WORDS: Readonly<Record<StoreType, string>> = {
+const STORE_WORDS: Readonly<Record<Built, string>> = {
   sqlite: "sqlite: one SQLite file",
   evolu: "evolu: Evolu's databases, one an author",
   parity: "parity: both, kept equal, for developing dalbo",
@@ -85,7 +85,7 @@ const askedFor = async (
   ctx: Context,
   args: InitArgs,
   found: readonly FoundStore[],
-): Promise<CommandResult<StoreType>> => {
+): Promise<CommandResult<Built>> => {
   if (args.store !== null) return succeeded(args.store);
   if (!ctx.ask.inTerminal) {
     return failed(
@@ -93,7 +93,7 @@ const askedFor = async (
       message`which store to set up isn't given, and there's no terminal to ask in${lineBreak()}say it: ${optionName("--store")} sqlite, evolu or parity`,
     );
   }
-  const choices: Choice<StoreType>[] = offersFor(found).map((store) => ({
+  const choices: Choice<Built>[] = offersFor(found).map((store) => ({
     value: store,
     words: shownWords(STORE_WORDS[store]),
   }));
@@ -104,7 +104,7 @@ const askedFor = async (
 const setUpUnderLock = async (
   ctx: Context,
   place: Place,
-  asked: StoreType,
+  asked: Built,
   repo: { readonly id: RepoId; readonly name: Place["repo"] } | null,
 ): Promise<InitDone> => {
   const seen = await ctx.facts.look(place.folder);
@@ -155,7 +155,7 @@ export const init = async (
   const place = await placeOf(ctx, from, args);
   if (!place.success) return place;
   const { folder } = place.data;
-  const { repoId } = await storeWhereOf(ctx, place.data.root, place.data.kind);
+  const { repoId } = await storeWhereOf(ctx, place.data.root);
   const partway = await partwayIn(ctx, folder, place.data.asMe);
   if (!partway.success) return partway;
   const seen = await ctx.facts.look(folder);

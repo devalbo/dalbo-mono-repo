@@ -204,6 +204,13 @@ describe("facts import, refused for another repo's zip", () => {
     const fake = into(await exportedOf(FACTS), { author: undefined });
     expect(await refusal(fake)).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
   });
+
+  it("reads DALBO_STORE as the store to build, there being no config to name it (slice-003a3)", async () => {
+    const fake = into(await exportedOf(FACTS), { store: "main" });
+    expect(await refusal(fake)).toBe(
+      "dalbo: VALUE_INVALID: DALBO_STORE: main can't be read as STORE\n  give sqlite, evolu, or parity, or leave it unset for parity",
+    );
+  });
 });
 
 describe("facts import's check (Design 5)", () => {

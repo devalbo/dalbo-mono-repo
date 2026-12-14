@@ -7,7 +7,13 @@ import type { OldRows } from "../facts/migrating/classify.ts";
 import type { RebuiltStore } from "../facts/migrating/steps.ts";
 import type { StoreSeen } from "../facts/layout/version.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
-import type { StoreFolder } from "../facts/storeWhere.ts";
+import type { LockHold } from "../facts/json/lockHeld.ts";
+import type { JudgedStore } from "../facts/layout/version.ts";
+import type { RelayAddress } from "../facts/relayAddress.ts";
+import type { DalboFacts } from "../facts/schema.ts";
+import type { SqliteStore } from "../facts/sqliteStore.ts";
+import type { FactStore } from "../facts/store.ts";
+import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
 
 /**
  * The store folder's part of `Facts` (slice-003a2c): what's in it, its lock, a store made, filled,
@@ -52,4 +58,35 @@ export interface FolderPorts {
   readonly readOld: (folder: StoreFolder, store: RebuiltStore) => Promise<OldRows>;
   /** The folder's rebuild: its files beside the stores, and the moves (implementation 5). */
   readonly rebuilding: (folder: StoreFolder) => Rebuilding;
+}
+
+/**
+ * Which store to open, as whom, and the relay its author's Evolu database syncs through. A
+ * `reader` is another author's Evolu database, opened to read only (slice-002a2, Design 1).
+ */
+export interface StoreChoice {
+  readonly kind: StoreKind | "reader";
+  readonly author: Agent;
+  readonly relay: RelayAddress;
+  /** The lock's hold the JSON store's writes use, never taking it (slice-003a3, chosen 2). */
+  readonly held: LockHold | null;
+}
+
+/** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
+export interface Facts extends FolderPorts {
+  /** Opens the chosen store, in a folder judged current for it (slice-003a2c, choice 5). */
+  readonly open: (store: JudgedStore, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
+  /**
+   * Opens SQLite as `author`, as the pair takes it: with its held write (`writeHeld`), which only
+   * SQLite has (slice-003a1, implementation, chosen 2, made at 3.2).
+   */
+  readonly openSqlite: (store: JudgedStore, author: Agent) => Promise<SqliteStore<DalboFacts>>;
+  /** The authors with an Evolu database in the judged folder's Evolu store. */
+  readonly authorsIn: (store: JudgedStore) => Promise<readonly Agent[]>;
+  /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
+  readonly serveRelay: (
+    folder: StoreFolder,
+    port: number,
+    started: (address: RelayAddress) => void,
+  ) => Promise<void>;
 }

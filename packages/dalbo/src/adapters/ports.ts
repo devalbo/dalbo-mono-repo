@@ -1,12 +1,9 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { RelayAddress } from "../facts/relayAddress.ts";
 import type { RunId } from "../facts/kinds/brands.ts";
-import type { DalboFacts } from "../facts/schema.ts";
 import type { Recording } from "./recordingPorts.ts";
 import type {
-  Agent,
   Blob,
   BranchName,
   Commit,
@@ -16,11 +13,8 @@ import type {
 } from "../facts/sliceSchema.ts";
 import type { Message } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
-import type { SqliteStore } from "../facts/sqliteStore.ts";
-import type { FactStore } from "../facts/store.ts";
-import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
-import type { JudgedStore } from "../facts/layout/version.ts";
-import type { FolderPorts } from "./folderPorts.ts";
+import type { StoreFolder } from "../facts/storeWhere.ts";
+import type { Facts } from "./folderPorts.ts";
 import type { Files } from "./filesPort.ts";
 
 /**
@@ -169,34 +163,7 @@ export interface Code {
   readonly dalboCommit: (folder: FilePath) => Promise<Commit | null>;
 }
 
-/**
- * Which store to open, as whom, and the relay its author's Evolu database syncs through. A
- * `reader` is another author's Evolu database, opened to read only (slice-002a2, Design 1).
- */
-export interface StoreChoice {
-  readonly kind: StoreKind | "reader";
-  readonly author: Agent;
-  readonly relay: RelayAddress;
-}
-
-/** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
-export interface Facts extends FolderPorts {
-  /** Opens the chosen store, in a folder judged current for it (slice-003a2c, choice 5). */
-  readonly open: (store: JudgedStore, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
-  /**
-   * Opens SQLite as `author`, as the pair takes it: with its held write (`writeHeld`), which only
-   * SQLite has (slice-003a1, implementation, chosen 2, made at 3.2).
-   */
-  readonly openSqlite: (store: JudgedStore, author: Agent) => Promise<SqliteStore<DalboFacts>>;
-  /** The authors with an Evolu database in the judged folder's Evolu store. */
-  readonly authorsIn: (store: JudgedStore) => Promise<readonly Agent[]>;
-  /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
-  readonly serveRelay: (
-    folder: StoreFolder,
-    port: number,
-    started: (address: RelayAddress) => void,
-  ) => Promise<void>;
-}
+export type { Facts, StoreChoice } from "./folderPorts.ts";
 
 export interface Environment {
   readonly home: FilePath;

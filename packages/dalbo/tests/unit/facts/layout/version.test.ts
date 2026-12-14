@@ -7,6 +7,7 @@ import type { StoreSeen, StoreVersion } from "../../../../src/facts/layout/versi
 import { judge, sqliteWordsSchema } from "../../../../src/facts/layout/version.ts";
 import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
 import { configOf, rawConfigOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import type { Held } from "../../../helpers/storeConfigs.ts";
 
 const UNREADABLE = { unreadable: sqliteWordsSchema.parse("file is not a database") };
 const REPO = repoIdSchema.parse("a5e9d7879587");
@@ -14,14 +15,14 @@ const ids = (...names: readonly string[]): readonly StoreId[] =>
   names.map((name) => storeIdSchema.parse(name));
 const PAIR = ids("sqlite", "evolu");
 const names = (list: readonly Migration[]): readonly string[] => list.map((m) => m.name);
-const read = (stores: "sqlite" | "evolu" | "parity"): ConfigRead =>
-  readConfig(JSON.stringify(configOf(stores)));
+const read = (stores: Held): ConfigRead => readConfig(JSON.stringify(configOf(stores)));
 
 /** A pair set up at version 1, both there; each test changes what it's about. */
 const seen = (over: Partial<StoreSeen> = {}): StoreSeen => ({
   config: read("parity"),
   sqlite: { migrations: VERSION_1 },
   evolu: "there",
+  json: "absent",
   ...over,
 });
 
@@ -102,6 +103,45 @@ describe("Evolu by the config, SQLite by its own list (V4)", () => {
       why: [{ why: "migrations", store: "evolu", missing: names(VERSION_1.slice(2)) }],
     });
     expect(judge(seen({ config: claiming(sixth) }), VERSION_1, REPO, ids("evolu"))).toEqual({
+      is: "diverged",
+      unknown: { migration: sixth.name },
+    });
+  });
+});
+
+/** The trio set up at version 1, its JSON store's `store/` there, its claim `claim`. */
+const trio = (claim: Migration, json: StoreSeen["json"] = "there"): StoreSeen =>
+  seen({
+    config: readConfig(
+      JSON.stringify(configOf("trio")).replace(
+        /("type":"json",.*?"version":)\{[^}]*\}/u,
+        `$1${JSON.stringify(claim)}`,
+      ),
+    ),
+    json,
+  });
+const TRIO = ids("sqlite", "evolu", "json");
+
+describe("the JSON store by the config, as Evolu is (slice-003a3, part 4; cl-rp1's 3)", () => {
+  const newest = VERSION_1.at(-1) ?? sixth;
+  it("is current with its store/ there and its claim dalbo's newest", () => {
+    expect(judge(trio(newest), VERSION_1, REPO, TRIO)).toEqual({ is: "current" });
+  });
+
+  it("is missing when its store/ isn't there, as an entry added by hand is", () => {
+    expect(judge(trio(newest, "absent"), VERSION_1, REPO, TRIO)).toEqual({
+      is: "missing",
+      stores: ["json"],
+    });
+    expect(judge(trio(newest, "absent"), VERSION_1, REPO, PAIR)).toEqual({ is: "current" });
+  });
+
+  it("reads its claim: an earlier migration is older, one dalbo doesn't know diverged", () => {
+    expect(judge(trio(VERSION_1[3] ?? sixth), VERSION_1, REPO, TRIO)).toEqual({
+      is: "older",
+      why: [{ why: "migrations", store: "json", missing: names(VERSION_1.slice(4)) }],
+    });
+    expect(judge(trio(sixth), VERSION_1, REPO, TRIO)).toEqual({
       is: "diverged",
       unknown: { migration: sixth.name },
     });
@@ -207,10 +247,10 @@ describe("the worst of them, in order (V1)", () => {
     ],
     [
       "unreadable over unlisted",
-      { config: read("sqlite"), sqlite: UNREADABLE, evolu: "there" },
+      seen({ config: read("sqlite"), sqlite: UNREADABLE }),
       "unreadable",
     ],
-    ["unlisted over older", { config: read("sqlite"), sqlite: older, evolu: "there" }, "unlisted"],
+    ["unlisted over older", seen({ config: read("sqlite"), sqlite: older }), "unlisted"],
     ["older over missing", seen({ sqlite: older, evolu: "absent" }), "older"],
     ["missing over current", seen({ evolu: "absent" }), "missing"],
   ];

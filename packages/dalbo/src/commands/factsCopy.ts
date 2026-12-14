@@ -104,7 +104,7 @@ const copyBetween = async (
   judged: JudgedStore,
 ): Promise<CopyDone> => {
   const open = (kind: "sqlite" | "evolu" | "reader", author: Agent) =>
-    ctx.facts.open(kind === "sqlite" ? sqliteAt : judged, { kind, author, relay });
+    ctx.facts.open(kind === "sqlite" ? sqliteAt : judged, { kind, author, relay, held: null });
   const inSqlite = await using(await open("sqlite", me), heldIn);
   const others = (await ctx.facts.authorsIn(judged)).filter((each) => each !== me);
   const inOthers = await Promise.all(

@@ -3,14 +3,15 @@ import type { Context, FilePath } from "../../adapters/ports.ts";
 import { checkedZip, type Manifest } from "../../facts/export/manifest.ts";
 import type { ZipName } from "../../facts/export/zip.ts";
 import type { Importing } from "../../facts/layout/make.ts";
-import { type Kept, keptBy, setUpFor } from "../../facts/layout/setUp.ts";
+import { type Built, type Kept, keptBy, setUpFor } from "../../facts/layout/setUp.ts";
 import type { StoreSeen } from "../../facts/layout/version.ts";
 import type { DalboFacts } from "../../facts/schema.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
 import type { FactStore } from "../../facts/store.ts";
-import type { StoreFolder, StoreKind } from "../../facts/storeWhere.ts";
+import type { StoreFolder } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
+import { builtKindOf } from "../storeChoice.ts";
 import { together } from "./everyEvolu.ts";
 import { kindFiles, type Listing } from "./export.ts";
 import { rowsOf, type ZipRows } from "./importRows.ts";
@@ -27,10 +28,13 @@ import { lockedRefusal } from "./judged.ts";
 export interface Imported {
   readonly from: FilePath;
   readonly into: StoreFolder;
-  readonly kind: StoreKind;
+  readonly kind: Built;
   readonly authors: readonly Agent[];
   readonly counts: ZipRows["counts"];
 }
+
+/** Where `import` builds, and which store: `DALBO_STORE` read as a type, as there's no config yet. */
+export type Building = Place & { readonly kind: Built };
 
 /** What's in a folder that holds a store, said; null when it holds none. */
 const heldIn = (seen: StoreSeen): string | null => {
@@ -85,7 +89,7 @@ const zipOf = async (ctx: Context, zip: FilePath): Promise<CommandResult<ZipRead
 /** Each store kept made in the folder it's built in, then each author's rows kept as theirs. */
 export const build = async (
   ctx: Context,
-  place: Place,
+  place: Building,
   importing: Importing,
   rows: ZipRows,
 ): Promise<void> => {
@@ -96,6 +100,7 @@ export const build = async (
         kind: store,
         author,
         relay: place.relay,
+        held: null,
       });
       try {
         await opened.keep(kept);
@@ -114,14 +119,16 @@ const listingOf = (stores: readonly FactStore<DalboFacts>[]): Listing => ({
 /** A kept store, read as an export reads it: SQLite; every author's Evolu database, together. */
 const openedToCheck = async (
   ctx: Context,
-  place: Place,
+  place: Building,
   importing: Importing,
   store: Kept,
 ): Promise<readonly FactStore<DalboFacts>[]> => {
   const authors = store === "sqlite" ? [place.me] : await ctx.facts.authorsIn(importing.store);
   const kind = store === "sqlite" ? "sqlite" : "reader";
   return Promise.all(
-    authors.map((author) => ctx.facts.open(importing.store, { kind, author, relay: place.relay })),
+    authors.map((author) =>
+      ctx.facts.open(importing.store, { kind, author, relay: place.relay, held: null }),
+    ),
   );
 };
 
@@ -132,7 +139,7 @@ const same = (a: Uint8Array, b: Uint8Array | undefined): boolean =>
 /** The first file a kept store exports that isn't the zip's (Design 5): its store and name. */
 export const differing = async (
   ctx: Context,
-  place: Place,
+  place: Building,
   importing: Importing,
   files: ReadonlyMap<ZipName, Uint8Array>,
 ): Promise<string | null> => {
@@ -152,7 +159,7 @@ export const differing = async (
 /** Under the lock: the folder looked at again, the store built apart, checked, and put in place. */
 const importUnderLock = async (
   ctx: Context,
-  place: Place,
+  place: Building,
   zip: FilePath,
   read: ZipRead,
 ): Promise<CommandResult<Imported>> => {
@@ -175,7 +182,7 @@ const importUnderLock = async (
     );
   }
   await importing.done();
-  const { repoId } = await storeWhereOf(ctx, place.root, place.kind);
+  const { repoId } = await storeWhereOf(ctx, place.root);
   const repo = repoId === null ? null : { id: repoId, name: place.repo };
   await ctx.facts.writeConfig(place.folder, setUpFor([], place.kind, ctx.facts.known, repo).config);
   return succeeded({
@@ -194,7 +201,7 @@ const otherRepo = async (
   zip: FilePath,
   manifest: Manifest,
 ): Promise<CommandResult<null>> => {
-  const { repoId } = await storeWhereOf(ctx, place.root, place.kind);
+  const { repoId } = await storeWhereOf(ctx, place.root);
   const theirs = manifest.repo.id;
   return repoId === null || theirs === null || theirs === repoId
     ? succeeded(null)
@@ -212,14 +219,17 @@ export const importFacts = async (
 ): Promise<CommandResult<Imported>> => {
   const place = await placeOf(ctx, from, args);
   if (!place.success) return place;
-  const empty = await notEmpty(ctx, place.data.folder);
+  const kind = builtKindOf(ctx);
+  if (!kind.success) return kind;
+  const building = { ...place.data, kind: kind.data };
+  const empty = await notEmpty(ctx, building.folder);
   if (!empty.success) return empty;
   const read = await zipOf(ctx, zip);
   if (!read.success) return read;
-  const repo = await otherRepo(ctx, place.data, zip, read.data.manifest);
+  const repo = await otherRepo(ctx, building, zip, read.data.manifest);
   if (!repo.success) return repo;
-  const done = await ctx.facts.holdingLock(place.data.folder, () =>
-    importUnderLock(ctx, place.data, zip, read.data),
+  const done = await ctx.facts.holdingLock(building.folder, () =>
+    importUnderLock(ctx, building, zip, read.data),
   );
-  return done.held ? done.value : lockedRefusal(place.data.folder);
+  return done.held ? done.value : lockedRefusal(building.folder);
 };

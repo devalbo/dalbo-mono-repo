@@ -179,7 +179,9 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
   );
   const timing = setIn(vars, "DALBO_TIMINGS") === null ? null : timingOn(() => performance.now());
   const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
-  const facts = factsOver(process);
+  const facts = factsOver(process, (words) => {
+    printError(sayError(words));
+  });
   const env = environmentFrom(vars);
   return {
     processes,

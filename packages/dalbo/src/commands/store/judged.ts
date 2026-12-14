@@ -105,8 +105,11 @@ const newestOf = async (
   config: StoreConfig,
   stores: readonly StoreId[],
 ): Promise<BackupPath | null> => {
+  // the JSON store has no backups: what it held is in git, whoever keeps its folder (Design 1)
   const types = config.stores.flatMap((entry) =>
-    entry.type !== "parity" && stores.includes(entry.id) ? [entry.type] : [],
+    (entry.type === "sqlite" || entry.type === "evolu") && stores.includes(entry.id)
+      ? [entry.type]
+      : [],
   );
   const found = await Promise.all(
     types.map(
@@ -174,13 +177,13 @@ export const judgedToCopy = async (
   if (entry.data.type !== "parity") return succeeded({ is: "one" });
   const version = judge(seen, ctx.facts.known, where.repo, opensOf(entry.data));
   if (version.is === "current") {
-    return succeeded({ is: "judged", judged: judgedStoreOf(where.folder, version) });
+    return succeeded({ is: "judged", judged: judgedStoreOf(where.folder, version, set) });
   }
   if (version.is !== "missing" || storesOf(set).every((id) => version.stores.includes(id))) {
     return refused(ctx, version, set, where);
   }
   const sqlite = version.stores.some((id) => fileOf(set, id) === STORE_FILES.sqlite);
-  return succeeded({ is: "missing", judged: toFillOf(where.folder, version), sqlite });
+  return succeeded({ is: "missing", judged: toFillOf(where.folder, version, set), sqlite });
 };
 
 /** Judges the folder for the command, once; refused as the first trouble says (Design 1). */
@@ -199,7 +202,7 @@ export const judgedFor = async (
   const version = judge(seen, ctx.facts.known, where.repo, opensOf(entry.data));
   return version.is === "current"
     ? succeeded({
-        judged: judgedStoreOf(where.folder, version),
+        judged: judgedStoreOf(where.folder, version, config.data),
         kind: entry.data.type,
         holds: config.data.stores.flatMap(({ type }) => (type === "parity" ? [] : [type])),
       })

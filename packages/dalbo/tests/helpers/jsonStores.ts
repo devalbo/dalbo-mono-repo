@@ -2,7 +2,7 @@ import type { Message } from "@optique/core/message";
 import { FACTS, type DalboFacts } from "../../src/facts/schema.ts";
 import type { JsonPath } from "../../src/facts/json/fileOps.ts";
 import { jsonRootSchema } from "../../src/facts/json/jsonFiles.ts";
-import { type JsonStore, openJsonStore } from "../../src/facts/json/jsonStore.ts";
+import { type JsonPlace, type JsonStore, openJsonStore } from "../../src/facts/json/jsonStore.ts";
 import type { LockHold } from "../../src/facts/json/lockHeld.ts";
 import type { RepoLists } from "../../src/facts/kinds/lists.ts";
 import type { Agent } from "../../src/facts/sliceSchema.ts";
@@ -21,7 +21,9 @@ export interface OpenOptions {
   /** Its file operations stop after this many, its opening's own replay among them. */
   readonly stopAfter?: number;
   /** The hold its writes use, never taking the lock. */
-  readonly held?: LockHold;
+  readonly held?: LockHold | null;
+  /** Where it's opened: the tests' root and lock folder, unless a judged store says (the fake `Facts`). */
+  readonly at?: JsonPlace;
 }
 
 /** Storage shared by every store opened on it, as one machine's disk and lock are. */
@@ -50,7 +52,10 @@ export const jsonStorage = (): JsonStorage => {
     refusing,
     said,
     last: () => last,
-    open: (author, { lists, stopAfter, held = null } = {}) => {
+    open: (
+      author,
+      { lists, stopAfter, held = null, at = { root: JSON_ROOT, lockFolder: LOCK_FOLDER } } = {},
+    ) => {
       last = memoryFileOps(files, refusing);
       if (stopAfter !== undefined) last.stopAfter(stopAfter);
       const ports = {
@@ -61,14 +66,7 @@ export const jsonStorage = (): JsonStorage => {
           said.push(words);
         },
       };
-      return openJsonStore(
-        FACTS,
-        { root: JSON_ROOT, lockFolder: LOCK_FOLDER },
-        ports,
-        author,
-        held,
-        lists,
-      );
+      return openJsonStore(FACTS, at, ports, author, held, lists);
     },
   };
 };

@@ -14,7 +14,14 @@ import { bringUpIn } from "../facts/layout/bringUp.ts";
 import { knownMigrations } from "../facts/layout/migrations.ts";
 import { rebuildingIn } from "../facts/layout/rebuild.ts";
 import { readOldEvolu, readOldSqlite } from "../facts/migrating/readOld.ts";
-import type { Facts } from "./ports.ts";
+import type { Message } from "@optique/core/message";
+import { openJsonStore } from "../facts/json/jsonStore.ts";
+import type { JudgedStore } from "../facts/layout/version.ts";
+import { type DalboFacts, FACTS } from "../facts/schema.ts";
+import type { FactStore } from "../facts/store.ts";
+import { nodeFileOps } from "./node/fileOps.ts";
+import { nodeClock, nodeLock } from "./node/lock.ts";
+import type { Facts, StoreChoice } from "./ports.ts";
 
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */
 export interface Stopper {
@@ -38,6 +45,27 @@ const openSqlite: Facts["openSqlite"] = (judged, author) =>
     ),
   );
 
+/**
+ * The JSON store at the root the judged config names, its lock the store folder's (slice-003a3,
+ * chosen 9): on Node's files and lock, its torn lines said through `said`.
+ */
+const openJson = (
+  judged: JudgedStore,
+  { author, held }: StoreChoice,
+  said: (words: Message) => void,
+): Promise<FactStore<DalboFacts>> => {
+  const root = judged.jsonRoot;
+  return root === null
+    ? Promise.reject(new Error("the JSON store is opened only at a root its judged config names"))
+    : openJsonStore(
+        FACTS,
+        { root, lockFolder: judged.folder },
+        { ops: nodeFileOps, lock: nodeLock, clock: nodeClock, said },
+        author,
+        held,
+      );
+};
+
 /** The lock held while `body` runs; not held, said, when another kept it past the wait. */
 const holding: Facts["holdingLock"] = async (folder, body, waitMs) => {
   await mkdir(folder, { recursive: true });
@@ -52,10 +80,11 @@ const holding: Facts["holdingLock"] = async (folder, body, waitMs) => {
 /**
  * The stores on this machine, under one folder, each named after dalbo (storeWhere.ts): SQLite in
  * `dalbo-db.sqlite`, Evolu in `dalbo-db-evolu/` (an author's database and secret each, and the
- * group's secret), the relay in `dalbo-db-relay/`. `parity` is opened over these, by `parityOver`
- * (parity.ts), so each store is timed apart.
+ * group's secret), the relay in `dalbo-db-relay/`; the JSON store at the root its config names,
+ * what it says of a torn line through `said` (slice-003a3). `parity` is opened over these, by
+ * `parityOver` (parity.ts), so each store is timed apart.
  */
-export const factsOver = (stopper: Stopper): Facts => {
+export const factsOver = (stopper: Stopper, said: (words: Message) => void): Facts => {
   return {
     known: knownMigrations(DALBO_SQLITE.migrations),
     look: (folder) => lookAt(folder),
@@ -73,9 +102,13 @@ export const factsOver = (stopper: Stopper): Facts => {
     rebuilding: (folder) => rebuildingIn(folder),
     writeConfig,
     openSqlite,
-    open: (judged, { kind, author, relay }) => {
+    open: (judged, choice) => {
+      const { kind, author, relay } = choice;
       if (kind === "sqlite") {
         return openSqlite(judged, author);
+      }
+      if (kind === "json") {
+        return openJson(judged, choice, said);
       }
       const evoluFolder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
       if (kind === "reader") {

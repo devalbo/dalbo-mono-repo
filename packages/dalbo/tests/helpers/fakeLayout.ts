@@ -88,6 +88,7 @@ export const SET_UP: StoreSeen = {
   config: readConfig(JSON.stringify(configOf("parity", FAKE_REPO))),
   sqlite: { migrations: VERSION_1 },
   evolu: "there",
+  json: "absent",
 };
 
 /** The person asked: answering what's given, in order; given none, there's no terminal. */
@@ -112,7 +113,7 @@ const fakeFill =
   (folder) => {
     layout.filled.push("begun");
     return Promise.resolve({
-      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.filling}`)),
+      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.filling}`), null),
       done: () => {
         layout.filled.push("done");
         layout.seen = { ...layout.seen, sqlite: { migrations: VERSION_1 } };
@@ -127,7 +128,7 @@ const fakeImporting =
   (folder) => {
     layout.imported.push("begun");
     return Promise.resolve({
-      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.importing}`)),
+      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.importing}`), null),
       done: () => {
         layout.imported.push("done");
         layout.seen = {
@@ -262,5 +263,10 @@ export const fakeLayout = (
   };
 };
 
-export const NOTHING: StoreSeen = { config: { is: "none" }, sqlite: "absent", evolu: "absent" };
+export const NOTHING: StoreSeen = {
+  config: { is: "none" },
+  sqlite: "absent",
+  evolu: "absent",
+  json: "absent",
+};
 export const asked = (words: string): ShownWords => shownWords(words);
