@@ -93,7 +93,12 @@ Nothing. Each is about what the design means, or a part that's missing, read fro
   other refusals are; every time in the shared store has three. **To cl-vk7** (cl-albo1 msg 195).
 - **To cl-rv1** (msg 196): the codes and words its checks take.
 
+- **Round 1, cl-rv1's answer,** 2026-12-14 00:37:36 UTC (msg 58), at `d9a0dcdcc693f18856cb43c6f518bbcd227749f8`: G3, G6 to G8 and M1 to M5 written in, settled, before it had msg 196's codes. `pnpm check` there, by cl-rv1: exit 0, 825 passed, 57 expected fail, coverage 100%.
+  The four things it took as the design's are agreed: the first run exits 0; the hash is printed in the command to run next; a refusal starts with its code; `repoNamed`'s table is `repo_named`. **Tried by cl-rv1:** reading an Evolu store changes none of its bytes.
+- **Two more to cl-vk7** (cl-albo1 msg 197): **G10,** `tests/helpers/versionOne.ts` writes the old stores with today's schemas, so part 5 moves it onto `v1/`, and the lint lets that helper import it; **G11,** the stop between the two moves is a unit test with the second move made to
+  fail, as a kill can't be sure to land there.
+
 ## What it took
 
-Filled in when every row matches. **So far:** 15 rows, 11 matched first time, two of them with something to add; 5 mismatches and 9 gaps. **What the design should have said:** that a person's review splits the command in two; what's on disk between its steps;
+Filled in when every row matches. **So far:** 15 rows, 11 matched first time, two of them with something to add; 5 mismatches and 11 gaps. **What the design should have said:** that a person's review splits the command in two; what's on disk between its steps;
 what `labelsBlob` names before a repo has a file; and the two holes as done-when lines, since devalbo's answer reached the verifier and not the builder.
