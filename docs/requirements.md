@@ -1306,6 +1306,23 @@ on devalbo's approval of ts-morph.
     written once and never retyped. By hand until then: each soul on `records` holds its own, under
     its "Signs as" line. Beside item 64, the session clanker and the author apart, whose
     `DALBO_CLANKER` this sets, and AGENTS.md's step 0, which checks it.
+81. **An interim landing isn't a landing: `slices` holds back "merged" while a subslice is open.**
+    Seen by cl-albo1, 2026-12-13, after slice-003's first interim landing (`55890f5`): `slices` says
+    slice-003a and slice-003a2 are "merged into" their parents' branches and gives `slice set
+    --state landed-on-parent` for each, though slice-003a2a and slice-003a2d are open under them and
+    slice-003a2b isn't started. Both branches have no commit of their own against their parents'
+    (`f082be6`, `7939386`), because an interim landing (P20) merges a parent's branch up whole,
+    and Design 12's rule (slice-002a1) reads that as landed. Run, the commands would end both
+    slices, final, with work still to come under them. The rule then: a slice with a subslice
+    that isn't landed or dropped is never said merged; `slices` says "interim landing on
+    <branch> at <commit>" instead, with its open subslices named, and, while it's `planned`, that
+    `building` is its state (the lifecycle's "Managing a parent while its parts land"). Beside
+    item 55, `slice set`'s smell checks, and the lifecycle's open question 6, how a parent ends.
+    **And a merge isn't a slice's first commit** (cl-ops1, 2026-12-14, after slice-003a2d landed on
+    slice-003a2's branch at `d86e797`): `slices` took that merge for slice-003a2's first commit, said it
+    "adds" some 350 files "not its plan", and named each on one line. Its plan was committed long
+    before. The rule: the first commit is looked for among the branch's own, merges left out; and a
+    list of files in a warning has a limit, as "5 named, and 345 more".
 
 ## Found while drawing subslices
 

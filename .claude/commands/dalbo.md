@@ -41,6 +41,12 @@ clanker handles it?").
      logs: `by-hand.md` is a log of what was done, not a stand-in for them); commit on your own
      slice branch. Every other git write, and every dalbo write, goes to devalbo as in 2.
    - Answer the way the command would: what it did, what it recorded, and what's next.
+   - **`ping` isn't done at the pong.** It's devalbo's go-ahead for what the messages ask: read what's
+     addressed to you, do it now, within your role, then write the message that goes on from it (the
+     answer to its sender, the hand-off to whoever is next) in your box, and tell devalbo whom to ping
+     (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"). Don't ask for a go-ahead first. Stop short only for a decision or a
+     write that's devalbo's, or someone else's step, and say which. Nothing new: `pong: nothing new`,
+     and go on with your own unblocked work, if you were given any.
 4. **An agent left out is yours, the session clanker, never the author.** A command that takes an agent and wasn't given one (`ping`,
    `backlog`, `inbox`, `slices --owner`) means the clanker whose session this is: add your own name,
    the session clanker: from `DALBO_CLANKER` when it's set, else from your soul as asked at the session's start (AGENTS.md

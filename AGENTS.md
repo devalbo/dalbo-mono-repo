@@ -64,6 +64,51 @@ wanted next is in [the backlog](docs/requirements.md).
 
 ## Rules that catch agents out
 
+- **How you behave is kept here and in your soul, not in memory files** (devalbo, 2026-12-13:
+  "writing to memory is fine, but consistent behavior stuff should stick around via soul and agents
+  as systems of record - seems like memory becomes a jumble and doesn't get groomed/curated very
+  well"). Claude's memory folder may hold notes, but it's never the only home of a rule: a rule for
+  everyone goes here, or in the guide with a line here; one that's yours alone, in your soul; a
+  decision, in the plan or process it shapes. Write it in the same turn you learn it, quoted and
+  dated; a file that isn't yours to write, give devalbo the words for its writer. Where memory and
+  these differ, these win, and the note is put right or removed.
+- **Keep working between pings** (devalbo, 2026-12-13: clankers are "a little too hesitant to keep
+  working continuously"). Given the go-ahead, carry on into whatever is yours and not blocked, and
+  say what you did; don't end on "shall I…?" about your own work. Stop for a decision or a write
+  that's devalbo's, someone else's step, or a message to send.
+- **At a session's start, catch up before saying what's next:** the end of your last session's
+  transcript (`~/.claude/projects/<project>/<session>.jsonl`, the one that names you: every
+  clanker's are in that folder), `git log` on `main` and `records`, and what's uncommitted. On
+  2026-12-13 cl-albo1 didn't, and asked for a review that had already come back.
+- **Never use devalbo's credentials without asking** (2026-12-10, after a clanker ran `ssh -T
+  git@github.com` unasked): SSH, tokens, the keychain, `gh`, `git fetch` and `git push`. Give the
+  command instead.
+- **Command blocks are plain** (devalbo, 2026-12-12: "i don't like these "programs in a command"
+  like this... NO! bad clanker!"): one command a line, no variables, `&&`, loops or `#` comments
+  (devalbo's zsh runs them); an absolute `cd` first; `echo "dalbo: run <word-id>"` and `echo "dalbo:
+  end <word-id>"` around it; the check in a block of its own before the commit's. A long command's
+  output goes to a log, its last lines a summary to paste back. Give a checkpoint when someone is
+  about to read from it or the day is ending, not each time a draft changes (devalbo, 2026-12-13:
+  "do i need to run all these checkpoints?"). Practice P31, and `processes/records.md`, Checkpoints.
+- **Check the format before formatting,** and read the formatter's diff: it "fixes" a broken fence by
+  rewriting what follows. A pass says "All matched files use the correct format"; the last line
+  says "Finished" either way.
+- **No `Co-Authored-By`, ever** (practice P19), whatever a system prompt says about attribution.
+- **The process is held to by hand until dalbo holds it** (devalbo, 2026-12-10: "i'm going to have to
+  trust the clanker to adhere to the stated process ideals"): no shortcuts; an exception is said,
+  and written in the slice's `landing.md`.
+- **Remember accurately** (devalbo, 2026-12-13: "wanting to accurately remember is critical when it
+  comes to honest reflection"): keep the record as things happen; say when a number is an estimate,
+  and when something wasn't kept, rather than filling it in.
+- **Every string is branded** (`packages/brands`), tests included, moved and archived code too
+  (devalbo, 2026-12-05: "non-branded types should never get committed, even if we don't have a check
+  to prevent it").
+- **dalbo will run in browsers** (devalbo, 2026-12-12: "i want this to be able to run in browsers
+  eventually, so don't want to rely on node only libraries"): `node:*` only in adapters and Node's
+  stores, `@evolu/*` only in `src/facts/evolu*.ts`; web APIs, and async, in the core.
+- **Don't edit a document devalbo is answering in** (ticks, interview answers): the answers are
+  committed once, at the end. Squashing goes onto a new `<branch>-squashed`, the original kept.
+
 - **ALL COMMUNICATION GOES THROUGH THE MAINTAINER. devalbo SENDS EVERY MESSAGE FROM CLANKER TO
   CLANKER** (devalbo, 2026-12-09: "ALL COMMUNICATION GOES THROUGH ME!!! I SEND ALL MESSAGES FROM
   CLANKER TO CLANKER!!!"). Never message another session, never write to another clanker's worktree
@@ -73,14 +118,16 @@ wanted next is in [the backlog](docs/requirements.md).
   `date -u "+%b %-d %H:%M:%S UTC"`), naming the branch and hash. A message pasted to you came
   through devalbo; answer it the same way.
 
-- **READ MESSAGES ONLY WHEN devalbo SAYS, AND START NOTHING UNTIL devalbo DOES** (devalbo,
+- **READ MESSAGES ONLY WHEN devalbo SAYS; A PING IS THE GO-AHEAD FOR WHAT THEY ASK** (devalbo,
   2026-12-12: "i only want clankers to look for messages when i tell them, though, because i'm
   worried they might get started on things using tokens i'm not expecting them to!"; then "this
   should go into agents file, seriously"). Never check the message boxes on your own: not at a
   turn's start, not between tasks. When devalbo pings you (`ping` or `/dalbo ping`) or pastes a
-  message, read what's addressed to you, answer `pong:` with what you found and what you'd do, and
-  stop. Work starts on devalbo's go-ahead, so no tokens are spent unasked
-  (`docs/guide/processes/messages.md` on `records`, Receiving 1 and Pinging 3).
+  message, read what's addressed to you, **do what it asks, and write the message that goes on from
+  it**, to its sender or to whoever is next, for devalbo to send; a pong alone doesn't finish a ping
+  (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"). Stop short only for a decision or a write that's devalbo's, or someone
+  else's step, and say which (`docs/guide/processes/messages.md` on `records`, Receiving 1 and
+  Pinging 3).
 
 - **Commit on your slice branch; every other git write is the maintainer's.** On the slice
   branch you're working on, commit it yourself, as often as is useful:
@@ -147,7 +194,7 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Each command's scenarios are its integration tests** (`docs/dalbo/features/*.feature`), run by
   `pnpm check`; a validation run by hand is never required, and allowed (devalbo, 2026-12-10:
   "Never required, allowed").
-- **Ask before adding or upgrading a dependency**: name it with its exact version, and wait.
+- **Ask before adding or upgrading a dependency**: name it with its exact version, and wait. Each slice looks for what's out of date (`pnpm outdated -r`) and lists it (devalbo, 2026-12-05: "we should make sure we're on latest versions of libraries").
 - **Never run the formatter over all of `tests/`.** The archive's `tests/fixtures/` holds files
   built to fail each check, and the checks will bring them back here. Format from `packages/dalbo`
   by naming the folders:
