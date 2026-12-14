@@ -7,7 +7,9 @@ import { exportedOf, ZIP } from "../helpers/exportZips.ts";
 import { path } from "../helpers/fakeContext.ts";
 import { NOTHING } from "../helpers/fakeLayout.ts";
 import { IN_REPO, READ, WRITE, workspace } from "../helpers/sliceCommands.ts";
-import { sliceAddedFact, sliceStartedFact, sliceUpdateFact } from "../helpers/sliceFacts.ts";
+import { sliceAddedFact, sliceStartedFact, stateSetFact } from "../helpers/sliceFacts.ts";
+import { factOf } from "../helpers/kindFacts.ts";
+import { FACT_TYPES } from "../../src/commands/factsCopy.ts";
 
 /**
  * Done-when 2 (slice-003a2d): a store imported from a zip, then exported, gives back the zip, for
@@ -33,7 +35,10 @@ const AUTHORS: readonly Agent[] = ["devalbo", "cl-vk7", "cl-rv1"].map((raw) =>
   agentSchema.parse(raw),
 );
 
-/** A generated store's facts, each with its author: a few of each kind, times often the same. */
+/**
+ * A generated store's facts, each with its author: a few of the slice kinds, with text a CSV
+ * quotes, and of any of the 36 from the kinds' own rows; times often the same.
+ */
 const generated = (seed: number) => {
   const random = randomFrom(seed);
   const pick = <T>(from: readonly T[]): T => {
@@ -46,19 +51,21 @@ const generated = (seed: number) => {
   const at = () => new Date(Date.UTC(2026, 11, 5, 23, 0, Math.floor(random() * 4))).toISOString();
   const facts: { fact: FactOf<DalboFacts>; author: Agent }[] = [];
   for (let left = Math.floor(random() * 8); left > 0; left -= 1) {
-    const slice = `slice-${String(100 + Math.floor(random() * 5))}`;
-    const kind = pick(["slice", "sliceUpdate", "sliceStarted"] as const);
-    const fact =
-      kind === "slice"
-        ? sliceAddedFact({ slice, name: text(), plan: random() < 0.5 ? null : text(), at: at() })
-        : kind === "sliceUpdate"
-          ? sliceUpdateFact({
-              slice,
-              state: pick(SLICE_STATES),
+    const sliceId = `slice-${String(100 + Math.floor(random() * 5))}`;
+    const kind = pick(["sliceAdded", "sliceStateSet", "sliceStartedOnBranch", "any"] as const);
+    const fact: FactOf<DalboFacts> =
+      kind === "sliceAdded"
+        ? sliceAddedFact({ sliceId, sliceName: text(), atTime: at() })
+        : kind === "sliceStateSet"
+          ? stateSetFact({
+              sliceId,
+              sliceState: pick(SLICE_STATES),
               note: random() < 0.5 ? null : text(),
-              at: at(),
+              atTime: at(),
             })
-          : sliceStartedFact({ slice, from: text(), at: at() });
+          : kind === "sliceStartedOnBranch"
+            ? sliceStartedFact({ sliceId, planDraftedIn: text(), atTime: at() })
+            : factOf(pick(FACT_TYPES), { atTime: at() });
     facts.push({ fact, author: pick(AUTHORS) });
   }
   return facts;
