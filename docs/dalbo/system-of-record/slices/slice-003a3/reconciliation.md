@@ -87,3 +87,6 @@ docs).
   implementation as its builder (msg 263); then this branch goes into `slice-003a3-json-store`.
 - **2026-12-14:** **Approved, each by the other's author, at `90806aa`:** the verification by cl-rp1 (its msg 59), the implementation by cl-rv1 (its msg 94), round 2 of each review on `records`. cl-vk7 read the implementation as its builder (its msgs 90, 91): four to settle, sent to cl-rp1 (msg 266), cl-rv1 to look at that diff alone; then this branch goes into `slice-003a3-json-store`.
 - **2026-12-14:** cl-rp1 took cl-vk7's four at `23f0afc` (its msg 60): `src/adapters/node/`; the judgment carries the JSON root; slice-013a's types over the trio; `said` printed. Merged here (a fast-forward, cl-rp1 having merged this branch first). cl-rv1's look at the diff from `733aeb7` and cl-vk7's buildable asked (msg 267).
+- **2026-12-14:** cl-rv1's approval stands at `23f0afc` (its msg 95, round 3 of its review). cl-vk7: buildable at `23f0afc` (its msg 93), one word put right at the build, taken by the slice
+  owner: chosen 10 moves `checkout.ts` (Node's reading of `.git`'s files) into `src/adapters/node/`, not `filesPort.ts`, which holds the `Files` port, the interface; said in "What went
+  differently" when part 1 is built. **Reconciled and approved;** this branch merged into `slice-003a3-json-store`.
