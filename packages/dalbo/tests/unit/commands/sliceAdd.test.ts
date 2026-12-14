@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { listSlices } from "../../../src/commands/sliceView.ts";
 import { LETTERS } from "../../../src/commands/sliceIds.ts";
+import { planPathSchema } from "../../../src/facts/sliceSchema.ts";
 import {
   ALL,
   asked,
@@ -14,7 +15,7 @@ import {
   WRITE,
   workspace,
 } from "../../helpers/sliceCommands.ts";
-import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
+import { REPO_ID, sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 
 const sliceOf = (result: Awaited<ReturnType<typeof defineSlice>>) =>
@@ -34,15 +35,15 @@ describe("slice add", () => {
 
   it("takes the next id past the highest in the stores", async () => {
     const fake = workspace();
-    const elsewhere = sliceAddedFact({ repo: "dalbo-mono-repo", sliceId: "slice-007" });
+    const elsewhere = sliceAddedFact({ sliceId: "slice-007" });
     seedBoth(fake.rows, elsewhere, CLANKER);
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-008");
   });
 
-  it("takes the next id past one only updated, never added, and past other repos' none", async () => {
+  it("takes the next id past one only set, never added, and past other repos' none", async () => {
     const fake = workspace();
-    const updated = sliceUpdateFact({ repo: "dalbo-mono-repo", slice: "slice-005" });
-    const otherRepo = sliceAddedFact({ repo: "site-devalbo-com", sliceId: "slice-040" });
+    const updated = stateSetFact({ sliceId: "slice-005" });
+    const otherRepo = sliceAddedFact({ repoId: "ffffffffffff", sliceId: "slice-040" });
     seedBoth(fake.rows, updated, CLANKER);
     seedBoth(fake.rows, otherRepo, CLANKER);
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-006");
@@ -99,6 +100,35 @@ describe("slice add: refusals", () => {
   });
 });
 
+describe("slice add: --plan, taken out (slice-003a2a, implementation 1)", () => {
+  it("writes sliceAdded, with no plan", async () => {
+    const fake = workspace();
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: null }));
+    expect(added.success && added.data.fact).toEqual({
+      type: "sliceAdded",
+      repoId: REPO_ID,
+      atTime: "2026-12-05T23:00:00.000Z",
+      sliceId: "slice-001",
+      sliceName: "promote the minimum from the archive",
+      parentSliceId: null,
+    });
+  });
+
+  it("refuses a plan, saying it's recorded by the start, writing nothing", async () => {
+    const fake = workspace();
+    const plan = planPathSchema.parse("docs/dalbo/plans/x.md");
+    expect(plainResult(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ plan })))).toEqual({
+      success: false,
+      error: {
+        code: "VALUE_INVALID",
+        message:
+          "--plan is taken out: a slice's plan, docs/dalbo/plans/x.md, is recorded by its start\nadd it without --plan, then start it: pnpm dalbo slice start <slice> --plan-from docs/dalbo/plans/x.md",
+      },
+    });
+    expect(fake.rows.sqlite.size).toBe(0);
+  });
+});
+
 describe("slice assign", () => {
   it("sets the owner of an added slice, with a note, leaving its state", async () => {
     const fake = workspace();
@@ -108,10 +138,12 @@ describe("slice assign", () => {
       agent: CLANKER,
       note: note("yours"),
     });
-    expect(assigned.success && assigned.data.fact).toMatchObject({
-      type: "sliceUpdate",
-      state: null,
-      owner: CLANKER,
+    expect(assigned.success && assigned.data.fact).toEqual({
+      type: "sliceOwnerSet",
+      repoId: REPO_ID,
+      atTime: "2026-12-05T23:00:01.000Z",
+      sliceId: "slice-001",
+      sliceOwner: CLANKER,
       note: "yours",
     });
     const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);

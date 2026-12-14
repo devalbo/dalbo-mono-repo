@@ -22,7 +22,7 @@ import {
   workspace,
 } from "../../helpers/sliceCommands.ts";
 import { plainResult } from "../../helpers/plainError.ts";
-import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+import { REPO_ID, sliceAddedFact } from "../../helpers/sliceFacts.ts";
 
 const SLICE = id("slice-001");
 
@@ -114,11 +114,15 @@ describe("slice set: refusals and the rest", () => {
       WRITE,
       set({ slice: SLICE, state: "building", note: note("still at it") }),
     );
-    expect(noted.success && noted.data.already).toBe("building");
-    expect(noted.success && noted.data.signed?.fact).toMatchObject({
-      state: null,
-      note: "still at it",
+    expect(plainResult(noted)).toEqual({
+      success: false,
+      error: {
+        code: "NOTHING_TO_SET",
+        message:
+          "slice-001 is building already, and a note goes on a state or an owner set\ngive the note with --owner, or with the move it's about",
+      },
     });
+    expect(fake.rows.sqlite.size).toBe(before);
   });
 });
 
@@ -136,7 +140,7 @@ describe("slice set: owner and note", () => {
     expect(refused).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
   });
 
-  it("sets an owner or a note alone, leaving the state, which then still moves from where it was", async () => {
+  it("sets an owner alone, with its note, leaving the state, which then still moves from where it was", async () => {
     const fake = await withSlice("building");
     const owned = await updateSlice(
       fake.ctx,
@@ -144,17 +148,81 @@ describe("slice set: owner and note", () => {
       WRITE,
       set({ slice: SLICE, owner: CLANKER, note: note("over to you") }),
     );
-    expect(owned.success && owned.data.signed?.fact).toMatchObject({ state: null, owner: CLANKER });
+    expect(owned.success && owned.data.signed?.map(({ fact }) => fact)).toEqual([
+      {
+        type: "sliceOwnerSet",
+        repoId: REPO_ID,
+        atTime: "2026-12-05T23:00:03.000Z",
+        sliceId: "slice-001",
+        sliceOwner: CLANKER,
+        note: "over to you",
+      },
+    ]);
     expect(
       await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "landed-on-main" })),
     ).toMatchObject({ success: true });
   });
 
-  it("refuses nothing to set, and a slice that wasn't added", async () => {
+  it("sets a state and an owner as two rows, at one time with one note, in one write (slice-003a2a)", async () => {
+    const fake = await withSlice();
+    const both = await updateSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: SLICE, state: "building", owner: CLANKER, note: note("go") }),
+    );
+    expect(both.success && both.data.signed?.map(({ fact }) => fact)).toEqual([
+      {
+        type: "sliceStateSet",
+        repoId: REPO_ID,
+        atTime: "2026-12-05T23:00:02.000Z",
+        sliceId: "slice-001",
+        sliceState: "building",
+        stateReason: null,
+        atCommit: null,
+        note: "go",
+      },
+      {
+        type: "sliceOwnerSet",
+        repoId: REPO_ID,
+        atTime: "2026-12-05T23:00:02.000Z",
+        sliceId: "slice-001",
+        sliceOwner: CLANKER,
+        note: "go",
+      },
+    ]);
+  });
+
+  it("keeps neither of the two when a store refuses them", async () => {
+    const fake = workspace({ failing: "evolu" });
+    seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
+    const refused = await updateSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: SLICE, state: "building", owner: CLANKER }),
+    );
+    expect(refused).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([1, 1]);
+  });
+
+  it("refuses nothing to set, a note alone, and a slice that wasn't added", async () => {
     const fake = workspace();
-    expect(await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE }))).toMatchObject({
+    expect(plainResult(await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE })))).toEqual({
       success: false,
-      error: { code: "NOTHING_TO_SET" },
+      error: {
+        code: "NOTHING_TO_SET",
+        message:
+          "nothing to set\ngive --state or --owner, with --note if there's more to say",
+      },
+    });
+    const alone = set({ slice: SLICE, note: note("just this") });
+    expect(plainResult(await updateSlice(fake.ctx, IN_REPO, WRITE, alone))).toEqual({
+      success: false,
+      error: {
+        code: "NOTHING_TO_SET",
+        message: "a note goes on a state or an owner set, not alone\ngive it with --state or --owner",
+      },
     });
     expect(
       plainResult(

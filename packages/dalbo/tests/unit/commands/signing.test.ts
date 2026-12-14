@@ -11,7 +11,7 @@ import type { DalboFacts, FactOf } from "../../../src/facts/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
+import { REPO_ID, sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
 const IN_REPO = path("/repo/packages/p");
@@ -22,18 +22,24 @@ describe("signAndWrite", () => {
     const fake = fakeContext({ files: workspaceFiles(), clock: [Date.UTC(2026, 11, 5, 23, 10)] });
     const fact = sliceAddedFact({ atTime: "2026-12-05T23:10:00.000Z" });
     const result = await signAndWrite(fake.ctx, IN_REPO, WRITE, (signing) => {
-      expect({ me: signing.me, at: signing.at, repo: signing.repo }).toEqual({
+      expect({
+        me: signing.me,
+        at: signing.at,
+        repo: signing.repo,
+        repoId: signing.repoId,
+      }).toEqual({
         me: ME,
         at: "2026-12-05T23:10:00.000Z",
         repo: "dalbo-mono-repo",
+        repoId: REPO_ID,
       });
       return Promise.resolve(succeeded(fact));
     });
-    expect(result).toEqual(succeeded({ fact, id: idOf(fact), into: "parity", written: true }));
+    expect(result).toEqual(succeeded({ fact, id: idOf(fact, ME), into: "parity", written: true }));
     const again = await signAndWrite(fake.ctx, IN_REPO, WRITE, () =>
       Promise.resolve(succeeded(fact)),
     );
-    expect(again).toEqual(succeeded({ fact, id: idOf(fact), into: "parity", written: false }));
+    expect(again).toEqual(succeeded({ fact, id: idOf(fact, ME), into: "parity", written: false }));
   });
 
   it("writes nothing when the fact can't be made, and says why", async () => {
@@ -65,7 +71,7 @@ describe("signAndWriteWith", () => {
       succeeded({
         signed: facts.map((fact) => ({
           fact,
-          id: idOf(fact),
+          id: idOf(fact, ME),
           into: "parity",
           written: true,
         })),
