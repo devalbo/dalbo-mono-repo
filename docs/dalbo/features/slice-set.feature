@@ -269,7 +269,8 @@ Feature: dalbo slice set
     From slice-003a2b, a move is one `dalbo/workflows.json` has, from the state the slice is in, made
     by the command its `by` names; under `TEST_DALBO_STORE_DIR` the working copy's file stands for
     `main`'s. Each `@fails` until its code is there (cl-rv1's verification, W1 to W3); where the
-    design gives no words, `…` holds their place until the reconciliation settles them. A move that
+    design gives no words, its code first (the design's, or the implementation's chosen 7, by the
+    reconciliation's G2), then `…` matched on the names the design says it gives. A move that
     needs a slice started, or past `ordered-not-started`, is E1's by hand, as starts ask git.
 
     @SET-10 @fails
@@ -309,7 +310,7 @@ Feature: dalbo slice set
       When I run "pnpm dalbo slice set slice-001 --state planned --author devalbo"
       Then it prints:
         """
-        dalbo: …planned…
+        dalbo: STATE_RENAMED: …planned…
           …ordered-not-started…
         """
       And it exits 2
@@ -341,7 +342,7 @@ Feature: dalbo slice set
       When I run "pnpm dalbo slice set slice-001 --state designing --author devalbo"
       Then it prints:
         """
-        dalbo: …slice-001…designing…
+        dalbo: MOVE_BY_ANOTHER_COMMAND: …slice-001…designing…
           …slice start…
         """
       And it exits 2

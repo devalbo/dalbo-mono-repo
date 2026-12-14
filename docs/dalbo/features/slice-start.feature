@@ -794,7 +794,8 @@ Feature: dalbo slice start
 
     `--workflow` is required, one of the file's; a purpose subslice takes `purpose` alone, and no
     other slice takes it. Refused before git is asked. Each `@fails` until its code is there
-    (cl-rv1's verification, W4); `…` holds words the design doesn't give.
+    (cl-rv1's verification, W4); each refusal's code first, `…` matched on the names the design gives (G2).
+    A purpose workflow refused is `is-purpose`'s or `purpose`'s alone, a move refused: `SLICE_MOVE_INVALID`.
 
     @START-39 @fails
     Scenario: no workflow given
@@ -824,7 +825,7 @@ Feature: dalbo slice start
         """
       Then it prints:
         """
-        dalbo: …none-such…
+        dalbo: WORKFLOW_UNKNOWN: …none-such…
           …three-part…small…
         """
       And it exits 2
@@ -860,7 +861,7 @@ Feature: dalbo slice start
         """
       Then it prints:
         """
-        dalbo: …purpose…
+        dalbo: SLICE_MOVE_INVALID: …purpose…
           …
         """
       And it exits 2
@@ -877,7 +878,7 @@ Feature: dalbo slice start
         """
       Then it prints:
         """
-        dalbo: …purpose…
+        dalbo: SLICE_MOVE_INVALID: …purpose…
           …
         """
       And it exits 2

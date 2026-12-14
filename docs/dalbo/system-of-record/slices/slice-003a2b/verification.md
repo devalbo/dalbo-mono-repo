@@ -181,8 +181,7 @@ Each in the user's words, a workspace with this repo's `dalbo/workflows.json` as
   - A purpose start (Q2): with `--workflow purpose`, `building`, its workflow `purpose`; with no
     `--workflow`, `WORKFLOW_REQUIRED`; with `--workflow small`, refused, naming `purpose`. `--workflow
     purpose` on a slice that isn't a purpose subslice, refused.
-  - Where a start's success asks git for its branch, that scenario stays `@e2e`, as START-33's is; its
-    refusals, and every `slice set`, run as scenarios (Q1).
+  - Every start, its success too, runs as a scenario over the git seam (M3; the amendment below).
 
 ## By hand, once
 
@@ -258,3 +257,17 @@ the file, so a start runs in a scenario.
   it.
 
 cl-vk7's 3 and 5 are rows in the table above, the unit tests'; 6, the words, put right.
+
+**From the reconciliation** (cl-albo1 msg 242, `34899567`):
+
+- **M1:** `branch <a> has been merged into <b>` writes `a`'s files onto `b`'s in the seam's file, which `holds`
+  reads; SLICES-13 (a slice in a `final` state not looked at) and Design 7's advice read through it. The seam's
+  `landed` is dalbo's own release, the release check's alone.
+- **M2:** no `current` field and no uncommitted step: `I am on main` does nothing over the seam, kept for its
+  words.
+- **G1:** every blob dalbo records kept by its hash in the seam's file, so **Done when 8 is a scenario too:**
+  the working copy's `dalbo/workflows.json` changed after a start, a move taken away, the slice still judged by
+  its start's blob, a new slice by the changed file. E1 keeps git's half.
+- **G2:** each new scenario's first line names its code, the design's or the implementation's chosen 7
+  (`STATE_RENAMED`, `MOVE_BY_ANOTHER_COMMAND`, `WORKFLOW_UNKNOWN`); a purpose workflow refused, as a move,
+  `SLICE_MOVE_INVALID`, my reading, for cl-vk7 to say if chosen 7 has another.
