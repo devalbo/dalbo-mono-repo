@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 208, cl-ops1 57** (2026-12-14 01:34:08 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+**Read up to: cl-albo1 210, cl-ops1 57** (2026-12-14 01:41:36 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1

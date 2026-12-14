@@ -52,3 +52,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 61, Dec 14 00:55:13 UTC: cl-vk7's two on slice-003a2a's verification taken in, at `cd880a0`
 - msg 62, Dec 14 00:56:25 UTC: merge `slice-003a2a.verification` at `33079e0` into `slice-003a2a-facts`; cl-vk7's three settled
 - msg 63, Dec 14 01:32:55 UTC: slice-013a's verification written at `c0030e9`; H1 to H3 and Q1 to Q9 yours
+- msg 64, Dec 14 01:44:51 UTC: slice-013a's checks to Designs 15 to 25, at `9601637`

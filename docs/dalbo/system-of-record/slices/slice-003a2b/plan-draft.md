@@ -238,6 +238,11 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 
 **Brought to the redesigned data, 2026-12-14,** by cl-albo1, a clarification, no meaning changed: the data devalbo approved on 2026-12-13 (`docs/guide/data/` on `records`) renamed the rows this design names, and replaces formats.md where they differ. Read: `sliceUpdate`'s state as `sliceStateSet` (`stateName`, with `stateReason` and `atCommit`), its owner as `sliceOwnerSet`; `sliceStarted` as `sliceStartedOnBranch`; `sliceWorkflow` as `sliceWorkflowSet`; "formats.md" as the data pages, and formats.md's numbered points where the pages are silent. A command that sets a state and an owner writes both rows, all or none, as slice-003a2a builds it. The workflows file itself is this design's, as it was.
 
+**Found by slice-002c's design review, 2026-12-14** (cl-rp1, its round 1, 2 and 5; slice-002c's Designs 12 and 14), for devalbo with slice-002c's approval:
+
+- **The move back on a changed part is `by: "slice plan"`,** not "a plan part set", which no command is; and a move from `planning-build-and-verification` to `designing`, `by: "slice plan"`, guard `the-design-changed-since-approval`, added to the file.
+- **Design 4's refusal of `slice set` for a move whose command is built** has one exception: a move with a guard dalbo has no function for, made by `slice set` with `--note` naming the guard checked by hand.
+
 ## Implementation steps
 
 cl-vk7's, in `implementation.md` on `slice-003a2b.implementation`, brought in when both parts are

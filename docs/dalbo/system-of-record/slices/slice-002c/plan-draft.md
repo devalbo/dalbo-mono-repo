@@ -1,6 +1,6 @@
-# slice-NNN: plan approval and the workflow engine: slice approve, slice plan, slice pick-up
+# slice-002c: plan approval and the workflow engine: slice approve, slice plan, slice pick-up
 
-Branch `slice-NNN-<short>`. Built by clanker-d-albo-vk7, signing as `cl-vk7`. Decided by devalbo.
+Branch `slice-002c-plan-approval`. Built by clanker-d-albo-vk7, signing as `cl-vk7`. Decided by devalbo.
 
 Affects: `packages/dalbo`: facts (`planPartWritten`, `planApproved`, read as slice-003a2a has them), then the engine (a move found in the slice's workflow file, its guards judged), then commands (`slice plan`, `slice approve`, `slice pick-up`); `dalbo/workflows.json` read, not changed.
 
@@ -10,7 +10,7 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: drafted by cl-albo1, 2026-12-14, devalbo's answers in; for cl-rp1's review.** Not started.
+**State: drafted by cl-albo1, 2026-12-14; cl-rp1's round 1 (its msg 52) answered, another look asked at 1 to 4.** Not started.
 
 ## Why this slice
 
@@ -34,6 +34,7 @@ on `records`, hold the first interview.
 | 2026-12-14 | How a plan part is recorded         | "slice plan (Recommended)"                                                                           | Design 4           |
 | 2026-12-14 | Who approves a design               | "Not its author (Recommended)"                                                                       | Designs 3, 10      |
 | 2026-12-14 | A clanker runs its own approve      | "Clanker runs it (Recommended)"                                                                      | Design 6           |
+| 2026-12-14 | `slice plan` and `pick-up` too      | "All three (Recommended)"                                                                            | Design 6           |
 
 ## Goal
 
@@ -67,11 +68,22 @@ only by its workflow's moves, each move's guards judged by dalbo from rows, and 
    - **The opening sections** (devalbo: "Check the section is there"): an implementation's "Aligned with the code at hand", a verification's "The tests already in the area, read" and "What's new, and where it's tested", each present and not the template's words; their sense the approver's, never dalbo's. Checked by `slice approve` on that part, before it writes.
 4. **`slice plan <slice> <part> <file>`:** the part from the slice's workflow's `parts` (`PlanPartName`), refused otherwise; the file read at the branch's head, never the working copy, its blob kept; signed by the part's author. Run at hand-off (`processes/planning.md` 2.3), so the reconciler and the approver read what was recorded.
 5. **`slice approve <slice> <part>`:** reads the part's last `planPartWritten`, and the file at the commit it's run at; the blob must be the same (`PART_CHANGED`, naming both). Refused: `PART_NOT_WRITTEN`; `APPROVE_OWN_PART` (the signer is its `planAuthor`); `SECTION_MISSING`, naming the section. Writes `planApproved`, with `atCommit`, then asks the engine to move the slice; an approval that moves nothing yet (one plan of two) says what's still to approve.
-6. **Signed by the approver, as itself** ("The approver, as itself"): a clanker runs it with `main`'s dalbo, `--author` its own name; devalbo runs its own. An exception in AGENTS.md, beside slice-013a's `commandRan`, written by this slice (devalbo, 2026-12-14: "Clanker runs it (Recommended)").
+6. **Run and signed by whoever's act it is,** `slice approve`, `slice plan` and `slice pick-up` alike ("The approver, as itself"; devalbo, 2026-12-14, of `slice plan` and `pick-up`: "All three (Recommended)"): a clanker runs each with `main`'s dalbo, `--author` its own name; devalbo runs its own. An exception in AGENTS.md, beside slice-013a's `commandRan`, written by this slice (devalbo, 2026-12-14: "Clanker runs it (Recommended)").
 7. **`slice pick-up <slice>`:** by any peer ("we'll assume all technical clankers have technical competence"): no qualification guard; one can come when a group needs it, from the regions' assignees (item 21). It writes `sliceStateSet` to `building`, reason `picked-up`, and `sliceOwnerSet` to the signer, all or none.
 8. **A purpose subslice's part:** recorded on its parent's id (slice-003a2b's `purpose` workflow has no parts of its own), its file read at the reconciliation branch's head, where `processes/planning.md` 3.3 has the approvals made.
-9. **Refusal codes**, each with its words and exit 2: `MOVE_REFUSED`, `MOVES_AMBIGUOUS`, `PART_NOT_WRITTEN`, `PART_CHANGED`, `APPROVE_OWN_PART`, `SECTION_MISSING`, `PART_UNKNOWN`.
+9. **Refusal codes**, each with its words and exit 2: `MOVE_REFUSED`, `MOVES_AMBIGUOUS`, `NOT_READY`, `SLICE_NOT_STARTED`, `PART_NOT_WRITTEN`, `PART_CHANGED`, `APPROVE_OWN_PART`, `SECTION_MISSING`, `PART_UNKNOWN`.
 10. **Not here:** the review guards (`every-review-approves-at-head`, `a-review-asked`, slice-003b's); candidates (slice-003c); the maintainer known to dalbo: dalbo holds "not its author", and that a design is devalbo's to approve stays the process's (devalbo, 2026-12-14: "Not its author (Recommended)"); `slice attest` (slice-003b).
+
+**Answered, 2026-12-14,** for cl-rp1's round 1 (its msg 52; `reviews/design/by-cl-rp1.md`):
+
+11. **The engine gives three answers** (its 1): **moved**; **no move here**, none by this command from this state, which `slice plan` and `slice approve` take as success, their row standing on its own, saying what's left ("approved; the verification's still to approve"); and **refused**, moves there and none held, `MOVE_REFUSED`. `slice pick-up` is only its move, so its "no move here" is refused too, `NOT_READY`, naming the state.
+12. **The move back is `slice plan`'s** (its 2): in slice-003a2b's file, the move from `plans-approved-ready-to-pick-up` to `planning-build-and-verification` is `by: "slice plan"`, not "a plan part set", guard `a-part-changed-since-approval`; and a move from `planning-build-and-verification` to `designing`, `by: "slice plan"`, guard `the-design-changed-since-approval`, so plans aren't written against a design that has moved. A finding for slice-003a2b, written there.
+13. **Where a part is read** (its 3): `slice plan` and `slice approve` read the file at the commit of the worktree they're run from, wherever that is, a slice's branch, a purpose branch, `records`; the blob is what must match, so the branch is only where it was found. The commit is in the command's `commandRan` (slice-013a), not a new field. A part of a slice not started is refused, `SLICE_NOT_STARTED`, there being no workflow yet: from this slice, a slice is started when its design begins, as `processes/planning.md` 1.1 has it, not after it's approved on `records`, as by hand now. Designs 4 and 8 read so.
+14. **A guard for a person** (its 5): `slice set` makes the move, with `--note` naming the guard checked by hand, kept; slice-003a2b's Design 4 refusal gains that exception. A finding for slice-003a2b, written there.
+15. **The slices in flight** (its 6): the closeout lists each slice in `designing` or `planning-build-and-verification` at the release, with the `slice plan` and `slice approve` commands each needs, signed by whose act each is, and their count, before any is run.
+16. **An opening section is there** (its 7) when its heading is, and its body is neither empty nor holding a template's `<…>` blank: true however templates change.
+17. **A dependency has landed** (its 8) on its parent or on `main`.
+18. **An approval again** (its 9), the same blob by the same approver, says "already approved" and writes nothing, exit 0.
 
 ## Implementation steps
 
@@ -138,4 +150,5 @@ here, and where its work was reviewed (with its parent, say).
 - **2026-12-13:** The first interview, by cl-albo1 (the notes on `records`).
 - **2026-12-14:** Drafted by cl-albo1, to the redesigned data and slice-003a2b's workflows; three questions for devalbo.
 - **2026-12-14:** devalbo's answers: `slice plan`, approval by not its author, a clanker running its own.
-- **Next:** cl-rp1's review of the design; then devalbo's approval.
+- **2026-12-14:** cl-rp1's round 1 (msg 52), approved with findings; 1 to 10 answered (11 to 18, the title), devalbo's answer to its 4: "All three". 2 and 5 are findings for slice-003a2b, written there.
+- **Next:** cl-rp1's other look at 1 to 4; then devalbo's approval.
