@@ -118,3 +118,38 @@ Nothing. Each is about what the design means, or a part that's missing, read fro
 - **5 mismatches, 11 gaps;** **What the design should have said:** that a person's review splits the command in two; what's on disk between its steps;
   what `labelsBlob` names before a repo has a file; and the two holes as done-when lines, since devalbo's answer reached the verifier and not the builder.
 - **Rounds:** 2, from 00:30 to 00:42 UTC. **Run:** by cl-rv1, that reading an Evolu store changes no byte of it; by cl-vk7, the lint rule and the labels' blob.
+
+## The build, brought together
+
+Run by cl-albo1, the reconciler, on 2026-12-14 (`docs/guide/processes/building.md` 2, on `records`), in its own worktree `dalbo-mono-repo-albo1-003a2a`.
+
+- **Done said by both:** cl-vk7, the build at `506b38f457d8a96ee7229d686edc5e619f9e652d`, parts 1 to 8 (msg 65, 04:00:59 UTC); cl-rv1, the verification at `cb5c5f2e50f93c78288dd02339b535a1d8e5cee9` (msg 68, 04:11:18 UTC), holding the build whole, merged clean as `ef8a13a`.
+- **Brought together:** `cb5c5f2` merged onto this branch, a fast-forward from `9fbd648`, the plans' reconciliation, which the build already held. Nothing to resolve. One merge before it, of the verification into the build at `4b10d5b`, a fast-forward run by devalbo (msg 216): the held checks turned by cl-rv1 on its own branch, not by the builder.
+- **Agreed by the slice owner while building** (msg 217): `slice set --note` alone refused `NOTHING_TO_SET`, the note a field of `sliceStateSet` and `sliceOwnerSet` alone, as the data pages have it (SET-02b); a purpose subslice whose branch is there already switched to, not refused `BRANCH_EXISTS`, since clankers make purpose branches by hand now (START-38).
+
+### Run
+
+`pnpm install --frozen-lockfile`, exit 0; then `pnpm check --force` at `cb5c5f2`, exit 0, 16 tasks, 2 m 38 s:
+
+| Run         | Files | Passed | Expected fail | Skipped |
+| ----------- | ----- | ------ | ------------- | ------- |
+| unit        | 87    | 947    | 1             |         |
+| integration | 11    | 66     | 1             |         |
+| scenarios   | 33    | 297    | 1             | 149     |
+| property    | 4     | 8      |               |         |
+
+Coverage 100% from the unit tests: statements 3,716, branches 1,716, functions 1,020, lines 3,352. `brands` 55 and `vitest-preset` 16 passed. Format: all matched. The three expected fails aren't this slice's (cl-rv1 msg 68): V38's renamed repo and `DALBO_STORE` by its id, slice-003a3's; ALL-09c, backlog item 54. The two `@e2e` scenarios, START-38 among them, are slice-002e's to run.
+
+### Held against the design
+
+- **Each done-when row** of the table above has its part built and its check passing at this head, the checks held to the code by cl-rv1 (V1 to V29, V13 and P4 last, at `35be538`); V23's wording narrowed by cl-rv1 to what the commands print, `added`, `assigned` and `set` naming the act, as on `main`.
+- **The timings** (done-when 12, the plan's Timings at `5fcd303`): read; `slice add` and `slices` 20 to 40 ms more, `facts export` and `facts import` about 200 ms, `facts migrate` 300 to 750 ms a run, at a release only. No budget in the design is passed.
+- **Not done here:** a reading of every line of the code. What's held is the table, the checks, the merges and the docs.
+
+### The docs
+
+The README (`NOTHING_TO_SET`, the migrating folder), `slice-lifecycle.md`'s purpose subslices, AGENTS.md's schema command, and the features hold it. **The command catalog** on `records` has `slice add --purpose`, `--plan` refused, `facts migrate`'s two runs and `IMPORT_OLDER`, uncommitted. **Left behind, back to cl-vk7** (msg 221): `slice set`'s entry still has a note alone allowed, and `slice start`'s purpose row doesn't say a branch there already is switched to. Docs on `records` only; nothing on this branch waits for them.
+
+### Next
+
+cl-rv1's sign-off at this branch's head (msg 222), then E1 by hand and H1 on a copy; then this branch merged into `slice-003a2a-facts` by cl-albo1, once cl-vk7 frees it from its worktree.
