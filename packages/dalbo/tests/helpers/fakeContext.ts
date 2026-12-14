@@ -10,7 +10,7 @@ import {
   type StoreChoice,
 } from "../../src/adapters/ports.ts";
 import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
-import { factId } from "../../src/facts/store.ts";
+import { idOf } from "./idOf.ts";
 import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import {
   type FakeLayout,
@@ -241,8 +241,8 @@ export const seedBoth = (
   fact: FactOf<DalboFacts>,
   author: Agent | null,
 ): void => {
-  rows.sqlite.set(factId(fact), { fact, author });
-  rows.evolu.set(factId(fact), { fact, author });
+  rows.sqlite.set(idOf(fact), { fact, author });
+  rows.evolu.set(idOf(fact), { fact, author });
 };
 
 /** A pnpm workspace at /repo, with a root package.json named `name` (none when null). */

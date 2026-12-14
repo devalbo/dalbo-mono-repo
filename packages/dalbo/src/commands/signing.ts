@@ -2,7 +2,7 @@ import type { ShownWords } from "dalbo-brands";
 import type { FilePath, Context } from "../adapters/ports.ts";
 import type { DalboFacts, FactId, FactOf } from "../facts/schema.ts";
 import { type Agent, atSchema, type FactTime, type Repo } from "../facts/sliceSchema.ts";
-import { factId } from "../facts/store.ts";
+import { factId } from "../facts/factId.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { StoreKind } from "../facts/storeWhere.ts";
@@ -73,12 +73,12 @@ const writeAll = async (
     return written;
   }
   const { ids } = written.data;
-  const signed = (fact: FactOf<DalboFacts>): Signed => {
-    const id = factId(fact);
+  const signed = async (fact: FactOf<DalboFacts>): Promise<Signed> => {
+    const id = await factId(fact);
     return { fact, id, into: kind, written: ids.has(id) };
   };
   const [first, ...rest] = facts;
-  return succeeded([signed(first), ...rest.map((fact) => signed(fact))]);
+  return succeeded([await signed(first), ...(await Promise.all(rest.map((fact) => signed(fact))))]);
 };
 
 /**

@@ -3,7 +3,7 @@ import { assignSlice, defineSlice } from "../../../../src/commands/sliceAdd.ts";
 import { exportFacts } from "../../../../src/commands/store/export.ts";
 import { sha256Of } from "../../../../src/facts/export/manifest.ts";
 import { filesOf } from "../../../../src/facts/export/zip.ts";
-import { factId } from "../../../../src/facts/store.ts";
+import { idOf } from "../../../helpers/idOf.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { path, seedBoth } from "../../../helpers/fakeContext.ts";
 import {
@@ -105,7 +105,7 @@ describe("facts export's order", () => {
     const sameB = sliceUpdateFact({ note: "b", at: "2026-12-06T00:00:00Z" });
     const sameC = sliceUpdateFact({ note: "c", at: "2026-12-06T00:00:00.000Z" });
     // The three of one time listed out of their ids' order, the middle first, so both ways are met.
-    const byId = [sameA, sameB, sameC].toSorted((a, b) => (factId(a) < factId(b) ? -1 : 1));
+    const byId = [sameA, sameB, sameC].toSorted((a, b) => (idOf(a) < idOf(b) ? -1 : 1));
     const listed = [...byId.slice(1, 2), ...byId.slice(0, 1), ...byId.slice(2)];
     for (const fact of [later, sliceFact(), ...listed]) {
       seedBoth(fake.rows, fact, CLANKER);

@@ -2,7 +2,7 @@ import { createQueryBuilder, maxMutationSize, type SharedOwner } from "@evolu/co
 import { type AnyTables, FACT_ROW_ID, type FactsEvolu } from "./evoluTables.ts";
 import type { Agent } from "./sliceSchema.ts";
 import { type FactId, type FactOf, type FactSchemas, factTypeNameSchema } from "./schema.ts";
-import { withIds } from "./store.ts";
+import { withIds } from "./factId.ts";
 import { settlesBatch } from "./waitFor.ts";
 
 /**
@@ -69,7 +69,7 @@ export const writerOver =
     author: Agent,
   ) =>
   async (facts: readonly FactOf<S>[]): Promise<readonly FactId[]> => {
-    const ids = withIds(facts);
+    const ids = await withIds(facts);
     const held = await heldIds(evolu, tables, group, [...ids.keys()]);
     const fresh = [...ids].filter(([id]) => !held.has(id));
     checkSizes(evolu, fresh, author);

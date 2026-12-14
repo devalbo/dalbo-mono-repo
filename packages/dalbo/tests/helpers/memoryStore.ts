@@ -3,7 +3,8 @@ import { parseStored } from "../../src/facts/schema.ts";
 import { CommitFailed } from "../../src/facts/commitFailed.ts";
 import type { Agent } from "../../src/facts/sliceSchema.ts";
 import type { SqliteStore } from "../../src/facts/sqliteStore.ts";
-import { type FactStore, withIds, writtenOf } from "../../src/facts/store.ts";
+import { withIds } from "../../src/facts/factId.ts";
+import { type FactStore, writtenOf } from "../../src/facts/store.ts";
 
 /** A fact a memory store holds, and who wrote it. */
 export interface Row<S extends FactSchemas<S>> {
@@ -42,20 +43,18 @@ export const memoryStore = <S extends FactSchemas<S>>(
     );
     return turn;
   },
-  write: (written) => {
+  write: async (written) => {
     const refused = written.find((fact) => refusing.has(fact.type));
     if (refused !== undefined) {
-      return Promise.reject(new Error(`${refused.type} refused by the test`));
+      throw new Error(`${refused.type} refused by the test`);
     }
-    const fresh = [...withIds(written)].filter(([id]) => !rows.has(id));
+    const fresh = [...(await withIds(written))].filter(([id]) => !rows.has(id));
     for (const [id, fact] of fresh) {
       rows.set(id, { fact, author });
     }
-    return Promise.resolve(
-      writtenOf(
-        written,
-        fresh.map(([id]) => id),
-      ),
+    return writtenOf(
+      written,
+      fresh.map(([id]) => id),
     );
   },
   list: (type) => {

@@ -9,7 +9,7 @@ import { plainError } from "../../helpers/plainError.ts";
 import { shownWords } from "dalbo-brands";
 import type { DalboFacts, FactOf } from "../../../src/facts/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { factId } from "../../../src/facts/store.ts";
+import { idOf } from "../../helpers/idOf.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { sliceFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
 
@@ -29,11 +29,11 @@ describe("signAndWrite", () => {
       });
       return Promise.resolve(succeeded(fact));
     });
-    expect(result).toEqual(succeeded({ fact, id: factId(fact), into: "parity", written: true }));
+    expect(result).toEqual(succeeded({ fact, id: idOf(fact), into: "parity", written: true }));
     const again = await signAndWrite(fake.ctx, IN_REPO, WRITE, () =>
       Promise.resolve(succeeded(fact)),
     );
-    expect(again).toEqual(succeeded({ fact, id: factId(fact), into: "parity", written: false }));
+    expect(again).toEqual(succeeded({ fact, id: idOf(fact), into: "parity", written: false }));
   });
 
   it("writes nothing when the fact can't be made, and says why", async () => {
@@ -65,7 +65,7 @@ describe("signAndWriteWith", () => {
       succeeded({
         signed: facts.map((fact) => ({
           fact,
-          id: factId(fact),
+          id: idOf(fact),
           into: "parity",
           written: true,
         })),

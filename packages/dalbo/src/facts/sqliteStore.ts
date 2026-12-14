@@ -17,7 +17,8 @@ import {
   parseStored,
 } from "./schema.ts";
 import { SQLITE_TABLES, type SqliteTables } from "./sqliteTables.ts";
-import { type FactStore, type Written, withIds, writtenOf } from "./store.ts";
+import { withIds } from "./factId.ts";
+import { type FactStore, type Written, writtenOf } from "./store.ts";
 import { CommitFailed } from "./commitFailed.ts";
 import { StoreWriteError } from "./storeWriteError.ts";
 import { isNamed, STORE_FILES } from "./storeWhere.ts";
@@ -166,12 +167,15 @@ const transactionsOn = (client: DatabaseSync): Transactions => {
   };
 };
 
-/** Adds each fact not held yet, giving the ids it added; one refused is thrown as sqlite's refusal. */
+/**
+ * Adds each fact not held yet, its id worked out before, giving the ids it added; one refused is
+ * thrown as sqlite's refusal.
+ */
 const inserterOver =
   <S extends FactSchemas<S>>(db: Db, schema: SqliteSchema<S>, author: Agent | null) =>
-  (facts: readonly FactOf<S>[]): FactId[] => {
+  (facts: ReadonlyMap<FactId, FactOf<S>>): FactId[] => {
     try {
-      return [...withIds(facts)]
+      return [...facts]
         .filter(([id, { type, ...rest }]) => insert(db, schema.tables[type], id, author, rest))
         .map(([id]) => id);
     } catch (thrown) {
@@ -235,8 +239,9 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   // In a promise, so a write held off past `busyMs` rejects rather than throws.
   const writeHeld: SqliteStore<S>["writeHeld"] = (facts, then) =>
     Promise.resolve().then(async () => {
+      const identified = await withIds(facts);
       const added = await (locked ? savepointed : transacted)(async () => {
-        const ids = insertAll(facts);
+        const ids = insertAll(identified);
         await then();
         return ids;
       });

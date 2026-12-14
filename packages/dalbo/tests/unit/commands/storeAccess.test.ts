@@ -9,7 +9,7 @@ import {
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
-import { factId } from "../../../src/facts/store.ts";
+import { idOf } from "../../helpers/idOf.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
@@ -112,15 +112,15 @@ describe("withStore: stores that differ", () => {
     const fake = inWorkspace({ author: "devalbo" });
     const theirs = sliceFact({ slice: "slice-002" });
     const evoluOnly = sliceFact({ slice: "slice-003" });
-    fake.rows.sqlite.set(factId(theirs), { fact: theirs, author: OTHER });
-    fake.rows.evolu.set(factId(evoluOnly), { fact: evoluOnly, author: OTHER });
+    fake.rows.sqlite.set(idOf(theirs), { fact: theirs, author: OTHER });
+    fake.rows.evolu.set(idOf(evoluOnly), { fact: evoluOnly, author: OTHER });
     const listed = await withStore(
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
       async (store) => succeeded(await store.list("slice")),
     );
-    const short = (fact: typeof theirs) => factId(fact).slice(0, 8);
+    const short = (fact: typeof theirs) => idOf(fact).slice(0, 8);
     expect(plainResult(listed)).toEqual({
       success: false,
       error: {
@@ -142,17 +142,17 @@ describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002
     const fake = inWorkspace({ author: "devalbo" });
     const nobodysInSqlite = sliceFact({ slice: "slice-002" });
     const nobodysInEvolu = sliceFact({ slice: "slice-003" });
-    fake.rows.sqlite.set(factId(nobodysInSqlite), { fact: nobodysInSqlite, author: null });
-    fake.rows.evolu.set(factId(nobodysInSqlite), { fact: nobodysInSqlite, author: OTHER });
-    fake.rows.sqlite.set(factId(nobodysInEvolu), { fact: nobodysInEvolu, author: OTHER });
-    fake.rows.evolu.set(factId(nobodysInEvolu), { fact: nobodysInEvolu, author: null });
+    fake.rows.sqlite.set(idOf(nobodysInSqlite), { fact: nobodysInSqlite, author: null });
+    fake.rows.evolu.set(idOf(nobodysInSqlite), { fact: nobodysInSqlite, author: OTHER });
+    fake.rows.sqlite.set(idOf(nobodysInEvolu), { fact: nobodysInEvolu, author: OTHER });
+    fake.rows.evolu.set(idOf(nobodysInEvolu), { fact: nobodysInEvolu, author: null });
     const listed = await withStore(
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
       async (store) => succeeded(await store.list("slice")),
     );
-    const short = (fact: typeof nobodysInSqlite) => factId(fact).slice(0, 8);
+    const short = (fact: typeof nobodysInSqlite) => idOf(fact).slice(0, 8);
     expect(plainResult(listed)).toEqual({
       success: false,
       error: {

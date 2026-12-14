@@ -18,7 +18,7 @@ import { startRelay } from "../../../src/facts/evoluRelay.ts";
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
 import { readOnly } from "../../helpers/storeFaults.ts";
-import { factId } from "../../../src/facts/store.ts";
+import { idOf } from "../../helpers/idOf.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
 
@@ -137,7 +137,7 @@ describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () 
     // The refusal names the fact and both sizes (V20).
     expect(refused instanceof Error ? refused.message : refused).toMatch(
       new RegExp(
-        `^slice ${factId(large).slice(0, 8)} is \\d+ bytes, over Evolu's maxMutationSize \\(640000\\)$`,
+        `^slice ${idOf(large).slice(0, 8)} is \\d+ bytes, over Evolu's maxMutationSize \\(640000\\)$`,
         "u",
       ),
     );

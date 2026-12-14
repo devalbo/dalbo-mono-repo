@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ANY_FACT, FACT_TYPES } from "../../../src/commands/factsCopy.ts";
 import { FACTS } from "../../../src/facts/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { factId } from "../../../src/facts/store.ts";
+import { idOf } from "../../helpers/idOf.ts";
 import { cli } from "../../helpers/cli.ts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { sliceFact, sliceStartedFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
@@ -13,7 +13,7 @@ import { workspace } from "../../helpers/sliceCommands.ts";
 const COPY = ["facts", "copy"] as const;
 const DEVALBO = agentSchema.parse("devalbo");
 const OTHER = agentSchema.parse("cl-albo1");
-const short = (fact: object) => factId(fact).slice(0, 8);
+const short = (fact: object) => idOf(fact).slice(0, 8);
 
 describe("dalbo's facts, made again from a stored row", () => {
   it("covers every fact type in the schema, each parsed back as it was", () => {
@@ -35,8 +35,8 @@ describe("dalbo facts copy", () => {
     const fake = workspace();
     const theirs = sliceFact();
     const mine = sliceFact({ slice: "slice-002" });
-    fake.rows.evolu.set(factId(theirs), { fact: theirs, author: OTHER });
-    fake.rows.sqlite.set(factId(mine), { fact: mine, author: DEVALBO });
+    fake.rows.evolu.set(idOf(theirs), { fact: theirs, author: OTHER });
+    fake.rows.sqlite.set(idOf(mine), { fact: mine, author: DEVALBO });
     expect(await cli(fake, ...COPY)).toEqual({
       code: 0,
       printed: [
@@ -44,8 +44,8 @@ describe("dalbo facts copy", () => {
         `dalbo: copied slice slice-002 ${short(mine)} to evolu`,
       ],
     });
-    expect(fake.rows.sqlite.get(factId(theirs))?.author).toBe(OTHER);
-    expect(fake.rows.evolu.get(factId(mine))?.author).toBe(DEVALBO);
+    expect(fake.rows.sqlite.get(idOf(theirs))?.author).toBe(OTHER);
+    expect(fake.rows.evolu.get(idOf(mine))?.author).toBe(DEVALBO);
     expect((await cli(fake, "slices")).code).toBe(0);
     expect((await cli(fake, ...COPY)).printed).toEqual(["dalbo: nothing to copy"]);
   });
@@ -56,8 +56,8 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
     const fake = workspace();
     const theirs = sliceUpdateFact();
     const nobodys = sliceFact({ slice: "slice-009" });
-    fake.rows.sqlite.set(factId(theirs), { fact: theirs, author: OTHER });
-    fake.rows.sqlite.set(factId(nobodys), { fact: nobodys, author: null });
+    fake.rows.sqlite.set(idOf(theirs), { fact: theirs, author: OTHER });
+    fake.rows.sqlite.set(idOf(nobodys), { fact: nobodys, author: null });
     expect(await cli(fake, ...COPY)).toEqual({
       code: 0,
       printed: [
@@ -71,7 +71,7 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
   it("reads every other author's Evolu database too, and never copies a fact with no author as the runner (cl-rp1's finding 8)", async () => {
     const fake = workspace({ authors: ["devalbo", "cl-albo1"] });
     const nobodys = sliceFact();
-    fake.rows.evolu.set(factId(nobodys), { fact: nobodys, author: null });
+    fake.rows.evolu.set(idOf(nobodys), { fact: nobodys, author: null });
     expect((await cli(fake, ...COPY)).printed).toEqual([
       `dalbo: slice slice-001 ${short(nobodys)} isn't in sqlite, and has no author, so SQLite won't take it as anyone's\n  start the stores again, as a store gone wrong is`,
     ]);

@@ -13,7 +13,8 @@ import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { FACTS, type DalboFacts, type FactId } from "../../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, openSqliteStore } from "../../../src/facts/sqliteStore.ts";
-import { type FactStore, factId } from "../../../src/facts/store.ts";
+import { type FactStore } from "../../../src/facts/store.ts";
+import { idOf } from "../../helpers/idOf.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { heldOver, memoryStore, type Row } from "../../helpers/memoryStore.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
@@ -90,7 +91,7 @@ describe("DevParityStore over stores in memory", () => {
     expect(await parity.write([sliceFact()])).toMatchObject({ written: 1, skipped: 0 });
     expect(await own.list("slice")).toHaveLength(1);
     expect(await other.list("slice")).toHaveLength(0);
-    expect((await parity.list("slice")).map((row) => row.id)).toEqual([factId(sliceFact())]);
+    expect((await parity.list("slice")).map((row) => row.id)).toEqual([idOf(sliceFact())]);
   });
 
   it("compares SQLite with every author's Evolu together, naming each gap each way", async () => {
@@ -103,8 +104,8 @@ describe("DevParityStore over stores in memory", () => {
     const onlySqlite = sliceFact({ slice: "slice-002" });
     await sqlite.write([onlySqlite]);
     expect(await gapsOf(parity)).toEqual([
-      { type: "slice", id: factId(onlySqlite), missingFrom: "evolu" },
-      { type: "slice", id: factId(onlyOther), missingFrom: "sqlite" },
+      { type: "slice", id: idOf(onlySqlite), missingFrom: "evolu" },
+      { type: "slice", id: idOf(onlyOther), missingFrom: "sqlite" },
     ]);
   });
 
@@ -140,7 +141,7 @@ describe("DevParityStore on the real stores", () => {
     await sqlite.close();
     const parity = await openAs(stores)(AGENT_A);
     expect(await gapsOf(parity)).toEqual([
-      { type: "slice", id: factId(sliceFact()), missingFrom: "evolu" },
+      { type: "slice", id: idOf(sliceFact()), missingFrom: "evolu" },
     ]);
     await parity.close();
     const onlyEvolu = sliceFact({ slice: "slice-002" });
@@ -151,8 +152,8 @@ describe("DevParityStore on the real stores", () => {
     // sliceFact() is agent-a's in SQLite and only agent-b's in Evolu: the authors differ (cl-rp1's
     // finding 8 on slice-002a), where a fact both wrote, held under each, doesn't.
     expect(await gapsOf(again)).toEqual([
-      { type: "slice", id: factId(onlyEvolu), missingFrom: "sqlite" },
-      { type: "slice", id: factId(sliceFact()), missingFrom: "neither" },
+      { type: "slice", id: idOf(onlyEvolu), missingFrom: "sqlite" },
+      { type: "slice", id: idOf(sliceFact()), missingFrom: "neither" },
     ]);
     await again.close();
   });
@@ -254,13 +255,13 @@ describe("DevParityStore on the real stores: the write held open (slice-003a1, V
       expect(refused).toBeInstanceOf(StoreWriteError);
       expect(refused).toMatchObject({ store: "sqlite", heldBy: "evolu" });
       expect(await gapsOf(parity)).toEqual([
-        { type: "slice", id: factId(sliceFact()), missingFrom: "sqlite" },
+        { type: "slice", id: idOf(sliceFact()), missingFrom: "sqlite" },
       ]);
       await parity.close();
       lift();
       expect((await copiedIn(stores)).success).toBe(true);
       const whole = await openAs(stores)(AGENT_A);
-      expect((await whole.list("slice")).map((row) => row.id)).toEqual([factId(sliceFact())]);
+      expect((await whole.list("slice")).map((row) => row.id)).toEqual([idOf(sliceFact())]);
       await whole.close();
     },
   );

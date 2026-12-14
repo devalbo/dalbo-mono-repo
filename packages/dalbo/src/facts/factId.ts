@@ -1,0 +1,57 @@
+import { defaultBranded } from "dalbo-brands";
+import type { Inferred } from "dalbo-brands";
+import { z } from "zod";
+import { type FactId, factIdSchema } from "./schema.ts";
+
+/**
+ * A fact's id (slice-003a2a, Design 4): the first 16 bytes of SHA-256 over the fact's canonical JSON,
+ * base64url, Evolu's id format, the one its `createIdFromString` gives. Worked out with Web Crypto,
+ * so it's the same in a browser; async, as Web Crypto is. A store works ids out before its write's
+ * transaction, so nothing is awaited between its inserts.
+ */
+
+/** JSON with its object keys sorted, so the same fact always reads the same. */
+export const canonicalJsonSchema = defaultBranded("CanonicalJson", z.string()).schema();
+export type CanonicalJson = Inferred<typeof canonicalJsonSchema>;
+
+/**
+ * JSON with each object's keys sorted by their UTF-16 code units, as RFC 8785 sorts them; numbers and
+ * strings as `JSON.stringify` writes them, which is RFC 8785's for every value a fact holds.
+ */
+export const canonicalJson = (value: unknown): CanonicalJson =>
+  canonicalJsonSchema.parse(
+    JSON.stringify(value, (_key, raw: unknown) =>
+      raw !== null && typeof raw === "object" && !Array.isArray(raw)
+        ? Object.fromEntries(Object.entries(raw).toSorted(([a], [b]) => (a < b ? -1 : 1)))
+        : raw,
+    ),
+  );
+
+/** How many of the digest's bytes an id keeps. */
+const ID_BYTES = 16;
+
+/** Bytes as base64url, unpadded. */
+const base64url = (bytes: Uint8Array): string =>
+  btoa(String.fromCodePoint(...bytes))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/=+$/u, "");
+
+/** A fact's id: a hash of its type and fields, the same in every store. */
+export const factId = async (fact: object): Promise<FactId> => {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(canonicalJson(fact)),
+  );
+  return factIdSchema.parse(base64url(new Uint8Array(digest, 0, ID_BYTES)));
+};
+
+/** Facts with their ids, each id once, in the order given. */
+export const withIds = async <F extends object>(
+  facts: readonly F[],
+): Promise<ReadonlyMap<FactId, F>> =>
+  new Map(
+    await Promise.all(
+      facts.map(async (fact): Promise<readonly [FactId, F]> => [await factId(fact), fact]),
+    ),
+  );

@@ -14,7 +14,7 @@ import {
   sliceIdSchema,
   sliceNameSchema,
 } from "../../../src/facts/sliceSchema.ts";
-import { factId } from "../../../src/facts/store.ts";
+import { idOf } from "../../helpers/idOf.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
 
 const fact = sliceFact();
@@ -30,14 +30,14 @@ const SAY_MARKED: Say = (said, { within = null } = {}) => {
 const ADDED = shownWords("slice-001 added");
 const signed = (into: "parity" | "sqlite" | "evolu", written: boolean) => ({
   fact,
-  id: factId(fact),
+  id: idOf(fact),
   into,
   written,
 });
 
 describe("renderSigned", () => {
   it("says the stores it went to, both for parity, and when they had it already (002a2)", () => {
-    const short = factId(fact).slice(0, 8);
+    const short = idOf(fact).slice(0, 8);
     expect(renderSigned(ADDED, signed("parity", true))).toBe(
       `dalbo: slice-001 added ${short} to sqlite and evolu`,
     );

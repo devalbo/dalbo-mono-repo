@@ -1,10 +1,5 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
-import { z } from "zod";
-import { evoluIdOf } from "./evoluIds.ts";
 import {
   type FactId,
-  factIdSchema,
   type FactOf,
   type FactSchemas,
   type FactType,
@@ -65,23 +60,3 @@ export interface FactStore<S extends FactSchemas<S>> {
   readonly exclusive: <R>(body: () => Promise<R>) => Promise<R>;
   readonly close: () => Promise<void>;
 }
-
-/** JSON with its object keys sorted, so the same fact always reads the same. */
-export const canonicalJsonSchema = defaultBranded("CanonicalJson", z.string()).schema();
-export type CanonicalJson = Inferred<typeof canonicalJsonSchema>;
-
-export const canonicalJson = (value: unknown): CanonicalJson =>
-  canonicalJsonSchema.parse(
-    JSON.stringify(value, (_key, raw: unknown) =>
-      raw !== null && typeof raw === "object" && !Array.isArray(raw)
-        ? Object.fromEntries(Object.entries(raw).toSorted(([a], [b]) => a.localeCompare(b)))
-        : raw,
-    ),
-  );
-
-/** A fact's id: a hash of its type and fields, in Evolu's id format, the same in every store. */
-export const factId = (fact: object): FactId => factIdSchema.parse(evoluIdOf(canonicalJson(fact)));
-
-/** Facts with their ids, each id once, in the order given. */
-export const withIds = <F extends object>(facts: readonly F[]): ReadonlyMap<FactId, F> =>
-  new Map(facts.map((fact) => [factId(fact), fact]));

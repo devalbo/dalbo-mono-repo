@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { DalboFacts, FactId, FactType } from "../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
-import { type Batches, type FactStore, factId } from "../../src/facts/store.ts";
+import { type Batches, type FactStore } from "../../src/facts/store.ts";
+import { idOf } from "./idOf.ts";
 import { sliceFact, sliceStartedFact, sliceUpdateFact } from "./sliceFacts.ts";
 
 /** Opens the store under test as an author, on the same storage each time within one test. */
@@ -74,7 +75,7 @@ const writingAndReading = (fresh: Fresh) => {
       byId(
         slices.map(({ type: _type, ...fields }, index) => ({
           ...fields,
-          id: factId(slices[index] ?? {}),
+          id: idOf(slices[index] ?? {}),
           author: AGENT_A,
         })),
       ),
@@ -83,7 +84,7 @@ const writingAndReading = (fresh: Fresh) => {
       byId(
         updates.map(({ type: _type, ...fields }, index) => ({
           ...fields,
-          id: factId(updates[index] ?? {}),
+          id: idOf(updates[index] ?? {}),
           author: AGENT_A,
         })),
       ),
@@ -115,7 +116,7 @@ const writingAStart = (fresh: Fresh) => {
       await store.write([started]);
       return store.list("sliceStarted");
     });
-    expect(listed).toEqual([{ ...fields, id: factId(started), author: AGENT_A }]);
+    expect(listed).toEqual([{ ...fields, id: idOf(started), author: AGENT_A }]);
   });
 };
 
@@ -126,14 +127,14 @@ const writingOnce = (fresh: Fresh) => {
       expect(await store.write([sliceFact(), sliceFact()])).toEqual({
         written: 1,
         skipped: 1,
-        ids: new Set([factId(sliceFact())]),
+        ids: new Set([idOf(sliceFact())]),
       });
       const renamed = sliceFact({ name: "renamed" });
       // The ids it added, so a command says each fact new or already there (slice-003a1, chosen 4).
       expect(await store.write([sliceFact(), renamed])).toEqual({
         written: 1,
         skipped: 1,
-        ids: new Set([factId(renamed)]),
+        ids: new Set([idOf(renamed)]),
       });
       expect(await store.write([])).toEqual({ written: 0, skipped: 0, ids: new Set() });
       expect(await store.list("slice")).toHaveLength(2);
@@ -144,7 +145,7 @@ const writingOnce = (fresh: Fresh) => {
     const { open } = await fresh();
     await using(await open(AGENT_A), (store) => store.write([sliceFact()]));
     const listed = await using(await open(AGENT_A), (store) => store.list("slice"));
-    expect(listed.map((row) => row.id)).toEqual([factId(sliceFact())]);
+    expect(listed.map((row) => row.id)).toEqual([idOf(sliceFact())]);
   });
 
   it("runs an exclusive body, keeping what it writes and handing back what it gives", async () => {

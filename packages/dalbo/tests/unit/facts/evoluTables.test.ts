@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FACTS } from "../../../src/facts/schema.ts";
 import { EVOLU_TABLES, FACT_ROW_ID, evoluTableOf } from "../../../src/facts/evoluTables.ts";
-import { factId } from "../../../src/facts/store.ts";
+import { idOf } from "../../helpers/idOf.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
 
 describe("evolu's tables", () => {
@@ -23,7 +23,7 @@ describe("evolu's tables", () => {
   });
 
   it("take a fact's content id as a row's id", () => {
-    const id = factId(sliceFact());
+    const id = idOf(sliceFact());
     expect(FACT_ROW_ID.orThrow(id)).toBe(id);
   });
 });
