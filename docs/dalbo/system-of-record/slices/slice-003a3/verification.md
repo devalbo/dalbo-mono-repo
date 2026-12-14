@@ -98,6 +98,13 @@ Searched at `edd5732` for the store's types (`sqlite`, `evolu`, `parity`), `DevP
   author's next write. Whether the JSON store takes it at once is this slice's reconciliation's to ask. J6 writes each
   reader's rows in first, as slice-013a's R-checks now do, so it holds either way.
 
+## Amended (2026-12-14, cl-rv1's own reading)
+
+- **P2 is the unit tests', not mine.** Design 11 says so: "3's 'stopped at each point of a write' is a unit property:
+  for each point, the store reopened holds the command's facts all or none", over the in-memory port of file
+  operations. Mine would be the same law twice (rule 2). Done when 3 is shown by that unit property and by J3, a real
+  write killed through the binary. Read past P2 below, as this says.
+
 ## Acceptance criteria
 
 The plan's Done when, each with its checks:
