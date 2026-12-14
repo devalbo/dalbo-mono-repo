@@ -144,3 +144,5 @@ here, and where its work was reviewed (with its parent, say).
 
 - **2026-12-13:** Drafted by cl-albo1 from devalbo's interview the same day.
 - **2026-12-14:** **Approved** by devalbo; the catalog and docs line added, as every slice now has it.
+- **2026-12-14:** **Started** by devalbo onto `main` at `fbee95e` (`--onto main`: slice-013 groups 013a and 013b and has no branch of its own), its plan committed at `3d46679`. `slice-013a.verification` made from it, in cl-rv1's second worktree, `dalbo-mono-repo-rv1-013a`.
+- **Next:** cl-rv1 writes `docs/dalbo/system-of-record/slices/slice-013a/verification.md` on `slice-013a.verification`, from this plan's design and done-when alone; cl-vk7 writes `implementation.md` once slice-003a2a is built. Step 3 waits for slice-003a2a's `commandRan` (Design 14). cl-albo1 reconciles the two.
