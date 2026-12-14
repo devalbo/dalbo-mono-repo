@@ -78,7 +78,7 @@ Feature: Every dalbo command
         dalbo: slice-001 added … to {{store}}
         """
       And it exits 0
-      And the stores hold 1 slice facts
+      And the stores hold 1 sliceAdded facts
 
     @ALL-02b
     Scenario: DALBO_AUTHOR names who reads
@@ -141,7 +141,7 @@ Feature: Every dalbo command
         dalbo: slice-001 added … to sqlite and evolu
         """
       And it exits 0
-      And the stores hold 1 slice facts
+      And the stores hold 1 sliceAdded facts
 
     # The timings' figures vary; their lines are SQLite's, the author's Evolu (evolu) and another
     # author's (reader, cl-vk7's) apart. No git line: the store's folder is given
@@ -164,15 +164,18 @@ Feature: Every dalbo command
           sqlite open  …
           evolu open  …
           reader open  …
-          sqlite list slice  …
-          evolu list slice  …
-          reader list slice  …
-          sqlite list sliceUpdate  …
-          evolu list sliceUpdate  …
-          reader list sliceUpdate  …
-          sqlite list sliceStarted  …
-          evolu list sliceStarted  …
-          reader list sliceStarted  …
+          sqlite list sliceAdded  …
+          evolu list sliceAdded  …
+          reader list sliceAdded  …
+          sqlite list sliceStateSet  …
+          evolu list sliceStateSet  …
+          reader list sliceStateSet  …
+          sqlite list sliceOwnerSet  …
+          evolu list sliceOwnerSet  …
+          reader list sliceOwnerSet  …
+          sqlite list sliceStartedOnBranch  …
+          evolu list sliceStartedOnBranch  …
+          reader list sliceStartedOnBranch  …
           reader close  …
           evolu close  …
           sqlite close  …
@@ -309,8 +312,8 @@ Feature: Every dalbo command
           they weren't written: run it again
         """
       And it exits 2
-      And SQLite holds 1 slice facts
-      And Evolu holds 1 slice facts
+      And SQLite holds 1 sliceAdded facts
+      And Evolu holds 1 sliceAdded facts
 
     # ALL-09a's advice, followed (the Gherkin guide's rule 11).
     @ALL-09d @parity
@@ -328,8 +331,8 @@ Feature: Every dalbo command
         dalbo: slice-002 added … to sqlite and evolu
         """
       And it exits 0
-      And SQLite holds 2 slice facts
-      And Evolu holds 2 slice facts
+      And SQLite holds 2 sliceAdded facts
+      And Evolu holds 2 sliceAdded facts
 
     @ALL-09b @parity
     Scenario: SQLite refuses a write
@@ -347,8 +350,8 @@ Feature: Every dalbo command
           they weren't written: run it again
         """
       And it exits 2
-      And SQLite holds 1 slice facts
-      And Evolu holds 1 slice facts
+      And SQLite holds 1 sliceAdded facts
+      And Evolu holds 1 sliceAdded facts
 
     # ALL-09b's advice, followed (the Gherkin guide's rule 11), and it fails: once SQLite's file was
     # read-only, SQLite left its -shm file so, and the next command crashes with Node's stack
@@ -388,7 +391,7 @@ Feature: Every dalbo command
         """
       Then it prints:
         """
-        dalbo: STORE_PARITY: the stores differ: slice slice-003 … isn't in evolu
+        dalbo: STORE_PARITY: the stores differ: sliceAdded slice-003 … isn't in evolu
           copy what each is missing: pnpm dalbo facts copy --author devalbo
         """
       And it exits 2
@@ -398,7 +401,7 @@ Feature: Every dalbo command
         | id      | case        | command                                                        |
         | ALL-14a | slices      | pnpm dalbo slices --author devalbo                             |
         | ALL-14b | slice add   | pnpm dalbo slice add --name "blocked" --author devalbo         |
-        | ALL-14c | slice set   | pnpm dalbo slice set slice-001 --note "blocked" --author devalbo |
+        | ALL-14c | slice set   | pnpm dalbo slice set slice-001 --state building --note "blocked" --author devalbo |
         | ALL-14d | slice assign | pnpm dalbo slice assign slice-002 cl-vk7 --author devalbo     |
 
     @ALL-14e @parity
@@ -406,11 +409,11 @@ Feature: Every dalbo command
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
-      And slice-001's note "cl-b, in sqlite alone" has been set by cl-b in SQLite alone
+      And slice-001 has been taken by cl-b, with the note "cl-b, in sqlite alone", in SQLite alone
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
-        dalbo: STORE_PARITY: the stores differ: sliceUpdate slice-001 … isn't in evolu
+        dalbo: STORE_PARITY: the stores differ: sliceOwnerSet slice-001 … isn't in evolu
           copy what each is missing: pnpm dalbo facts copy --author cl-b
         """
       And it exits 2
@@ -425,7 +428,7 @@ Feature: Every dalbo command
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
-        dalbo: STORE_PARITY: the stores differ: slice slice-001 … is devalbo's in sqlite and cl-b's in evolu
+        dalbo: STORE_PARITY: the stores differ: sliceAdded slice-001 … is devalbo's in sqlite and cl-b's in evolu
           a fact under two authors is a store gone wrong: start the stores again
         """
       And it exits 2
@@ -461,7 +464,7 @@ Feature: Every dalbo command
         """
       And it exits 0
       And nothing was written
-      And the stores hold 1 sliceUpdate facts
+      And the stores hold 1 sliceStateSet facts
 
   Rule: Refused while the store isn't this dalbo's
 

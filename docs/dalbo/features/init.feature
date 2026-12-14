@@ -29,7 +29,7 @@ Feature: dalbo init
       """
       dalbo: slice-001 added … to {{store}}
       """
-    And the stores hold 1 slice facts
+    And the stores hold 1 sliceAdded facts
     When I run init for the set's store
     Then what it prints names is set up: and dalbo: nothing changed
     And it exits 0

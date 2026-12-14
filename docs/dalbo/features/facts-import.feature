@@ -32,7 +32,7 @@ Feature: dalbo facts import
       When I run "pnpm dalbo facts import facts.zip --author devalbo"
       Then it prints:
         """
-        dalbo: imported 2 slice, 0 sliceUpdate, 0 sliceStarted into …/store, as …, for devalbo
+        dalbo: imported 2 sliceAdded, 1 repoNamed into …/store, as …, for devalbo
         dalbo: checked: the store exports as the zip
         """
       And it exits 0

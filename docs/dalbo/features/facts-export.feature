@@ -30,7 +30,7 @@ Feature: dalbo facts export
       When I run "pnpm dalbo facts export facts.zip --author devalbo"
       Then it prints:
         """
-        dalbo: exported 2 slice, 0 sliceUpdate, 0 sliceStarted to …/facts.zip
+        dalbo: exported 2 sliceAdded, 1 repoNamed to …/facts.zip
         """
       And it exits 0
 

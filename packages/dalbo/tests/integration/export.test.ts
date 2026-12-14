@@ -47,10 +47,14 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
       expect(zips[1]).toEqual(zips[0]);
       expect(zips[2]).toEqual(zips[0]);
       const read = filesOf(new Uint8Array(zips[0] ?? []));
-      const added = read.is === "read" ? read.files.find(({ name }) => name === "sliceAdded.csv") : null;
+      const added =
+        read.is === "read" ? read.files.find(({ name }) => name === "sliceAdded.csv") : null;
       const slices = new TextDecoder().decode(added?.bytes);
       // A test's folder has no repo id: its rows are under 000000000000 (slice-003a2a).
-      const columns = (line: string) => [...line.split(",").slice(1, 3), ...line.split(",").slice(4, 6)];
+      const columns = (line: string) => [
+        ...line.split(",").slice(1, 3),
+        ...line.split(",").slice(4, 6),
+      ];
       expect(slices.split("\r\n").map((line) => (line === "" ? [] : columns(line)))).toEqual([
         ["author", "repoId", "sliceId", "sliceName"],
         ["devalbo", "000000000000", "slice-001", "one"],

@@ -24,7 +24,9 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
       const said = runs.map((run) => run.stdout.split("\n").filter(Boolean));
       const wrote = said.filter((lines) => lines.some((line) => line.startsWith("dalbo: wrote ")));
       expect(wrote).toHaveLength(1);
-      expect(wrote[0]?.at(-1)).toMatch(/^dalbo: repo named dalbo-mono-repo: [\w-]{8} to (?:sqlite|evolu)$/u);
+      expect(wrote[0]?.at(-1)).toMatch(
+        /^dalbo: repo named dalbo-mono-repo: [\w-]{8} to (?:sqlite|evolu)$/u,
+      );
       expect(said.map((lines) => lines.at(-1))).toContain("dalbo: nothing changed");
       const left = (await readdir(store)).filter((name) => name !== "dalbo-store.lock").toSorted();
       expect([

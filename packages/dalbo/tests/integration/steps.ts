@@ -1,3 +1,4 @@
+import { factId } from "../../src/facts/factId.ts";
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
@@ -127,10 +128,10 @@ Given(
 );
 
 Given(
-  /^(slice-\w+)'s note "(.+)" has been set by ([\w-]+) in SQLite alone$/u,
-  async (world: Scenario, slice: string, note: string, agent: string) => {
+  /^(slice-\w+) has been taken by ([\w-]+), with the note "(.+)", in SQLite alone$/u,
+  async (world: Scenario, slice: string, agent: string, note: string) => {
     await world.setUp(
-      `DALBO_STORE=sqlite pnpm dalbo slice set ${slice} --note "${note}" --author ${agent}`,
+      `DALBO_STORE=sqlite pnpm dalbo slice set ${slice} --owner ${agent} --note "${note}" --author ${agent}`,
     );
   },
 );
@@ -172,26 +173,30 @@ Given(
   },
 );
 
-// One fact under two authors, as no command writes it: each store written directly (cl-rp1's 8).
+// One fact under two authors, as no command writes it (cl-rp1's 8): since slice-003a2a the author
+// is in the id, so the same words by two authors are two rows; one id under two is kept rows only,
+// each store keeping the first author's id directly.
 Given(
   /^slice-001 has been written as ([\w-]+)'s to SQLite and as ([\w-]+)'s to Evolu$/u,
   async (world: Scenario, inSqlite: string, inEvolu: string) => {
     const folder = storeOf(world.folder);
     await mkdir(folder, { recursive: true });
     const fact = sliceAddedFact({ sliceName: "first" });
+    const [first, second] = [agentSchema.parse(inSqlite), agentSchema.parse(inEvolu)];
+    const id = await factId(fact, first);
     const sqlite = openSqliteStore(
       DALBO_SQLITE,
       sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
-      agentSchema.parse(inSqlite),
+      first,
     );
-    await sqlite.write([fact]);
+    await sqlite.keep([{ id, author: first, fact }]);
     await sqlite.close();
     const evolu = await openEvoluStore(DALBO_EVOLU, {
       folder: evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)),
-      author: agentSchema.parse(inEvolu),
+      author: second,
       relay: world.relay,
     });
-    await evolu.write([fact]);
+    await evolu.keep([{ id, author: second, fact }]);
     await evolu.close();
   },
 );

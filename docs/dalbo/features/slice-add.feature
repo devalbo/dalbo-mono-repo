@@ -1,13 +1,14 @@
 Feature: dalbo slice add
 
   ```text
-  dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] [--author <agent>]
+  dalbo slice add --name "<name>" [--parent <slice>] [--author <agent>]
   ```
 
   **On `main`:** built by slice-001; the cases here are slice-002a's, which reach `main` when
   slice-002 lands ([where they stand](README.md#where-they-stand)).
 
-  Adds a slice: a `slice` fact with its name, its parent, and its plan's path if there's one. The id
+  Adds a slice: a `sliceAdded` fact with its name and its parent. Its plan is recorded by its start
+  since slice-003a2a, so `--plan` is refused (ADD-07). The id
   is never given: dalbo takes the next by the scheme (`slice-001`, `slice-002`; under `slice-001`,
   `slice-001a`, then `slice-001b`; under `slice-001a`, `slice-001a1`). It's written to both stores.
   [Every command](common.feature) holds too.
@@ -33,7 +34,7 @@ Feature: dalbo slice add
         dalbo: slice-001 added … to {{store}}
         """
       And it exits 0
-      And the stores hold 1 slice facts
+      And the stores hold 1 sliceAdded facts
 
     @ADD-02
     Scenario: another at the top
@@ -81,23 +82,6 @@ Feature: dalbo slice add
         """
       And it exits 0
 
-    # It holds until a start records the slice's own path; that half is START-01's, with git.
-    @ADD-07
-    Scenario: with a plan's path
-      When I run:
-        """
-        pnpm dalbo slice add --name "first" --plan docs/dalbo/plans/slice-001-first.md --author devalbo
-        """
-      Then it prints:
-        """
-        dalbo: slice-001 added … to {{store}}
-        """
-      And it exits 0
-      And slices lists:
-        """
-        slice-001  -  -  first  plan docs/dalbo/plans/slice-001-first.md
-        """
-
   Rule: Refused, nothing written
 
     A slice that can't be placed, or a write that doesn't say who, adds nothing.
@@ -121,6 +105,22 @@ Feature: dalbo slice add
         | id     | case                    | command                                                                  | says                                                 | todo                                                       |
         | ADD-04 | under a slice not added | pnpm dalbo slice add --name "a part" --parent slice-009 --author devalbo | SLICE_NOT_FOUND: no slice slice-009 to be the parent | add it first, or leave out --parent for a slice at the top |
         | ADD-06 | no author (ALL-01)      | pnpm dalbo slice add --name "first"                                      | AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one | set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you> |
+
+    # slice-003a2a takes the plan out of slice add: the slice's start records it (sliceAdd.test.ts
+    # holds it too).
+    @ADD-07
+    Scenario: with a plan's path
+      When I run:
+        """
+        pnpm dalbo slice add --name "first" --plan docs/dalbo/plans/slice-001-first.md --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: VALUE_INVALID: --plan is taken out: a slice's plan, docs/dalbo/plans/slice-001-first.md, is recorded by its start
+          add it without --plan, then start it: pnpm dalbo slice start <slice> --plan-from docs/dalbo/plans/slice-001-first.md
+        """
+      And it exits 2
+      And nothing was written
 
     # sliceAdd.test.ts holds it too.
     @ADD-05

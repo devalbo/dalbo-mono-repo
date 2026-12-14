@@ -120,7 +120,7 @@ Feature: dalbo facts migrate
         """
         dalbo: slice-003 added … to sqlite and evolu
         """
-      And the stores hold 3 slice facts
+      And the stores hold 3 sliceAdded facts
 
   Rule: Backups kept, and said when there are many
 

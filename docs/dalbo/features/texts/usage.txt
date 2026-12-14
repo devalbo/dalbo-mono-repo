@@ -1,5 +1,5 @@
 usage:
-  dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
+  dalbo slice add --name "<name>" [--parent <slice>] <writes>
   dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
   dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
