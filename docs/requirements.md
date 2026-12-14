@@ -1413,6 +1413,18 @@ on devalbo's approval of ts-morph.
     question prints Node's stack, not dalbo's words; a refusal in a terminal of zero columns; AGENT_CONDUCT.md §3's start
     command, out of step with AGENTS.md's; a relay address given without its trailing `/` crashes `slice add`. Each a
     fix, small; a slice of fixes, or each with the slice that next touches its file.
+93. **The repo interface, its implementers the levels of trust.** devalbo, 2026-12-14, asked what a `dalbo cmd` block
+    should do with git forms that discard work (`branch -D`, `worktree remove --force`, `switch --discard-changes`,
+    `--output`; slice-013a's landing, cl-ops1's gap 9): "do we have a "git interface" that is literally the console
+    telling me what commands to run? that could be used as a "git mode" that goes into a low trust production
+    envrionmnt", then "this should be a generic "repo interface" such that when i'm cool with clankers using git
+    commands, we just change what's behind the interface (might need a way to confirm that a command has been
+    completed to complement it)... so evolvability/trust model progresses through increased implementations, which
+    represent trust levels in the systme itself". Every write to the repo, `dalbo cmd`'s git lines among them, through
+    one interface (dalbo's `Code` port grown to the repo's whole); its implementers the trust levels: **by hand**,
+    printing the commands, then confirming each was done by reading back what it changed (a `confirm` step, refused
+    till it has); **run**, running them. The level a store's config names, a low-trust place pinning by hand; callers
+    never change with it. The user guide's principles, "Trust grows by implementations behind one interface".
 
 ## Found while drawing subslices
 
