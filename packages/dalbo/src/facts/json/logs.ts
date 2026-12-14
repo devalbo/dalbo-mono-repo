@@ -52,6 +52,8 @@ export const lineOf = (row: object): FileText => fileTextSchema.parse(`${canonic
 /** A log read: each whole line parsed, a torn last line's bytes, and the first line not JSON. */
 export interface LogRead {
   readonly rows: readonly { readonly line: number; readonly row: unknown }[];
+  /** Its whole lines' bytes, to its last newline: where a write's undo cuts it back to. */
+  readonly length: number;
   /** Bytes to the last newline, kept, and after it, dropped; null when the log ends whole. */
   readonly torn: { readonly keep: number; readonly dropped: number } | null;
   readonly bad: { readonly line: number; readonly why: string } | null;
@@ -79,11 +81,12 @@ export const readLog = (text: FileText): LogRead => {
   const last = text.slice(end + 1);
   const lines = end === -1 ? [] : text.slice(0, end).split("\n");
   const torn = last === "" ? null : { keep: bytesOf(text) - bytesOf(last), dropped: bytesOf(last) };
+  const length = bytesOf(text) - bytesOf(last);
   const rows: { readonly line: number; readonly row: unknown }[] = [];
   for (const [index, line] of lines.entries()) {
     const read = parsed(line);
-    if ("why" in read) return { rows, torn, bad: { line: index + 1, why: read.why } };
+    if ("why" in read) return { rows, length, torn, bad: { line: index + 1, why: read.why } };
     rows.push({ line: index + 1, row: read.row });
   }
-  return { rows, torn, bad: null };
+  return { rows, length, torn, bad: null };
 };

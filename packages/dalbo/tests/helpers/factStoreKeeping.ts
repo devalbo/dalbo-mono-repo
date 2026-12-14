@@ -28,12 +28,13 @@ const using = async <T>(
   }
 };
 
-/** The stores that keep another author's rows: SQLite's. Evolu, and so the pair, keep only their own. */
+/** The stores that keep another author's rows: SQLite's and the JSON store's. Evolu, and so the pair, keep only their own. */
 const KEEPS_ANY_AUTHORS: Readonly<Record<StoreName, boolean>> = {
   memory: true,
   sqlite: true,
   evolu: false,
   DevParityStore: false,
+  json: true,
 };
 
 export const keepingRows = (name: StoreName, fresh: Fresh): void => {

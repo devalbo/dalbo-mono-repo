@@ -1,0 +1,122 @@
+import { type FileText, fileTextSchema } from "../../adapters/ports.ts";
+import type { FileOps } from "./fileOps.ts";
+import type { JsonFiles } from "./jsonFiles.ts";
+import { journalOf, replayOf } from "./journal.ts";
+import type { StoreRead } from "./jsonRead.ts";
+import { type LogPath, type LogRead, lineOf, logOf, placedSchema } from "./logs.ts";
+
+/**
+ * The JSON store's write, all or none (slice-003a3, Design 3 and chosen 1): the journal written
+ * whole and synced; each log cut back from a torn line, appended and synced; the journal removed
+ * and its folder synced. A failure at any step is undone before the lock goes: each log back to
+ * its noted length, the journal removed. Run under the lock alone, as is the replay.
+ */
+
+/** The JSON store's write failed, and so did its undo: its journal is left, replayed at the next open. */
+export class JournalLeft extends Error {
+  constructor(thrown: unknown) {
+    super(
+      "the JSON store's write failed, and so did its undo: it may hold them after its next open, and facts copy makes the stores current",
+      { cause: thrown },
+    );
+    this.name = "JournalLeft";
+  }
+}
+
+/** What undoes a write that's done: each log cut back, as it was before it. */
+export type Undo = () => Promise<void>;
+
+/** A log as a write found it: where it's cut back to, and whether it was there at all. */
+interface Noted {
+  readonly log: LogPath;
+  readonly lines: string;
+  readonly before: LogRead | undefined;
+}
+
+/** The rows' lines, each log's together, in the order given. */
+const byLog = (rows: readonly object[]): Map<LogPath, string> => {
+  const logs = new Map<LogPath, string>();
+  for (const row of rows) {
+    const log = logOf(placedSchema.parse(row));
+    logs.set(log, `${logs.get(log) ?? ""}${lineOf(row)}`);
+  }
+  return logs;
+};
+
+/** Each log back as it was: cut to its whole lines, or removed when the write made it; then the journal gone. */
+const undoOf =
+  (ops: FileOps, files: JsonFiles, noted: readonly Noted[]): Undo =>
+  async () => {
+    for (const { log, before } of noted) {
+      if (before === undefined) await ops.remove(files.at(log));
+      else await ops.cutTo(files.at(log), before.length);
+      await ops.sync(files.at(log));
+    }
+    await ops.remove(files.journal);
+    await ops.sync(files.journal);
+  };
+
+/** The steps, in order, each synced (Design 3). */
+const steps = async (
+  ops: FileOps,
+  files: JsonFiles,
+  rows: readonly object[],
+  noted: readonly Noted[],
+) => {
+  await ops.writeWhole(files.journal, journalOf(rows));
+  await ops.sync(files.journal);
+  for (const { log, lines, before } of noted) {
+    if (before !== undefined && before.torn !== null) await ops.cutTo(files.at(log), before.length);
+    await ops.append(files.at(log), fileTextSchema.parse(lines));
+    await ops.sync(files.at(log));
+  }
+  await ops.remove(files.journal);
+  await ops.sync(files.journal);
+};
+
+/**
+ * `rows`, each a line, appended to their logs, all or none; given the store as read under the lock.
+ * Its undo, for the trio to take back a write the others refused (chosen 1).
+ */
+export const appendRows = async (
+  ops: FileOps,
+  files: JsonFiles,
+  read: StoreRead,
+  rows: readonly object[],
+): Promise<Undo> => {
+  const noted = [...byLog(rows)].map(([log, lines]) => ({
+    log,
+    lines,
+    before: read.logs.get(log),
+  }));
+  const undo = undoOf(ops, files, noted);
+  try {
+    await steps(ops, files, rows, noted);
+  } catch (thrown) {
+    await undo().catch(() => {
+      throw new JournalLeft(thrown);
+    });
+    throw thrown;
+  }
+  return undo;
+};
+
+/** A journal found, replayed under the lock (Design 3): whole, its rows appended where missing; torn, dropped. */
+export const replayJournal = async (
+  ops: FileOps,
+  files: JsonFiles,
+  journal: FileText,
+  logs: ReadonlyMap<LogPath, LogRead>,
+) => {
+  const replay = replayOf(journal, logs);
+  for (const { log, to } of replay.cuts) {
+    await ops.cutTo(files.at(log), to);
+    await ops.sync(files.at(log));
+  }
+  for (const { log, lines } of replay.appends) {
+    await ops.append(files.at(log), lines);
+    await ops.sync(files.at(log));
+  }
+  await ops.remove(files.journal);
+  await ops.sync(files.journal);
+};

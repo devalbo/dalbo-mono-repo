@@ -69,7 +69,12 @@ describe("lineOf, a row's line, read back (Design 2)", () => {
     for (const raw of [fullRawOf(kind), emptyRawOf(kind)]) {
       const row = { type: kind, id: ID, author: "cl-vk7", ...KINDS[kind].parse(raw) };
       const read = readLog(lineOf(row));
-      expect(read).toEqual({ rows: [{ line: 1, row }], torn: null, bad: null });
+      expect(read).toEqual({
+        rows: [{ line: 1, row }],
+        length: lineOf(row).length,
+        torn: null,
+        bad: null,
+      });
     }
   });
 
@@ -81,13 +86,14 @@ describe("lineOf, a row's line, read back (Design 2)", () => {
 
 describe("readLog, a log's text (Design 3)", () => {
   it("reads an empty log as nothing, whole", () => {
-    expect(readLog(text(""))).toEqual({ rows: [], torn: null, bad: null });
+    expect(readLog(text(""))).toEqual({ rows: [], length: 0, torn: null, bad: null });
   });
 
   it("cuts a torn last line, counting its bytes, and keeps the rest", () => {
     const read = readLog(text('{"a":1}\n{"b":"é'));
     expect(read.rows).toEqual([{ line: 1, row: { a: 1 } }]);
     expect(read.torn).toEqual({ keep: 8, dropped: 8 });
+    expect(read.length).toBe(8);
     expect(readLog(text('{"b":"é')).torn).toEqual({ keep: 0, dropped: 8 });
   });
 

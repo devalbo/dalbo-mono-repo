@@ -46,6 +46,17 @@ export const STORE_FILES = {
 } as const;
 export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
 
+/**
+ * The JSON store's names under its root, not the store folder (slice-003a3, Design 1 and chosen
+ * 7): the logs' folder, the journal and the pages not yet rewritten in it. Constant, as the store
+ * folder's are; named as the design names them, the root being the system of record's folder.
+ */
+export const JSON_STORE_FILES = {
+  store: "store",
+  journal: "journal.jsonl",
+  pagesStale: "pages-stale.jsonl",
+} as const;
+
 /** Whether a path's last part is a store's name: what each path's brand checks. */
 export const isNamed =
   (name: StoreFile) =>

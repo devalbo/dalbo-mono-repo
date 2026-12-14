@@ -22,6 +22,8 @@ export interface MemoryFileOps {
   readonly done: readonly string[];
   /** Every operation after the `count`th from now throws `Stopped`. */
   readonly stopAfter: (count: number) => void;
+  /** The `count`th operation from now fails, once, and the rest go on: a fault, not a stop. */
+  readonly failAt: (count: number) => void;
 }
 
 const encoder = new TextEncoder();
@@ -31,6 +33,7 @@ const decoder = new TextDecoder();
 const opsOver = (
   files: Map<JsonPath, string>,
   step: (name: string, path: JsonPath) => void,
+  refusing: ReadonlySet<string>,
 ): FileOps => ({
   read: (path) => {
     step("read", path);
@@ -39,6 +42,8 @@ const opsOver = (
   },
   append: (path, text) => {
     step("append", path);
+    const refused = [...refusing].find((type) => text.includes(`"type":"${type}"`));
+    if (refused !== undefined) return Promise.reject(new Error(`${refused} refused by the test`));
     files.set(path, `${files.get(path) ?? ""}${text}`);
     return Promise.resolve();
   },
@@ -67,20 +72,34 @@ const opsOver = (
   },
 });
 
-/** File operations over `files`, the same map a reopened store is given. */
-export const memoryFileOps = (files = new Map<JsonPath, string>()): MemoryFileOps => {
+/**
+ * File operations over `files`, the same map a reopened store is given; an append of a line of a
+ * type in `refusing` fails, a fault the store meets at its append.
+ */
+export const memoryFileOps = (
+  files = new Map<JsonPath, string>(),
+  refusing: ReadonlySet<string> = new Set(),
+): MemoryFileOps => {
   const done: string[] = [];
   let stopAt: number | null = null;
+  let failAt: number | null = null;
   const step = (name: string, path: JsonPath): void => {
     if (stopAt !== null && done.length >= stopAt) throw new Stopped(stopAt);
+    if (failAt === done.length) {
+      failAt = null;
+      throw new Error(`${name} ${path} failed, by the test`);
+    }
     done.push(`${name} ${path}`);
   };
   return {
-    ops: opsOver(files, step),
+    ops: opsOver(files, step, refusing),
     files,
     done,
     stopAfter: (count) => {
       stopAt = done.length + count;
+    },
+    failAt: (count) => {
+      failAt = done.length + count - 1;
     },
   };
 };
