@@ -163,8 +163,9 @@ describe("dalbo init naming the repo (slice-003a2a, V30, G7)", () => {
     expect(again.printed.at(-1)).toMatch(
       /^dalbo: repo named renamed: [\w-]{8} to sqlite and evolu$/u,
     );
-    const names = [...fake.rows.sqlite.values()].map(({ fact }) =>
-      fact.type === "repoNamed" ? fact.repoName : fact.type,
+    // Each init's own commandRan left out (slice-013a, Design 15).
+    const names = [...fake.rows.sqlite.values()].flatMap(({ fact }) =>
+      fact.type === "commandRan" ? [] : [fact.type === "repoNamed" ? fact.repoName : fact.type],
     );
     expect(names.toSorted()).toEqual(["dalbo-mono-repo", "renamed"]);
     expect((await cli(fake, "init", "--store", "sqlite")).printed.at(-1)).toBe(

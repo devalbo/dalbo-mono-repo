@@ -1,11 +1,7 @@
 import { join } from "node:path";
-import { type Context, type FilePath, filePathSchema } from "../../adapters/ports.ts";
-import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
+import { type Context, filePathSchema } from "../../adapters/ports.ts";
+import { type RepoId, sharedBaseOf, type StoreFolder } from "../../facts/storeWhere.ts";
 import { whyOf } from "../../facts/storeWriteError.ts";
-
-/** Where the stores are kept with no variable set: `~/.local/share/dalbo`. */
-export const sharedBaseOf = (home: FilePath): FilePath =>
-  filePathSchema.parse(join(home, ".local", "share", "dalbo"));
 
 /**
  * Why this dalbo mustn't bring the store at `folder` up, said for a refusal; null when it may

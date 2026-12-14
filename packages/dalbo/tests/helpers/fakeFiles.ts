@@ -9,6 +9,31 @@ const followed = (at: string, links: Readonly<Record<string, string>>): string =
     posix.resolve(at),
   );
 
+/** Appending, renaming and removing, over the same map (slice-013a's pending file). */
+const changesOver = (
+  files: Map<string, string>,
+  readOnly: readonly string[],
+): Pick<Files, "appendText" | "rename" | "remove"> => ({
+  appendText: (at, text) => {
+    if (readOnly.some((folder) => at.startsWith(`${folder}/`))) {
+      return Promise.reject(new Error(`EACCES: permission denied, open '${at}'`));
+    }
+    files.set(at, (files.get(at) ?? "") + text);
+    return Promise.resolve();
+  },
+  rename: (from, to) => {
+    const text = files.get(from);
+    if (text === undefined) return Promise.reject(new Error(`ENOENT: ${from}`));
+    files.delete(from);
+    files.set(to, text);
+    return Promise.resolve();
+  },
+  remove: (at) => {
+    files.delete(at);
+    return Promise.resolve();
+  },
+});
+
 /**
  * A filesystem held in maps of path → text, and path → bytes for what's written as bytes; a folder
  * exists when it holds a file.
@@ -41,6 +66,7 @@ export const filesOver = (
     files.set(at, text);
     return Promise.resolve();
   },
+  ...changesOver(files, readOnly),
   writeBytes: (at, written) => {
     if (files.has(at) || bytes.has(at)) {
       return Promise.reject(new Error(`EEXIST: file already exists, open '${at}'`));
