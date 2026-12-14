@@ -89,14 +89,16 @@ describe("rows a store is still missing, and what's carried", () => {
 });
 
 describe("words dalbo can't read (chosen 5 and 6)", () => {
-  it("keeps a usage error, a value it can't read and a word it doesn't know, with no command's name", async () => {
+  it("keeps a usage error and a value it can't read by the command named, a word it doesn't know by none", async () => {
     const fake = workspace();
     await cli(fake, "slices", "--frob");
     await cli(fake, "slices", "--state", "nowhere");
     await cli(fake, "frobnicate");
+    await cli(fake, "slice", "frob");
     expect(pendingIn(fake).map(({ fact }) => [fact.commandName, fact.refusalCode])).toEqual([
+      ["slices", null],
+      ["slices", "VALUE_INVALID"],
       [null, null],
-      [null, "VALUE_INVALID"],
       [null, null],
     ]);
   });

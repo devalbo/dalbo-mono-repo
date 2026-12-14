@@ -13,6 +13,7 @@ import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { CommandError, CommandResult } from "../commands/result.ts";
+import type { CommandName } from "../facts/kinds/brands.ts";
 import { runRecorded } from "../recording/run.ts";
 import { renderError } from "./renderSlices.ts";
 
@@ -165,27 +166,40 @@ export const running =
   (
     parser: Parser<"sync", (ctx: Context, cwd: FilePath, call: Call) => Promise<number>>,
     usage: Usage,
+    names: readonly CommandName[],
   ): Handler =>
   (ctx, words, cwd) => {
     const parsed = parseSync(parser, words.slice(1));
     return parsed.success
       ? parsed.value(ctx, cwd, { words, usage })
-      : unread(ctx, cwd, { words, usage }, (inner) => {
-          sayUnread(inner, parsed.error, usage);
-          return UNABLE;
-        });
+      : unread(
+          ctx,
+          cwd,
+          { words, usage },
+          (inner) => {
+            sayUnread(inner, parsed.error, usage);
+            return UNABLE;
+          },
+          namedIn(names, words),
+        );
   };
 
+/** The command `words` name, of `names`: the one its first words are; null when none is. */
+const namedIn = (names: readonly CommandName[], words: readonly CliWord[]): CommandName | null =>
+  names.find((name) => name.split(" ").every((word, at) => words[at] === word)) ?? null;
+
 /**
- * Words dalbo couldn't read as a command, said as `say` says them, kept as a run with no command's
- * name (slice-013a, chosen 5 and 6): refused, with the code said, or none for a usage error.
+ * Words dalbo couldn't read as a command, said as `say` says them, kept as a run named by the command
+ * its first words name, or by none (slice-013a, chosen 5 and 6): refused, with the code said, or none
+ * for a usage error; nothing resolved.
  */
 export const unread = (
   ctx: Context,
   cwd: FilePath,
   { words, usage }: Call,
   say: (ctx: Context) => number,
+  name: CommandName | null = null,
 ): Promise<number> =>
-  runRecorded(ctx, cwd, { name: null, options: null, words, usage }, null, (inner) =>
+  runRecorded(ctx, cwd, { name, options: null, words, usage }, null, (inner) =>
     Promise.resolve(say(inner)),
   );

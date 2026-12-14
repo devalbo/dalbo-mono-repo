@@ -41,17 +41,23 @@ export const COMMANDS: readonly Declared[] = [
   HELP,
 ];
 
+const namesOf = (declared: readonly Declared[]) => declared.map(({ name }) => name);
+
 /**
  * Each command's handler, by the word that names it: a command of one word runs its own parser; a
  * group (`slice`, `facts`) reads the next word through Optique, as before, so its words are the same.
  */
 export const HANDLERS: ReadonlyMap<CliWord, Handler> = new Map(
   Object.entries({
-    slice: running(SLICE_GROUP, USAGE),
-    facts: running(FACTS_GROUP, USAGE),
-    slices: running(SLICES.parser, USAGE),
-    init: running(INIT.parser, USAGE),
-    relay: running(RELAY.parser, USAGE),
-    help: running(HELP.parser, USAGE),
+    slice: running(SLICE_GROUP, USAGE, namesOf([SLICE_ADD, SLICE_ASSIGN, SLICE_SET, SLICE_START])),
+    facts: running(
+      FACTS_GROUP,
+      USAGE,
+      namesOf([FACTS_COPY, FACTS_MIGRATE, FACTS_EXPORT, FACTS_IMPORT]),
+    ),
+    slices: running(SLICES.parser, USAGE, namesOf([SLICES])),
+    init: running(INIT.parser, USAGE, namesOf([INIT])),
+    relay: running(RELAY.parser, USAGE, namesOf([RELAY])),
+    help: running(HELP.parser, USAGE, namesOf([HELP])),
   }).map(([word, handler]) => [cliWordSchema.parse(word), handler]),
 );
