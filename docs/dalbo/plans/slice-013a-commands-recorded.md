@@ -123,6 +123,28 @@ get none of its facts or branches.
 
 `slices` and `slice add`, each store, before and after: what recording adds to a command.
 
+**Taken, 2026-12-14** (cl-vk7), Node 26.14.0: before is `main`'s dalbo at `be25bc9`, where this branch starts; after is
+`slice-013a.implementation` at `de608ad`. On a scratch pair the shared store's size as slice-003a2a counted it, made
+by `main`'s dalbo: 36 slices added and 41 set, each with a state, an owner and a note, by three authors, no relay,
+`TEST_DALBO_STORE_DIR` set, so git isn't asked on either side. Three runs each, each on a fresh copy, the wall in ms,
+Node's start with it; deleted after.
+
+| Command                       | SQLite, before | SQLite, after | Evolu, before | Evolu, after  | Pair, before  | Pair, after   |
+| ----------------------------- | -------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| `slices`                      | 235, 227, 236  | 264, 252, 249 | 283, 279, 278 | 309, 315, 342 | 304, 302, 294 | 311, 307, 338 |
+| `slice add`                   | 233, 233, 243  | 267, 249, 261 | 303, 304, 302 | 326, 347, 320 | 319, 317, 337 | 344, 336, 332 |
+| `cmd blk-1 -- "dalbo slices"` |                | 260, 252, 253 |               | 328, 331, 325 |               | 347, 354, 352 |
+
+**The medians, after against before:** `slices` +17 on SQLite, +36 on Evolu, +9 on the pair; `slice add` +28, +23 and
++17. Over 24's 10 ms but for `slices` on the pair; three runs, so a few ms either way is noise (Evolu's `slices`, 342
+among them). **Where it goes,** `slices` on SQLite with one slice, seven runs each: the wall's median 226 to 241, +15;
+loading the command line alone (`await import` of `main.ts`, then `commands.ts`), nine runs, 126 to 134, **+8, the
+code loaded**; dalbo's own timing of the command (`DALBO_TIMINGS`, its stores) 10.4 to 11.5, +1; so about **5 for the
+recording after the command,** the conditions and the pending file's append. `help`, which opens no store, +14 the
+same way. **A block of one line, `dalbo slices`,** against `slices` alone, after: 253 against 252 on SQLite, 328 against 315 on
+Evolu, 352 against 311 on the pair; the block's run and `cmd`'s row are a write, which Evolu's and the pair's cost. Stopped
+here for the slice owner, as part 7 says, with the numbers (cl-vk7 msg 100).
+
 ## Verification record
 
 One row per step: its commit, what was run, what came back.
