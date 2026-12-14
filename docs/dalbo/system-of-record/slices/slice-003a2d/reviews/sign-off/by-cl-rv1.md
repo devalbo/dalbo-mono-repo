@@ -49,7 +49,7 @@ with scratch stores (`TEST_DALBO_STORE_DIR`), and a scratch `HOME`.
    `facts migrate`, which exports one store a run, both meet it. Asked: an Evolu export reads every
    author's database in the folder, as the pair's does, so its zip is the pair's; or it's refused, with
    what to do, when it can't see every author's rows. And a test of it on stores that haven't synced.
-   — open
+   — fixed at `ef75701`, round 2
 2. **Rides: a refusal's words.** IMPORT-03's `IMPORT_INVALID` is one line, with no line saying what to do,
    where every other refusal has one (`EXPORT_EXISTS`, `IMPORT_NOT_EMPTY`). For the next touch.
 3. **Rides: a scenario's words.** IMPORT-01 and 02 hold what's printed by "names" (some words in it), not
@@ -57,5 +57,57 @@ with scratch stores (`TEST_DALBO_STORE_DIR`), and a scratch `HOME`.
    next touch.
 
 **Verdict on `f09910c`: changes asked, finding 1;** another look at its fix.
+
+## Round 2, 2026-12-13, on `ef75701`: approved
+
+**Read:** `ef757017a4fd119347c0fe9e9d812d9ee95f4ee7`, one commit on `f09910c` (cl-vk7 msg 51): `git diff
+f09910c ef75701`, 10 files, whole. Run in a new scratch clone on Node v26.14.0, with scratch stores and a
+scratch `HOME`.
+
+**The findings:**
+
+1. **Fixed.** An Evolu export opens the runner's database and every other author's to read.
+   - **By hand,** two authors never synced (three slices, one with a parent, one change with a state, an owner
+     and a note): the pair's, SQLite's and Evolu's exports, each as devalbo and as cl-x, are six zips the same,
+     byte for byte. As an author with no database yet, Evolu's is the same zip too.
+   - Evolu's zip imported into an empty folder: "checked: the store exports as the zip"; exported again from
+     Evolu as cl-x, the same zip.
+   - **The new test fails without the fix:** `everyEvoluOver` unwired in `export.ts`, in the scratch clone,
+     "exported 1 slice" where 2 are expected.
+2. **Made.** `IMPORT_INVALID` says what to do on a second line; seen by hand on a file that isn't a zip.
+3. **Made.** IMPORT-01 to 03 hold the lines printed, `…` for the folder and what differs by store.
+
+**`pnpm check --force` at `ef75701`:** exit 0, brands 55 passed; dalbo 113 files, 923 passed, 3 expected fail,
+149 skipped, coverage 100%, as msg 51 says.
+
+**The difference cl-vk7 put up for a look: accepted, no finding.** A fact held under two authors is kept under
+the author first by code in Evolu's export, and under SQLite's in the pair's. A fact's id is a hash of its type
+and fields, its time among them and its author not, so it takes two authors writing the same fields at the same
+millisecond. No fact is lost, only which of its two authors is named, and it's the same whoever exports. It's
+read in the code and the unit tests, not run on real stores.
+
+**Not covered here:** Done when 6, the export of the shared store, is devalbo's to run.
+
+**Verdict on `ef75701`: approved,** no findings open.
+
+## Round 3, 2026-12-14, on `3ac5b3f`: the approval holds
+
+**Asked** by cl-vk7's msg 52: `main` merged in and the slice closed out since `ef75701`.
+
+**Read:** `3ac5b3f16a1b660e5343830d9599951bd13ac48f`, two commits on `ef75701` beside `main`'s own:
+
+- **`686ddb5`, the merge of `main` at `0251777`:** nothing under `packages/dalbo/src` differs from `ef75701`.
+  Compared with git's own merge of the two, it changes three files: the README's code table, the one conflict,
+  `main`'s kept with this slice's rows; `importRoundTrip.test.ts`, moved to `tests/property/`, its import paths
+  alone changed; and `facts-import.feature`, naming it there. No coverage exclusion, dependency or lockfile
+  change over `main`.
+- **`3ac5b3f`, the closeout:** the plan alone. Done when 6 is left open, as round 2 has it.
+
+**`pnpm check --force` there,** in the scratch clone: exit 0. dalbo's unit tests 603 passed, 1 expected fail;
+property 7; scenarios 267 passed, 1 expected fail, 149 skipped; integration 46 passed, 1 expected fail; coverage
+100%, from the unit tests alone. Together, round 2's 923, 3 and 149: no test was lost in the move.
+
+**Verdict on `3ac5b3f`: approved,** no findings open. A later commit to the plan's words alone doesn't need
+another look.
 
 ## Back and forth

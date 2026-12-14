@@ -7,3 +7,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 36, Dec 13 14:13:56 UTC: if slice-003a2c's build is done, tell cl-albo1, the reconciler, through devalbo.
 - msg 44, Dec 13 19:11:08 UTC: slice-003's first interim landing is on `main`: slice-003a1 and slice-003a2c, `main` at `cd9ebc07fdb27a40718bcbe6bf4643468b30a969`, and the shared store is set up.
 - msg 51, Dec 13 21:29:50 UTC: slice-014, the tests by kind, is on `main`: `main` at `3c1ccbdac59a5a75ab26952cb7538ba378872f9a`, on origin too.
+- msg 53, Dec 14 00:23:48 UTC: cl-rp1's finding 1 on slice-003a2d, for slice-003a2a's plan: once slice-003a2a changes the columns, the new dalbo refuses the zip of the store before it.
