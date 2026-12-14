@@ -76,7 +76,8 @@ From the repo's root: `pnpm dalbo <command>`.
   the slice changes, lowest first (its words the plan's own, or still the template's). dalbo fills its id and short
   name in (the short name from `--short`, the plan's own, or its title's first three words),
   hashes it, records `sliceStartedOnBranch` (and a `sliceStateSet` of `planned`, for a slice with
-  no state), then writes it into
+  no state), where the plan came from kept by its path from the repo's root, or by its file's name alone
+  when it's outside the repo (slice-003a3, Design 8), then writes it into
   the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already;
   if the write itself fails, the start stays recorded, the plan's text is printed on stdout, as
   it's kept nowhere else, and the refusal, `PLAN_WRITE_FAILED`, on stderr, so `> plan.md` keeps it,

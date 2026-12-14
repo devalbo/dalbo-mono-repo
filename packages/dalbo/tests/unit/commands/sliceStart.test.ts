@@ -5,6 +5,7 @@ import { shortNameSchema } from "../../../src/commands/planFile.ts";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";
+import { sourceOf } from "../../../src/commands/sliceStartChecks.ts";
 import { gitBlobOf, path } from "../../helpers/fakeContext.ts";
 import { asked, id, IN_REPO, set, WRITE } from "../../helpers/sliceCommands.ts";
 import { plainError } from "../../helpers/plainError.ts";
@@ -40,7 +41,7 @@ describe("slice start", () => {
         startsFromBranchName: "main",
         docLocation: plan,
         docBlob: gitBlobOf(fileTextSchema.parse(filled)),
-        planDraftedIn: "/repo/plans/new.md",
+        planDraftedIn: "plans/new.md",
       },
       {
         type: "sliceStateSet",
@@ -124,6 +125,29 @@ describe("slice start: a slice planned already", () => {
     expect(result.success && result.data.signed.map((each) => each.fact.type)).toEqual([
       "sliceStartedOnBranch",
     ]);
+  });
+});
+
+describe("slice start: where its plan came from, kept (slice-003a3, Design 8)", () => {
+  it("keeps a plan in the repo by its path from the root, and one outside it by its name alone", async () => {
+    const fake = starting({ more: { "/home/someone/drafts/outside.md": PLAN } });
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const result = await startSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      start({ planFrom: path("/home/someone/drafts/outside.md") }),
+    );
+    expect(result.success && result.data.signed[0].fact).toMatchObject({
+      planDraftedIn: "outside.md",
+    });
+  });
+
+  it("reads a source held before, a full path, as a start keeps it now, and one kept so as it is", () => {
+    const root = path("/repo");
+    expect(sourceOf(root, "/repo/plans/new.md")).toBe("plans/new.md");
+    expect(sourceOf(root, "/repository/plans/new.md")).toBe("new.md");
+    expect(sourceOf(root, "plans/new.md")).toBe("plans/new.md");
   });
 });
 

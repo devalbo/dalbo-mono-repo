@@ -333,6 +333,15 @@ learned. Never the plan rewritten.
   by hand (Design 6). `--store` takes them all the same.
 - **Part 7, `init.feature`'s usage and INIT-03's words changed here,** and `usage.txt`'s: the features are cl-rv1's, told in
   cl-vk7's msg 109. `import` still builds SQLite, Evolu or the pair.
+- **Part 9, the plan's source from the root `slice start` writes plans under,** the workspace's (`findRoot`, where
+  `pnpm-workspace.yaml` is), not `Code.repoRoot` as the implementation said: the same folder here, and no git
+  asked. A plan drafted from the template is kept as `docs/dalbo/plans/TEMPLATE.md`.
+- **Part 9, a start held before this slice is read as a start keeps it now:** its full path, when it's under the root,
+  is compared as its path from the root, so `slice start` run again over it isn't refused `SLICE_STARTED` for its
+  plan's source. The facts held stay as they are (Design 8). `sourceOf` is in `sliceStartChecks.ts`, which
+  `slicePlan.ts` imports from already; `planFile.ts` is at its 300 lines.
+- **Part 9, the data page's words for `planDraftedIn`** (`docs/guide/data/slices.md` on `records`) say it's from
+  the repo root, or its name alone outside it.
 - **Part 8, the pages named stale before the facts are appended, not only rewritten stale first:** `pagesToWrite`
   names in `pages-stale.jsonl` the pages a write touches, with those stale already, before its journal; the pages are
   written once every store has the facts (after SQLite's COMMIT, chosen 1) and the names taken out. A write stopped
