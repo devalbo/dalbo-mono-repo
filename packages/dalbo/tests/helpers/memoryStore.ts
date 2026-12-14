@@ -5,6 +5,7 @@ import type { Agent } from "../../src/facts/sliceSchema.ts";
 import type { SqliteStore } from "../../src/facts/sqliteStore.ts";
 import { withIds } from "../../src/facts/factId.ts";
 import {
+  checkFacts,
   checkKept,
   type FactStore,
   type KeptOf,
@@ -83,6 +84,7 @@ export const memoryStore = <S extends FactSchemas<S>>(
     if (refused !== undefined) {
       throw new Error(`${refused.type} refused by the test`);
     }
+    checkFacts(facts, written);
     const fresh = [...(await withIds(written))].filter(([id]) => !rows.has(id));
     for (const [id, fact] of fresh) {
       rows.set(id, { fact, author });

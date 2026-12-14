@@ -31,16 +31,35 @@ export interface KeptOf<S extends FactSchemas<S>> {
   readonly fact: FactOf<S>;
 }
 
+/** Whether a fact is one its kind's schema takes, every field and no other. */
+const takenBy = <S extends FactSchemas<S>>(schemas: S, fact: FactOf<S>): boolean => {
+  const { type, ...fields } = fact;
+  return schemas[type].safeParse(fields).success;
+};
+
+/**
+ * Each fact checked by its kind's schema before a store writes it (slice-003a2a, V2): a field it
+ * hasn't got, a value off its enum or of the wrong kind refused, the write with it.
+ */
+export const checkFacts = <S extends FactSchemas<S>>(
+  schemas: S,
+  facts: readonly FactOf<S>[],
+): void => {
+  const refused = facts.find((fact) => !takenBy(schemas, fact));
+  if (refused !== undefined) {
+    throw new Error(`a ${refused.type} this dalbo doesn't write: its kind's schema refuses it`);
+  }
+};
+
 /** Each kept row checked by its kind's schema, so a store keeps only what it would write. */
 export const checkKept = <S extends FactSchemas<S>>(
   schemas: S,
   rows: readonly KeptOf<S>[],
 ): void => {
-  for (const { id, fact } of rows) {
-    const { type, ...fields } = fact;
-    if (!schemas[type].safeParse(fields).success) {
-      throw new Error(`${type} ${id.slice(0, 8)} isn't a ${type} this dalbo keeps`);
-    }
+  const refused = rows.find(({ fact }) => !takenBy(schemas, fact));
+  if (refused !== undefined) {
+    const { id, fact } = refused;
+    throw new Error(`${fact.type} ${id.slice(0, 8)} isn't a ${fact.type} this dalbo keeps`);
   }
 };
 

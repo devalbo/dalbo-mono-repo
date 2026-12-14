@@ -5,7 +5,7 @@ import { withIds } from "./factId.ts";
 import type { FactId, FactOf, FactSchemas } from "./schema.ts";
 import type { Agent } from "./sliceSchema.ts";
 import type { SqliteSchema, SqliteStore } from "./sqliteStore.ts";
-import { checkKept, writtenOf } from "./store.ts";
+import { checkFacts, checkKept, writtenOf } from "./store.ts";
 import { StoreWriteError } from "./storeWriteError.ts";
 
 /**
@@ -85,6 +85,7 @@ export const heldWrites = <S extends FactSchemas<S>>(
   return {
     writeHeld: (facts, then) =>
       Promise.resolve().then(async () => {
+        checkFacts(schema.facts, facts);
         const rows = [...(await withIds(facts))].map(([id, fact]) => ({ id, author, fact }));
         return writtenOf(facts, await held(rows, then));
       }),

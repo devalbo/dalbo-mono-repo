@@ -44,7 +44,7 @@ import {
   parseStored,
 } from "./schema.ts";
 import { withIds } from "./factId.ts";
-import { checkKept, type FactStore, writtenOf } from "./store.ts";
+import { checkFacts, checkKept, type FactStore, writtenOf } from "./store.ts";
 import { isNamed, STORE_FILES } from "./storeWhere.ts";
 import { waitFor } from "./waitFor.ts";
 
@@ -223,6 +223,7 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
   return {
     batches: "all-or-none",
     write: async (facts) => {
+      checkFacts(schema.facts, facts);
       const added = await writeFresh(await withIds(facts));
       await synced();
       return writtenOf(facts, added);

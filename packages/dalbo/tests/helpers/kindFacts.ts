@@ -15,3 +15,7 @@ const kindFactSchema = z.custom<FactOf<Kinds>>((value) => {
 /** A fact of `kind`, as a store writes it, `fields` over its row. */
 export const factOf = (kind: keyof Kinds, fields: Record<string, unknown> = {}): FactOf<Kinds> =>
   kindFactSchema.parse({ ...rowOf(kind, fields), type: kind });
+
+/** A fact of `kind` from its raw fields, as a store writes it. */
+export const factFrom = (kind: keyof Kinds, raw: Record<string, unknown>): FactOf<Kinds> =>
+  kindFactSchema.parse({ ...KINDS[kind].parse(raw), type: kind });
