@@ -34,8 +34,11 @@ export const stepsSchema = z.strictObject({
   stores: z.array(rebuiltStoreSchema).min(1),
   /** Those rebuilt, their config's version written. */
   rebuilt: z.array(rebuiltStoreSchema),
-  /** A store between its two moves: its old one out, the new one maybe not yet in; else null. */
-  moving: rebuiltStoreSchema.nullable(),
+  /**
+   * A store between its moves, and the folder in `backups/` its old one goes to, chosen before
+   * the first: written before the old store is touched, cleared once its config's version is.
+   */
+  moving: z.strictObject({ store: rebuiltStoreSchema, aside: z.string().min(1) }).nullable(),
 });
 export type Steps = Inferred<typeof stepsSchema>;
 

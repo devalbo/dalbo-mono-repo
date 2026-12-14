@@ -92,6 +92,7 @@
         "packages/dalbo/src/facts/layout/look.ts",
         "packages/dalbo/src/facts/layout/make.ts",
         "packages/dalbo/src/facts/layout/migrations.ts",
+        "packages/dalbo/src/facts/layout/rebuild.ts",
         "packages/dalbo/src/facts/v1/read.ts"
       ],
       "rules": {
