@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { importFacts } from "../../../../src/commands/store/import.ts";
 import { filesOf, zipOf } from "../../../../src/facts/export/zip.ts";
 import { repoSchema } from "../../../../src/facts/sliceSchema.ts";
@@ -114,7 +115,7 @@ describe("facts import, refused", () => {
 
 /** What every IMPORT_INVALID says to do, its second line. */
 const INVALID_TODO =
-  "\n  import takes a zip as facts export wrote it, by this dalbo or an older one: name another, or export the store again";
+  "\n  import takes a zip as facts export wrote it, by this dalbo: name another, or export the store again";
 
 describe("facts import, refused for its zip", () => {
   it("is refused, IMPORT_INVALID, for a zip that isn't there", async () => {
@@ -124,7 +125,9 @@ describe("facts import, refused for its zip", () => {
       `dalbo: IMPORT_INVALID: ${ZIP} can't be imported: it isn't there${INVALID_TODO}`,
     );
   });
+});
 
+describe("facts import, refused for what its zip holds", () => {
   it("is refused for a file whose hash isn't its manifest's", async () => {
     const zip = await exportedOf(FACTS);
     // A slice's name changed, its manifest kept as it was: a zip whole, and not the one named.
@@ -152,6 +155,14 @@ describe("facts import, refused for its zip", () => {
     const zip = await zipWith(textsOf(await exportedOf(FACTS)), { version });
     expect(await refusal(into(zip))).toMatch(
       /can't be imported: it's from a dalbo this one doesn't know: 20991231000000_later\n {2}import takes a zip/u,
+    );
+  });
+
+  it("is refused, IMPORT_OLDER, for a zip an older dalbo wrote, naming its migration (V31)", async () => {
+    const version = VERSION_1.at(3);
+    const zip = await zipWith(textsOf(await exportedOf(FACTS)), { version });
+    expect(await refusal(into(zip))).toBe(
+      `dalbo: IMPORT_OLDER: ${ZIP} was exported by an older dalbo, at ${String(version?.name)}\n  import it with a dalbo at that version, then bring the store up: pnpm dalbo facts migrate`,
     );
   });
 

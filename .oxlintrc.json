@@ -92,8 +92,7 @@
         "packages/dalbo/src/facts/layout/look.ts",
         "packages/dalbo/src/facts/layout/make.ts",
         "packages/dalbo/src/facts/layout/migrations.ts",
-        "packages/dalbo/src/facts/layout/rebuild.ts",
-        "packages/dalbo/src/facts/v1/read.ts"
+        "packages/dalbo/src/facts/layout/rebuild.ts"
       ],
       "rules": {
         "no-restricted-imports": [
@@ -168,7 +167,23 @@
               },
               {
                 "group": ["node:*"],
-                "message": "the migration's classifier and review are pure, browser-ready: Node stays in the stores and layout/rebuild.ts (slice-003a2a, implementation 6)"
+                "message": "the migration's classifier and review are pure, browser-ready: Node stays in readOld.ts, its one reader of a store, and layout/rebuild.ts (slice-003a2a, implementation 6)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/dalbo/src/facts/migrating/readOld.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@evolu/*"],
+                "message": "Evolu stays behind its fence: only src/facts/evolu*.ts imports it (slice-003a2a, Design 8)"
               }
             ]
           }

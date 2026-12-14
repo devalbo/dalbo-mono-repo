@@ -3,6 +3,7 @@ import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { sha256Of } from "../export/manifest.ts";
 import { timestampSchema } from "../kinds/brands.ts";
+import { migrationNameSchema } from "../layout/config.ts";
 
 /**
  * Where a rebuild stands (slice-003a2a, implementation 5): `steps.json` in `dalbo-store-migrating/`,
@@ -26,19 +27,36 @@ export const reviewHashOf = async (newZip: Uint8Array): Promise<ReviewHash> =>
 export const rebuiltStoreSchema = z.enum(["sqlite", "evolu"]);
 export type RebuiltStore = Inferred<typeof rebuiltStoreSchema>;
 
+/**
+ * The migration that rebuilds (slice-003a2a, implementation 5): a store missing it is brought up by
+ * the two runs, never in place; a later one that only adds is run in place, as before.
+ */
+export const REBUILDS = migrationNameSchema.parse("20261214020800_facts");
+
+/** A hash as a person gives it to `--reviewed`: any hex, held against the review's own. */
+export const givenHashSchema = defaultBranded(
+  "GivenHash",
+  z.string().regex(/^[0-9a-f]{1,64}$/u, "a review's hash is lowercase hex digits"),
+).schema();
+export type GivenHash = Inferred<typeof givenHashSchema>;
+
+/** A store and the folder in `backups/` its old one goes to, chosen before it's moved. */
+const asideSchema = z.strictObject({ store: rebuiltStoreSchema, aside: z.string().min(1) });
+export type Aside = Inferred<typeof asideSchema>;
+
 export const stepsSchema = z.strictObject({
   /** When the first run made the review: its one time, at `review.md`'s top too (G4). */
   madeAt: timestampSchema,
   hash: reviewHashSchema,
   /** The stores the first run read: each to be rebuilt from this review. */
   stores: z.array(rebuiltStoreSchema).min(1),
-  /** Those rebuilt, their config's version written. */
-  rebuilt: z.array(rebuiltStoreSchema),
+  /** Those rebuilt, their config's version written, each with where its old one went. */
+  rebuilt: z.array(asideSchema),
   /**
-   * A store between its moves, and the folder in `backups/` its old one goes to, chosen before
-   * the first: written before the old store is touched, cleared once its config's version is.
+   * A store between its moves, written before the old store is touched, cleared once its config's
+   * version is: a command finding it is refused `STORE_PARTWAY`.
    */
-  moving: z.strictObject({ store: rebuiltStoreSchema, aside: z.string().min(1) }).nullable(),
+  moving: asideSchema.nullable(),
 });
 export type Steps = Inferred<typeof stepsSchema>;
 

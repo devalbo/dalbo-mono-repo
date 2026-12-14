@@ -4,9 +4,10 @@ import { unreleasedOn } from "./released.ts";
 import { whyOf } from "../../facts/storeWriteError.ts";
 import type { Context, FilePath } from "../../adapters/ports.ts";
 import type { BackupOf, BackupPath, Backups } from "../../facts/layout/backup.ts";
-import type { MigrationName, StoreConfig, StoreEntry } from "../../facts/layout/config.ts";
+import type { MigrationName, StoreConfig } from "../../facts/layout/config.ts";
 import { EvoluBringUpFailed } from "../../facts/layout/bringUpFailed.ts";
-import { judge, storesIn } from "../../facts/layout/version.ts";
+import { judge, type StoreSeen, storesIn } from "../../facts/layout/version.ts";
+import { type GivenHash, REBUILDS } from "../../facts/migrating/steps.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
 import type { StoreFolder } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
@@ -19,8 +20,9 @@ import {
   notSetUp,
   refused,
 } from "./judged.ts";
-
-type OneStore = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" }>;
+import { partway } from "./rebuildRefusals.ts";
+import { type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
+import { review, type Reviewed } from "./reviewing.ts";
 
 /** What `facts migrate` did, for the CLI to say (Design 2). */
 export interface MigrateSaid {
@@ -28,6 +30,8 @@ export interface MigrateSaid {
   readonly store: "sqlite" | "evolu";
   readonly done:
     | { readonly is: "current" }
+    | Reviewed
+    | Rebuilt
     | {
         readonly is: "brought-up";
         readonly backup: BackupPath;
@@ -51,11 +55,19 @@ const migrateFailed = (
     message`${step}: ${whyOf(error)}${lineBreak()}${backup === null ? "nothing was changed: run it again" : message`nothing was lost: run it again; as it was before: ${value(backup)}`}`,
   );
 
-/** A pair, or the parity entry, refused: a run a store, each named (devalbo: "one store at a time"). */
-const oneAtATime = (config: StoreConfig, asMe: string): CommandResult<never> => {
+/**
+ * A pair, or the parity entry, refused: a run a store, each named (devalbo: "one store at a time");
+ * with the hash given, each store's second run.
+ */
+const oneAtATime = (
+  config: StoreConfig,
+  asMe: string,
+  hash: GivenHash | null,
+): CommandResult<never> => {
+  const reviewed = hash === null ? "" : ` --reviewed ${hash}`;
   const runs = config.stores
     .filter((entry) => entry.type !== "parity")
-    .map((entry) => `DALBO_STORE=${entry.id} pnpm dalbo facts migrate${asMe}`);
+    .map((entry) => `DALBO_STORE=${entry.id} pnpm dalbo facts migrate${reviewed}${asMe}`);
   return failed(
     "STORE_REQUIRED",
     message`facts migrate brings one store up a run, and this folder's config has a pair${lineBreak()}run it for each: ${commandLine(runs.join(", then "))}`,
@@ -125,21 +137,25 @@ const bringingUp = async (
   });
 };
 
-/** Under the lock: judged again for the one store, then brought up when it's older (Design 2, 1). */
-const underLock = async (
-  ctx: Context,
-  place: Place,
-  where: JudgedWhere,
+/** Whether a verdict is older by the migration that rebuilds (slice-003a2a, implementation 5). */
+const rebuildsBy = (version: ReturnType<typeof judge>): boolean =>
+  version.is === "older" && version.why.some((each) => each.missing.includes(REBUILDS));
+
+/** What every run is given: who, where, the folder as seen, its config, and the store named. */
+interface Under {
+  readonly ctx: Context;
+  readonly place: Place;
+  readonly where: JudgedWhere;
+  readonly seen: StoreSeen;
+  readonly set: StoreConfig;
+  readonly entry: StoreConfig["stores"][number];
+}
+
+/** The in-place way, as slice-003a2c built it: one store, brought up when it's older. */
+const inPlace = async (
+  { ctx, place, where, seen, set }: Under,
+  one: OneStore,
 ): Promise<CommandResult<MigrateSaid>> => {
-  const seen = await ctx.facts.look(where.folder);
-  const config = configIn(seen.config, where.folder, where.repo);
-  if (!config.success) return config;
-  const set = config.data;
-  if (set === null) return notSetUp(storesIn(seen), where);
-  const entry = entryFor(ctx, set, where.folder);
-  if (!entry.success) return entry;
-  const one = entry.data;
-  if (one.type === "parity") return oneAtATime(set, where.asMe);
   const version = judge(seen, ctx.facts.known, where.repo, [one.id]);
   if (version.is === "current") {
     return succeeded({ folder: where.folder, store: one.type, done: { is: "current" } });
@@ -152,6 +168,58 @@ const underLock = async (
   return bringingUp(ctx, where, set, one, of, added);
 };
 
+/** No `--reviewed`: the first run when a store is to be rebuilt, else the in-place way. */
+const firstRun = async (under: Under): Promise<CommandResult<MigrateSaid>> => {
+  const { ctx, place, where, seen, set, entry } = under;
+  const ids = set.stores.flatMap((each) => (each.type === "parity" ? [] : [each.id]));
+  if (rebuildsBy(judge(seen, ctx.facts.known, where.repo, ids))) {
+    const made = await review(ctx, place, where, set);
+    if (!made.success) return made;
+    const [store = "sqlite"] = made.data.stores;
+    return succeeded({ folder: where.folder, store, done: made.data });
+  }
+  return entry.type === "parity" ? oneAtATime(set, where.asMe, null) : inPlace(under, entry);
+};
+
+/** `--reviewed <hash>`: the store's second run, or, between its moves, the moves left. */
+const secondRun = async (under: Under, hash: GivenHash): Promise<CommandResult<MigrateSaid>> => {
+  const { ctx, place, where, seen, set, entry } = under;
+  if (entry.type === "parity") return oneAtATime(set, where.asMe, hash);
+  const steps = await ctx.facts.rebuilding(where.folder).steps();
+  const version = judge(seen, ctx.facts.known, where.repo, [entry.id]);
+  if (steps?.moving?.store !== entry.type && !rebuildsBy(version)) return inPlace(under, entry);
+  const done = await rebuild(ctx, { place, where, entry }, broughtUp(set, entry, ctx), hash);
+  return done.success
+    ? succeeded({ folder: where.folder, store: entry.type, done: done.data })
+    : done;
+};
+
+/**
+ * Under the lock: judged again, refused between a store's moves but for its own second run, then
+ * the first run, the second, or the in-place way (Design 2, 1; slice-003a2a, implementation 5).
+ */
+const underLock = async (
+  ctx: Context,
+  place: Place,
+  where: JudgedWhere,
+  hash: GivenHash | null,
+): Promise<CommandResult<MigrateSaid>> => {
+  const seen = await ctx.facts.look(where.folder);
+  const config = configIn(seen.config, where.folder, where.repo);
+  if (!config.success) return config;
+  const set = config.data;
+  if (set === null) return notSetUp(storesIn(seen), where);
+  const entry = entryFor(ctx, set, where.folder);
+  if (!entry.success) return entry;
+  const steps = await ctx.facts.rebuilding(where.folder).steps();
+  const moving = steps?.moving ?? null;
+  if (steps !== null && moving !== null && (hash === null || moving.store !== entry.data.type)) {
+    return partway(where.folder, moving, steps, where.asMe);
+  }
+  const under = { ctx, place, where, seen, set, entry: entry.data };
+  return hash === null ? firstRun(under) : secondRun(under, hash);
+};
+
 /**
  * `dalbo facts migrate` (slice-003a2c, Design 2): brings the store `DALBO_STORE` names to this
  * dalbo's version, one store a run, under the folder's lock: backed up, its migrations added (each
@@ -161,10 +229,13 @@ export const migrate = async (
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
+  hash: GivenHash | null = null,
 ): Promise<CommandResult<MigrateSaid>> => {
   const place = await placeOf(ctx, from, args);
   if (!place.success) return place;
   const where = await whereOf(ctx, place.data);
-  const held = await ctx.facts.holdingLock(where.folder, () => underLock(ctx, place.data, where));
+  const held = await ctx.facts.holdingLock(where.folder, () =>
+    underLock(ctx, place.data, where, hash),
+  );
   return held.held ? held.value : lockedRefusal(where.folder);
 };

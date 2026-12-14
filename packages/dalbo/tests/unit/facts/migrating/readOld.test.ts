@@ -3,17 +3,21 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { evoluFolderSchema } from "../../../src/facts/evoluStore.ts";
-import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../../src/facts/sqliteStore.ts";
-import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
-import { readOldEvolu, readOldSqlite } from "../../../src/facts/v1/read.ts";
-import { v1SqliteOf } from "../../../src/facts/v1/stores.ts";
-import { snapshotOf } from "../../helpers/rebuilt.ts";
-import { VERSION_1 } from "../../helpers/storeConfigs.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/v1Facts.ts";
-import { makeVersionOne, VERSION_1_FACTS } from "../../helpers/versionOne.ts";
+import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
+import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
+import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import {
+  DALBO_SQLITE,
+  openSqliteStore,
+  sqliteFileSchema,
+} from "../../../../src/facts/sqliteStore.ts";
+import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
+import { readOldEvolu, readOldSqlite } from "../../../../src/facts/migrating/readOld.ts";
+import { v1SqliteOf } from "../../../../src/facts/v1/stores.ts";
+import { snapshotOf } from "../../../helpers/rebuilt.ts";
+import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
+import { makeVersionOne, VERSION_1_FACTS } from "../../../helpers/versionOne.ts";
 
 /** A version-1 store read for its rebuild (slice-003a2a, implementation 5), changing none of it. */
 

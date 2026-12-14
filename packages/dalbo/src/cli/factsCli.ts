@@ -1,10 +1,12 @@
 import { resolve } from "node:path";
-import { argument, command, constant, object, or } from "@optique/core";
+import { argument, command, constant, object, option, optional, or } from "@optique/core";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { type Context, filePathSchema } from "../adapters/ports.ts";
 import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
 import { rowWords } from "../commands/storeAccess.ts";
+import { asMeOf } from "../commands/storeChoice.ts";
+import { givenHashSchema } from "../facts/migrating/steps.ts";
 import { type Exported, exportFacts } from "../commands/store/export.ts";
 import { type Imported, importFacts } from "../commands/store/import.ts";
 import { migrate } from "../commands/store/migrate.ts";
@@ -80,7 +82,16 @@ const ZIP = argument(valueOf(filePathSchema, "ZIP", filePathSchema.parse("facts.
 
 const factsWords = or(
   command("copy", object({ asked: constant("copy"), author, relay })),
-  command("migrate", object({ asked: constant("migrate"), author })),
+  command(
+    "migrate",
+    object({
+      asked: constant("migrate"),
+      author,
+      reviewed: optional(
+        option("--reviewed", valueOf(givenHashSchema, "HASH", givenHashSchema.parse("0"))),
+      ),
+    }),
+  ),
   command("export", object({ asked: constant("export"), zip: ZIP, author, relay })),
   command("import", object({ asked: constant("import"), zip: ZIP, author, relay })),
 );
@@ -97,8 +108,9 @@ export const FACTS_HANDLERS: Readonly<Record<"facts", Handler>> = {
       );
     }
     if (asked.asked === "migrate") {
-      return settle(ctx, await migrate(ctx, cwd, writeOf(asked)), (said) =>
-        printMigrated(ctx, said),
+      const args = writeOf(asked);
+      return settle(ctx, await migrate(ctx, cwd, args, asked.reviewed ?? null), (said) =>
+        printMigrated(ctx, said, asMeOf(args.author)),
       );
     }
     const zip = filePathSchema.parse(resolve(cwd, asked.zip));

@@ -12,6 +12,8 @@ import { fillingSqlite, importingInto, makeStore, writeConfig } from "../facts/l
 import { backUp, backupsOf } from "../facts/layout/backup.ts";
 import { bringUpIn } from "../facts/layout/bringUp.ts";
 import { knownMigrations } from "../facts/layout/migrations.ts";
+import { rebuildingIn } from "../facts/layout/rebuild.ts";
+import { readOldEvolu, readOldSqlite } from "../facts/migrating/readOld.ts";
 import type { Facts } from "./ports.ts";
 
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */
@@ -64,6 +66,11 @@ export const factsOver = (stopper: Stopper): Facts => {
     backUp,
     backups: backupsOf,
     bringUp: bringUpIn,
+    readOld: (folder, store) =>
+      store === "sqlite"
+        ? readOldSqlite(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)))
+        : readOldEvolu(evoluFolderSchema.parse(join(folder, STORE_FILES.evolu))),
+    rebuilding: (folder) => rebuildingIn(folder),
     writeConfig,
     openSqlite,
     open: (judged, { kind, author, relay }) => {

@@ -67,6 +67,6 @@ Feature: dalbo facts import
       Then it prints:
         """
         dalbo: IMPORT_INVALID: …/facts.zip can't be imported: it isn't a zip, or it has a comment
-          import takes a zip as facts export wrote it, by this dalbo or an older one: name another, or export the store again
+          import takes a zip as facts export wrote it, by this dalbo: name another, or export the store again
         """
       And it exits 2

@@ -9,6 +9,7 @@ import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { judgedAt } from "../../helpers/storeFiles.ts";
+import { makeVersionOne } from "../../helpers/versionOne.ts";
 
 type Signal = "SIGINT" | "SIGTERM";
 
@@ -90,5 +91,18 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
     await expect(
       factsOver(stopper()).open(await judgedAt(folder), { kind: "parity", ...choice }),
     ).rejects.toThrow("parity is opened over the stores, by parityOver");
+  });
+});
+
+describe("factsOver, for facts migrate's rebuild (slice-003a2a)", () => {
+  it("reads a version-1 store by its kind, each from its own file in the folder", async () => {
+    const folder = await freshFolder();
+    await makeVersionOne(folder, "parity", relayAddressSchema.parse("ws://localhost:9/"));
+    const facts = factsOver(stopper());
+    for (const store of ["sqlite", "evolu"] as const) {
+      const old = await facts.readOld(folder, store);
+      expect(old.slice.map(({ slice }) => slice).toSorted()).toEqual(["slice-001", "slice-002"]);
+    }
+    expect(facts.rebuilding(folder).at).toBe(join(folder, "dalbo-store-migrating"));
   });
 });

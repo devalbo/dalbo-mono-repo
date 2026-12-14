@@ -1,0 +1,108 @@
+import { commandLine, lineBreak, message, value } from "@optique/core/message";
+import type { Context } from "../../adapters/ports.ts";
+import type { MigrationName } from "../../facts/layout/config.ts";
+import type { RebuiltStore, Steps } from "../../facts/migrating/steps.ts";
+import type { StoreFolder } from "../../facts/storeWhere.ts";
+import { type CommandResult, failed, succeeded } from "../result.ts";
+import type { Differing } from "./rebuildZips.ts";
+
+/**
+ * What `facts migrate`'s two runs refuse (slice-003a2a, implementation 5, chosen 5's table): each
+ * exit 2 with nothing changed, its second line what to do.
+ */
+
+/** The second run's command for `store`, as a person runs it. */
+export const reviewedCommand = (store: RebuiltStore, hash: string, asMe: string): string =>
+  `DALBO_STORE=${store} pnpm dalbo facts migrate --reviewed ${hash}${asMe}`;
+
+/** The first run's command. */
+const reviewCommand = (asMe: string) => commandLine(`pnpm dalbo facts migrate${asMe}`);
+
+/** Between a store's two moves: every command refused until its second run is run again (M4). */
+export const partway = (
+  folder: StoreFolder,
+  { store }: NonNullable<Steps["moving"]>,
+  steps: Steps,
+  asMe: string,
+): CommandResult<never> =>
+  failed(
+    "STORE_PARTWAY",
+    message`the migration of ${store} in ${value(folder)} stopped partway; nothing is lost${lineBreak()}finish it: ${commandLine(reviewedCommand(store, steps.hash, asMe))}`,
+  );
+
+/** Refused `STORE_PARTWAY` when the folder is between a store's moves; else nothing. */
+export const partwayIn = async (
+  ctx: Context,
+  folder: StoreFolder,
+  asMe: string,
+): Promise<CommandResult<null>> => {
+  const steps = await ctx.facts.rebuilding(folder).steps();
+  return steps?.moving === null || steps === null
+    ? succeeded(null)
+    : partway(folder, steps.moving, steps, asMe);
+};
+
+/** A first run with a store rebuilt: the other is built from the same review, or never agrees (G3). */
+export const halfDone = (
+  steps: Steps,
+  [done]: Steps["rebuilt"],
+  asMe: string,
+): CommandResult<never> => {
+  const others = steps.stores.filter((store) => store !== done?.store);
+  return failed(
+    "MIGRATE_HALF_DONE",
+    message`${String(done?.store)} is rebuilt already, from the review made at ${steps.madeAt}${lineBreak()}finish with the other: ${commandLine(others.map((store) => reviewedCommand(store, steps.hash, asMe)).join(", then "))}`,
+  );
+};
+
+/** A pair whose stores hold different rows: built from either, the other's would be lost. */
+export const storesDiffer = (
+  [first, second]: readonly RebuiltStore[],
+  { onlyFirst, onlySecond }: Differing,
+  at: MigrationName | undefined,
+  asMe: string,
+): CommandResult<never> =>
+  failed(
+    "MIGRATE_STORES_DIFFER",
+    message`${String(first)} and ${String(second)} don't hold the same rows: ${String(onlyFirst)} only in ${String(first)}, ${String(onlySecond)} only in ${String(second)}${lineBreak()}bring them level with the dalbo that wrote them, at ${String(at)}: ${commandLine(`pnpm dalbo facts copy${asMe}`)}`,
+  );
+
+/** A row the classifier can't make: nothing is made, so no store's `keep` refuses one partway. */
+export const rowInvalid = (id: string, why: string): CommandResult<never> =>
+  failed(
+    "MIGRATE_ROW_INVALID",
+    message`${id} can't be migrated: ${why}${lineBreak()}nothing was changed: the store can't be rebuilt while it holds the row`,
+  );
+
+/** `--reviewed` with no first run. */
+export const notStarted = (folder: StoreFolder, asMe: string): CommandResult<never> =>
+  failed(
+    "MIGRATE_NOT_STARTED",
+    message`there's nothing reviewed to build from in ${value(folder)}${lineBreak()}make the review first: ${reviewCommand(asMe)}`,
+  );
+
+/** A hash that isn't `new.zip`'s: only what was read is built. */
+export const notReviewed = (
+  given: string,
+  folder: StoreFolder,
+  steps: Steps,
+  review: string,
+): CommandResult<never> =>
+  failed(
+    "MIGRATE_NOT_REVIEWED",
+    message`${given} isn't the review in ${value(folder)}, made at ${steps.madeAt}${lineBreak()}read ${value(review)}, which names its own hash, then run the command at its end`,
+  );
+
+/** The store isn't `old.zip`'s any more: what's built would lose what was written since. */
+export const storeChanged = (
+  store: RebuiltStore,
+  rows: number,
+  steps: Steps,
+  asMe: string,
+): CommandResult<never> => {
+  const [other] = steps.rebuilt;
+  return failed(
+    "MIGRATE_STORE_CHANGED",
+    message`${store} was written to since the review made at ${steps.madeAt}: ${String(rows)} rows${lineBreak()}${other === undefined ? message`make the review again: ${reviewCommand(asMe)}` : message`${other.store} is rebuilt already: put its backup back, ${value(other.aside)}, then make the review again`}`,
+  );
+};

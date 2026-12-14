@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
 import type { Ask, Facts } from "../../src/adapters/ports.ts";
-import type { StoreConfig } from "../../src/facts/layout/config.ts";
+import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
 import type { Kept } from "../../src/facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "../../src/facts/layout/version.ts";
@@ -10,6 +10,13 @@ import { EvoluBringUpFailed } from "../../src/facts/layout/bringUpFailed.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { configOf, VERSION_1 } from "./storeConfigs.ts";
+import {
+  type FakeRebuild,
+  fakeRebuilding,
+  fakeRebuildOf,
+  type FakeRebuildOptions,
+  stopsAt,
+} from "./fakeRebuild.ts";
 
 /**
  * A store folder in memory, for the unit tests of what reads and sets one up (slice-003a2c): what
@@ -34,6 +41,10 @@ export interface FakeLayoutOptions {
   readonly evoluAuthors?: readonly string[];
   /** Answers to `ask`, in order; given, there's a terminal, and none left is refused. */
   readonly answers?: readonly string[];
+  /** This dalbo's migrations: version 1's, unless given (version 2's, for a rebuild). */
+  readonly known?: readonly Migration[];
+  /** The rebuild's version-1 rows, and where it stops (slice-003a2a). */
+  readonly rebuild?: FakeRebuildOptions;
 }
 
 /** The ports of `Facts` the fake folder answers. */
@@ -47,7 +58,9 @@ export type LayoutPorts =
   | "writeConfig"
   | "backUp"
   | "backups"
-  | "bringUp";
+  | "bringUp"
+  | "readOld"
+  | "rebuilding";
 
 /** What the fake folder did, for a test to see. */
 export interface FakeLayout {
@@ -63,6 +76,8 @@ export interface FakeLayout {
   readonly imported: string[];
   readonly written: StoreConfig[];
   readonly asked: { readonly question: ShownWords; readonly choices: readonly ShownWords[] }[];
+  /** `facts migrate`'s rebuild: its files, its moves, where it stops. */
+  readonly rebuild: FakeRebuild;
 }
 
 /** The fake repo: its first commit's start, as the fake `Code` gives it, and its package's name. */
@@ -139,6 +154,7 @@ const fakeWriteConfig =
   (options: FakeLayoutOptions, layout: FakeLayout): Facts["writeConfig"] =>
   (_folder, config) => {
     if (options.migrateFails === "writeConfig") return Promise.reject(new Error("disk full"));
+    stopsAt(layout.rebuild, "config");
     layout.written.push(config);
     layout.seen = { ...layout.seen, config: readConfig(JSON.stringify(config)) };
     return Promise.resolve();
@@ -186,6 +202,22 @@ const fakeMigrate = (
   };
 };
 
+/** A store made: in `facts import`'s own folder, or in the store folder, which then holds it. */
+const fakeMake =
+  (layout: FakeLayout): Facts["make"] =>
+  (folder, store) => {
+    if (folder.endsWith(STORE_FILES.importing)) {
+      layout.imported.push(`made ${store}`);
+      return Promise.resolve();
+    }
+    layout.made.push(store);
+    layout.seen = {
+      ...layout.seen,
+      ...(store === "sqlite" ? { sqlite: { migrations: VERSION_1 } } : { evolu: "there" }),
+    };
+    return Promise.resolve();
+  };
+
 /** The fake folder's part of `Facts`, its `Ask`, and what they did. */
 export const fakeLayout = (
   options: FakeLayoutOptions,
@@ -203,11 +235,13 @@ export const fakeLayout = (
     migrated: [],
     written: [],
     asked: [],
+    rebuild: fakeRebuildOf(options.rebuild ?? {}),
   };
+  const known = options.known ?? VERSION_1;
   return {
     layout,
     facts: {
-      known: VERSION_1,
+      known,
       look: () => {
         layout.looks += 1;
         return Promise.resolve(layout.seen);
@@ -217,22 +251,12 @@ export const fakeLayout = (
         options.underLock?.(layout);
         return { held: true, value: await body() };
       },
-      make: (folder, store) => {
-        if (folder.endsWith(STORE_FILES.importing)) {
-          layout.imported.push(`made ${store}`);
-          return Promise.resolve();
-        }
-        layout.made.push(store);
-        layout.seen = {
-          ...layout.seen,
-          ...(store === "sqlite" ? { sqlite: { migrations: VERSION_1 } } : { evolu: "there" }),
-        };
-        return Promise.resolve();
-      },
+      make: fakeMake(layout),
       fillSqlite: fakeFill(layout),
       importing: fakeImporting(layout),
       ...fakeMigrate(options, layout),
       writeConfig: fakeWriteConfig(options, layout),
+      ...fakeRebuilding(options.rebuild ?? {}, layout.rebuild, layout, known),
     },
     ask: fakeAsk(options.answers, layout),
   };

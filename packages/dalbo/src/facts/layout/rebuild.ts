@@ -1,9 +1,15 @@
 import { existsSync } from "node:fs";
 import { cp, mkdir, readFile, rename as renameFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { type RebuiltStore, type Steps, stepsOf, stepsText } from "../migrating/steps.ts";
+import {
+  type Aside,
+  type RebuiltStore,
+  type Steps,
+  stepsOf,
+  stepsText,
+} from "../migrating/steps.ts";
 import { type StoreFolder, STORE_FILES } from "../storeWhere.ts";
-import type { BackupPath } from "./backup.ts";
+import { asideFor, type BackupOf, type BackupPath, backupPathSchema } from "./backup.ts";
 
 /**
  * A rebuild's folder and its moves (slice-003a2a, implementation 5): `dalbo-store-migrating/`
@@ -41,11 +47,14 @@ export interface Rebuilding {
   /** The four files, written new, any a run before made replaced. */
   readonly write: (made: Made) => Promise<void>;
   readonly writeSteps: (steps: Steps) => Promise<void>;
+  /** Where a store's old one goes in `backups/`: a backup's name, free from `now` on, not yet made. */
+  readonly aside: (of: BackupOf, now: number) => BackupPath;
   /**
-   * `store`'s old files aside in `aside`, beside a copy of the config and both zips; then the new
-   * one, built in `dalbo-store-importing/`, in their place. Each move made only if it's left.
+   * A store's old files aside in its folder in `backups/`, beside a copy of the config and both
+   * zips; then the new one, built in `dalbo-store-importing/`, in their place. Each move made only
+   * if it's left.
    */
-  readonly moves: (store: RebuiltStore, aside: BackupPath) => Promise<void>;
+  readonly moves: (aside: Aside) => Promise<void>;
   /** The rebuild's folder, and what's left of a build, deleted: the last store is done. */
   readonly remove: () => Promise<void>;
 }
@@ -96,7 +105,9 @@ export const rebuildingIn = (folder: StoreFolder, rename: Rename = renameFile): 
       await writeFile(join(at, FILES.steps), stepsText(steps));
     },
     writeSteps: (steps) => writeFile(join(at, FILES.steps), stepsText(steps)),
-    moves: async (store, aside) => {
+    aside: (of, now) => asideFor(folder, of, now),
+    moves: async ({ store, aside: path }) => {
+      const aside = backupPathSchema.parse(path);
       await mkdir(aside, { recursive: true });
       await copied(join(folder, STORE_FILES.config), join(aside, STORE_FILES.config));
       await copied(join(at, FILES.old), join(aside, FILES.old));

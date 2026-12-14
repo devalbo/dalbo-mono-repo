@@ -203,6 +203,18 @@ describe("slice start on a purpose subslice, run again", () => {
       ["sliceStateSet", true],
     ]);
   });
+
+  it("refuses a start held with a plan, as made by hand: this run's plan is none", async () => {
+    const fake = await readyToStart();
+    const held = sliceStartedFact({
+      sliceId: "slice-001.verification",
+      sliceBranchName: "slice-001.verification",
+      startsFromBranchName: PARENT_BRANCH,
+    });
+    seedBoth(fake.rows, held, DEVALBO);
+    const result = said(await startIt(fake));
+    expect("message" in result && result.message).toMatch(/this run's plan's path is none, not /u);
+  });
 });
 
 describe("slice start on a purpose subslice: refused", () => {

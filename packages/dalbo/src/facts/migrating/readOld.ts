@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
 import type { EvoluFolder } from "../evoluStore.ts";
-import type { OldRows } from "../migrating/classify.ts";
+import type { OldRows } from "./classify.ts";
 import type { FactType, StoredHead } from "../schema.ts";
 import {
   DALBO_SQLITE,
@@ -16,8 +16,8 @@ import {
 import { tableNameOf } from "../sqliteTables.ts";
 import { factTypeNameSchema } from "../schema.ts";
 import type { FactStore } from "../store.ts";
-import type { V1Facts } from "./schemas.ts";
-import { V1_EVOLU, v1SqliteOf } from "./stores.ts";
+import type { V1Facts } from "../v1/schemas.ts";
+import { V1_EVOLU, v1SqliteOf } from "../v1/stores.ts";
 
 /**
  * A version-1 store read for its rebuild (slice-003a2a, implementation 5), changing none of its

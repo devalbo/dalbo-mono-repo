@@ -8,6 +8,7 @@ import type { StoreSeen } from "../../facts/layout/version.ts";
 import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "../result.ts";
 import { configIn, lockedRefusal } from "./judged.ts";
+import { partwayIn } from "./rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
 import { repoNameSchema } from "../../facts/kinds/brands.ts";
 import { newestFirst, ofRepo } from "../factRows.ts";
@@ -155,6 +156,8 @@ export const init = async (
   if (!place.success) return place;
   const { folder } = place.data;
   const { repoId } = await storeWhereOf(ctx, place.data.root, place.data.kind);
+  const partway = await partwayIn(ctx, folder, place.data.asMe);
+  if (!partway.success) return partway;
   const seen = await ctx.facts.look(folder);
   const config = configIn(seen.config, folder, repoId);
   if (!config.success) return config;
