@@ -19,6 +19,7 @@ import {
   type SliceId,
   type SliceState,
 } from "../facts/sliceSchema.ts";
+import { docLocationSchema, sliceStateSchema as kindStateSchema } from "../facts/kinds/brands.ts";
 import { fillPlan, type PlanText, type PlanTitle, type ShortName } from "./planFile.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signing, type SomeFacts, type SomeSigned, signAndWriteWith } from "./signing.ts";
@@ -92,7 +93,8 @@ interface Prepared {
 }
 
 /** A slice's first start, by the one rule `slices` reads it by too (Design 9). */
-const startOf = (facts: SliceFacts, slice: SliceId) => firstStartOf(facts.sliceStarted, slice);
+const startOf = (facts: SliceFacts, slice: SliceId) =>
+  firstStartOf(facts.sliceStartedOnBranch, slice);
 
 /**
  * The slice can be started: added, with no state or `planned`; or started already, its held start
@@ -129,7 +131,7 @@ const startable = (
  */
 const ontoFor = (facts: SliceFacts, asked: StartAsked): CommandResult<BranchName> => {
   const parent = parentOf(asked.slice);
-  const recorded = parent === null ? MAIN : (startOf(facts, parent)?.branch ?? null);
+  const recorded = parent === null ? MAIN : (startOf(facts, parent)?.sliceBranchName ?? null);
   if (recorded === null) {
     return asked.onto === null
       ? failed(
@@ -193,35 +195,33 @@ const prepare = async (
 };
 
 /**
- * The start, and `planned` for a slice with no state yet: the facts `slice start` writes. A start
- * run again remakes the held ones, at their time, so they're the same facts, by id.
+ * The start, and `planned` for a slice with no state yet: the rows `slice start` writes
+ * (`sliceStartedOnBranch`, `sliceStateSet`). A start run again remakes the held ones, at their
+ * time and by their author, so they're the same rows.
  */
 const factsFor = (
-  { repo, ...signing }: Signing,
+  { repoId, ...signing }: Signing,
   facts: SliceFacts,
   asked: StartAsked,
   { branch, onto, plan, planBlob, source, again }: Prepared,
 ): SomeFacts => {
-  const at = again?.at ?? signing.at;
+  const of = { repoId, atTime: again?.at ?? signing.at, sliceId: asked.slice };
   const started = {
-    type: "sliceStarted",
-    repo,
-    slice: asked.slice,
-    branch,
-    onto,
-    plan,
-    planBlob,
-    from: source,
-    at,
+    type: "sliceStartedOnBranch",
+    ...of,
+    sliceBranchName: branch,
+    startsFromBranchName: onto,
+    docLocation: docLocationSchema.parse(plan),
+    docBlob: planBlob,
+    planDraftedIn: source,
   } as const;
   const planned = {
-    type: "sliceUpdate",
-    repo,
-    slice: asked.slice,
-    state: "planned",
-    owner: null,
+    type: "sliceStateSet",
+    ...of,
+    sliceState: kindStateSchema.parse("planned"),
+    stateReason: null,
+    atCommit: null,
     note: null,
-    at,
   } as const;
   return (again?.withPlanned ?? stateOf(facts, asked.slice) === null)
     ? [started, planned]
@@ -250,7 +250,7 @@ export const startSlice = async (
     made: null,
   };
   const written = await signAndWriteWith(ctx, from, args, async (signing) => {
-    const facts = await factsIn(signing.store, signing.repo);
+    const facts = await factsIn(signing.store, signing.repoId);
     const prepared = await prepare(ctx, signing, from, facts, asked);
     if (!prepared.success) {
       return prepared;

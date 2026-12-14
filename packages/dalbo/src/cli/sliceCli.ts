@@ -1,5 +1,6 @@
 import { argument, command, constant, merge, object, option, optional, or } from "@optique/core";
 import {
+  commandLine,
   lineBreak,
   type Message,
   message,
@@ -26,6 +27,7 @@ import {
   agentSchema,
   branchNameSchema,
   noteSchema,
+  type PlanPath,
   planPathSchema,
   type SliceId,
   sliceIdSchema,
@@ -48,7 +50,7 @@ import { told } from "./told.ts";
 
 /** The usage of the slice commands and the relay (Design §4). */
 export const USAGE: Usage = usageSchema.parse(`usage:
-  dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
+  dalbo slice add --name "<name>" [--parent <slice>] <writes>
   dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
   dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
@@ -192,25 +194,40 @@ const printStarted = (ctx: Context, slice: SliceId, started: Started): void => {
   printWarning(ctx, started.warning);
 };
 
-/** What `slice set` did: its write, or that the slice was in that state already (Design 18). */
+/**
+ * What `slice set` did: each row it wrote, its state's and its owner's (slice-003a2a), or that the
+ * slice was in that state already (Design 18).
+ */
 const printSet = (ctx: Context, slice: SliceId, { signed, already, warning }: SetDone): number => {
-  ctx.print(
-    signed === null
-      ? shownWords(`dalbo: ${idOf(ctx, slice)} is ${String(already)} already: nothing written`)
-      : renderSigned(shownWords(`${idOf(ctx, slice)} set`), signed),
-  );
+  if (signed === null) {
+    ctx.print(
+      shownWords(`dalbo: ${idOf(ctx, slice)} is ${String(already)} already: nothing written`),
+    );
+  }
+  for (const each of signed ?? []) {
+    ctx.print(renderSigned(shownWords(`${idOf(ctx, slice)} set`), each));
+  }
   printWarning(ctx, warning);
   return PASSED;
 };
 
+/**
+ * `slice add --plan`, refused (slice-003a2a, implementation 1): a slice's plan is recorded by its
+ * start, and `sliceAdded` has none. The option is still read, so it's refused saying what to do.
+ */
+const planTakenOut = (plan: PlanPath): CommandResult<never> =>
+  failed(
+    "VALUE_INVALID",
+    message`${optionName("--plan")} is taken out: a slice's plan, ${valueOf(plan)}, is recorded by its start${lineBreak()}add it without ${optionName("--plan")}, then start it: ${commandLine(`pnpm dalbo slice start <slice> --plan-from ${plan}`)}`,
+  );
+
 const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   const write = writeOf(asked);
   if (asked.asked === "add") {
-    const given = {
-      parent: asked.parent ?? null,
-      name: asked.name,
-      plan: asked.plan ?? null,
-    };
+    if (asked.plan !== undefined) {
+      return settle(ctx, planTakenOut(asked.plan), () => PASSED);
+    }
+    const given = { parent: asked.parent ?? null, name: asked.name };
     return settle(ctx, await defineSlice(ctx, cwd, write, given), (added) => {
       ctx.print(renderSigned(shownWords(`${idOf(ctx, added.slice)} added`), added));
       return PASSED;

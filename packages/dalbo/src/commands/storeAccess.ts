@@ -73,6 +73,12 @@ export const storeWhereOf = async (
     kind,
   });
 
+/**
+ * The repo id a row is written with where git isn't asked, under `TEST_DALBO_STORE_DIR`
+ * (slice-003a2a, asked of the slice owner 2): every row needs one, and none is real there.
+ */
+export const NO_REPO_ID = repoIdSchema.parse("000000000000");
+
 /** The workspace at or above `from`, or why there's none. */
 const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FilePath>> => {
   const root = await findRoot(ctx, from);
@@ -104,14 +110,27 @@ export interface Writer {
   /** The store opened: `parity`, or one alone. */
   readonly kind: StoreKind;
   readonly repo: Repo;
+  /** The repo's id, in every row it writes; `NO_REPO_ID` where git isn't asked. */
+  readonly repoId: RepoId;
   readonly root: FilePath;
 }
 
-/** A gap said as a fact's type, its slice (each of dalbo's facts names one), its id's start, and where it's missing. */
+/**
+ * A row as a refusal names it: its kind, its slice where it has one, and its id's start
+ * (slice-003a2a, V22: a row with no slice is named by its kind and id, never `undefined`).
+ */
+export const rowWords = (type: string, fact: object, id: string): string => {
+  const slice = Object.entries(fact).find(([field]) => field === "sliceId")?.[1];
+  return typeof slice === "string"
+    ? `${type} ${slice} ${id.slice(0, 8)}`
+    : `${type} ${id.slice(0, 8)}`;
+};
+
+/** A gap said as its row (`rowWords`) and where it's missing. */
 const gapWords = ({ type, id, fact, missingFrom, author, evoluAuthor }: ParityGap): string =>
   missingFrom === "neither"
-    ? `${type} ${String(fact.slice)} ${id.slice(0, 8)} is ${author ?? "no one"}'s in sqlite and ${evoluAuthor ?? "no one"}'s in evolu`
-    : `${type} ${String(fact.slice)} ${id.slice(0, 8)} isn't in ${missingFrom}`;
+    ? `${rowWords(type, fact, id)} is ${author ?? "no one"}'s in sqlite and ${evoluAuthor ?? "no one"}'s in evolu`
+    : `${rowWords(type, fact, id)} isn't in ${missingFrom}`;
 
 /**
  * Who copies a gap closed: anyone, into SQLite; into Evolu, only the fact's author, since
@@ -168,6 +187,7 @@ export const placeOf = async (
     asMe: asMeOf(args.author),
     kind: kind.data,
     repo: await repoOf(ctx, root.data),
+    repoId: (await storeWhereOf(ctx, root.data, kind.data)).repoId ?? NO_REPO_ID,
     root: root.data,
     folder: await storeFolderOf(ctx, root.data),
     relay: args.relay ?? DALBO_RELAY,

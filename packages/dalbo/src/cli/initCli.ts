@@ -5,6 +5,8 @@ import { storeTypeSchema } from "../facts/layout/config.ts";
 import type { StoreEntry } from "../facts/layout/config.ts";
 import type { FoundStore } from "../facts/layout/setUp.ts";
 import { type InitSaid, init } from "../commands/store/init.ts";
+import type { Signed } from "../commands/signing.ts";
+import { renderSigned } from "./renderSlices.ts";
 import { type Handler, PASSED, settle, taking, valued } from "./args.ts";
 import { author, USAGE } from "./sliceCli.ts";
 
@@ -23,11 +25,19 @@ const say = (ctx: Context, words: string): void => {
   ctx.print(shownWords(`dalbo: ${words}`));
 };
 
+/** The repo's name as `init` wrote it (slice-003a2a, G7), or nothing when the store had it. */
+const printNamed = (ctx: Context, named: Signed | null): void => {
+  if (named !== null && named.fact.type === "repoNamed") {
+    ctx.print(renderSigned(shownWords(`repo named ${named.fact.repoName}:`), named));
+  }
+};
+
 /** What `init` found, what it did, and the config the folder has now (Design 1). */
-const printInit = (ctx: Context, { folder, found, done }: InitSaid): number => {
+const printInit = (ctx: Context, { folder, found, done, named }: InitSaid): number => {
   if (done.is === "had") {
     say(ctx, `${folder} is set up: ${done.config.stores.map((e) => entryWords(e)).join("; ")}`);
-    say(ctx, "nothing changed");
+    if (named === null) say(ctx, "nothing changed");
+    printNamed(ctx, named);
     return PASSED;
   }
   say(
@@ -47,6 +57,7 @@ const printInit = (ctx: Context, { folder, found, done }: InitSaid): number => {
     ctx,
     `wrote ${folder}/dalbo-store.json: ${done.setUp.config.stores.map((e) => entryWords(e)).join("; ")}`,
   );
+  printNamed(ctx, named);
   return PASSED;
 };
 

@@ -1,18 +1,20 @@
 import type { AddedFile, Context, FilePath } from "../adapters/ports.ts";
+import type { NoteFreeText, Timestamp } from "../facts/kinds/brands.ts";
 import type { DalboFacts, FactType, StoredOf } from "../facts/schema.ts";
-import type {
-  Agent,
-  Blob,
-  BranchName,
-  Commit,
-  FactTime,
-  Note,
-  PlanPath,
-  Repo,
-  SliceId,
-  SliceName,
-  SliceState,
+import {
+  type Agent,
+  agentSchema,
+  type Blob,
+  type BranchName,
+  type Commit,
+  type PlanPath,
+  planPathSchema,
+  SLICE_STATES,
+  type SliceId,
+  type SliceName,
+  type SliceState,
 } from "../facts/sliceSchema.ts";
+import type { RepoId } from "../facts/storeWhere.ts";
 import { newestFirst, ofRepo } from "./factRows.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import { type ReadArgs, withStore } from "./storeAccess.ts";
@@ -21,9 +23,9 @@ import { type ReadArgs, withStore } from "./storeAccess.ts";
 export interface SliceStart {
   readonly branch: BranchName;
   readonly onto: BranchName;
-  readonly plan: PlanPath;
-  readonly planBlob: Blob;
-  readonly at: FactTime;
+  /** Its plan, at its path with its blob; null for a start with no plan (a purpose's, part 6). */
+  readonly plan: { readonly path: PlanPath; readonly blob: Blob } | null;
+  readonly at: Timestamp;
 }
 
 /**
@@ -54,7 +56,7 @@ export interface SliceView {
   /** Null for a slice only updated, never added. */
   readonly name: SliceName | null;
   readonly parent: SliceId | null;
-  /** The started plan once there is one (slice-002's plan, Design §1); before, `slice add`'s. */
+  /** The started plan once there is one (slice-002's plan, Design §1); none before. */
   readonly plan: PlanPath | null;
   /** How it started; null before `slice start`. */
   readonly started: SliceStart | null;
@@ -62,16 +64,17 @@ export interface SliceView {
   readonly branch: BranchSeen | null;
   readonly state: SliceState | null;
   readonly owner: Agent | null;
-  readonly note: Note | null;
-  /** When any of its facts was last written. */
-  readonly at: FactTime;
+  readonly note: NoteFreeText | null;
+  /** When any of its rows was last written. */
+  readonly at: Timestamp;
 }
 
-/** The facts slices are made from. */
+/** The rows slices are made from (slice-003a2a): each kind of a slice's own. */
 export interface SliceFacts {
-  readonly slice: readonly StoredOf<DalboFacts, "slice">[];
-  readonly sliceUpdate: readonly StoredOf<DalboFacts, "sliceUpdate">[];
-  readonly sliceStarted: readonly StoredOf<DalboFacts, "sliceStarted">[];
+  readonly sliceAdded: readonly StoredOf<DalboFacts, "sliceAdded">[];
+  readonly sliceStateSet: readonly StoredOf<DalboFacts, "sliceStateSet">[];
+  readonly sliceOwnerSet: readonly StoredOf<DalboFacts, "sliceOwnerSet">[];
+  readonly sliceStartedOnBranch: readonly StoredOf<DalboFacts, "sliceStartedOnBranch">[];
 }
 
 /** Lists a fact type: the store's `list`. */
@@ -79,57 +82,55 @@ export type Lister = <T extends FactType<DalboFacts>>(
   type: T,
 ) => Promise<readonly StoredOf<DalboFacts, T>[]>;
 
-/** This repo's slice facts. */
-export const sliceFactsOf = async (list: Lister, repo: Repo): Promise<SliceFacts> => ({
-  slice: ofRepo(await list("slice"), repo),
-  sliceUpdate: ofRepo(await list("sliceUpdate"), repo),
-  sliceStarted: ofRepo(await list("sliceStarted"), repo),
+/** This repo's slice rows. */
+export const sliceFactsOf = async (list: Lister, repoId: RepoId): Promise<SliceFacts> => ({
+  sliceAdded: ofRepo(await list("sliceAdded"), repoId),
+  sliceStateSet: ofRepo(await list("sliceStateSet"), repoId),
+  sliceOwnerSet: ofRepo(await list("sliceOwnerSet"), repoId),
+  sliceStartedOnBranch: ofRepo(await list("sliceStartedOnBranch"), repoId),
 });
 
-/** The newest non-null value of one field among a slice's updates, newest first. */
-const latestOf = <K extends "state" | "owner" | "note">(
-  updates: readonly StoredOf<DalboFacts, "sliceUpdate">[],
-  key: K,
-): StoredOf<DalboFacts, "sliceUpdate">[K] =>
-  updates.find((update) => update[key] !== null)?.[key] ?? null;
+/**
+ * A state as the moves know it: one of version 1's six, which every repo's list holds until its
+ * own (slice-003a); a word off them is none the moves know.
+ */
+const movesState = (word: string): SliceState | null =>
+  SLICE_STATES.find((state) => state === word) ?? null;
 
-/** The state a slice is in now: its newest update that set one; null before any did. */
+/** A slice's newest state set; null before any was. */
+const newestState = (sets: readonly StoredOf<DalboFacts, "sliceStateSet">[]): SliceState | null => {
+  const [newest] = sets.toSorted(newestFirst);
+  return newest === undefined ? null : movesState(newest.sliceState);
+};
+
+/** The state a slice is in now: its newest state set; null before any was. */
 export const stateOf = (facts: SliceFacts, id: SliceId): SliceState | null =>
-  latestOf(facts.sliceUpdate.filter((each) => each.slice === id).toSorted(newestFirst), "state");
+  newestState(facts.sliceStateSet.filter((each) => each.sliceId === id));
 
-/** One slice's facts, newest first, and when the newest was written. */
+/** One slice's rows, and when the newest was written. */
 interface SliceGroup {
-  readonly definitions: StoredOf<DalboFacts, "slice">[];
-  readonly updates: StoredOf<DalboFacts, "sliceUpdate">[];
-  readonly starts: StoredOf<DalboFacts, "sliceStarted">[];
-  at: FactTime;
+  readonly added: StoredOf<DalboFacts, "sliceAdded">[];
+  readonly states: StoredOf<DalboFacts, "sliceStateSet">[];
+  readonly owners: StoredOf<DalboFacts, "sliceOwnerSet">[];
+  readonly starts: StoredOf<DalboFacts, "sliceStartedOnBranch">[];
+  at: Timestamp;
 }
 
-/** A slice's group, made the first time one of its facts is seen; every group has a fact. */
+/** A slice's group, made the first time one of its rows is seen; every group has a row. */
 const groupsOf = (facts: SliceFacts): ReadonlyMap<SliceId, SliceGroup> => {
   const groups = new Map<SliceId, SliceGroup>();
-  const groupFor = (id: SliceId, { at }: { readonly at: FactTime }): SliceGroup => {
-    const group = groups.get(id) ?? {
-      definitions: [],
-      updates: [],
-      starts: [],
-      at,
-    };
+  const groupFor = (id: SliceId, atTime: Timestamp): SliceGroup => {
+    const group = groups.get(id) ?? { added: [], states: [], owners: [], starts: [], at: atTime };
     groups.set(id, group);
-    if (group.at.localeCompare(at) < 0) {
-      group.at = at;
+    if (group.at.localeCompare(atTime) < 0) {
+      group.at = atTime;
     }
     return group;
   };
-  for (const definition of facts.slice) {
-    groupFor(definition.slice, definition).definitions.push(definition);
-  }
-  for (const update of facts.sliceUpdate) {
-    groupFor(update.slice, update).updates.push(update);
-  }
-  for (const start of facts.sliceStarted) {
-    groupFor(start.slice, start).starts.push(start);
-  }
+  for (const row of facts.sliceAdded) groupFor(row.sliceId, row.atTime).added.push(row);
+  for (const row of facts.sliceStateSet) groupFor(row.sliceId, row.atTime).states.push(row);
+  for (const row of facts.sliceOwnerSet) groupFor(row.sliceId, row.atTime).owners.push(row);
+  for (const row of facts.sliceStartedOnBranch) groupFor(row.sliceId, row.atTime).starts.push(row);
   return groups;
 };
 
@@ -139,44 +140,51 @@ const groupsOf = (facts: SliceFacts): ReadonlyMap<SliceId, SliceGroup> => {
  * refuses another; should two be written anyway (two stores, two machines), the first holds.
  */
 export const firstStartOf = (
-  starts: readonly StoredOf<DalboFacts, "sliceStarted">[],
+  starts: readonly StoredOf<DalboFacts, "sliceStartedOnBranch">[],
   slice: SliceId,
-): StoredOf<DalboFacts, "sliceStarted"> | null =>
+): StoredOf<DalboFacts, "sliceStartedOnBranch"> | null =>
   starts
-    .filter((each) => each.slice === slice)
+    .filter((each) => each.sliceId === slice)
     .toSorted(newestFirst)
     .at(-1) ?? null;
 
 /** How a slice started, from its first start. */
-const startOf = (first: StoredOf<DalboFacts, "sliceStarted"> | null): SliceStart | null =>
+const startOf = (first: StoredOf<DalboFacts, "sliceStartedOnBranch"> | null): SliceStart | null =>
   first === null
     ? null
     : {
-        branch: first.branch,
-        onto: first.onto,
-        plan: first.plan,
-        planBlob: first.planBlob,
-        at: first.at,
+        branch: first.sliceBranchName,
+        onto: first.startsFromBranchName,
+        plan:
+          first.docLocation === null || first.docBlob === null
+            ? null
+            : { path: planPathSchema.parse(first.docLocation), blob: first.docBlob },
+        at: first.atTime,
       };
 
+/** The newest note on a slice's state or owner set; null when none has one. */
+const noteOf = (group: SliceGroup): NoteFreeText | null =>
+  [...group.states, ...group.owners].toSorted(newestFirst).find((row) => row.note !== null)?.note ??
+  null;
+
 /**
- * One slice, from its group: its newest definition, each field's newest update, and its start,
- * whose plan is the slice's once it has started.
+ * One slice, from its group: its newest added row, its newest state and owner, its newest note, and
+ * its start, whose plan is the slice's once it has started.
  */
 const viewOf = (id: SliceId, group: SliceGroup): SliceView => {
-  const [definition] = group.definitions.toSorted(newestFirst);
-  const updates = group.updates.toSorted(newestFirst);
+  const [added] = group.added.toSorted(newestFirst);
+  const [owner] = group.owners.toSorted(newestFirst);
   const started = startOf(firstStartOf(group.starts, id));
   return {
     slice: id,
-    name: definition?.name ?? null,
-    parent: definition?.parent ?? null,
-    plan: started?.plan ?? definition?.plan ?? null,
+    name: added?.sliceName ?? null,
+    parent: added?.parentSliceId ?? null,
+    plan: started?.plan?.path ?? null,
     started,
     branch: null,
-    state: latestOf(updates, "state"),
-    owner: latestOf(updates, "owner"),
-    note: latestOf(updates, "note"),
+    state: newestState(group.states),
+    owner: owner === undefined ? null : agentSchema.parse(owner.sliceOwner),
+    note: noteOf(group),
     at: group.at,
   };
 };
@@ -201,30 +209,34 @@ const branchSeenOf = async (
   ctx: Context,
   root: FilePath,
   start: SliceStart,
+  plan: { readonly path: PlanPath; readonly blob: Blob },
 ): Promise<BranchSeen> => {
   const found = await ctx.code.sliceStart(root, start.branch, start.onto);
   if (found.kind === "missing") {
     return { kind: "not-made" };
   }
   if (found.kind === "empty") {
-    return (await ctx.code.holds(root, start.onto, start.plan))
+    return (await ctx.code.holds(root, start.onto, plan.path))
       ? { kind: "merged" }
       : { kind: "no-commit" };
   }
   if (found.kind === "onto-missing") {
     return found;
   }
-  const plan = found.added.find((file) => file.path === start.plan);
-  return plan === undefined
+  const added = found.added.find((file) => file.path === plan.path);
+  return added === undefined
     ? { kind: "other-plan", commit: found.commit, added: found.added }
-    : { kind: "made", changed: plan.blob !== start.planBlob };
+    : { kind: "made", changed: added.blob !== plan.blob };
 };
 
-/** A view with what its branch holds, when it's started and still open. */
+/**
+ * A view with what its branch holds, when it's started with a plan and still open; a start with no
+ * plan has no first commit to tell (a purpose's, part 6).
+ */
 const withBranch = async (ctx: Context, root: FilePath, view: SliceView): Promise<SliceView> =>
-  view.started === null || (view.state !== null && ENDED.includes(view.state))
+  view.started?.plan == null || (view.state !== null && ENDED.includes(view.state))
     ? view
-    : { ...view, branch: await branchSeenOf(ctx, root, view.started) };
+    : { ...view, branch: await branchSeenOf(ctx, root, view.started, view.started.plan) };
 
 /** `dalbo slices`: every slice as it is now, or those in a state or with an owner. */
 export const listSlices = async (
@@ -233,8 +245,8 @@ export const listSlices = async (
   args: ReadArgs,
   filter: SliceFilter,
 ): Promise<CommandResult<readonly SliceView[]>> => {
-  const read = await withStore(ctx, from, args, async (store, { repo, root }) =>
-    succeeded({ facts: await sliceFactsOf(store.list, repo), root }),
+  const read = await withStore(ctx, from, args, async (store, { repoId, root }) =>
+    succeeded({ facts: await sliceFactsOf(store.list, repoId), root }),
   );
   if (!read.success) {
     return read;

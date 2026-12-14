@@ -9,6 +9,9 @@ import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import { configIn, lockedRefusal } from "./judged.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
+import { repoNameSchema } from "../../facts/kinds/brands.ts";
+import { newestFirst, ofRepo } from "../factRows.ts";
+import { type Signed, signAndMaybeWrite } from "../signing.ts";
 
 /**
  * `dalbo init`: sets a store folder up, the store's part of backlog item 42 (slice-003a2c, Design 1;
@@ -27,6 +30,8 @@ export interface InitSaid {
   readonly folder: StoreFolder;
   readonly found: readonly FoundStore[];
   readonly done: InitDone;
+  /** The repo's name as written (`repoNamed`); null when the store has it already. */
+  readonly named: Signed | null;
 }
 
 export interface InitArgs extends WriteArgs {
@@ -100,6 +105,42 @@ const setUpUnderLock = async (
   return { is: "set-up", setUp };
 };
 
+/**
+ * The repo's name, written as `repoNamed` (slice-003a2a, G7): for a store with none, or when the
+ * repo goes by another name now; nothing when its newest is this one. A store set up already, by
+ * an older dalbo, is named too.
+ */
+const nameRepo = async (
+  ctx: Context,
+  from: FilePath,
+  args: WriteArgs,
+): Promise<CommandResult<Signed | null>> => {
+  const named = await signAndMaybeWrite(ctx, from, args, async ({ at, repo, repoId, store }) => {
+    const [newest] = ofRepo(await store.list("repoNamed"), repoId).toSorted(newestFirst);
+    const repoName = repoNameSchema.parse(repo);
+    return succeeded(
+      newest?.repoName === repoName
+        ? { facts: null, extra: null }
+        : {
+            facts: [{ type: "repoNamed", repoId, atTime: at, repoName }] as const,
+            extra: null,
+          },
+    );
+  });
+  return named.success ? succeeded(named.data.signed?.[0] ?? null) : named;
+};
+
+/** The set-up said, once the repo's name is written. */
+const namedIn = async (
+  ctx: Context,
+  from: FilePath,
+  args: WriteArgs,
+  said: Omit<InitSaid, "named">,
+): Promise<CommandResult<InitSaid>> => {
+  const named = await nameRepo(ctx, from, args);
+  return named.success ? succeeded({ ...said, named: named.data }) : named;
+};
+
 export const init = async (
   ctx: Context,
   from: FilePath,
@@ -114,7 +155,7 @@ export const init = async (
   if (!config.success) return config;
   const found = foundIn(seen);
   if (config.data !== null) {
-    return succeeded({ folder, found, done: { is: "had", config: config.data } });
+    return namedIn(ctx, from, args, { folder, found, done: { is: "had", config: config.data } });
   }
   const refused = storeRefusal(ctx, seen, folder);
   if (refused !== null) return refused;
@@ -124,5 +165,7 @@ export const init = async (
   const done = await ctx.facts.holdingLock(folder, () =>
     setUpUnderLock(ctx, place.data, asked.data, repo),
   );
-  return done.held ? succeeded({ folder, found, done: done.value }) : lockedRefusal(folder);
+  return done.held
+    ? namedIn(ctx, from, args, { folder, found, done: done.value })
+    : lockedRefusal(folder);
 };

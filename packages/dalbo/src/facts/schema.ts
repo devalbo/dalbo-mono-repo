@@ -40,6 +40,21 @@ export type FactOf<S extends FactSchemas<S>, T extends FactType<S> = FactType<S>
   readonly [K in T]: z.output<S[K]> & { readonly type: K };
 }[T];
 
+/**
+ * A fact of a set, by its type: a row's fields made a fact again, checked by its kind's own schema
+ * (slice-003a2a: zod won't extend a kind with rules across its fields into one union).
+ */
+export const factOfSchema = <S extends FactSchemas<S>>(schemas: S) =>
+  z.custom<FactOf<S>>((value) => {
+    const head = z.looseObject({ type: z.string() }).safeParse(value);
+    if (!head.success) return false;
+    const { type, ...fields } = head.data;
+    const schema: FactSchema | undefined = Object.entries<FactSchema>(schemas).find(
+      ([name]) => name === type,
+    )?.[1];
+    return schema?.safeParse(fields).success === true;
+  });
+
 /** A fact type's name, as a set of fact types keys it (`slice`, `sliceUpdate`). */
 export const factTypeNameSchema = defaultBranded(
   "FactTypeName",

@@ -45,10 +45,11 @@ export const renderSigned = (what: ShownWords, signed: Signed): ShownWords =>
  */
 const branchNote = (view: SliceView, asMe: ShownWords): Message | null => {
   const { slice, parent, started, branch: seen } = view;
-  if (started === null || seen === null || seen.kind === "made") {
+  if (started?.plan == null || seen === null || seen.kind === "made") {
     return null;
   }
-  const { branch, onto, plan } = started;
+  const { branch, onto } = started;
+  const plan = started.plan.path;
   // Nit (P29), riding to this file's next change: cl-rv1's F3 in slice-002a's validation. When the
   // branch it starts on is gone too, `printStartsAgain` gives no commands, but this still says "run
   // the git commands below"; it should say to bring that branch back instead.

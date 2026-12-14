@@ -1,4 +1,3 @@
-import { z } from "zod";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import {
   type DalboFacts,
@@ -7,10 +6,11 @@ import {
   type FactOf,
   type FactType,
   type FactTypeName,
+  factOfSchema,
   factTypeNameSchema,
   type StoredOf,
 } from "../facts/schema.ts";
-import type { Agent, SliceId } from "../facts/sliceSchema.ts";
+import type { Agent } from "../facts/sliceSchema.ts";
 import type { FactStore, KeptOf } from "../facts/store.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import { type JudgedWhere, judgedToCopy, lockedRefusal } from "./store/judged.ts";
@@ -18,11 +18,7 @@ import { type Place, placeOf, using, whereOf, type WriteArgs } from "./storeAcce
 import type { JudgedStore } from "../facts/layout/version.ts";
 
 /** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */
-export const ANY_FACT = z.discriminatedUnion("type", [
-  FACTS.slice.extend({ type: z.literal("slice") }),
-  FACTS.sliceUpdate.extend({ type: z.literal("sliceUpdate") }),
-  FACTS.sliceStarted.extend({ type: z.literal("sliceStarted") }),
-]) satisfies z.ZodType<FactOf<DalboFacts>>;
+export const ANY_FACT = factOfSchema(FACTS);
 
 /** dalbo's fact types, from its schema. */
 export const FACT_TYPES: readonly FactType<DalboFacts>[] = Object.keys(FACTS).filter(
@@ -33,7 +29,6 @@ export const FACT_TYPES: readonly FactType<DalboFacts>[] = Object.keys(FACTS).fi
 interface Held {
   readonly type: FactTypeName;
   readonly id: FactId;
-  readonly slice: SliceId;
   readonly author: Agent | null;
   readonly fact: FactOf<DalboFacts>;
 }
@@ -47,7 +42,6 @@ const heldIn = async (store: FactStore<DalboFacts>): Promise<readonly Held[]> =>
         return {
           type: factTypeNameSchema.parse(type),
           id,
-          slice: row.slice,
           author,
           fact: ANY_FACT.parse({ type, ...fields }),
         };

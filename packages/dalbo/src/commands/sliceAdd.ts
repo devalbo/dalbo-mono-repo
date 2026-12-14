@@ -1,28 +1,34 @@
 import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
 import type { Context, FilePath } from "../adapters/ports.ts";
-import type { Agent, Note, PlanPath, Repo, SliceId, SliceName } from "../facts/sliceSchema.ts";
+import { agentNameSchema, noteFreeTextSchema } from "../facts/kinds/brands.ts";
+import type { Agent, Note, SliceId, SliceName } from "../facts/sliceSchema.ts";
+import type { RepoId } from "../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { type Signed, signAndWrite } from "./signing.ts";
+import { type Signed, signAndWrite, signAndWriteWith } from "./signing.ts";
 import { nextChildId, nextTopId, parentOf } from "./sliceIds.ts";
 import { type SliceFacts, sliceFactsOf } from "./sliceView.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { DalboFacts } from "../facts/schema.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 
-/** This repo's slice facts in the store: both stores, agreeing, under `DevParityStore`. */
-export const factsIn = (store: FactStore<DalboFacts>, repo: Repo): Promise<SliceFacts> =>
-  sliceFactsOf(store.list, repo);
+/** This repo's slice rows in the store: both stores, agreeing, under `DevParityStore`. */
+export const factsIn = (store: FactStore<DalboFacts>, repoId: RepoId): Promise<SliceFacts> =>
+  sliceFactsOf(store.list, repoId);
 
-/** Every slice id this repo's slice facts name: added or updated. */
+/** Every slice id this repo's slice rows name: added, set or started. */
 const knownIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
-  new Set([
-    ...facts.slice.map((each) => each.slice),
-    ...facts.sliceUpdate.map((each) => each.slice),
-  ]);
+  new Set(
+    [
+      ...facts.sliceAdded,
+      ...facts.sliceStateSet,
+      ...facts.sliceOwnerSet,
+      ...facts.sliceStartedOnBranch,
+    ].map((each) => each.sliceId),
+  );
 
 /** The slices that were added (`dalbo slice add`): only these can be a parent, assigned, or set. */
 export const addedIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
-  new Set(facts.slice.map((each) => each.slice));
+  new Set(facts.sliceAdded.map((each) => each.sliceId));
 
 /** Where `slice add` puts the new slice: at the top, or under a parent. */
 interface IdAsked {
@@ -57,7 +63,6 @@ const idFor = (facts: SliceFacts, { parent }: IdAsked): CommandResult<SliceId> =
 /** What `dalbo slice add` was given. */
 export interface SliceAsked extends IdAsked {
   readonly name: SliceName;
-  readonly plan: PlanPath | null;
 }
 
 /** What `dalbo slice add` wrote: the fact, and the slice's new id. */
@@ -66,7 +71,8 @@ export interface Added extends Signed {
 }
 
 /**
- * `dalbo slice add`: a new slice and its name (and plan). It takes the next id: the next number,
+ * `dalbo slice add`: a new slice and its name (`sliceAdded`; a plan comes with its start, and
+ * `--plan` is refused: slice-003a2a). It takes the next id: the next number,
  * or with `--parent` the parent's next child (a letter under a number, a number under a letter).
  * No id is taken from the command line, so one can't be added twice.
  */
@@ -76,21 +82,27 @@ export const defineSlice = async (
   args: WriteArgs,
   asked: SliceAsked,
 ): Promise<CommandResult<Added>> => {
-  const signed = await signAndWrite(ctx, from, args, async ({ at, repo, store }) => {
-    const chosen = idFor(await factsIn(store, repo), asked);
-    return chosen.success
+  const signed = await signAndWriteWith(ctx, from, args, async ({ at, repoId, store }) => {
+    const id = idFor(await factsIn(store, repoId), asked);
+    return id.success
       ? succeeded({
-          type: "slice",
-          repo,
-          slice: chosen.data,
-          name: asked.name,
-          parent: parentOf(chosen.data),
-          plan: asked.plan,
-          at,
+          facts: [
+            {
+              type: "sliceAdded",
+              repoId,
+              atTime: at,
+              sliceId: id.data,
+              sliceName: asked.name,
+              parentSliceId: parentOf(id.data),
+            },
+          ] as const,
+          extra: id.data,
         })
-      : chosen;
+      : id;
   });
-  return signed.success ? succeeded({ ...signed.data, slice: signed.data.fact.slice }) : signed;
+  return signed.success
+    ? succeeded({ ...signed.data.signed[0], slice: signed.data.extra })
+    : signed;
 };
 
 /** What `dalbo slice assign` was given. */
@@ -107,16 +119,15 @@ export const assignSlice = (
   args: WriteArgs,
   asked: AssignAsked,
 ): Promise<CommandResult<Signed>> =>
-  signAndWrite(ctx, from, args, async ({ at, asMe, repo, store }) =>
-    addedIds(await factsIn(store, repo)).has(asked.slice)
+  signAndWrite(ctx, from, args, async ({ at, asMe, repoId, store }) =>
+    addedIds(await factsIn(store, repoId)).has(asked.slice)
       ? succeeded({
-          type: "sliceUpdate",
-          repo,
-          slice: asked.slice,
-          state: null,
-          owner: asked.agent,
-          note: asked.note,
-          at,
+          type: "sliceOwnerSet",
+          repoId,
+          atTime: at,
+          sliceId: asked.slice,
+          sliceOwner: agentNameSchema.parse(asked.agent),
+          note: asked.note === null ? null : noteFreeTextSchema.parse(asked.note),
         })
       : failed(
           "SLICE_NOT_FOUND",

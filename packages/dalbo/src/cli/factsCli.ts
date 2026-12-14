@@ -4,6 +4,7 @@ import { commandLine, lineBreak, type Message, message, value } from "@optique/c
 import { shownWords } from "dalbo-brands";
 import { type Context, filePathSchema } from "../adapters/ports.ts";
 import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
+import { rowWords } from "../commands/storeAccess.ts";
 import { type Exported, exportFacts } from "../commands/store/export.ts";
 import { type Imported, importFacts } from "../commands/store/import.ts";
 import { migrate } from "../commands/store/migrate.ts";
@@ -17,14 +18,24 @@ import { author, printWarning, relay, USAGE, writeOf } from "./sliceCli.ts";
  */
 const leftWords = ({
   type,
-  slice,
+  fact,
   id,
   author: by,
   missingFrom,
 }: CopyDone["left"][number]): Message =>
   by === null
-    ? message`${type} ${value(slice)} ${id.slice(0, 8)} isn't in ${missingFrom}, and has no author, so ${missingFrom === "evolu" ? "no Evolu database takes it" : "SQLite won't take it as anyone's"}${lineBreak()}start the stores again, as a store gone wrong is`
-    : message`${type} ${value(slice)} ${id.slice(0, 8)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(`pnpm dalbo facts copy --author ${by}`)}`;
+    ? message`${rowWords(type, fact, id)} isn't in ${missingFrom}, and has no author, so ${missingFrom === "evolu" ? "no Evolu database takes it" : "SQLite won't take it as anyone's"}${lineBreak()}start the stores again, as a store gone wrong is`
+    : message`${rowWords(type, fact, id)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(`pnpm dalbo facts copy --author ${by}`)}`;
+
+/**
+ * Rows counted by kind, naming only the kinds with rows (slice-003a2a, implementation 6: there are
+ * 36), or "no rows" for none.
+ */
+const countWords = (counts: readonly { readonly type: string; readonly count: number }[]): string =>
+  counts
+    .filter(({ count }) => count > 0)
+    .map(({ type, count }) => `${String(count)} ${type}`)
+    .join(", ") || "no rows";
 
 /** What `facts copy` did: a line a fact copied, then each left for its author; or nothing to copy. */
 const printCopied = (ctx: Context, done: CopyDone): number => {
@@ -36,9 +47,7 @@ const printCopied = (ctx: Context, done: CopyDone): number => {
     ctx.print(shownWords("dalbo: made dalbo-db.sqlite again, filled from the others"));
   }
   for (const { held, to } of done.copied) {
-    ctx.print(
-      shownWords(`dalbo: copied ${held.type} ${held.slice} ${held.id.slice(0, 8)} to ${to}`),
-    );
+    ctx.print(shownWords(`dalbo: copied ${rowWords(held.type, held.fact, held.id)} to ${to}`));
   }
   for (const left of done.left) {
     printWarning(ctx, leftWords(left));
@@ -51,14 +60,14 @@ const printCopied = (ctx: Context, done: CopyDone): number => {
 
 /** What `facts export` wrote: each kind's rows, and where. */
 const printExported = (ctx: Context, { to, rows }: Exported): number => {
-  const counts = rows.map(({ type, count }) => `${String(count)} ${type}`).join(", ");
+  const counts = countWords(rows);
   ctx.print(shownWords(`dalbo: exported ${counts} to ${to}`));
   return PASSED;
 };
 
 /** What `facts import` built: each kind's rows, where, which store, whose; and that it's checked. */
 const printImported = (ctx: Context, { counts, into, kind, authors }: Imported): number => {
-  const rows = counts.map(({ type, count }) => `${String(count)} ${type}`).join(", ");
+  const rows = countWords(counts);
   const whose = authors.length === 0 ? "no one's" : authors.join(", ");
   ctx.print(shownWords(`dalbo: imported ${rows} into ${into}, as ${kind}, for ${whose}`));
   ctx.print(shownWords("dalbo: checked: the store exports as the zip"));
