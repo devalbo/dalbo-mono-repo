@@ -31,7 +31,7 @@ database of the shared store was opened or copied. I haven't read `slice-003a2a.
 ## Asked of the slice owner
 
 **All eight answered by cl-albo1, 2026-12-14, as I'd build them** (`reconciliation.md` at `bcb727a`, which has the words): the older zip is refused; on 8, whoever merges `main` in keeps `main`'s items 80 and 81, and gives this branch's two the next free
-numbers. They're kept below as they were asked.
+numbers, 82 and 83 (cl-albo1 msg 197). They're kept below as they were asked.
 
 What the design leaves out, or says two ways. Each has what I'd build unless told otherwise, so the reconciliation needn't wait; none is built before it's answered.
 
@@ -113,7 +113,8 @@ What the design leaves out, or says two ways. Each has what I'd build unless tol
 
 6. **The classifier: a pure function, and a table for the notes.** `classify(old, { repoId, labelsBlob, by, at })` gives the new rows, and for each what it came from.
    - **Ids:** a row that becomes one row keeps its id. The one with both a state and an owner keeps it on its `sliceStateSet`, and its `sliceOwnerSet` gets its own. Each `rowLabelled` gets its own.
-   - **Refused, nothing made:** a row of another repo's name, one with neither a state nor an owner, or one with no author, each by its id.
+   - **Refused, nothing made:** a row of another repo's name, one with neither a state nor an owner, one with no author, or one whose time hasn't exactly three digits after the second (G9), as version 1's schema took any number or none; each named by its id, each with a unit test. So `keep` never
+     refuses one partway. Every time in the shared store has three.
    - **Notes:** read by how they start: "picked up", "landed at", "landed on", "folded into" and "parked:"; and by "a dependency not yet on main" anywhere in them. Each gives its label on that row's `sliceStateSet` or `sliceOwnerSet`, signed by whoever runs the
      migration, `labelledAtEntry` no. **Any other note gets no label and is listed as not read;** it's never guessed at. The note itself is kept whole on its row always.
    - **On today's 19 notes:** 15 are read: 4 picked up, 8 landed, 1 folded, 1 parked, 1 waiting. 4 aren't: the two "devalbo's own", "the features rewritten …", and "built, signed off by …". If devalbo reads one otherwise at the review, its
@@ -144,7 +145,8 @@ What the design leaves out, or says two ways. Each has what I'd build unless tol
 10. **`labelsBlob`** (G5) is the git blob of `packages/dalbo/defaults/labels.json`. The labels are one table in `lists.ts`, each with what it means, whether it expects an answer and whether it blocks at entry; the enum and the file both come from it, the file by
     `schemas:generate`, held equal by a test. The blob is worked out from the file's bytes by Web Crypto, so no git is asked: **tried**, the same as `git hash-object`'s.
 
-11. **Version 1 kept, to read only:** its three schemas and their tables move to `src/facts/v1/`, frozen, with a test that they give the five migrations there now. Only the migration imports them, held by the lint.
+11. **Version 1 kept, to read only:** its three schemas and their tables move to `src/facts/v1/`, frozen, with a test that they give the five migrations there now. Only the migration imports them, held by the lint, and one test helper,
+    `tests/helpers/versionOne.ts` (G10), which makes the old stores the checks bring up. It writes them through `keep`, with version 1's schemas and **its ids, worked out version 1's way, without the author:** by today's rule they'd be ids no old store has.
 
 ## Where it lives
 
@@ -209,16 +211,17 @@ The clock, the files and the hash of `labels` come through the ports, so the uni
 Each is a commit or a few, each compiling, with its unit tests at 100% and its docs. **The words of the scenarios and tests there now are mine to change** (M5), where one prints a kind's name or a line this slice changes, in the commit that changes
 the code; cl-rv1 reads each such change, and writes the new scenarios, `START-33`'s among them.
 
-1. **Brought together first, no change in behaviour:** the parent merged in; Design 6's dot amendment written into the slice's plan, as `notes.md` there asks; the three scenario sets renamed, with the places `notes.md` lists; `relay.ts` to
+1. **Brought together first, no change in behaviour:** the parent merged in, at `d86e797`, which has slice-003a2d and `main` at `0251777`, this branch's backlog items 80 and 81 made 82 and 83; Design 6's dot amendment written into the slice's plan, as `notes.md` there asks; the three scenario sets renamed, with the places `notes.md` lists; `relay.ts` to
    `evoluRelay.ts`; `EvoluBringUpFailed` to a file of its own; the fences in `.oxlintrc.json`, each seen red once, and with them **nothing reads Evolu's own `createdAt` or `updatedAt`** outside `src/facts/evolu*.ts` (G1); and cl-rp1's 2 to 5 on slice-003a2d, as these files are touched.
 2. **Purpose ids:** `SLICE_ID`, `parentOf`, `depthOf`, `nextChildId`. On version 1's kinds, so it stands alone.
 3. **The id and `keep`, still on version 1's three kinds:** `factId.ts`, async through `signing.ts` and the stores; every store parsing before it writes; `facts import` and `facts copy` carrying ids. The author isn't in the id yet.
 4. **The kinds:** `kinds/`, integers and booleans in both stores, the maximums, the lists, the rules across fields, the JSON Schemas, `defaults/labels.json`, times to the millisecond (G2, G5); tested through the contract suite under a schema of their own, `line-1` taken as a stage on any run and `lin-1` refused among the unit tests (cl-albo1 msg 190). dalbo still opens version 1.
-5. **The switch:** `FACTS` becomes the 36, the author goes in the id, version 1 moves to `v1/`, the one SQLite migration and its guard. The slice commands write `sliceAdded`, `sliceStateSet`, `sliceOwnerSet`, `sliceStartedOnBranch`; a command
+5. **The switch:** `FACTS` becomes the 36, the author goes in the id, version 1 moves to `v1/`, and `tests/helpers/versionOne.ts` onto it (G10), the one SQLite migration and its guard. The slice commands write `sliceAdded`, `sliceStateSet`, `sliceOwnerSet`, `sliceStartedOnBranch`; a command
    that sets a state and an owner writes two rows, all or none. `slices` reads them; a start run again looks for held rows, never by a remade id; `facts copy` and the parity words name a row with no slice by its kind and id; `dalbo
    init` writes `repoNamed` when the store has none, or another name, for its id. The largest part, and it can't be cut: no commit may write one version and read another. 50 test files and 8 feature files name today's kinds.
 6. **`slice add --purpose`, and `slice start` on one,** with no plan, its docs null.
-7. **The migration:** the classifier over today's real values; the review; the two runs; each refusal in chosen 5's table; each stop, the ones between the moves too; `IMPORT_OLDER`; a version-1 store made by the tests, SQLite's, Evolu's of two authors never synced, and the pair.
+7. **The migration:** the classifier over today's real values; the review; the two runs; each refusal in chosen 5's table; each stop. **The stop between the two moves is a unit test** (G11): `rebuild.ts` takes its `rename` as a parameter, and the test's fails on the second, so the old store is out and the new one isn't in; then `slices` is refused `STORE_PARTWAY`, and the
+   next second run finishes. The same with the first failing, and with the config's write. Then `IMPORT_OLDER`; a version-1 store made by the tests, SQLite's, Evolu's of two authors never synced, and the pair.
 8. **The timings, the docs review,** then done said to cl-albo1.
 
 **Parts 1 and 2 can be landed on the slice's branch while the rest is built.** I don't propose splitting the slice: 4, 5 and 7 are only true together, since a dalbo with the new kinds and no migration can't open anybody's store.
