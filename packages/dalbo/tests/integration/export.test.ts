@@ -9,6 +9,19 @@ const SPAWNS_MS = 120_000;
 const viaRelay = relayForTests();
 const as = (author: string) => ({ DALBO_AUTHOR: author });
 
+/** A zip's sliceAdded rows: each one's author, repo, slice and name, the header first. */
+const addedIn = (zip: Uint8Array | undefined): readonly (readonly string[])[] => {
+  const read = filesOf(new Uint8Array(zip ?? []));
+  const added =
+    read.is === "read" ? read.files.find(({ name }) => name === "sliceAdded.csv") : null;
+  return new TextDecoder()
+    .decode(added?.bytes)
+    .split("\r\n")
+    .map((line) =>
+      line === "" ? [] : [...line.split(",").slice(1, 3), ...line.split(",").slice(4, 6)],
+    );
+};
+
 describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
   it(
     "gives the same zip, byte for byte, from SQLite, Evolu and the pair, two authors' rows in it",
@@ -46,16 +59,8 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
       }
       expect(zips[1]).toEqual(zips[0]);
       expect(zips[2]).toEqual(zips[0]);
-      const read = filesOf(new Uint8Array(zips[0] ?? []));
-      const added =
-        read.is === "read" ? read.files.find(({ name }) => name === "sliceAdded.csv") : null;
-      const slices = new TextDecoder().decode(added?.bytes);
       // A test's folder has no repo id: its rows are under 000000000000 (slice-003a2a).
-      const columns = (line: string) => [
-        ...line.split(",").slice(1, 3),
-        ...line.split(",").slice(4, 6),
-      ];
-      expect(slices.split("\r\n").map((line) => (line === "" ? [] : columns(line)))).toEqual([
+      expect(addedIn(zips[0])).toEqual([
         ["author", "repoId", "sliceId", "sliceName"],
         ["devalbo", "000000000000", "slice-001", "one"],
         ["cl-vk7", "000000000000", "slice-002", "two"],
