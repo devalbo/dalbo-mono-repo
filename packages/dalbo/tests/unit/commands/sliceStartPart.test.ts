@@ -47,8 +47,8 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
   it("SQLite in the pair: none in either store, run it again, and it finishes (cl-rp1's A)", async () => {
     const fake = starting({ failAtFact: 2, failTimes: 1 });
     expect(await refusedStart(fake)).toEqual(nothingWritten("sqlite didn't take them (disk full)"));
-    expect(typesIn(fake.rows.sqlite)).toEqual(["slice"]);
-    expect(typesIn(fake.rows.evolu)).toEqual(["slice"]);
+    expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
+    expect(typesIn(fake.rows.evolu)).toEqual(["sliceAdded"]);
     // The advice followed (the Gherkin guide's rule 11): the disk freed, the same start, run again.
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
     expect(again.success).toBe(true);
@@ -58,13 +58,13 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
   it("SQLite alone: none of them, run it again", async () => {
     const fake = starting({ failAtFact: 2, store: "sqlite" });
     expect(await refusedStart(fake)).toEqual(nothingWritten("disk full"));
-    expect(typesIn(fake.rows.sqlite)).toEqual(["slice"]);
+    expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
   });
 
   it("Evolu alone: none of them, run it again", async () => {
     const fake = starting({ failAtFact: 2, failing: "evolu", store: "evolu" });
     expect(await refusedStart(fake)).toEqual(nothingWritten("disk full"));
-    expect(typesIn(fake.rows.evolu)).toEqual(["slice"]);
+    expect(typesIn(fake.rows.evolu)).toEqual(["sliceAdded"]);
   });
 });
 
@@ -72,8 +72,8 @@ describe("slice start, Evolu refusing in the pair, under the hold (slice-003a1, 
   it("SQLite's write undone: none in either store, run it again", async () => {
     const fake = starting({ failAtFact: 2, failing: "evolu" });
     expect(await refusedStart(fake)).toEqual(nothingWritten("evolu didn't take them (disk full)"));
-    expect(typesIn(fake.rows.sqlite)).toEqual(["slice"]);
-    expect(typesIn(fake.rows.evolu)).toEqual(["slice"]);
+    expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
+    expect(typesIn(fake.rows.evolu)).toEqual(["sliceAdded"]);
   });
 });
 
@@ -87,8 +87,8 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
       `sqlite didn't take them (disk full)\nevolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author devalbo\n${PLAN_LINE}`,
     );
     expect(result.success ? null : result.error.output).toMatch(/^# slice-001: /u);
-    expect(typesIn(fake.rows.sqlite)).toEqual(["slice"]);
-    expect(typesIn(fake.rows.evolu)).toEqual(["slice", "sliceStarted", "sliceUpdate"]);
+    expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
+    expect(typesIn(fake.rows.evolu)).toEqual(["sliceAdded", "sliceStartedOnBranch", "sliceStateSet"]);
   });
 
   it("finishes as the advice says: copied, then the same start run again (rule 11)", async () => {
@@ -96,7 +96,7 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
     seedBoth(fake.rows, sliceAddedFact(), null);
     expect((await startSlice(fake.ctx, IN_REPO, WRITE, start())).success).toBe(false);
     expect((await copyFacts(fake.ctx, IN_REPO, WRITE)).success).toBe(true);
-    expect(typesIn(fake.rows.sqlite)).toEqual(["slice", "sliceStarted", "sliceUpdate"]);
+    expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded", "sliceStartedOnBranch", "sliceStateSet"]);
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
     expect(again.success && again.data.signed.map(({ written }) => written)).toEqual([
       false,

@@ -12,8 +12,6 @@ const ADD = [
   "add",
   "--name",
   "promote the minimum from the archive",
-  "--plan",
-  "docs/dalbo/plans/slice-001-promote-minimum.md",
   "--author",
   "devalbo",
 ] as const;
@@ -50,8 +48,8 @@ describe("dalbo's command line", () => {
     const set = ["slice", "set", "slice-001", "--state", "building", "--author", "devalbo"];
     expect((await cli(fake, ...set)).printed[0]).toMatch(/^dalbo: slice-001 set /u);
     const lines = [
-      "slice-001  building  clanker-d-albo-1  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md",
-      "slice-002  -  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md",
+      "slice-001  building  clanker-d-albo-1  promote the minimum from the archive",
+      "slice-002  -  -  promote the minimum from the archive",
     ].join("\n");
     expect(await cli(fake, "slices")).toEqual({ code: 0, printed: [lines] });
     expect(await cli(fake, "slices", "--author", "devalbo")).toEqual({ code: 0, printed: [lines] });
@@ -72,6 +70,21 @@ describe("dalbo's command line", () => {
         "dalbo: SLICE_MOVE_INVALID: slice-001 has no parent to land on\n  a slice at the top lands on main",
       ],
     });
+  });
+});
+
+describe("dalbo's command line: slice add --plan, taken out (slice-003a2a)", () => {
+  it("refuses it, saying what to do, and isn't in the usage", async () => {
+    const fake = workspace();
+    const withPlan = [...ADD, "--plan", "docs/dalbo/plans/x.md"];
+    expect(await cli(fake, ...withPlan)).toEqual({
+      code: 2,
+      printed: [
+        "dalbo: VALUE_INVALID: --plan is taken out: a slice's plan, docs/dalbo/plans/x.md, is recorded by its start\n  add it without --plan, then start it: pnpm dalbo slice start <slice> --plan-from docs/dalbo/plans/x.md",
+      ],
+    });
+    expect(fake.rows.sqlite.size).toBe(0);
+    expect(USAGE).not.toContain("--plan <path>");
   });
 });
 
@@ -217,8 +230,8 @@ describe("dalbo's command line: slice start", () => {
     const { fake, started } = await startedOne();
     expect(started.code).toBe(0);
     expect(started.printed).toEqual([
-      expect.stringMatching(/^dalbo: slice-001 sliceStarted [\w-]{8} to sqlite and evolu$/u),
-      expect.stringMatching(/^dalbo: slice-001 sliceUpdate [\w-]{8} to sqlite and evolu$/u),
+      expect.stringMatching(/^dalbo: slice-001 sliceStartedOnBranch [\w-]{8} to sqlite and evolu$/u),
+      expect.stringMatching(/^dalbo: slice-001 sliceStateSet [\w-]{8} to sqlite and evolu$/u),
       "dalbo: slice-001 starts on slice-001-start-it, from main, with docs/dalbo/plans/slice-001-start-it.md",
     ]);
     expect(fake.startsAsked.map((each) => each.branch)).toEqual(["slice-001-start-it"]);

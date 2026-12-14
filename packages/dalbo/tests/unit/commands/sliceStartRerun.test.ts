@@ -54,8 +54,8 @@ describe("slice start refused, nothing written, then run again (V12, item 56)", 
     expect(fake.files.has(PLAN_FILE)).toBe(false);
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
     expect(writtenOf(again)).toEqual([
-      ["sliceStarted", true],
-      ["sliceUpdate", true],
+      ["sliceStartedOnBranch", true],
+      ["sliceStateSet", true],
     ]);
     expect(fake.files.has(PLAN_FILE)).toBe(true);
     expect(fake.startsAsked).toHaveLength(1);
@@ -70,8 +70,8 @@ describe("slice start whose plan couldn't be written, run again (V13)", () => {
     readOnly.splice(0);
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
     expect(writtenOf(again)).toEqual([
-      ["sliceStarted", false],
-      ["sliceUpdate", false],
+      ["sliceStartedOnBranch", false],
+      ["sliceStateSet", false],
     ]);
     expect(fake.files.get(PLAN_FILE)).toMatch(/^# slice-001: /u);
     expect(fake.startsAsked).toMatchObject([{ branch: BRANCH, made: false }]);
@@ -149,8 +149,8 @@ describe("slice start run again: its own plan file and branch, there already (B6
     plannedGone(fake);
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
     expect(writtenOf(again)).toEqual([
-      ["sliceStarted", false],
-      ["sliceUpdate", true],
+      ["sliceStartedOnBranch", false],
+      ["sliceStateSet", true],
     ]);
     expect(fake.startsAsked).toHaveLength(2);
   });
