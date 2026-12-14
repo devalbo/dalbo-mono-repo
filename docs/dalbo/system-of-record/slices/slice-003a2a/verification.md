@@ -197,17 +197,25 @@ On version-1 stores made by `versionOne.ts`, in a folder of their own, each stor
 - **V15. Stopped at each step** (Done when, "stopped at each step, nothing lost"; made at 3.2): each
   of the two runs killed at several moments. The first leaves every store as it was. In the second, the
   store in place is the old one, whole, or the new one, whole and checked, or, between the two moves,
-  neither: then a command is refused in words, and nothing is lost, the old store being in `backups/`.
+  neither: then any command that opens the folder's stores is refused, `STORE_PARTWAY`, naming the command
+  that finishes it, and nothing is lost, the old store being in `backups/`.
   Run again, it finishes, and V13 holds. The moment between the moves can't be hit for certain by a kill,
-  so it's a unit test's too, the second move made to fail: the builder's.
+  so it's a unit test's too, the second move made to fail: the builder's, with `init` and `facts copy`
+  refused there as `slices` is.
 - **V16. Refused as before**: not set up, diverged, no author (MIGRATE-01, 02 and 04, kept), and the
   pair one store a run for a migration that only adds (MIGRATE-03); a current store: "already current",
   nothing made.
-- **V28. Only what was reviewed is rebuilt** (migration.md 3; made at 3.2): `--reviewed` refused with a
-  hash that isn't the one reviewed; with a store written to since the first run, which then gives
-  another hash; and with no first run. Each exit 2, in words, the store as it was.
+- **V28. Only what was reviewed is rebuilt** (migration.md 3; made at 3.2; the codes, cl-albo1 msg 196).
+  Each refused with exit 2, the store as it was:
+  - `--reviewed` with another hash, `MIGRATE_NOT_REVIEWED`; with no first run, `MIGRATE_NOT_STARTED`; with
+    the store written to since, `MIGRATE_STORE_CHANGED`, a first run then giving another hash; on a pair
+    with no `DALBO_STORE`, `STORE_REQUIRED`.
+  - A first run when one of a pair is rebuilt: `MIGRATE_HALF_DONE`, and the other still finishes from the
+    same review.
+    Not refused: a first run with `DALBO_STORE` set takes every store; `--reviewed` on a current store says
+    "already current", exit 0.
 - **V29. A pair that differs** (made at 3.2): its two stores holding different rows, the first run is
-  refused, `MIGRATE_STORES_DIFFER`, exit 2, both as they were.
+  refused, `MIGRATE_STORES_DIFFER`, with how many rows only each holds, exit 2, both as they were.
 
 ## The classifier (the unit tests', and P4)
 
@@ -239,7 +247,7 @@ On version-1 stores made by `versionOne.ts`, in a folder of their own, each stor
   after"; made at 3.2): `repoNamed` written for a store with none, a new one or one brought up; nothing
   when the name is there; again when the repo goes by another name. The pair's two agree after.
 - **V31. A zip from before this release** (migration.md, "The way back"; made at 3.2): given to
-  `facts import`, refused, `IMPORT_OLDER`, exit 2, no store made.
+  `facts import`, refused, `IMPORT_OLDER`, naming the migration it was written at, exit 2, no store made.
 
 ## Files and lint
 
@@ -277,14 +285,14 @@ it touches and how they're told.
 ## Where each check is held
 
 Mine, on this branch, each expected to fail until its code is there (`it.fails`, `@fails`), each seen
-failing once for the reason it names; `pnpm check` exit 0 with them, 825 passed, 57 expected fail.
+failing once for the reason it names; `pnpm check` exit 0 with them, 825 passed, 58 expected fail.
 
 | Check                    | Where                                                                                              | Fails today because                                    |
 | ------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | V12, and V16's "current" | `tests/integration/storeRebuildHeld.test.ts`, each set: both runs, aside, every read, then current | no `--reviewed <hash>` is printed; the pair is refused |
 | V14                      | the same file, `evolu` and `parity`: each secret new and 600, the old aside                        | the same                                               |
 | V15                      | the same file: the first run killed at 2 moments, the second at 7, run again                       | the pair is refused                                    |
-| V28                      | `tests/integration/storeReviewHeld.test.ts`: another hash, a store written to since, no first run  | no hash is printed; `--reviewed` isn't an option       |
+| V28                      | `tests/integration/storeReviewHeld.test.ts`: each refusal, and a pair from one review              | no hash is printed; `--reviewed` isn't an option       |
 | V29                      | `storeReviewHeld.test.ts`: a row taken out of SQLite alone                                         | the pair is refused, `STORE_REQUIRED`                  |
 | V5b                      | `storeReviewHeld.test.ts`: a name of 100,000 characters                                            | it's added, exit 0                                     |
 | V30                      | `tests/integration/releaseHeld.test.ts`: `init` three times; after a store is brought up           | there's no `repo_named` table; the pair is refused     |
@@ -298,10 +306,9 @@ author, and what's on disk: each old store found in `backups/` by its contents, 
 file the same bytes and mode. No `sliceStarted` in these stores: `slices` asks git of a started slice,
 and tests never run git; its rows are V18's and E1's.
 
-**Taken as the design's, where it doesn't say** (made at 3.2), each to be put right if it's meant
-otherwise: the first run exits 0; it prints the hash in the command to run next, as `--reviewed <hash>`;
-a refusal starts with its code; and `repoNamed`'s table is `repo_named`, as `slice_update` is
-`sliceUpdate`'s.
+**Where the design doesn't say, settled at 3.2** (cl-albo1 msg 198): the first run exits 0; it prints the
+hash in the command to run next, as `--reviewed <hash>`; a refusal starts with its code; `repoNamed`'s
+table is `repo_named`.
 
 **Tried at 3.2:**
 

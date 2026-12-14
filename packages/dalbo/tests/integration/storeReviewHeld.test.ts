@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { onSqlite } from "../helpers/heldStores.ts";
-import { refusedInWords, SPAWNS_MS, versionOneIn } from "../helpers/olderStores.ts";
+import { refusedAs, SPAWNS_MS, versionOneIn } from "../helpers/olderStores.ts";
 import { dalbo, freshWorkspace } from "../helpers/realDalbo.ts";
-import { reviewedRun, reviewHash, reviewRun, storeFilesOf } from "../helpers/rebuilt.ts";
+import {
+  rebuild,
+  reviewedArgs,
+  reviewedRun,
+  reviewHash,
+  reviewRun,
+  storeFilesOf,
+} from "../helpers/rebuilt.ts";
 
 /**
  * What slice-003a2a's `facts migrate` refuses between its two runs, and a value over its maximum
@@ -10,9 +17,9 @@ import { reviewedRun, reviewHash, reviewRun, storeFilesOf } from "../helpers/reb
  * slice-003a2a's code is there.
  */
 
-describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
-  const OTHER = "0".repeat(64);
+const OTHER = "0".repeat(64);
 
+describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
   it.fails(
     "a hash that isn't the one reviewed: refused, nothing changed",
     async () => {
@@ -20,7 +27,11 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
       const hash = await reviewHash(workspace);
       const before = await storeFilesOf(workspace);
       const other = OTHER.slice(0, hash.length);
-      refusedInWords(await reviewedRun(workspace, "sqlite", other));
+      refusedAs(
+        await reviewedRun(workspace, "sqlite", other),
+        "MIGRATE_NOT_REVIEWED",
+        `${other} isn't the review in `,
+      );
       expect(await storeFilesOf(workspace)).toEqual(before);
     },
     SPAWNS_MS,
@@ -34,20 +45,49 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
       // As an older dalbo's write would: this one refuses a store it finds older.
       onSqlite(workspace, "DELETE FROM slice WHERE slice = 'slice-002'");
       const before = await storeFilesOf(workspace);
-      refusedInWords(await reviewedRun(workspace, "sqlite", hash));
+      refusedAs(
+        await reviewedRun(workspace, "sqlite", hash),
+        "MIGRATE_STORE_CHANGED",
+        "sqlite was written to since the review made at ",
+      );
       expect(await storeFilesOf(workspace)).toEqual(before);
       expect(await reviewHash(workspace)).not.toBe(hash);
     },
     SPAWNS_MS,
   );
+});
 
+describe("V28: no review yet, and a pair rebuilt from one (migration.md 3)", () => {
   it.fails(
     "--reviewed with no first run: refused, nothing changed",
     async () => {
       const workspace = await versionOneIn("sqlite");
       const before = await storeFilesOf(workspace);
-      refusedInWords(await reviewedRun(workspace, "sqlite", OTHER));
+      refusedAs(
+        await reviewedRun(workspace, "sqlite", OTHER),
+        "MIGRATE_NOT_STARTED",
+        "there's nothing reviewed to build from in ",
+      );
       expect(await storeFilesOf(workspace)).toEqual(before);
+    },
+    SPAWNS_MS,
+  );
+
+  it.fails(
+    "a first run with DALBO_STORE set takes both; --reviewed with none is refused; a first run with one rebuilt, refused",
+    async () => {
+      const workspace = await versionOneIn("parity");
+      const hash = await reviewHash(workspace, "sqlite");
+      refusedAs(await dalbo(workspace, reviewedArgs(hash)), "STORE_REQUIRED");
+      await rebuild(workspace, "sqlite", hash);
+      const before = await storeFilesOf(workspace);
+      refusedAs(
+        await reviewRun(workspace),
+        "MIGRATE_HALF_DONE",
+        "sqlite is rebuilt already, from the review made at ",
+      );
+      expect(await storeFilesOf(workspace)).toEqual(before);
+      await rebuild(workspace, "evolu", hash);
     },
     SPAWNS_MS,
   );
@@ -60,9 +100,11 @@ describe("V29: a pair whose two stores hold different rows", () => {
       const workspace = await versionOneIn("parity");
       onSqlite(workspace, "DELETE FROM slice WHERE slice = 'slice-002'");
       const before = await storeFilesOf(workspace);
-      const run = await reviewRun(workspace);
-      expect(run.stdout).toMatch(/^dalbo: MIGRATE_STORES_DIFFER: /u);
-      expect(run.code).toBe(2);
+      refusedAs(
+        await reviewRun(workspace),
+        "MIGRATE_STORES_DIFFER",
+        "sqlite and evolu don't hold the same rows: 0 only in sqlite, 1 only in evolu",
+      );
       expect(await storeFilesOf(workspace)).toEqual(before);
     },
     SPAWNS_MS,

@@ -97,12 +97,13 @@ export const storesOfKind = (kind: Kind): readonly OneStore[] =>
 
 const MIGRATE = ["facts", "migrate", "--author", "devalbo"];
 
-/** The first run: every store in the config, with no DALBO_STORE. */
-export const reviewRun = (workspace: FilePath): Promise<RealRun> => dalbo(workspace, MIGRATE);
+/** The first run: every store in the config, whether or not DALBO_STORE names one. */
+export const reviewRun = (workspace: FilePath, store = ""): Promise<RealRun> =>
+  dalbo(workspace, MIGRATE, { DALBO_STORE: store });
 
 /** The first run, held to stop at the review table; gives the hash it prints, as `--reviewed` takes it. */
-export const reviewHash = async (workspace: FilePath): Promise<string> => {
-  const run = await reviewRun(workspace);
+export const reviewHash = async (workspace: FilePath, store = ""): Promise<string> => {
+  const run = await reviewRun(workspace, store);
   expect(run.code, run.stdout + run.stderr).toBe(0);
   const [, hash] = /--reviewed ([0-9a-f]+)/u.exec(run.stdout) ?? [];
   if (hash === undefined) throw new Error(`no --reviewed <hash> printed: ${run.stdout}`);
@@ -128,12 +129,16 @@ export const rebuild = async (
   expect(await asideOf(workspace, before), `${store}, aside whole`).not.toBeNull();
 };
 
-/** Both runs of `facts migrate`: the first changes no store; the second, once a store of `kind`. */
-export const migrateEach = async (workspace: FilePath, kind: Kind): Promise<void> => {
+/**
+ * Both runs of `facts migrate`: the first changes no store; the second, once a store of `kind`. Gives
+ * the hash reviewed.
+ */
+export const migrateEach = async (workspace: FilePath, kind: Kind): Promise<string> => {
   const before = await storeFilesOf(workspace);
   const hash = await reviewHash(workspace);
   expect(await storeFilesOf(workspace)).toEqual(before);
   for (const store of storesOfKind(kind)) await rebuild(workspace, store, hash);
+  return hash;
 };
 
 /** What `slices` lists, read as `author` through `store` (each author's Evolu reads its own). */

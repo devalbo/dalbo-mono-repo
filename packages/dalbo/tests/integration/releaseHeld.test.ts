@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
 import { relayAddressSchema } from "../../src/facts/relay.ts";
 import { OLDER_ZIP } from "../helpers/olderZip.ts";
+import { refusedAs } from "../helpers/olderStores.ts";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 import { migrateEach } from "../helpers/rebuilt.ts";
 import { sqliteIn } from "../helpers/storeFiles.ts";
@@ -83,8 +84,9 @@ describe("V31: a zip from before this release (migration.md, the way back)", () 
       const workspace = await freshWorkspace();
       await writeFile(join(workspace, "older.zip"), OLDER_ZIP);
       const run = await dalbo(workspace, ["facts", "import", "older.zip", "--author", "devalbo"]);
-      expect(run.stdout).toMatch(/^dalbo: IMPORT_OLDER: /u);
-      expect(run.code).toBe(2);
+      // The migration the zip was written at, version 1's fifth, so a person knows which dalbo reads it.
+      refusedAs(run, "IMPORT_OLDER", "20261206171733_facts");
+      expect(run.stdout).toContain("facts migrate");
       for (const made of ["dalbo-store.json", "dalbo-db.sqlite", "dalbo-db-evolu"]) {
         expect(existsSync(join(storeOf(workspace), made)), made).toBe(false);
       }

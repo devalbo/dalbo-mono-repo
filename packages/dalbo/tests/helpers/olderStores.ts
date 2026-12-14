@@ -64,16 +64,23 @@ export const versionOneIn = async (kind: Kind): Promise<FilePath> => {
   return workspace;
 };
 
-/** A refusal in dalbo's words: exit 2, its code first. */
-const REFUSAL = /^dalbo: [A-Z_]+: /u;
-
-export const refusedInWords = (run: RealRun): void => {
-  expect(run.stdout).toMatch(REFUSAL);
+/** `run` was refused, exit 2, with `code` first and `words` after it. */
+export const refusedAs = (run: RealRun, code: string, words = ""): void => {
+  expect(run.stdout.startsWith(`dalbo: ${code}: `), run.stdout + run.stderr).toBe(true);
+  expect(run.stdout).toContain(words);
   expect(run.code).toBe(2);
 };
 
-/** `run` either listed `right`, or was refused in dalbo's words. */
+/**
+ * What a read gives after a rebuild is stopped: `right`, once the new store is in; STORE_OLDER while
+ * the old one is; STORE_PARTWAY between the two moves, saying nothing is lost (cl-albo1 msg 196).
+ */
 export const rightOrRefused = (run: RealRun, right: string | undefined): void => {
-  if (run.code === 0) expect(run.stdout).toBe(right);
-  else refusedInWords(run);
+  if (run.code === 0) {
+    expect(run.stdout).toBe(right);
+  } else if (run.stdout.startsWith("dalbo: STORE_OLDER: ")) {
+    refusedAs(run, "STORE_OLDER");
+  } else {
+    refusedAs(run, "STORE_PARTWAY", "nothing is lost");
+  }
 };

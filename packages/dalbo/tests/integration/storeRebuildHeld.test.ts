@@ -44,15 +44,18 @@ describe("V12, V14: a version-1 store rebuilt (migration.md 1 to 5)", () => {
     "%s: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current",
     async (kind) => {
       const workspace = await versionOneIn(kind);
-      await migrateEach(workspace, kind);
+      const hash = await migrateEach(workspace, kind);
       expect(await readsOf(workspace, kind, AUTHORS)).toEqual(readsExpected(ROWS, kind, AUTHORS));
       expect(await zipsUnder(workspace)).not.toHaveLength(0);
       const settled = await snapshotOf(workspace);
       for (const store of storesOfKind(kind)) {
+        const current = `dalbo: ${store}: already current\n`;
         const again = await dalbo(workspace, ["facts", "migrate", "--author", "devalbo"], {
           DALBO_STORE: store,
         });
-        expect(again).toMatchObject({ code: 0, stdout: `dalbo: ${store}: already current\n` });
+        expect([again.code, again.stdout.includes(current)]).toEqual([0, true]);
+        const reviewed = await reviewedRun(workspace, store, hash);
+        expect([reviewed.code, reviewed.stdout.includes(current)]).toEqual([0, true]);
       }
       expect(await snapshotOf(workspace)).toEqual(settled);
     },
