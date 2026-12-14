@@ -40,10 +40,10 @@ Feature: dalbo facts copy
       When I run "pnpm dalbo facts copy --author devalbo"
       Then it prints:
         """
-        dalbo: copied slice slice-001 … to sqlite
+        dalbo: copied sliceAdded slice-001 … to sqlite
         """
       And it exits 0
-      And the stores hold 1 slice facts
+      And the stores hold 1 sliceAdded facts
 
     # ALL-14's advice, followed (the Gherkin guide's rule 11), and STORE_WRITE_FAILED's when Evolu
     # holds what SQLite's failed COMMIT didn't keep (slice-003a1): the store as they leave it,
@@ -54,10 +54,10 @@ Feature: dalbo facts copy
       When I run "pnpm dalbo facts copy --author devalbo"
       Then it prints:
         """
-        dalbo: copied slice slice-001 … to evolu
+        dalbo: copied sliceAdded slice-001 … to evolu
         """
       And it exits 0
-      And the stores hold 1 slice facts
+      And the stores hold 1 sliceAdded facts
       And slices lists:
         """
         slice-001  -  -  half written
@@ -69,17 +69,17 @@ Feature: dalbo facts copy
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
-      And slice-001's note "cl-b, in sqlite alone" has been set by cl-b in SQLite alone
+      And slice-001 has been taken by cl-b, with the note "cl-b, in sqlite alone", in SQLite alone
       When I run "pnpm dalbo facts copy --author cl-b"
       Then it prints:
         """
-        dalbo: copied sliceUpdate slice-001 … to evolu
+        dalbo: copied sliceOwnerSet slice-001 … to evolu
         """
       And it exits 0
-      And the stores hold 1 sliceUpdate facts
+      And the stores hold 1 sliceOwnerSet facts
       And slices lists:
         """
-        slice-001  -  -  first  note: cl-b, in sqlite alone
+        slice-001  -  cl-b  first  note: cl-b, in sqlite alone
         """
 
     @COPY-06
@@ -113,9 +113,9 @@ Feature: dalbo facts copy
         | slice-001 | first |
       And SQLite's file has been lost
       When I run "pnpm dalbo facts copy --author devalbo"
-      Then what it prints names copied slice slice-001 and to sqlite
+      Then what it prints names copied sliceAdded slice-001 and to sqlite
       And it exits 0
-      And the stores hold 1 slice facts
+      And the stores hold 1 sliceAdded facts
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
@@ -147,11 +147,11 @@ Feature: dalbo facts copy
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
-      And slice-001's note "cl-b, in sqlite alone" has been set by cl-b in SQLite alone
+      And slice-001 has been taken by cl-b, with the note "cl-b, in sqlite alone", in SQLite alone
       When I run "pnpm dalbo facts copy --author devalbo"
       Then it prints:
         """
-        dalbo: sliceUpdate slice-001 … isn't in evolu, and it's cl-b's
+        dalbo: sliceOwnerSet slice-001 … isn't in evolu, and it's cl-b's
           cl-b copies it: pnpm dalbo facts copy --author cl-b
         """
       And it exits 0
@@ -163,7 +163,7 @@ Feature: dalbo facts copy
       When I run "pnpm dalbo facts copy --author devalbo"
       Then it prints:
         """
-        dalbo: slice slice-009 … isn't in evolu, and has no author, so no Evolu database takes it
+        dalbo: sliceAdded slice-009 … isn't in evolu, and has no author, so no Evolu database takes it
           start the stores again, as a store gone wrong is
         """
       And it exits 0

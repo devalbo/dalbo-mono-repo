@@ -1,0 +1,163 @@
+import { describe, expect, it } from "vitest";
+import { manifestFileOf } from "../../../../src/facts/export/manifest.ts";
+import { zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
+import { reviewHashOf } from "../../../../src/facts/migrating/steps.ts";
+import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+import { seedBoth } from "../../../helpers/fakeContext.ts";
+import {
+  BUILDER,
+  migrating,
+  oldRows,
+  rebuildFake,
+  reviewed,
+} from "../../../helpers/rebuildRuns.ts";
+import { VERSION_2 } from "../../../helpers/storeConfigs.ts";
+
+/** `facts migrate`'s second run (slice-003a2a, implementation 5): a store rebuilt from the review. */
+
+const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
+const ASIDE = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
+const MADE_AT = "2026-12-14T09:00:00.000Z";
+
+describe("the second run: one store rebuilt, the old one aside, the config's version last", () => {
+  it("rebuilds the pair a store a run, then removes the rebuild's folder", async () => {
+    const fake = rebuildFake(await oldRows());
+    const hash = await reviewed(fake);
+    const sqlite = await migrating(fake, "sqlite", "--reviewed", hash);
+    expect({ code: sqlite.code, words: sqlite.words }).toEqual({
+      code: 0,
+      words: [
+        `dalbo: rebuilt sqlite from the review made at ${MADE_AT}`,
+        `  the old store is aside, with the config and both zips: ${ASIDE}-sqlite-${String(Date.parse(MADE_AT))}`,
+        "  yours to delete once you've checked the new one",
+        `dalbo: then: DALBO_STORE=evolu pnpm dalbo facts migrate --reviewed ${hash}`,
+      ].join("\n"),
+    });
+    const { rebuild } = fake.layout;
+    expect(rebuild.moved).toEqual(["aside sqlite", "in sqlite"]);
+    expect(rebuild.made?.steps.rebuilt.map(({ store }) => store)).toEqual(["sqlite"]);
+    expect(fake.layout.written.at(-1)?.stores[0]).toMatchObject({ version: VERSION_2.at(-1) });
+    expect(fake.layout.imported).toEqual(["begun", "made sqlite"]);
+    const evolu = await migrating(fake, "evolu", "--reviewed", hash);
+    expect(evolu.words).toMatch(
+      /\ndalbo: the migration is done: dalbo-store-migrating is removed$/u,
+    );
+    expect([rebuild.made, rebuild.removed, rebuild.moved.length]).toEqual([null, 1, 4]);
+    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toBe(
+      "dalbo: sqlite: already current",
+    );
+  });
+
+  it("refuses --reviewed on the pair, naming each store's second run", async () => {
+    const fake = rebuildFake(await oldRows());
+    const hash = await reviewed(fake);
+    expect((await migrating(fake, null, "--reviewed", hash)).words).toBe(
+      `dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has a pair\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate --reviewed ${hash}, then DALBO_STORE=evolu pnpm dalbo facts migrate --reviewed ${hash}`,
+    );
+  });
+});
+
+describe("the second run refused, nothing moved", () => {
+  it("refuses with no review, MIGRATE_NOT_STARTED; and a hash not new.zip's, MIGRATE_NOT_REVIEWED", async () => {
+    const fake = rebuildFake(await oldRows());
+    expect((await migrating(fake, "sqlite", "--reviewed", "0".repeat(64))).words).toBe(
+      `dalbo: MIGRATE_NOT_STARTED: there's nothing reviewed to build from in ${FOLDER}\n  make the review first: pnpm dalbo facts migrate`,
+    );
+    await reviewed(fake);
+    expect((await migrating(fake, "sqlite", "--reviewed", "0123456789ab")).words).toBe(
+      `dalbo: MIGRATE_NOT_REVIEWED: 0123456789ab isn't the review in ${FOLDER}, made at ${MADE_AT}\n  read ${FOLDER}/dalbo-store-migrating/review.md, which names its own hash, then run the command at its end`,
+    );
+    expect([fake.layout.rebuild.moved, fake.layout.imported]).toEqual([[], []]);
+  });
+
+  it("refuses a store written to since the review, MIGRATE_STORE_CHANGED, naming the other's backup once it's rebuilt", async () => {
+    const old = await oldRows();
+    const fake = rebuildFake(old);
+    const hash = await reviewed(fake);
+    fake.layout.rebuild.old.sqlite = { ...old, slice: old.slice.slice(1) };
+    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toBe(
+      `dalbo: MIGRATE_STORE_CHANGED: sqlite was written to since the review made at ${MADE_AT}: 1 rows\n  make the review again: pnpm dalbo facts migrate`,
+    );
+    expect(fake.layout.imported).toEqual([]);
+    expect((await migrating(fake, "evolu", "--reviewed", hash)).code).toBe(0);
+    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toBe(
+      `dalbo: MIGRATE_STORE_CHANGED: sqlite was written to since the review made at ${MADE_AT}: 1 rows\n  evolu is rebuilt already: put its backup back, ${ASIDE}-evolu-${String(Date.parse(MADE_AT))}, then make the review again`,
+    );
+  });
+
+  it("refuses a store written to while the new one was built, dropping the build", async () => {
+    const old = await oldRows();
+    const fake = rebuildFake(old, "parity", {
+      rebuild: {
+        onRead: (rebuild, reads) => {
+          if (reads === 4) rebuild.old.sqlite = { ...old, sliceUpdate: [] };
+        },
+      },
+    });
+    const hash = await reviewed(fake);
+    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toMatch(
+      /^dalbo: MIGRATE_STORE_CHANGED: sqlite was written to since the review made at .*: 1 rows\n/u,
+    );
+    expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
+    expect(fake.layout.rebuild.moved).toEqual([]);
+  });
+});
+
+describe("the second run by an unreleased dalbo on the shared store", () => {
+  it("refuses it DALBO_UNRELEASED, building nothing", async () => {
+    const reviewing = rebuildFake(await oldRows());
+    await reviewed(reviewing);
+    const fake = rebuildFake(await oldRows(), "parity", {
+      code: { landed: { is: "not-landed", why: "commit" } },
+    });
+    fake.layout.rebuild.made = reviewing.layout.rebuild.made;
+    const hash = fake.layout.rebuild.made?.steps.hash ?? "";
+    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toMatch(
+      /^dalbo: DALBO_UNRELEASED: /u,
+    );
+    expect(fake.layout.imported).toEqual([]);
+  });
+});
+
+describe("the second run: the store built from new.zip refused, nothing moved", () => {
+  it("refuses a store that doesn't export as new.zip, dropping it", async () => {
+    const fake = rebuildFake(await oldRows());
+    const hash = await reviewed(fake);
+    seedBoth(fake.rows, sliceAddedFact({ sliceId: "slice-009" }), BUILDER);
+    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toBe(
+      "dalbo: MIGRATE_FAILED: the store built from new.zip doesn't export as it: sqlite's sliceAdded.csv differs\n  nothing was changed: its rows aren't as dalbo writes them",
+    );
+    expect(fake.layout.imported.at(-1)).toBe("dropped");
+  });
+
+  it("drops the build when a write to it fails, and says why", async () => {
+    const fake = rebuildFake(await oldRows(), "parity", { failing: "sqlite" });
+    const hash = await reviewed(fake);
+    await expect(migrating(fake, "sqlite", "--reviewed", hash)).rejects.toThrow("disk full");
+    expect(fake.layout.imported.at(-1)).toBe("dropped");
+  });
+
+  it("refuses a new.zip that isn't a zip, or whose rows can't be read", async () => {
+    const fake = rebuildFake(await oldRows());
+    await reviewed(fake);
+    const { rebuild } = fake.layout;
+    const odd = [
+      {
+        name: zipNameSchema.parse("sliceAdded.csv"),
+        bytes: new TextEncoder().encode("x\r\n"),
+        rows: 0,
+      },
+    ];
+    const repo = { id: null, name: "dalbo-mono-repo" };
+    for (const newZip of [
+      new TextEncoder().encode("not a zip"),
+      zipOf([...odd, await manifestFileOf(odd, repo, VERSION_2.at(-1))]),
+    ]) {
+      if (rebuild.made !== null) rebuild.made = { ...rebuild.made, newZip };
+      const hash = await reviewHashOf(newZip);
+      expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toMatch(
+        /^dalbo: MIGRATE_FAILED: new.zip in .*dalbo-store-migrating can't be read: .*\n {2}nothing was changed: make the review again$/u,
+      );
+    }
+  });
+});

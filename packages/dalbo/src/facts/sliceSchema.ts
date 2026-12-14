@@ -2,31 +2,32 @@ import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 
+/** The brands version 1 shares with the kinds of row, defined once there (kinds/brands.ts). */
+export {
+  type Blob,
+  blobSchema,
+  type BranchName,
+  branchNameSchema,
+  type Commit,
+  commitSchema,
+  type PlanSource,
+  planSourceSchema,
+  PURPOSES,
+  type Purpose,
+  purposeSchema,
+  SLICE_ID,
+  type SliceId,
+  sliceIdSchema,
+  type SliceName,
+  sliceNameSchema,
+} from "./kinds/brands.ts";
+
 /**
  * The slice facts: a slice, and a change to one. Their shapes are exactly the archive's, so a fact's
  * content id (store.ts) is the one the full dalbo computes, and facts written now can be replayed
  * when the rest comes back (slice-001's plan, Design §2). Every string in them is branded: the
  * rows and the JSON stay plain text, so the ids don't change.
  */
-
-/**
- * A slice's id, whole: `slice-` and three digits (or more), then a level for each step down,
- * alternating one letter and one number, a letter first (`slice-273c2a`; devalbo, 2026-12-05). A
- * number level never starts with 0. Groups: the top-level number, then the levels below it. The
- * rest of what an id means (its parent, its depth, its next child) is in commands/sliceIds.ts.
- */
-export const SLICE_ID = /^slice-(\d{3,})((?:[a-z](?:[1-9]\d*[a-z])*(?:[1-9]\d*)?)?)$/u;
-
-export const sliceIdSchema = defaultBranded(
-  "SliceId",
-  z
-    .string()
-    .regex(
-      SLICE_ID,
-      "a slice id is slice- and three digits, then a level per step down, alternating a letter and a number (slice-273, slice-273c, slice-273c2)",
-    ),
-).schema();
-export type SliceId = Inferred<typeof sliceIdSchema>;
 
 /**
  * The repo a fact is about: its moniker, the root package.json's `name` (or, without one, the start
@@ -49,54 +50,9 @@ export const agentSchema = defaultBranded(
 ).schema();
 export type Agent = Inferred<typeof agentSchema>;
 
-/** A slice's name: what it's for, in words. */
-export const sliceNameSchema = defaultBranded("SliceName", z.string().min(1)).schema();
-export type SliceName = Inferred<typeof sliceNameSchema>;
-
 /** A slice's plan: its path in the repo (`docs/dalbo/plans/slice-001-promote-minimum.md`). */
 export const planPathSchema = defaultBranded("PlanPath", z.string().min(1)).schema();
 export type PlanPath = Inferred<typeof planPathSchema>;
-
-/** Git's full hash: 40 hex digits (SHA-1), or 64 (SHA-256). */
-const FULL_HASH = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
-
-/** A commit, as git names it in full. */
-export const commitSchema = defaultBranded(
-  "Commit",
-  z.string().regex(FULL_HASH, "a commit is 40 or 64 hex digits"),
-).schema();
-export type Commit = Inferred<typeof commitSchema>;
-
-/**
- * A file's contents as git keeps them, named in full: what a plan hashes to, committed (git can
- * hash text without writing it, so it's known before the commit is made).
- */
-export const blobSchema = defaultBranded(
-  "Blob",
-  z.string().regex(FULL_HASH, "a blob is 40 or 64 hex digits"),
-).schema();
-export type Blob = Inferred<typeof blobSchema>;
-
-/**
- * A branch's name: a label only (devalbo, 2026-12-06: "i'm wondering if commit hashes are more
- * important to record than branch names"), as `main` or `slice-003-some-short-name`. Held to what
- * git allows in one, cut to letters, digits and `._/-`: no `..` or `//`, no `-` or `/` at the
- * start, no `.` or `/` at the end, never `.lock` at the end.
- */
-export const branchNameSchema = defaultBranded(
-  "BranchName",
-  z
-    .string()
-    .regex(
-      /^(?![-/])(?!.*(?:\.\.|\/\/|\.lock$|[./]$))[A-Za-z0-9._/-]+$/u,
-      "a branch name is letters, digits and ._/-, as git allows it",
-    ),
-).schema();
-export type BranchName = Inferred<typeof branchNameSchema>;
-
-/** The file a plan was given as (`--plan-from`), as given: its history before the branch. */
-export const planSourceSchema = defaultBranded("PlanSource", z.string().min(1)).schema();
-export type PlanSource = Inferred<typeof planSourceSchema>;
 
 /** A note on a change to a slice: why, or what's to know. */
 export const noteSchema = defaultBranded("Note", z.string().min(1)).schema();
@@ -186,55 +142,3 @@ export const canMove = (from: SliceState | null, to: SliceState): boolean => {
   const moves: readonly SliceState[] = SLICE_MOVES[from];
   return moves.includes(to);
 };
-
-/** A slice: its name, its parent (for a sub-slice) and its plan, written once when it's added. */
-const slice = z.strictObject({
-  repo: repoSchema,
-  slice: sliceIdSchema,
-  name: sliceNameSchema,
-  parent: sliceIdSchema.nullable(),
-  /** The plan's path in the repo, or null before there is one. */
-  plan: planPathSchema.nullable(),
-  at: atSchema,
-});
-export type Slice = Inferred<typeof slice>;
-
-/** A change to a slice: its state, its owner, or both, with a note. Null leaves one as it was. */
-const sliceUpdate = z.strictObject({
-  repo: repoSchema,
-  slice: sliceIdSchema,
-  state: sliceStateSchema.nullable(),
-  owner: agentSchema.nullable(),
-  note: noteSchema.nullable(),
-  at: atSchema,
-});
-export type SliceUpdate = Inferred<typeof sliceUpdate>;
-
-/**
- * A slice started (slice-002's plan, Design §1): the decision `slice start` records, once, that the
- * slice starts with this plan on this branch. What git did is inferred when it's asked for, never
- * stored: the commit that adds `plan` with `planBlob` on `branch` is the start, and its parent is
- * where the branch started (devalbo, 2026-12-06: "if i didn't run the git command to get to the
- * next place, that's a bug that happens to be my fault because i failed to run it").
- */
-const sliceStarted = z.strictObject({
-  repo: repoSchema,
-  slice: sliceIdSchema,
-  /** The branch's name, a label. */
-  branch: branchNameSchema,
-  /**
-   * The branch it starts on, a label too: `main` for a slice at the top, or its parent's recorded
-   * branch (slice-002's plan, Design §1, amended: `--onto` when the parent has no start fact).
-   */
-  onto: branchNameSchema,
-  /** The plan's path on the branch. */
-  plan: planPathSchema,
-  /** The plan's hash as it's to be committed, its id and short name filled in. */
-  planBlob: blobSchema,
-  /** The file the plan was given as. */
-  from: planSourceSchema,
-  at: atSchema,
-});
-export type SliceStarted = Inferred<typeof sliceStarted>;
-
-export const SLICE_SCHEMAS = { slice, sliceUpdate, sliceStarted } as const;

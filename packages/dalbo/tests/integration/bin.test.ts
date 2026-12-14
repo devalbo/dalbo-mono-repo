@@ -21,8 +21,6 @@ const ADD = [
   "add",
   "--name",
   "promote the minimum from the archive",
-  "--plan",
-  "docs/dalbo/plans/slice-001-promote-minimum.md",
   "--author",
   "devalbo",
 ];
@@ -31,8 +29,8 @@ const ADD = [
 const AS_DEVALBO = { DALBO_AUTHOR: "devalbo" } as const;
 
 const SLICES = [
-  "slice-001  building  clanker-d-albo-1  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md",
-  "slice-002  -  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-promote-minimum.md",
+  "slice-001  building  clanker-d-albo-1  promote the minimum from the archive",
+  "slice-002  -  -  promote the minimum from the archive",
   "",
 ].join("\n");
 
@@ -168,7 +166,7 @@ describe("bin/dalbo.ts: stores that differ (slice-002a2, Design 1)", { timeout: 
       const refused = await dalbo(workspace, [...words, ...viaRelay()], AS_DEVALBO);
       expect(refused.code).toBe(2);
       expect(refused.stdout).toMatch(
-        /^dalbo: STORE_PARITY: the stores differ: slice slice-001 [\w-]{8} isn't in evolu\n {2}copy what each is missing: pnpm dalbo facts copy\n$/u,
+        /^dalbo: STORE_PARITY: the stores differ: sliceAdded slice-001 [\w-]{8} isn't in evolu\n {2}copy what each is missing: pnpm dalbo facts copy\n$/u,
       );
     }
   });
@@ -194,7 +192,7 @@ describe("bin/dalbo.ts: facts copy (slice-002a2, Design 5)", { timeout: SPAWNS_M
     for (const to of ["sqlite", "evolu"]) {
       expect(lines).toContainEqual(
         expect.stringMatching(
-          new RegExp(`^dalbo: copied slice slice-001 [\\w-]{8} to ${to}$`, "u"),
+          new RegExp(`^dalbo: copied sliceAdded slice-001 [\\w-]{8} to ${to}$`, "u"),
         ),
       );
     }

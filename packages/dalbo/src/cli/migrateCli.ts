@@ -3,7 +3,10 @@ import { shownWords } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
 import type { MigrateSaid } from "../commands/store/migrate.ts";
 import { PASSED } from "./args.ts";
-import { printWarning } from "./sliceCli.ts";
+import { printWarning } from "./slicePrint.ts";
+import { reviewedCommand } from "../commands/store/rebuildRefusals.ts";
+import type { Rebuilt } from "../commands/store/rebuilding.ts";
+import type { Reviewed } from "../commands/store/reviewing.ts";
 
 /** Over this many of a store's backups, `facts migrate` lists them (Design 2: "Over 3"). */
 const KEPT_QUIETLY = 3;
@@ -18,12 +21,45 @@ const say = (ctx: Context, words: string): void => {
   ctx.print(shownWords(`dalbo: ${words}`));
 };
 
+const indented = (ctx: Context, words: string): void => {
+  ctx.print(shownWords(`  ${words}`));
+};
+
+/** The first run (slice-003a2a, implementation 5): what it read, the review, and each second run. */
+const printReviewed = (ctx: Context, done: Reviewed, asMe: string): number => {
+  const rows = `${String(done.read)} rows of version 1, made into ${String(done.made)}`;
+  say(ctx, `read ${done.stores.join(" and ")}: ${rows}; no store was changed`);
+  if (done.replaced !== null) indented(ctx, `the review made at ${done.replaced} is replaced`);
+  const notRead = done.notRead === 1 ? "1 note" : `${String(done.notRead)} notes`;
+  say(ctx, `the review is ${done.review}: ${notRead} nothing was read in`);
+  indented(ctx, "read it, then rebuild each store from it, one a run:");
+  for (const store of done.stores) indented(ctx, reviewedCommand(store, done.hash, asMe));
+  return PASSED;
+};
+
+/** A second run: the store rebuilt, where the old one is, and what's left. */
+const printRebuilt = (ctx: Context, done: Rebuilt, asMe: string): number => {
+  say(ctx, `rebuilt ${done.store} from the review made at ${done.madeAt}`);
+  indented(ctx, `the old store is aside, with the config and both zips: ${done.aside}`);
+  indented(ctx, "yours to delete once you've checked the new one");
+  const [next] = done.left;
+  say(
+    ctx,
+    next === undefined
+      ? "the migration is done: dalbo-store-migrating is removed"
+      : `then: ${reviewedCommand(next, done.hash, asMe)}`,
+  );
+  return PASSED;
+};
+
 /** What `facts migrate` did (Design 2): the backup, the store brought up, and any warnings. */
-export const printMigrated = (ctx: Context, { store, done }: MigrateSaid): number => {
+export const printMigrated = (ctx: Context, { store, done }: MigrateSaid, asMe = ""): number => {
   if (done.is === "current") {
     say(ctx, `${store}: already current`);
     return PASSED;
   }
+  if (done.is === "reviewed") return printReviewed(ctx, done, asMe);
+  if (done.is === "rebuilt") return printRebuilt(ctx, done, asMe);
   say(ctx, `backed up ${store} to ${done.backup}`);
   const holds = store === "evolu" ? "the store's secrets" : "the store";
   ctx.print(

@@ -1,7 +1,8 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type Agent, agentSchema, SLICE_SCHEMAS } from "./sliceSchema.ts";
+import { type Agent, agentSchema } from "./sliceSchema.ts";
+import { KINDS } from "./kinds/all.ts";
 
 /**
  * The facts dalbo keeps, defined once, here, and passed down to the stores, which make their tables
@@ -9,16 +10,15 @@ import { type Agent, agentSchema, SLICE_SCHEMAS } from "./sliceSchema.ts";
  * fact type is a name and a strict zod object of its fields. A fact is written once and never
  * changed. Each slice that promotes more of dalbo adds its fact types to `FACTS`, and a migration.
  */
-export const FACTS = { ...SLICE_SCHEMAS } as const;
+export const FACTS = KINDS;
 export type DalboFacts = typeof FACTS;
 
 /**
- * What a fact's field holds, so far: text, or null. Both stores keep only that (sqliteTables.ts
- * refuses any other kind when it makes a table), so the type says it too, and Evolu, which wants a
- * column's values to be ones SQLite keeps, takes a fact's fields as its columns. A slice that adds a
- * kind (a number, say) widens this, and the stores' tables with it.
+ * What a fact's field holds: text, a whole number, yes or no, or null (slice-003a2a). SQLite keeps
+ * yes or no as 1 or 0 (sqliteTables.ts), and so does Evolu (evoluTables.ts), which wants a column's
+ * values to be ones SQLite keeps.
  */
-export type FieldValue = string | null;
+export type FieldValue = string | number | boolean | null;
 
 /** A fact type's fields, by name, each a zod schema of a field's value. */
 export type FactShape = { readonly [field: string]: z.ZodType<FieldValue> };
@@ -40,7 +40,22 @@ export type FactOf<S extends FactSchemas<S>, T extends FactType<S> = FactType<S>
   readonly [K in T]: z.output<S[K]> & { readonly type: K };
 }[T];
 
-/** A fact type's name, as a set of fact types keys it (`slice`, `sliceUpdate`). */
+/**
+ * A fact of a set, by its type: a row's fields made a fact again, checked by its kind's own schema
+ * (slice-003a2a: zod won't extend a kind with rules across its fields into one union).
+ */
+export const factOfSchema = <S extends FactSchemas<S>>(schemas: S) =>
+  z.custom<FactOf<S>>((value) => {
+    const head = z.looseObject({ type: z.string() }).safeParse(value);
+    if (!head.success) return false;
+    const { type, ...fields } = head.data;
+    const schema: FactSchema | undefined = Object.entries<FactSchema>(schemas).find(
+      ([name]) => name === type,
+    )?.[1];
+    return schema?.safeParse(fields).success === true;
+  });
+
+/** A fact type's name, as a set of fact types keys it (`sliceAdded`, `sliceStateSet`). */
 export const factTypeNameSchema = defaultBranded(
   "FactTypeName",
   z.string().regex(/^[a-z][A-Za-z0-9]*$/u, "a fact type's name is camel case"),

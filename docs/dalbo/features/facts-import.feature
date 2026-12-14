@@ -6,7 +6,7 @@ Feature: dalbo facts import
   Builds a new store from an export, in a folder with none, checked by exporting it again.
   ```
 
-  **Being built: slice-003a2d.** Builds the store `DALBO_STORE` names (the pair, unless it names
+  **On `main`:** built by slice-003a2d. Builds the store `DALBO_STORE` names (the pair, unless it names
   one) from a zip `facts export` wrote, in the store folder, which must hold no store (Design 3).
   Each author's rows are written as theirs, Evolu's in each author's own database (Design 4's
   amendment). It's built apart, exported again and compared with the zip, then put in place with
@@ -32,7 +32,7 @@ Feature: dalbo facts import
       When I run "pnpm dalbo facts import facts.zip --author devalbo"
       Then it prints:
         """
-        dalbo: imported 2 slice, 0 sliceUpdate, 0 sliceStarted into …/store, as …, for devalbo
+        dalbo: imported 2 sliceAdded, 1 repoNamed into …/store, as …, for devalbo
         dalbo: checked: the store exports as the zip
         """
       And it exits 0
@@ -67,6 +67,6 @@ Feature: dalbo facts import
       Then it prints:
         """
         dalbo: IMPORT_INVALID: …/facts.zip can't be imported: it isn't a zip, or it has a comment
-          import takes a zip as facts export wrote it, by this dalbo or an older one: name another, or export the store again
+          import takes a zip as facts export wrote it, by this dalbo: name another, or export the store again
         """
       And it exits 2

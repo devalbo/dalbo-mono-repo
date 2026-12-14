@@ -5,12 +5,12 @@ import type { Facts } from "../../src/adapters/ports.ts";
 import { copyFacts } from "../../src/commands/factsCopy.ts";
 import { evoluFolderSchema } from "../../src/facts/evoluStore.ts";
 import { writeConfig } from "../../src/facts/layout/make.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { fakeContext, path, workspaceFiles } from "./fakeContext.ts";
-import { configOf } from "./storeConfigs.ts";
+import { configOf, VERSION_2 } from "./storeConfigs.ts";
 
 /** A store folder, and its two stores' places, as `DevParityStore` finds them: SQLite made. */
 export const freshStores = async () => {
@@ -31,7 +31,7 @@ export type FreshStores = Awaited<ReturnType<typeof freshStores>>;
  * `folder`, set up as `init` sets version 1's pair up (slice-003a2c).
  */
 export const copiedOver = async (folder: StoreFolder, facts: Facts) => {
-  await writeConfig(folder, configOf("parity", null));
+  await writeConfig(folder, configOf("parity", null, VERSION_2.at(-1)));
   return copyFacts(
     { ...fakeContext({ files: workspaceFiles(), testStoreDir: folder }).ctx, facts },
     path("/repo/packages/p"),

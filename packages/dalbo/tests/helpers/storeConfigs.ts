@@ -13,6 +13,18 @@ export const VERSION_1: readonly Migration[] = [
   ["20261206171733_facts", "8551454e4fe7b33f2bacf2620b59de46313cc8b1b66f5c0c790c72c10ba9c3cc"],
 ].map(([name, hash]) => migrationSchema.parse({ name, hash }));
 
+/**
+ * This dalbo's migrations (slice-003a2a): version 1's five, then the sixth, which drops version 1's
+ * tables and makes the 36 kinds'. Pinned as version 1's are.
+ */
+export const VERSION_2: readonly Migration[] = [
+  ...VERSION_1,
+  migrationSchema.parse({
+    name: "20261214020800_facts",
+    hash: "f9ac036f1c2a046de03803524fb90361a1585a034b9d84c7dc3c1275962b5952",
+  }),
+];
+
 const newest = VERSION_1.at(-1);
 
 const sqlite = {
@@ -26,15 +38,24 @@ const parity = { id: "parity", type: "parity", config: { stores: ["sqlite", "evo
 
 const THIS_REPO = { id: "a5e9d7879587", name: "dalbo-mono-repo" };
 
-/** A config as `init` would write it, for the stores given; this repo's, unless `repo` says. */
+/**
+ * A config as `init` would write it, for the stores given; this repo's, unless `repo` says. At
+ * version 1's newest migration, which the fakes know as theirs, unless `version` says: the real
+ * dalbo's is `VERSION_2`'s.
+ */
 export const configOf = (
   stores: "sqlite" | "evolu" | "parity",
   repo: { readonly id: string; readonly name: string } | null = THIS_REPO,
+  version: Migration | undefined = newest,
 ): StoreConfig =>
   storeConfigSchema.parse({
     format: 1,
     repo,
-    stores: { sqlite: [sqlite], evolu: [evolu], parity: [sqlite, evolu, parity] }[stores],
+    stores: {
+      sqlite: [{ ...sqlite, version }],
+      evolu: [{ ...evolu, version }],
+      parity: [{ ...sqlite, version }, { ...evolu, version }, parity],
+    }[stores],
     relay: { folder: "dalbo-db-relay" },
   });
 
