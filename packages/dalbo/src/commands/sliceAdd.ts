@@ -1,7 +1,7 @@
 import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import { agentNameSchema, noteFreeTextSchema } from "../facts/kinds/brands.ts";
-import type { Agent, Note, SliceId, SliceName } from "../facts/sliceSchema.ts";
+import type { Agent, Note, PlanPath, SliceId, SliceName } from "../facts/sliceSchema.ts";
 import type { RepoId } from "../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signed, signAndWrite, signAndWriteWith } from "./signing.ts";
@@ -63,7 +63,19 @@ const idFor = (facts: SliceFacts, { parent }: IdAsked): CommandResult<SliceId> =
 /** What `dalbo slice add` was given. */
 export interface SliceAsked extends IdAsked {
   readonly name: SliceName;
+  /** `--plan`, taken out (slice-003a2a): given, it's refused, saying what to do. */
+  readonly plan: PlanPath | null;
 }
+
+/**
+ * `slice add --plan`, refused (slice-003a2a, implementation 1): a slice's plan is recorded by its
+ * start, and `sliceAdded` has none. The option is still read, so it's refused saying what to do.
+ */
+const planTakenOut = (plan: PlanPath): CommandResult<never> =>
+  failed(
+    "VALUE_INVALID",
+    message`${optionName("--plan")} is taken out: a slice's plan, ${value(plan)}, is recorded by its start${lineBreak()}add it without ${optionName("--plan")}, then start it: ${commandLine(`pnpm dalbo slice start <slice> --plan-from ${plan}`)}`,
+  );
 
 /** What `dalbo slice add` wrote: the fact, and the slice's new id. */
 export interface Added extends Signed {
@@ -82,6 +94,9 @@ export const defineSlice = async (
   args: WriteArgs,
   asked: SliceAsked,
 ): Promise<CommandResult<Added>> => {
+  if (asked.plan !== null) {
+    return planTakenOut(asked.plan);
+  }
   const signed = await signAndWriteWith(ctx, from, args, async ({ at, repoId, store }) => {
     const id = idFor(await factsIn(store, repoId), asked);
     return id.success

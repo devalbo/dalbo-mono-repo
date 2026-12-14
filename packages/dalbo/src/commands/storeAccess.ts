@@ -1,6 +1,7 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
+import { z } from "zod";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import { type ParityGap, StoreParityError } from "../facts/devParityStore.ts";
 import { StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
@@ -120,11 +121,14 @@ export interface Writer {
  * (slice-003a2a, V22: a row with no slice is named by its kind and id, never `undefined`).
  */
 export const rowWords = (type: string, fact: object, id: string): string => {
-  const slice = Object.entries(fact).find(([field]) => field === "sliceId")?.[1];
-  return typeof slice === "string"
-    ? `${type} ${slice} ${id.slice(0, 8)}`
+  const ofSlice = OF_A_SLICE.safeParse(fact);
+  return ofSlice.success
+    ? `${type} ${ofSlice.data.sliceId} ${id.slice(0, 8)}`
     : `${type} ${id.slice(0, 8)}`;
 };
+
+/** A row that names a slice. */
+const OF_A_SLICE = z.looseObject({ sliceId: z.string() });
 
 /** A gap said as its row (`rowWords`) and where it's missing. */
 const gapWords = ({ type, id, fact, missingFrom, author, evoluAuthor }: ParityGap): string =>

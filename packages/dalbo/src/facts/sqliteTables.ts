@@ -104,46 +104,115 @@ export const sqliteTableOf = (type: FactTypeName, schema: FactSchema) => {
 /** A store's tables: one per fact type in its schema. */
 export type SqliteTables<S extends FactSchemas<S>> = { readonly [T in FactType<S>]: SQLiteTable };
 
-/** A kind's table, made from its schema. */
-const tableOf = <K extends keyof typeof FACTS>(kind: K) =>
-  sqliteTableOf(factTypeNameSchema.parse(kind), FACTS[kind]);
-
-export const sliceAdded = tableOf("sliceAdded");
-export const sliceStateSet = tableOf("sliceStateSet");
-export const sliceOwnerSet = tableOf("sliceOwnerSet");
-export const sliceStartedOnBranch = tableOf("sliceStartedOnBranch");
-export const sliceWorkflowSet = tableOf("sliceWorkflowSet");
-export const branchMergedIntoSlice = tableOf("branchMergedIntoSlice");
-export const planPartWritten = tableOf("planPartWritten");
-export const planApproved = tableOf("planApproved");
-export const workDone = tableOf("workDone");
-export const workAccepted = tableOf("workAccepted");
-export const mergeRequested = tableOf("mergeRequested");
-export const mergeReviewAsked = tableOf("mergeReviewAsked");
-export const mergeReviewed = tableOf("mergeReviewed");
-export const rowLabelled = tableOf("rowLabelled");
-export const rowBlocked = tableOf("rowBlocked");
-export const rowUnblocked = tableOf("rowUnblocked");
-export const rowSettled = tableOf("rowSettled");
-export const referenceAttached = tableOf("referenceAttached");
-export const candidateProposed = tableOf("candidateProposed");
-export const candidateIncluded = tableOf("candidateIncluded");
-export const candidateReadyToLand = tableOf("candidateReadyToLand");
-export const candidateAbandoned = tableOf("candidateAbandoned");
-export const candidateLandingTried = tableOf("candidateLandingTried");
-export const runStarted = tableOf("runStarted");
-export const runStageReached = tableOf("runStageReached");
-export const runEnded = tableOf("runEnded");
-export const slikWritten = tableOf("slikWritten");
-export const slikAnswers = tableOf("slikAnswers");
-export const slikAddressedTo = tableOf("slikAddressedTo");
-export const slikSeen = tableOf("slikSeen");
-export const slikHighlighted = tableOf("slikHighlighted");
-export const commandRan = tableOf("commandRan");
-export const workSpent = tableOf("workSpent");
-export const measured = tableOf("measured");
-export const repoNamed = tableOf("repoNamed");
-export const agentAdded = tableOf("agentAdded");
+/** Each kind's table, made from its schema. */
+export const sliceAdded = sqliteTableOf(factTypeNameSchema.parse("sliceAdded"), FACTS.sliceAdded);
+export const sliceStateSet = sqliteTableOf(
+  factTypeNameSchema.parse("sliceStateSet"),
+  FACTS.sliceStateSet,
+);
+export const sliceOwnerSet = sqliteTableOf(
+  factTypeNameSchema.parse("sliceOwnerSet"),
+  FACTS.sliceOwnerSet,
+);
+export const sliceStartedOnBranch = sqliteTableOf(
+  factTypeNameSchema.parse("sliceStartedOnBranch"),
+  FACTS.sliceStartedOnBranch,
+);
+export const sliceWorkflowSet = sqliteTableOf(
+  factTypeNameSchema.parse("sliceWorkflowSet"),
+  FACTS.sliceWorkflowSet,
+);
+export const branchMergedIntoSlice = sqliteTableOf(
+  factTypeNameSchema.parse("branchMergedIntoSlice"),
+  FACTS.branchMergedIntoSlice,
+);
+export const planPartWritten = sqliteTableOf(
+  factTypeNameSchema.parse("planPartWritten"),
+  FACTS.planPartWritten,
+);
+export const planApproved = sqliteTableOf(
+  factTypeNameSchema.parse("planApproved"),
+  FACTS.planApproved,
+);
+export const workDone = sqliteTableOf(factTypeNameSchema.parse("workDone"), FACTS.workDone);
+export const workAccepted = sqliteTableOf(
+  factTypeNameSchema.parse("workAccepted"),
+  FACTS.workAccepted,
+);
+export const mergeRequested = sqliteTableOf(
+  factTypeNameSchema.parse("mergeRequested"),
+  FACTS.mergeRequested,
+);
+export const mergeReviewAsked = sqliteTableOf(
+  factTypeNameSchema.parse("mergeReviewAsked"),
+  FACTS.mergeReviewAsked,
+);
+export const mergeReviewed = sqliteTableOf(
+  factTypeNameSchema.parse("mergeReviewed"),
+  FACTS.mergeReviewed,
+);
+export const rowLabelled = sqliteTableOf(
+  factTypeNameSchema.parse("rowLabelled"),
+  FACTS.rowLabelled,
+);
+export const rowBlocked = sqliteTableOf(factTypeNameSchema.parse("rowBlocked"), FACTS.rowBlocked);
+export const rowUnblocked = sqliteTableOf(
+  factTypeNameSchema.parse("rowUnblocked"),
+  FACTS.rowUnblocked,
+);
+export const rowSettled = sqliteTableOf(factTypeNameSchema.parse("rowSettled"), FACTS.rowSettled);
+export const referenceAttached = sqliteTableOf(
+  factTypeNameSchema.parse("referenceAttached"),
+  FACTS.referenceAttached,
+);
+export const candidateProposed = sqliteTableOf(
+  factTypeNameSchema.parse("candidateProposed"),
+  FACTS.candidateProposed,
+);
+export const candidateIncluded = sqliteTableOf(
+  factTypeNameSchema.parse("candidateIncluded"),
+  FACTS.candidateIncluded,
+);
+export const candidateReadyToLand = sqliteTableOf(
+  factTypeNameSchema.parse("candidateReadyToLand"),
+  FACTS.candidateReadyToLand,
+);
+export const candidateAbandoned = sqliteTableOf(
+  factTypeNameSchema.parse("candidateAbandoned"),
+  FACTS.candidateAbandoned,
+);
+export const candidateLandingTried = sqliteTableOf(
+  factTypeNameSchema.parse("candidateLandingTried"),
+  FACTS.candidateLandingTried,
+);
+export const runStarted = sqliteTableOf(factTypeNameSchema.parse("runStarted"), FACTS.runStarted);
+export const runStageReached = sqliteTableOf(
+  factTypeNameSchema.parse("runStageReached"),
+  FACTS.runStageReached,
+);
+export const runEnded = sqliteTableOf(factTypeNameSchema.parse("runEnded"), FACTS.runEnded);
+export const slikWritten = sqliteTableOf(
+  factTypeNameSchema.parse("slikWritten"),
+  FACTS.slikWritten,
+);
+export const slikAnswers = sqliteTableOf(
+  factTypeNameSchema.parse("slikAnswers"),
+  FACTS.slikAnswers,
+);
+export const slikAddressedTo = sqliteTableOf(
+  factTypeNameSchema.parse("slikAddressedTo"),
+  FACTS.slikAddressedTo,
+);
+export const slikSeen = sqliteTableOf(factTypeNameSchema.parse("slikSeen"), FACTS.slikSeen);
+export const slikHighlighted = sqliteTableOf(
+  factTypeNameSchema.parse("slikHighlighted"),
+  FACTS.slikHighlighted,
+);
+export const commandRan = sqliteTableOf(factTypeNameSchema.parse("commandRan"), FACTS.commandRan);
+export const workSpent = sqliteTableOf(factTypeNameSchema.parse("workSpent"), FACTS.workSpent);
+export const measured = sqliteTableOf(factTypeNameSchema.parse("measured"), FACTS.measured);
+export const repoNamed = sqliteTableOf(factTypeNameSchema.parse("repoNamed"), FACTS.repoNamed);
+export const agentAdded = sqliteTableOf(factTypeNameSchema.parse("agentAdded"), FACTS.agentAdded);
 
 /** dalbo's tables, each kind's: a kind without one doesn't compile. */
 export const SQLITE_TABLES = {

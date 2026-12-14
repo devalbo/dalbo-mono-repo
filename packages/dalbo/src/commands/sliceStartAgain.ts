@@ -24,7 +24,11 @@ export const printStartsAgain = async (
   }
   for (const view of views) {
     const kind = view.branch?.kind;
-    if (view.started?.plan != null && (kind === "not-made" || kind === "no-commit")) {
+    if (
+      view.started !== null &&
+      view.started.plan !== null &&
+      (kind === "not-made" || kind === "no-commit")
+    ) {
       const { branch, onto } = view.started;
       const plan = view.started.plan.path;
       const ontoCommit = await ctx.code.whereWorkStarts(root, onto);

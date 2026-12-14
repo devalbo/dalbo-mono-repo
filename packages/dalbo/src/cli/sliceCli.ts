@@ -1,6 +1,5 @@
 import { argument, command, constant, merge, object, option, optional, or } from "@optique/core";
 import {
-  commandLine,
   lineBreak,
   type Message,
   message,
@@ -27,7 +26,6 @@ import {
   agentSchema,
   branchNameSchema,
   noteSchema,
-  type PlanPath,
   planPathSchema,
   type SliceId,
   sliceIdSchema,
@@ -211,23 +209,10 @@ const printSet = (ctx: Context, slice: SliceId, { signed, already, warning }: Se
   return PASSED;
 };
 
-/**
- * `slice add --plan`, refused (slice-003a2a, implementation 1): a slice's plan is recorded by its
- * start, and `sliceAdded` has none. The option is still read, so it's refused saying what to do.
- */
-const planTakenOut = (plan: PlanPath): CommandResult<never> =>
-  failed(
-    "VALUE_INVALID",
-    message`${optionName("--plan")} is taken out: a slice's plan, ${valueOf(plan)}, is recorded by its start${lineBreak()}add it without ${optionName("--plan")}, then start it: ${commandLine(`pnpm dalbo slice start <slice> --plan-from ${plan}`)}`,
-  );
-
 const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   const write = writeOf(asked);
   if (asked.asked === "add") {
-    if (asked.plan !== undefined) {
-      return settle(ctx, planTakenOut(asked.plan), () => PASSED);
-    }
-    const given = { parent: asked.parent ?? null, name: asked.name };
+    const given = { parent: asked.parent ?? null, name: asked.name, plan: asked.plan ?? null };
     return settle(ctx, await defineSlice(ctx, cwd, write, given), (added) => {
       ctx.print(renderSigned(shownWords(`${idOf(ctx, added.slice)} added`), added));
       return PASSED;

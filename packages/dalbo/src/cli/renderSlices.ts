@@ -45,7 +45,7 @@ export const renderSigned = (what: ShownWords, signed: Signed): ShownWords =>
  */
 const branchNote = (view: SliceView, asMe: ShownWords): Message | null => {
   const { slice, parent, started, branch: seen } = view;
-  if (started?.plan == null || seen === null || seen.kind === "made") {
+  if (started === null || started.plan === null || seen === null || seen.kind === "made") {
     return null;
   }
   const { branch, onto } = started;

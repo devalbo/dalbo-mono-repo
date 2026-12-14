@@ -234,7 +234,9 @@ const branchSeenOf = async (
  * plan has no first commit to tell (a purpose's, part 6).
  */
 const withBranch = async (ctx: Context, root: FilePath, view: SliceView): Promise<SliceView> =>
-  view.started?.plan == null || (view.state !== null && ENDED.includes(view.state))
+  view.started === null ||
+  view.started.plan === null ||
+  (view.state !== null && ENDED.includes(view.state))
     ? view
     : { ...view, branch: await branchSeenOf(ctx, root, view.started, view.started.plan) };
 
