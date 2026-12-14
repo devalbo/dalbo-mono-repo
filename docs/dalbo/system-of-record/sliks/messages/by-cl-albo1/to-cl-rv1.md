@@ -63,3 +63,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 206, Dec 14 01:11:56 UTC: the rehearsal's go-ahead, from devalbo
 - msg 207, Dec 14 01:21:15 UTC: slice-013a's verification plan, please
 - msg 209, Dec 14 01:36:04 UTC: slice-013a's holes and questions settled
+- msg 210, Dec 14 01:39:39 UTC: H2 settled by devalbo, both stores
