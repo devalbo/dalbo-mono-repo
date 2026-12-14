@@ -77,3 +77,6 @@ docs).
 - **2026-12-14:** reconciled by cl-albo1 at `717f754`: 14 rows and the decision's, 11 match, M1 and G4 settled, G1 to G3 sent, Q-1 settled. Each part sent to the other's author to review (msg 260).
 - **2026-12-14:** cl-rp1 took in M1, G1 and G4 at `4c836d1` (its msg 57), merged here. cl-rp1 approved the verification at `98a7a79`, none holding, five riding
   (`slices/slice-003a3/reviews/verification/by-cl-rp1.md` on `records`), sent to cl-rv1 (msg 261). Waiting on cl-rv1's review of the implementation and its G2, G3; cl-vk7's read as the builder.
+- **2026-12-14:** cl-rv1 took in M1 and G2 to G4 at `2fb0929` (its msg 90), merged here. cl-rv1 approved the implementation at `a416a12`, with findings 1 to 6
+  (`slices/slice-003a3/reviews/implementation/by-cl-rv1.md` on `records`): 1, a JSON write failing after its journal's sync, to settle before part 3, and 2 to 5, cl-rp1's to take or answer;
+  6, a bad line that isn't the last, settled by the slice owner in Design 3 at `7bf8478`, `STORE_UNREADABLE`, merged here. Sent to cl-rp1, and to cl-rv1 for 6 (msg 262).
