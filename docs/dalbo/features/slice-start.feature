@@ -789,3 +789,96 @@ Feature: dalbo slice start
         | START-34 | --title "a title"   |
         | START-35 | --plan-from plan.md |
         | START-36 | --short checks      |
+
+  Rule: Started on a workflow (slice-003a2b)
+
+    `--workflow` is required, one of the file's; a purpose subslice takes `purpose` alone, and no
+    other slice takes it. Refused before git is asked. Each `@fails` until its code is there
+    (cl-rv1's verification, W4); `…` holds words the design doesn't give.
+
+    @START-39 @fails
+    Scenario: no workflow given
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run:
+        """
+        pnpm dalbo slice start slice-001 --title "First" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: WORKFLOW_REQUIRED: slice-001 has no workflow to start on
+          give --workflow three-part or --workflow small
+        """
+      And it exits 2
+      And nothing was written
+
+    @START-40 @fails
+    Scenario: a workflow the file hasn't
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run:
+        """
+        pnpm dalbo slice start slice-001 --title "First" --workflow none-such --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: …none-such…
+          …three-part…small…
+        """
+      And it exits 2
+      And nothing was written
+
+    @START-41 @fails
+    Scenario: from the backlog
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is backlog
+      When I run:
+        """
+        pnpm dalbo slice start slice-001 --title "First" --workflow small --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: SLICE_MOVE_INVALID: …backlog…
+          …slice set slice-001 --state ordered-not-started…
+        """
+      And it exits 2
+      And nothing was written
+
+    @START-42 @fails
+    Scenario: a purpose subslice on another workflow
+      Given these slices have been added:
+        | slice                  | name   | parent    |
+        | slice-001              | first  |           |
+        | slice-001.verification | checks | slice-001 |
+      When I run:
+        """
+        pnpm dalbo slice start slice-001.verification --onto slice-001-first --workflow small --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: …purpose…
+          …
+        """
+      And it exits 2
+      And nothing was written
+
+    @START-43 @fails
+    Scenario: the purpose workflow on a slice that isn't one
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run:
+        """
+        pnpm dalbo slice start slice-001 --title "First" --workflow purpose --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: …purpose…
+          …
+        """
+      And it exits 2
+      And nothing was written

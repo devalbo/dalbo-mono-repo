@@ -218,3 +218,24 @@ cl-albo1 for the hand-off: every clanker's `slice set` and `slice start` command
 - Every change it didn't say it makes, listed above, each told to whoever it touches.
 - The sign-off, by cl-rv1, naming each run, in `docs/dalbo/system-of-record/slices/slice-003a2b/reviews/
   sign-off/`.
+
+## Written, 2026-12-14, ahead of the build
+
+On `slice-003a2b.verification`, each failing today, as it should, its reason read once unmarked:
+
+- **Scenarios** (`@fails`, 15, failing in every store's set): `slice-set.feature` SET-10 to SET-16 (W1, W2,
+  W3); `slices.feature` SLICES-15 to 17 (W1, W2, Q3); `slice-start.feature` START-39 to 43 (W4, Q2). Where the
+  design gives the words, they're its own (`WORKFLOW_REQUIRED`, `SLICE_MOVE_INVALID`'s "from dropped: …");
+  where it doesn't, `…` holds their place, for the reconciliation to settle.
+- **Integration** (`tests/integration/workflowsHeld.test.ts`): W6 and the version-1 half of W4, `it.fails`,
+  on a version-1 pair rebuilt by `facts migrate`'s two runs; W7, `init` writing the file, `it.fails`; and
+  "never over one there", a plain `it`, holding before the build as after.
+
+**A hole, found writing them:** a start's success asks git for its branch, and `slices` asks git of a
+started slice (`olderStores.ts` says so), so no scenario can get a slice to `designing`, `building` or past
+it. Q1 closes the file's half, not this one. So W5 (the start's three rows), and W3's moves from `building`
+on (the unbuilt command's reminder, `has-parent`, a landing by hand, `slice plan`'s move back, out of a
+landing), are E1's until it's closed. A version-1 store rebuilt carries a slice to `building` with no git
+(as W4's integration does), at two `facts migrate` runs a case. Decided by devalbo as cl-albo1 msg 237 has it, "a git seam", which I had come to ask, under the
+testability duty (msg 234): under `TEST_DALBO_STORE_DIR`, `Code` answered from the working copy, as Q1 has
+the file, so a start runs in a scenario.
