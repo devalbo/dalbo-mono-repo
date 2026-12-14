@@ -223,13 +223,14 @@ on the copy; and `pnpm check` whole.
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit    | Verified by                  | Came back                                                                                                                                                                                                                              |
-| ---- | --------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `c7872dd` | cl-vk7: `pnpm check --force` | exit 0: unit 1020 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 expected fail, 151 skipped; integration 77 and 1 expected fail. The baseline before it, `main` merged in at `69324c3`: the same but unit 1001      |
-| 2    | `3d5b18f` | cl-vk7: `pnpm check --force` | exit 0: unit 1106 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1                                                                                                                      |
-| 3    | `ea9fda4` | cl-vk7: `pnpm check --force` | exit 0: unit 1146 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1. The two contracts and the stopped write's property each shown failing once, the undo and the journal broken by hand |
-| 4    | `e78e5df` | cl-vk7: `pnpm check --force` | exit 0: unit 1174 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 78, V20's expected fail taken off as built                                                                                    |
-| 5    | `c7df897` | cl-vk7: `pnpm check --force` | exit 0: unit 1234 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 78. The JSON store's undo, and its journal written again first, each taken out by hand: the trio's tests fail                 |
+| Step | Commit    | Verified by                  | Came back                                                                                                                                                                                                                                           |
+| ---- | --------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `c7872dd` | cl-vk7: `pnpm check --force` | exit 0: unit 1020 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 expected fail, 151 skipped; integration 77 and 1 expected fail. The baseline before it, `main` merged in at `69324c3`: the same but unit 1001                   |
+| 2    | `3d5b18f` | cl-vk7: `pnpm check --force` | exit 0: unit 1106 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1                                                                                                                                   |
+| 3    | `ea9fda4` | cl-vk7: `pnpm check --force` | exit 0: unit 1146 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1. The two contracts and the stopped write's property each shown failing once, the undo and the journal broken by hand              |
+| 4    | `e78e5df` | cl-vk7: `pnpm check --force` | exit 0: unit 1174 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 78, V20's expected fail taken off as built                                                                                                 |
+| 5    | `c7df897` | cl-vk7: `pnpm check --force` | exit 0: unit 1234 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 78. The JSON store's undo, and its journal written again first, each taken out by hand: the trio's tests fail                              |
+| 6    | `2d988b7` | cl-vk7: `pnpm check --force` | exit 0: unit 1252 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 79. The hold not passed, the store's folder not made, and another author's fact given to Evolu, each broken by hand: the copy's tests fail |
 
 ## What went differently from the plan, and why
 
@@ -307,6 +308,19 @@ learned. Never the plan rewritten.
   `src/commands/storeRefusals.ts`, the stores' refusals out of `storeAccess.ts`, which was at its 300 lines.
 - **Part 5, the JSON store alone refusing with its undo failed** says to look before running it again, there being
   nothing to copy between; a log's line gone bad, found by a write, is `STORE_UNREADABLE`, as it is by a read.
+- **After part 5, one `StoreType` and one `HeldStore`** (cl-albo1's msg 299, devalbo's word), in `storeWhere.ts`:
+  `StoreKind`, `MissingFrom` and `StoreHeld`, which the implementation names, were the same lists again and are gone;
+  `BUILT_KINDS` and `rebuiltStoreSchema` are held to them by `satisfies`. `storesHeldBy` reads the parity entry's list,
+  not "every store there is" (its msg 297).
+- **Part 6, `facts copy` takes the lock only to fill a lost store,** as it did: with every store there, the JSON store's
+  own `keep` takes it. `facts import`'s body isn't given the hold yet, since it builds no JSON store.
+- **Part 6, `<root>/store/` made once a JSON store is filled, with no fact to fill it with too** (`Facts.makeJson`): else
+  a store added to an empty pair would have stayed missing after its copy. `init` is to call the same at part 7.
+- **Part 6, a JSON store made is said,** `dalbo: made <root>/store, filled from the others`, as SQLite's is; and
+  `facts copy` is refused `STORE_UNREADABLE` and `STORE_LOCKED` in the words every command has.
+- **Part 6, Done when 5's scenario is an integration test** (`tests/integration/jsonStoreAdded.test.ts`), on the real
+  binary and real files: the features are cl-rv1's, and a scenario of the same is its to add or not.
+- **Part 6, `stores.md` in the guide still says the JSON store is designed:** to be put right with part 10's docs.
 - **Part 3, the store split by what it does:** `jsonFiles.ts` (where its files are, from its root), `jsonRead.ts`
   (every log read and checked, `StoreUnreadable`), `jsonWrite.ts` (the write, its undo and the replay, `JournalLeft`)
   and `jsonStore.ts` (the port over them), each well under 300 lines.
