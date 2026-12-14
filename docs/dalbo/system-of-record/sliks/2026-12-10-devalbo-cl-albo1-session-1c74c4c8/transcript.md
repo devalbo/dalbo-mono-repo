@@ -17160,3 +17160,285 @@ Awaiting: you, `shell-1`; then slice-003a's plan and its V11 decision, or an arc
 ## devalbo @ 2026-12-12 04:01:04 UTC
 
 ok, i want to get this checkpointed for today
+
+## cl-albo1 @ 2026-12-12 04:01:24 UTC
+
+Everything is ready, and it's all checked: records has 15 changed files, all format-clean, the transcript is refreshed (1,189 turns), and a trial merge of records into `main` is clean. One block does the day's checkpoint: commit the records, archive them into `main`, run the check there, and push.
+
+```sh
+echo "dalbo: run checkpoint-14: records, the day's end"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "records: slice-002a landed on slice-002, validated by cl-rv1 for devalbo, reviewed whole by cl-rp1; sliks read by hand; message inboxes; the transcript"
+git log --oneline -1
+echo "dalbo: end checkpoint-14"
+echo "dalbo: run archive-5: the records into main, and main pushed"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch main
+git merge --no-ff -m "archive the records at $(git -C ../dalbo-mono-repo-records rev-parse --short HEAD)" records
+pnpm check
+git switch slice-002-slice-start
+git push origin main
+git log --oneline -1 main
+echo "dalbo: end archive-5"
+```
+
+**One more thing worth deciding today:** only `main` has ever been pushed. slice-002's branch (with 002a landed in it) and the records branch exist only on this machine. `main` holds the records as of each archive, but slice-002's code and plans aren't anywhere else. If you want them backed up:
+
+```sh
+echo "dalbo: run push-1: the working branches backed up to origin"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git push origin slice-002-slice-start records
+echo "dalbo: end push-1"
+```
+
+Pushing is yours to decide (P21), and it makes those branches as public as the repo is.
+
+**Where things stand at the end of the day:**
+- **On `main`:** two interim landings of slice-002, slice-008 (the dalbo-work skill), and the guide with all of today's principles and practices.
+- **On slice-002's branch:** 002a landed, which brings `slice start`, the stores in parity, every contract as a feature, and validation against real git.
+- **Next session:** slice-003a's plan. That's its first part (each store on its own), then the format release with the JSON store, the default during burn-in. Its plan has your V11 decision waiting.
+- **No clanker is waiting on anything.**
+
+Awaiting: you, `checkpoint-14` and `archive-5` (and `push-1` if you want it).
+
+## devalbo @ 2026-12-12 04:02:05 UTC
+
+i'm generally only going to push to main for a little while
+
+## cl-albo1 @ 2026-12-12 04:02:16 UTC
+
+Noted: **only `main` gets pushed for now.** Slice branches and records stay on this machine, and reach `origin` by landing and by being archived into `main`. I've added it to practice P21 in the guide, quoting you (it goes in with `checkpoint-14`), and to my memory, so blocks won't offer branch pushes as a routine step.
+
+Skip `push-1`. `checkpoint-14` and `archive-5` from my last message are the whole of today's checkpoint. `archive-5` pushes `main`, which carries today's records with it.
+
+## devalbo @ 2026-12-12 04:03:04 UTC
+
+<pasted>
+echo "dalbo: run checkpoint-14: records, the day's end"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A docs
+git commit -m "records: slice-002a landed on slice-002, validated by cl-rv1 for devalbo, reviewed whole by cl-rp1; sliks read by hand; message inboxes; the transcript"
+git log --oneline -1
+echo "dalbo: end checkpoint-14"
+echo "dalbo: run archive-5: the records into main, and main pushed"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+git switch main
+git merge --no-ff -m "archive the records at $(git -C ../dalbo-mono-repo-records rev-parse --short HEAD)" records
+pnpm check
+git switch slice-002-slice-start
+git push origin main
+git log --oneline -1 main
+echo "dalbo: end archive-5"
+
+dalbo: run checkpoint-14: records, the day's end
+[records 308b482] records: slice-002a landed on slice-002, validated by cl-rv1 for devalbo, reviewed whole by cl-rp1; sliks read by hand; message inboxes; the transcript
+ 16 files changed, 2354 insertions(+)
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-45.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-47.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-10.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-8.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-9.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-vk7/msg-19.md
+308b482 (HEAD -> records) records: slice-002a landed on slice-002, validated by cl-rv1 for devalbo, reviewed whole by cl-rp1; sliks read by hand; message inboxes; the transcript
+dalbo: end checkpoint-14
+dalbo: run archive-5: the records into main, and main pushed
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+Merge made by the 'ort' strategy.
+ docs/dalbo/system-of-record/by-hand.md                                        |   12 +
+ docs/dalbo/system-of-record/roadmap.md                                        |    4 +-
+ docs/dalbo/system-of-record/slices/slice-002/landing.md                       |   23 +
+ docs/dalbo/system-of-record/slices/slice-002a/landing.md                      |   70 +
+ docs/dalbo/system-of-record/slices/slice-002a2/landing.md                     |   31 +
+ docs/dalbo/system-of-record/slices/slice-002a3/landing.md                     |   34 +
+ docs/dalbo/system-of-record/slices/slice-002a3a/landing.md                    |   50 +
+ docs/dalbo/system-of-record/slices/slice-002a3a/reviews/hand-off/by-cl-rv1.md |   54 +
+ docs/dalbo/system-of-record/slices/slice-002a3a/reviews/plan/by-cl-rv1.md     |   96 +
+ docs/dalbo/system-of-record/slices/slice-008/landing.md                       |   20 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/README.md              |    5 +
+ .../sliks/2026-12-10-devalbo-cl-albo1-session-1c74c4c8/transcript.md          | 4413 ++++++++++++++++++++++++++++++++++++
+ docs/dalbo/system-of-record/sliks/messages/README.md                          |    7 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/inbox.md                  |   22 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-28.md                 |    7 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-32.md                 |    7 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-33.md                 |    7 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-34.md                 |    3 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-35.md                 |    9 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-36.md                 |    7 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-37.md                 |   11 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-38.md                 |    7 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-39.md                 |    6 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-40.md                 |    7 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-41.md                 |    1 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-42.md                 |    7 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-43.md                 |    7 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-45.md                 |    6 +
+ docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-47.md                 |    1 +
+ docs/dalbo/system-of-record/sliks/messages/cl-rp1/inbox.md                    |   13 +
+ docs/dalbo/system-of-record/sliks/messages/cl-rp1/msg-3.md                    |   83 +
+ docs/dalbo/system-of-record/sliks/messages/cl-rp1/msg-5.md                    |   40 +
+ docs/dalbo/system-of-record/sliks/messages/cl-rv1/inbox.md                    |   12 +
+ docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-10.md                   |   35 +
+ docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-6.md                    |   49 +
+ docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-7.md                    |   46 +
+ docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-8.md                    |   83 +
+ docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-9.md                    |   28 +
+ docs/dalbo/system-of-record/sliks/messages/cl-vk7/inbox.md                    |   17 +
+ docs/dalbo/system-of-record/sliks/messages/cl-vk7/msg-13.md                   |   21 +
+ docs/dalbo/system-of-record/sliks/messages/cl-vk7/msg-14.md                   |   16 +
+ docs/dalbo/system-of-record/sliks/messages/cl-vk7/msg-15.md                   |   29 +
+ docs/dalbo/system-of-record/sliks/messages/cl-vk7/msg-17.md                   |   38 +
+ docs/dalbo/system-of-record/sliks/messages/cl-vk7/msg-19.md                   |   16 +
+ docs/dalbo/system-of-record/souls/SOUL-CLANKER-D-ALBO-RP1.md                  |   11 +-
+ docs/guide/README.md                                                          |   20 +-
+ docs/guide/commands.md                                                        |   18 +-
+ docs/guide/concepts.md                                                        |   41 +
+ docs/guide/gherkin.md                                                         |  162 ++
+ docs/guide/practices.md                                                       |   93 +-
+ docs/guide/principles.md                                                      |   27 +
+ docs/guide/stores.md                                                          |   16 +
+ 52 files changed, 5827 insertions(+), 21 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a/landing.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a3a/landing.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a3a/reviews/hand-off/by-cl-rv1.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-002a3a/reviews/plan/by-cl-rv1.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/README.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/inbox.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-28.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-32.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-33.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-34.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-35.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-36.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-37.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-38.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-39.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-40.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-41.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-42.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-43.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-45.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-albo1/msg-47.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rp1/inbox.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rp1/msg-3.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rp1/msg-5.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rv1/inbox.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-10.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-6.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-7.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-8.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-rv1/msg-9.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-vk7/inbox.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-vk7/msg-13.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-vk7/msg-14.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-vk7/msg-15.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-vk7/msg-17.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/cl-vk7/msg-19.md
+ create mode 100644 docs/guide/gherkin.md
+Packages: -19
+-------------------
+Packages awaiting approval:
+  @optique/core  skills
+  drizzle-kit  skills
+
+Run "pnpm approve" to review the packages awaiting approval.
+
+devDependencies:
+- quickpickle 1.11.2
+
+✓ Lockfile passes supply-chain policies
+· Lockfile is up to date, resolution step is skipped
+
+Done in 155ms using pnpm v12.25.1
+$ moon run :typecheck :lint :coverage :format
+▮▮▮▮ brands:lint (cached, 057041de)
+▮▮▮▮ brands:typecheck (cached, 7ce1589c)
+▮▮▮▮ dalbo:typecheck (cached, 37f2058d)
+ brands:coverage | RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo/packages/brands
+ brands:coverage |       Coverage enabled with v8
+ brands:coverage | 
+ brands:coverage | 
+ brands:coverage |  Test Files  8 passed (8)
+ brands:coverage |       Tests  55 passed (55)
+ brands:coverage |    Start at  12:55:17
+ brands:coverage |    Duration  400ms (import 59%, transform 25%, worker 12%, tests 4%)
+ brands:coverage | 
+ brands:coverage |  % Coverage report from v8
+ brands:coverage | No files with missing coverage.
+ brands:coverage | 5 files fully covered.
+ brands:coverage | 2 empty files skipped.
+ brands:coverage | 
+ brands:coverage | =============================== Coverage summary ===============================
+ brands:coverage | Statements   : 100% ( 63/63 )
+ brands:coverage | Branches     : 100% ( 12/12 )
+ brands:coverage | Functions    : 100% ( 25/25 )
+ brands:coverage | Lines        : 100% ( 57/57 )
+ brands:coverage | ================================================================================
+▮▮▮▮ brands:coverage (cached, 780d9ca5)
+▮▮▮▮ dalbo:lint (cached, e8f4a933)
+  dalbo:coverage | RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo
+  dalbo:coverage |       Coverage enabled with v8
+  dalbo:coverage | 
+  dalbo:coverage | 
+  dalbo:coverage |  Test Files  26 passed (26)
+  dalbo:coverage |       Tests  142 passed (142)
+  dalbo:coverage |    Start at  13:26:56
+  dalbo:coverage |    Duration  6.31s (tests 46%, import 44%, transform 8%, worker 2%)
+  dalbo:coverage | 
+  dalbo:coverage |  % Coverage report from v8
+  dalbo:coverage | No files with missing coverage.
+  dalbo:coverage | 29 files fully covered.
+  dalbo:coverage | 
+  dalbo:coverage | =============================== Coverage summary ===============================
+  dalbo:coverage | Statements   : 100% ( 626/626 )
+  dalbo:coverage | Branches     : 100% ( 226/226 )
+  dalbo:coverage | Functions    : 100% ( 205/205 )
+  dalbo:coverage | Lines        : 100% ( 594/594 )
+  dalbo:coverage | ================================================================================
+▮▮▮▮ dalbo:coverage (cached, bf99de44)
+▮▮▮▮ root:format (0607aff2)
+     root:format | Checking formatting...
+     root:format | 
+     root:format | All matched files use the correct format.
+     root:format | Finished in 16ms on 178 files using 14 threads.
+▮▮▮▮ root:format (267ms, 0607aff2)
+
+Tasks: 7 completed (6 cached)
+ Time: 335ms
+
+Switched to branch 'slice-002-slice-start'
+Enumerating objects: 236, done.
+Counting objects: 100% (215/215), done.
+Delta compression using up to 14 threads
+Compressing objects: 100% (161/161), done.
+Writing objects: 100% (180/180), 168.31 KiB | 7.32 MiB/s, done.
+Total 180 (delta 75), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (75/75), completed with 18 local objects.
+To github.com:devalbo/dalbo-mono-repo.git
+   3a8c90b..879caa0  main -> main
+879caa0 (origin/main, origin/HEAD, main) archive the records at 308b482
+dalbo: end archive-5
+</pasted>
+
+## cl-albo1 @ 2026-12-12 04:03:11 UTC
+
+The day is checkpointed and on `origin`:
+- **records** at `308b482`;
+- **`main`** at `879caa0` "archive the records at 308b482", pushed. `pnpm check` passed on `main`, with the format check clean over 178 files.
+
+`main` now carries the whole day's record:
+- every review, validation report and hand-off, each in its slice's folder;
+- the clankers' messages and inboxes;
+- the Gherkin style guide;
+- the guide's new principles and practices, P29 to P36;
+- the session transcript.
+
+Your main checkout is back on slice-002's branch.
+
+**When you pick up next:**
+- **Set your shell once:** `export DALBO_AUTHOR=devalbo`, since slice-002's dalbo now asks for an author on reads too.
+- **slice-003a's plan comes first.** Its first part is each store on its own (the per-store test sets, SQLite as the interim default, all-or-none writes), then the format release with the JSON store as the default during burn-in. Your V11 decision waits there.
+- **Still open from today:** how a review from a clanker gets its own area, beyond messages, and today's daily, which could be written by hand from the record whenever you want it.
+
+No clanker is waiting on anything, and nothing is uncommitted except what belongs in the next session.

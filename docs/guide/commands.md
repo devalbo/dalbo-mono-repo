@@ -30,8 +30,8 @@ dalbo
 │   ├── add                         a new slice; dalbo gives the id                         built
 │   │   ├── --name "<name>"           required, but with --purpose
 │   │   ├── --parent <slice>          a subslice, under its parent
-│   │   ├── --purpose <purpose>       its parent's implementation, verification or reconciliation   on slice-003a2a's branch
-│   │   ├── --plan <path>             taken out: refused, a slice's plan recorded by its start      on slice-003a2a's branch
+│   │   ├── --purpose <purpose>       its parent's implementation, verification or reconciliation   built
+│   │   ├── --plan <path>             taken out: refused, a slice's plan recorded by its start      built
 │   │   └── <writes>
 │   ├── assign <slice> <agent>      an owner                                                built
 │   │   ├── --note "<text>"
@@ -41,10 +41,10 @@ dalbo
 │   │   ├── --owner <agent>
 │   │   ├── --name "<name>"           designed: item 41
 │   │   ├── --workflow <name>         for a slice started before the workflows                designed: slice-003a2b
-│   │   ├── --note "<text>"          with --state or --owner; alone, refused NOTHING_TO_SET   on slice-003a2a's branch
+│   │   ├── --note "<text>"          with --state or --owner; alone, refused NOTHING_TO_SET   built
 │   │   └── <writes>
 │   ├── start <slice>               its workflow, branch and plan                           built
-│   │   ├── <slice>.<purpose>         a purpose subslice: no plan, its branch its id, from its parent's; a branch there already switched to   on slice-003a2a's branch
+│   │   ├── <slice>.<purpose>         a purpose subslice: no plan, its branch its id, from its parent's; a branch there already switched to   built
 │   │   └── ends with a reminder: the notes since the design's approval, to sweep          designed: planning 2
 │   │   └── --workflow <name>         required; which workflow it follows                     designed: slice-003a2b
 │   ├── plan <slice> <part> <file>  a plan part recorded at its blob, by its author         designed: slice-002c
@@ -72,13 +72,13 @@ dalbo
 ├── decide, decisions               parked (slice-002b); a decision is a highlight labelled one   named: slice-003a2a's notes
 ├── facts                           the facts themselves
 │   ├── copy                        a gap between stores closed                             built
-│   ├── migrate                     a store brought to this dalbo: in place, or rebuilt      built (in place); rebuilt on slice-003a2a's branch
-│   │   ├── (first run)               every store read, a review and two zips beside them; none changed   on slice-003a2a's branch
-│   │   └── --reviewed <hash>         with DALBO_STORE: that store built from the review, the old aside   on slice-003a2a's branch
+│   ├── migrate                     a store brought to this dalbo: in place, or rebuilt      built
+│   │   ├── (first run)               every store read, a review and two zips beside them; none changed   built
+│   │   └── --reviewed <hash>         with DALBO_STORE: that store built from the review, the old aside   built
 │   ├── restore                     a backup put back, the store kept aside                 named: item 78
-│   ├── export <zip>                every fact, a CSV a kind, and a manifest, in one zip      built on slice-003a2d's branch; item 15
+│   ├── export <zip>                every fact, a CSV a kind, and a manifest, in one zip      built; item 15
 │   │   └── --format prolog|datalog|souffle|prov                                            designed: item 37
-│   ├── import <zip>                a new store built from an export, checked                built on slice-003a2d's branch; item 43
+│   ├── import <zip>                a new store built from an export, checked                built; item 43
 │   └── recover --from-git          slices rebuilt from git                                 designed: item 16
 ├── daily                           the day's changelog, then its other parts               by hand (dailies/); designed: item 45
 ├── finding "<what was noticed>"    parked, from anywhere, in a line                        by hand (a review's file, a message); named: slice-003b
@@ -152,11 +152,11 @@ dalbo
 ├── wish <command> "<what it does>"  a command wished for, and what it would be           named: item 60
 │   └── [--why "<what it'd save>"]  [--like <command>]
 ├── wishes                          every wish, newest first, catalogued or not             named: item 60
-├── usage                           how dalbo is used: each command, by repo and agent      slice-013a's branch
-│   ├── [--command <cmd>]  [--agent <agent>]  [--since <when>]                         slice-013a's branch
-│   ├── [--block <id>]                                                                   slice-013a's branch
+├── usage                           how dalbo is used: each command, by repo and agent      built
+│   ├── [--command <cmd>]  [--agent <agent>]  [--since <when>]                         built
+│   ├── [--block <id>]                                                                   built
 │   └── [--repo <name>|all]  [--by-hand]                                                 named: item 61
-├── cmd <id> -- <line>…             commands given to the maintainer, run and recorded      slice-013a's branch
+├── cmd <id> -- <line>…             commands given to the maintainer, run and recorded      built
 │   ├── a file of lines                                                                  named: item 71
 │   └── [--not-logged "<why>"]                                                           named: item 71
 ├── cmds                            every cmd run, newest first, with its exit              named: item 71
@@ -178,7 +178,7 @@ dalbo
 <writes>  [--author <agent>]  [--relay <ws url>]      to the repo's stores; the author, whose act it records
 <reads>   [--author <agent>]  [--relay <ws url>]      from the repo's stores, checked equal where a pair
 <why>     [--because "<why>"] [--prompted-by <slik>] [--asked-by <agent>] [--keep-output]
-          on every command, kept on its commandRan, what it prints unchanged     slice-013a's branch
+          on every command, kept on its commandRan, what it prints unchanged     built
 <state>   the repo's workflow's states (dalbo/workflows.json): backlog, ordered-not-started,
           designing, planning-build-and-verification, plans-approved-ready-to-pick-up,
           building, merge-requested-awaiting-review, merge-reviewed-awaiting-candidate,
@@ -251,7 +251,7 @@ until it's designed; dropped ones stay, marked so.
   `landed-on-parent`, `landed-on-main`, `dropped`. The workflow's states, read from
   `dalbo/workflows.json`, come with slice-003a (the file is there, read by nothing yet).
 - **The author:** `--author` is required on `main`. `DALBO_AUTHOR`, set once a shell, with
-  `--author` over it, is on slice-002a2's branch.
+  `--author` over it, is on `main`.
 - **The stores:** on `main`, a write goes to SQLite and Evolu both, and a read comes from one,
   `--store sqlite|evolu`, SQLite unless said. Designed: the repo's stores chosen at `init`, one of
   them maybe a pair that writes two and checks them equal (items 42, 43); slice-002a2's
@@ -304,13 +304,13 @@ where it's said more; these are the ones whose line alone wasn't enough, with wh
 | `status`                             | `[--agent <agent>]`                                                     | each agent: what it's on, last at work, what it waits on, unread; its own `status` and `belief` labels                                                                                                                                                                                                                                                                                             | read cl-ops1's board, each `inbox.md`'s Read up to line, and `slices`                                                                                                         |
 | `audit`                              | `[--since <when>]`                                                      | moves made without their guards, reviews missing, hand-offs without their fields: findings, never refusals                                                                                                                                                                                                                                                                                         | read `slices` and each slice's `landing.md` against the workflow and `merging.md`                                                                                             |
 | `log`                                | `[--command <name>] [--since <when>]`                                   | every command run, with what it printed                                                                                                                                                                                                                                                                                                                                                            | `by-hand.md`, and the transcripts in `sliks/`                                                                                                                                 |
-| `usage`                              | `[--command <name>] [--agent <agent>] [--since <when>] [--block <id>]`  | counts, time, cost and outcomes, by command and agent; built on slice-013a's branch but cost, `--block`, `--repo` and `--by-hand`: [its section](#dalbo-usage-whats-been-run)                                                                                                                                                                                                                      | count `by-hand.md`'s lines and tokens, as `analyses/2026-12-13-by-hand-against-a-tool.md` did                                                                                 |
-| `cmd <id>`                           | `-- <commands…>`, or a file of them                                     | each line run and recorded under the block's id, stopping at the first that fails; `git push` refused; built on slice-013a's branch but the file form: [its section](#dalbo-cmd-a-block-run-and-kept)                                                                                                                                                                                              | the block given in a message, run by devalbo, its output pasted back                                                                                                          |
+| `usage`                              | `[--command <name>] [--agent <agent>] [--since <when>] [--block <id>]`  | counts, time, cost and outcomes, by command and agent; built but cost, `--repo` and `--by-hand`: [its section](#dalbo-usage-whats-been-run)                                                                                                                                                                                                                                                        | count `by-hand.md`'s lines and tokens, as `analyses/2026-12-13-by-hand-against-a-tool.md` did                                                                                 |
+| `cmd <id>`                           | `-- <commands…>`, or a file of them                                     | each line run and recorded under the block's id, stopping at the first that fails; `git push` refused; built but the file form: [its section](#dalbo-cmd-a-block-run-and-kept)                                                                                                                                                                                                                     | the block given in a message, run by devalbo, its output pasted back                                                                                                          |
 | `roadmap`, `next`                    | none                                                                    | the slices in order, each with what it waits on; the next one free                                                                                                                                                                                                                                                                                                                                 | `roadmap.md` on `records`                                                                                                                                                     |
 | `slice show <slice>`                 | `[--plan]`                                                              | one slice: state, owner, branch and head, goal, Done when ticked or not, story, what it waits on                                                                                                                                                                                                                                                                                                   | `slices`, the plan on its branch, its `landing.md`                                                                                                                            |
 | `facts export <zip>`                 | the store `DALBO_STORE` names; `<reads>`                                | every row to a CSV a kind, in time then id order, and a manifest, in one zip, written new                                                                                                                                                                                                                                                                                                          | `slices/slice-003a2a/reference/facts_csv.py export`, on a copy                                                                                                                |
 | `facts import <zip>`                 | a folder with no store, by `DALBO_STORE_DIR`; `DALBO_STORE`; `<writes>` | a new store, each author's rows theirs, exported again and compared, kept only when it's the zip; a zip of an older dalbo refused, `IMPORT_OLDER` (slice-003a2a)                                                                                                                                                                                                                                   | the same script's `rebuild`, then `compare`                                                                                                                                   |
-| `facts migrate`                      | `<writes>`; no other dalbo running on the stores                        | slice-003a2a's branch: every store read, its rows classified; `dalbo-store-migrating/` beside them with `old.zip`, `new.zip`, `review.md` and `steps.json`; no store changed; the command to run next, with its hash                                                                                                                                                                               | `slices/slice-003a2a/reference/facts_csv.py export`, then read the two CSVs side by side                                                                                      |
+| `facts migrate`                      | `<writes>`; no other dalbo running on the stores                        | every store read, its rows classified; `dalbo-store-migrating/` beside them with `old.zip`, `new.zip`, `review.md` and `steps.json`; no store changed; the command to run next, with its hash                                                                                                                                                                                                      | `slices/slice-003a2a/reference/facts_csv.py export`, then read the two CSVs side by side                                                                                      |
 | `facts migrate --reviewed <hash>`    | `DALBO_STORE`; `<writes>`; the hash the first run printed               | that store built new from `new.zip` and checked against it, then the old one moved aside whole into `backups/`; refused if a store changed since (`MIGRATE_STORE_CHANGED`), with no review (`MIGRATE_NOT_STARTED`) or another hash (`MIGRATE_NOT_REVIEWED`); a stop between the moves leaves the store `STORE_PARTWAY` until it's run again                                                        | `facts_csv.py rebuild`, then `compare`, on a copy, then move the folders by hand                                                                                              |
 | `store restart`                      | `--because "<why>"`                                                     | the store moved aside whole, a fresh one begun                                                                                                                                                                                                                                                                                                                                                     | move the store's folder aside, `dalbo init`, `facts copy` from what's left                                                                                                    |
 | `inbox`                              | `--for <agent>\|--self [--all]`, or `--unread`                          | the sliks to that agent not yet seen, `AGENT_REQUIRED` with neither; with `--unread`, every agent's not yet seen, by agent (devalbo, 2026-12-14: "no, how about an --unread type of argument", asked whether a bare `inbox` should list every clanker's)                                                                                                                                           | each box's `to-<agent>.md` above the agent's Read up to line                                                                                                                  |
@@ -399,12 +399,11 @@ export; slice-003a2d).
   stores; others may ignore it. **By hand** (every `/dalbo` write is given to the maintainer this
   way); **designed:** backlog item 48.
 - **Every invocation is recorded,** reads too, a usage error and a word dalbo doesn't know too, as a
-  [`commandRan`](data/commands-run.md) signed by its author (item 4; slice-013a, on its branch till
-  it lands). A write's goes in its own write; a read's waits in the pending file
+  [`commandRan`](data/commands-run.md) signed by its author (item 4; slice-013a). A write's goes in its own write; a read's waits in the pending file
   (`~/.local/share/dalbo/pending/<repo id>.jsonl`) for its author's next write. With no author,
   nothing is kept.
 - **Why, and who asked,** on every command, kept on its `commandRan` and changing nothing it does or
-  prints (slice-013a, on its branch):
+  prints (slice-013a):
   - `--because "<why>"`: the reason, in words; a message's number goes here
     (`--because "re cl-albo1 msg 213"`).
   - `--prompted-by <slik>`: the row that prompted it, by its id (its form checked; that it's there,
@@ -434,8 +433,8 @@ pnpm dalbo slice add --purpose <purpose> --parent <slice> [--name "<name>"] --au
 ```
 
 The id is never given: dalbo takes the next (`slice-003`; under `slice-003`, `slice-003a`; under
-`slice-003a`, `slice-003a1`) and prints it. Read it from what's printed, never guess it. On
-slice-003a2a's branch until its release: `--plan` is refused, a plan recorded by the start, and
+`slice-003a`, `slice-003a1`) and prints it. Read it from what's printed, never guess it. Since
+slice-003a2's release: `--plan` is refused, a plan recorded by the start, and
 `--purpose implementation|verification|reconciliation` adds the parent's
 [purpose subslice](concepts.md#subslice) for it, `<parent>.<purpose>`, one of each, never under a
 purpose subslice, named `<purpose>: <the parent's name>` when `--name` is left out.
@@ -470,7 +469,7 @@ it's in, by `slice set` (the workflow names which command makes each move); a mo
 refused, saying so. The landings and `dropped` are final. **Built, differs:** on `main`, the six
 states fixed in the code (above), and a landing without ever being `building` is allowed, and
 warned about; the workflow's states and moves come with slice-003a, its guards with slice-002c.
-On slice-003a2a's branch until its release: a note goes with a state or an owner, `--note` given
+Since slice-003a2's release: a note goes with a state or an owner, `--note` given
 alone (or with the state the slice is in already) refused `NOTHING_TO_SET`, saying to give it with
 `--state` or `--owner`, since a note is a field of `sliceStateSet` and `sliceOwnerSet` alone.
 
@@ -517,7 +516,7 @@ What's been run with dalbo in this repo, from the [`commandRan`](data/commands-r
 command, its runs, how many were done, refused and failed, and its median and longest time. The pending
 file is read with the store, so a read counts as soon as it's run; a row in both is counted once.
 Words dalbo couldn't read as a command are a line of their own, `(not a command)`, last. It keeps
-nothing but its own run (slice-013a, Design 5; on its branch till it lands).
+nothing but its own run (slice-013a, Design 5).
 
 - `--command <name>`: that command's line alone, by its name as `help` gives it (`slice add`).
 - `--agent <agent>`: the runs of one agent, its author.
@@ -547,7 +546,7 @@ pnpm dalbo cmd <id> <writes> -- <line>…
 ```
 
 A block of commands given to the maintainer, run a line at a time under its id, each argument after
-`--` a line (slice-013a, Designs 6, 11, 12, 19 and 20; on its branch till it lands). Its id is a word
+`--` a line (slice-013a, Designs 6, 11, 12, 19 and 20). Its id is a word
 for its kind and a count, as the blocks' markers have it ([P31](practices.md)): `checkpoint-13`.
 
 - **What a line can be:** `dalbo …` or `pnpm dalbo …`, run as dalbo runs any command, in the same

@@ -56,8 +56,21 @@ going to be a thing").
    format all records rather than have lots of lines before i can commit a checkpoint?"): what can't be formatted
    without being edited is named in the records' own `.oxfmtignore`, `docs/dalbo/system-of-record/.oxfmtignore`, its paths from that folder, and everything else is checked each time. Not at the root, where `main` has its own: the two met add/add at the archive (cl-ops1 msg 78, 2026-12-14). Today it
    names nine sent messages (a sent message is never edited, and formatting two of them would renumber a list and
-   change a quoted line) and the two saved sessions, kept raw. A file added to it says why, in its comment; a message
+   change a quoted line) and every saved session (`sliks/*-session-*/`), kept raw. A file added to it says why, in its comment; a message
    sent from now on is formatted before it's sent, so the list doesn't grow.
+
+   **Whoever writes on `records` formats what they wrote before they say it's ready** (devalbo, 2026-12-14, of a
+   clanker's new highlights failing the check: "hopefully ops1 knows to run the formatter after the edits", then
+   "yes, add it"): a message, a review, a highlight, a transcript's README, each formatted by its writer, from the
+   records worktree, naming only their own files, then checked whole:
+
+   ```sh
+   npx --prefix /Users/ajb/Projects/devalbo.com/dalbo-mono-repo oxfmt --config /Users/ajb/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json --ignore-path docs/dalbo/system-of-record/.oxfmtignore <your files>
+   npx --prefix /Users/ajb/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config /Users/ajb/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json --ignore-path docs/dalbo/system-of-record/.oxfmtignore docs
+   ```
+
+   and the diff read after (Rules that catch agents out: the formatter "fixes" a broken fence by rewriting what
+   follows). The checkpoint's check then confirms; it isn't where a file is first formatted.
 
    ```sh
    cd <records worktree>
