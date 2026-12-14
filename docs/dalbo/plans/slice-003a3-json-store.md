@@ -229,6 +229,7 @@ One row per step: its commit, what was run, what came back.
 | 2    | `3d5b18f` | cl-vk7: `pnpm check --force` | exit 0: unit 1106 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1                                                                                                                      |
 | 3    | `ea9fda4` | cl-vk7: `pnpm check --force` | exit 0: unit 1146 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1. The two contracts and the stopped write's property each shown failing once, the undo and the journal broken by hand |
 | 4    | `e78e5df` | cl-vk7: `pnpm check --force` | exit 0: unit 1174 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 78, V20's expected fail taken off as built                                                                                    |
+| 5    | `c7df897` | cl-vk7: `pnpm check --force` | exit 0: unit 1234 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 78. The JSON store's undo, and its journal written again first, each taken out by hand: the trio's tests fail                 |
 
 ## What went differently from the plan, and why
 
