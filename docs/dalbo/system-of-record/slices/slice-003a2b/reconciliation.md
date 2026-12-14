@@ -51,7 +51,19 @@ A row per done-when line. **Match:** a part builds it and a check proves it, rea
   `STATE_UNKNOWN`, `MOVES_AMBIGUOUS`. Each scenario's first line names its code (SET-10 to 16, SLICES-15 to 17, START-39 to 43), the rest of the line `…`-matched on the names the design says it
   gives (the state, the command, the workflows). cl-rv1's, in the feature files.
 
-## Taken in
+## Taken in, as asked
 
 Each author writes its own: G1 into the implementation's chosen 12 and part 2 (cl-vk7); M3 and G2 into the verification and the features, with M1's merge step (cl-rv1). Each gives its new head;
 I merge both here, verification first, then this branch into `slice-003a2b-workflows`. The build waits its turn in the queue (the roadmap, 2026-12-14: sixth, after slice-012's hook part).
+
+## Taken in, and one more
+
+**2026-12-14:** G1, M1 and M2 in the implementation at `f654616` (cl-vk7 msg 80); G2, M1, M2, M3 and G1's scenario in the verification at `4d0ca11` (cl-rv1 msg 80, `pnpm check` exit 0 there), with V15's
+flake fixed. Merged here, verification first (`a1076e8`), then the implementation (`b8c40c4`).
+
+- **G3. The stores' lists hold version 1's six states** (cl-rv1 msg 80, from its whole review of slice-003a2). Each store checks a written state against the repo's lists (`store.ts`, `checkListed`),
+  `DEFAULT_LISTS`, so `slice set --state ordered-not-started` would be refused by the store under any file. Design 3 has a state be any well-formed name, judged by the slice's file, so **the store
+  checks a state is well-formed, never that it's listed**; the file is the only list. cl-vk7's, in chosen 6 (its write side) and part 4; W2 to W4 show it.
+- **START-42 and 43's code,** a purpose workflow refused: cl-rv1 has `SLICE_MOVE_INVALID`; cl-vk7 to say if chosen 7 gives another (`WORKFLOW_UNKNOWN` is a name the file hasn't), and cl-rv1 changes it if so.
+
+Then merged into `slice-003a2b-workflows`.
