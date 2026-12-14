@@ -66,10 +66,10 @@ disagree with them, the pages win. cl-rv1's sweep found the old lines standing (
 
 - [ ] Every kind of row on the data pages, 36, written to and listed from every store with the same fields and id, its schema strict, every string and number branded, every list a zod enum: the contract suite, each store.
 - [ ] A row its schema refuses, refused by every store, nothing of its write kept; a value from a repo's list checked when written, never when read: the contract suite.
-- [ ] No field named as a store keeps for itself; every row's `repoId`, never the name: a test over every kind.
+- [ ] No field named as a store keeps for itself; every row's `repoId`, never the name (**clarified, 2026-12-13:** unless an id in the row already says which repo, as the data page has it): a test over every kind.
 - [ ] Every text brand has a maximum, a longer value refused naming it: a test over every kind.
 - [ ] An id worked out once, with its author, when a row is first written, and carried through every export and import, never worked out again: tests.
-- [ ] `dalbo facts migrate` on a version-1 store: exported (slice-003a2d), classified to the new rows, the table of old beside new written for review, rebuilt into new stores, each checked against the classified CSVs in time then id order, and the old store moved aside whole; stopped at each step, nothing lost: tests, and scenarios each store.
+- [ ] `dalbo facts migrate` on a version-1 store: exported (slice-003a2d), classified to the new rows, the table of old beside new written for review, rebuilt into new stores, each checked against the classified CSVs in time then id order, and the old store moved aside whole; stopped at each step, nothing lost: tests, and scenarios each store. **Clarified, 2026-12-13** (`reconciliation.md`, M1 to M4): two runs, the second with `--reviewed <hash>`, once a store; each old store moved by itself into `backups/`; stopped between the two moves, said in words, and finished by the next run.
 - [ ] The classifier: one pure function, every value in today's shared store through it, each `sliceUpdate` split by its fields, a migrated row's `stateReason` and `atCommit` empty and what its note says a `rowLabelled` by the classifier, the report naming each old id's new ones: tests over the real values.
 - [ ] `slice add --purpose`, its children, its refusals; `slice start` on one: scenarios and unit tests.
 - [ ] A JSON Schema file for each kind of row, checked equal to its source.
@@ -80,7 +80,7 @@ disagree with them, the pages win. cl-rv1's sweep found the old lines standing (
 
 ## Design and contracts
 
-1. **The facts: 24 new, beside version 1's three.** Fields exactly as formats.md, "The facts, by who
+1. **The facts: 24 new, beside version 1's three** (**clarified, 2026-12-13:** 36 kinds in all, their fields as `docs/guide/data/` has them, `slikNumber` with them, devalbo: "Keep numbers"). Fields exactly as formats.md, "The facts, by who
    builds them": `repo` (**added, 2026-12-13**), `agentAdded`; `sliceWorkflow`, `planPart`, `planApproved`, `sliceTakes`;
    `runStarted`, `runEnded`, `taskRun`; `mergeRequested`, `mergeReviewAsked`,
    `mergeReviewed`, `finding` (**added, 2026-12-13**), `findingSettled` (**renamed, 2026-12-13**, from `handOff`, `reviewAsked`, `review`,
@@ -331,5 +331,8 @@ Dated entries; resume from the last.
   field set, the others null, `why` set when dropped.
 - **2026-12-13:** The redesigned data approved by devalbo ("yes"): 36 kinds of row, `docs/guide/data/` on `records`, its migration `slices/slice-003a2a/migration.md`; export and import first, a subslice.
 - **2026-12-13:** Done when brought to the redesign (cl-rv1's sweep, msg 46); this slice does the steps between export and import, run by `facts migrate` (devalbo, "yes").
-- **Next:** its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
+- **2026-12-13:** The implementation plan (`5e2d515`) and the verification (`e9cfb70`) brought together on `slice-003a2a.reconciliation`, the verification first: 5 mismatches and 8 gaps, sent back to both (`reconciliation.md`).
+- **2026-12-14:** Settled in two rounds, every row (`reconciliation.md`).
+- **2026-12-14:** Each plan approved by the other's author; the reconciliation merged in. A purpose subslice whose parent isn't started is refused, naming `slice start <parent>` (clarifies Design 6); a store behind version 1's last migration is rebuilt like any (clarifies Design 5).
+- **Next:** built by cl-vk7, from part 1. Before that: its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.
