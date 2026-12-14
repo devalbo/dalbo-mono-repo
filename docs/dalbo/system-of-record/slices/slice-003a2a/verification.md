@@ -335,13 +335,15 @@ table is `repo_named`.
 `sliceFacts.ts`. Once the schema is the new one, it needs version 1's kept for it, or no check here has
 an old store to bring up.
 
-**Still to write:** V13's export compared with the classified CSVs, once slice-003a2d's `facts export`
-lands on this slice's branch and the classified CSVs' place is built; V23, the write lines' new words
-in the existing scenarios: cl-vk7 changes the names there, and I read them (made at 3.2); the new
-scenarios' are mine, START-33's `sliceStartedOnBranch` with them. And P4, the classifier
-accounting for every old row: mine, and left off this list until 3.2. It calls the classifier itself, a
-function the design doesn't name, so it's written once the build has it; till then P3 holds, from
-outside, that every row written is read after.
+**Written after part 7** (`210b995`): V13, in `storeNothingLost.test.ts`, each store rebuilt
+exported again and compared with `new.zip` in `backups/`, and every id in `old.zip` found in it; and
+P4, in `classifierAccounts.test.ts`, over 200 generated stores, every old row named in what it
+became, its first row keeping its id and author, a label signed by the migrator on the row it's
+said of, the notes not read those `readNote` gives nothing for, and no row from nothing. Each shown
+failing with the classifier broken on a copy: V13 with an update dropped, naming its id; P4 with the
+owner half of an update with both dropped. The fixture has no `sliceStarted`, as `slices` would ask
+git, so V13 holds a start through P4 and the unit tests. **Still to read:** V23, the write lines' new
+words in the existing scenarios, cl-vk7's to change and mine to read, at the reconciliation.
 
 ## What "done" means
 
