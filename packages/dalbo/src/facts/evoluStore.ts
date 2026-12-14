@@ -43,7 +43,7 @@ import {
   fieldNameSchema,
   parseStored,
 } from "./schema.ts";
-import { withIds } from "./factId.ts";
+import { type IdOf, withIds } from "./factId.ts";
 import type { RepoLists } from "./kinds/lists.ts";
 import { checkFacts, checkKept, type FactStore, writtenOf } from "./store.ts";
 import { isNamed, STORE_FILES } from "./storeWhere.ts";
@@ -66,6 +66,8 @@ export interface EvoluSchema<S extends FactSchemas<S>> {
   readonly tables: EvoluTables<S>;
   /** The repo's lists, checked at write alone; dalbo's defaults unless given. */
   readonly lists?: RepoLists;
+  /** How the version makes a fact's id: `factId` unless given (version 1's, `v1/`). */
+  readonly idOf?: IdOf;
 }
 
 /** dalbo's facts, as the Evolu store keeps them. */
@@ -227,7 +229,7 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
     batches: "all-or-none",
     write: async (facts) => {
       checkFacts(schema.facts, facts, schema.lists);
-      const added = await writeFresh(await withIds(facts, author));
+      const added = await writeFresh(await withIds(facts, author, schema.idOf));
       await synced();
       return writtenOf(facts, added);
     },

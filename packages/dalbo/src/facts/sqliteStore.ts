@@ -1,3 +1,4 @@
+import type { IdOf } from "./factId.ts";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { defaultBranded } from "dalbo-brands";
@@ -43,6 +44,8 @@ export interface SqliteSchema<S extends FactSchemas<S>> {
   readonly migrations: MigrationsFolder;
   /** The repo's lists, checked at write alone; dalbo's defaults unless given. */
   readonly lists?: RepoLists;
+  /** How the version makes a fact's id: `factId` unless given (version 1's, `v1/`). */
+  readonly idOf?: IdOf;
 }
 
 /** dalbo's facts, as the SQLite store keeps them. */

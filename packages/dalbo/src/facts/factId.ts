@@ -58,13 +58,17 @@ export const factId = (fact: object, author: Agent | null): Promise<FactId> =>
  */
 export const versionOneIdOf = (fact: object): Promise<FactId> => idOfJson(canonicalJson(fact));
 
-/** Facts with their ids, by their author, each id once, in the order given. */
+/** How a store's version makes a fact's id: this version's `factId`, or version 1's. */
+export type IdOf = (fact: object, author: Agent | null) => Promise<FactId>;
+
+/** Facts with their ids, by their author, each id once, in the order given; `factId` unless said. */
 export const withIds = async <F extends object>(
   facts: readonly F[],
   author: Agent | null,
+  idOf: IdOf = factId,
 ): Promise<ReadonlyMap<FactId, F>> =>
   new Map(
     await Promise.all(
-      facts.map(async (fact): Promise<readonly [FactId, F]> => [await factId(fact, author), fact]),
+      facts.map(async (fact): Promise<readonly [FactId, F]> => [await idOf(fact, author), fact]),
     ),
   );

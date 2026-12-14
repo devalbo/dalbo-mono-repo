@@ -248,8 +248,8 @@ export const seedBoth = (
   fact: FactOf<DalboFacts>,
   author: Agent | null,
 ): void => {
-  rows.sqlite.set(idOf(fact), { fact, author });
-  rows.evolu.set(idOf(fact), { fact, author });
+  rows.sqlite.set(idOf(fact, author), { fact, author });
+  rows.evolu.set(idOf(fact, author), { fact, author });
 };
 
 /** A pnpm workspace at /repo, with a root package.json named `name` (none when null). */
