@@ -96,21 +96,45 @@ And chosen 3 below, `init --store trio`, is a contract, so it's taken into Desig
 
 ## What the design left to me, chosen, and why
 
-1. **The trio's order** (Design 5, "the order of writing, and which gap is said how", the builder's): SQLite's
-   write opened and held, then the JSON store's write, whole by its journal, then the author's Evolu, then SQLite's
-   COMMIT.
-   - The JSON store refusing undoes SQLite's, and nothing is held anywhere.
-   - Evolu refusing after the JSON store took it undoes SQLite's. The facts are then held by the JSON store
-     alone: `completable`, and `facts copy` fills Evolu and SQLite from it.
-   - SQLite's COMMIT failing leaves them held by the JSON store and Evolu.
-   - Whatever fails, the JSON store holds a write or nothing of it, so it's "what's kept" (Design 5, formats.md
-     21). `StoreWriteError.heldBy` becomes a list of stores (`readonly MissingFrom[]`).
-   - On the pair alone, unchanged: no JSON store, the same order as today.
-2. **The lock taken once a process** (Design 3, and Understanding's self-wait): the lock's core keeps a count for
-   the folder in the running process. A take while this process holds it goes straight to `body`; the lock is let
-   go when the outermost `body` ends. One command runs in one process, and nothing else in it takes the lock, so a
-   process can't hold off itself, and another process still waits. The lock is also taken once a command, never
-   once a store: the trio's write takes it around all three, when there's a JSON store.
+1. **The trio's order** (Design 5, "the order of writing, and which gap is said how", the builder's; amended after
+   cl-rv1's findings 1 to 3, cl-albo1 msg 262):
+   - **The order:** the JSON store's lock taken, then SQLite's write opened and held, then the JSON store's write,
+     whole by its journal, then the author's Evolu, then SQLite's COMMIT, then the pages, then the lock let go.
+   - **The lock always comes first,** before SQLite's `BEGIN EXCLUSIVE`, as `init`, `facts copy`, `import` and
+     `migrate` take them (cl-rv1's 3). Taken the other way round by two processes, each would wait on the other
+     until one was refused `STORE_LOCKED` at 10 s. A unit test holds it: the trio's write takes the lock before
+     SQLite's write opens.
+   - **A refusal writes nothing,** as the pair's does today and the scenarios' "nothing was written" says. So every
+     store that took the write is undone, while the lock is still held:
+     - The JSON store refusing: it undoes its own write (below), and SQLite's is rolled back.
+     - Evolu refusing after the JSON store took it: the JSON store's write is undone too, and SQLite's rolled back.
+       Committing SQLite instead would leave a write the command said it refused (cl-rv1's 2).
+   - **The JSON store undoes its own failed or refused write** (cl-rv1's 1, the first way). It notes each log's
+     length before it appends. Undoing cuts each log back to that length, syncs it, then removes the journal and
+     syncs its folder. So the JSON store stays `all-or-none` (Done when 1), even when it fails after the journal's
+     sync.
+   - **When the undo fails too** (a second fault: the disk gone): the journal is left, and the next open replays it,
+     so the JSON store then holds the facts and the others don't. The refusal says so in words: the JSON store may
+     hold them after its next open, and `facts copy` makes the trio current. `heldBy` is `[json]`.
+   - **The one gap no undo closes:** SQLite's COMMIT failing after Evolu stored. Evolu can't be undone, so the
+     facts are held by the JSON store and Evolu: `completable`, `heldBy` `[json, evolu]`, and `facts copy` fills
+     SQLite. A process killed partway (not a refusal) can likewise leave a write the JSON store holds and the
+     others don't, which the next read says and `facts copy` fills.
+   - `StoreWriteError.heldBy` becomes a list of stores (`readonly MissingFrom[]`). On the pair alone, nothing
+     changes: no JSON store, no lock on its writes, the same order as today.
+2. **The lock passed down as a handle, never counted** (Design 3, and Understanding's self-wait; amended after
+   cl-rv1's finding 4). A count for the folder would let in any body in the process, not only a nested one, and
+   `facts copy`, `import` and the trio's `list` do run bodies at once (`Promise.all`). So:
+   - `holdLock` gives its `body` a `LockHold`, and nothing else in the process can get one.
+   - The JSON store is opened with a hold or without. With one (from `facts copy`, `import`, `init`, `migrate`),
+     its writes use that hold and never take the lock. Without one (`DALBO_STORE=json`), each `write`, `keep` and
+     `exclusive` takes the lock for itself.
+   - The trio takes the lock once around all three, and calls the JSON store's `writeHeld` and `keepHeld` with
+     its hold, as it calls SQLite's `writeHeld`.
+   - A take without the hold, while this process holds the lock, waits like any other and is refused
+     `STORE_LOCKED` past the wait. So a path that forgets the hold fails loudly in its tests, and never deadlocks
+     unseen.
+
 3. **The trio named in `init`** (Design 6: "the pair or the trio"; now Design 6's own, `4e5aba6`): `--store` takes `json`, `sqlite`, `evolu`,
    `parity` (the pair, as today) and `trio`. Both pair and trio write a `parity` entry, over two or over three. The
    config has no `trio` type: a `parity` entry names two or three stores, one of each type (cl-rp1's 3 on the
@@ -139,7 +163,7 @@ And chosen 3 below, `init --store trio`, is a contract, so it's taken into Desig
 | `src/facts/json/journal.ts`                    | Pure: `replayOf` (a journal's text and the logs' rows to what to append, cut and remove)                                   | `logs.ts`                                                    |
 | `src/facts/json/jsonStore.ts`                  | `openJsonStore`: the `FactStore` over `FileOps` and the lock                                                               | `logs.ts`, `journal.ts`, `pages.ts`, `store.ts`, `factId.ts` |
 | `src/facts/json/pages.ts`                      | Pure: `slicePage`, `slicesPage`, `pagesTouched`; and `rewritePages`, over `FileOps`, with `pages-stale.jsonl`              | `logs.ts`, the slice kinds                                   |
-| `src/facts/json/lockHeld.ts`                   | The lock's core: `holdLock(port, clock, folder, body, waitMs)`, its wait by the clock, once a process (chosen 2)           | a `LockPort`, a `Clock`                                      |
+| `src/facts/json/lockHeld.ts`                   | The lock's core: `holdLock(port, clock, folder, body, waitMs)`, its wait by the clock, the hold passed down (chosen 2)     | a `LockPort`, a `Clock`                                      |
 | `src/adapters/nodeFileOps.ts`                  | `FileOps` on `node:fs/promises`: `appendFile`, `truncate`, `rm`, `readdir`, `fsync` on the file and its folder             | Node                                                         |
 | `src/adapters/nodeLock.ts`                     | `LockPort` on `dalbo-store.lock`, moved from `facts/layout/lock.ts`: one try, never a wait                                 | `node:sqlite`                                                |
 | `src/facts/layout/lock.ts`                     | Kept as `StoreLocked` and `holdingLock` over `holdLock` and Node's port, so its callers don't change                       | `json/lockHeld.ts`                                           |
@@ -183,9 +207,10 @@ export interface Clock {
   readonly now: () => number;
   readonly sleep: (ms: number) => Promise<void>;
 }
+export interface LockHold { readonly folder: StoreFolder } // made by holdLock alone (a class with a private field)
 export const holdLock: <R>(
-  port: LockPort, clock: Clock, folder: StoreFolder, body: () => Promise<R>, waitMs?: number,
-) => Promise<R>; // throws StoreLocked past waitMs; once a process (chosen 2)
+  port: LockPort, clock: Clock, folder: StoreFolder, body: (hold: LockHold) => Promise<R>, waitMs?: number,
+) => Promise<R>; // throws StoreLocked past waitMs; the hold passed down, never counted (chosen 2)
 
 // json/logs.ts
 export type LogPath = Branded<string, "LogPath">; // from the root's store/: "slices/slice-003a3/slice.log.jsonl"
@@ -194,8 +219,9 @@ export const logOf: (row: StoredOf<DalboFacts, FactType<DalboFacts>>) => LogPath
 //   run…: runs/<day>; candidate…: candidates/<day>; every other: days/<day> (Design 2); day = atTime's first ten
 export const lineOf: (row: StoredOf<DalboFacts, FactType<DalboFacts>>) => FileText; // RFC 8785's order, "\n" last
 export interface LogRead {
-  readonly rows: readonly unknown[]; // each line parsed as JSON, validated by the caller's schemas
+  readonly rows: readonly { readonly line: number; readonly row: unknown }[]; // each parsed as JSON, its number kept
   readonly torn: { readonly keep: number; readonly dropped: number } | null; // bytes to its last newline, and after
+  readonly bad: { readonly line: number; readonly why: string } | null; // a line not last and not JSON (Design 3)
 }
 export const readLog: (text: FileText) => LogRead;
 
@@ -217,8 +243,16 @@ export const openJsonStore: <S extends FactSchemas<S>>(
   place: JsonPlace,
   ports: { readonly ops: FileOps; readonly lock: LockPort; readonly clock: Clock; readonly said: (words: ShownWords) => void },
   author: Agent,
+  held: LockHold | null, // given: its writes use it and never take the lock (chosen 2)
   lists?: RepoLists,
-) => Promise<FactStore<S>>; // replays a journal under the lock as it opens; batches "all-or-none"
+) => Promise<JsonStore<S>>; // replays a journal under the lock as it opens; batches "all-or-none"
+export interface JsonStore<S extends FactSchemas<S>> extends FactStore<S> {
+  readonly writeHeld: (facts: readonly FactOf<S>[], hold: LockHold) => Promise<JsonWritten>; // for the trio
+  readonly keepHeld: (rows: readonly KeptOf<S>[], hold: LockHold) => Promise<JsonWritten>;
+}
+export interface JsonWritten extends Written {
+  readonly undo: () => Promise<void>; // cut each log back and drop the journal, under the same hold (chosen 1)
+}
 
 // json/pages.ts
 export const slicePage: (slice: SliceId, rows: readonly SliceRow[]) => FileText;
@@ -249,8 +283,9 @@ Each part is a commit, compiles, and has its unit tests at 100% coverage.
 
 1. **The ports, and the clock under test.** `FileOps` with Node's implementation and the one in memory. `LockPort`
    and `holdLock`, `facts/layout/lock.ts` rebuilt on them and its callers unchanged. Unit tests:
-   - `STORE_LOCKED` past the wait, by a stepped clock (Design 11), and a take within the process going straight
-     through (chosen 2).
+   - `STORE_LOCKED` past the wait, by a stepped clock (Design 11);
+   - a take without the hold, while this process holds the lock, waiting and refused like any other (chosen 2);
+   - a `LockHold` made only by `holdLock`.
    - `memoryFileOps` stopping after each operation.
 
    Also `TEST_DALBO_NOW` in `adapters/node.ts`: under `TEST_DALBO_STORE_DIR` alone, `now` is its value, refused
@@ -260,17 +295,26 @@ Each part is a commit, compiles, and has its unit tests at 100% coverage.
    property test: a row's line read back gives the row, under the same id. Also every replay:
    - a whole journal, its rows appended where missing by id;
    - a torn journal, nothing of it kept;
-   - a log's torn last line, cut before any append (Design 3).
+   - a log's torn last line, cut before any append (Design 3);
+   - **a bad line that isn't the last** (not JSON), named by its number in `bad`, never dropped (Design 3, `7bf8478`,
+     cl-rv1's 6).
 3. **The JSON store.** `openJsonStore`'s write and keep:
    - checked as SQLite's, by `checkFacts` and `checkKept`;
    - ids worked out by `factId.ts`;
-   - under the lock: a journal replayed, held ids left, the journal written whole and synced, each line appended
-     and synced, the journal removed and its folder synced.
+   - under the lock, or the hold it was given (chosen 2): a journal replayed, held ids left, each log's length
+     noted, the journal written whole and synced, each line appended and synced, the journal removed and its
+     folder synced;
+   - a failure at any step undone before the lock goes: the logs cut back to their noted lengths, the journal
+     removed (chosen 1). `writeHeld` and `keepHeld` give the trio the same undo after they've succeeded.
 
    `list` reads every log under `store/` but the journal and `pages-stale.jsonl`, says a torn line once a read in
    Design 3's words, and
-   parses each row by its kind's schema. A list that finds a journal takes the lock and replays, waiting as a
-   writer does. `exclusive` holds the lock around `body`.
+   parses each row by its kind's schema. **A line that isn't the last and isn't a valid fact,** not JSON (`readLog`'s
+   `bad`) or refused by its kind's schema, is never dropped and never repaired. Every command reading the store is
+   refused `STORE_UNREADABLE`, naming the log from the root, the line's number and why, and saying what to do: put
+   the line back from git (`git log -p` on the log), or move `store/` aside and fill it with `facts copy` (Design 3,
+   `7bf8478`). A list that finds a journal takes the lock and replays, waiting as a writer does. `exclusive` holds
+   the lock around `body`, or runs it under the hold it was given.
 
    Unit tests:
    - The contract suite (`tests/helpers/factStoreContract.ts`) over it, on `memoryFileOps`, `batches`
@@ -280,6 +324,10 @@ Each part is a commit, compiles, and has its unit tests at 100% coverage.
    - The property of Design 11: for each operation of a write, stopped there and reopened, all of the command's
      facts or none (Done when 3). **And the replay's own:** for each operation of a replay, stopped there, all or none
      after the next open (Design 3; the reconciliation's G1).
+   - A write failing at each step, with nothing stopped: the logs as before it and no journal after, before the lock
+     goes (chosen 1). Its undo failing too: the next open replays it, and the refusal's words say so.
+   - `STORE_UNREADABLE` for a bad line mid-log, and for a valid JSON line its kind's schema refuses, with the log, the
+     line and the advice.
 
 4. **The config and the judging.**
    - The `json` entry. The refinements: a `parity` entry names two or three stores, one of each type, and a
@@ -291,7 +339,9 @@ Each part is a commit, compiles, and has its unit tests at 100% coverage.
    - `factsOver.open` opening `json` from its entry, its root the entry's, under test too (chosen 8).
 5. **The trio.** `devParityStore` over two or three in chosen 1's order; `gapsIn` naming each gap's store;
    `StoreWriteError` and `heldBy` widened; `parityOver` opening the JSON store when the entry names one. Unit tests:
-   - every refusal at every store, what's held after, and what's said;
+   - every refusal at every store, what's held after, and what's said: nothing anywhere for each refusal, `[json]`
+     for a failed undo, `[json, evolu]` for SQLite's COMMIT (chosen 1);
+   - the lock taken before SQLite's write opens (chosen 1, cl-rv1's 3);
    - a list with a fact missing from each store in turn;
    - the pair's tests unchanged and passing (Done when 4).
 6. **`facts copy` over the trio.** SQLite and the JSON store each take every signed fact another store holds, as
@@ -331,6 +381,10 @@ In the same commit as the part that makes them true:
 - **`docs/guide/commands.md` on `records`** (cl-vk7's):
   - `init`: `--store json` and `trio`, `--root`, `ROOT_REQUIRED` (part 7).
   - `facts copy`: over two or three, and filling a JSON store (part 6).
+  - **Every write's row** (`slice add`, `slice set`, `slice assign`, `slice start`, `facts import`): refused
+    `STORE_LOCKED` on a trio, where it couldn't be before; and `STORE_UNREADABLE` (part 3, cl-rv1's 5).
+  - **`slices`, and every read:** a gap naming the JSON store among `STORE_PARITY`'s words (part 5), and
+    `STORE_UNREADABLE` (part 3).
   - `DALBO_STORE`: an id the config gives (part 4).
   - `slice start`: the plan's path from the repo's root (part 9).
 - **`docs/guide/concepts.md`, the stores** (cl-vk7's): the JSON store, its logs and journal, the trio, its pages
