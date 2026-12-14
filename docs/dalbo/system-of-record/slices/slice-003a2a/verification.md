@@ -12,6 +12,9 @@ import themselves are slice-003a2d's; this slice does every step between them, r
 migrate` (cl-albo1 msg 170, devalbo "yes"). Written without reading the implementation or any message
 about it.
 
+**What's marked "made at 3.2"** was changed at the reconciliation (cl-albo1 msg 193, round 1), after
+reading what it said of the other part; `implementation.md` itself not read.
+
 **The sweep, before this** (planning 2): the plan at `d11dce6`, every data page, `migration.md`,
 `schema-review.md`, the `workDone`/`workAccepted` amendment, the stubs item, cl-rp1's design review
 (its leftovers A to D, each made in the pages), and cl-vk7's Evolu trial note (a rebuilt Evolu store
@@ -33,8 +36,9 @@ Read at `ec1cc3d` (the code as it is: slice-003a2c landed, version 1's three fac
     `tests/integration/migrate.test.ts`, `storeMigrateHeld.test.ts`, `tests/unit/commands/store/migrate.test.ts`:
     an in-place migrate, its backup in `backups/` and "current, added <migration>". The redesign
     migrates by export, classify and rebuild into new stores, the old moved aside whole (migration.md
-    1 to 5). MIGRATE-01 to 04 (not set up, diverged, the pair refused, no author) stand as they are;
-    05 to 07 are replaced by V12 to V16. `tests/unit/facts/layout/migrations.test.ts`'s "version 1's
+    1 to 5). MIGRATE-01, 02 and 04 (not set up, diverged, no author) stand as they are; 03 (the pair
+    refused) stands for a migration that only adds, not for this one, whose first run takes the pair
+    (made at 3.2); 05 to 07 are replaced by V12 to V16. `tests/unit/facts/layout/migrations.test.ts`'s "version 1's
     five, by name and hash" changes with whatever version the rebuilt store is (V12).
 - **Extended:**
   - `factStoreContract.ts`, its field-keeping tests ("keeps every field … nulls too", "lists each type
@@ -82,6 +86,9 @@ Read at `ec1cc3d` (the code as it is: slice-003a2c landed, version 1's three fac
 | The write lines' new names (migration.md, "it grows")                                      | today's names, pinned                 | the existing scenarios, their words changed (V23)                                           |
 | A JSON Schema file a kind of row (Design 7)                                                | the config's schema file only         | unit, each equal to its source (V24)                                                        |
 | The fences (Design 8)                                                                      | none                                  | repo: `pnpm lint` red once each (V25)                                                       |
+| Only what was reviewed is rebuilt; a pair that differs refused (made at 3.2)               | none                                  | integration, the hash and the stores being real files' (V28, V29)                           |
+| `init` writes `repoNamed` (made at 3.2)                                                    | none                                  | integration, what's stored after each `init` (V30)                                          |
+| A zip from before the release, refused (made at 3.2)                                       | none                                  | integration, a zip slice-003a2d's dalbo wrote, kept as bytes (V31)                          |
 | Reading 27 tables or more (Design 10)                                                      | none                                  | the timings, the builder's; not a test                                                      |
 
 ## Holes in the existing tests
@@ -102,8 +109,9 @@ The Done when at `ec1cc3d`, each and the checks that show it:
 | No store's own field name; `repoId` on every row                                                                   | V4                                   |
 | Every text brand bounded                                                                                           | V5, V5b                              |
 | An id worked out once, with its author, carried                                                                    | V6, V7, P3                           |
-| `facts migrate`: exported, classified, reviewed, rebuilt, checked, moved aside; stopped at each step, nothing lost | V12 to V16, E1, P3                   |
+| `facts migrate`: exported, classified, reviewed, rebuilt, checked, moved aside; stopped at each step, nothing lost | V12 to V16, V28, V29, E1, P3         |
 | The classifier, over the real values                                                                               | V17, V18, P4                         |
+| The repo's name from `init`; an older zip refused (cl-albo1 msg 193, made at 3.2)                                  | V30, V31                             |
 | `slice add --purpose`, `slice start` on one                                                                        | V19 to V21                           |
 | A JSON Schema file a kind                                                                                          | V24                                  |
 | The two holes, covered (cl-albo1 msg 173)                                                                          | V26, V27                             |
@@ -173,21 +181,41 @@ the behaviours below marked as the unit tests' are theirs to show. Past them:
 
 On version-1 stores made by `versionOne.ts`, in a folder of their own, each store's set:
 
-- **V12. A version-1 store brought up** (migration.md 1 to 5): `facts migrate` prints each step, exits
-  0, and then: the store in place is the new one, at this dalbo's version; the old one moved aside
-  whole, every file's bytes and mode the same as before; the export's zip and the review table beside
-  them, where it says. A command run then reads the new rows.
+- **V12. A version-1 store brought up** (migration.md 1 to 5; made at 3.2), in two runs, since a person
+  reviews between. The first, without `DALBO_STORE`, takes every store in the config, changes none of
+  them, stops after the review table and prints the hash to go on with. The second, once a store, is
+  `DALBO_STORE=<store> … facts migrate --reviewed <hash>`. Each exits 0, and after the second the store
+  in place is the new one, at this dalbo's version; the old one is in `backups/`, beside the store's
+  folder, whole: that store's own files and the config as it stood, the same bytes and modes. Every read
+  then gives the rows that were written. They're worked out from the rows, not read before: this dalbo
+  refuses a version-1 store as older.
 - **V13. Nothing lost** (migration.md 5): each new store exported again equals the classified CSVs, row
   for row, in time then id order; every old row's id in the new store or named by the report as split.
 - **V14. Evolu rebuilt by author** (the trial, migration.md "Who signs"): each author's rows in that
   author's own database, signed by that author; every secret new, each 600; the old secrets aside with
   the old store.
-- **V15. Stopped at each step** (Done when, "stopped at each step, nothing lost"): killed after export,
-  after classify, after the review table, during the rebuild, before the old store is moved: each time
-  the store in place is the old one, whole, or the new one, whole and checked, never neither; run again,
-  it finishes, and V13 holds.
-- **V16. Refused as before**: not set up, diverged, the pair one store a run, no author (MIGRATE-01 to
-  04, kept); a current store: "already current", nothing made.
+- **V15. Stopped at each step** (Done when, "stopped at each step, nothing lost"; made at 3.2): each
+  of the two runs killed at several moments. The first leaves every store as it was. In the second, the
+  store in place is the old one, whole, or the new one, whole and checked, or, between the two moves,
+  neither: then any command that opens the folder's stores is refused, `STORE_PARTWAY`, naming the command
+  that finishes it, and nothing is lost, the old store being in `backups/`.
+  Run again, it finishes, and V13 holds. The moment between the moves can't be hit for certain by a kill,
+  so it's a unit test's too, the second move made to fail: the builder's, with `init` and `facts copy`
+  refused there as `slices` is.
+- **V16. Refused as before**: not set up, diverged, no author (MIGRATE-01, 02 and 04, kept), and the
+  pair one store a run for a migration that only adds (MIGRATE-03); a current store: "already current",
+  nothing made.
+- **V28. Only what was reviewed is rebuilt** (migration.md 3; made at 3.2; the codes, cl-albo1 msg 196).
+  Each refused with exit 2, the store as it was:
+  - `--reviewed` with another hash, `MIGRATE_NOT_REVIEWED`; with no first run, `MIGRATE_NOT_STARTED`; with
+    the store written to since, `MIGRATE_STORE_CHANGED`, a first run then giving another hash; on a pair
+    with no `DALBO_STORE`, `STORE_REQUIRED`.
+  - A first run when one of a pair is rebuilt: `MIGRATE_HALF_DONE`, and the other still finishes from the
+    same review.
+    Not refused: a first run with `DALBO_STORE` set takes every store; `--reviewed` on a current store says
+    "already current", exit 0.
+- **V29. A pair that differs** (made at 3.2): its two stores holding different rows, the first run is
+  refused, `MIGRATE_STORES_DIFFER`, with how many rows only each holds, exit 2, both as they were.
 
 ## The classifier (the unit tests', and P4)
 
@@ -215,6 +243,12 @@ On version-1 stores made by `versionOne.ts`, in a folder of their own, each stor
 - **V23. The write lines' new names**: every scenario that prints a write names the new kind
   (`sliceAdded`, `sliceStateSet`, `sliceOwnerSet`, `sliceStartedOnBranch`), its other words the same.
 
+- **V30. The repo's name from `init`** (`names.md`; migration.md, "written once by `dalbo init`,
+  after"; made at 3.2): `repoNamed` written for a store with none, a new one or one brought up; nothing
+  when the name is there; again when the repo goes by another name. The pair's two agree after.
+- **V31. A zip from before this release** (migration.md, "The way back"; made at 3.2): given to
+  `facts import`, refused, `IMPORT_OLDER`, naming the migration it was written at, exit 2, no store made.
+
 ## Files and lint
 
 - **V24. A JSON Schema file a kind** (Design 7): one under `packages/dalbo/schemas/`, each equal to its
@@ -236,47 +270,72 @@ On version-1 stores made by `versionOne.ts`, in a folder of their own, each stor
   this slice's `facts migrate`, then `slices`, `slice add`, `slice set` and `facts copy`; the old store
   aside read by `main`'s dalbo as a store of its own. Logged with the sign-off.
 - **H1. The rehearsal** (Done when): the shared store migrated on a copy, by cl-rv1, with devalbo's say
-  first, since a copy carries devalbo's Evolu secrets; the review table given to devalbo to read; the
+  first, since a copy carries devalbo's Evolu secrets; `DALBO_STORE_DIR` naming the copy, never
+  `TEST_DALBO_STORE_DIR`, where git isn't asked and every row would have a made-up `repoId` (made at 3.2); the review table given to devalbo to read; the
   copy deleted after. Logged with the sign-off.
 
 ## What it changes that it didn't say
 
 To be looked for at the sign-off by reading the whole change against the design. Expected, and said
 already: every write line's kind (V23); `facts migrate`'s output and what it leaves (a zip, a review
-table, the old store aside, no `backups/`); Evolu's secrets all new, so what a relay holds under the
+table, each old store in `backups/`); Evolu's secrets all new, so what a relay holds under the
 old ones can't be read (migration.md, "What it costs"). Anything else found is listed here, with who
 it touches and how they're told.
 
 ## Where each check is held
 
 Mine, on this branch, each expected to fail until its code is there (`it.fails`, `@fails`), each seen
-failing once for the reason it names; `pnpm check` exit 0 with them, 825 passed, 42 expected fail.
+failing once for the reason it names; `pnpm check` exit 0 with them, 825 passed, 58 expected fail.
 
-| Check                    | Where                                                                                                 | Fails today because                                   |
-| ------------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| V12, and V16's "current" | `tests/integration/storeRebuildHeld.test.ts`, each set: every read the same, aside, zip, then current | every read is the same, but no old store is aside     |
-| V14                      | the same file, `evolu` and `parity`: each secret new and 600, the old aside                           | the secrets are the same bytes                        |
-| V15                      | the same file: killed at 150 ms to 3 s, run again                                                     | no old store is aside                                 |
-| V5b                      | the same file: a name of 100,000 characters                                                           | it's added, exit 0                                    |
-| P3                       | `tests/property/rebuildKeepsFacts.test.ts`: six generated stores, each kind                           | no old store is aside                                 |
-| V20                      | `slice-add.feature`, ADD-08 to 14, each set                                                           | `--purpose` isn't an option; a purpose id isn't an id |
-| V21                      | `slice-start.feature`, START-33 (`@e2e`, slice-002e's) and START-34 to 36                             | a purpose id isn't an id                              |
+| Check                    | Where                                                                                              | Fails today because                                    |
+| ------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| V12, and V16's "current" | `tests/integration/storeRebuildHeld.test.ts`, each set: both runs, aside, every read, then current | no `--reviewed <hash>` is printed; the pair is refused |
+| V14                      | the same file, `evolu` and `parity`: each secret new and 600, the old aside                        | the same                                               |
+| V15                      | the same file: the first run killed at 2 moments, the second at 7, run again                       | the pair is refused                                    |
+| V28                      | `tests/integration/storeReviewHeld.test.ts`: each refusal, and a pair from one review              | no hash is printed; `--reviewed` isn't an option       |
+| V29                      | `storeReviewHeld.test.ts`: a row taken out of SQLite alone                                         | the pair is refused, `STORE_REQUIRED`                  |
+| V5b                      | `storeReviewHeld.test.ts`: a name of 100,000 characters                                            | it's added, exit 0                                     |
+| V30                      | `tests/integration/releaseHeld.test.ts`: `init` three times; after a store is brought up           | there's no `repo_named` table; the pair is refused     |
+| V31                      | the same file: `tests/helpers/olderZip.ts`, from slice-003a2d's dalbo                              | `facts import` isn't on this branch                    |
+| P3                       | `tests/property/rebuildKeepsFacts.test.ts`: six generated stores, each kind                        | no `--reviewed <hash>` is printed                      |
+| V20                      | `slice-add.feature`, ADD-08 to 14, each set                                                        | `--purpose` isn't an option; a purpose id isn't an id  |
+| V21                      | `slice-start.feature`, START-33 (`@e2e`, slice-002e's) and START-34 to 36                          | a purpose id isn't an id                               |
 
-**Seen from outside, as rule 8 asks:** the design names no file the rebuild writes but its zip, nor the
-words it prints, so these hold to what's listed, read through each store as each author, and what's on
-disk: the old store found by its contents wherever it's moved, every file the same bytes and mode. No
-`sliceStarted` in these stores: `slices` asks git of a started slice, and tests never run git; its rows
-are V18's and E1's.
+**Seen from outside, as rule 8 asks:** these hold to what's listed, read through each store as each
+author, and what's on disk: each old store found in `backups/` by its contents, not by a name, every
+file the same bytes and mode. No `sliceStarted` in these stores: `slices` asks git of a started slice,
+and tests never run git; its rows are V18's and E1's.
+
+**Where the design doesn't say, settled at 3.2** (cl-albo1 msg 198): the first run exits 0; it prints the
+hash in the command to run next, as `--reviewed <hash>`; a refusal starts with its code; `repoNamed`'s
+table is `repo_named`.
+
+**Tried at 3.2:**
+
+- **Reading an Evolu store changes none of its bytes** (asked in cl-albo1 msg 193): a version-1 pair
+  read four ways, three times over, each file's hash and mode the same after. So "aside whole" can hold.
+- **What every read should give** (`readsExpected`) is worked out from the rows, and was held against
+  today's dalbo on this file's stores of each kind and on 12 generated ones: the same, every one.
+- **V5b would never have passed** as first written: it wanted an empty store listed as nothing, where `slices` says
+  "no slices". Fixed.
+
+**For the merge:** `tests/helpers/versionOne.ts` writes version 1's rows with today's schema and
+`sliceFacts.ts`. Once the schema is the new one, it needs version 1's kept for it, or no check here has
+an old store to bring up.
 
 **Still to write:** V13's export compared with the classified CSVs, once slice-003a2d's `facts export`
-lands on this slice's branch and the classified CSVs' place is built; V23, the write lines' new words,
-in the existing scenarios, taken at the reconciliation, where the builder's renames meet them.
+lands on this slice's branch and the classified CSVs' place is built; V23, the write lines' new words
+in the existing scenarios: cl-vk7 changes the names there, and I read them (made at 3.2); the new
+scenarios' are mine, START-33's `sliceStartedOnBranch` with them. And P4, the classifier
+accounting for every old row: mine, and left off this list until 3.2. It calls the classifier itself, a
+function the design doesn't name, so it's written once the build has it; till then P3 holds, from
+outside, that every row written is read after.
 
 ## What "done" means
 
 - Every check above built, passing on the head handed off, each shown failing once when what it
   checks is broken. V1 to V5b, V6, V7, V17 to V19, V22, V24, V26 and V27 are the unit tests' and the lint's, the builder's; V12
-  to V16, V20, V21, V23, P3 and P4 are mine, on this branch, merged in at the reconciliation, each
+  to V16, V20, V21, V23, V28 to V31, P3 and P4 are mine, on this branch, merged in at the reconciliation, each
   `@fails` until its code is there.
 - Nothing regressed: the search of every test and fixture for what the slice changes, with what
   matched run; `pnpm check` at the head.
