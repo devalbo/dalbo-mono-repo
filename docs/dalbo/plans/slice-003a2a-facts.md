@@ -74,7 +74,7 @@ disagree with them, the pages win. cl-rv1's sweep found the old lines standing (
 - [x] `slice add --purpose`, its children, its refusals; `slice start` on one: scenarios and unit tests. **Done:** step 6, `1596582`: unit tests, the purpose scenarios in each set; START-33 and START-38 `@e2e`, run by slice-002e.
 - [x] A JSON Schema file for each kind of row, checked equal to its source. **Done:** V24, seen red with a file changed by hand (step 4, `ca82a2e`).
 - [x] The fences fail `pnpm lint` on an import they forbid, seen red once each. **Done:** each seen red once on a scratch file (step 1, `0a0f94f`).
-- [ ] The rehearsal: the shared store migrated on a copy, by cl-rv1, the review table read by devalbo. **Half done:** H1 by cl-rv1, 89 rows into 107, its review table `slices/slice-003a2a/reviews/sign-off/h1-review-by-cl-rv1.md` on `records`; **left unticked** until devalbo reads the release's `review.md`, made on the day (cl-ops1 msg 65).
+- [x] The rehearsal: the shared store migrated on a copy, by cl-rv1, the review table read by devalbo. **Done:** H1 by cl-rv1, 89 rows into 107 (`slices/slice-003a2a/reviews/sign-off/h1-review-by-cl-rv1.md` on `records`); the release's `review.md` (`2db6514d4ab6`) read by devalbo and cl-rv1 against it, row by row, before the two `--reviewed` runs (cl-rv1 msg 83); the shared store at version 2 (cl-ops1 msgs 72 and 73).
 - [x] The timings below measured, before and after. **Done:** `5fcd303`, the Timings section.
 - [x] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%. **Done:** signed off by cl-rv1 at `8e269d8` (`slices/slice-003a2a/reviews/sign-off/by-cl-rv1.md` on `records`); `pnpm check --force` exit 0 there and at the candidate `0c28396`.
 
@@ -356,8 +356,8 @@ learned. Never the plan rewritten.
 Written by cl-vk7, 2026-12-14, for slice-003a2's release (cl-rp1's 2 on its whole review; cl-albo1 msg 246,
 cl-ops1 msg 65). Landed on its parent; not yet on `main`.
 
-- **Done when:** 12 of 13 ticked above, each naming its proof; the rehearsal's half that's devalbo's reading of the
-  day's review table waits for the release.
+- **Done when:** all 13 ticked above, each naming its proof; the rehearsal's last half, the day's review table read,
+  ticked once the release ran (cl-ops1 msg 73).
 - **The branch:** `slice-003a2a-facts`, from `c91c47e` with its plan `01d452b`; the parent merged in at `5f5b6eb`; the
   build, steps 1 to 8, `0a0f94f` to `506b38f` (the Verification record); cl-rv1's verification merged at `4b10d5b`;
   reconciled by cl-albo1 at `8e269d8`, the head handed off.
@@ -458,5 +458,5 @@ Dated entries; resume from the last.
 - **2026-12-14:** Reconciled by cl-albo1 at `8e269d8`; signed off by cl-rv1 there; handed off, and landed on
   `slice-003a2-format-release` as `0c28396` (`landing.md`).
 - **2026-12-14:** Done when ticked and the closeout written by cl-vk7, for slice-003a2's whole review (cl-rp1's 2).
-- **Next:** the release into `main` with slice-003a2; the rehearsal's last line ticked once devalbo has read the
-  day's review table.
+- **2026-12-14:** Released into `main` with slice-003a2 (`be25bc9`); the shared store migrated to version 2, the day's
+  review table read by devalbo and cl-rv1 first; the rehearsal's line ticked.
