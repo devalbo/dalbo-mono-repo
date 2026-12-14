@@ -35,7 +35,7 @@ import { type CommandResult, failed, succeeded } from "../result.ts";
 export interface Judging {
   readonly judged: JudgedStore;
   readonly kind: StoreKind;
-  /** The stores the folder holds, the pair's both or one: where every row has to be. */
+  /** The stores the folder holds, one, or parity's two or three: where every row has to be. */
   readonly holds: readonly HeldStore[];
 }
 
@@ -94,7 +94,7 @@ export const entryFor = (
     : succeeded(named);
 };
 
-/** The stores an entry opens, by their ids: the pair's both. */
+/** The stores an entry opens, by their ids: every one parity names. */
 const opensOf = (entry: StoreEntry): readonly StoreId[] =>
   entry.type === "parity" ? entry.config.stores : [entry.id];
 
@@ -200,13 +200,9 @@ export const judgedFor = async (
   const entry = entryFor(ctx, config.data, where.folder);
   if (!entry.success) return entry;
   const version = judge(seen, ctx.facts.known, where.repo, opensOf(entry.data));
-  return version.is === "current"
-    ? succeeded({
-        judged: judgedStoreOf(where.folder, version, config.data),
-        kind: entry.data.type,
-        holds: config.data.stores.flatMap(({ type }) => (type === "parity" ? [] : [type])),
-      })
-    : refused(ctx, version, config.data, where);
+  if (version.is !== "current") return refused(ctx, version, config.data, where);
+  const judged = judgedStoreOf(where.folder, version, config.data);
+  return succeeded({ judged, kind: entry.data.type, holds: judged.holds });
 };
 
 export { lockedRefusal, notSetUp, refusalFor } from "./refusals.ts";

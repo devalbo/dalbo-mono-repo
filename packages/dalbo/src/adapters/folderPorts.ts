@@ -7,6 +7,7 @@ import type { OldRows } from "../facts/migrating/classify.ts";
 import type { RebuiltStore } from "../facts/migrating/steps.ts";
 import type { StoreSeen } from "../facts/layout/version.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
+import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import type { RelayAddress } from "../facts/relayAddress.ts";
@@ -81,6 +82,14 @@ export interface Facts extends FolderPorts {
    * SQLite has (slice-003a1, implementation, chosen 2, made at 3.2).
    */
   readonly openSqlite: (store: JudgedStore, author: Agent) => Promise<SqliteStore<DalboFacts>>;
+  /**
+   * Opens the JSON store as `author`, as the trio takes it: with its writes under a hold, which its
+   * writes use when it's given one (slice-003a3, chosen 2).
+   */
+  readonly openJson: (
+    store: JudgedStore,
+    as: Pick<StoreChoice, "author" | "held">,
+  ) => Promise<JsonStore<DalboFacts>>;
   /** The authors with an Evolu database in the judged folder's Evolu store. */
   readonly authorsIn: (store: JudgedStore) => Promise<readonly Agent[]>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */

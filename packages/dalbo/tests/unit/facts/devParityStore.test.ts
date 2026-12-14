@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../src/adapters/facts.ts";
 import { judgedAt, SAID_NOTHING } from "../../helpers/storeFiles.ts";
 import { parityOver } from "../../../src/adapters/parity.ts";
-import { devParityStore, StoreParityError } from "../../../src/facts/devParityStore.ts";
+import { devParityStore } from "../../../src/facts/devParityStore.ts";
+import { StoreParityError } from "../../../src/facts/parity/gaps.ts";
 import { copiedOver, freshStores, type FreshStores } from "../../helpers/parityStores.ts";
 import { StoreWriteError, whyOf } from "../../../src/facts/storeWriteError.ts";
 import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
@@ -83,6 +84,7 @@ const over = () => {
       sqlite: heldOver(store(sqlite), sqlite),
       own: store(own),
       others: [store(other)],
+      json: null,
     }),
     sqlite: store(sqlite),
     own: store(own),
@@ -122,7 +124,7 @@ describe("DevParityStore over stores in memory", () => {
     const refusing = { ...own, write: () => Promise.reject(new Error("disk full")) };
     const sqlite = heldOver(inMemory(rows), rows);
     await expect(
-      devParityStore({ sqlite, own: refusing, others: [] }).write([sliceAddedFact()]),
+      devParityStore({ sqlite, own: refusing, others: [], json: null }).write([sliceAddedFact()]),
     ).rejects.toThrow("evolu didn't take them (disk full)");
     // Under the hold, Evolu's refusal undoes SQLite's write: nothing is written (V10).
     expect(rows.size).toBe(0);
@@ -254,7 +256,7 @@ describe("DevParityStore on the real stores: the write held open (slice-003a1, V
     const writable = await readOnly(stores.evoluFolder);
     const parity = await openAs(stores)(AGENT_A);
     const refused = await refusalOf(parity.write([sliceAddedFact()]));
-    expect(refused).toMatchObject({ store: "evolu", heldBy: null });
+    expect(refused).toMatchObject({ store: "evolu", heldBy: [] });
     await parity.close();
     await writable();
     const sqlite = openSqliteStore(DALBO_SQLITE, stores.sqliteFile, AGENT_A);
@@ -281,7 +283,7 @@ describe("DevParityStore on the real stores: the write held open (slice-003a1, V
       const parity = await openAs(stores)(AGENT_A);
       const refused = await refusalOf(writing(parity));
       expect(refused).toBeInstanceOf(StoreWriteError);
-      expect(refused).toMatchObject({ store: "sqlite", heldBy: "evolu" });
+      expect(refused).toMatchObject({ store: "sqlite", heldBy: ["evolu"] });
       expect(await gapsOf(parity)).toEqual([
         { type: "sliceAdded", id: idOf(sliceAddedFact(), AGENT_A), missingFrom: "sqlite" },
       ]);

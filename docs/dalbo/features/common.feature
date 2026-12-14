@@ -33,9 +33,9 @@ Feature: Every dalbo command
   DALBO_AUTHOR=<you>`); `--author` overrides it (slice-002a2, Design 2; devalbo: "i don't want to
   always have to set --author flag").
 
-  The stores: every command that touches them opens one, `DevParityStore`, which writes to SQLite,
-  then the author's own Evolu database, and reads SQLite and every author's Evolu database, refusing
-  when they differ (slice-002a2, Design 1; devalbo: "i thought we were keeping parity in all aspects
+  The stores: every command that touches them opens one, `DevParityStore`, which writes to each store
+  the config names, SQLite, the JSON store where there is one, and the author's own Evolu database, and
+  reads them and every author's Evolu database, refusing when they differ (slice-002a2, Design 1; devalbo: "i thought we were keeping parity in all aspects
   for both from the outset"). `DALBO_STORE` names one of the store config's entries by its id,
   `sqlite` or `evolu` alone for tests and diagnosis (slice-003a3, part 4); unset, the `parity` entry. Once the stores differ, every command refuses until `pnpm dalbo
   facts copy` copies over what each is missing ([facts copy](facts-copy.feature)).

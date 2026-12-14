@@ -123,6 +123,29 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
   });
 });
 
+describe("dalbo's own timings of the JSON store as the trio opens it (slice-003a3)", () => {
+  it("times its open, its writes under the hold, and not the lock's", async () => {
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const author = agentSchema.parse("agent-a");
+    const judged = judgedStoreOf(FOLDER, { is: "current" }, configOf("trio"));
+    const json = await facts.openJson(judged, { author, held: null });
+    const kept = sliceAddedFact({ sliceId: "slice-002" });
+    await json.locking(async (hold) => {
+      await json.writeHeld([sliceAddedFact()], hold);
+      await json.keepHeld([{ id: idOf(kept, author), author, fact: kept }], hold);
+    });
+    expect(timing.timings.report()).toBe(
+      [
+        "dalbo: timings, in ms, 14.0 in all:",
+        "  json open  2.0",
+        "  json writeHeld  2.0",
+        "  json keepHeld  2.0",
+      ].join("\n"),
+    );
+  });
+});
+
 describe("dalbo's own timings of processes", () => {
   it("time each process by its tool and first argument, even when it fails", async () => {
     const timing = timingOn(stepping());

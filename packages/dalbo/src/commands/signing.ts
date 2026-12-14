@@ -6,19 +6,20 @@ import type { Agent, Repo } from "../facts/sliceSchema.ts";
 import { factId } from "../facts/factId.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import type { FactStore } from "../facts/store.ts";
-import type { RepoId, StoreKind } from "../facts/storeWhere.ts";
+import type { RepoId } from "../facts/storeWhere.ts";
 import { StoreWriteError } from "../facts/storeWriteError.ts";
-import { refusalOf, type WriteArgs, withStore, type Writer, writeTo } from "./storeAccess.ts";
-import type { Joined } from "../adapters/recordingPorts.ts";
+import { type WriteArgs, withStore, type Writer, writeTo } from "./storeAccess.ts";
+import { refusalOf } from "./storeRefusals.ts";
+import type { HeldStore, Joined } from "../adapters/recordingPorts.ts";
 
 /**
- * A fact as written: the fact, its id, the store it went to, and whether that store took it new
- * (the same again isn't).
+ * A fact as written: the fact, its id, the stores it went to, and whether they took it new (the
+ * same again isn't).
  */
 export interface Signed {
   readonly fact: FactOf<DalboFacts>;
   readonly id: FactId;
-  readonly into: StoreKind;
+  readonly into: readonly HeldStore[];
   readonly written: boolean;
 }
 
@@ -56,14 +57,18 @@ export interface SignedWith<E> {
   readonly extra: E;
 }
 
-/** Where facts are written: the store, which it is, and what a suggested command takes to run as its writer. */
+/** Where facts are written: the store, the stores it writes into, and what a suggested command takes to run as its writer. */
 interface Into {
   readonly store: FactStore<DalboFacts>;
-  readonly kind: StoreKind;
+  readonly into: readonly HeldStore[];
   readonly asMe: ShownWords;
   /** Who writes them, whose they are: in each one's id. */
   readonly me: Agent;
 }
+
+/** The stores a write goes into: every one the folder holds, through parity, or the one opened. */
+const intoOf = ({ kind, holds }: Pick<Writer, "kind" | "holds">): readonly HeldStore[] =>
+  kind === "parity" ? holds : [kind];
 
 /** No rows to carry: a command not recorded. */
 const NOTHING_JOINED: Joined = { facts: [], settle: () => Promise.resolve() };
@@ -81,11 +86,12 @@ interface Carried {
  */
 const joinedIn = async <T>(
   ctx: Context,
-  { me, repoId, kind, holds }: Writer,
+  writer: Writer,
   write: (carried: Carried) => Promise<CommandResult<T>>,
 ): Promise<CommandResult<T>> => {
-  const into = kind === "parity" ? holds : [kind];
-  const joined = (await ctx.recording?.joining({ me, repoId, into, holds })) ?? NOTHING_JOINED;
+  const { me, repoId, holds } = writer;
+  const joined =
+    (await ctx.recording?.joining({ me, repoId, into: intoOf(writer), holds })) ?? NOTHING_JOINED;
   const carried: Carried = { facts: joined.facts, wrote: false };
   let committedIt = false;
   try {
@@ -103,7 +109,7 @@ const joinedIn = async <T>(
  * none of them written to the store that refused.
  */
 const writeAll = async (
-  { store, kind, asMe, me }: Into,
+  { store, into, asMe, me }: Into,
   facts: SomeFacts,
   carried: Carried,
 ): Promise<CommandResult<SomeSigned>> => {
@@ -115,7 +121,7 @@ const writeAll = async (
   const { ids } = written.data;
   const signed = async (fact: FactOf<DalboFacts>): Promise<Signed> => {
     const id = await factId(fact, me);
-    return { fact, id, into: kind, written: ids.has(id) };
+    return { fact, id, into, written: ids.has(id) };
   };
   const [first, ...rest] = facts;
   return succeeded([await signed(first), ...(await Promise.all(rest.map((fact) => signed(fact))))]);
@@ -123,7 +129,7 @@ const writeAll = async (
 
 /**
  * A command's `exclusive`, its COMMIT failing after the body said as a refusal, in words, never
- * Node's stack (slice-003a1, implementation, chosen 3): held by Evolu, copying completes it;
+ * Node's stack (slice-003a1, implementation, chosen 3): held by the others, copying completes it;
  * otherwise run it again.
  */
 const committed = async <T>(
@@ -141,7 +147,7 @@ const committed = async <T>(
 };
 
 /**
- * Writes facts as `--author`, at the clock's time, to both stores, in one write: the one way every
+ * Writes facts as `--author`, at the clock's time, to every store, in one write: the one way every
  * command writes, so each is signed and timed alike. They're made and written with every other
  * writer held off (SQLite's lock: Evolu can't lock across authors), so what `make` read, such as
  * the highest slice id, is still so when they're written. A store refusing one keeps none of them
@@ -155,7 +161,8 @@ export const signAndWriteWith = <E>(
 ): Promise<CommandResult<SignedWith<E>>> =>
   withStore(ctx, from, args, (store, writer) =>
     joinedIn(ctx, writer, (carried) => {
-      const { me, asMe, kind, repo, repoId, root } = writer;
+      const { me, asMe, repo, repoId, root } = writer;
+      const into = intoOf(writer);
       return committed(asMe, () =>
         store.exclusive(async () => {
           const at = timestampSchema.parse(new Date(ctx.now()).toISOString());
@@ -163,7 +170,7 @@ export const signAndWriteWith = <E>(
           if (!made.success) {
             return made;
           }
-          const signed = await writeAll({ store, kind, asMe, me }, made.data.facts, carried);
+          const signed = await writeAll({ store, into, asMe, me }, made.data.facts, carried);
           return signed.success
             ? succeeded({ signed: signed.data, extra: made.data.extra })
             : signed;
@@ -196,7 +203,8 @@ export const signAndMaybeWrite = <E>(
 ): Promise<CommandResult<MaybeSigned<E>>> =>
   withStore(ctx, from, args, (store, writer) =>
     joinedIn(ctx, writer, (carried) => {
-      const { me, asMe, kind, repo, repoId, root } = writer;
+      const { me, asMe, repo, repoId, root } = writer;
+      const into = intoOf(writer);
       return committed(asMe, () =>
         store.exclusive(async (): Promise<CommandResult<MaybeSigned<E>>> => {
           const at = timestampSchema.parse(new Date(ctx.now()).toISOString());
@@ -208,7 +216,7 @@ export const signAndMaybeWrite = <E>(
           if (facts === null) {
             return succeeded({ signed: null, extra });
           }
-          const signed = await writeAll({ store, kind, asMe, me }, facts, carried);
+          const signed = await writeAll({ store, into, asMe, me }, facts, carried);
           return signed.success ? succeeded({ signed: signed.data, extra }) : signed;
         }),
       );

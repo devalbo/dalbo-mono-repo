@@ -287,6 +287,25 @@ learned. Never the plan rewritten.
   missed, and added here.
 - **The formatter run once without `--check` first** (AGENTS.md: "Check the format before formatting"), over
   `src` and the tests; its diff read after, every file one this part had changed.
+- **Part 5, parity over any two, not SQLite and Evolu always:** the implementation's `ParityParts` has `sqlite` and
+  `own` always there, and `parityOver` adding the JSON store. Design 5 has it over "the stores its `parity` entry
+  names, two or three", and `withStoreAdded` makes a pair of SQLite and the JSON store from SQLite alone: opened so,
+  that pair would have made an Evolu store no one asked for. Each part is null where the config hasn't it, and
+  `JudgedStore.holds` says which there are, as `jsonRoot` says where (chosen 9).
+- **Part 5, the parity entry names every store there is:** part 4 took a third store listed and left out of it. It
+  would take no write and never be compared, its rows pending forever, so the config is refused, naming it.
+- **Part 5, the JSON store's undo writes its journal again first.** After a write that's done the journal is gone, so
+  an undo stopped between two logs would have left some of a command's facts. Now, stopped anywhere, the next open
+  holds all of them or none, held by a test that stops it after each file operation.
+- **Part 5, the trio takes the lock through the JSON store,** `JsonStore.locking`, which gives the hold it has: the
+  one it was opened with, the running `exclusive`'s, or one taken. `Facts` gains `openJson` beside `openSqlite`.
+  `Facts.holdingLock` giving its body the hold moves to part 6, with the first caller that needs it.
+- **Part 5, what a write's line says:** `Signed.into` is the stores written, so a line says `to sqlite, evolu and
+  json`; `parity` alone would have said "sqlite and evolu" for the trio.
+- **Part 5, two files and a folder the plan hadn't:** `src/facts/parity/` (`gaps.ts`, `writes.ts`), and
+  `src/commands/storeRefusals.ts`, the stores' refusals out of `storeAccess.ts`, which was at its 300 lines.
+- **Part 5, the JSON store alone refusing with its undo failed** says to look before running it again, there being
+  nothing to copy between; a log's line gone bad, found by a write, is `STORE_UNREADABLE`, as it is by a read.
 - **Part 3, the store split by what it does:** `jsonFiles.ts` (where its files are, from its root), `jsonRead.ts`
   (every log read and checked, `StoreUnreadable`), `jsonWrite.ts` (the write, its undo and the replay, `JournalLeft`)
   and `jsonStore.ts` (the port over them), each well under 300 lines.

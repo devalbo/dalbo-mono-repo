@@ -122,7 +122,7 @@ describe("the trio's config (slice-003a3, Design 5)", () => {
     ]);
   });
 
-  it("takes a parity entry over any two of the three (slice-003a3, cl-rp1's 3)", () => {
+  it("takes a parity entry over any two of the three, the third not there (slice-003a3, cl-rp1's 3)", () => {
     const trio = configOf("trio");
     for (const two of [
       ["sqlite", "json"],
@@ -130,7 +130,14 @@ describe("the trio's config (slice-003a3, Design 5)", () => {
       ["sqlite", "evolu"],
     ]) {
       const parity = { ...trio.stores[3], config: { stores: two } };
-      expect(read({ ...trio, stores: [...trio.stores.slice(0, 3), parity] }).is).toBe("read");
+      const held = trio.stores.slice(0, 3);
+      const stores = [...held.filter(({ id }) => two.some((each) => each === id)), parity];
+      expect(read({ ...trio, stores }).is).toBe("read");
+      // a store there and left out would take no write and never be compared
+      const out = held.find(({ id }) => !two.some((each) => each === id))?.id;
+      expect(linesOf({ ...trio, stores: [...held, parity] })).toEqual([
+        `stores: the parity entry names every store there is: not ${String(out)}`,
+      ]);
     }
   });
 });

@@ -16,7 +16,7 @@ import { type LogPath, type LogRead, lineOf, logOf, placedSchema } from "./logs.
 export class JournalLeft extends Error {
   constructor(thrown: unknown) {
     super(
-      "the JSON store's write failed, and so did its undo: it may hold them after its next open, and facts copy makes the stores current",
+      "the JSON store's write failed, and so did its undo: it may hold them after its next open",
       { cause: thrown },
     );
     this.name = "JournalLeft";
@@ -98,7 +98,13 @@ export const appendRows = async (
     });
     throw thrown;
   }
-  return undo;
+  // The journal's gone, so it's written again before a log is cut: an undo stopped partway is
+  // replayed whole at the next open, never left holding some of them.
+  return async () => {
+    await ops.writeWhole(files.journal, journalOf(rows));
+    await ops.sync(files.journal);
+    await undo();
+  };
 };
 
 /** A journal found, replayed under the lock (Design 3): whole, its rows appended where missing; torn, dropped. */

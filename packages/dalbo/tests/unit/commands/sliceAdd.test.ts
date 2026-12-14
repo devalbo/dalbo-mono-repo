@@ -27,7 +27,7 @@ describe("slice add", () => {
     const first = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     expect(first).toMatchObject({
       success: true,
-      data: { slice: "slice-001", into: "parity", written: true },
+      data: { slice: "slice-001", into: ["sqlite", "evolu"], written: true },
     });
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-002");
     expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([2, 2]);

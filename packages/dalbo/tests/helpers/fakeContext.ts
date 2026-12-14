@@ -10,7 +10,8 @@ import {
   type StoreChoice,
 } from "../../src/adapters/ports.ts";
 import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
-import type { FactStore, Written } from "../../src/facts/store.ts";
+import type { JsonStore } from "../../src/facts/json/jsonStore.ts";
+import type { Written } from "../../src/facts/store.ts";
 import type { JudgedStore } from "../../src/facts/layout/version.ts";
 import { idOf } from "./idOf.ts";
 import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
@@ -82,8 +83,8 @@ export interface FakeOptions extends FakeLayoutOptions {
 /** A store opened through the fake: where, and as which choice. */
 export interface Opened {
   readonly folder: StoreFolder;
-  /** What was chosen; SQLite opened for the pair (`openSqlite`) takes no relay. */
-  readonly choice: StoreChoice | { readonly kind: "sqlite"; readonly author: Agent };
+  /** What was chosen; SQLite and the JSON store opened for parity take no relay. */
+  readonly choice: StoreChoice | { readonly kind: "sqlite" | "json"; readonly author: Agent };
 }
 
 export interface Fake {
@@ -94,7 +95,6 @@ export interface Fake {
   readonly printedError: ShownWords[];
   /** Each store opened, in order. */
   readonly opened: Opened[];
-  /** Each kind of store's rows, kept apart, as the real stores are. */
   /** SQLite's rows, and Evolu's: every author's database together, as no relay keeps them apart. */
   readonly rows: {
     readonly sqlite: Map<FactId, Row<DalboFacts>>;
@@ -135,22 +135,18 @@ const servedRelay: Context["facts"]["serveRelay"] = (_folder, _port, started) =>
 const jsonOpened = (
   json: JsonStorage,
   judged: JudgedStore,
-  { author, held }: StoreChoice,
-): Promise<FactStore<DalboFacts>> => {
+  { author, held }: Pick<StoreChoice, "author" | "held">,
+): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;
   return root === null
     ? Promise.reject(new Error("the fake opens the JSON store only at a judged root"))
     : json.open(author, { held, at: { root, lockFolder: judged.folder } });
 };
 
-/** Stores in memory, SQLite's rows and Evolu's kept apart, a failing one failing as `options` say. */
-const factsOver = (
-  options: FakeOptions,
-  { rows, json }: Pick<Fake, "rows" | "json">,
-  opened: Opened[],
-): Omit<Context["facts"], LayoutPorts> => {
+/** Opens SQLite's rows or Evolu's as a store in memory, the failing one failing as `options` say. */
+const openerOver = (options: FakeOptions, rows: Fake["rows"]) => {
   const refused = { sqlite: 0, evolu: 0 };
-  const open = (kind: "sqlite" | "evolu", author: Agent) => {
+  return (kind: "sqlite" | "evolu", author: Agent) => {
     const store = memoryStore(FACTS, rows[kind], author, { ownRowsOnly: kind === "evolu" });
     // A write or a keep of `failAtFact` or more refused, `failTimes` times, or every time.
     const failingOr = <R extends readonly unknown[]>(
@@ -173,18 +169,34 @@ const factsOver = (
         }
       : store;
   };
+};
+
+/** Stores in memory, SQLite's rows and Evolu's kept apart, a failing one failing as `options` say. */
+const factsOver = (
+  options: FakeOptions,
+  { rows, json }: Pick<Fake, "rows" | "json">,
+  opened: Opened[],
+): Omit<Context["facts"], LayoutPorts> => {
+  const noted = (judged: JudgedStore, choice: Opened["choice"]): void => {
+    opened.push({ folder: judged.folder, choice });
+  };
+  const open = openerOver(options, rows);
   const commitFails = commitFailing(options);
   const sqliteAs = (author: Agent) => heldOver(open("sqlite", author), rows.sqlite, commitFails);
   return {
     open: (judged, choice) => {
-      opened.push({ folder: judged.folder, choice });
+      noted(judged, choice);
       const { kind, author } = choice;
       if (kind === "json") return jsonOpened(json, judged, choice);
       // parityOver opens parity over these; a reader reads Evolu's rows, as every author's are here.
       return Promise.resolve(kind === "sqlite" ? sqliteAs(author) : open("evolu", author));
     },
+    openJson: (judged, as) => {
+      noted(judged, { kind: "json", author: as.author });
+      return jsonOpened(json, judged, as);
+    },
     openSqlite: (judged, author) => {
-      opened.push({ folder: judged.folder, choice: { kind: "sqlite", author } });
+      noted(judged, { kind: "sqlite", author });
       return Promise.resolve(sqliteAs(author));
     },
     // Every author's Evolu rows are kept together here: a reader reads them all, as `authors` names.

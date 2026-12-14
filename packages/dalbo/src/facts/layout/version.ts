@@ -9,7 +9,9 @@ import {
   type MigrationName,
   type StoreConfig,
   type StoreEntry,
+  type StoreHeld,
   type StoreId,
+  storesHeldBy,
   type StoreType,
 } from "./config.ts";
 import type { ConfigLine, ConfigRead, NewerStoreType } from "./configRead.ts";
@@ -178,9 +180,11 @@ export const judge = (
 class Judged {
   readonly #folder: StoreFolder;
   readonly #jsonRoot: JsonRoot | null;
+  readonly #holds: readonly StoreHeld[];
 
   constructor(folder: StoreFolder, config: StoreConfig | null) {
     this.#folder = folder;
+    this.#holds = config === null ? [] : storesHeldBy(config);
     this.#jsonRoot = config === null ? null : jsonRootOf(config);
   }
 
@@ -194,6 +198,11 @@ class Judged {
    */
   get jsonRoot(): JsonRoot | null {
     return this.#jsonRoot;
+  }
+
+  /** The stores the config judged holds, one, or the two or three `parity` is over; none with no config. */
+  get holds(): readonly StoreHeld[] {
+    return this.#holds;
   }
 }
 

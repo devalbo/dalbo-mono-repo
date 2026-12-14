@@ -101,12 +101,17 @@ const refinements: readonly ((stores: Stores) => string | null)[] = [
     if (parity === undefined) return null;
     const types = parity.config.stores.map((id) => stores.find((entry) => entry.id === id)?.type);
     const each = new Set(types);
-    return types.length >= 2 &&
-      each.size === types.length &&
-      !each.has(undefined) &&
-      !each.has("parity")
-      ? null
-      : "the parity entry names two or three stores by their ids, one of each type";
+    if (
+      types.length < 2 ||
+      each.size !== types.length ||
+      each.has(undefined) ||
+      each.has("parity")
+    ) {
+      return "the parity entry names two or three stores by their ids, one of each type";
+    }
+    // a store left out would take no write, and never be compared (slice-003a3, part 5)
+    const out = stores.find((entry) => !each.has(entry.type) && entry.type !== "parity");
+    return out === undefined ? null : `the parity entry names every store there is: not ${out.id}`;
   },
 ];
 
@@ -127,6 +132,13 @@ export type StoreConfig = Inferred<typeof storeConfigSchema>;
 /** The JSON store's root, as the config's `json` entry names it; null with none (slice-003a3, chosen 9). */
 export const jsonRootOf = (config: StoreConfig): JsonRoot | null =>
   config.stores.find((entry) => entry.type === "json")?.config.root ?? null;
+
+/** A store that holds facts: any type but `parity`, which is over them. */
+export type StoreHeld = Exclude<StoreType, "parity">;
+
+/** The stores the config holds, in its order: one, or the two or three its parity entry names. */
+export const storesHeldBy = (config: StoreConfig): readonly StoreHeld[] =>
+  config.stores.flatMap(({ type }) => (type === "parity" ? [] : [type]));
 
 /** Where the config's JSON Schema is kept, from the package's folder, for an editor or another reader. */
 export const CONFIG_JSON_SCHEMA = "schemas/dalbo-store.schema.json";

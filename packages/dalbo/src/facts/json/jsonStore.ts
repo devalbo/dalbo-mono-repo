@@ -47,6 +47,11 @@ export interface JsonWritten extends Written {
 export interface JsonStore<S extends FactSchemas<S>> extends FactStore<S> {
   readonly writeHeld: (facts: readonly FactOf<S>[], hold: LockHold) => Promise<JsonWritten>;
   readonly keepHeld: (rows: readonly KeptOf<S>[], hold: LockHold) => Promise<JsonWritten>;
+  /**
+   * Runs `body` under its folder's lock, given the hold: the one it was opened with, the running
+   * `exclusive`'s, or the lock taken for it. The trio takes it before SQLite's write opens.
+   */
+  readonly locking: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
 }
 
 /** Nothing written, so nothing to undo. */
@@ -163,6 +168,7 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
     batches: "all-or-none",
     writeHeld,
     keepHeld,
+    locking: locked,
     write: (facts) => locked(async (hold) => plain(await writeHeld(facts, hold))),
     keep: (rows) => locked(async (hold) => plain(await keepHeld(rows, hold))),
     list: async (type) => {

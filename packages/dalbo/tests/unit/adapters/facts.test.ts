@@ -10,6 +10,7 @@ import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { judgedAt, SAID_NOTHING } from "../../helpers/storeFiles.ts";
+import { fakeContext } from "../../helpers/fakeContext.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 import { type StoreConfig, storeConfigSchema } from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
@@ -107,6 +108,25 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
   });
 });
 
+describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
+  it.each([["sqlite"], ["evolu"]] as const)(
+    "opens %s and the JSON store, as the config names them, and no third",
+    async (beside) => {
+      const { ctx, opened } = fakeContext();
+      const trio = configOf("trio");
+      const stores = [
+        ...trio.stores.filter(({ type }) => type === beside || type === "json"),
+        { id: "parity", type: "parity", config: { stores: [beside, "json"] } },
+      ];
+      const config = storeConfigSchema.parse({ ...trio, stores });
+      const judged = judgedStoreOf(await freshFolder(), { is: "current" }, config);
+      const pair = await ctx.facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+      expect(await pair.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+      expect(opened.map(({ choice }) => choice.kind)).toEqual(["json", beside]);
+    },
+  );
+});
+
 /** The trio's config, its JSON store's root `root`. */
 const trioAt = (root: string): StoreConfig => {
   const config = configOf("trio");
@@ -123,6 +143,30 @@ const JSON_CHOICE = {
   relay: relayAddressSchema.parse("ws://localhost:9/"),
   held: null,
 } as const;
+
+describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => {
+  it("opens the three on this machine, a fact in each, under the folder's lock", async () => {
+    const folder = await freshFolder();
+    await judgedAt(folder);
+    const judged = judgedStoreOf(
+      folder,
+      { is: "current" },
+      trioAt(join(folder, "..", "records-trio")),
+    );
+    const facts = parityOver(factsOver(stopper(), SAID_NOTHING));
+    const trio = await facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+    expect(await trio.exclusive(() => trio.write([sliceAddedFact()]))).toMatchObject({
+      written: 1,
+    });
+    expect(await trio.list("sliceAdded")).toHaveLength(1);
+    await trio.close();
+    for (const kind of ["sqlite", "evolu", "json"] as const) {
+      const one = await facts.open(judged, { ...JSON_CHOICE, kind });
+      expect(await one.list("sliceAdded")).toHaveLength(1);
+      await one.close();
+    }
+  });
+});
 
 describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
   it("opens it at the root its judged config names, its lock the store folder's", async () => {

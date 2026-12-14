@@ -5,7 +5,7 @@ import { commandLine, lineBreak, type Message, message, value } from "@optique/c
 import { shownWords } from "dalbo-brands";
 import { type Context, filePathSchema } from "../adapters/ports.ts";
 import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
-import { rowWords } from "../commands/storeAccess.ts";
+import { rowWords } from "../commands/storeRefusals.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
 import { givenHashSchema } from "../facts/migrating/steps.ts";
 import { type Exported, exportFacts } from "../commands/store/export.ts";

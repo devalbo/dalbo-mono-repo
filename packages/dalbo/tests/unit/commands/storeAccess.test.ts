@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  rowWords,
-  serveRelay,
-  storeWhereOf,
-  withStore,
-  writeTo,
-} from "../../../src/commands/storeAccess.ts";
+import { serveRelay, storeWhereOf, withStore, writeTo } from "../../../src/commands/storeAccess.ts";
 import { succeeded } from "../../../src/commands/result.ts";
 import {
   DALBO_RELAY,
@@ -220,15 +214,5 @@ describe("serveRelay", () => {
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });
-  });
-});
-
-describe("a row as a refusal names it (slice-003a2a, V22)", () => {
-  it("is its kind, its slice where it has one, and its id's start; never undefined", () => {
-    const id = "abcdefghijklmnopqrstuv";
-    expect(rowWords("sliceAdded", sliceAddedFact(), id)).toBe("sliceAdded slice-001 abcdefgh");
-    expect(rowWords("repoNamed", { repoId: "0123456789ab", repoName: "dalbo" }, id)).toBe(
-      "repoNamed abcdefgh",
-    );
   });
 });

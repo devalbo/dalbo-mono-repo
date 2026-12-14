@@ -15,10 +15,9 @@ import { knownMigrations } from "../facts/layout/migrations.ts";
 import { rebuildingIn } from "../facts/layout/rebuild.ts";
 import { readOldEvolu, readOldSqlite } from "../facts/migrating/readOld.ts";
 import type { Message } from "@optique/core/message";
-import { openJsonStore } from "../facts/json/jsonStore.ts";
+import { type JsonStore, openJsonStore } from "../facts/json/jsonStore.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { type DalboFacts, FACTS } from "../facts/schema.ts";
-import type { FactStore } from "../facts/store.ts";
 import { nodeFileOps } from "./node/fileOps.ts";
 import { nodeClock, nodeLock } from "./node/lock.ts";
 import type { Facts, StoreChoice } from "./ports.ts";
@@ -51,9 +50,9 @@ const openSqlite: Facts["openSqlite"] = (judged, author) =>
  */
 const openJson = (
   judged: JudgedStore,
-  { author, held }: StoreChoice,
+  { author, held }: Pick<StoreChoice, "author" | "held">,
   said: (words: Message) => void,
-): Promise<FactStore<DalboFacts>> => {
+): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;
   return root === null
     ? Promise.reject(new Error("the JSON store is opened only at a root its judged config names"))
@@ -102,6 +101,7 @@ export const factsOver = (stopper: Stopper, said: (words: Message) => void): Fac
     rebuilding: (folder) => rebuildingIn(folder),
     writeConfig,
     openSqlite,
+    openJson: (judged, as) => openJson(judged, as, said),
     open: (judged, choice) => {
       const { kind, author, relay } = choice;
       if (kind === "sqlite") {
