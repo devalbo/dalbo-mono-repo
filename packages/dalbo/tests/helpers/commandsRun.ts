@@ -47,14 +47,39 @@ export const rowsOfCsv = (text: string): readonly RanRow[] => {
   });
 };
 
+/** The name each write that writes the readers' rows in is given, so its own row is told apart. */
+const WRITTEN_IN = "written-in-by-";
+
+/**
+ * Each author's rows written in: a write by each (`slice add`, named for it), as a read's row reaches
+ * the store at its author's next write (Design 24, amended 2026-12-14). Its own row is left out by
+ * `ranIn`.
+ */
+export const writeIn = async (
+  workspace: FilePath,
+  authors: readonly string[],
+  more: Readonly<Record<string, string>> = {},
+): Promise<void> => {
+  for (const author of authors) {
+    const written = await dalbo(workspace, ["slice", "add", "--name", `${WRITTEN_IN}${author}`], {
+      DALBO_AUTHOR: author,
+      ...more,
+    });
+    expect(written.code, written.stdout + written.stderr).toBe(0);
+  }
+};
+
 /**
  * Every `commandRan` row the workspace's store holds, through `facts export` as `devalbo`, to a zip
- * in a folder of its own. The export's own row, written as it ends, isn't in its zip.
+ * in a folder of its own, once `writtenBy`'s rows are written in (`writeIn`; none, to read the store
+ * as it stands). The export's own row, a read's, isn't in its zip, nor are `writeIn`'s.
  */
 export const ranIn = async (
   workspace: FilePath,
   more: Readonly<Record<string, string>> = {},
+  writtenBy: readonly string[] = ["devalbo"],
 ): Promise<readonly RanRow[]> => {
+  await writeIn(workspace, writtenBy, more);
   const zip = join(await freshFolder(), "rows.zip");
   const exported = await dalbo(workspace, ["facts", "export", zip], {
     DALBO_AUTHOR: "devalbo",
@@ -65,7 +90,9 @@ export const ranIn = async (
   if (read.is === "refused") throw new Error(`the export can't be read: ${read.why}`);
   const file = read.files.find(({ name }) => name === "commandRan.csv");
   if (file === undefined) throw new Error("the export has no commandRan.csv");
-  return rowsOfCsv(new TextDecoder().decode(file.bytes));
+  return rowsOfCsv(new TextDecoder().decode(file.bytes)).filter(
+    (row) => !(row["commandTyped"] ?? "").includes(WRITTEN_IN),
+  );
 };
 
 /** The command's words as `help` names them, each line of its usage: `slice add`, `facts copy`. */
