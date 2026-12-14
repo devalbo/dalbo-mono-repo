@@ -1,6 +1,6 @@
 import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
-import type { Filling } from "../facts/layout/make.ts";
+import type { Filling, Importing } from "../facts/layout/make.ts";
 import type { Kept } from "../facts/layout/setUp.ts";
 import type { StoreSeen } from "../facts/layout/version.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
@@ -8,8 +8,8 @@ import type { StoreFolder } from "../facts/storeWhere.ts";
 
 /**
  * The store folder's part of `Facts` (slice-003a2c): what's in it, its lock, a store made, filled,
- * backed up and brought up, and its config written. Only `init`, `facts copy` and `facts migrate`
- * change a folder; every other command only looks.
+ * backed up and brought up, and its config written. Only `init`, `facts copy`, `facts migrate` and
+ * `facts import` change a folder; every other command only looks.
  */
 export interface FolderPorts {
   /** This dalbo's migrations, by name and hash: what a store's version is judged against. */
@@ -29,6 +29,8 @@ export interface FolderPorts {
   readonly make: (folder: StoreFolder, store: Kept, author: Agent) => Promise<void>;
   /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */
   readonly fillSqlite: (folder: StoreFolder) => Promise<Filling>;
+  /** A store built apart by `facts import`, then put in place, or dropped (slice-003a2d). */
+  readonly importing: (folder: StoreFolder) => Promise<Importing>;
   /** Writes the folder's config whole, renamed over the old (choice 10). */
   readonly writeConfig: (folder: StoreFolder, config: StoreConfig) => Promise<void>;
   /** One store backed up under `backups/` beside the folder, `-partial` until whole (choice 8). */

@@ -32,3 +32,21 @@ archive's design 015, "Areas of code", renamed.
 | `archive`          | `archive/`, frozen: changed only by the slice that moves it                                                                                                                                       | none      |                  |
 
 cl-rp1 writes nothing, so it's principal of none.
+
+## What a clanker in each region is concerned with
+
+Drafted by cl-albo1, 2026-12-13, for devalbo to review (devalbo: "area of code/souls should say what
+concerns of clankers in there should be"). Whoever works in a region, its principal or not, holds to its
+concerns; a soul names the regions it's principal of or concerned with and points here, rather than
+copying them. Each is a rule already made, with where it's said.
+
+| Region             | Concerns                                                                                                                                                                                                                                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dalbo`            | Browser-ready: no Node-only library in the core, Node and Evolu behind their fences (slice-003a2's 9). Every string branded, never cast. Coverage 100%, and no test runs real git. Facts never changed, a store gone wrong restarted, never patched. A command's words are its contract, in `contracts`. |
+| `brands`           | No dependency but zod; every brand parsed, never asserted. A brand changed is a change to every fact that holds it.                                                                                                                                                                                      |
+| `repo-tooling`     | A dependency added or upgraded only with devalbo's word, by exact version. Node 26, pnpm 12. `pnpm check` is the gate. Never the formatter over all of `tests/`.                                                                                                                                         |
+| `contracts`        | Good Gherkin, to the guide's style guide: behaviour in the user's words, never the implementation's shape; a refusal's advice followed to success (rule 11). Each scenario is a command's contract, its id kept.                                                                                         |
+| `workflows`        | A change is a slice's, like code, and judges a slice by the blob it started on. Strict: every step a move (devalbo: "let's be strict").                                                                                                                                                                  |
+| `docs`             | Written to what's built, each thing marked built, designed or by hand. Every quote attributed and dated. Paths from the repo's root. Brought up to date by the step that changes what they say.                                                                                                          |
+| `system-of-record` | Append-only: nothing sent or recorded is edited, a correction is a new entry. Each agent writes its own areas alone. Decisions in their context. Committed at checkpoints, by name.                                                                                                                      |
+| `archive`          | Frozen: read, never changed, but by the slice that moves something out of it.                                                                                                                                                                                                                            |

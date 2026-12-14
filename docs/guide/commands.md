@@ -3,7 +3,8 @@
 Every command, its subcommands and their options, then each command in turn. Every command's noun
 is a [concept](concepts.md), by the same name. What a command promises, case by case, is its
 contract, in [docs/dalbo/features/](../dalbo/features/README.md); where it writes is
-[the stores](stores.md).
+[the stores](stores.md). Which step of a process each takes, and in whose role, is
+[below](#the-commands-by-process-and-role).
 
 **Written as dalbo is to be, marked as it is** (devalbo, 2026-12-11: "we should write the usage
 guide/reference as if this is fully implemented, but annotate which features are/aren't
@@ -12,7 +13,7 @@ internally it should be self consistent at a point in time"). Each command and o
 as it's designed to work, then marked: **built** (on `main`), **built, differs** (on `main`, but not
 yet as described; how it differs is said), **on a branch** (built, not landed), **by hand** (a
 clanker does it through `/dalbo`, as described here), or **designed** (the slice or backlog item
-that brings it). As of 2026-12-12: `main` at `3a8c90b`; the contracts are `.md` tables on `main` until slice-002 lands, `.feature` files on its branch.
+that brings it). As of 2026-12-13: `main` at `985df99`, with slice-002's landing (`d0926d5`); the contracts are `.feature` files, on `main` and every branch (cl-ops1's daily, 2026-12-13, part 10).
 
 From the repo's root, every command is `pnpm dalbo <command>`; `pnpm dalbo help` prints the ones
 built.
@@ -21,7 +22,8 @@ built.
 
 ```text
 dalbo
-├── init                            a repo set up: its stores chosen, its first person      designed: item 42
+├── init                            a repo set up: its store, then its first person          the store: slice-003a2c; the rest: item 42
+│   └── --store sqlite|evolu|parity   asks nothing; else it asks, in a terminal
 ├── agent add <agent>               a person or a clanker, with its kind                    designed: slice-002d
 ├── slice                           a piece of work
 │   ├── add                         a new slice; dalbo gives the id                         built
@@ -36,13 +38,18 @@ dalbo
 │   │   ├── --state <state>           a move the repo's workflow allows
 │   │   ├── --owner <agent>
 │   │   ├── --name "<name>"           designed: item 41
+│   │   ├── --workflow <name>         for a slice started before the workflows                designed: slice-003a2b
 │   │   ├── --note "<text>"
 │   │   └── <writes>
-│   ├── start <slice>               its workflow, branch and plan                           on a branch: slice-002a
+│   ├── start <slice>               its workflow, branch and plan                           built
+│   │   └── ends with a reminder: the notes since the design's approval, to sweep          designed: planning 2
+│   │   └── --workflow <name>         required; which workflow it follows                     designed: slice-003a2b
 │   ├── approve <slice> <part>      a plan part approved at its blob, by a peer             designed: slice-002c
+│   ├── attest <slice>              work said good at a commit, its message with it         by hand (building 1, 3); named: slice-003b
+│   │   └── --of build|checks|reconciled  [--message "<text>"]
 │   ├── pick-up <slice>             a ready slice taken up: to building                     designed: slice-002c
-│   ├── link <slice>                a dependency recorded                                   designed: item 36
-│   │   └── --blockedby <slice|item>
+│   ├── link, unlink <slice>        a dependency recorded, or taken back                    designed: item 36; its rows, slice-003a2a
+│   │   └── --blockedby <slice>  [--because "<text>"]  [--from <reference>]
 │   ├── blockedby <slice>           what it waits on                                        by hand; designed: item 36
 │   ├── blocking <slice>            what waits on it                                        by hand; designed: item 36
 │   ├── needs <slice>               the same as blockedby                                   by hand; designed: item 36
@@ -58,31 +65,39 @@ dalbo
 │   ├── --neededby <slice>          the same as --blocking                                  by hand; designed: item 36
 │   ├── --deep                      down the graph, all the way                             designed: item 36
 │   └── <reads>
-├── decide, decisions               decisions, recorded and reviewed                        designed: slice-002b
+├── decide, decisions               parked (slice-002b); a decision is a highlight labelled one   named: slice-003a2a's notes
 ├── facts                           the facts themselves
-│   ├── copy                        a gap between stores closed                             on a branch: slice-002a2
-│   ├── export                      byte-identical from any store                           designed: item 15
+│   ├── copy                        a gap between stores closed                             built
+│   ├── migrate                     a store exported, its rows classified, built again       built for slice-003a2c's way, on its branch; slice-003a2a
+│   ├── restore                     a backup put back, the store kept aside                 named: item 78
+│   ├── export <zip>                every fact, a CSV a kind, in one zip                      designed: item 15; slice-003a2a's notes
 │   │   └── --format prolog|datalog|souffle|prov                                            designed: item 37
-│   ├── import                      an export into an empty store                           designed: item 43
+│   ├── import <zip>                new stores built from an export, checked                 designed: item 43; slice-003a2a's notes
 │   └── recover --from-git          slices rebuilt from git                                 designed: item 16
 ├── daily                           the day's changelog, then its other parts               by hand (dailies/); designed: item 45
-├── nit                             one nit: a nice-to-have riding on a thing               designed: item 53
-│   ├── add <thing>  --note "<text>"  [--from <finding>]  [--size small|medium]
-│   ├── take <nit>
-│   ├── clear <nit>  --in <commit>
-│   └── drop <nit>  --note "<why>"
+├── finding "<what was noticed>"    parked, from anywhere, in a line                        by hand (a review's file, a message); named: slice-003b
+│   ├── [--about <reference>]  [--blocks]  [--new-slice]   each worked out when left out
+│   └── settle: as `settle <reference>`, below
+├── hole "<what no test holds>"    a finding entered as a hole in the tests                 by hand (planning 2.1); named: slice-003b
+├── findings                        what's been noticed and not settled                     named: slice-003b
+│   └── [--slice <slice>]  [--about <reference>]  [--blocks]  [--settled]
+├── nit                             one nit: the label, with its bookkeeping done             designed: item 53
+│   ├── "<what was noticed>"  [--about <reference>]  [--blocks]: a slik, its highlight, labelled nit at entry
+│   ├── clear <nit>  --in <commit>: settled, fixed
+│   └── drop <nit>  --because "<why>": settled, dropped
 ├── nits                            the open nits, easiest first                            by hand; designed: item 53
 │   └── --on <thing>  --touching <slice>  --size small  --raisedby / --clearedby <agent>
 ├── log                             every invocation and its output                         designed: item 4
 ├── status                          what's going on, from the facts                         designed: item 22
 ├── audit                           the process and git's practices, checked                designed: item 23
 ├── roadmap, next                   slices in order; what's next                            by hand (roadmap.md); designed: item 36
-├── all, runs, verdict              the checks, one verdict, a recorded run                 designed: slice-003a
+├── all, runs, outcome              the checks, one outcome, a recorded run; runs --watch    designed: slice-003a4
 ├── handoff, handoffs               a branch at a pinned head, for review                   by hand (merging.md); designed: slice-003b
 ├── review                          a verdict on a handoff                                  by hand (merging.md); designed: slice-003b
+│   └── fresh <slice>               a fresh reader's walk-through of a design               by hand (reviews.md); named: backlog
 ├── candidate                       the target's proposed next commit                       by hand (merging.md); designed: slice-003c
 │   ├── build <branch>...           build the merge, run its stages
-│   ├── show [<candidate>]          one, in full
+│   ├── show [<candidate>]          one, in full; --watch, its stages as they're reached
 │   ├── list                        every one, newest first
 │   ├── retry <candidate>           a new attempt from the stage that failed
 │   ├── abandon <candidate>         give one up; its slices back to rework
@@ -93,14 +108,22 @@ dalbo
 │   └── migrate                     what's kept by hand moved into the JSON store           designed: slice-003a3
 ├── store restart                   a wrong store moved aside, a fresh one begun            designed: item 5
 ├── slik, skein                     sessions kept; slice add --from-skein                   by hand (sliks/); designed: item 25
-│   ├── slik <to> "<text>"          send one, [--re <id>]                                   designed: item 25
+│   ├── slik "<text>" --to <agent>|nobody   [--about <reference>]  [--label <label>]  [--re <id>]: the full form of nit, smell, wish…   designed: item 25; slice-003a2a's notes
 │   ├── slik show <id>              one whole, what it answers                              designed: item 25
 │   ├── slik read <id>              marked read: the inbox line                             by hand (inbox.md); designed: item 25
 │   └── sliks --to <agent>          the inbox: --unread, --awaiting                         by hand; designed: item 25
 ├── inbox                           messages to me, not yet read, from the boxes' files     by hand (ping); designed: item 59
 │   └── --all                         with those read
 ├── ping [<agent>]                  the agent reads its boxes, answers pong; the agent implied: its own session   by hand (/dalbo, messages.md); designed: item 59
-├── observation add, assess; observations                                                   designed: item 33
+├── highlight <slik>                words of a slik picked out, as what they are             by hand (observations/); named: slice-003a2a's notes
+│   ├── --as observation|comment|decision  [--words "<exactly>"]  [--about <reference>]
+│   └── dispose <highlight> <disposition>  [--because "<text>"]
+├── observe "<words>"               a slik and its highlight in one; comment <reference> "<words>" the same      named: slice-003a2a's notes; item 33
+├── observations                    the slik highlights that are observations               by hand (observations/); designed: item 33
+├── attach <reference> <location>   something to look at, for any row                       named: slice-003a2a's notes
+├── label <reference> <label>      one more thing it is, from the repo's list              named: slice-003a2a's notes
+├── block, unblock <reference>      [--by <reference>]  [--because "<text>"]                 named: slice-003a2a's notes
+├── settle <reference>              --fixed-in <commit> | --moved-to <slice> | --duplicates <reference> | --drop | --accept   named: slice-003a2a's notes
 ├── ask <agent> "<what>"            something asked of an agent, a person or a clanker      by hand (backlogs/); named: item 63
 │   ├── --kind do|decide|read|review  --why "<text>"  --how "<steps>"  --outcome "<text>"  --done-when "<text>"
 │   ├── done <ask>  --by <commit|fact|output>
@@ -111,9 +134,9 @@ dalbo
 │   └── [--all]  [--kind <kind>]  [--by <asker>]  [--closed]  [--json]
 ├── user-backlog                    the people's backlogs: backlog for each person            named: item 63
 ├── smell                           a smell recorded: friction to come, never refused       named: item 62
-│   ├── add <type> <reference> "<what was seen>"
-│   ├── resolve <smell>  --in <commit|fact>
-│   └── accept <smell>  --note "<why>"
+│   ├── "<what was seen>"  [--about <reference>]  [--type process|code|brittleness]: labelled smell at entry, its type a second label
+│   ├── resolve <smell>  --in <commit>: settled, fixed
+│   └── accept <smell>  --because "<why>": settled, accepted
 ├── smells                          every smell, by type; the daily reads it                by hand (daily part 8); named: item 62; archive: code only
 │   └── [--type <type>]  [--about <reference>]  [--open]  [--since <when>]
 ├── concept store                   names in waiting, concepts, the conceptual backlog      by hand (concept-store.md); named: item 58
@@ -126,7 +149,7 @@ dalbo
 │   └── [--not-logged "<why>"]
 ├── cmds                            every cmd run, newest first, with its exit              named: item 71
 │   └── [--by <agent>]  [--since <when>]  [--failed]
-├── reconcile <slice>                a slice's implementation and verification made to agree   by hand (planning 3.2); named
+├── reconcile <slice>                a slice's implementation and verification made to agree   by hand (planning 3.2, building 2); named
 │   └── [--row <done-when line>]  [--settled]  [--to-maintainer]
 ├── upstream                        an issue reported to a project depended on               by hand (slice-003a1's notes); named: item 69
 │   └── <project> "<what was seen>"  [--draft]
@@ -141,8 +164,8 @@ dalbo
 <writes>  [--author <agent>]  [--relay <ws url>]      to the repo's stores; the author, whose act it records
 <reads>   [--author <agent>]  [--relay <ws url>]      from the repo's stores, checked equal where a pair
 <state>   the repo's workflow's states (dalbo/workflows.json): backlog, ordered-not-started,
-          designing-contract, planning-build-and-verification, plans-approved-ready-to-pick-up,
-          building, handed-off-awaiting-review, handed-off-awaiting-candidate,
+          designing, planning-build-and-verification, plans-approved-ready-to-pick-up,
+          building, merge-requested-awaiting-review, merge-reviewed-awaiting-candidate,
           in-candidate-being-checked, reworking-after-review, landed-on-parent, landed-on-main, dropped
 ```
 
@@ -178,6 +201,29 @@ answers it the same way:
 | archive             | says it isn't promoted; reads the archive's code for what it did, does that by hand, never runs the archive against a store   |
 | not here            | says it doesn't exist; adds it as `named:` in the same change, with where it was asked; asks what it should do                |
 
+**To come: a stub for each** (devalbo, 2026-12-13: "can we stub out implementations for all of these commands with an
+instruction for the clanker to handle it as the "low cost" implementation? that way, the clanker could implement a
+"good enough" version to the slice responsible or notes about how they implemented it (e.g. SQL assembled to handle
+a particular case) and that becomes fodder for when the slice is set up to be worked on"). dalbo itself would know
+every command here: one not built prints how to do it by hand, and which slice's notes to write down how it was
+done. Today `/dalbo` does this from the table above. **Named:** a backlog item, with how it'd work, in
+`slices/slice-003a2a/stubs-backlog-item.md`.
+
+**A word with no command that's a label** ([the labels](data/said-about-rows.md#the-labels)) is said with the full command: `dalbo slik "<words>" --to nobody --about <reference> --label <word>`. A clanker
+runs that one without asking, once `slik` is built: writing down a nit commits nobody to anything.
+
+**A command not built has help enough to be done by hand** (devalbo, 2026-12-13: "unimplemented commands should have help text in the catalog that a clanker can figure out what should happen and be
+able to come up with their own way to make it happen... this is an implicit constraint that i'd expect design/implementations to be able to start and improve from, even without direct effort on the
+user's part"). Its entry says, at least:
+
+- **what it's for,** and when somebody would run it;
+- **what it takes,** its arguments and what's worked out when one's left out;
+- **what comes of it:** what it shows, and the rows it writes ([what each command writes](#what-each-command-writes));
+- **where it's said more,** the concept, the slice or the item.
+
+From that, a clanker finds its own way to do it, does it, and notes how in the slice's notes. That's the first version of the command: what the slice designs and builds starts from those notes,
+and gets better each time it's done, with nobody having to ask. **An entry a clanker can't work from is a finding about the catalog,** raised by the clanker that met it.
+
 **Every command goes in here when it's first named** (devalbo, 2026-12-12: "commands should go
 into catalog at inception... trickling them down might take work, etc, but don't want to lose the
 record of them"): in chat, a message, a design or the backlog, with where it was named, `named:`
@@ -195,6 +241,105 @@ until it's designed; dropped ones stay, marked so.
   them maybe a pair that writes two and checks them equal (items 42, 43); slice-002a2's
   `DevParityStore`, the pair's first form, and `DALBO_STORE` in place of `--store`, are on its
   branch.
+
+## The commands, by process and role
+
+dalbo's commands are steps of the [processes](processes/README.md), each done in a [role](processes/roles.md) (devalbo, 2026-12-13: "if we need to link this doc with command docs because roles/process are inherently part of this tool, let's do that - we can update as necessary").
+A command is written as the step it takes over, so the two are read together: the process says when and
+why, this page how. What's built is in the tree above, not here; until a step's command is, the step is by
+hand as its process says. **"None, by choice"** is a step devalbo decided
+needs no command of its own (2026-12-13); a plain "none" would be one nobody has decided.
+
+| Step                                  | What's done                               | Role                                                                                                                        | Commands                                                  |
+| ------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [planning 1.1](processes/planning.md) | started                                   | [user](processes/roles.md#user)                                                                                             | `slice add`, `slice assign`, `slice start`                |
+| [planning 1.2](processes/planning.md) | designed                                  | [planner](processes/roles.md#planner)                                                                                       | none, by choice: answers are kept in the plan             |
+| [planning 1.3](processes/planning.md) | the design reviewed                       | [plan reviewer](processes/roles.md#plan-reviewer)                                                                           | `review`, `review fresh`                                  |
+| [planning 1.4](processes/planning.md) | the design approved                       | [user](processes/roles.md#user)                                                                                             | `slice approve`                                           |
+| [planning 2.1](processes/planning.md) | aligned with the code at hand             | [builder](processes/roles.md#builder)                                                                                       | none, by choice: `slice approve` checks it's there        |
+| [planning 2.1](processes/planning.md) | the existing tests analysed               | [verifier](processes/roles.md#verifier)                                                                                     | none, by choice: `slice approve` checks it's there        |
+| [planning 2.1](processes/planning.md) | each plan on its own branch               | [builder](processes/roles.md#builder), [verifier](processes/roles.md#verifier)                                              | `slice add --purpose` (slice-003a2), `slice start`        |
+| [planning 3.2](processes/planning.md) | the plans made to agree                   | [reconciler](processes/roles.md#reconciler)                                                                                 | `reconcile`                                               |
+| [planning 3.3](processes/planning.md) | each approves the other's plan            | [builder](processes/roles.md#builder), [verifier](processes/roles.md#verifier)                                              | `slice approve`, then `slice pick-up`                     |
+| [building 1](processes/building.md)   | built and checked; done said              | [builder](processes/roles.md#builder), [verifier](processes/roles.md#verifier)                                              | `all`; `slice attest`                                     |
+| [building 2](processes/building.md)   | the build and the checks brought together | [reconciler](processes/roles.md#reconciler)                                                                                 | `reconcile`, `all`                                        |
+| [building 3](processes/building.md)   | signed off                                | [verifier](processes/roles.md#verifier)                                                                                     | `slice attest`                                            |
+| [building 4](processes/building.md)   | merged into the slice's branch            | [reconciler](processes/roles.md#reconciler)                                                                                 | none, by choice: git; `handoff` checks it                 |
+| [merging 1](processes/merging.md)     | handed off                                | [reconciler](processes/roles.md#reconciler), [builder](processes/roles.md#builder)                                          | `handoff`                                                 |
+| [merging 2](processes/merging.md)     | reviewed, and the findings answered       | [plan reviewer](processes/roles.md#plan-reviewer), [verifier](processes/roles.md#verifier), [user](processes/roles.md#user) | `review`                                                  |
+| [merging 3](processes/merging.md)     | the candidate                             | [scribe](processes/roles.md#scribe), [user](processes/roles.md#user)                                                        | `candidate build`, `candidate retry`, `candidate abandon` |
+| [merging 4](processes/merging.md)     | landed                                    | [user](processes/roles.md#user), [scribe](processes/roles.md#scribe)                                                        | `candidate land`, `slice set --state`                     |
+
+**Across every step:** the [slice owner](processes/roles.md#slice-owner) sees where its slices stand with `slices --owner`,
+`slice show` and `status`, and takes up what's stuck with `ask`. The [scribe](processes/roles.md#scribe) keeps the record with
+`records checkpoint`, `records archive` and `daily` ([the records](processes/records.md), [the dailies](processes/dailies.md)).
+Everyone sends with `slik` and reads with `ping` and `inbox` ([messages](processes/messages.md)).
+
+**A process step or a role changed is a row changed here,** in the same change, and a command named or built
+for a step marked "none" fills its row.
+
+## Unbuilt commands, enough to do by hand
+
+Checked 2026-12-13 against the rule above (devalbo: "unimplemented commands should have help text in the catalog that a clanker can figure out what should happen"). The tree gives each its purpose and
+where it's said more; these are the ones whose line alone wasn't enough, with what they take and what comes of them. Rows written are in [what each command writes](#what-each-command-writes).
+
+| Command                    | Takes                                                                  | Comes of it                                                                                                | Do it by hand                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `status`                   | `[--agent <agent>]`                                                    | each agent: what it's on, last at work, what it waits on, unread; its own `status` and `belief` labels     | read cl-ops1's board, each `inbox.md`'s Read up to line, and `slices`                         |
+| `audit`                    | `[--since <when>]`                                                     | moves made without their guards, reviews missing, hand-offs without their fields: findings, never refusals | read `slices` and each slice's `landing.md` against the workflow and `merging.md`             |
+| `log`                      | `[--command <name>] [--since <when>]`                                  | every command run, with what it printed                                                                    | `by-hand.md`, and the transcripts in `sliks/`                                                 |
+| `usage`                    | `[--command <name>] [--agent <agent>] [--since <when>] [--block <id>]` | counts, time, cost and outcomes, by command and agent                                                      | count `by-hand.md`'s lines and tokens, as `analyses/2026-12-13-by-hand-against-a-tool.md` did |
+| `cmd <id>`                 | `-- <commands…>`, or a file of them                                    | each line run and recorded under the block's id, stopping at the first that fails; `git push` refused      | the block given in a message, run by devalbo, its output pasted back                          |
+| `roadmap`, `next`          | none                                                                   | the slices in order, each with what it waits on; the next one free                                         | `roadmap.md` on `records`                                                                     |
+| `slice show <slice>`       | `[--plan]`                                                             | one slice: state, owner, branch and head, goal, Done when ticked or not, story, what it waits on           | `slices`, the plan on its branch, its `landing.md`                                            |
+| `facts export <zip>`       | the store `DALBO_STORE` names                                          | every row to a CSV a kind, in time then id order, and a manifest, in one zip                               | `slices/slice-003a2a/reference/facts_csv.py export`, on a copy                                |
+| `facts import <zip>`       | a folder with no store, by `DALBO_STORE_DIR`                           | new stores built from the zip, exported again and compared                                                 | the same script's `rebuild`, then `compare`                                                   |
+| `store restart`            | `--because "<why>"`                                                    | the store moved aside whole, a fresh one begun                                                             | move the store's folder aside, `dalbo init`, `facts copy` from what's left                    |
+| `inbox`                    | `[--for <agent>] [--all]`                                              | the sliks to that agent not yet seen                                                                       | each box's `to-<agent>.md` above the agent's Read up to line                                  |
+| `all`, `runs`, `outcome`   | `[--quick]`; `runs [--watch]`                                          | the repo's checks run, recorded with each stage; one outcome                                               | `pnpm check`, its summary lines kept in `landing.md`                                          |
+| `highlight <slik>`         | `--as <label> [--words "<exactly>"] [--about <reference>]`             | some of a slik's words, said to be what the label says                                                     | a file in `observations/`, the words quoted, what it's about named                            |
+| `label`, `block`, `settle` | a reference, and a label, what blocks it, or how it was settled        | a row said to be something, to wait on something, or dealt with                                            | a line in the slice's notes or `landing.md`, naming the row and who said it                   |
+
+## What each command writes
+
+The rows, as [the data](data/README.md) defines them (devalbo, 2026-12-13: "is command catalog synchronized with these doc revisions?"). Any other command only reads, but for the one below. A row's
+definition changed, or a command, is this table changed with it.
+
+| Command                                                                     | Writes                                                                                                    | Defined in                                  |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `slice add`                                                                 | `sliceAdded`, `sliceStateSet`                                                                             | [slices](data/slices.md)                    |
+| `slice assign`                                                              | `sliceOwnerSet`                                                                                           | [slices](data/slices.md)                    |
+| `slice set`                                                                 | `sliceStateSet`, `sliceOwnerSet`                                                                          | [slices](data/slices.md)                    |
+| `slice start`                                                               | `sliceStartedOnBranch`, `sliceWorkflowSet`, `planPartWritten`, `sliceStateSet`                            | [slices](data/slices.md)                    |
+| `slice approve`                                                             | `planApproved`                                                                                            | [plans and work](data/plans-and-work.md)    |
+| `slice pick-up`                                                             | `sliceStateSet`                                                                                           | [slices](data/slices.md)                    |
+| `slice attest`                                                              | `workDone` or `workAccepted`                                                                              | [plans and work](data/plans-and-work.md)    |
+| `handoff`                                                                   | `mergeRequested`, `mergeReviewAsked`, `sliceStateSet`                                                     | [merges](data/merges.md)                    |
+| `review`                                                                    | `mergeReviewed`, `sliceStateSet`, and each finding as `finding` does                                      | [merges](data/merges.md)                    |
+| `finding`, `nit`, `smell`, `hole`, `wish`, `upstream`, `observe`, `comment` | `slikWritten`, `slikHighlighted`, `rowLabelled` with that label at entry, and a `rowBlocked` if it blocks | [said about a row](data/said-about-rows.md) |
+| `settle`, and each word's own: `nit clear`, `nit drop`, `smell accept`      | `rowSettled`                                                                                              | [said about a row](data/said-about-rows.md) |
+| `label`; `block`, `unblock`; `slice link`, `slice unlink`                   | `rowLabelled`; `rowBlocked`; `rowUnblocked`                                                               | [said about a row](data/said-about-rows.md) |
+| `reconcile`                                                                 | the same as `finding`, with the label `gap` or `mismatch`                                                 | [said about a row](data/said-about-rows.md) |
+| `candidate build`, `retry`                                                  | `candidateProposed`, `candidateIncluded`, then its run's rows, then `candidateReadyToLand`                | [candidates](data/candidates.md)            |
+| `candidate abandon`                                                         | `candidateAbandoned`, `sliceStateSet`                                                                     | [candidates](data/candidates.md)            |
+| `candidate land`                                                            | `candidateLandingTried`, `sliceStateSet`                                                                  | [candidates](data/candidates.md)            |
+| `all`                                                                       | `runStarted`, `runStageReached`, `runEnded`                                                               | [runs](data/runs.md)                        |
+| `slik`                                                                      | `slikWritten`, `slikAddressedTo`                                                                          | [sliks](data/sliks.md)                      |
+| `ping`                                                                      | `slikSeen`                                                                                                | [sliks](data/sliks.md)                      |
+| `highlight`                                                                 | `slikHighlighted`, and a `rowLabelled`                                                                    | [sliks](data/sliks.md)                      |
+| `attach`                                                                    | `referenceAttached`                                                                                       | [said about a row](data/said-about-rows.md) |
+| `init`                                                                      | `repoNamed`                                                                                               | [repos and agents](data/names.md)           |
+| `agent add`                                                                 | `agentAdded`                                                                                              | [repos and agents](data/names.md)           |
+
+**Every command, a read too, also writes a [`commandRan`](data/commands-run.md).**
+
+**Where the two don't meet yet:**
+
+- **Commands with no row to write:** `ask` (item 63), `slice set --name` (item 41). Each is a new kind of
+  row in its own slice, or one of these: an ask may be a highlight labelled one.
+- **`decide` may not be needed,** since a decision is a highlight labelled one. `nit` is kept, a label with its bookkeeping done.
+- **A row no command writes:** `branchMergedIntoSlice`.
+- **Names still the old ones:** `handoff` and `review`, which write merge rows; slice-003b names them.
 
 ## What every command shares
 
@@ -220,7 +365,7 @@ until it's designed; dropped ones stay, marked so.
   on the next line.
 - **Color** only on a terminal, none with `NO_COLOR`. `DALBO_TIMINGS=1` adds timings on stderr.
 
-Every case: [common](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Every case: [common](../dalbo/features/README.md).
 
 ## `dalbo slice`: add, assign, set
 
@@ -242,7 +387,7 @@ $ pnpm dalbo slice add --parent slice-002a --name "gherkin integration tests" --
 dalbo: slice-002a3 added v-bbcFUp to sqlite and evolu
 ```
 
-Contract: [slice-add](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Contract: [slice-add](../dalbo/features/README.md).
 
 ### `dalbo slice assign`: an owner
 
@@ -254,7 +399,7 @@ pnpm dalbo slice assign <slice> <agent> [--note "<text>"] --author <agent>
 $ pnpm dalbo slice assign slice-002a3 cl-vk7 --author devalbo
 ```
 
-Contract: [slice-assign](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Contract: [slice-assign](../dalbo/features/README.md).
 
 ### `dalbo slice set`: a state, an owner or a note
 
@@ -272,7 +417,7 @@ warned about; the workflow's states and moves come with slice-003a, its guards w
 $ pnpm dalbo slice set slice-002a3 --state building --author devalbo
 ```
 
-Contract: [slice-set](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Contract: [slice-set](../dalbo/features/README.md).
 
 ## `dalbo slices`: list the slices
 
@@ -295,7 +440,7 @@ For a started slice still open, it asks git what its branch holds, and says so u
 when it isn't as it should be (the branch not made, merged but not set landed), with the commands
 to fix it.
 
-Contract: [slices](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Contract: [slices](../dalbo/features/README.md).
 
 ## `dalbo relay`
 
@@ -311,7 +456,7 @@ Prints `usage:`, a line a command, then what writes, reads and states take. It w
 so it's there even when the others refuse an older one. A command dalbo doesn't have prints the
 same, and exits 2.
 
-Contract: ALL-05 to ALL-07 in [common](../dalbo/features/README.md) (a `.md` table on `main`, a `.feature` on slice-002's branch).
+Contract: ALL-05 to ALL-07 in [common](../dalbo/features/README.md).
 
 ## `dalbo slice show`: one slice at a glance
 
@@ -338,7 +483,7 @@ first:
 | `dalbo facts copy`; `DALBO_AUTHOR`                                  | [stores](stores.md#when-a-store-goes-wrong)                                  | slice-002a2        |
 | `dalbo decide`, `decisions`                                         | [decision](concepts.md#decision)                                             | slice-002b         |
 | `dalbo slice approve`, `pick-up`                                    | [plan](concepts.md#plan-and-its-parts)                                       | slice-002c         |
-| `dalbo all`, `runs`, `verdict`                                      | [check run](concepts.md#check-run-and-task-run)                              | slice-003a         |
+| `dalbo all`, `runs`, `outcome`                                      | [check run](concepts.md#check-check-run-and-their-outcome)                   | slice-003a         |
 | `dalbo handoff`, `handoffs`, `review`                               | [handoff](concepts.md#handoff), [review](concepts.md#review-and-verdict)     | slice-003b         |
 | `dalbo candidate build`, `show`, `list`, `retry`, `abandon`, `land` | [candidate](concepts.md#merge-candidate), [landing](concepts.md#landing)     | slice-003c         |
 | `dalbo facts export`, `import`, `recover`                           | [store](concepts.md#store)                                                   | backlog 15, 16, 43 |

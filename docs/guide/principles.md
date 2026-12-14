@@ -35,6 +35,12 @@ dalbo embodies it; the [practices](practices.md) that follow from them link here
 - [Diffuse what's found by running it, not by describing it](#diffuse-whats-found-by-running-it-not-by-describing-it)
 - [What dalbo resembles](#what-dalbo-resembles)
 
+## dalbo records; it doesn't prove
+
+"dalbo exists to RECORD who decided what and when" (devalbo, 2026-12-13). It's for looking things up, by people who trust one another, not for convincing
+somebody who doesn't. So what's added to it is asked one thing: does it help record, or find, who decided what and when? A hash says which version of
+a text is meant; a signature says whose act it's recorded as; neither is a seal. What only guards against a lie is left until there's a group that needs it.
+
 ## History is never edited
 
 A fact is appended and never changed; a mistake is corrected by a later fact that says so, and
@@ -44,6 +50,10 @@ history aren't accommodated: it's easier not to work with them than to bend the 
 _How dalbo embodies it:_ every store is append-only, and a wrong store is restarted, never
 patched ([stores](stores.md)); `dalbo audit` (designed) flags a named commit that's no longer
 reachable, a rewritten branch. Practice [P25](practices.md#the-record).
+
+**While it's only us,** dalbo's own history may be rebuilt when keeping it is too hard (devalbo, 2026-12-13: "while we're in this dev mode, we're OK rebuilding
+history if it's too hard to preserve it since we trust ourselves"). It's said when it's done, with the old rows kept. It ends when somebody who
+wasn't there has to rely on the record.
 
 ## Mistakes are tolerated, and forgiveness is expected
 
@@ -184,7 +194,7 @@ into the next commands. So a command's output is written to be read and acted on
 clanker: what it did, what it recorded, and what's next.
 
 _How dalbo embodies it:_ a [candidate](concepts.md#merge-candidate)'s full check is accountable
-for what lands, not whoever asked for the merge; a [check run](concepts.md#check-run-and-task-run)
+for what lands, not whoever asked for the merge; a [check run](concepts.md#check-check-run-and-their-outcome)
 and a [review](concepts.md#review-and-verdict) are recorded against the commit they judged. For
 now devalbo runs every write past a slice branch, and so holds that accountability by hand; as
 each step becomes a dalbo command whose facts are recorded and measured, the accountability moves
@@ -517,6 +527,10 @@ grammar for every relation, so a word means the same in every command (item 36);
 the old word as an alias that says the new one, and is recorded, so history reads the same; a
 printed block's id is an explicit reference, its kind named with it (item 48).
 
+**And a name can change as what it names is better understood** (devalbo, 2026-12-13: "as we go forward, i want us to be in the habit of being able to change names evolutionarily as we reflect/incorporate experience and more formed opinions"). Words brought in, from bfg-mono-repo or anywhere, are read against the catalog first, and a word that clashes, or says less
+than it could, is changed while it's cheap: `features` became `scenarios`, a check's `verdict` its `outcome`. A name is changed in one go, everywhere it's used, the old said where it was, and kept in
+what's already recorded; and what's stored is renamed by a migration, as slice-003a2a's are. Changing a name isn't a failure of the first one: it's the experience the first one made possible.
+
 ## A change changes only what it says
 
 It's always implied that a change leaves current behavior as it was, except in the way it
@@ -697,6 +711,25 @@ commons that last (_Governing the Commons_, 1990), as this group's starting poin
    own level.
 
 Kept until something better is found, or a problem with one is, and either is recorded here.
+
+## Nothing has to be a surprise: anything can be parked
+
+Work that turns up is only unplanned if there was nowhere to put it when it was noticed (devalbo, 2026-12-13: "in theory, no work should be "unplanned" or "a surprise" - the goal of this tool is to decrease friction and process enough that spinning up a place to park any kind of finding from anywhere is close to effortless").
+So noting something has to cost less than deciding what to do about it: whoever notices says it in a line, from wherever they
+are, and goes back to what they were doing. Where it belongs, how much it matters and when it's done come later, from
+whoever picks it up.
+
+**What it asks of dalbo:** whatever dalbo can work out, it never asks; what it can't, it fills with the least claim (it rides, it's
+about the slice) and lets someone correct; and a process that makes noticing expensive is the one to change. It doesn't make
+everything noticed worth doing: parked isn't promised.
+
+**Easy to park means it has to be tended** (devalbo, 2026-12-13: "part of good discipline/maintenance becomes to review/curate/clean up findings").
+A place anything can be put fills with what's stale, said twice or no longer true, and then nobody looks in it. So going through
+what's parked is part of the work: settle it, join it to its twin, say why it's dropped. Nothing is deleted: what's cleaned up is
+what's still open.
+
+_How dalbo embodies it:_ by hand, a finding in a review, a line to the backlog. **Named:** `dalbo finding`
+([commands](commands.md)); near, nits (item 53), wishes (item 60), smells (item 62), asks (item 63).
 
 ## The costs of working this way
 

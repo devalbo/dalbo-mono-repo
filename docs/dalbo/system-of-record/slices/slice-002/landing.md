@@ -238,3 +238,9 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   the records archived at `088a1d7`. slice-002 stays `building` (002b to 002e and 002g to come); no
   `slice set`. Next: the records since `088a1d7` archived, `main` pushed, Node 26.15.0 on each
   machine (devalbo: "After slice-002 lands").
+- **2026-12-12, pushed:** `origin/main` `c00a5bd..0296a75` by devalbo (block `push-ops1-1`), the
+  third interim landing on GitHub. The archive of `68b9136`: `archive-ops1-1` failed, cl-ops1 had typed the hash wrong (`68b91361`), nothing changed; run again as `archive-ops1-2`.
+- **2026-12-12, archived:** `records` at `68b9136e4f46fb8f3504454d363fc029afac863a` into `main`, now
+  `985df99`, pushed (block `push-ops1-3`). Carried for slice-002: both review rounds, the
+  reconciliation, this file to the landing. Checked first: the docs format check, 81 files clean;
+  a trial merge, no conflict. Next: Node 26.15.0 on each machine (devalbo: "After slice-002 lands").

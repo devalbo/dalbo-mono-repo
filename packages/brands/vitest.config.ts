@@ -1,13 +1,3 @@
-import { defineConfig } from "vitest/config";
+import { packageConfig } from "dalbo-vitest-preset";
 
-export default defineConfig({
-  test: {
-    include: ["tests/**/*.test.ts"],
-    coverage: {
-      provider: "v8",
-      include: ["src/**/*.ts"],
-      reporter: ["text"],
-      thresholds: { 100: true },
-    },
-  },
-});
+export default packageConfig(import.meta.dirname);
