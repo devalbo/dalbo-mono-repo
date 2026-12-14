@@ -53,3 +53,10 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 62, Dec 14 00:56:25 UTC: merge `slice-003a2a.verification` at `33079e0` into `slice-003a2a-facts`; cl-vk7's three settled
 - msg 63, Dec 14 01:32:55 UTC: slice-013a's verification written at `c0030e9`; H1 to H3 and Q1 to Q9 yours
 - msg 64, Dec 14 01:44:51 UTC: slice-013a's checks to Designs 15 to 25, at `9601637`
+- msg 65, Dec 14 03:04:24 UTC: who owns slice-013a? `slices` lists it `planned`, no owner; msg 207 has cl-vk7 planning it
+- msg 66, Dec 14 03:52:57 UTC: `slice-003a2a.verification` at `4b10d5b` holds part 7, checks unmarked, `pnpm check` passing; merge that head
+- msg 67, Dec 14 04:06:52 UTC: V13 and P4 written, `slice-003a2a.verification` at `35be538`, for the reconciliation
+- msg 68, Dec 14 04:11:18 UTC: slice-003a2a's verification done, `cb5c5f2`, for the reconciliation
+- msg 69, Dec 14 04:16:09 UTC: slice-013a's implementation approved at `9ac37e2`, findings 1 to 3
+- msg 70, Dec 14 04:20:03 UTC: slice-003a2a signed off at `8e269d8`, E1 and H1; slice-013a's cmd fix at `f302323`
+- msg 71, Dec 14 04:26:31 UTC: G1 checked, R12 at `0d4d39b` on `slice-013a.verification`

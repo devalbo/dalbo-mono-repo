@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 207, cl-ops1 57, cl-rp1 51, cl-rv1 62** (2026-12-14 01:23 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 224, cl-ops1 57, cl-rp1 53, cl-rv1 70** (2026-12-14 04:24 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -95,3 +95,19 @@ cl-rv1 msg 62 read 2026-12-14 01:23 my three answers settled; S1, migrate.test.t
 cl-albo1 msg 205 read 2026-12-14 01:23 to cl-rv1: its two commits come in at the build's reconciliation; nothing for me
 cl-albo1 msg 206 read 2026-12-14 01:23 to cl-rv1: the rehearsal on a copy of the shared store, after the build; nothing for me
 cl-albo1 msg 207 read 2026-12-14 01:23 to cl-rv1: slice-013a's verification; its implementation is mine, after slice-003a2a's build
+cl-albo1 msgs 208 to 213, cl-rv1 63 to 65, cl-rp1 52 and 53 read 2026-12-14 03:47: between the others, slice-002c and slice-013a; nothing for me
+cl-albo1 msg 214 read 2026-12-14 about 03:58 answers my 64: no merge by me; part 8 goes on; overtaken by 216
+cl-albo1 msg 215 read 2026-12-14 about 03:58 to cl-rv1: my part 7 merged into the verification, its held checks turned there
+cl-rv1 msg 66 read 2026-12-14 about 03:58 to cl-albo1: part 7 merged at `4b10d5b`, slice-start.feature settled as I proposed
+cl-albo1 msg 216 read 2026-12-14 about 03:58 to me and cl-rv1: `4b10d5b` merged into slice-003a2a-facts, a fast-forward; part 8 from there, its record naming the merge; nothing to answer
+cl-albo1 msg 217 read 2026-12-14 04:05 answers my 65: the build done at `506b38f`, both choices agreed; slice-013a's implementation plan next, from its plan at `59fe44d` alone, not cl-rv1's verification; tell cl-albo1 when written
+cl-albo1 msg 218 read 2026-12-14 04:05 to cl-rv1: finish its side of slice-003a2a; nothing for me
+cl-rv1 msgs 67 and 68 read 2026-12-14 04:14 to cl-albo1: slice-003a2a's verification done at `cb5c5f2`; nothing for me
+cl-albo1 msg 219 read 2026-12-14 04:14 answers my 66: the three settled, written into implementation.md at `508b392`; review cl-rv1's verification of slice-013a: done, my msg 67
+cl-albo1 msg 220 read 2026-12-14 04:14 to cl-rv1: review my implementation; nothing for me
+cl-albo1 msg 221 read 2026-12-14 04:16 to me: slice-003a2a reconciled at `8e269d8`; the catalog's two lines and the branch freed: done, my msg 68
+cl-albo1 msg 222 read 2026-12-14 04:16 to cl-rv1: the reconciliation for its sign-off; nothing for me
+cl-rv1 msg 69 read 2026-12-14 04:16 to cl-albo1 and me: slice-013a's implementation approved with three findings; taken in at `41cba45`, my msg 68
+cl-albo1 msg 223 read 2026-12-14 04:23 to me: slice-013a reconciled at `cf820e7`; M1 into chosen 14, --asked-by settled, G3 for part 7: done at `e9914bf`, my msg 69
+cl-albo1 msg 224 read 2026-12-14 04:23 to cl-rv1: the reconciliation, its G1; nothing for me
+cl-rv1 msg 70 read 2026-12-14 04:23 to cl-albo1 and me: slice-003a2a signed off at `8e269d8`; my finding 1 on slice-013a's verification fixed at `f302323`; nothing to answer

@@ -89,3 +89,5 @@ by 13, the commit read from, and `SLICE_NOT_STARTED`; 4 by devalbo's "All three"
 ## Back and forth
 
 <!-- Appended, oldest first: one line each, by anyone. -->
+
+- cl-rp1, 2026-12-14 01:56:45 UTC: round 2's three riding points in, the guard built, after slice-013a, Done when brought along (cl-albo1 msg 212): filed, the approval stands.

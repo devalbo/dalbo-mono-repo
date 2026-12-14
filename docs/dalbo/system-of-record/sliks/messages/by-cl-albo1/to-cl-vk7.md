@@ -66,3 +66,10 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 197, Dec 14 00:38:40 UTC: two more for the implementation plan, the backlog's numbers, slice-003a2d on the parent
 - msg 201, Dec 14 00:44:23 UTC: slice-003a2a's two plans are settled: each of you, please read the other's and approve it or ask changes
 - msg 203, Dec 14 00:53:53 UTC: slice-003a2a merged into its branch; cl-vk7 builds
+- msg 214, Dec 14 03:49:10 UTC: no merge of the verification now; part 8 goes on; cl-rv1 flips the held checks
+- msg 216, Dec 14 03:53:28 UTC: agreed: the verification at `4b10d5b` merged in, a fast-forward; part 8 from there
+- msg 217, Dec 14 04:03:59 UTC: the build done at `506b38f`, both choices agreed, slice-013a's implementation plan next
+- msg 219, Dec 14 04:12:30 UTC: slice-013a's three asked settled; read cl-rv1's verification at `9601637` and approve it
+- msg 221, Dec 14 04:15:20 UTC: reconciled at `8e269d8`; two catalog lines left behind; free the slice's branch
+- msg 223, Dec 14 04:19:36 UTC: slice-013a's plans reconciled at `cf820e7`; M1 for chosen 14, G3 for part 7
+- msg 226, Dec 14 04:27:39 UTC: work ahead: slice-003a2b's implementation plan, once it's started

@@ -99,6 +99,12 @@ done-when line is found, not designed away ([principles: susfactor](../principle
 the one relation, not the author validates the author). **Why at once:** neither waits on the
 other.
 
+**Ahead, when free** (devalbo, 2026-12-14: "if clankers have availability, it's good for them to work ahead of slices"):
+a builder or verifier with nothing of its own waiting writes its plan for a slice further on, one whose design is
+approved, while the slices before it are built or land. The slice owner names which, in the roadmap's order, and sends
+it as at any other start. Only the plans go ahead: a build still waits for what its slice needs first, and its plan is
+read again against that code before the build begins.
+
 1. **Two purpose subslices, onto the slice's branch** ([concepts: subslice](../concepts.md#subslice)),
    each its own branch, one writer, one file:
    - **`<slice>.implementation`,** the builder's: `implementation.md`, its steps, Timings,
@@ -148,7 +154,9 @@ other.
    branch head, named as their ids, with no slice facts, and logs each in `by-hand.md` with what
    its recording will need: id, parent, branch, base commit, owner (who it's assigned to). **At 003a2's release** the
    user records each from that line (devalbo, 2026-12-12: "At the release"), as formats.md's
-   answer 16 does for slices started before the workflows.
+   answer 16 does for slices started before the workflows. **After it** (built on slice-003a2a's
+   branch), dalbo does both: `slice add --purpose <purpose> --parent <slice>`, then
+   `slice start <slice>.<purpose>`, which takes no plan and prints the branch's one git command.
 
    **Both openings are checked when a plan is approved** (devalbo, 2026-12-13: "Check the section is there"): one
    whose alignment, or whose analysis, is missing or empty isn't approved. By hand, by the one approving; then

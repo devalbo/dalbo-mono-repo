@@ -319,5 +319,5 @@ Dated entries; resume from the last.
 - **2026-12-13:** **Approved** by devalbo ("yes").
 - **2026-12-14:** Brought to slice-003a2a's redesigned data, its rows' new names (a clarification); the catalog and docs line added.
 - **2026-12-14:** Two findings from slice-002c's design review approved by devalbo with it: the move back by `slice plan`, and `slice set --note` for a guard dalbo can't judge.
-- **Next:** `slice start`, once slice-003a2c's two parts are reconciled; built last, after slice-003a2c
-  and slice-003a2a land.
+- **2026-12-14:** **Planned ahead** (devalbo: "if clankers have availability, it's good for them to work ahead of slices"): its plans written while slice-003a2a lands, the build after it. The slice owner's docs sweep: no `notes.md` of its own or its parent's on it; from slice-003a2a's build, read against this design: its kinds already hold `sliceStateSet` and `sliceWorkflowSet`, so this slice writes them, never defines them; `slice set --note` alone is refused `NOTHING_TO_SET`, a note going with a state or an owner, which this design's note naming a guard checked by hand already does, with a move; a purpose subslice's branch there already is switched to. Nothing in the design changes.
+- **Next:** `slice start` onto `slice-003a2-format-release` once slice-003a2a has landed there; then cl-vk7's implementation and cl-rv1's verification, apart, read against slice-003a2a's code; built after slice-003a2a reaches `main`.

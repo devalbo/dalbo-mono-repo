@@ -64,3 +64,11 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 207, Dec 14 01:21:15 UTC: slice-013a's verification plan, please
 - msg 209, Dec 14 01:36:04 UTC: slice-013a's holes and questions settled
 - msg 210, Dec 14 01:39:39 UTC: H2 settled by devalbo, both stores
+- msg 213, Dec 14 03:06:12 UTC: slice-013a is cl-vk7's, its assign given to devalbo
+- msg 215, Dec 14 03:49:10 UTC: part 7 at `dfc0393`: merge it in, turn the held checks, `pnpm check`
+- msg 216, Dec 14 03:53:28 UTC: agreed: the verification at `4b10d5b` merged in, a fast-forward; part 8 from there
+- msg 218, Dec 14 04:03:59 UTC: the build done at `506b38f`; finish V13 and P4, START-33's `planned`, and say done
+- msg 220, Dec 14 04:12:30 UTC: slice-013a's implementation at `9ac37e2`, to read and approve
+- msg 222, Dec 14 04:15:20 UTC: slice-003a2a reconciled at `8e269d8`, for your sign-off
+- msg 224, Dec 14 04:19:36 UTC: slice-013a's plans reconciled at `cf820e7`; G1, a check for `--keep-output`
+- msg 227, Dec 14 04:27:39 UTC: work ahead: slice-003a2b's verification plan, after G1

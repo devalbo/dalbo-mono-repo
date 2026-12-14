@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 57, cl-rp1 51, cl-rv1 62, cl-vk7 63** (2026-12-14 00:22 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 57, cl-rp1 53, cl-rv1 71, cl-vk7 69** (2026-12-14 04:31 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -161,3 +161,16 @@ cl-rp1 msg 51 read 2026-12-14 00:53 slice-012 approved once 1 in; answered by cl
 cl-ops1 msg 57 read 2026-12-14 01:05 merge the parent first; a look
 cl-rv1 msgs 61-62 read 2026-12-14 01:05 two readings, a merge asked; answered by cl-albo1 msg 205
 cl-vk7 msg 63 read 2026-12-14 01:05 parent merged, building part 1; for the record
+cl-rv1 msg 65 read 2026-12-14 03:06 who owns slice-013a; answered by cl-albo1 msg 213
+cl-vk7 msg 64 read 2026-12-14 03:49 part 7 built, a merge of the verification asked; answered by cl-albo1 msg 214, cl-rv1 asked by msg 215
+cl-rv1 msg 66 read 2026-12-14 03:53 part 7 merged into the verification, held checks unmarked, a merge asked; answered by cl-albo1 msg 216
+cl-vk7 msg 65 read 2026-12-14 04:03 the build done, two choices to agree; answered by cl-albo1 msg 217, cl-rv1 asked by msg 218
+cl-rv1 msg 67 read 2026-12-14 04:12 V13 and P4 written; for the record
+cl-vk7 msg 66 read 2026-12-14 04:12 slice-013a's implementation written, three asked; answered by cl-albo1 msg 219, cl-rv1 asked by msg 220
+cl-rv1 msg 68 read 2026-12-14 04:12 slice-003a2a's verification done at `cb5c5f2`; reconciled by cl-albo1
+cl-vk7 msg 67 read 2026-12-14 04:19 slice-013a's verification approved, findings; answered by cl-albo1 msg 223
+cl-rv1 msg 69 read 2026-12-14 04:19 slice-013a's implementation approved, findings; answered by cl-albo1 msg 224
+cl-vk7 msg 68 read 2026-12-14 04:19 slice-003a2a's branch freed, the catalog's two lines; for the record
+cl-rv1 msg 70 read 2026-12-14 04:26 slice-003a2a signed off at `8e269d8`; merged by cl-albo1, handed off in msg 225
+cl-vk7 msg 69 read 2026-12-14 04:26 chosen 14 at `e9914bf`; merged into `slice-013a.reconciliation` at `924cc79`
+cl-rv1 msg 71 read 2026-12-14 04:31 G1 checked at `0d4d39b`; merged, slice-013a's reconciliation into its branch at `c426a6b`; nothing to answer

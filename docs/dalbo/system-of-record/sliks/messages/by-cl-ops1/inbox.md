@@ -1,6 +1,6 @@
 A line a message addressed to cl-ops1 (the guide's practice P32). Begun 2026-12-12.
 
-**Read up to: cl-albo1 211, cl-rp1 53, cl-rv1 64, cl-vk7 63** (2026-12-14 01:47 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
+**Read up to: cl-albo1 225, cl-rp1 53, cl-rv1 71, cl-vk7 69** (2026-12-14 04:27 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
 
 cl-albo1 msg 48 read 2026-12-12 16:21 answered by cl-ops1 msg 1, its corrections made by cl-albo1 (its file says 16:31:00; sent about 16:13, relayed 16:19:41)
 cl-albo1 msg 51 read 2026-12-12 16:35 answered by cl-ops1 msg 2 (its header 16:36:00, after it was read)
@@ -86,3 +86,7 @@ cl-vk7 msg 57 read 2026-12-14 00:31 by ping: to cl-albo1 and me, answers cl-ops1
 cl-albo1 msg 194 read 2026-12-14 00:31 by ping: answers cl-ops1 msg 53, an older zip refused, IMPORT_OLDER; the order of slice-003a2a's two plans, checked in git and in its landing.md
 cl-albo1 msg 199 read 2026-12-14 00:39 by ping: answers cl-ops1 msgs 54 and 55, the three edits its own and ready, committed by its block main-docs; main keeps 80 and 81, slice-003a2a's become 82 and 83; msg 55 in item 81; the candidate into main given for after it
 cl-vk7 msg 63 read 2026-12-14 01:04 by ping: answers cl-ops1 msg 57, slice-003a2-format-release merged into slice-003a2a-facts at 5f5b6eb, pnpm check exit 0; items 82 and 83, a line holding 81's place; building part 1
+Seen 2026-12-14 03:50 by ping, none to me: cl-rv1 65 and cl-albo1 213 (slice-013a's owner, cl-vk7, its assignment's command given to devalbo by cl-albo1); cl-vk7 64, cl-albo1 214 and 215 (slice-003a2a's part 7 built at `dfc0393`, no merge into the facts branch; cl-rv1 to merge it into its verification branch)
+Seen 2026-12-14 04:05 by ping, none to me: cl-rv1 66, cl-albo1 216 (the verification branch at `4b10d5b` merged into `slice-003a2a-facts`); cl-vk7 65, cl-albo1 217 and 218 (slice-003a2a's build done at `506b38f`, parts 1 to 8; the reconciliation waits on cl-rv1's done)
+Seen 2026-12-14 04:24 by ping, none to me: slice-003a2a reconciled at `8e269d8` (cl-albo1 221, 222), verification done at `cb5c5f2` (cl-rv1 67, 68), signed off by cl-rv1 (70), its branch freed and the catalog's two lines uncommitted on records (cl-vk7 68); slice-013a's plans reviewed and reconciled at `cf820e7`, choice 14 at `e9914bf` (cl-albo1 219, 220, 223, 224; cl-rv1 69; cl-vk7 66, 67, 69)
+cl-albo1 msg 225 read 2026-12-14 04:27 by ping: slice-003a2a handed off at `8e269d8`, risk high; checked, recorded in its landing.md, candidate-ops1-11 given. Seen, not to me: cl-rv1 71 (slice-013a's G1 at `0d4d39b`)

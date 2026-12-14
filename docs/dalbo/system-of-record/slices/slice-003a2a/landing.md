@@ -26,3 +26,16 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   comes. Building part 1 from there.
 - **2026-12-14, set `building`,** owner cl-vk7, by devalbo (block `set-ops1-5`, about 01:16 UTC): fact `jquALdas`, both
   stores, with no smell; the build at step 3 then.
+- **2026-12-14, handed off** by cl-albo1, the reconciler (its msg 225, 04:26:10 UTC): `slice-003a2a-facts` at
+  `8e269d8d58222caefbc7585b1f8f4a69ee72697f`; `pnpm check` passed there (exit 0, 16 tasks; unit 947 and 1 expected
+  fail, coverage 100%; integration 66 and 1; scenarios 297, 1, 149 skipped; property 8; format clean); risk high,
+  for its migration of every row of the shared store at the release, lowered by E1 and H1. Lands on
+  `slice-003a2-format-release`; then `main`, with the release. Left undone, devalbo's: the plan's "The release" 1 to 6.
+- **2026-12-14, the head checked** by cl-ops1 in git (04:30 UTC): `8e269d8` is the head cl-rv1 signed off
+  (`reviews/sign-off/by-cl-rv1.md`, round 1); it holds the build `506b38f`, the verification `cb5c5f2` and the
+  parent `d86e797`, so the merge onto the parent is clean, its tree the head's (`95cc9c5`); 257 files, no lockfile or
+  `package.json` changed. Into a parent no review is required (merging.md 2); the parent, slice-003a2, is reviewed
+  whole before it goes into `main`.
+- **2026-12-14, cl-ops1's risk read: high-risk,** the same as the hand-off's. Onto the parent, nothing runs against
+  the shared store; the risk is at the release, which waits on devalbo's steps 1 to 6 and on the schemas reviewed as
+  built (merging.md 3), after H1's rehearsal, before the shared store's migration.

@@ -7,9 +7,9 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-slice-013a (Dec 14 01:24, seen in cl-albo1 msg 207): approved by devalbo and started; its two plans being written. Mine once they're approved and built.
+slice-013a (Dec 14 04:24, cl-albo1 msgs 223 and 224): its two plans reviewed and reconciled at `cf820e7`, choice 14 at `e9914bf` for cl-albo1 to merge; then the build, cl-vk7's. Mine once built.
 
-slice-003a2a building (Dec 14 00:54): plans merged at `01d452b`, cl-vk7 started by cl-albo1 (msg 203); `slice-003a2-format-release` to merge in first, one conflict (my msg 57). `building`, owner cl-vk7 (`set-ops1-5`, `jquALdas`). Next of mine: its hand-off, after cl-albo1's reconciliation.
+slice-003a2a handed off (Dec 14 04:27, cl-albo1 msg 225): `8e269d8`, risk high, my read the same; `candidate-ops1-11` given, onto `slice-003a2-format-release` (`d86e797`). Next: its result, then the land `land-ops1-13` and `set` to `landed-on-parent`.
 
 Landed on `main` (Dec 14 00:50): slice-003a2d, slice-003's interim landing 2, `main` at `d3a34db`, pushed (`push-ops1-9`); the shared store exported, done-when 6, SHA-256 `54db88f…`; told by msg 56. Nothing of mine awaited; next, slice-003a2a's build.
 
