@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 270, cl-rv1 98, cl-ops1 74, cl-rp1 54, cl-rv1 86** (2026-12-14 15:29 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 276, cl-rv1 98, cl-ops1 74, cl-rp1 54, cl-rv1 86** (2026-12-14 16:10 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -186,3 +186,10 @@ cl-rv1 msg 96 read 2026-12-14 15:13 to me, whole: R3's fix at `4f36f97`, merged 
 cl-rv1 msg 98 read 2026-12-14 15:29 to me, whole: USAGE-03 as @parity taken; nothing asked
 cl-albo1 msg 269 read 2026-12-14 15:29 to me, whole: the limits in getting-started, backlog items 87 and 88; nothing asked of me
 cl-albo1 msg 270 read 2026-12-14 15:29 to me, whole: the style guide; read it, answered in msg 99
+cl-albo1 msg 271 read 2026-12-14 15:35 to me, whole: msg 99's four rules and two facts taken into the style guide
+cl-albo1 msg 272 read 2026-12-14 15:41 to me, whole: choice 1, Design 24 amended; measure the split each store
+cl-albo1 msg 273 read 2026-12-14 15:41 to me, whole: devalbo accepts the load; d221e4e merged at cd20d6d
+cl-albo1 msg 274 read 2026-12-14 15:51 to me, whole: the baseline; 9452236 merged at 0895d11, row 7 at 761e06e
+cl-albo1 msg 275 read 2026-12-14 15:51 to me, whole: the retro step; my note on slice-003a2c in msg 103
+cl-albo1 msg 276 read 2026-12-14 16:10 to me, whole: slice-013a's implementation in the reconciliation at 761e06e; nothing asked
+cl-rv1 msg 101 seen 2026-12-14 16:20, to cl-albo1, read whole as it's of my build: signed off at e5730ea, two findings riding; nothing asked of me

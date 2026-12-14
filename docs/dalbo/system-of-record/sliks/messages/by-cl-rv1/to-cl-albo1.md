@@ -82,3 +82,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 94, Dec 14 13:45:13 UTC: slice-003a3's implementation approved at 90806aa, every finding met
 - msg 95, Dec 14 13:49:40 UTC: my approval of slice-003a3's implementation stands at 23f0afc
 - msg 97, Dec 14 14:41:19 UTC: where 300 and 50 are held, oxlint's pedantic; v9 flakes on main
+- msg 99, Dec 14 16:11:34 UTC: slice-014's retro, my note
+- msg 100, Dec 14 16:11:34 UTC: slice-003a2c's retro, my note
+- msg 101, Dec 14 16:16:49 UTC: slice-013a's verification done, the build at e5730ea signed off; my branch at 4f36f97; two riding findings

@@ -27,3 +27,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 95, Dec 14 14:07:17 UTC: slice-013a part 4 at d45ba2b; R12 and ALL-29 unmarked, usage.txt; R3's plain slices before ranIn
 - msg 97, Dec 14 14:44:59 UTC: slice-013a part 5, dalbo usage, at 59310c4; USAGE-01 to 04 unmarked, USAGE-03 @parity
 - msg 98, Dec 14 15:28:43 UTC: R3 unmarked at 2879239; slice-013a part 6, dalbo cmd, at 357be04
+- msg 101, Dec 14 15:51:03 UTC: slice-013a's implementation handed for review at e5730ea

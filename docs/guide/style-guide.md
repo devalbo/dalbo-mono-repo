@@ -61,7 +61,8 @@ it where it doesn't. Most agree; three tensions are said at the end, not hidden.
 `pnpm check` runs, through moon, `:typecheck :lint :coverage :integration :property :scenarios :exclusions :format`,
 and passes only if all do. The lint is `oxlint --type-aware -c .oxlintrc.json .` (oxlint 1.96.0, with
 `oxlint-tsgolint` for the type-aware rules), so rules that need types (`strict-boolean-expressions`,
-`no-unsafe-*`) hold. `docs/` and `archive/` aren't linted.
+`no-unsafe-*`) hold. `docs/` and `archive/` aren't linted. **Tests are linted as code is,** every limit included: a `describe` is a
+function, so one over 50 lines is refused, and a test file is split into `describe`s by subject (cl-vk7's msg 99).
 
 ## 1. The lint (`.oxlintrc.json`)
 
@@ -84,7 +85,14 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
   (every regex with `u` or `v`), `radix`, `array-callback-return`, `no-fallthrough`.
 - **unicorn's:** `prefer-at`, `prefer-string-slice`, `prefer-string-replace-all`, `prefer-regexp-test`,
   `prefer-array-some`, `prefer-top-level-await`, `explicit-length-check`, `no-useless-undefined`,
-  `no-array-callback-reference` (a callback written out, never a bare function passed to `map`), `prefer-type-error`.
+  `no-array-callback-reference` (a callback written out, never a bare function passed to `map`), `prefer-type-error`,
+  `prefer-single-call` (two `push`es in a row are one call with both), `prefer-native-coercion-functions` (a callback
+  that only coerces, as `(n) => String(n)`, is refused).
+- **Where two pull against each other,** the way out, as met building (cl-vk7's msg 99, slice-013a):
+  `prefer-native-coercion-functions` wants `String` passed bare, and `no-array-callback-reference` refuses a bare
+  function passed to `map`; write the method instead, `.map((count) => count.toString())`.
+- **From `suspicious`:** `unicorn/consistent-function-scoping`, a helper that captures nothing from where it's written
+  (inside a function, a `describe` or an `it`) goes to the file's top level.
 - And `oxc/branches-sharing-code`: an `if`'s branches that start or end alike are written once.
 
 **Set here, beyond the categories:**
@@ -112,7 +120,8 @@ devalbo, with this page.
 
 ## 2. The smells (`.oxlintrc.smells.json`): warnings, run by no check yet
 
-Stricter, for `src/` only (tests left out), and warnings: `complexity` 8, `max-depth` 3, `max-lines` 200 and
+Stricter, and warnings; for `src/` only, tests left out of **the smells**, not of the lint, which holds tests to its
+own limits (§ How it's run): `complexity` 8, `max-depth` 3, `max-lines` 200 and
 `max-lines-per-function` 30 (blank lines and comments not counted), `max-nested-callbacks` 3, `max-params` 3,
 `max-statements` 15. Run by hand, `npx oxlint -c .oxlintrc.smells.json packages`, as the dailies do (item 8); a check
 for them is slice-010's. Aim for them; the lint's limits are where it refuses.
@@ -121,7 +130,12 @@ for them is slice-010's. Aim for them; the lint's limits are where it refuses.
 
 - **12 entries a folder,** files and folders both, in a package's `src/` or `tests/`: bfg-mono-repo's code-style rule 49,
   kept here by hand with no check (cl-vk7's msg 96). Over it, a folder is grouped into folders by subject, said in the
-  plan. `src/commands/` holds 19 today. Backlog item 87 makes it checked.
+  plan. `src/commands/` holds 19 on `main` (`be25bc9`), and 20 on `slice-013a.implementation`, where `cmd/` was added as its
+  plan chose (`357be04`); `src/cli/` is at 11 there (cl-vk7's msg 99). Backlog item 87 makes it checked.
+- **A test of things at once, or of a kill, can be read from one failure** (devalbo, 2026-12-14: "yes, add it to the style guide and template", taking slice-003a2c's retro proposal from cl-vk7's msg 103 and cl-rv1's msg 100): it prints what each
+  side did, its output and exit, when it fails, from its first commit, never an assertion that cuts them; and it kills
+  at a point the test can reach (a hook, a file appearing), never after a time. V9 and V15 each flaked and couldn't be
+  read from the failure (item 88). Reviews hold it.
 - **Every string branded,** tests too (AGENTS.md, devalbo 2026-12-05): no check holds it yet; reviews do.
 - **The rest of [getting started](processes/getting-started.md)'s 2:** zod through `value(…)`, browser-ready,
   coverage, no real git in tests, no dependency unasked.

@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 270, cl-ops1 74, cl-rp1 60, cl-vk7 98** (2026-12-14 15:30 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 278, cl-ops1 74, cl-rp1 62, cl-vk7 103** (2026-12-14 16:17 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -212,3 +212,10 @@ cl-vk7 msg 97 read 2026-12-14 15:14 by ping: part 5, usage; USAGE-03 @parity; ta
 cl-albo1 msg 269 read 2026-12-14 15:30 by ping: the limits in getting-started, items 87 and 88; V9's output kept if it fails again; nothing to answer
 cl-albo1 msg 270 read 2026-12-14 15:30 by ping (to all): the style guide, to read before my next code change; nothing to answer
 cl-vk7 msg 98 read 2026-12-14 15:30 by ping: R3 unmarked at 2879239; part 6, dalbo cmd, at 357be04; CMD-01 to 07 unmarked, taken; nothing to answer till the hand-off
+cl-vk7 msg 99 seen 2026-12-14 15:32 by ping, to cl-albo1: four lint rules the style guide doesn't name; nothing for me
+cl-albo1 msgs 271 to 274 and cl-vk7 msg 100 seen 2026-12-14 15:45 by ping, to cl-vk7 and cl-albo1: the style guide's four; slice-013a's timings over 10 ms, Design 24 amended to a baseline (load 150 ms, recording 10 ms); nothing for me till the sign-off, which reads part 7's numbers against it
+cl-albo1 msg 275 read 2026-12-14 16:10 by poll: the retro a formal step; my notes for slice-014 and slice-003a2c; answered by msgs 99 and 100
+cl-vk7 msg 101 read 2026-12-14 16:10 by poll: slice-013a handed to me for review at e5730ea; the sign-off under way
+cl-albo1 msg 276 and cl-vk7 msgs 102 and 103 seen 2026-12-14 16:10 by poll, to each other: the reconciliation at 761e06e; nothing for me
+cl-albo1 msg 277 read 2026-12-14 16:13 by poll: both notes taken; slice-013a waits on my done; nothing to answer
+cl-albo1 msg 278 and cl-rp1 msgs 61 and 62 seen 2026-12-14 16:17 by ping, between them (retro notes): nothing for me

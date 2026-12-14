@@ -81,6 +81,10 @@ flowchart TD
    ([reviews](reviews.md#before-its-asked)).
 3. **Reviewed:** the design alone, by the plan reviewer, then as the user wishes, a fresh
    reader walking the user through it ([reviews](reviews.md)).
+   **The plan reviewer runs what the design claims of its libraries,** as standard: a claim about how SQLite, Evolu,
+   a parser or any library behaves is tried in a scratch folder, not taken from reading (devalbo, 2026-12-14, of the retros' proposal 4: "yes"); in
+   slice-003a2c's design review it found three things that would have broken the build. **And names the slice's
+   risk,** low, medium or high, **with its rationale** (devalbo, 2026-12-14, of the retros' proposal 6: "can't hurt, but should include rationale").
    **And by the builder and the verifier, on its contracts and how it's tested** (devalbo, 2026-12-14: "verifier and builder should have HUGE input on contracts/interaction and test accessibility and points of access for test code against system under test... and IF IT'S HARD TO TEST, REWRITE IT TO BE EASIER TO TEST!"; [principles](../principles.md#hard-to-test-is-a-design-fault-rewrite-it)):
    each reads the design's contracts, how its parts meet, and where a test reaches the system under
    test, and says what would be hard to build or hard to test, with what would make it easy: a port, a
@@ -92,8 +96,10 @@ flowchart TD
    **A slice that changes what's stored has its data schemas reviewed too,** with the user, before 1.4 (devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review"):
    every new or changed fact, field by field, what a null means, what it's named, and what it can't say; since
    nothing is dearer to change once facts are written. Kept as `schema-review.md` in the slice's folder.
-4. **Approved** by the user: the design, quoted in the plan's State line. From here it changes
-   only by amendments agreed with the user.
+4. **Approved** by the user: the design, quoted in the plan's State line. **Settled whole before approval is
+   asked,** not reviewed as it grows. From here it changes only by amendments agreed with the user, and **amending is
+   fine for what's newly learned:** new information, experience or a finding, each amendment saying what was learned
+   (devalbo, 2026-12-14, of the retros' proposal 5: "pretty much, and it's ok to amend because of new learnings, information, or experience").
 
 ## 2. The implementation and the verification, apart and at once
 

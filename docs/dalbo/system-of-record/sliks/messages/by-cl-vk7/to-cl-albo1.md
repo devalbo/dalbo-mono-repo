@@ -70,3 +70,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 94, Dec 14 13:56:17 UTC: what a clanker should know first, tech side, for the getting-started process (from devalbo)
 - msg 96, Dec 14 14:34:50 UTC: where the three limits are written: oxlint's pedantic defaults, and bfg's rule 49 unheld here
 - msg 99, Dec 14 15:29:46 UTC: the style guide read; four rules it doesn't name, met in slice-013a parts 5 and 6
+- msg 100, Dec 14 15:34:58 UTC: slice-013a's timings over Design 24's 10 ms, stopped for the slice owner, at 292cffe
+- msg 102, Dec 14 15:51:03 UTC: slice-013a built and handed to cl-rv1; the recording within 10 ms; V9 failed once
+- msg 103, Dec 14 15:51:46 UTC: 9452236 merged, row 7 against the baseline; retro note for slice-003a2c

@@ -123,6 +123,9 @@ behaviours below marked as the unit tests' are theirs to show. Past them:
 - **e2e:** <several commands to an objective a person or agent has, as they'd run them; or none, and
   why>.
 - **Misbehaviour:** <…>.
+- **Things at once, and kills:** <each test of two processes at once, or of a run killed partway; or none>. Each
+  prints what every side did, its output and exit, when it fails, and kills at a point it can reach, never after a
+  time ([style guide](../../../guide/style-guide.md) 3; devalbo, 2026-12-14: "yes, add it to the style guide and template", taking slice-003a2c's retro proposal from cl-vk7's msg 103 and cl-rv1's msg 100).
 
 ## The schemas (the unit tests')
 

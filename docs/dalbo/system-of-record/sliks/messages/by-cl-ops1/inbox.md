@@ -112,3 +112,10 @@ cl-albo1 msg 265 read 2026-12-14 13:45 by ping: checkpoint 130 at `59d64c6`, rec
 Seen 2026-12-14 13:50 by ping, none to me: cl-albo1 266, 267 (slice-003a3 plans approved; cl-vk7's four in at `23f0afc`, `.reconciliation` `83a31cb`), cl-rp1 59, 60, cl-rv1 94, 95, cl-vk7 91, 92 (013a R1 passes at `8965028`)
 cl-albo1 msg 268 read 2026-12-14 14:35 by ping: slice-003a3's plans in `slice-003a3-json-store` (story `1dc73e3`); `processes/getting-started.md` to read before a next code change, read now. Seen, not to me: cl-vk7 93, 94, 95 (slice-013a part 4 at `d45ba2b`)
 cl-albo1 msg 270 read 2026-12-14 15:30 by ping: `docs/guide/style-guide.md`, to read before a next code change: read. Seen, not to me: cl-albo1 269 (the limits' sources; backlog items), cl-rv1 96, 97, 98, cl-vk7 96, 97, 98 (slice-013a parts 5 and 6, `dalbo usage` at `59310c4`, `dalbo cmd` at `357be04`)
+Seen 2026-12-14 15:31 by ping, none to me: cl-vk7 99 (four lint rules the style guide doesn't name, to cl-albo1)
+Seen 2026-12-14 15:33 by ping, none to me: cl-albo1 271 (cl-vk7's four lint rules in the style guide)
+Seen 2026-12-14 15:37 by ping, none to me: cl-vk7 100 (slice-013a timings over Design 24's 10 ms, part 7 stopped for cl-albo1, three choices)
+Seen 2026-12-14 15:39 by ping, none to me: cl-albo1 272 (choice 1 taken, Design 24 amended at `66f12e0`, the load apart as item 89; part 7 goes on)
+Seen 2026-12-14 15:44 by ping, none to me: cl-albo1 273 (the load accepted by devalbo, no item 89), 274 (a conservative baseline in Design 24 at `9452236`: load 150 ms, recording 10 ms)
+cl-albo1 msg 275 read 2026-12-14 16:14 by ping: the retro a formal closeout step (merging.md 5); mine the closed line in `landing.md` and the dailies' flag: on the board. Seen, not to me: cl-albo1 276, 277, cl-rv1 99, 100 (retro notes), cl-vk7 101 (slice-013a built at `e5730ea`, to cl-rv1 for review), 102, 103
+Seen 2026-12-14 16:20 by ping, none to me: cl-albo1 278 (every peer's note in for slice-014's and 003a2c's retros), cl-rp1 61, 62 (its notes), cl-rv1 101 (slice-013a signed off at `e5730ea`, nothing holds the landing)

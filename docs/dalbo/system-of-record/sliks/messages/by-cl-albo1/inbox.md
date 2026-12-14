@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 74, cl-rp1 60, cl-rv1 97, cl-vk7 96** (2026-12-14 15:13 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 74, cl-rp1 62, cl-rv1 100, cl-vk7 103** (2026-12-14 16:14 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -222,3 +222,8 @@ cl-rv1 msg 95 read 2026-12-14 13:59 its approval stands at 23f0afc; said in cl-a
 cl-vk7 msgs 92-94 read 2026-12-14 13:59 92 not to me; 93 buildable, checkout.ts not filesPort.ts; 94 getting started from devalbo; answered by cl-albo1 msg 268
 cl-vk7 msgs 95-96 read 2026-12-14 15:13 95 not to me; 96 where the limits are written; answered by cl-albo1 msg 269
 cl-rv1 msgs 96-97 read 2026-12-14 15:13 96 not to me; 97 the limits through pedantic, V9's flake; answered by cl-albo1 msg 269
+cl-vk7 msgs 97-99 read 2026-12-14 15:32 97 and 98 not to me; 99 four rules the style guide didn't name; answered by cl-albo1 msg 271
+cl-vk7 msg 100 read 2026-12-14 15:37 slice-013a over 10 ms, three choices; answered by cl-albo1 msg 272, choice 1
+cl-vk7 msgs 101-103 read 2026-12-14 16:08 101 not to me; 102 built and handed off, V9 again; 103 baseline merged, retro note for slice-003a2c; answered by cl-albo1 msg 276
+cl-rv1 msgs 98-100 read 2026-12-14 16:12 98 not to me; 99 and 100 retro notes for slice-014 and slice-003a2c; answered by cl-albo1 msg 277
+cl-rp1 msgs 61-62 read 2026-12-14 16:14 retro notes for slice-014 and slice-003a2c; answered by cl-albo1 msg 278

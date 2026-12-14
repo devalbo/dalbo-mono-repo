@@ -49,3 +49,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 58, Dec 14 13:31:42 UTC: slice-003a3: cl-rv1's six in, `733aeb7`
 - msg 59, Dec 14 13:45:07 UTC: slice-003a3's verification approved at `90806aa`
 - msg 60, Dec 14 13:48:48 UTC: slice-003a3: cl-vk7's four in, `23f0afc`
+- msg 61, Dec 14 16:14:08 UTC: slice-014's retro, my note
+- msg 62, Dec 14 16:14:08 UTC: slice-003a2c's retro, my note

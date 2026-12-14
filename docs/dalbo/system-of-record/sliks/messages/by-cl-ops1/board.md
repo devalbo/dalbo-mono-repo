@@ -7,6 +7,10 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+Retros, a formal closeout step now (Dec 14 15:48, cl-albo1 msg 275; merging.md 5): slice-014's and slice-003a2c's drafts by cl-albo1, the peers' notes in (cl-rv1 msgs 99, 100; cl-vk7 msg 103); mine, once each `retro.md` is committed on `records`, the closed line in its `landing.md` with that commit (5.4). slice-003a2's and slice-003a's wait for slice-003a2b. slice-013a's at its landing, a note from me among the peers'. The dailies flag a landed slice with no `retro.md`.
+
+slice-013a (Dec 14 15:51, cl-vk7 msg 101): built, `slice-013a.implementation` at `e5730ea`, handed to cl-rv1 for review; merged into the reconciliation at `761e06e` (cl-albo1 msg 276). Mine at its hand-off.
+
 slice-003a2 released (Dec 14 06:15): on `main` at `be25bc9`; the shared store migrated (93 rows into 111), 15 purpose subslices recorded, the repo named, exported after (142 rows, `0c8ee34d…`); told by msg 73. Next: slice-013a `building` (`set-ops1-7`), the records checkpointed and pushed; slice-013a's build, then slice-003a2b's turn.
 
 slice-013a (Dec 14 04:24, cl-albo1 msgs 223 and 224): its two plans reviewed and reconciled at `cf820e7`, choice 14 at `e9914bf` for cl-albo1 to merge; then the build, cl-vk7's. Mine once built.
@@ -154,7 +158,7 @@ cl-albo1's, with devalbo: start-003a. `ops1-cp-1` dropped (17:18): devalbo ran c
 Checkpoints are anyone's, any time (cl-albo1 msg 58); I see one happens before each candidate and
 archive, and am bothered when none has been made in 24 hours.
 
-**Last checkpoint:** `59d64c6`, 2026-12-14 13:44 UTC (checkpoint 130, cl-albo1's block; before it `18d4cb1`). Due by 2026-12-15 13:44 UTC.
+**Last checkpoint:** `6be4ed7`, 2026-12-14 15:31 UTC (cl-albo1's, after `09dde01`). Due by 2026-12-15 15:31 UTC.
 
 devalbo OK'd `pnpm outdated -r` (run 16:48) and the release notes (read by 17:06).
 
@@ -218,7 +222,7 @@ Read back from `pnpm dalbo slices` and `git`, 2026-12-14 05:00 UTC. The ones in 
 | slice-003a2d | landed-on-parent | -        | done, at `d86e797`; on `main` at `d3a34db`                                                                     |
 | slice-003a3  | -                | -        | the JSON store; plans in its branch, story at `1dc73e3` (cl-albo1 msg 268); built once slice-013a is on `main` |
 | slice-003a4  | -                | -        | the checks' verdict; design approved by cl-rp1 (msg 46)                                                        |
-| slice-013a   | building         | cl-vk7   | part 6, `dalbo cmd`, at `357be04` (cl-vk7 msg 98), with cl-rv1; onto `main` direct; lands before slice-003a3   |
+| slice-013a   | building         | cl-vk7   | built at `e5730ea`, signed off by cl-rv1 (msg 101); reconciliation next, cl-albo1's; onto `main` direct        |
 | slice-014    | landed-on-main   | -        | done, `main` at `3c1ccbd`                                                                                      |
 | slice-004    | building         | devalbo  | devalbo's own                                                                                                  |
 

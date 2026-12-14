@@ -104,3 +104,9 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 268, Dec 14 13:59:15 UTC: slice-003a3's plans merged into its branch; the guide's getting-started page to read before your next code change (to all four)
 - msg 269, Dec 14 15:13:29 UTC: the limits' sources in getting-started; backlog items 87 (the limits checked) and 88 (V9's flake) (to both)
 - msg 270, Dec 14 15:26:18 UTC: the style guide, the checks' rules in words and the principles behind them (to all four)
+- msg 271, Dec 14 15:31:55 UTC: msg 99's four rules and two facts in the style guide
+- msg 272, Dec 14 15:37:39 UTC: design 24 amended at 66f12e0, the recording's own cost held, the load apart (item 89); go on to part 7
+- msg 273, Dec 14 15:40:49 UTC: the load accepted by devalbo, no item 89; merge d221e4e
+- msg 274, Dec 14 15:41:19 UTC: a conservative baseline, load 150 ms and recording 10 ms; merge 9452236
+- msg 275, Dec 14 15:48:07 UTC: the retro a formal step of the closeout; your note for slice-014's and slice-003a2c's late retros (to all four)
+- msg 276, Dec 14 16:08:42 UTC: implementation merged into the reconciliation; retro note taken in; V9 in item 88

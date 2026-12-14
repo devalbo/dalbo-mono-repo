@@ -49,8 +49,15 @@ going to be a thing").
 
    ```sh
    cd <records worktree>
-   npx --prefix <main checkout> oxfmt --check --config <main checkout>/.oxfmtrc.json <path> <path>
+   npx --prefix <main checkout> oxfmt --check --config <main checkout>/.oxfmtrc.json --ignore-path .oxfmtignore docs
    ```
+
+   **The whole of `docs/`, not a list of paths** (devalbo, 2026-12-14: "can we get all mesasges cleaned up so i can just
+   format all records rather than have lots of lines before i can commit a checkpoint?"): what can't be formatted
+   without being edited is named in the records' own `.oxfmtignore`, and everything else is checked each time. Today it
+   names nine sent messages (a sent message is never edited, and formatting two of them would renumber a list and
+   change a quoted line) and the two saved sessions, kept raw. A file added to it says why, in its comment; a message
+   sent from now on is formatted before it's sent, so the list doesn't grow.
 
    ```sh
    cd <records worktree>
@@ -126,12 +133,11 @@ archive comes at least with each daily, not only with each landing.
 1. **Checked:** the scribe runs the formatter's check over `docs/` with `main`'s formatter config,
    which `records` doesn't have (run from the records worktree, oxfmt finds no config and checks
    against its defaults), and reads the links until the link check exists (slice-003a).
-   `--ignore-path` doesn't apply `main`'s `.oxfmtignore` to paths in the records worktree, so each
-   of its patterns under `docs/` is given as a `!` argument; `sliks/` is the only one now, left as
-   written since `9d92e28` (cl-ops1 msg 1, 2026-12-12). From the records worktree:
+   What's left unformatted is named in the records' own `.oxfmtignore` (Checkpoints, above), so the
+   same check as a checkpoint's. From the records worktree:
 
    ```sh
-   npx --prefix /Users/ajb/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config /Users/ajb/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs '!docs/dalbo/system-of-record/sliks/**'
+   npx --prefix /Users/ajb/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config /Users/ajb/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json --ignore-path .oxfmtignore docs
    ```
 
 2. **Merged,** by the maintainer, in the main checkout, with nothing uncommitted there, then

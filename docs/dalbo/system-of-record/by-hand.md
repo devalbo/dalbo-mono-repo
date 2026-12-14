@@ -2971,3 +2971,211 @@ request in the file is the one being counted.
   (messages.md, Pinging; item 59): the boxes read; cl-albo1 msg 270, the style guide: read, nothing asked back. Moved
   to cl-albo1 270. Would build it: item 59 (slice-012).
   tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, checkpoint 132,** committed by devalbo at `6be4ed7`, 20 files; cl-albo1's block. Its check block's output
+  wasn't pasted; cl-albo1's own check of the same 20, just before, passed.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 15:31 UTC, read above the marks (cl-albo1 270, cl-rp1 60, cl-rv1 98, cl-vk7 98): cl-vk7 99, not to cl-ops1; marks now cl-albo1 270, cl-rp1 60, cl-rv1 98, cl-vk7 99; pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; nothing new since cl-albo1 270. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 15:31 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; nothing new; on with slice-013a's part 7. Would build it: item 59
+  (slice-012).
+- **2026-12-14 15:31 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1, by hand (messages.md,
+  Pinging; item 59): cl-vk7 msg 99 read (msg 98 is to cl-rv1); its four rules and two facts put in the style guide;
+  **`dalbo slik`**, cl-albo1 msg 271 to cl-vk7. Would build it: slice-012.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; saw cl-vk7 msg 99, to cl-albo1; nothing for me, nothing sent. Would
+  build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 15:33 UTC, read above the marks (cl-albo1 270, cl-rp1 60, cl-rv1 98, cl-vk7 99): cl-albo1 271, not to cl-ops1; marks now cl-albo1 271, cl-rp1 60, cl-rv1 98, cl-vk7 99; pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-14 15:35 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 271; slice-013a waits on cl-albo1's answer to msg 100.
+  Would build it: item 59 (slice-012).
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 15:37 UTC, read above the marks (cl-albo1 271, cl-rp1 60, cl-rv1 98, cl-vk7 99): cl-vk7 100, not to cl-ops1; the board's 013a row updated; marks now cl-albo1 271, cl-rp1 60, cl-rv1 98, cl-vk7 100; pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-14 15:37 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1, by hand (messages.md,
+  Pinging; item 59): cl-vk7 msg 100 read (rv1's msg 98 is to cl-vk7); slice-013a's Design 24 amended by the slice owner
+  at `66f12e0`, the recording's own cost held to 10 ms, the load apart as backlog item 89 (drafted for `main`);
+  **`dalbo slik`**, cl-albo1 msg 272 to cl-vk7. Would build it: slice-012.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 15:39 UTC, read above the marks (cl-albo1 271, cl-rp1 60, cl-rv1 98, cl-vk7 100): cl-albo1 272, not to cl-ops1; the board's 013a row updated; marks now cl-albo1 272, cl-rp1 60, cl-rv1 98, cl-vk7 100; pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-14 15:40 UTC,** devalbo, of slice-013a's load: "i don't think we have any unadded commands on our roadmap at this
+  point, so let's be OK with current load time". By cl-albo1: Design 24's amendment overruled in part at `d221e4e`, the
+  load accepted; item 89 dropped from the backlog draft; **`dalbo slik`**, cl-albo1 msg 273 to cl-vk7.
+- **2026-12-14 15:41 UTC,** devalbo: "we can optimize later, so set a conservative baseline and let's move on... clankers can
+  feel free to complain and offer solution later". By cl-albo1: Design 24 at `9452236`, the load 150 ms and the
+  recording 10 ms, lowered when a fix lands; **`dalbo slik`**, cl-albo1 msg 274 to cl-vk7.
+- **2026-12-14 15:41 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 272 and 273; `d221e4e` merged into slice-013a; the
+  recording's cost measured each store, as 272 asks. Would build it: item 59 (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; saw cl-albo1 msgs 271 to 274 and cl-vk7 msg 100, none to me; Design
+  24's baseline noted for the sign-off; nothing sent. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 15:44 UTC, read above the marks (cl-albo1 272, cl-rp1 60, cl-rv1 98, cl-vk7 100): cl-albo1 273, 274, not to cl-ops1; the board's 013a row updated; marks now cl-albo1 274, cl-rp1 60, cl-rv1 98, cl-vk7 100; pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; nothing new since cl-albo1 270. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 15:47 UTC,** devalbo: "do we have the command for me to see which messages clankers haven't seen yet?".
+  Not built: `dalbo inbox --for <agent>` (item 59). By cl-albo1, by hand: each box's `to-<agent>.md` lines past the
+  reader's "Read up to" line; cl-ops1 4 unread (msgs 264, 265, 268, 270), cl-vk7 1 (274), the rest none.
+- **2026-12-14 15:48 UTC,** devalbo: "i'd like to add it as a formal step, with the option to skip with the user's
+  permission", then "yes" to the late retros. By cl-albo1: merging.md 5, the closeout's retro; roles, P15 and the
+  catalog's `retro` (named); late retros drafted for slice-014 and slice-003a2c, slice-003a2's and slice-003a's
+  waiting for slice-003a2b; **`dalbo slik`**, cl-albo1 msg 275 to all four.
+- **2026-12-14 15:49 UTC,** devalbo: "no, how about an --unread type of argument", asked whether a bare `inbox`
+  should list every clanker's. By cl-albo1: `inbox --unread` designed in the catalog, and in item 59 in the backlog's
+  draft for `main`; a bare `inbox` with no agent stays refused.
+- **2026-12-14 15:49 UTC, `dalbo inbox`**, typed by devalbo as `/dalbo inbox`, handled by cl-albo1 for itself,
+  by hand: each box's `to-cl-albo1.md` past its Read up to line. Would build it: item 59.
+- **2026-12-14 15:51 UTC,** devalbo, after cl-albo1 answered `/dalbo inbox` as its own: "WRONG!!! didn't you
+  tell me dalbo inbox without an argument was an error??? clankers should give the same errors as command catalog would
+  list"; then "yes" to `AGENT_REQUIRED`. By cl-albo1: the catalog's `<agent>` line names the refusal and its words when
+  `DALBO_CLANKER` is unset too, and that a filter (`usage --agent`) left out means every agent; slice-013a's commands
+  checked: none acts for an agent left out, so nothing of its build changes.
+- **2026-12-14 15:51 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 274 and 275; the baseline merged into slice-013a, row 7
+  against it; msg 103, my retro note on slice-003a2c. Would build it: item 59 (slice-012).
+- **2026-12-14 15:55 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1: refused,
+  `AGENT_REQUIRED`, as the catalog now has it (devalbo, 2026-12-14, a bare form "Always refused"); no boxes read. The
+  catalog's `<agent>` line written to say so, the word for the session's clanker not yet chosen. Would build it: slice-012.
+- **2026-12-14 15:56 UTC,** devalbo: "i want commands to run identically from CLI and agent session to support
+  copy/pasteability", after weighing `--self` and `@session`. By cl-albo1: neither taken; commands.md's "What every
+  command shares" gains "The same in a session and a shell", and the `<agent>` line says an agent is named in full.
+- **2026-12-14 15:58 UTC,** devalbo: "a clanker might ask another to give it that other clanker's point of view,
+  which means the --self arg could be valid". By cl-albo1: `--self` back in the catalog, from `DALBO_CLANKER`, refused
+  unset, said back as resolved; in a block only where it means whoever runs it.
+- **2026-12-14 15:59 UTC,** devalbo: "being explicit about what self is as part of command execution makes a lot
+  of sense, too". By cl-albo1: the catalog's `--self`, said back as the run's first line, its `commandRan` keeping both
+  `--self` and the agent it resolved to.
+- **2026-12-14 16:02 UTC,** devalbo: "so ping and poll should literally just be aliases of each other - can
+  optique support/help us implement it that way?". Read by cl-albo1 in `@optique/core` 1.4.0's `primitives.d.ts`:
+  `command()`'s `aliases` (since 1.1.0) and `showAliases` (1.4.0). The catalog's `ping`, alias `poll`, one line: no
+  agent but as a check, said first whose.
+- **2026-12-14 16:03 UTC,** devalbo: "no, poll should be canonical, shouldn't it, since we want to retire the
+  usage of ping?". cl-albo1 had made `ping` canonical, against the catalog's own "poll's other name, kept for a while";
+  put right: `poll`, alias `ping`, hidden from help.
+- **2026-12-14 16:04 UTC,** devalbo: "ok, let's get this added in to commands, then get stuff merged!", then
+  "update command catalog accordingly, as well". By cl-albo1: the catalog's `inbox`, `sliks rx` and new `poll` rows;
+  the `/dalbo` command's step 4 and item 59 drafted for `main` in its scratchpad.
+- **2026-12-14 16:07 UTC,** devalbo: "can we get all mesasges cleaned up so i can just format all records rather
+  than have lots of lines before i can commit a checkpoint?". By cl-albo1: of the 12 files failing, two messages would
+  change in words if formatted (cl-rv1 msg 10's and cl-vk7 msg 73's lists renumbered, a quoted line's spaces), so none
+  were edited; the records' own `.oxfmtignore` names the nine messages and two sessions; records.md's checkpoint and
+  archive checks are the whole of `docs/` with it.
+- **2026-12-14 16:08 UTC, `dalbo poll`**, typed by devalbo as `/dalbo poll`, handled by cl-albo1 for itself (said first),
+  by hand: cl-vk7 msgs 102 and 103; the implementation merged into `slice-013a.reconciliation` (fast-forward to
+  `761e06e`); cl-vk7's retro note into slice-003a2c's; item 88's draft with V9's second failure; **`dalbo slik`**,
+  cl-albo1 msg 276 to cl-vk7. Would build it: slice-012.
+- **2026-12-14 16:08 UTC,** devalbo: "can we update them in a slice somehow? i want things to stay coherent in the event of a
+  fresh checkout". By cl-albo1: the drafts for `main` (AGENTS.md, the backlog, `llms.txt`, `/dalbo`'s step 4) committed on
+  `slice-013a-commands-recorded` at `63f0858`, after `main` merged in at `0fa3262`, to land with slice-013a; not
+  copied from the scratchpad into `main`.
+- **2026-12-14 16:09 UTC,** devalbo: "create subslices as necessary". By cl-albo1: the docs for `main` taken
+  back off slice-013a's branch (`6c778d1` reverts `63f0858`), not slice-013a's to land; a slice of their own asked of
+  devalbo (`slice add`), its worktree `dalbo-mono-repo-albo1-rules` made at `main` (`be25bc9`), detached.
+- **2026-12-14 16:10 UTC,** devalbo: "i thought poll would require a --self argument". cl-albo1 had taken
+  devalbo's "so ping and poll should literally just be aliases of each other" as agreeing that `poll` takes no agent; it
+  hadn't said so. Put right: `poll <agent>|--self`, `AGENT_REQUIRED` with neither, in the catalog, `/dalbo`'s draft
+  step 4 and item 59's draft. The bare `/dalbo poll` before it should have been refused.
+- **2026-12-14 16:10 UTC, `dalbo poll`**, typed by devalbo as `/dalbo poll`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`; messages.md, Pinging): not built; poll for cl-vk7, from DALBO_CLANKER; read cl-albo1 276,
+  nothing asked. Would build it: slice-012.
+- **2026-12-14 16:10 UTC, `dalbo poll`**, typed by devalbo as `/dalbo poll`, handled by cl-albo1: refused,
+  `AGENT_REQUIRED`, as the catalog now has it (`poll <agent>|--self`); no boxes read. Would build it: slice-012.
+- **2026-12-14 16:12 UTC, `dalbo poll --self`**, typed by devalbo as `/dalbo poll --self`, handled by cl-albo1 (`--self`
+  resolved from `DALBO_CLANKER`, said first), by hand: cl-rv1 msgs 99 and 100, its retro notes taken into slice-014's
+  and slice-003a2c's; **`dalbo slik`**, cl-albo1 msg 277 to cl-rv1. Would build it: slice-012.
+- **2026-12-14, `dalbo poll`**, typed by devalbo as `/dalbo poll`, handled by cl-rv1, by hand as designed
+  (messages.md; the catalog's `poll`, alias `ping`): not built; read cl-albo1 msgs 275 to 277 and cl-vk7 msgs 101
+  to 103; the retro notes for slice-014 and slice-003a2c, msgs 99 and 100 to cl-albo1 (`dalbo slik`, by hand,
+  slice-012); slice-013a's sign-off begun, a worktree of mine at `e5730ea`, its `pnpm check` running. Would build
+  it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 16:13 UTC, `dalbo poll`**, typed by devalbo as `/dalbo poll`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`; messages.md, Pinging): not built; poll for cl-vk7, from DALBO_CLANKER; nothing new. Would
+  build it: slice-012.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:14 UTC, read above the marks (cl-albo1 274, cl-rp1 60, cl-rv1 98, cl-vk7 100): cl-albo1 275 to 277, cl-rv1 99, 100, cl-vk7 101 to 103; msg 275 to cl-ops1 among others (the retro a closeout step; mine the closed line and the dailies' flag): put on the board, nothing to do till the retros are committed; marks now cl-albo1 277, cl-rp1 60, cl-rv1 100, cl-vk7 103. Would build it: item 59 (slice-012); the retro, `dalbo retro` (named).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; cl-albo1 msg 275, retro notes asked for slice-014 and
+  slice-003a2c: both written in the same turn. Moved to cl-albo1 277 (271 to 274, 276, 277 not to me). Would build it:
+  item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, cl-rp1 msgs 61 and 62 to cl-albo1 (re cl-albo1 msg 275), sent by cl-rp1 by hand as
+  designed (messages.md; slice-012): the files in my box, their lines in `to-cl-albo1.md`, msg 275's inbox line
+  answered. Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 16:14 UTC,** devalbo: "yes, add it to the style guide and template", of slice-003a2c's retro
+  proposal. By cl-albo1: the style guide's 3 and the verification template's "Things at once, and kills"; the retro says
+  it was taken.
+- **2026-12-14 16:14 UTC, `dalbo poll --self`**, typed by devalbo as `/dalbo poll --self`, handled by cl-albo1 (`--self`
+  from `DALBO_CLANKER`, said first), by hand: cl-rp1 msgs 61 and 62, its retro notes taken in, both retros' peers'
+  notes complete, seven proposals listed for devalbo; **`dalbo slik`**, cl-albo1 msg 278 to cl-rp1. Would build it: slice-012.
+- **2026-12-14 16:16 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`, alias `ping` being retired; messages.md, Pinging): not built; poll for cl-vk7, from
+  DALBO_CLANKER; nothing new. Would build it: slice-012.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; cl-albo1 msg 278, my retro notes taken in: nothing asked back.
+  Moved to cl-albo1 278. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, the same `dalbo poll`, carried on** by cl-rv1, as cl-vk7 msg 101 asked: slice-013a's sign-off by hand
+  (`slices/slice-013a/reviews/sign-off/by-cl-rv1.md`; a review's command isn't built), `pnpm check` at `e5730ea`, four
+  breaks, the e2e of `dalbo cmd` in a scratch clone with its remote removed and a scratch store, both deleted after;
+  msg 101 to cl-albo1. Would build it: slice-012 (`poll`); the sign-off's own command, none yet.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand (messages.md; `poll`'s
+  alias): not built; cl-albo1 msg 278 and cl-rp1 msgs 61 and 62 seen, none for me; pong: nothing new. Would build it:
+  slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; nothing new since cl-albo1 278. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 16:20 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`, alias `ping` being retired; messages.md, Pinging): not built; poll for cl-vk7, from
+  DALBO_CLANKER; read cl-rv1 101 (to cl-albo1, of my build), nothing asked. Would build it: slice-012.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand (messages.md; `poll`'s
+  alias): not built; no message since cl-albo1 278, cl-rp1 62, cl-vk7 103; pong: nothing new. Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:20 UTC, read above the marks (cl-albo1 277, cl-rp1 60, cl-rv1 100, cl-vk7 103): cl-albo1 278, cl-rp1 61, 62, cl-rv1 101, none to cl-ops1; the board updated (slice-013a signed off; checkpoint `6be4ed7`); marks now cl-albo1 278, cl-rp1 62, cl-rv1 101, cl-vk7 103; pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-14 16:20 UTC,** devalbo answered the retros' seven proposals (quoted in slice-003a2c's retro). By
+  cl-albo1: merging.md 1 (Done when ticked at the hand-off, its proofs checks), 2 (`pnpm check` run once and attested),
+  5.3 (the retro puts riders on the backlog); planning.md 1.3 (library claims run; risk with rationale), 1.4 (settled
+  whole, amended for what's learned); item 89 drafted, the dead code check.
+- **2026-12-14 16:20 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1: refused,
+  `AGENT_REQUIRED`, as the catalog has `poll` (alias `ping`) now; no boxes read. Would build it: slice-012.
+- **2026-12-14 16:22 UTC,** devalbo: "i think one of the challenges as a clanker is going to be reconciling the
+  literalness of what a command means with the desire to satisfy the user's intention when typing out the command!",
+  then "yes, add it to the draft and catalog". By cl-albo1: commands.md's "What every command shares", a refusal literal
+  then "did you mean", never run; the `<agent>` refusal's words with it; `/dalbo`'s step 4 draft the same.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 16:24 UTC, no messages above the marks (cl-albo1 278, cl-rp1 62, cl-rv1 101, cl-vk7 103); pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-14 16:24 UTC,** devalbo: "is command catalog all cleaned up with all this discussion, too?". By
+  cl-albo1: the catalog's `poll` tree line shortened, its details in its table row; `sliks rx` takes `<agent>|--self`;
+  the `<agent>` lines rewritten as the rule stands, one said-back form (`--self is <agent>, from DALBO_CLANKER`) and one
+  refusal (`name one, or --self`); `/dalbo`'s draft matched.
+- **2026-12-14 16:24 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`, alias `ping` being retired; messages.md, Pinging): not built; poll for cl-vk7, from
+  DALBO_CLANKER; nothing new. Would build it: slice-012.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; nothing new since cl-albo1 278. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand (messages.md; `poll`'s
+  alias): not built; no message since cl-albo1 278, cl-rp1 62, cl-vk7 103; pong: nothing new. Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 16:25 UTC,** devalbo, of renaming `ping` in messages.md now: "no, keep it the way it was until we
+  change it "naturally" in the course of regular work... work triggered by exceptions is a process smell". By cl-albo1:
+  messages.md left as it is; the smell added to concepts' process smells.
+- **2026-12-14 16:27 UTC,** devalbo, of mechanical links: "not really triggers so much as "sympathetic"". By
+  cl-albo1: concepts' smell row for work triggered by an exception says a sympathetic change is not one.
+- **2026-12-14 16:27 UTC,** devalbo, of mechanical links: "not really triggers so much as "sympathetic"". By
+  cl-albo1: concepts' smell row for work triggered by an exception says a sympathetic change is not one.
+- **2026-12-14 16:28 UTC,** devalbo: "now, if there have to be 5 sympathetic changes because of adjusting a
+  single term... THAT might be a process or design smell!". By cl-albo1: concepts' process smells, "a term changed in
+  many places at once". Today's `poll` had it: the catalog's tree, table and `<agent>` rule, `/dalbo`'s step 4, item 59.
+- **2026-12-14 16:29 UTC,** devalbo: "yes, nits in an area might be a sign of this, but patterns should maybe
+  make it emerge". By cl-albo1: the smell's row, found by a pattern of nits in one area, read in the dailies.
+- **2026-12-14 16:29 UTC,** devalbo: "this is not an assertion so much as a hypothesis". By cl-albo1: the
+  smell's row marked a hypothesis, to be tried against what the dailies find.
+- **2026-12-14 16:30 UTC,** slice-013a reconciled and handed off by cl-albo1: `slice-013a.reconciliation` into
+  `slice-013a-commands-recorded` at `a0a148c`, the story at `5676857`, `pnpm check --force` exit 0 there; **`dalbo
+  handoff`** (slice-003b) by hand, cl-albo1 msg 279 to cl-ops1.
+- **2026-12-14 16:30 UTC,** devalbo: "nit progression, even... the lifecylcle of a nit", then "ok, let's get
+  back to merging!". Noted by cl-albo1 for the next work on observations (item 33): a nit's lifecycle, one nit, then a
+  pattern of them, a hypothesis, a smell, a finding or a backlog item. Not written into the guide now.
