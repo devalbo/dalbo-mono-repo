@@ -1,12 +1,4 @@
-import {
-  commandLine,
-  lineBreak,
-  type Message,
-  message,
-  optionName,
-  value,
-} from "@optique/core/message";
-import type { ShownWords } from "dalbo-brands";
+import { lineBreak, type Message, message, optionName, value } from "@optique/core/message";
 import { type Context, type FilePath, fileTextSchema } from "../adapters/ports.ts";
 import {
   type BranchName,
@@ -17,23 +9,16 @@ import {
   type PlanSource,
   planPathSchema,
   type SliceId,
-  type SliceState,
 } from "../facts/sliceSchema.ts";
-import { docLocationSchema, sliceStateSchema as kindStateSchema } from "../facts/kinds/brands.ts";
 import { fillPlan, type PlanText, type PlanTitle, type ShortName } from "./planFile.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { type Signing, type SomeFacts, type SomeSigned, signAndWriteWith } from "./signing.ts";
-import { addedIds, factsIn } from "./sliceAdd.ts";
+import { type Signing, type SomeSigned, signAndWriteWith } from "./signing.ts";
+import { factsIn } from "./sliceAdd.ts";
+import { ontoCommitOf, startable, startOf, startRows } from "./sliceStarting.ts";
 import { parentOf } from "./sliceIds.ts";
 import { finishStart, PLANS, partStarted, planFor } from "./slicePlan.ts";
-import {
-  type Again,
-  againOf,
-  firstStart,
-  type HeldStart,
-  parentEnded,
-} from "./sliceStartChecks.ts";
-import { firstStartOf, type SliceFacts, stateOf } from "./sliceView.ts";
+import { type Again, againOf, firstStart, parentEnded } from "./sliceStartChecks.ts";
+import type { SliceFacts } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 
 /**
@@ -47,9 +32,6 @@ import type { WriteArgs } from "./storeAccess.ts";
 
 /** The branch a slice at the top starts on. */
 export const MAIN = branchNameSchema.parse("main");
-
-/** The states a slice can be started in: none yet, or planned (Interview 2). */
-const STARTABLE: readonly (SliceState | null)[] = [null, "planned"];
 
 /**
  * Where the plan comes from, one of the two, as the parser lets through (slice-002a3a, START-25):
@@ -74,7 +56,8 @@ export interface Started {
   readonly signed: SomeSigned;
   readonly branch: BranchName;
   readonly onto: BranchName;
-  readonly plan: PlanPath;
+  /** The plan written; none for a purpose subslice's start (slice-003a2a, Design 6). */
+  readonly plan: PlanPath | null;
   /** What to know about the start that didn't stop it: its parent ended (Design 10); or null. */
   readonly warning: Message | null;
 }
@@ -91,38 +74,6 @@ interface Prepared {
   /** A held start this run matched, to finish (slice-003a1, Design 5); null for a first start. */
   readonly again: Again | null;
 }
-
-/** A slice's first start, by the one rule `slices` reads it by too (Design 9). */
-const startOf = (facts: SliceFacts, slice: SliceId) =>
-  firstStartOf(facts.sliceStartedOnBranch, slice);
-
-/**
- * The slice can be started: added, with no state or `planned`; or started already, its held start
- * given, for `againOf` to match once the plan's worked out (slice-003a1, Design 5).
- */
-const startable = (
-  facts: SliceFacts,
-  slice: SliceId,
-  asMe: ShownWords,
-): CommandResult<HeldStart | null> => {
-  if (!addedIds(facts).has(slice)) {
-    return failed(
-      "SLICE_NOT_FOUND",
-      message`no slice ${value(slice)}${lineBreak()}add it before starting it: ${commandLine(`pnpm dalbo slice add --name "<name>"${asMe}`)}`,
-    );
-  }
-  const started = startOf(facts, slice);
-  if (started !== null) {
-    return succeeded(started);
-  }
-  const state = stateOf(facts, slice);
-  return STARTABLE.includes(state)
-    ? succeeded(null)
-    : failed(
-        "SLICE_MOVE_INVALID",
-        message`${value(slice)} is ${value(String(state))}${lineBreak()}slice start takes a slice with no state yet, or planned`,
-      );
-};
 
 /**
  * The branch it starts on (Design §1, amended): `main` at the top; under a parent, the parent's
@@ -184,48 +135,16 @@ const prepare = async (
   if (!again.success) {
     return again;
   }
-  const ontoCommit = await ctx.code.whereWorkStarts(root, onto.data);
-  if (ontoCommit === null) {
-    return failed(
-      "BRANCH_NOT_FOUND",
-      message`no branch ${value(onto.data)} to start on${lineBreak()}make or fetch it, then start again`,
-    );
-  }
-  return succeeded({ ...given, ontoCommit, text, source: given.from, again: again.data });
-};
-
-/**
- * The start, and `planned` for a slice with no state yet: the rows `slice start` writes
- * (`sliceStartedOnBranch`, `sliceStateSet`). A start run again remakes the held ones, at their
- * time and by their author, so they're the same rows.
- */
-const factsFor = (
-  { repoId, ...signing }: Signing,
-  facts: SliceFacts,
-  asked: StartAsked,
-  { branch, onto, plan, planBlob, source, again }: Prepared,
-): SomeFacts => {
-  const of = { repoId, atTime: again?.at ?? signing.at, sliceId: asked.slice };
-  const started = {
-    type: "sliceStartedOnBranch",
-    ...of,
-    sliceBranchName: branch,
-    startsFromBranchName: onto,
-    docLocation: docLocationSchema.parse(plan),
-    docBlob: planBlob,
-    planDraftedIn: source,
-  } as const;
-  const planned = {
-    type: "sliceStateSet",
-    ...of,
-    sliceState: kindStateSchema.parse("planned"),
-    stateReason: null,
-    atCommit: null,
-    note: null,
-  } as const;
-  return (again?.withPlanned ?? stateOf(facts, asked.slice) === null)
-    ? [started, planned]
-    : [started];
+  const ontoCommit = await ontoCommitOf(ctx, root, onto.data);
+  return ontoCommit.success
+    ? succeeded({
+        ...given,
+        ontoCommit: ontoCommit.data,
+        text,
+        source: given.from,
+        again: again.data,
+      })
+    : ontoCommit;
 };
 
 /**
@@ -257,7 +176,7 @@ export const startSlice = async (
     }
     held.made = prepared.data;
     return succeeded({
-      facts: factsFor(signing, facts, asked, prepared.data),
+      facts: startRows(signing, facts, asked.slice, prepared.data),
       extra: {
         prepared: prepared.data,
         root: signing.root,

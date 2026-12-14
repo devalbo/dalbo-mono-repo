@@ -25,9 +25,11 @@ that touches the stores runs as an author: `--author`, or `DALBO_AUTHOR`, set on
 
 ```text
 dalbo slice add --name "<name>" [--parent <slice>] <writes>
+dalbo slice add --purpose <purpose> --parent <slice> [--name "<name>"] <writes>
 dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
 dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
 dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
+dalbo slice start <slice>.<purpose> [--onto <branch>] <writes>
 dalbo slices [--state <state>] [--owner <agent>] <reads>
 dalbo facts copy <writes>
 DALBO_STORE=<store> dalbo facts migrate [--author <agent>]
@@ -41,6 +43,7 @@ writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
 reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
 author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
 states: planned backlog building landed-on-parent landed-on-main dropped
+purposes: implementation verification reconciliation
 ```
 
 From the repo's root: `pnpm dalbo <command>`.
@@ -49,6 +52,16 @@ From the repo's root: `pnpm dalbo <command>`.
   with `--parent` its parent's next child, a letter under a number and a number under a letter
   (`slice-002a`, `slice-002a1`). It takes no plan either: a slice's plan is recorded by its start,
   and `--plan` is refused, `VALUE_INVALID`, saying so (slice-003a2a).
+- **A purpose subslice** (slice-003a2a, Design 6): `slice add --purpose implementation|verification|reconciliation
+  --parent <slice>` adds the subslice its builder, verifier or reconciler writes its part of the
+  plan on, `<parent>.<purpose>`, one of each under a slice, none under a purpose subslice; named
+  `<purpose>: <the parent's name>` when `--name` is left out (`<purpose> of <parent>`, should that be
+  over 500 characters). Parts under it are added as under any slice (`slice-001.verification.a`).
+  Without `--purpose`, `--name` is needed, `VALUE_INVALID`. `slice start <parent>.<purpose>` takes
+  no plan (`--plan-from`, `--title` and `--short` are refused): its branch is its id, from its
+  parent's recorded branch, the parent started first (`ONTO_INVALID` else); it records
+  `sliceStartedOnBranch` with no plan, and `planned` for a slice with no state, and prints
+  `git switch -c` alone, or `git switch` to a branch of its name there already.
 - **A slice starts once, from a plan** (`slice start`, slice-002a). The plan is a file written from
   [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in (`--plan-from`), or
   drafted from the template by dalbo with `--title` (slice-002a1; the template's how-to left out,

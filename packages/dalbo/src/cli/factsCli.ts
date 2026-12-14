@@ -10,7 +10,8 @@ import { type Imported, importFacts } from "../commands/store/import.ts";
 import { migrate } from "../commands/store/migrate.ts";
 import { printMigrated } from "./migrateCli.ts";
 import { type Handler, PASSED, settle, taking, value as valueOf } from "./args.ts";
-import { author, printWarning, relay, USAGE, writeOf } from "./sliceCli.ts";
+import { author, relay, USAGE, writeOf } from "./sliceCli.ts";
+import { printWarning } from "./slicePrint.ts";
 
 /**
  * A fact another author's Evolu database lacks, and who's to copy it there: the command names them,

@@ -1,22 +1,17 @@
 import { argument, command, constant, merge, object, option, optional, or } from "@optique/core";
-import {
-  lineBreak,
-  type Message,
-  message,
-  optionName,
-  value as valueOf,
-} from "@optique/core/message";
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { lineBreak, message, optionName, value as valueOf } from "@optique/core/message";
+import type { InferValue } from "@optique/core/parser";
+import { shownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { Context } from "../adapters/ports.ts";
+import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
+import { planTitleSchema, shortNameSchema } from "../commands/planFile.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
-import { type SetDone, updateSlice } from "../commands/sliceSet.ts";
+import { purposeSubsliceOf } from "../commands/sliceIds.ts";
+import { startPurpose } from "../commands/slicePurpose.ts";
+import { updateSlice } from "../commands/sliceSet.ts";
 import { type Started, startSlice } from "../commands/sliceStart.ts";
 import { printStartsAgain } from "../commands/sliceStartAgain.ts";
-import { planTitleSchema, shortNameSchema } from "../commands/planFile.ts";
-import { filePathSchema } from "../adapters/ports.ts";
-import type { Signed } from "../commands/signing.ts";
 import { listSlices } from "../commands/sliceView.ts";
 import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
@@ -27,7 +22,7 @@ import {
   branchNameSchema,
   noteSchema,
   planPathSchema,
-  type SliceId,
+  purposeSchema,
   sliceIdSchema,
   sliceNameSchema,
   sliceStateSchema,
@@ -38,20 +33,23 @@ import {
   refuse,
   settle,
   taking,
+  UNABLE,
   type Usage,
   usageSchema,
   value,
   valued,
 } from "./args.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
-import { told } from "./told.ts";
+import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
 
 /** The usage of the slice commands and the relay (Design §4). */
 export const USAGE: Usage = usageSchema.parse(`usage:
   dalbo slice add --name "<name>" [--parent <slice>] <writes>
+  dalbo slice add --purpose <purpose> --parent <slice> [--name "<name>"] <writes>
   dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
   dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
+  dalbo slice start <slice>.<purpose> [--onto <branch>] <writes>
   dalbo slices [--state <state>] [--owner <agent>] <reads>
   dalbo facts copy <writes>
   DALBO_STORE=<store> dalbo facts migrate [--author <agent>]
@@ -64,7 +62,8 @@ export const USAGE: Usage = usageSchema.parse(`usage:
   writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
   reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
   author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
-  states: planned backlog building landed-on-parent landed-on-main dropped`);
+  states: planned backlog building landed-on-parent landed-on-main dropped
+  purposes: implementation verification reconciliation`);
 
 /** Values Optique stands in while it reads: any of each type does. */
 const SLICE = sliceIdSchema.parse("slice-001");
@@ -94,8 +93,9 @@ const sliceWords = or(
     "add",
     object({
       asked: constant("add"),
-      name: option("--name", value(sliceNameSchema, "NAME", sliceNameSchema.parse("-"))),
+      name: valued("--name", sliceNameSchema, "NAME", sliceNameSchema.parse("-")),
       parent: valued("--parent", sliceIdSchema, "SLICE", SLICE),
+      purpose: valued("--purpose", purposeSchema, "PURPOSE", "verification"),
       plan: valued("--plan", planPathSchema, "PATH", planPathSchema.parse("-")),
       author,
       relay,
@@ -129,24 +129,24 @@ const sliceWords = or(
         author,
         relay,
       }),
-      or(
-        object({
-          planFrom: option("--plan-from", value(filePathSchema, "FILE", filePathSchema.parse("-"))),
-        }),
-        object({
-          title: option("--title", value(planTitleSchema, "TITLE", planTitleSchema.parse("-"))),
-        }),
+      // Optional since a purpose subslice's start takes none (slice-003a2a, Design 6); any
+      // other's given neither is refused in the parser's words all the same (`runStart`).
+      optional(
+        or(
+          object({
+            planFrom: option(
+              "--plan-from",
+              value(filePathSchema, "FILE", filePathSchema.parse("-")),
+            ),
+          }),
+          object({
+            title: option("--title", value(planTitleSchema, "TITLE", planTitleSchema.parse("-"))),
+          }),
+        ),
       ),
     ),
   ),
 );
-
-/** Prints a write's line, or why it couldn't. */
-const wrote = (ctx: Context, what: ShownWords, result: CommandResult<Signed>): number =>
-  settle(ctx, result, (signed) => {
-    ctx.print(renderSigned(what, signed));
-    return PASSED;
-  });
 
 /**
  * `slice assign`'s agent: after the slice, or as `--owner`; once (Design 14), and refused in
@@ -169,68 +169,61 @@ const agentOf = (bare: Agent | null, byOwner: Agent | null): CommandResult<Agent
     : succeeded(agent);
 };
 
-/** A slice's id, styled as one (Design 3). */
-const idOf = (ctx: Context, slice: SliceId): ShownWords => ctx.paint("id", shownWords(slice));
-
-/** What to know that didn't stop a command, as dalbo's note in trouble's style; or nothing. */
-export const printWarning = (ctx: Context, warning: Message | null): void => {
-  if (warning !== null) {
-    ctx.print(told(ctx.say, warning, { lead: "dalbo: ", base: "", within: "trouble" }));
-  }
-};
-
-/** What `slice start` wrote, each fact, then where the slice starts. */
-const printStarted = (ctx: Context, slice: SliceId, started: Started): void => {
-  for (const signed of started.signed) {
-    ctx.print(renderSigned(shownWords(`${idOf(ctx, slice)} ${signed.fact.type}`), signed));
-  }
-  ctx.print(
-    shownWords(
-      `dalbo: ${idOf(ctx, slice)} starts on ${started.branch}, from ${started.onto}, with ${started.plan}`,
-    ),
-  );
-  printWarning(ctx, started.warning);
-};
+/** What the parser read of `slice start`. */
+type StartWords = Extract<InferValue<typeof sliceWords>, { readonly asked: "start" }>;
 
 /**
- * What `slice set` did: each row it wrote, its state's and its owner's (slice-003a2a), or that the
- * slice was in that state already (Design 18).
+ * `slice start`: a purpose subslice's, which takes no plan (slice-003a2a, Design 6); any other's
+ * from a plan's file or a title, given neither refused as the parser refused it before, its words
+ * then the usage (devalbo, 2026-12-11, of START-25: "go with A, the parser's default").
  */
-const printSet = (ctx: Context, slice: SliceId, { signed, already, warning }: SetDone): number => {
-  if (signed === null) {
-    ctx.print(
-      shownWords(`dalbo: ${idOf(ctx, slice)} is ${String(already)} already: nothing written`),
-    );
+const runStart = async (
+  ctx: Context,
+  cwd: FilePath,
+  write: WriteArgs,
+  asked: StartWords,
+): Promise<number> => {
+  const { slice, short = null, onto = null } = asked;
+  const planFrom = "planFrom" in asked ? asked.planFrom : null;
+  const title = "title" in asked ? asked.title : null;
+  const purpose = purposeSubsliceOf(slice);
+  const show = (started: Started): number => {
+    printStarted(ctx, slice, started, purpose);
+    return PASSED;
+  };
+  if (purpose !== null) {
+    const given = { slice, purpose, onto, planFrom, title, short };
+    return settle(ctx, await startPurpose(ctx, cwd, write, given), show);
   }
-  for (const each of signed ?? []) {
-    ctx.print(renderSigned(shownWords(`${idOf(ctx, slice)} set`), each));
+  const plan =
+    planFrom === null ? (title === null ? null : { planFrom, title }) : { planFrom, title: null };
+  if (plan === null) {
+    // What the parser said of a start given neither, before it took that.
+    ctx.print(shownWords("dalbo: No matching option found."));
+    ctx.print(shownWords(USAGE));
+    return UNABLE;
   }
-  printWarning(ctx, warning);
-  return PASSED;
+  return settle(ctx, await startSlice(ctx, cwd, write, { slice, ...plan, short, onto }), show);
 };
 
 const runSlice = taking(sliceWords, USAGE, async (ctx, asked, cwd) => {
   const write = writeOf(asked);
   if (asked.asked === "add") {
-    const given = { parent: asked.parent ?? null, name: asked.name, plan: asked.plan ?? null };
+    const given = {
+      parent: asked.parent ?? null,
+      purpose: asked.purpose ?? null,
+      name: asked.name ?? null,
+      plan: asked.plan ?? null,
+    };
     return settle(ctx, await defineSlice(ctx, cwd, write, given), (added) => {
       ctx.print(renderSigned(shownWords(`${idOf(ctx, added.slice)} added`), added));
       return PASSED;
     });
   }
-  const { slice } = asked;
   if (asked.asked === "start") {
-    const { short = null, onto = null } = asked;
-    const plan =
-      "planFrom" in asked
-        ? { planFrom: asked.planFrom, title: null }
-        : { planFrom: null, title: asked.title };
-    const given = { slice, ...plan, short, onto };
-    return settle(ctx, await startSlice(ctx, cwd, write, given), (started) => {
-      printStarted(ctx, slice, started);
-      return PASSED;
-    });
+    return runStart(ctx, cwd, write, asked);
   }
+  const { slice } = asked;
   if (asked.asked === "assign") {
     const agent = agentOf(asked.agent ?? null, asked.owner ?? null);
     return agent.success

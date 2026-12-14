@@ -146,10 +146,10 @@ Feature: dalbo slice add
 
     `--purpose implementation|verification|reconciliation`, only with `--parent`: the subslice its
     builder, verifier or reconciler writes its part of the plan on, one of each under a slice. Named
-    from its parent when `--name` is left out. Expected to fail until slice-003a2a builds it
-    (cl-rv1's verification of slice-003a2a, V20).
+    from its parent when `--name` is left out (cl-rv1's verification of slice-003a2a, V20; built at
+    its part 6).
 
-    @ADD-08 @fails
+    @ADD-08
     Scenario: named from its parent
       Given these slices have been added:
         | slice     | name  |
@@ -169,7 +169,7 @@ Feature: dalbo slice add
           slice-001.verification  -  -  verification: first  part of slice-001
         """
 
-    @ADD-09 @fails
+    @ADD-09
     Scenario: given a name
       Given these slices have been added:
         | slice     | name  |
@@ -186,7 +186,7 @@ Feature: dalbo slice add
 
     # A purpose subslice's first child: `.a`, with a dot, then levels as any slice's (cl-albo1 msg 182;
     # devalbo: "sounds good").
-    @ADD-14 @fails
+    @ADD-14
     Scenario: the first part under a purpose subslice
       Given these slices have been added:
         | slice                  | name                | parent    |
@@ -202,7 +202,7 @@ Feature: dalbo slice add
         """
       And it exits 0
 
-    @fails @refusals
+    @refusals
     Scenario Outline: a purpose refused: <case>
       Given these slices have been added:
         | slice                  | name                | parent    |

@@ -1,11 +1,20 @@
 import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import { agentNameSchema, noteFreeTextSchema } from "../facts/kinds/brands.ts";
-import type { Agent, Note, PlanPath, SliceId, SliceName } from "../facts/sliceSchema.ts";
+import {
+  type Agent,
+  type Note,
+  type PlanPath,
+  type Purpose,
+  type SliceId,
+  type SliceName,
+  sliceNameSchema,
+} from "../facts/sliceSchema.ts";
 import type { RepoId } from "../facts/storeWhere.ts";
+import { newestFirst } from "./factRows.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signed, signAndWrite, signAndWriteWith } from "./signing.ts";
-import { nextChildId, nextTopId, parentOf } from "./sliceIds.ts";
+import { nextChildId, nextTopId, parentOf, purposeChild } from "./sliceIds.ts";
 import { type SliceFacts, sliceFactsOf } from "./sliceView.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { DalboFacts } from "../facts/schema.ts";
@@ -16,7 +25,7 @@ export const factsIn = (store: FactStore<DalboFacts>, repoId: RepoId): Promise<S
   sliceFactsOf(store.list, repoId);
 
 /** Every slice id this repo's slice rows name: added, set or started. */
-const knownIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
+export const knownIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
   new Set(
     [
       ...facts.sliceAdded,
@@ -30,20 +39,94 @@ const knownIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
 export const addedIds = (facts: SliceFacts): ReadonlySet<SliceId> =>
   new Set(facts.sliceAdded.map((each) => each.sliceId));
 
-/** Where `slice add` puts the new slice: at the top, or under a parent. */
-interface IdAsked {
+/** What `dalbo slice add` was given. */
+export interface SliceAsked {
+  /** `--parent`: the slice it's part of; null for a slice at the top. */
   readonly parent: SliceId | null;
+  /** `--purpose`: the parent's subslice for it (slice-003a2a, Design 6); null for any other. */
+  readonly purpose: Purpose | null;
+  /** `--name`; none only with `--purpose`, named from its parent. */
+  readonly name: SliceName | null;
+  /** `--plan`, taken out (slice-003a2a): given, it's refused, saying what to do. */
+  readonly plan: PlanPath | null;
+}
+
+/** Where a new slice goes, and what it's called. */
+interface Placed {
+  readonly id: SliceId;
+  readonly name: SliceName;
 }
 
 /**
- * The id a new slice takes, by the scheme and never given (devalbo, 2026-12-05: "don't accept ID
- * when adding... subslice ID should be generated based on rule scheme"): the next number, or the
- * parent's next child. The parent must have been added.
+ * A purpose subslice's name when none is given (devalbo, 2026-12-13: "Optional, filled in"):
+ * `<purpose>: <its parent's name>`, or `<purpose> of <its parent>` should that be over the maximum.
  */
-const idFor = (facts: SliceFacts, { parent }: IdAsked): CommandResult<SliceId> => {
+const purposeNameOf = (facts: SliceFacts, parent: SliceId, purpose: Purpose): SliceName => {
+  const named = facts.sliceAdded
+    .filter((each) => each.sliceId === parent)
+    .toSorted(newestFirst)
+    .map((each) => sliceNameSchema.safeParse(`${purpose}: ${each.sliceName}`))
+    .find((each) => each.success)?.data;
+  return named ?? sliceNameSchema.parse(`${purpose} of ${parent}`);
+};
+
+/**
+ * A purpose subslice's place (slice-003a2a, Design 6): its parent's id, then the purpose after a
+ * dot. One of each under a slice (devalbo: "yes, until it becomes a real world issue"), and never
+ * under a purpose subslice, whose parts are that purpose's already.
+ */
+const purposePlaced = (
+  facts: SliceFacts,
+  purpose: Purpose,
+  { parent, name }: SliceAsked,
+): CommandResult<Placed> => {
+  if (parent === null) {
+    return failed(
+      "VALUE_INVALID",
+      message`${optionName("--purpose")} takes ${optionName("--parent")}: a purpose subslice is one part of a slice's work${lineBreak()}give ${optionName("--parent")} with the slice it's for`,
+    );
+  }
+  if (!addedIds(facts).has(parent)) {
+    return failed(
+      "SLICE_NOT_FOUND",
+      message`no slice ${value(parent)} to be the parent${lineBreak()}add it first, then its ${value(purpose)} subslice`,
+    );
+  }
+  const child = purposeChild(parent, purpose);
+  if (child === null) {
+    return failed(
+      "SLICE_INVALID",
+      message`${value(parent)} is under a purpose already, and its parts are that purpose's too${lineBreak()}leave out ${optionName("--purpose")}: ${commandLine(`pnpm dalbo slice add --name "<name>" --parent ${parent}`)}`,
+    );
+  }
+  return knownIds(facts).has(child)
+    ? failed(
+        "SLICE_INVALID",
+        message`${value(parent)} has its ${value(purpose)} subslice already, ${value(child)}${lineBreak()}split its work into parts under it: ${commandLine(`pnpm dalbo slice add --name "<name>" --parent ${child}`)}`,
+      )
+    : succeeded({ id: child, name: name ?? purposeNameOf(facts, parent, purpose) });
+};
+
+/**
+ * Where a new slice goes, by the scheme and never given (devalbo, 2026-12-05: "don't accept ID
+ * when adding... subslice ID should be generated based on rule scheme"): the next number, or the
+ * parent's next child, or with a purpose its subslice for it. The parent must have been added; a
+ * slice without a purpose must be named.
+ */
+const placedFor = (facts: SliceFacts, asked: SliceAsked): CommandResult<Placed> => {
+  const { parent, purpose, name } = asked;
+  if (purpose !== null) {
+    return purposePlaced(facts, purpose, asked);
+  }
+  if (name === null) {
+    return failed(
+      "VALUE_INVALID",
+      message`no name for the slice${lineBreak()}give ${optionName("--name")}; only a purpose subslice, added with ${optionName("--purpose")}, is named from its parent`,
+    );
+  }
   const known = knownIds(facts);
   if (parent === null) {
-    return succeeded(nextTopId(known));
+    return succeeded({ id: nextTopId(known), name });
   }
   if (!addedIds(facts).has(parent)) {
     return failed(
@@ -57,15 +140,8 @@ const idFor = (facts: SliceFacts, { parent }: IdAsked): CommandResult<SliceId> =
         "SLICE_INVALID",
         message`${value(parent)} has all its children already${lineBreak()}add it at the top, or under another slice with ${optionName("--parent")}`,
       )
-    : succeeded(child);
+    : succeeded({ id: child, name });
 };
-
-/** What `dalbo slice add` was given. */
-export interface SliceAsked extends IdAsked {
-  readonly name: SliceName;
-  /** `--plan`, taken out (slice-003a2a): given, it's refused, saying what to do. */
-  readonly plan: PlanPath | null;
-}
 
 /**
  * `slice add --plan`, refused (slice-003a2a, implementation 1): a slice's plan is recorded by its
@@ -84,9 +160,10 @@ export interface Added extends Signed {
 
 /**
  * `dalbo slice add`: a new slice and its name (`sliceAdded`; a plan comes with its start, and
- * `--plan` is refused: slice-003a2a). It takes the next id: the next number,
- * or with `--parent` the parent's next child (a letter under a number, a number under a letter).
- * No id is taken from the command line, so one can't be added twice.
+ * `--plan` is refused: slice-003a2a). It takes the next id: the next number, or with `--parent`
+ * the parent's next child (a letter under a number, a number under a letter), or with `--purpose`
+ * too its subslice for that purpose. No id is taken from the command line, so one can't be added
+ * twice.
  */
 export const defineSlice = async (
   ctx: Context,
@@ -98,22 +175,24 @@ export const defineSlice = async (
     return planTakenOut(asked.plan);
   }
   const signed = await signAndWriteWith(ctx, from, args, async ({ at, repoId, store }) => {
-    const id = idFor(await factsIn(store, repoId), asked);
-    return id.success
-      ? succeeded({
-          facts: [
-            {
-              type: "sliceAdded",
-              repoId,
-              atTime: at,
-              sliceId: id.data,
-              sliceName: asked.name,
-              parentSliceId: parentOf(id.data),
-            },
-          ] as const,
-          extra: id.data,
-        })
-      : id;
+    const placed = placedFor(await factsIn(store, repoId), asked);
+    if (!placed.success) {
+      return placed;
+    }
+    const { id, name } = placed.data;
+    return succeeded({
+      facts: [
+        {
+          type: "sliceAdded",
+          repoId,
+          atTime: at,
+          sliceId: id,
+          sliceName: name,
+          parentSliceId: parentOf(id),
+        },
+      ] as const,
+      extra: id,
+    });
   });
   return signed.success
     ? succeeded({ ...signed.data.signed[0], slice: signed.data.extra })

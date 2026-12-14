@@ -3,7 +3,7 @@ import { shownWords } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
 import type { MigrateSaid } from "../commands/store/migrate.ts";
 import { PASSED } from "./args.ts";
-import { printWarning } from "./sliceCli.ts";
+import { printWarning } from "./slicePrint.ts";
 
 /** Over this many of a store's backups, `facts migrate` lists them (Design 2: "Over 3"). */
 const KEPT_QUIETLY = 3;

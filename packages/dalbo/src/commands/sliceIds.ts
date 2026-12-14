@@ -103,6 +103,15 @@ export const parentOf = (id: SliceId): SliceId | null => {
 /** How deep a slice sits: 0 for a top-level slice, 1 for its children, and so on. */
 export const depthOf = (id: SliceId): number => partsOf(id).levels;
 
+/**
+ * The purpose a purpose subslice is for, its id ending in it (`slice-001.verification`); null for
+ * any other, a slice under one included (`slice-001.verification.a`), which has a plan of its own.
+ */
+export const purposeSubsliceOf = (id: SliceId): Purpose | null => {
+  const purpose = purposeOf(id);
+  return purpose !== null && id.endsWith(`.${purpose}`) ? purpose : null;
+};
+
 /** A slice's purpose subslice: null under a purpose already, whose children inherit it. */
 export const purposeChild = (parent: SliceId, purpose: Purpose): SliceId | null =>
   purposeOf(parent) === null ? sliceIdSchema.parse(`${parent}.${purpose}`) : null;

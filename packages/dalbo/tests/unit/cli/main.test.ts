@@ -169,8 +169,13 @@ describe("dalbo's command line: refusals", () => {
     );
     expect(givenId.code).toBe(2);
     expect(givenId.printed.at(-1)).toBe(USAGE);
-    expect(noName.code).toBe(2);
-    expect(noName.printed.at(-1)).toBe(USAGE);
+    // A slice with no purpose given no name: dalbo's refusal, `--name` optional (slice-003a2a).
+    expect(noName).toEqual({
+      code: 2,
+      printed: [
+        "dalbo: VALUE_INVALID: no name for the slice\n  give --name; only a purpose subslice, added with --purpose, is named from its parent",
+      ],
+    });
     const badAuthor = await cli(fake, "slice", "add", "--name", "x", "--author", "Not An Agent");
     expect(badAuthor.code).toBe(2);
     expect(badAuthor.printed[0]).toMatch(/^dalbo: .*Not An Agent.*an agent is lowercase letters/su);

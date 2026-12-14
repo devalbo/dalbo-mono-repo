@@ -696,8 +696,8 @@ Feature: dalbo slice start
   Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6)
 
     It writes one part of its parent's plan, so its start writes none: `sliceStartedOnBranch` with its own
-    branch, from its parent's, and no plan; the branch's command printed, with no commit. Expected to
-    fail until slice-003a2a builds it (cl-rv1's verification of slice-003a2a, V21).
+    branch, from its parent's, and no plan; the branch's command printed, with no commit (cl-rv1's
+    verification of slice-003a2a, V21; built at its part 6).
 
     @START-33 @e2e
     Scenario: started, its branch from its parent's
@@ -718,7 +718,7 @@ Feature: dalbo slice start
         """
       And it exits 0
 
-    @fails @refusals
+    @refusals
     Scenario Outline: a plan's option refused with it: <option>
       Given these slices have been added:
         | slice                  | name                | parent    |

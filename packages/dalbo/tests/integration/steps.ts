@@ -54,8 +54,13 @@ const expectShown = async (shown: string, said: string): Promise<void> => {
 };
 
 /** A slice add's command, its name quoted. */
-const addOf = (name: string, parent: string): string =>
-  `pnpm dalbo slice add --name "${name}"${parent === "" ? "" : ` --parent ${parent}`} --author ${MAINTAINER}`;
+// A purpose subslice (its id ends in one) is added with `--purpose`, as only it can be.
+const addOf = (slice: string, name: string, parent: string): string => {
+  const purpose = /\.(implementation|verification|reconciliation)$/u.exec(slice)?.[1];
+  const added = `--name "${name}"${parent === "" ? "" : ` --parent ${parent}`}`;
+  const asked = purpose === undefined ? added : `--purpose ${purpose} ${added}`;
+  return `pnpm dalbo slice add ${asked} --author ${MAINTAINER}`;
+};
 
 // The situation.
 
@@ -90,7 +95,7 @@ const addedRowSchema = z.object({
 Given("these slices have been added:", async (world: Scenario, table: DataTable) => {
   for (const row of table.hashes()) {
     const { slice, name, parent } = addedRowSchema.parse(row);
-    const { stdout } = await world.setUp(addOf(name, parent));
+    const { stdout } = await world.setUp(addOf(slice, name, parent));
     expect(stdout, `the table says ${name} is ${slice}`).toMatch(
       new RegExp(`^dalbo: ${slice} added `, "u"),
     );
@@ -99,7 +104,7 @@ Given("these slices have been added:", async (world: Scenario, table: DataTable)
 
 Given(/^(slice-\w+) has every child id taken$/u, async (world: Scenario, parent: string) => {
   for (const letter of "abcdefghijklmnopqrstuvwxyz") {
-    await world.setUp(addOf(`part ${letter}`, parent));
+    await world.setUp(addOf(parent, `part ${letter}`, parent));
   }
 });
 

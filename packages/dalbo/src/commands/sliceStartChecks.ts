@@ -64,13 +64,16 @@ export const parentEnded = (
 /** A start as recorded: the held one. */
 export type HeldStart = StoredOf<DalboFacts, "sliceStartedOnBranch">;
 
-/** What this run would record, in the command's words, to match against the held start. */
+/**
+ * What this run would record, in the command's words, to match against the held start. A purpose
+ * subslice's start has no plan (slice-003a2a, Design 6): its plan, hash and source are none.
+ */
 export interface StartGiven {
   readonly branch: BranchName;
   readonly onto: BranchName;
-  readonly plan: PlanPath;
-  readonly planBlob: Blob;
-  readonly from: PlanSource;
+  readonly plan: PlanPath | null;
+  readonly planBlob: Blob | null;
+  readonly from: PlanSource | null;
 }
 
 /** A matched re-run: when it was first written, and what of it is there already. */
@@ -119,7 +122,7 @@ const differs = (held: HeldStart, me: Agent, given: StartGiven): Message | null 
   const field = FIELDS.find(([key]) => words[key] !== given[key]);
   return field === undefined
     ? null
-    : message`this run's ${field[1]} is ${value(given[field[0]])}, not ${value(words[field[0]] ?? "none")}`;
+    : message`this run's ${field[1]} is ${value(given[field[0]] ?? "none")}, not ${value(words[field[0]] ?? "none")}`;
 };
 
 /** Whether the slice had no state before the held start, which then wrote `planned` too. */
@@ -138,13 +141,17 @@ const plannedHeld = (facts: SliceFacts, held: HeldStart): boolean =>
 
 /**
  * The plan file at the held path, which the run gives, agreeing: absent (null), the held start's
- * own (true: its hash is the held one), or someone else's (false).
+ * own (true: its hash is the held one, or a start with no plan has none to write), or someone
+ * else's (false).
  */
 const planThere = async (
   ctx: Context,
   root: FilePath,
   given: StartGiven,
 ): Promise<boolean | null> => {
+  if (given.plan === null) {
+    return true;
+  }
   const at = filePathSchema.parse(join(root, given.plan));
   if (!(await ctx.files.exists(at))) {
     return null;
@@ -191,14 +198,16 @@ export const againOf = async (
   if (plan === false) {
     return failed(
       "PLAN_EXISTS",
-      message`${value(given.plan)} is in the working copy already, not ${value(held.sliceId)}'s plan as it started${lineBreak()}move it aside, then run it again`,
+      message`${value(String(given.plan))} is in the working copy already, not ${value(held.sliceId)}'s plan as it started${lineBreak()}move it aside, then run it again`,
     );
   }
   const withPlanned = plannedWith(facts, held);
   if (plan === true && (!withPlanned || plannedHeld(facts, held))) {
     return startedAlready(
       held,
-      message`its facts and its plan file are all there: nothing to finish`,
+      given.plan === null
+        ? message`its facts are all there: nothing to finish`
+        : message`its facts and its plan file are all there: nothing to finish`,
     );
   }
   return succeeded({

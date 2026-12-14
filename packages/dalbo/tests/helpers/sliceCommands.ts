@@ -35,6 +35,7 @@ export const workspace = (options: Parameters<typeof fakeContext>[0] = {}) =>
 /** `slice add` as slice-001's was: no parent. */
 export const asked = (fields: Partial<SliceAsked> = {}): SliceAsked => ({
   parent: null,
+  purpose: null,
   name: sliceNameSchema.parse("promote the minimum from the archive"),
   plan: null,
   ...fields,
