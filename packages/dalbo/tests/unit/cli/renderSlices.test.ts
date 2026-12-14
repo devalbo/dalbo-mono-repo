@@ -1,3 +1,4 @@
+import { noteFreeTextSchema, timestampSchema } from "../../../src/facts/kinds/brands.ts";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { formatMessage } from "@optique/core/message";
@@ -5,11 +6,9 @@ import type { Paint, Say } from "../../../src/adapters/ports.ts";
 import { renderSigned, renderSlices } from "../../../src/cli/renderSlices.ts";
 import type { SliceView } from "../../../src/commands/sliceView.ts";
 import {
-  atSchema,
   blobSchema,
   branchNameSchema,
   commitSchema,
-  noteSchema,
   planPathSchema,
   sliceIdSchema,
   sliceNameSchema,
@@ -30,14 +29,14 @@ const SAY_MARKED: Say = (said, { within = null } = {}) => {
 const ADDED = shownWords("slice-001 added");
 const signed = (into: "parity" | "sqlite" | "evolu", written: boolean) => ({
   fact,
-  id: idOf(fact),
+  id: idOf(fact, null),
   into,
   written,
 });
 
 describe("renderSigned", () => {
   it("says the stores it went to, both for parity, and when they had it already (002a2)", () => {
-    const short = idOf(fact).slice(0, 8);
+    const short = idOf(fact, null).slice(0, 8);
     expect(renderSigned(ADDED, signed("parity", true))).toBe(
       `dalbo: slice-001 added ${short} to sqlite and evolu`,
     );
@@ -61,8 +60,7 @@ describe("renderSlices", () => {
       state: "building",
       owner: null,
       note: null,
-      at: atSchema.parse("2026-12-05T23:00:00.000Z"),
-      writer: null,
+      at: timestampSchema.parse("2026-12-05T23:00:00.000Z"),
     } as const;
     expect(renderSlices([view], PLAIN, SAY)).toBe("slice-005  building  -  (not added)");
   });
@@ -80,16 +78,15 @@ const view = (branch: SliceView["branch"], started = true): SliceView => ({
     ? {
         branch: branchNameSchema.parse("slice-003-start-it"),
         onto: branchNameSchema.parse("main"),
-        plan: PLAN,
-        planBlob: blobSchema.parse("4".repeat(40)),
-        at: atSchema.parse("2026-12-06T12:00:00.000Z"),
+        plan: { path: PLAN, blob: blobSchema.parse("4".repeat(40)) },
+        at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
       }
     : null,
   branch,
   state: "planned",
   owner: null,
   note: null,
-  at: atSchema.parse("2026-12-06T12:00:00.000Z"),
+  at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
 });
 
 describe("renderSlices: a started slice's branch", () => {
@@ -179,7 +176,7 @@ describe("renderSlices: styled", () => {
   it("styles the id, the state, people's words and what's wrong, and nothing else", () => {
     const noted = {
       ...view({ kind: "not-made" }),
-      note: noteSchema.parse("waiting on review"),
+      note: noteFreeTextSchema.parse("waiting on review"),
     };
     expect(renderSlices([noted], MARKED, SAY_MARKED)).toBe(
       [

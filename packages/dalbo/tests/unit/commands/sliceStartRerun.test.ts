@@ -35,7 +35,7 @@ const writtenOf = (result: Awaited<ReturnType<typeof startSlice>>) =>
 const plannedGone = (fake: ReturnType<typeof starting>): void => {
   for (const rows of [fake.rows.sqlite, fake.rows.evolu]) {
     for (const [key, row] of rows) {
-      if (row.fact.type === "sliceUpdate") {
+      if (row.fact.type === "sliceStateSet") {
         rows.delete(key);
       }
     }
