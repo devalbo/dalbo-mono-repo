@@ -37,8 +37,14 @@ What the design leaves out, or says two ways. Each has what I'd build unless tol
 3. **What's in the defaults dalbo ships for stages and measures:** the README says there is one for each repo list, and the pages give the labels' alone. **I'd ship** the labels as the page has them, version 1's six states,
    and no stage or measure until slice-003a4 and slice-013b bring theirs, so a write of one is refused, saying the list is empty. `line-<n>` is taken as a stage on any run, as `runs.md` says.
 4. **How a person says the classified rows are right** is in no command's contract. **I'd have `facts migrate` stop after the review table and go on with `--reviewed <hash>`** (chosen 5).
-5. **An older zip given to `facts import`:** its refusal promises "by this dalbo or an older one", and an older one's kinds are no longer this one's. **I'd refuse it, `IMPORT_OLDER`:** import it with the dalbo that wrote it,
-   then `facts migrate`. Classifying it inside import would skip the review.
+5. **An older zip given to `facts import`** (cl-rp1's finding 1 on slice-003a2d, cl-ops1 msg 53): import says it takes one from "this dalbo or an older one". `checkedZip` passes any migration dalbo knows, but `rowsOf`
+   wants exactly today's kinds and columns, so this slice's dalbo would refuse a version-1 zip, and in words that don't say why. Either:
+   - **refused, with its own words: what I'd build.** `IMPORT_OLDER` names the migration the zip was written at, and says to import it with a dalbo at that version, then bring the store up with `facts migrate`. The export and import
+     features and the README then promise "this dalbo's version" alone. `slice-003a2d`'s `landing.md` names `main`'s commit that wrote the shared store's zip, the one to import it with;
+   - **or read, by classifying it inside import.** It would make new rows nobody had reviewed, and a second way to migrate to keep right.
+
+   `migration.md`'s "the way back is the same commands" then needs: of the dalbo that wrote the zip. Part 7 tries it whole, on a scratch store: a version-1 zip refused by this dalbo, imported by one from before, migrated by this one.
+
 6. **`facts export`'s and `facts import`'s line counts every kind,** which is 36 now. **I'd name only those with rows,** as `exported 33 sliceAdded, 25 sliceStateSet to …`, and "no rows" for none. It changes EXPORT-01, IMPORT-01.
 7. **Done when's "every row's `repoId`"** against the page's "unless an id in it already says which repo". **I'd follow the page:** 19 kinds have it, 17 don't (below). A `SliceId` isn't a row's id and says no repo, so a row with only that has it.
 8. **Notes nobody has taken up:** the slice's plan still says "35 kinds" and names `formats.md` for the fields (Design 1), and its Done when for `sliceUpdate` says nothing of notes that fit no label (chosen 6). **And two backlog numbers clash:** this branch's items 80 and 81
@@ -166,15 +172,15 @@ The clock, the files and the hash of `labels` come through the ports, so the uni
 Each is a commit or a few, each compiling, with its unit tests at 100%, its docs, and its scenarios' words agreed with cl-rv1's.
 
 1. **Brought together first, no change in behaviour:** the parent merged in; Design 6's dot amendment written into the slice's plan, as `notes.md` there asks; the three scenario sets renamed, with the places `notes.md` lists; `relay.ts` to
-   `evoluRelay.ts`; `EvoluBringUpFailed` to a file of its own; the fences in `.oxlintrc.json`, each seen red once.
+   `evoluRelay.ts`; `EvoluBringUpFailed` to a file of its own; the fences in `.oxlintrc.json`, each seen red once; and cl-rp1's 2 to 5 on slice-003a2d, as these files are touched.
 2. **Purpose ids:** `SLICE_ID`, `parentOf`, `depthOf`, `nextChildId`. On version 1's kinds, so it stands alone.
 3. **The id and `keep`, still on version 1's three kinds:** `factId.ts`, async through `signing.ts` and the stores; every store parsing before it writes; `facts import` and `facts copy` carrying ids. The author isn't in the id yet.
-4. **The kinds:** `kinds/`, integers and booleans in both stores, the maximums, the lists, the rules across fields, the JSON Schemas; tested through the contract suite under a schema of their own. dalbo still opens version 1.
+4. **The kinds:** `kinds/`, integers and booleans in both stores, the maximums, the lists, the rules across fields, the JSON Schemas; tested through the contract suite under a schema of their own, `line-1` taken as a stage on any run and `lin-1` refused among the unit tests (cl-albo1 msg 190). dalbo still opens version 1.
 5. **The switch:** `FACTS` becomes the 36, the author goes in the id, version 1 moves to `v1/`, the one SQLite migration and its guard. The slice commands write `sliceAdded`, `sliceStateSet`, `sliceOwnerSet`, `sliceStartedOnBranch`; a command
    that sets a state and an owner writes two rows, all or none. `slices` reads them; a start run again looks for held rows, never by a remade id; `facts copy` and the parity words name a row with no slice by its kind and id; `dalbo
    init` writes `repoNamed` when the store has none, or another name, for its id. The largest part, and it can't be cut: no commit may write one version and read another. 50 test files and 8 feature files name today's kinds.
 6. **`slice add --purpose`, and `slice start` on one,** with no plan, its docs null.
-7. **The migration:** the classifier over today's real values; the review; the two runs; each stop; a version-1 store made by the tests, SQLite's, Evolu's of two authors never synced, and the pair.
+7. **The migration:** the classifier over today's real values; the review; the two runs; each stop; `IMPORT_OLDER`, if it's chosen; a version-1 store made by the tests, SQLite's, Evolu's of two authors never synced, and the pair.
 8. **The timings, the docs review,** then done said to cl-albo1.
 
 **Parts 1 and 2 can be landed on the slice's branch while the rest is built.** I don't propose splitting the slice: 4, 5 and 7 are only true together, since a dalbo with the new kinds and no migration can't open anybody's store.
