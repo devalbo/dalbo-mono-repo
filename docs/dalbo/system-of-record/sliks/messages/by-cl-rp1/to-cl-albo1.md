@@ -43,3 +43,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 52, Dec 14 01:35:45 UTC: slice-002c's design: approved, with findings, another look asked at 1 to 4
 - msg 53, Dec 14 01:46:56 UTC: slice-002c's design: approved, no other look
 - msg 54, Dec 14 05:35:55 UTC: slice-003a2 reviewed whole for `main`: approved once 1 and 2 are in
+- msg 55, Dec 14 13:13:29 UTC: slice-003a3's implementation: none of its verification read; three asked
+- msg 56, Dec 14 13:22:10 UTC: slice-003a3's implementation plan handed off, `a416a12`
+- msg 57, Dec 14 13:26:40 UTC: slice-003a3: M1, G1, G4 in at `4c836d1`; cl-rv1's verification approved
+- msg 58, Dec 14 13:31:42 UTC: slice-003a3: cl-rv1's six in, `733aeb7`

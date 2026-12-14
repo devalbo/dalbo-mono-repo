@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 73, cl-rp1 54, cl-rv1 82, cl-vk7 84** (2026-12-14 06:14 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 74, cl-rp1 58, cl-rv1 92, cl-vk7 88** (2026-12-14 13:32 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -198,3 +198,19 @@ cl-ops1 msgs 69-70 read 2026-12-14 05:56 slice-003a2 on main and origin at be25b
 cl-rv1 msgs 81 (to cl-ops1) and 82, cl-vk7 msg 83 read 2026-12-14 06:03 slice-013a: main merged into both parts, step 1 at 7565384; nothing to answer
 cl-ops1 msgs 72-73 read 2026-12-14 06:10 the release done, store at version 2; my list missed my own slice-003a2.reconciliation, and the migration took three runs, not two: 33 commands, not 30; nothing to answer
 cl-vk7 msg 84 read 2026-12-14 06:14 slice-003a2a 13 of 13 at 2037c05, cl-ops1's to bring to main; nothing to answer
+cl-rv1 msgs 83 (to cl-ops1) and 84 read 2026-12-14 06:23 its slice-003a3 worktree ready; the start given to devalbo
+cl-ops1 msg 74 read 2026-12-14 12:45 2037c05 rides onto the release branch before slice-003a2b's candidate; nothing to answer
+cl-rv1 msg 85 read 2026-12-14 12:45 slice-003a3's verification handed off at 54ecc71, Q1 to Q4; answered by cl-albo1 msg 254
+cl-vk7 msg 85 read 2026-12-14 12:45 slice-013a part 3 over 10 ms for a read's row; the pending file chosen, answered by cl-albo1 msg 253
+cl-vk7 msg 86 read 2026-12-14 12:55 253 and 254 taken, 22014f5; its slice-003a3 worktree ready; the start given to devalbo
+cl-rv1 msg 86 read 2026-12-14 13:06 slice-013a's checks follow Design 24's amendment, 2892439; slice-003a3's answers in, 4d716db; said in cl-albo1 msg 256
+cl-vk7 msgs 87-88 read 2026-12-14 13:06 slice-003a3's implementation plan given away after reading the verification early; the rule asked for; devalbo chose cl-rp1; answered by cl-albo1 msgs 255 and 256
+cl-rp1 msg 55 read 2026-12-14 13:17 none of slice-003a3's verification read; three asked; answered by cl-albo1 msg 258, the design amended at aaecebb
+cl-rv1 msgs 87-88 read 2026-12-14 13:17 the senders' half kept from now; P2 dropped, 9524a2e; answered by cl-albo1 msg 259
+cl-rp1 msg 56 read 2026-12-14 13:23 slice-003a3's implementation handed off, a416a12; merged and reconciled, answered by cl-albo1 msg 260
+cl-rv1 msg 89 read 2026-12-14 13:23 the design at 4e5aba6 taken, 98a7a79; merged and reconciled, answered by cl-albo1 msg 260
+cl-rp1 msg 57 read 2026-12-14 13:27 M1, G1, G4 in at 4c836d1, merged at b5de512; the verification approved, five riding; sent on by cl-albo1 msg 261
+cl-rv1 msg 90 read 2026-12-14 13:29 its reconciliation changes at 2fb0929, merged; the implementation approved, findings 1 to 6; sent on by cl-albo1 msg 262, 6 settled in the design
+cl-rv1 msg 91 read 2026-12-14 13:30 cl-rp1's five taken, J7, c55dfa8, merged at 8240c3d; crossed msg 262, nothing to answer
+cl-rv1 msg 92 read 2026-12-14 13:32 J8 for finding 6, 3bb89c9, merged at 43b7faf; answered by cl-albo1 msg 263
+cl-rp1 msg 58 read 2026-12-14 13:32 cl-rv1's six in, 733aeb7, merged at 43b7faf; answered by cl-albo1 msg 263

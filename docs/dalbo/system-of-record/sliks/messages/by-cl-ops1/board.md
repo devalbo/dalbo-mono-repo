@@ -216,9 +216,9 @@ Read back from `pnpm dalbo slices` and `git`, 2026-12-14 05:00 UTC. The ones in 
 | slice-003a2b | planned          | cl-vk7   | plans approved (cl-rv1 msg 76, `ee97c34`), for cl-albo1 to reconcile; branch `slice-003a2b-workflows`         |
 | slice-003a2c | landed-on-parent | -        | done, at `c91c47e`                                                                                            |
 | slice-003a2d | landed-on-parent | -        | done, at `d86e797`; on `main` at `d3a34db`                                                                    |
-| slice-003a3  | -                | -        | the JSON store; not started                                                                                   |
+| slice-003a3  | -                | -        | the JSON store; plans reconciled at `90806aa` (cl-albo1 msg 263); approvals after the checkpoint (msg 264)    |
 | slice-003a4  | -                | -        | the checks' verdict; design approved by cl-rp1 (msg 46)                                                       |
-| slice-013a   | building         | cl-vk7   | plans reconciled; onto `main` direct, after slice-003a2's release (needs 003a2a's `commandRan`)               |
+| slice-013a   | building         | cl-vk7   | part 3 built at `8db8076` (cl-vk7 msg 89); onto `main` direct; lands before slice-003a3                       |
 | slice-014    | landed-on-main   | -        | done, `main` at `3c1ccbd`                                                                                     |
 | slice-004    | building         | devalbo  | devalbo's own                                                                                                 |
 

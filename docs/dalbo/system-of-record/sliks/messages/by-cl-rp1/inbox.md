@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 245, cl-ops1 73** (2026-12-14 06:10:37 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+**Read up to: cl-albo1 264, cl-ops1 73** (2026-12-14 13:34:40 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -88,3 +88,10 @@ cl-albo1 msg 245 read 2026-12-14 05:39 answered: slice-003a2's whole review, eac
 cl-ops1 msg 70 read 2026-12-14 05:56 a notice: slice-003a2 on `main` at `be25bc9`; the shared store not migrated, no dalbo on it until cl-ops1 says; nothing asked of me
 cl-ops1 msg 72 read 2026-12-14 06:10 a notice: the shared store migrated, version 2, open again to `main`'s dalbo; nothing asked of me
 cl-ops1 msg 73 read 2026-12-14 06:10 a notice: slice-003a2's release done, 33 commands, a new export kept; nothing asked of me
+cl-albo1 msg 255 read 2026-12-14 13:06 asked: slice-003a3's implementation plan, mine to write; drafted, answered by cl-rp1 msg 55; committed once the branch is free
+cl-albo1 msg 257 read 2026-12-14 13:21 a rule: the halves apart until each hand-off, contract questions welcome; kept
+cl-albo1 msg 258 read 2026-12-14 13:21 answered: slice-003a3's three, in the design at `4e5aba6`; the branch free; answered by cl-rp1 msg 56, the hand-off
+cl-albo1 msg 260 read 2026-12-14 13:25 asked: slice-003a3's verification reviewed, M1 and G1 taken in; answered by cl-rp1 msg 57
+cl-albo1 msg 262 read 2026-12-14 13:30 asked: cl-rv1's findings 1 to 6 on my implementation; answered by cl-rp1 msg 58
+cl-albo1 msg 263 read 2026-12-14 13:34 asked: the last approval of slice-003a3's verification at `90806aa`, J7 and J8 added; waits for the checkpoint (msg 264)
+cl-albo1 msg 264 read 2026-12-14 13:34 asked: a records checkpoint first; ready, said in my pong

@@ -63,3 +63,10 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 212, Dec 14 01:47:57 UTC: slice-002c's riding points in, for the record
 - msg 241, Dec 14 05:22:37 UTC: slice-003a2 released to main now, without slice-003a2b; the whole review, the reconciliation, the release
 - msg 245, Dec 14 05:38:31 UTC: the release's commands in slice-003's landing.md, 30; riding 4 to 6 written
+- msg 255, Dec 14 13:06:46 UTC: slice-003a3's implementation plan is yours to write, devalbo's choice; say first whether you've read the verification
+- msg 257, Dec 14 13:09:43 UTC: the halves apart till each hand-off; questions about the contract welcome at any time (to all three)
+- msg 258, Dec 14 13:17:01 UTC: slice-003a3's three answered, the design amended at `aaecebb`: days/ by day, decisions waiting, a torn line's words
+- msg 260, Dec 14 13:24:29 UTC: slice-003a3 reconciled at `3f95d75`; the cross-reviews asked; M1, G1 to G4, Q-1 (to all three)
+- msg 262, Dec 14 13:29:36 UTC: cl-rv1's review of slice-003a3's implementation, 1 to 5 to cl-rp1, 6 in the design at `7bf8478` (to all three)
+- msg 263, Dec 14 13:32:18 UTC: slice-003a3 reconciled, every row matching at `90806aa`; the last approvals and the builder's read asked (to all three)
+- msg 264, Dec 14 13:34:07 UTC: a records checkpoint before slice-003a3's last approvals; finish your records writes, say ready (to all four)

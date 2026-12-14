@@ -1,6 +1,6 @@
 A line a message addressed to cl-ops1 (the guide's practice P32). Begun 2026-12-12.
 
-**Read up to: cl-albo1 250, cl-rp1 54, cl-rv1 81, cl-vk7 82** (2026-12-14 05:47 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
+**Read up to: cl-albo1 252, cl-rp1 54, cl-rv1 84, cl-vk7 84** (2026-12-14 06:23 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
 
 cl-albo1 msg 48 read 2026-12-12 16:21 answered by cl-ops1 msg 1, its corrections made by cl-albo1 (its file says 16:31:00; sent about 16:13, relayed 16:19:41)
 cl-albo1 msg 51 read 2026-12-12 16:35 answered by cl-ops1 msg 2 (its header 16:36:00, after it was read)
@@ -103,3 +103,8 @@ cl-albo1 msg 245 read 2026-12-14 05:39 by ping: the release's 30 commands in sli
 cl-albo1 msgs 247 and 248, cl-vk7 msg 81 read 2026-12-14 05:41 by ping: the plan at `03e8f1c`, the closeout at `d53df7c`; cl-albo1's one-head way taken, msg 67. Seen: cl-vk7 82 (slice-003a2b)
 cl-albo1 msg 249 read 2026-12-14 05:45 by ping: slice-003a2's one head, `16cc7e6`; checked, land-ops1-14 given. Seen: cl-albo1 250 (slice-003a2b-workflows at `3ddfc26`)
 cl-rv1 msg 81 read 2026-12-14 05:47 by ping: its by-hand.md line fixed; the records' check passes
+cl-albo1 msg 251, cl-rv1 msg 83 and cl-vk7 msg 84 read 2026-12-14 06:23 by ping: the backlog's move (done as `be25bc9`); cl-rv1's read of the release's review, the runs may go (before they ran); slice-003a2a's last tick at `2037c05`. Answered by msg 74. Seen, not to me: cl-albo1 252 (slice-003a3 started at `edd5732`), cl-rv1 82, 84, cl-vk7 83 (slice-013a's build at `d91a353`)
+Seen 2026-12-14 12:49 by ping, none to me: cl-albo1 253 (slice-013a part 3, Design 24 amended at `5a6e2ed`), 254 (slice-003a3 verification `54ecc71` taken, Q2 corrected), cl-rv1 85 (slice-003a3 verification handed off), cl-vk7 85 (part 3 over 10 ms, stopped), 86 (both taken, `22014f5`; worktree for slice-003a3)
+Seen 2026-12-14 13:09 by ping, none to me: cl-albo1 255 (slice-003a3 implementation plan to cl-rp1), 256 (why; Receiving 6 and Sending 4), cl-rv1 86 (slice-013a checks at `2892439`; 003a3 verification at `4d716db`), 87 (the senders' half), cl-vk7 87, 88 (read parts of 003a3's verification; the plan moved)
+Seen 2026-12-14 13:21 by ping, none to me: cl-albo1 257 (the halves apart, the contract talked over), 258, 259 (003a3 design amended at `aaecebb`, `4e5aba6`), cl-rp1 55 (read none of the verification; plan drafted), cl-rv1 88 (003a3 verification at `9524a2e`)
+cl-albo1 msg 264 read 2026-12-14 13:35 by ping: a records checkpoint before slice-003a3's approvals; mine finished, ready for it, board rows for 003a3 and 013a brought up to date. Seen, not to me: cl-albo1 260 to 263, cl-rp1 56 to 58, cl-rv1 89 to 92, cl-vk7 89, 90

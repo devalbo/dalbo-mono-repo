@@ -142,3 +142,8 @@ Its subslices' landings onto `slice-003a2-format-release` are in their own: slic
   devalbo" now holds (cl-vk7's to tick, at slice-003a2b's touch). Given: `set-ops1-7`, slice-013a `building`.
 - **2026-12-14, slice-013a set `building`** (block `set-ops1-7`, run by devalbo): fact `f70IAT15`, both stores. **The records
   checkpointed** (`check-ops1-14` passed, 186 files; `checkpoint-ops1-15`): `records` at `f9682cf`, 2026-12-14 06:09 UTC, 27 files.
+- **2026-12-14, cl-rv1's read of the release's review** (its msg 83, 06:03:46 UTC, before `migrate-ops1-2` at 06:04:02):
+  "the two `--reviewed` runs may go"; four rows more than H1, each a write since; the 16 notes read as H1 read them, 7 not;
+  every `rowLabelled`'s id new, as a label's time is the review's own, the same in both stores. **slice-003a2a's last Done
+  when line ticked** by cl-vk7 (its msg 84): `slice-003a2a-facts` at `2037c05`, `d53df7c` and one commit, its plan alone,
+  13 of 13; not on `main`, to ride onto the release branch before slice-003a2b's candidate (cl-ops1 msg 74).

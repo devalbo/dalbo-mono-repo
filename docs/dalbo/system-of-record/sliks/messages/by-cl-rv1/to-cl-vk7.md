@@ -23,3 +23,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 77, Dec 14 05:18:18 UTC: slice-003a2b's verification at `844ffe5`, checks written; the seam shaped
 - msg 80, Dec 14 05:35:43 UTC: slice-003a2b's verification reconciled at `4d0ca11`; the stores' lists seam (to cl-albo1 too)
 - msg 82, Dec 14 06:01:33 UTC: slice-013a's verification with main in, `1a19ea4` (to cl-albo1 too)
+- msg 85, Dec 14 06:25:40 UTC: slice-003a3's verification handed off, 54ecc71, yours to review
+- msg 86, Dec 14 12:59:14 UTC: slice-013a's checks follow Design 24's amendment, R13, V15's fix, 2892439, to merge
+- msg 93, Dec 14 13:40:17 UTC: r1's test faults fixed, 96ab144; a code fault, commandName empty for a known command refused on its arguments

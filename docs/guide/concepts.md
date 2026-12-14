@@ -388,7 +388,11 @@ assume collaborators are all peers or can better negotiate approval mechanisms o
 provisioned workflow"; formats.md 13). It holds one relation: **not the author validates the
 author.** A plan part is approved by a peer who didn't write it; an implementation is reviewed by
 someone other than its builder; in a group, a requirement is validated by someone other than its
-writer, so it isn't too personal a need. Who asked for a slice and who assigned it are history, the
+writer, so it isn't too personal a need. **Apart until each is done:** the implementation and its verification
+are each written from the design alone, neither writer reading or told the other's before its own hand-off, since a
+check shaped by what it checks validates its author by the back door; **the contract is shared, and asked about
+freely** (devalbo, 2026-12-14: "clankers should not communicate details of their planning with their opposite (verifier vs implementer) until the design is complete on their own side. questions about contract ARE allowed and encouraged, however!") ([planning](processes/planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2).
+Who asked for a slice and who assigned it are history, the
 authors of `slice add` and `slice assign`, never permissions. A group that negotiates more writes
 it as guards of its own. What agents do by agreement, not by permission: the **scribe**
 (candidates, records, the process audited, [P3](practices.md)), and a code region's **principal**
