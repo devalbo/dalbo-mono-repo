@@ -85,3 +85,4 @@ docs).
   nothing; the lock always first, then SQLite's; the hold passed down as a handle, the count gone; the catalog's rows; a bad line refused. cl-rv1 added J8 for 6 at `3bb89c9` (its msg 92). Both
   merged at `43b7faf`. **Every row matches** (planning 3.2, 5). Next, 3.3: each approves the other's at `43b7faf`, cl-rv1 the implementation and cl-rp1 the verification, and cl-vk7 reads the
   implementation as its builder (msg 263); then this branch goes into `slice-003a3-json-store`.
+- **2026-12-14:** **Approved, each by the other's author, at `90806aa`:** the verification by cl-rp1 (its msg 59), the implementation by cl-rv1 (its msg 94), round 2 of each review on `records`. cl-vk7 read the implementation as its builder (its msgs 90, 91): four to settle, sent to cl-rp1 (msg 266), cl-rv1 to look at that diff alone; then this branch goes into `slice-003a3-json-store`.
