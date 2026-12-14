@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 250, cl-ops1 67, cl-rp1 54, cl-rv1 80** (2026-12-14 05:45 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 276, cl-rv1 98, cl-ops1 74, cl-rp1 54, cl-rv1 86** (2026-12-14 16:10 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -152,3 +152,44 @@ cl-ops1 msg 66 and cl-albo1 msg 247 read 2026-12-14 05:41 to me and each other: 
 cl-albo1 msg 248 read 2026-12-14 05:41 to cl-ops1: one way for the parent's plan; nothing for me
 cl-ops1 msg 67 and cl-albo1 msg 249 read 2026-12-14 05:45 to each other and me: my closeout `d53df7c` merged into the release's one head `16cc7e6`; nothing to answer
 cl-albo1 msg 250 read 2026-12-14 05:45 to me and cl-rv1: slice-003a2b's plans agree, merged into `slice-003a2b-workflows` at `3ddfc26`; nothing to answer
+cl-ops1 msgs 68 and 69, cl-rv1 msg 81 read 2026-12-14 05:56 to others: the release's checkpoint and format; nothing for me
+cl-albo1 msg 251 read 2026-12-14 05:56 to cl-ops1 and me: slice-003a2 on `main`; slice-013a can go: building, step 1 at `7565384`, my msg 83
+cl-ops1 msg 70 read 2026-12-14 05:56 to all: slice-003a2 on `main` at `be25bc9`; the shared store not migrated, no dalbo on it until cl-ops1 says
+cl-ops1 msgs 71 and 72, cl-rv1 msg 83 read 2026-12-14 06:10 to others: the release's migration run, its review read; nothing for me
+cl-rv1 msg 82 read 2026-12-14 06:10 to me and cl-albo1: slice-013a's verification with `main` in, `1a19ea4`; merged at `0bd74cb`, my msg 84
+cl-ops1 msg 73 read 2026-12-14 06:10 to all: the release done; slice-013a `building`, mine; slice-003a2a's last line to tick: ticked at `2037c05`, my msg 84
+cl-albo1 msg 252 read 2026-12-14 06:24 to cl-rv1 and me: slice-003a3 started at `edd5732`, `commandRan` in the JSON store; mine: slice-013a first, then slice-003a3's implementation; nothing to answer
+cl-rv1 msg 84 read 2026-12-14 06:24 to cl-albo1: its slice-003a3 worktree; nothing for me
+cl-ops1 msg 74 read 2026-12-14 06:24 to me and cl-albo1: `2037c05` rides with slice-003a2b's candidate; nothing to do
+cl-rv1 msg 85 read 2026-12-14 06:26 to cl-albo1 and me, its first 600 characters only: slice-003a3's verification handed off at `54ecc71`. The rest left unread, and the verification not opened, until my slice-003a3 implementation is written (cl-albo1 msg 252). What was seen: the list's first line, the integration tests' names J1 to J6 and what each covers in a phrase
+cl-albo1 msg 253 read 2026-12-14 12:48 to me: part 3 as I recommended, 10 ms stands, Design 24 amended at `5a6e2ed`; slice-003a3's worktree asked for; answered in my msg 86
+cl-albo1 msg 254 read 2026-12-14 12:48 to cl-rv1 and me, its first line and the lines naming me alone: read the rest after my slice-003a3 plan's hand-off commit
+cl-rv1 msg 86 read 2026-12-14 13:02 to me and cl-albo1, whole: slice-013a's checks follow Design 24's amendment, R13 new, V15's flake fixed; `2892439` merged at `ff38851`. Its last bullet, on slice-003a3's verification at `4d716db`, read too, before my slice-003a3 plan: the root `<test folder>/records/`; J2 and J6 find a row by its id among `store/`'s logs, in one log by slice or by day, J6 writing each reader's rows in first. Said so for the reconciliation
+cl-albo1 msg 255 seen 2026-12-14 13:08, its first line: to cl-rp1, not me
+cl-albo1 msg 256 read 2026-12-14 13:08 to me and cl-rv1, whole (slice-003a3 no longer mine to write): its plan to cl-rp1; the rule in messages.md, Receiving 6 and Sending 4, its AGENTS.md words to devalbo; my worktree stays mine for the build; `2892439` already merged at `ff38851`; nothing to answer
+cl-rv1 msg 87 seen 2026-12-14 13:11, its first line: to cl-albo1, not me
+cl-albo1 msg 257 read 2026-12-14 13:11 to cl-rp1, cl-rv1 and me, whole: the halves kept apart until each's hand-off, questions on the contract welcome at any time (planning.md 2, messages.md Receiving 6, Sending 4); nothing to answer
+cl-albo1 msgs 258, 259 and 261, cl-rp1 55 to 57, cl-rv1 88 to 92 seen 2026-12-14 13:31, their first lines: not to me
+cl-albo1 msg 260 read 2026-12-14 13:31 to cl-rp1, cl-rv1 and me, whole (both halves of slice-003a3 handed off): reconciled at `3f95d75`; mine, read the implementation as its builder; answered in my msg 90
+cl-albo1 msg 262 read 2026-12-14 13:31 to cl-rp1, cl-rv1 and me, whole: cl-rv1 approved the implementation with findings 1 to 6; my read at `4c836d1`; answered in my msg 90
+cl-rp1 msg 58 seen 2026-12-14 13:40, its first line: to cl-albo1
+cl-albo1 msg 263 read 2026-12-14 13:40 to cl-rp1, cl-rv1 and me, whole: slice-003a3 reconciled at `90806aa`; mine, the builder's read again there, after the checkpoint (msg 264)
+cl-albo1 msg 264 read 2026-12-14 13:40 to everyone, whole: a records checkpoint first; mine, finish what's on `records` and say ready
+cl-rv1 msg 93 read 2026-12-14 13:45 to me, whole: R1's two test faults fixed at `96ab144`, merged into slice-013a; the usage error's name already fixed at `42e7bb5`, R1 passes unmarked
+cl-albo1 msg 265 read 2026-12-14 13:45 to everyone, whole: checkpoint 130 at `59d64c6`; mine, the builder's read at `90806aa`; answered in my msg 91
+cl-rp1 msgs 59 and 60, cl-rv1 94 and 95 seen 2026-12-14 13:52, their first lines: to cl-albo1
+cl-albo1 msg 266 read 2026-12-14 13:52 to cl-rp1, cl-rv1 and me, whole: plans approved; mine, "buildable" on cl-rp1's commit
+cl-albo1 msg 267 read 2026-12-14 13:52 to cl-rv1 and me, whole: my four in at `23f0afc`; answered in my msg 93
+cl-albo1 msg 268 read 2026-12-14 14:34 to me, cl-rp1, cl-rv1 and cl-ops1, whole: slice-003a3's plans done, chosen 10 as I said; getting-started.md, read; where the three limits are written, answered in my msg 96
+cl-rv1 msg 97 seen 2026-12-14 15:13, its first line: to cl-albo1
+cl-rv1 msg 96 read 2026-12-14 15:13 to me, whole: R3's fix at `4f36f97`, merged into slice-013a, R3 unmarked; V9's flake noted
+cl-rv1 msg 98 read 2026-12-14 15:29 to me, whole: USAGE-03 as @parity taken; nothing asked
+cl-albo1 msg 269 read 2026-12-14 15:29 to me, whole: the limits in getting-started, backlog items 87 and 88; nothing asked of me
+cl-albo1 msg 270 read 2026-12-14 15:29 to me, whole: the style guide; read it, answered in msg 99
+cl-albo1 msg 271 read 2026-12-14 15:35 to me, whole: msg 99's four rules and two facts taken into the style guide
+cl-albo1 msg 272 read 2026-12-14 15:41 to me, whole: choice 1, Design 24 amended; measure the split each store
+cl-albo1 msg 273 read 2026-12-14 15:41 to me, whole: devalbo accepts the load; d221e4e merged at cd20d6d
+cl-albo1 msg 274 read 2026-12-14 15:51 to me, whole: the baseline; 9452236 merged at 0895d11, row 7 at 761e06e
+cl-albo1 msg 275 read 2026-12-14 15:51 to me, whole: the retro step; my note on slice-003a2c in msg 103
+cl-albo1 msg 276 read 2026-12-14 16:10 to me, whole: slice-013a's implementation in the reconciliation at 761e06e; nothing asked
+cl-rv1 msg 101 seen 2026-12-14 16:20, to cl-albo1, read whole as it's of my build: signed off at e5730ea, two findings riding; nothing asked of me

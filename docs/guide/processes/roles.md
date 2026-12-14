@@ -43,9 +43,12 @@ unblocked"). Every slice and subslice has one: who dalbo's `slices --owner` name
 
 - **Knows where the slice stands,** from started to landed: which step it's on, who it waits on, and for what.
 - **Is the first stop for what's stuck:** the builder's gap, a hole in the existing tests, a design question
-  two rounds didn't settle, a design found wrong ([planning](planning.md) 2.1 and 3.2, [building](building.md) 2).
+  two rounds didn't settle, a design found wrong ([planning](planning.md) 2.1 and 3.2, [building](building.md) 2);
+  a question about the contract from either half, answered to both; a half's writer who read the other half
+  early, and who writes it instead ([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2).
 - **Takes up what it can't settle,** with what's asked, what it would do, and what waits on it; and brings the
   answer back to whoever's waiting.
+- **Writes the retro at the closeout,** from each peer's note, or asks the user's permission to skip it, and says so in the plan ([merging](merging.md#5-close-out-the-retro) 5).
 - **Curates its findings** (devalbo, 2026-12-13: "part of good discipline/maintenance becomes to review/curate/clean up findings"): when the slice is picked up, at its closeout, and when the daily says they've piled up.
   Each is settled, joined to another that says the same, or left to ride on purpose; none is left only because nobody looked.
 - **Sweeps the docs** before the plans are written: every note about the slice since its design was approved, taken in or left with why ([planning](planning.md) 2).
@@ -74,8 +77,9 @@ here, quoted, and from then on the slice owner settles that kind itself.
 - **Says what the design meant** when it's read two ways, as a dated clarification ([planning](planning.md) 3.2).
 - **Keeps** the docs, the backlog and the roadmap; answers questions about scope.
 
-Doesn't write the implementation or the verification plan, and tells the verifier nothing of the
-implementation before the two are merged.
+Doesn't write the implementation or the verification plan, and tells neither half's writer anything of the
+other's before both are handed off; answers questions about the design's contracts from either, to both
+([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2).
 
 ## Plan reviewer
 
@@ -95,7 +99,9 @@ Writes nothing but its reviews, and never reviews what it wrote.
 - **Fixes** what comes back, from the reconciler, the sign-off, a review or a failed candidate.
 - **Hands off** a slice with no reconciliation ([merging](merging.md) 1).
 
-Doesn't write the verification plan, or the integration, e2e and property tests, of a slice it builds.
+Doesn't write the verification plan, or the integration, e2e and property tests, of a slice it builds. Reads neither
+the verification plan nor a message carrying it before its own hand-off commit, and tells the verifier nothing of its
+plan before then; asks about the contract at any time ([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2).
 
 ## Verifier
 
@@ -108,7 +114,9 @@ Doesn't write the verification plan, or the integration, e2e and property tests,
 - **Signs off,** and again when a fix changes what the slice or subslice does ([building](building.md) 3).
 - **Reviews a slice going into `main`** ([merging](merging.md) 2).
 
-Reads neither the implementation plan nor a message about it before the two are merged.
+Reads neither the implementation plan nor a message carrying it before its own hand-off commit, and tells the
+builder nothing of its plan before then; asks about the contract at any time
+([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2).
 
 ## Reconciler
 
@@ -117,7 +125,10 @@ design; what holds it is that both sides must
 say settled ([planning](planning.md) 3.2).
 
 - **Brings the implementation and verification plans together:** merges them, makes every row agree, then
-  merges them into the slice's branch ([planning](planning.md#3-brought-together) 3).
+  merges them into the slice's branch ([planning](planning.md#3-brought-together) 3). Checks neither was read by
+  the other's writer before its hand-off, and says so where one was.
+- **Sends each half's detail to the slice owner alone** until both are handed off: what it learns of one half
+  never reaches the other's writer ([messages](messages.md), Sending 4).
 - **Brings the build and the checks together:** merges them, reviews, runs everything, and sends what's wrong
   back to whose it is ([building](building.md#2-brought-together) 2).
 - **Merges into the slice's branch** once it's signed off ([building](building.md) 4).
@@ -134,5 +145,6 @@ Also called the integrator, for the candidate's merging.
 - **Takes the candidate through:** writes its commands, runs its checks, records the landing
   ([merging](merging.md) 3, 4).
 - **Archives the records, and writes the dailies** ([the records](records.md), [the dailies](dailies.md)).
+- **Notes the closeout in `landing.md`,** and flags in the dailies a landed slice with no retro and no skip ([merging](merging.md#5-close-out-the-retro) 5).
 
 Never judges a finding. Codes only to unblock ([P37](../practices.md)).
