@@ -170,15 +170,34 @@ Each a commit or a few, each compiling with its unit tests at 100%:
    by nothing yet.
 2. **The file read:** `Code`'s two methods in git and the fake; `WorkflowsReader`, `main`'s file and a
    blob, once a command; Asked 1's test-folder file.
-3. **States read through the file:** `stateRead` everywhere a state is read; `slices --state` taking
-   the file's states; the colors.
-4. **`slice set --state` judged by the file** (Design 4): the moves, who makes them, the guards
-   checked here, by hand said, `--note` for a guard dalbo can't judge; the six-state lists gone.
-5. **`slice start --workflow`, `slice set --workflow`** (Design 5): one write, the start run again,
-   a version-1 slice finished as it was, the version held (Design 6).
+3. **States read through the file:** `stateRead` everywhere a state is read; `slices --state`
+   taking the file's states, `planned` refused; the colors (Design 7). **`slices` and an ended
+   slice:** one in a `final` state has its branch left unread; advice that names a command (a branch
+   merged, the slice not set landed) gives the slice's next move from the file, not the landing.
+4. **`slice set --state` judged by the file** (Design 4): the moves from the state it's in, with
+   `workflow` null or the slice's own; the state it's in already writes nothing; who makes each
+   (its `by`), a built command's refused giving it, an unbuilt one's made with the command and the
+   guards by hand said; `has-parent`, `has-no-parent`, `is-purpose`, `not-purpose` checked here;
+   `--note` for a guard dalbo can't judge (slice-002c's exception); a slice with no state set to
+   one of the file's `added`, or moved as one of those moves; a workflow's move on a slice that
+   records none refused, giving `slice set --workflow`; `SLICE_MOVE_INVALID` naming the moves there
+   are. The six-state lists gone from `src/`.
+5. **`slice start --workflow`, `slice set --workflow`** (Design 5, 6): `--workflow` required, the
+   file's names only, `purpose` on a purpose subslice alone; started from a state its moves don't
+   leave (`backlog`) refused, naming `slice set <slice> --state ordered-not-started`; the three rows
+   in one write; a start run again matching the workflow, and a version-1 start held with none
+   finished as it was, its facts and no more. `slice set --workflow` on a started slice with none
+   recorded; again only with `--note`, the reason, holding the slice to `main`'s file from then; on
+   a slice not started, refused. A version-1 slice started and still `planned` moved by `slice set`
+   to its workflow's `start` once its workflow is recorded. The file a started slice is judged by,
+   its latest `sliceWorkflowSet`'s blob, to its end.
 6. **`dalbo init` writes the file** from the default, never over one (Design 6).
 7. **The chart from the file** (Design 8), the lifecycle's superseded parts gone; the docs, the
    timings and the review.
+
+**Not code, at the release** (Design 9): cl-albo1's list of each started slice's commands, `slice
+set --workflow` then the moves to where it is, with a total before any is run, for devalbo; my part
+is that each command it lists runs as the design says, which parts 4 and 5 hold.
 
 ## Timings
 
