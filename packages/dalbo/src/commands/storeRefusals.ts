@@ -3,14 +3,15 @@ import type { ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import { JournalLeft } from "../facts/json/jsonWrite.ts";
 import type { ParityGap, StoreParityError } from "../facts/parity/gaps.ts";
-import { type MissingFrom, StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
+import { StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
 import { type CommandResult, failed } from "./result.ts";
 import type { Writer } from "./storeAccess.ts";
+import type { HeldStore } from "../facts/storeWhere.ts";
 
 /** What a command says when its stores differ, or one didn't take its write, and what to do. */
 
 /** Stores as a sentence names them: `sqlite`, `sqlite and evolu`, `sqlite, evolu and json`. */
-export const storesSaid = (stores: readonly MissingFrom[]): string =>
+export const storesSaid = (stores: readonly HeldStore[]): string =>
   stores.join(", ").replace(/, (?=\w+$)/u, " and ");
 
 /**

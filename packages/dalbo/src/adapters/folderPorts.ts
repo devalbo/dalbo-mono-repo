@@ -14,7 +14,7 @@ import type { RelayAddress } from "../facts/relayAddress.ts";
 import type { DalboFacts } from "../facts/schema.ts";
 import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
-import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
+import type { StoreFolder, StoreType } from "../facts/storeWhere.ts";
 
 /**
  * The store folder's part of `Facts` (slice-003a2c): what's in it, its lock, a store made, filled,
@@ -66,7 +66,7 @@ export interface FolderPorts {
  * `reader` is another author's Evolu database, opened to read only (slice-002a2, Design 1).
  */
 export interface StoreChoice {
-  readonly kind: StoreKind | "reader";
+  readonly kind: StoreType | "reader";
   readonly author: Agent;
   readonly relay: RelayAddress;
   /** The lock's hold the JSON store's writes use, never taking it (slice-003a3, chosen 2). */

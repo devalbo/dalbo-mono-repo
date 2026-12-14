@@ -1,11 +1,10 @@
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { Repo } from "../sliceSchema.ts";
-import type { RepoId } from "../storeWhere.ts";
-import { STORE_FILES } from "../storeWhere.ts";
-import type { Migration, StoreConfig, StoreType } from "./config.ts";
+import type { Migration, StoreConfig } from "./config.ts";
 import { migrationSchema, storeConfigSchema } from "./config.ts";
 import type { StoreSeen } from "./version.ts";
+import { type RepoId, STORE_FILES, type StoreType } from "../storeWhere.ts";
 
 /**
  * What `dalbo init` finds, offers and writes (slice-003a2c, Design 1; implementation, choices 3 and

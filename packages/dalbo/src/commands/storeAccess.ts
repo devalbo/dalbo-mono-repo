@@ -2,21 +2,11 @@ import { lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
 import type { Context, FilePath } from "../adapters/ports.ts";
-import type { HeldStore } from "../adapters/recordingPorts.ts";
 import { StoreParityError } from "../facts/parity/gaps.ts";
 import { DALBO_RELAY, type RelayAddress } from "../facts/relayAddress.ts";
 import type { DalboFacts, FactOf } from "../facts/schema.ts";
 import type { Agent, Repo } from "../facts/sliceSchema.ts";
 import type { FactStore, Written } from "../facts/store.ts";
-import {
-  type RepoId,
-  repoIdSchema,
-  type StoreFolder,
-  storeFolderSchema,
-  type StoreKind,
-  type StoreWhere,
-  storeWhereSchema,
-} from "../facts/storeWhere.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
@@ -25,7 +15,17 @@ import { StoreLocked } from "../facts/json/storeLocked.ts";
 import { type JudgedWhere, judgedFor, lockedRefusal } from "./store/judged.ts";
 import { logUnreadable } from "./store/refusals.ts";
 import { parityRefusal, refusalOf } from "./storeRefusals.ts";
-import { sharedBaseOf } from "../facts/storeWhere.ts";
+import {
+  type HeldStore,
+  type RepoId,
+  type StoreFolder,
+  type StoreType,
+  type StoreWhere,
+  repoIdSchema,
+  sharedBaseOf,
+  storeFolderSchema,
+  storeWhereSchema,
+} from "../facts/storeWhere.ts";
 
 /**
  * The one store a command opens, and where it is (slice-002a2, Design 1): `DevParityStore`, which
@@ -107,7 +107,7 @@ export interface Writer {
   /** What a suggested command takes to run as `me` (`asMeOf`). */
   readonly asMe: ShownWords;
   /** The store opened: `parity`, or one alone. */
-  readonly kind: StoreKind;
+  readonly kind: StoreType;
   readonly repo: Repo;
   /** The repo's id, in every row it writes; `NO_REPO_ID` where git isn't asked. */
   readonly repoId: RepoId;

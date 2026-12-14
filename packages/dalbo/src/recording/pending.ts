@@ -6,12 +6,11 @@ import {
   filePathSchema,
   fileTextSchema,
 } from "../adapters/ports.ts";
-import { type HeldStore, heldStoreSchema } from "../adapters/recordingPorts.ts";
 
 import { COMMANDS_RUN_KINDS } from "../facts/kinds/commandsRun.ts";
 import type { FactOf, DalboFacts } from "../facts/schema.ts";
 import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
-import { type RepoId, sharedBaseOf } from "../facts/storeWhere.ts";
+import { type HeldStore, type RepoId, heldStoreSchema, sharedBaseOf } from "../facts/storeWhere.ts";
 
 /**
  * The pending file (slice-013a, Designs 7, 9, 22 and 24): a command's `commandRan` not in every

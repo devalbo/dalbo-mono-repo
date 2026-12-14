@@ -1,7 +1,6 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { RepoId, StoreFolder } from "../storeWhere.ts";
 import type { JsonRoot } from "../json/jsonFiles.ts";
 import {
   jsonRootOf,
@@ -9,12 +8,11 @@ import {
   type MigrationName,
   type StoreConfig,
   type StoreEntry,
-  type StoreHeld,
   type StoreId,
   storesHeldBy,
-  type StoreType,
 } from "./config.ts";
 import type { ConfigLine, ConfigRead, NewerStoreType } from "./configRead.ts";
+import type { HeldStore, RepoId, StoreFolder, StoreType } from "../storeWhere.ts";
 
 /**
  * A store folder's version, judged from what was read of it, changing nothing (slice-003a2c, Design
@@ -180,7 +178,7 @@ export const judge = (
 class Judged {
   readonly #folder: StoreFolder;
   readonly #jsonRoot: JsonRoot | null;
-  readonly #holds: readonly StoreHeld[];
+  readonly #holds: readonly HeldStore[];
 
   constructor(folder: StoreFolder, config: StoreConfig | null) {
     this.#folder = folder;
@@ -201,7 +199,7 @@ class Judged {
   }
 
   /** The stores the config judged holds, one, or the two or three `parity` is over; none with no config. */
-  get holds(): readonly StoreHeld[] {
+  get holds(): readonly HeldStore[] {
     return this.#holds;
   }
 }

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { sha256Of } from "../export/manifest.ts";
 import { timestampSchema } from "../kinds/brands.ts";
 import { migrationNameSchema } from "../layout/config.ts";
+import type { HeldStore } from "../storeWhere.ts";
 
 /**
  * Where a rebuild stands (slice-003a2a, implementation 5): `steps.json` in `dalbo-store-migrating/`,
@@ -24,7 +25,8 @@ export const reviewHashOf = async (newZip: Uint8Array): Promise<ReviewHash> =>
   reviewHashSchema.parse((await sha256Of(newZip)).slice(0, 12));
 
 /** The stores a rebuild takes, one a second run. */
-export const rebuiltStoreSchema = z.enum(["sqlite", "evolu"]);
+const REBUILT_STORES = ["sqlite", "evolu"] as const satisfies readonly HeldStore[];
+export const rebuiltStoreSchema = z.enum(REBUILT_STORES);
 export type RebuiltStore = Inferred<typeof rebuiltStoreSchema>;
 
 /**

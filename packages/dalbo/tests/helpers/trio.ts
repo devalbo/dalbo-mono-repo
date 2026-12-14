@@ -5,11 +5,11 @@ import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import type { SqliteStore } from "../../src/facts/sqliteStore.ts";
 import type { StoreSeen } from "../../src/facts/layout/version.ts";
 import type { FactStore } from "../../src/facts/store.ts";
-import type { MissingFrom } from "../../src/facts/storeWriteError.ts";
 import { type JsonStorage, jsonStorage } from "./jsonStores.ts";
 import type { MemoryFileOps } from "./memoryFileOps.ts";
 import { configOf, VERSION_1 } from "./storeConfigs.ts";
 import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
+import type { HeldStore } from "../../src/facts/storeWhere.ts";
 
 /** `DevParityStore` over stores in memory, two or three of them (slice-003a3, Design 5 and chosen 1). */
 
@@ -26,7 +26,7 @@ const AUTHOR = agentSchema.parse("agent-a");
 /** Each store's own fault, and what's seen as a write goes by; none unless given. */
 export interface TrioOptions {
   /** The stores there are: all three unless given. */
-  readonly over?: readonly MissingFrom[];
+  readonly over?: readonly HeldStore[];
   /** SQLite's COMMIT fails. */
   readonly failingCommit?: () => boolean;
   /** Run as Evolu is asked to write, before it does: throws to refuse it. */

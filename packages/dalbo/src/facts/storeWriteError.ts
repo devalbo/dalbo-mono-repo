@@ -1,7 +1,5 @@
 import { DrizzleQueryError } from "drizzle-orm";
-
-/** Where a fact is missing, or which store refused a write: SQLite, Evolu, or the JSON store. */
-export type MissingFrom = "sqlite" | "evolu" | "json";
+import type { HeldStore } from "./storeWhere.ts";
 
 /**
  * Why something failed, in its own words: an error's message, or what was thrown. Drizzle's error
@@ -17,16 +15,16 @@ export const whyOf = (thrown: unknown): string => {
  * say what to do (cl-rv1's validation of slice-002a2, 2026-12-11).
  */
 export class StoreWriteError extends Error {
-  readonly store: MissingFrom;
+  readonly store: HeldStore;
   /**
    * The stores that hold the facts all the same, so copying them over completes the write; none
    * when the write was undone everywhere (slice-003a1, Design 3; slice-003a3, chosen 1). Refused by
    * `sqlite`, its COMMIT failed after the others stored them. Refused by another, the JSON store's
    * undo failed too, so it may hold them.
    */
-  readonly heldBy: readonly MissingFrom[];
+  readonly heldBy: readonly HeldStore[];
 
-  constructor(store: MissingFrom, thrown: unknown, heldBy: readonly MissingFrom[] = []) {
+  constructor(store: HeldStore, thrown: unknown, heldBy: readonly HeldStore[] = []) {
     super(`${store} didn't take them (${whyOf(thrown)})`, { cause: thrown });
     this.name = "StoreWriteError";
     this.store = store;

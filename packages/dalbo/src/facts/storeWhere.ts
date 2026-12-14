@@ -64,13 +64,18 @@ export const isNamed =
     path.split(/[\\/]/u).at(-1) === name;
 
 /**
- * The stores a command can open, by the type of the config's entry `DALBO_STORE` names: `parity`,
- * two or three at once (`DevParityStore`), or one alone (slice-002a2, Design 1; slice-003a3, Design
- * 1 and 5).
+ * How a store is made, the type of its entry in the config: the one list of them (devalbo,
+ * 2026-12-14: "we should not have a generic store type but a literal type call StoreType").
+ * `parity` is over two or three others at once (`DevParityStore`, slice-003a3, Design 5); a command
+ * opens it, or one alone (slice-002a2, Design 1).
  */
-export const STORE_KINDS = ["sqlite", "evolu", "json", "parity"] as const;
-export const storeKindSchema = z.enum(STORE_KINDS);
-export type StoreKind = Inferred<typeof storeKindSchema>;
+export const STORE_TYPES = ["sqlite", "evolu", "json", "parity"] as const;
+export const storeTypeSchema = z.enum(STORE_TYPES);
+export type StoreType = Inferred<typeof storeTypeSchema>;
+
+/** A store that holds facts: any type but `parity`, which is over them. */
+export const heldStoreSchema = storeTypeSchema.exclude(["parity"]);
+export type HeldStore = Inferred<typeof heldStoreSchema>;
 
 /**
  * Where a command's store is: its folder, and the repo id that named it. The repo id is null only

@@ -8,7 +8,8 @@ import { ValueUnknown } from "../kinds/lists.ts";
 import type { FactId, FactSchemas } from "../schema.ts";
 import type { SqliteStore } from "../sqliteStore.ts";
 import { type FactStore, type Written, writtenOf } from "../store.ts";
-import { type MissingFrom, StoreWriteError } from "../storeWriteError.ts";
+import { StoreWriteError } from "../storeWriteError.ts";
+import type { HeldStore } from "../storeWhere.ts";
 
 /**
  * A write through two or three stores at once (slice-003a3, Design 5 and chosen 1): in what order,
@@ -51,7 +52,7 @@ const jsonRefusal = (thrown: unknown): unknown =>
  * so copying completes it; anything else SQLite's, nothing held (slice-003a1, implementation,
  * chosen 3).
  */
-const heldError = (thrown: unknown, storedIn: readonly MissingFrom[]): unknown => {
+const heldError = (thrown: unknown, storedIn: readonly HeldStore[]): unknown => {
   if (saidAsItIs(thrown)) return thrown;
   if (thrown instanceof CommitFailed) {
     return new StoreWriteError("sqlite", thrown.cause, storedIn);
@@ -69,7 +70,7 @@ interface Taking<S extends FactSchemas<S>> {
 }
 
 /** The JSON store's write undone, if it made one: the stores left holding it, none unless that fails. */
-const leftIn = async (inJson: JsonWritten | null): Promise<readonly MissingFrom[]> => {
+const leftIn = async (inJson: JsonWritten | null): Promise<readonly HeldStore[]> => {
   try {
     await inJson?.undo();
     return [];
@@ -129,14 +130,14 @@ export const writesOf = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
 ): Pick<FactStore<S>, "write" | "keep" | "exclusive"> => {
   const { sqlite, own, json } = parts;
-  const others: readonly MissingFrom[] = [
+  const others: readonly HeldStore[] = [
     ...(json === null ? [] : ["json" as const]),
     ...(own === null ? [] : ["evolu" as const]),
   ];
-  let inBody: readonly MissingFrom[] = [];
+  let inBody: readonly HeldStore[] = [];
   const through = takenBy(parts);
   const taken = async (taking: Taking<S>): Promise<Written> => {
-    let storedIn: readonly MissingFrom[] = [];
+    let storedIn: readonly HeldStore[] = [];
     try {
       return await through(taking, () => {
         storedIn = others;

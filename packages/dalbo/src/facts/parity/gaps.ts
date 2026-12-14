@@ -1,12 +1,12 @@
 import type { FactId, FactTypeName } from "../schema.ts";
 import type { Agent } from "../sliceSchema.ts";
-import type { MissingFrom } from "../storeWriteError.ts";
+import type { HeldStore } from "../storeWhere.ts";
 
 /** How the stores differ, pure (slice-003a3, Design 11): their lists to the gaps, each named. */
 
 /** A fact as one of the stores holds it: which, and under whose name. */
 export interface HeldAs {
-  readonly store: MissingFrom;
+  readonly store: HeldStore;
   readonly author: Agent | null;
 }
 
@@ -20,7 +20,7 @@ export interface ParityGap {
   readonly author: Agent | null;
   readonly fact: Readonly<Record<string, unknown>>;
   /** Where it's missing; `neither` when two stores hold it under different authors. */
-  readonly missingFrom: MissingFrom | "neither";
+  readonly missingFrom: HeldStore | "neither";
   /** When `neither`: the two stores, each with whose it says the fact is. */
   readonly heldAs?: readonly [HeldAs, HeldAs];
 }
@@ -38,7 +38,7 @@ export class StoreParityError extends Error {
 
 /** One store's facts of a type: Evolu's, every author's database together. */
 export interface ListedIn<Row> {
-  readonly store: MissingFrom;
+  readonly store: HeldStore;
   readonly rows: readonly Row[];
 }
 
@@ -73,7 +73,7 @@ export const gapsIn = <
   lists: readonly ListedIn<Row>[],
 ): readonly ParityGap[] => {
   const stores = lists.map(({ store, rows }) => ({ store, held: byId(rows) }));
-  const facts = new Map<FactId, { readonly store: MissingFrom; readonly rows: Rows<Row> }>();
+  const facts = new Map<FactId, { readonly store: HeldStore; readonly rows: Rows<Row> }>();
   for (const { store, held } of stores) {
     for (const [id, rows] of held) if (!facts.has(id)) facts.set(id, { store, rows });
   }

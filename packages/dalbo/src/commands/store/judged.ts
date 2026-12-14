@@ -1,7 +1,6 @@
 import { envVar, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import type { Context } from "../../adapters/ports.ts";
-import type { HeldStore } from "../../adapters/recordingPorts.ts";
 import type { StoreConfig, StoreEntry, StoreId } from "../../facts/layout/config.ts";
 import { storeIdSchema } from "../../facts/layout/config.ts";
 import type { ConfigRead } from "../../facts/layout/configRead.ts";
@@ -21,9 +20,14 @@ import { partwayIn } from "./rebuildRefusals.ts";
 import { unreleasedOn } from "./released.ts";
 import type { JudgedStore, StoreVersion } from "../../facts/layout/version.ts";
 import { judge, judgedStoreOf, storesIn, toFillOf } from "../../facts/layout/version.ts";
-import type { RepoId, StoreFolder, StoreKind } from "../../facts/storeWhere.ts";
-import { STORE_FILES } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
+import {
+  type HeldStore,
+  type RepoId,
+  STORE_FILES,
+  type StoreFolder,
+  type StoreType,
+} from "../../facts/storeWhere.ts";
 
 /**
  * A command's store judged, once, before anything opens it (slice-003a2c, Design 1; implementation,
@@ -34,7 +38,7 @@ import { type CommandResult, failed, succeeded } from "../result.ts";
 /** What judging gives a command: its store, judged, and which of the config's it opens. */
 export interface Judging {
   readonly judged: JudgedStore;
-  readonly kind: StoreKind;
+  readonly kind: StoreType;
   /** The stores the folder holds, one, or parity's two or three: where every row has to be. */
   readonly holds: readonly HeldStore[];
 }

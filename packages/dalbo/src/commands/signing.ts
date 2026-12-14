@@ -6,11 +6,11 @@ import type { Agent, Repo } from "../facts/sliceSchema.ts";
 import { factId } from "../facts/factId.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import type { FactStore } from "../facts/store.ts";
-import type { RepoId } from "../facts/storeWhere.ts";
 import { StoreWriteError } from "../facts/storeWriteError.ts";
 import { type WriteArgs, withStore, type Writer, writeTo } from "./storeAccess.ts";
 import { refusalOf } from "./storeRefusals.ts";
-import type { HeldStore, Joined } from "../adapters/recordingPorts.ts";
+import type { Joined } from "../adapters/recordingPorts.ts";
+import type { HeldStore, RepoId } from "../facts/storeWhere.ts";
 
 /**
  * A fact as written: the fact, its id, the stores it went to, and whether they took it new (the

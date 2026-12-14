@@ -3,7 +3,7 @@ import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type JsonRoot, jsonRootSchema } from "../json/jsonFiles.ts";
 import { repoSchema } from "../sliceSchema.ts";
-import { repoIdSchema, STORE_FILES } from "../storeWhere.ts";
+import { type HeldStore, repoIdSchema, STORE_FILES } from "../storeWhere.ts";
 
 /**
  * A store's config, `dalbo-store.json`: what its folder holds, and at what version (slice-003a2c,
@@ -41,10 +41,6 @@ export const migrationSchema = z.strictObject({
   hash: migrationHashSchema,
 });
 export type Migration = Inferred<typeof migrationSchema>;
-
-export const STORE_TYPES = ["sqlite", "evolu", "json", "parity"] as const;
-export type StoreType = (typeof STORE_TYPES)[number];
-export const storeTypeSchema = z.enum(STORE_TYPES);
 
 export const storeEntrySchema = z.discriminatedUnion("type", [
   z.strictObject({
@@ -133,12 +129,19 @@ export type StoreConfig = Inferred<typeof storeConfigSchema>;
 export const jsonRootOf = (config: StoreConfig): JsonRoot | null =>
   config.stores.find((entry) => entry.type === "json")?.config.root ?? null;
 
-/** A store that holds facts: any type but `parity`, which is over them. */
-export type StoreHeld = Exclude<StoreType, "parity">;
-
-/** The stores the config holds, in its order: one, or the two or three its parity entry names. */
-export const storesHeldBy = (config: StoreConfig): readonly StoreHeld[] =>
-  config.stores.flatMap(({ type }) => (type === "parity" ? [] : [type]));
+/**
+ * The stores the config's facts are in: those its parity entry names, or the one there is. Asked
+ * of the entry, never of "every store there is", which is a refinement's to hold and may be
+ * loosened (cl-albo1 msg 297: a store kept for something else, one day, isn't in parity).
+ */
+export const storesHeldBy = ({ stores }: StoreConfig): readonly HeldStore[] => {
+  const named = stores.find((entry) => entry.type === "parity")?.config.stores;
+  return stores.flatMap((entry) =>
+    entry.type !== "parity" && (named === undefined || named.includes(entry.id))
+      ? [entry.type]
+      : [],
+  );
+};
 
 /** Where the config's JSON Schema is kept, from the package's folder, for an editor or another reader. */
 export const CONFIG_JSON_SCHEMA = "schemas/dalbo-store.schema.json";

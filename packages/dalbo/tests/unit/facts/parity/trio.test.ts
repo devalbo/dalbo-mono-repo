@@ -7,12 +7,13 @@ import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
 import type { DalboFacts } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { FactStore } from "../../../../src/facts/store.ts";
-import { type MissingFrom, StoreWriteError } from "../../../../src/facts/storeWriteError.ts";
+import { StoreWriteError } from "../../../../src/facts/storeWriteError.ts";
 import { factStoreContract } from "../../../helpers/factStoreContract.ts";
 import { idOf } from "../../../helpers/idOf.ts";
 import { JSON_ROOT, LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 import { type Trio, trioOf } from "../../../helpers/trio.ts";
+import type { HeldStore } from "../../../../src/facts/storeWhere.ts";
 
 /** A write through the trio, in chosen 1's order: what each refusal undoes, and what's still held. */
 
@@ -29,8 +30,8 @@ const thrownBy = (writing: Promise<unknown>): Promise<unknown> =>
   );
 
 /** The stores holding the fact, by each store asked alone. */
-const holding = async ({ sqlite, evolu, json }: Trio): Promise<readonly MissingFrom[]> => {
-  const held: MissingFrom[] = [];
+const holding = async ({ sqlite, evolu, json }: Trio): Promise<readonly HeldStore[]> => {
+  const held: HeldStore[] = [];
   if ((await sqlite.list("sliceAdded")).length > 0) held.push("sqlite");
   if ((await evolu.list("sliceAdded")).length > 0) held.push("evolu");
   if ((await json.list("sliceAdded")).length > 0) held.push("json");

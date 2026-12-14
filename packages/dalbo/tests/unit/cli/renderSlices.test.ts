@@ -13,9 +13,9 @@ import {
   sliceIdSchema,
   sliceNameSchema,
 } from "../../../src/facts/sliceSchema.ts";
-import type { MissingFrom } from "../../../src/facts/storeWriteError.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+import type { HeldStore } from "../../../src/facts/storeWhere.ts";
 
 const fact = sliceAddedFact();
 /** Words as they are, as on a pipe; and marked with their style, to see what's styled how. */
@@ -28,7 +28,7 @@ const SAY_MARKED: Say = (said, { within = null } = {}) => {
   return shownWords(within === null ? words : `<${within}>${words}</${within}>`);
 };
 const ADDED = shownWords("slice-001 added");
-const signed = (into: readonly MissingFrom[], written: boolean) => ({
+const signed = (into: readonly HeldStore[], written: boolean) => ({
   fact,
   id: idOf(fact, null),
   into,
