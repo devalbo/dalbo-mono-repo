@@ -702,9 +702,13 @@ Feature: dalbo slice start
     @START-33 @e2e
     Scenario: started, its branch from its parent's
       Given these slices have been added:
-        | slice                     | name                    | parent    |
-        | slice-003a1               | own stores              |           |
-        | slice-003a1.verification  | verification: own stores | slice-003a1 |
+        | slice       | name       |
+        | slice-003a1 | own stores |
+      And slice-003a1 has been started with the title "Own stores"
+      And slice-003a1's branch has been made with its plan committed
+      And these slices have been added:
+        | slice                    | name                     | parent      |
+        | slice-003a1.verification | verification: own stores | slice-003a1 |
       When I run:
         """
         pnpm dalbo slice start slice-003a1.verification --author devalbo
@@ -714,9 +718,24 @@ Feature: dalbo slice start
         For the maintainer, git (from Code's by-hand implementer):
           git switch -c slice-003a1.verification …
         dalbo: slice-003a1.verification sliceStartedOnBranch … to {{store}}
-        dalbo: slice-003a1.verification starts on slice-003a1.verification, from …, with no plan: it writes verification.md there
+        dalbo: slice-003a1.verification starts on slice-003a1.verification, from slice-003a1-own-stores, with no plan: it writes verification.md there
         """
       And it exits 0
+
+    # Its parent not started, there's no branch to start from (cl-vk7's review of the verification, 2).
+    @START-37 @fails
+    Scenario: refused, its parent not started
+      Given these slices have been added:
+        | slice                  | name                | parent    |
+        | slice-001              | first               |           |
+        | slice-001.verification | verification: first | slice-001 |
+      When I run:
+        """
+        pnpm dalbo slice start slice-001.verification --author devalbo
+        """
+      Then what it prints names slice-001 and pnpm dalbo slice start slice-001
+      And it exits 2
+      And nothing was written
 
     @fails @refusals
     Scenario Outline: a plan's option refused with it: <option>

@@ -55,10 +55,13 @@ export const KINDS = ["sqlite", "evolu", "parity"] as const;
 /** Each spawn of dalbo is a second or two; a case runs a dozen. */
 export const SPAWNS_MS = 180_000;
 
-/** A workspace holding a version-1 store of `kind`, set up by `init`, as a person meets it. */
-export const versionOneIn = async (kind: Kind): Promise<FilePath> => {
+/**
+ * A workspace holding a version-1 store of `kind`, set up by `init`, as a person meets it; SQLite at
+ * version 1's first `migrations` alone, when given.
+ */
+export const versionOneIn = async (kind: Kind, migrations?: number): Promise<FilePath> => {
   const workspace = await freshWorkspace();
-  await makeVersionOne(storeOf(workspace), kind, NO_RELAY, undefined, ROWS);
+  await makeVersionOne(storeOf(workspace), kind, NO_RELAY, migrations, ROWS);
   const set = await dalbo(workspace, ["init", "--store", kind, "--author", "devalbo"]);
   expect(set.code, set.stdout + set.stderr).toBe(0);
   return workspace;

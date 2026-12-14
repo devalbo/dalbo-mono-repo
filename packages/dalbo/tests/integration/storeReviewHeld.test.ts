@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { onSqlite } from "../helpers/heldStores.ts";
-import { refusedAs, SPAWNS_MS, versionOneIn } from "../helpers/olderStores.ts";
+import { AUTHORS, refusedAs, ROWS, SPAWNS_MS, versionOneIn } from "../helpers/olderStores.ts";
+import { VERSION_1 } from "../helpers/storeConfigs.ts";
 import { dalbo, freshWorkspace } from "../helpers/realDalbo.ts";
 import {
+  migrateEach,
+  readsExpected,
+  readsOf,
   rebuild,
   reviewedArgs,
   reviewedRun,
@@ -13,7 +17,8 @@ import {
 
 /**
  * What slice-003a2a's `facts migrate` refuses between its two runs, and a value over its maximum
- * (cl-rv1's verification, V28, V29, V5b). Through the real binary. Each expected to fail until
+ * (cl-rv1's verification, V28, V29, V5b, and V12 on a store
+ * behind version 1's last migration). Through the real binary. Each expected to fail until
  * slice-003a2a's code is there.
  */
 
@@ -128,6 +133,20 @@ describe("V5b: a value over its maximum, refused through a command (Design 3)", 
       expect(words).not.toContain(name);
       const listed = await dalbo(workspace, ["slices", "--author", "devalbo"]);
       expect(listed.stdout).toBe("dalbo: no slices\n");
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("V12: a store behind version 1's last migration, rebuilt as any version-1 store (cl-vk7's 1)", () => {
+  it.fails(
+    "SQLite at version 1's fourth: reviewed and rebuilt, every row read, the table it lacked as no rows",
+    async () => {
+      const workspace = await versionOneIn("sqlite", VERSION_1.length - 1);
+      await migrateEach(workspace, "sqlite");
+      expect(await readsOf(workspace, "sqlite", AUTHORS)).toEqual(
+        readsExpected(ROWS, "sqlite", AUTHORS),
+      );
     },
     SPAWNS_MS,
   );

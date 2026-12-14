@@ -39,7 +39,11 @@ Read at `ec1cc3d` (the code as it is: slice-003a2c landed, version 1's three fac
     migrates by export, classify and rebuild into new stores, the old moved aside whole (migration.md
     1 to 5). MIGRATE-01, 02 and 04 (not set up, diverged, no author) stand as they are; 03 (the pair
     refused) stands for a migration that only adds, not for this one, whose first run takes the pair
-    (made at 3.2); 05 to 07 are replaced by V12 to V16. `tests/unit/facts/layout/migrations.test.ts`'s "version 1's
+    (made at 3.2); 05 to 07 are replaced by V12 to V16. **Retired with this release** (made at 3.3, cl-vk7's
+    review, 1): MIGRATE-03, and every "a migration behind" there now (MIGRATE-06, 07, `common.feature`'s S1,
+    `migrate.test.ts`, `storeMigrateHeld.test.ts`), a store at version 1's fourth being rebuilt now, not
+    brought up in place. cl-vk7 takes them out in the commit that changes `facts migrate`, by M5; V28 holds
+    the pair refused for `--reviewed`, and V12 the store at the fourth. `tests/unit/facts/layout/migrations.test.ts`'s "version 1's
     five, by name and hash" changes with whatever version the rebuilt store is (V12).
 - **Extended:**
   - `factStoreContract.ts`, its field-keeping tests ("keeps every field … nulls too", "lists each type
@@ -53,7 +57,7 @@ Read at `ec1cc3d` (the code as it is: slice-003a2c landed, version 1's three fac
     fact type's table, with exactly its columns"): over every type in `FACTS`, so they grow with it;
     the field kinds (Design 2) added.
   - `tests/property/migrateKeepsFacts.test.ts` (P2): facts kept by `facts migrate` on generated
-    version-1 stores. Its law becomes the rebuild's (P3).
+    version-1 stores. Its law becomes the rebuild's (P3), and P2 is retired with MIGRATE-03 (made at 3.3).
   - `tests/unit/commands/storeAccess.test.ts` and `factsCopyFill.test.ts`: the parity refusal and
     `facts copy`, naming a fact by its slice. Rows with no `sliceId` added (Design 9, V22).
   - Every scenario and test that names a fact in what's printed: `sliceUpdate` in 5 features (17
@@ -190,7 +194,8 @@ On version-1 stores made by `versionOne.ts`, in a folder of their own, each stor
   in place is the new one, at this dalbo's version; the old one is in `backups/`, beside the store's
   folder, whole: that store's own files and the config as it stood, the same bytes and modes. Every read
   then gives the rows that were written. They're worked out from the rows, not read before: this dalbo
-  refuses a version-1 store as older.
+  refuses a version-1 store as older. **A store behind version 1's last migration** is rebuilt the same,
+  the table it lacks read as no rows (made at 3.3, cl-vk7's review, 1; the reading cl-albo1's to agree).
 - **V13. Nothing lost** (migration.md 5): each new store exported again equals the classified CSVs, row
   for row, in time then id order; every old row's id in the new store or named by the report as split.
 - **V14. Evolu rebuilt by author** (the trial, migration.md "Who signs"): each author's rows in that
@@ -239,7 +244,9 @@ On version-1 stores made by `versionOne.ts`, in a folder of their own, each stor
   naming it.
 - **V21. `slice start` on a purpose subslice** (Design 6): no plan written, the branch's command printed
   from its parent's branch, `--plan-from`, `--title` and `--short` refused; `slices` shows the start
-  for what it is.
+  for what it is. **Its parent not started,** refused, naming `slice start <parent>` (made at 3.3,
+  cl-vk7's review, 2; the words cl-albo1's). Its start that succeeds asks git, so it's an e2e scenario
+  here, and the builder's unit tests' on the fake context too.
 - **V22. Rows with no slice** (Design 9): the parity refusal and `facts copy` name such a row by its
   kind and id, never `undefined`.
 - **V23. The write lines' new names**: every scenario that prints a write names the new kind
@@ -287,7 +294,7 @@ it touches and how they're told.
 ## Where each check is held
 
 Mine, on this branch, each expected to fail until its code is there (`it.fails`, `@fails`), each seen
-failing once for the reason it names; `pnpm check` exit 0 with them, 825 passed, 58 expected fail.
+failing once for the reason it names; `pnpm check` exit 0 with them, 825 passed, 62 expected fail.
 
 | Check                    | Where                                                                                              | Fails today because                                    |
 | ------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -301,7 +308,8 @@ failing once for the reason it names; `pnpm check` exit 0 with them, 825 passed,
 | V31                      | the same file: `tests/helpers/olderZip.ts`, from slice-003a2d's dalbo                              | `facts import` isn't on this branch                    |
 | P3                       | `tests/property/rebuildKeepsFacts.test.ts`: six generated stores, each kind                        | no `--reviewed <hash>` is printed                      |
 | V20                      | `slice-add.feature`, ADD-08 to 14, each set                                                        | `--purpose` isn't an option; a purpose id isn't an id  |
-| V21                      | `slice-start.feature`, START-33 (`@e2e`, slice-002e's) and START-34 to 36                          | a purpose id isn't an id                               |
+| V21                      | `slice-start.feature`, START-33 (`@e2e`, slice-002e's), START-34 to 37                             | a purpose id isn't an id                               |
+| V12, behind version 1    | `storeReviewHeld.test.ts`: SQLite at version 1's fourth                                            | no `--reviewed <hash>` is printed                      |
 
 **Seen from outside, as rule 8 asks:** these hold to what's listed, read through each store as each
 author, and what's on disk: each old store found in `backups/` by its contents, not by a name, every
