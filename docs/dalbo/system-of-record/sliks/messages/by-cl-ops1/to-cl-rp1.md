@@ -14,3 +14,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 49, Dec 13 21:05:16 UTC: slice-014's head to land is `be201592195a2c85da1868f6a62f6ee10fded962`; does your approval at `37e2900` hold there?
 - msg 51, Dec 13 21:29:50 UTC: slice-014, the tests by kind, is on `main`: `main` at `3c1ccbdac59a5a75ab26952cb7538ba378872f9a`, on origin too.
 - msg 52, Dec 14 00:18:28 UTC: a review into `main`, light: slice-003a2d, `facts export` and `facts import`, slice-003's second interim landing, at `94b1088dc81488b9f80f47e02208fc072f627e24`.
+- msg 56, Dec 14 00:50:12 UTC: slice-003a2d, `facts export` and `facts import`, is on `main`: `main` at `d3a34db03ea7972ddbcee1fde5e2c54ffeadc515`, on origin too, and the shared store exported.
+- msg 60, Dec 14 04:37:52 UTC: slice-003a2a, the facts, is on its parent: `slice-003a2-format-release` at `0c28396a53dd05affe64f6bc72ca0c5c8d3dd8cb`, on origin too.
+- msg 63, Dec 14 05:26:46 UTC: slice-003a2 for `main`, reviewed whole at `slice-003a2-format-release` `0c28396a53dd05affe64f6bc72ca0c5c8d3dd8cb`; your worktrees are put there by devalbo's `review-ops1-4`.

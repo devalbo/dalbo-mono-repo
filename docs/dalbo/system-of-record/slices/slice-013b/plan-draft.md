@@ -11,7 +11,7 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: drafted 2026-12-13 by cl-albo1; design approved by cl-rp1 the same day (its msg 48). Not started.**
+**State: design approved by devalbo, 2026-12-14**, with Design 18 ("i approve, but i don't want this to be specific to claude code..."), after cl-rp1's three rounds. Not started.
 
 ## Why this slice
 
@@ -38,6 +38,7 @@ up as skill and install to clankers via skill, as part of slice 13". slice-013's
 | 2026-12-13 | Reading a message against doing its work             | "i guess i'm trying to get a clearer sense of what this might look like asking what token usage was like for processing the message itself vs. doing the work to fulfill the message"; then "Yes, turnKind (Recommended)"                                                                  | `workSpent.turnKind`: reading, working, replying                                      |
 | 2026-12-13 | The note of what a clanker is answering, by worktree | "i feel like there's this underlying assumption that clanker and worktree have to go together and i don't think that necessarily makes sense... i agree that clankers should have a "home worktree", but don't want to preclude them from coordinating how to share working in a worktree" | kept by clanker alone, never by worktree; a clanker's **home worktree** a concept     |
 | 2026-12-13 | A turn's tokens counted once                         | "Discuss more"; then "clankers spend tokens responding to messages, and that's what i want to track at the clanker/message level"                                                                                                                                                          | tokens kept on `workSpent`, by clanker and message; a command dalbo runs carries none |
+| 2026-12-14 | Approve the design?                                  | "i approve, but i don't want this to be specific to claude code... skill should assist other coding agent frameworks to get to similar behaviors/operation"                                                                                                                                | Approved, with Design 18.                                                             |
 
 ## Goal
 
@@ -54,6 +55,7 @@ What a clanker's turn spends is kept as `workSpent`, by a hook the skills instal
 - [ ] The dailies' numbers recorded as `measured`, the dailies saying so.
 - [ ] Each clanker's hook set up with devalbo's say, in its own worktree; the skills say how.
 - [ ] Reviewed by cl-rv1 and approved; `pnpm check` passes, coverage 100%.
+- [ ] **The command catalog and the docs brought up to date,** in the same work (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): each command this slice adds or changes, in `docs/guide/commands.md` as built, its options and what it writes; the data pages, README and features with it.
 
 ## Design and contracts
 
@@ -94,6 +96,12 @@ What a clanker's turn spends is kept as `workSpent`, by a hook the skills instal
     me how i should have started claude"): once told which soul it is, it checks `DALBO_CLANKER`; unset, or another clanker's, it says so loudly, before anything else, with the exact command the
     session should have started with, and keeps saying so at every write it would sign until it's right. The dalbo-work skill and AGENTS.md's first step say it; the hook writes nothing without it.
 17. **A ping answered in the same turn is `replying`:** replying wins over reading (cl-rp1's riding point).
+
+**Amended at approval, 2026-12-14** (devalbo: "i don't want this to be specific to claude code... skill should assist other coding agent frameworks to get to similar behaviors/operation"):
+
+18. **Not Claude Code's alone.** What dalbo builds is the one way in, `dalbo record work`, and what it takes: a turn's start, length, model, its four token counts, the slik it answered, signed by `DALBO_CLANKER`. The dalbo-work skill says, for any coding agent, how to call it at a turn's end: from a hook where the
+    framework has one, from a wrapper around the agent's command where it doesn't, or by the agent itself as the turn's last step. It ships the Claude Code hook, and for each other framework a section of what that framework offers, its usage's shape, and the call, kept as frameworks are tried; one
+    not yet tried says so. A turn whose usage the framework doesn't give writes `workSpent` with the counts it has, said as missing, never guessed. Design 12's `/dalbo ping` reads as `/dalbo poll` or `ping` (slice-012).
 
 ## Implementation steps
 
@@ -157,3 +165,4 @@ here, and where its work was reviewed (with its parent, say).
 ## The story so far
 
 - **2026-12-13:** Drafted by cl-albo1 from slice-013's notes and devalbo's interview of the same day.
+- **2026-12-14:** **Approved** by devalbo, with Design 18, not Claude Code's alone; the catalog and docs line added.

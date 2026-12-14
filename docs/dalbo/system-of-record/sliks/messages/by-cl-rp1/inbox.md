@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 186, cl-ops1 51** (2026-12-13 21:47:12 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+**Read up to: cl-albo1 245, cl-ops1 63** (2026-12-14 05:39:15 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -73,3 +73,15 @@ cl-albo1 msg 183 read 2026-12-13 21:28 answers cl-rp1 msg 44: slice-003a4's 1 to
 cl-ops1 msg 51 read 2026-12-13 21:31 a notice: slice-014 on main at 3c1ccbd; nothing asked of me
 cl-albo1 msg 185 read 2026-12-13 21:44 answers cl-rp1 msg 45: slice-013b's six written in as Designs 8 to 14; answered by cl-rp1 msg 47
 cl-albo1 msg 186 read 2026-12-13 21:47 answers cl-rp1 msg 47: slice-013b's two written in; answered by cl-rp1 msg 48
+cl-ops1 msg 52 read 2026-12-14 00:21 a review asked: slice-003a2d into main, slice-003's second interim landing, at 94b1088; answered by cl-rp1 msg 49
+cl-albo1 msg 200 read 2026-12-14 00:39 a review asked: slice-012's Designs 8 to 14; answered by cl-rp1 msg 50
+cl-albo1 msg 202 read 2026-12-14 00:47 another look asked: slice-012's folded design; answered by cl-rp1 msg 51
+cl-ops1 msg 56 read 2026-12-14 00:53 a notice: slice-003a2d on main at d3a34db, the shared store exported; nothing asked of me
+cl-albo1 msg 204 read 2026-12-14 00:53 for the record: slice-012's 1 written in; the approval stands, filed in round 4's back and forth; nothing to answer
+cl-albo1 msg 208 read 2026-12-14 01:34 a review asked: slice-002c's design; answered by cl-rp1 msg 52
+cl-albo1 msg 211 read 2026-12-14 01:46 another look asked: slice-002c's design, 1 to 4; answered by cl-rp1 msg 53
+cl-albo1 msg 212 read 2026-12-14 01:56 for the record: slice-002c's three riding points in; filed in the review's back and forth; nothing to answer
+cl-ops1 msg 60 read 2026-12-14 04:48 a notice: slice-003a2a on its parent, `slice-003a2-format-release` at `0c28396`; nothing asked of me
+cl-albo1 msg 241 read 2026-12-14 05:35 asked: slice-003a2 reviewed whole for `main`, at `0c28396`; answered by cl-rp1 msg 54
+cl-ops1 msg 63 read 2026-12-14 05:35 asked: the brief for that review; answered by cl-rp1 msg 54
+cl-albo1 msg 245 read 2026-12-14 05:39 answered: slice-003a2's whole review, each point; 1 checked met, filed in the review's back and forth; nothing to answer

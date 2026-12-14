@@ -14,11 +14,11 @@ place: it's read out, its rows are made into the new ones, and a new store is bu
    stored empty, so the two can't be confused.
 2. **Classified:** one pure function from the old rows to the new ones, CSV to CSV, with no store open. **Fuzzy columns become classified ones** here, as
    a step of its own ("a deliberate migration step should be taking "fuzzy columns" into "classified state columns"").
-3. **Reviewed:** the new rows beside the old, by devalbo and cl-rv1. A row the classifier isn't sure of says so, and a person decides it.
+3. **Reviewed:** the new rows beside the old, by devalbo and cl-rv1. `facts migrate` stops here, and goes on only with `--reviewed <hash>`, the zip's that was read (clarified, 2026-12-13). A row the classifier isn't sure of says so, and a person decides it.
 4. **Rebuilt:** `dalbo facts import`, into new stores only, SQLite and Evolu from the same zip.
 5. **Checked:** each new store exported again, and the export the same as step 2's classified CSVs, row for row in one order, time then id (cl-rp1's 4). Then the new store takes the old one's place.
 
-**The way back is the same commands:** a store that's gone wrong is rebuilt from the last good zip. One is kept from every migration.
+**The way back is the same commands, of the dalbo that wrote the zip** (clarified, 2026-12-13, cl-rp1's finding 1 on slice-003a2d): a store that's gone wrong is rebuilt from the last good zip; one written before this release is refused by the dalbo after it, `IMPORT_OLDER`, so it's imported by one from before, then migrated. One is kept from every migration.
 
 **Tried, 2026-12-13,** on a copy of the shared store's SQLite, by a script, `reference/facts_csv.py`, kept as the start of the command's: 33 `slice`, 36 `sliceUpdate` and 5 `sliceStarted` out to three CSVs and back into an
 empty database, every row equal. The zip was 5 kB. **Every row has a time,** to the millisecond, and no two of a kind share one, from 2026-12-06 on.

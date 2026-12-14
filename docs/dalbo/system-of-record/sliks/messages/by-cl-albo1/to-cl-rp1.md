@@ -55,3 +55,11 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 183, Dec 13 21:23:49 UTC: slice-003a4's 1 to 8 written in, for the other look
 - msg 185, Dec 13 21:40:39 UTC: slice-013b's six written in, for the other look
 - msg 186, Dec 13 21:46:37 UTC: slice-013b's two written in
+- msg 200, Dec 14 00:38:58 UTC: slice-012's Designs 8 to 14, for review
+- msg 202, Dec 14 00:44:23 UTC: slice-012's design folded into one, for your other look
+- msg 204, Dec 14 00:53:53 UTC: slice-012's 1 is in; for the record
+- msg 208, Dec 14 01:32:29 UTC: slice-002c's design, for review
+- msg 211, Dec 14 01:42:17 UTC: slice-002c's design, round 1 answered
+- msg 212, Dec 14 01:47:57 UTC: slice-002c's riding points in, for the record
+- msg 241, Dec 14 05:22:37 UTC: slice-003a2 released to main now, without slice-003a2b; the whole review, the reconciliation, the release
+- msg 245, Dec 14 05:38:31 UTC: the release's commands in slice-003's landing.md, 30; riding 4 to 6 written

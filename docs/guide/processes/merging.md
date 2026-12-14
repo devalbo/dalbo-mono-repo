@@ -1,6 +1,6 @@
 # Merging: a branch from hand-off to landed
 
-How a slice's branch reaches its parent's branch or `main`, by hand until `dalbo all`,
+How a slice's branch reaches its parent's branch or `main`, by hand until `dalbo check`,
 `dalbo handoff`, `dalbo review`, `dalbo candidate build` and `dalbo candidate land` (slice-003) do
 it. Each step is the one a command will take, so the command replaces exactly it (devalbo,
 2026-12-09, asked about merges until it's built: "By hand, the same steps"). Moved here from
@@ -63,7 +63,7 @@ builder). Once the slice is built, signed off and merged into its own branch
 
 1. Sees that the slice's branch is at the commit the verifier signed off, or a clean merge past it (devalbo,
    2026-12-13: "Check it at the hand-off"; by hand, then `dalbo handoff`'s to refuse), and `pnpm check` pass at
-   the head it hands off, nothing uncommitted (slice-003a: `dalbo all`, the
+   the head it hands off, nothing uncommitted (slice-003a: `dalbo check`, the
    run recorded at that commit).
 2. Sends, through the user, `<reconciler> → <scribe> @ <time> UTC [msg N]: handing off <branch>
    at <full head>; pnpm check passed there (<its summary line>); risk <low|medium|high>; <what it
@@ -134,7 +134,11 @@ changed.
 The scribe then runs, in the candidate worktree, `pnpm install` where a lockfile or `package.json`
 changed, then `pnpm check`, the full check (and, once slice-002e is in, the e2e tier). The result
 goes in the slice's `landing.md`: the candidate's commit, each check's summary, the time, and why
-any earlier try failed. **A failure is never patched in the target:** fixed on the branch and handed
+any earlier try failed. **Into `main`, the tests counted by kind** (devalbo, 2026-12-14: "as a candidate gets brought to main, it would be good to have a count of the different test types brought in and where (e2e, integration, etc)"):
+unit, property, integration, the scenarios by store set, and e2e, each passed, expected to fail and skipped, the
+target's last check against the candidate's and the difference; the skipped by their tag (`@e2e`, `@parity`,
+`@designed`, `@by-hand`); and the test files added, changed and removed, by folder. By hand until
+`dalbo candidate build` writes it (backlog item 79). **A failure is never patched in the target:** fixed on the branch and handed
 off again by the reconciler (the builder, with no reconciliation), or by the scribe when the fix only unblocks ([P37](../practices.md)).
 **A fix that changes what the slice or subslice does is signed off again** by the verifier
 ([building](building.md#3-signed-off)), before that hand-off (devalbo, 2026-12-13, asked of it: "yeah").
