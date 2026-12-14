@@ -73,6 +73,7 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 - [ ] The guide's catalog and concepts say what's built (on `records`).
 - [ ] The timings below measured, before and after.
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
+- [ ] **The command catalog and the docs brought up to date,** in the same work (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): each command this slice adds or changes, in `docs/guide/commands.md` as built; the data pages, README, features and processes with it.
 
 ## Design and contracts
 
@@ -235,6 +236,8 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 10. **Not here:** the guards (slice-002c), a repo's `guardModule` run (002c), the commands the moves
     name, and who may make a move. **No dependency added or upgraded.**
 
+**Brought to the redesigned data, 2026-12-14,** by cl-albo1, a clarification, no meaning changed: the data devalbo approved on 2026-12-13 (`docs/guide/data/` on `records`) renamed the rows this design names, and replaces formats.md where they differ. Read: `sliceUpdate`'s state as `sliceStateSet` (`stateName`, with `stateReason` and `atCommit`), its owner as `sliceOwnerSet`; `sliceStarted` as `sliceStartedOnBranch`; `sliceWorkflow` as `sliceWorkflowSet`; "formats.md" as the data pages, and formats.md's numbered points where the pages are silent. A command that sets a state and an owner writes both rows, all or none, as slice-003a2a builds it. The workflows file itself is this design's, as it was.
+
 ## Implementation steps
 
 cl-vk7's, in `implementation.md` on `slice-003a2b.implementation`, brought in when both parts are
@@ -309,5 +312,6 @@ Dated entries; resume from the last.
 - **2026-12-13:** devalbo's interview on it, by cl-albo1: unbuilt moves by `slice set` with a reminder; a
   slice kept to its file's version; the release counted first; a repo always has its own file.
 - **2026-12-13:** **Approved** by devalbo ("yes").
+- **2026-12-14:** Brought to slice-003a2a's redesigned data, its rows' new names (a clarification); the catalog and docs line added.
 - **Next:** `slice start`, once slice-003a2c's two parts are reconciled; built last, after slice-003a2c
   and slice-003a2a land.

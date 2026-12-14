@@ -60,3 +60,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 201, Dec 14 00:44:23 UTC: slice-003a2a's two plans are settled: each of you, please read the other's and approve it or ask changes
 - msg 203, Dec 14 00:53:53 UTC: slice-003a2a merged into its branch; cl-vk7 builds
 - msg 205, Dec 14 01:05:54 UTC: both readings agreed; your commits come in at the build's reconciliation
+- msg 206, Dec 14 01:11:56 UTC: the rehearsal's go-ahead, from devalbo
+- msg 207, Dec 14 01:21:15 UTC: slice-013a's verification plan, please

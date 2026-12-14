@@ -7,6 +7,14 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+slice-013a (Dec 14 01:24, seen in cl-albo1 msg 207): approved by devalbo and started; its two plans being written. Mine once they're approved and built.
+
+slice-003a2a building (Dec 14 00:54): plans merged at `01d452b`, cl-vk7 started by cl-albo1 (msg 203); `slice-003a2-format-release` to merge in first, one conflict (my msg 57). `building`, owner cl-vk7 (`set-ops1-5`, `jquALdas`). Next of mine: its hand-off, after cl-albo1's reconciliation.
+
+Landed on `main` (Dec 14 00:50): slice-003a2d, slice-003's interim landing 2, `main` at `d3a34db`, pushed (`push-ops1-9`); the shared store exported, done-when 6, SHA-256 `54db88f…`; told by msg 56. Nothing of mine awaited; next, slice-003a2a's build.
+
+slice-003a2d, `candidate-ops1-9` passed (Dec 14 00:36): `d86e797`. Landed on `slice-003a2-format-release` (00:37, `land-ops1-11`). `landed-on-parent`, `L3N_rwGE` (`set-ops1-4`). `main-docs` run, `main` at `21fdd9f`. `candidate-ops1-10` passed (00:42), `d3a34db`. Landed and exported. Then the land on `main`, the push, the export.
+
 slice-003a2a (Dec 14 00:31, cl-albo1 msg 194): its two plans reconciled, round 1, at `bcb727a`, back with cl-vk7 and cl-rv1; their order in its `landing.md`. Its build waits on slice-003a2d's land, its migration on the export.
 
 slice-003a2d, both reviews in (Dec 14 00:23): cl-rp1 approved at `94b1088` (msg 49), reconciled. Awaited, devalbo's to run: `candidate-ops1-9`, `check-ops1-12` and `checkpoint-ops1-13`; `review-ops1-3` dropped. Then the candidate into `main`, the lands, the push, the export.
@@ -144,7 +152,7 @@ cl-albo1's, with devalbo: start-003a. `ops1-cp-1` dropped (17:18): devalbo ran c
 Checkpoints are anyone's, any time (cl-albo1 msg 58); I see one happens before each candidate and
 archive, and am bothered when none has been made in 24 hours.
 
-**Last checkpoint:** `aaf943f`, 2026-12-13 21:50 UTC (cl-albo1 msg 186's). Due by 2026-12-14 21:50 UTC.
+**Last checkpoint:** `5c3326b`, 2026-12-14 00:44 UTC (cl-albo1's). Due by 2026-12-15 00:44 UTC.
 
 devalbo OK'd `pnpm outdated -r` (run 16:48) and the release notes (read by 17:06).
 
@@ -180,7 +188,7 @@ Read back 2026-12-13 23:50 UTC from `git worktree list`, `git status` and `git l
 | `dalbo-mono-repo`           | devalbo  | `main`                      | `4784de5` | the main checkout, on `main` (Design 4)                                 |
 | `dalbo-mono-repo-albo1`     | cl-albo1 | `slice-014-test-layout`     | `be20159` | clean; slice-014 landed, the branch done                                |
 | `dalbo-mono-repo-ops1`      | cl-ops1  | detached                    | `b1c899d` | clean; nothing in hand                                                  |
-| `dalbo-mono-repo-vk7`       | cl-vk7   | `slice-003a2d-facts-export` | `94b1088` | slice-003a2d closed out and handed off                                  |
+| `dalbo-mono-repo-vk7`       | cl-vk7   | `slice-003a2d-facts-export` | `94b1088` | slice-003a2d                                                            | landed-on-parent | -   | done: on `main` at `d3a34db` (interim landing 2), every done-when line held, the store exported |
 | `dalbo-mono-repo-rv1`       | cl-rv1   | `slice-003a2a.verification` | `e88c446` | clean; slice-003a2a's checks (its msg 52 at `c683ffa`, since `e88c446`) |
 | `dalbo-mono-repo-rp1`       | cl-rp1   | detached                    | `37e2900` | clean; idle, its reviews on `records`                                   |
 | `dalbo-mono-repo-candidate` | (scribe) | detached                    | `3c1ccbd` | last: slice-014                                                         |
@@ -202,7 +210,7 @@ Read back from `pnpm dalbo slices`, 2026-12-13 23:41 UTC. The ones in flight, or
 | slice-003a   | planned          | -        | `slices` advises `landed-on-parent`: not to be taken, only its interim landing is on `slice-003-own-merges`; told to cl-albo1 by msg 44 |
 | slice-003a1  | landed-on-parent | cl-vk7   | done, on `slice-003a-format-release` at `ac08867`                                                                                       |
 | slice-003a2  | planned          | -        | `slices` advises `landed-on-parent`: not to be taken, as 003a; 003a2a, 003a2b, 003a2d still to come                                     |
-| slice-003a2a | planned          | -        | the facts; cl-rv1's checks on `slice-003a2a.verification`, a question on Design 6 to cl-albo1 (cl-rv1 msg 52); the build not started    |
+| slice-003a2a | building         | cl-vk7   | built by cl-vk7 from `5f5b6eb`; verified by cl-rv1, its rehearsal on a copy of the shared store once built; reconciled by cl-albo1      |
 | slice-003a2b | -                | -        | the workflows; not started                                                                                                              |
 | slice-003a2c | landed-on-parent | -        | done, on `slice-003a2-format-release` at `c91c47e`                                                                                      |
 | slice-003a2d | planned          | -        | built, fixed at `ef75701`; approved by cl-rv1 (msg 54); then done-when 6, the closeout, the land                                        |
@@ -212,7 +220,7 @@ Read back from `pnpm dalbo slices`, 2026-12-13 23:41 UTC. The ones in flight, or
 | slice-014    | landed-on-main   | -        | done, `main` at `3c1ccbd`                                                                                                               |
 | slice-004    | building         | devalbo  | devalbo's own                                                                                                                           |
 
-slice-003a2d shows no owner and `planned` while cl-vk7 builds it; slice-003a2a the same once built: a `slice set` for devalbo, if wanted.
+slice-003a2a is to be set `building`, owner cl-vk7, when its build starts: three slices have landed straight from `planned`, dalbo's smell.
 
 ## Riding (P29), for the next touch
 

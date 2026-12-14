@@ -19,7 +19,7 @@ people and clankers, the way dalbo is to do it), or **designed** (written down, 
 slice). When a slice builds one, it changes its entry here in the same commit.
 
 **Every command's noun is a concept here, by the same name**: `slice`, `candidate`,
-`handoff`, `review`, `runs` (a check run, made by `all`), `facts`. A slice that adds a command adds its concept
+`handoff`, `review`, `runs` (a check run, made by `check`), `facts`. A slice that adds a command adds its concept
 first.
 
 **A word that would drift gets a coined name**: where the plain word
@@ -538,9 +538,9 @@ in the run's report. **Designed:** [the data](data/runs.md), slice-003a2a.
 approved, every test in a kind's folder. Each comes with a **failing case**, something made to fail it, so a check that has stopped checking is found. (bfg-mono-repo calls a check a _gate_, and its
 failing case a _fixture_; here a fixture is test data, so the words aren't taken over.)
 
-**A check run** is what `dalbo all` records: one go of the repo's checks at a commit, through moon, a [run](data/runs.md) of kind `check`, each task a stage with its time, whether it was cached, and its
+**A check run** is what `dalbo check` records: one go of the repo's checks at a commit, through moon, a [run](data/runs.md) of kind `check`, each task a stage with its time, whether it was cached, and its
 status, ending in one **outcome**: `every-stage-passed`, `failed-at-a-stage`, `unable-to-run`, `stopped`. Not a verdict: a verdict is a review's. A **quick** run is the sender's, of what's changed since the
-branch left its target; the **full** one the candidate's ([P6](practices.md)). A failure put down to a flake is logged first, as a **suspected flake** ([P7](practices.md)). **Designed:** `dalbo all`,
+branch left its target; the **full** one the candidate's ([P6](practices.md)). A failure put down to a flake is logged first, as a **suspected flake** ([P7](practices.md)). **Designed:** `dalbo check`,
 `runs`, `outcome` (slice-003a4). **By hand:** `pnpm check`.
 
 ### The kinds of test, and coverage

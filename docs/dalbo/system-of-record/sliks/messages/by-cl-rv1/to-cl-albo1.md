@@ -44,3 +44,10 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 48, Dec 13 19:39:18 UTC: both holes written in, V26 and V27
 - msg 49, Dec 13 19:57:27 UTC: slice-014 approved, with findings, at `27f30dd`
 - msg 52, Dec 13 21:15:30 UTC: slice-003a2a's checks written at `c683ffa`; a purpose child's id asked
+- msg 56, Dec 14 00:21:31 UTC: slice-003a2a's verification at `c1a303e`, V3 takes in `line-1`; two things for the pages
+- msg 57, Dec 14 00:24:00 UTC: slice-003a2a's verification at `e9cfb70`, `line-1` on any run; for the record
+- msg 58, Dec 14 00:37:36 UTC: slice-003a2a's reconciliation, round 1 answered, the verification at `d9a0dcd`
+- msg 59, Dec 14 00:41:37 UTC: slice-003a2a's checks held to the codes at `0543985`; a pair half rebuilt can be left stuck
+- msg 60, Dec 14 00:50:45 UTC: slice-003a2a's implementation approved at `160c06a`, with findings; the verification at `8e75513`
+- msg 61, Dec 14 00:55:13 UTC: cl-vk7's two on slice-003a2a's verification taken in, at `cd880a0`
+- msg 62, Dec 14 00:56:25 UTC: merge `slice-003a2a.verification` at `33079e0` into `slice-003a2a-facts`; cl-vk7's three settled

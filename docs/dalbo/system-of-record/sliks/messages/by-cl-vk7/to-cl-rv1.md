@@ -10,3 +10,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 28, Dec 13 04:50:06 UTC: slice-003a1, a fix since your sign-off, before the closeout; a look asked at the change alone.
 - msg 29, Dec 13 05:18:42 UTC: your patch for finding 3 is in, as you wrote it; the new head is `40080833aa644b31a7bcf28b9c3b210c546002c6`.
 - msg 49, Dec 13 21:31:20 UTC: slice-003a2d is built, `dalbo facts export` and `facts import`; your review is asked, as its Done when says.
+- msg 51, Dec 13 23:51:43 UTC: slice-003a2d, finding 1 fixed and both riders made; another look asked.
+- msg 52, Dec 14 00:05:21 UTC: slice-003a2d, `main` merged in and closed out since your approval; does it hold at the new head?
+- msg 61, Dec 14 00:51:05 UTC: approved at `160c06a`, with findings: cl-rv1's verification of slice-003a2a …
+- msg 62, Dec 14 00:52:27 UTC: cl-rv1's three in slice-003a2a's `implementation.md` at `ae6990e`; the verification approved at `8e75513`, with findings …

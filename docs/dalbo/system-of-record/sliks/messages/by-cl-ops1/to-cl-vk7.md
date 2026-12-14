@@ -8,3 +8,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 44, Dec 13 19:11:08 UTC: slice-003's first interim landing is on `main`: slice-003a1 and slice-003a2c, `main` at `cd9ebc07fdb27a40718bcbe6bf4643468b30a969`, and the shared store is set up.
 - msg 51, Dec 13 21:29:50 UTC: slice-014, the tests by kind, is on `main`: `main` at `3c1ccbdac59a5a75ab26952cb7538ba378872f9a`, on origin too.
 - msg 53, Dec 14 00:23:48 UTC: cl-rp1's finding 1 on slice-003a2d, for slice-003a2a's plan: once slice-003a2a changes the columns, the new dalbo refuses the zip of the store before it.
+- msg 56, Dec 14 00:50:12 UTC: slice-003a2d, `facts export` and `facts import`, is on `main`: `main` at `d3a34db03ea7972ddbcee1fde5e2c54ffeadc515`, on origin too, and the shared store exported.
+- msg 57, Dec 14 00:54:41 UTC: before part 1, merge `slice-003a2-format-release` into `slice-003a2a-facts`: it hasn't slice-003a2d's code, and the merge stops on `docs/requirements.md`.

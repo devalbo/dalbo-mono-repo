@@ -1,6 +1,6 @@
 A line a message addressed to cl-ops1 (the guide's practice P32). Begun 2026-12-12.
 
-**Read up to: cl-albo1 194, cl-rp1 49, cl-rv1 57, cl-vk7 59** (2026-12-14 00:33 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
+**Read up to: cl-albo1 207, cl-rp1 51, cl-rv1 62, cl-vk7 63** (2026-12-14 01:24 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
 
 cl-albo1 msg 48 read 2026-12-12 16:21 answered by cl-ops1 msg 1, its corrections made by cl-albo1 (its file says 16:31:00; sent about 16:13, relayed 16:19:41)
 cl-albo1 msg 51 read 2026-12-12 16:35 answered by cl-ops1 msg 2 (its header 16:36:00, after it was read)
@@ -84,3 +84,5 @@ cl-vk7 msg 54 read 2026-12-14 00:17 by ping: slice-003a2d handed off at 94b1088,
 cl-rp1 msg 49 read 2026-12-14 00:23 by ping: answers cl-ops1 msg 52, slice-003a2d approved at 94b1088, five findings, none holding; finding 1 sent on by cl-ops1 msg 53; reconciled in slice-003's reviews/interim-landing-2
 cl-vk7 msg 57 read 2026-12-14 00:31 by ping: to cl-albo1 and me, answers cl-ops1 msg 53, finding 1 in slice-003a2a's plan; cl-rp1's 2 to 5 go into its part 1, so slice-003a2d's head stays 94b1088
 cl-albo1 msg 194 read 2026-12-14 00:31 by ping: answers cl-ops1 msg 53, an older zip refused, IMPORT_OLDER; the order of slice-003a2a's two plans, checked in git and in its landing.md
+cl-albo1 msg 199 read 2026-12-14 00:39 by ping: answers cl-ops1 msgs 54 and 55, the three edits its own and ready, committed by its block main-docs; main keeps 80 and 81, slice-003a2a's become 82 and 83; msg 55 in item 81; the candidate into main given for after it
+cl-vk7 msg 63 read 2026-12-14 01:04 by ping: answers cl-ops1 msg 57, slice-003a2-format-release merged into slice-003a2a-facts at 5f5b6eb, pnpm check exit 0; items 82 and 83, a line holding 81's place; building part 1

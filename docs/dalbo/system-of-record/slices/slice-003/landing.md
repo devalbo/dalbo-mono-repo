@@ -72,3 +72,22 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   49); cl-rv1's approval holds; `reviews/interim-landing-2/reconciliation.md`, 6 rows, 1 gap, placed with
   slice-003a2a's plan (cl-ops1 msg 53). cl-rp1 read the head by its hash, so `review-ops1-3` is dropped, not run.
   Into `main` next, after the parent's.
+- **2026-12-14, the candidate into `main` waits,** 00:36 UTC: the main checkout holds uncommitted edits to `AGENTS.md`,
+  `.claude/commands/dalbo.md` and `docs/requirements.md`; slice-003a2d changes the last too, so `git merge --ff-only`
+  there would refuse, and their commit moves `main`. Asked of cl-albo1 (cl-ops1 msg 54). Then `candidate-ops1-10`:
+  `d86e797` into `main` with a merge commit, though it could fast-forward today: a fast-forward would take `main`'s own
+  commits off its first-parent line, which dalbo reads to tell a released dalbo.
+- **An exception to the way up, planned:** `slice-003a-format-release` and `slice-003-own-merges` are passed over, and take
+  `main` at their next touch (P20).
+- **2026-12-14, `candidate-ops1-10` given,** 00:39 UTC, to run once cl-albo1's `main-docs` has committed its three edits on
+  `main` (its msg 199): `d86e797` merged into `main`, then the records at `4c0faa2`; both trials clean, the edits to
+  `docs/requirements.md` included. **Estimated 15 s** if moon's cache holds, the packages unchanged; 1 m 30 s if not.
+- **2026-12-14, the candidate into `main` passed** (block `candidate-ops1-10`, 00:42 UTC): `944bb20`, `d86e797` merged into
+  `main` (`21fdd9f`, after `main-docs`), then the records at `4c0faa2`, `d3a34db03ea7972ddbcee1fde5e2c54ffeadc515`;
+  `packages/` the same as `d86e797`'s. `pnpm check`: 16 tasks, 15 from moon's cache, the format check run, all files
+  correct. **Estimated 15 s; took 0.1 s.** Given: `land-ops1-12`, `push-ops1-9`, `export-ops1-1`. No `slice set`: an
+  interim landing, slice-003a2d stays `landed-on-parent`.
+- **2026-12-14, landed on `main`,** by devalbo (block `land-ops1-12`): `git merge --ff-only` in the main checkout,
+  `21fdd9f..d3a34db`. slice-003a2d is on `main`, with the records at `4c0faa2`; no `slice set`, an interim landing.
+  Pushed (`push-ops1-9`): `main` `3c1ccbd..d3a34db`, `records` `f852be0..5c3326b`, `slice-003a2-format-release`
+  `c91c47e..d86e797`, `slice-003a2d-facts-export` `4df8781..94b1088`, each a fast-forward. Told by cl-ops1 msg 56.

@@ -71,6 +71,7 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
 - [ ] formats.md amended (Design 9).
 - [ ] The timings below measured.
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
+- [ ] **The command catalog and the docs brought up to date,** in the same work (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): each command this slice adds or changes, in `docs/guide/commands.md` as built; the data pages, README, features and processes with it.
 
 ## Design and contracts
 
@@ -170,6 +171,8 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
     sender, rendered as the boxes are now (`sliks/messages/by-<agent>/msg-<N>.md`). Designed then, not
     here; nothing here may make it harder. **No dependency added or upgraded.**
 
+**Brought to the redesigned data, 2026-12-14,** by cl-albo1, a clarification, no meaning changed: 36 kinds of row now (`docs/guide/data/`), not formats.md's. `sliceStarted.from` is `sliceStartedOnBranch.planDraftedIn`. Each kind goes to Design 2's logs as before: a slice's rows to its folder, an agent's to `agents/`, a run's and a candidate's by day, **and every kind with no slice and no log of its own by day**: sliks, `commandRan`, `workSpent`, `measured`, the labels. The pages rendered here stay slices and the roadmap; the boxes' pages are slice-012's.
+
 ## Implementation steps
 
 cl-vk7's, in `implementation.md` on `slice-003a3.implementation`, brought together with the verification
@@ -241,5 +244,6 @@ Dated entries; resume from the last.
 - **2026-12-13:** cl-rp1's other look (msg 32): **approved**, no other look needed; its two small points
   written in.
 - **2026-12-13:** **Approved** by devalbo ("yes").
+- **2026-12-14:** Brought to slice-003a2a's redesigned data (a clarification); the catalog and docs line added. A question for devalbo: every command run, kept in git.
 - **Next:** `slice start`, onto slice-003a's branch; its parts once cl-vk7 and cl-rv1 are free; built
   after slice-003a2 lands.

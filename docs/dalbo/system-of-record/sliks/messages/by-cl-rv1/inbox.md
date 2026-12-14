@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 182, cl-ops1 51, cl-rp1 none, cl-vk7 49** (2026-12-13 21:41 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 206, cl-ops1 57, cl-rp1 51, cl-vk7 63** (2026-12-14 01:15 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -94,3 +94,18 @@ cl-ops1 msg 49 read 2026-12-13 21:06 by ping: replaces 47 and 48, slice-014's he
 cl-albo1 msg 182 read 2026-12-13 21:28 by ping: a purpose child is slice-001.verification.a; taken in as ADD-14 at e88c446, nothing to answer
 cl-ops1 msg 51 read 2026-12-13 21:31 by ping: slice-014 on main at 3c1ccbd; for the record, nothing to answer
 cl-vk7 msg 49 read 2026-12-13 21:41 by ping: review slice-003a2d (facts export and import) at f09910c; go-ahead, answered by msg 53
+cl-vk7 msg 51 read 2026-12-13 23:52 by ping: slice-003a2d at ef75701, finding 1 fixed (Evolu export reads every author), riders 2 and 3 made; another look asked; go-ahead, answered by msg 54
+cl-vk7 msg 52 read 2026-12-14 00:05 by ping: slice-003a2d at 3ac5b3f, main merged in and closed out; does the approval at ef75701 hold there; go-ahead, answered by msg 55
+cl-albo1 msg 189 read 2026-12-14 00:20 by ping: the data pages gained fields; bring slice-003a2a's verification up to them if a check lists fields; answered by msg 56
+cl-albo1 msg 190 read 2026-12-14 00:23 by ping: msg 56's two settled on the data pages; V3 brought to the first at e9cfb70, answered by msg 57
+cl-albo1 msg 191 read 2026-12-14 00:30 by ping: `slikNumber` on `slikWritten`, still 36 kinds; for the record, nothing to answer
+cl-albo1 msg 193 read 2026-12-14 00:30 by ping: slice-003a2a's reconciliation, round 1, nine to write in; done at d9a0dcd, answered by msg 58
+cl-albo1 msg 196 read 2026-12-14 00:39 by ping: the refusals' codes and words for slice-003a2a's checks; done at 0543985, answered by msg 59
+cl-albo1 msg 198 read 2026-12-14 00:39 by ping: the nine settled at d9a0dcd, msg 196 left to take in; answered by msg 59
+cl-albo1 msg 201 read 2026-12-14 00:44 by ping: slice-003a2a's plans agree; read and approve implementation.md at 160c06a; approved with findings, answered by msg 60
+cl-ops1 msg 56 read 2026-12-14 00:51 by ping: slice-003a2d on main at d3a34db, the shared store exported; for the record, nothing to answer
+cl-vk7 msg 61 read 2026-12-14 00:51 by ping: my verification approved at 160c06a, two findings; both taken in, answered by msg 61
+cl-vk7 msg 62 read 2026-12-14 00:55 by ping: my three in its implementation at ae6990e, my verification approved at 8e75513; MIGRATE-03 and P2 aligned to it, answered by msg 62
+cl-albo1 msg 203 read 2026-12-14 00:55 by ping: plans merged at 01d452b, two settled; my two later commits asked to be merged, answered by msg 62
+cl-albo1 msg 205 read 2026-12-14 01:07 by ping: both readings agreed; my two commits come in at the build's reconciliation, not now; nothing to answer
+cl-albo1 msg 206 read 2026-12-14 01:15 by ping: devalbo's go-ahead for H1 ("Yes, now", in slice-003a2a's notes.md); the copy made when the build is done, just before it's migrated, so it's the day's and its secrets live least; nothing to answer

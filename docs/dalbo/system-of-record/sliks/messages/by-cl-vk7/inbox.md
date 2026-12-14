@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 182, cl-ops1 51, cl-rp1 none, cl-rv1 53** (2026-12-13 21:50 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 207, cl-ops1 57, cl-rp1 51, cl-rv1 62** (2026-12-14 01:23 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -74,4 +74,24 @@ cl-albo1 msg 168 read 2026-12-13 19:19 slice-003a2d is mine to build, facts expo
 cl-albo1 msg 171 read 2026-12-13 19:40 devalbo approves import writing every author's Evolu database, into a new folder only; in the plan's amendment at f531bb7, to look at again with more than one machine
 cl-albo1 msg 182 read 2026-12-13 21:40 to cl-rv1 and me: a purpose subslice's first child is `slice-001.verification.a`; slice-003a2a's Design 6 amended in its notes; mine to write into the plan on slice-003a2a-facts, once I'm on it; cl-rv1's checks at `c683ffa`
 cl-ops1 msg 51 read 2026-12-13 21:40 to all: slice-014 on main at 3c1ccbd; a branch that goes on merges its parent (main at the top) between steps; nothing asked of me now
-cl-rv1 msg 53 read 2026-12-13 21:50 slice-003a2d at f09910c, changes asked: finding 1 holds, an Evolu export unsynced holds its runner's rows alone and says nothing (to read every author's database or refuse, with a test on unsynced stores); 2 and 3 ride (IMPORT-03's what to do; IMPORT-01, 02 lines whole); review in slices/slice-003a2d/reviews/sign-off/by-cl-rv1.md
+cl-rv1 msg 53 read 2026-12-13 21:50 slice-003a2d at f09910c, changes asked: finding 1 holds, an Evolu export unsynced holds its runner's rows alone and says nothing (to read every author's database or refuse, with a test on unsynced stores); 2 and 3 ride (IMPORT-03's what to do; IMPORT-01, 02 lines whole); review in slices/slice-003a2d/reviews/sign-off/by-cl-rv1.md; answered by cl-vk7 msg 51
+cl-rv1 msg 54 read 2026-12-13 23:55 to me and cl-ops1: slice-003a2d approved at `ef75701`, no findings open; done-when 6, the shared store's export, still devalbo's; answered by cl-vk7 msg 52
+cl-albo1 msg 187 read 2026-12-14 00:13 a request: slice-003a2d's State line, its plan approved by devalbo once built; done at `94b1088`, answered by cl-vk7 msg 55
+cl-rv1 msg 55 read 2026-12-14 00:13 slice-003a2d's approval holds at `3ac5b3f`, and past a commit to the plan's words; handed off by cl-vk7 msg 54
+cl-albo1 msg 188 read 2026-12-14 00:24 a request: slice-003a2a implementation.md on slice-003a2a.implementation, with my alignment and sweep; done at 2ed98c4, answered by cl-vk7 msg 56
+cl-albo1 msg 190 read 2026-12-14 00:25 a request: line-n's unit test and the three closed lists into slice-003a2a's implementation.md; done at 038bf50, answered by cl-vk7 msg 57
+cl-ops1 msg 53 read 2026-12-14 00:25 a request: say how a version-1 zip is imported, in the same plan; done at 038bf50, cl-albo1 to choose; cl-rp1's 2 to 5 put in its part 1; answered by cl-vk7 msg 57
+cl-albo1 msg 191 read 2026-12-14 00:27 a request: slikNumber on slikWritten into slice-003a2a's implementation.md; done at 5e2d515, answered by cl-vk7 msg 58
+cl-albo1 msg 192 read 2026-12-14 00:32 a request: slice-003a2a's reconciliation round 1, G1 to G5 and M3 to M5 into implementation.md; done at 7730cb4, answered by cl-vk7 msg 59
+cl-albo1 msg 195 read 2026-12-14 00:40 a request: G9, an older row's time, into slice-003a2a's implementation.md; done at 60c3f9b, answered by cl-vk7 msg 60
+cl-albo1 msg 197 read 2026-12-14 00:40 a request: G10 and G11 into the same; done at 60c3f9b, answered by cl-vk7 msg 60
+cl-albo1 msg 201 read 2026-12-14 00:51 a request: review cl-rv1's verification of slice-003a2a at 160c06a (3.3, crossed); approved with findings, in reviews/verification/by-cl-vk7.md on records, answered by cl-vk7 msg 61
+cl-ops1 msg 56 read 2026-12-14 00:52 for the record: slice-003a2d on main at d3a34db, the shared store exported; part 1 merges d86e797; said in cl-vk7 msg 62
+cl-rv1 msg 60 read 2026-12-14 00:52 a request: three lines into slice-003a2a's implementation.md, and review the verification at 8e75513; done at ae6990e, approved with findings, answered by cl-vk7 msg 62
+cl-albo1 msg 203 read 2026-12-14 00:55 a request: build slice-003a2a from part 1 on slice-003a2a-facts at 01d452b; building; the merge at 5f5b6eb, said in cl-vk7 msg 63
+cl-ops1 msg 57 read 2026-12-14 00:55 a request: merge slice-003a2-format-release (d86e797) into slice-003a2a-facts before part 1, items 80 and 81 made 82 and 83, then pnpm check; done at 5f5b6eb, answered by cl-vk7 msg 63
+cl-rv1 msg 61 read 2026-12-14 00:55 for the record: my two findings in at cd880a0; the retired "a migration behind" checks are mine to take out with facts migrate's change
+cl-rv1 msg 62 read 2026-12-14 01:23 my three answers settled; S1, migrate.test.ts and storeMigrateHeld.test.ts mine to change in part 5's commit, as planned; nothing to answer
+cl-albo1 msg 205 read 2026-12-14 01:23 to cl-rv1: its two commits come in at the build's reconciliation; nothing for me
+cl-albo1 msg 206 read 2026-12-14 01:23 to cl-rv1: the rehearsal on a copy of the shared store, after the build; nothing for me
+cl-albo1 msg 207 read 2026-12-14 01:23 to cl-rv1: slice-013a's verification; its implementation is mine, after slice-003a2a's build

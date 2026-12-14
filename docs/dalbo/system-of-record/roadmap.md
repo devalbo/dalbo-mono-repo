@@ -28,7 +28,7 @@ flowchart LR
   a2d --> a2a["003a2a<br/>the facts, the one migration"]
   a2a --> a2b["003a2b<br/>workflows.json, moves checked"]
   a2b --> a3["003a3<br/>the JSON store"]
-  a2a --> a4["003a4<br/>dalbo all, runs, verdict"]
+  a2a --> a4["003a4<br/>dalbo check, runs, verdict"]
   a3 --> c3b["003b<br/>handoff, review"]
   a4 --> c3b
   c3b --> c3c["003c<br/>candidate, land"]
@@ -52,7 +52,7 @@ flowchart LR
 | 6   | slice-003a2a              | the facts: every schema, bounds by brand, the fact id dalbo's own, JSON Schema, purpose ids, the one migration; Evolu and Node fenced | 003a2c, 003a2d     | design approved, started at `cd5f4be`; 003a2d on `main` (`d3a34db`), the shared store exported; its plans approved and merged (`01d452b`), being built by cl-vk7 |
 | 7   | slice-003a2b              | `dalbo/workflows.json`, states read from it, `slice set --state` refusing a move it lacks, `sliceWorkflow`                            | 003a2a             | design approved by devalbo; started after 003a2c's two plans                                                                                                     |
 | 8   | slice-003a3               | the JSON store on records, a third in parity, its renderings; the default for burn-in                                                 | 003a2b             | design approved by devalbo; started once 003a2's builds free its writers                                                                                         |
-| 9   | slice-003a4               | `dalbo all`, `runs`, `verdict`                                                                                                        | 003a2a             | design approved by cl-rp1 (its msg 46); not started                                                                                                              |
+| 9   | slice-003a4               | `dalbo check` (`--all`), `runs`, `verdict`                                                                                            | 003a2a             | design approved by cl-rp1 (its msg 46); not started                                                                                                              |
 | 10  | slice-003b                | `handoff`, `handoffs`, `review`; approvals carried                                                                                    | 003a               | not started                                                                                                                                                      |
 | 11  | slice-003c                | `dalbo candidate` build, show, list, retry, abandon, land                                                                             | 003b               | not started                                                                                                                                                      |
 | 12  | slice-002c                | `slice approve`, `slice pick-up`, plan parts, the workflow engine and its guards                                                      | 003a               | not started                                                                                                                                                      |
@@ -63,7 +63,7 @@ flowchart LR
 
 **slice-003a2c and slice-003a1 landed on `main` early,** as slice-003's first interim landing, `55890f5`, once slice-003a2c was signed off (devalbo, 2026-12-13: "i'm fine with taking those changes to main now"); slice-003a2d, slice-003a2a and slice-003a2b follow it. Since then `slices` says slice-003a and slice-003a2 are merged, and gives `slice set --state landed-on-parent` for each: not to be run, as both have subslices open (backlog item 81).
 
-**slice-013, every command recorded, comes right after slice-003a2a,** in two: 013a, the wrapper and `dalbo usage`, then 013b, the hook, `workSpent`, `measured` and `slik take` (devalbo, 2026-12-13: "we gotta get commandRan implemented and recording before we implement more commands"), ahead of slice-003a3, then slice-012 (the message tool, `sliks tx`, `sliks rx` and `poll`, its design approved 2026-12-14): `slices/slice-013/notes.md`. Both designs are approved by cl-rp1 (its msgs 43 and 48); not started. `dalbo status` and `sliks --sent` moved to slice-012.
+**slice-013, every command recorded, comes right after slice-003a2a,** in two: 013a, the wrapper and `dalbo usage`, then 013b, the hook, `workSpent`, `measured` and `slik take` (devalbo, 2026-12-13: "we gotta get commandRan implemented and recording before we implement more commands"), ahead of slice-003a3, then slice-012 (the message tool, `sliks tx`, `sliks rx` and `poll`, its design approved 2026-12-14): `slices/slice-013/notes.md`. Both designs are approved, by cl-rp1 (its msgs 43 and 48) and by devalbo (2026-12-14); not started. `dalbo status` and `sliks --sent` moved to slice-012.
 
 **slice-002b, decisions, is parked** (devalbo, 2026-12-13: "as long as we have approvals and doc versions, i
 think we should see if we can get away without directly recording decisions"): `slices/slice-002b/notes.md`.

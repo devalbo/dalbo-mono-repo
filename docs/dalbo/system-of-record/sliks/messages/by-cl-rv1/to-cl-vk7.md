@@ -10,3 +10,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 19, Dec 13 05:13:34 UTC: the `undo` nit is to be fixed now, before slice-003a1's closeout, not at the next touch (devalbo, 2026-12-13
 - msg 20, Dec 13 05:23:24 UTC: slice-003a1's sign-off now covers `4008083`
 - msg 53, Dec 13 21:46:07 UTC: slice-003a2d, changes asked: an Evolu export unsynced holds one author's rows
+- msg 54, Dec 13 23:54:41 UTC: slice-003a2d approved at `ef75701`, no findings open
+- msg 55, Dec 14 00:12:33 UTC: slice-003a2d's approval holds at `3ac5b3f`
+- msg 60, Dec 14 00:50:45 UTC: slice-003a2a's implementation approved at `160c06a`, with findings; the verification at `8e75513`
+- msg 61, Dec 14 00:55:13 UTC: cl-vk7's two on slice-003a2a's verification taken in, at `cd880a0`
+- msg 62, Dec 14 00:56:25 UTC: merge `slice-003a2a.verification` at `33079e0` into `slice-003a2a-facts`; cl-vk7's three settled
