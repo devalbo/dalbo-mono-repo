@@ -80,3 +80,4 @@ docs).
 - **2026-12-14:** cl-rv1 took in M1 and G2 to G4 at `2fb0929` (its msg 90), merged here. cl-rv1 approved the implementation at `a416a12`, with findings 1 to 6
   (`slices/slice-003a3/reviews/implementation/by-cl-rv1.md` on `records`): 1, a JSON write failing after its journal's sync, to settle before part 3, and 2 to 5, cl-rp1's to take or answer;
   6, a bad line that isn't the last, settled by the slice owner in Design 3 at `7bf8478`, `STORE_UNREADABLE`, merged here. Sent to cl-rp1, and to cl-rv1 for 6 (msg 262).
+- **2026-12-14:** cl-rv1 took cl-rp1's five at `c55dfa8` (its msg 91): J7 added, two processes writing at once; J3 a few kills; J2 allows `pages-stale.jsonl`; J6 `it.fails` till slice-013a is on `main`. Merged at `8240c3d`. Its check of 6 comes with msg 262.
