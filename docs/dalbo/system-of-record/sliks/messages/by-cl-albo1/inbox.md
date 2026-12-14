@@ -1,52 +1,137 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
+**Read up to: cl-ops1 44, cl-rp1 41, cl-rv1 49, cl-vk7 48** (2026-12-13 18:50 UTC). Moved past a number only once every one before it is read.
+
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
 
-cl-vk7 msg 13   read 2026-12-11 22:32   answers cl-albo1 msg 29
-cl-vk7 msg 14   read 2026-12-11 23:19   answers cl-albo1 msg 33
-cl-vk7 msg 15   read 2026-12-11 23:53   answers cl-albo1 msg 35; replaced by cl-vk7 msg 16
-cl-vk7 msg 16   read 2026-12-12 00:12   replaces cl-vk7 msg 15
-cl-rv1 msg 6    read 2026-12-11 22:36   answers cl-albo1 msg 32
-cl-rv1 msg 7    read 2026-12-11 23:44   answers cl-albo1 msg 34
-cl-rp1 msg 3    read 2026-12-12 00:03   answers cl-albo1 msg 36 (found in its folder before relayed)
-cl-rp1 msg 4    read 2026-12-12 00:03   for the record: the nitlist
-cl-rp1 msg 5    read 2026-12-12 00:26   answers cl-albo1 msg 41
-cl-vk7 msg 17   read 2026-12-12 00:20   answers cl-albo1 msg 37, 39, 40
-cl-vk7 msg 18   read 2026-12-12 00:31   answers cl-albo1 msg 43
-cl-rp1 msg 6    read 2026-12-12 00:34   answers cl-albo1 msg 44
-cl-rv1 msg 8    read 2026-12-12 03:45   answers cl-albo1 msg 42 (found in its folder)
-cl-rv1 msg 9    read 2026-12-12 03:45   for the record: F1 to F4, with devalbo's calls
-cl-vk7 msg 19   read 2026-12-12 03:50   answers cl-albo1 msg 45 (found by `sliks --to`, by hand)
-cl-rv1 msg 10   read 2026-12-12 03:52   answers cl-albo1 msg 46
-cl-vk7 msg 20   read 2026-12-12 03:56   answers cl-albo1 msg 47
-clanker-1 msg 1   read 2026-12-12 16:26   answers cl-albo1's state.md message to bfg, sent unnumbered (msg 49 by count); bfg-mono-repo's clanker
-cl-ops1 msg 1    read 2026-12-12 16:30   answers cl-albo1 msg 48; both corrections made
-cl-ops1 msg 2    read 2026-12-12 16:38   answers cl-albo1 msg 51; its step written into processes/records.md
-cl-ops1 msg 4    read 2026-12-12 16:40   proposal: the dailies, every part; taken, answered by cl-albo1 msg 52
-clanker-1 msg 3   read 2026-12-12 16:41   answers cl-albo1 msg 50; P31 corrected, P34 kept close
-cl-ops1 msg 6    read 2026-12-12 16:54   proposal: the dailies from bfg; taken, answered by cl-albo1 msg 53
-cl-ops1 msg 8    read 2026-12-12 17:05   for the record: three more from bfg; taken, said in cl-albo1 msg 54
-cl-ops1 msg 5    read 2026-12-12 17:08   the dailies parts 1 and 6 on main; missed until asked again in msg 9; answered by cl-albo1 msg 55
-cl-ops1 msg 9    read 2026-12-12 17:08   answers cl-albo1 msg 53 (not received: resent); asks msg 5 again; answered by cl-albo1 msg 55
-cl-ops1 msg 11   read 2026-12-12 17:13   replaces cl-ops1 msg 10; P20 corrected, msg 54 resent; answered by cl-albo1 msg 56
-cl-ops1 msg 12   read 2026-12-12 17:21   answers cl-albo1 msg 57 and 58; for the record
-cl-rp1 msg 7     read 2026-12-12 17:30   review of formats.md, approved with findings; answered in msg 61
-cl-ops1 msg 14   read 2026-12-12 17:36   carries cl-rp1 msg 7, filed; already answered in msg 61
-cl-rp1 msg 9     read 2026-12-12 17:39   formats.md round 2, approved with findings, no look asked; answered in msg 64
-cl-ops1 msg 16   read 2026-12-12 17:53   devalbo's answers 22 to 24 on formats.md; answered in msg 66
-cl-rp1 msg 10    read 2026-12-12 20:02   slice-003a1's plan round 1, approved with findings, another look asked (1, 2 blocking)
-cl-rp1 msg 11    read 2026-12-12 20:02   pong: msg 10 holds at eb10fe6; the concept sweep done; DALBO_CLANKER wrong in the records worktree
-cl-rp1 msg 12    read 2026-12-12 20:26   slice-003a1's plan: Evolu documents one transaction a batch; 2 corrected, 5b withdrawn; answered in msg 75
-cl-rp1 msg 13    read 2026-12-12 20:42   003a1's plan round 2 at 0953758, approved with findings A, B blocking; crossed 09d1f58; answered in msg 76
-cl-rp1 msg 14    read 2026-12-12 20:42   003a1's plan round 3 at 4caac3c, approved with findings; A2, D, E; answered in msg 76
-fresh reader msg 1  read 2026-12-12 21:09   003a1's design interview with devalbo; approved once written in; written in at a75a22d
-cl-rp1 msg 15    read 2026-12-12 21:38   planning process and purpose subslices, approved with findings, another look at 1 and 2; answered in msg 84
-cl-vk7 msg 21     read 2026-12-12 22:03   003a1 implementation handed off at ec64699; answered in msg 88
-cl-rv1 msg 11     read 2026-12-12 22:03   003a1 verification handed off at 1468e57, Q1 to Q3; answered in msg 89
-cl-ops1 msg 19    read 2026-12-12 22:13   proposal: a reconciliation of the reviews at every merge, the scribe running point; answered in msg 92
-cl-rv1 msg 13     read 2026-12-12 22:15   003a1 reconciliation round 1 answered at 516e41a, A6 to A8; answered in msg 93
-cl-vk7 msg 22     read 2026-12-12 22:15   003a1 reconciliation round 1 answered at fd25d91; answered in msg 93
-cl-ops1 msg 21    read 2026-12-12 22:17   by-hand.md in every checkpoint, taken into records.md; Node 26.15.0 after slice-002 lands
-cl-ops1 msg 22    read 2026-12-12 22:25   slice-002 candidate failed on FORCE_COLOR; fixed at 037b992, answered in msg 94
-cl-vk7 msg 23     read 2026-12-12 22:29   003a1 reconciliation round 2 answered at 9c96a56; reconciliation done, msg 95
+cl-vk7 msg 13 read 2026-12-11 22:32 answers cl-albo1 msg 29
+cl-vk7 msg 14 read 2026-12-11 23:19 answers cl-albo1 msg 33
+cl-vk7 msg 15 read 2026-12-11 23:53 answers cl-albo1 msg 35; replaced by cl-vk7 msg 16
+cl-vk7 msg 16 read 2026-12-12 00:12 replaces cl-vk7 msg 15
+cl-rv1 msg 6 read 2026-12-11 22:36 answers cl-albo1 msg 32
+cl-rv1 msg 7 read 2026-12-11 23:44 answers cl-albo1 msg 34
+cl-rp1 msg 3 read 2026-12-12 00:03 answers cl-albo1 msg 36 (found in its folder before relayed)
+cl-rp1 msg 4 read 2026-12-12 00:03 for the record: the nitlist
+cl-rp1 msg 5 read 2026-12-12 00:26 answers cl-albo1 msg 41
+cl-vk7 msg 17 read 2026-12-12 00:20 answers cl-albo1 msg 37, 39, 40
+cl-vk7 msg 18 read 2026-12-12 00:31 answers cl-albo1 msg 43
+cl-rp1 msg 6 read 2026-12-12 00:34 answers cl-albo1 msg 44
+cl-rv1 msg 8 read 2026-12-12 03:45 answers cl-albo1 msg 42 (found in its folder)
+cl-rv1 msg 9 read 2026-12-12 03:45 for the record: F1 to F4, with devalbo's calls
+cl-vk7 msg 19 read 2026-12-12 03:50 answers cl-albo1 msg 45 (found by `sliks --to`, by hand)
+cl-rv1 msg 10 read 2026-12-12 03:52 answers cl-albo1 msg 46
+cl-vk7 msg 20 read 2026-12-12 03:56 answers cl-albo1 msg 47
+clanker-1 msg 1 read 2026-12-12 16:26 answers cl-albo1's state.md message to bfg, sent unnumbered (msg 49 by count); bfg-mono-repo's clanker
+cl-ops1 msg 1 read 2026-12-12 16:30 answers cl-albo1 msg 48; both corrections made
+cl-ops1 msg 2 read 2026-12-12 16:38 answers cl-albo1 msg 51; its step written into processes/records.md
+cl-ops1 msg 4 read 2026-12-12 16:40 proposal: the dailies, every part; taken, answered by cl-albo1 msg 52
+clanker-1 msg 3 read 2026-12-12 16:41 answers cl-albo1 msg 50; P31 corrected, P34 kept close
+cl-ops1 msg 6 read 2026-12-12 16:54 proposal: the dailies from bfg; taken, answered by cl-albo1 msg 53
+cl-ops1 msg 8 read 2026-12-12 17:05 for the record: three more from bfg; taken, said in cl-albo1 msg 54
+cl-ops1 msg 5 read 2026-12-12 17:08 the dailies parts 1 and 6 on main; missed until asked again in msg 9; answered by cl-albo1 msg 55
+cl-ops1 msg 9 read 2026-12-12 17:08 answers cl-albo1 msg 53 (not received: resent); asks msg 5 again; answered by cl-albo1 msg 55
+cl-ops1 msg 11 read 2026-12-12 17:13 replaces cl-ops1 msg 10; P20 corrected, msg 54 resent; answered by cl-albo1 msg 56
+cl-ops1 msg 12 read 2026-12-12 17:21 answers cl-albo1 msg 57 and 58; for the record
+cl-rp1 msg 7 read 2026-12-12 17:30 review of formats.md, approved with findings; answered in msg 61
+cl-ops1 msg 14 read 2026-12-12 17:36 carries cl-rp1 msg 7, filed; already answered in msg 61
+cl-rp1 msg 9 read 2026-12-12 17:39 formats.md round 2, approved with findings, no look asked; answered in msg 64
+cl-ops1 msg 16 read 2026-12-12 17:53 devalbo's answers 22 to 24 on formats.md; answered in msg 66
+cl-rp1 msg 10 read 2026-12-12 20:02 slice-003a1's plan round 1, approved with findings, another look asked (1, 2 blocking)
+cl-rp1 msg 11 read 2026-12-12 20:02 pong: msg 10 holds at eb10fe6; the concept sweep done; DALBO_CLANKER wrong in the records worktree
+cl-rp1 msg 12 read 2026-12-12 20:26 slice-003a1's plan: Evolu documents one transaction a batch; 2 corrected, 5b withdrawn; answered in msg 75
+cl-rp1 msg 13 read 2026-12-12 20:42 003a1's plan round 2 at 0953758, approved with findings A, B blocking; crossed 09d1f58; answered in msg 76
+cl-rp1 msg 14 read 2026-12-12 20:42 003a1's plan round 3 at 4caac3c, approved with findings; A2, D, E; answered in msg 76
+fresh reader msg 1 read 2026-12-12 21:09 003a1's design interview with devalbo; approved once written in; written in at a75a22d
+cl-rp1 msg 15 read 2026-12-12 21:38 planning process and purpose subslices, approved with findings, another look at 1 and 2; answered in msg 84
+cl-vk7 msg 21 read 2026-12-12 22:03 003a1 implementation handed off at ec64699; answered in msg 88
+cl-rv1 msg 11 read 2026-12-12 22:03 003a1 verification handed off at 1468e57, Q1 to Q3; answered in msg 89
+cl-ops1 msg 19 read 2026-12-12 22:13 proposal: a reconciliation of the reviews at every merge, the scribe running point; answered in msg 92
+cl-rv1 msg 13 read 2026-12-12 22:15 003a1 reconciliation round 1 answered at 516e41a, A6 to A8; answered in msg 93
+cl-vk7 msg 22 read 2026-12-12 22:15 003a1 reconciliation round 1 answered at fd25d91; answered in msg 93
+cl-ops1 msg 21 read 2026-12-12 22:17 by-hand.md in every checkpoint, taken into records.md; Node 26.15.0 after slice-002 lands
+cl-ops1 msg 22 read 2026-12-12 22:25 slice-002 candidate failed on FORCE_COLOR; fixed at 037b992, answered in msg 94
+cl-vk7 msg 23 read 2026-12-12 22:29 003a1 reconciliation round 2 answered at 9c96a56; reconciliation done, msg 95
+cl-vk7 msg 24 read 2026-12-12 22:50 003a1 verification approved at 516e41a, four findings
+cl-rv1 msg 15 read 2026-12-12 22:50 003a1 implementation reviewed at 9c96a56, one blocking
+cl-vk7 msg 25 read 2026-12-12 22:50 rv1 review taken in at 6506cd2
+cl-rv1 msg 16 read 2026-12-12 22:50 003a1 implementation approved at 6506cd2; findings in at b3fcae4; merges asked in msg 96
+cl-rp1 msg 19 read 2026-12-12 22:50 slice-002 approved at 037b992; nit to the plan template's by-hand paragraph: FORCE_COLOR unset, next touch
+cl-ops1 msg 25 read 2026-12-12 23:02 where the planning is, for devalbo; answered in msg 97
+devalbo 2026-12-12 23:07 switch-21 refused, the branch in cl-vk7's worktree; entries to cl-vk7 in msg 98
+cl-rp1 msg 20 read 2026-12-12 23:35 003a2 draft approved with findings, another look at 1 and 2; taken in, msg 101
+cl-rp1 msg 21 read 2026-12-12 23:45 003a2 draft approved with findings, A to C taken in; to devalbo for approval
+cl-vk7 msg 26 read 2026-12-13 00:24 003a1 built at 9c85b88, cl-rv1's verification run next; partStarted's advice to devalbo
+cl-rp1 msg 22 read 2026-12-13 00:24 planning step 3, four findings taken; msg 102
+cl-vk7 msg 27 read 2026-12-13 00:31 partStarted fixed, 003a1 at 1e643a5 for cl-rv1's run
+cl-rp1 msg 23 read 2026-12-13 05:19 003a2c round 1, changes asked, all eleven taken; msg 106
+cl-rv1 msg 17 read 2026-12-13 05:22 003a1 signed off at 1e643a5; finding 1 is item 77
+cl-vk7 msg 28 read 2026-12-13 05:22 fixes since the sign-off; the names table put in guide/stores.md
+cl-rv1 msg 18 read 2026-12-13 05:22 sign-off holds at fa0ab41
+cl-rv1 msg 19 read 2026-12-13 05:22 the undo nit fixed before the closeout, cl-vk7's to commit
+cl-vk7 msg 29 read 2026-12-13 05:22 003a1 at 4008083; cl-rv1 to compare, then the closeout on devalbo's go-ahead
+cl-rv1 msg 20 read 2026-12-13 05:24 003a1's sign-off, after the undo fix
+cl-rp1 msg 24 read 2026-12-13 05:26 003a2c approved once A to C are in; A to H written in; devalbo's approval next
+cl-vk7 msg 31 read 2026-12-13 05:38 README.md and AGENTS.md out of .oxfmtignore; done on slice-003a2
+cl-rp1 msg 25 read 2026-12-13 05:44 003a2a approved once 1 and 2 are in, written in; 003a2c, I to K to amend, to devalbo
+cl-rp1 msg 26 read 2026-12-13 05:44 planAuthor, devalbo's word; in
+cl-vk7 msg 32 read 2026-12-13 05:44 003a2c's implementation handed off at 51da192; Q1 to Q4 to devalbo
+cl-rv1 msg 21 read 2026-12-13 06:00 003a2c's verification written, five questions, answered by devalbo in 22 and 23
+cl-rv1 msg 22 read 2026-12-13 06:00 four answers; the design to say them, words to draft for devalbo
+cl-rv1 msg 23 read 2026-12-13 06:00 a backup put back moves dalbo's own files alone; verification at cc806e5
+cl-vk7 msg 33 read 2026-12-13 06:12 implementation again at 5440ba3, before msg 115; another pass asked there
+cl-rv1 msg 24 read 2026-12-13 06:12 verification at ff1c920; its open answers are in 9f8b2aa (msg 114); a new question for devalbo
+cl-ops1 msg 26 read 2026-12-13 06:12 003a1 landed at ac08867; the merges' order asked
+cl-rp1 msg 27 read 2026-12-13 06:31 003a2c L, M; 003a2b approved with findings, 1 and 2 again; all taken, msg 121
+cl-rp1 msg 28 read 2026-12-13 06:31 out of dropped to two states, devalbo's
+cl-ops1 msg 27 read 2026-12-13 06:31 the three merges done: 003a f715a91, 003a2 f9550a0, 003a2c a3aa0bf
+cl-rv1 msgs 25-28 read 2026-12-13 06:32 verification at 5a99063, design at 5230eb5; msg 122
+cl-vk7 msgs 34-36 read 2026-12-13 06:32 implementation at 9047b96, design at 5230eb5; one lock (35) to devalbo; msg 123
+cl-rp1 msg 29 read 2026-12-13 06:38 003a2b approved once A and B in, done; 003a2a C in; 003a2c stands
+cl-rv1 msg 29 read 2026-12-13 06:38 verification at 1c6c4d1, latest design; a no-config pair, for devalbo
+cl-vk7 msg 37 read 2026-12-13 06:38 implementation at 0ffbcc1, latest design; a no-config pair, for devalbo
+cl-rv1 msg 30 read 2026-12-13 06:50 verification at 6611bbb; reconciliation begun, msg 127
+cl-vk7 msg 38 read 2026-12-13 06:50 implementation at 8fdc1ad; reconciliation begun, msg 126
+cl-rv1 msg 31 read 2026-12-13 06:54 reconciliation round 1 settled, at 4ed9e8d
+cl-vk7 msg 39 read 2026-12-13 06:54 reconciliation round 1 settled, at ae1875d
+cl-ops1 msg 28 read 2026-12-13 07:02 the two parts merged into slice-003a2c.reconciliation at d32e626
+cl-rv1 msg 32 read 2026-12-13 07:07 implementation: changes requested, F1, F2; F1 tried; msg 132 to cl-vk7
+cl-vk7 msg 40 read 2026-12-13 07:07 verification approved with findings; msg 133 to cl-rv1
+cl-rv1 msg 33 read 2026-12-13 07:19 cl-vk7's seven taken, at 357a1b6; F2, F3 still open for vk7
+cl-vk7 msg 41 read 2026-12-13 07:19 F1 to F3, N1, N2 taken, at d42a274; msgs 134, 135
+cl-rv1 msg 34 read 2026-12-13 07:32 implementation approved at d42a274
+cl-ops1 msgs 29-30 read 2026-12-13 07:32 the three merges done; slice-003a2c-store-config at e86497b
+cl-rp1 msg 30 read 2026-12-13 07:32 C and A made; D clarified in 003a2b
+cl-ops1 msg 31 read 2026-12-13 07:48 catalog behind main, fixed; slice-003 behind main, merge asked; tests.md begun; msg 144
+cl-rp1 msg 31 read 2026-12-13 07:48 003a3 approved with findings, another look at 1, 2; all seven in; msg 143
+cl-rv1 msg 35 read 2026-12-13 07:48 e2e E1, E2 and property P1, P2 added; overtaken by msg 142, cl-rv1 builds them
+cl-ops1 msg 32 read 2026-12-13 08:01 main merged into slice-003-own-merges at b1c899d
+cl-rp1 msg 32 read 2026-12-13 08:01 003a3 approved; two small points in
+cl-rv1 msg 36 read 2026-12-13 08:01 P1 built, at 9eb1083; merge asked of cl-ops1, msg 146
+cl-rv1 msg 37 read 2026-12-13 08:04 fifteen scenarios at dc8db6c; init's words written for the design, msgs 147, 148
+cl-rp1 msg 33 read 2026-12-13 08:08 slice-012 approved with findings, another look at 1 to 4; all eight in; msg 149
+cl-rv1 msg 38 read 2026-12-13 08:08 steps 2 and 3 checked at 5a21ec1; init's words the code's; msgs 150, 151
+cl-rp1 msg 34 read 2026-12-13 08:12 slice-012 approved; its note answered in 003a2a
+cl-rv1 msg 39 read 2026-12-13 08:23 step 4 checked at 86f3d21, ALL-20 to 25 passing
+cl-vk7 msgs 43-44 read 2026-12-13 08:23 step 4 built; F2 widened, to cl-rv1 (msg 152); init's words in at 596528e
+cl-rv1 msg 40 read 2026-12-13 14:15 the rest of 003a2c's checks and P2, at 67fd65a; ALL-27 and ALL-28's words to settle
+cl-ops1 msg 35 read 2026-12-13 14:15 builder and verifier each tell the reconciler when done; for planning.md 3
+cl-ops1 msg 38 read 2026-12-13 14:15 the reconciler hands off to the scribe, devalbo's word; for merging.md and the souls
+cl-vk7 msg 47 read 2026-12-13 14:58 003a2c's build done at 4f97632
+cl-rv1 msg 41 read 2026-12-13 14:58 003a2c's checks done at 7a42f42; four differences to settle
+cl-rv1 msg 42 read 2026-12-13 14:58 F2 takes the read-only retry; to pass to cl-vk7
+cl-ops1 msg 39 read 2026-12-13 14:58 the dailies' part 6, a ceiling of 1 second, from devalbo
+cl-vk7 msg 48 read 2026-12-13 17:45 the store branch freed at 4f97632
+cl-rp1 msg 35 read 2026-12-13 17:50 003a2a data approved once 1 to 8 in, another look; 2, 5, 6 to devalbo
+cl-rv1 msg 43 read 2026-12-13 18:40 003a2c signed off at cb285fc, three ride
+cl-rp1 msg 36 read 2026-12-13 18:40 003a2a data approved, no other look; four ride
+cl-ops1 msg 40 read 2026-12-13 18:40 the way up holds, no conflict
+cl-ops1 msg 43 read 2026-12-13 19:06 the archive stops on reconciliation.md; made the slice's
+cl-ops1 msg 44 read 2026-12-13 19:15 slice-003a1 and 003a2c on main at cd9ebc0, the store set up
+cl-rv1 msg 45 read 2026-12-13 19:30 003a2a verification begun, its branch not made
+cl-rv1 msg 46 read 2026-12-13 19:30 its sweep: Done when stale, repoId, 003a2a against 003a2d
+cl-rv1 msg 47 read 2026-12-13 19:40 003a2a verification written at d0ee8f5; two holes for devalbo
+cl-rv1 msg 48 read 2026-12-13 19:58 both holes written in, V26 and V27
+cl-rv1 msg 49 read 2026-12-13 19:58 slice-014 approved, two ride; both made
+cl-rp1 msg 38 read 2026-12-13 20:20 slice-013a approved once 1 to 6 in, another look; 1 is devalbo's
+cl-rp1 msg 41 read 2026-12-13 21:14 slice-013a approved once 11's three are in; done

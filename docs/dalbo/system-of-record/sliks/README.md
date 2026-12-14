@@ -17,6 +17,7 @@ twenty times this session, then mechanized. A skein that grows
 (a session that goes on) is copied again: the new copy holds the old one as its start, and its
 README gives each copy's line count and hash.
 
-| Skein                                                                                         | What                                                                                  |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [2026-12-10-devalbo-cl-albo1-session-1c74c4c8](2026-12-10-devalbo-cl-albo1-session-1c74c4c8/) | devalbo and cl-albo1's session: slice-002's candidate, the user guide, the principles |
+| Skein                                                                                         | What                                                                                                              |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [2026-12-10-devalbo-cl-albo1-session-1c74c4c8](2026-12-10-devalbo-cl-albo1-session-1c74c4c8/) | devalbo and cl-albo1's session: slice-002's candidate, the user guide, the principles                             |
+| [2026-12-12-devalbo-cl-albo1-session-8370320f](2026-12-12-devalbo-cl-albo1-session-8370320f/) | devalbo and cl-albo1's session: slice-003a2c reconciled, the processes with roles, slice-003a2a's data redesigned |

@@ -258,6 +258,10 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+    devDependencies:
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
 
   packages/dalbo:
     dependencies:
@@ -280,12 +284,24 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
       drizzle-kit:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(zod@4.6.7))
       quickpickle:
         specifier: 1.11.2
         version: 1.11.2(vitest@5.1.2)
+
+  packages/vitest-preset:
+    dependencies:
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
 packages:
 

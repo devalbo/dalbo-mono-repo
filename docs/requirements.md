@@ -1302,6 +1302,13 @@ on devalbo's approval of ts-morph.
     `vitest list` finds no tests in a contract suite's file; the list and the counts printed, and kept
     as `docs/dalbo/system-of-record/tests.md`, a rendering once the JSON store is built. By hand until
     then, the dailies' part 12. Beside item 45, `dalbo daily`, which runs it.
+80. **`dalbo agent start <clanker>`: a clanker's session start command, from its soul.** devalbo,
+    2026-12-13: "each soul should have its own starting command somewhere in its docs"; then, of this
+    item, "do the backlog item as well". Prints the commands that start the clanker's session, the
+    folder and `DALBO_CLANKER=<its short name> claude`, read from its soul, so the start command is
+    written once and never retyped. By hand until then: each soul on `records` holds its own, under
+    its "Signs as" line. Beside item 64, the session clanker and the author apart, whose
+    `DALBO_CLANKER` this sets, and AGENTS.md's step 0, which checks it.
 
 ## Found while drawing subslices
 
@@ -1440,6 +1447,12 @@ alternating a number and a letter ("i only want new slice ID pattern/shape").
   at some point, but not for a while... we handle this now by each user in a repo (and kind of
   assuming one repo per user) being trusted to only run one instance of an agent at a time". The
   user guide's principles, "Harmony, not consensus".
+- **Smell and lint thresholds set in a repo's config.** devalbo, 2026-12-13: "at some point, some of
+  the smell and lint thresholds should be repo config level, but not yet". What counts as a smell,
+  or a lint failure, at which size or count, set per repo rather than fixed in dalbo or its lint
+  presets; dalbo's own values the defaults. Not yet: which thresholds, and where a repo keeps
+  them, wait on smells (item 62), the linters' baseline (slice-010) and a repo's contract
+  (item 70).
 - **Commit messages start with the slice id** (`slice-NNN <what it did>`), as bfg's do, so git
   keeps which slice each commit belongs to after branches are gone. This repo's commits do so
   already, by habit.

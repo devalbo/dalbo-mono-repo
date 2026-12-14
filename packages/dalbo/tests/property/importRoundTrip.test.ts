@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { exportFacts } from "../../../../src/commands/store/export.ts";
-import { importFacts } from "../../../../src/commands/store/import.ts";
-import type { DalboFacts, FactOf } from "../../../../src/facts/schema.ts";
-import { type Agent, agentSchema, SLICE_STATES } from "../../../../src/facts/sliceSchema.ts";
-import { exportedOf, ZIP } from "../../../helpers/exportZips.ts";
-import { path } from "../../../helpers/fakeContext.ts";
-import { NOTHING } from "../../../helpers/fakeLayout.ts";
-import { IN_REPO, READ, WRITE, workspace } from "../../../helpers/sliceCommands.ts";
-import { sliceFact, sliceStartedFact, sliceUpdateFact } from "../../../helpers/sliceFacts.ts";
+import { exportFacts } from "../../src/commands/store/export.ts";
+import { importFacts } from "../../src/commands/store/import.ts";
+import type { DalboFacts, FactOf } from "../../src/facts/schema.ts";
+import { type Agent, agentSchema, SLICE_STATES } from "../../src/facts/sliceSchema.ts";
+import { exportedOf, ZIP } from "../helpers/exportZips.ts";
+import { path } from "../helpers/fakeContext.ts";
+import { NOTHING } from "../helpers/fakeLayout.ts";
+import { IN_REPO, READ, WRITE, workspace } from "../helpers/sliceCommands.ts";
+import { sliceFact, sliceStartedFact, sliceUpdateFact } from "../helpers/sliceFacts.ts";
 
 /**
  * Done-when 2 (slice-003a2d): a store imported from a zip, then exported, gives back the zip, for

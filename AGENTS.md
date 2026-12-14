@@ -32,6 +32,15 @@ wanted next is in [the backlog](docs/requirements.md).
    ask devalbo which you are, and read it whole (devalbo, 2026-12-09, asked whether a new session
    asks which soul to assume: "Yes, ask first"). A soul is a starting point: what you learn that
    belongs in it goes to devalbo as a correction.
+
+   **Then check `DALBO_CLANKER` (`echo $DALBO_CLANKER`), and fuss if it's wrong.** devalbo starts
+   each clanker's session with it set (`DALBO_CLANKER=cl-vk7 claude`), never in a worktree's files,
+   so clankers sharing a worktree are each themselves (slice-013b, Design 16). Unset, or naming
+   another clanker, say so loudly, before anything else, with the exact command this session should
+   have been started with, and say it again at every write you'd sign until it's right (devalbo,
+   2026-12-13: "when i assign clanker sould at start of session, it should fuss unreasonably about
+   the variable not being set and tell me how i should have started claude").
+
 1. **[docs/AGENT_CONDUCT.md](docs/AGENT_CONDUCT.md)**, whole: how agents work here. Its git rules
    (§3), dependency rule (§10) and slices and plans (§13) are the ones most often needed.
 2. **[docs/dalbo/slice-lifecycle.md](docs/dalbo/slice-lifecycle.md)**: how a slice goes, from the
@@ -163,7 +172,7 @@ Node 26 or later (`.nvmrc`; dalbo refuses an older one, saying `nvm use`), pnpm 
 
 ```sh
 pnpm install
-pnpm check                        # typecheck, lint, coverage and format, every package, through moon
+pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format: every package, through moon
 export DALBO_AUTHOR=<you>         # who you are, once per shell: every store command needs it
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
@@ -183,11 +192,12 @@ dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's resul
 From `packages/dalbo`:
 
 ```sh
-npx vitest run                                                               # the tests
+npx vitest run                                                               # the unit tests, with coverage at 100%
+npx vitest run --config vitest.integration.config.ts                         # the integration tests; .property. and .scenarios. the same
 rm -r src/facts/migrations && pnpm exec drizzle-kit generate --name facts   # after changing the schema
 ```
 
-Coverage is held at 100%. A change isn't done until `pnpm check` passes.
+Coverage is held at 100%, **from the unit tests alone** (`tests/unit/`): each kind of test is a folder and a run of its own, and only the unit run counts toward coverage (slice-014, `packages/vitest-preset`, from bfg-mono-repo). A file left out of coverage needs devalbo's approval, in `coverage-exclusions.approved.json`. A change isn't done until `pnpm check` passes.
 
 ## Skills
 

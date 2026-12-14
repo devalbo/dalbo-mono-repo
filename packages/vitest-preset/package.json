@@ -1,0 +1,15 @@
+{
+  "name": "dalbo-vitest-preset",
+  "private": true,
+  "description": "The Vitest settings every package's tests share: unit tests with coverage held at the package's own minimum, and each other kind of test run apart with none. Copied from bfg-mono-repo's @brute-force-games/vitest-preset at 7ce6e0d, cut to what dalbo uses.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "dalbo-brands": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "coverageMinimum": 100
+}

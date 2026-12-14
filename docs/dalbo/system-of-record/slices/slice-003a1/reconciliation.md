@@ -147,6 +147,16 @@ Each round through devalbo; two unsettled go to devalbo as a design question.
 follows (planning, 3.3): cl-rv1 approves `implementation.md` at `9c96a56`, cl-vk7 approves
 `verification.md` at `516e41a`.
 
+## The crossed approval (3.3), after
+
+Both approved, 2026-12-12: cl-vk7 approved `verification.md` at `516e41a` with four findings, none
+blocking, taken in at `b3fcae4` (B1 to B6); cl-rv1 approved `implementation.md` at `6506cd2` after
+one look (msg 16), its blocking finding the pair's gap said for the COMMIT no command makes (`exclusive`'s,
+not `writeHeld`'s), fixed with `evoluStored`. **A third real defect, found by the crossed review,
+not the reconciliation:** the table read row 3 as matched at the level of "the pair's commit gap",
+and neither part had placed it at `exclusive`. Noted for the next reconciliation: a row matches on
+where a behaviour happens, not only that both name it.
+
 ## What it took
 
 Kept as it goes (devalbo: "we should keep notes about what it takes to get reconciliation complete

@@ -6,8 +6,8 @@ soul assignments"). A process says what's done, in what order, and by **which ki
 by a clanker's name. Who does that work now is in the [souls](../../dalbo/system-of-record/souls/),
 and only there, so moving work from one clanker to another changes a soul, not a process.
 
-dalbo has no roles: every agent is a peer ([concepts: role](../concepts.md#role)). The kinds of
-work named here are agreements, not permissions: any peer may do any of them, with the one relation
+dalbo checks no [roles](roles.md): every agent is a peer ([concepts: soul](../concepts.md#soul)). The roles
+here are agreements, not permissions: any peer may do any of them, with the one relation
 dalbo holds, **not the author validates the author**.
 
 ## Where a thing is written
@@ -19,6 +19,7 @@ Each answers one question, in one place ([P24](../practices.md), one rule, one h
 | [Principles](../principles.md)               | why the group works as it does                                 | no               |
 | [Practices](../practices.md)                 | what was decided, quoted and dated                             | no               |
 | **Processes**, here                          | the steps, by kind of work; each marked built or by hand       | never            |
+| [Roles](roles.md)                            | what each role is for, and its duties across the processes     | never            |
 | [Workflows](../concepts.md#workflow)         | the moves dalbo checks, `dalbo/workflows.json`                 | no               |
 | [Souls](../../dalbo/system-of-record/souls/) | which kinds of work each clanker does now, and what it carries | yes, only there  |
 
@@ -27,33 +28,30 @@ hand names the command that will do it, so the command replaces exactly that ste
 shrinks as dalbo takes its steps over (devalbo, 2026-12-06: "i think the theme of dalbo is going to
 be "migrating manual processes to automated/tool recorded"").
 
-## The kinds of work
+## The roles
 
-- **The maintainer:** decides, and runs every git write and dalbo write for now; carries every
-  message ([P22](../practices.md), [P32](../practices.md)). A person.
-- **The planner:** plans a slice by interview, designs it, keeps the docs, the backlog and the
-  roadmap; answers questions about scope.
-- **The builder:** builds a slice from its approved plans, commits on its branch, hands it off.
-- **The reviewers:** a plan reviewer (was this the right thing, in the right shape?) and a verifier
-  (does the build do what the design says, every claim backed by something run?), neither the
-  author of what it reviews ([the briefs](../../dalbo/review-briefs.md)).
-- **The scribe:** keeps the work moving and on record between a plan approved and a slice landed:
-  the board, the hand-offs, the reviews carried, the candidates and landings, the records'
-  archives (checkpoints are anyone's), the dailies, and the process audited ([P3](../practices.md)). Codes
-  only to unblock ([P37](../practices.md)).
+User, slice owner, planner, plan reviewer, builder, verifier, reconciler, scribe: what each is for and its duties
+are in [roles](roles.md), and only there. The processes' "kinds of work" are these.
+
+## Where nobody's named
+
+A step may name nobody, and says so, "(nobody named)", rather than being given a likely name (devalbo,
+2026-12-13: "it's OK to name nobody in a process because it calls out a lack of knowledge"). It shows what
+the group doesn't know yet. Whoever comes to the step asks the slice owner, who finds out, and the answer is written in.
 
 ## The processes
 
 Begun 2026-12-12 with those the scribe runs; the rest move here as each is next touched (P29).
 
-| Process                   | What it covers                                                                                                 | Stands                                          |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [Messages](messages.md)   | a message sent, read, answered and awaited; the inbox; the board                                               | by hand: `dalbo slik` (items 25, 44)            |
-| [Reviews](reviews.md)     | a design, plan or change reviewed: the sniff test, alone, answered, the maintainer's answer                    | by hand: `dalbo review` (slice-003b)            |
-| [Planning](planning.md)   | a slice's plan: its design approved, then its steps and validation written apart and at once, brought together | by hand: `slice start`, built, for the branches |
-| [Merging](merging.md)     | a branch from hand-off to landed: review, the candidate, the landing                                           | by hand: slice-003                              |
-| [The records](records.md) | the records' checkpoints, and their archive onto `main`                                                        | by hand: `dalbo records archive`                |
-| [The dailies](dailies.md) | a day's changelog of `main`                                                                                    | by hand: `dalbo daily` (item 45)                |
+| Process                   | What it covers                                                                                                                               | Stands                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| [Messages](messages.md)   | a message sent, read, answered and awaited; the inbox; the board                                                                             | by hand: `dalbo slik` (items 25, 44)            |
+| [Reviews](reviews.md)     | a design, plan or change reviewed: the sniff test, alone, answered, the user's answer                                                        | by hand: `dalbo review` (slice-003b)            |
+| [Planning](planning.md)   | a slice's plan: its design approved, then its implementation and verification plans written apart, made to agree and approved; then building | by hand: `slice start`, built, for the branches |
+| [Building](building.md)   | the build and its checks made apart, brought together, signed off, merged into the slice's branch; then merging                              | by hand: `dalbo reconcile`, named               |
+| [Merging](merging.md)     | a branch from hand-off to landed: review, the candidate, the landing                                                                         | by hand: slice-003                              |
+| [The records](records.md) | the records' checkpoints, and their archive onto `main`                                                                                      | by hand: `dalbo records archive`                |
+| [The dailies](dailies.md) | a day's changelog of `main`                                                                                                                  | by hand: `dalbo daily` (item 45)                |
 
 ## Process smells
 

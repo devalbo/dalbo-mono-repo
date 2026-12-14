@@ -12,7 +12,7 @@ Feature: dalbo facts import
   amendment). It's built apart, exported again and compared with the zip, then put in place with
   its config, as `init` writes one; refused, nothing is kept (Design 5). That a store built from any
   zip exports as it is held by a property test over generated stores
-  (`tests/unit/commands/store/importRoundTrip.test.ts`), and on real stores, several authors' rows
+  (`tests/property/importRoundTrip.test.ts`), and on real stores, several authors' rows
   each theirs, by `tests/integration/import.test.ts`. Written by cl-vk7, the builder, for cl-rv1's
   review (the `contracts` region's).
 
