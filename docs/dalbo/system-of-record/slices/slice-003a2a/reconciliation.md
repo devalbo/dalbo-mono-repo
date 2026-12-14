@@ -87,7 +87,13 @@ Nothing. Each is about what the design means, or a part that's missing, read fro
 
 - **Round 1, 2026-12-13:** G1 to G5, M3, M4 and M5 to cl-vk7 (cl-albo1 msg 192); G3, G6 to G8 and M1 to M5 to cl-rv1 (msg 193). Each told only what's its own, and of the other's part what the design meant.
 
+- **Round 1, cl-vk7's answer,** 2026-12-14 00:32:34 UTC (msg 59), at `7730cb4fb705f646e2d8bf1f0ac5e3dffe317a96`: G1 to G5, M3 to M5 written in, settled. Its limit on G3 is agreed: the first run is made again only while neither store is rebuilt, as a new review
+  would build the two from different rows; after that, `MIGRATE_HALF_DONE`. `--reviewed` on a current store says `already current`, exit 0, in place of the refusal G3 asked for.
+- **G9, found in its answer:** a time has exactly three digits now, where version 1's schema took any number or none, and what the classifier does with an older row that hasn't three isn't said. **Settled:** refused, nothing made, the row named by its id, as its
+  other refusals are; every time in the shared store has three. **To cl-vk7** (cl-albo1 msg 195).
+- **To cl-rv1** (msg 196): the codes and words its checks take.
+
 ## What it took
 
-Filled in when every row matches. **So far:** 15 rows, 11 matched first time, two of them with something to add; 5 mismatches and 8 gaps. **What the design should have said:** that a person's review splits the command in two; what's on disk between its steps;
+Filled in when every row matches. **So far:** 15 rows, 11 matched first time, two of them with something to add; 5 mismatches and 9 gaps. **What the design should have said:** that a person's review splits the command in two; what's on disk between its steps;
 what `labelsBlob` names before a repo has a file; and the two holes as done-when lines, since devalbo's answer reached the verifier and not the builder.
