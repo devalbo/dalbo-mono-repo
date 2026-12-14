@@ -1,8 +1,8 @@
-# slice-012: the message tool: dalbo slik, inbox and ping, messages as facts
+# slice-012: the message tool: dalbo sliks tx and rx, poll, inbox, messages as facts
 
 Branch `slice-012-message-tool`. Onto `main`, after slice-003's interim landing. Designed by cl-albo1; built by cl-vk7, signing as `cl-vk7`; verified by cl-rv1; the plan reviewed by cl-rp1. Decided by devalbo.
 
-Affects: `packages/dalbo`: facts (`slik`, `slikTo`, `slikSeen`, added to slice-003a2a's release), then commands (the facts themselves built in slice-003a2a; `dalbo slik`, `inbox`, `ping`, `sliks`, `sliks import`), then the JSON store's pages (each message, each box); AGENTS.md (who runs these); `docs/guide/processes/messages.md`; `.claude/commands/dalbo.md`.
+Affects: `packages/dalbo`: commands (`sliks tx`, `sliks rx`, `poll`, `inbox`, `sliks`, `sliks import`, `status`), the JSON store's pages (each message, each box), slice-013b's `slik take`; AGENTS.md (who runs these); `docs/guide/processes/messages.md`, `docs/guide/commands.md`; `.claude/commands/dalbo.md`.
 
 This document is the story of the branch: why it was made, what was decided, how the work went,
 and how it ended, landed or stopped. The plan proper (design and contracts, implementation,
@@ -10,7 +10,7 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: design approved by devalbo, 2026-12-13** ("yes"), after cl-rp1's two rounds.
+**State: design approved by devalbo, 2026-12-14** ("yes, approved"), folded into one after cl-rp1's round 4 approved it. Not started.
 
 ## Why this slice
 
@@ -24,96 +24,114 @@ store"; "JSON store first").
 
 ## Interview
 
-| When       | Asked                                    | Answered, in their words                                                    | Leads to                                                                                                         |
-| ---------- | ---------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 2026-12-13 | The first version of the message tool    | "As facts, with the JSON store"                                             | Messages are facts; their files are the JSON store's pages (Designs 1, 5).                                       |
-| 2026-12-13 | Which first                              | "JSON store first"                                                          | Built after slice-003a3.                                                                                         |
-| 2026-12-13 | Who runs `dalbo slik`                    | "The clanker, as itself (Recommended)"                                      | Each clanker sends, pings and reads as itself; the one exception to "devalbo runs every dalbo write" (Design 6). |
-| 2026-12-13 | The 220 messages already in the boxes    | "Imported as facts (Recommended)"                                           | `dalbo sliks import`, once (Design 4).                                                                           |
-| 2026-12-13 | Threads (skeins)                         | "Replies only, threads later (Recommended)"                                 | `--re` and `--replaces`, no skein yet (Design 1).                                                                |
-| 2026-12-13 | What counts as read                      | "can the ping mark them as seen by addressed clanker, along with timestamp" | `slikSeen`, by the receiver, when its ping shows it (Designs 1, 3).                                              |
-| 2026-12-13 | Its facts joining slice-003a2a's release | "yes"                                                                       | Added there (`40188dc` on `slice-003a2a-facts`), formats.md with it; no migration of its own (Design 1).         |
+| When       | Asked                                                                                                         | Answered, in their words                                                                                                                        | Leads to                                                                                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-13 | The first version of the message tool                                                                         | "As facts, with the JSON store"                                                                                                                 | Messages are facts; their files are the JSON store's pages (Designs 1, 5).                                                                                                                                                     |
+| 2026-12-13 | Which first                                                                                                   | "JSON store first"                                                                                                                              | Built after slice-003a3.                                                                                                                                                                                                       |
+| 2026-12-13 | Who runs `dalbo slik`                                                                                         | "The clanker, as itself (Recommended)"                                                                                                          | Each clanker sends, pings and reads as itself; the one exception to "devalbo runs every dalbo write" (Design 6).                                                                                                               |
+| 2026-12-13 | The 220 messages already in the boxes                                                                         | "Imported as facts (Recommended)"                                                                                                               | `dalbo sliks import`, once (Design 4).                                                                                                                                                                                         |
+| 2026-12-13 | Threads (skeins)                                                                                              | "Replies only, threads later (Recommended)"                                                                                                     | `--re` and `--replaces`, no skein yet (Design 1).                                                                                                                                                                              |
+| 2026-12-13 | What counts as read                                                                                           | "can the ping mark them as seen by addressed clanker, along with timestamp"                                                                     | `slikSeen`, by the receiver, when its ping shows it (Designs 1, 3).                                                                                                                                                            |
+| 2026-12-13 | Its facts joining slice-003a2a's release                                                                      | "yes"                                                                                                                                           | Added there (`40188dc` on `slice-003a2a-facts`), formats.md with it; no migration of its own (Design 1).                                                                                                                       |
+| 2026-12-13 | Numbers, which the data's redesign dropped                                                                    | "Keep numbers (Recommended)"                                                                                                                    | `slikNumber`, in slice-003a2a (Design 8).                                                                                                                                                                                      |
+| 2026-12-13 | What `ping` prints for each message                                                                           | "Whole messages (Recommended)"                                                                                                                  | Design 10.                                                                                                                                                                                                                     |
+| 2026-12-13 | What devalbo types to a clanker, recorded too                                                                 | "i think it's in the works to have my messages become sliks, too"                                                                               | In this slice; how is Design 12's.                                                                                                                                                                                             |
+| 2026-12-13 | `dalbo status`'s first version                                                                                | "Who needs a ping (Recommended)"                                                                                                                | Design 13.                                                                                                                                                                                                                     |
+| 2026-12-13 | Typed prompts recorded on `records`, pushed to origin, but for pastes, `/dalbo` commands and `off the record` | "yes, i'm fine with my prompts being recorded as messages for records"                                                                          | Design 12.                                                                                                                                                                                                                     |
+| 2026-12-14 | A message is a request only when it's marked as one, as it's written                                          | "ok for message only being request if marked as one"                                                                                            | Design 3.                                                                                                                                                                                                                      |
+| 2026-12-14 | Imported messages owe nothing                                                                                 | "ok about messages not being owed stuff"                                                                                                        | Design 7.                                                                                                                                                                                                                      |
+| 2026-12-14 | Is `ping` the right name for checking and taking in new sliks?                                                | cl-albo1 recommended `dalbo receive`; "how about dalbo sliks rx?"                                                                               | `dalbo sliks rx`, the one write among `sliks`' reads.                                                                                                                                                                          |
+| 2026-12-14 | And the nudge, now `/dalbo ping`?                                                                             | "how about dalbo update for the nudge? then other checks could be gotten too"; told `update` reads as updating the tool, "how about dalbo poll" | `dalbo poll`: the nudge, and what it runs, gathering what's new for the clanker, its sliks first by `sliks rx`, other sources added by the slices that bring them. Once, when asked, never on its own. Folded into the design. |
+| 2026-12-14 | Sending: `sliks tx`, or `slik` as it was?                                                                     | "sliks tx, to pair with rx"                                                                                                                     | Designs 2 to 4, the catalog: `sliks tx`, `sliks rx`, `poll`.                                                                                                                                                                   |
+| 2026-12-14 | (said)                                                                                                        | "i think we'll have to support dalbo ping and dalbo poll simultaneously, at least for a little while"                                           | Design 4: `ping` the same command as `poll`, until retired.                                                                                                                                                                    |
+| 2026-12-14 | Where it goes in the build order                                                                              | "yes, after 13a for slice 12"                                                                                                                   |
+| 2026-12-14 | Ahead of the JSON store, sliks in SQLite and Evolu first?                                                     | "JSON store first"                                                                                                                              |
+| 2026-12-14 | The part that needs slice-013b's hook and `slik take`?                                                        | "Split it out (Recommended)"                                                                                                                    |
 
 ## Goal
 
-- `pnpm dalbo slik cl-vk7 "<text>" --re cl-rv1 32` records a message and prints its header, first line and
-  path; the file is written in the sender's box as a page, as the boxes are now.
-- `pnpm dalbo ping` in a clanker's session lists what's new for it and marks each seen, with the time.
-- `pnpm dalbo inbox` lists without marking; `pnpm dalbo sliks` searches every message.
-- The 220 messages so far are facts too.
+- `pnpm dalbo sliks tx "<text>" --to cl-vk7 --re cl-rv1:32` records a message, writes its page in the sender's box, and says whom to poll.
+- `/dalbo poll`, typed by devalbo in a clanker's session, runs `pnpm dalbo poll`: what's new for it, its sliks first, by `sliks rx`, which prints them whole, marks each seen, and lists what it still owes an answer.
+- `pnpm dalbo inbox --for <agent>` and `pnpm dalbo status` tell devalbo who needs a poll, for no tokens.
+- `pnpm dalbo sliks` searches every message, the ones written by hand with them.
 
 ## Done when
 
-- [ ] `slik`, `slikTo` and `slikSeen` in every store, with slice-003a2a's release (Design 1).
-- [ ] `dalbo slik`: numbered, headed, recorded, its page written, its words printed; each refusal (Design 2).
-- [ ] `dalbo ping` and `dalbo inbox`: what's new for the agent, oldest first; ping marking each seen, by the receiver alone (Design 3).
-- [ ] `dalbo sliks`, by sender, receiver, seen or not (Design 3).
-- [ ] The boxes' pages rendered from the facts, each message and each inbox (Design 5).
-- [ ] The 220 messages imported, each with its sender, number, time and text; those that can't be read listed (Design 4).
-- [ ] AGENTS.md, the guide's messages process and `/dalbo` say who runs them, and the hand-kept steps go (Design 6).
+- [ ] `dalbo sliks tx`: numbered, recorded, its page written, whom to poll said; each refusal (Designs 2, 3).
+- [ ] `dalbo sliks rx`, and `dalbo poll` running it: new messages whole, printed then marked; requests seen and not answered listed; the oldest taken (Design 4).
+- [ ] `dalbo inbox`, `dalbo sliks` with its filters, `--sent` among them: reads that mark nothing (Design 5).
+- [ ] `dalbo status`: right for an agent with nothing, some unseen, some unanswered (Design 6).
+- [ ] `dalbo sliks import`, a clanker's own box and inbox; what can't be read listed (Design 7).
+- [ ] The boxes' pages rendered from the rows, a number given twice too (Design 8).
+- [ ] A turn's cost put to the message it answered, when it's answered in the same turn and when there are several (Design 9); a name kept by hand found when read, none counted twice (Design 10).
+- [ ] **The command catalog brought up to date** (`docs/guide/commands.md` on `records`; devalbo, 2026-12-14: "make sure part of slice is updating command catalog"): `sliks tx`, `sliks rx`, `poll`, `inbox`, `sliks` and its options, `sliks import` and `status` each marked built, with its options as built; `ping` marked as `poll`'s other name, kept for now, and `slik read` as replaced by `sliks rx`; the table of commands on the way and "What each command writes" to match; `dalbo help` and the catalog agreeing, as the daily's check 10 holds them (Design 12).
+- [ ] AGENTS.md, the guide's messages process and `/dalbo` say who runs these, and the hand-kept steps go (Design 11).
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
 
-1. **Three facts,** built in slice-003a2a's release (devalbo: "yes"):
+**One design, folded together 2026-12-14** (cl-rp1's round 3, 10) from Designs 1 to 14, which are in git at `aecfa33`. What devalbo types to a clanker is no longer here: it's [a draft of its own](prompts-draft.md).
 
-   ```ts
-   slik     { repo, from: Agent, number: int, re: FactRef | null, replaces: FactRef | null, text: SlikText, at }
-   slikTo   { slik: FactRef, to: Agent }                     // a fact a receiver: facts hold no lists
-   slikSeen { slik: FactRef, by: Agent, at }                  // by: the receiver who saw it
-   ```
+1. **The rows are the data's** ([sliks](../../../../guide/data/sliks.md)), built in slice-003a2a: `slikWritten`, `slikAddressedTo`, `slikAnswers`, `slikSeen`, and `rowLabelled`. A message's writer and its seer are fields, refused when they aren't the signer; a `slikSeen` by
+   an agent it isn't to is refused. A text is up to 64,000 characters, refused over it, never cut. The header is never stored: it's rendered.
 
-   **Who sent and who saw are fields** (cl-rp1's 1): in the id, so two receivers seeing at one time
-   are two facts; each is the fact's author too, and a `slik` whose `from`, or a `slikSeen` whose `by`,
-   isn't its author is refused. The sender is `from`; `number` the sender's next, from 1, under the writer's lock;
-   `SlikText` a brand up to 32,000 characters (the longest so far is 16,114), refused over it in
-   words. `re` is the message it answers, `replaces` the one it corrects, each by its id ("Replies only,
-   threads later"). A `slikSeen` by anyone not among its `slikTo` is refused. The header is never
-   stored: it's rendered from these.
-
-2. **`dalbo slik <to>[,<to>…] (<text> | --file <path>) [--re <agent> <n>] [--replaces <n>]`**, as the
-   session clanker (`--author`, `DALBO_AUTHOR`): records the three facts' first two in one write, renders
-   its page, and prints what the maintainer pastes:
+2. **`dalbo sliks tx (<text> | --file <path>) --to <agent>[,<agent>]|nobody [--re <slik>]… [--replaces <slik>] [--about <reference>] [--for-the-record | --asks]`.** Its rows are written all or none, then its page, then it prints:
 
    ```text
    cl-albo1 → cl-vk7 @ Dec 13 08:10:02 UTC [msg 145, re cl-vk7 msg 41]: <its first line>
      docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-145.md on records
+     poll cl-vk7
    ```
 
-   Refused: a receiver who's the sender, `--re` naming a message that isn't, `--replaces` one not the
-   sender's, text over the limit, none at all.
+   - **`<slik>`** is its id, or `<agent>:<number>`, as `cl-vk7:41`.
+   - **The number** is the highest its writer has plus one, given under the store's lock. No store refuses a number used already: one writer on two machines not synced could give one twice, and there's one machine for now. `--re` with a number two sliks have is refused,
+     showing both with their ids.
+   - **`--about`** is worked out from the branch when it's a slice's, and asked for otherwise.
+   - **Refused:** to its own writer; `--re` or `--replaces` naming none; `--replaces` one not the writer's; no text; a writer whose box isn't imported (7).
 
-3. **`dalbo ping [<agent>]`**, `dalbo inbox [<agent>]`, `dalbo sliks [--from] [--to] [--unseen]`:
-   - **`inbox`** lists the messages to the agent with no `slikSeen` by it, oldest first, a line each:
-     header and first line, and the page's path. A read.
-   - **`ping`** is `inbox`, then a `slikSeen` for each listed, by the agent, at the time it's shown
-     (devalbo: "can the ping mark them as seen by addressed clanker, along with timestamp"); it prints
-     `pong: <n> new` or `pong: nothing new`, then the list; **printed first, then marked**, so a ping
-     stopped before it's shown marks nothing (cl-rp1's 5). The agent implied, as item 59 has it.
-   - **`sliks`** every message, filtered. Reads.
+3. **What's owed an answer is a request, and it's said when it's written:** `sliks tx` labels the message **`request`**, at entry, when it's to somebody and answers nothing; `--for-the-record` leaves the label off. One with `--re` isn't a request unless `--asks`. **It's owed by each it's to, until that one answers** (cl-rp1's round 4, 1): a request to two stays on the second's list after the first replies. A message with no label is owed nothing. For a request, an answer is what settles it, beside `rowSettled`. `sliks tx --re` says whether it labelled what it wrote a request, so a forgotten `--asks` shows. `request` joins [the labels](../../../../guide/data/said-about-rows.md), in slice-003a2a's defaults.
 
-4. **`dalbo sliks import`**, once a clanker, **each importing its own box, as itself** ("Imported as
-   facts"; cl-rp1's 3: no one writes another's facts to Evolu): each `msg-<N>.md` whose header
-   parses (`<from> → <to>[, <to>] @ <time> UTC [msg N(, re <agent> msg M | , replaces …)]:`) becomes a
-   `slik` with its `slikTo`s, its sender the author, its time the header's (the year 2026), its text what follows the
-   header (cl-rp1's 6); numbers kept as they are, gaps and all (8); `re` and `replaces` resolved by sender and number. The inbox lines become `slikSeen`s at
-   their read times, each line's form read as written (7), one it can't read listed. A file that doesn't parse is listed and left; the files themselves are kept as
-   they are. Each clanker runs it for its own box and inbox. **`slik` is refused until the sender's box is
-   imported** (cl-rp1's 4), or it would number from 1 and write over `msg-1.md`.
+4. **`dalbo sliks rx [<agent>]`,** the agent implied from the session; refused when none is known. In order:
+   - `pong: <n> new`, or `pong: nothing new`;
+   - each new message whole, oldest first, and, once they're printed, a `slikSeen` for each, so a run stopped before then marks nothing;
+   - a line each, the requests it has seen and not answered, so one left by a session that ended isn't lost;
+   - one line: do what they ask, send on what follows, and say whom to poll;
+   - the oldest request not answered is taken, as what the session is on (slice-013b's `slik take`).
 
-5. **The boxes rendered** (the JSON store's pages, slice-003a3's Design 7): each message's page at
-   `sliks/messages/by-<sender>/msg-<N>.md`, the header and the text, as written by hand now; each agent's
-   `inbox.md` from its `slikSeen`s. Never edited by hand once this is built.
+   **`dalbo poll [<agent>]`** is what devalbo's nudge runs, typed `/dalbo poll` in the session (devalbo, 2026-12-14: "how about dalbo poll"), in place of `/dalbo ping`: what's new for the clanker, its sliks first, by `sliks rx`; other sources, runs ended, reviews back, a branch moved, are added by the slices that bring them. Once, when asked, never on its own: a clanker never polls unasked. **`dalbo ping` is kept beside it, the same command** (devalbo, 2026-12-14: "i think we'll have to support dalbo ping and dalbo poll simultaneously, at least for a little while"): `/dalbo ping` and `dalbo ping` do what `poll` does, and say nothing different. Each run is recorded under the name typed (slice-013a's `commandRan`), so `dalbo usage` shows when `ping` stops being used; it's retired when devalbo says, a change of its own.
 
-6. **Clankers run these as themselves, with `main`'s dalbo** (devalbo: "The clanker, as itself";
-   cl-rp1's 2: devalbo running every write also kept writes to `main`'s reviewed dalbo): from any
-   worktree, by its path, `node <main checkout>/packages/dalbo/bin/dalbo.ts slik …`, never a slice branch's; `slik`, `ping` and
-   `inbox`, `sliks`, signed by the session clanker; the one exception to "the maintainer runs every
-   dalbo write", said in AGENTS.md. devalbo still carries every message, by pinging, and no clanker
-   messages another session. `by-hand.md` no longer gets a line a message or a ping.
+5. **`dalbo inbox [--for <agent>] [--all]`,** a line each, what's new for an agent, marking nothing: devalbo's, to see whether a poll is worth sending. **`dalbo sliks [--from] [--to] [--unseen] [--unanswered] [--sent]`,** every message, filtered; `--sent` is yours, each with who has seen it and when,
+   and who has answered.
 
-7. **Not here:** skeins and a skein becoming a slice (item 25), what's awaited (item 13's `waiting`),
-   asks (item 63). **No dependency added or upgraded.**
+6. **`dalbo status [--agent <agent>]`: who needs a poll.** A line an agent: messages not seen, requests seen and not answered, and the message its latest `workSpent` was on. From rows alone; the rest of the scribe's board stays by hand.
+
+7. **`dalbo sliks import`,** once a clanker, its own box and inbox, as itself, since nobody writes another's rows to Evolu. Each `msg-<N>.md` whose header is read becomes its rows: the number kept, gaps and all; the time the header's; the text what follows the header; `re` and `replaces` found by writer and
+   number, in a second pass, so order doesn't matter. Each inbox line becomes a `slikSeen` at its read time. **None is labelled `request`:** what was owed before isn't worked out, and what hasn't been seen is new to the next `ping`. The inbox lines with no "answered by" are listed, so what was owed isn't lost unsaid. What can't be read is listed, with the count, and left.
+
+8. **The boxes are rendered,** the JSON store's pages (slice-003a3, Design 7): `by-<writer>/msg-<N>.md`, and each agent's `inbox.md` from its `slikSeen`s. Never edited by hand after. **A second slik with one writer's number** has the start of its id in its page's name, `msg-<N>-<id>.md`, so neither is written over.
+
+9. **What a turn's cost is put to** (with slice-013b's hook, which runs at the turn's end): what was taken at any time in the turn is kept until its `workSpent` is written, so a poll answered in the same turn counts. `sliks tx --re` then takes the next request not answered. A turn that answered several is put to the first,
+   and what it prints says so.
+
+10. **The names kept by hand,** slice-013b's `answeringSlikNamed` and `fromSlikNamed`, are found by writer and number when they're read. **No row is written for them:** a second `workSpent` would count its tokens twice. `sliks import` lists any that match nothing.
+
+11. **Clankers run these as themselves, with `main`'s dalbo** (devalbo: "The clanker, as itself"), by its path from any worktree, never a slice branch's: `sliks tx`, `sliks rx`, `poll`, `slik take` and `done`, `inbox`, `sliks`, `sliks import`, `status`. It's the one exception to "the maintainer runs every dalbo write", said in AGENTS.md.
+    devalbo still carries every message, by pinging, and no clanker messages another session. `by-hand.md` gets no line for a message or a ping any more.
+
+12. **The catalog is part of the slice** (devalbo, 2026-12-14: "make sure part of slice is updating command catalog"). In the same branch as the commands, never after: each command's line in `docs/guide/commands.md` says built, its options as built, and what it writes. A command the catalog names that this slice replaces, `slik read` and `sliks --to`, says so and by what; `ping` says it's `poll`'s other name. The catalog is on `records`, so its change is given to devalbo as a checkpoint when the slice lands, and the slice's closeout names its commit.
+
+13. **Not here:** what devalbo types to a clanker ([its draft](prompts-draft.md)); skeins, and a skein becoming a slice (item 25); asks (item 63). **No dependency added or upgraded.**
+
+14. **Contracts named for testing** (cl-vk7's testability pass, its msg 77, as planning 1.3 asks), taken in by cl-albo1:
+    - **A header's year** (7 left it unsaid; a header reads `Dec 14 05:09:17 UTC`): the year of the inbox line that read it, where one did, else the year the box was begun (each box's index says "Begun 2026-12-…"). The header's form is unchanged. A pure function: a header's text to its writer, number, `re`, `replaces` and time, or why it can't be read.
+    - **`sliks rx` shows and marks seen, and takes nothing until the hook's part** (4, by devalbo's split: `slik take` is slice-013b's, built after this). What it prints says the request is the oldest owed, not taken.
+    - **Printed, then marked** (4): a `slikSeen` is written only after the output has been handed over, so a context whose output fails writes none; one unit test, no process killed.
+    - **`sliks import` writes only what isn't there,** by writer and number (7): a second run writes nothing and says so, and a run stopped part-way is finished by running it again.
+    - **Who and what, from the context** (2, 4): the agent from `DALBO_CLANKER` through the context's environment, refused when unset; `--about` from the branch through `Code`, which slice-003a2b's git seam answers in the tests; asked through the context's `ask` in a terminal, else refused naming `--about`.
+    - **Pure cores, each a contract:** an inbox line to a `slikSeen`; the rows to what's owed by each agent (3); the rows to `status`'s line (6); the rows to a box's page and an inbox page (8), held to golden pages, through slice-003a3's renderer.
+    - **From cl-rv1's pass** (its msg 78): **with no JSON store there's no page,** and `sliks tx`'s line says so in words given, so each feature set runs the same scenario; times through slice-003a3's `TEST_DALBO_NOW`, so a scenario holds `sliks tx`'s first line whole; **two `sliks tx` by one writer at once get two numbers,** an integration test as V9 does `init`; **a number given twice,** which no command makes, is made in a scenario by `facts import` of an export made for it, a step named, `--re` with it refused showing both, and both pages rendered; **`sliks import` reads the boxes under the JSON root,** in the tests `<test folder>/records/`, fixtures put there; **`ping` and `poll` alike,** a scenario each, outputs equal, `commandRan` naming what was typed.
+
+**Lands after slice-003a3** ("JSON store first") **and slice-013a,** whose wrapper its commands are declared through. **Its hook's part is split out** (devalbo, 2026-12-14: "Split it out"): Design 9, a turn's cost, Design 10's names kept by hand, and `slik take` and `done` in 11, go to a subslice of their own, added when it's next, built after slice-013b, whose hook and `slik take` they use. The rest is this slice's.
 
 ## Implementation steps
 
@@ -129,15 +147,14 @@ on `slice-012.reconciliation` (`planning.md` 3, as amended 2026-12-13).
 ### 2. The scenarios
 
 cl-rv1's, in `verification.md` on `slice-012.verification`, written without reading the
-implementation. A fourth feature set, `features-json`, beside the three, and the parity set's three
-stores.
+implementation. Run in each feature set, `features-json` among them (slice-003a3 makes it).
 
 Running them by hand is never required, and allowed (devalbo, 2026-12-10: "Never required,
 allowed"), in a store of its own, never the shared one.
 
 ## Timings
 
-`dalbo ping` and `dalbo slik`, against what a ping costs by hand today (`by-hand.md`'s token counts).
+`dalbo poll` and `dalbo sliks tx`, against what a ping costs by hand today (`by-hand.md`'s token counts).
 
 ## Verification record
 
@@ -181,4 +198,12 @@ Dated entries; resume from the last.
 - **2026-12-13:** cl-rp1's other look (msg 34): **approved**, no other look needed; its note on the
   signer-only facts answered in slice-003a2a's design.
 - **2026-12-13:** **Approved** by devalbo ("yes").
-- **Next:** `slice start`, once slice-003a3 is far enough on; built after it.
+- **2026-12-13:** Amended for slice-003a2a's redesigned data, and devalbo interviewed again on what it changed (Designs 8 to 14). cl-albo1 had told devalbo this slice had only notes, without opening its folder.
+- **2026-12-13:** Design 12 agreed by devalbo.
+- **2026-12-14:** cl-rp1's round 3 (msg 50): held on 1 to 5. 3, 4 and 5 and the riding 6 to 10 written in, all of them; 1 and 2, both of typed prompts, taken out with Design 12 into `prompts-draft.md`, as cl-rp1 offers, for devalbo's answer again. The interview's "Leads to" numbers are the old designs'.
+- **2026-12-14:** cl-rp1's round 4 (msg 51): approved once its 1 is in, a request owed by each it's to; in (Design 3), with its riding points (3, 7). The interview's "Leads to": old 1 is new 1; 2 is 2; 3 is 4 and 5; 4 is 7; 5 is 8; 6 is 11; 8 to 14 are 1, 2, 4, 10, the prompts draft, 6, and Done when.
+- **2026-12-14:** Named `sliks tx`, `sliks rx` and `poll` (the interview). **Approved** by devalbo ("yes, approved").
+- **2026-12-14:** **Ordered and split by devalbo:** built after slice-013a and slice-003a3 ("yes, after 13a for slice 12"; "JSON store first"), and its part needing slice-013b's hook split out to a subslice built after slice-013b ("Split it out"). The roadmap's build order: 013a, 003a3, 012, 013b, 012's hook part, 003a2b, 003a4.
+- **2026-12-14:** cl-vk7's testability pass (msg 77): its 1, 2, 3, 5 and 6 taken in as Design 14, contracts for testing; a header's year from the inbox line or the box's start; `sliks rx` takes nothing until the hook's part; Validation 2's fourth set put right.
+- **2026-12-14:** cl-rv1's testability pass (msg 78, its 6 to 11): taken into Design 14, no page without a JSON store, the clock, two at once, a number twice, import's source, `ping` and `poll` alike.
+- **Next:** `slice start` when it's next; its plans ahead, when they're free.

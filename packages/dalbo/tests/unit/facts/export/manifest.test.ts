@@ -21,7 +21,7 @@ const KNOWN = [OLDER, NEWEST];
 const REPO = { id: "0123456789ab", name: "dalbo-mono-repo" };
 const KINDS = [
   counted("slice.csv", "id,author\r\na,b\r\n", 1),
-  counted("sliceUpdate.csv", "id\r\n", 0),
+  counted("sliceStateSet.csv", "id\r\n", 0),
 ];
 
 /** A zip of `kinds` and their manifest, at `version`, with `more` files after. */
@@ -45,7 +45,7 @@ describe("a manifest", () => {
       version: NEWEST,
       files: [
         { name: "slice.csv", rows: 1, sha256: await sha256Of(text("id,author\r\na,b\r\n")) },
-        { name: "sliceUpdate.csv", rows: 0, sha256: await sha256Of(text("id\r\n")) },
+        { name: "sliceStateSet.csv", rows: 0, sha256: await sha256Of(text("id\r\n")) },
       ],
     });
   });
@@ -73,7 +73,7 @@ describe("a zip checked", () => {
     const checked = await checkedZip(await exported(), KNOWN);
     expect(checked.is === "checked" && [...checked.files.keys()]).toEqual([
       "slice.csv",
-      "sliceUpdate.csv",
+      "sliceStateSet.csv",
     ]);
     expect(checked.is === "checked" && checked.manifest.version).toEqual(NEWEST);
   });
@@ -118,10 +118,10 @@ describe("a zip refused for its manifest", () => {
 
 describe("a zip refused for its files", () => {
   it("holding one its manifest doesn't name", async () => {
-    const extra = counted("sliceStarted.csv", "id\r\n", 0);
+    const extra = counted("sliceStartedOnBranch.csv", "id\r\n", 0);
     expect(await checkedZip(await exported(NEWEST, KINDS, [extra]), KNOWN)).toEqual({
       is: "refused",
-      why: "sliceStarted.csv isn't in its manifest",
+      why: "sliceStartedOnBranch.csv isn't in its manifest",
     });
   });
 
@@ -129,7 +129,7 @@ describe("a zip refused for its files", () => {
     const zip = zipOf([...KINDS.slice(0, 1), await manifestFileOf(KINDS, REPO, NEWEST)]);
     expect(await checkedZip(zip, KNOWN)).toEqual({
       is: "refused",
-      why: "sliceUpdate.csv is in its manifest, and not in it",
+      why: "sliceStateSet.csv is in its manifest, and not in it",
     });
   });
 

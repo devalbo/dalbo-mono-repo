@@ -1,7 +1,10 @@
 import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
 import type { Filling, Importing } from "../facts/layout/make.ts";
+import type { Rebuilding } from "../facts/layout/rebuild.ts";
 import type { Kept } from "../facts/layout/setUp.ts";
+import type { OldRows } from "../facts/migrating/classify.ts";
+import type { RebuiltStore } from "../facts/migrating/steps.ts";
 import type { StoreSeen } from "../facts/layout/version.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
 import type { StoreFolder } from "../facts/storeWhere.ts";
@@ -42,4 +45,11 @@ export interface FolderPorts {
    * each author's Evolu database opened and one fact type listed. Evolu's authors, SQLite's none.
    */
   readonly bringUp: (folder: StoreFolder, store: "sqlite" | "evolu") => Promise<readonly Agent[]>;
+  /**
+   * A version-1 store's rows, for its rebuild (slice-003a2a, implementation 5), changing none of
+   * its bytes: SQLite's from a copy; Evolu's, every author's database together.
+   */
+  readonly readOld: (folder: StoreFolder, store: RebuiltStore) => Promise<OldRows>;
+  /** The folder's rebuild: its files beside the stores, and the moves (implementation 5). */
+  readonly rebuilding: (folder: StoreFolder) => Rebuilding;
 }

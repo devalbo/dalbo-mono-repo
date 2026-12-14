@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { newestFirst, ofRepo } from "../../../src/commands/factRows.ts";
 import { factIdSchema } from "../../../src/facts/schema.ts";
-import { atSchema, repoSchema } from "../../../src/facts/sliceSchema.ts";
+import { timestampSchema } from "../../../src/facts/kinds/brands.ts";
+import { repoIdSchema } from "../../../src/facts/storeWhere.ts";
 
 const row = (at: string, id: string) => ({
-  at: atSchema.parse(at),
+  atTime: timestampSchema.parse(at),
   id: factIdSchema.parse(id.padEnd(22, "x")),
 });
 
@@ -21,9 +22,9 @@ describe("newestFirst", () => {
 });
 
 describe("ofRepo", () => {
-  it("keeps one repo's facts", () => {
-    const a = repoSchema.parse("a");
-    const rows = [{ repo: a }, { repo: repoSchema.parse("b") }];
-    expect(ofRepo(rows, a)).toEqual([{ repo: a }]);
+  it("keeps one repo's rows, by its id", () => {
+    const a = repoIdSchema.parse("aaaaaaaaaaaa");
+    const rows = [{ repoId: a }, { repoId: repoIdSchema.parse("bbbbbbbbbbbb") }];
+    expect(ofRepo(rows, a)).toEqual([{ repoId: a }]);
   });
 });

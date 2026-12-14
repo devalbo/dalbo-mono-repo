@@ -10,3 +10,4 @@ dalbo command expectation/requirement as well"; then, of how: "no requirement on
 - **It's evaluated:** how far off each estimate was is read later, by stage and over time, as any measure is; a stage whose estimates drift is a finding. Whoever gives an estimate knows it will be.
 - **`candidate show` and `--watch`** give each stage's time so far against its estimate.
 - **By hand until then:** cl-ops1 writes each candidate block's estimate in the slice's `landing.md`, and the time it took beside it. bfg-mono-repo's `docs/plans/slice-319-status-reports.md` has it.
+- **A land onto `main` refused while a child's Done when is unticked** (cl-rp1's riding 6 on slice-003's interim landing 3, msg 54, 2026-12-14): slice-003a2a reached its release with its 13 lines unticked and no closeout; `land` reads each child's plan and names the lines left.

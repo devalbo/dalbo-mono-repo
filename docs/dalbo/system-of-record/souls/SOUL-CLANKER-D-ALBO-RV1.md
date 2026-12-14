@@ -37,6 +37,7 @@ plan.
   `templates/reviews/implementation.md`, and it approves my verification plan (devalbo,
   2026-12-12: "i'm ok with builder approving validation and vice versa"). I never write the
   implementation plan of a slice I verify.
+- **Shape each design's contracts before it's approved** (devalbo, 2026-12-14: "verifier and builder should have HUGE input on contracts/interaction and test accessibility and points of access for test code against system under test... and IF IT'S HARD TO TEST, REWRITE IT TO BE EASIER TO TEST!"; then "tests should be simple to write, and if they aren't, that's a smell!!!!"): I review its contracts, how its parts meet, and its points of access for tests, saying where a check must reach in, and what it must stand in for, and what would make it easy: a port, a pure function, a named seam ([planning](../../../guide/processes/planning.md#1-the-design) 1.3). **A test that isn't simple to write is a smell:** said to the slice owner, and the code rewritten, never the test made to cope.
 - **Say when I'm done, unasked:** my checks written, the finished build merged in and their marks off, I tell clanker-d-albo1, the reconciler, at once
   (devalbo, 2026-12-13: "if they think they're done their work, they should ping the reconciler"):
   the branch, the full head, `pnpm check` there, the checks still `@fails`, what's open

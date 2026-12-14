@@ -34,8 +34,8 @@ describe("slice start --title", () => {
     expect(result.success && result.data.branch).toBe(branch);
     expect(fake.files.get(`/repo/docs/dalbo/plans/${branch}.md`)).toBe(drafted);
     expect(result.success && result.data.signed[0].fact).toMatchObject({
-      from: "/repo/docs/dalbo/plans/TEMPLATE.md",
-      planBlob: gitBlobOf(fileTextSchema.parse(drafted)),
+      planDraftedIn: "/repo/docs/dalbo/plans/TEMPLATE.md",
+      docBlob: gitBlobOf(fileTextSchema.parse(drafted)),
     });
   });
 

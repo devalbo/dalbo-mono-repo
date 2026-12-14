@@ -33,6 +33,7 @@ dalbo embodies it; the [practices](practices.md) that follow from them link here
 - [Public and read-only, ideally; personal information withheld, for now](#public-and-read-only-ideally-personal-information-withheld-for-now)
 - [Raw, then curated: organized for whoever comes later](#raw-then-curated-organized-for-whoever-comes-later)
 - [Diffuse what's found by running it, not by describing it](#diffuse-whats-found-by-running-it-not-by-describing-it)
+- [Hard to test is a design fault: rewrite it](#hard-to-test-is-a-design-fault-rewrite-it)
 - [What dalbo resembles](#what-dalbo-resembles)
 
 ## dalbo records; it doesn't prove
@@ -566,6 +567,29 @@ verification reviewer's brief); a hand-off says what its branch changes; a plan'
 from the plan, and why" catches the deviations; the regression suite holds every expectation
 until one is changed on purpose; a renamed command keeps its old word as an alias that says the
 new one (backlog item 46); the dailies post what changed since the last (item 45).
+
+## Hard to test is a design fault: rewrite it
+
+What's hard to test is rewritten until it isn't (devalbo, 2026-12-14: "and verifier and builder
+should have HUGE input on contracts/interaction and test accessibility and points of access for
+test code against system under test... and IF IT'S HARD TO TEST, REWRITE IT TO BE EASIER TO
+TEST!"; then "tests should be simple to write, and if they aren't, that's a smell!!!!"). A test
+should be simple to write; when it isn't, that's a smell of the code, not of the test. A check
+that needs a real git, a clock, a network or a store it can't make, or that
+reaches past a contract into what's behind it, says the contract is in the wrong place or missing.
+The fix is the design's, never the test's: a port where the world comes in, a pure function where
+a decision is made, a seam named in the contract, so the system under test is reached the way
+its users reach it, and a fake stands in for each thing it needs.
+
+So the two who'll build and check a design shape its contracts before it's approved. The builder
+knows what the code at hand will bear; the verifier knows where a check must reach in, and what it
+must stand in for. Their say on the contracts and the points of access is large, and comes before
+the design is fixed, never after it's built.
+
+_How dalbo embodies it:_ the design's review by the builder and the verifier, before its approval
+([planning](processes/planning.md#1-the-design) 1.3); a verifier's finding that something is hard
+to test goes to the slice owner as a design matter, and the code is rewritten, not the check
+bent; the ports and fakes (`tests/helpers/fakeContext.ts`) that keep every test off real git.
 
 ## When someone deceives: costly and visible, not impossible
 

@@ -132,6 +132,15 @@ const freeName = (at: string, prefix: string, now: number): string => {
 };
 
 /**
+ * Where an old store goes when it's rebuilt (slice-003a2a, implementation 5): a backup's name,
+ * free from `now` on, among the others, not yet made.
+ */
+export const asideFor = (folder: StoreFolder, of: BackupOf, now: number): BackupPath => {
+  const at = backupsBeside(folder);
+  return backupPathSchema.parse(join(at, freeName(at, prefixOf(of), now)));
+};
+
+/**
  * One store backed up (choice 8): its files, permissions kept, and `dalbo-store.json`; Evolu's with
  * the relay's folder. Made under its name with `-partial` on the end, and renamed once whole.
  */

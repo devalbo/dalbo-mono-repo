@@ -11,13 +11,14 @@ import { join } from "node:path";
 import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
 import type { StoredOf } from "../facts/schema.ts";
 import type { DalboFacts } from "../facts/schema.ts";
+import type { Timestamp } from "../facts/kinds/brands.ts";
 import type {
   Agent,
+  Blob,
   BranchName,
-  FactTime,
   PlanPath,
+  PlanSource,
   SliceId,
-  SliceStarted,
 } from "../facts/sliceSchema.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { parentOf } from "./sliceIds.ts";
@@ -26,9 +27,10 @@ import { ENDED, type SliceFacts, stateOf } from "./sliceView.ts";
 /**
  * A start run again (slice-003a1, Design 5; backlog item 56): what a held start, the first one
  * recorded for the slice, makes of a run of `slice start` that finds it. It's the run's own when
- * the same author gives the same branch, start, plan, hash and source; then what's missing is
- * finished, the facts remade with the held start's time so they're the same facts, and the plan
- * written unless it's there. Anything else, or a start with nothing missing, is `SLICE_STARTED`,
+ * the same author gives the same branch, start, plan, hash and source, matched by the held row's
+ * fields, never by an id made again (slice-003a2a); then what's missing is finished, the rows
+ * remade with the held start's time and author so they're the same rows, and the plan written
+ * unless it's there. Anything else, or a start with nothing missing, is `SLICE_STARTED`,
  * saying why (G2, at 3.2). Beside it, what else a start checks of what's there: a first start's
  * branch and plan file, and a parent ended.
  */
@@ -60,15 +62,24 @@ export const parentEnded = (
 };
 
 /** A start as recorded: the held one. */
-export type HeldStart = StoredOf<DalboFacts, "sliceStarted">;
+export type HeldStart = StoredOf<DalboFacts, "sliceStartedOnBranch">;
 
-/** What this run would record, to match against the held start. */
-export type StartGiven = Omit<SliceStarted, "repo" | "slice" | "at">;
+/**
+ * What this run would record, in the command's words, to match against the held start. A purpose
+ * subslice's start has no plan (slice-003a2a, Design 6): its plan, hash and source are none.
+ */
+export interface StartGiven {
+  readonly branch: BranchName;
+  readonly onto: BranchName;
+  readonly plan: PlanPath | null;
+  readonly planBlob: Blob | null;
+  readonly from: PlanSource | null;
+}
 
 /** A matched re-run: when it was first written, and what of it is there already. */
 export interface Again {
-  /** The held start's time, so the facts remade are the held ones, by id. */
-  readonly at: FactTime;
+  /** The held start's time, so the rows remade are the held ones. */
+  readonly at: Timestamp;
   /** Whether the start wrote `planned` too, the slice having no state before it. */
   readonly withPlanned: boolean;
   /** The plan file is at its path with the held hash: kept, not written. */
@@ -76,6 +87,15 @@ export interface Again {
   /** Its branch is made already: git's commands switch to it. */
   readonly made: boolean;
 }
+
+/** The held start in the command's words: each field a refusal names, as text, or none. */
+const heldWords = (held: HeldStart): Readonly<Record<keyof StartGiven, string | null>> => ({
+  branch: held.sliceBranchName,
+  onto: held.startsFromBranchName,
+  plan: held.docLocation,
+  planBlob: held.docBlob,
+  from: held.planDraftedIn,
+});
 
 /** Each field that has to agree, by what a refusal calls it: the author first. */
 const FIELDS = [
@@ -90,7 +110,7 @@ const FIELDS = [
 const startedAlready = <T>(held: HeldStart, why: Message): CommandResult<T> =>
   failed(
     "SLICE_STARTED",
-    message`${value(held.slice)} started already, at ${value(held.at)}, with ${value(held.plan)} on ${value(held.branch)}${lineBreak()}${why}${lineBreak()}a slice starts once: ${commandLine("pnpm dalbo slices")} says how its branch stands`,
+    message`${value(held.sliceId)} started already, at ${value(held.atTime)}, with ${value(held.docLocation ?? "no plan")} on ${value(held.sliceBranchName)}${lineBreak()}${why}${lineBreak()}a slice starts once: ${commandLine("pnpm dalbo slices")} says how its branch stands`,
   );
 
 /** The first of author and the fields that differs, held and given; or null, all agreeing. */
@@ -98,39 +118,45 @@ const differs = (held: HeldStart, me: Agent, given: StartGiven): Message | null 
   if (held.author !== me) {
     return message`this run's author is ${value(me)}, not ${value(held.author ?? "none")}`;
   }
-  const field = FIELDS.find(([key]) => held[key] !== given[key]);
+  const words = heldWords(held);
+  const field = FIELDS.find(([key]) => words[key] !== given[key]);
   return field === undefined
     ? null
-    : message`this run's ${field[1]} is ${value(given[field[0]])}, not ${value(held[field[0]])}`;
+    : message`this run's ${field[1]} is ${value(given[field[0]] ?? "none")}, not ${value(words[field[0]] ?? "none")}`;
 };
 
 /** Whether the slice had no state before the held start, which then wrote `planned` too. */
 const plannedWith = (facts: SliceFacts, held: HeldStart): boolean =>
   stateOf(
-    { ...facts, sliceUpdate: facts.sliceUpdate.filter((each) => each.at < held.at) },
-    held.slice,
+    { ...facts, sliceStateSet: facts.sliceStateSet.filter((each) => each.atTime < held.atTime) },
+    held.sliceId,
   ) === null;
 
-/** Whether `planned`, the held start's own, is held. */
+/** Whether `planned`, the held start's own, is held: looked for by its fields. */
 const plannedHeld = (facts: SliceFacts, held: HeldStart): boolean =>
-  facts.sliceUpdate.some(
-    (each) => each.slice === held.slice && each.at === held.at && each.state === "planned",
+  facts.sliceStateSet.some(
+    (each) =>
+      each.sliceId === held.sliceId && each.atTime === held.atTime && each.sliceState === "planned",
   );
 
 /**
- * The plan file at the held path: absent (null), the held start's own (true: its hash is the held
- * one), or someone else's (false).
+ * The plan file at the held path, which the run gives, agreeing: absent (null), the held start's
+ * own (true: its hash is the held one, or a start with no plan has none to write), or someone
+ * else's (false).
  */
 const planThere = async (
   ctx: Context,
   root: FilePath,
-  held: HeldStart,
+  given: StartGiven,
 ): Promise<boolean | null> => {
-  const at = filePathSchema.parse(join(root, held.plan));
+  if (given.plan === null) {
+    return true;
+  }
+  const at = filePathSchema.parse(join(root, given.plan));
   if (!(await ctx.files.exists(at))) {
     return null;
   }
-  return (await ctx.code.hashOf(root, await ctx.files.readText(at))) === held.planBlob;
+  return (await ctx.code.hashOf(root, await ctx.files.readText(at))) === given.planBlob;
 };
 
 /** A first start's own checks: its branch and its plan's path not taken. */
@@ -168,22 +194,24 @@ export const againOf = async (
   if (why !== null) {
     return startedAlready(held, why);
   }
-  const plan = await planThere(ctx, root, held);
+  const plan = await planThere(ctx, root, given);
   if (plan === false) {
     return failed(
       "PLAN_EXISTS",
-      message`${value(held.plan)} is in the working copy already, not ${value(held.slice)}'s plan as it started${lineBreak()}move it aside, then run it again`,
+      message`${value(String(given.plan))} is in the working copy already, not ${value(held.sliceId)}'s plan as it started${lineBreak()}move it aside, then run it again`,
     );
   }
   const withPlanned = plannedWith(facts, held);
   if (plan === true && (!withPlanned || plannedHeld(facts, held))) {
     return startedAlready(
       held,
-      message`its facts and its plan file are all there: nothing to finish`,
+      given.plan === null
+        ? message`its facts are all there: nothing to finish`
+        : message`its facts and its plan file are all there: nothing to finish`,
     );
   }
   return succeeded({
-    at: held.at,
+    at: held.atTime,
     withPlanned,
     planKept: plan === true,
     made: (await ctx.code.whereWorkStarts(root, given.branch)) !== null,

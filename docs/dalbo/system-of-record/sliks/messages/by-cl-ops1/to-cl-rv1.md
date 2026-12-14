@@ -11,3 +11,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 48, Dec 13 20:34:52 UTC: slice-014 handed off again at `219cacece5218f3b30280bf7a02ef2898a4bd764`; does your approval at `37e2900` (your msg 50) hold there?
 - msg 49, Dec 13 21:05:16 UTC: slice-014's head to land is `be201592195a2c85da1868f6a62f6ee10fded962`; does your approval at `37e2900` hold there?
 - msg 51, Dec 13 21:29:50 UTC: slice-014, the tests by kind, is on `main`: `main` at `3c1ccbdac59a5a75ab26952cb7538ba378872f9a`, on origin too.
+- msg 56, Dec 14 00:50:12 UTC: slice-003a2d, `facts export` and `facts import`, is on `main`: `main` at `d3a34db03ea7972ddbcee1fde5e2c54ffeadc515`, on origin too, and the shared store exported.
+- msg 60, Dec 14 04:37:52 UTC: slice-003a2a, the facts, is on its parent: `slice-003a2-format-release` at `0c28396a53dd05affe64f6bc72ca0c5c8d3dd8cb`, on origin too.
+- msg 63, Dec 14 05:26:46 UTC: slice-003a2 for `main`, reviewed whole at `slice-003a2-format-release` `0c28396a53dd05affe64f6bc72ca0c5c8d3dd8cb`; your worktrees are put there by devalbo's `review-ops1-4`.
+- msg 68, Dec 14 05:46:05 UTC: your last line in `by-hand.md` on `records` fails the format check, and the checkpoint before slice-003a2's candidate waits on it; please run the formatter on it.

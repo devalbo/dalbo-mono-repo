@@ -10,8 +10,9 @@ import {
   type StoreChoice,
 } from "../../src/adapters/ports.ts";
 import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
-import { factId } from "../../src/facts/store.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import type { Written } from "../../src/facts/store.ts";
+import { idOf } from "./idOf.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import {
   type FakeLayout,
   type FakeLayoutOptions,
@@ -126,19 +127,25 @@ const factsOver = (
 ): Omit<Context["facts"], LayoutPorts> => {
   const refused = { sqlite: 0, evolu: 0 };
   const open = (kind: "sqlite" | "evolu", author: Agent) => {
-    const store = memoryStore(FACTS, rows[kind], author);
+    const store = memoryStore(FACTS, rows[kind], author, { ownRowsOnly: kind === "evolu" });
+    // A write or a keep of `failAtFact` or more refused, `failTimes` times, or every time.
+    const failingOr = <R extends readonly unknown[]>(
+      given: R,
+      run: (given: R) => Promise<Written>,
+    ): Promise<Written> => {
+      if (given.length < (options.failAtFact ?? 1)) {
+        return run(given);
+      }
+      refused[kind] += 1;
+      return options.failTimes === undefined || refused[kind] <= options.failTimes
+        ? Promise.reject(new Error("disk full"))
+        : run(given);
+    };
     return options.failing === kind
       ? {
           ...store,
-          write: (facts: Parameters<typeof store.write>[0]) => {
-            if (facts.length < (options.failAtFact ?? 1)) {
-              return store.write(facts);
-            }
-            refused[kind] += 1;
-            return options.failTimes === undefined || refused[kind] <= options.failTimes
-              ? Promise.reject(new Error("disk full"))
-              : store.write(facts);
-          },
+          write: (facts: Parameters<typeof store.write>[0]) => failingOr(facts, store.write),
+          keep: (kept: Parameters<typeof store.keep>[0]) => failingOr(kept, store.keep),
         }
       : store;
   };
@@ -241,8 +248,8 @@ export const seedBoth = (
   fact: FactOf<DalboFacts>,
   author: Agent | null,
 ): void => {
-  rows.sqlite.set(factId(fact), { fact, author });
-  rows.evolu.set(factId(fact), { fact, author });
+  rows.sqlite.set(idOf(fact, author), { fact, author });
+  rows.evolu.set(idOf(fact, author), { fact, author });
 };
 
 /** A pnpm workspace at /repo, with a root package.json named `name` (none when null). */

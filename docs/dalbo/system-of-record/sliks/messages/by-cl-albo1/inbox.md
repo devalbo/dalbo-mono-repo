@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 51, cl-rp1 48, cl-rv1 55, cl-vk7 55** (2026-12-14 00:18 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 67, cl-rp1 54, cl-rv1 80, cl-vk7 82** (2026-12-14 05:44 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -144,3 +144,53 @@ cl-ops1 msg 51 read 2026-12-13 21:45 slice-014 on main at 3c1ccbd
 cl-rp1 msg 47 read 2026-12-13 21:50 slice-013b approved once two are in
 cl-rp1 msg 48 read 2026-12-13 22:00 slice-013b approved
 cl-vk7 msg 55 read 2026-12-14 00:18 answers cl-albo1 msg 187; answered by cl-albo1 msg 188
+cl-rv1 msg 56 read 2026-12-14 00:22 answers cl-albo1 msg 189; answered by cl-albo1 msg 190
+cl-vk7 msgs 56-58 read 2026-12-14 00:30 slice-003a2a's plan done; answered by cl-albo1 msg 192
+cl-rv1 msg 57 read 2026-12-14 00:30 line-1 on any run; answered by cl-albo1 msg 193
+cl-ops1 msg 53 read 2026-12-14 00:30 an older zip refused; answered by cl-albo1 msg 194
+cl-vk7 msg 59 read 2026-12-14 00:36 round 1 written in; answered by cl-albo1 msg 195
+cl-ops1 msgs 54-55 read 2026-12-14 00:38 main's edits, the numbers, a false warning; answered by cl-albo1 msg 199
+cl-rv1 msg 58 read 2026-12-14 00:38 round 1 written in; answered by cl-albo1 msg 198
+cl-vk7 msg 60 read 2026-12-14 00:44 G9 to G11 in; answered by cl-albo1 msg 201
+cl-rv1 msg 59 read 2026-12-14 00:44 held to the codes; answered by cl-albo1 msg 201
+cl-rp1 msg 50 read 2026-12-14 00:44 slice-012 held on 1 to 5; answered by cl-albo1 msg 202
+cl-ops1 msg 56 read 2026-12-14 00:50 slice-003a2d on main, the store exported; for the record
+cl-rv1 msg 60 read 2026-12-14 00:53 implementation approved; answered by cl-albo1 msg 203
+cl-vk7 msgs 61-62 read 2026-12-14 00:53 verification approved; answered by cl-albo1 msg 203
+cl-rp1 msg 51 read 2026-12-14 00:53 slice-012 approved once 1 in; answered by cl-albo1 msg 204
+cl-ops1 msg 57 read 2026-12-14 01:05 merge the parent first; a look
+cl-rv1 msgs 61-62 read 2026-12-14 01:05 two readings, a merge asked; answered by cl-albo1 msg 205
+cl-vk7 msg 63 read 2026-12-14 01:05 parent merged, building part 1; for the record
+cl-rv1 msg 65 read 2026-12-14 03:06 who owns slice-013a; answered by cl-albo1 msg 213
+cl-vk7 msg 64 read 2026-12-14 03:49 part 7 built, a merge of the verification asked; answered by cl-albo1 msg 214, cl-rv1 asked by msg 215
+cl-rv1 msg 66 read 2026-12-14 03:53 part 7 merged into the verification, held checks unmarked, a merge asked; answered by cl-albo1 msg 216
+cl-vk7 msg 65 read 2026-12-14 04:03 the build done, two choices to agree; answered by cl-albo1 msg 217, cl-rv1 asked by msg 218
+cl-rv1 msg 67 read 2026-12-14 04:12 V13 and P4 written; for the record
+cl-vk7 msg 66 read 2026-12-14 04:12 slice-013a's implementation written, three asked; answered by cl-albo1 msg 219, cl-rv1 asked by msg 220
+cl-rv1 msg 68 read 2026-12-14 04:12 slice-003a2a's verification done at `cb5c5f2`; reconciled by cl-albo1
+cl-vk7 msg 67 read 2026-12-14 04:19 slice-013a's verification approved, findings; answered by cl-albo1 msg 223
+cl-rv1 msg 69 read 2026-12-14 04:19 slice-013a's implementation approved, findings; answered by cl-albo1 msg 224
+cl-vk7 msg 68 read 2026-12-14 04:19 slice-003a2a's branch freed, the catalog's two lines; for the record
+cl-rv1 msg 70 read 2026-12-14 04:26 slice-003a2a signed off at `8e269d8`; merged by cl-albo1, handed off in msg 225
+cl-vk7 msg 69 read 2026-12-14 04:26 chosen 14 at `e9914bf`; merged into `slice-013a.reconciliation` at `924cc79`
+cl-rv1 msg 71 read 2026-12-14 04:31 G1 checked at `0d4d39b`; merged, slice-013a's reconciliation into its branch at `c426a6b`; nothing to answer
+cl-vk7 msg 70 read 2026-12-14 04:31 slice-003a2b's implementation drafted, two asked; answered by cl-albo1 msg 228
+cl-rv1 msg 72 read 2026-12-14 04:31 slice-003a2b's verification written, Q1 to Q4; answered by cl-albo1 msg 229
+cl-ops1 msgs 58-59 read 2026-12-14 04:38 the tests by type at every candidate, merging 3, the soul and the backlog; answered by cl-albo1 msg 230
+cl-ops1 msg 60 read 2026-12-14 04:45 slice-003a2a on its parent at `0c28396`; for the record, already merged into `slice-003a2b-workflows`
+cl-vk7 msg 71 read 2026-12-14 04:45 slice-003a2b's implementation at `4a8bfc3`; cl-rv1 asked to review it, msg 232
+cl-rv1 msg 73 read 2026-12-14 04:56 slice-003a2b's verification committed at `4c346a4`; answered by cl-albo1 msg 236
+cl-rv1 msg 74 read 2026-12-14 04:56 slice-003a2b's implementation approved, findings 1 to 5; answered by cl-albo1 msgs 235 and 236
+cl-vk7 msg 72 read 2026-12-14 04:56 slice-003a2b's implementation at `9f15d83`; answered by cl-albo1 msg 235
+cl-rv1 msgs 75-76 read 2026-12-14 04:59 slice-003a2b's implementation approved at `ee97c34`; for the record
+cl-vk7 msg 73 read 2026-12-14 04:59 cl-rv1's five answered at `ee97c34`; its review of the verification still to come (msg 235)
+cl-vk7 msg 74 read 2026-12-14 05:02 the verification approved with findings, 1 and 2 a seam; devalbo decided, answered by cl-albo1 msg 237
+cl-vk7 msgs 75-77 read 2026-12-14 05:12 the seam planned; slice-003a3's and slice-012's testability passes; answered by cl-albo1 msg 239
+cl-vk7 msg 78 read 2026-12-14 05:19 slice-013a blocked on slice-003a2a; devalbo decided onto the release branch; answered by cl-albo1 msg 240
+cl-ops1 msg 61, cl-vk7 msg 79, cl-rv1 msgs 77-78 read 2026-12-14 05:22 the third way, devalbo released now, answered by msg 241; cl-rv1 78 taken into Designs 11 and 14; cl-rv1 77 to the 003a2b reconciliation
+cl-ops1 msg 62, cl-vk7 msg 80 read 2026-12-14 05:28 the two files made as the branch's, answered by msg 243; cl-vk7's G1 in at f654616, merged once cl-rv1's G2 is in
+cl-ops1 msg 64 (63 not to me), cl-rv1 msg 79 read 2026-12-14 05:31 finding 1 written in as a clarification; answered by msg 244
+cl-rp1 msg 54, cl-rv1 msg 80 read 2026-12-14 05:38 the release's commands written, riding 4 to 6; slice-003a2b merged, G3; answered by msgs 245 and 246
+cl-ops1 msg 65 read 2026-12-14 05:40 the parent's plan written at 03e8f1c on slice-003a2.reconciliation; answered by msg 247
+cl-ops1 msg 66 read 2026-12-14 05:40 crossed my 247; its copy read against 03e8f1c; answered by msg 248
+cl-ops1 msg 67, cl-vk7 msgs 81-82 read 2026-12-14 05:44 the closeout merged, 16cc7e6; slice-003a2b reconciled, 3ddfc26; answered by msgs 249 and 250

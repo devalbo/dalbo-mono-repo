@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { serveRelay, storeWhereOf, withStore, writeTo } from "../../../src/commands/storeAccess.ts";
+import {
+  rowWords,
+  serveRelay,
+  storeWhereOf,
+  withStore,
+  writeTo,
+} from "../../../src/commands/storeAccess.ts";
 import { succeeded } from "../../../src/commands/result.ts";
-import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../../../src/facts/relay.ts";
+import {
+  DALBO_RELAY,
+  type RelayAddress,
+  relayAddressSchema,
+} from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { sliceFact } from "../../helpers/sliceFacts.ts";
-import { factId } from "../../../src/facts/store.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+import { idOf } from "../../helpers/idOf.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
@@ -88,40 +98,40 @@ describe("withStore: stores that differ", () => {
   it("refuses stores that differ, naming each fact and where it's missing, then facts copy", async () => {
     const fake = inWorkspace();
     await withStore(fake.ctx, IN_REPO, WRITE, async (store) => {
-      await store.write([sliceFact()]);
+      await store.write([sliceAddedFact()]);
       return succeeded(null);
     });
     fake.rows.evolu.clear();
     const listed = await withStore(fake.ctx, IN_REPO, WRITE, async (store) =>
-      succeeded(await store.list("slice")),
+      succeeded(await store.list("sliceAdded")),
     );
     expect(plainResult(listed)).toEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
-        message: `the stores differ: slice slice-001 ${[...fake.rows.sqlite.keys()][0]?.slice(0, 8) ?? ""} isn't in evolu\ncopy what each is missing: pnpm dalbo facts copy --author clanker-d-albo-1`,
+        message: `the stores differ: sliceAdded slice-001 ${[...fake.rows.sqlite.keys()][0]?.slice(0, 8) ?? ""} isn't in evolu\ncopy what each is missing: pnpm dalbo facts copy --author clanker-d-albo-1`,
       },
     });
   });
 
   it("names who copies each gap: anyone into SQLite, only its author into Evolu (cl-rv1's validation)", async () => {
     const fake = inWorkspace({ author: "devalbo" });
-    const theirs = sliceFact({ slice: "slice-002" });
-    const evoluOnly = sliceFact({ slice: "slice-003" });
-    fake.rows.sqlite.set(factId(theirs), { fact: theirs, author: OTHER });
-    fake.rows.evolu.set(factId(evoluOnly), { fact: evoluOnly, author: OTHER });
+    const theirs = sliceAddedFact({ sliceId: "slice-002" });
+    const evoluOnly = sliceAddedFact({ sliceId: "slice-003" });
+    fake.rows.sqlite.set(idOf(theirs, OTHER), { fact: theirs, author: OTHER });
+    fake.rows.evolu.set(idOf(evoluOnly, OTHER), { fact: evoluOnly, author: OTHER });
     const listed = await withStore(
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
-      async (store) => succeeded(await store.list("slice")),
+      async (store) => succeeded(await store.list("sliceAdded")),
     );
-    const short = (fact: typeof theirs) => factId(fact).slice(0, 8);
+    const short = (fact: typeof theirs) => idOf(fact, OTHER).slice(0, 8);
     expect(plainResult(listed)).toEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
-        message: `the stores differ: slice slice-002 ${short(theirs)} isn't in evolu; slice slice-003 ${short(evoluOnly)} isn't in sqlite\ncopy what each is missing: pnpm dalbo facts copy --author cl-b, then pnpm dalbo facts copy`,
+        message: `the stores differ: sliceAdded slice-002 ${short(theirs)} isn't in evolu; sliceAdded slice-003 ${short(evoluOnly)} isn't in sqlite\ncopy what each is missing: pnpm dalbo facts copy --author cl-b, then pnpm dalbo facts copy`,
       },
     });
   });
@@ -136,24 +146,24 @@ describe("withStore: stores that differ", () => {
 describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002a)", () => {
   it("refuses a fact under two authors, naming each, and says to start the stores again (cl-rp1's finding 8)", async () => {
     const fake = inWorkspace({ author: "devalbo" });
-    const nobodysInSqlite = sliceFact({ slice: "slice-002" });
-    const nobodysInEvolu = sliceFact({ slice: "slice-003" });
-    fake.rows.sqlite.set(factId(nobodysInSqlite), { fact: nobodysInSqlite, author: null });
-    fake.rows.evolu.set(factId(nobodysInSqlite), { fact: nobodysInSqlite, author: OTHER });
-    fake.rows.sqlite.set(factId(nobodysInEvolu), { fact: nobodysInEvolu, author: OTHER });
-    fake.rows.evolu.set(factId(nobodysInEvolu), { fact: nobodysInEvolu, author: null });
+    const nobodysInSqlite = sliceAddedFact({ sliceId: "slice-002" });
+    const nobodysInEvolu = sliceAddedFact({ sliceId: "slice-003" });
+    fake.rows.sqlite.set(idOf(nobodysInSqlite, OTHER), { fact: nobodysInSqlite, author: null });
+    fake.rows.evolu.set(idOf(nobodysInSqlite, OTHER), { fact: nobodysInSqlite, author: OTHER });
+    fake.rows.sqlite.set(idOf(nobodysInEvolu, OTHER), { fact: nobodysInEvolu, author: OTHER });
+    fake.rows.evolu.set(idOf(nobodysInEvolu, OTHER), { fact: nobodysInEvolu, author: null });
     const listed = await withStore(
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
-      async (store) => succeeded(await store.list("slice")),
+      async (store) => succeeded(await store.list("sliceAdded")),
     );
-    const short = (fact: typeof nobodysInSqlite) => factId(fact).slice(0, 8);
+    const short = (fact: typeof nobodysInSqlite) => idOf(fact, OTHER).slice(0, 8);
     expect(plainResult(listed)).toEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
-        message: `the stores differ: slice slice-002 ${short(nobodysInSqlite)} is no one's in sqlite and cl-b's in evolu; slice slice-003 ${short(nobodysInEvolu)} is cl-b's in sqlite and no one's in evolu\na fact under two authors is a store gone wrong: start the stores again`,
+        message: `the stores differ: sliceAdded slice-002 ${short(nobodysInSqlite)} is no one's in sqlite and cl-b's in evolu; sliceAdded slice-003 ${short(nobodysInEvolu)} is cl-b's in sqlite and no one's in evolu\na fact under two authors is a store gone wrong: start the stores again`,
       },
     });
   });
@@ -165,7 +175,7 @@ describe("writeTo", () => {
     async (failing) => {
       const fake = inWorkspace({ failing });
       const result = await withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) =>
-        writeTo(store, [sliceFact()], asMe),
+        writeTo(store, [sliceAddedFact()], asMe),
       );
       expect(plainResult(result)).toEqual({
         success: false,
@@ -181,7 +191,7 @@ describe("writeTo", () => {
   it("says copying completes a write Evolu holds, SQLite's COMMIT having failed after it", async () => {
     const fake = inWorkspace({ failingCommit: true });
     const result = await withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) =>
-      writeTo(store, [sliceFact()], asMe),
+      writeTo(store, [sliceAddedFact()], asMe),
     );
     expect(plainResult(result)).toEqual({
       success: false,
@@ -212,5 +222,15 @@ describe("serveRelay", () => {
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });
+  });
+});
+
+describe("a row as a refusal names it (slice-003a2a, V22)", () => {
+  it("is its kind, its slice where it has one, and its id's start; never undefined", () => {
+    const id = "abcdefghijklmnopqrstuv";
+    expect(rowWords("sliceAdded", sliceAddedFact(), id)).toBe("sliceAdded slice-001 abcdefgh");
+    expect(rowWords("repoNamed", { repoId: "0123456789ab", repoName: "dalbo" }, id)).toBe(
+      "repoNamed abcdefgh",
+    );
   });
 });

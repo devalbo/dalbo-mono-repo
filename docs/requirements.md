@@ -1301,7 +1301,15 @@ on devalbo's approval of ts-morph.
     (unit, integration, e2e by its `@e2e` tag, property), read from a test run's report, since
     `vitest list` finds no tests in a contract suite's file; the list and the counts printed, and kept
     as `docs/dalbo/system-of-record/tests.md`, a rendering once the JSON store is built. By hand until
-    then, the dailies' part 12. Beside item 45, `dalbo daily`, which runs it.
+    then, the dailies' part 12. Beside item 45, `dalbo daily`, which runs it. **And at every
+    candidate into `main`** (devalbo, 2026-12-14, asking why 149 scenarios were skipped: "as a
+    candidate gets brought to main, it would be good to have a count of the different test types
+    brought in and where (e2e, integration, etc)"): each kind's passed, expected to fail and
+    skipped, the target's last check against the candidate's and the difference, the skips by tag
+    (`@e2e`, `@parity`, `@designed`, `@by-hand`), and the test files added, changed and removed by
+    folder, in the slice's `landing.md`; written by `dalbo candidate build` (slice-003c) from the
+    reports moon writes to `packages/*/.check/numbers/`. By hand by the scribe until then
+    (`processes/merging.md` 3, on `records`).
 80. **`dalbo agent start <clanker>`: a clanker's session start command, from its soul.** devalbo,
     2026-12-13: "each soul should have its own starting command somewhere in its docs"; then, of this
     item, "do the backlog item as well". Prints the commands that start the clanker's session, the
@@ -1326,6 +1334,39 @@ on devalbo's approval of ts-morph.
     "adds" some 350 files "not its plan", and named each on one line. Its plan was committed long
     before. The rule: the first commit is looked for among the branch's own, merges left out; and a
     list of files in a warning has a limit, as "5 named, and 345 more".
+82. **A stub for every command that isn't built.** devalbo, 2026-12-13: "can we stub out implementations for all of these
+    commands with an instruction for the clanker to handle it as the "low cost" implementation? that way, the clanker
+    could implement a "good enough" version to the slice responsible or notes about how they implemented it (e.g. SQL
+    assembled to handle a particular case) and that becomes fodder for when the slice is set up to be worked on".
+
+    - **What it does:** `dalbo <command>` for one that's designed or named prints what it's for, how to do it by hand, the
+      slice or item that will build it, and where to note how it was done; its exit says it did nothing itself.
+    - **The notes are the point:** each time, the clanker adds to that slice's `notes.md` what it was asked, what it did, and any
+      query or script it put together. The slice's planner starts from real uses.
+    - **One source:** the stubs come from the catalog, `commands.md`, or the catalog from them, so the two can't differ.
+    - **A word that's a label needs no stub of its own** (devalbo, 2026-12-13: "the helps docs for dalbo nit, when it's not found in the catalog, would let a clanker know it can run a
+      qualified slik command"). With no command by that name, dalbo looks in the labels; found there, it prints the full `dalbo slik … --label <word>`, filled in with what was typed
+      (`COMMAND_NOT_BUILT`). Found in neither, it names the nearest commands and labels, and how to wish for one. So `slik` and the list are all that has to be built for every word to work.
+    - **The limits stand:** a stub never writes a fact, and a clanker's own SQL only reads, on a copy or read-only: a store's
+      facts are written by dalbo alone.
+
+    Near: item 35 (the by-hand log), 60 (`dalbo wish`), 61 (`dalbo usage`), and `/dalbo`, which does this from the catalog now.
+
+83. **Ids given out by one factory, under the store's lock.** devalbo, 2026-12-13: "we might need an ID generator/factory based on lock sometime soonish". Seen that day: a slice was planned in notes as
+    slice-013 before it was added, and adding another first would have taken its number. Today `slice add` works out the next free id from what's stored, and two adds at once could give the same one.
+
+    - **One place gives out ids,** for every kind that has a short one (slices, and later anything numbered), under `dalbo-store.lock`, the one writer's lock (slice-003a2c), so two can't take the same.
+    - **A number can be reserved before what it's for is added,** so notes, a plan or a message can name it: `dalbo slice reserve --name "<name>"`, the reservation a row, given up if never used.
+    - **Sliks' numbers too:** each sender's next, given out the same way, not counted from a folder.
+
+    Near: slice-003a2a's ids (worked out once, carried); slice-012, sliks' numbers; item 43, the lock.
+
+84. **A slice that only groups others starts its children on its target, unasked.** Seen by cl-albo1,
+    2026-12-14, starting slice-013a: slice-013 groups 013a and 013b and has no branch, so `slice
+    start` refused, `ONTO_INVALID: slice-013 has no start recorded`, and took `--onto main` by
+    hand. A parent with no start, at the top, has `main` as its children's target; under a started
+    slice, its branch. dalbo works that out and says so, leaving `--onto` for the rare other case.
+    (82 and 83 came to `main` with slice-003a2; this was 82 until then, cl-albo1 msg 199.)
 
 ## Found while drawing subslices
 
@@ -1443,6 +1484,13 @@ alternating a number and a letter ("i only want new slice ID pattern/shape").
 
 ## Suggested, not decided
 
+- **Role souls, beside the clankers'.** devalbo, 2026-12-14: "we might need role souls at some
+  point, not necessarily individual clankers". What's the role's (the builder's, the verifier's,
+  the reconciler's, the scribe's) written once, and a clanker's soul holding only what's its own and
+  which roles it takes. Seen the same day: the builder's and the verifier's duty to shape a design's
+  contracts and test access was written into both cl-vk7's and cl-rv1's souls, the same line twice;
+  and the guide's `processes/roles.md` already names the roles. Would change how a session is
+  started (item 80, `dalbo agent start`), and a second builder would need no copied soul.
 - **Testing devalbo's theory: cheaper detection against cheaper deception.** Far down the road.
   devalbo, 2026-12-10: "as costs decrease, hopefully \"secret planning against stated
   objectives\" becomes easier to detect/harder to pull off"; then "doing tests would be

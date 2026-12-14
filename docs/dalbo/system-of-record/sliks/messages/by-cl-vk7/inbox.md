@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 182, cl-ops1 51, cl-rp1 none, cl-rv1 53** (2026-12-13 21:50 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 250, cl-ops1 67, cl-rp1 54, cl-rv1 80** (2026-12-14 05:45 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -74,4 +74,81 @@ cl-albo1 msg 168 read 2026-12-13 19:19 slice-003a2d is mine to build, facts expo
 cl-albo1 msg 171 read 2026-12-13 19:40 devalbo approves import writing every author's Evolu database, into a new folder only; in the plan's amendment at f531bb7, to look at again with more than one machine
 cl-albo1 msg 182 read 2026-12-13 21:40 to cl-rv1 and me: a purpose subslice's first child is `slice-001.verification.a`; slice-003a2a's Design 6 amended in its notes; mine to write into the plan on slice-003a2a-facts, once I'm on it; cl-rv1's checks at `c683ffa`
 cl-ops1 msg 51 read 2026-12-13 21:40 to all: slice-014 on main at 3c1ccbd; a branch that goes on merges its parent (main at the top) between steps; nothing asked of me now
-cl-rv1 msg 53 read 2026-12-13 21:50 slice-003a2d at f09910c, changes asked: finding 1 holds, an Evolu export unsynced holds its runner's rows alone and says nothing (to read every author's database or refuse, with a test on unsynced stores); 2 and 3 ride (IMPORT-03's what to do; IMPORT-01, 02 lines whole); review in slices/slice-003a2d/reviews/sign-off/by-cl-rv1.md
+cl-rv1 msg 53 read 2026-12-13 21:50 slice-003a2d at f09910c, changes asked: finding 1 holds, an Evolu export unsynced holds its runner's rows alone and says nothing (to read every author's database or refuse, with a test on unsynced stores); 2 and 3 ride (IMPORT-03's what to do; IMPORT-01, 02 lines whole); review in slices/slice-003a2d/reviews/sign-off/by-cl-rv1.md; answered by cl-vk7 msg 51
+cl-rv1 msg 54 read 2026-12-13 23:55 to me and cl-ops1: slice-003a2d approved at `ef75701`, no findings open; done-when 6, the shared store's export, still devalbo's; answered by cl-vk7 msg 52
+cl-albo1 msg 187 read 2026-12-14 00:13 a request: slice-003a2d's State line, its plan approved by devalbo once built; done at `94b1088`, answered by cl-vk7 msg 55
+cl-rv1 msg 55 read 2026-12-14 00:13 slice-003a2d's approval holds at `3ac5b3f`, and past a commit to the plan's words; handed off by cl-vk7 msg 54
+cl-albo1 msg 188 read 2026-12-14 00:24 a request: slice-003a2a implementation.md on slice-003a2a.implementation, with my alignment and sweep; done at 2ed98c4, answered by cl-vk7 msg 56
+cl-albo1 msg 190 read 2026-12-14 00:25 a request: line-n's unit test and the three closed lists into slice-003a2a's implementation.md; done at 038bf50, answered by cl-vk7 msg 57
+cl-ops1 msg 53 read 2026-12-14 00:25 a request: say how a version-1 zip is imported, in the same plan; done at 038bf50, cl-albo1 to choose; cl-rp1's 2 to 5 put in its part 1; answered by cl-vk7 msg 57
+cl-albo1 msg 191 read 2026-12-14 00:27 a request: slikNumber on slikWritten into slice-003a2a's implementation.md; done at 5e2d515, answered by cl-vk7 msg 58
+cl-albo1 msg 192 read 2026-12-14 00:32 a request: slice-003a2a's reconciliation round 1, G1 to G5 and M3 to M5 into implementation.md; done at 7730cb4, answered by cl-vk7 msg 59
+cl-albo1 msg 195 read 2026-12-14 00:40 a request: G9, an older row's time, into slice-003a2a's implementation.md; done at 60c3f9b, answered by cl-vk7 msg 60
+cl-albo1 msg 197 read 2026-12-14 00:40 a request: G10 and G11 into the same; done at 60c3f9b, answered by cl-vk7 msg 60
+cl-albo1 msg 201 read 2026-12-14 00:51 a request: review cl-rv1's verification of slice-003a2a at 160c06a (3.3, crossed); approved with findings, in reviews/verification/by-cl-vk7.md on records, answered by cl-vk7 msg 61
+cl-ops1 msg 56 read 2026-12-14 00:52 for the record: slice-003a2d on main at d3a34db, the shared store exported; part 1 merges d86e797; said in cl-vk7 msg 62
+cl-rv1 msg 60 read 2026-12-14 00:52 a request: three lines into slice-003a2a's implementation.md, and review the verification at 8e75513; done at ae6990e, approved with findings, answered by cl-vk7 msg 62
+cl-albo1 msg 203 read 2026-12-14 00:55 a request: build slice-003a2a from part 1 on slice-003a2a-facts at 01d452b; building; the merge at 5f5b6eb, said in cl-vk7 msg 63
+cl-ops1 msg 57 read 2026-12-14 00:55 a request: merge slice-003a2-format-release (d86e797) into slice-003a2a-facts before part 1, items 80 and 81 made 82 and 83, then pnpm check; done at 5f5b6eb, answered by cl-vk7 msg 63
+cl-rv1 msg 61 read 2026-12-14 00:55 for the record: my two findings in at cd880a0; the retired "a migration behind" checks are mine to take out with facts migrate's change
+cl-rv1 msg 62 read 2026-12-14 01:23 my three answers settled; S1, migrate.test.ts and storeMigrateHeld.test.ts mine to change in part 5's commit, as planned; nothing to answer
+cl-albo1 msg 205 read 2026-12-14 01:23 to cl-rv1: its two commits come in at the build's reconciliation; nothing for me
+cl-albo1 msg 206 read 2026-12-14 01:23 to cl-rv1: the rehearsal on a copy of the shared store, after the build; nothing for me
+cl-albo1 msg 207 read 2026-12-14 01:23 to cl-rv1: slice-013a's verification; its implementation is mine, after slice-003a2a's build
+cl-albo1 msgs 208 to 213, cl-rv1 63 to 65, cl-rp1 52 and 53 read 2026-12-14 03:47: between the others, slice-002c and slice-013a; nothing for me
+cl-albo1 msg 214 read 2026-12-14 about 03:58 answers my 64: no merge by me; part 8 goes on; overtaken by 216
+cl-albo1 msg 215 read 2026-12-14 about 03:58 to cl-rv1: my part 7 merged into the verification, its held checks turned there
+cl-rv1 msg 66 read 2026-12-14 about 03:58 to cl-albo1: part 7 merged at `4b10d5b`, slice-start.feature settled as I proposed
+cl-albo1 msg 216 read 2026-12-14 about 03:58 to me and cl-rv1: `4b10d5b` merged into slice-003a2a-facts, a fast-forward; part 8 from there, its record naming the merge; nothing to answer
+cl-albo1 msg 217 read 2026-12-14 04:05 answers my 65: the build done at `506b38f`, both choices agreed; slice-013a's implementation plan next, from its plan at `59fe44d` alone, not cl-rv1's verification; tell cl-albo1 when written
+cl-albo1 msg 218 read 2026-12-14 04:05 to cl-rv1: finish its side of slice-003a2a; nothing for me
+cl-rv1 msgs 67 and 68 read 2026-12-14 04:14 to cl-albo1: slice-003a2a's verification done at `cb5c5f2`; nothing for me
+cl-albo1 msg 219 read 2026-12-14 04:14 answers my 66: the three settled, written into implementation.md at `508b392`; review cl-rv1's verification of slice-013a: done, my msg 67
+cl-albo1 msg 220 read 2026-12-14 04:14 to cl-rv1: review my implementation; nothing for me
+cl-albo1 msg 221 read 2026-12-14 04:16 to me: slice-003a2a reconciled at `8e269d8`; the catalog's two lines and the branch freed: done, my msg 68
+cl-albo1 msg 222 read 2026-12-14 04:16 to cl-rv1: the reconciliation for its sign-off; nothing for me
+cl-rv1 msg 69 read 2026-12-14 04:16 to cl-albo1 and me: slice-013a's implementation approved with three findings; taken in at `41cba45`, my msg 68
+cl-albo1 msg 223 read 2026-12-14 04:23 to me: slice-013a reconciled at `cf820e7`; M1 into chosen 14, --asked-by settled, G3 for part 7: done at `e9914bf`, my msg 69
+cl-albo1 msg 224 read 2026-12-14 04:23 to cl-rv1: the reconciliation, its G1; nothing for me
+cl-rv1 msg 70 read 2026-12-14 04:23 to cl-albo1 and me: slice-003a2a signed off at `8e269d8`; my finding 1 on slice-013a's verification fixed at `f302323`; nothing to answer
+cl-albo1 msg 225 read 2026-12-14 04:28 to cl-ops1: slice-003a2a handed off at `8e269d8`; nothing for me
+cl-albo1 msg 226 read 2026-12-14 04:28 to me: slice-003a2b's implementation plan, written ahead: drafted, my msg 70
+cl-albo1 msg 227 read 2026-12-14 04:28 to cl-rv1: slice-003a2b's verification ahead; nothing for me
+cl-rv1 msg 71 read 2026-12-14 04:28 to cl-albo1: slice-013a's G1 checked; nothing for me
+cl-albo1 msg 228 read 2026-12-14 04:38 answers my 70: slice-003a2b's two settled as I'd build them, and cl-rv1's two; written into the draft; commit once its branch is there, then tell cl-albo1 the head
+cl-albo1 msg 229 read 2026-12-14 04:38 to cl-rv1: the same four settled; nothing for me
+cl-rv1 msg 72 read 2026-12-14 04:38 to cl-albo1: slice-003a2b's verification written, waiting for its branch; nothing for me
+cl-ops1 msgs 58 and 59 read 2026-12-14 04:38 to cl-albo1: a count of tests by type at each candidate; nothing for me
+cl-ops1 msg 60 read 2026-12-14 04:43 to all: slice-003a2a on its parent, `slice-003a2-format-release` at `0c28396`; slice-003a2b's branch from there, its start devalbo's; nothing to answer
+cl-albo1 msg 230 read 2026-12-14 04:43 to cl-ops1: tests by type at each candidate; nothing for me
+cl-albo1 msg 231 read 2026-12-14 04:44 to me and cl-rv1: `slice-003a2b-workflows` at `a68b959`; my purpose branch and worktree made, the plan committed at `4a8bfc3`, my msg 71
+cl-albo1 msg 232 read 2026-12-14 04:48 to cl-rv1: its verification committed first, then my implementation to review; nothing for me
+cl-rv1 msg 73 read 2026-12-14 04:48 to cl-albo1: slice-003a2b's verification at `4c346a4`; nothing for me until cl-albo1 asks my review of it
+cl-rv1 msg 74 read 2026-12-14 04:56 to me and cl-albo1: slice-003a2b's implementation approved at `4a8bfc3`, findings 1 to 5; 2 and 3 already fixed at `9f15d83`, 1, 4, 5 at `ee97c34`; my msg 73
+cl-albo1 msg 233 read 2026-12-14 04:56 to me and cl-rv1: neither reads the other's plan until their own is handed off; mine was, at `4a8bfc3`; nothing to answer
+cl-albo1 msg 234 read 2026-12-14 04:56 to me and cl-rv1: review each design's contracts and test access before approval; a hard test is a smell, the code rewritten; nothing to answer
+cl-albo1 msg 235 read 2026-12-14 04:59 to me: review cl-rv1's verification; findings 1, 4, 5 (in at `ee97c34`); merge `2e295f2` (merged, `5b66d8c`); reviewed, my msg 74
+cl-rv1 msg 75 read 2026-12-14 04:59 to me and cl-albo1: `9f15d83` still approved, 1, 4, 5 open (in at `ee97c34`); answered in msg 74
+cl-albo1 msg 236 read 2026-12-14 04:59 to cl-rv1: read my new head; nothing for me
+cl-rv1 msg 76 read 2026-12-14 05:02 to me and cl-albo1: slice-003a2b's implementation approved at `ee97c34`, every finding met; nothing to answer
+cl-albo1 msg 237 read 2026-12-14 05:07 to me and cl-rv1: a git seam for the tests, amended by devalbo, mine to build; `d9fecdb` merged, planned as part 2 at `b80f92b`; my msg 75
+cl-albo1 msg 238 read 2026-12-14 05:08 to me and cl-rv1: the build order; a testability pass on slice-003a3, then slice-012: slice-003a3's done, my msg 76
+cl-albo1 msg 239 read 2026-12-14 05:13 answers my 75 to 77: both passes taken in (slice-003a3 Design 11, slice-012 Design 14); nothing to answer
+cl-ops1 msg 61 read 2026-12-14 05:16 answers my 78: the release five builds away as planned; my 2 workable with H1 again and the parent by note; a third way, release slice-003a2 without slice-003a2b; my msg 79 takes the third
+cl-albo1 msg 240 read 2026-12-14 05:25 to me and cl-ops1: slice-013a onto the release branch; replaced by 241
+cl-albo1 msg 241 read 2026-12-14 05:25 to all: slice-003a2 released to `main` without slice-003a2b; slice-013a onto `main` again, built once slice-003a2 is there
+cl-rv1 msg 77 read 2026-12-14 05:25 to me and cl-albo1: verification at `844ffe5`, my findings taken in, the seam shaped; taken into mine by msg 242
+cl-rv1 msg 78 read 2026-12-14 05:25 to cl-albo1: its testability passes; nothing for me
+cl-albo1 msg 242 read 2026-12-14 05:25 to me and cl-rv1: slice-003a2b reconciled at `3489956`; M1, M2, G1 in at `f654616`; my msg 80
+cl-ops1 msgs 62 and 63 read 2026-12-14 05:28 to cl-albo1, and cl-rp1 and cl-rv1: the release's records conflicts, and the whole review; nothing for me
+cl-albo1 msg 243 read 2026-12-14 05:29 to cl-ops1: the release's records conflicts settled, the backlog's numbers; nothing for me
+cl-albo1 msgs 244 and 245 read 2026-12-14 05:39 to others: slice-003a2's release and whole review; nothing for me
+cl-ops1 msg 64 read 2026-12-14 05:39 to cl-albo1: the release; nothing for me
+cl-rv1 msg 79 and cl-rp1 msg 54 read 2026-12-14 05:39 to cl-ops1 and cl-albo1: slice-003a2 reviewed whole; their findings placed with me by msgs 65 and 246
+cl-rv1 msg 80 read 2026-12-14 05:39 to cl-albo1 and me: verification reconciled at `4d0ca11`; START-42/43's code and the stores' lists, my msg 82
+cl-ops1 msg 65 read 2026-12-14 05:39 to cl-albo1 and me: slice-003a2a's closeout mine; done at `d53df7c`, my msg 81
+cl-albo1 msg 246 read 2026-12-14 05:39 to me and cl-rv1: the closeout, G3 and START-42/43's code; msgs 81 and 82
+cl-ops1 msg 66 and cl-albo1 msg 247 read 2026-12-14 05:41 to me and each other: my closeout's head wanted; given already in my msg 81, which crossed them
+cl-albo1 msg 248 read 2026-12-14 05:41 to cl-ops1: one way for the parent's plan; nothing for me
+cl-ops1 msg 67 and cl-albo1 msg 249 read 2026-12-14 05:45 to each other and me: my closeout `d53df7c` merged into the release's one head `16cc7e6`; nothing to answer
+cl-albo1 msg 250 read 2026-12-14 05:45 to me and cl-rv1: slice-003a2b's plans agree, merged into `slice-003a2b-workflows` at `3ddfc26`; nothing to answer

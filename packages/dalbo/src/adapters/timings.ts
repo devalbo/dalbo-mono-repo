@@ -70,6 +70,7 @@ export const timingOn = (clock: Clock): Timing => {
   const store = (kind: string, inner: FactStore<DalboFacts>): FactStore<DalboFacts> => ({
     batches: inner.batches,
     write: (facts) => time(`${kind} write`, () => inner.write(facts)),
+    keep: (rows) => time(`${kind} keep`, () => inner.keep(rows)),
     list: (type) => time(`${kind} list ${type}`, () => inner.list(type)),
     exclusive: (body) => inner.exclusive(body),
     close: () => time(`${kind} close`, () => inner.close()),
@@ -78,6 +79,7 @@ export const timingOn = (clock: Clock): Timing => {
   const sqliteStore = (inner: SqliteStore<DalboFacts>): SqliteStore<DalboFacts> => ({
     ...store("sqlite", inner),
     writeHeld: (facts, then) => time("sqlite writeHeld", () => inner.writeHeld(facts, then)),
+    keepHeld: (rows, then) => time("sqlite keepHeld", () => inner.keepHeld(rows, then)),
   });
   return {
     timings: { report: () => summary(totals, clock() - began) },

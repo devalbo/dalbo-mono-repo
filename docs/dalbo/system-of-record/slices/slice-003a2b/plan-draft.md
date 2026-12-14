@@ -73,6 +73,7 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 - [ ] The guide's catalog and concepts say what's built (on `records`).
 - [ ] The timings below measured, before and after.
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
+- [ ] **The command catalog and the docs brought up to date,** in the same work (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): each command this slice adds or changes, in `docs/guide/commands.md` as built; the data pages, README, features and processes with it.
 
 ## Design and contracts
 
@@ -235,6 +236,13 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 10. **Not here:** the guards (slice-002c), a repo's `guardModule` run (002c), the commands the moves
     name, and who may make a move. **No dependency added or upgraded.**
 
+**Brought to the redesigned data, 2026-12-14,** by cl-albo1, a clarification, no meaning changed: the data devalbo approved on 2026-12-13 (`docs/guide/data/` on `records`) renamed the rows this design names, and replaces formats.md where they differ. Read: `sliceUpdate`'s state as `sliceStateSet` (`stateName`, with `stateReason` and `atCommit`), its owner as `sliceOwnerSet`; `sliceStarted` as `sliceStartedOnBranch`; `sliceWorkflow` as `sliceWorkflowSet`; "formats.md" as the data pages, and formats.md's numbered points where the pages are silent. A command that sets a state and an owner writes both rows, all or none, as slice-003a2a builds it. The workflows file itself is this design's, as it was.
+
+**Found by slice-002c's design review, 2026-12-14** (cl-rp1, its round 1, 2 and 5; slice-002c's Designs 12 and 14), approved by devalbo with slice-002c's, 2026-12-14 ("Approve (Recommended)"):
+
+- **The move back on a changed part is `by: "slice plan"`,** not "a plan part set", which no command is; and a move from `planning-build-and-verification` to `designing`, `by: "slice plan"`, guard `the-design-changed-since-approval`, added to the file.
+- **Design 4's refusal of `slice set` for a move whose command is built** has one exception: a move with a guard dalbo has no function for, made by `slice set` with `--note` naming the guard checked by hand.
+
 ## Implementation steps
 
 cl-vk7's, in `implementation.md` on `slice-003a2b.implementation`, brought in when both parts are
@@ -309,5 +317,16 @@ Dated entries; resume from the last.
 - **2026-12-13:** devalbo's interview on it, by cl-albo1: unbuilt moves by `slice set` with a reminder; a
   slice kept to its file's version; the release counted first; a repo always has its own file.
 - **2026-12-13:** **Approved** by devalbo ("yes").
-- **Next:** `slice start`, once slice-003a2c's two parts are reconciled; built last, after slice-003a2c
-  and slice-003a2a land.
+- **2026-12-14:** Brought to slice-003a2a's redesigned data, its rows' new names (a clarification); the catalog and docs line added.
+- **2026-12-14:** Two findings from slice-002c's design review approved by devalbo with it: the move back by `slice plan`, and `slice set --note` for a guard dalbo can't judge.
+- **2026-12-14:** **Planned ahead** (devalbo: "if clankers have availability, it's good for them to work ahead of slices"): its plans written while slice-003a2a lands, the build after it. The slice owner's docs sweep: no `notes.md` of its own or its parent's on it; from slice-003a2a's build, read against this design: its kinds already hold `sliceStateSet` and `sliceWorkflowSet`, so this slice writes them, never defines them; `slice set --note` alone is refused `NOTHING_TO_SET`, a note going with a state or an owner, which this design's note naming a guard checked by hand already does, with a move; a purpose subslice's branch there already is switched to. Nothing in the design changes.
+- **2026-12-14:** Started by devalbo from `d86e797`, before slice-003a2a landed on the parent (merged in after); assigned to cl-vk7. Asked by cl-vk7 (msg 70) and cl-rv1 (msg 72), settled by the slice owner (msgs 228, 229), as clarifications:
+  - **The file with no git** (cl-vk7's 1, cl-rv1's Q1): under `TEST_DALBO_STORE_DIR`, the working copy's `dalbo/workflows.json` stands for `main`'s (cl-rv1's review of the implementation, 1), its blob worked out as git's is, by Web Crypto; a stored blob read only when it's that one. Outside the tests, git, as 6 says. So the `slice set` scenarios run, not `@e2e`.
+  - **A purpose subslice's start** (cl-vk7's 2, cl-rv1's Q2): `--workflow` required, as 5 has it (devalbo); `purpose` is the only one a purpose subslice takes, any other refused naming it, and `purpose` is refused on any other slice (`is-purpose`).
+  - **`slices --state planned`** (Q3): refused, giving `ordered-not-started`, as 3 and 7 have it for every `--state`.
+  - **The move back `by: "slice plan"`** (Q4): made by `slice set` until `slice plan` is built, naming it and `the-design-changed-since-approval` to check by hand, as 4 has every move whose command isn't built.
+- **2026-12-14:** Its branch made at `a00ea54`, the parent merged in at `a68b959`. The verification handed off at `4c346a4` (cl-rv1 msg 73), the implementation at `4a8bfc3` (cl-vk7 msg 71), each written from the design alone, the verification committed before cl-rv1 read the implementation.
+- **2026-12-14:** **Amended, a git seam for the tests** (devalbo, asked after cl-vk7's review of the verification, 1 and 2: "A git seam (Recommended)", over a facts-import helper or a slice of its own; principles, "Hard to test is a design fault"): under `TEST_DALBO_STORE_DIR`, the `Code` port answers from a file in the test folder, its branches, their heads, what's landed and the blobs, never git, as the working copy's `dalbo/workflows.json` stands for `main`'s. A scenario reaches each state through `slice start` and `slice set`, as a user does, never by writing facts around them; the start scenarios skipped for asking git come back. Where the file lives and its form are the builder's, shaped with the verifier.
+- **2026-12-14:** **The plans reconciled** by cl-albo1 on `slice-003a2b.reconciliation` at `3489956` (`reconciliation.md`): 15 rows, M1 to M3 settled (the seam's `landed` is dalbo's release alone, a merged part through `holds`; no `current` or uncommitted step; W4's words), G1 (every blob recorded kept by its hash, so Done when 8 is a scenario) and G2 (the scenarios' codes) to be written in. And devalbo's 2026-12-14 release decision: slice-003a2b lands on `main` after slice-003a2, as its own, no migration.
+- **2026-12-14:** **The plans agree:** G1, G2, M1 to M3 taken in, and G3 (the stores' lists, cl-rv1's find) at the implementation's `01c1e17`; the verification at `4d0ca11`. The reconciliation merged into `slice-003a2b-workflows` at `3ddfc26`, a fast-forward; `pnpm check --force` passed there (unit 947 and 1 expected fail, integration 67 and 4, scenarios 297, 46 expected fail, 149 skipped; 16 tasks).
+- **Next:** built in its turn, sixth in the queue, after slice-012's hook part; landing on `main` as slice-003a2's own.

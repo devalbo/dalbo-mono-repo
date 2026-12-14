@@ -9,6 +9,7 @@ import {
 import type { BackupPath } from "../../facts/layout/backup.ts";
 import type { StoreConfig, StoreId } from "../../facts/layout/config.ts";
 import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
+import { REBUILDS } from "../../facts/migrating/steps.ts";
 import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
 import { STORE_FILES } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed } from "../result.ts";
@@ -135,6 +136,25 @@ export const unreleasedRefusal = (why: string): CommandResult<never> =>
     message`this dalbo isn't released: ${why}${lineBreak()}run main's dalbo on the shared store, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`,
   );
 
+/**
+ * An older store: brought up a store a run; or, missing the migration that rebuilds, the first run
+ * alone, which reads every store (slice-003a2a, implementation 5).
+ */
+const olderRefusal = (
+  version: Extract<StoreVersion, { readonly is: "older" }>,
+  folder: StoreFolder,
+  asMe: string,
+): CommandResult<never> => {
+  const rebuilds = version.why.some((each) => each.missing.includes(REBUILDS));
+  const runs = version.why.map(
+    (each) => `DALBO_STORE=${each.store} pnpm dalbo facts migrate${asMe}`,
+  );
+  return failed(
+    "STORE_OLDER",
+    message`the store at ${value(folder)} was made by an older dalbo: ${olderWords(version.why)}${lineBreak()}${rebuilds ? message`make the review its rebuild is made from, then run the command at its end: ${commandLine(`pnpm dalbo facts migrate${asMe}`)}` : message`bring it up to date, one store a run, the pair refused until both are: ${commandLine(runs.join(", then "))}`}`,
+  );
+};
+
 /** Each verdict but current, said as the design says it, with what to do. */
 export const refusalFor = (
   version: Exclude<StoreVersion, { readonly is: "current" }>,
@@ -143,12 +163,7 @@ export const refusalFor = (
   newest: BackupPath | null = null,
 ): CommandResult<never> => {
   const { folder, asMe } = where;
-  if (version.is === "older") {
-    return failed(
-      "STORE_OLDER",
-      message`the store at ${value(folder)} was made by an older dalbo: ${olderWords(version.why)}${lineBreak()}bring it up to date, one store a run, the pair refused until both are: ${commandLine(version.why.map((each) => `DALBO_STORE=${each.store} pnpm dalbo facts migrate${asMe}`).join(", then "))}`,
-    );
-  }
+  if (version.is === "older") return olderRefusal(version, folder, asMe);
   if (version.is === "diverged") {
     return failed(
       "STORE_DIVERGED",
