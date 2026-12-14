@@ -1,7 +1,8 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type Agent, agentSchema, SLICE_SCHEMAS } from "./sliceSchema.ts";
+import { type Agent, agentSchema } from "./sliceSchema.ts";
+import { V1_FACTS } from "./v1/schemas.ts";
 
 /**
  * The facts dalbo keeps, defined once, here, and passed down to the stores, which make their tables
@@ -9,7 +10,7 @@ import { type Agent, agentSchema, SLICE_SCHEMAS } from "./sliceSchema.ts";
  * fact type is a name and a strict zod object of its fields. A fact is written once and never
  * changed. Each slice that promotes more of dalbo adds its fact types to `FACTS`, and a migration.
  */
-export const FACTS = { ...SLICE_SCHEMAS } as const;
+export const FACTS = { ...V1_FACTS } as const;
 export type DalboFacts = typeof FACTS;
 
 /**

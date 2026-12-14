@@ -11,14 +11,8 @@ import { join } from "node:path";
 import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
 import type { StoredOf } from "../facts/schema.ts";
 import type { DalboFacts } from "../facts/schema.ts";
-import type {
-  Agent,
-  BranchName,
-  FactTime,
-  PlanPath,
-  SliceId,
-  SliceStarted,
-} from "../facts/sliceSchema.ts";
+import type { Agent, BranchName, FactTime, PlanPath, SliceId } from "../facts/sliceSchema.ts";
+import type { SliceStarted } from "../facts/v1/schemas.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { parentOf } from "./sliceIds.ts";
 import { ENDED, type SliceFacts, stateOf } from "./sliceView.ts";
