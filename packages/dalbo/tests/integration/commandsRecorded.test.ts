@@ -113,9 +113,11 @@ describe("R3: --because and --prompted-by, on every command (Done when 3; Design
     "kept on a read and on a write, what each prints unchanged",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      const plain = await dalbo(workspace, ["slices"], AS);
+      await dalbo(workspace, ["slices"], AS);
       const [first] = await ranIn(workspace);
       const asked = first?.["id"] ?? "";
+      // After `ranIn`, whose write adds a slice, so the two `slices` list the same.
+      const plain = await dalbo(workspace, ["slices"], AS);
       const why = ["--because", "to see what's open", "--prompted-by", asked];
       const read = await dalbo(workspace, ["slices", ...why], AS);
       expect(read).toMatchObject({ code: plain.code, stdout: plain.stdout });
