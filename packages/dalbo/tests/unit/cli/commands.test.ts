@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cliWordSchema } from "../../../src/cli/args.ts";
+import { cliWordSchema } from "../../../src/cli/words.ts";
 import { COMMANDS, HANDLERS } from "../../../src/cli/commands.ts";
 import { USAGE } from "../../../src/cli/sliceCli.ts";
 

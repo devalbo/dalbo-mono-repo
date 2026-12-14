@@ -23,7 +23,7 @@ import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf, storeKindOf } from "./storeChoice.ts";
 import { type JudgedWhere, judgedFor } from "./store/judged.ts";
-import { sharedBaseOf } from "./store/released.ts";
+import { sharedBaseOf } from "../facts/storeWhere.ts";
 
 /**
  * The one store a command opens, and where it is (slice-002a2, Design 1): `DevParityStore`, which

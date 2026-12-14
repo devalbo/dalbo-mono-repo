@@ -1,4 +1,5 @@
-import { object } from "@optique/core";
+import { merge, object } from "@optique/core";
+import { WHY } from "../recording/why.ts";
 import { shownWords } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
 import { storeTypeSchema } from "../facts/layout/config.ts";
@@ -15,7 +16,7 @@ import { recorded } from "../recording/recorded.ts";
 import { safe } from "../recording/marks.ts";
 
 const store = safe(valued("--store", storeTypeSchema, "STORE", "sqlite"));
-const initWords = object({ store, author });
+const initWords = merge(object({ store, author }), WHY);
 
 const foundWords = (found: readonly FoundStore[]): string =>
   found.map((each) => `${each.store} at ${each.at.name}`).join(", ");

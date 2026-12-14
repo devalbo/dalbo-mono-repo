@@ -1,4 +1,14 @@
-import { argument, command, multiple, object, option, optional, or, string } from "@optique/core";
+import {
+  argument,
+  command,
+  merge,
+  multiple,
+  object,
+  option,
+  optional,
+  or,
+  string,
+} from "@optique/core";
 import { describe, expect, it } from "vitest";
 import { COMMANDS } from "../../../src/cli/commands.ts";
 import { SLICE_GROUP } from "../../../src/cli/sliceCli.ts";
@@ -10,10 +20,12 @@ import {
   markOf,
   OptionUnmarked,
   safe,
+  termWordSchema,
   withheld,
   wordsOf,
 } from "../../../src/recording/marks.ts";
 import { recorded } from "../../../src/recording/recorded.ts";
+import { WHY } from "../../../src/recording/why.ts";
 
 const PASS = () => Promise.resolve(0);
 
@@ -24,24 +36,29 @@ describe("each option marked safe or withheld (slice-013a, Design 3, 10, 25)", (
         checkMarked(name, parser);
       }).not.toThrow();
     }
-    expect(markOf("--relay")).toBe("withheld");
-    expect(markOf("--author")).toBe("safe");
-    expect(markOf("SLICE")).toBe("safe");
-    expect(markOf("--never-declared")).toBeNull();
+    expect(markOf(termWordSchema.parse("--relay"))).toBe("withheld");
+    expect(markOf(termWordSchema.parse("--author"))).toBe("safe");
+    expect(markOf(termWordSchema.parse("SLICE"))).toBe("safe");
+    expect(markOf(termWordSchema.parse("--never-declared"))).toBeNull();
   });
 
   it("throws at declaration, naming the command and each word, when one isn't marked", () => {
-    const options = object({ kept: safe(option("--kept-x", string())), bare: option("--bare-x") });
+    const options = merge(
+      object({ kept: safe(option("--kept-x", string())), bare: option("--bare-x") }),
+      WHY,
+    );
     expect(() => recorded(commandNameSchema.parse("try it"), options, PASS)).toThrow(
-      new OptionUnmarked("try it", ["--bare-x"]),
+      new OptionUnmarked(commandNameSchema.parse("try it"), [termWordSchema.parse("--bare-x")]),
     );
   });
 
   it("refuses a word marked safe in one place and withheld in another", () => {
     safe(option("--twice-x", string()));
-    expect(() => withheld(option("--twice-x", string()))).toThrow(conflictWords("--twice-x"));
+    expect(() => withheld(option("--twice-x", string()))).toThrow(
+      conflictWords(termWordSchema.parse("--twice-x")),
+    );
     expect(() => withheld(argument(string({ metavar: "SECRET_X" })))).toThrow(
-      positionalWords("SECRET_X"),
+      positionalWords(termWordSchema.parse("SECRET_X")),
     );
   });
 

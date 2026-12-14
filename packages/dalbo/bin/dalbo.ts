@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { nodeContext } from "../src/adapters/node.ts";
 import { filePathSchema } from "../src/adapters/ports.ts";
-import { cliWordSchema } from "../src/cli/args.ts";
+import { cliWordSchema } from "../src/cli/words.ts";
 import { runCli } from "../src/cli/main.ts";
 
 const ctx = nodeContext(process.env);

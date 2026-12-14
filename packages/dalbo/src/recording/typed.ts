@@ -1,47 +1,58 @@
 import type { Parser } from "@optique/core";
 import type { Usage, UsageTerm } from "@optique/core/usage";
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+import { type CliWord, cliWordSchema } from "../cli/words.ts";
 import type { CommandName } from "../facts/kinds/brands.ts";
-import { markOf, wordsOf } from "./marks.ts";
+import { markOf, type TermWord, termWordSchema, wordsOf } from "./marks.ts";
+
+/** A whole command line, as a row keeps it: `dalbo` and its words, each quoted as it needs. */
+export const commandLineSchema = defaultBranded("CommandLine", z.string()).schema();
+export type CommandLine = Inferred<typeof commandLineSchema>;
 
 /** What stands in a withheld value's place (slice-013a, Design 3). */
-export const WITHHELD = "<withheld>";
+export const WITHHELD = cliWordSchema.parse("<withheld>");
 
 /** A word as a command line would need it: as it is, or in double quotes, `"` as `\"` (chosen 7). */
-export const quoted = (word: string): string =>
-  /^[^\s"']+$/u.test(word) ? word : `"${word.replaceAll('"', '\\"')}"`;
+export const quoted = (word: CliWord): CliWord =>
+  /^[^\s"']+$/u.test(word) ? word : cliWordSchema.parse(`"${word.replaceAll('"', '\\"')}"`);
+
+/** The option a word names, `--relay` of `--relay=…`; null for a word that isn't an option. */
+const optionIn = (word: CliWord): TermWord | null => {
+  const [name = ""] = word.split("=");
+  return word.startsWith("--") ? termWordSchema.parse(name) : null;
+};
 
 /** Whether an option's value is withheld: `--relay`, by its mark. */
-const isWithheld = (option: string): boolean => markOf(option) === "withheld";
+const isWithheld = (option: TermWord | null): boolean =>
+  option !== null && markOf(option) === "withheld";
 
 /** The words, each withheld value as `<withheld>`: after its option, or in `--relay=…`. */
-export const withheldIn = (words: readonly string[]): readonly string[] =>
+export const withheldIn = (words: readonly CliWord[]): readonly CliWord[] =>
   words.map((word, at) => {
     const before = words[at - 1];
-    if (
-      before !== undefined &&
-      before.startsWith("--") &&
-      !before.includes("=") &&
-      isWithheld(before)
-    ) {
+    if (before !== undefined && !before.includes("=") && isWithheld(optionIn(before))) {
       return WITHHELD;
     }
-    const [name = "", ...value] = word.split("=");
-    return word.startsWith("--") && value.length > 0 && isWithheld(name)
-      ? `${name}=${WITHHELD}`
+    const option = optionIn(word);
+    return word.includes("=") && isWithheld(option)
+      ? cliWordSchema.parse(`${String(option)}=${WITHHELD}`)
       : word;
   });
 
 /** `commandTyped` (Design 2): the words as the shell gave them, after `dalbo`, withheld applied. */
-export const typedOf = (words: readonly string[]): string =>
-  ["dalbo", ...withheldIn(words).map((word) => quoted(word))].join(" ");
+export const typedOf = (words: readonly CliWord[]): CommandLine =>
+  commandLineSchema.parse(["dalbo", ...withheldIn(words).map((word) => quoted(word))].join(" "));
 
 /** Each option a usage takes, in the order it's declared, and whether it takes a value. */
-const optionsOf = (usage: Usage): ReadonlyMap<string, boolean> =>
+const optionsOf = (usage: Usage): ReadonlyMap<TermWord, boolean> =>
   new Map(usage.flatMap((term) => optionTerms(term)));
 
-const optionTerms = (term: UsageTerm): readonly (readonly [string, boolean])[] => {
+const optionTerms = (term: UsageTerm): readonly (readonly [TermWord, boolean])[] => {
   if (term.type === "option") {
-    return term.names.map((name) => [name, term.metavar !== undefined] as const);
+    return term.names.map(
+      (name) => [termWordSchema.parse(name), term.metavar !== undefined] as const,
+    );
   }
   if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") {
     return term.terms.flatMap((each) => optionTerms(each));
@@ -53,20 +64,24 @@ const optionTerms = (term: UsageTerm): readonly (readonly [string, boolean])[] =
 };
 
 /** The words read as a command does: its positionals, and each option given with its value. */
-const givenIn = (words: readonly string[], takesValue: ReadonlyMap<string, boolean>) => {
-  const positionals: string[] = [];
-  const options = new Map<string, string | null>();
+const givenIn = (words: readonly CliWord[], takesValue: ReadonlyMap<TermWord, boolean>) => {
+  const positionals: CliWord[] = [];
+  const options = new Map<TermWord, CliWord | null>();
   const rest = [...words];
   for (let word = rest.shift(); word !== undefined; word = rest.shift()) {
-    if (!word.startsWith("--")) {
+    const option = optionIn(word);
+    if (option === null) {
       positionals.push(word);
-      continue;
-    }
-    const [name = "", ...inline] = word.split("=");
-    if (takesValue.get(name) === true) {
-      options.set(name, inline.length > 0 ? inline.join("=") : (rest.shift() ?? ""));
+    } else if (takesValue.get(option) === true) {
+      const inline = word.indexOf("=");
+      options.set(
+        option,
+        inline === -1
+          ? (rest.shift() ?? cliWordSchema.parse(""))
+          : cliWordSchema.parse(word.slice(inline + 1)),
+      );
     } else {
-      options.set(name, null);
+      options.set(option, null);
     }
   }
   return { positionals, options };
@@ -78,9 +93,9 @@ const givenIn = (words: readonly string[], takesValue: ReadonlyMap<string, boole
  */
 export const resolvedOf = (
   name: CommandName,
-  words: readonly string[],
+  words: readonly CliWord[],
   options: Parser,
-): string => {
+): CommandLine => {
   const takesValue = optionsOf(options.usage);
   const given = givenIn(words, takesValue);
   const ordered = wordsOf(options.usage)
@@ -88,17 +103,19 @@ export const resolvedOf = (
     .flatMap((option) => {
       const value = given.options.get(option);
       if (value === undefined) return [];
-      return value === null ? [option] : [option, value];
+      const named = cliWordSchema.parse(option);
+      return value === null ? [named] : [named, value];
     });
-  return typedOf([...name.split(" "), ...given.positionals, ...ordered]);
+  const named = name.split(" ").map((word) => cliWordSchema.parse(word));
+  return typedOf([...named, ...given.positionals, ...ordered]);
 };
 
 /**
  * A command line's words (chosen 7): split on spaces; `"…"` and `'…'` keep spaces, `\"` inside
  * double quotes is a quote; `$`, backticks, `*` and `~` are text. Null when a quote is left open.
  */
-export const splitWords = (line: string): readonly string[] | null => {
-  const words: string[] = [];
+export const splitWords = (line: CommandLine): readonly CliWord[] | null => {
+  const words: CliWord[] = [];
   let word = "";
   let started = false;
   let quote: '"' | "'" | null = null;
@@ -117,7 +134,7 @@ export const splitWords = (line: string): readonly string[] | null => {
       quote = char;
       started = true;
     } else if (/\s/u.test(char)) {
-      if (started) words.push(word);
+      if (started) words.push(cliWordSchema.parse(word));
       word = "";
       started = false;
     } else {
@@ -126,6 +143,6 @@ export const splitWords = (line: string): readonly string[] | null => {
     }
   }
   if (quote !== null) return null;
-  if (started) words.push(word);
+  if (started) words.push(cliWordSchema.parse(word));
   return words;
 };

@@ -8,22 +8,14 @@ import {
   text,
   valueSet,
 } from "@optique/core/message";
-import { defaultBranded, shownWords } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { CommandError, CommandResult } from "../commands/result.ts";
 import type { CommandName } from "../facts/kinds/brands.ts";
 import { runRecorded } from "../recording/run.ts";
 import { renderError } from "./renderSlices.ts";
-
-/** One word of the command line, as the shell gave it. */
-export const cliWordSchema = defaultBranded("CliWord", z.string()).schema();
-export type CliWord = Inferred<typeof cliWordSchema>;
-
-/** The usage, as `help` prints it. */
-export const usageSchema = defaultBranded("Usage", z.string().min(1)).schema();
-export type Usage = Inferred<typeof usageSchema>;
+import { type CliWord, type Usage } from "./words.ts";
 
 /** Exit codes: 0 done, 2 dalbo couldn't do what was asked. */
 export const PASSED = 0;
@@ -191,7 +183,7 @@ const namedIn = (names: readonly CommandName[], words: readonly CliWord[]): Comm
 /**
  * Words dalbo couldn't read as a command, said as `say` says them, kept as a run named by the command
  * its first words name, or by none (slice-013a, chosen 5 and 6): refused, with the code said, or none
- * for a usage error; nothing resolved.
+ * for a usage error; nothing resolved, and none of the four of `WHY` read.
  */
 export const unread = (
   ctx: Context,
@@ -200,6 +192,6 @@ export const unread = (
   say: (ctx: Context) => number,
   name: CommandName | null = null,
 ): Promise<number> =>
-  runRecorded(ctx, cwd, { name, options: null, words, usage }, null, (inner) =>
+  runRecorded(ctx, cwd, { name, options: null, words, usage, why: null }, null, (inner) =>
     Promise.resolve(say(inner)),
   );

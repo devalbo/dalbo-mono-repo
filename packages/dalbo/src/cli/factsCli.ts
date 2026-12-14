@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
-import { argument, command, object, option, optional, or } from "@optique/core";
+import { argument, command, merge, object, option, optional, or } from "@optique/core";
+import { WHY } from "../recording/why.ts";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { type Context, filePathSchema } from "../adapters/ports.ts";
@@ -86,7 +87,7 @@ const ZIP = safe(argument(valueOf(filePathSchema, "ZIP", filePathSchema.parse("f
 /** `dalbo facts copy` (slice-002a2, Design 5): each fact another store lacks, copied there. */
 export const FACTS_COPY = recorded(
   commandNameSchema.parse("facts copy"),
-  object({ author, relay }),
+  merge(object({ author, relay }), WHY),
   async (ctx, asked, cwd) =>
     settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) => printCopied(ctx, done)),
 );
@@ -94,12 +95,15 @@ export const FACTS_COPY = recorded(
 /** `dalbo facts migrate` (slice-003a2a, Design 5): the review's run, or a store rebuilt. */
 export const FACTS_MIGRATE = recorded(
   commandNameSchema.parse("facts migrate"),
-  object({
-    author,
-    reviewed: optional(
-      safe(option("--reviewed", valueOf(givenHashSchema, "HASH", givenHashSchema.parse("0")))),
-    ),
-  }),
+  merge(
+    object({
+      author,
+      reviewed: optional(
+        safe(option("--reviewed", valueOf(givenHashSchema, "HASH", givenHashSchema.parse("0")))),
+      ),
+    }),
+    WHY,
+  ),
   async (ctx, asked, cwd) => {
     const args = writeOf(asked);
     return settle(ctx, await migrate(ctx, cwd, args, asked.reviewed ?? null), (said) =>
@@ -111,7 +115,7 @@ export const FACTS_MIGRATE = recorded(
 /** `dalbo facts export` (slice-003a2d): every row, to a zip. */
 export const FACTS_EXPORT = recorded(
   commandNameSchema.parse("facts export"),
-  object({ zip: ZIP, author, relay }),
+  merge(object({ zip: ZIP, author, relay }), WHY),
   async (ctx, asked, cwd) => {
     const zip = filePathSchema.parse(resolve(cwd, asked.zip));
     return settle(ctx, await exportFacts(ctx, cwd, writeOf(asked), zip), (done) =>
@@ -123,7 +127,7 @@ export const FACTS_EXPORT = recorded(
 /** `dalbo facts import` (slice-003a2d): a zip's rows, into a store new there. */
 export const FACTS_IMPORT = recorded(
   commandNameSchema.parse("facts import"),
-  object({ zip: ZIP, author, relay }),
+  merge(object({ zip: ZIP, author, relay }), WHY),
   async (ctx, asked, cwd) => {
     const zip = filePathSchema.parse(resolve(cwd, asked.zip));
     return settle(ctx, await importFacts(ctx, cwd, writeOf(asked), zip), (done) =>

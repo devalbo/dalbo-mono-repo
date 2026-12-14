@@ -599,10 +599,9 @@ Feature: Every dalbo command
   Rule: Why it was run, said on any command (slice-013a, Design 4)
 
     `--because "<words>"` and `--prompted-by <slik>` are taken by every command, kept on its
-    `commandRan`, and change nothing it prints. Expected to fail until slice-013a builds them
-    (cl-rv1's verification of slice-013a, R3).
+    `commandRan`, and change nothing it prints (cl-rv1's verification of slice-013a, R3).
 
-    @ALL-29 @fails
+    @ALL-29
     Scenario: a read with its reason, printed as without
       When I run:
         """

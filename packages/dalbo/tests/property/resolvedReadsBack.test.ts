@@ -1,6 +1,7 @@
 import { parseSync } from "@optique/core";
 import { describe, expect, it } from "vitest";
 import { SLICE_ADD, SLICE_SET } from "../../src/cli/sliceCli.ts";
+import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
 import type { Declared } from "../../src/recording/recorded.ts";
 import { resolvedOf, splitWords } from "../../src/recording/typed.ts";
 import { generated, type Random } from "../helpers/seeded.ts";
@@ -17,14 +18,26 @@ const of = (random: Random, alphabet: string, length: number): string =>
   Array.from({ length }, () => alphabet[random.below(alphabet.length)]).join("");
 
 /** A value that's text, not an option: it never starts with `-`. */
-const aText = (random: Random): string => `x${of(random, TEXT, random.below(12))}`;
+const aText = (random: Random): CliWord =>
+  cliWordSchema.parse(`x${of(random, TEXT, random.below(12))}`);
 
 /** An option given as two words, or as one with `=`. */
-const given = (random: Random, option: string, value: string): readonly string[] =>
-  random.below(2) === 0 ? [option, value] : [`${option}=${value}`];
+const given = (random: Random, option: string, value: string): readonly CliWord[] =>
+  (random.below(2) === 0 ? [option, value] : [`${option}=${value}`]).map((word) =>
+    cliWordSchema.parse(word),
+  );
 
-const aSet = (random: Random): readonly string[] => {
+/** Every command's four (`WHY`), each given or not. */
+const aWhy = (random: Random): readonly CliWord[] => [
+  ...(random.below(2) === 0 ? given(random, "--because", aText(random)) : []),
+  ...(random.below(2) === 0 ? given(random, "--prompted-by", "0123456789abcdefghijkl") : []),
+  ...(random.below(2) === 0 ? given(random, "--asked-by", "devalbo") : []),
+  ...(random.below(2) === 0 ? [cliWordSchema.parse("--keep-output")] : []),
+];
+
+const aSet = (random: Random): readonly CliWord[] => {
   const options = [
+    aWhy(random),
     random.below(2) === 0 ? given(random, "--state", "building") : [],
     random.below(2) === 0 ? given(random, "--owner", "cl-vk7") : [],
     random.below(2) === 0 ? given(random, "--note", aText(random)) : [],
@@ -33,18 +46,19 @@ const aSet = (random: Random): readonly string[] => {
   const at = random.below(options.length + 1);
   return [
     ...options.slice(0, at).flat(),
-    `slice-00${String(1 + random.below(9))}`,
+    cliWordSchema.parse(`slice-00${String(1 + random.below(9))}`),
     ...options.slice(at).flat(),
   ];
 };
 
-const anAdd = (random: Random): readonly string[] => [
+const anAdd = (random: Random): readonly CliWord[] => [
+  ...aWhy(random),
   ...given(random, "--name", aText(random)),
   ...(random.below(2) === 0 ? given(random, "--parent", "slice-003") : []),
   ...(random.below(2) === 0 ? given(random, "--author", "cl-rv1") : []),
 ];
 
-const readsBack = (command: Declared, words: readonly string[]): void => {
+const readsBack = (command: Declared, words: readonly CliWord[]): void => {
   const asked = parseSync(command.options, words);
   expect(asked.success, words.join(" ")).toBe(true);
   const back = splitWords(resolvedOf(command.name, words, command.options));

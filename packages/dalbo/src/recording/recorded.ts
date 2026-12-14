@@ -4,6 +4,7 @@ import type { CommandName } from "../facts/kinds/brands.ts";
 import type { Call } from "../cli/args.ts";
 import { checkMarked } from "./marks.ts";
 import { runRecorded } from "./run.ts";
+import type { Why } from "./why.ts";
 
 /** What a command does with its options read: gives the exit code. */
 export type Body<T> = (ctx: Context, asked: T, cwd: FilePath) => Promise<number>;
@@ -17,16 +18,17 @@ export type Bound = (ctx: Context, cwd: FilePath, call: Call) => Promise<number>
  */
 export interface Declared {
   readonly name: CommandName;
-  /** Its options as it reads them, for what's kept of a run (`resolvedToCommand`). */
+  /** Its options as it reads them, the four of `WHY` among them, for what's kept of a run. */
   readonly options: Parser;
   readonly parser: Parser<"sync", Bound>;
 }
 
 /**
- * A command declared through the wrapper (slice-013a, Design 1): its name, its options, its body.
+ * A command declared through the wrapper (slice-013a, Design 1): its name, its options merged with
+ * every command's four (`merge(own, WHY)`; a command without them doesn't compile), its body.
  * Nobody writes the recording again for a new command; declaring it is enough.
  */
-export const recorded = <T>(
+export const recorded = <T extends Why>(
   name: CommandName,
   options: Parser<"sync", T>,
   body: Body<T>,
@@ -39,7 +41,7 @@ export const recorded = <T>(
       options,
       (asked): Bound =>
         (ctx, cwd, { words, usage }) =>
-          runRecorded(ctx, cwd, { name, options, words, usage }, asked, body),
+          runRecorded(ctx, cwd, { name, options, words, usage, why: asked }, asked, body),
     ),
   };
 };

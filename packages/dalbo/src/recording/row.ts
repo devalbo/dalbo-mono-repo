@@ -1,4 +1,7 @@
 import type { Parser } from "@optique/core";
+import type { z } from "zod";
+import type { ErrorCode } from "../commands/result.ts";
+import type { CliWord, Usage } from "../cli/words.ts";
 import {
   type CommandFreeText,
   commandFreeTextSchema,
@@ -7,28 +10,33 @@ import {
   refusalCodeSchema,
   timestampSchema,
 } from "../facts/kinds/brands.ts";
+import type { commandOutcomeSchema } from "../facts/kinds/lists.ts";
 import type { FactOf, DalboFacts } from "../facts/schema.ts";
 import type { RepoId } from "../facts/storeWhere.ts";
 import type { Conditions } from "./conditions.ts";
-import { resolvedOf, typedOf } from "./typed.ts";
+import type { KeptOutput } from "./output.ts";
+import { type CommandLine, resolvedOf, typedOf } from "./typed.ts";
+import type { Why } from "./why.ts";
 
 /**
  * A command as it was run: its name and its options' parser, or neither, for words dalbo couldn't
- * read as a command (chosen 5 and 6); and the words it was given.
+ * read as a command (chosen 5 and 6); the words it was given; and the four of `WHY`, or none when
+ * its words weren't read.
  */
 export interface Ran {
   readonly name: CommandName | null;
   readonly options: Parser | null;
   /** Every word after `dalbo`, the command's own first. */
-  readonly words: readonly string[];
+  readonly words: readonly CliWord[];
   /** The usage `help` prints: the catalog the row names. */
-  readonly usage: string;
+  readonly usage: Usage;
+  readonly why: Why | null;
 }
 
 /** How a run ended (Design 2): its outcome, and the refusal's code when it was refused. */
 export interface Ending {
-  readonly outcome: "done" | "refused" | "failed";
-  readonly refusalCode: string | null;
+  readonly outcome: z.output<typeof commandOutcomeSchema>;
+  readonly refusalCode: ErrorCode | null;
 }
 
 /** When a run started and when its row is made, in the clock's milliseconds. */
@@ -38,7 +46,8 @@ export interface Times {
 }
 
 /** Text kept as a row's: cut to the field's 8,000 characters, so a long line is never refused. */
-const kept = (text: string): CommandFreeText => commandFreeTextSchema.parse(text.slice(0, 8000));
+const kept = (line: CommandLine): CommandFreeText =>
+  commandFreeTextSchema.parse(line.slice(0, 8000));
 
 const timeOf = (ms: number) => timestampSchema.parse(new Date(ms).toISOString());
 
@@ -49,6 +58,7 @@ export const commandRow = (
   times: Times,
   repoId: RepoId,
   conditions: Conditions,
+  output: KeptOutput | null = null,
 ): FactOf<DalboFacts, "commandRan"> => ({
   type: "commandRan",
   repoId,
@@ -61,7 +71,7 @@ export const commandRow = (
       : kept(resolvedOf(ran.name, ran.words.slice(ran.name.split(" ").length), ran.options)),
   catalogBlob: conditions.catalogBlob,
   inRunId: null,
-  askedByAgent: null,
+  askedByAgent: ran.why?.askedBy ?? null,
   handledBy: "dalbo",
   commandOutcome: ending.outcome,
   refusalCode:
@@ -70,8 +80,8 @@ export const commandRow = (
       : null,
   durationMs: durationMsSchema.parse(Math.max(0, Math.round(times.at - times.startedAt))),
   startedAt: timeOf(times.startedAt),
-  promptedBySlikId: null,
-  invokedBecause: null,
+  promptedBySlikId: ran.why?.promptedBy ?? null,
+  invokedBecause: ran.why?.because ?? null,
   dalboVersion: conditions.dalboVersion,
   modelName: null,
   machineName: conditions.machineName,
@@ -79,6 +89,6 @@ export const commandRow = (
   tokensCacheWritten: null,
   tokensCacheRead: null,
   tokensOut: null,
-  outputLocation: null,
-  outputBlob: null,
+  outputLocation: output?.location ?? null,
+  outputBlob: output?.blob ?? null,
 });

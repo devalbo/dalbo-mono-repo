@@ -1,5 +1,8 @@
 import type { Parser } from "@optique/core";
 import type { Usage, UsageTerm } from "@optique/core/usage";
+import { defaultBranded, type Inferred, shownWords, type ShownWords } from "dalbo-brands";
+import { z } from "zod";
+import type { CommandName } from "../facts/kinds/brands.ts";
 
 /**
  * What may be kept of an option or argument's value (slice-013a, Design 3, 10, 25): `safe`, kept as
@@ -7,26 +10,32 @@ import type { Usage, UsageTerm } from "@optique/core/usage";
  */
 export type Mark = "safe" | "withheld";
 
+/** An option's name (`--relay`) or an argument's metavar (`SLICE`), as a usage gives it. */
+export const termWordSchema = defaultBranded("TermWord", z.string().min(1)).schema();
+export type TermWord = Inferred<typeof termWordSchema>;
+
 /**
  * Each option by its name (`--relay`), each argument by its metavar (`SLICE`), with its mark: one
  * table for every command, since a name means the same wherever it's taken.
  */
-const MARKS = new Map<string, Mark>();
+const MARKS = new Map<TermWord, Mark>();
 
 /** Why an option or argument marked twice, safe in one place and withheld in another, is refused. */
-export const conflictWords = (word: string): string =>
-  `${word} is marked both safe and withheld: mark it the same wherever it's taken`;
+export const conflictWords = (word: TermWord): ShownWords =>
+  shownWords(`${word} is marked both safe and withheld: mark it the same wherever it's taken`);
 
 /**
  * Why an argument can't be withheld: only an option's value is put as `<withheld>` in what's kept
  * (`withheldIn`), so a withheld argument would be kept as given. None is, yet.
  */
-export const positionalWords = (word: string): string =>
-  `${word} is an argument, and only an option's value is withheld: take it as an option`;
+export const positionalWords = (word: TermWord): ShownWords =>
+  shownWords(
+    `${word} is an argument, and only an option's value is withheld: take it as an option`,
+  );
 
 /** A command declared with an option or argument not marked (Design 3): thrown at load. */
 export class OptionUnmarked extends Error {
-  constructor(command: string, words: readonly string[]) {
+  constructor(command: CommandName, words: readonly TermWord[]) {
     super(
       `${command} takes ${words.join(", ")}, not marked safe or withheld: mark each where it's declared`,
     );
@@ -34,12 +43,12 @@ export class OptionUnmarked extends Error {
 }
 
 /** The options' names and arguments' metavars a usage takes, every branch of it. */
-export const wordsOf = (usage: Usage): readonly string[] =>
+export const wordsOf = (usage: Usage): readonly TermWord[] =>
   usage.flatMap((term) => termWords(term));
 
-const termWords = (term: UsageTerm): readonly string[] => {
-  if (term.type === "argument") return [term.metavar];
-  if (term.type === "option") return term.names;
+const termWords = (term: UsageTerm): readonly TermWord[] => {
+  if (term.type === "argument") return [termWordSchema.parse(term.metavar)];
+  if (term.type === "option") return term.names.map((name) => termWordSchema.parse(name));
   if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") {
     return wordsOf(term.terms);
   }
@@ -66,10 +75,10 @@ export const safe = marking("safe");
 export const withheld = marking("withheld");
 
 /** The mark of an option or argument, by its name or metavar; null when it has none. */
-export const markOf = (word: string): Mark | null => MARKS.get(word) ?? null;
+export const markOf = (word: TermWord): Mark | null => MARKS.get(word) ?? null;
 
 /** Throws `OptionUnmarked` when `parser` takes a word with no mark (Design 3). */
-export const checkMarked = (command: string, parser: Parser): void => {
+export const checkMarked = (command: CommandName, parser: Parser): void => {
   const unmarked = [...new Set(wordsOf(parser.usage))].filter((word) => !MARKS.has(word));
   if (unmarked.length > 0) throw new OptionUnmarked(command, unmarked);
 };

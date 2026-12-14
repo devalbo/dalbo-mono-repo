@@ -1,4 +1,4 @@
-import { shownWords } from "dalbo-brands";
+import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { HeldStore, Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
@@ -9,6 +9,7 @@ import type { FactOf, DalboFacts } from "../facts/schema.ts";
 import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
 import { type RepoId, repoIdSchema } from "../facts/storeWhere.ts";
 import { conditionsOf } from "./conditions.ts";
+import { keepOutput } from "./output.ts";
 import { keepPending, pendingFileOf, takePending } from "./pending.ts";
 import { commandRow, type Ending, type Ran } from "./row.ts";
 
@@ -16,7 +17,8 @@ import { commandRow, type Ending, type Ran } from "./row.ts";
  * A command's run, recorded (slice-013a, Designs 2, 7, 9, 18 and 24, amended): its `commandRan`
  * goes in the first write the command makes, with its author's pending rows; a run that makes none,
  * a read, or one whose write was refused, keeps its row in the pending file, for its author's next
- * write. A run with no author keeps nothing (18).
+ * write. A run with no author keeps nothing (18). A run whose output is kept (`--keep-output`) keeps
+ * its row pending too, since its output isn't all printed when its write is made.
  */
 
 /** The repo's id a run's row names when its store was never judged; null outside a repo. */
@@ -42,6 +44,14 @@ const endingOf = (code: number | null, refusal: ErrorCode | null): Ending => {
     : { outcome: "refused", refusalCode: refusal };
 };
 
+/** dalbo's print, each line also kept in `printed` when the run's output is (`--keep-output`). */
+const printedBy =
+  (ctx: Context, printed: ShownWords[] | null): Context["print"] =>
+  (words) => {
+    printed?.push(words);
+    ctx.print(words);
+  };
+
 /** The run's own row, once a write took it, and the stores it's still to reach. */
 interface Taken {
   readonly fact: FactOf<DalboFacts, "commandRan">;
@@ -51,6 +61,8 @@ interface Taken {
 /** A run being recorded: what the command is told, and what's done when it ends. */
 interface Run {
   readonly recording: Recording;
+  /** How the command prints on stdout: as dalbo does, and kept line by line when its output is. */
+  readonly print: Context["print"];
   readonly ended: (code: number | null) => Promise<void>;
 }
 
@@ -60,14 +72,19 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   let refusal: ErrorCode | null = null;
   let placed: Placed | null = null;
   let taken: Taken | null = null;
-  const rowNow = async (ending: Ending, repoId: RepoId) =>
-    commandRow(ran, ending, { startedAt, at: ctx.now() }, repoId, await conditions);
+  const printed: ShownWords[] | null = ran.why?.keepOutput === true ? [] : null;
+  const rowNow = async (ending: Ending, repoId: RepoId) => {
+    const output = printed === null ? null : await keepOutput(ctx, repoId, printed);
+    return commandRow(ran, ending, { startedAt, at: ctx.now() }, repoId, await conditions, output);
+  };
   const joining: Recording["joining"] = async ({ repoId, into, holds }) => {
     placed = { repoId, holds };
     const file = pendingFileOf(ctx.env, repoId);
     const pending = await takePending(ctx, file, me);
     const own =
-      taken === null ? await rowNow({ outcome: "done", refusalCode: null }, repoId) : null;
+      taken === null && printed === null
+        ? await rowNow({ outcome: "done", refusalCode: null }, repoId)
+        : null;
     const joined: Joined = {
       facts: [...(own === null ? [] : [own]), ...pending.mine.map(({ fact }) => fact)],
       settle: async (written) => {
@@ -97,7 +114,7 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
     },
     joining,
   };
-  return { recording, ended };
+  return { recording, print: printedBy(ctx, printed), ended };
 };
 
 /**
@@ -116,7 +133,7 @@ export const runRecorded = async <T>(
   const run = runOf(ctx, cwd, ran, author.data);
   let code: number | null = null;
   try {
-    code = await body({ ...ctx, recording: run.recording }, asked, cwd);
+    code = await body({ ...ctx, print: run.print, recording: run.recording }, asked, cwd);
     return code;
   } finally {
     await run.ended(code).catch((error: unknown) => {

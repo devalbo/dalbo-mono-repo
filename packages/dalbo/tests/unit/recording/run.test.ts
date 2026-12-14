@@ -8,11 +8,22 @@ import { runRecorded } from "../../../src/recording/run.ts";
 import { cli } from "../../helpers/cli.ts";
 import { type Fake, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
+import type { Ran } from "../../../src/recording/row.ts";
+import { cliWordSchema, usageSchema } from "../../../src/cli/words.ts";
 
 /**
  * A command's run, recorded (slice-013a, Designs 2, 7, 9, 18 and 24 as amended): a write's row in
  * its own write, a read's to the pending file, written in at its author's next write.
  */
+
+/** A command run by hand, through `runRecorded` alone: no options, none of the four. */
+const TRY_IT: Ran = {
+  name: commandNameSchema.parse("try it"),
+  options: object({}),
+  words: ["try", "it"].map((word) => cliWordSchema.parse(word)),
+  usage: usageSchema.parse("usage"),
+  why: null,
+};
 
 const PENDING = "/home/me/.local/share/dalbo/pending/0123456789ab.jsonl";
 
@@ -127,14 +138,8 @@ describe("runs that keep nothing, or can't keep it", () => {
 describe("a run called by hand: its writes, and a throw", () => {
   it("carries its own row in its first write alone", async () => {
     const fake = workspace();
-    const ran = {
-      name: commandNameSchema.parse("try it"),
-      options: object({}),
-      words: ["try", "it"],
-      usage: "usage",
-    };
     const carried: number[] = [];
-    await runRecorded(fake.ctx, IN_REPO, ran, {}, async (ctx) => {
+    await runRecorded(fake.ctx, IN_REPO, TRY_IT, {}, async (ctx) => {
       for (let write = 0; write < 2; write += 1) {
         const joined = await ctx.recording?.joining({
           me: agentSchema.parse("devalbo"),
@@ -153,14 +158,8 @@ describe("a run called by hand: its writes, and a throw", () => {
 
   it("keeps a throw as failed, and passes it on", async () => {
     const fake = workspace({ files: workspaceFiles() });
-    const ran = {
-      name: commandNameSchema.parse("try it"),
-      options: object({}),
-      words: ["try", "it"],
-      usage: "usage",
-    };
     await expect(
-      runRecorded(fake.ctx, IN_REPO, ran, {}, () => Promise.reject(new Error("broke"))),
+      runRecorded(fake.ctx, IN_REPO, TRY_IT, {}, () => Promise.reject(new Error("broke"))),
     ).rejects.toThrow("broke");
     expect(pendingIn(fake)).toMatchObject([
       {

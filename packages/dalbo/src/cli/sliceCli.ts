@@ -1,4 +1,5 @@
 import { argument, command, merge, object, option, optional, or } from "@optique/core";
+import { WHY } from "../recording/why.ts";
 import { lineBreak, message, optionName, value as valueOf } from "@optique/core/message";
 import type { InferValue } from "@optique/core/parser";
 import { shownWords } from "dalbo-brands";
@@ -30,7 +31,8 @@ import {
 import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
 import { safe, withheld } from "../recording/marks.ts";
-import { PASSED, refuse, settle, UNABLE, type Usage, usageSchema, value, valued } from "./args.ts";
+import { PASSED, refuse, settle, UNABLE, value, valued } from "./args.ts";
+import { type Usage, usageSchema } from "./words.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
 import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
 
@@ -54,6 +56,7 @@ export const USAGE: Usage = usageSchema.parse(`usage:
 
   writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
   reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
+  every command: [--because "<why>"] [--prompted-by <slik>] [--asked-by <agent>] [--keep-output]
   author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
   states: planned backlog building landed-on-parent landed-on-main dropped
   purposes: implementation verification reconciliation`);
@@ -179,7 +182,7 @@ const runStart = async (ctx: Context, asked: StartWords, cwd: FilePath): Promise
 /** `dalbo slice add`: a slice, or a purpose subslice of one (slice-003a2a, Design 6). */
 export const SLICE_ADD = recorded(
   commandNameSchema.parse("slice add"),
-  addWords,
+  merge(addWords, WHY),
   async (ctx, asked, cwd) => {
     const given = {
       parent: asked.parent ?? null,
@@ -197,7 +200,7 @@ export const SLICE_ADD = recorded(
 /** `dalbo slice assign`: a slice's owner. */
 export const SLICE_ASSIGN = recorded(
   commandNameSchema.parse("slice assign"),
-  assignWords,
+  merge(assignWords, WHY),
   async (ctx, asked, cwd) => {
     const { slice } = asked;
     const agent = agentOf(asked.agent ?? null, asked.owner ?? null);
@@ -218,7 +221,7 @@ export const SLICE_ASSIGN = recorded(
 /** `dalbo slice set`: a slice's state or owner, and a note on them. */
 export const SLICE_SET = recorded(
   commandNameSchema.parse("slice set"),
-  setWords,
+  merge(setWords, WHY),
   async (ctx, asked, cwd) => {
     const { slice } = asked;
     const given = {
@@ -234,7 +237,11 @@ export const SLICE_SET = recorded(
 );
 
 /** `dalbo slice start`: a slice's branch and plan, or a purpose subslice's branch. */
-export const SLICE_START = recorded(commandNameSchema.parse("slice start"), startWords, runStart);
+export const SLICE_START = recorded(
+  commandNameSchema.parse("slice start"),
+  merge(startWords, WHY),
+  runStart,
+);
 
 const slicesWords = object({
   state,
@@ -246,7 +253,7 @@ const slicesWords = object({
 /** `dalbo slices`: every slice, filtered. */
 export const SLICES = recorded(
   commandNameSchema.parse("slices"),
-  slicesWords,
+  merge(slicesWords, WHY),
   async (ctx, asked, cwd) => {
     const read = writeOf(asked);
     const filter = { state: asked.state ?? null, owner: asked.owner ?? null };
@@ -269,7 +276,7 @@ const relayWords = object({ port: safe(valued("--port", portSchema, "PORT", RELA
 /** `dalbo relay`: a relay the stores sync through, until stopped. */
 export const RELAY = recorded(
   commandNameSchema.parse("relay"),
-  relayWords,
+  merge(relayWords, WHY),
   async (ctx, asked, cwd) =>
     settle(
       ctx,

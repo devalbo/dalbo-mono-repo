@@ -1,7 +1,8 @@
 import { shownWords } from "dalbo-brands";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import { nodeFits } from "../commands/nodeVersion.ts";
-import { type CliWord, refuse, UNABLE, unread } from "./args.ts";
+import { refuse, UNABLE, unread } from "./args.ts";
+import type { CliWord } from "./words.ts";
 import { HANDLERS } from "./commands.ts";
 import { USAGE } from "./sliceCli.ts";
 

@@ -6,12 +6,12 @@ import {
   filePathSchema,
   fileTextSchema,
 } from "../adapters/ports.ts";
-import type { HeldStore } from "../adapters/recordingPorts.ts";
-import { sharedBaseOf } from "../commands/store/released.ts";
+import { type HeldStore, heldStoreSchema } from "../adapters/recordingPorts.ts";
+
 import { COMMANDS_RUN_KINDS } from "../facts/kinds/commandsRun.ts";
 import type { FactOf, DalboFacts } from "../facts/schema.ts";
-import { agentSchema } from "../facts/sliceSchema.ts";
-import type { RepoId } from "../facts/storeWhere.ts";
+import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
+import { type RepoId, sharedBaseOf } from "../facts/storeWhere.ts";
 
 /**
  * The pending file (slice-013a, Designs 7, 9, 22 and 24): a command's `commandRan` not in every
@@ -22,20 +22,18 @@ import type { RepoId } from "../facts/storeWhere.ts";
 /** A row waiting: the fact, whose it is, and the stores it's still to reach (null: every one). */
 export interface PendingRow {
   readonly fact: FactOf<DalboFacts, "commandRan">;
-  readonly author: z.output<typeof agentSchema>;
+  readonly author: Agent;
   readonly missing: readonly HeldStore[] | null;
 }
-
-const heldSchema = z.enum(["sqlite", "evolu"]);
 
 const pendingRowSchema = z.strictObject({
   fact: z.looseObject({ type: z.literal("commandRan") }),
   author: agentSchema,
-  missing: z.array(heldSchema).nullable(),
+  missing: z.array(heldStoreSchema).nullable(),
 });
 
 /** A line read back as a row; null for one torn or not dalbo's, which is dropped. */
-const rowOf = (line: string): PendingRow | null => {
+const rowOf = (line: FileText): PendingRow | null => {
   try {
     const row = pendingRowSchema.parse(JSON.parse(line));
     const { type: _type, ...fields } = row.fact;
@@ -97,13 +95,13 @@ const stillMissing = (
  * take the same rows; the others' rows, and `me`'s still missing a store, appended back once the
  * write is settled, and the aside removed.
  */
-export const takePending = async (ctx: Context, file: FilePath, me: string): Promise<Taken> => {
+export const takePending = async (ctx: Context, file: FilePath, me: Agent): Promise<Taken> => {
   if (!(await ctx.files.exists(file))) return NOTHING_TAKEN;
   const aside = filePathSchema.parse(`${file}.draining-${crypto.randomUUID()}`);
   await ctx.files.rename(file, aside);
   const rows = (await ctx.files.readText(aside))
     .split("\n")
-    .flatMap((line) => (line === "" ? [] : [rowOf(line)]))
+    .flatMap((line) => (line === "" ? [] : [rowOf(fileTextSchema.parse(line))]))
     .filter((row): row is PendingRow => row !== null);
   const mine = rows.filter((row) => row.author === me);
   const others = rows.filter((row) => row.author !== me);

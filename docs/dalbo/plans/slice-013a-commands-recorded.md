@@ -163,6 +163,31 @@ learned. Never the plan rewritten.
     For cl-rv1's review (cl-vk7 msg 89).
   - **Not done:** a `.draining-` file left by a run killed mid-drain isn't taken up at the next start (chosen 10);
     its rows stay aside till a later part, and are said here so they're not forgotten.
+- **Part 4, the four on every command** (devalbo, 2026-12-14, during it: "read optique docs and leverage good
+  branding and zod schemas rather than come up with shitty workarounds"; "no basic strings... use branding!";
+  "don't be node specific... want to be able to run in browsers"):
+  - **`merge(own, WHY)` where each command is declared,** Optique's own way for options every command shares (its
+    cookbook, "Shared options across subcommands"), each absent one `withDefault` to null or false, `Why` the
+    parser's inferred type. Not done inside `recorded`: `merge` over a generic command's type stays unresolved in
+    TypeScript, so `recorded` takes `<T extends Why>`, and a command declared without the four doesn't compile.
+    My first try, a `tuple` and a function mapped over the command's options to dodge the generic, was the
+    workaround devalbo named, and is gone.
+  - **`--asked-by`,** chosen 18, built here beside `--because`, `--prompted-by` and `--keep-output`; `help`'s usage
+    names the four on a line of their own, and the features' `usage.txt` with it.
+  - **`--keep-output`'s file is under dalbo's folder, not the store's** (`outputs/<repo id>/<random>.txt`,
+    beside `pending/`; under a test, beside its store): chosen 17 keeps the store's folder to its facts, and the
+    snapshots and exports compared would differ by it. Its name is random, not the row's id, since the row's id is
+    worked out from its fields, the file's place among them. A run keeping its output keeps its row pending, a
+    write's too, since its output isn't all printed when its write is made.
+  - **Every string in `src/recording/` branded:** `CliWord` and `Usage` moved to `src/cli/words.ts`, so the
+    recording reads them without loading the CLI; new, `CommandLine` (`typed.ts`) and `TermWord` (`marks.ts`); the
+    digests `Blob`, by one `blobOf` over Web Crypto; `HeldStore` inferred from `heldStoreSchema`. Parts 1 to 3's
+    plain strings were mine, and are put right here.
+  - **`sharedBaseOf` moved, pure, to `facts/storeWhere.ts`,** so the recording never reaches `node:path` through
+    `commands/store/released.ts`. Other `node:*` imports outside the adapters, from before this slice, are listed to
+    cl-albo1 (cl-vk7 msg 94).
+  - **R3 stays `it.fails` for its test:** its plain `slices` runs before `ranIn`'s write adds a slice, so the two
+    print differently. Run after it, R3 passes (cl-vk7 msg 95). R12 and ALL-29 pass unmarked.
 
 ## Closeout
 

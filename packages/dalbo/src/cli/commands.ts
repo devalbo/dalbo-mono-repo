@@ -1,8 +1,9 @@
-import { object } from "@optique/core";
 import { shownWords } from "dalbo-brands";
 import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { type Declared, recorded } from "../recording/recorded.ts";
-import { cliWordSchema, type CliWord, type Handler, PASSED, running } from "./args.ts";
+import { WHY } from "../recording/why.ts";
+import { type Handler, PASSED, running } from "./args.ts";
+import { cliWordSchema, type CliWord } from "./words.ts";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
 import {
@@ -17,7 +18,7 @@ import {
 } from "./sliceCli.ts";
 
 /** `dalbo help`: the usage, kept as any command is (slice-013a, Design 1: reads too). */
-export const HELP = recorded(commandNameSchema.parse("help"), object({}), (ctx) => {
+export const HELP = recorded(commandNameSchema.parse("help"), WHY, (ctx) => {
   ctx.print(shownWords(USAGE));
   return Promise.resolve(PASSED);
 });

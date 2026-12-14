@@ -25,7 +25,8 @@ import {
 /**
  * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of
  * slice-013a, R1 to R4, R8 to R12), as settled in the plan's Designs 15 to 25: what's kept is read back through `facts export`, as anyone outside
- * dalbo would read it. R3 and R12 expected to fail until part 4 adds their options.
+ * dalbo would read it. R3 expected to fail until its plain `slices` runs after `ranIn`'s write
+ * (cl-vk7's msg 95).
  */
 
 const SPAWNS_MS = 180_000;
@@ -131,7 +132,7 @@ describe("R3: --because and --prompted-by, on every command (Done when 3; Design
 });
 
 describe("R12: --keep-output, the output kept as a file only when asked (Design 2; reconciliation G1)", () => {
-  it.fails(
+  it(
     "asked, its location and blob kept, the file what it printed; not asked, neither",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
