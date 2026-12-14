@@ -351,7 +351,8 @@ learned. Never the plan rewritten.
   span with the fewest backticks no run in it matches. So words with a line break are written as their JSON string,
   on one line, and `codeSpan` fences as the formatter does; a golden page of such words (`slice-002.md`) holds it.
   `jsonStoreAdded.test.ts` now reads a page `facts copy` wrote. A store's pages show every repo's rows it holds;
-  the store folder is one repo's, so that's one repo's, and pages a repo each wait until a store holds several.
+  the store folder is one repo's, so that's one repo's. Left so, with the limit written down (cl-albo1 msg 314,
+  "(a)"); pages a repo each are part of several repos, backlog item 97, not designed.
 - **Part 10, `features-json` wired at the reconciliation, not before:** the set's project needs cl-rv1's steps and
   world (`featureWorld.ts`, `storeSteps.ts`, `storeCounts.ts`; verification H1 to H3), on
   `slice-003a3.verification`. Wired on this branch alone, every scenario in it fails at `DALBO_FEATURE_STORE=json`,
