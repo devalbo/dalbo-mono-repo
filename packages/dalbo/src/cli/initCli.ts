@@ -4,8 +4,9 @@ import type { Context } from "../adapters/ports.ts";
 import { storeTypeSchema } from "../facts/layout/config.ts";
 import type { StoreEntry } from "../facts/layout/config.ts";
 import type { FoundStore } from "../facts/layout/setUp.ts";
-import { type InitSaid, init } from "../commands/store/init.ts";
-import type { Signed } from "../commands/signing.ts";
+import { type InitSaid, init, type Named } from "../commands/store/init.ts";
+import { lineBreak, message } from "@optique/core/message";
+import { told } from "./told.ts";
 import { renderSigned } from "./renderSlices.ts";
 import { type Handler, PASSED, settle, taking, valued } from "./args.ts";
 import { author, USAGE } from "./sliceCli.ts";
@@ -25,10 +26,17 @@ const say = (ctx: Context, words: string): void => {
   ctx.print(shownWords(`dalbo: ${words}`));
 };
 
-/** The repo's name as `init` wrote it (slice-003a2a, G7), or nothing when the store had it. */
-const printNamed = (ctx: Context, named: Signed | null): void => {
-  if (named !== null && named.fact.type === "repoNamed") {
-    ctx.print(renderSigned(shownWords(`repo named ${named.fact.repoName}:`), named));
+/**
+ * The repo's name as `init` wrote it (slice-003a2a, G7); nothing when the store had it; or why it
+ * isn't written, the store refusing writes until it's brought up, and what to do.
+ */
+const printNamed = (ctx: Context, named: Named): void => {
+  if (named.is === "written" && named.signed.fact.type === "repoNamed") {
+    ctx.print(renderSigned(shownWords(`repo named ${named.signed.fact.repoName}:`), named.signed));
+  }
+  if (named.is === "refused") {
+    const why = message`the repo's name isn't written: ${named.error.code}: ${named.error.message}${lineBreak()}run dalbo init again once the store takes writes`;
+    ctx.print(told(ctx.say, why, { lead: "dalbo: ", base: "", within: "trouble" }));
   }
 };
 
@@ -36,7 +44,7 @@ const printNamed = (ctx: Context, named: Signed | null): void => {
 const printInit = (ctx: Context, { folder, found, done, named }: InitSaid): number => {
   if (done.is === "had") {
     say(ctx, `${folder} is set up: ${done.config.stores.map((e) => entryWords(e)).join("; ")}`);
-    if (named === null) say(ctx, "nothing changed");
+    if (named.is !== "written") say(ctx, "nothing changed");
     printNamed(ctx, named);
     return PASSED;
   }

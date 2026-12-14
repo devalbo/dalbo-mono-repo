@@ -6,7 +6,7 @@ import type { FoundStore, SetUp } from "../../facts/layout/setUp.ts";
 import { foundIn, offersFor, setUpFor } from "../../facts/layout/setUp.ts";
 import type { StoreSeen } from "../../facts/layout/version.ts";
 import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
-import { type CommandResult, failed, succeeded } from "../result.ts";
+import { type CommandError, type CommandResult, failed, succeeded } from "../result.ts";
 import { configIn, lockedRefusal } from "./judged.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
 import { repoNameSchema } from "../../facts/kinds/brands.ts";
@@ -30,9 +30,18 @@ export interface InitSaid {
   readonly folder: StoreFolder;
   readonly found: readonly FoundStore[];
   readonly done: InitDone;
-  /** The repo's name as written (`repoNamed`); null when the store has it already. */
-  readonly named: Signed | null;
+  /** The repo's name: written (`repoNamed`), there already, or not written, the store refusing it. */
+  readonly named: Named;
 }
+
+/**
+ * What became of the repo's name (slice-003a2a, G7): written; there already; or refused, as a
+ * store not brought up refuses every write, which leaves `init` itself done.
+ */
+export type Named =
+  | { readonly is: "written"; readonly signed: Signed }
+  | { readonly is: "there" }
+  | { readonly is: "refused"; readonly error: CommandError };
 
 export interface InitArgs extends WriteArgs {
   readonly store: StoreType | null;
@@ -114,7 +123,7 @@ const nameRepo = async (
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
-): Promise<CommandResult<Signed | null>> => {
+): Promise<Named> => {
   const named = await signAndMaybeWrite(ctx, from, args, async ({ at, repo, repoId, store }) => {
     const [newest] = ofRepo(await store.list("repoNamed"), repoId).toSorted(newestFirst);
     const repoName = repoNameSchema.parse(repo);
@@ -127,7 +136,9 @@ const nameRepo = async (
           },
     );
   });
-  return named.success ? succeeded(named.data.signed?.[0] ?? null) : named;
+  if (!named.success) return { is: "refused", error: named.error };
+  const [signed] = named.data.signed ?? [];
+  return signed === undefined ? { is: "there" } : { is: "written", signed };
 };
 
 /** The set-up said, once the repo's name is written. */
@@ -136,10 +147,7 @@ const namedIn = async (
   from: FilePath,
   args: WriteArgs,
   said: Omit<InitSaid, "named">,
-): Promise<CommandResult<InitSaid>> => {
-  const named = await nameRepo(ctx, from, args);
-  return named.success ? succeeded({ ...said, named: named.data }) : named;
-};
+): Promise<CommandResult<InitSaid>> => succeeded({ ...said, named: await nameRepo(ctx, from, args) });
 
 export const init = async (
   ctx: Context,
