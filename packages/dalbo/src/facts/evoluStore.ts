@@ -227,7 +227,7 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
     batches: "all-or-none",
     write: async (facts) => {
       checkFacts(schema.facts, facts, schema.lists);
-      const added = await writeFresh(await withIds(facts));
+      const added = await writeFresh(await withIds(facts, author));
       await synced();
       return writtenOf(facts, added);
     },

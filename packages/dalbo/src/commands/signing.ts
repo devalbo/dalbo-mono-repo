@@ -57,6 +57,8 @@ interface Into {
   readonly store: FactStore<DalboFacts>;
   readonly kind: StoreKind;
   readonly asMe: ShownWords;
+  /** Who writes them, whose they are: in each one's id. */
+  readonly me: Agent;
 }
 
 /**
@@ -65,7 +67,7 @@ interface Into {
  * none of them written to the store that refused.
  */
 const writeAll = async (
-  { store, kind, asMe }: Into,
+  { store, kind, asMe, me }: Into,
   facts: SomeFacts,
 ): Promise<CommandResult<SomeSigned>> => {
   const written = await writeTo(store, facts, asMe);
@@ -74,7 +76,7 @@ const writeAll = async (
   }
   const { ids } = written.data;
   const signed = async (fact: FactOf<DalboFacts>): Promise<Signed> => {
-    const id = await factId(fact);
+    const id = await factId(fact, me);
     return { fact, id, into: kind, written: ids.has(id) };
   };
   const [first, ...rest] = facts;
@@ -121,7 +123,7 @@ export const signAndWriteWith = <E>(
         if (!made.success) {
           return made;
         }
-        const signed = await writeAll({ store, kind, asMe }, made.data.facts);
+        const signed = await writeAll({ store, kind, asMe, me }, made.data.facts);
         return signed.success ? succeeded({ signed: signed.data, extra: made.data.extra }) : signed;
       }),
     ),
@@ -161,7 +163,7 @@ export const signAndMaybeWrite = <E>(
         if (facts === null) {
           return succeeded({ signed: null, extra });
         }
-        const signed = await writeAll({ store, kind, asMe }, facts);
+        const signed = await writeAll({ store, kind, asMe, me }, facts);
         return signed.success ? succeeded({ signed: signed.data, extra }) : signed;
       }),
     ),

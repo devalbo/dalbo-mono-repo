@@ -143,6 +143,38 @@ const connectedTo = (file: SqliteFile, busyMs: number): DatabaseSync => {
 
 const MEMORY = ":memory:";
 
+/** Version 1's tables, which the sixth migration drops (slice-003a2a). */
+const VERSION_ONE_TABLES = ["slice", "slice_update", "slice_started"];
+
+/** A store whose version-1 rows a migration would drop: rebuilt, never brought up in place. */
+export class VersionOneRowsHeld extends Error {
+  constructor(rows: number) {
+    super(
+      `this store holds ${String(rows)} rows of version 1, which this dalbo's migration would drop: it's rebuilt, by facts migrate, never brought up in place`,
+    );
+    this.name = "VersionOneRowsHeld";
+  }
+}
+
+/**
+ * The guard on the file itself (slice-003a2a, Design 5): no migration runs on a file whose version-1
+ * tables hold a row, so no path can drop them. Once they're dropped, or never made, it passes.
+ */
+const refuseVersionOneRows = (client: DatabaseSync): void => {
+  const tables = new Set(
+    client
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+      .all()
+      .map((row) => String(row.name)),
+  );
+  const rows = VERSION_ONE_TABLES.filter((table) => tables.has(table)).reduce(
+    (sum, table) =>
+      sum + Number(client.prepare(`SELECT count(*) AS rows FROM \`${table}\``).get()?.rows),
+    0,
+  );
+  if (rows > 0) throw new VersionOneRowsHeld(rows);
+};
+
 /**
  * Makes `file` a store at this dalbo's version: its tables made, or brought up, by the schema's
  * migrations (slice-003a2c, choice 3). Run only by `dalbo init`, and by `facts migrate` to come.
@@ -153,6 +185,7 @@ export const makeSqliteStore = <S extends FactSchemas<S>>(
 ): void => {
   const client = connectedTo(file, 10_000);
   try {
+    refuseVersionOneRows(client);
     migrate(drizzle({ client }), { migrationsFolder: schema.migrations });
   } finally {
     client.close();

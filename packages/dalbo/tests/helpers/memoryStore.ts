@@ -88,7 +88,7 @@ export const memoryStore = <S extends FactSchemas<S>>(
       throw new Error(`${refused.type} refused by the test`);
     }
     checkFacts(facts, written, lists);
-    const fresh = [...(await withIds(written))].filter(([id]) => !rows.has(id));
+    const fresh = [...(await withIds(written, author))].filter(([id]) => !rows.has(id));
     for (const [id, fact] of fresh) {
       rows.set(id, { fact, author });
     }

@@ -2,6 +2,7 @@ import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type FactId, factIdSchema } from "./schema.ts";
+import type { Agent } from "./sliceSchema.ts";
 
 /**
  * A fact's id (slice-003a2a, Design 4): the first 16 bytes of SHA-256 over the fact's canonical JSON,
@@ -37,21 +38,33 @@ const base64url = (bytes: Uint8Array): string =>
     .replaceAll("/", "_")
     .replace(/=+$/u, "");
 
-/** A fact's id: a hash of its type and fields, the same in every store. */
-export const factId = async (fact: object): Promise<FactId> => {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(canonicalJson(fact)),
-  );
+/** The id of what's hashed: the first 16 bytes of SHA-256 over its canonical JSON, base64url. */
+const idOfJson = async (json: CanonicalJson): Promise<FactId> => {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(json));
   return factIdSchema.parse(base64url(new Uint8Array(digest, 0, ID_BYTES)));
 };
 
-/** Facts with their ids, each id once, in the order given. */
+/**
+ * A fact's id: a hash of its type, its author and its fields (slice-003a2a, Design 3), the same in
+ * every store. The same words by two authors are two rows, each its author's; a fact written with no
+ * author has `author: null` in what's hashed.
+ */
+export const factId = (fact: object, author: Agent | null): Promise<FactId> =>
+  idOfJson(canonicalJson({ ...fact, author }));
+
+/**
+ * A version-1 fact's id, worked out version 1's way: its type and fields, without its author
+ * (slice-003a2a, implementation 11). Only the tests' old stores are made with it.
+ */
+export const versionOneIdOf = (fact: object): Promise<FactId> => idOfJson(canonicalJson(fact));
+
+/** Facts with their ids, by their author, each id once, in the order given. */
 export const withIds = async <F extends object>(
   facts: readonly F[],
+  author: Agent | null,
 ): Promise<ReadonlyMap<FactId, F>> =>
   new Map(
     await Promise.all(
-      facts.map(async (fact): Promise<readonly [FactId, F]> => [await factId(fact), fact]),
+      facts.map(async (fact): Promise<readonly [FactId, F]> => [await factId(fact, author), fact]),
     ),
   );

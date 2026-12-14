@@ -110,11 +110,44 @@ export const fromEvolu = (schema: FactSchema, row: unknown): Readonly<Record<str
   );
 };
 
-/** dalbo's facts, as Evolu keeps them: a fact type without a table doesn't compile. */
+/** dalbo's facts, as Evolu keeps them: a kind without a table doesn't compile. */
 export const EVOLU_TABLES = {
-  slice: evoluTableOf(FACTS.slice),
-  sliceUpdate: evoluTableOf(FACTS.sliceUpdate),
-  sliceStarted: evoluTableOf(FACTS.sliceStarted),
+  sliceAdded: evoluTableOf(FACTS.sliceAdded),
+  sliceStateSet: evoluTableOf(FACTS.sliceStateSet),
+  sliceOwnerSet: evoluTableOf(FACTS.sliceOwnerSet),
+  sliceStartedOnBranch: evoluTableOf(FACTS.sliceStartedOnBranch),
+  sliceWorkflowSet: evoluTableOf(FACTS.sliceWorkflowSet),
+  branchMergedIntoSlice: evoluTableOf(FACTS.branchMergedIntoSlice),
+  planPartWritten: evoluTableOf(FACTS.planPartWritten),
+  planApproved: evoluTableOf(FACTS.planApproved),
+  workDone: evoluTableOf(FACTS.workDone),
+  workAccepted: evoluTableOf(FACTS.workAccepted),
+  mergeRequested: evoluTableOf(FACTS.mergeRequested),
+  mergeReviewAsked: evoluTableOf(FACTS.mergeReviewAsked),
+  mergeReviewed: evoluTableOf(FACTS.mergeReviewed),
+  rowLabelled: evoluTableOf(FACTS.rowLabelled),
+  rowBlocked: evoluTableOf(FACTS.rowBlocked),
+  rowUnblocked: evoluTableOf(FACTS.rowUnblocked),
+  rowSettled: evoluTableOf(FACTS.rowSettled),
+  referenceAttached: evoluTableOf(FACTS.referenceAttached),
+  candidateProposed: evoluTableOf(FACTS.candidateProposed),
+  candidateIncluded: evoluTableOf(FACTS.candidateIncluded),
+  candidateReadyToLand: evoluTableOf(FACTS.candidateReadyToLand),
+  candidateAbandoned: evoluTableOf(FACTS.candidateAbandoned),
+  candidateLandingTried: evoluTableOf(FACTS.candidateLandingTried),
+  runStarted: evoluTableOf(FACTS.runStarted),
+  runStageReached: evoluTableOf(FACTS.runStageReached),
+  runEnded: evoluTableOf(FACTS.runEnded),
+  slikWritten: evoluTableOf(FACTS.slikWritten),
+  slikAnswers: evoluTableOf(FACTS.slikAnswers),
+  slikAddressedTo: evoluTableOf(FACTS.slikAddressedTo),
+  slikSeen: evoluTableOf(FACTS.slikSeen),
+  slikHighlighted: evoluTableOf(FACTS.slikHighlighted),
+  commandRan: evoluTableOf(FACTS.commandRan),
+  workSpent: evoluTableOf(FACTS.workSpent),
+  measured: evoluTableOf(FACTS.measured),
+  repoNamed: evoluTableOf(FACTS.repoNamed),
+  agentAdded: evoluTableOf(FACTS.agentAdded),
 } as const satisfies EvoluTables<DalboFacts>;
 
 /**

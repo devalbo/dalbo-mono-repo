@@ -104,20 +104,83 @@ export const sqliteTableOf = (type: FactTypeName, schema: FactSchema) => {
 /** A store's tables: one per fact type in its schema. */
 export type SqliteTables<S extends FactSchemas<S>> = { readonly [T in FactType<S>]: SQLiteTable };
 
-export const slice = sqliteTableOf(factTypeNameSchema.parse("slice"), FACTS.slice);
-export const sliceUpdate = sqliteTableOf(
-  factTypeNameSchema.parse("sliceUpdate"),
-  FACTS.sliceUpdate,
-);
+/** A kind's table, made from its schema. */
+const tableOf = <K extends keyof typeof FACTS>(kind: K) =>
+  sqliteTableOf(factTypeNameSchema.parse(kind), FACTS[kind]);
 
-export const sliceStarted = sqliteTableOf(
-  factTypeNameSchema.parse("sliceStarted"),
-  FACTS.sliceStarted,
-);
+export const sliceAdded = tableOf("sliceAdded");
+export const sliceStateSet = tableOf("sliceStateSet");
+export const sliceOwnerSet = tableOf("sliceOwnerSet");
+export const sliceStartedOnBranch = tableOf("sliceStartedOnBranch");
+export const sliceWorkflowSet = tableOf("sliceWorkflowSet");
+export const branchMergedIntoSlice = tableOf("branchMergedIntoSlice");
+export const planPartWritten = tableOf("planPartWritten");
+export const planApproved = tableOf("planApproved");
+export const workDone = tableOf("workDone");
+export const workAccepted = tableOf("workAccepted");
+export const mergeRequested = tableOf("mergeRequested");
+export const mergeReviewAsked = tableOf("mergeReviewAsked");
+export const mergeReviewed = tableOf("mergeReviewed");
+export const rowLabelled = tableOf("rowLabelled");
+export const rowBlocked = tableOf("rowBlocked");
+export const rowUnblocked = tableOf("rowUnblocked");
+export const rowSettled = tableOf("rowSettled");
+export const referenceAttached = tableOf("referenceAttached");
+export const candidateProposed = tableOf("candidateProposed");
+export const candidateIncluded = tableOf("candidateIncluded");
+export const candidateReadyToLand = tableOf("candidateReadyToLand");
+export const candidateAbandoned = tableOf("candidateAbandoned");
+export const candidateLandingTried = tableOf("candidateLandingTried");
+export const runStarted = tableOf("runStarted");
+export const runStageReached = tableOf("runStageReached");
+export const runEnded = tableOf("runEnded");
+export const slikWritten = tableOf("slikWritten");
+export const slikAnswers = tableOf("slikAnswers");
+export const slikAddressedTo = tableOf("slikAddressedTo");
+export const slikSeen = tableOf("slikSeen");
+export const slikHighlighted = tableOf("slikHighlighted");
+export const commandRan = tableOf("commandRan");
+export const workSpent = tableOf("workSpent");
+export const measured = tableOf("measured");
+export const repoNamed = tableOf("repoNamed");
+export const agentAdded = tableOf("agentAdded");
 
-/** dalbo's tables, each fact type's: a fact type without one doesn't compile. */
+/** dalbo's tables, each kind's: a kind without one doesn't compile. */
 export const SQLITE_TABLES = {
-  slice,
-  sliceUpdate,
-  sliceStarted,
+  sliceAdded,
+  sliceStateSet,
+  sliceOwnerSet,
+  sliceStartedOnBranch,
+  sliceWorkflowSet,
+  branchMergedIntoSlice,
+  planPartWritten,
+  planApproved,
+  workDone,
+  workAccepted,
+  mergeRequested,
+  mergeReviewAsked,
+  mergeReviewed,
+  rowLabelled,
+  rowBlocked,
+  rowUnblocked,
+  rowSettled,
+  referenceAttached,
+  candidateProposed,
+  candidateIncluded,
+  candidateReadyToLand,
+  candidateAbandoned,
+  candidateLandingTried,
+  runStarted,
+  runStageReached,
+  runEnded,
+  slikWritten,
+  slikAnswers,
+  slikAddressedTo,
+  slikSeen,
+  slikHighlighted,
+  commandRan,
+  workSpent,
+  measured,
+  repoNamed,
+  agentAdded,
 } as const satisfies SqliteTables<DalboFacts>;
