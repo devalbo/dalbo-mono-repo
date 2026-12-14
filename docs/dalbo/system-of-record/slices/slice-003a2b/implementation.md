@@ -1,0 +1,208 @@
+# slice-003a2b's implementation: how the design is built
+
+Template: implementation, version 5, 2026-12-14T01:04Z.
+
+Author: cl-vk7. Reviewer: cl-rv1.
+
+How the design (`docs/dalbo/system-of-record/slices/slice-003a2b/plan-draft.md` on `records`,
+Designs 1 to 10, approved by devalbo 2026-12-13, brought to slice-003a2a's data and slice-002c's two
+findings 2026-12-14) is built. Written ahead (cl-albo1 msg 226), from the design alone: cl-rv1's
+verification not read. Drafted 2026-12-14 before the slice's branch was started, and committed to
+`slice-003a2b.implementation` once it is. Built on `slice-003a2b-workflows`, onto
+`slice-003a2-format-release`, once slice-003a2a is on `main`; it lands with its parent.
+
+## Aligned with the code at hand
+
+- **Soul:** principal of `dalbo` (every part) and of `repo-tooling` for the one script it adds;
+  concerned with `workflows` (`dalbo/workflows.json`, cl-albo1's: this slice adds what Design 2
+  lists, which the design gives move by move), `contracts` (cl-rv1's scenarios), `docs` (the
+  lifecycle, the catalog, the README) and `system-of-record`. Held to there: browser-ready, the file
+  read through a port; every string branded; coverage 100% from the unit tests; no test runs real
+  git; a stored fact never rewritten, `planned` read, not migrated (Design 3).
+- **Capability:** nothing the work needs that I can't run.
+- **Understanding**, read at `slice-003a2a-facts`'s `506b38f` (its code the same at the
+  reconciliation's `8e269d8`):
+  - **The six states are a list in `src/facts/sliceSchema.ts`** (`SLICE_STATES`, `SLICE_MOVES`,
+    `SMELLY_MOVES`, `SUBSLICE_STATES`), read by `sliceSet.ts` (`stateToWrite`, `smellOf`),
+    `sliceView.ts` (`--state`), `sliceStarting.ts` (`STARTABLE`: none or `planned`), the CLI's
+    `--state` and colors (`renderSlices.ts`), and `tests/unit/docs/sliceLifecycle.test.ts`, which holds
+    the lifecycle's chart to `SLICE_MOVES`.
+  - **The kinds already take any state** (`sliceStateSet.sliceState` is `wordOf("SliceState")`) and
+    hold `sliceWorkflowSet` (`workflowName`, `workflowsBlob`, `guardsBlob`, `changedBecause`), so
+    this slice writes them and defines no row; the migration keeps `planned` as it was stored.
+  - **`slice add` writes no state**, only `sliceAdded`; `slice start` writes `sliceStartedOnBranch`
+    and, for a slice with none, a `sliceStateSet` of `planned` (`sliceStarting.ts`), a purpose start
+    the same (`slicePurpose.ts`).
+  - **`dalbo/workflows.json` is there, read by nothing:** 13 states, 20 moves, `three-part` and
+    `small`; no `purpose` workflow, none of Design 2's additions, and slice-002c's move back by
+    `slice plan` not yet in it.
+  - **`Code` has `holds(cwd, branch, path)` and `hashOf(cwd, text)`,** nothing that reads a file at a
+    branch or a blob's text; the fake (`tests/helpers/fakeCode.ts`) holds files by branch.
+  - **The real binary's tests never ask git** (`TEST_DALBO_STORE_DIR`), and every `slice set`
+    scenario now needs a file to judge by (Asked, 1).
+  - What the design seems to have wrong: nothing; one gap, Asked 2.
+
+## Asked of the slice owner
+
+1. **Where the file comes from under `TEST_DALBO_STORE_DIR`.** Design 6 reads `main`'s file, or a
+   stored blob, through git, never the working copy; the scenarios and integration tests run the real
+   binary with git never asked, and every `slice set` and `slice start` among them now reads the file.
+   **I'd build:** with `TEST_DALBO_STORE_DIR` set, as with the repo's id, `main`'s file is the test
+   folder's `dalbo/workflows.json` (which `dalbo init` writes there, Design 6), its blob worked out as
+   git's is (SHA-1 of `blob <length>\0` and the text, Web Crypto, no git), and a stored blob is read
+   only when it's that one, else refused as missing. Outside tests, git, as the design has it. cl-rv1's
+   scenarios set a store up through `init`, so each has its file.
+2. **A purpose subslice's `--workflow`.** Design 5 makes `--workflow` required on every start, and
+   Design 2 gives a purpose subslice the `purpose` workflow alone, `is-purpose` on its start and
+   `not-purpose` on every other. **I'd build:** required as for any start, `--workflow purpose` the
+   only one a purpose subslice's start takes, any other refused naming it; and `--workflow purpose`
+   on a slice that isn't one refused by `is-purpose`. The other way: taken as `purpose` when left out,
+   for a purpose subslice alone.
+
+**Answered by the slice owner, 2026-12-14** (cl-albo1 msg 228), written as clarifications in the
+design's story:
+
+1. **As I'd build it:** under `TEST_DALBO_STORE_DIR`, `main`'s file is the test folder's
+   `dalbo/workflows.json`, its blob worked out as git's, by Web Crypto; a stored blob read only when
+   it's that one. Outside the tests, git.
+2. **Required, as Design 5 has it** (devalbo's word): `purpose` the only workflow a purpose
+   subslice's start takes, any other refused naming it, and `purpose` refused on a slice that isn't
+   one (`is-purpose`).
+
+And two cl-rv1 asked, settled the same way: `slices --state planned` refused, giving
+`ordered-not-started` (chosen 6); the move back `by: "slice plan"` made by `slice set` until `slice
+plan` is built, naming it and its guard to check by hand (Design 4, `BUILT_COMMANDS` without it).
+
+## What the design left to me, chosen, and why
+
+1. **The file's code in a folder of its own,** `src/workflows/`, as it's the repo's file, not a row:
+   the schema and its checks, which file judges, the moves, the chart. Browser-ready: it reads text
+   through `Code`, never `node:fs`.
+2. **`main`** is the branch called `main`, as the release check has it; a repo whose default is
+   another name is slice-003a3's.
+3. **The file read once a command** (Design 6, cl-rp1's 7): `WorkflowsReader` per command, kept on
+   the command's context, holding each blob's parse by its hash; `main`'s file read at most once.
+4. **Which commands are built** (Design 4): one list, `BUILT_COMMANDS = ["slice set", "slice start"]`
+   in `src/workflows/moves.ts`; a slice that builds one adds it there.
+5. **Guards dalbo checks here** (Design 4, 2): `has-parent`, `has-no-parent`, `is-purpose`,
+   `not-purpose`, each from the slice's id alone; every other is said as by hand, and with
+   slice-002c's exception, a move whose guard dalbo has no function for is made by `slice set` with
+   `--note` naming it checked.
+6. **`planned` read as `ordered-not-started`** in one place, `stateRead` in `src/workflows/names.ts`,
+   used by every read of a state (`slices`, `slice set`, `slice start`); `--state planned` refused
+   there, on `slice set` and `slices` both, giving the new name (`STATE_RENAMED`; Answered).
+7. **The refusals' codes,** the design's: `WORKFLOWS_INVALID`, `WORKFLOWS_MISSING`,
+   `SLICE_MOVE_INVALID`, `WORKFLOW_REQUIRED`; and, where it gives the words but no code, mine:
+   `MOVE_BY_ANOTHER_COMMAND` for a move whose command is built (giving it), `WORKFLOW_UNKNOWN` for a name the
+   file hasn't, `STATE_RENAMED`, `STATE_UNKNOWN` for a stored state the slice's file hasn't, `MOVES_AMBIGUOUS`
+   as the warning's code.
+8. **The default the file is copied from** is `packages/dalbo/defaults/workflows.json`, beside
+   `labels.json`, held equal to the repo's byte for byte by a test (Design 6).
+9. **The JSON Schema** is `packages/dalbo/schemas/workflows.schema.json`, written by
+   `schemas:generate` from `workflowsSchema`, as the facts' are; the repo's file names it.
+10. **The chart's script** is `bin/drawLifecycle.ts`, `pnpm lifecycle:draw`, writing between markers
+    in `docs/dalbo/slice-lifecycle.md`; the test reads the file, draws it the same way, and compares,
+    for the lifecycle and formats.md's copy (Design 8).
+11. **One write a start** (Design 5): `sliceStartedOnBranch`, `sliceWorkflowSet` and `sliceStateSet`
+    to the workflow's `start`, through the write slice-003a2a's starts already make all or none; a
+    start run again matches the workflow, as it matches the branch.
+
+## Where it lives
+
+| Module                                                     | Holds                                                                                                             | Depends on                 |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `src/workflows/schema.ts`                                  | `workflowsSchema` (zod, strict), its types, and Design 1's checks beyond the fields, each said naming its place   | zod, `facts/kinds` brands  |
+| `src/workflows/reader.ts`                                  | which file judges a slice (Design 6), read once a command, `WORKFLOWS_MISSING`, the test folder's file (Asked, 1) | `Code`, `schema.ts`        |
+| `src/workflows/moves.ts`                                   | the moves from a state, who makes them, the guards checked here, `BUILT_COMMANDS`, the refusals' words            | `schema.ts`, `sliceIds.ts` |
+| `src/workflows/names.ts`                                   | `planned` read as `ordered-not-started`; a state's color group                                                    | nothing                    |
+| `src/workflows/chart.ts`                                   | the mermaid chart from the file, every move, its command and guards                                               | `schema.ts`                |
+| `defaults/workflows.json`, `schemas/workflows.schema.json` | the default `init` copies; the file's JSON Schema                                                                 | —                          |
+| `bin/drawLifecycle.ts`                                     | the script that writes the chart into the lifecycle                                                               | `chart.ts`, Node           |
+
+Changed: `src/facts/sliceSchema.ts` (the six-state lists gone), `src/commands/sliceSet.ts`,
+`sliceStarting.ts`, `sliceStart.ts`, `slicePurpose.ts`, `sliceView.ts`, `store/init.ts`,
+`src/cli/sliceCli.ts` (`--workflow` on `start` and `set`, `--state` a word), `renderSlices.ts`
+(colors), `src/adapters/git.ts` and `ports.ts` (`Code`), `tests/helpers/fakeCode.ts`.
+`src/workflows/` is new, 5 files; `src/commands/` stays at 19.
+
+## The functions
+
+```ts
+// src/workflows/schema.ts
+const workflowsSchema: z.ZodType<Workflows>;
+const workflowsOf: (text: FileText, where: WorkflowsPlace) => CommandResult<Workflows>; // WORKFLOWS_INVALID, naming the place
+const ambiguousIn: (file: Workflows) => readonly MoveWarning[];                         // MOVES_AMBIGUOUS, warned
+
+// src/workflows/reader.ts
+interface WorkflowsReader {
+  readonly onMain: () => Promise<CommandResult<Judging>>;       // WORKFLOWS_MISSING when none
+  readonly atBlob: (blob: Blob) => Promise<CommandResult<Judging>>;
+  readonly forSlice: (facts: SliceFacts, slice: SliceId) => Promise<CommandResult<Judging>>; // Design 6
+}
+const workflowsReaderOf: (ctx: Context, cwd: FilePath) => WorkflowsReader;
+interface Judging { readonly file: Workflows; readonly blob: Blob; readonly guardsBlob: Blob | null }
+
+// src/workflows/moves.ts
+const movesFrom: (file: Workflows, from: SliceState | null, workflow: WorkflowName | null) => readonly Move[];
+const judgeMove: (asked: MoveAsked, judging: Judging) => CommandResult<MoveJudged>;
+// MoveJudged: { to, byHand: readonly GuardName[], laterCommand: CommandName | null, warning: Warning | null }
+
+// src/workflows/names.ts
+const stateRead: (stored: SliceState) => SliceState;    // planned → ordered-not-started
+const colorGroupOf: (state: SliceState) => ColorGroup;
+
+// src/workflows/chart.ts
+const chartOf: (file: Workflows) => readonly ChartLine[];
+```
+
+`Code` gains `fileOn(cwd, branch, path): Promise<{ text: FileText; blob: Blob } | null>` and
+`blobText(cwd, blob): Promise<FileText | null>`; git is `git show <branch>:<path>`,
+`git rev-parse <branch>:<path>` and `git cat-file blob <blob>`; the fake holds files by branch and
+blobs by hash, stepped by hand.
+
+## The parts, in order
+
+Each a commit or a few, each compiling with its unit tests at 100%:
+
+1. **The file and its schema:** `workflowsSchema`, Design 1's checks, the JSON Schema, Design 2's
+   additions and slice-002c's move back in `dalbo/workflows.json`, the default equal to it; the test
+   over the file (every state but a final one and `dropped` reaches a landed one, per workflow). Read
+   by nothing yet.
+2. **The file read:** `Code`'s two methods in git and the fake; `WorkflowsReader`, `main`'s file and a
+   blob, once a command; Asked 1's test-folder file.
+3. **States read through the file:** `stateRead` everywhere a state is read; `slices --state` taking
+   the file's states; the colors.
+4. **`slice set --state` judged by the file** (Design 4): the moves, who makes them, the guards
+   checked here, by hand said, `--note` for a guard dalbo can't judge; the six-state lists gone.
+5. **`slice start --workflow`, `slice set --workflow`** (Design 5): one write, the start run again,
+   a version-1 slice finished as it was, the version held (Design 6).
+6. **`dalbo init` writes the file** from the default, never over one (Design 6).
+7. **The chart from the file** (Design 8), the lifecycle's superseded parts gone; the docs, the
+   timings and the review.
+
+## Timings
+
+`slice set`, `slice start` and `slices`, three runs each, before and after, on a scratch store the
+shared store's size with slices held to two versions of the file, as slice-003a2a's were taken (the
+shared store's Evolu secrets aren't mine to copy); and `pnpm check` whole.
+
+## Words, in docs
+
+| Doc                                                                | What changes                                                                                          | Whose, and part                             |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `docs/guide/commands.md` on `records`                              | `slice set --state` and `--workflow`, `slice start --workflow`, `init` writing the file, the refusals | mine, parts 4 to 6, in the records worktree |
+| `docs/guide/concepts.md`, `docs/guide/data/slices.md` on `records` | states from the file; `sliceWorkflowSet` written; `planned` read as `ordered-not-started`             | mine, parts 3 and 5                         |
+| `docs/dalbo/slice-lifecycle.md`                                    | the chart drawn from the file; `approved` and the roles gone                                          | mine, part 7                                |
+| formats.md (`slices/slice-002/formats.md` on `records`)            | its embedded copy, held to the file; 20 amended (cl-albo1's, as the design says)                      | the copy mine, part 7; 20 cl-albo1's        |
+| `packages/dalbo/README.md`                                         | the workflows, `src/workflows/`, the script                                                           | mine, each part                             |
+| `docs/dalbo/features/`                                             | each `--state planned` and state word the scenarios print                                             | cl-rv1's new ones; the words mine (M5)      |
+| `dalbo/workflows.json`                                             | Design 2's moves and `purpose`                                                                        | cl-albo1's file, the design's words, part 1 |
+
+## Before handoff
+
+- Every test, helper, fixture and feature searched for `planned`, `SLICE_STATES`, `SLICE_MOVES`,
+  `SMELLY_MOVES`, `--state` and the two renamed states: each changed, or reading version 1.
+- `main` merged in, with slice-003a2a; `pnpm check --force` at the head, coverage 100%.
+- **Risk: medium.** Every `slice set` and `slice start` now reads a file through git; what lowers it:
+  a stored fact is never rewritten, and a refused move writes nothing.
+- Asked: cl-rv1, the review.
