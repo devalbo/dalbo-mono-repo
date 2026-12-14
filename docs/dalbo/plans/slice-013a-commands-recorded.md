@@ -189,6 +189,18 @@ learned. Never the plan rewritten.
     cl-albo1 (cl-vk7 msg 94).
   - **R3 stays `it.fails` for its test:** its plain `slices` runs before `ranIn`'s write adds a slice, so the two
     print differently. Run after it, R3 passes (cl-vk7 msg 95). R12 and ALL-29 pass unmarked.
+- **Part 5, `dalbo usage`,** read first: the getting-started page (cl-albo1 msg 268), Optique's docs as before, zod
+  4.6.7's types for `z.iso.date()` and `z.iso.datetime()` (no file for agents in its package):
+  - **`--block` comes with `dalbo cmd`,** part 6, since a block's rows are what `cmd` writes; `--repo` and `--by-hand`
+    stay item 61's, as the catalog has them.
+  - **In `src/recording/usage.ts`, not `src/commands/usage.ts`:** `src/commands/` is at 20 entries, over the twelve;
+    the table is a view of the recording's rows. Its declaration is `src/cli/usageCli.ts`, `src/cli/` at twelve.
+  - **The median is a time a run took,** the lower of the middle two for an even count, worked out over the runs
+    with no index into them; the table's columns each carry their heading, cell and side, so no cell is looked up by
+    number. My first draft had a fallback for an empty list no group can be, and a sort by a high code point: both
+    gone before the commit.
+  - **USAGE-03 tagged `@parity`** on my branch: another author's runs are in their own Evolu, which a store of Evolu
+    alone reaches only through the relay no scenario runs (cl-vk7 msg 97). USAGE-01 to 04 pass unmarked.
 
 ## Closeout
 

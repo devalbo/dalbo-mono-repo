@@ -6,6 +6,7 @@ import { type Handler, PASSED, running } from "./args.ts";
 import { cliWordSchema, type CliWord } from "./words.ts";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
+import { USAGE_COMMAND } from "./usageCli.ts";
 import {
   RELAY,
   SLICE_ADD,
@@ -39,6 +40,7 @@ export const COMMANDS: readonly Declared[] = [
   FACTS_IMPORT,
   INIT,
   RELAY,
+  USAGE_COMMAND,
   HELP,
 ];
 
@@ -59,6 +61,7 @@ export const HANDLERS: ReadonlyMap<CliWord, Handler> = new Map(
     slices: running(SLICES.parser, USAGE, namesOf([SLICES])),
     init: running(INIT.parser, USAGE, namesOf([INIT])),
     relay: running(RELAY.parser, USAGE, namesOf([RELAY])),
+    usage: running(USAGE_COMMAND.parser, USAGE, namesOf([USAGE_COMMAND])),
     help: running(HELP.parser, USAGE, namesOf([HELP])),
   }).map(([word, handler]) => [cliWordSchema.parse(word), handler]),
 );

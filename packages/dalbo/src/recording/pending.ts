@@ -90,6 +90,17 @@ const stillMissing = (
   return missing.length === 0 ? null : { ...row, missing };
 };
 
+/** A pending file's rows, a torn or foreign line dropped. */
+const rowsIn = (text: FileText): readonly PendingRow[] =>
+  text
+    .split("\n")
+    .flatMap((line) => (line === "" ? [] : [rowOf(fileTextSchema.parse(line))]))
+    .filter((row): row is PendingRow => row !== null);
+
+/** Every row waiting in the pending file, every author's, the file left as it is: for a view. */
+export const pendingRows = async (ctx: Context, file: FilePath): Promise<readonly PendingRow[]> =>
+  (await ctx.files.exists(file)) ? rowsIn(await ctx.files.readText(file)) : [];
+
 /**
  * `me`'s rows, taken for a write (chosen 10): the file renamed aside first, so two writers never
  * take the same rows; the others' rows, and `me`'s still missing a store, appended back once the
@@ -99,10 +110,7 @@ export const takePending = async (ctx: Context, file: FilePath, me: Agent): Prom
   if (!(await ctx.files.exists(file))) return NOTHING_TAKEN;
   const aside = filePathSchema.parse(`${file}.draining-${crypto.randomUUID()}`);
   await ctx.files.rename(file, aside);
-  const rows = (await ctx.files.readText(aside))
-    .split("\n")
-    .flatMap((line) => (line === "" ? [] : [rowOf(fileTextSchema.parse(line))]))
-    .filter((row): row is PendingRow => row !== null);
+  const rows = rowsIn(await ctx.files.readText(aside));
   const mine = rows.filter((row) => row.author === me);
   const others = rows.filter((row) => row.author !== me);
   return {
