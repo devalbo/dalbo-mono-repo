@@ -29,6 +29,8 @@ export interface FakeCode {
   readonly landedAsked?: FilePath[];
   /** The commit dalbo's own checkout is at; none, as a package installed, unless given. */
   readonly dalboCommit?: Commit;
+  /** The commit checked out, for a block's run; the root commit unless given. */
+  readonly head?: Commit;
 }
 
 /** The hash git gives text as a blob (SHA-1): `blob <length>\0<text>`, hashed. */
@@ -50,6 +52,7 @@ export const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code 
     repoIdentity: () => Promise.resolve(ROOT_COMMIT),
     dalboCommit: () => Promise.resolve(state.dalboCommit ?? null),
     repoRoot: () => Promise.resolve(filePathSchema.parse("/repo")),
+    head: () => Promise.resolve(state.head ?? ROOT_COMMIT),
     whereWorkStarts: (_cwd, onto) => Promise.resolve(branches.get(onto) ?? null),
     sliceStart: (_cwd, branch, onto) => {
       const given = starts.get(branch);

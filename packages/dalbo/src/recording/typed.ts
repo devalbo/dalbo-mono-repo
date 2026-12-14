@@ -10,6 +10,10 @@ import { markOf, type TermWord, termWordSchema, wordsOf } from "./marks.ts";
 export const commandLineSchema = defaultBranded("CommandLine", z.string()).schema();
 export type CommandLine = Inferred<typeof commandLineSchema>;
 
+/** The programs a row's line is of: dalbo's own, or git's in a block (slice-013a, Design 12). */
+export const programSchema = z.enum(["dalbo", "git"]);
+export type Program = z.output<typeof programSchema>;
+
 /** What stands in a withheld value's place (slice-013a, Design 3). */
 export const WITHHELD = cliWordSchema.parse("<withheld>");
 
@@ -27,9 +31,13 @@ const optionIn = (word: CliWord): TermWord | null => {
 const isWithheld = (option: TermWord | null): boolean =>
   option !== null && markOf(option) === "withheld";
 
-/** The words, each withheld value as `<withheld>`: after its option, or in `--relay=…`. */
+/**
+ * The words, each withheld value as `<withheld>`: after its option, or in `--relay=…`; and inside a
+ * word that's a whole line, as `dalbo cmd`'s lines are.
+ */
 export const withheldIn = (words: readonly CliWord[]): readonly CliWord[] =>
-  words.map((word, at) => {
+  words.map((given, at) => {
+    const word = withinLine(given);
     const before = words[at - 1];
     if (before !== undefined && !before.includes("=") && isWithheld(optionIn(before))) {
       return WITHHELD;
@@ -40,9 +48,19 @@ export const withheldIn = (words: readonly CliWord[]): readonly CliWord[] =>
       : word;
   });
 
-/** `commandTyped` (Design 2): the words as the shell gave them, after `dalbo`, withheld applied. */
-export const typedOf = (words: readonly CliWord[]): CommandLine =>
-  commandLineSchema.parse(["dalbo", ...withheldIn(words).map((word) => quoted(word))].join(" "));
+/** A word holding a line of words, its withheld values withheld; any other word as it is. */
+const withinLine = (word: CliWord): CliWord => {
+  const inner = /\s/u.test(word) ? splitWords(commandLineSchema.parse(word)) : null;
+  if (inner === null) return word;
+  const held = withheldIn(inner);
+  return held.every((each, at) => each === inner[at])
+    ? word
+    : cliWordSchema.parse(held.map((each) => quoted(each)).join(" "));
+};
+
+/** `commandTyped` (Design 2): the words as the shell gave them, after the program, withheld applied. */
+export const typedOf = (words: readonly CliWord[], program: Program = "dalbo"): CommandLine =>
+  commandLineSchema.parse([program, ...withheldIn(words).map((word) => quoted(word))].join(" "));
 
 /** Each option a usage takes, in the order it's declared, and whether it takes a value. */
 const optionsOf = (usage: Usage): ReadonlyMap<TermWord, boolean> =>

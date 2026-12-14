@@ -7,6 +7,7 @@ import {
   commandFreeTextSchema,
   type CommandName,
   durationMsSchema,
+  type RunId,
   refusalCodeSchema,
   timestampSchema,
 } from "../facts/kinds/brands.ts";
@@ -15,13 +16,13 @@ import type { FactOf, DalboFacts } from "../facts/schema.ts";
 import type { RepoId } from "../facts/storeWhere.ts";
 import type { Conditions } from "./conditions.ts";
 import type { KeptOutput } from "./output.ts";
-import { type CommandLine, resolvedOf, typedOf } from "./typed.ts";
+import { type CommandLine, type Program, resolvedOf, typedOf } from "./typed.ts";
 import type { Why } from "./why.ts";
 
 /**
  * A command as it was run: its name and its options' parser, or neither, for words dalbo couldn't
- * read as a command (chosen 5 and 6); the words it was given; and the four of `WHY`, or none when
- * its words weren't read.
+ * read as a command (chosen 5 and 6); the words it was given; the four of `WHY`, or none when
+ * its words weren't read; the program, git for a block's git line; and the block it ran in.
  */
 export interface Ran {
   readonly name: CommandName | null;
@@ -31,6 +32,8 @@ export interface Ran {
   /** The usage `help` prints: the catalog the row names. */
   readonly usage: Usage;
   readonly why: Why | null;
+  readonly program: Program;
+  readonly inRun: RunId | null;
 }
 
 /** How a run ended (Design 2): its outcome, and the refusal's code when it was refused. */
@@ -64,13 +67,13 @@ export const commandRow = (
   repoId,
   atTime: timeOf(times.at),
   commandName: ran.name,
-  commandTyped: kept(typedOf(ran.words)),
+  commandTyped: kept(typedOf(ran.words, ran.program)),
   resolvedToCommand:
     ran.name === null || ran.options === null
       ? null
       : kept(resolvedOf(ran.name, ran.words.slice(ran.name.split(" ").length), ran.options)),
   catalogBlob: conditions.catalogBlob,
-  inRunId: null,
+  inRunId: ran.inRun,
   askedByAgent: ran.why?.askedBy ?? null,
   handledBy: "dalbo",
   commandOutcome: ending.outcome,

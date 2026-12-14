@@ -202,6 +202,28 @@ learned. Never the plan rewritten.
     gone before the commit.
   - **USAGE-03 tagged `@parity`** on my branch: another author's runs are in their own Evolu, which a store of Evolu
     alone reaches only through the relay no scenario runs (cl-vk7 msg 97). USAGE-01 to 04 pass unmarked.
+- **Part 6, `dalbo cmd`** (devalbo, 2026-12-14: "go for dalbo cmd, btw"), read first: Optique 1.4.0's types for `--`
+  (no option matched after it, so `multiple(argument(…))` takes the lines) and `valueSet`, `commandLine` in its
+  messages; P31 for a block's id:
+  - **A block's id is a word and a count** (P31: `checkpoint-13`), branded `BlockName`, not the 22-letter `BlockId`,
+    which is a row's. No field held it: it's kept first in its run's `targetsTyped`, before `--` and the lines, and
+    `usage --block` finds the block's last run by it.
+  - **The run's rows go in one write at the block's end,** through `signAndWriteWith` with `cmd`'s own row and the
+    pending ones, the run's id worked out before the first line as a write gives it, so each line's row can name it.
+    My first draft wrote them through `withStore` and `writeTo`, which skip the run's rows; the unit test found it.
+    So a block whose end write is refused keeps no run (said in the catalog's section).
+  - **`Code.head`,** a new port, for `atCommit`; forty zeros under `TEST_DALBO_STORE_DIR`, as dalbo's version is.
+    **`Context.inRun`** carries the run's id to a line's recording, `ports.ts` at its 300 lines.
+  - **`runCli` moved into `src/cli/commands.ts`,** `main.ts` gone: `cmd`'s dalbo lines run through it, and its
+    declaration is made there from `cmdOf(runCli)`, so no module imports in a loop. `usage` and `cmd` are declared in
+    `src/cli/runsCli.ts` (was `usageCli.ts`), `src/cli/` at eleven; the block in `src/commands/cmd/`, as chosen.
+  - **A git line's row** has `commandTyped` `git …` (`Ran.program`), no command's name, as chosen 9 has it.
+  - **`cd` names a folder from the root** (P31); a relative one refuses the block, since dalbo in a browser has no
+    path library to resolve it. A file of lines, and `--not-logged`, stay item 71's.
+  - **Withheld inside a line:** a word that's a whole line has its withheld values withheld (`withheldIn`), so
+    `cmd`'s own row and its run's `targetsTyped` never keep a `--relay` value given in a line.
+  - **Two codes:** `CMD_LINE_REFUSED`, and `BLOCK_NOT_FOUND` for `usage --block` of a block that hasn't run.
+  - **R3 unmarked,** on cl-rv1's fix (`4f36f97`, merged), passing.
 
 ## Closeout
 

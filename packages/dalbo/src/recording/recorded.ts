@@ -41,7 +41,13 @@ export const recorded = <T extends Why>(
       options,
       (asked): Bound =>
         (ctx, cwd, { words, usage }) =>
-          runRecorded(ctx, cwd, { name, options, words, usage, why: asked }, asked, body),
+          runRecorded(
+            ctx,
+            cwd,
+            { name, options, words, usage, why: asked, program: "dalbo", inRun: ctx.inRun ?? null },
+            asked,
+            body,
+          ),
     ),
   };
 };

@@ -23,6 +23,8 @@ const TRY_IT: Ran = {
   words: ["try", "it"].map((word) => cliWordSchema.parse(word)),
   usage: usageSchema.parse("usage"),
   why: null,
+  program: "dalbo",
+  inRun: null,
 };
 
 const PENDING = "/home/me/.local/share/dalbo/pending/0123456789ab.jsonl";

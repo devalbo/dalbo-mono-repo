@@ -45,6 +45,8 @@ const factOf = (name: string | null, ending: Ending, ms: number, day = 14) => {
       words,
       usage: usageSchema.parse("usage"),
       why: null,
+      program: "dalbo",
+      inRun: null,
     },
     ending,
     { startedAt, at: startedAt + ms },

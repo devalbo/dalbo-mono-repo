@@ -34,6 +34,10 @@ describe("what's kept of what was typed (slice-013a, Design 2, chosen 4 and 7)",
       `dalbo slices --relay=${WITHHELD}`,
     );
     expect(typedOf(words("slices", "--author=cl-vk7"))).toBe("dalbo slices --author=cl-vk7");
+    expect(
+      typedOf(words("cmd", "blk-1", "dalbo slices --relay ws://secret:4398", "dalbo slices")),
+    ).toBe('dalbo cmd blk-1 "dalbo slices --relay <withheld>" "dalbo slices"');
+    expect(typedOf(words("status"), "git")).toBe("git status");
   });
 
   it("resolves to the name, its positionals, then each option given in declared order", () => {

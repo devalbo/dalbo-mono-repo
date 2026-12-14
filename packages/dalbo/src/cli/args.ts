@@ -192,6 +192,10 @@ export const unread = (
   say: (ctx: Context) => number,
   name: CommandName | null = null,
 ): Promise<number> =>
-  runRecorded(ctx, cwd, { name, options: null, words, usage, why: null }, null, (inner) =>
-    Promise.resolve(say(inner)),
+  runRecorded(
+    ctx,
+    cwd,
+    { name, options: null, words, usage, why: null, program: "dalbo", inRun: ctx.inRun ?? null },
+    null,
+    (inner) => Promise.resolve(say(inner)),
   );

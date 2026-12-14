@@ -241,6 +241,7 @@ export const gitCodeByHand = (
     repoIdentity: (cwd) => rootCommitIn(runner, cwd),
     repoRoot: async (cwd) =>
       filePathSchema.parse(await runner.git(cwd, "rev-parse", "--show-toplevel")),
+    head: async (cwd) => commitSchema.parse(await runner.git(cwd, "rev-parse", "HEAD")),
     whereWorkStarts: (cwd, onto) => headCommit(runner, cwd, onto),
     sliceStart: (cwd, branch, onto) => sliceStartIn(runner, cwd, branch, onto),
     holds: async (cwd, branch, path) =>

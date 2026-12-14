@@ -2,6 +2,7 @@ import { defaultBranded } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { RelayAddress } from "../facts/relayAddress.ts";
+import type { RunId } from "../facts/kinds/brands.ts";
 import type { DalboFacts } from "../facts/schema.ts";
 import type { Recording } from "./recordingPorts.ts";
 import type {
@@ -138,6 +139,8 @@ export interface Code {
   readonly repoIdentity: (cwd: FilePath) => Promise<Commit>;
   /** The repo's folder, its top level. */
   readonly repoRoot: (cwd: FilePath) => Promise<FilePath>;
+  /** The commit checked out where `cwd` is: a block's run's `atCommit` (slice-013a). */
+  readonly head: (cwd: FilePath) => Promise<Commit>;
   /** The commit new work on `onto` starts on: that branch's head; null when it isn't there. */
   readonly whereWorkStarts: (cwd: FilePath, onto: BranchName) => Promise<Commit | null>;
   /** What `branch` began with, against `onto`, the branch it started on. */
@@ -292,4 +295,6 @@ export interface Context {
   readonly ask: Ask;
   /** The command's run, being recorded (slice-013a): there while a declared command runs. */
   readonly recording?: Recording;
+  /** The block a command runs in, as a line of `dalbo cmd`: its rows' `inRunId` (Design 11). */
+  readonly inRun?: RunId;
 }

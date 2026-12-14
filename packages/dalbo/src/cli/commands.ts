@@ -1,12 +1,14 @@
 import { shownWords } from "dalbo-brands";
+import type { Context, FilePath } from "../adapters/ports.ts";
+import { nodeFits } from "../commands/nodeVersion.ts";
 import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { type Declared, recorded } from "../recording/recorded.ts";
 import { WHY } from "../recording/why.ts";
-import { type Handler, PASSED, running } from "./args.ts";
+import { type Handler, PASSED, refuse, running, UNABLE, unread } from "./args.ts";
 import { cliWordSchema, type CliWord } from "./words.ts";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
-import { USAGE_COMMAND } from "./usageCli.ts";
+import { cmdOf, USAGE_COMMAND } from "./runsCli.ts";
 import {
   RELAY,
   SLICE_ADD,
@@ -23,6 +25,9 @@ export const HELP = recorded(commandNameSchema.parse("help"), WHY, (ctx) => {
   ctx.print(shownWords(USAGE));
   return Promise.resolve(PASSED);
 });
+
+/** `dalbo cmd`: its dalbo lines run as dalbo runs any command, through `runCli` below. */
+export const CMD = cmdOf((ctx, words, cwd) => runCli(ctx, words, cwd));
 
 /**
  * Every command dalbo has, declared once each through `recorded` (slice-013a, chosen 2): `runCli`
@@ -41,6 +46,7 @@ export const COMMANDS: readonly Declared[] = [
   INIT,
   RELAY,
   USAGE_COMMAND,
+  CMD,
   HELP,
 ];
 
@@ -62,6 +68,33 @@ export const HANDLERS: ReadonlyMap<CliWord, Handler> = new Map(
     init: running(INIT.parser, USAGE, namesOf([INIT])),
     relay: running(RELAY.parser, USAGE, namesOf([RELAY])),
     usage: running(USAGE_COMMAND.parser, USAGE, namesOf([USAGE_COMMAND])),
+    cmd: running(CMD.parser, USAGE, namesOf([CMD])),
     help: running(HELP.parser, USAGE, namesOf([HELP])),
   }).map(([word, handler]) => [cliWordSchema.parse(word), handler]),
 );
+
+/**
+ * dalbo's command line, for slice-001: the slice commands, the relay and `help`. A command that
+ * isn't here prints the usage and exits 2; `help` prints it and exits 0. A command runs only on a
+ * Node the repo's `.nvmrc` allows (slice-002a1's plan, Design 6).
+ */
+export const runCli = async (
+  ctx: Context,
+  args: readonly CliWord[],
+  cwd: FilePath,
+): Promise<number> => {
+  const [name] = args;
+  const handler = name === undefined ? undefined : HANDLERS.get(name);
+  if (handler === undefined) {
+    // Words that name no command: the usage, kept as a run with no command's name (chosen 6).
+    return unread(ctx, cwd, { words: args, usage: USAGE }, (inner) => {
+      inner.print(shownWords(USAGE));
+      return UNABLE;
+    });
+  }
+  if (name === "help") {
+    return handler(ctx, args, cwd);
+  }
+  const fits = await nodeFits(ctx, cwd);
+  return fits.success ? handler(ctx, args, cwd) : refuse(ctx, fits.error);
+};
