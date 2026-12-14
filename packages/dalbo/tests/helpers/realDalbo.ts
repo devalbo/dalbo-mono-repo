@@ -25,7 +25,7 @@ import {
  * the integration tests and the features' steps share.
  */
 
-const BIN = join(import.meta.dirname, "..", "..", "bin", "dalbo.ts");
+export const BIN = join(import.meta.dirname, "..", "..", "bin", "dalbo.ts");
 
 /** What a run did: how it exited, and what reached stdout and stderr. */
 export interface RealRun {

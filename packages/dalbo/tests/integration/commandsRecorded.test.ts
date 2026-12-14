@@ -1,10 +1,20 @@
+import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import { describe, expect, it } from "vitest";
+import type { FilePath } from "../../src/adapters/ports.ts";
 import { codeOf, commandsIn, type RanRow, ranIn, rowsOf } from "../helpers/commandsRun.ts";
-import { dalbo, freshWorkspace, setUpWorkspace, setUpWorkspaceIn } from "../helpers/realDalbo.ts";
+import {
+  BIN,
+  dalbo,
+  freshWorkspace,
+  setUpWorkspace,
+  setUpWorkspaceIn,
+  storeOf,
+} from "../helpers/realDalbo.ts";
 
 /**
  * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of
- * slice-013a, R1 to R4, and R8): what's kept is read back through `facts export`, as anyone outside
+ * slice-013a, R1 to R4 and R8 to R11), as settled in the plan's Designs 15 to 25: what's kept is read back through `facts export`, as anyone outside
  * dalbo would read it. Each but R8 expected to fail until slice-013a's code is there.
  */
 
@@ -143,6 +153,95 @@ describe("R8: a store of the pair run alone leaves the pair level (cl-rv1's hole
       const pair = await dalbo(workspace, ["slices"], AS);
       expect(codeOf(pair.stdout)).toBeNull();
       expect(pair.code).toBe(0);
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("R8b: a command's row in both stores of the pair, however it was run (Design 16)", () => {
+  it.fails(
+    "run on SQLite alone, its row is in Evolu too once the pair has run",
+    async () => {
+      const workspace = await setUpWorkspace("parity");
+      await dalbo(workspace, ["slices"], { ...AS, DALBO_STORE: "sqlite" });
+      expect(await dalbo(workspace, ["slices"], AS)).toMatchObject({ code: 0 });
+      const [alone] = rowsOf(await ranIn(workspace, { DALBO_STORE: "sqlite" }), "slices");
+      const evolu = await ranIn(workspace, { DALBO_STORE: "evolu" });
+      expect(evolu.map(({ id }) => id)).toContain(alone?.["id"]);
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("R9: a command with no author keeps no row (Design 18)", () => {
+  it.fails(
+    "slices with no author, refused, then with one: one row, signed",
+    async () => {
+      const workspace = await setUpWorkspace("sqlite");
+      expect((await dalbo(workspace, ["slices"])).code).toBe(2);
+      await dalbo(workspace, ["slices"], AS);
+      expect(rowsOf(await ranIn(workspace), "slices")).toMatchObject([{ author: "devalbo" }]);
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("R10: --relay withheld, in every field (Designs 10, 25)", () => {
+  it.fails(
+    "a login in the relay's address never kept, <withheld> where it was",
+    async () => {
+      const workspace = await setUpWorkspace("sqlite");
+      const relay = ["--relay", "ws://someone:a-secret@localhost:9/"];
+      expect(await dalbo(workspace, ["slices", ...relay], AS)).toMatchObject({ code: 0 });
+      const [row] = rowsOf(await ranIn(workspace), "slices");
+      expect(JSON.stringify(row)).not.toContain("a-secret");
+      expect(JSON.stringify(row)).not.toContain("someone");
+      expect(row?.["commandTyped"]).toContain("<withheld>");
+      expect(row?.["resolvedToCommand"]).toContain("<withheld>");
+    },
+    SPAWNS_MS,
+  );
+});
+
+/** A port nothing listens on now. */
+const freePort = (): Promise<number> =>
+  new Promise((resolve) => {
+    const server = createServer();
+    server.listen(0, () => {
+      const at = server.address();
+      server.close(() => {
+        resolve(typeof at === "object" && at !== null ? at.port : 0);
+      });
+    });
+  });
+
+/** `dalbo relay` on `port`, stopped by SIGTERM once it says it's serving. */
+const relayStopped = async (workspace: FilePath, port: number): Promise<void> => {
+  const child = spawn(process.execPath, [BIN, "relay", "--port", String(port)], {
+    cwd: workspace,
+    env: { ...process.env, NO_COLOR: "1", TEST_DALBO_STORE_DIR: storeOf(workspace), ...AS },
+  });
+  await new Promise<void>((resolve) => {
+    child.stdout.on("data", (chunk: Buffer) => {
+      if (chunk.toString().includes("until stopped")) resolve();
+    });
+  });
+  const closed = new Promise((resolve) => {
+    child.on("close", resolve);
+  });
+  child.kill("SIGTERM");
+  await closed;
+};
+
+describe("R11: the relay, stopped by a signal, kept as done (Design 23)", () => {
+  it.fails(
+    "dalbo relay served, then stopped: its row, done",
+    async () => {
+      const workspace = await setUpWorkspace("sqlite");
+      await relayStopped(workspace, await freePort());
+      expect(rowsOf(await ranIn(workspace), "relay")).toMatchObject([
+        { commandOutcome: "done", author: "devalbo" },
+      ]);
     },
     SPAWNS_MS,
   );

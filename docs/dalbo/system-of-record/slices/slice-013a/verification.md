@@ -44,17 +44,19 @@ today.
 
 ## Holes in the existing tests
 
-Each the slice owner's to decide; what I'd have is said.
+Each the slice owner's to decide. **Settled, 2026-12-14** (cl-albo1 msgs 209 and 210), in the plan's Designs 15 to 17.
 
-| What isn't held, and where                                                                                                                                          | What could go wrong unseen                                                                                                                                                                                                        | Decided                                                                                                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **H1. "Nothing was written"** counts every kind of row (`storeCounts.ts`). Once a refused command keeps its `commandRan`, it's never true.                          | Either 51 scenarios fail, or the step is loosened unseen and stops catching a refused command's stray write.                                                                                                                      | **I'd have it count every kind but `commandRan`,** its words unchanged, and R1 to R4 hold the `commandRan` itself. Asked of cl-albo1.                                                                              |
-| **H2. A command run on one store of a pair** (`DALBO_STORE=sqlite`, as `facts migrate` and `facts import` must be, and any read) keeps its row in that store alone. | The pair then differs, and every next command is refused `STORE_PARITY` until `facts copy`; slice-003a2d's export test fails; slice-003a2a's second `facts migrate` run, a store at a time, leaves the pair differing at its end. | **Not said by the design.** Either the row goes to both stores always, or `commandRan` is left out of the pair's comparison, `facts copy` levelling it later. R8 holds the outcome, either way. Asked of cl-albo1. |
-| **H3. Two exports of one store** no longer give the same bytes, as each run adds a row.                                                                             | A check comparing two exports for equality, as slice-003a2d's and slice-003a2a's do, fails, or is changed to pass without saying why.                                                                                             | **I'd have the comparisons leave out `commandRan.csv`,** and say so where each is. Asked of cl-albo1.                                                                                                              |
+| What isn't held, and where                                                                                                                                          | What could go wrong unseen                                                                                                                                                                                                        | Decided                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **H1. "Nothing was written"** counts every kind of row (`storeCounts.ts`). Once a refused command keeps its `commandRan`, it's never true.                          | Either 51 scenarios fail, or the step is loosened unseen and stops catching a refused command's stray write.                                                                                                                      | **Design 15:** it counts every kind but `commandRan`, its words unchanged; R1 to R4 hold the `commandRan` itself. Changed in `storeCounts.ts` (mine), with nothing to drop today.                                            |
+| **H2. A command run on one store of a pair** (`DALBO_STORE=sqlite`, as `facts migrate` and `facts import` must be, and any read) keeps its row in that store alone. | The pair then differs, and every next command is refused `STORE_PARITY` until `facts copy`; slice-003a2d's export test fails; slice-003a2a's second `facts migrate` run, a store at a time, leaves the pair differing at its end. | **Design 16** (devalbo: "yes, keep it in both stores"): the row goes to both, the other through the pending file, written in before the pair is compared. R8 holds the pair level; R8b, the row in both.                     |
+| **H3. Two exports of one store** no longer give the same bytes, as each run adds a row.                                                                             | A check comparing two exports for equality, as slice-003a2d's and slice-003a2a's do, fails, or is changed to pass without saying why.                                                                                             | **Design 17:** comparisons leave out `commandRan.csv`, said where each is. slice-003a2d's `export.test.ts` is the builder's to change, in the commit that records (M5's rule); slice-003a2a's are mine, when it's merged in. |
 
 ## Questions for the slice owner
 
-Not holes in tests: things the design leaves out, which the checks need. Each has what I've written the checks to, so nothing waits.
+Not holes in tests: things the design left out, which the checks need. **Settled, 2026-12-14,** in the plan's Designs 18 to 25 (cl-albo1 msg 209): Q1, no author, no row (18, R9); Q2, the
+whole block checked first, nothing run (19, CMD-02 to 06); Q3 and Q4, each argument a line, `dalbo` or `pnpm dalbo` (20); Q5, an ISO date or time, UTC (21); Q6, a pending row written in only by
+its own author's command (22, the unit tests'); Q7, the relay stopped by a signal kept as done (23, R11); Q8, 10 ms on the median (24); Q9, `--relay` withheld (25, R10). As asked:
 
 - **Q1. A command run with no author** (none given, none in `DALBO_AUTHOR`; `help`; a usage error) has no one to sign its `commandRan`. Kept unsigned, kept aside, or not kept? R1 runs every command with an author, so it doesn't decide this.
 - **Q2. A block with a push in it:** Done when 7 says "refuses a block with `git push` in it, at that line, running nothing after", and Design 6 "the block stopping there". Are the lines before it run, or is the whole block checked first and nothing run? CMD-02 has the lines before it run, as the design reads; I'd rather the whole block were checked first, since a block that stops halfway is what's hard to put right.
@@ -78,7 +80,7 @@ The plan's Done when, each with its checks:
 6. `dalbo usage`: USAGE-01 to 04, and CMD-07 for `--block`.
 7. A push refused at its line, nothing after: CMD-02 to 05.
 8. A block run, each line a `commandRan` under its id, `usage --block` how far: CMD-01, CMD-07.
-9. The timings: the builder's record, read, against Q8's number.
+9. The timings: the builder's record, read: the median of `slices` and `slice add`, each store, no more than 10 ms over the commit before (Design 24).
 10. Reviewed and `pnpm check`: the sign-off.
 11. The catalog and docs: read at the sign-off, `docs/guide/commands.md` against each command's `help`.
 
@@ -91,7 +93,11 @@ The implementation brings `packages/dalbo`'s unit tests to 100% coverage of what
   - **R2:** a read done, a write refused with the code it printed first, each signed by who ran it; what was typed and what it came to.
   - **R3:** `--because` and `--prompted-by` kept on a read and on a write, what each prints the same as without.
   - **R4:** a command in a folder not set up, refused; once the store is set up, its row is there, before `init`'s, and written once.
-  - **R8:** a command of one store of a pair leaves the pair level (H2).
+  - **R8:** a command of one store of a pair leaves the pair level (H2). It holds today, and is there so recording can't break it unseen.
+  - **R8b:** its row is in the other store too, once the pair has run (Design 16).
+  - **R9:** a command with no author keeps no row (Design 18).
+  - **R10:** a login in `--relay`'s address is in no field, `<withheld>` in what was typed and what it came to (Designs 10, 25).
+  - **R11:** `dalbo relay`, stopped by SIGTERM, kept as done (Design 23).
 - **Property:** none of mine. The laws here (each kept row written once, whatever fails when; a withheld value never in any field) are of the wrapper and the pending file, whose inputs the unit tests reach, and through the binary they'd cost a spawn a case for nothing more. Said to cl-vk7: those two as properties in its unit tests.
 - **Conformance, browser, repo:** none: no new store, no browser code, no files in the repo.
 - **e2e, by hand** (`@e2e`, until slice-002e): in a scratch clone, a block as devalbo is given them: `echo` markers, a `cd`, `pnpm dalbo slice add`, `git switch -c`, `git add`, `git commit`, then `git push` refused, then `dalbo usage --block <id>`. Then the same block given to `/dalbo` by a clanker, `askedByAgent` filled.
@@ -119,8 +125,9 @@ whole and from 0; `startedAt` before or at `atTime`; `inRunId` set only for a bl
 
 - **`dalbo usage`** (`docs/dalbo/features/usage.feature`, mine): USAGE-01, each command named with its outcome; 02, `--command`; 03, `--agent`; 04, `--since` a time to come names none. Its table's layout isn't
   given by the design, so these hold the names it shows; once the design gives the lines, they hold the lines.
-- **`dalbo cmd`** (`docs/dalbo/features/cmd.feature`, mine): CMD-01, a block run, each line; 02, a push refused at its line, those before run (Q2), none after; 03 to 06, `sh -c`, `git -C . push`, an
-  alias, a git subcommand not on the list, each refused at line 1, nothing written; 07, `usage --block` says how far it got.
+- **`dalbo cmd`** (`docs/dalbo/features/cmd.feature`, mine): CMD-01, a block run, each line, `dalbo` and `pnpm dalbo` both; 02, a push refused naming its line, nothing run (Design 19); 03 to 06, `sh -c`,
+  `git -C . push`, an alias, a git subcommand not on the list, each refused naming line 1, nothing written; 07, a line refused as it runs stops the block there, and `usage --block` says how far it got.
+  A block from a file (Design 20) is the unit tests', its form on the command line not given.
 - **Every command:** ALL-29, a read with `--because`, printed as without.
 - **Each `--help`,** and `help`'s usage, matching the catalog: read at the sign-off.
 

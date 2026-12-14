@@ -8,10 +8,11 @@ Feature: dalbo cmd
 
   A block of commands run under one id, a line each, so whoever gave it can ask how far it got
   (`dalbo usage --block <id>`). Each line is dalbo's own command, or git with a subcommand on the
-  allowed list; it stops at the first that fails, as `&&` would, and nothing after it runs. A push is
-  never run: refused at its line (slice-013a, Designs 6, 11 and 12). No shell runs a line. These
-  scenarios take each word after `--` as a line (cl-rv1's Q3), and need no git: a block's git lines
-  are the e2e's and the unit tests'. Each expected to fail until slice-013a builds it (cl-rv1's
+  allowed list; it stops at the first that fails, as `&&` would, and nothing after it runs. The whole
+  block is checked before a line runs: a line not allowed, a push among them, refuses it, naming the
+  line, and nothing runs (slice-013a, Designs 6, 11, 12 and 19). No shell runs a line. Each argument
+  after `--` is a line, `dalbo …` or `pnpm dalbo …` (Design 20). These need no git: a block's git
+  lines are the e2e's and the unit tests'. Each expected to fail until slice-013a builds it (cl-rv1's
   verification of slice-013a, R6 and R7).
 
   Background:
@@ -23,7 +24,7 @@ Feature: dalbo cmd
     Scenario: every line run, each a command of the block
       When I run:
         """
-        pnpm dalbo cmd blk-1 -- "echo dalbo: run blk-1" "pnpm dalbo slice add --name one --author devalbo" "pnpm dalbo slice add --name two --author devalbo" "echo dalbo: end blk-1" --author devalbo
+        pnpm dalbo cmd blk-1 -- "echo dalbo: run blk-1" "pnpm dalbo slice add --name one --author devalbo" "dalbo slice add --name two --author devalbo" "echo dalbo: end blk-1" --author devalbo
         """
       Then it exits 0
       And slices lists:
@@ -34,20 +35,16 @@ Feature: dalbo cmd
 
   Rule: A push is never run
 
-    # Done when 7: refused at its line, nothing after it run; the lines before it are run, as
-    # Design 6 has it ("the block stopping there"), unless cl-rv1's Q2 is answered otherwise.
+    # Done when 7, as Design 19 settles it: the whole block checked first, nothing run.
     @CMD-02 @fails
-    Scenario: a push refused at its line, the rest not run
+    Scenario: a push refused at its line, no line run
       When I run:
         """
         pnpm dalbo cmd blk-2 -- "pnpm dalbo slice add --name before --author devalbo" "git push origin main" "pnpm dalbo slice add --name after --author devalbo" --author devalbo
         """
       Then what it prints names git push and line 2
       And it exits 2
-      And slices lists:
-        """
-        slice-001  -  -  before
-        """
+      And nothing was written
 
     # Design 12: no shell, no -C with a push, no alias; each refused at its line, before anything runs.
     @fails @refusals
@@ -69,11 +66,16 @@ Feature: dalbo cmd
 
   Rule: How far it got
 
+    # A line that fails as it runs stops the block there, as && would (Design 6).
     @CMD-07 @fails
     Scenario: the block's lines, by dalbo usage --block
       When I run:
         """
-        pnpm dalbo cmd blk-4 -- "pnpm dalbo slices --author devalbo" "git push origin main" --author devalbo
+        pnpm dalbo cmd blk-4 -- "pnpm dalbo slices --author devalbo" "pnpm dalbo slice set slice-404 --state building --author devalbo" "pnpm dalbo slice add --name after --author devalbo" --author devalbo
         """
       Then it exits 2
       And dalbo usage --block blk-4 names slices and line 2
+      And slices lists:
+        """
+        dalbo: no slices
+        """

@@ -50,7 +50,7 @@ Feature: dalbo usage
       And what it prints doesn't name slice add
       And it exits 0
 
-    # --since's form isn't said by the design: an ISO time is the one dalbo writes (cl-rv1's Q5).
+    # --since takes an ISO date or time, UTC (Design 21).
     @USAGE-04 @fails
     Scenario: nothing since a time to come
       Given these slices have been added:
