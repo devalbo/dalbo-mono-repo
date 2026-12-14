@@ -243,7 +243,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   const json = jsonStorage();
   const clock = [...(options.clock ?? [0])];
   const startsAsked: SliceStartAsked[] = [];
-  const folder = fakeLayout(options);
+  const folder = fakeLayout(options, json.lock.port);
   const ctx: Context = {
     processes: {
       run: (): Promise<ProcessOutput> => Promise.reject(new Error("the fake runs no processes")),

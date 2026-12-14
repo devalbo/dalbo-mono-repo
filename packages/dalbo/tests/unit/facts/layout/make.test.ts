@@ -9,6 +9,9 @@ import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
 import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { configOf, VERSION_2 } from "../../../helpers/storeConfigs.ts";
 import { lockHolder, SAID_NOTHING, scratchFolder } from "../../../helpers/storeFiles.ts";
+import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
+import { storeConfigSchema } from "../../../../src/facts/layout/config.ts";
+import { madeStoreOf } from "../../../../src/facts/layout/version.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver({ once: () => null }, SAID_NOTHING);
@@ -96,5 +99,29 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
     await filling.done();
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
     expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_2 });
+  });
+});
+
+describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
+  it("makes it under the root the judged config names, there from then on, and again changes nothing", async () => {
+    const root = jsonRootSchema.parse(join(folder, "records"));
+    const [entry] = configOf("json").stores;
+    if (entry?.type !== "json") throw new Error("a config of the JSON store has its entry");
+    const config = storeConfigSchema.parse({
+      ...configOf("json"),
+      stores: [{ ...entry, config: { root } }],
+    });
+    await facts.writeConfig(folder, config);
+    expect((await facts.look(folder)).json).toBe("absent");
+    expect(await facts.makeJson(madeStoreOf(folder, config))).toBe(root);
+    expect((await facts.look(folder)).json).toBe("there");
+    await facts.makeJson(madeStoreOf(folder, config));
+    expect(readdirSync(join(root, "store"))).toEqual([]);
+  });
+
+  it("is refused where no config names a root", async () => {
+    await expect(facts.makeJson(madeStoreOf(folder, null))).rejects.toThrow(
+      "only at a root a config names",
+    );
   });
 });

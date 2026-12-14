@@ -9,6 +9,7 @@ import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../storeWhere.
 import type { StoreConfig } from "./config.ts";
 import { storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
+import { jsonFilesAt, type JsonRoot } from "../json/jsonFiles.ts";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 
 /**
@@ -72,6 +73,16 @@ export const fillingSqlite = async (folder: StoreFolder): Promise<Filling> => {
       await rm(at, { recursive: true, force: true });
     },
   };
+};
+
+/**
+ * The JSON store's folder made, where the judged config says (slice-003a3, Design 6): empty, the
+ * store is there, and holds nothing. Its root, or thrown with no `json` entry.
+ */
+export const makeJson = async ({ jsonRoot }: JudgedStore): Promise<JsonRoot> => {
+  if (jsonRoot === null) throw new Error("the JSON store is made only at a root a config names");
+  await mkdir(jsonFilesAt(jsonRoot).store, { recursive: true });
+  return jsonRoot;
 };
 
 /** A store being built by `facts import`, and how it's put in place, or dropped. */

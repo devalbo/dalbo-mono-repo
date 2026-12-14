@@ -10,6 +10,8 @@ import { EvoluBringUpFailed } from "../../src/facts/layout/bringUpFailed.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { configOf, VERSION_1 } from "./storeConfigs.ts";
+import { holdLock, type LockHold, type LockPort } from "../../src/facts/json/lockHeld.ts";
+import { memoryLock, steppedClock } from "./memoryLock.ts";
 import {
   type FakeRebuild,
   fakeRebuilding,
@@ -54,6 +56,7 @@ export type LayoutPorts =
   | "holdingLock"
   | "make"
   | "fillSqlite"
+  | "makeJson"
   | "importing"
   | "writeConfig"
   | "backUp"
@@ -120,6 +123,15 @@ const fakeFill =
         return Promise.resolve();
       },
     });
+  };
+
+/** The JSON store's folder made: there from now on. */
+const fakeMakeJson =
+  (layout: FakeLayout): Facts["makeJson"] =>
+  ({ jsonRoot }) => {
+    if (jsonRoot === null) return Promise.reject(new Error("no JSON store in the config"));
+    layout.seen = { ...layout.seen, json: "there" };
+    return Promise.resolve(jsonRoot);
   };
 
 /** A store built apart: begun, then put in place, the stores made there now the folder's; or dropped. */
@@ -222,6 +234,8 @@ const fakeMake =
 /** The fake folder's part of `Facts`, its `Ask`, and what they did. */
 export const fakeLayout = (
   options: FakeLayoutOptions,
+  // the JSON store's lock, when it's given: one lock a folder, so a write that forgets its hold is refused
+  lock: LockPort = memoryLock().port,
 ): {
   readonly facts: Pick<Facts, LayoutPorts>;
   readonly ask: Ask;
@@ -247,13 +261,14 @@ export const fakeLayout = (
         layout.looks += 1;
         return Promise.resolve(layout.seen);
       },
-      holdingLock: async <R>(_folder: StoreFolder, body: () => Promise<R>) => {
+      holdingLock: async <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
         if (options.locked === true) return { held: false };
         options.underLock?.(layout);
-        return { held: true, value: await body() };
+        return { held: true, value: await holdLock(lock, steppedClock(), folder, body) };
       },
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),
+      makeJson: fakeMakeJson(layout),
       importing: fakeImporting(layout),
       ...fakeMigrate(options, layout),
       writeConfig: fakeWriteConfig(options, layout),

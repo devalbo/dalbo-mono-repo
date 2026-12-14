@@ -7,12 +7,10 @@ import type { ConfigRead } from "../../facts/layout/configRead.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
 import {
   configInvalid,
-  fileOf,
   NEWER_ADVICE,
   notSetUp,
   olderUnreleased,
   refusalFor,
-  storesOf,
   unknownWords,
   wrongRepo,
 } from "./refusals.ts";
@@ -154,14 +152,17 @@ export const refused = async (
     : refusalFor(version, config, where);
 };
 
-/** How `facts copy` finds the folder: one store, nothing to copy between; or judged, or to fill. */
+/** How `facts copy` finds the folder: one store, nothing to copy between; or several, any lost named. */
 export type CopyJudging =
   | { readonly is: "one" }
-  | { readonly is: "judged"; readonly judged: JudgedStore }
-  | { readonly is: "missing"; readonly judged: JudgedStore; readonly sqlite: boolean };
+  | {
+      readonly is: "several";
+      readonly judged: JudgedStore;
+      readonly missing: readonly HeldStore[];
+    };
 
 /**
- * The folder judged for `facts copy`, the pair's (choice 9): with one store there's nothing to copy
+ * The folder judged for `facts copy`, the pair's or the trio's (choice 9): with one store there's nothing to copy
  * between, and nothing more is looked at; a store lost is filled, where every other command is
  * refused; any other trouble is refused as it is for them.
  */
@@ -179,15 +180,22 @@ export const judgedToCopy = async (
   const entry = entryFor(ctx, set, where.folder);
   if (!entry.success) return entry;
   if (entry.data.type !== "parity") return succeeded({ is: "one" });
-  const version = judge(seen, ctx.facts.known, where.repo, opensOf(entry.data));
+  const opens = opensOf(entry.data);
+  const version = judge(seen, ctx.facts.known, where.repo, opens);
   if (version.is === "current") {
-    return succeeded({ is: "judged", judged: judgedStoreOf(where.folder, version, set) });
+    return succeeded({
+      is: "several",
+      judged: judgedStoreOf(where.folder, version, set),
+      missing: [],
+    });
   }
-  if (version.is !== "missing" || storesOf(set).every((id) => version.stores.includes(id))) {
+  if (version.is !== "missing" || opens.every((id) => version.stores.includes(id))) {
     return refused(ctx, version, set, where);
   }
-  const sqlite = version.stores.some((id) => fileOf(set, id) === STORE_FILES.sqlite);
-  return succeeded({ is: "missing", judged: toFillOf(where.folder, version, set), sqlite });
+  const missing = set.stores.flatMap((each) =>
+    each.type !== "parity" && version.stores.includes(each.id) ? [each.type] : [],
+  );
+  return succeeded({ is: "several", judged: toFillOf(where.folder, version, set), missing });
 };
 
 /** Judges the folder for the command, once; refused as the first trouble says (Design 1). */

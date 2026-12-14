@@ -128,6 +128,9 @@ From the repo's root: `pnpm dalbo <command>`.
   | Evolu's, one an author | `dalbo-db-evolu/dalbo-db-<author>-<owner id>.db` | `EvoluFile`               |
   | Evolu's relay          | `dalbo-db-relay/dalbo-db-relay.db`               | `RelayFolder`, its folder |
 
+  **The JSON store isn't in that folder** (slice-003a3): its logs are files of JSON lines, no database, under
+  `store/` in the folder its config entry names, `root` (`JsonRoot`): the system of record's, so git keeps them.
+
   `.sqlite` is never Evolu's, and `.db` always is, in a folder of Evolu's own. Each type refuses the
   others' paths. Evolu's authors' files are encrypted: read them through dalbo, not `sqlite3`.
 
@@ -176,15 +179,42 @@ From the repo's root: `pnpm dalbo <command>`.
   refused write that copying the facts over completes. Evolu measures every fact before its first
   upsert, and refuses a write with one over its `maxMutationSize`, naming it. The contract suite
   (`tests/helpers/factStoreContract.ts`) holds each store to what it declares.
-- **`facts copy` refills a lost or short store from the other** (Design 5): SQLite takes what any
-  author's Evolu database holds, each fact as its own author, with its id (`keep`); the running author's own Evolu
-  database takes their facts from SQLite, never another author's, whose gaps are listed for them
+- **`facts copy` refills a lost or short store from the others** (Design 5; slice-003a3, Design 5), between
+  the stores the config's facts are in, two or three: SQLite and the JSON store each take what any other
+  holds, each fact as its own author, with its id (`keep`); the running author's own Evolu
+  database takes their facts, never another author's, whose gaps are listed for them
   to copy. It copies, and never patches. A store lost it fills, where every other command is
   refused `STORE_MISSING` (slice-003a2c, choice 9): a SQLite file in `dalbo-store-filling/`, closed,
   then renamed into place under the lock, so one stopped partway is still missing; Evolu's folder
   made again under new secrets, what a relay holds under the old ones lost. An unreadable SQLite
-  file is set aside by the `mv` its refusal prints, then filled. With one store it says there's
+  file is set aside by the `mv` its refusal prints, then filled. A JSON store listed and not there
+  (`<root>/store`) is filled under the same lock by one write, whole by its journal. With one store it says there's
   nothing to copy between, and looks at nothing more.
+- **Adding a JSON store to a store folder is done by hand** (slice-003a3, Design 6; devalbo: "no
+  command for adding stores yet... manual config of store file is fine"). With no dalbo command
+  running, in `dalbo-store.json`:
+
+  1. Add an entry to `stores`, its `root` the folder `store/` goes in, an absolute path, and its
+     `version` the same as the other entries':
+
+     ```json
+     {
+       "id": "json",
+       "type": "json",
+       "config": { "root": "/<the records worktree>/docs/dalbo/system-of-record" },
+       "version": { "name": "<as the others'>", "hash": "<as the others'>" }
+     }
+     ```
+
+  2. Add `"json"` to the `parity` entry's `config.stores`. With one store there and no `parity` entry,
+     add one, naming both: `{ "id": "parity", "type": "parity", "config": { "stores": ["sqlite", "json"] } }`.
+  3. Run `pnpm dalbo facts copy`. Until then every other command is refused, `STORE_MISSING`, naming it.
+     It says each fact copied, and `pnpm dalbo slices` then reads the stores current.
+
+  A mistake in the edit is refused, `STORE_CONFIG_INVALID`, saying what; a wrong `root` isn't known to be
+  wrong, so read the path `STORE_MISSING` names before copying. `withStoreAdded` (`src/facts/layout/config.ts`)
+  is the same edit as a function, for the command to come.
+
 - **`facts export <zip>` writes every row of the store to one zip** (slice-003a2d), a CSV a kind,
   `<kind>.csv`, its columns `id` and `author` first, then its fields as `schema.ts` names them, its rows in time
   order, then by id, by their characters' codes; an empty cell is null. It reads the store as `slices` does, the

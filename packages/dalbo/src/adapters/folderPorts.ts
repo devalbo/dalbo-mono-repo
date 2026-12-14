@@ -7,6 +7,7 @@ import type { OldRows } from "../facts/migrating/classify.ts";
 import type { RebuiltStore } from "../facts/migrating/steps.ts";
 import type { StoreSeen } from "../facts/layout/version.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
+import type { JsonRoot } from "../facts/json/jsonFiles.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
@@ -28,17 +29,20 @@ export interface FolderPorts {
   readonly look: (folder: StoreFolder) => Promise<StoreSeen>;
   /**
    * Runs `body` holding the folder's lock, dalbo's one writer's (implementation, choice 2); not
-   * held when another dalbo kept it past the wait.
+   * held when another dalbo kept it past the wait. Given the hold, for the JSON store's writes
+   * under it, which never take the lock again (slice-003a3, chosen 2).
    */
   readonly holdingLock: <R>(
     folder: StoreFolder,
-    body: () => Promise<R>,
+    body: (hold: LockHold) => Promise<R>,
     waitMs?: number,
   ) => Promise<{ readonly held: true; readonly value: R } | { readonly held: false }>;
   /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
   readonly make: (folder: StoreFolder, store: Kept, author: Agent) => Promise<void>;
   /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */
   readonly fillSqlite: (folder: StoreFolder) => Promise<Filling>;
+  /** The JSON store's folder, `<root>/store`, made where the judged config says, if it isn't there. */
+  readonly makeJson: (store: JudgedStore) => Promise<JsonRoot>;
   /** A store built apart by `facts import`, then put in place, or dropped (slice-003a2d). */
   readonly importing: (folder: StoreFolder) => Promise<Importing>;
   /** Writes the folder's config whole, renamed over the old (choice 10). */
