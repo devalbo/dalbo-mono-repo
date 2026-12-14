@@ -1091,6 +1091,14 @@ on devalbo's approval of ts-morph.
     the checks that would run, on what, and their cost; adopt, adapt or leave. A spike, like
     slice-005: a finding, no code kept. _Blocking:_ nothing yet; best before 002c. **Added as
     slice-011** by devalbo, 2026-12-12.
+    **A question for it: devalbo as the net's scheduler** (devalbo, 2026-12-14: "as i go and nudge
+    different clankers, i realize i am the petri net's clock/advancer... is that a thing or am i
+    overthinking it?"). A Petri net has no clock: any enabled transition may fire, and something
+    outside the net chooses which. Today devalbo is that chooser: message boxes the places, messages
+    not yet read the tokens, a clanker's turn the transition, a clanker with unread messages
+    enabled, a poll the firing. The spike asks what the schedule costs (enabled clankers pinged in
+    turn, not together; tokens waiting on devalbo), what `inbox --unread` shows as the enabled set,
+    and which firings could be left to the net itself, as trust grows (item 93).
 66. **A candidate's checks, set by the packages and areas it touches.** devalbo, 2026-12-12, in a
     fresh read of formats.md, asked how a subslice lands on its parent: "i think it should be
     defined by a "candidate evaluation process" as defined by the set of the packages/areas of code
