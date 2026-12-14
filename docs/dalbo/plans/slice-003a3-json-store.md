@@ -223,10 +223,11 @@ on the copy; and `pnpm check` whole.
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit    | Verified by                  | Came back                                                                                                                                                                                                                         |
-| ---- | --------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `c7872dd` | cl-vk7: `pnpm check --force` | exit 0: unit 1020 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 expected fail, 151 skipped; integration 77 and 1 expected fail. The baseline before it, `main` merged in at `69324c3`: the same but unit 1001 |
-| 2    | `3d5b18f` | cl-vk7: `pnpm check --force` | exit 0: unit 1106 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1                                                                                                                 |
+| Step | Commit    | Verified by                  | Came back                                                                                                                                                                                                                              |
+| ---- | --------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `c7872dd` | cl-vk7: `pnpm check --force` | exit 0: unit 1020 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 expected fail, 151 skipped; integration 77 and 1 expected fail. The baseline before it, `main` merged in at `69324c3`: the same but unit 1001      |
+| 2    | `3d5b18f` | cl-vk7: `pnpm check --force` | exit 0: unit 1106 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1                                                                                                                      |
+| 3    | `ea9fda4` | cl-vk7: `pnpm check --force` | exit 0: unit 1146 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1. The two contracts and the stopped write's property each shown failing once, the undo and the journal broken by hand |
 
 ## What went differently from the plan, and why
 
@@ -253,6 +254,21 @@ learned. Never the plan rewritten.
   journal whose count is missing or isn't its rows'.
 - **Part 2, `logs.ts` imports `parentOf` and `purposeSubsliceOf` from `src/commands/sliceIds.ts`,** as the
   implementation's table names `parentOf`: the facts reading a command module's pure functions.
+- **Part 3, the store split by what it does:** `jsonFiles.ts` (where its files are, from its root), `jsonRead.ts`
+  (every log read and checked, `StoreUnreadable`), `jsonWrite.ts` (the write, its undo and the replay, `JournalLeft`)
+  and `jsonStore.ts` (the port over them), each well under 300 lines.
+- **Part 3, the JSON store's names in `JSON_STORE_FILES`, beside `STORE_FILES`, not in it** (chosen 7 said in it):
+  `STORE_FILES` is the store folder's, each name dalbo's (`storeWhere.test.ts` holds it, devalbo 2026-12-05:
+  "database name should be dalbo-name based"); `store/`, `journal.jsonl` and `pages-stale.jsonl` are under the root,
+  named as Design 1 names them.
+- **Part 3, `LogRead.length`,** a log's whole lines' bytes, beside `torn`: where an undo cuts a log back to, so a log
+  the write made is removed and one it found is cut, never truncated where it isn't there.
+- **Part 3, a write within `exclusive` uses `exclusive`'s hold,** kept on the store while the body runs, as SQLite's
+  store keeps that it's locked: the contract writes within `exclusive` (the next slice id, and the write that takes
+  it), and with no hold given each write would take the lock again and be refused. A hold given at the open
+  (`held`) is still passed down and never counted (chosen 2).
+- **Part 3, `STORE_UNREADABLE` and `STORE_LOCKED` reach a command once a command opens the JSON store** (part 4):
+  part 3 throws `StoreUnreadable` and `StoreLocked`, held by its unit tests; the catalog's rows come with part 4.
 - **Part 2, the line's round trip over every kind, full and empty, in the unit tests:** each kind's rows are fixed by
   `kindRowsFilled.ts`, so no generator is needed; P1, through a store, is cl-rv1's.
 
