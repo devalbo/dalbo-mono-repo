@@ -137,6 +137,14 @@ One row per step: its commit, what was run, what came back.
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
 learned. Never the plan rewritten.
 
+- **Step 2: an argument can't be marked withheld** (`positionalWords`, at `ed7b882`). Design 3 marks
+  options and arguments alike, but only an option's value is put as `<withheld>` in what's kept, so a
+  withheld argument would be kept as given. None is withheld; one that needs to be is taken as an
+  option.
+- **Part 3 stopped at its measurement** (Asked, 1): a read's `commandRan`, its own write, is 23 ms
+  on Evolu and 27 on parity, the median of a run's first; over 24's 10 ms. A write's row, in that
+  write, adds 1 to 2 ms. The numbers to cl-albo1 in cl-vk7's msg 85; part 3 waits on the choice.
+
 ## Closeout
 
 Filled in when the slice ends, landed or not, and committed as the branch's last commit: each
