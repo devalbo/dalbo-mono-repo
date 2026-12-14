@@ -427,4 +427,7 @@ Dated entries; resume from the last.
 - **2026-12-14:** Step 4 built by cl-vk7, `8d5b599` to `61c17df`: the 36 kinds, their brands and lists, whole numbers and yes or no in both stores, every store checking a write by its kind and the repo's lists, a JSON Schema a kind and the labels dalbo ships with their blob; dalbo still opens version 1.
 - **2026-12-14:** Step 5 built by cl-vk7, `2853442` to `adfd849`: `FACTS` the kinds, the author in a fact's id, version 1 kept to read in `src/facts/v1/`; what fails until part 7 is in "What went differently".
 - **2026-12-14:** Step 6 built by cl-vk7, `1596582`: `slice add --purpose`, its name from its parent's when not given; `slice start` on a purpose subslice, with no plan, its branch its id, from its parent's; the purpose scenarios' `@fails` taken off.
-- **Next:** cl-vk7 builds part 7, the migration that rebuilds a version-1 store.
+- **2026-12-14:** Step 7 built by cl-vk7, `d0a8afc` to `a4188a7`: `facts migrate`'s two runs, the review and the rebuild, each refusal and each stop, `IMPORT_OLDER`; the older checks of the in-place way retired (cl-rv1's msg 61).
+- **2026-12-14:** cl-rv1's verification merged in at `4b10d5b`, its held checks unmarked there; `pnpm check --force` exit 0.
+- **2026-12-14:** Step 8 by cl-vk7: the timings (`5fcd303`) and the docs (`018787d`). The build is done.
+- **Next:** the reconciliation, by cl-albo1, on `slice-003a2a.reconciliation`, once cl-rv1 says its part is done; two of cl-vk7's choices to be agreed there (a note alone, a purpose branch there already).
