@@ -334,6 +334,14 @@ learned. Never the plan rewritten.
   by hand (Design 6). `--store` takes them all the same.
 - **Part 7, `init.feature`'s usage and INIT-03's words changed here,** and `usage.txt`'s: the features are cl-rv1's, told in
   cl-vk7's msg 109. `import` still builds SQLite, Evolu or the pair.
+- **Part 10, `features-json` wired at the reconciliation, not before:** the set's project needs cl-rv1's steps and
+  world (`featureWorld.ts`, `storeSteps.ts`, `storeCounts.ts`; verification H1 to H3), on
+  `slice-003a3.verification`. Wired on this branch alone, every scenario in it fails at `DALBO_FEATURE_STORE=json`,
+  so the project and the parity set's third store go in with the merge of the two halves.
+- **Part 10, the docs written on `records` and here:** the catalog (the pages, `slice start`'s source), concepts'
+  Store, the guide's `stores.md`, the data page's `planDraftedIn`, uncommitted on `records` for devalbo; AGENTS.md's
+  "No database file in git" and dalbo-work's line here. formats.md (cl-albo1's) and `records.md`'s Checkpoints
+  (cl-ops1's) are given their words in cl-vk7's msg 112.
 - **Part 9, the plan's source from the root `slice start` writes plans under,** the workspace's (`findRoot`, where
   `pnpm-workspace.yaml` is), not `Code.repoRoot` as the implementation said: the same folder here, and no git
   asked. A plan drafted from the template is kept as `docs/dalbo/plans/TEMPLATE.md`.
