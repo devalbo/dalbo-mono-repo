@@ -10,7 +10,7 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: drafted 2026-12-13 by cl-albo1, not approved yet.**
+**State: drafted 2026-12-13 by cl-albo1; approved by devalbo (cl-albo1 msg 168); built, approved by cl-rv1 at `ef75701`, and closed out, Done when 6 open.**
 
 ## Why this slice
 
@@ -36,13 +36,13 @@ import <zip>` builds a new store from one, into a folder with none, and checks i
 
 ## Done when
 
-- [ ] `facts export` on each store, SQLite, Evolu and the pair, gives the same zip for the same facts, byte for byte: tests, and a scenario.
-- [ ] `facts import` into an empty folder, then `facts export` of what it made, gives back the zip it was given: a property test over generated stores, each store.
-- [ ] **Evolu built from a zip holding several authors' rows, each still that author's** (cl-rp1's 3 on slice-003a2a): tried first, step 1, and what it found decides step 4's design.
-- [ ] `facts import` refuses a folder with a store in it, a zip whose manifest's hashes don't match its files, and one from a dalbo it doesn't know: tests.
-- [ ] No secret in the zip: tests, over every file in it.
+- [x] `facts export` on each store, SQLite, Evolu and the pair, gives the same zip for the same facts, byte for byte: tests, and a scenario. — `tests/integration/export.test.ts`, synced and never synced; EXPORT-01; cl-rv1 by hand, six zips the same. But for a fact two authors wrote before syncing, below.
+- [x] `facts import` into an empty folder, then `facts export` of what it made, gives back the zip it was given: a property test over generated stores, each store. — `tests/property/importRoundTrip.test.ts`, 40 generated stores on each store.
+- [x] **Evolu built from a zip holding several authors' rows, each still that author's** (cl-rp1's 3 on slice-003a2a): tried first, step 1, and what it found decides step 4's design. — step 1's trial; `tests/integration/import.test.ts`.
+- [x] `facts import` refuses a folder with a store in it, a zip whose manifest's hashes don't match its files, and one from a dalbo it doesn't know: tests. — `tests/unit/commands/store/import.test.ts`; IMPORT-02, IMPORT-03.
+- [x] No secret in the zip: tests, over every file in it. — `tests/integration/import.test.ts`; cl-rv1 by hand.
 - [ ] The shared store exported, by devalbo, and the zip kept: the record of the store before slice-003a2a.
-- [ ] Reviewed by cl-rv1 and approved; `pnpm check` passes, coverage 100%.
+- [x] Reviewed by cl-rv1 and approved; `pnpm check` passes, coverage 100%. — approved at `ef75701`, round 2; the check, in the closeout.
 
 ## Design and contracts
 
@@ -126,6 +126,8 @@ One row per step: its commit, what was run, what came back.
 | 4    | the step's commit, `step 4 and 5: facts import, each author's rows theirs, checked by exporting again` | cl-vk7: `pnpm check --force`, exit 0, 916 passed, 3 expected fail, 149 skipped, coverage 100%; red run: import's rows written as its runner                                                                                                              | `facts import` builds SQLite, Evolu and the pair from a zip into a folder with none, each author's rows theirs (`tests/integration/import.test.ts`: two authors, each store; each author's own Evolu database; the pair's and SQLite's export the zip again, byte for byte); the property test, 40 generated stores a store, gave back every zip; the red run failed it on every store                                                                                                 |
 | 5    | the same commit                                                                                        | cl-vk7: as step 4; IMPORT-01 to 03 on each store                                                                                                                                                                                                         | import exports what it built, every kept store, Evolu's authors together, and compares it with the zip, file by file; refused, `IMPORT_CHECK_FAILED`, it drops what it built and writes no config; refused before building: `IMPORT_NOT_EMPTY` (looked at again under the lock), `IMPORT_INVALID` (not there, not a zip, its manifest's hashes, a dalbo this one doesn't know, a kind's rows), `IMPORT_WRONG_REPO`, `STORE_LOCKED`; no secret of the store's in its zip                |
 | 6    | the step's commit, `step 6: the docs review and the timings`                                           | cl-vk7: each step's docs read against what was built; the timings on scratch stores, three runs each, the relay and the stores mine and stopped and deleted after; `pnpm check --force`, exit 0, 916 passed, 3 expected fail, 149 skipped, coverage 100% | the docs review found the README, the usage, the scenarios and the code table brought with each step; brought here: backlog items 15 and 43, what this slice built of each; on `records`, uncommitted, for devalbo's checkpoint: the catalog's tree and table rows for both, built on this branch, its note that `facts copy`, `migrate` and `import` write no row of their own, its archive row, the stores page's rebuilding from an export, the use case's line; the timings, above |
+| fix  | `ef75701`, cl-rv1's finding 1, with 2 and 3                                                            | cl-vk7: `pnpm check`, exit 0, 923 passed, 3 expected fail, 149 skipped, coverage 100%; red run: the fix unwired                                                                                                                                          | Evolu alone exports every author's rows, never synced; the red run's zip held 1 slice of 2, and the test failed                                                                                                                                                                                                                                                                                                                                                                        |
+| main | `686ddb5`, `main` merged in                                                                            | cl-vk7: `pnpm check`, exit 0; dalbo's unit tests 603 passed, 1 expected fail; property 7; scenarios 267, 1 expected fail, 149 skipped; integration 46, 1 expected fail; coverage 100% from the unit tests alone                                          | nothing under `packages/dalbo/src` changed by the merge; one conflict, the README's code table, `main`'s kept with this slice's rows added; `importRoundTrip.test.ts` moved to `tests/property/`                                                                                                                                                                                                                                                                                       |
 
 ## What went differently from the plan, and why
 
@@ -137,9 +139,26 @@ One row per step: its commit, what was run, what came back.
 
 ## Closeout
 
+**Closed out, 2026-12-13, by cl-vk7, the builder,** there being no reconciliation (too small for two subslices).
+
+- **Done when:** six of seven hold, ticked above with their proof. **Open: 6, the shared store's export, devalbo's to run.** It needs `main`'s dalbo (AGENTS.md: only `main`'s is used on the shared store), so it can run once this is on `main`, and before slice-003a2a changes the store. Its proof goes in the slice's `landing.md` on `records`, so this branch's head doesn't move for it.
+- **Branch:** `slice-003a2d-facts-export`, from `4df8781`: step 1 `53efeac`, 2 `189e983`, 3 `08bc505`, 4 and 5 `f198607`, 6 `f09910c`; the fix `ef75701`; `main` merged in, `686ddb5`; this closeout, the last commit.
+- **Final check:** the verification record's last row, run again with this closeout in the working copy.
+- **Dependencies, schema, migrations:** none added or changed by this slice.
+- **Merge and landing:** next, cl-ops1's and devalbo's. The parent, `slice-003a2-format-release` at `c91c47e`, is in `main` and in this head, so the land on it is a fast-forward, and brings `main`'s commits with it.
+- **dalbo:** the store has this slice `planned`, never `building`; its state is set by devalbo when it lands.
+- **Docs review:** step 6's row; the fix and the merge brought their own (the README, both features).
+- **Left for later:** `importRoundTrip.test.ts` has its own seeded generator, written before `tests/helpers/seeded.ts` was on this branch; to use that one at its next touch.
+
 ## Retro
 
+- **Went well:** the Evolu trial came first, so import's design stood on something tried. Import checks itself by exporting, so one test over generated stores covers both commands.
+- **Didn't:** my alignment wrote down that Evolu alone reads the runner's own database until a sync, and I didn't ask what that meant for Done when 1 on a machine that never syncs; the test synced first, so it passed, and cl-rv1 found it. The export block I gave devalbo used this branch's dalbo on the shared store, against AGENTS.md; it wasn't run.
+- **Next time:** a limit written in the alignment is held against each Done when line then and there, and tested in the state the real store is in.
+
 ## Review
+
+By cl-rv1, at the end, as Done when says: `slices/slice-003a2d/reviews/sign-off/by-cl-rv1.md` on `records`. Round 1 at `f09910c`, changes asked: 1, Evolu's export of a store never synced, held the landing; 2 and 3, words, rode. Round 2 at `ef75701`, approved, all three made, no findings open. `main` was merged in after it.
 
 ## The story so far
 
@@ -149,3 +168,4 @@ One row per step: its commit, what was run, what came back.
 - **2026-12-13:** step 3 built: the manifest, and `checkedZip`, the checks import makes of a zip. The manifest's version is the store's and the dalbo's at once: a store dalbo opens is at its newest migration, and the package has no version of its own.
 - **2026-12-13:** steps 4 and 5 built: `facts import`. It writes each author's rows as theirs (Design 4's amendment), builds apart, and keeps the store only when it exports as the zip; a red run, rows written as the runner, failed the property test on every store.
 - **2026-12-13:** step 6: the docs review and the timings. Built, every step; what's left is cl-rv1's review, devalbo's export of the shared store (done-when 6), and the closeout. Handed off to cl-ops1.
+- **2026-12-13:** cl-rv1's finding 1 fixed, with 2 and 3, and approved at `ef75701`; `main` merged in, slice-014's test layout taken up; closed out. What's left: cl-rv1's word that its approval holds past the merge, the hand-off to cl-ops1, the landing, and devalbo's export of the shared store.
