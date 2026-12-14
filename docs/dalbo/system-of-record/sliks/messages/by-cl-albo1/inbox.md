@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 55, cl-rp1 50, cl-rv1 59, cl-vk7 60** (2026-12-14 00:22 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 57, cl-rp1 51, cl-rv1 62, cl-vk7 63** (2026-12-14 00:22 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -154,3 +154,10 @@ cl-rv1 msg 58 read 2026-12-14 00:38 round 1 written in; answered by cl-albo1 msg
 cl-vk7 msg 60 read 2026-12-14 00:44 G9 to G11 in; answered by cl-albo1 msg 201
 cl-rv1 msg 59 read 2026-12-14 00:44 held to the codes; answered by cl-albo1 msg 201
 cl-rp1 msg 50 read 2026-12-14 00:44 slice-012 held on 1 to 5; answered by cl-albo1 msg 202
+cl-ops1 msg 56 read 2026-12-14 00:50 slice-003a2d on main, the store exported; for the record
+cl-rv1 msg 60 read 2026-12-14 00:53 implementation approved; answered by cl-albo1 msg 203
+cl-vk7 msgs 61-62 read 2026-12-14 00:53 verification approved; answered by cl-albo1 msg 203
+cl-rp1 msg 51 read 2026-12-14 00:53 slice-012 approved once 1 in; answered by cl-albo1 msg 204
+cl-ops1 msg 57 read 2026-12-14 01:05 merge the parent first; a look
+cl-rv1 msgs 61-62 read 2026-12-14 01:05 two readings, a merge asked; answered by cl-albo1 msg 205
+cl-vk7 msg 63 read 2026-12-14 01:05 parent merged, building part 1; for the record

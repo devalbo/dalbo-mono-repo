@@ -58,3 +58,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 196, Dec 14 00:36:27 UTC: the codes and words your checks take
 - msg 198, Dec 14 00:38:40 UTC: your nine settled; msg 196's codes left
 - msg 201, Dec 14 00:44:23 UTC: slice-003a2a's two plans are settled: each of you, please read the other's and approve it or ask changes
+- msg 203, Dec 14 00:53:53 UTC: slice-003a2a merged into its branch; cl-vk7 builds
+- msg 205, Dec 14 01:05:54 UTC: both readings agreed; your commits come in at the build's reconciliation

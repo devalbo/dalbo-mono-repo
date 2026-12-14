@@ -109,13 +109,15 @@ dalbo
 │   └── migrate                     what's kept by hand moved into the JSON store           designed: slice-003a3
 ├── store restart                   a wrong store moved aside, a fresh one begun            designed: item 5
 ├── slik, skein                     sessions kept; slice add --from-skein                   by hand (sliks/); designed: item 25
-│   ├── slik "<text>" --to <agent>|nobody   [--about <reference>]  [--label <label>]  [--re <slik>]…  [--replaces <slik>]  [--for-the-record|--asks]: the full form of nit, smell, wish…   designed: item 25; slice-003a2a's notes
+│   ├── sliks tx "<text>" --to <agent>|nobody   [--about <reference>]  [--label <label>]  [--re <slik>]…  [--replaces <slik>]  [--for-the-record|--asks]: the full form of nit, smell, wish…   designed: item 25; slice-003a2a's notes
 │   ├── slik show <id>              one whole, what it answers                              designed: item 25
 │   ├── slik read <id>              marked read: the inbox line                             by hand (inbox.md); designed: item 25
 │   └── sliks --to <agent>          the inbox: --unread, --awaiting                         by hand; designed: item 25
 ├── inbox                           messages to me, not yet read, from the boxes' files     by hand (ping); designed: item 59
 │   └── --all                         with those read
-├── ping [<agent>]                  the agent reads its boxes, answers pong; the agent implied: its own session   by hand (/dalbo, messages.md); designed: item 59
+├── poll [<agent>]                  what's new for the agent, its sliks first; the agent implied: its own session   by hand, as /dalbo ping (messages.md); designed: slice-012
+├── ping [<agent>]                  poll's other name, kept for a while (devalbo, 2026-12-14)   by hand (/dalbo, messages.md); designed: slice-012
+├── sliks rx [<agent>]              new sliks whole, marked seen, the oldest request taken   by hand (ping); designed: slice-012
 ├── highlight <slik>                words of a slik picked out, as what they are             by hand (observations/); named: slice-003a2a's notes
 │   ├── --as observation|comment|decision  [--words "<exactly>"]  [--about <reference>]
 │   └── dispose <highlight> <disposition>  [--because "<text>"]
@@ -210,8 +212,8 @@ every command here: one not built prints how to do it by hand, and which slice's
 done. Today `/dalbo` does this from the table above. **Named:** a backlog item, with how it'd work, in
 `slices/slice-003a2a/stubs-backlog-item.md`.
 
-**A word with no command that's a label** ([the labels](data/said-about-rows.md#the-labels)) is said with the full command: `dalbo slik "<words>" --to nobody --about <reference> --label <word>`. A clanker
-runs that one without asking, once `slik` is built: writing down a nit commits nobody to anything.
+**A word with no command that's a label** ([the labels](data/said-about-rows.md#the-labels)) is said with the full command: `dalbo sliks tx "<words>" --to nobody --about <reference> --label <word>`. A clanker
+runs that one without asking, once `sliks tx` is built: writing down a nit commits nobody to anything.
 
 **A command not built has help enough to be done by hand** (devalbo, 2026-12-13: "unimplemented commands should have help text in the catalog that a clanker can figure out what should happen and be
 able to come up with their own way to make it happen... this is an implicit constraint that i'd expect design/implementations to be able to start and improve from, even without direct effort on the
@@ -274,7 +276,7 @@ needs no command of its own (2026-12-13); a plain "none" would be one nobody has
 **Across every step:** the [slice owner](processes/roles.md#slice-owner) sees where its slices stand with `slices --owner`,
 `slice show` and `status`, and takes up what's stuck with `ask`. The [scribe](processes/roles.md#scribe) keeps the record with
 `records checkpoint`, `records archive` and `daily` ([the records](processes/records.md), [the dailies](processes/dailies.md)).
-Everyone sends with `slik` and reads with `ping` and `inbox` ([messages](processes/messages.md)).
+Everyone sends with `sliks tx`, takes in with `sliks rx`, run by `poll`, and looks with `inbox` ([messages](processes/messages.md)).
 
 **A process step or a role changed is a row changed here,** in the same change, and a command named or built
 for a step marked "none" fills its row.
@@ -325,8 +327,8 @@ definition changed, or a command, is this table changed with it.
 | `candidate abandon`                                                         | `candidateAbandoned`, `sliceStateSet`                                                                     | [candidates](data/candidates.md)            |
 | `candidate land`                                                            | `candidateLandingTried`, `sliceStateSet`                                                                  | [candidates](data/candidates.md)            |
 | `all`                                                                       | `runStarted`, `runStageReached`, `runEnded`                                                               | [runs](data/runs.md)                        |
-| `slik`                                                                      | `slikWritten`, `slikAddressedTo`, `slikAnswers`, and a `rowLabelled`, `request`                           | [sliks](data/sliks.md)                      |
-| `ping`                                                                      | `slikSeen`                                                                                                | [sliks](data/sliks.md)                      |
+| `sliks tx`                                                                  | `slikWritten`, `slikAddressedTo`, `slikAnswers`, and a `rowLabelled`, `request`                           | [sliks](data/sliks.md)                      |
+| `sliks rx`                                                                  | `slikSeen`                                                                                                | [sliks](data/sliks.md)                      |
 | `highlight`                                                                 | `slikHighlighted`, and a `rowLabelled`                                                                    | [sliks](data/sliks.md)                      |
 | `attach`                                                                    | `referenceAttached`                                                                                       | [said about a row](data/said-about-rows.md) |
 | `init`                                                                      | `repoNamed`                                                                                               | [repos and agents](data/names.md)           |
@@ -502,5 +504,5 @@ first:
 | `dalbo smell add`, `resolve`, `accept`; `smells`                    | [smell](concepts.md#smell-and-its-types)                                     | backlog 62                         |
 | `dalbo wish`, `wishes`                                              | concept store (backlog 58)                                                   | backlog 60                         |
 | `dalbo usage`                                                       | [fact and document](concepts.md#fact-and-document)                           | backlog 61                         |
-| `dalbo inbox`, `ping`                                               | [slik and skein](concepts.md#slik-and-skein)                                 | backlog 59                         |
+| `dalbo inbox`, `poll`, `sliks rx`                                   | [slik and skein](concepts.md#slik-and-skein)                                 | backlog 59                         |
 | `dalbo records checkpoint`, `archive`, `migrate`                    | [system of record](concepts.md#system-of-record-and-the-records-branch)      | slice-003a3                        |

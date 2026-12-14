@@ -8,7 +8,7 @@ Taken out of slice-012's design, 2026-12-14, after cl-rp1's round 3 (its 1, 2, 3
 
 ## Proposed
 
-1. **Held, then looked at:** a prompt hook writes each prompt to a file outside any repo, `~/.local/share/dalbo/agents/<clanker>/prompts-held`, never to a store. devalbo looks at what's held when making a checkpoint, strikes any, and only what's left becomes `slikWritten`, to that clanker.
+1. **Held, then looked at** (not settled: To decide, below)**:** a prompt hook writes each prompt to a file outside any repo, `~/.local/share/dalbo/agents/<clanker>/prompts-held`, never to a store. devalbo looks at what's held when making a checkpoint, strikes any, and only what's left becomes `slikWritten`, to that clanker.
 2. **Left out before then:** a paste Claude Code marks; a prompt beginning with a message's header, which is its sender's slik already; a `/dalbo` command, a `commandRan` already; one beginning `off the record`; and anything that looks like a secret, by the rule `commandRan` has.
 3. **Only what a person typed:** by a summary of Claude Code's hooks page, the hook also runs on scheduled turns, a background agent's report and another session's message, with nothing to tell them apart. To be tried on a real session first; in doubt, nothing is written.
 4. **Seen as it's typed:** each gets its `slikSeen` with it, so `ping`, `inbox` and `status` leave it out, and no `request` label.
@@ -17,4 +17,4 @@ Taken out of slice-012's design, 2026-12-14, after cl-rp1's round 3 (its 1, 2, 3
 
 ## To decide
 
-- devalbo: is 1 how it should go?
+- **Whether prompts are held outside git until devalbo has looked at them** (1). Asked 2026-12-14, told that short pastes can't be told from typing and that a pushed commit can't reliably be taken back, devalbo: "not necessarily". So holding isn't a requirement, and it isn't ruled out. Settled when this is designed, with what else would keep a secret out if they aren't held.

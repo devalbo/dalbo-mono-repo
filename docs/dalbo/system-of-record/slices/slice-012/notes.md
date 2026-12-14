@@ -13,3 +13,8 @@ devalbo, 2026-12-13: "but it should be incoproated into slik inbox/ping commands
 - **`slik` requires `--about`,** or works it out from the branch.
 - **What devalbo types to a clanker becomes a slik too,** so a chain of what asked for what reaches its start, the person's own words (devalbo, 2026-12-13: "and this can actually chain then, can't it"; `docs/guide/data/commands-run.md`).
 - **`dalbo status` and `dalbo sliks --sent` come here,** from slice-013b, with the rows they read (cl-rp1's call, its msg 45; devalbo: "Into slice-012"). `status` shows what an agent was last on, its latest `workSpent`'s message.
+
+## No early `ping`
+
+cl-albo1 offered a small, read-only `dalbo inbox` and `dalbo ping` over the boxes' files, right after slice-003a2a, ahead of this slice. devalbo, 2026-12-14: "not until command analytics are built at least". So slice-013a and 013b, every command recorded and `dalbo usage`,
+come first, as the roadmap has them. After them it may be asked again.
