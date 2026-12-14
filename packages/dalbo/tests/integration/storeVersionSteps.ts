@@ -98,6 +98,23 @@ Then(/^what it prints names (.+)$/u, (world: Scenario, names: string) => {
   for (const name of names.split(/, | and /u)) expect(shown).toContain(name.replaceAll('"', ""));
 });
 
+// What a view leaves out, by name (slice-013a, cl-rv1's verification: `dalbo usage`'s filters).
+Then(/^what it prints doesn't name (.+)$/u, (world: Scenario, names: string) => {
+  const shown = `${world.ran.stdout}${world.ran.stderr}`;
+  for (const name of names.split(/, | and /u)) {
+    expect(shown).not.toContain(name.replaceAll('"', ""));
+  }
+});
+
+// How far a block got, asked after it ran (slice-013a, Design 5's --block; cl-rv1's R6).
+Then(
+  /^dalbo usage --block (\S+) names (.+)$/u,
+  async (world: Scenario, id: string, names: string) => {
+    const { stdout } = await world.run(`pnpm dalbo usage --block ${id} --author ${MAINTAINER}`);
+    for (const name of names.split(/, | and /u)) expect(stdout).toContain(name);
+  },
+);
+
 // Tests never run in a terminal: what `init` does when no one can be asked (Design 1).
 Given("dalbo isn't run in a terminal", () => {
   // nothing to do: the binary is started with no terminal, as every scenario's is
