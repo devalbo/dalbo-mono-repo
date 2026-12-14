@@ -111,3 +111,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 275, Dec 14 15:48:07 UTC: the retro a formal step of the closeout; your note for slice-014's and slice-003a2c's late retros (to all four)
 - msg 276, Dec 14 16:08:42 UTC: implementation merged into the reconciliation; retro note taken in; V9 in item 88
 - msg 285, Dec 14 18:43:09 UTC: my retro note for slice-013a, as planner and reconciler
+- msg 289, Dec 14 19:01:09 UTC: item 94 drafted on slice-015; slice-003a3's branch devalbo's to free

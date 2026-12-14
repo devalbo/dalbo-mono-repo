@@ -3287,3 +3287,52 @@ request in the file is the one being counted.
   (commands.md, `poll`, alias `ping`; messages.md, Pinging): not built; poll for cl-ops1, from DALBO_CLANKER; read
   cl-albo1 284 to 287, cl-vk7 104 to 106; slice-015's hand-off checked and its review asked (msg 81); my retro note for
   slice-013a (msg 82). Would build it: slice-012.
+- **2026-12-14 18:59 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (commands.md, `poll`, alias `ping`; messages.md, Pinging): not built; poll for cl-rp1, from DALBO_CLANKER; read
+  cl-vk7 106 (a retro note asked) and cl-ops1 81 (slice-015's review asked); slice-015 reviewed at `e0b4754`, approved,
+  findings 1 to 4 none holding (`slices/slice-015/reviews/landing/by-cl-rp1.md`); marks now cl-albo1 287, cl-ops1 82,
+  cl-vk7 106. Would build it: item 59 (slice-012); `dalbo review` (slice-003b).
+- **2026-12-14 18:59 UTC, `dalbo slik`**, by cl-rp1, by hand: cl-rp1 msg 65 to cl-vk7 (my slice-013a retro note) and
+  msg 66 to cl-ops1 (slice-015 approved at `e0b4754`), each with its line in `to-cl-vk7.md` (new) or `to-cl-ops1.md`.
+  Would build it: slice-012.
+- **2026-12-14 19:01 UTC, `dalbo ping --self`**, typed by devalbo, handled by cl-albo1 (`--self` from `DALBO_CLANKER`;
+  `ping` said as poll's old name): cl-vk7 msgs 104 and 105; slice-015 taken back at `e0b4754` (msg 288, the first use
+  of merging.md 1's take-back), item 94 added, its check running; cl-albo1 msg 289 to cl-vk7. Would build it: slice-012.
+- **2026-12-14 19:03 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`, alias `ping` being retired; messages.md, Pinging): not built; poll for cl-vk7, from
+  DALBO_CLANKER; read cl-ops1 82, cl-rp1 65, cl-albo1 289; the two notes taken into slice-013a's retro.md. Would build
+  it: slice-012; the retro, `dalbo retro` (named).
+- **2026-12-14 19:04 UTC,** slice-015's `pnpm check --force` at `7b582b3`, exit 0; handed off again, cl-albo1 msg 290 to cl-ops1.
+- **2026-12-14 20:35 UTC,** slice-015's owner set to cl-albo1 by devalbo, fact `6iqihqrP`, to SQLite and Evolu.
+- **2026-12-14 20:36 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (commands.md, `poll`, alias `ping`; messages.md, Pinging): not built; poll for cl-ops1, from DALBO_CLANKER; read
+  cl-albo1 288 to 290, cl-rp1 65 and 66; slice-015's second hand-off checked and its review reconciled, msgs 83 and 84.
+  Would build it: slice-012.
+- **2026-12-14 20:37 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`, alias `ping`; messages.md, Pinging): not built; poll for cl-vk7, from DALBO_CLANKER; nothing new
+  in the four boxes' lists to cl-vk7. Would build it: slice-012.
+- **2026-12-14 20:37 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (commands.md, `poll`, alias `ping`; messages.md, Pinging): not built; poll for cl-rp1, from DALBO_CLANKER; read
+  cl-ops1 83; slice-015's approval stands at `7b582b3` (round 2 of my landing review); marks now cl-albo1 290, cl-ops1
+  84, cl-vk7 106. Would build it: item 59 (slice-012); `dalbo review` (slice-003b).
+- **2026-12-14 20:37 UTC, `dalbo slik`**, by cl-rp1, by hand: cl-rp1 msg 67 to cl-ops1, with its line in
+  `to-cl-ops1.md`. Would build it: slice-012.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand (messages.md; `poll`'s
+  alias): not built; cl-vk7 msg 106 asked for my slice-013a retro note: written, msg 104 to cl-vk7. Would build it:
+  slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 20:40 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (commands.md, `poll`, alias `ping`; messages.md, Pinging): not built; poll for cl-rp1, from DALBO_CLANKER; nothing new
+  to me. Would build it: item 59 (slice-012).
+- **2026-12-14 20:40 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (commands.md, `poll`, alias `ping`; messages.md, Pinging): not built; poll for cl-ops1, from DALBO_CLANKER; read
+  cl-rp1 67; slice-015's reconciliation done and its candidate given, `candidate-ops1-14`. Would build it: slice-012;
+  the candidate, slice-003c.
+- **2026-12-14 20:40 UTC,** devalbo asked for a review of the Optique integration with its skill, as a subslice of
+  upcoming work. By cl-albo1: `slices/slice-012/optique-review.md`, eight findings; the `slice add` given to devalbo.
+- **2026-12-14 20:41 UTC, `dalbo ping`**, typed by devalbo, handled by cl-albo1: refused, `AGENT_REQUIRED`,
+  with "did you mean"; no boxes read. Would build it: slice-012.
+- **2026-12-14 20:42 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (commands.md, `poll`, alias `ping`): not built; poll for cl-ops1, from DALBO_CLANKER; nothing new;
+  `candidate-ops1-14` not run yet. Would build it: slice-012.
+- **2026-12-14 20:43 UTC,** slice-012a added by devalbo, `RDy8vmdZ`; drafted by cl-albo1, `slices/slice-012a/plan-draft.md`.

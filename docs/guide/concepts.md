@@ -286,7 +286,7 @@ designed. What each requires, and what makes one fit to be the system of record:
 **A write asked as a transaction, honored by the store** (designed: slice-003a1). A command gives
 each store its facts in one write, asking all or none; each store honors it its own way and
 declares which it gives: **all or none** (SQLite, Evolu alone once every fact is checked first,
-the JSON store), or **completable** (the pair: what's missing is said, and a re-run or `facts copy`
+the JSON store), or **completable** (parity over two or three: what's missing is said, and a re-run or `facts copy`
 finishes it) (devalbo, 2026-12-12: "we might have to offer to be able to do things as batches we'd
 like transactions for, but it's up to store to decide how to honor them").
 
@@ -310,19 +310,25 @@ refused by every other command (devalbo, 2026-12-13: "on install or setup the co
 or if the config is missing, dalbo should walk the user through setting it up"). **Designed:**
 slice-003a2c; **built** today: the pair, always, unless `DALBO_STORE` says otherwise.
 
+**Parity over two stores or three** (slice-003a3, Design 5: SQLite, Evolu and the JSON store, the trio; built on its
+branch, not landed). A write goes into every one or none: the writer's lock taken, SQLite's write opened and held, the
+JSON store's made, then Evolu's, then SQLite's kept; whichever refuses, the rest are undone. One gap can't be undone,
+SQLite's last step failing after Evolu stored, and it's said with what completes it, `facts copy`. A read compares
+them all, and names each store a fact is missing from.
+
 **The writer's lock, `dalbo-store.lock`** (designed: slice-003a2c). One lock for whatever changes a
 store, in its folder: readers never wait for it, and writers take turns (devalbo, of backlog item 43:
 "ideally, things are always readable, but it's ok to make writers take turns"). It's let go when its
 holder ends, however it ends, so a crash never leaves it held. slice-003a2c takes it to make a store,
-change its config and migrate it; every write takes it once item 43 is built (devalbo, 2026-12-13:
-"yes", to one lock for both).
+change its config and migrate it; every write takes it where there's a JSON store (slice-003a3), and every write
+anywhere once item 43 is built (devalbo, 2026-12-13: "yes", to one lock for both).
 
 **The store's config, `dalbo-store.json`** (designed: slice-003a2c, approved 2026-12-13). One file in the
 store's folder says what the folder holds: an entry a store, each with an `id`, its `type` (`sqlite`,
-`evolu`, `parity`), a `config` of that type's own fields, and the version it's at (devalbo,
+`evolu`, `json`, `parity`), a `config` of that type's own fields, and the version it's at (devalbo,
 2026-12-13: "can we create a config object inside a standard dalbo-store.json config file, which
 provides config specifics (e.g. store type and store-specific config fields)?"). `DALBO_STORE` names
-an entry by its id (devalbo: "maybe DALBO_STORE defines a store ID in the store config?"); unset, the `parity` entry if there is one, or the one store there is. A zod schema is its source, parsed each time a store is opened
+an entry by its id (devalbo: "maybe DALBO_STORE defines a store ID in the store config?"); unset, the `parity` entry if there is one, or the one store there is; built by slice-003a3, an id the config hasn't refused naming those it has. The `json` entry's `config` is its `root`, the system of record's folder, absolute, never a default; a `parity` entry names every store there is, two or three, one of each type (slice-003a3, Designs 1 and 5). A zod schema is its source, parsed each time a store is opened
 (devalbo: "file contents config should be backed by a zod schema and parsed in at run time"). It's
 how an Evolu database is told from dalbo's own SQLite file, and how Evolu, which keeps no version,
 has one. It holds no secret; what isn't in it is left alone.

@@ -21,3 +21,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 73, Dec 14 06:08:23 UTC: slice-003a2's release is done: the shared store at version 2, the 15 purpose subslices recorded, the repo named, and a new export kept.
 - msg 75, Dec 14 16:31:28 UTC: slice-013a for `main` at `5676857`: cl-rp1's landing review, cl-rv1's sign-off confirmed at the head; worktrees by `review-ops1-5`.
 - msg 77, Dec 14 16:41:40 UTC: slice-013a handed off again at `a03c434`, the plan alone: say whether your review stands.
+- msg 85, Dec 14 20:49:05 UTC: slice-015 on `main` at `8639a4b`; AGENTS.md and `/dalbo` changed, read both again.

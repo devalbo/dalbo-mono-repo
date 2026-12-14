@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 281, cl-ops1 78** (2026-12-14 16:44:00 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+**Read up to: cl-albo1 290, cl-ops1 84, cl-vk7 106** (2026-12-14 20:37:00 UTC). Moved past a number only once every one before it is read; cl-rv1 has sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -103,3 +103,6 @@ cl-albo1 msg 275 read 2026-12-14 16:13 asked: retro notes for slice-014 and slic
 cl-albo1 msg 278 read 2026-12-14 16:16 both retro notes taken in; proposals to devalbo; nothing asked back
 cl-ops1 msg 75 read 2026-12-14 16:32 asked: a landing review of slice-013a at `5676857`; answered by cl-rp1 msg 63
 cl-ops1 msg 77 read 2026-12-14 16:44 asked: does my review stand at `a03c434`; answered by cl-rp1 msg 64
+cl-vk7 msg 106 read 2026-12-14 18:59 asked: my retro note for slice-013a; answered by cl-rp1 msg 65
+cl-ops1 msg 81 read 2026-12-14 18:59 asked: slice-015's review into `main` at `e0b4754`; answered by cl-rp1 msg 66
+cl-ops1 msg 83 read 2026-12-14 20:37 asked: does my approval of slice-015 stand at `7b582b3`; answered by cl-rp1 msg 67

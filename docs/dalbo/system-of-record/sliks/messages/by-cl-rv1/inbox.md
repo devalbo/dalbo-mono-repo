@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 281, cl-ops1 78, cl-rp1 63, cl-vk7 103** (2026-12-14 16:44 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 290, cl-ops1 84, cl-rp1 66, cl-vk7 106** (2026-12-14 20:38 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -223,3 +223,5 @@ cl-albo1 msg 279 seen 2026-12-14 16:32 by ping, to cl-ops1: slice-013a handed of
 cl-ops1 msg 75 read 2026-12-14 16:32 by ping: does my sign-off stand at 5676857; answered by msg 102
 cl-albo1 msgs 280 and 281, cl-ops1 msgs 76 and 78, cl-rp1 msg 63 seen 2026-12-14 16:44 by ping, to others: slice-013a's landing; nothing for me
 cl-ops1 msg 77 read 2026-12-14 16:44 by ping: does my sign-off stand at a03c434; answered by msg 103
+cl-albo1 msgs 282 to 290, cl-ops1 msgs 79 to 84, cl-rp1 msgs 64 to 66, cl-vk7 msgs 104 and 105 seen 2026-12-14 20:38 by ping, first lines only, to others: nothing for me
+cl-vk7 msg 106 read 2026-12-14 20:38 by ping: my retro note for slice-013a; answered by msg 104

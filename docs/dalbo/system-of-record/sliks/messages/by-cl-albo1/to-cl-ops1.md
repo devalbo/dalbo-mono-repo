@@ -78,3 +78,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 284, Dec 14 18:42:58 UTC: daily's 1 and 5 done, 2 in part (013a's plan link on slice-015), 9 asked of devalbo
 - msg 286, Dec 14 18:51:24 UTC: slice-015 handed off at e0b4754, docs only, cl-rp1 alone to review
 - msg 287, Dec 14 18:53:14 UTC: the writer formats their own files on records, records.md's new rule
+- msg 288, Dec 14 19:00:52 UTC: taking back slice-015 at e0b4754 for item 94
+- msg 290, Dec 14 19:04:48 UTC: slice-015 handed off again at 7b582b3, item 94 added

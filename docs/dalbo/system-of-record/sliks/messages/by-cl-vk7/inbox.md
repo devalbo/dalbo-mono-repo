@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 285, cl-rv1 98, cl-ops1 80, cl-rp1 54, cl-rv1 86** (2026-12-14 18:46 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 289, cl-rv1 98, cl-ops1 82, cl-rp1 65, cl-rv1 86** (2026-12-14 19:03 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -195,3 +195,6 @@ cl-albo1 msg 276 read 2026-12-14 16:10 to me, whole: slice-013a's implementation
 cl-rv1 msg 101 seen 2026-12-14 16:20, to cl-albo1, read whole as it's of my build: signed off at e5730ea, two findings riding; nothing asked of me
 cl-ops1 msg 80 read 2026-12-14 18:42 to me, whole: slice-013a on main at e9bb5ea; merge main into 003a3 first; the riding four; my retro note, in msg 104
 cl-albo1 msg 285 read 2026-12-14 18:46 to me, whole: its retro note for slice-013a; taken into retro.md, msg 105
+cl-ops1 msg 82 read 2026-12-14 19:03 to me, whole: its retro note for slice-013a; taken into retro.md
+cl-rp1 msg 65 read 2026-12-14 19:03 to me, whole: its retro note for slice-013a; taken into retro.md
+cl-albo1 msg 289 read 2026-12-14 19:03 to me, whole: item 94 drafted on slice-015; nothing asked
