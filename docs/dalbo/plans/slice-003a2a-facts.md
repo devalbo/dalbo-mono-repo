@@ -257,13 +257,19 @@ migrate`; and `pnpm check` whole.
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                      | Commit                                                | Verified by                                                                                                                                                                                                                                                                                                                                                                                                                                  | Came back                                                                                                                        |
+| ------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1, brought together first | `0a0f94f`, after the merge of the parent at `5f5b6eb` | cl-vk7: `pnpm check`, exit 0, unit 603 passed and 1 expected fail, property 7 and 1, scenarios 267 passed, 31 expected fail, 152 skipped, integration 47 and 25, coverage 100%; each fence seen red once on a scratch file in `src` (`@evolu/*` in `commands/` and `facts/`, `node:*` in `facts/` and `facts/layout/`, and in an `evolu*.ts`; `createdAt` read in `commands/`), the files removed after; one scenario run in its renamed set | the expected fails are cl-rv1's, waiting for this slice's code; the merge's own check, at `5f5b6eb`, the same but integration 46 |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
 learned. Never the plan rewritten.
+
+- **Backlog item 81 holds its place by a line** (cl-vk7, step 1): the formatter renumbers a list so it runs on, and `main`'s 81 isn't on the parent yet, so this branch's two are 82 and 83 with a line between naming `main`'s 81 and `21fdd9f`; the merge that brings it replaces the line.
+- **The relay's names split from the relay** (cl-vk7, step 1): `relay.ts` became `evoluRelay.ts`, as planned, but its address, folder and port are what the commands and the core name, so they went to `relayAddress.ts`, with nothing of Node's or Evolu's; `evoluRelay.ts` serves one.
+- **Evolu's id behind a file of its own until part 3** (cl-vk7, step 1): `store.ts` imported `createIdFromString`, outside the fence; it calls `evoluIdOf` in `evoluIds.ts` until part 3 works the id out with Web Crypto.
+- **cl-rp1's finding 5 on slice-003a2d tested on the real binary** (cl-vk7, step 1): a zip of every kind, from two authors, imported into Evolu and exported again; compared file by file, the manifest apart, since the fake's repo has an id and a test's folder none.
 
 ## Closeout
 
@@ -335,5 +341,5 @@ Dated entries; resume from the last.
 - **2026-12-13:** The implementation plan (`5e2d515`) and the verification (`e9cfb70`) brought together on `slice-003a2a.reconciliation`, the verification first: 5 mismatches and 8 gaps, sent back to both (`reconciliation.md`).
 - **2026-12-14:** Settled in two rounds, every row (`reconciliation.md`).
 - **2026-12-14:** Each plan approved by the other's author; the reconciliation merged in. A purpose subslice whose parent isn't started is refused, naming `slice start <parent>` (clarifies Design 6); a store behind version 1's last migration is rebuilt like any (clarifies Design 5).
-- **Next:** built by cl-vk7, from part 1. Before that: its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
-  slice-003a2c's build; built after slice-003a2c lands.
+- **2026-12-14:** The parent merged in at `5f5b6eb` (slice-003a2d landed on it), this branch's backlog 80 and 81 made 82 and 83 (cl-ops1 msg 57). Step 1 built by cl-vk7, `0a0f94f`: the scenario sets named for their stores, Design 6's dot, the fences, and cl-rp1's 2 to 5 on slice-003a2d.
+- **Next:** cl-vk7 builds part 2, purpose ids.
