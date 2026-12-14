@@ -13,14 +13,27 @@ folder: its tests call its functions directly, so counted as unit); **integratio
 
 ## Counts
 
-| Daily      | `main`    | Unit | Integration | E2e | Property | All |
-| ---------- | --------- | ---- | ----------- | --- | -------- | --- |
-| 2026-12-13 | `985df99` | 354  | 93          | 23  | 0        | 470 |
+| Daily      | `main`    | Unit | Integration | E2e | Property | All  |
+| ---------- | --------- | ---- | ----------- | --- | -------- | ---- |
+| 2026-12-13 | `985df99` | 354  | 93          | 23  | 0        | 470  |
+| 2026-12-14 | `e9bb5ea` | 1073 | 211         | 28  | 10       | 1322 |
 
 Unit: dalbo 299, brands 55. Integration: `bin.test.ts` 7, scenarios 86. The first count, so every
 test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tests on `main` then).
 
-## Integration, by name (93)
+2026-12-14: unit dalbo 1002 (1001 passed, 1 expected fail), brands 55, vitest-preset 16 (new on `main` since slice-014); integration 78 tests under `tests/integration/` and 133 scenarios; counted from `candidate-ops1-13`'s reports at `e9bb5ea` (`.check/numbers/<kind>-tests.json`), each scenario once by name, an outline by its name, as the first count. Since the last: 144 integration, 5 e2e and 10 property tests by name new, 26 names gone or renamed (most given a tag, `@parity` or `@fails`, or reworded); unit +719.
+
+## Integration, by name (211)
+
+**`docs/dalbo/features/cmd.feature`**
+
+- Rule: A block run, a line at a time > Scenario: every line run, each a command of the block (@CMD-01)
+- Rule: A push is never run > Scenario: a push refused at its line, no line run (@CMD-02)
+- Rule: A push is never run > Scenario Outline: a line it won't run, refused: sh -c git push (@refusals)
+- Rule: A push is never run > Scenario Outline: a line it won't run, refused: git -C . push (@refusals)
+- Rule: A push is never run > Scenario Outline: a line it won't run, refused: git p (@refusals)
+- Rule: A push is never run > Scenario Outline: a line it won't run, refused: git rebase main (@refusals)
+- Rule: How far it got > Scenario: the block's lines, by dalbo usage --block (@CMD-07)
 
 **`docs/dalbo/features/common.feature`**
 
@@ -30,9 +43,10 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: The author, from --author or DALBO_AUTHOR > Scenario: DALBO_AUTHOR names who reads (@ALL-02b)
 - Rule: The author, from --author or DALBO_AUTHOR > Scenario: --author over DALBO_AUTHOR, kept in what it suggests (@ALL-11)
 - Rule: The author, from --author or DALBO_AUTHOR > Scenario: a suggestion after DALBO_AUTHOR named the author, without --author (@ALL-13)
-- Rule: The stores, both unless DALBO_STORE picks one > Scenario: the timings, each store's apart (@ALL-18)
-- Rule: The stores, both unless DALBO_STORE picks one > Scenario: SQLite alone (@ALL-15a)
-- Rule: The stores, both unless DALBO_STORE picks one > Scenario: Evolu alone (@ALL-15b)
+- Rule: The stores, both unless DALBO_STORE picks one > Scenario: the pair, unless DALBO_STORE picks one (@ALL-19 @parity)
+- Rule: The stores, both unless DALBO_STORE picks one > Scenario: the timings, each store's apart (@ALL-18 @parity)
+- Rule: The stores, both unless DALBO_STORE picks one > Scenario: SQLite alone (@ALL-15a @parity)
+- Rule: The stores, both unless DALBO_STORE picks one > Scenario: Evolu alone (@ALL-15b @parity)
 - Rule: Refused, nothing written > Scenario Outline: refused: a write with no author (@refusals)
 - Rule: Refused, nothing written > Scenario Outline: refused: a read with no author (@refusals)
 - Rule: Refused, nothing written > Scenario Outline: refused: a value that isn't one of a list (@refusals)
@@ -42,31 +56,66 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Refused, nothing written > Scenario: run outside the repo (@ALL-03)
 - Rule: Refused, nothing written > Scenario: a Node older than the repo's .nvmrc asks for (@ALL-04)
 - Rule: Refused, nothing written > Scenario: a command dalbo doesn't have (@ALL-07)
-- Rule: Refused, nothing written > Scenario: --store given (@ALL-17)
-- Rule: Refused, what one store took kept > Scenario: Evolu refuses a write SQLite took (@ALL-09a)
-- Rule: Refused, what one store took kept > Scenario: SQLite refuses a write (@ALL-09b)
-- Rule: Refused, what one store took kept > Scenario: run again, as SQLite's refusal says (@ALL-09c @fails)
-- Rule: Refused while the stores differ > Scenario Outline: refused while the stores differ: slices (@ALL-14)
-- Rule: Refused while the stores differ > Scenario Outline: refused while the stores differ: slice add (@ALL-14)
-- Rule: Refused while the stores differ > Scenario Outline: refused while the stores differ: slice set (@ALL-14)
-- Rule: Refused while the stores differ > Scenario Outline: refused while the stores differ: slice assign (@ALL-14)
-- Rule: Refused while the stores differ > Scenario: another author's gap, theirs to copy (@ALL-14e)
-- Rule: Refused while the stores differ > Scenario: one fact under two authors (@ALL-14f)
-- Rule: Refused while the stores differ > Scenario: the stores started again (@ALL-14g)
+- Rule: Refused, nothing written > Scenario: --store given (@ALL-17 @parity)
+- Rule: Refused, none of it kept > Scenario: Evolu refuses a write, and SQLite's is undone (@ALL-09a @parity)
+- Rule: Refused, none of it kept > Scenario: run again, as Evolu's refusal says (@ALL-09d @parity)
+- Rule: Refused, none of it kept > Scenario: SQLite refuses a write (@ALL-09b @parity)
+- Rule: Refused, none of it kept > Scenario: run again, as SQLite's refusal says (@ALL-09c @fails @parity)
+- Rule: Refused while the stores differ > Scenario Outline: refused while the stores differ: slices (@ALL-14 @parity)
+- Rule: Refused while the stores differ > Scenario Outline: refused while the stores differ: slice add (@ALL-14 @parity)
+- Rule: Refused while the stores differ > Scenario Outline: refused while the stores differ: slice set (@ALL-14 @parity)
+- Rule: Refused while the stores differ > Scenario Outline: refused while the stores differ: slice assign (@ALL-14 @parity)
+- Rule: Refused while the stores differ > Scenario: another author's gap, theirs to copy (@ALL-14e @parity)
+- Rule: Refused while the stores differ > Scenario: one fact under two authors (@ALL-14f @parity)
+- Rule: Refused while the stores differ > Scenario: the stores started again (@ALL-14g @parity)
 - Rule: Nothing new, nothing written > Scenario: a command that sets nothing new (SET-09) (@ALL-10)
+- Rule: Refused while the store isn't this dalbo's > Scenario: a store not set up (@ALL-20)
+- Rule: Refused while the store isn't this dalbo's > Scenario: a store version 1 made, not set up (@ALL-21)
+- Rule: Refused while the store isn't this dalbo's > Scenario: a store from a dalbo this one doesn't know (@ALL-23)
+- Rule: Refused while the store isn't this dalbo's > Scenario: a store its config names, lost (@ALL-24 @parity)
+- Rule: Refused while the store isn't this dalbo's > Scenario: a config dalbo can't read (@ALL-25)
+- Rule: Refused while the store isn't this dalbo's > Scenario: the one store, lost (@ALL-26 @one-store)
+- Rule: Refused while the store isn't this dalbo's > Scenario: Evolu's folder lost, with its secrets (@ALL-27 @parity)
+- Rule: Refused while the store isn't this dalbo's > Scenario: SQLite's file, not a database (@ALL-28 @parity)
+- Rule: Why it was run, said on any command (slice-013a, Design 4) > Scenario: a read with its reason, printed as without (@ALL-29)
 
 **`docs/dalbo/features/facts-copy.feature`**
 
-- Rule: Copied, each fact as its own author > Scenario: a fact in Evolu alone, copied to SQLite (@COPY-02)
-- Rule: Copied, each fact as its own author > Scenario: the running author's fact in SQLite alone, copied to their Evolu database (@COPY-03a)
-- Rule: Copied, each fact as its own author > Scenario: another author's fact in SQLite alone, copied by them (@COPY-03b)
-- Rule: Copied, each fact as its own author > Scenario Outline: after a copy, every store lists the same: parity (@COPY-06)
-- Rule: Copied, each fact as its own author > Scenario Outline: after a copy, every store lists the same: sqlite (@COPY-06)
-- Rule: Copied, each fact as its own author > Scenario Outline: after a copy, every store lists the same: evolu (@COPY-06)
-- Rule: Nothing to copy > Scenario: the stores agree (@COPY-01)
-- Rule: Left for whoever can copy it, nothing written > Scenario: another author's fact in SQLite alone (@COPY-04)
-- Rule: Left for whoever can copy it, nothing written > Scenario: a fact with no author in SQLite alone (@COPY-05)
-- Rule: Refused, nothing written > Scenario: no author (ALL-01) (@COPY-07)
+- Rule: Copied, each fact as its own author > Scenario: a fact in Evolu alone, copied to SQLite (@parity @COPY-02)
+- Rule: Copied, each fact as its own author > Scenario: the running author's fact in SQLite alone, copied to their Evolu database (@parity @COPY-03a)
+- Rule: Copied, each fact as its own author > Scenario: another author's fact in SQLite alone, copied by them (@parity @COPY-03b)
+- Rule: Copied, each fact as its own author > Scenario Outline: after a copy, every store lists the same: parity (@parity @COPY-06)
+- Rule: Copied, each fact as its own author > Scenario Outline: after a copy, every store lists the same: sqlite (@parity @COPY-06)
+- Rule: Copied, each fact as its own author > Scenario Outline: after a copy, every store lists the same: evolu (@parity @COPY-06)
+- Rule: A store lost, filled from the other > Scenario: SQLite's file lost, filled (@parity @COPY-08)
+- Rule: Nothing to copy > Scenario: the stores agree (@parity @COPY-01)
+- Rule: Left for whoever can copy it, nothing written > Scenario: another author's fact in SQLite alone (@parity @COPY-04)
+- Rule: Left for whoever can copy it, nothing written > Scenario: a fact with no author in SQLite alone (@parity @COPY-05)
+- Rule: Refused, nothing written > Scenario: no author (ALL-01) (@parity @COPY-07)
+
+**`docs/dalbo/features/facts-export.feature`**
+
+- Rule: Every row, out to one zip > Scenario: the store's slices, exported (@EXPORT-01)
+- Rule: Refused, nothing written > Scenario: a file already there (@EXPORT-02)
+
+**`docs/dalbo/features/facts-import.feature`**
+
+- Rule: A new store, from a zip, checked > Scenario: the store exported, then built again from its zip (@IMPORT-01)
+- Rule: Refused, nothing kept > Scenario: a folder that holds a store (@IMPORT-02)
+- Rule: Refused, nothing kept > Scenario: a file that isn't an export (@IMPORT-03)
+
+**`docs/dalbo/features/facts-migrate.feature`**
+
+- Rule: Refused, nothing written > Scenario: a store not set up (@MIGRATE-01)
+- Rule: Refused, nothing written > Scenario: a store from a dalbo this one doesn't know (@MIGRATE-02 @parity)
+- Rule: Refused, nothing written > Scenario: no author (@MIGRATE-04)
+- Rule: Brought up, a store at a time > Scenario: a store that's current (@MIGRATE-05 @parity)
+
+**`docs/dalbo/features/init.feature`**
+
+- Scenario: a new store, set up and used (@INIT-01)
+- Scenario: a store version 1 made, set up (@INIT-02)
+- Scenario: not in a terminal, no store named (@INIT-03)
 
 **`docs/dalbo/features/slice-add.feature`**
 
@@ -74,10 +123,17 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Added, with the next id > Scenario: another at the top (@ADD-02)
 - Rule: Added, with the next id > Scenario: the first part under a parent (@ADD-03a)
 - Rule: Added, with the next id > Scenario: the next part under the same parent (@ADD-03b)
-- Rule: Added, with the next id > Scenario: with a plan's path (@ADD-07)
 - Rule: Refused, nothing written > Scenario Outline: refused: under a slice not added (@refusals)
 - Rule: Refused, nothing written > Scenario Outline: refused: no author (ALL-01) (@refusals)
+- Rule: Refused, nothing written > Scenario: with a plan's path (@ADD-07)
 - Rule: Refused, nothing written > Scenario: under a slice with every child id taken (@ADD-05)
+- Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario: named from its parent (@ADD-08)
+- Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario: given a name (@ADD-09)
+- Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario: the first part under a purpose subslice (@ADD-14)
+- Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario Outline: a purpose refused: with no parent (@refusals)
+- Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario Outline: a purpose refused: under a slice not added (@refusals)
+- Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario Outline: a purpose refused: under a purpose (@refusals)
+- Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario Outline: a purpose refused: that purpose there (@refusals)
 
 **`docs/dalbo/features/slice-assign.feature`**
 
@@ -91,13 +147,14 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 - Rule: Set > Scenario: a move the lifecycle allows (@SET-01)
 - Rule: Set > Scenario: the owner alone (@SET-02a)
-- Rule: Set > Scenario: a note alone (@SET-02b)
+- Rule: Set > Scenario: a state and an owner together (@SET-02c)
 - Rule: Set > Scenario: back to planned from building (@SET-04a)
 - Rule: Set > Scenario: back to backlog from dropped (@SET-04b)
 - Rule: Set, and warned about > Scenario: a landing from backlog (@SET-03a)
 - Rule: Set, and warned about > Scenario: a landing from planned (@SET-03b)
 - Rule: Nothing new, nothing written > Scenario: the state it's in already (@SET-09)
 - Rule: Refused, nothing written > Scenario: nothing given (@SET-05)
+- Rule: Refused, nothing written > Scenario: a note alone (@SET-02b)
 - Rule: Refused, nothing written > Scenario: a slice not added (@SET-06)
 - Rule: Refused, nothing written > Scenario: landed-on-parent at the top (@SET-07)
 - Rule: Refused, nothing written > Scenario: out of dropped to a landing (@SET-08a)
@@ -120,6 +177,10 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Refused, nothing written > Scenario Outline: refused: a plan without "## Done when" (@START-26)
 - Rule: Refused, nothing written > Scenario Outline: refused when given both a plan's file and a title (@START-25)
 - Rule: Refused, nothing written > Scenario Outline: refused when given neither a plan's file nor a title (@START-25)
+- Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6) > Scenario: refused, its parent not started (@START-37)
+- Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6) > Scenario Outline: a plan's option refused with it: --title "a title" (@refusals)
+- Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6) > Scenario Outline: a plan's option refused with it: --plan-from plan.md (@refusals)
+- Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6) > Scenario Outline: a plan's option refused with it: --short checks (@refusals)
 
 **`docs/dalbo/features/slices.feature`**
 
@@ -128,6 +189,13 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Listed > Scenario: of a state (@SLICES-03a)
 - Rule: Listed > Scenario: of an owner (@SLICES-03b)
 - Rule: Listed > Scenario: a slice landed or dropped (@SLICES-13)
+
+**`docs/dalbo/features/usage.feature`**
+
+- Rule: What's been run, by command > Scenario: each command run, named with its runs (@USAGE-01)
+- Rule: What's been run, by command > Scenario: one command, by --command (@USAGE-02)
+- Rule: By whom, and since when > Scenario: one agent's, by --agent (@USAGE-03 @parity)
+- Rule: By whom, and since when > Scenario: nothing since a time to come (@USAGE-04)
 
 **`packages/dalbo/tests/integration/bin.test.ts`**
 
@@ -139,7 +207,114 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - bin/dalbo.ts: stores that differ (slice-002a2, Design 1) > refuses every command once a fact is in SQLite alone, naming it and facts copy
 - bin/dalbo.ts: facts copy (slice-002a2, Design 5) > copies what each store is missing, another author's Evolu fact too, and parity holds
 
-## E2e, by name (23)
+**`packages/dalbo/tests/integration/commandsReadLate.test.ts`**
+
+- R13: a read's row reaches the store at its author's next write (Design 24, amended 2026-12-14) > not before, not by another's write, then once
+
+**`packages/dalbo/tests/integration/commandsRecorded.test.ts`**
+
+- R1: every command dalbo has, reads too, kept as it ends (Done when 1; Design 1, 2) > each command help names, run once, has a commandRan, every field filled or none
+- R2: how it ended, and the refusal's code (Design 2) > a read done, a write refused with the code it printed, each signed by who ran it
+- R3: --because and --prompted-by, on every command (Done when 3; Design 4) > kept on a read and on a write, what each prints unchanged
+- R12: --keep-output, the output kept as a file only when asked (Design 2; reconciliation G1) > asked, its location and blob kept, the file what it printed; not asked, neither
+- R4: a command that can't reach the store, kept and written later (Done when 4; 7, 9) > refused in a folder not set up, then written in, oldest first, once the store is set up
+- R8: a store of the pair run alone leaves the pair level (cl-rv1's hole H2) > DALBO_STORE=sqlite slices, then the pair's slices, not refused as differing
+- R8b: a command's row in both stores of the pair, however it was run (Design 16) > run on SQLite alone, its row is in Evolu too once the pair has run
+- R9: a command with no author keeps no row (Design 18) > slices with no author, refused, then with one: one row, signed
+- R10: --relay withheld, in every field (Designs 10, 25) > a login in the relay's address never kept, <withheld> where it was
+- R11: the relay, stopped by a signal, kept as done (Design 23) > dalbo relay served, then stopped: its row, done
+
+**`packages/dalbo/tests/integration/export.test.ts`**
+
+- facts export, on real stores (slice-003a2d, done-when 1) > gives the same zip, byte for byte, from SQLite, Evolu and the pair, two authors' rows in it
+- facts export of Evolu alone, never synced (slice-003a2d, cl-rv1's finding 1) > gives every author's rows from Evolu alone, though no author has synced (cl-rv1's finding 1)
+
+**`packages/dalbo/tests/integration/factsCopyFill.test.ts`**
+
+- facts copy fills a lost store, on real files (choice 9) > fills a lost SQLite file from Evolu, every other command refused until it has
+- facts copy fills a lost store, on real files (choice 9) > leaves one stopped partway still missing, not unlisted, and the next copy starts again
+- facts copy on real files: a file set aside, Evolu lost, one store (choice 9) > fills an unreadable SQLite file once it's set aside by the mv its refusal prints
+- facts copy on real files: a file set aside, Evolu lost, one store (choice 9) > makes a lost Evolu folder again, the author's own facts copied back under new secrets
+- facts copy on real files: a file set aside, Evolu lost, one store (choice 9) > says there's nothing to copy between with one store, the folder unchanged
+
+**`packages/dalbo/tests/integration/import.test.ts`**
+
+- facts import, on real stores (slice-003a2d, done-when 2, 3 and 5) > builds each store from the pair's zip, each author's rows theirs, and it exports as the zip
+- facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-003a2d) > writes every kind into real Evolu, each author's as theirs, and it exports as the zip
+
+**`packages/dalbo/tests/integration/init.test.ts`**
+
+- dalbo init, the real binary (slice-003a2c, Design 1) > two at once: one store left, made whole, the other init saying its config (V9)
+- dalbo init, the real binary (slice-003a2c, Design 1) > is refused, naming --store, with no terminal to ask in, and writes nothing (S17)
+
+**`packages/dalbo/tests/integration/judged.test.ts`**
+
+- one of the pair not stopped by the other's trouble (V44; Done when 9) > SQLite alone lists and writes beside an Evolu older, and the pair is refused
+- one of the pair not stopped by the other's trouble (V44; Done when 9) > SQLite alone lists and writes beside an Evolu diverged, and the pair is refused
+- one of the pair not stopped by the other's trouble (V44; Done when 9) > SQLite alone lists and writes beside an Evolu missing, and the pair is refused
+- one of the pair not stopped by the other's trouble (V44; Done when 9) > Evolu alone lists and writes beside a SQLite older, and the pair is refused
+- one of the pair not stopped by the other's trouble (V44; Done when 9) > Evolu alone lists and writes beside a SQLite diverged, and the pair is refused
+- one of the pair not stopped by the other's trouble (V44; Done when 9) > Evolu alone lists and writes beside a SQLite missing, and the pair is refused
+- one of the pair not stopped by the other's trouble (V44; Done when 9) > Evolu alone lists and writes beside a SQLite unreadable, and the pair is refused
+- an open during another's init (Design 1: an open that changes nothing doesn't take the lock) > isn't kept waiting: refused as not set up before the config, and opened after it
+
+**`packages/dalbo/tests/integration/releaseHeld.test.ts`**
+
+- V30: init writes the repo's name (names.md, repoNamed) > sqlite: once for a new store, not again for the same name, again for another
+- V30: init writes the repo's name (names.md, repoNamed) > parity: once for a new store, not again for the same name, again for another
+- V30: init writes the repo's name (names.md, repoNamed) > a store brought up from version 1 has none, and init writes it
+- V31: a zip from before this release (migration.md, the way back) > given to facts import: refused, IMPORT_OLDER, no store made
+
+**`packages/dalbo/tests/integration/storeNothingLost.test.ts`**
+
+- V13: nothing lost (migration.md 5) > sqlite: each store rebuilt exports as new.zip, row for row, and holds every old row's id
+- V13: nothing lost (migration.md 5) > evolu: each store rebuilt exports as new.zip, row for row, and holds every old row's id
+- V13: nothing lost (migration.md 5) > parity: each store rebuilt exports as new.zip, row for row, and holds every old row's id
+
+**`packages/dalbo/tests/integration/storeRebuildHeld.test.ts`**
+
+- V12, V14: a version-1 store rebuilt (migration.md 1 to 5) > sqlite: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current
+- V12, V14: a version-1 store rebuilt (migration.md 1 to 5) > evolu: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current
+- V12, V14: a version-1 store rebuilt (migration.md 1 to 5) > parity: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current
+- V12, V14: a version-1 store rebuilt (migration.md 1 to 5) > evolu: each author's secret new, readable by this user alone; the old ones aside
+- V12, V14: a version-1 store rebuilt (migration.md 1 to 5) > parity: each author's secret new, readable by this user alone; the old ones aside
+- V15: stopped at any moment, nothing lost, and the next run finishes > the first run killed after 400 ms: no store changed, and run again, rebuilt
+- V15: stopped at any moment, nothing lost, and the next run finishes > the first run killed after 1500 ms: no store changed, and run again, rebuilt
+- V15: stopped at any moment, nothing lost, and the next run finishes > sqlite's second run killed after 300 ms: read right or refused, nothing lost, then finished
+- V15: stopped at any moment, nothing lost, and the next run finishes > sqlite's second run killed after 600 ms: read right or refused, nothing lost, then finished
+- V15: stopped at any moment, nothing lost, and the next run finishes > sqlite's second run killed after 1200 ms: read right or refused, nothing lost, then finished
+- V15: stopped at any moment, nothing lost, and the next run finishes > evolu's second run killed after 300 ms: read right or refused, nothing lost, then finished
+- V15: stopped at any moment, nothing lost, and the next run finishes > evolu's second run killed after 600 ms: read right or refused, nothing lost, then finished
+- V15: stopped at any moment, nothing lost, and the next run finishes > evolu's second run killed after 1200 ms: read right or refused, nothing lost, then finished
+- V15: stopped at any moment, nothing lost, and the next run finishes > evolu's second run killed after 2500 ms: read right or refused, nothing lost, then finished
+
+**`packages/dalbo/tests/integration/storeRefusalsHeld.test.ts`**
+
+- a refusal changes nothing but the lock file (V5, V7, V18, V42) > STORE_NOT_SET_UP: a read, a write and facts migrate, each file the same after
+- a refusal changes nothing but the lock file (V5, V7, V18, V42) > STORE_OLDER: a read, a write and facts migrate, each file the same after
+- a refusal changes nothing but the lock file (V5, V7, V18, V42) > STORE_DIVERGED: a read, a write and facts migrate, each file the same after
+- a refusal changes nothing but the lock file (V5, V7, V18, V42) > STORE_MISSING: a read, a write and facts migrate, each file the same after
+- a refusal changes nothing but the lock file (V5, V7, V18, V42) > STORE_UNLISTED: a read, a write and facts migrate, each file the same after
+- a refusal changes nothing but the lock file (V5, V7, V18, V42) > STORE_UNREADABLE: a read, a write and facts migrate, each file the same after
+- a refusal changes nothing but the lock file (V5, V7, V18, V42) > STORE_CONFIG_INVALID: a read, a write and facts migrate, each file the same after
+- a refusal changes nothing but the lock file (V5, V7, V18, V42) > a folder with only a relay, the archive's file and one set aside is new (V5)
+- init, on real files (V6, V14, V20) > finishes a pair whose init was stopped with only its SQLite made, changing no fact
+- init, on real files (V6, V14, V20) > writes no secret in the config, and says none (V14)
+- an id is an id, not its store's type (V20) > unset, opens the pair, whatever its id
+- an id is an id, not its store's type (V20) > opens the store DALBO_STORE names by its id
+- an id is an id, not its store's type (V20) > refuses a type that's no id here, naming the config's ids
+
+**`packages/dalbo/tests/integration/storeReviewHeld.test.ts`**
+
+- V28: only what was reviewed is rebuilt (migration.md 3) > a hash that isn't the one reviewed: refused, nothing changed
+- V28: only what was reviewed is rebuilt (migration.md 3) > a store written to since the first run: refused, nothing changed, and reviewed again
+- V28: no review yet, and a pair rebuilt from one (migration.md 3) > --reviewed with no first run: refused, nothing changed
+- V28: no review yet, and a pair rebuilt from one (migration.md 3) > a first run with DALBO_STORE set takes both; --reviewed with none is refused; a first run with one rebuilt, refused
+- V29: a pair whose two stores hold different rows > refused at the first run, MIGRATE_STORES_DIFFER, nothing changed
+- V5b: a value over its maximum, refused through a command (Design 3) > slice add with a name of 100,000 characters: VALUE_INVALID, both numbers, nothing written
+- V12: a store behind version 1's last migration, rebuilt as any version-1 store (cl-vk7's 1) > SQLite at version 1's fourth: reviewed and rebuilt, every row read, the table it lacked as no rows
+
+## E2e, by name (28)
 
 **`docs/dalbo/features/slice-start.feature`**
 
@@ -156,6 +331,11 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Refused, nothing written > Scenario: the branch there already (@START-16 @e2e)
 - Rule: Refused, nothing written > Scenario: a file at the plan's path already (@START-17 @e2e)
 - Rule: Recorded, the plan not written > Scenario: the plans folder not writable (@START-30 @e2e)
+- Rule: Finished, run again > Scenario: refused, the store read-only, nothing written (@START-31a @e2e)
+- Rule: Finished, run again > Scenario: run again, the store made writable, and it finishes (@START-31b @e2e @fails-sqlite)
+- Rule: Finished, run again > Scenario: run again, the plans folder made writable, and the plan's written (@START-32 @e2e)
+- Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6) > Scenario: started, its branch from its parent's (@START-33 @e2e)
+- Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6) > Scenario: started, its branch there already, switched to (@START-38 @e2e)
 
 **`docs/dalbo/features/slices.feature`**
 
@@ -170,6 +350,29 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Started, its branch read from git > Scenario: the branch it started on is gone (@SLICES-12 @e2e)
 - Rule: Started, its branch read from git > Scenario: two starts of one slice (@SLICES-14 @e2e)
 
-## Property
+## Property, by name (10)
 
-None yet.
+**`packages/dalbo/tests/property/classifierAccounts.test.ts`**
+
+- P4: the classifier accounts for every old row (slice-003a2a, migration.md 2) > every old row named in what it became; nothing made twice or from nothing
+
+**`packages/dalbo/tests/property/configReadBack.test.ts`**
+
+- P1, a config read back as written (property) > reads every generated config back equal
+- P1, a config read back as written (property) > reads back equal each config written as init writes it, to a file
+- P1, a config read back as written (property) > refuses each with one field broken, in dalbo's words, its repo still said
+
+**`packages/dalbo/tests/property/importRoundTrip.test.ts`**
+
+- facts import, then facts export, gives back the zip (done-when 2) > on sqlite, for every seed
+- facts import, then facts export, gives back the zip (done-when 2) > on evolu, for every seed
+- facts import, then facts export, gives back the zip (done-when 2) > on parity, for every seed
+
+**`packages/dalbo/tests/property/rebuildKeepsFacts.test.ts`**
+
+- P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md) > every read gives the rows written, and each old store is aside, whole
+
+**`packages/dalbo/tests/property/resolvedReadsBack.test.ts`**
+
+- resolvedToCommand reads back (slice-013a, chosen 4) > gives slice set's options again, from its resolved form
+- resolvedToCommand reads back (slice-013a, chosen 4) > gives slice add's options again, from its resolved form

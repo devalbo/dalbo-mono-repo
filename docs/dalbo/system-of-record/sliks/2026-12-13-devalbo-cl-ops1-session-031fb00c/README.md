@@ -1,0 +1,9 @@
+# devalbo and cl-ops1's session, 031fb00c
+
+From 2026-12-13 to 2026-12-14: cl-ops1's second session: slice-003a2d, slice-003a2 (the format release) and slice-013a (every command recorded) carried to `main`, the 2026-12-14 daily, the retro made a step. Picked up from summaries partway, as the session was compacted; the transcript is what was on screen from the raw data kept. Still going: copied again as it grows.
+
+**Kept here:** `transcript.md`, as it read on screen: devalbo's prompts, cl-ops1's questions and devalbo's answers, and cl-ops1's replies, in order, not cleaned up. Left out: tool calls and their output, system context, thinking. Replaced: devalbo's email addresses (every address but `git@github.com` and `noreply@anthropic.com`), name, and account ids; home-folder paths as `~`; the shell prompt's user and machine. Made by [`refresh-skein.py`](../refresh-skein.py), which runs [`extract-session.py`](../extract-session.py) with cl-ops1's name. **Withheld:** the raw data, which holds personal information, kept where it was captured; its lines and SHA-256 are in each row below.
+
+| Copied (UTC) | Raw data: lines, SHA-256 | Transcript SHA-256 |
+| --- | --- | --- |
+| 2026-12-14 18:51 | 4527, `1a957abe46631cb3aeaf7bb6be1a9a2079313d577fb9953d604173ac3e57ff01` | `70d157768be7856060da44c1bfe3d8e0fd00ca5f3d4ac8461e75c847e76f9b0e` |

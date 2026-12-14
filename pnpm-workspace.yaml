@@ -7,3 +7,6 @@ packages:
   - archive/dalbo
 minimumReleaseAgeExclude:
   - stylelint@18.2.0
+permissions:
+  "@optique/core":
+    skills: true
