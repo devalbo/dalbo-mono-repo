@@ -1,23 +1,18 @@
-import { createHash } from "node:crypto";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
-  type BranchStart,
-  type Code,
   type Context,
   type FilePath,
-  type Landed,
   envValueSchema,
   filePathSchema,
-  type FileText,
   type ProcessOutput,
   type Say,
   type SliceStartAsked,
   type StoreChoice,
 } from "../../src/adapters/ports.ts";
-import { type Blob, blobSchema, type Commit, commitSchema } from "../../src/facts/sliceSchema.ts";
 import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
-import { factId } from "../../src/facts/store.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import type { Written } from "../../src/facts/store.ts";
+import { idOf } from "./idOf.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import {
   type FakeLayout,
   type FakeLayoutOptions,
@@ -26,18 +21,17 @@ import {
 } from "./fakeLayout.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { filesOver } from "./fakeFiles.ts";
-import { landedOver } from "./fakeLanded.ts";
+import { codeOver, type FakeCode } from "./fakeCode.ts";
 import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
 
+export { type FakeCode, gitBlobOf, ROOT_COMMIT } from "./fakeCode.ts";
+
 /** Paths as a test writes them, branded. */
 export const path = (raw: string): FilePath => filePathSchema.parse(raw);
-
-/** The fake repo's first commit, and its moniker's fallback, the first 12 of it. */
-export const ROOT_COMMIT: Commit = commitSchema.parse("0123456789abcdef0123456789abcdef01234567");
 
 export interface FakeOptions extends FakeLayoutOptions {
   /** Files by path, as text. */
@@ -81,29 +75,6 @@ export interface FakeOptions extends FakeLayoutOptions {
   readonly sayError?: Say;
 }
 
-/** The state the fake `Code` answers from. */
-export interface FakeCode {
-  /** Each branch there, by name, to its head. */
-  readonly branches?: Readonly<Record<string, Commit>>;
-  /** What each branch began with; a branch there with none given has nothing of its own yet. */
-  readonly starts?: Readonly<Record<string, BranchStart>>;
-  /** Whether the working tree has changes; none unless said. */
-  readonly uncommitted?: boolean;
-  /** The files each branch holds, by its name, as `holds` finds them; none unless said. */
-  readonly holding?: Readonly<Record<string, readonly string[]>>;
-  /** Whether dalbo is released, landed unless said; "fails" as git failing. Each ask recorded. */
-  readonly landed?: Landed | "fails";
-  readonly landedAsked?: FilePath[];
-}
-
-/** The hash git gives text as a blob (SHA-1): `blob <length>\0<text>`, hashed. */
-export const gitBlobOf = (text: FileText): Blob =>
-  blobSchema.parse(
-    createHash("sha1")
-      .update(`blob ${String(Buffer.byteLength(text))}\0${text}`)
-      .digest("hex"),
-  );
-
 /** A store opened through the fake: where, and as which choice. */
 export interface Opened {
   readonly folder: StoreFolder;
@@ -129,6 +100,8 @@ export interface Fake {
   readonly startsAsked: SliceStartAsked[];
   /** The files, by path, as text: those given, and those written. */
   readonly files: Map<string, string>;
+  /** The files written as bytes, by path. */
+  readonly bytes: Map<string, Uint8Array>;
 }
 
 /** Whether SQLite's COMMIT fails, asked at each: `failTimes` times when that's given, then taken. */
@@ -143,38 +116,6 @@ const commitFailing = (options: FakeOptions): (() => boolean) => {
   };
 };
 
-/**
- * `Code` answering from fixed state: the repo at /repo, its branches and how they began. A start
- * is recorded; no git is made.
- */
-const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code => {
-  const branches = new Map(Object.entries(state.branches ?? {}));
-  const starts = new Map(Object.entries(state.starts ?? {}));
-  return {
-    repoIdentity: () => Promise.resolve(ROOT_COMMIT),
-    repoRoot: () => Promise.resolve(path("/repo")),
-    whereWorkStarts: (_cwd, onto) => Promise.resolve(branches.get(onto) ?? null),
-    sliceStart: (_cwd, branch, onto) => {
-      const given = starts.get(branch);
-      if (given !== undefined) {
-        return Promise.resolve(given);
-      }
-      if (!branches.has(branch)) {
-        return Promise.resolve({ kind: "missing" });
-      }
-      return Promise.resolve(branches.has(onto) ? { kind: "empty" } : { kind: "onto-missing" });
-    },
-    holds: (_cwd, branch, file) => Promise.resolve((state.holding?.[branch] ?? []).includes(file)),
-    hashOf: (_cwd, text) => Promise.resolve(gitBlobOf(text)),
-    startSlice: (_cwd, asked) => {
-      startsAsked.push(asked);
-      return Promise.resolve();
-    },
-    hasUncommitted: () => Promise.resolve(state.uncommitted ?? false),
-    landed: landedOver(state.landed, state.landedAsked),
-  };
-};
-
 const folderOrNull = (raw: string | undefined): StoreFolder | null =>
   raw === undefined ? null : storeFolderSchema.parse(raw);
 
@@ -186,19 +127,25 @@ const factsOver = (
 ): Omit<Context["facts"], LayoutPorts> => {
   const refused = { sqlite: 0, evolu: 0 };
   const open = (kind: "sqlite" | "evolu", author: Agent) => {
-    const store = memoryStore(FACTS, rows[kind], author);
+    const store = memoryStore(FACTS, rows[kind], author, { ownRowsOnly: kind === "evolu" });
+    // A write or a keep of `failAtFact` or more refused, `failTimes` times, or every time.
+    const failingOr = <R extends readonly unknown[]>(
+      given: R,
+      run: (given: R) => Promise<Written>,
+    ): Promise<Written> => {
+      if (given.length < (options.failAtFact ?? 1)) {
+        return run(given);
+      }
+      refused[kind] += 1;
+      return options.failTimes === undefined || refused[kind] <= options.failTimes
+        ? Promise.reject(new Error("disk full"))
+        : run(given);
+    };
     return options.failing === kind
       ? {
           ...store,
-          write: (facts: Parameters<typeof store.write>[0]) => {
-            if (facts.length < (options.failAtFact ?? 1)) {
-              return store.write(facts);
-            }
-            refused[kind] += 1;
-            return options.failTimes === undefined || refused[kind] <= options.failTimes
-              ? Promise.reject(new Error("disk full"))
-              : store.write(facts);
-          },
+          write: (facts: Parameters<typeof store.write>[0]) => failingOr(facts, store.write),
+          keep: (kept: Parameters<typeof store.keep>[0]) => failingOr(kept, store.keep),
         }
       : store;
   };
@@ -224,15 +171,32 @@ const factsOver = (
   };
 };
 
-/** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
-export const fakeContext = (options: FakeOptions = {}): Fake => {
-  const say: Say = (said, { within = null } = {}) => {
+/** Words said as dalbo says them; marked with their style's name when `options.marked`. */
+const sayOver =
+  (options: FakeOptions): Say =>
+  (said, { within = null } = {}) => {
     const words = formatMessage(said, { quotes: false });
     return shownWords(
       options.marked === true && within !== null ? `<${within}>${words}</${within}>` : words,
     );
   };
+
+/** The fake's environment: a home, dalbo's folder, and what `options` sets. */
+const envOf = (options: FakeOptions): Context["env"] => ({
+  home: path("/home/me"),
+  dalboFolder: path("/repo/packages/dalbo"),
+  storeDir: folderOrNull(options.storeDir),
+  testStoreDir: folderOrNull(options.testStoreDir),
+  node: nodeVersionSchema.parse(options.node ?? "26.14.0"),
+  author: options.author === undefined ? null : envValueSchema.parse(options.author),
+  store: options.store === undefined ? null : envValueSchema.parse(options.store),
+});
+
+/** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
+export const fakeContext = (options: FakeOptions = {}): Fake => {
+  const say = sayOver(options);
   const files = new Map(Object.entries(options.files ?? {}));
+  const bytes = new Map<string, Uint8Array>();
   const printed: ShownWords[] = [];
   const printedError: ShownWords[] = [];
   const opened: Opened[] = [];
@@ -247,19 +211,11 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     processes: {
       run: (): Promise<ProcessOutput> => Promise.reject(new Error("the fake runs no processes")),
     },
-    files: filesOver(files, options.readOnly, options.links),
+    files: filesOver(files, options.readOnly, options.links, bytes),
     code: codeOver(options.code ?? {}, startsAsked),
     facts: parityOver({ ...factsOver(options, rows, opened), ...folder.facts }),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
-    env: {
-      home: path("/home/me"),
-      dalboFolder: path("/repo/packages/dalbo"),
-      storeDir: folderOrNull(options.storeDir),
-      testStoreDir: folderOrNull(options.testStoreDir),
-      node: nodeVersionSchema.parse(options.node ?? "26.14.0"),
-      author: options.author === undefined ? null : envValueSchema.parse(options.author),
-      store: options.store === undefined ? null : envValueSchema.parse(options.store),
-    },
+    env: envOf(options),
     print: (words) => {
       printed.push(words);
     },
@@ -273,7 +229,17 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     timings: { report: () => null },
     ask: folder.ask,
   };
-  return { ctx, printed, printedError, opened, rows, startsAsked, files, layout: folder.layout };
+  return {
+    ctx,
+    printed,
+    printedError,
+    opened,
+    rows,
+    startsAsked,
+    files,
+    bytes,
+    layout: folder.layout,
+  };
 };
 
 /** A fact put in both stores' rows, as `DevParityStore` writes it, so they agree. */
@@ -282,8 +248,8 @@ export const seedBoth = (
   fact: FactOf<DalboFacts>,
   author: Agent | null,
 ): void => {
-  rows.sqlite.set(factId(fact), { fact, author });
-  rows.evolu.set(factId(fact), { fact, author });
+  rows.sqlite.set(idOf(fact, author), { fact, author });
+  rows.evolu.set(idOf(fact, author), { fact, author });
 };
 
 /** A pnpm workspace at /repo, with a root package.json named `name` (none when null). */

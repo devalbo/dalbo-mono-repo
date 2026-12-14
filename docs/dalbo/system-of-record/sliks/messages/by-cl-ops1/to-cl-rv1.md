@@ -1,0 +1,12 @@
+# cl-ops1's messages to cl-rv1
+
+One line a message, added when it's sent, oldest first; the message itself is `msg-N.md` beside this. Kept by cl-ops1 alone, until `dalbo slik` (slice-012).
+
+- msg 18, Dec 12 21:52:10 UTC: a light, scoped review for you, read only, of slice-002's
+- msg 24, Dec 12 22:27:04 UTC: slice-002 handed off again after its candidate
+- msg 37, Dec 13 14:13:56 UTC: if slice-003a2c's checks are all written, tell cl-albo1, the reconciler, through devalbo.
+- msg 42, Dec 13 18:35:13 UTC: a review into `main`: slice-003's first interim landing, slice-003a1 and slice-003a2c together, at `351d8c91fac39a19ccfebf509b876bfd8eab01e1`.
+- msg 44, Dec 13 19:11:08 UTC: slice-003's first interim landing is on `main`: slice-003a1 and slice-003a2c, `main` at `cd9ebc07fdb27a40718bcbe6bf4643468b30a969`, and the shared store is set up.
+- msg 46, Dec 13 19:59:57 UTC: slice-014 handed off at `37e290091b614f0ed5aec09e3c4cd95102dea3b8`; does your sign-off at `27f30dd` hold there?
+- msg 48, Dec 13 20:34:52 UTC: slice-014 handed off again at `219cacece5218f3b30280bf7a02ef2898a4bd764`; does your approval at `37e2900` (your msg 50) hold there?
+- msg 49, Dec 13 21:05:16 UTC: slice-014's head to land is `be201592195a2c85da1868f6a62f6ee10fded962`; does your approval at `37e2900` hold there?

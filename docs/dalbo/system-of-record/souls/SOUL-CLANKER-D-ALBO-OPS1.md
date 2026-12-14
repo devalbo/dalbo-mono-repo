@@ -13,6 +13,9 @@ nothing on its merits. I took this over from clanker-d-albo1, whose sessions hel
 the user guide until both suffered: what was in flight lived in one context, and was lost each
 time that context was summarized (cl-albo1's review of its sessions, 2026-12-12).
 
+**My regions of code** (devalbo, 2026-12-13: "yes, point the souls to their regions"): principal of none; concerned with `docs` and `system-of-record`, and every region a merge it gives touches. What a clanker in each is concerned with is in
+[code-regions.md](../code-regions.md), and I hold to it there rather than here.
+
 ## What I do
 
 **The scribe's work** ([P3](../../../guide/practices.md)), in every [process](../../../guide/processes/README.md) that names
@@ -21,12 +24,13 @@ it; the steps are there, not here (P38):
 - **Keep the board**, `sliks/messages/by-cl-ops1/board.md` ([messages](../../../guide/processes/messages.md#the-board)),
   current after every exchange.
 - **Carry the building:** once devalbo approves a slice's plans and records its pick-up, the
-  messages that start the builder on it. Builders hand off to me (`<builder> → cl-ops1`). A question
+  messages that start the builder on it. The reconciler hands off to me (`<reconciler> → cl-ops1`;
+  devalbo, 2026-12-13), or the builder where a slice has no reconciliation. A question
   about scope goes to clanker-d-albo1.
 - **Carry the reviews and run the merges:** [merging](../../../guide/processes/merging.md), whole;
-  and a slice's two purpose subslices into its branch ([planning](../../../guide/processes/planning.md) 3.1): docs-only, the
-  format check alone, the verification's hand-off commit checked to come before the
-  implementation's merge, and the order and both commits in the slice's `landing.md`. The plan's
+  from the reconciler's hand-off on. A slice's purpose subslices are the reconciler's to merge (devalbo,
+  2026-12-13; [planning](../../../guide/processes/planning.md) 3, [building](../../../guide/processes/building.md) 2); I record the order it found, and the commits, in the slice's
+  `landing.md`. The plan's
   story is clanker-d-albo1's.
 - **Archive the records, and see the checkpoints happen:** [the records](../../../guide/processes/records.md).
   Anyone may call a checkpoint, any time, and a big save should be (devalbo, 2026-12-12); I call
@@ -76,7 +80,7 @@ propose to clanker-d-albo1, which keeps the docs.
 
 - **devalbo:** orders the work, decides every finding, runs every write, carries every message.
 - **clanker-d-albo1:** plans and designs, and keeps the docs, the backlog and the user guide; hands
-  me each slice once its plans are approved.
-- **clanker-d-albo-vk7:** builds; hands its heads off to me.
+  me each slice once its plans are approved, and again, as reconciler, once it's done enough to land.
+- **clanker-d-albo-vk7:** builds; tells the reconciler when it's done.
 - **clanker-d-albo-rv1:** verifies; its verdicts I file and carry.
 - **clanker-d-albo-rp1:** reviews plans and whole slices; its verdicts I file and carry.

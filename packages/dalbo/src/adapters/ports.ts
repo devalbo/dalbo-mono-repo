@@ -1,7 +1,7 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { RelayAddress } from "../facts/relay.ts";
+import type { RelayAddress } from "../facts/relayAddress.ts";
 import type { DalboFacts } from "../facts/schema.ts";
 import type {
   Agent,
@@ -73,9 +73,13 @@ export interface Processes {
 
 export interface Files {
   readonly readText: (path: FilePath) => Promise<FileText>;
+  /** What a file holds, as bytes: a zip `facts import` reads. */
+  readonly readBytes: (path: FilePath) => Promise<Uint8Array>;
   readonly exists: (path: FilePath) => Promise<boolean>;
   /** Writes `text` to `path`, making its folders. */
   readonly writeText: (path: FilePath, text: FileText) => Promise<void>;
+  /** Writes `bytes` to `path`, a file new there, making its folders; refused when one is there. */
+  readonly writeBytes: (path: FilePath, bytes: Uint8Array) => Promise<void>;
   /** `path` absolute, each link followed; as it's written, made absolute, where there's none there. */
   readonly realPath: (path: FilePath) => Promise<FilePath>;
 }
@@ -113,14 +117,17 @@ export type BranchStart =
       readonly added: readonly AddedFile[];
     };
 
-/** What `startSlice` is asked for: a slice's branch, with one commit adding its plan. */
+/**
+ * What `startSlice` is asked for: a slice's branch, with one commit adding its plan; or, for a
+ * purpose subslice, which has none, the branch alone (slice-003a2a, Design 6).
+ */
 export interface SliceStartAsked {
   readonly slice: SliceId;
   readonly branch: BranchName;
   /** The commit the branch starts on. */
   readonly onto: Commit;
-  /** The plan's path in the repo: written into the working copy already, to be committed. */
-  readonly planPath: PlanPath;
+  /** The plan's path in the repo: written into the working copy already, to be committed; or none. */
+  readonly planPath: PlanPath | null;
   /**
    * Whether the branch is there already, with no commit of its own: then it's switched to, not
    * made (cl-rp1's finding 2 on slice-002a: `git switch -c` refuses a branch that's there).

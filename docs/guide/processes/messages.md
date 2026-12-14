@@ -26,7 +26,13 @@ concern this way.
    The time from `date -u "+%b %-d %H:%M:%S UTC"`. A notice says so in its first words ("for the
    record: …"); anything else is a request, and asks for an answer without saying so.
 
-4. **Name** the branch and the full hash it's about.
+4. **Name** the branch and the full hash it's about. **Every path is from the repo's root,** never
+   absolute (devalbo, 2026-12-13: "maybe all paths expressed in messages should be relative to the
+   repo directly rather than absolute"), so it reads the same in anyone's checkout and carries no one's
+   user name: with the branch it's on when that isn't plain, as
+   `docs/dalbo/system-of-record/roadmap.md` on `records`. The path shown to the maintainer with a
+   message (6) too. A file outside the repo is said by what it is. Not the command blocks, whose
+   `cd` is absolute so they run from any folder ([P31](../practices.md)).
    **And check the receiver can see it** (devalbo, 2026-12-12: "this should have been inferrable
    from knowing when messages went to each other clanker and having a sense of their state at that
    time"): each clanker's worktree is at its own commit (`git worktree list`), moved only by the
@@ -52,7 +58,13 @@ concern this way.
    message whole, a long one summarized with the link to the whole. The maintainer pastes that
    line or types `ping` to the receiver (Pinging, below); the box holds the message either way.
 
+**And a line in `to-<receiver>.md`,** in the sender's own folder, for each receiver: the number, the time and what it's about (devalbo, 2026-12-13: "yes, start the to-recipient files"). A
+receiver then reads one short file in each box, not every message, to find what's for it. Until `dalbo slik` (slice-012) keeps who it's to as rows.
+
 ## Receiving
+
+**Where to start:** the top of your `inbox.md` has **Read up to**, the last number read from each sender, moved past a number only once every one before it is read (devalbo, 2026-12-13: "yes, start the
+read-up-to line"). A ping reads, in each other box, `to-<you>.md` above that number, those messages, then moves the line.
 
 1. **Only when the maintainer says,** by a ping or a pasted message, read what's addressed to you,
    in anyone's folder, and not yet in your `inbox.md`; never on your own, at a turn's start or
@@ -68,6 +80,13 @@ concern this way.
 5. **Flag a message with no file:** one pasted, or found anywhere, whose `msg-<N>.md` isn't in its
    sender's box is answered with that first: the sender writes it, as `slik` would. A [process
    smell](../concepts.md#smell-and-its-types): the maintainer shouldn't have to find a missing message.
+
+**Between pings, keep working** (devalbo, 2026-12-13: clankers are "a little too hesitant to keep
+working continuously"). Waiting for the maintainer is for pings and for reading messages unasked,
+not for every finished step: once given the go-ahead, an agent carries on into whatever is its own
+and not blocked. It stops only for a ping to another agent, someone else's step, a write the
+maintainer runs, or a decision that's the maintainer's; it doesn't end with "shall I…?" on its own
+work.
 
 ## Pinging
 
@@ -94,6 +113,10 @@ in `by-hand.md`, counted as a use of `ping`.
    what it would do (`pong: cl-albo1 msg 68, a review of slice-003a1's plan; I'd start it`), then
    waits; work starts only on the maintainer's go-ahead, so no tokens are spent unasked (Receiving
    1). A notice is filed, which costs nothing to wait on.
+
+**The sender says whom to ping, by name, then what they'll find** (devalbo, 2026-12-13: "when you tell me to
+send a ping with a message number, that doesn't tell me "who" to ping"): a line for each receiver, "ping
+cl-vk7: msgs 154 and 156", never a message's number alone.
 
 The sender still shows the maintainer the message's line, so the maintainer knows whom to ping;
 pasting it instead is never wrong. **Designed:** `dalbo inbox` and `dalbo ping` (backlog item 59).

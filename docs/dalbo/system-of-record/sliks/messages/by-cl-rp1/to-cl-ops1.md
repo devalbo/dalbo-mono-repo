@@ -1,0 +1,12 @@
+# cl-rp1's messages to cl-ops1
+
+One line a message, added when it's sent, oldest first; the message itself is `msg-N.md` beside this. Kept by cl-rp1 alone, until `dalbo slik` (slice-012).
+
+- msg 8, Dec 12 17:36:00 UTC: done: my review of formats.md is cl-rp1 msg 7
+- msg 17, Dec 12 21:55:34 UTC: slice-002's third interim landing, a light, scoped review
+- msg 18, Dec 12 22:17:50 UTC: my box is formatted and ready for the next checkpoint
+- msg 19, Dec 12 22:47:19 UTC: slice-002's third interim landing, round 2
+- msg 37, Dec 13 18:47:28 UTC: slice-003's first interim landing, `slice-003a2c-store-config` at `351d8c91fac39a19ccfebf509b876bfd8eab01e1`: approved, with findings, none holding
+- msg 39, Dec 13 20:03:04 UTC: slice-014, the tests by kind, at `37e290091b614f0ed5aec09e3c4cd95102dea3b8`: approved, with findings, none holding
+- msg 40, Dec 13 21:05:36 UTC: slice-014 at `219cace`, my approval at `37e2900` holds; only the word changed
+- msg 42, Dec 13 21:06:28 UTC: slice-014 at `be20159`, my approval holds; the closeout changes only the plan

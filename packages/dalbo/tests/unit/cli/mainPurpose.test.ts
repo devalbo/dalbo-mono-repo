@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { commitSchema } from "../../../src/facts/sliceSchema.ts";
+import { seedBoth, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { sliceStartedFact } from "../../helpers/sliceFacts.ts";
+import { cli } from "../../helpers/cli.ts";
+import { DEVALBO, workspace } from "../../helpers/sliceCommands.ts";
+
+/** `slice add --purpose` and `slice start` on what it adds, on the command line (slice-003a2a, Design 6). */
+
+const AS_DEVALBO = ["--author", "devalbo"] as const;
+
+describe("dalbo's command line: a purpose subslice", () => {
+  it("adds one named from its parent, and starts it on its parent's branch with no plan, saying what it writes", async () => {
+    const fake = workspace({
+      files: workspaceFiles(),
+      code: {
+        branches: {
+          main: commitSchema.parse("a".repeat(40)),
+          "slice-001-first": commitSchema.parse("b".repeat(40)),
+        },
+      },
+    });
+    await cli(fake, "slice", "add", "--name", "first", ...AS_DEVALBO);
+    seedBoth(fake.rows, sliceStartedFact({ sliceBranchName: "slice-001-first" }), DEVALBO);
+    const added = await cli(
+      fake,
+      "slice",
+      "add",
+      "--purpose",
+      "verification",
+      "--parent",
+      "slice-001",
+      ...AS_DEVALBO,
+    );
+    expect(added.code).toBe(0);
+    expect(added.printed[0]).toMatch(/^dalbo: slice-001\.verification added /u);
+    const started = await cli(fake, "slice", "start", "slice-001.verification", ...AS_DEVALBO);
+    expect(started.code).toBe(0);
+    expect(started.printed.at(-1)).toBe(
+      "dalbo: slice-001.verification starts on slice-001.verification, from slice-001-first, with no plan: it writes verification.md there",
+    );
+  });
+});

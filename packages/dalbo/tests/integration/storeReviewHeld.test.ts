@@ -25,7 +25,7 @@ import {
 const OTHER = "0".repeat(64);
 
 describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
-  it.fails(
+  it(
     "a hash that isn't the one reviewed: refused, nothing changed",
     async () => {
       const workspace = await versionOneIn("sqlite");
@@ -42,7 +42,7 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
     SPAWNS_MS,
   );
 
-  it.fails(
+  it(
     "a store written to since the first run: refused, nothing changed, and reviewed again",
     async () => {
       const workspace = await versionOneIn("sqlite");
@@ -63,7 +63,7 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
 });
 
 describe("V28: no review yet, and a pair rebuilt from one (migration.md 3)", () => {
-  it.fails(
+  it(
     "--reviewed with no first run: refused, nothing changed",
     async () => {
       const workspace = await versionOneIn("sqlite");
@@ -78,7 +78,7 @@ describe("V28: no review yet, and a pair rebuilt from one (migration.md 3)", () 
     SPAWNS_MS,
   );
 
-  it.fails(
+  it(
     "a first run with DALBO_STORE set takes both; --reviewed with none is refused; a first run with one rebuilt, refused",
     async () => {
       const workspace = await versionOneIn("parity");
@@ -99,7 +99,7 @@ describe("V28: no review yet, and a pair rebuilt from one (migration.md 3)", () 
 });
 
 describe("V29: a pair whose two stores hold different rows", () => {
-  it.fails(
+  it(
     "refused at the first run, MIGRATE_STORES_DIFFER, nothing changed",
     async () => {
       const workspace = await versionOneIn("parity");
@@ -117,7 +117,7 @@ describe("V29: a pair whose two stores hold different rows", () => {
 });
 
 describe("V5b: a value over its maximum, refused through a command (Design 3)", () => {
-  it.fails(
+  it(
     "slice add with a name of 100,000 characters: VALUE_INVALID, both numbers, nothing written",
     async () => {
       const workspace = await freshWorkspace();
@@ -139,7 +139,7 @@ describe("V5b: a value over its maximum, refused through a command (Design 3)", 
 });
 
 describe("V12: a store behind version 1's last migration, rebuilt as any version-1 store (cl-vk7's 1)", () => {
-  it.fails(
+  it(
     "SQLite at version 1's fourth: reviewed and rebuilt, every row read, the table it lacked as no rows",
     async () => {
       const workspace = await versionOneIn("sqlite", VERSION_1.length - 1);

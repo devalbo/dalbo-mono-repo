@@ -46,6 +46,8 @@ export type Kind = "sqlite" | "evolu" | "parity";
 export type OneStore = "sqlite" | "evolu";
 
 const CONFIG = "dalbo-store.json";
+/** The first run's folder, beside the stores: its review and zips, made again by each first run. */
+const MIGRATING = "dalbo-store-migrating";
 const STARTS: Readonly<Record<OneStore, string>> = {
   sqlite: "dalbo-db.sqlite",
   evolu: "dalbo-db-evolu/",
@@ -96,7 +98,9 @@ export const changedSince = async (
   before: Snapshot,
 ): Promise<readonly string[]> => {
   const now = await storeFilesOf(workspace);
-  return [...before].filter(([path, seen]) => now.get(path) !== seen).map(([path]) => path);
+  return [...before]
+    .filter(([path, seen]) => !path.startsWith(`${MIGRATING}/`) && now.get(path) !== seen)
+    .map(([path]) => path);
 };
 
 /** The zips under `workspace`: the export the rebuild was made from (migration.md 1). */

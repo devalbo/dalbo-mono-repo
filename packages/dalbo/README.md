@@ -24,13 +24,18 @@ that touches the stores runs as an author: `--author`, or `DALBO_AUTHOR`, set on
 (`export DALBO_AUTHOR=cl-vk7`), and refuses with neither (slice-002a2, Design 2).
 
 ```text
-dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
+dalbo slice add --name "<name>" [--parent <slice>] <writes>
+dalbo slice add --purpose <purpose> --parent <slice> [--name "<name>"] <writes>
 dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
 dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
 dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
+dalbo slice start <slice>.<purpose> [--onto <branch>] <writes>
 dalbo slices [--state <state>] [--owner <agent>] <reads>
 dalbo facts copy <writes>
-DALBO_STORE=<store> dalbo facts migrate [--author <agent>]
+dalbo facts migrate [--author <agent>]
+DALBO_STORE=<store> dalbo facts migrate --reviewed <hash> [--author <agent>]
+dalbo facts export <zip> <reads>
+DALBO_STORE=<store> dalbo facts import <zip> <writes>
 dalbo init [--store sqlite|evolu|parity] [--author <agent>]
 dalbo relay [--port 4398]
 dalbo help
@@ -39,13 +44,25 @@ writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
 reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
 author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
 states: planned backlog building landed-on-parent landed-on-main dropped
+purposes: implementation verification reconciliation
 ```
 
 From the repo's root: `pnpm dalbo <command>`.
 
 - **Ids come from dalbo.** `slice add` takes none: a slice gets the next number (`slice-002`), or
   with `--parent` its parent's next child, a letter under a number and a number under a letter
-  (`slice-002a`, `slice-002a1`).
+  (`slice-002a`, `slice-002a1`). It takes no plan either: a slice's plan is recorded by its start,
+  and `--plan` is refused, `VALUE_INVALID`, saying so (slice-003a2a).
+- **A purpose subslice** (slice-003a2a, Design 6): `slice add --purpose implementation|verification|reconciliation
+  --parent <slice>` adds the subslice its builder, verifier or reconciler writes its part of the
+  plan on, `<parent>.<purpose>`, one of each under a slice, none under a purpose subslice; named
+  `<purpose>: <the parent's name>` when `--name` is left out (`<purpose> of <parent>`, should that be
+  over 500 characters). Parts under it are added as under any slice (`slice-001.verification.a`).
+  Without `--purpose`, `--name` is needed, `VALUE_INVALID`. `slice start <parent>.<purpose>` takes
+  no plan (`--plan-from`, `--title` and `--short` are refused): its branch is its id, from its
+  parent's recorded branch, the parent started first (`ONTO_INVALID` else); it records
+  `sliceStartedOnBranch` with no plan, and `planned` for a slice with no state, and prints
+  `git switch -c` alone, or `git switch` to a branch of its name there already.
 - **A slice starts once, from a plan** (`slice start`, slice-002a). The plan is a file written from
   [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in (`--plan-from`), or
   drafted from the template by dalbo with `--title` (slice-002a1; the template's how-to left out,
@@ -55,7 +72,8 @@ From the repo's root: `pnpm dalbo <command>`.
   note in brackets, and an `Affects:` line after its branch line, naming the packages and layers
   the slice changes, lowest first (its words the plan's own, or still the template's). dalbo fills its id and short
   name in (the short name from `--short`, the plan's own, or its title's first three words),
-  hashes it, records `sliceStarted` (and `planned`, for a slice with no state), then writes it into
+  hashes it, records `sliceStartedOnBranch` (and a `sliceStateSet` of `planned`, for a slice with
+  no state), then writes it into
   the working copy at `docs/dalbo/plans/slice-NNN-<short>.md` (refused if a file is there already;
   if the write itself fails, the start stays recorded, the plan's text is printed on stdout, as
   it's kept nowhere else, and the refusal, `PLAN_WRITE_FAILED`, on stderr, so `> plan.md` keeps it,
@@ -81,9 +99,13 @@ From the repo's root: `pnpm dalbo <command>`.
   check and `slices` both.
 - **`slice assign`** takes the agent after the slice, or as `--owner` as `slice set` does; one of
   the two (`AGENT_INVALID` for both, or neither).
-- **`slice set` to the state a slice is in already passes:** "dalbo: slice-001a is
-  landed-on-parent already: nothing written", exit 0 (slice-002a1, Design 18). With `--owner` or
-  `--note` too, those are written.
+- **`slice set` writes a row a thing it sets** (slice-003a2a): a `sliceStateSet` for `--state`, a
+  `sliceOwnerSet` for `--owner`; both given, both rows, at one time and with one note, in one write,
+  all or none. A note goes on a set, never alone: `--note` by itself is refused, `NOTHING_TO_SET`.
+  `slice assign` writes the `sliceOwnerSet`. To the state a slice is in already it passes:
+  "dalbo: slice-001a is landed-on-parent already: nothing written", exit 0 (slice-002a1, Design
+  18). With `--owner` too, the owner is written; with only a note, it's refused, as the note goes
+  on a set.
 - **States move as the table allows** (`SLICE_MOVES` in `src/facts/sliceSchema.ts`, drawn in
   [the slice lifecycle](../../docs/dalbo/slice-lifecycle.md)). A move it doesn't hold is refused.
   Every move people make is in it (slice-002a1, Design 15): back to planned from building, a
@@ -120,13 +142,34 @@ From the repo's root: `pnpm dalbo <command>`.
   said, `CommitFailed`, a `StoreWriteError`. The SQLite store also holds a write open while the pair
   writes Evolu (`writeHeld`, opened through the `Facts` port's `openSqlite`, and timed as `sqlite
   writeHeld`), undoing it if Evolu refuses.
+- **What a store holds: the 36 kinds of row** (slice-003a2a): `FACTS` is `KINDS`, in
+  `src/facts/kinds/`; the slice commands write `sliceAdded`, `sliceStateSet`, `sliceOwnerSet` and
+  `sliceStartedOnBranch`, and `slices` reads them, a repo's own rows only (`repoId`, the store's
+  repo id, `000000000000` under `TEST_DALBO_STORE_DIR`, where git isn't asked). **The author is in a
+  row's id** (`factId(fact, author)`), so the same words by two authors are two rows. `init` writes
+  `repoNamed` when the store has no name for the repo's id, or another; a store not brought up yet
+  refuses it, and `init` says so and finishes. A row with no slice is named by its kind and id, in
+  the parity words and `facts copy`'s; `facts export` and `facts import` name the kinds with rows,
+  or say "no rows". Version 1's three kinds are kept in `src/facts/v1/`, to read only: only the
+  migration imports them, held by the lint, and dalbo refuses to bring a store holding version 1's
+  rows up in place, `facts migrate` rebuilding it instead.
+- **Every store checks what it's given to write** (slice-003a2a, V2, V3): each fact by its kind's
+  schema, every field and no other, before anything is written, so a store keeps only rows its
+  schema takes (`checkFacts`, as `keep` has `checkKept`); and each word from one of the repo's lists
+  (a slice's state, a label, a stage, a measure, found by the field's brand) on that list, refused
+  `ValueUnknown` (`VALUE_UNKNOWN`) when it isn't, the pair passing it on as it is. A stage
+  `line-<n>`, a command block's line, is on any list. The lists are checked at write and never at
+  read: a row written with a word since taken off its list reads as it was written. A store is
+  opened with its lists (`lists` beside the kinds in `SqliteSchema` and `EvoluSchema`), dalbo's
+  defaults unless given (`DEFAULT_LISTS`: version 1's six states, dalbo's labels, no stages or
+  measures).
 - **Each store declares its batches** (`batches`, slice-003a1): `all-or-none` (SQLite, Evolu, the
   tests' memory store), a refused write keeping none of its facts; or `completable` (the pair), a
   refused write that copying the facts over completes. Evolu measures every fact before its first
   upsert, and refuses a write with one over its `maxMutationSize`, naming it. The contract suite
   (`tests/helpers/factStoreContract.ts`) holds each store to what it declares.
 - **`facts copy` refills a lost or short store from the other** (Design 5): SQLite takes what any
-  author's Evolu database holds, each fact as its own author; the running author's own Evolu
+  author's Evolu database holds, each fact as its own author, with its id (`keep`); the running author's own Evolu
   database takes their facts from SQLite, never another author's, whose gaps are listed for them
   to copy. It copies, and never patches. A store lost it fills, where every other command is
   refused `STORE_MISSING` (slice-003a2c, choice 9): a SQLite file in `dalbo-store-filling/`, closed,
@@ -134,6 +177,26 @@ From the repo's root: `pnpm dalbo <command>`.
   made again under new secrets, what a relay holds under the old ones lost. An unreadable SQLite
   file is set aside by the `mv` its refusal prints, then filled. With one store it says there's
   nothing to copy between, and looks at nothing more.
+- **`facts export <zip>` writes every row of the store to one zip** (slice-003a2d), a CSV a kind,
+  `<kind>.csv`, its columns `id` and `author` first, then its fields as `schema.ts` names them, its rows in time
+  order, then by id, by their characters' codes; an empty cell is null. It reads the store as `slices` does, the
+  pair refused when its stores differ, but Evolu alone read with every author's database, synced or not, as the
+  pair reads it (`everyEvolu.ts`; cl-rv1's finding 1), and writes nothing to it; the zip is written new, refused over a file,
+  `EXPORT_EXISTS`. Last in it, `manifest.json`: the repo, the store's version (the newest migration of
+  the dalbo that wrote it, its name and hash), and each file's rows and SHA-256, which `facts import` checks
+  (`checkedZip`). The zip is written by dalbo itself (`src/facts/export/`, web APIs alone): every file stored, not
+  compressed, dated 1980-01-01, so the same facts give the same bytes from any store, on any machine. But for one case: a fact two authors wrote before syncing, the same fields at the same time. Evolu's zip keeps it under the author first by their characters' codes, the pair's under SQLite's, the first to write, so for that fact alone the two may differ (slice-003a2d, What went differently).
+- **`facts import <zip>` builds a new store from an export** (slice-003a2d): the store
+  `DALBO_STORE` names (the pair unless set), in the store folder, which must hold none
+  (`IMPORT_NOT_EMPTY`). The zip is checked against its manifest, and must be from a dalbo this one
+  knows and from this repo (`IMPORT_INVALID`, `IMPORT_WRONG_REPO`), at this dalbo's version: an
+  older dalbo's zip is refused `IMPORT_OLDER`, naming its migration, to be imported by a dalbo at it
+  and brought up with `facts migrate`. Each author's rows are kept
+  as theirs, with the ids the zip gives (`keep`, slice-003a2a, Design 2), Evolu's in each author's own database, its secret made new: a rebuild only, into a new
+  folder (Design 4's amendment; `facts copy` still writes only its runner's). It's built apart, in
+  `dalbo-store-importing/`, exported again and compared with the zip, file by file, then moved into
+  place with its config, as `init` writes one; one that doesn't export as the zip is dropped,
+  `IMPORT_CHECK_FAILED`, the folder left as it was but for the lock's empty file.
 - **`facts migrate` brings an older store up to this dalbo's version** (slice-003a2c, Design 2),
   one store a run, the one `DALBO_STORE` names (the pair refused, `STORE_REQUIRED`, saying the run
   for each), under the folder's lock, judged again there; a current one it says is, and leaves.
@@ -149,6 +212,25 @@ From the repo's root: `pnpm dalbo <command>`.
   count. A whole one a stopped run left, at the version the store still has (read from the config
   copied with it), it names as the store as it was before, the one to keep. A refusal for a lost or unreadable store with none left to fill from names the newest
   backup, and the `mv` a refusal prints quotes its paths.
+- **A store missing the migration that rebuilds is rebuilt, in two runs a person stands between**
+  (slice-003a2a, implementation 5). The first, `facts migrate`, under the folder's lock, reads every
+  store in the config as version 1 wrote it, SQLite from a copy, Evolu with every author's database,
+  a version-1 table a store hasn't got as no rows; a pair whose stores differ is refused
+  `MIGRATE_STORES_DIFFER`, and a row the classifier can't make `MIGRATE_ROW_INVALID`. It writes
+  `old.zip`, `new.zip`, `review.md` and `steps.json` to `dalbo-store-migrating/` in the store
+  folder, changing no store, and prints each store's second run, the hash the first 12 of
+  `new.zip`'s SHA-256. Run again, it makes them again, saying the review before is replaced; once a
+  store is rebuilt, it's refused `MIGRATE_HALF_DONE`. The second, `DALBO_STORE=<store> facts migrate
+  --reviewed <hash>`, once a store, under the lock throughout: refused with no review
+  (`MIGRATE_NOT_STARTED`), a hash not `new.zip`'s (`MIGRATE_NOT_REVIEWED`), or a store not
+  `old.zip`'s any more, looked at before the build and again before the moves
+  (`MIGRATE_STORE_CHANGED`). The new store is built from `new.zip` in `dalbo-store-importing/` and
+  must export as it, byte for byte; then `steps.json` names the store moving, the old one is moved
+  whole into `backups/`, with a copy of the config and both zips, the new one moved in, and the
+  config's version written last. Between those, every command that opens the stores, `init`, `facts
+  copy` and any other `facts migrate` is refused `STORE_PARTWAY`, and the next second run makes the
+  moves that are left. The folder is removed when the last store is done. Evolu's secrets are new;
+  the old go aside with the old store. `STORE_OLDER`, for such a store, names the first run alone.
 - **Until the release, only `main`'s dalbo on the shared store** (slice-003a2c, Design 4). The
   shared store is known by its folder, the one dalbo uses with no variable set, each link followed,
   whatever variable named it. A dalbo that isn't released finds it older `STORE_OLDER` with its
@@ -211,16 +293,20 @@ From the repo's root: `pnpm dalbo <command>`.
 
 ## Where the code is
 
-| Folder                              | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `bin/dalbo.ts`                      | The binary: runs the command line and exits once its output is flushed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `src/cli/`                          | The command line (Optique), its usage, and what it prints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `src/commands/`                     | What each command does, through the ports, so tests run them on fakes; `store/`, `init`, `migrate`, and the judging every command's store goes through (`judged.ts`, its refusals' words in `refusals.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `src/adapters/`                     | The ports (processes, files, `Code`, the stores, `paint`) and their Node versions; `Code` is where the code is kept, asked by intent, and `git.ts` resolves it in git, printing its one write (a slice's branch) for the maintainer                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `src/facts/`                        | The schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, `DevParityStore` over both (every author's Evolu database, others' read through `evoluReader.ts`), the relay                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `src/facts/layout/`                 | What's in a store's folder, read, judged, set up, backed up and brought up (slice-003a2c): `dalbo-store.json`'s schema (`config.ts`), reading it in dalbo's words (`configRead.ts`), a store's own list of migrations read changing nothing in its folder, beside a store in use (`migrations.ts`), the folder looked at (`look.ts`), a folder's version against this dalbo's (`version.ts`), dalbo's one writer's lock, `dalbo-store.lock` (`lock.ts`), and what `init` finds, offers and writes (`setUp.ts`), a store made whole and the config written (`make.ts`), a store's backups made and listed (`backup.ts`) and a store brought up (`bringUp.ts`) |
-| `schemas/`                          | `dalbo-store.schema.json`, the config's JSON Schema for an editor: made from `config.ts` by `pnpm --filter dalbo schemas:generate`, never edited, and held equal to it by a test                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `tests/unit/`, `tests/integration/` | Unit tests on the fake context; the real binary on a store of its own, and `steps.ts` and `storeSteps.ts`, the steps of [the commands' contracts](../../docs/dalbo/features/README.md), each scenario a test in each store's set (`features-sqlite`, `features-evolu`, `features-parity`)                                                                                                                                                                                                                                                                                                                                                                    |
+| Folder                                                 | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bin/dalbo.ts`                                         | The binary: runs the command line and exits once its output is flushed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `src/cli/`                                             | The command line (Optique), its usage, and what it prints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `src/commands/`                                        | What each command does, through the ports, so tests run them on fakes; `store/`, `init`, `migrate`, `export` (Evolu alone read with every author's database, `everyEvolu.ts`) and `import` (its zip's rows read back in `importRows.ts`), and the judging every command's store goes through (`judged.ts`, its refusals' words in `refusals.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `src/adapters/`                                        | The ports (processes, files, `Code`, the stores, `paint`) and their Node versions; `Code` is where the code is kept, asked by intent, and `git.ts` resolves it in git, printing its one write (a slice's branch) for the maintainer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `src/facts/`                                           | A fact's id (`factId.ts`: SHA-256 of its canonical JSON, RFC 8785's, by Web Crypto, Evolu's id format), the schema (`FACTS`, defined once), the tables each store derives from it, the SQLite and Evolu stores behind one `FactStore`, `DevParityStore` over both (every author's Evolu database, others' read through `evoluReader.ts`), the relay (its address and folder in `relayAddress.ts`, served by `evoluRelay.ts`). A field's kind, text, an enum, a whole number or yes or no, is read from its schema (`fieldKinds.ts`), and each store makes its column from it: an integer in SQLite with a CHECK on its least, yes or no as 1 or 0 in both stores, given back as `true` or `false`. **Fenced by the lint** (slice-003a2a, Design 8): `@evolu/*` only in `evolu*.ts`; `node:*` only in the Node stores, `sqliteStore.ts`, `evoluNode.ts`, `evoluReader.ts`, `evoluStore.ts`, `evoluRelay.ts`, and `layout/`'s files that read and write the folder; and nothing in `src` reads Evolu's own `createdAt` or `updatedAt` outside `evolu*.ts` |
+| `src/facts/export/`                                    | What `facts export` writes (slice-003a2d): a kind's rows as a CSV (`csv.ts`), the manifest and its checks (`manifest.ts`), and the zip, written and read back with web APIs alone (`zip.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `src/facts/layout/`                                    | What's in a store's folder, read, judged, set up, backed up and brought up (slice-003a2c): `dalbo-store.json`'s schema (`config.ts`), reading it in dalbo's words (`configRead.ts`), a store's own list of migrations read changing nothing in its folder, beside a store in use (`migrations.ts`), the folder looked at (`look.ts`), a folder's version against this dalbo's (`version.ts`), dalbo's one writer's lock, `dalbo-store.lock` (`lock.ts`), and what `init` finds, offers and writes (`setUp.ts`), a store made whole and the config written (`make.ts`), a store's backups made and listed (`backup.ts`) and a store brought up (`bringUp.ts`)                                                                                                                                                                                                                                                                                                                                                                                            |
+| `src/facts/kinds/`                                     | The 36 kinds of row (slice-003a2a, Design 1), what dalbo opens (`FACTS`): a file a data page (`slices.ts`, `plansAndWork.ts`, `merges.ts`, `saidAboutRows.ts`, `candidates.ts`, `runs.ts`, `sliks.ts`, `commandsRun.ts`, `names.ts`), each kind a strict object, gathered in `all.ts` (`KINDS`); their brands, each bounded (`brands.ts`); dalbo's own lists as enums, the kinds by name (`RowKind`), and the defaults a repo's lists start from (`lists.ts`); the rules across a row's fields (`rules.ts`); and the files they're written to (`files.ts`). The tests hold the stores to them through a suite of their own (`tests/helpers/kindsContract.ts`)                                                                                                                                                                                                                                                                                                                                                                                           |
+| `src/facts/v1/`                                        | Version 1's three kinds (`slice`, `sliceUpdate`, `sliceStarted`) and their tables, kept to read only (slice-003a2a, chosen 11): the stores of a version-1 store (`stores.ts`, its ids worked out without the author, `versionOneIdOf`), for the migration that rebuilds one and the tests that make one. Only the migration imports them, held by the lint                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `schemas/`                                             | `dalbo-store.schema.json`, the config's JSON Schema for an editor, and `facts/`, a JSON Schema a kind of row: made from their zod sources by `pnpm --filter dalbo schemas:generate`, never edited, and held equal to them by a test, which names a file that differs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `defaults/`                                            | `labels.json`, the labels dalbo ships, each with what it means, whether it expects an answer and whether it blocks at entry: written by `schemas:generate` from the table in `lists.ts`, held equal to it byte for byte; its git blob, worked out by Web Crypto as `git hash-object` gives it, is what a `rowLabelled` under them names                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `tests/unit/`, `tests/integration/`, `tests/property/` | Unit tests on the fake context, the only ones counted toward coverage; the real binary on a store of its own, and generated cases, each run apart (slice-014, `vitest.*.config.ts`), and `steps.ts` and `storeSteps.ts`, the steps of [the commands' contracts](../../docs/dalbo/features/README.md), each scenario a test in each store's set (`scenarios-on-sqlite-store`, `scenarios-on-evolu-store`, `scenarios-on-paired-stores`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 Every string is a brand (`dalbo-brands`, [`packages/brands`](../brands/README.md)), parsed where it comes in.
 Coverage is held at 100%.

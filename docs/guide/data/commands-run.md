@@ -1,0 +1,77 @@
+# Commands run, work spent, and what was measured
+
+Each use of dalbo, by anybody, whether dalbo did it or a clanker did by hand.
+
+Part of [the data](README.md), which has the rules, the fixed lists and the types.
+
+- **`commandRan`:** somebody asked for this, and this is how it went. Reads too.
+
+- **`measured`:** any measurement, of anything or nothing yet, by a name from the repo's list, `dalbo/measures.json`. One taken often and looked at earns a column of its own; most never do. It's the measurable part of a slik, read out of it ahead of time: the sender writes what it is and why, and the number is kept beside, pointing to those words (devalbo, "so measured just does the work of having pre-parsed the measurable parts out of the slik message"; devalbo, 2026-12-13: "senders of measurements might want to provide some context text about what's being sent in and why"; "do we need a way to record spurious measurements which might or might not be useful later as a higher level concept?").
+- **`workSpent`:** what a clanker's turn took, about the slik it was answering, written by a hook when the turn ends.
+
+```mermaid
+erDiagram
+  commandRan ||--o{ referenceAttached : "notes, a script"
+  slikWritten ||--o{ workSpent : "set it going"
+  workSpent {
+    SlikId answeringSlikId "or none, the bucket for later"
+    Timestamp startedAt
+    DurationMs durationMs
+    ModelName modelName
+    TokenCount tokensIn
+    TokenCount tokensCacheWritten
+    TokenCount tokensCacheRead
+    TokenCount tokensOut
+  }
+  measured {
+    RowKind aboutKind "or none"
+    RowId aboutId "or none, the bucket for later"
+    MeasureName measureName "one of the list"
+    MeasureValue measuredValue
+    MeasureUnit measureUnit "ms, bytes, tokens, count"
+    MeasureSource measuredBy "the daily, a hook, by hand"
+    SlikId fromSlikId "or none, the words it was read out of"
+  }
+  commandRan {
+    CommandName commandName "or none, when it was no command dalbo knows"
+    CommandFreeText commandTyped "as typed, with anything secret left out"
+    CommandFreeText resolvedToCommand "or none, the full command it came to"
+    Blob catalogBlob "or none, the commands as they were defined then"
+    RunId inRunId "or none, the block it ran in, dalbo cmd's"
+    AgentName askedByAgent "or none: who asked for it, when not its runner"
+    HandledBy handledBy "dalbo, or a clanker by hand"
+    CommandOutcome commandOutcome
+    RefusalCode refusalCode "or none, such as COMMAND_NOT_BUILT"
+    DurationMs durationMs "time to process, from asked to done"
+    Timestamp startedAt "when it began; atTime is when it ended"
+    SlikId promptedBySlikId "or none, the words that asked for it"
+    BecauseFreeText invokedBecause "or none, a clanker's own words for why it ran it"
+    DalboVersion dalboVersion "the commit dalbo ran from"
+    ModelName modelName "or none, the model a clanker ran on"
+    MachineName machineName "a name a person chose"
+    TokenCount tokensIn "or none, all four set when a clanker did it"
+    TokenCount tokensCacheWritten "or none"
+    TokenCount tokensCacheRead "or none"
+    TokenCount tokensOut "or none"
+    DocLocation outputLocation "or none, what it showed"
+    Blob outputBlob "or none, with outputLocation"
+  }
+```
+
+**What it's for:** "utility of commands can be understand/analyzed later" (devalbo, 2026-12-12). What's asked for often, what's dear, what's refused, which of two forms is typed, and what's asked
+for that isn't built: each is what says where to sharpen next ([a use case](../use-cases/growing-a-word.md#vague-at-first-sharper-with-use)).
+
+- **What was typed and what it came to are both kept,** so what people ask for can be set beside what they meant.
+- **It can be taken apart later** (devalbo, 2026-12-13: "the command phrase should be parseable later to understand which components were involved for each command and cost").
+  `commandTyped` is whatever somebody said. `resolvedToCommand` is always a full command, every part named and in one order, so dalbo's own parser reads it back: the command, each option,
+  who it's to. `catalogBlob` says which commands it was written by, so an old one is still read rightly. The parts aren't kept as rows, since they can be worked out.
+- **Cost is the whole command's, not a part's.** What a part costs is found by setting the uses that had it beside those that didn't. The first try at it is
+  [an analysis by hand](../../dalbo/system-of-record/analyses/2026-12-13-by-hand-against-a-tool.md).
+- **The conditions it ran under are kept with it** (devalbo, 2026-12-13: "we need to capture more about the command conditions (e.g. catalog/software version) to help later analysis"):
+  which dalbo, which catalog, which model, which machine, and how long it took. Two uses can only be compared if what differed between them is known.
+- **Who asked, and who ran it,** are two (devalbo, 2026-12-13: "if i run a "/dalbo ping" command, is that able to be logged separately than a clanker invoking it for itself"; then "yes, add askedByAgent to commandRan"): the row is signed by whoever ran it; `askedByAgent` is who asked, devalbo through `/dalbo`, or another agent, and none when the runner chose to. `/dalbo`'s skill fills it.
+- **It chains** (devalbo, 2026-12-13: "and this can actually chain then, can't it"): each row names only what came just before it, `askedByAgent`, `promptedBySlikId`, a slik's `slikAnswers`, and walking them back finds where it began: what a request cost in all, across every agent; how much starts with a person, how much with a clanker. A view, nothing stored. **Its gap:** a person's words typed to a clanker aren't sliks yet, so a chain ends at "devalbo asked"; slice-012's to close.
+- **Every command is wrapped** in one place that writes this row, whatever the command, so none is left out and none is counted twice.
+- **A token count is a measure,** told once by the API, not a count of rows kept elsewhere.
+- **Nothing secret is written,** since a row is never changed: a login in an address, a key, a token given as an argument is left out before it's kept, and said to have been.
+- **Kept in the repo's own store,** never sent anywhere. Till it's built, `by-hand.md` is this, by hand.

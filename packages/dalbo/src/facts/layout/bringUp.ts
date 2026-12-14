@@ -16,17 +16,7 @@ import {
   type SqliteSchema,
 } from "../sqliteStore.ts";
 import { STORE_FILES, type StoreFolder } from "../storeWhere.ts";
-import { whyOf } from "../storeWriteError.ts";
-
-/** An author's Evolu database that couldn't be brought up: whose, and why. */
-export class EvoluBringUpFailed extends Error {
-  readonly author: Agent;
-
-  constructor(author: Agent, cause: unknown) {
-    super(whyOf(cause), { cause });
-    this.author = author;
-  }
-}
+import { EvoluBringUpFailed } from "./bringUpFailed.ts";
 
 /**
  * SQLite brought up to `schema` (slice-003a2c, Design 2, its 4): its migrations run, all or none, as

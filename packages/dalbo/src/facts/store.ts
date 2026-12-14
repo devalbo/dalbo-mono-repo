@@ -1,15 +1,19 @@
-import { createIdFromString } from "@evolu/common";
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
-import { z } from "zod";
 import {
   type FactId,
-  factIdSchema,
   type FactOf,
   type FactSchemas,
   type FactType,
   type StoredOf,
 } from "./schema.ts";
+import { fieldKindsOf } from "./fieldKinds.ts";
+import {
+  DEFAULT_LISTS,
+  isKnown,
+  listOfBrand,
+  type RepoLists,
+  ValueUnknown,
+} from "./kinds/lists.ts";
+import type { Agent } from "./sliceSchema.ts";
 
 /**
  * What a write did: facts it added, and facts already there (by id), which it left alone; and the
@@ -26,6 +30,61 @@ export interface Written {
 export const writtenOf = (facts: readonly unknown[], ids: Iterable<FactId>): Written => {
   const added = new Set(ids);
   return { written: added.size, skipped: facts.length - added.size, ids: added };
+};
+
+/** A row with its id and author already: what `keep` takes (slice-003a2a, Design 2). */
+export interface KeptOf<S extends FactSchemas<S>> {
+  readonly id: FactId;
+  readonly author: Agent;
+  readonly fact: FactOf<S>;
+}
+
+/** Whether a fact is one its kind's schema takes, every field and no other. */
+const takenBy = <S extends FactSchemas<S>>(schemas: S, fact: FactOf<S>): boolean => {
+  const { type, ...fields } = fact;
+  return schemas[type].safeParse(fields).success;
+};
+
+/** A fact's words each on the repo's list they come from; a stage of a command block's line is on any. */
+const checkListed = <S extends FactSchemas<S>>(schemas: S, fact: FactOf<S>, lists: RepoLists) => {
+  const { type, ...fields } = fact;
+  for (const [field, kind] of fieldKindsOf(schemas[type])) {
+    const list = kind.type === "string" ? listOfBrand(kind.brand) : undefined;
+    const value: unknown = Object.entries(fields).find(([name]) => name === field)?.[1];
+    if (list !== undefined && typeof value === "string" && !isKnown(value, lists[list], list)) {
+      throw new ValueUnknown(field, value, list, lists[list]);
+    }
+  }
+};
+
+/**
+ * Each fact checked by its kind's schema before a store writes it (slice-003a2a, V2): a field it
+ * hasn't got, a value off its enum or of the wrong kind refused, the write with it; and each word
+ * from one of the repo's lists on it, checked at write and never at read (V3), so a row written
+ * with a word since taken off its list still reads.
+ */
+export const checkFacts = <S extends FactSchemas<S>>(
+  schemas: S,
+  facts: readonly FactOf<S>[],
+  lists: RepoLists = DEFAULT_LISTS,
+): void => {
+  const refused = facts.find((fact) => !takenBy(schemas, fact));
+  if (refused !== undefined) {
+    throw new Error(`a ${refused.type} this dalbo doesn't write: its kind's schema refuses it`);
+  }
+  for (const fact of facts) checkListed(schemas, fact, lists);
+};
+
+/** Each kept row checked by its kind's schema, so a store keeps only what it would write. */
+export const checkKept = <S extends FactSchemas<S>>(
+  schemas: S,
+  rows: readonly KeptOf<S>[],
+): void => {
+  const refused = rows.find(({ fact }) => !takenBy(schemas, fact));
+  if (refused !== undefined) {
+    const { id, fact } = refused;
+    throw new Error(`${fact.type} ${id.slice(0, 8)} isn't a ${fact.type} this dalbo keeps`);
+  }
 };
 
 /**
@@ -53,7 +112,15 @@ export type Batches = "all-or-none" | "completable";
  */
 export interface FactStore<S extends FactSchemas<S>> {
   readonly batches: Batches;
+  /** Writes facts happening now, each its id worked out, as the store's author. */
   readonly write: (facts: readonly FactOf<S>[]) => Promise<Written>;
+  /**
+   * Keeps rows that have an id and an author already, as given (slice-003a2a, Design 2): what
+   * `facts copy` and `facts import` write, never a fact happening now. Each checked by its kind's
+   * schema first; ids taken as given; a row whose id is held left alone; all or none, as `write`.
+   * SQLite keeps any author's; Evolu refuses a row that isn't its own author's.
+   */
+  readonly keep: (rows: readonly KeptOf<S>[]) => Promise<Written>;
   /** Every fact of a type, in no particular order, parsed by its schema. */
   readonly list: <T extends FactType<S>>(type: T) => Promise<readonly StoredOf<S, T>[]>;
   /**
@@ -65,24 +132,3 @@ export interface FactStore<S extends FactSchemas<S>> {
   readonly exclusive: <R>(body: () => Promise<R>) => Promise<R>;
   readonly close: () => Promise<void>;
 }
-
-/** JSON with its object keys sorted, so the same fact always reads the same. */
-export const canonicalJsonSchema = defaultBranded("CanonicalJson", z.string()).schema();
-export type CanonicalJson = Inferred<typeof canonicalJsonSchema>;
-
-export const canonicalJson = (value: unknown): CanonicalJson =>
-  canonicalJsonSchema.parse(
-    JSON.stringify(value, (_key, raw: unknown) =>
-      raw !== null && typeof raw === "object" && !Array.isArray(raw)
-        ? Object.fromEntries(Object.entries(raw).toSorted(([a], [b]) => a.localeCompare(b)))
-        : raw,
-    ),
-  );
-
-/** A fact's id: a hash of its type and fields, in Evolu's id format, the same in every store. */
-export const factId = (fact: object): FactId =>
-  factIdSchema.parse(createIdFromString(canonicalJson(fact)));
-
-/** Facts with their ids, each id once, in the order given. */
-export const withIds = <F extends object>(facts: readonly F[]): ReadonlyMap<FactId, F> =>
-  new Map(facts.map((fact) => [factId(fact), fact]));

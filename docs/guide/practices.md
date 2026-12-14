@@ -78,7 +78,7 @@ not repeated here; earlier decisions keep their quotes.
 
 - **P14. What a handoff says: adopted** ("Adopt by hand now"). Its changes against its target; every
   change a user sees; each dependency added, with why; the tests searched for what it changes;
-  the conflicts it expects; and what to expect when it's run, with why. In its note by hand; designed into `handOff` in slice-003b.
+  the conflicts it expects; and what to expect when it's run, with why. In its note by hand; designed into `mergeRequested` in slice-003b.
   _How dalbo embodies it:_ `dalbo handoff` works out the changes and dependencies from git and the lockfile, and asks for the user-visible changes, tests searched and expected conflicts (slice-003b).
 - **P18. Who reviews a region's changes: adopted** ("Adopt by hand now"). A code region's principal
   reviews changes to its behaviour or design; mechanical ones (renames, formatting, moves) need
@@ -110,6 +110,25 @@ not repeated here; earlier decisions keep their quotes.
   it:_ by hand now; a finding marked a nit, attached to what it's about; `slice start` showing the
   nits riding on what the slice's plan says it changes; a list of every open nit, easiest first,
   for whoever has time (backlog item 53; items 22, 44).
+
+- **P42. Land at good enough, and make change cheap: adopted** (devalbo, 2026-12-13: "i also think we
+  need to focus slices on getting them landed to good enough and creating a robust process so it's not
+  a big deal to incrementally improve them or change their implementation"). A slice is for landing, not
+  for perfecting: what makes a later change safe is the process around it, so that's where the care
+  goes. What follows is cl-albo1's reading of it, devalbo's to correct.
+  - **Good enough is:** every "Done when" line holds, `pnpm check` passes, the verifier has signed off,
+    and nothing in it is a [one-way door](principles.md#two-way-doors) left unsettled.
+  - **Settled before landing, however long it takes,** since it's dear to change after: a fact's fields
+    and its id, what's written to disk, a step that could lose someone's facts.
+  - **Never holds a landing:** a better structure, a faster way, an output's wording, a case nobody has
+    met. Each is a nit (P29) or a backlog item, and lands as a small change of its own.
+  - **What makes the later change cheap:** the checks say what's seen from outside, never how it's
+    built, so an implementation can be replaced under them; a store carries its version and is backed up
+    before it's migrated; the slices are small.
+  - **A finding says which it is:** "holds the landing", naming the line or the one-way door, or "rides".
+    One that doesn't say rides.
+    _How dalbo embodies it:_ by hand now; a review's findings each marked as holding the landing or
+    riding (slice-003b's `dalbo review`), and the nitlist (item 53).
 
 - **P30. The branch checked in the commit's own command: adopted.** A clanker commits only on the
   slice branch it's working on, and checks which branch it's on in the same command as the commit

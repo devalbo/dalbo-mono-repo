@@ -54,12 +54,31 @@ export const settle = <T>(
  * Why `input` isn't a value of `schema`, in dalbo's words, what to do on its own line (Design 22):
  * the values it takes, for a schema that's a list of them, or else the schema's own words.
  */
+/** A count as a person reads it: `100,000`. */
+const counted = (count: number): string => count.toLocaleString("en");
+
+/**
+ * Words said of the option itself, `--note is …`, not after a colon: a value over its maximum,
+ * which is refused, never cut, and never repeated (slice-003a2a, Design 3).
+ */
+const OF_THE_OPTION = " is ";
+
+/** A text over its maximum: its length and the most, as JavaScript counts characters. */
+const tooLong = (input: string, error: z.ZodError): Message | null => {
+  const over = error.issues.find((issue) => issue.code === "too_big" && issue.origin === "string");
+  return over?.code === "too_big"
+    ? message`${text(`${OF_THE_OPTION}${counted(input.length)} characters, and the most is ${counted(Number(over.maximum))}`)}${lineBreak()}nothing was written: give a shorter one, or put the whole of it in a file, and say where`
+    : null;
+};
+
 const unreadValue = (
   schema: z.ZodType,
   metavar: NonEmptyString,
   input: string,
   error: z.ZodError,
 ): Message => {
+  const long = tooLong(input, error);
+  if (long !== null) return long;
   const why = message`${input} can't be read as ${metavarTerm(metavar)}${lineBreak()}`;
   if (schema instanceof z.ZodEnum) {
     const each = schema.options.map(String);
@@ -123,8 +142,15 @@ export const read = <T>(
     return parsed.value;
   }
   if (isUnreadValue(parsed.error)) {
-    // A value it can't read is dalbo's own refusal, without the usage (Design 22).
-    refuse(ctx, { code: "VALUE_INVALID", message: parsed.error });
+    // A value it can't read is dalbo's own refusal, without the usage (Design 22); one said of the
+    // option itself loses Optique's colon.
+    const words = parsed.error.slice(2);
+    const [first] = words;
+    const ofIt = first?.type === "text" && first.text.startsWith(OF_THE_OPTION);
+    refuse(ctx, {
+      code: "VALUE_INVALID",
+      message: ofIt ? [...parsed.error.slice(0, 1), ...words] : parsed.error,
+    });
     return null;
   }
   ctx.print(shownWords(`dalbo: ${formatMessage(parsed.error)}`));

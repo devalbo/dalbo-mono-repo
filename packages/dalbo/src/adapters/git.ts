@@ -5,7 +5,9 @@ import {
   blobSchema,
   type Commit,
   commitSchema,
+  type PlanPath,
   planPathSchema,
+  type SliceId,
 } from "../facts/sliceSchema.ts";
 import {
   type AddedFile,
@@ -77,7 +79,19 @@ const addedFrom = (raw: ToolOutput): readonly AddedFile[] => {
   return matches.map((match) => addedMatchSchema.parse(match.groups));
 };
 
-/** The maintainer's commands that make a slice's branch and its one commit, the plan written already. */
+/** The commit adding a slice's plan, written already; none for a start with no plan. */
+const planCommit = (slice: SliceId, planPath: PlanPath | null): readonly string[] =>
+  planPath === null
+    ? []
+    : [
+        `  git add ${quoted(toolArgSchema.parse(planPath))}`,
+        `  git commit -m ${quoted(toolArgSchema.parse(`${slice} its plan`))}`,
+      ];
+
+/**
+ * The maintainer's commands that make a slice's branch and its one commit, the plan written
+ * already; a purpose subslice's branch alone, with no commit (slice-003a2a, Design 6).
+ */
 const commandsFor = (asked: SliceStartAsked, paint: Paint): ShownWords =>
   shownWords(
     [
@@ -86,8 +100,7 @@ const commandsFor = (asked: SliceStartAsked, paint: Paint): ShownWords =>
         asked.made
           ? `  git switch ${quoted(toolArgSchema.parse(asked.branch))}`
           : `  git switch -c ${quoted(toolArgSchema.parse(asked.branch))} ${asked.onto}`,
-        `  git add ${quoted(toolArgSchema.parse(asked.planPath))}`,
-        `  git commit -m ${quoted(toolArgSchema.parse(`${asked.slice} its plan`))}`,
+        ...planCommit(asked.slice, asked.planPath),
       ].map((line) => paint("command", shownWords(line))),
     ].join("\n"),
   );

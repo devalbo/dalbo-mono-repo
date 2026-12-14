@@ -7,7 +7,7 @@ import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
 import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { configOf, VERSION_2 } from "../../../helpers/storeConfigs.ts";
 import { lockHolder, scratchFolder } from "../../../helpers/storeFiles.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
@@ -27,8 +27,8 @@ describe("a store made whole (choice 3)", () => {
   it("makes SQLite's file at this dalbo's newest, and closes it, leaving no -wal", async () => {
     await facts.make(folder, "sqlite", AUTHOR);
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
-    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_1 });
-    expect(facts.known).toEqual(VERSION_1);
+    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_2 });
+    expect(facts.known).toEqual(VERSION_2);
   });
 
   it("makes the author's Evolu database, its tables made by a list", async () => {
@@ -89,10 +89,10 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
     const filling = await facts.fillSqlite(folder);
     expect(filling.store.folder).toBe(left);
     expect((await facts.look(storeFolderSchema.parse(left))).sqlite).toEqual({
-      migrations: VERSION_1,
+      migrations: VERSION_2,
     });
     await filling.done();
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
-    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_1 });
+    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_2 });
   });
 });

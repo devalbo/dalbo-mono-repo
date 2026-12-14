@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 import { migrateEach, readsExpected, readsOf } from "../helpers/rebuilt.ts";
 import { generatedAsync, type Random } from "../helpers/seeded.ts";
-import { sliceFact, sliceUpdateFact } from "../helpers/sliceFacts.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "../helpers/v1Facts.ts";
 import { type Authored, makeVersionOne } from "../helpers/versionOne.ts";
 
 /**
@@ -11,8 +11,7 @@ import { type Authored, makeVersionOne } from "../helpers/versionOne.ts";
  * `facts migrate` keeps every row. Over generated stores of each kind, slices and their changes by
  * several authors, a state, an owner or both, with notes or none, at times to the millisecond:
  * every read a person can make, the default and each store as each author, gives the rows written, and
- * each old store is aside, whole. Through the real binary. Expected to fail until slice-003a2a's
- * code is there: today's dalbo finds such a store current, and moves nothing aside.
+ * each old store is aside, whole. Through the real binary.
  */
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
@@ -42,7 +41,7 @@ const aChange = (random: Random, slice: string, n: number): Authored => {
   const which = random.below(3);
   return {
     author: pick(random, AUTHORS),
-    fact: sliceUpdateFact({
+    fact: v1SliceUpdateFact({
       slice,
       state: which === 1 ? null : pick(random, STATES),
       owner: which === 0 ? null : pick(random, AUTHORS),
@@ -55,7 +54,7 @@ const aChange = (random: Random, slice: string, n: number): Authored => {
 const someRows = (random: Random): readonly Authored[] => {
   const slices = Array.from({ length: 1 + random.below(4) }, (_, at) => ({
     author: pick(random, AUTHORS),
-    fact: sliceFact({
+    fact: v1SliceFact({
       slice: `slice-${String(at + 1).padStart(3, "0")}`,
       name: words(random),
       plan: null,
@@ -72,7 +71,7 @@ const someRows = (random: Random): readonly Authored[] => {
 const SPAWNS_MS = 600_000;
 
 describe("P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md)", () => {
-  it.fails(
+  it(
     "every read gives the rows written, and each old store is aside, whole",
     async () => {
       await generatedAsync(6, async (random) => {

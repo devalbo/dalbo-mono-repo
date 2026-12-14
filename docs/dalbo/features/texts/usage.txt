@@ -1,11 +1,16 @@
 usage:
-  dalbo slice add --name "<name>" [--parent <slice>] [--plan <path>] <writes>
+  dalbo slice add --name "<name>" [--parent <slice>] <writes>
+  dalbo slice add --purpose <purpose> --parent <slice> [--name "<name>"] <writes>
   dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
   dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
   dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
+  dalbo slice start <slice>.<purpose> [--onto <branch>] <writes>
   dalbo slices [--state <state>] [--owner <agent>] <reads>
   dalbo facts copy <writes>
-  DALBO_STORE=<store> dalbo facts migrate [--author <agent>]
+  dalbo facts migrate [--author <agent>]
+  DALBO_STORE=<store> dalbo facts migrate --reviewed <hash> [--author <agent>]
+  dalbo facts export <zip> <reads>
+  DALBO_STORE=<store> dalbo facts import <zip> <writes>
   dalbo init [--store sqlite|evolu|parity] [--author <agent>]
   dalbo relay [--port 4398]
   dalbo help
@@ -14,3 +19,4 @@ usage:
   reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
   author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
   states: planned backlog building landed-on-parent landed-on-main dropped
+  purposes: implementation verification reconciliation

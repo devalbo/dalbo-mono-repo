@@ -1,8 +1,8 @@
+import { timestampSchema } from "../../../src/facts/kinds/brands.ts";
 import { describe, expect, it } from "vitest";
 import { printStartsAgain } from "../../../src/commands/sliceStartAgain.ts";
 import type { BranchSeen, SliceView } from "../../../src/commands/sliceView.ts";
 import {
-  atSchema,
   blobSchema,
   branchNameSchema,
   commitSchema,
@@ -26,16 +26,15 @@ const view = (branch: BranchSeen | null, started = true): SliceView => ({
     ? {
         branch: BRANCH,
         onto: branchNameSchema.parse("main"),
-        plan: PLAN,
-        planBlob: blobSchema.parse("3".repeat(40)),
-        at: atSchema.parse("2026-12-06T12:00:00.000Z"),
+        plan: { path: PLAN, blob: blobSchema.parse("3".repeat(40)) },
+        at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
       }
     : null,
   branch,
   state: "planned",
   owner: null,
   note: null,
-  at: atSchema.parse("2026-12-06T12:00:00.000Z"),
+  at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
 });
 
 /** A workspace with the plan in the working copy (or not), and `main` unless `branches` say. */

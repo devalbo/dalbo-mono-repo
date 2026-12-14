@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { OLDER_ZIP } from "../helpers/olderZip.ts";
 import { refusedAs } from "../helpers/olderStores.ts";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
@@ -15,7 +15,6 @@ import { makeVersionOne } from "../helpers/versionOne.ts";
 /**
  * What slice-003a2a's release changes beside `facts migrate` (cl-rv1's verification, V30, V31): the
  * repo's name written by `init`, and a zip from before the release refused. Through the real binary.
- * Each expected to fail until slice-003a2a's code is there.
  */
 
 const SPAWNS_MS = 120_000;
@@ -45,7 +44,7 @@ const agreed = async (workspace: FilePath): Promise<void> => {
 };
 
 describe("V30: init writes the repo's name (names.md, repoNamed)", () => {
-  it.fails.each(["sqlite", "parity"] as const)(
+  it.each(["sqlite", "parity"] as const)(
     "%s: once for a new store, not again for the same name, again for another",
     async (kind) => {
       const workspace = await freshWorkspace();
@@ -61,7 +60,7 @@ describe("V30: init writes the repo's name (names.md, repoNamed)", () => {
     SPAWNS_MS,
   );
 
-  it.fails(
+  it(
     "a store brought up from version 1 has none, and init writes it",
     async () => {
       const workspace = await freshWorkspace();
@@ -78,7 +77,7 @@ describe("V30: init writes the repo's name (names.md, repoNamed)", () => {
 });
 
 describe("V31: a zip from before this release (migration.md, the way back)", () => {
-  it.fails(
+  it(
     "given to facts import: refused, IMPORT_OLDER, no store made",
     async () => {
       const workspace = await freshWorkspace();

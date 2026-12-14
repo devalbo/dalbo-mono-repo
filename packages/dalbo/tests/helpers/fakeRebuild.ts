@@ -1,0 +1,118 @@
+import type { Facts } from "../../src/adapters/ports.ts";
+import { backupPathSchema } from "../../src/facts/layout/backup.ts";
+import type { Migration } from "../../src/facts/layout/config.ts";
+import type { Made } from "../../src/facts/layout/rebuild.ts";
+import type { StoreSeen } from "../../src/facts/layout/version.ts";
+import type { OldRows } from "../../src/facts/migrating/classify.ts";
+import type { RebuiltStore } from "../../src/facts/migrating/steps.ts";
+
+/**
+ * A folder's rebuild in memory (slice-003a2a, implementation 5), for the unit tests of `facts
+ * migrate`'s two runs: the rows each version-1 store reads, the four files the first run writes, and
+ * the moves, each changing what `look` finds. A stop at a move, or at the config's write, is made
+ * once, as a power cut would be, so the next run finishes (G11).
+ */
+
+/** Where a rebuild stops, once: the move aside, the move in, or the config's write. */
+export type Stop = "aside" | "in" | "config";
+
+export interface FakeRebuildOptions {
+  /** The rows each version-1 store reads: none, unless given. */
+  readonly old?: Partial<Readonly<Record<RebuiltStore, OldRows>>>;
+  /** Run before each read of a version-1 store, with how many there have been: a write between, say. */
+  readonly onRead?: (rebuild: FakeRebuild, reads: number) => void;
+  /** Where the rebuild stops, once. */
+  readonly stop?: Stop;
+}
+
+/** The rebuild's state, for a test to see and change. */
+export interface FakeRebuild {
+  old: Partial<Record<RebuiltStore, OldRows>>;
+  /** The first run's files, `steps.json` as it stands; null when there are none. */
+  made: Made | null;
+  /** Each move made: `aside sqlite`, `in sqlite`. */
+  readonly moved: string[];
+  removed: number;
+  stop: Stop | null;
+  reads: number;
+}
+
+export const NO_ROWS: OldRows = { slice: [], sliceUpdate: [], sliceStarted: [] };
+
+export const fakeRebuildOf = (options: FakeRebuildOptions): FakeRebuild => ({
+  old: { ...options.old },
+  made: null,
+  moved: [],
+  removed: 0,
+  stop: options.stop ?? null,
+  reads: 0,
+});
+
+/** Throws, once, when the rebuild is to stop at `at`. */
+export const stopsAt = (rebuild: FakeRebuild, at: Stop): void => {
+  if (rebuild.stop !== at) return;
+  rebuild.stop = null;
+  throw new Error("the power went");
+};
+
+const BACKUPS = "/home/me/.local/share/dalbo/backups";
+
+/** The folder the fake shares with `look`: what it finds, changed by each move. */
+export interface Seeing {
+  seen: StoreSeen;
+}
+
+/** A store's move aside, then in: each made once, `look` finding the store gone, then current. */
+const movesOver = (rebuild: FakeRebuild, folder: Seeing, known: readonly Migration[]) => {
+  const once = (move: "aside" | "in", store: RebuiltStore, made: StoreSeen): void => {
+    const name = `${move} ${store}`;
+    if (rebuild.moved.includes(name)) return;
+    stopsAt(rebuild, move);
+    rebuild.moved.push(name);
+    folder.seen = made;
+  };
+  return ({ store }: { readonly store: RebuiltStore }): Promise<void> => {
+    once("aside", store, { ...folder.seen, [store]: "absent" });
+    const current = store === "sqlite" ? { migrations: known } : "there";
+    once("in", store, { ...folder.seen, [store]: current });
+    return Promise.resolve();
+  };
+};
+
+/** `readOld` and `rebuilding`, over the rebuild's state and the folder `look` finds. */
+export const fakeRebuilding = (
+  options: FakeRebuildOptions,
+  rebuild: FakeRebuild,
+  folder: Seeing,
+  known: readonly Migration[],
+): Pick<Facts, "readOld" | "rebuilding"> => ({
+  readOld: (_folder, store) => {
+    rebuild.reads += 1;
+    options.onRead?.(rebuild, rebuild.reads);
+    return Promise.resolve(rebuild.old[store] ?? NO_ROWS);
+  },
+  rebuilding: (at) => ({
+    at: `${at}/dalbo-store-migrating`,
+    steps: () => Promise.resolve(rebuild.made?.steps ?? null),
+    zips: () =>
+      Promise.resolve(
+        rebuild.made === null ? null : { oldZip: rebuild.made.oldZip, newZip: rebuild.made.newZip },
+      ),
+    write: (made) => {
+      rebuild.made = made;
+      return Promise.resolve();
+    },
+    writeSteps: (steps) => {
+      if (rebuild.made !== null) rebuild.made = { ...rebuild.made, steps };
+      return Promise.resolve();
+    },
+    aside: (of, now) =>
+      backupPathSchema.parse(`${BACKUPS}/dalbo-mono-repo-0123456789ab-${of.store}-${String(now)}`),
+    moves: movesOver(rebuild, folder, known),
+    remove: () => {
+      rebuild.made = null;
+      rebuild.removed += 1;
+      return Promise.resolve();
+    },
+  }),
+});

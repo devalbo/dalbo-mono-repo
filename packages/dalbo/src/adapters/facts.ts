@@ -2,15 +2,18 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { evoluAuthorsIn, openEvoluReader } from "../facts/evoluReader.ts";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../facts/evoluStore.ts";
-import { relayFolderSchema, startRelay } from "../facts/relay.ts";
+import { relayFolderSchema } from "../facts/relayAddress.ts";
+import { startRelay } from "../facts/evoluRelay.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqliteStore.ts";
 import { STORE_FILES } from "../facts/storeWhere.ts";
 import { holdingLock, StoreLocked } from "../facts/layout/lock.ts";
 import { lookAt } from "../facts/layout/look.ts";
-import { fillingSqlite, makeStore, writeConfig } from "../facts/layout/make.ts";
+import { fillingSqlite, importingInto, makeStore, writeConfig } from "../facts/layout/make.ts";
 import { backUp, backupsOf } from "../facts/layout/backup.ts";
 import { bringUpIn } from "../facts/layout/bringUp.ts";
 import { knownMigrations } from "../facts/layout/migrations.ts";
+import { rebuildingIn } from "../facts/layout/rebuild.ts";
+import { readOldEvolu, readOldSqlite } from "../facts/migrating/readOld.ts";
 import type { Facts } from "./ports.ts";
 
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */
@@ -59,9 +62,15 @@ export const factsOver = (stopper: Stopper): Facts => {
     holdingLock: holding,
     make: makeStore,
     fillSqlite: fillingSqlite,
+    importing: importingInto,
     backUp,
     backups: backupsOf,
     bringUp: bringUpIn,
+    readOld: (folder, store) =>
+      store === "sqlite"
+        ? readOldSqlite(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)))
+        : readOldEvolu(evoluFolderSchema.parse(join(folder, STORE_FILES.evolu))),
+    rebuilding: (folder) => rebuildingIn(folder),
     writeConfig,
     openSqlite,
     open: (judged, { kind, author, relay }) => {

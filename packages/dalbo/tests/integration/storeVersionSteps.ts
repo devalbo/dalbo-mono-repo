@@ -1,4 +1,4 @@
-import { readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Before, Given, Then, When } from "quickpickle";
@@ -7,7 +7,6 @@ import { CONFIG_FILE } from "../../src/facts/layout/config.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { MAINTAINER, Scenario, setStore } from "../helpers/featureWorld.ts";
 import { storeOf } from "../helpers/realDalbo.ts";
-import { VERSION_1 } from "../helpers/storeConfigs.ts";
 import { makeVersionOne } from "../helpers/versionOne.ts";
 
 /**
@@ -60,28 +59,6 @@ Given("SQLite's file isn't a database", async (world: Scenario) => {
   await writeFile(file, "not a database, written over\n");
 });
 
-// Three backups, each a finished run's: SQLite at version 1's first migration, then its second and
-// its third, brought up each time (Design 2). Each holds an older version than the scenario's own
-// store, or dalbo would rightly take it for a stopped run's. With no facts: the early tables differ.
-Given("SQLite has been backed up 3 times", async (world: Scenario) => {
-  for (const migrations of [1, 2, 3]) {
-    await emptied(world);
-    await makeVersionOne(storeOf(world.folder), setStore(), world.relay, migrations, []);
-    await world.setUp(`pnpm dalbo init --store ${setStore()} --author ${MAINTAINER}`);
-    await world.setUp(`DALBO_STORE=sqlite pnpm dalbo facts migrate --author ${MAINTAINER}`);
-  }
-  await emptied(world);
-});
-
-// The backups beside the store's folder, `backups/` (Design 2; cl-rp1's K): those whole, by count.
-Then(/^there are (\d+) backups of sqlite$/u, async (world: Scenario, count: string) => {
-  const backups = join(storeOf(world.folder), "..", "backups");
-  const whole = (await readdir(backups)).filter(
-    (name) => name.includes("-sqlite-") && !name.endsWith("-partial"),
-  );
-  expect(whole).toHaveLength(Number(count));
-});
-
 // Set up as a person would, `init` told the set's store, so nothing is asked (Design 1).
 Given("the store has been set up", async (world: Scenario) => {
   await world.setUp(`pnpm dalbo init --store ${setStore()} --author ${MAINTAINER}`);
@@ -90,6 +67,20 @@ Given("the store has been set up", async (world: Scenario) => {
 // The command a scenario is about, `init` told the set's store (`--store sqlite`, and so on).
 When("I run init for the set's store", async (world: Scenario) => {
   await world.runAsAsked(`pnpm dalbo init --store ${setStore()} --author ${MAINTAINER}`);
+});
+
+// The set's store rebuilt (slice-003a2a): the first run, then the second for each store it names,
+// with the hash it printed, as a person reads it at the end of the review.
+When("the store is rebuilt by facts migrate's two runs", async (world: Scenario) => {
+  const review = await world.setUp(`pnpm dalbo facts migrate --author ${MAINTAINER}`);
+  const [, hash] = /--reviewed ([0-9a-f]+)/u.exec(review.stdout) ?? [];
+  if (hash === undefined) throw new Error(`no --reviewed <hash> printed: ${review.stdout}`);
+  const stores = setStore() === "parity" ? ["sqlite", "evolu"] : [setStore()];
+  for (const store of stores) {
+    await world.setUp(
+      `DALBO_STORE=${store} pnpm dalbo facts migrate --reviewed ${hash} --author ${MAINTAINER}`,
+    );
+  }
 });
 
 // What a refusal names, in whatever words carry them (where the design gives the names, not the line).
@@ -148,19 +139,6 @@ Given("the store has a migration dalbo doesn't know", async (world: Scenario) =>
     "INSERT INTO __drizzle_migrations (hash, created_at, name, applied_at) VALUES (?, ?, ?, ?)",
   ).run(UNKNOWN.hash, 4_102_444_799_000, UNKNOWN.name, "2099-12-31T23:59:59.000Z");
   db.close();
-});
-
-// Set up, and one migration behind: SQLite made before version 1's last migration, and Evolu's
-// version in the config the one before it, as a dalbo that far back would leave them (V22). A store
-// version 1 made is current in slice-003a2c, which adds no migration: this is its older one.
-Given("the store has been set up a migration behind", async (world: Scenario) => {
-  await emptied(world);
-  await makeVersionOne(storeOf(world.folder), setStore(), world.relay, VERSION_1.length - 1);
-  await world.setUp(`pnpm dalbo init --store ${setStore()} --author ${MAINTAINER}`);
-  if (setStore() === "sqlite") return;
-  await configChanged(world, (config) => {
-    entryField(config, "evolu", "version", VERSION_1.at(-2));
-  });
 });
 
 // Lost, as by a person's `rm` (Design 1, "A lost store isn't made again in silence").

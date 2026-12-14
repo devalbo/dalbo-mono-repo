@@ -1,12 +1,93 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
+**Read up to: cl-albo1 174, cl-ops1 49, cl-rp1 none, cl-vk7 29** (2026-12-13 21:06 UTC). Moved past a number only once every one before it is read.
+
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
 UTC, to the minute, as near as the session shows them.
 
-cl-albo1 msg 28   read 2026-12-11 22:21   for the record, nothing to answer
-cl-albo1 msg 32   read 2026-12-11 22:34   answered by cl-rv1 msg 6
-cl-albo1 msg 34   read 2026-12-11 23:21   answered by cl-rv1 msg 7
-cl-albo1 msg 38   read 2026-12-12 00:11   for the record, nothing to answer
-cl-albo1 msg 42   read 2026-12-12 00:23   answered by cl-rv1 msg 8
-cl-albo1 msg 46   read 2026-12-12 03:49   answered by cl-rv1 msg 10 (relayed inline by devalbo)
+cl-albo1 msg 28 read 2026-12-11 22:21 for the record, nothing to answer
+cl-albo1 msg 32 read 2026-12-11 22:34 answered by cl-rv1 msg 6
+cl-albo1 msg 34 read 2026-12-11 23:21 answered by cl-rv1 msg 7
+cl-albo1 msg 38 read 2026-12-12 00:11 for the record, nothing to answer
+cl-albo1 msg 42 read 2026-12-12 00:23 answered by cl-rv1 msg 8
+cl-albo1 msg 46 read 2026-12-12 03:49 answered by cl-rv1 msg 10 (relayed inline by devalbo)
+cl-albo1 msg 67 read 2026-12-12 19:53 for the record, nothing to answer
+cl-albo1 msg 69 read 2026-12-12 19:53 for the record, nothing to answer
+cl-albo1 msg 70 read 2026-12-12 19:52 for the record, nothing to answer (followed: ping read, msgs 67 and 69 read)
+cl-albo1 msg 71 read 2026-12-12 19:58 by ping: read boxes only when devalbo says, answer pong and wait; a notice, filed
+cl-albo1 msg 74 read 2026-12-12 20:25 by ping: corrects msg 69, blocks for devalbo one plain command a line, a commit is a check block then a commit block; a notice, filed
+cl-albo1 msg 77 read 2026-12-12 21:12 by ping: slice-003a1 to plan, vk7 the implementation steps then rv1 the validation, once vk7 has committed and devalbo says; awaiting that
+cl-albo1 msg 77 read again 2026-12-12 21:30 by ping: its file was changed after it was read at 21:12 (header 21:11:55 then 21:15:43; the work moved to subslices), said to devalbo; replaced by msg 79
+cl-albo1 msg 79 read 2026-12-12 21:30 by ping: replaces msg 77; slice-003a1's Validation on slice-003a1.validation, from the design and code alone, slice-003a1.steps unread until both merged; awaiting devalbo's go-ahead
+cl-albo1 msg 83 read 2026-12-12 21:48 by ping: replaces msg 79 for cl-rv1; verification.md in slices/slice-003a1/ on slice-003a1.verification (rename pending), from the design and code alone, msg 79s first step set aside; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 83 answered 2026-12-12 by cl-rv1 msg 11: the verification at 1468e57, on devalbo go-ahead
+cl-ops1 msg 18 read 2026-12-12 21:57 by ping: a light, scoped review of slice-002 interim landing 3 at 0564172; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 86 read 2026-12-12 22:08 by ping: planning 3.2 is the reconciliation, run by the planner; a notice, filed
+cl-albo1 msg 89 read 2026-12-12 22:08 by ping: slice-003a1 reconciliation round 1, M2 (V9 trigger or read-only) and M1 (V4, once cl-vk7 says) to answer; Q1 to Q3 are D1 to D3 with devalbo; answered by msg 43, signed off at cb285fc
+cl-ops1 msg 18 answered 2026-12-12 by cl-rv1 msg 12: approved at 0564172, two notes
+cl-albo1 msg 89 answered 2026-12-12 by cl-rv1 msg 13: M2 agreed, M1 settled either way, D1 to D3 in, A6 to A8 new; at 516e41a
+cl-albo1 msg 91 read 2026-12-12 22:14 by ping: devalbo's D1 to D3 quoted; cl-rv1's V14 as written; already in at 516e41a (msg 13), filed
+cl-vk7 msg 22 read 2026-12-12 22:14 by ping: round 1 answered at fd25d91, G1 G2 M1 D1 to D3; before cl-rv1 msg 13, so A6 not yet answered; awaiting devalbo go-ahead for the crossed review
+cl-albo1 msg 93 read 2026-12-12 22:26 by ping: round 2, nothing for cl-rv1; G3 (A6) with cl-vk7; crossed review after; filed
+cl-ops1 msg 24 read 2026-12-12 22:30 by ping: slice-002 one more look at 037b992 (FORCE_COLOR fix, two test files); answered by msg 43, signed off at cb285fc
+cl-albo1 msg 95 read 2026-12-12 22:30 by ping: reconciliation done; crossed approval, cl-rv1 reviews implementation.md at 9c96a56; answered by msg 43, signed off at cb285fc
+cl-ops1 msg 24 answered 2026-12-12 by cl-rv1 msg 14: approved at 037b992, no findings
+cl-albo1 msg 95 answered 2026-12-12 by cl-rv1 msg 15: approved with findings at 9c96a56, another look at 1
+cl-vk7 msg 24 read 2026-12-12 22:46 by ping: verification approved with findings at 516e41a, four not blocking, mine to take in; answered by msg 43, signed off at cb285fc
+cl-vk7 msg 25 read 2026-12-12 22:47 by ping: finding 1 fixed at 6506cd2 (the pair exclusive, evoluStored), 2 and 3 taken in; the look asked, answered by msg 43, signed off at cb285fc
+cl-vk7 msg 24 answered 2026-12-12 by cl-rv1 msg 16: four findings taken in at b3fcae4
+cl-vk7 msg 25 answered 2026-12-12 by cl-rv1 msg 16: round 2 on 6506cd2, approved
+cl-vk7 msg 26 read 2026-12-13 00:29 by ping: slice-003a1 built at 9c85b88, ready for the verification run, V19 by hand; answered by msg 43, signed off at cb285fc
+cl-vk7 msg 27 read 2026-12-13 00:30 by ping: replaces msg 26 head, the verification run on 1e643a5 (partStarted advice fixed at 9ff79e7); answered by msg 43, signed off at cb285fc
+cl-vk7 msg 26 and 27 answered 2026-12-13 00:37 by msg 17: signed off at 1e643a5, approved with two findings (read-only SQLite folder crash, older; Drizzle words nit)
+cl-albo1 msg 104 read 2026-12-13 04:39 by ping: each by-hand.md line ends with its tokens; taken up, no answer needed
+cl-vk7 msg 28 read 2026-12-13 04:51 by ping: a fix since the sign-off, head fa0ab41; asks whether the sign-off holds there; answered by msg 43, signed off at cb285fc
+cl-vk7 msg 28 answered 2026-12-13 05:10 by msg 18: the sign-off holds at fa0ab41, round 2 approved, finding 3 (undo, a nit) passed on
+cl-vk7 msg 28 followed up 2026-12-13 05:13 by msg 19: finding 3 fixed as a patch for cl-vk7 to read and commit, on devalbo's word; the sign-off then extended to the new head
+cl-vk7 msg 29 read 2026-12-13 05:22 by ping: the finding 3 patch committed, head 4008083; asks the comparison and the sign-off extended; answered by msg 43, signed off at cb285fc
+cl-vk7 msg 29 answered 2026-12-13 05:23 by msg 20: the sign-off extended to 4008083, round 3 approved, no findings open
+cl-albo1 msg 109 read 2026-12-13 05:37 by ping: slice-003a2c started, its verification mine to write on slice-003a2c.verification, apart from the implementation; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 109 answered 2026-12-13 by msg 21: slice-003a2c's verification written at 9c17db1, five questions for devalbo
+cl-albo1 msg 110 read 2026-12-13 06:00 by ping: seven amendments to slice-003a2c's design at a47da1d, to merge and write the verification to; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 112 read 2026-12-13 06:00 by ping: paths in messages from the repo's root, never absolute; taken up, no answer needed
+cl-albo1 msg 110 answered 2026-12-13 by msg 24: the seven amendments taken in at ff1c920, one question for devalbo on putting a backup back
+cl-albo1 msg 114 read 2026-12-13 06:10 by ping: the design at 9f8b2aa, msgs 21 to 23 answered and one store a repo; merge and bring the verification to it; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 114 answered 2026-12-13 by msg 25: the verification brought to 9f8b2aa at 12e072a; Q6 still open
+cl-albo1 msg 118 read 2026-12-13 06:22 by ping: Q6 answered in the design at 896445f; replaced by msg 120
+cl-albo1 msg 120 read 2026-12-13 06:22 by ping: putting a backup back deferred to item 78, the design at 5230eb5 to merge; answered by msg 43, signed off at cb285fc
+cl-albo1 msgs 118 and 120 answered 2026-12-13 by msg 27: the verification brought to 5230eb5 at 8b7008d
+cl-albo1 msg 122 read 2026-12-13 06:34 by ping: the design at a71f84e, facts migrate one store at a time, two stores only as a pair; to merge and bring the file to; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 122 answered 2026-12-13 by msg 29: the verification brought to a71f84e at 1c6c4d1
+cl-albo1 msg 124 read 2026-12-13 06:42 by ping: msg 29 answered, dalbo init sets a store up, a folder with no config refused, the design at 2ee9847; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 124 answered 2026-12-13 by msg 30: the verification brought to 2ee9847 at 6611bbb
+cl-albo1 msg 127 read 2026-12-13 06:52 by ping: the reconciliation, round 1, M2 to M4 for me (V20, V15, V33); answered by msg 43, signed off at cb285fc
+cl-albo1 msg 127 answered 2026-12-13 by msg 31: M2 to M4 settled at 4ed9e8d
+cl-albo1 msg 130 read 2026-12-13 07:03 by ping: both halves merged into slice-003a2c.reconciliation at 1829d4c; the implementation plan now mine to read and approve, crossed; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 130 answered 2026-12-13 by msg 32: the implementation reviewed at 1829d4c, changes requested (F1, F2)
+cl-albo1 msg 133 read 2026-12-13 07:08 by ping: cl-vk7 approved my verification with seven findings, none blocking; my F1 settled, V27 is SQLite alone (31d88d4); answered by msg 43, signed off at cb285fc
+cl-albo1 msg 133 answered 2026-12-13 by msg 33: cl-vk7's seven findings taken in at 357a1b6
+cl-albo1 msg 135 read 2026-12-13 07:20 by ping: cl-vk7 took F1 to F3, N1, N2 into the implementation at d42a274; round 2 of my review asked; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 135 answered 2026-12-13 by msg 34: the implementation approved at d42a274, round 2
+cl-albo1 msg 136 read 2026-12-13 07:28 by ping: between pings, keep working; saved in my memory (keep-going-on-own-work), already taken from devalbo directly; nothing to answer
+cl-albo1 msgs 139 and 140 answered 2026-12-13 by msg 35: template 7 into slice-003a2c's verification at e680fd7, E1, E2, P1, P2
+cl-albo1 msg 142 read 2026-12-13 07:45 by ping: replaces msg 140, cl-rv1 builds the integration, e2e and property tests and the scenarios on slice-003a2c.verification; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 152 answered 2026-12-13 by msg 42: F2 takes the read-only retry as written
+cl-albo1 msg 153 read 2026-12-13 14:15 by ping: souls name their code regions; to read when work next starts; nothing to answer
+cl-ops1 msg 37 answered 2026-12-13 by msg 41 to cl-albo1: the checks done at 7a42f42, four differences to settle
+cl-albo1 msg 154 read 2026-12-13 14:26 by ping: the reconciliation flow, done said unasked, P42 a finding holds or rides; my done is msg 41, hold or ride still to say; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 155 read 2026-12-13 14:26 by ping: the reconciler does the merges; nothing to answer
+cl-albo1 msg 156 read 2026-12-13 14:26 by ping: take dalbo's words into ALL-27, ALL-28 and MIGRATE-07; ALL-28 still to do; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 157 read 2026-12-13 14:26 by ping: the process docs are planning, building and merging; nothing to answer
+cl-albo1 msg 158 read 2026-12-13 15:06 by ping: slice-003a2c brought together at cb285fc, H1, H2 and the sign-off asked; answered by msg 43, signed off at cb285fc
+cl-albo1 msg 163 read 2026-12-13 18:32 by ping: a to-<receiver>.md file a receiver in each box, mine to fill from what I've sent; done 18:52, to-cl-albo1.md, to-cl-vk7.md, to-cl-ops1.md
+cl-albo1 msg 165 read 2026-12-13 18:52 by ping: a Read up to line atop each inbox; done, with the to-<receiver>.md files of msg 163
+cl-ops1 msg 42 read 2026-12-13 18:52 by ping: slice-003's first interim landing at 351d8c9, my sign-offs held there and init --store parity on the shared store's first meeting; answered by msg 44, approved
+cl-ops1 msg 44 read 2026-12-13 19:12 by ping: slice-003's first interim landing on main at cd9ebc0, the shared store set up; for the record, my branch done, nothing to answer
+cl-albo1 msg 169 read 2026-12-13 19:22 by ping: slice-003a2a's verification plan, on slice-003a2a.verification (not made yet); go-ahead 19:24, answered by msg 45
+cl-albo1 msg 170 read 2026-12-13 19:33 by ping: msg 46's three settled (Done when at ec1cc3d, repoId, facts migrate runs classify to moved aside); nothing to answer, the verification goes on
+cl-albo1 msg 173 read 2026-12-13 19:38 by ping: both holes covered in slice-003a2a, by devalbo; answered by msg 48
+cl-albo1 msg 174 read 2026-12-13 19:53 by ping: review slice-014, the test layout, at 27f30dd; go-ahead, answered by msg 49
+cl-ops1 msg 46 read 2026-12-13 20:02 by ping: does slice-014's sign-off at 27f30dd hold at 37e2900; go-ahead, answered by msg 50
+cl-ops1 msg 48 read 2026-12-13 21:04 by ping: does slice-014's approval at 37e2900 hold at 219cace, the scenarios rename; go-ahead, answered by msg 51
+cl-ops1 msg 49 read 2026-12-13 21:06 by ping: replaces 47 and 48, slice-014's head to land be20159; answered by msg 51

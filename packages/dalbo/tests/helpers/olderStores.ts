@@ -1,9 +1,9 @@
 import { expect } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { dalbo, freshWorkspace, type RealRun, storeOf } from "./realDalbo.ts";
 import type { Kind } from "./rebuilt.ts";
-import { sliceFact, sliceUpdateFact } from "./sliceFacts.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "./v1Facts.ts";
 import { type Authored, makeVersionOne } from "./versionOne.ts";
 
 /** The version-1 stores slice-003a2a's checks bring up, and how they read a refusal (cl-rv1's). */
@@ -17,11 +17,11 @@ const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
  * the classifier's unit tests' (V18) and E1's.
  */
 export const ROWS: readonly Authored[] = [
-  { author: "devalbo", fact: sliceFact({ slice: "slice-001", name: "first", plan: null }) },
-  { author: "cl-x", fact: sliceFact({ slice: "slice-002", name: "second", plan: null }) },
+  { author: "devalbo", fact: v1SliceFact({ slice: "slice-001", name: "first", plan: null }) },
+  { author: "cl-x", fact: v1SliceFact({ slice: "slice-002", name: "second", plan: null }) },
   {
     author: "devalbo",
-    fact: sliceUpdateFact({
+    fact: v1SliceUpdateFact({
       slice: "slice-001",
       state: "building",
       owner: null,
@@ -30,7 +30,7 @@ export const ROWS: readonly Authored[] = [
   },
   {
     author: "devalbo",
-    fact: sliceUpdateFact({
+    fact: v1SliceUpdateFact({
       slice: "slice-002",
       state: null,
       owner: "cl-x",
@@ -40,7 +40,7 @@ export const ROWS: readonly Authored[] = [
   },
   {
     author: "cl-x",
-    fact: sliceUpdateFact({
+    fact: v1SliceUpdateFact({
       slice: "slice-002",
       state: "building",
       owner: "cl-x",

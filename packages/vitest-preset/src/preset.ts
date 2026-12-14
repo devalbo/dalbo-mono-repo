@@ -1,0 +1,104 @@
+import { defaultBranded, nonEmptyFreeText } from "dalbo-brands";
+import type { Inferred } from "dalbo-brands";
+import { configDefaults, defineConfig } from "vitest/config";
+import type { TestUserConfig, ViteUserConfig } from "vitest/config";
+import { z } from "zod";
+import { COVERAGE_FOLDER, testReportOf } from "./reports.ts";
+import type { TestKind } from "./reports.ts";
+
+/**
+ * Every package's Vitest settings, copied from bfg-mono-repo's preset (its src/preset.ts at
+ * 7ce6e0d). Only a package's own unit tests count toward its coverage (bfg's user, 2026-11-14:
+ * "coverage should all come from unit tests"; devalbo, 2026-12-13: "i'm cool with adopting bfg
+ * monorepo patterns wholesale"): its tests/unit, with coverage held at its package.json's
+ * `coverageMinimum`; every other kind from a folder of its own, run apart, with none.
+ */
+
+/** A workspace package's own name, as its package.json gives it. */
+export const workspacePackageNameSchema = defaultBranded(
+  "WorkspacePackageName",
+  z.string().regex(/^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/u),
+).schema();
+export type WorkspacePackageName = Inferred<typeof workspacePackageNameSchema>;
+
+/** The least coverage a package's unit tests may give, in percent, on every measure. */
+export const coverageMinimumSchema = defaultBranded(
+  "CoverageMinimum",
+  z.number().int().min(0).max(100),
+).schema();
+export type CoverageMinimum = Inferred<typeof coverageMinimumSchema>;
+
+/** What the preset reads of a package's package.json. */
+export const packageManifestSchema = z.object({
+  name: workspacePackageNameSchema,
+  coverageMinimum: coverageMinimumSchema,
+  /** Each approved by devalbo, with why (coverage-exclusions-approved). */
+  coverageExclusions: z
+    .array(nonEmptyFreeText("a file left out of coverage, from the package's folder"))
+    .default([]),
+});
+export type PackageManifest = Inferred<typeof packageManifestSchema>;
+
+/** The kinds run apart from the unit tests, each from its folder. */
+export type OwnKind = Exclude<TestKind, "unit" | "scenarios">;
+
+export const OWN_FOLDERS: Readonly<Record<OwnKind, string>> = {
+  integration: "tests/integration",
+  property: "tests/property",
+};
+
+/** How long a test or a hook may run, in milliseconds, as Vitest takes it: three times its default. */
+export const TEST_TIMEOUT_MS = 15_000;
+
+/** The settings every run shares, `test` laid over them. */
+export const settingsOf = (root: string, test: TestUserConfig): ViteUserConfig =>
+  defineConfig({
+    root,
+    test: {
+      testTimeout: TEST_TIMEOUT_MS,
+      hookTimeout: TEST_TIMEOUT_MS,
+      ...test,
+    },
+  });
+
+/**
+ * A package's unit run: every test but those in another kind's folder, as bfg's preset has it, so a
+ * test put anywhere else still runs, as a unit test (cl-rv1's finding 1 on slice-014), with coverage
+ * over src held at its minimum.
+ */
+export const unitFor = (root: string, manifest: PackageManifest): ViteUserConfig =>
+  settingsOf(root, {
+    name: "unit",
+    include: ["tests/**/*.test.ts"],
+    exclude: [
+      ...configDefaults.exclude,
+      ...Object.values(OWN_FOLDERS).map((folder) => `${folder}/**`),
+    ],
+    reporters: ["default", "json"],
+    outputFile: { json: testReportOf("unit") },
+    coverage: {
+      provider: "v8",
+      reportsDirectory: COVERAGE_FOLDER,
+      include: ["src/**/*.ts"],
+      exclude: ["src/**/*.d.ts", ...manifest.coverageExclusions],
+      reporter: ["text", "text-summary", "json-summary"],
+      thresholds: {
+        lines: manifest.coverageMinimum,
+        branches: manifest.coverageMinimum,
+        functions: manifest.coverageMinimum,
+        statements: manifest.coverageMinimum,
+      },
+    },
+  });
+
+/** A package's run of one other kind: its folder's tests, one file at a time, no coverage. */
+export const ownRunFor =
+  (kind: OwnKind) =>
+  (root: string): ViteUserConfig =>
+    settingsOf(root, {
+      name: kind,
+      include: [`${OWN_FOLDERS[kind]}/**/*.test.ts`],
+      reporters: ["default", "json"],
+      outputFile: { json: testReportOf(kind) },
+      fileParallelism: false,
+    });
