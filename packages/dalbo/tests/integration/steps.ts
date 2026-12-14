@@ -29,6 +29,7 @@ import {
 } from "../helpers/featureWorld.ts";
 import { storeOf } from "../helpers/realDalbo.ts";
 import { readOnly } from "../helpers/storeFaults.ts";
+import { withoutCommandsRan } from "../helpers/scenarioOutput.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
@@ -265,7 +266,7 @@ When("I run:", async (world: Scenario, command: DocString) => {
 // What came back.
 
 Then("it prints:", async (world: Scenario, said: DocString) => {
-  await expectShown(world.ran.stdout, said.toString());
+  await expectShown(withoutCommandsRan(world.ran.stdout), said.toString());
 });
 
 Then("it prints the usage", async (world: Scenario) => {

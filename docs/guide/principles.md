@@ -96,6 +96,16 @@ answer shows its work, what was read, what was run and what it printed, not only
 concluded (as a review lists its checks and their output). The session transcripts in `sliks/` keep
 some of the in-between; the more of it that's kept, the less has to be taken on trust.
 
+**Trust grows by implementations behind one interface** (devalbo, 2026-12-14: "this should be a generic "repo interface"
+such that when i'm cool with clankers using git commands, we just change what's behind the interface (might need a way
+to confirm that a command has been completed to complement it)... so evolvability/trust model progresses through
+increased implementations, which represent trust levels in the systme itself"). What acts on the world, git first, is
+reached through an interface with an implementer for each level of trust: **by hand**, dalbo saying the commands and a
+person running them, then confirming each was done, as dalbo reads back what it changed; **run**, dalbo or a clanker
+running them itself. Raising trust is choosing another implementer, the callers unchanged; a low-trust place, as
+production, pins the lowest. dalbo's `Code` port and its by-hand implementer (`adapters/git.ts`) are the first of
+these; backlog item 93 makes the interface the repo's whole and the levels a choice.
+
 ## Ask forgiveness, not permission, except at a one-way door
 
 A reliable simulated model leads to the belief that it's easier to ask forgiveness than

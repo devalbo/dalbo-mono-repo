@@ -94,3 +94,4 @@ lines, oldest first.
   slice-003a2-format-release at c91c47e, signed off by cl-rv1 at cb285fc". **A smell, said by dalbo:** moved from
   `planned` to `landed-on-parent` without being `building`; its owner unset. The building was by hand on its
   branch, never recorded: to cl-albo1 for slice-003a2c's story.
+- **2026-12-14, closed out** (merging.md 5.4): its retro, `retro.md` here, written late by cl-albo1, its slice owner, with cl-vk7's, cl-rv1's and cl-rp1's notes (cl-vk7 msg 103, cl-rv1 msg 100, cl-rp1 msg 62), committed on `records` at `999dacf` (16:31 UTC); its proposals to devalbo, taken there.

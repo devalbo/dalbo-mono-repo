@@ -53,6 +53,12 @@ flowchart TD
 The build and its unit tests by the builder, on the slice's branch; the integration, e2e and property tests
 by the verifier, on the verification branch ([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2.1).
 
+**Apart till each says done, the contract talked over** (devalbo, 2026-12-14: "clankers should not communicate details of their planning with their opposite (verifier vs implementer) until the design is complete on their own side. questions about contract ARE allowed and encouraged, however!"). As in planning: neither tells the other how it's
+building its half, nor reads the other's branch, before its own done; a question about the contract (a port, a kind,
+a command's words, what a scenario may rely on) is welcome at any time, through the user, as the contract, and its
+answer goes to both, and into the design when it changes it. **Why:** checks written against the build test what
+was built; written against the contract, they test what was asked, so where the two meet is the slice's evidence.
+
 **Done is said, never asked for** (devalbo, 2026-12-13: "if they think they're done their work, they should
 ping the reconciler... we need to make that explicit in the process"): each tells the reconciler at once,
 through the user, `<from> → <reconciler> @ <time> UTC [msg N]: done, <branch> at <full head>; pnpm
@@ -73,7 +79,9 @@ is a new one. Before saying it (both: devalbo, 2026-12-13, asked of it: "yeah"):
 By the reconciler, on the reconciliation branch, its git writes its own
 ([planning](planning.md#3-brought-together)), when both have said done; with one in, it says who it waits on.
 
-1. Both merged onto the reconciliation branch, and what came in reviewed.
+1. Both merged onto the reconciliation branch, and what came in reviewed: each as it says done and whenever it moves, and
+   both in one merge once both have, as in [planning](planning.md#3-brought-together) 3 (devalbo, 2026-12-14: "actively merge in
+   the implementation and verification branches together/in parallel").
 2. `pnpm check` and every test run, the result held against the design, and what ran and what came back
    recorded in `reconciliation.md`. **The docs held against it too** (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): the command catalog, each command
    built, changed or replaced, and the data pages, README and features; one left behind goes back to the builder as

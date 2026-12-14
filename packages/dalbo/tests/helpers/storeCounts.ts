@@ -52,7 +52,13 @@ const filesIn = (store: FilePath): Counts =>
       )
     : {};
 
-const FACT_TYPES = Object.keys(FACTS).filter((name): name is FactType<DalboFacts> => name in FACTS);
+/**
+ * Every kind but `commandRan`: a refused command's own row isn't a stray write, and is held by its own
+ * checks (slice-013a, Design 15).
+ */
+const FACT_TYPES = Object.keys(FACTS).filter(
+  (name): name is FactType<DalboFacts> => name in FACTS && name !== "commandRan",
+);
 
 /** The ids of each type a store holds; the store closed after. */
 const idsIn = async (

@@ -1,0 +1,53 @@
+import { map, type Parser } from "@optique/core";
+import type { Context, FilePath } from "../adapters/ports.ts";
+import type { CommandName } from "../facts/kinds/brands.ts";
+import type { Call } from "../cli/args.ts";
+import { checkMarked } from "./marks.ts";
+import { runRecorded } from "./run.ts";
+import type { Why } from "./why.ts";
+
+/** What a command does with its options read: gives the exit code. */
+export type Body<T> = (ctx: Context, asked: T, cwd: FilePath) => Promise<number>;
+
+/** A command with its options read, ready to run: what the wrapper runs, given the words it was called with. */
+export type Bound = (ctx: Context, cwd: FilePath, call: Call) => Promise<number>;
+
+/**
+ * A command as dalbo declares it, once (slice-013a, Design 1): its name as the catalog has it
+ * (`slice add`), and the parser of its options, which gives it bound to what was asked.
+ */
+export interface Declared {
+  readonly name: CommandName;
+  /** Its options as it reads them, the four of `WHY` among them, for what's kept of a run. */
+  readonly options: Parser;
+  readonly parser: Parser<"sync", Bound>;
+}
+
+/**
+ * A command declared through the wrapper (slice-013a, Design 1): its name, its options merged with
+ * every command's four (`merge(own, WHY)`; a command without them doesn't compile), its body.
+ * Nobody writes the recording again for a new command; declaring it is enough.
+ */
+export const recorded = <T extends Why>(
+  name: CommandName,
+  options: Parser<"sync", T>,
+  body: Body<T>,
+): Declared => {
+  checkMarked(name, options);
+  return {
+    name,
+    options,
+    parser: map(
+      options,
+      (asked): Bound =>
+        (ctx, cwd, { words, usage }) =>
+          runRecorded(
+            ctx,
+            cwd,
+            { name, options, words, usage, why: asked, program: "dalbo", inRun: ctx.inRun ?? null },
+            asked,
+            body,
+          ),
+    ),
+  };
+};
