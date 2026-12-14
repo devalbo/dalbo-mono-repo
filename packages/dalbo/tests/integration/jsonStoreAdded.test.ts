@@ -50,6 +50,9 @@ describe("a JSON store added by hand, on real files", () => {
       const log = await readFile(join(root, "store/slices/slice-001/slice.log.jsonl"), "utf8");
       expect(log).toMatch(/"author":"devalbo".*"type":"sliceAdded"/u);
       expect(log).toMatch(/"author":"cl-b".*"type":"sliceOwnerSet"/u);
+      expect(await readFile(join(root, "slices/slice-001/slice.md"), "utf8")).toContain(
+        "- **Owner:** cl-b\n",
+      );
       const added = await run(workspace, "devalbo", "slice", "add", "--name", "second");
       expect(added.stdout).toMatch(/to sqlite, evolu and json/u);
       expect((await run(workspace, "devalbo", "slices")).stdout).toMatch(/slice-002/u);

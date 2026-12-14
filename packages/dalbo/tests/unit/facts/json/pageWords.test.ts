@@ -15,14 +15,15 @@ describe("words on a page", () => {
     expect(said("the *pages*")).toBe("`the *pages*`");
     expect(said("[a](b)")).toBe("`[a](b)`");
     expect(said("# not a heading")).toBe("`# not a heading`");
-    expect(said("two\nlines")).toBe("`two\nlines`");
+    expect(said("two\nlines")).toBe('`"two\\nlines"`');
     expect(said("  spaced")).toBe("`  spaced`");
   });
 
-  it("fence a code span past every run of backticks in it, padded when it starts or ends with one, or is blank", () => {
+  it("fence a code span with the fewest backticks no run in it matches, as the formatter does, padded when it must be", () => {
     expect(codeSpan("a `b` c")).toBe("``a `b` c``");
     expect(codeSpan("`x")).toBe("`` `x ``");
-    expect(codeSpan("x``")).toBe("``` x`` ```");
+    expect(codeSpan("x``")).toBe("` x`` `");
+    expect(codeSpan("a ` b `` c")).toBe("```a ` b `` c```");
     expect(codeSpan(" ")).toBe("`   `");
   });
 

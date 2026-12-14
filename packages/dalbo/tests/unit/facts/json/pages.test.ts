@@ -29,6 +29,10 @@ describe("the pages, rendered (Design 7)", () => {
     expect(slicePage(slice("slice-001"), PAGE_ROWS)).toBe(golden("slice-001.md"));
   });
 
+  it("writes words Markdown would read in code spans the formatter leaves, a line break as JSON", () => {
+    expect(slicePage(slice("slice-002"), PAGE_ROWS)).toBe(golden("slice-002.md"));
+  });
+
   it("writes slices.md as its golden page: every slice by its parent, a purpose subslice under its slice", () => {
     expect(slicesPage(PAGE_ROWS)).toBe(golden("slices.md"));
   });

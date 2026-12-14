@@ -334,6 +334,11 @@ learned. Never the plan rewritten.
   by hand (Design 6). `--store` takes them all the same.
 - **Part 7, `init.feature`'s usage and INIT-03's words changed here,** and `usage.txt`'s: the features are cl-rv1's, told in
   cl-vk7's msg 109. `import` still builds SQLite, Evolu or the pair.
+- **Part 8, found after, at cl-vk7's own look:** the formatter indents a code span's second line, and fences a code
+  span with the fewest backticks no run in it matches. So words with a line break are written as their JSON string,
+  on one line, and `codeSpan` fences as the formatter does; a golden page of such words (`slice-002.md`) holds it.
+  `jsonStoreAdded.test.ts` now reads a page `facts copy` wrote. A store's pages show every repo's rows it holds;
+  the store folder is one repo's, so that's one repo's, and pages a repo each wait until a store holds several.
 - **Part 10, `features-json` wired at the reconciliation, not before:** the set's project needs cl-rv1's steps and
   world (`featureWorld.ts`, `storeSteps.ts`, `storeCounts.ts`; verification H1 to H3), on
   `slice-003a3.verification`. Wired on this branch alone, every scenario in it fails at `DALBO_FEATURE_STORE=json`,

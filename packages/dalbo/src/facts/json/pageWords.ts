@@ -9,16 +9,27 @@ import { canonicalJson } from "../factId.ts";
 /** Letters, numbers, single spaces and the punctuation Markdown leaves alone, neither end a space. */
 const PLAIN = /^[\p{L}\p{N}.,:;'"()/?!-]+(?: [\p{L}\p{N}.,:;'"()/?!-]+)*$/u;
 
-/** `text` in a code span, its fence longer than any run of backticks in it, padded where it must be. */
+/**
+ * `text` in a code span, fenced by the fewest backticks no run of them in it matches, as the
+ * formatter fences it, and padded where it must be.
+ */
 export const codeSpan = (text: string): string => {
-  const longest = Math.max(0, ...[...text.matchAll(/`+/gu)].map(([run]) => run.length));
-  const fence = "`".repeat(longest + 1);
+  const runs = new Set([...text.matchAll(/`+/gu)].map(([run]) => run.length));
+  let length = 1;
+  while (runs.has(length)) length += 1;
+  const fence = "`".repeat(length);
   const pad = text.startsWith("`") || text.endsWith("`") || text.trim() === "" ? " " : "";
   return `${fence}${pad}${text}${pad}${fence}`;
 };
 
-/** Words written as they are when they read so, else in a code span; a line break always is one. */
-export const said = (text: string): string => (PLAIN.test(text) ? text : codeSpan(text));
+/**
+ * Words written as they are when they read so, else in a code span; words with a line break as
+ * their JSON string, on one line, since the formatter indents a code span's second line.
+ */
+export const said = (text: string): string => {
+  if (PLAIN.test(text)) return text;
+  return codeSpan(/[\r\n]/u.test(text) ? JSON.stringify(text) : text);
+};
 
 /** A field's value, as a page writes it: none, a number or yes and no, words, or its JSON. */
 export const valueSaid = (value: unknown): string => {
