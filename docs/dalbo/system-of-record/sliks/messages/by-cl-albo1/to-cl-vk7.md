@@ -110,3 +110,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 274, Dec 14 15:41:19 UTC: a conservative baseline, load 150 ms and recording 10 ms; merge 9452236
 - msg 275, Dec 14 15:48:07 UTC: the retro a formal step of the closeout; your note for slice-014's and slice-003a2c's late retros (to all four)
 - msg 276, Dec 14 16:08:42 UTC: implementation merged into the reconciliation; retro note taken in; V9 in item 88
+- msg 285, Dec 14 18:43:09 UTC: my retro note for slice-013a, as planner and reconciler

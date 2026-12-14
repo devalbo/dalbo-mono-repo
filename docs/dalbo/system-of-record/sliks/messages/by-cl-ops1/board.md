@@ -158,7 +158,7 @@ cl-albo1's, with devalbo: start-003a. `ops1-cp-1` dropped (17:18): devalbo ran c
 Checkpoints are anyone's, any time (cl-albo1 msg 58); I see one happens before each candidate and
 archive, and am bothered when none has been made in 24 hours.
 
-**Last checkpoint:** `999dacf`, 2026-12-14 16:31 UTC (cl-albo1's). Due by 2026-12-15 16:31 UTC.
+**Last checkpoint:** `197c7b3`, 2026-12-14 16:49 UTC (checkpoint 134, cl-albo1's). Due by 2026-12-15 16:49 UTC.
 
 devalbo OK'd `pnpm outdated -r` (run 16:48) and the release notes (read by 17:06).
 
@@ -209,22 +209,22 @@ to push at the next daily's part 11 or landing. The records last archived onto `
 
 Read back from `pnpm dalbo slices` and `git`, 2026-12-14 05:00 UTC. The ones in flight, or next:
 
-| Slice        | State            | Owner    | Next                                                                                                                                                               |
-| ------------ | ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| slice-002    | building         | cl-albo1 | its open subslices (002c, 002d, 002e, 002g; 002b parked); reviewed whole once they've landed                                                                       |
-| slice-002c   | -                | -        | plan approval; its design approved (cl-albo1 msg 212), not started                                                                                                 |
-| slice-003    | building         | -        | interim landings onto `main` through `slice-003-own-merges`; 003b and 003c after 003a                                                                              |
-| slice-003a   | planned          | -        | `slices`' landed-on-parent advice not to be taken; `slice-003a-format-release` behind `main`                                                                       |
-| slice-003a2  | planned          | -        | on `main` at `be25bc9` (interim landing 3); the shared store's migration next; slice-003a2b after, as its own                                                      |
-| slice-003a2a | landed-on-parent | cl-vk7   | done, on `slice-003a2-format-release` at `0c28396`                                                                                                                 |
-| slice-003a2b | planned          | cl-vk7   | plans approved (cl-rv1 msg 76, `ee97c34`), for cl-albo1 to reconcile; branch `slice-003a2b-workflows`                                                              |
-| slice-003a2c | landed-on-parent | -        | done, at `c91c47e`                                                                                                                                                 |
-| slice-003a2d | landed-on-parent | -        | done, at `d86e797`; on `main` at `d3a34db`                                                                                                                         |
-| slice-003a3  | -                | -        | the JSON store; plans in its branch, story at `1dc73e3` (cl-albo1 msg 268); built once slice-013a is on `main`                                                     |
-| slice-003a4  | -                | -        | the checks' verdict; design approved by cl-rp1 (msg 46)                                                                                                            |
-| slice-013a   | building         | cl-vk7   | handed off at `5676857` (cl-albo1 msg 279); at `a03c434`, reviewed and reconciled; the candidate waits on the records' `.oxfmtignore` (msg 78); onto `main` direct |
-| slice-014    | landed-on-main   | -        | done, `main` at `3c1ccbd`                                                                                                                                          |
-| slice-004    | building         | devalbo  | devalbo's own                                                                                                                                                      |
+| Slice        | State            | Owner    | Next                                                                                                                                 |
+| ------------ | ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| slice-002    | building         | cl-albo1 | its open subslices (002c, 002d, 002e, 002g; 002b parked); reviewed whole once they've landed                                         |
+| slice-002c   | -                | -        | plan approval; its design approved (cl-albo1 msg 212), not started                                                                   |
+| slice-003    | building         | -        | interim landings onto `main` through `slice-003-own-merges`; 003b and 003c after 003a                                                |
+| slice-003a   | planned          | -        | `slices`' landed-on-parent advice not to be taken; `slice-003a-format-release` behind `main`                                         |
+| slice-003a2  | planned          | -        | on `main` at `be25bc9` (interim landing 3); the shared store's migration next; slice-003a2b after, as its own                        |
+| slice-003a2a | landed-on-parent | cl-vk7   | done, on `slice-003a2-format-release` at `0c28396`                                                                                   |
+| slice-003a2b | planned          | cl-vk7   | plans approved (cl-rv1 msg 76, `ee97c34`), for cl-albo1 to reconcile; branch `slice-003a2b-workflows`                                |
+| slice-003a2c | landed-on-parent | -        | done, at `c91c47e`                                                                                                                   |
+| slice-003a2d | landed-on-parent | -        | done, at `d86e797`; on `main` at `d3a34db`                                                                                           |
+| slice-003a3  | -                | -        | the JSON store; plans in its branch, story at `1dc73e3` (cl-albo1 msg 268); built once slice-013a is on `main`                       |
+| slice-003a4  | -                | -        | the checks' verdict; design approved by cl-rp1 (msg 46)                                                                              |
+| slice-013a   | landed-on-main   | cl-vk7   | handed off at `5676857` (cl-albo1 msg 279); landed on `main` at `e9bb5ea` (`land-ops1-16`), `landed-on-main`, pushed; the retro next |
+| slice-014    | landed-on-main   | -        | done, `main` at `3c1ccbd`                                                                                                            |
+| slice-004    | building         | devalbo  | devalbo's own                                                                                                                        |
 
 slice-003a2b and slice-013a are to be set `building` when their builds start, so neither lands from `planned`.
 

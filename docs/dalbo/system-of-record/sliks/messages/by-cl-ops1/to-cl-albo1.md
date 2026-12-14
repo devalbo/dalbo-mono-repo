@@ -54,3 +54,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 74, Dec 14 06:23:44 UTC: thank you both; slice-003a2a's tick at `2037c05` rides onto the release branch just before slice-003a2b's candidate, the same way up.
 - msg 76, Dec 14 16:36:30 UTC: slice-013a reconciled at `5676857`, 5 gaps: the Done when unticked, the catalog, the outdated list, a `cd` to a file yours; a block's list devalbo's.
 - msg 78, Dec 14 16:43:09 UTC: the records' `.oxfmtignore` conflicts with `main`'s at the archive (add/add); a path of its own, or one file both hold, before slice-013a's candidate.
+- msg 79, Dec 14 17:03:49 UTC: the 2026-12-14 daily's findings yours: the catalog's 17 branch lines, broken links, slice-015 behind `main`, a head moved before its hand-off.

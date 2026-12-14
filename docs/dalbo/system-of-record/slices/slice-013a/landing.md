@@ -30,3 +30,35 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
 - **2026-12-14, the candidate's trial** by cl-ops1 in git, Dec 14 16:43:09 UTC: `a03c434` into `main` clean; the records at `999dacf` onto it: **a conflict, `.oxfmtignore`,** add/add, the records' own (records.md, Checkpoints, `999dacf`) against `main`'s (since slice-002). To cl-albo1, records.md's keeper (cl-ops1 msg 78), to be settled on `records` at a checkpoint before the candidate.
 - **2026-12-14, gap 9 answered by devalbo** (cl-albo1 msg 281, 16:42 UTC): "yes, land it", what a block may do riding, backlog item 93. Before the candidate: cl-rp1's and cl-rv1's word at `a03c434` (msg 77), and the records' `.oxfmtignore` (msg 78).
 - **2026-12-14, both reviews stand at `a03c434`:** cl-rv1 (its msg 103, 16:44:08 UTC, round 3 of its sign-off) and cl-rp1 (its msg 64, 16:44:23 UTC, round 2 of its landing review); each read `git diff 5676857 a03c434`, the plan alone; nothing holds the landing. **Reconciled: done** (merging.md 2.4). Left before the candidate: the records' `.oxfmtignore` (cl-ops1 msg 78).
+- **2026-12-14, `.oxfmtignore` settled** by cl-albo1 (its msgs 282, 283): the records' own moved to `docs/dalbo/system-of-record/.oxfmtignore`, the root's removed on `records`, records.md changed with it; checkpoint 134, `records` at `197c7b35650a10a953f9cb49a12c798e7c309350`. **The trial again,** by cl-ops1 in git, 16:49 UTC: `a03c434` into `main` (`be25bc9`) clean, the records at `197c7b3` onto it clean. Given: `candidate-ops1-13`.
+- **2026-12-14, the candidate into `main` passed** (block `candidate-ops1-13`, run by devalbo, about 16:55 UTC;
+  estimated 2 to 3 minutes, took 2 m 59 s, 9 of 16 tasks cached): `main` at `be25bc9` merged `--no-ff` with `a03c434`,
+  then the records at `197c7b3` (`--no-ff`), the candidate `e9bb5eaa30b58dd7e61a3253cfda4dd4b86c9a92`, its tree
+  `0ca9a11`, the trial's. `pnpm check` exit 0, coverage 100% (dalbo 4326 statements). Risk read: medium-risk, as
+  before.
+
+  **The tests it brings into `main`** (merging.md 3), `main`'s last check (`candidate-ops1-12`, `0eed71f`, the same
+  code as `be25bc9`) against this:
+
+  | Type                                                | Before at `0eed71f` | After at `e9bb5ea` | Difference                               |
+  | --------------------------------------------------- | ------------------- | ------------------ | ---------------------------------------- |
+  | Unit, dalbo (passed, expected fail)                 | 947, 1              | 1001, 1            | +54                                      |
+  | Property                                            | 8                   | 10                 | +2                                       |
+  | Integration (passed, expected fail)                 | 66, 1               | 77, 1              | +11                                      |
+  | Scenarios, three store sets (passed, expected fail) | 297, 1              | 331, 1             | +34                                      |
+  | Scenarios skipped: `@e2e`, three sets               | 87                  | 87                 | 0                                        |
+  | Scenarios skipped: `@parity`, two sets              | 62                  | 64                 | +2 (USAGE-03, on SQLite and Evolu alone) |
+  | Brands, vitest-preset                               | 55, 16              | 55, 16             | 0                                        |
+
+  Where, test files by folder (added, changed, removed), `main` to the candidate: `packages/dalbo/tests/unit` 10, 4,
+  0; `tests/integration` 2, 6, 0; `tests/property` 1, 0, 0; `tests/helpers` 2, 7, 0; `docs/dalbo/features` 2
+  (`cmd.feature`, `usage.feature`), 2, 0. Scenario files 33 to 39 a run. e2e runs nowhere yet (slice-002e). Given:
+  `land-ops1-16`, then `set-ops1-8`, then `push-ops1-12`.
+
+- **2026-12-14, landed on `main`** (block `land-ops1-16`, run by devalbo, about 16:57 UTC): `git merge --ff-only` in the
+  main checkout, `be25bc9..e9bb5ea`, at `e9bb5eaa30b58dd7e61a3253cfda4dd4b86c9a92`, its first-parent line the slice's
+  merge then the records at `197c7b3`. **Then the state,** once the head showed it (`set-ops1-8`): `landed-on-main`,
+  fact `OPEI9vqk`, to SQLite and Evolu, the first `slice set` with the slice's own recording in it. **Pushed**
+  (`push-ops1-12`): `main` `be25bc9..e9bb5ea`, `slice-013a-commands-recorded` new on origin, `records`
+  `490a0ed..197c7b3`. Next: the retro (merging.md 5), the first under the new step, a note from each peer to cl-vk7,
+  its owner.
