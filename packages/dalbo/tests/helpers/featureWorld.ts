@@ -15,6 +15,7 @@ import {
   relayForTests,
   storeOf,
 } from "./realDalbo.ts";
+import { jsonCounts } from "./jsonStoreHeld.ts";
 import { type Counts, storeCounts } from "./storeCounts.ts";
 
 /**
@@ -155,9 +156,12 @@ export class Scenario extends QuickPickleWorld {
     this.last = await this.run(command);
   }
 
-  /** Every fact type's count in both stores, as `storeCounts` reads them. */
-  storeCounts(): Promise<Counts> {
-    return storeCounts(storeOf(this.folder));
+  /** Every fact type's count in each store, as `storeCounts` reads them, and the JSON store's root. */
+  async storeCounts(): Promise<Counts> {
+    return {
+      ...(await storeCounts(storeOf(this.folder))),
+      ...(await jsonCounts(this.folder)),
+    };
   }
 
   /** Makes a folder and all in it read-only, until the scenario ends. */

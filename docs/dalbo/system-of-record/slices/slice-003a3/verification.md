@@ -133,8 +133,13 @@ Searched at `edd5732` for the store's types (`sqlite`, `evolu`, `parity`), `DevP
   at the reconciliation. And a real write killed when its journal appears, three times.
 - **J2 is over what commands write,** not `facts import`'s every kind: that's P1's, with the property tests.
 - **J6 is `it.fails` for the JSON store now,** not for slice-013a, which is on `main`.
-- **To come:** P1, `configReadBack` and `importRoundTrip` extended, once `json` is a store's type in the code; W1 to W3 and
-  the `features-json` set, with H1 to H3 in the steps.
+- **W1 to W3, four scenarios,** each `@fails`: COPY-09 (W1) and COPY-10 (W3) in `facts-copy.feature`, INIT-04 and INIT-05
+  (W2) in `init.feature`, their steps in `jsonStoreSteps.ts`. Run unmarked, each stops at its own missing piece; COPY-10
+  as far as the refusal naming `facts copy`. W1 is a fact in SQLite alone, so two gaps are said, not one; one store's
+  gap is J4's. W3's step edits the config itself until the build's function that adds an entry is there (Design 11).
+- **H1 and H3, in part:** "nothing was written" covers the JSON store's root, its lines by kind and every page whole.
+- **To come, at the reconciliation,** each needing `json` as a store's type in the code: P1, `configReadBack` and
+  `importRoundTrip` extended; the `features-json` set, H2, "the stores hold N" over three, the set's words.
 
 ## Acceptance criteria
 

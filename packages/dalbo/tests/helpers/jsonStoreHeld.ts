@@ -113,6 +113,24 @@ export const withoutRan = (logged: readonly Logged[]): readonly LogLine[] =>
     .map(({ line }) => line)
     .toSorted();
 
+/**
+ * What the JSON store's root holds, for "nothing was written" (H1, H3): its lines counted by kind,
+ * `json <type>`, but `commandRan`'s, and every other file whole, the pages among them; none, no root.
+ */
+export const jsonCounts = async (
+  workspace: FilePath,
+): Promise<Readonly<Record<string, number | string>>> => {
+  const counts: Record<string, number | string> = {};
+  for (const { fact } of await loggedIn(workspace)) {
+    if (fact.type === "commandRan") continue;
+    counts[`json ${fact.type}`] = Number(counts[`json ${fact.type}`] ?? 0) + 1;
+  }
+  for (const [name, text] of Object.entries(await filesUnder(rootOf(workspace)))) {
+    if (!name.endsWith(".log.jsonl")) counts[`json file ${name}`] = text;
+  }
+  return counts;
+};
+
 const PACKAGE = join(import.meta.dirname, "..", "..");
 
 /** Why a line isn't valid by its kind's JSON Schema file, or none (slice-003a2a's files). */

@@ -66,3 +66,30 @@ Feature: dalbo init
       """
     And it exits 2
     And nothing was written
+
+  # W2 in slice-003a3's verification (its Design 6), written before the code: @fails until it's
+  # there. Tagged @parity to run once, as it names its own store, not the set's.
+  @INIT-04 @fails @parity
+  Scenario: a JSON store, made at the root given, and used
+    Given the store hasn't been set up
+    And DALBO_STORE is unset
+    When I run init for a JSON store at its root
+    Then it exits 0
+    When I run:
+      """
+      pnpm dalbo slice add --name "first" --author devalbo
+      """
+    Then it prints:
+      """
+      dalbo: slice-001 added … to json
+      """
+    And the JSON store holds 1 sliceAdded facts
+
+  @INIT-05 @fails @parity
+  Scenario: a JSON store with no root given
+    Given the store hasn't been set up
+    And DALBO_STORE is unset
+    When I run "pnpm dalbo init --store json --author devalbo"
+    Then what it prints names ROOT_REQUIRED and --root
+    And it exits 2
+    And nothing was written

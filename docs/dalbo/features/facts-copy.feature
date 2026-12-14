@@ -122,6 +122,48 @@ Feature: dalbo facts copy
         slice-001  -  -  first
         """
 
+  Rule: Three stores, each filled from the others
+
+    The trio (slice-003a3, Designs 5 and 6): SQLite, Evolu and the JSON store. cl-rv1's checks,
+    written before the code: `@fails` until it's there.
+
+    # W1 in slice-003a3's verification.
+    @COPY-09 @fails
+    Scenario: a fact in SQLite alone, copied to the other two
+      Given the store hasn't been set up
+      And the trio has been set up
+      And slice-001 "half written" has been added to SQLite alone
+      And DALBO_STORE is unset
+      When I run "pnpm dalbo slices --author devalbo"
+      Then what it prints names STORE_PARITY, evolu, json and facts copy
+      And it exits 2
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then what it prints names copied sliceAdded slice-001, evolu and json
+      And it exits 0
+      And the stores hold 1 sliceAdded facts
+      And the JSON store holds 1 sliceAdded facts
+
+    # W3 in slice-003a3's verification: no command adds a store yet, so a person edits the config.
+    @COPY-10 @fails
+    Scenario: the JSON store added by hand, then filled
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store has been added to the config by hand
+      And DALBO_STORE is unset
+      When I run "pnpm dalbo slices --author devalbo"
+      Then what it prints names json and facts copy
+      And it exits 2
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then it exits 0
+      And the JSON store holds 1 sliceAdded facts
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        """
+      And it exits 0
+
   Rule: Nothing to copy
 
     @COPY-01
