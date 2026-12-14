@@ -147,8 +147,10 @@ the behaviours below marked as the unit tests' are theirs to show. Past them:
   **A stage that's on no list** (`runs.md`, "The stages expected", added 2026-12-13, after this plan was
   first written; cl-albo1 msg 189): a `command-block` run's stages are its lines, so a
   `runStageReached` with the stage `line-1`, and a `runEnded` that failed at `line-2`, are written and
-  listed by every store, though the repo's list has neither. A stage that's on no list and no line, as
-  `lin-1`, is refused.
+  listed by every store, though the repo's list has neither. The same on a run of any other kind, as a
+  `check`: the row holds the run's id, not its kind, so no schema tells them apart, and that only a
+  `command-block` is written with one is its writer's to hold (cl-albo1 msg 190). A stage that's on no
+  list and no line, as `lin-1`, is refused.
 - **V4. No field a store keeps for itself, and `repoId`, never the name** (README; Design 1): over every
   kind, no field called `id`, `author`, `type` or one of Evolu's own columns; every kind has `repoId`
   unless an id in it says the repo; none has a repo's name but `repoNamed`.
