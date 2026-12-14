@@ -27,6 +27,8 @@ export interface FakeCode {
   /** Whether dalbo is released, landed unless said; "fails" as git failing. Each ask recorded. */
   readonly landed?: Landed | "fails";
   readonly landedAsked?: FilePath[];
+  /** The commit dalbo's own checkout is at; none, as a package installed, unless given. */
+  readonly dalboCommit?: Commit;
 }
 
 /** The hash git gives text as a blob (SHA-1): `blob <length>\0<text>`, hashed. */
@@ -46,6 +48,7 @@ export const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code 
   const starts = new Map(Object.entries(state.starts ?? {}));
   return {
     repoIdentity: () => Promise.resolve(ROOT_COMMIT),
+    dalboCommit: () => Promise.resolve(state.dalboCommit ?? null),
     repoRoot: () => Promise.resolve(filePathSchema.parse("/repo")),
     whereWorkStarts: (_cwd, onto) => Promise.resolve(branches.get(onto) ?? null),
     sliceStart: (_cwd, branch, onto) => {

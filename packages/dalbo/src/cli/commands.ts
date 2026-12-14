@@ -1,5 +1,8 @@
-import type { Declared } from "../recording/recorded.ts";
-import { cliWordSchema, type CliWord, type Handler, running } from "./args.ts";
+import { object } from "@optique/core";
+import { shownWords } from "dalbo-brands";
+import { commandNameSchema } from "../facts/kinds/brands.ts";
+import { type Declared, recorded } from "../recording/recorded.ts";
+import { cliWordSchema, type CliWord, type Handler, PASSED, running } from "./args.ts";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
 import {
@@ -12,6 +15,12 @@ import {
   SLICES,
   USAGE,
 } from "./sliceCli.ts";
+
+/** `dalbo help`: the usage, kept as any command is (slice-013a, Design 1: reads too). */
+export const HELP = recorded(commandNameSchema.parse("help"), object({}), (ctx) => {
+  ctx.print(shownWords(USAGE));
+  return Promise.resolve(PASSED);
+});
 
 /**
  * Every command dalbo has, declared once each through `recorded` (slice-013a, chosen 2): `runCli`
@@ -29,6 +38,7 @@ export const COMMANDS: readonly Declared[] = [
   FACTS_IMPORT,
   INIT,
   RELAY,
+  HELP,
 ];
 
 /**
@@ -42,5 +52,6 @@ export const HANDLERS: ReadonlyMap<CliWord, Handler> = new Map(
     slices: running(SLICES.parser, USAGE),
     init: running(INIT.parser, USAGE),
     relay: running(RELAY.parser, USAGE),
+    help: running(HELP.parser, USAGE),
   }).map(([word, handler]) => [cliWordSchema.parse(word), handler]),
 );

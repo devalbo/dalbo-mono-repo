@@ -1,6 +1,7 @@
 import { envVar, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import type { Context } from "../../adapters/ports.ts";
+import type { HeldStore } from "../../adapters/recordingPorts.ts";
 import type { StoreConfig, StoreEntry, StoreId } from "../../facts/layout/config.ts";
 import { storeIdSchema } from "../../facts/layout/config.ts";
 import type { ConfigRead } from "../../facts/layout/configRead.ts";
@@ -34,6 +35,8 @@ import { type CommandResult, failed, succeeded } from "../result.ts";
 export interface Judging {
   readonly judged: JudgedStore;
   readonly kind: StoreKind;
+  /** The stores the folder holds, the pair's both or one: where every row has to be. */
+  readonly holds: readonly HeldStore[];
 }
 
 /** Where a command judges, and as whom: from its `Place`. */
@@ -195,7 +198,11 @@ export const judgedFor = async (
   if (!entry.success) return entry;
   const version = judge(seen, ctx.facts.known, where.repo, opensOf(entry.data));
   return version.is === "current"
-    ? succeeded({ judged: judgedStoreOf(where.folder, version), kind: entry.data.type })
+    ? succeeded({
+        judged: judgedStoreOf(where.folder, version),
+        kind: entry.data.type,
+        holds: config.data.stores.flatMap(({ type }) => (type === "parity" ? [] : [type])),
+      })
     : refused(ctx, version, config.data, where);
 };
 

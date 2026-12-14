@@ -73,7 +73,8 @@ describe("facts import, on real stores (slice-003a2d, done-when 2, 3 and 5)", ()
         expect(run).toMatchObject({ code: 0, stderr: "" });
         expect(run.stdout).toMatch(
           new RegExp(
-            `^dalbo: imported 2 sliceAdded, 1 repoNamed into /.+/store, as ${store}, for devalbo, cl-vk7\ndalbo: checked: the store exports as the zip\n$`,
+            // The zip's commandRan rows too, each command's own (slice-013a, Design 15).
+            `^dalbo: imported 2 sliceAdded, \\d+ commandRan, 1 repoNamed into /.+/store, as ${store}, for devalbo, cl-vk7\ndalbo: checked: the store exports as the zip\n$`,
             "u",
           ),
         );

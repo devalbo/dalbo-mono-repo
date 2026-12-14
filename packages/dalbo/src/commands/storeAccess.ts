@@ -3,6 +3,7 @@ import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
 import { z } from "zod";
 import type { Context, FilePath } from "../adapters/ports.ts";
+import type { HeldStore } from "../adapters/recordingPorts.ts";
 import { type ParityGap, StoreParityError } from "../facts/devParityStore.ts";
 import { StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
 import { DALBO_RELAY, type RelayAddress } from "../facts/relayAddress.ts";
@@ -114,6 +115,8 @@ export interface Writer {
   /** The repo's id, in every row it writes; `NO_REPO_ID` where git isn't asked. */
   readonly repoId: RepoId;
   readonly root: FilePath;
+  /** The stores the folder holds: where a run's row has to be (slice-013a). */
+  readonly holds: readonly HeldStore[];
 }
 
 /**
@@ -160,7 +163,7 @@ const parityRefusal = (error: StoreParityError, writer: Writer): CommandResult<n
   );
 
 /** Where a command runs and as whom: its writer, its store folder, and its relay. */
-export interface Place extends Writer {
+export interface Place extends Omit<Writer, "holds"> {
   readonly folder: StoreFolder;
   readonly relay: RelayAddress;
 }
@@ -226,9 +229,10 @@ export const withStore = async <T>(
   if (!judging.success) {
     return judging;
   }
-  const { judged, kind } = judging.data;
+  const { judged, kind, holds } = judging.data;
   const { folder: _folder, relay, ...rest } = place.data;
-  const writer = { ...rest, kind };
+  const writer = { ...rest, kind, holds };
+  ctx.recording?.placed({ repoId: writer.repoId, holds });
   try {
     return await using(await ctx.facts.open(judged, { kind, author: writer.me, relay }), (store) =>
       body(store, writer),

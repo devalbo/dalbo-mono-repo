@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import { nodeFits } from "../commands/nodeVersion.ts";
-import { type CliWord, PASSED, refuse, UNABLE } from "./args.ts";
+import { type CliWord, refuse, UNABLE, unread } from "./args.ts";
 import { HANDLERS } from "./commands.ts";
 import { USAGE } from "./sliceCli.ts";
 
@@ -15,12 +15,18 @@ export const runCli = async (
   args: readonly CliWord[],
   cwd: FilePath,
 ): Promise<number> => {
-  const [name, ...rest] = args;
+  const [name] = args;
   const handler = name === undefined ? undefined : HANDLERS.get(name);
   if (handler === undefined) {
-    ctx.print(shownWords(USAGE));
-    return name === "help" ? PASSED : UNABLE;
+    // Words that name no command: the usage, kept as a run with no command's name (chosen 6).
+    return unread(ctx, cwd, { words: args, usage: USAGE }, (inner) => {
+      inner.print(shownWords(USAGE));
+      return UNABLE;
+    });
+  }
+  if (name === "help") {
+    return handler(ctx, args, cwd);
   }
   const fits = await nodeFits(ctx, cwd);
-  return fits.success ? handler(ctx, rest, cwd) : refuse(ctx, fits.error);
+  return fits.success ? handler(ctx, args, cwd) : refuse(ctx, fits.error);
 };

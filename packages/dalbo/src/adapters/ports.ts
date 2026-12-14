@@ -3,6 +3,7 @@ import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { RelayAddress } from "../facts/relayAddress.ts";
 import type { DalboFacts } from "../facts/schema.ts";
+import type { Recording } from "./recordingPorts.ts";
 import type {
   Agent,
   Blob,
@@ -19,6 +20,7 @@ import type { FactStore } from "../facts/store.ts";
 import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import type { FolderPorts } from "./folderPorts.ts";
+import type { Files } from "./filesPort.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
@@ -71,18 +73,7 @@ export interface Processes {
   ) => Promise<ProcessOutput>;
 }
 
-export interface Files {
-  readonly readText: (path: FilePath) => Promise<FileText>;
-  /** What a file holds, as bytes: a zip `facts import` reads. */
-  readonly readBytes: (path: FilePath) => Promise<Uint8Array>;
-  readonly exists: (path: FilePath) => Promise<boolean>;
-  /** Writes `text` to `path`, making its folders. */
-  readonly writeText: (path: FilePath, text: FileText) => Promise<void>;
-  /** Writes `bytes` to `path`, a file new there, making its folders; refused when one is there. */
-  readonly writeBytes: (path: FilePath, bytes: Uint8Array) => Promise<void>;
-  /** `path` absolute, each link followed; as it's written, made absolute, where there's none there. */
-  readonly realPath: (path: FilePath) => Promise<FilePath>;
-}
+export type { Files };
 
 /**
  * Whether dalbo's own code is released (slice-003a2c, Design 4): its commit on the first-parent line
@@ -169,6 +160,11 @@ export interface Code {
   readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
   /** Whether the dalbo whose code is at `folder` is released (Design 4); a throw when git fails. */
   readonly landed: (folder: FilePath) => Promise<Landed>;
+  /**
+   * The commit dalbo's code at `folder` is checked out at, read from its checkout's files, no
+   * process run (slice-013a, chosen 16); null in no checkout, a package installed.
+   */
+  readonly dalboCommit: (folder: FilePath) => Promise<Commit | null>;
 }
 
 /**
@@ -220,6 +216,8 @@ export interface Environment {
   readonly author: EnvValue | null;
   /** `DALBO_STORE`: the store the commands open, `parity` unless set; for tests and diagnosis. */
   readonly store: EnvValue | null;
+  /** `DALBO_MACHINE`: the machine's name, as a person chose it, for what's kept of a run. */
+  readonly machine: EnvValue | null;
 }
 
 /**
@@ -292,4 +290,6 @@ export interface Context {
   /** dalbo's own timings, taken when `DALBO_TIMINGS` is set. */
   readonly timings: Timings;
   readonly ask: Ask;
+  /** The command's run, being recorded (slice-013a): there while a declared command runs. */
+  readonly recording?: Recording;
 }

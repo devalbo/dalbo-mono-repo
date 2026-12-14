@@ -1,0 +1,84 @@
+import type { Parser } from "@optique/core";
+import {
+  type CommandFreeText,
+  commandFreeTextSchema,
+  type CommandName,
+  durationMsSchema,
+  refusalCodeSchema,
+  timestampSchema,
+} from "../facts/kinds/brands.ts";
+import type { FactOf, DalboFacts } from "../facts/schema.ts";
+import type { RepoId } from "../facts/storeWhere.ts";
+import type { Conditions } from "./conditions.ts";
+import { resolvedOf, typedOf } from "./typed.ts";
+
+/**
+ * A command as it was run: its name and its options' parser, or neither, for words dalbo couldn't
+ * read as a command (chosen 5 and 6); and the words it was given.
+ */
+export interface Ran {
+  readonly name: CommandName | null;
+  readonly options: Parser | null;
+  /** Every word after `dalbo`, the command's own first. */
+  readonly words: readonly string[];
+  /** The usage `help` prints: the catalog the row names. */
+  readonly usage: string;
+}
+
+/** How a run ended (Design 2): its outcome, and the refusal's code when it was refused. */
+export interface Ending {
+  readonly outcome: "done" | "refused" | "failed";
+  readonly refusalCode: string | null;
+}
+
+/** When a run started and when its row is made, in the clock's milliseconds. */
+export interface Times {
+  readonly startedAt: number;
+  readonly at: number;
+}
+
+/** Text kept as a row's: cut to the field's 8,000 characters, so a long line is never refused. */
+const kept = (text: string): CommandFreeText => commandFreeTextSchema.parse(text.slice(0, 8000));
+
+const timeOf = (ms: number) => timestampSchema.parse(new Date(ms).toISOString());
+
+/** The run's `commandRan` (`data/commands-run.md`): every field filled, or none, as the row says. */
+export const commandRow = (
+  ran: Ran,
+  ending: Ending,
+  times: Times,
+  repoId: RepoId,
+  conditions: Conditions,
+): FactOf<DalboFacts, "commandRan"> => ({
+  type: "commandRan",
+  repoId,
+  atTime: timeOf(times.at),
+  commandName: ran.name,
+  commandTyped: kept(typedOf(ran.words)),
+  resolvedToCommand:
+    ran.name === null || ran.options === null
+      ? null
+      : kept(resolvedOf(ran.name, ran.words.slice(ran.name.split(" ").length), ran.options)),
+  catalogBlob: conditions.catalogBlob,
+  inRunId: null,
+  askedByAgent: null,
+  handledBy: "dalbo",
+  commandOutcome: ending.outcome,
+  refusalCode:
+    ending.outcome === "refused" && ending.refusalCode !== null
+      ? refusalCodeSchema.parse(ending.refusalCode)
+      : null,
+  durationMs: durationMsSchema.parse(Math.max(0, Math.round(times.at - times.startedAt))),
+  startedAt: timeOf(times.startedAt),
+  promptedBySlikId: null,
+  invokedBecause: null,
+  dalboVersion: conditions.dalboVersion,
+  modelName: null,
+  machineName: conditions.machineName,
+  tokensIn: null,
+  tokensCacheWritten: null,
+  tokensCacheRead: null,
+  tokensOut: null,
+  outputLocation: null,
+  outputBlob: null,
+});

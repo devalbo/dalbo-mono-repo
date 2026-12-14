@@ -1,0 +1,126 @@
+import { shownWords } from "dalbo-brands";
+import { z } from "zod";
+import type { Context, FilePath } from "../adapters/ports.ts";
+import type { HeldStore, Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
+import { findRoot } from "../commands/repoRoot.ts";
+import type { ErrorCode } from "../commands/result.ts";
+import { authorOf } from "../commands/storeChoice.ts";
+import type { FactOf, DalboFacts } from "../facts/schema.ts";
+import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
+import { type RepoId, repoIdSchema } from "../facts/storeWhere.ts";
+import { conditionsOf } from "./conditions.ts";
+import { keepPending, pendingFileOf, takePending } from "./pending.ts";
+import { commandRow, type Ending, type Ran } from "./row.ts";
+
+/**
+ * A command's run, recorded (slice-013a, Designs 2, 7, 9, 18 and 24, amended): its `commandRan`
+ * goes in the first write the command makes, with its author's pending rows; a run that makes none,
+ * a read, or one whose write was refused, keeps its row in the pending file, for its author's next
+ * write. A run with no author keeps nothing (18).
+ */
+
+/** The repo's id a run's row names when its store was never judged; null outside a repo. */
+const repoIdAt = async (ctx: Context, cwd: FilePath): Promise<RepoId | null> => {
+  if (ctx.env.testStoreDir !== null) return repoIdSchema.parse("000000000000");
+  const root = await findRoot(ctx, cwd);
+  return root === null
+    ? null
+    : repoIdSchema.parse((await ctx.code.repoIdentity(root)).slice(0, 12));
+};
+
+/** The author `--author` gave, when the command takes it. */
+const givenAuthor = (asked: unknown): Agent | null => {
+  const given = z.looseObject({ author: agentSchema.nullable() }).safeParse(asked);
+  return given.success ? given.data.author : null;
+};
+
+/** How a run ended, by its exit code, or a throw (null). */
+const endingOf = (code: number | null, refusal: ErrorCode | null): Ending => {
+  if (code === null) return { outcome: "failed", refusalCode: null };
+  return code === 0
+    ? { outcome: "done", refusalCode: null }
+    : { outcome: "refused", refusalCode: refusal };
+};
+
+/** The run's own row, once a write took it, and the stores it's still to reach. */
+interface Taken {
+  readonly fact: FactOf<DalboFacts, "commandRan">;
+  readonly missing: readonly HeldStore[];
+}
+
+/** A run being recorded: what the command is told, and what's done when it ends. */
+interface Run {
+  readonly recording: Recording;
+  readonly ended: (code: number | null) => Promise<void>;
+}
+
+const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
+  const startedAt = ctx.now();
+  const conditions = conditionsOf(ctx, ran.usage);
+  let refusal: ErrorCode | null = null;
+  let placed: Placed | null = null;
+  let taken: Taken | null = null;
+  const rowNow = async (ending: Ending, repoId: RepoId) =>
+    commandRow(ran, ending, { startedAt, at: ctx.now() }, repoId, await conditions);
+  const joining: Recording["joining"] = async ({ repoId, into, holds }) => {
+    placed = { repoId, holds };
+    const file = pendingFileOf(ctx.env, repoId);
+    const pending = await takePending(ctx, file, me);
+    const own =
+      taken === null ? await rowNow({ outcome: "done", refusalCode: null }, repoId) : null;
+    const joined: Joined = {
+      facts: [...(own === null ? [] : [own]), ...pending.mine.map(({ fact }) => fact)],
+      settle: async (written) => {
+        await pending.settle(written, into, holds);
+        if (written && own !== null) {
+          taken = { fact: own, missing: holds.filter((store) => !into.includes(store)) };
+        }
+      },
+    };
+    return joined;
+  };
+  const ended = async (code: number | null): Promise<void> => {
+    if (taken?.missing.length === 0) return;
+    const repoId = placed?.repoId ?? (await repoIdAt(ctx, cwd));
+    if (repoId === null) return;
+    const fact = taken?.fact ?? (await rowNow(endingOf(code, refusal), repoId));
+    await keepPending(ctx, pendingFileOf(ctx.env, repoId), [
+      { fact, author: me, missing: taken?.missing ?? null },
+    ]);
+  };
+  const recording: Recording = {
+    refused: (code) => {
+      refusal ??= code;
+    },
+    placed: (at) => {
+      placed = at;
+    },
+    joining,
+  };
+  return { recording, ended };
+};
+
+/**
+ * Runs a declared command's body, recorded: one row, whatever it does, a throw included, passed on
+ * unchanged. When the row can't be kept anywhere, that's said once, and the exit is the body's.
+ */
+export const runRecorded = async <T>(
+  ctx: Context,
+  cwd: FilePath,
+  ran: Ran,
+  asked: T,
+  body: (ctx: Context, asked: T, cwd: FilePath) => Promise<number>,
+): Promise<number> => {
+  const author = authorOf(ctx, givenAuthor(asked));
+  if (!author.success) return body(ctx, asked, cwd);
+  const run = runOf(ctx, cwd, ran, author.data);
+  let code: number | null = null;
+  try {
+    code = await body({ ...ctx, recording: run.recording }, asked, cwd);
+    return code;
+  } finally {
+    await run.ended(code).catch((error: unknown) => {
+      ctx.printError(shownWords(`dalbo: this command wasn't recorded: ${String(error)}`));
+    });
+  }
+};

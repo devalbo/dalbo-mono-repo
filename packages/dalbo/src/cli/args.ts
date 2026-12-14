@@ -13,6 +13,7 @@ import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { CommandError, CommandResult } from "../commands/result.ts";
+import { runRecorded } from "../recording/run.ts";
 import { renderError } from "./renderSlices.ts";
 
 /** One word of the command line, as the shell gave it. */
@@ -27,11 +28,18 @@ export type Usage = Inferred<typeof usageSchema>;
 export const PASSED = 0;
 export const UNABLE = 2;
 
-/** A command's handler: the words after its name, and the folder it runs in; gives the exit code. */
-export type Handler = (ctx: Context, rest: readonly CliWord[], cwd: FilePath) => Promise<number>;
+/** A command's handler: every word after `dalbo`, its name first, and the folder it runs in; gives the exit code. */
+export type Handler = (ctx: Context, words: readonly CliWord[], cwd: FilePath) => Promise<number>;
+
+/** What a bound command is run with: every word after `dalbo`, and the usage, for its row. */
+export interface Call {
+  readonly words: readonly CliWord[];
+  readonly usage: Usage;
+}
 
 /** Prints why dalbo can't do what was asked; gives the exit code that says so. */
 export const refuse = (ctx: Context, error: CommandError): number => {
+  ctx.recording?.refused(error.code);
   if (error.output === undefined) {
     ctx.print(renderError(error, ctx.say));
   } else {
@@ -130,32 +138,22 @@ const isUnreadValue = ([first, second]: Message): boolean =>
   second?.type === "text" &&
   second.text === ": ";
 
-/** `rest` read by `parser`: its words, or null once it has printed why it can't read them, and `usage`. */
-export const read = <T>(
-  ctx: Context,
-  parser: Parser<"sync", T>,
-  rest: readonly CliWord[],
-  usage: Usage,
-): T | null => {
-  const parsed = parseSync(parser, rest);
-  if (parsed.success) {
-    return parsed.value;
-  }
-  if (isUnreadValue(parsed.error)) {
+/** Says why the words couldn't be read (Optique's `error`), and the usage when it's Optique's own. */
+const sayUnread = (ctx: Context, error: Message, usage: Usage): void => {
+  if (isUnreadValue(error)) {
     // A value it can't read is dalbo's own refusal, without the usage (Design 22); one said of the
     // option itself loses Optique's colon.
-    const words = parsed.error.slice(2);
+    const words = error.slice(2);
     const [first] = words;
     const ofIt = first?.type === "text" && first.text.startsWith(OF_THE_OPTION);
     refuse(ctx, {
       code: "VALUE_INVALID",
-      message: ofIt ? [...parsed.error.slice(0, 1), ...words] : parsed.error,
+      message: ofIt ? [...error.slice(0, 1), ...words] : error,
     });
-    return null;
+    return;
   }
-  ctx.print(shownWords(`dalbo: ${formatMessage(parsed.error)}`));
+  ctx.print(shownWords(`dalbo: ${formatMessage(error)}`));
   ctx.print(shownWords(usage));
-  return null;
 };
 
 /**
@@ -165,10 +163,29 @@ export const read = <T>(
  */
 export const running =
   (
-    parser: Parser<"sync", (ctx: Context, cwd: FilePath) => Promise<number>>,
+    parser: Parser<"sync", (ctx: Context, cwd: FilePath, call: Call) => Promise<number>>,
     usage: Usage,
   ): Handler =>
-  (ctx, rest, cwd) => {
-    const bound = read(ctx, parser, rest, usage);
-    return bound === null ? Promise.resolve(UNABLE) : bound(ctx, cwd);
+  (ctx, words, cwd) => {
+    const parsed = parseSync(parser, words.slice(1));
+    return parsed.success
+      ? parsed.value(ctx, cwd, { words, usage })
+      : unread(ctx, cwd, { words, usage }, (inner) => {
+          sayUnread(inner, parsed.error, usage);
+          return UNABLE;
+        });
   };
+
+/**
+ * Words dalbo couldn't read as a command, said as `say` says them, kept as a run with no command's
+ * name (slice-013a, chosen 5 and 6): refused, with the code said, or none for a usage error.
+ */
+export const unread = (
+  ctx: Context,
+  cwd: FilePath,
+  { words, usage }: Call,
+  say: (ctx: Context) => number,
+): Promise<number> =>
+  runRecorded(ctx, cwd, { name: null, options: null, words, usage }, null, (inner) =>
+    Promise.resolve(say(inner)),
+  );

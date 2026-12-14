@@ -144,6 +144,24 @@ learned. Never the plan rewritten.
 - **Part 3 stopped at its measurement** (Asked, 1): a read's `commandRan`, its own write, is 23 ms
   on Evolu and 27 on parity, the median of a run's first; over 24's 10 ms. A write's row, in that
   write, adds 1 to 2 ms. The numbers to cl-albo1 in cl-vk7's msg 85; part 3 waits on the choice.
+- **Part 3, as Design 24's amendment built it** (cl-albo1 msg 253):
+  - **The pending file holds facts, not signed rows,** and an author's next write writes them with its own, in one
+    write, as that author; a fact's id comes from its content and author, so a row written twice is the same row.
+    Chosen 10's `keep` would have been a second write, the cost 24 rules out.
+  - **Drained in a write alone** (`signAndWriteWith`, `signAndMaybeWrite`), never at an open: chosen 11's drain
+    before the pair is compared is gone with it. A write on one store of the pair leaves its row in that store and
+    pending for the other, as the write's own facts are left; the pair is level again by `facts copy`, as before.
+  - **The rows are taken before the store is held and settled after it commits,** so a COMMIT failing at the end
+    of `exclusive` never counts them written; a write that wrote nothing keeps its row as a read's.
+  - **`dalboVersion` is read from the checkout's `.git` files** (`checkoutCommit`), not by git: a process on every
+    run would cost more than the row's own write.
+  - **`help` is a declared command,** so it's kept as any read; a usage error and a word dalbo doesn't know are kept
+    with no command's name (chosen 5 and 6).
+  - **The scenarios' `it prints:` leaves each `commandRan` out,** its lines and its count in a list, since its id
+    comes from its times; and V12's snapshot leaves out the pending file, which isn't the store's (Designs 9, 15).
+    For cl-rv1's review (cl-vk7 msg 89).
+  - **Not done:** a `.draining-` file left by a run killed mid-drain isn't taken up at the next start (chosen 10);
+    its rows stay aside till a later part, and are said here so they're not forgotten.
 
 ## Closeout
 

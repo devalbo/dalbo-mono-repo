@@ -1,0 +1,173 @@
+import { object } from "@optique/core";
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { commandNameSchema } from "../../../src/facts/kinds/brands.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { repoIdSchema } from "../../../src/facts/storeWhere.ts";
+import { runRecorded } from "../../../src/recording/run.ts";
+import { cli } from "../../helpers/cli.ts";
+import { type Fake, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
+
+/**
+ * A command's run, recorded (slice-013a, Designs 2, 7, 9, 18 and 24 as amended): a write's row in
+ * its own write, a read's to the pending file, written in at its author's next write.
+ */
+
+const PENDING = "/home/me/.local/share/dalbo/pending/0123456789ab.jsonl";
+
+const pendingLine = z.looseObject({
+  fact: z.record(z.string(), z.unknown()),
+  missing: z.unknown(),
+});
+
+/** The pending file's rows, as JSON. */
+const pendingIn = (fake: Fake) =>
+  (fake.files.get(PENDING) ?? "")
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => pendingLine.parse(JSON.parse(line)));
+
+/** The `commandRan` rows a store holds, by command and outcome. */
+const ranIn = (fake: Fake, store: "sqlite" | "evolu") =>
+  [...fake.rows[store].values()].flatMap(({ fact }) =>
+    fact.type === "commandRan" ? [`${String(fact.commandName)} ${fact.commandOutcome}`] : [],
+  );
+
+describe("a read's row, pending until its author's next write", () => {
+  it("keeps a read's row in the pending file, then writes it in with the next write, its own beside it", async () => {
+    const fake = workspace();
+    expect((await cli(fake, "slices")).code).toBe(0);
+    expect(ranIn(fake, "sqlite")).toEqual([]);
+    expect(pendingIn(fake)).toMatchObject([
+      {
+        fact: { commandName: "slices", commandOutcome: "done", commandTyped: "dalbo slices" },
+        missing: null,
+      },
+    ]);
+    expect((await cli(fake, "slice", "add", "--name", "one")).code).toBe(0);
+    expect(ranIn(fake, "sqlite").toSorted()).toEqual(["slice add done", "slices done"]);
+    expect(ranIn(fake, "evolu").toSorted()).toEqual(["slice add done", "slices done"]);
+    expect(pendingIn(fake)).toEqual([]);
+  });
+
+  it("leaves another author's rows for theirs, and keeps a refused write's row with its code", async () => {
+    const fake = workspace();
+    await cli(fake, "slices", "--author", "cl-rv1");
+    expect((await cli(fake, "slice", "set", "slice-404", "--state", "building")).code).toBe(2);
+    await cli(fake, "slice", "add", "--name", "one");
+    expect(ranIn(fake, "sqlite").toSorted()).toEqual(["slice add done", "slice set refused"]);
+    expect(pendingIn(fake)).toMatchObject([{ fact: { commandName: "slices" } }]);
+    const set = [...fake.rows.sqlite.values()].find(
+      ({ fact }) => fact.type === "commandRan" && fact.commandName === "slice set",
+    );
+    expect(set?.fact).toMatchObject({ refusalCode: "SLICE_NOT_FOUND" });
+  });
+});
+
+describe("rows a store is still missing, and what's carried", () => {
+  it("on one store of the pair, keeps what the other is missing pending, till a write reaches it", async () => {
+    const fake = workspace({ store: "sqlite" });
+    await cli(fake, "slice", "add", "--name", "one");
+    await cli(fake, "slice", "add", "--name", "two");
+    expect(ranIn(fake, "sqlite")).toEqual(["slice add done", "slice add done"]);
+    expect(pendingIn(fake)).toMatchObject([
+      { fact: { commandName: "slice add" }, missing: ["evolu"] },
+      { fact: { commandName: "slice add" }, missing: ["evolu"] },
+    ]);
+  });
+
+  it("drops a torn line, and keeps a write that wrote nothing as a read", async () => {
+    const fake = workspace();
+    fake.files.set(PENDING, '{"fact": {"type": "commandRan"');
+    await cli(fake, "slice", "add", "--name", "one");
+    await cli(fake, "slice", "set", "slice-001", "--state", "building");
+    await cli(fake, "slice", "set", "slice-001", "--state", "building");
+    expect(ranIn(fake, "sqlite").toSorted()).toEqual(["slice add done", "slice set done"]);
+    expect(pendingIn(fake)).toMatchObject([{ fact: { commandName: "slice set" } }]);
+  });
+});
+
+describe("words dalbo can't read (chosen 5 and 6)", () => {
+  it("keeps a usage error, a value it can't read and a word it doesn't know, with no command's name", async () => {
+    const fake = workspace();
+    await cli(fake, "slices", "--frob");
+    await cli(fake, "slices", "--state", "nowhere");
+    await cli(fake, "frobnicate");
+    expect(pendingIn(fake).map(({ fact }) => [fact.commandName, fact.refusalCode])).toEqual([
+      [null, null],
+      [null, "VALUE_INVALID"],
+      [null, null],
+    ]);
+  });
+});
+
+describe("runs that keep nothing, or can't keep it", () => {
+  it("keeps nothing with no author, nor outside a repo", async () => {
+    const unsigned = workspace({ author: undefined });
+    await cli(unsigned, "slices");
+    expect(unsigned.files.has(PENDING)).toBe(false);
+    const outside = workspace({ files: {} });
+    await cli(outside, "slices");
+    expect(outside.files.has(PENDING)).toBe(false);
+    expect(outside.printedError).toEqual([]);
+  });
+
+  it("says once when the row can't be kept, the exit the command's", async () => {
+    const fake = workspace({ readOnly: ["/home/me/.local/share/dalbo/pending"] });
+    expect((await cli(fake, "slices")).code).toBe(0);
+    expect(fake.printedError).toEqual([
+      "dalbo: this command wasn't recorded: Error: EACCES: permission denied, open '/home/me/.local/share/dalbo/pending/0123456789ab.jsonl'",
+    ]);
+  });
+});
+
+describe("a run called by hand: its writes, and a throw", () => {
+  it("carries its own row in its first write alone", async () => {
+    const fake = workspace();
+    const ran = {
+      name: commandNameSchema.parse("try it"),
+      options: object({}),
+      words: ["try", "it"],
+      usage: "usage",
+    };
+    const carried: number[] = [];
+    await runRecorded(fake.ctx, IN_REPO, ran, {}, async (ctx) => {
+      for (let write = 0; write < 2; write += 1) {
+        const joined = await ctx.recording?.joining({
+          me: agentSchema.parse("devalbo"),
+          repoId: repoIdSchema.parse("0123456789ab"),
+          into: ["sqlite"],
+          holds: ["sqlite"],
+        });
+        carried.push(joined?.facts.length ?? -1);
+        await joined?.settle(true);
+      }
+      return 0;
+    });
+    expect(carried).toEqual([1, 0]);
+    expect(pendingIn(fake)).toEqual([]);
+  });
+
+  it("keeps a throw as failed, and passes it on", async () => {
+    const fake = workspace({ files: workspaceFiles() });
+    const ran = {
+      name: commandNameSchema.parse("try it"),
+      options: object({}),
+      words: ["try", "it"],
+      usage: "usage",
+    };
+    await expect(
+      runRecorded(fake.ctx, IN_REPO, ran, {}, () => Promise.reject(new Error("broke"))),
+    ).rejects.toThrow("broke");
+    expect(pendingIn(fake)).toMatchObject([
+      {
+        fact: {
+          commandName: "try it",
+          commandOutcome: "failed",
+          resolvedToCommand: "dalbo try it",
+        },
+      },
+    ]);
+  });
+});

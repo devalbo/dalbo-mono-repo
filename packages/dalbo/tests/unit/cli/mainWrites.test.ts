@@ -118,11 +118,9 @@ describe("dalbo's command line: the author from DALBO_AUTHOR (slice-002a2, Desig
     expect(landed.printed.at(-1)).toBe(
       "dalbo: slice-001 moved from planned to landed-on-main without being building: allowed, and a smell\n  next time, when its work starts: pnpm dalbo slice set slice-001 --state building",
     );
-    expect([...fake.rows.sqlite.values()].map((row) => row.author)).toEqual([
-      "cl-vk7",
-      "cl-vk7",
-      "cl-vk7",
-    ]);
+    // Each write's own commandRan left out, as every count of what was written does (slice-013a, Design 15).
+    const written = [...fake.rows.sqlite.values()].filter(({ fact }) => fact.type !== "commandRan");
+    expect(written.map((row) => row.author)).toEqual(["cl-vk7", "cl-vk7", "cl-vk7"]);
   });
 
   it("keeps --author in what it suggests when --author was given, over DALBO_AUTHOR", async () => {

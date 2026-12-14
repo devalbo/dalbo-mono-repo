@@ -7,7 +7,7 @@ import { USAGE } from "../../../src/cli/sliceCli.ts";
 const namedInUsage = (): readonly string[] => {
   const names = USAGE.split("\n").flatMap((line) => {
     const name = /^\s+(?:\S+=\S+ )?dalbo ([a-z][a-z ]*?)(?= [<[(-]|$)/u.exec(line)?.[1];
-    return name === undefined || name === "help" ? [] : [name];
+    return name === undefined ? [] : [name];
   });
   return [...new Set(names)];
 };

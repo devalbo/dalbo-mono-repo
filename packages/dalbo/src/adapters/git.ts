@@ -235,7 +235,7 @@ export const gitCodeByHand = (
   processes: Processes,
   print: (words: ShownWords) => void,
   paint: Paint,
-): Code => {
+): Omit<Code, "dalboCommit"> => {
   const runner = runnerOver(processes);
   return {
     repoIdentity: (cwd) => rootCommitIn(runner, cwd),
