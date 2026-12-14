@@ -277,3 +277,55 @@ Feature: dalbo slices
         {{git-slice-001}}
         """
       And it exits 0
+
+  Rule: The states are the workflows file's (slice-003a2b)
+
+    `--state` takes the file's states; `planned`, version 1's, is refused, giving
+    `ordered-not-started`, which finds it. Each `@fails` until its code is there (cl-rv1's
+    verification, W1 and W2); `…` holds words the design doesn't give.
+
+    @SLICES-15 @fails
+    Scenario: a workflows file that doesn't parse
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And dalbo/workflows.json holds:
+        """
+        { "format": 1, "states": [
+        """
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: WORKFLOWS_INVALID: …
+          …
+        """
+      And it exits 2
+      And nothing was written
+
+    @SLICES-16 @fails
+    Scenario: of a state the file has
+      Given these slices have been added:
+        | slice     | name   |
+        | slice-001 | first  |
+        | slice-002 | second |
+      And slice-001 is ordered-not-started
+      When I run "pnpm dalbo slices --state ordered-not-started --author devalbo"
+      Then it prints:
+        """
+        slice-001  ordered-not-started  -  first
+        """
+      And it exits 0
+
+    @SLICES-17 @fails
+    Scenario: of planned, a state no longer given
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run "pnpm dalbo slices --state planned --author devalbo"
+      Then it prints:
+        """
+        dalbo: …planned…
+          …ordered-not-started…
+        """
+      And it exits 2
+      And nothing was written

@@ -263,3 +263,131 @@ Feature: dalbo slice set
         """
       And it exits 2
       And nothing was written
+
+  Rule: Judged by the workflows file (slice-003a2b)
+
+    From slice-003a2b, a move is one `dalbo/workflows.json` has, from the state the slice is in, made
+    by the command its `by` names; under `TEST_DALBO_STORE_DIR` the working copy's file stands for
+    `main`'s. Each `@fails` until its code is there (cl-rv1's verification, W1 to W3); where the
+    design gives no words, `…` holds their place until the reconciliation settles them. A move that
+    needs a slice started, or past `ordered-not-started`, is E1's by hand, as starts ask git.
+
+    @SET-10 @fails
+    Scenario: a workflows file that doesn't hold together
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And dalbo/workflows.json holds:
+        """
+        {
+          "format": 1,
+          "about": "a move to a state the file hasn't",
+          "states": ["backlog", "ordered-not-started"],
+          "final": [],
+          "added": ["backlog", "ordered-not-started"],
+          "moves": [
+            { "from": ["backlog"], "to": "nowhere", "by": "slice set", "workflow": null, "guards": [], "warnings": [] }
+          ],
+          "workflows": {},
+          "guardModule": null
+        }
+        """
+      When I run "pnpm dalbo slice set slice-001 --state backlog --author devalbo"
+      Then it prints:
+        """
+        dalbo: WORKFLOWS_INVALID: …nowhere…
+          …
+        """
+      And it exits 2
+      And nothing was written
+
+    @SET-11 @fails
+    Scenario: planned, a state no longer given
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run "pnpm dalbo slice set slice-001 --state planned --author devalbo"
+      Then it prints:
+        """
+        dalbo: …planned…
+          …ordered-not-started…
+        """
+      And it exits 2
+      And nothing was written
+
+    @SET-12 @fails
+    Scenario: ordered, and back to the backlog
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is ordered-not-started
+      When I run "pnpm dalbo slice set slice-001 --state backlog --author devalbo"
+      Then it prints:
+        """
+        dalbo: slice-001 set … to {{store}}
+        """
+      And it exits 0
+      And slices lists:
+        """
+        slice-001  backlog  -  first
+        """
+
+    @SET-13 @fails
+    Scenario: a move whose command is built
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is ordered-not-started
+      When I run "pnpm dalbo slice set slice-001 --state designing --author devalbo"
+      Then it prints:
+        """
+        dalbo: …slice-001…designing…
+          …slice start…
+        """
+      And it exits 2
+      And nothing was written
+
+    @SET-14 @fails
+    Scenario: no state yet, to one the file doesn't add
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run "pnpm dalbo slice set slice-001 --state building --author devalbo"
+      Then it prints:
+        """
+        dalbo: SLICE_MOVE_INVALID: …building…
+          …backlog, ordered-not-started…
+        """
+      And it exits 2
+      And nothing was written
+
+    @SET-15 @fails
+    Scenario: out of dropped, back to the backlog, warned
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is backlog
+      And slice-001 is dropped
+      When I run "pnpm dalbo slice set slice-001 --state backlog --author devalbo"
+      Then it prints:
+        """
+        dalbo: slice-001 set … to {{store}}
+        dalbo: …a-smelly-move…
+        """
+      And it exits 0
+
+    @SET-16 @fails
+    Scenario: out of dropped, to a state its moves don't reach
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is backlog
+      And slice-001 is dropped
+      When I run "pnpm dalbo slice set slice-001 --state building --author devalbo"
+      Then it prints:
+        """
+        dalbo: SLICE_MOVE_INVALID: slice-001 can't move from dropped to building
+          from dropped: backlog, ordered-not-started
+        """
+      And it exits 2
+      And nothing was written
