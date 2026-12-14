@@ -695,7 +695,7 @@ Feature: dalbo slice start
 
   Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6)
 
-    It writes one part of its parent's plan, so its start writes none: `sliceStarted` with its own
+    It writes one part of its parent's plan, so its start writes none: `sliceStartedOnBranch` with its own
     branch, from its parent's, and no plan; the branch's command printed, with no commit. Expected to
     fail until slice-003a2a builds it (cl-rv1's verification of slice-003a2a, V21).
 
@@ -713,7 +713,7 @@ Feature: dalbo slice start
         """
         For the maintainer, git (from Code's by-hand implementer):
           git switch -c slice-003a1.verification …
-        dalbo: slice-003a1.verification sliceStarted … to {{store}}
+        dalbo: slice-003a1.verification sliceStartedOnBranch … to {{store}}
         dalbo: slice-003a1.verification starts on slice-003a1.verification, from …, with no plan: it writes verification.md there
         """
       And it exits 0
