@@ -162,6 +162,8 @@ flowchart TD
   merge -- "changes requested" --> building
   merge -- "into main" --> mergedMain["slice set --state landed-on-main"]
   merge -- "a subslice, into its parent's branch" --> mergedParent["slice set --state landed-on-parent"]
+  mergedMain --> retro["The retro: a note from each peer, written by the slice owner;<br/>or skipped with the user's permission"]
+  mergedParent --> retro
   mergedParent -.-> mergedSeen["slices, until then: merged into its parent's branch,<br/>with the state to set"]
   building -. "stopped" .-> stopped["The closeout says why;<br/>slice set --state dropped"]
 ```
@@ -364,6 +366,10 @@ except where it says it's still open.
   sense, and landing optimistically is fine when it's done with discipline and honesty: the
   closeout says what's left, and what's left becomes subslices (devalbo, 2026-12-06: "a slice is never really closed, if it means the desire for a change wasn't ever fully resolved... how a new unit of work is assigned is subjective, but it's OK to merge something optimistically if you're being disciplined and honest"). A landed parent with
   follow-ups still open is shown as both, as `landed-on-main, 2 follow-ups open` (R9).
+- **A landed slice is closed out with its retro** (devalbo, 2026-12-14: "i'd like to add it as a formal step, with the
+  option to skip with the user's permission"): each peer's note, what went well, what didn't, what to do differently,
+  to the slice owner, who writes `retro.md` in the slice's folder on `records`, or asks the user's permission to skip it;
+  the retro puts the closeout's riding findings on the backlog (`docs/guide/processes/merging.md` 5 on `records`).
 
 ### Example 1: two subslices in parallel
 
