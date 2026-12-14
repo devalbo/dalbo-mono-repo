@@ -1,0 +1,146 @@
+# slice-013a: every command recorded, through one wrapper, and dalbo usage
+
+Branch `slice-013a-commands-recorded`. Built by clanker-d-albo-vk7, signing as `cl-vk7`. Decided by devalbo.
+
+Affects: `packages/dalbo`: facts (`commandRan`), then the CLI (one wrapper every command goes through, each option declaring itself safe), then commands (`dalbo usage`, `dalbo cmd`).
+
+This document is the story of the branch: why it was made, what was decided, how the work went,
+and how it ended, landed or stopped. The plan proper (design and contracts, implementation,
+validation) is approved before work starts; once it has, it changes only by amendments agreed with
+devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
+(docs/AGENT_CONDUCT.md §13).
+
+**State: design approved by devalbo, 2026-12-14** ("Approve"), after cl-rp1's review (its msg 43). Not started.
+
+## Why this slice
+
+What's done with dalbo isn't kept, so what's worth building is guessed at: three days of it were read back by hand from `by-hand.md` and the transcripts
+(`analyses/2026-12-13-by-hand-against-a-tool.md` on `records`). devalbo, 2026-12-13: "we gotta get commandRan implemented and recording before we implement more commands... gotta make sure we record its
+fields, too". Backlog items 4, 61 and 71. slice-013's first half (its notes on `records`); slice-013b, the hook, `workSpent`, `measured`, `slik take` and `status`, after it.
+
+## Interview
+
+| When       | Asked                       | Answered, in their words                                                                                                                                                                                               | Leads to                                           |
+| ---------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 2026-12-13 | What's recorded             | "every command, including reads... i expect a lot of this code to be in a single implementation, not customized per command, and easy to integrate in for each command (kinda like a wrapper like a python decorator)" | Design 1                                           |
+| 2026-12-13 | Secrets in arguments        | "each options says if it's safe... throw exception if not since i'm expecting every option to be safe"                                                                                                                 | Design 3                                           |
+| 2026-12-13 | `by-hand.md`'s history      | "Start fresh"                                                                                                                                                                                                          | nothing read in                                    |
+| 2026-12-13 | How much analysis           | "Record, and a simple dalbo usage (Recommended)"                                                                                                                                                                       | Design 5                                           |
+| 2026-12-13 | A clanker's reason          | "Optional, filled in by the skill (Recommended)"                                                                                                                                                                       | Design 4                                           |
+| 2026-12-13 | The blocks given devalbo    | "this is where command log/tracker would be helpful"                                                                                                                                                                   | Design 6                                           |
+| 2026-12-13 | `dalbo cmd` runs git lines? | "ok to running git lines in block, except for pushes"                                                                                                                                                                  | Design 6                                           |
+| 2026-12-13 | Split it?                   | "yes, split it, wrapper and usage first"                                                                                                                                                                               | this slice, then slice-013b                        |
+| 2026-12-14 | Approve the design?         | "Approve (Recommended)"                                                                                                                                                                                                | Approved; the catalog line added by the docs rule. |
+
+## Goal
+
+Every dalbo command, reads too, is kept as a `commandRan` as it runs, through one wrapper nobody writes again for a new command. `dalbo usage` says what's been run, by whom, how often, how long and how it
+ended. `dalbo cmd <id>` runs a block of commands under one id, so whoever gave it can ask whether it ran.
+
+## Done when
+
+- [ ] Every command dalbo has, reads too, writes one `commandRan` when it ends, done, refused or failed, every field [the data page](../../../../guide/data/commands-run.md) gives filled or said to be none: a test over every command, and a command added later fails it till it's wrapped.
+- [ ] A command's option with no safety mark throws where the command is declared; one marked not safe is kept as left out, and said so: tests.
+- [ ] `--because` and `--prompted-by` on every command, kept: tests, and a scenario.
+- [ ] A command that can't open the store, as on a folder not set up, still has its `commandRan`, kept aside and written the next time one can: tests.
+- [ ] Recording never changes what a command prints, or its exit: the existing scenarios, all passing unchanged.
+- [ ] `dalbo usage`, its counts, times and outcomes, by command and by agent, `--since`: scenarios.
+- [ ] `dalbo cmd <id>` refuses a block with `git push` in it, at that line, running nothing after: tests.
+- [ ] `dalbo cmd <id>` runs a block's commands, each a `commandRan` under the block's id, and `dalbo usage --block <id>` says how far it got: scenarios.
+- [ ] The timings below measured, before and after: recording adds no more than a few milliseconds to a command.
+- [ ] Reviewed by cl-rv1 and approved; `pnpm check` passes, coverage 100%.
+- [ ] **The command catalog and the docs brought up to date,** in the same work (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): each command this slice adds or changes, in `docs/guide/commands.md` as built, its options and what it writes; the data pages, README and features with it.
+
+## Design and contracts
+
+1. **One wrapper.** Every command is declared once, through it, as `recorded(name, options, body)`: it reads the options as `taking` does today, runs the body, and writes the `commandRan`, whatever happens,
+   the body's result unchanged. `runCli` takes only declared commands, so one that isn't wrapped doesn't compile.
+2. **What's kept,** as `commandRan` (slice-003a2a's): what was typed, the full command it came to, each option by name, when it started and how long it ran, how it ended and the refusal's code, which dalbo
+   (its commit) and which catalog, the machine's chosen name, and who. The output, as a file only when asked for by `--keep-output`.
+3. **Every option is marked:** `safe(option(...))` or `withheld(option(...))`. Unmarked throws when the command is declared, so it's found by any test that loads the CLI, never at a user's run. A withheld
+   value is kept as `<withheld>`.
+4. **`--because "<words>"` and `--prompted-by <slik>`** on every command, by the wrapper, optional; the dalbo-work skill tells clankers to use them.
+5. **`dalbo usage [--command <name>] [--agent <agent>] [--since <when>] [--block <id>]`:** a table of command, runs, done, refused, failed, median and longest time, by agent where asked. A view, nothing
+   kept.
+6. **`dalbo cmd <id> -- <commands…>`,** or a file of them: each line run as dalbo runs itself, through the wrapper, under the block's id, stopping at the first that fails, as `&&` would. Shell commands in a block, git's, are run and recorded too, by their line, with what they exited with (devalbo, 2026-12-13: "ok to running git lines in block, except for pushes"). **A push is never run:** `git push` in a block is refused, the block stopping there, saying to run it by hand; nothing after it runs.
+7. **When the store can't be written,** the row goes to a file beside the store (`pending-commands.jsonl`), written in at the next command that can, oldest first.
+
+**Amended, 2026-12-13,** for cl-rp1's review (its msg 38), 1 to 6:
+
+8. **A clanker's command writes its own `commandRan`, signed as itself,** reads too, by dalbo as the command runs, not given to devalbo to run (devalbo: "yes, clankers can write their own commandRan
+   rows"). It records that the command was run, and changes nothing else.
+9. **The pending file lives outside the store's folder,** beside dalbo's other folders (`~/.local/share/dalbo/pending/<repo id>.jsonl`), since a folder not set up is promised nothing made in it. Each
+   row has its id from the start, and a torn last line is cut back before it's read.
+10. **Withheld is said of every argument,** options and positionals both, and `<withheld>` is written into `commandTyped` and `resolvedToCommand` too, never only the option's field.
+11. **A block is a run,** `runStarted` of kind `command-block`, each of its lines a stage (`runStageReached`), its commands' `commandRan`s pointing to it through `--prompted-by`'s sibling, the run's id.
+    **Written into the data pages** (cl-rp1's second look, msg 41): `commandRan.inRunId`, `command-block` in `RunKind`, and its stages `line-1` on, needing no list.
+12. **`dalbo cmd` runs no shell:** each line is dalbo's own command, or git with a subcommand on an allowed list (`switch`, `add`, `commit`, `merge`, `branch`, `log`, `status`, `diff`, `worktree`); `push`
+    isn't on it, nor is any line through `sh`, `-C` with a push, or an alias. A block's `cd` sets the folder the next lines run in; `echo` lines are its markers, kept as said.
+13. **`askedByAgent`,** who asked for a command when it isn't its runner, filled by `/dalbo`'s skill for what devalbo typed (devalbo, 2026-12-13: "yes, add askedByAgent to commandRan").
+14. **Step 3 waits for slice-003a2a,** which builds `commandRan`.
+
+## Implementation steps
+
+1. The wrapper, and every command declared through it; recording to nothing yet. Every scenario passing unchanged.
+2. The safety marks, each option's, and the throw.
+3. `commandRan` written, and the pending file.
+4. `--because` and `--prompted-by`.
+5. `dalbo usage`.
+6. `dalbo cmd`.
+7. The docs: the catalog, the dalbo-work skill, the README; the timings; the docs review and the closeout.
+
+## Validation
+
+### 1. Automated
+
+`pnpm check`: typecheck, lint, format, coverage at 100%, every package.
+
+### 2. The scenarios
+
+The slice's commands, case by case, as scenarios in [their contracts](../features/README.md): the
+tags this slice adds or changes (`@START-07`), and what each shows. `pnpm check` runs them.
+
+Running them by hand is never required, and allowed (devalbo, 2026-12-10: "Never required,
+allowed"): a reader pastes a scenario's commands and reads each `Then` under them, in a store of
+its own (`DALBO_STORE_DIR`), with `DALBO_AUTHOR` set and `DALBO_STORE` unset, and, when git is touched, a scratch clone, so the real repo and store
+get none of its facts or branches.
+
+## Timings
+
+`slices` and `slice add`, each store, before and after: what recording adds to a command.
+
+## Verification record
+
+One row per step: its commit, what was run, what came back.
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
+learned. Never the plan rewritten.
+
+## Closeout
+
+Filled in when the slice ends, landed or not, and committed as the branch's last commit: each
+"Done when" criterion ticked against its proof (or finished, or moved to a named follow-up), the
+branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
+the landing, every fact about the slice from the store, the docs review, and what's left (which
+becomes subslices).
+
+## Retro
+
+Written at the closeout: what went well, what didn't, and what to do differently next time.
+
+## Review
+
+The reviewers' reports, their answers, the last round, and the maintainer's answer to each finding
+(a fix, an amendment or a follow-up subslice), verbatim and dated, as
+[the reviewers' briefs](../review-briefs.md) have them. A slice not reviewed on its own says so
+here, and where its work was reviewed (with its parent, say).
+
+## The story so far
+
+- **2026-12-13:** Drafted by cl-albo1 from devalbo's interview the same day.
+- **2026-12-14:** **Approved** by devalbo; the catalog and docs line added, as every slice now has it.
