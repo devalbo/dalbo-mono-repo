@@ -45,7 +45,7 @@ const agreed = async (workspace: FilePath): Promise<void> => {
 };
 
 describe("V30: init writes the repo's name (names.md, repoNamed)", () => {
-  it.fails.each(["sqlite", "parity"] as const)(
+  it.each(["sqlite", "parity"] as const)(
     "%s: once for a new store, not again for the same name, again for another",
     async (kind) => {
       const workspace = await freshWorkspace();

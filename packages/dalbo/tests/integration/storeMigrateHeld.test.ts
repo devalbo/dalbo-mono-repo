@@ -172,7 +172,7 @@ describe("a lost store's advice, followed (V41, V45; rule 11)", () => {
       await rm(join(store, "dalbo-db-evolu"), { recursive: true });
       const copy = (author: string) =>
         dalbo(workspace, ["facts", "copy", ...viaRelay()], { DALBO_AUTHOR: author });
-      expect((await copy("devalbo")).stdout).toMatch(/copied slice slice-001 .* to evolu/u);
+      expect((await copy("devalbo")).stdout).toMatch(/copied sliceAdded slice-001 .* to evolu/u);
       expect((await slices(workspace)).stdout).toMatch(/STORE_PARITY.*slice-002/su);
       expect(await copy("cl-x")).toMatchObject({ code: 0 });
       expect(await slices(workspace)).toMatchObject({ code: 0 });
