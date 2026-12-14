@@ -67,7 +67,7 @@ tests: what's agreed, numbered so steps and amendments can name it.
 
 Numbered, in order, each committed on the branch once `pnpm check` passes, with a row in the
 verification record. Each step brings the docs and diagrams to what it built, in the same commit
-(devalbo, 2026-12-06: "we should be updating docs with these types of notes and making sure diagrams/flows are inline with them or being updated with them"). The last are the docs review, which checks them, then validation
+(devalbo, 2026-12-06: "we should be updating docs with these types of notes and making sure diagrams/flows are inline with them or being updated with them"): the command catalog first, each command added, changed or replaced, then the data pages, README, features and processes (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"). The last are the docs review, which checks them, then validation
 and the closeout.
 
 ## Validation

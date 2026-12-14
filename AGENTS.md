@@ -106,6 +106,10 @@ wanted next is in [the backlog](docs/requirements.md).
 - **dalbo will run in browsers** (devalbo, 2026-12-12: "i want this to be able to run in browsers
   eventually, so don't want to rely on node only libraries"): `node:*` only in adapters and Node's
   stores, `@evolu/*` only in `src/facts/evolu*.ts`; web APIs, and async, in the core.
+- **A slice's docs are its own work, never after it** (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): each command it adds, changes or
+  replaces goes in the command catalog (`docs/guide/commands.md` on `records`), each row in the data pages,
+  with the README, features and processes, in the same commit as the code; each review checks them. Every
+  kind of doc has its template, `docs/dalbo/system-of-record/templates/` on `records` (README there).
 - **Don't edit a document devalbo is answering in** (ticks, interview answers): the answers are
   committed once, at the end. Squashing goes onto a new `<branch>-squashed`, the original kept.
 
