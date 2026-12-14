@@ -34,7 +34,7 @@ Searched at `edd5732` for the store's types (`sqlite`, `evolu`, `parity`), `DevP
   - `tests/integration/storeRefusalsHeld.test.ts`, V20's `it.fails`, "opens the store `DALBO_STORE` names by its
     id": made `it` (Done when 10); its sibling, an id that isn't there refused naming those that are, kept.
   - The features' steps and world (`storeSteps.ts`, `featureWorld.ts`, `storeCounts.ts`): a fourth set,
-    `scenarios-on-json-store`, and the parity set's three stores (Validation 2). See Holes, H1 to H3.
+    `features-json`, and the parity set's three stores (Validation 2). See Holes, H1 to H3.
   - `init.feature` INIT-01 to 03, `init.test.ts`: `json` offered first; `--store json` with `--root`, and refused
     without (Design 6).
   - `facts-copy.feature` COPY-02 to 08: the trio, a store filled from the others, the JSON store among them (Design 5).
@@ -51,7 +51,7 @@ Searched at `edd5732` for the store's types (`sqlite`, `evolu`, `parity`), `DevP
 | A `json` store in the config, its root given, outside the store's folder (1)            | the config's unit tests, other types | unit; integration, `init --store json --root` on disk (J1)                                    |
 | The logs: a fact a line, its keys in RFC 8785's order, valid by the JSON Schema (2)     | none                                 | property, line and fact one way and back, every kind (P1); conformance, every line valid (J2) |
 | Which log a fact goes in, by its slice or its day, UTC (2, 11)                          | none                                 | unit (a pure core); integration, the files on disk after real writes (J2)                     |
-| All or nothing by the journal; a torn last line dropped and said (3)                    | the contract's `batches`, no journal | property, stopped after each file operation (P2); integration, a real write killed (J3)       |
+| All or nothing by the journal; a torn last line dropped and said (3)                    | the contract's `batches`, no journal | unit, stopped after each file operation (11); integration, a real write killed (J3)           |
 | A reader finding a journal takes the lock; held past the wait, `STORE_LOCKED` (3)       | `STORE_LOCKED` for SQLite's lock     | unit, the lock's port and a stepped clock (11)                                                |
 | The trio: three written, compared, every gap said naming its store, `facts copy` (5)    | the pair's, COPY-\*                  | scenarios in the parity set, now three (W1); integration, the JSON store lost and filled (J4) |
 | `init` offers `json` first; `--store json` needs `--root` (6)                           | INIT-01 to 03, no `json`             | scenarios (W2); the terminal's question, the unit tests'                                      |
@@ -103,7 +103,7 @@ Searched at `edd5732` for the store's types (`sqlite`, `evolu`, `parity`), `DevP
 - **P2 is the unit tests', not mine.** Design 11 says so: "3's 'stopped at each point of a write' is a unit property:
   for each point, the store reopened holds the command's facts all or none", over the in-memory port of file
   operations. Mine would be the same law twice (rule 2). Done when 3 is shown by that unit property and by J3, a real
-  write killed through the binary. Read past P2 below, as this says.
+  write killed through the binary. P2 is taken out below (the reconciliation's G2).
 
 ## Amended (2026-12-14, the design at `4e5aba6`, cl-albo1 msg 259)
 
@@ -127,14 +127,14 @@ The plan's Done when, each with its checks:
 1. The contract suite, `all-or-none`: the unit tests' (the contract, extended).
 2. Every kind written and listed back the same, under the same id, each line valid by the JSON Schema: P1; J2; the
    kinds contract.
-3. Stopped at each point of a write, all or none after the next open; a torn line dropped and said: P2; J3.
+3. Stopped at each point of a write, all or none after the next open; a torn line dropped and said: the unit property (Design 11); J3.
 4. The trio, written and compared, gaps said, `facts copy` filling: W1; J4.
 5. A JSON store added by hand, then `facts copy`, every fact with its author, the trio current: W3; E1.
 6. `init` offers JSON first, makes it at the root; `--store json` with no `--root` refused: W2; J1.
 7. Each slice's page and `slices.md` rewritten by every write that touches them, equal to what its facts render,
    formatted: the unit tests' golden pages; J5.
 8. `slice start` keeps a plan's path from the repo's root: the unit tests'; E1.
-9. `scenarios-on-json-store`, every scenario passing in it: the set, H1 to H3.
+9. `features-json`, every scenario passing in it: the set, H1 to H3.
 10. `DALBO_STORE` by id, an id not there refused naming those that are: V20.
 11. formats.md amended: read at the sign-off.
 12. The timings: the builder's record, read.
@@ -149,8 +149,10 @@ operations, the lock) are theirs to show. Past them, mine:
 
 - **Integration** (`tests/integration/jsonStoreHeld.test.ts`): the real binary on a real JSON store in a scratch
   folder, read as a person would, by the files on disk:
-  - **J1:** `init --store json --root <folder>` makes `<folder>/store/`, writes nothing in the store's folder but the
-    config, and the config names the root; `--store json` with no `--root`, refused, nothing made.
+  - **J1:** `init --store json --root <folder>`, the folder `<test folder>/records/` (the reconciliation's M1), makes
+    `<folder>/store/`, writes nothing in the store's folder but the config and the JSON store's lock,
+    `dalbo-store.lock` (G3), and the config names the root; `--store json` with no `--root`, refused `ROOT_REQUIRED`,
+    first in its line, naming `--root` (G4), nothing made.
   - **J2:** after a write of each kind a command writes (`slice add`, `slice set`, `slice assign`, `slice start`'s
     refusals aside, `facts import` of every kind), each line is one fact, its keys in RFC 8785's order, valid by
     slice-003a2a's JSON Schema of a stored line, under its slice's folder or its day's log by its own time, a
@@ -168,9 +170,6 @@ operations, the lock) are theirs to show. Past them, mine:
 - **Property** (`tests/property/`):
   - **P1:** any fact of any kind, written to a JSON store and listed back, is the same fact under the same id and
     author; its line is its canonical form (Done when 2).
-  - **P2:** for any command's facts, stopped after any one of its file operations (Design 11's in-memory port), the
-    store reopened holds all of them or none, and a second stop during the replay changes that not (Design 3). Over
-    the port Design 11 names; its interface the reconciliation's to give me.
   - **Extended:** `configReadBack` with `json` entries; `importRoundTrip` into a JSON store.
 - **Conformance:** J2, each line against the JSON Schema files.
 - **Browser:** none of mine: the core stays web-API only (the lint holds it); the file operations are Node's
@@ -181,7 +180,7 @@ operations, the lock) are theirs to show. Past them, mine:
 
 ## The commands (scenarios, mine)
 
-The fourth set, `scenarios-on-json-store`, runs every scenario on a JSON store set up by `init --store json --root`,
+The fourth set, `features-json`, runs every scenario on a JSON store set up by `init --store json --root`,
 and the parity set on the three (H1 to H3; Validation 2). `{{store}}`, the set's words for where a write went, gains
 the JSON set's and the trio's, as the builder words them. New:
 
@@ -219,7 +218,7 @@ every dalbo run (each clanker and devalbo told, with the records' checkpoint pro
 ## What "done" means
 
 - Every check above built, passing on the head handed off, each shown failing once when what it checks is broken.
-  J1 to J6, P1 and P2, W1 to W3 mine, on `slice-003a3.verification`, merged in at the reconciliation, each `@fails`
+  J1 to J6, P1, W1 to W3 mine, on `slice-003a3.verification`, merged in at the reconciliation, each `@fails`
   or `it.fails` until its code is there.
 - Nothing regressed: the search for the store's types, `parity` as a pair, `storeWords` and the plan's path, with
   what matched run; every scenario in the four sets; `pnpm check` at the head.
