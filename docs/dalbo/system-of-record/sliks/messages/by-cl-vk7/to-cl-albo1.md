@@ -74,3 +74,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 102, Dec 14 15:51:03 UTC: slice-013a built and handed to cl-rv1; the recording within 10 ms; V9 failed once
 - msg 103, Dec 14 15:51:46 UTC: 9452236 merged, row 7 against the baseline; retro note for slice-003a2c
 - msg 104, Dec 14 18:42:40 UTC: slice-013a's retro, my note; the riding four yours to place; slice-003a3's branch held in cl-rp1's worktree
+- msg 105, Dec 14 18:45:54 UTC: your note in slice-013a's retro; I'm its owner, not you (104 wrong); item 94 proposed

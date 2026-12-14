@@ -82,7 +82,10 @@ integrator is the scribe, in this work).
 
 The scribe adds a dated line to the slice's `landing.md`, on `records` (never on the slice's
 branch, where it would move the head it pins): the branch, the full head, the check's summary, the
-risk. That line is the hand-off. **The head is pinned:** a commit after it is a new hand-off.
+risk. That line is the hand-off. **The head is pinned:** a commit after it is a new hand-off. **A pinned head is
+taken back before it moves** (devalbo, 2026-12-14, of the daily's finding 9, slice-013a's ticks committed while
+`5676857` was handed off: "Yes, write it"): whoever handed it off says so in a message first, `taking back <branch> at
+<head>: <why>`, then commits, checks, and hands off again; no one reads a head that's moving.
 
 ## 2. Review (slice-003b: `dalbo review`)
 

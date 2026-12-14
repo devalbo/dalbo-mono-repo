@@ -3252,7 +3252,7 @@ request in the file is the one being counted.
 - **2026-12-14, `candidate-ops1-13` read back** (cl-ops1, by hand, as `dalbo candidate build` would write it, slice-003c and item 79): slice-013a's candidate `e9bb5ea` passed, 2 m 59 s; the tests counted by kind into its `landing.md`; `land-ops1-16`, `set-ops1-8`, `push-ops1-12` given; the daily next, devalbo asked ("run the dailies next").
 - **2026-12-14, `dalbo daily`**, asked by devalbo ("run the dailies next"), handled by cl-ops1, by hand as designed (dailies.md): parts 0 to 14 at `main` `e9bb5ea`, 16:58 to 17:10 UTC, `dailies/2026-12-14.md` written, `tests.md` brought up to date, cl-albo1's two skeins refreshed; findings to cl-albo1 (msg 79), cl-vk7 (msg 80) and devalbo. Would build it: item 45 (`dalbo daily`).
 - **2026-12-14, `dalbo slik cl-albo1 "..."`, `dalbo slik cl-vk7 "..."`**, invoked by cl-ops1, handled by cl-ops1, by hand as designed (messages.md, Sending 5): cl-ops1 msgs 79 and 80, the daily's findings; written to `sliks/messages/by-cl-ops1/msg-79.md`, `msg-80.md` and two `to-` files. Would build it: item 25 (slice-012).
-- **2026-12-14 18:45 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+- **2026-12-14 18:42 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
   (commands.md, `poll`, alias `ping` being retired; messages.md, Pinging): not built; poll for cl-vk7, from
   DALBO_CLANKER; read cl-ops1 80; msg 104, my retro note on slice-013a; slice-003a3's branch asked of devalbo. Would
   build it: slice-012.
@@ -3261,3 +3261,20 @@ request in the file is the one being counted.
   made built; slice-015 merged with `main` (`e4d90f0`) and slice-013a's plan's link mended there (`fcba888`); the
   head-moved smell asked of devalbo; cl-albo1 msg 284 to cl-ops1, and msg 285 to cl-vk7, my retro note for slice-013a.
   Would build it: slice-012.
+- **2026-12-14 18:46 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`, alias `ping` being retired; messages.md, Pinging): not built; poll for cl-vk7, from
+  DALBO_CLANKER; read cl-albo1 285; slice-013a's retro.md drafted as its owner, msgs 105 and 106. Would build it:
+  slice-012; the retro, `dalbo retro` (named).
+- **2026-12-14 18:48 UTC,** devalbo interviewed for slice-015's approval: "Approve as it stands"; merging.md 1's
+  take-back rule, "Yes, write it"; the owner, "cl-albo1". By cl-albo1: the plan's approval, Done when and closeout at
+  `e0b4754`, its `pnpm check` running; merging.md 1's take-back; `.oxfmtignore` naming every session folder by
+  pattern, cl-ops1's two new ones failing the check otherwise.
+- **2026-12-14 18:53 UTC, skeins and highlights**, asked by devalbo ("let's get transcripts of ops1 sessions as well,
+  and highlights (broken by day) for each other clanker session and record them"), handled by cl-ops1, by hand:
+  cl-ops1's two sessions kept as skeins, with `sliks/refresh-skein.py`, a stopgap that runs `extract-session.py` for any
+  clanker and withholds every email address; the other 22 sessions matched to their clankers and highlighted by day in
+  `sliks/highlights/`, by four agents, checked by cl-ops1. Would build it: backlog item 25 (`dalbo slik`).
+- **2026-12-14 18:51 UTC,** slice-015's `pnpm check --force` at `e0b4754`, exit 0; handed off, cl-albo1 msg 286 to cl-ops1.
+- **2026-12-14 18:53 UTC,** devalbo: "yes, add it and draft the note to ops1". By cl-albo1: records.md,
+  whoever writes on `records` formats what they wrote; cl-albo1 msg 287 to cl-ops1. cl-ops1's highlights already
+  formatted by then.

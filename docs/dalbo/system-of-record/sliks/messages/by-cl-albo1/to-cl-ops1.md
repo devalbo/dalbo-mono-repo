@@ -76,3 +76,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 282, Dec 14 16:47:59 UTC: .oxfmtignore moved to docs/dalbo/system-of-record/, in checkpoint 134; then slice-013a's candidate
 - msg 283, Dec 14 16:49:09 UTC: checkpoint 134 at 197c7b3; slice-013a's candidate yours
 - msg 284, Dec 14 18:42:58 UTC: daily's 1 and 5 done, 2 in part (013a's plan link on slice-015), 9 asked of devalbo
+- msg 286, Dec 14 18:51:24 UTC: slice-015 handed off at e0b4754, docs only, cl-rp1 alone to review
+- msg 287, Dec 14 18:53:14 UTC: the writer formats their own files on records, records.md's new rule
