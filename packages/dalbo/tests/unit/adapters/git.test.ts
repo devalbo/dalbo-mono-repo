@@ -39,6 +39,11 @@ describe("Code in git: the repo", () => {
     await expect(code.repoIdentity(HERE)).rejects.toThrow("no root commit");
   });
 
+  it("reads the commit checked out", async () => {
+    const { code } = scripted({ "rev-parse HEAD": out(`${HEAD}\n`) });
+    expect(await code.head(HERE)).toBe(HEAD);
+  });
+
   it("reads its folder, and throws with git's own words when git fails", async () => {
     const top = scripted({ "rev-parse --show-toplevel": out("/top\n") });
     expect(await top.code.repoRoot(HERE)).toBe("/top");

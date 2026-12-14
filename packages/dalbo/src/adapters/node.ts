@@ -1,8 +1,18 @@
 import { spawn } from "node:child_process";
-import { access, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import {
+  access,
+  appendFile,
+  mkdir,
+  readFile,
+  realpath,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { dirname, resolve as absolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askOver } from "./ask.ts";
+import { checkoutCommit } from "./checkout.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "./git.ts";
@@ -73,6 +83,12 @@ export const nodeFiles: Files = {
       (real) => filePathSchema.parse(real),
       () => filePathSchema.parse(absolute(path)),
     ),
+  appendText: async (path, text) => {
+    await mkdir(dirname(path), { recursive: true });
+    await appendFile(path, text, "utf8");
+  },
+  rename: (from, to) => rename(from, to),
+  remove: (path) => rm(path, { force: true }),
 };
 
 /** dalbo's package folder: two up from this file, in `src/adapters`. */
@@ -86,7 +102,8 @@ type VarName =
   | "NO_COLOR"
   | "DALBO_TIMINGS"
   | "DALBO_AUTHOR"
-  | "DALBO_STORE";
+  | "DALBO_STORE"
+  | "DALBO_MACHINE";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
 const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName) => {
@@ -118,6 +135,7 @@ export const environmentFrom = (
     node: nodeVersionSchema.parse(process.versions.node),
     author: envValueOrNull(setIn(vars, "DALBO_AUTHOR")),
     store: envValueOrNull(setIn(vars, "DALBO_STORE")),
+    machine: envValueOrNull(setIn(vars, "DALBO_MACHINE")),
   };
 };
 
@@ -150,7 +168,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
   return {
     processes,
     files: nodeFiles,
-    code: gitCodeByHand(processes, print, paint),
+    code: { ...gitCodeByHand(processes, print, paint), dalboCommit: checkoutCommit },
     facts: parityOver(timing === null ? facts : timing.facts(facts)),
     now: () => Date.now(),
     env: environmentFrom(vars),

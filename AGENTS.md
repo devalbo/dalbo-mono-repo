@@ -194,7 +194,10 @@ wanted next is in [the backlog](docs/requirements.md).
   do.
 
 - **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`). Give the exact command;
-  read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id.
+  read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id. A write given for
+  a message says so, `--because "re cl-albo1 msg 213"` (slice-013a). The record dalbo keeps of every
+  command run, a read's too (`commandRan`), is dalbo's own, not a write given to the maintainer: a
+  read you run is kept at its author's next write.
   **A scratch store is a test fixture, not a write** (devalbo, 2026-12-11: "i agree that scratch
   store is test fixture"): any agent may run dalbo against a throwaway store, `TEST_DALBO_STORE_DIR`
   set to a scratch folder, in a scratch clone or folder, deleted after, as the integration tests
@@ -247,6 +250,8 @@ pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
 pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the maintainer runs it, signed as whose act it is
 DALBO_TIMINGS=1 pnpm dalbo slices # with dalbo's own timings, each store and git command, on stderr
+pnpm dalbo usage                  # what's been run here, a line a command; --block <id> for a block's lines
+pnpm dalbo cmd <id> -- "<line>" … # a block of dalbo and git lines run and kept: a write, the maintainer runs it
 ```
 
 In a Claude Code session, devalbo may type `/dalbo <command>` for any dalbo command, built or

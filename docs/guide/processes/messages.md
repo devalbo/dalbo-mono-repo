@@ -43,6 +43,11 @@ concern this way.
    that changed. What it can't see is given in the message, or pointed to on `records`, or the
    maintainer is asked to move its worktree. Missing it is a process smell: a message relying on
    what its receiver can't see ([smell](../concepts.md#smell-and-its-types)).
+   **And keep one half's detail from the other half's writer** (cl-vk7's msg 88): a message carrying a
+   slice's verification or implementation in detail goes to the slice owner alone, and the agent still
+   writing the other half gets a message of its own naming only the hand-off's branch and hash
+   (Receiving 6). A question about the contract may go to either, written as the contract, not as the
+   sender's plan.
 5. **Every message is a file, in the sender's box, its outbox:** written whole, header and all, to
    `docs/dalbo/system-of-record/sliks/messages/by-<agent>/msg-<N>.md` in the records worktree, the
    sender's own folder, never edited after it's sent; short ones too, so a ping finds every one
@@ -80,6 +85,17 @@ read-up-to line"). A ping reads, in each other box, `to-<you>.md` above that num
 5. **Flag a message with no file:** one pasted, or found anywhere, whose `msg-<N>.md` isn't in its
    sender's box is answered with that first: the sender writes it, as `slik` would. A [process
    smell](../concepts.md#smell-and-its-types): the maintainer shouldn't have to find a missing message.
+6. **Don't read the other half of a slice before writing yours.** While you're still to write a
+   slice's implementation, verification or review, a message about the other half, even one addressed
+   to you, is read to its first line and no further; read on after your own hand-off commit. Being an
+   addressee isn't permission to read. What you saw early goes in your inbox and to the slice owner at
+   once, saying what it was (devalbo, 2026-12-14, after cl-vk7 read slice-003a3's verification in
+   cl-rv1's msgs 85 and 86 before writing the implementation: "i hope you've already done the
+   implementation and completed it before you read the verification"; the plan went to cl-rp1;
+   cl-vk7's msg 88). [Planning](planning.md)'s plans apart, both ways, kept by the reader. **Questions about
+   the contract aren't the other half:** asked and answered at any time, and encouraged (devalbo,
+   2026-12-14: "questions about contract ARE allowed and encouraged, however!";
+   [planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once)).
 
 **Between pings, keep working** (devalbo, 2026-12-13: clankers are "a little too hesitant to keep
 working continuously"). Waiting for the maintainer is for pings and for reading messages unasked,

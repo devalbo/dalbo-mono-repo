@@ -1,0 +1,160 @@
+import { describe, expect, it } from "vitest";
+import type { Context, ProcessOutput } from "../../../../src/adapters/ports.ts";
+import { type DalboFacts, FACTS, type FactType } from "../../../../src/facts/schema.ts";
+import { memoryStore } from "../../../helpers/memoryStore.ts";
+import { commitSchema } from "../../../../src/facts/sliceSchema.ts";
+import { type Fake, fakeContext } from "../../../helpers/fakeContext.ts";
+import { cli } from "../../../helpers/cli.ts";
+import { out } from "../../../helpers/scriptedGit.ts";
+import { workspace } from "../../../helpers/sliceCommands.ts";
+import { workspaceFiles } from "../../../helpers/fakeContext.ts";
+
+/** `dalbo cmd` (slice-013a, Designs 6 and 11; implementation, chosen 8 and 9): a block run and kept. */
+
+const HEAD = commitSchema.parse("1".repeat(40));
+
+/** The rows of a kind the fake's SQLite holds, as its store lists them. */
+const rowsOf = <K extends FactType<DalboFacts>>(fake: Fake, type: K) =>
+  memoryStore(FACTS, fake.rows.sqlite, null).list(type);
+
+/** The fake, git answering each line in turn from `answers`, the arguments it was asked kept. */
+const withGit = (fake: Fake, answers: readonly ProcessOutput[]) => {
+  const asked: string[] = [];
+  const left = [...answers];
+  const processes: Context["processes"] = {
+    run: (tool, args, cwd) => {
+      asked.push(`${tool} ${args.join(" ")} in ${cwd}`);
+      return Promise.resolve(left.shift() ?? out("", 0));
+    },
+  };
+  return { fake: { ...fake, ctx: { ...fake.ctx, processes } }, asked };
+};
+
+describe("a block run, a line at a time", () => {
+  it("runs every line, and keeps its run: a stage a line, each dalbo line's row naming it", async () => {
+    const fake = workspace({ code: { head: HEAD } });
+    const ran = await cli(
+      fake,
+      "cmd",
+      "blk-1",
+      "echo dalbo: run blk-1",
+      "pnpm dalbo slice add --name one",
+      "dalbo slices",
+      "echo dalbo: end blk-1",
+    );
+    expect(ran.code).toBe(0);
+    expect(ran.printed[0]).toBe("dalbo: run blk-1");
+    expect(ran.printed.at(-1)).toBe("dalbo: end blk-1");
+    const [started] = await rowsOf(fake, "runStarted");
+    expect(started).toMatchObject({
+      runKind: "command-block",
+      atCommit: HEAD,
+      worktreeName: "repo",
+      targetsTyped:
+        'blk-1 -- "echo dalbo: run blk-1" "pnpm dalbo slice add --name one" "dalbo slices" "echo dalbo: end blk-1"',
+    });
+    expect(
+      (await rowsOf(fake, "runStageReached")).map(
+        ({ stageName, stageProgress }) => `${stageName} ${stageProgress}`,
+      ),
+    ).toEqual(
+      [1, 2, 3, 4].flatMap((at) => [
+        `line-${String(at)} stage-started`,
+        `line-${String(at)} stage-passed`,
+      ]),
+    );
+    expect((await rowsOf(fake, "runEnded"))[0]).toMatchObject({
+      runOutcome: "every-stage-passed",
+      failedAtStage: null,
+    });
+    const lines = (await rowsOf(fake, "commandRan")).filter(({ inRunId }) => inRunId !== null);
+    expect(lines.map(({ commandName }) => commandName)).toEqual(["slice add", "slices"]);
+    expect(new Set(lines.map(({ inRunId }) => inRunId)).size).toBe(1);
+    expect(
+      (await rowsOf(fake, "commandRan")).find(({ commandName }) => commandName === "cmd")?.inRunId,
+    ).toBeNull();
+  });
+});
+
+describe("a block stopped, or refused before it runs", () => {
+  it("stops at the first line that fails, as && would, and says where", async () => {
+    const fake = workspace();
+    const ran = await cli(
+      fake,
+      "cmd",
+      "blk-2",
+      "dalbo slice set slice-404 --state building",
+      "echo after",
+    );
+    expect(ran.code).toBe(2);
+    expect(ran.printed).not.toContain("after");
+    expect(fake.printedError.at(-1)).toBe(
+      "dalbo: blk-2 stopped at line 1, which exited 2: dalbo slice set slice-404 --state building",
+    );
+    expect((await rowsOf(fake, "runEnded"))[0]).toMatchObject({
+      runOutcome: "failed-at-a-stage",
+      failedAtStage: "line-1",
+    });
+  });
+
+  it("refuses a block with a line it won't run, and runs none of it", async () => {
+    const fake = workspace();
+    const ran = await cli(fake, "cmd", "blk-3", "dalbo slice add --name before", "git push");
+    expect(ran.code).toBe(2);
+    expect(await rowsOf(fake, "sliceAdded")).toEqual([]);
+    expect(await rowsOf(fake, "runStarted")).toEqual([]);
+  });
+});
+
+describe("a block's other lines: cd and git's", () => {
+  it("changes the folder for the lines after a cd, and stops at one that isn't there", async () => {
+    const { fake, asked } = withGit(workspace(), [out("")]);
+    expect((await cli(fake, "cmd", "blk-4", "cd /repo/packages", "git status")).code).toBe(0);
+    expect(asked).toEqual(["git status in /repo/packages"]);
+    expect((await cli(fake, "cmd", "blk-5", "cd /nowhere")).code).toBe(1);
+    expect(fake.printedError).toContain("dalbo: no folder /nowhere");
+  });
+
+  it("runs a git line, passes on what it printed, and keeps a row of git's words", async () => {
+    const { fake } = withGit(workspace(), [out("on main\n", 0, "a note\n"), out("", 1)]);
+    const ran = await cli(fake, "cmd", "blk-6", "git status", "git diff --quiet", "echo after");
+    expect(ran.code).toBe(1);
+    expect(ran.printed).toContain("on main");
+    expect(fake.printedError).toContain("a note");
+    const git = (await rowsOf(fake, "commandRan")).filter(({ commandTyped }) =>
+      commandTyped.startsWith("git"),
+    );
+    expect(
+      git.map(({ commandTyped, commandOutcome }) => `${commandTyped} ${commandOutcome}`),
+    ).toEqual(["git status done", "git diff --quiet failed"]);
+  });
+
+  it("keeps a line that couldn't run as the run unable to, then throws it on", async () => {
+    const fake = workspace();
+    await expect(cli(fake, "cmd", "blk-7", "git status")).rejects.toThrow(
+      "the fake runs no processes",
+    );
+    expect((await rowsOf(fake, "runEnded"))[0]).toMatchObject({
+      runOutcome: "unable-to-run",
+      failedAtStage: null,
+      errorMessage: "Error: the fake runs no processes",
+    });
+  });
+});
+
+describe("where a block's run is kept, and when it can't be", () => {
+  it("keeps forty zeros for the commit where git isn't asked", async () => {
+    const fake = workspace({ testStoreDir: "/scratch/store" });
+    expect((await cli(fake, "cmd", "blk-8", "echo hi")).code).toBe(0);
+    expect((await rowsOf(fake, "runStarted"))[0]?.atCommit).toBe("0".repeat(40));
+  });
+
+  it("is refused with no author, and when its write is", async () => {
+    const none = fakeContext({ files: workspaceFiles() });
+    expect((await cli(none, "cmd", "blk-9", "echo hi")).code).toBe(2);
+    const failing = workspace({ failing: "sqlite" });
+    const refused = await cli(failing, "cmd", "blk-10", "echo hi");
+    expect(refused.code).toBe(2);
+    expect(refused.printed.join("\n")).toContain("STORE_WRITE_FAILED");
+  });
+});

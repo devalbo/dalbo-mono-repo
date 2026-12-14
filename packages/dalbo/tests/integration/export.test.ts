@@ -51,7 +51,8 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
         // Where it ran, links followed: macOS's temporary folder is under a link.
         expect(exported.stdout).toMatch(
           new RegExp(
-            `^dalbo: exported 2 sliceAdded, 1 sliceStateSet, 1 repoNamed to /.+/${zip}\n$`,
+            // Each command's own commandRan, kept beside what it wrote (slice-013a, Design 15).
+            `^dalbo: exported 2 sliceAdded, 1 sliceStateSet, \\d+ commandRan, 1 repoNamed to /.+/${zip}\n$`,
             "u",
           ),
         );
