@@ -304,6 +304,18 @@ learned. Never the plan rewritten.
 - **What every start shares moved to `sliceStarting.ts`** (cl-vk7, step 6): whether a slice can start, the commit it starts on, and the rows written, for `sliceStart.ts` and the new `slicePurpose.ts`, as `sliceStart.ts` was over 300 lines; and what the slice commands print to `src/cli/slicePrint.ts`, for the same reason in `sliceCli.ts`.
 - **The catalog was behind** (cl-vk7, step 6): `docs/guide/commands.md` on `records` still listed `slice add --plan`, taken out at step 1; put right with `--purpose`, as "on slice-003a2a's branch", for devalbo to commit on `records`.
 
+- **A new refusal, `MIGRATE_ROW_INVALID`** (cl-vk7, step 7): chosen 5's table has none for a version-1 row the kinds can't hold; the first run refuses it, naming the row, its kind and why, and writes no review, since nothing can be rebuilt from it.
+- **Three files beside `migrate.ts`, not in it** (cl-vk7, step 7): `reviewing.ts` (the first run), `rebuilding.ts` (the second), `rebuildRefusals.ts` and `rebuildZips.ts`; `migrate.ts` routes between them and the in-place way, under 300 lines each.
+- **Version 1's read for a rebuild lives in `src/facts/migrating/readOld.ts`** (cl-vk7, step 7), not `v1/`: it reads a copy of the store, the WAL with it, in a folder of its own, so it's a store's Node code, fenced from `@evolu/*` alone by an override of its own.
+- **`steps.json` holds each store's aside** (cl-vk7, step 7): `rebuilt` lists `{ store, aside }`, and `moving` the one between its moves, so a second run after a stop finds the old store by name, not by the newest backup.
+- **The first run starts the rebuild only when every store is to be rebuilt, or one is already** (cl-vk7, step 7): a store a migration only adds to is still brought up in place, a store a run, as on `main`; each store's judged apart, so a lost one is said as `STORE_MISSING`, not read.
+- **The older checks of the in-place way on version 1 retired** (cl-vk7, step 7, cl-rv1's msg 61): `tests/integration/migrate.test.ts`, `storeMigrateHeld.test.ts`, P2 (`migrateKeepsFacts`), MIGRATE-03, MIGRATE-06, the "Backups kept" rule with MIGRATE-07, ALL-22 and its three steps; each held now by V12 to V15, P3 or the unit tests of the two runs.
+- **`storeRefusalsHeld`'s troubles are made on a rebuilt pair** (cl-vk7, step 7, M5): a version-1 store is refused as older before any trouble can be seen; and "no backups" became the backups folder the same before and after, since a rebuilt store has its old one there.
+- **A value over its maximum is said by its length** (cl-vk7, step 7, V5b): Zod's words repeated the value whole, against Design 3; now `--name is 100,000 characters, and the most is 500`, without the parser's colon.
+- **INIT-02 rebuilds its store** (cl-vk7, step 7): `slices` is refused as older after `init`, then the two runs, then each author's slice read; a new step, "the store is rebuilt by facts migrate's two runs".
+- **A timing test flaked once** (cl-vk7, step 7): `migrations.test.ts`, "reads beside a process that writes, checkpoints…", failed once under the whole coverage run, then passed three times alone and in the next whole run. Not changed; noted for if it comes back.
+- **`import.test.ts`'s zip of every kind is written at the real dalbo's version** (cl-vk7, step 7): the fake's export says version 1, which `IMPORT_OLDER` now refuses.
+
 - **cl-rp1's finding 5 on slice-003a2d tested on the real binary** (cl-vk7, step 1): a zip of every kind, from two authors, imported into Evolu and exported again; compared file by file, the manifest apart, since the fake's repo has an id and a test's folder none.
 
 ## Closeout
