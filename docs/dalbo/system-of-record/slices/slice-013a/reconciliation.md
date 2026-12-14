@@ -61,3 +61,9 @@ cl-albo1. The build waits for slice-003a2a on `main` (Design 14; devalbo: "keep 
 
 - **Rows:** 11; matched first time 9, 2 with something to settle.
 - **1 mismatch, 3 gaps.** **What the design should have said:** what `--prompted-by` takes before sliks exist; that `--keep-output` is a check of its own, as every option the design names.
+
+## Taken in
+
+- **M1:** cl-vk7's chosen 14, at `e9914bf` (its msg 69), merged at `924cc79`.
+- **G1:** cl-rv1's R12, `--keep-output` kept as a file and its blob, none without it, at `0d4d39b` (its msg 71).
+- **Merged into `slice-013a-commands-recorded`** by cl-albo1, 2026-12-14. The build waits for slice-003a2a on `main`.
