@@ -43,10 +43,11 @@ are developed").
   line: `{{store}}`, the set's words for where a write went (below).
 - **The scenario is the entry's test.** quickpickle runs it in vitest, in `pnpm check`, on the real
   binary with a workspace and store of its own, never real git. A unit test that holds an entry too
-  is named in a comment above it. From `packages/dalbo`, `npx vitest run --project 'features-*'`
+  is named in a comment above it. From `packages/dalbo`, `npx vitest run --config vitest.scenarios.config.ts`
   runs them all, and `-t @START-07` one.
 - **Every scenario runs in each store's set** (slice-003a1, Design 1): three vitest projects,
-  `features-sqlite`, `features-evolu` and `features-parity`, each running dalbo with that
+  `scenarios-on-sqlite-store`, `scenarios-on-evolu-store` and `scenarios-on-paired-stores` (named
+  `features-sqlite`, `features-evolu` and `features-parity` until slice-003a2a), each running dalbo with that
   `DALBO_STORE`, so a failure names its store. Each feature's Background says so, `Given the store
   is the set's`, which sets the scenario's store up with `dalbo init --store` and the set's store
   (slice-003a2c); a write's line says `to {{store}}` (`sqlite`, `evolu`, or `sqlite and evolu`); `the
