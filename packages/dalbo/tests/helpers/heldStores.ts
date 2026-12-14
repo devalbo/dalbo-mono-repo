@@ -6,8 +6,9 @@ import { expect } from "vitest";
 import { z } from "zod";
 import type { FilePath } from "../../src/adapters/ports.ts";
 import { evoluAuthorsIn, openEvoluReader } from "../../src/facts/evoluReader.ts";
-import { DALBO_EVOLU, evoluFolderSchema } from "../../src/facts/evoluStore.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { evoluFolderSchema } from "../../src/facts/evoluStore.ts";
+import { V1_EVOLU, v1SqliteOf } from "../../src/facts/v1/stores.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { DALBO_SQLITE, openSqliteStore } from "../../src/facts/sqliteStore.ts";
 import { dalbo, freshWorkspace, storeOf } from "./realDalbo.ts";
 import { snapshot, sqliteIn } from "./storeFiles.ts";
@@ -86,8 +87,9 @@ export const held = (folder: string): Readonly<Record<string, string>> =>
 export const only = (files: Readonly<Record<string, string>>, start: string) =>
   Object.fromEntries(Object.entries(files).filter(([name]) => name.startsWith(start)));
 
+/** Version 1's facts in SQLite, as a refused bring-up leaves them. */
 export const sqliteFacts = async (folder: string) => {
-  const store = openSqliteStore(DALBO_SQLITE, sqliteIn(folder), null);
+  const store = openSqliteStore(v1SqliteOf(DALBO_SQLITE.migrations), sqliteIn(folder), null);
   const facts = await store.list("slice");
   await store.close();
   return facts.toSorted((a, b) => a.id.localeCompare(b.id));
@@ -100,7 +102,7 @@ export const evoluFacts = async (folder: string) => {
   const at = evoluFolderSchema.parse(copy);
   const facts: unknown[] = [];
   for (const author of (await evoluAuthorsIn(at)).toSorted()) {
-    const reader = await openEvoluReader(DALBO_EVOLU, { folder: at, author });
+    const reader = await openEvoluReader(V1_EVOLU, { folder: at, author });
     facts.push([author, await reader.list("slice")]);
     await reader.close();
   }

@@ -6,9 +6,13 @@ import type { FoundStore, SetUp } from "../../facts/layout/setUp.ts";
 import { foundIn, offersFor, setUpFor } from "../../facts/layout/setUp.ts";
 import type { StoreSeen } from "../../facts/layout/version.ts";
 import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
-import { type CommandResult, failed, succeeded } from "../result.ts";
+import { type CommandError, type CommandResult, failed, succeeded } from "../result.ts";
 import { configIn, lockedRefusal } from "./judged.ts";
+import { partwayIn } from "./rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
+import { repoNameSchema } from "../../facts/kinds/brands.ts";
+import { newestFirst, ofRepo } from "../factRows.ts";
+import { type Signed, signAndMaybeWrite } from "../signing.ts";
 
 /**
  * `dalbo init`: sets a store folder up, the store's part of backlog item 42 (slice-003a2c, Design 1;
@@ -27,7 +31,18 @@ export interface InitSaid {
   readonly folder: StoreFolder;
   readonly found: readonly FoundStore[];
   readonly done: InitDone;
+  /** The repo's name: written (`repoNamed`), there already, or not written, the store refusing it. */
+  readonly named: Named;
 }
+
+/**
+ * What became of the repo's name (slice-003a2a, G7): written; there already; or refused, as a
+ * store not brought up refuses every write, which leaves `init` itself done.
+ */
+export type Named =
+  | { readonly is: "written"; readonly signed: Signed }
+  | { readonly is: "there" }
+  | { readonly is: "refused"; readonly error: CommandError };
 
 export interface InitArgs extends WriteArgs {
   readonly store: StoreType | null;
@@ -100,6 +115,38 @@ const setUpUnderLock = async (
   return { is: "set-up", setUp };
 };
 
+/**
+ * The repo's name, written as `repoNamed` (slice-003a2a, G7): for a store with none, or when the
+ * repo goes by another name now; nothing when its newest is this one. A store set up already, by
+ * an older dalbo, is named too.
+ */
+const nameRepo = async (ctx: Context, from: FilePath, args: WriteArgs): Promise<Named> => {
+  const named = await signAndMaybeWrite(ctx, from, args, async ({ at, repo, repoId, store }) => {
+    const [newest] = ofRepo(await store.list("repoNamed"), repoId).toSorted(newestFirst);
+    const repoName = repoNameSchema.parse(repo);
+    return succeeded(
+      newest?.repoName === repoName
+        ? { facts: null, extra: null }
+        : {
+            facts: [{ type: "repoNamed", repoId, atTime: at, repoName }] as const,
+            extra: null,
+          },
+    );
+  });
+  if (!named.success) return { is: "refused", error: named.error };
+  const [signed] = named.data.signed ?? [];
+  return signed === undefined ? { is: "there" } : { is: "written", signed };
+};
+
+/** The set-up said, once the repo's name is written. */
+const namedIn = async (
+  ctx: Context,
+  from: FilePath,
+  args: WriteArgs,
+  said: Omit<InitSaid, "named">,
+): Promise<CommandResult<InitSaid>> =>
+  succeeded({ ...said, named: await nameRepo(ctx, from, args) });
+
 export const init = async (
   ctx: Context,
   from: FilePath,
@@ -109,12 +156,14 @@ export const init = async (
   if (!place.success) return place;
   const { folder } = place.data;
   const { repoId } = await storeWhereOf(ctx, place.data.root, place.data.kind);
+  const partway = await partwayIn(ctx, folder, place.data.asMe);
+  if (!partway.success) return partway;
   const seen = await ctx.facts.look(folder);
   const config = configIn(seen.config, folder, repoId);
   if (!config.success) return config;
   const found = foundIn(seen);
   if (config.data !== null) {
-    return succeeded({ folder, found, done: { is: "had", config: config.data } });
+    return namedIn(ctx, from, args, { folder, found, done: { is: "had", config: config.data } });
   }
   const refused = storeRefusal(ctx, seen, folder);
   if (refused !== null) return refused;
@@ -124,5 +173,7 @@ export const init = async (
   const done = await ctx.facts.holdingLock(folder, () =>
     setUpUnderLock(ctx, place.data, asked.data, repo),
   );
-  return done.held ? succeeded({ folder, found, done: done.value }) : lockedRefusal(folder);
+  return done.held
+    ? namedIn(ctx, from, args, { folder, found, done: done.value })
+    : lockedRefusal(folder);
 };

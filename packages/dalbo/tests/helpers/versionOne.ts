@@ -1,8 +1,8 @@
 import { cp, mkdir, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../src/facts/evoluStore.ts";
-import type { RelayAddress } from "../../src/facts/relay.ts";
+import { evoluFolderSchema, openEvoluStore } from "../../src/facts/evoluStore.ts";
+import type { RelayAddress } from "../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import {
   DALBO_SQLITE,
@@ -12,11 +12,13 @@ import {
   sqliteFileSchema,
 } from "../../src/facts/sqliteStore.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
-import { sliceFact } from "./sliceFacts.ts";
+import { V1_EVOLU, v1SqliteOf } from "../../src/facts/v1/stores.ts";
+import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "./v1Facts.ts";
 import { VERSION_1 } from "./storeConfigs.ts";
 
 /**
- * A store as version 1 made it (cl-rv1's verification of slice-003a2c, "version 1"): SQLite at the
+ * A store as version 1 made it (cl-rv1's verification of slice-003a2c, "version 1"), by `v1/`'s
+ * schemas, its ids made without the author (slice-003a2a, G10): SQLite at the
  * five migrations named in VERSION_1, never "whatever this code makes less the config", so it stays
  * put when slice-003a2a adds a migration; Evolu's tables as version 1 made them; no dalbo-store.json.
  * Two authors' facts in each, the same facts in both, as a pair that agreed.
@@ -24,8 +26,8 @@ import { VERSION_1 } from "./storeConfigs.ts";
 
 /** Version 1's facts, each with its author: what a scenario lists after the store is brought up. */
 export const VERSION_1_FACTS = [
-  { author: "devalbo", fact: sliceFact({ slice: "slice-001", name: "first", plan: null }) },
-  { author: "cl-x", fact: sliceFact({ slice: "slice-002", name: "second", plan: null }) },
+  { author: "devalbo", fact: v1SliceFact({ slice: "slice-001", name: "first", plan: null }) },
+  { author: "cl-x", fact: v1SliceFact({ slice: "slice-002", name: "second", plan: null }) },
 ] as const;
 
 /** A migrations folder holding version 1's first `count` alone, copied from dalbo's own. */
@@ -40,7 +42,10 @@ const versionOneMigrations = async (count: number) => {
 /** A fact and who wrote it, as a store holds it. */
 export interface Authored {
   readonly author: string;
-  readonly fact: ReturnType<typeof sliceFact>;
+  readonly fact:
+    | ReturnType<typeof v1SliceFact>
+    | ReturnType<typeof v1SliceUpdateFact>
+    | ReturnType<typeof v1SliceStartedFact>;
 }
 
 const authorsOf = (facts: readonly Authored[]) => [...new Set(facts.map((each) => each.author))];
@@ -59,7 +64,7 @@ export const makeVersionOne = async (
 ): Promise<void> => {
   await mkdir(store, { recursive: true });
   if (kind !== "evolu") {
-    const schema = { ...DALBO_SQLITE, migrations: await versionOneMigrations(migrations) };
+    const schema = v1SqliteOf(await versionOneMigrations(migrations));
     const file = sqliteFileSchema.parse(join(store, STORE_FILES.sqlite));
     makeSqliteStore(schema, file);
     for (const author of authorsOf(facts)) {
@@ -70,7 +75,7 @@ export const makeVersionOne = async (
   }
   if (kind !== "sqlite") {
     for (const author of authorsOf(facts)) {
-      const evolu = await openEvoluStore(DALBO_EVOLU, {
+      const evolu = await openEvoluStore(V1_EVOLU, {
         folder: evoluFolderSchema.parse(join(store, STORE_FILES.evolu)),
         author: agentSchema.parse(author),
         relay,

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "repoId": { "type": "string", "pattern": "^[0-9a-f]{12}$", "brand": "RepoId" },
+    "atTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+      "brand": "Timestamp"
+    },
+    "runKind": {
+      "type": "string",
+      "enum": ["check", "candidate-build", "migration", "command-block"]
+    },
+    "aboutKind": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "sliceAdded",
+            "sliceStateSet",
+            "sliceOwnerSet",
+            "sliceStartedOnBranch",
+            "sliceWorkflowSet",
+            "branchMergedIntoSlice",
+            "planPartWritten",
+            "planApproved",
+            "workDone",
+            "workAccepted",
+            "mergeRequested",
+            "mergeReviewAsked",
+            "mergeReviewed",
+            "rowLabelled",
+            "rowBlocked",
+            "rowUnblocked",
+            "rowSettled",
+            "referenceAttached",
+            "candidateProposed",
+            "candidateIncluded",
+            "candidateReadyToLand",
+            "candidateAbandoned",
+            "candidateLandingTried",
+            "runStarted",
+            "runStageReached",
+            "runEnded",
+            "slikWritten",
+            "slikAnswers",
+            "slikAddressedTo",
+            "slikSeen",
+            "slikHighlighted",
+            "commandRan",
+            "workSpent",
+            "measured",
+            "repoNamed",
+            "agentAdded"
+          ]
+        },
+        { "type": "null" }
+      ]
+    },
+    "aboutId": {
+      "anyOf": [
+        { "type": "string", "pattern": "^[\\w-]{22}$", "brand": "RowId" },
+        { "type": "null" }
+      ]
+    },
+    "atCommit": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+      "brand": "Commit"
+    },
+    "stagesLocation": {
+      "anyOf": [
+        { "type": "string", "minLength": 1, "maxLength": 2000, "brand": "DocLocation" },
+        { "type": "null" }
+      ]
+    },
+    "stagesBlob": {
+      "anyOf": [
+        { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$", "brand": "Blob" },
+        { "type": "null" }
+      ]
+    },
+    "targetsTyped": {
+      "anyOf": [
+        { "type": "string", "minLength": 1, "maxLength": 8000, "brand": "TargetsFreeText" },
+        { "type": "null" }
+      ]
+    },
+    "cacheIgnored": { "type": "boolean", "brand": "CacheIgnored" },
+    "machineName": { "type": "string", "minLength": 1, "maxLength": 250, "brand": "MachineName" },
+    "worktreeName": { "type": "string", "minLength": 1, "maxLength": 250, "brand": "WorktreeName" }
+  },
+  "required": [
+    "repoId",
+    "atTime",
+    "runKind",
+    "aboutKind",
+    "aboutId",
+    "atCommit",
+    "stagesLocation",
+    "stagesBlob",
+    "targetsTyped",
+    "cacheIgnored",
+    "machineName",
+    "worktreeName"
+  ],
+  "additionalProperties": false
+}

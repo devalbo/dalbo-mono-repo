@@ -1,11 +1,12 @@
 import type { ShownWords } from "dalbo-brands";
 import type { FilePath, Context } from "../adapters/ports.ts";
 import type { DalboFacts, FactId, FactOf } from "../facts/schema.ts";
-import { type Agent, atSchema, type FactTime, type Repo } from "../facts/sliceSchema.ts";
-import { factId } from "../facts/store.ts";
+import { type Timestamp, timestampSchema } from "../facts/kinds/brands.ts";
+import type { Agent, Repo } from "../facts/sliceSchema.ts";
+import { factId } from "../facts/factId.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import type { FactStore } from "../facts/store.ts";
-import type { StoreKind } from "../facts/storeWhere.ts";
+import type { RepoId, StoreKind } from "../facts/storeWhere.ts";
 import { StoreWriteError } from "../facts/storeWriteError.ts";
 import { refusalOf, type WriteArgs, withStore, writeTo } from "./storeAccess.ts";
 
@@ -25,8 +26,10 @@ export interface Signing {
   readonly me: Agent;
   /** What a command dalbo suggests takes to run as `me`: `--author`, or nothing (`asMeOf`). */
   readonly asMe: ShownWords;
-  readonly at: FactTime;
+  readonly at: Timestamp;
   readonly repo: Repo;
+  /** The repo's id, which every row it writes holds (slice-003a2a). */
+  readonly repoId: RepoId;
   readonly root: FilePath;
   readonly store: FactStore<DalboFacts>;
 }
@@ -57,6 +60,8 @@ interface Into {
   readonly store: FactStore<DalboFacts>;
   readonly kind: StoreKind;
   readonly asMe: ShownWords;
+  /** Who writes them, whose they are: in each one's id. */
+  readonly me: Agent;
 }
 
 /**
@@ -65,7 +70,7 @@ interface Into {
  * none of them written to the store that refused.
  */
 const writeAll = async (
-  { store, kind, asMe }: Into,
+  { store, kind, asMe, me }: Into,
   facts: SomeFacts,
 ): Promise<CommandResult<SomeSigned>> => {
   const written = await writeTo(store, facts, asMe);
@@ -73,12 +78,12 @@ const writeAll = async (
     return written;
   }
   const { ids } = written.data;
-  const signed = (fact: FactOf<DalboFacts>): Signed => {
-    const id = factId(fact);
+  const signed = async (fact: FactOf<DalboFacts>): Promise<Signed> => {
+    const id = await factId(fact, me);
     return { fact, id, into: kind, written: ids.has(id) };
   };
   const [first, ...rest] = facts;
-  return succeeded([signed(first), ...rest.map((fact) => signed(fact))]);
+  return succeeded([await signed(first), ...(await Promise.all(rest.map((fact) => signed(fact))))]);
 };
 
 /**
@@ -113,15 +118,15 @@ export const signAndWriteWith = <E>(
   args: WriteArgs,
   make: (signing: Signing) => Promise<CommandResult<Made<E>>>,
 ): Promise<CommandResult<SignedWith<E>>> =>
-  withStore(ctx, from, args, (store, { me, asMe, kind, repo, root }) =>
+  withStore(ctx, from, args, (store, { me, asMe, kind, repo, repoId, root }) =>
     committed(asMe, () =>
       store.exclusive(async () => {
-        const at = atSchema.parse(new Date(ctx.now()).toISOString());
-        const made = await make({ me, asMe, at, repo, root, store });
+        const at = timestampSchema.parse(new Date(ctx.now()).toISOString());
+        const made = await make({ me, asMe, at, repo, repoId, root, store });
         if (!made.success) {
           return made;
         }
-        const signed = await writeAll({ store, kind, asMe }, made.data.facts);
+        const signed = await writeAll({ store, kind, asMe, me }, made.data.facts);
         return signed.success ? succeeded({ signed: signed.data, extra: made.data.extra }) : signed;
       }),
     ),
@@ -149,11 +154,11 @@ export const signAndMaybeWrite = <E>(
   args: WriteArgs,
   make: (signing: Signing) => Promise<CommandResult<Made<E> | Unmade<E>>>,
 ): Promise<CommandResult<MaybeSigned<E>>> =>
-  withStore(ctx, from, args, (store, { me, asMe, kind, repo, root }) =>
+  withStore(ctx, from, args, (store, { me, asMe, kind, repo, repoId, root }) =>
     committed(asMe, () =>
       store.exclusive(async (): Promise<CommandResult<MaybeSigned<E>>> => {
-        const at = atSchema.parse(new Date(ctx.now()).toISOString());
-        const made = await make({ me, asMe, at, repo, root, store });
+        const at = timestampSchema.parse(new Date(ctx.now()).toISOString());
+        const made = await make({ me, asMe, at, repo, repoId, root, store });
         if (!made.success) {
           return made;
         }
@@ -161,7 +166,7 @@ export const signAndMaybeWrite = <E>(
         if (facts === null) {
           return succeeded({ signed: null, extra });
         }
-        const signed = await writeAll({ store, kind, asMe }, facts);
+        const signed = await writeAll({ store, kind, asMe, me }, facts);
         return signed.success ? succeeded({ signed: signed.data, extra }) : signed;
       }),
     ),

@@ -1,3 +1,4 @@
+import { factId } from "../../src/facts/factId.ts";
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
@@ -16,7 +17,7 @@ import { agentSchema, sliceStateSchema } from "../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { expanded } from "../helpers/featureTexts.ts";
-import { sliceFact } from "../helpers/sliceFacts.ts";
+import { sliceAddedFact } from "../helpers/sliceFacts.ts";
 import { asShown } from "../helpers/featureWords.ts";
 import {
   MAINTAINER,
@@ -53,8 +54,13 @@ const expectShown = async (shown: string, said: string): Promise<void> => {
 };
 
 /** A slice add's command, its name quoted. */
-const addOf = (name: string, parent: string): string =>
-  `pnpm dalbo slice add --name "${name}"${parent === "" ? "" : ` --parent ${parent}`} --author ${MAINTAINER}`;
+// A purpose subslice (its id ends in one) is added with `--purpose`, as only it can be.
+const addOf = (slice: string, name: string, parent: string): string => {
+  const purpose = /\.(implementation|verification|reconciliation)$/u.exec(slice)?.[1];
+  const added = `--name "${name}"${parent === "" ? "" : ` --parent ${parent}`}`;
+  const asked = purpose === undefined ? added : `--purpose ${purpose} ${added}`;
+  return `pnpm dalbo slice add ${asked} --author ${MAINTAINER}`;
+};
 
 // The situation.
 
@@ -89,7 +95,7 @@ const addedRowSchema = z.object({
 Given("these slices have been added:", async (world: Scenario, table: DataTable) => {
   for (const row of table.hashes()) {
     const { slice, name, parent } = addedRowSchema.parse(row);
-    const { stdout } = await world.setUp(addOf(name, parent));
+    const { stdout } = await world.setUp(addOf(slice, name, parent));
     expect(stdout, `the table says ${name} is ${slice}`).toMatch(
       new RegExp(`^dalbo: ${slice} added `, "u"),
     );
@@ -98,7 +104,7 @@ Given("these slices have been added:", async (world: Scenario, table: DataTable)
 
 Given(/^(slice-\w+) has every child id taken$/u, async (world: Scenario, parent: string) => {
   for (const letter of "abcdefghijklmnopqrstuvwxyz") {
-    await world.setUp(addOf(`part ${letter}`, parent));
+    await world.setUp(addOf(parent, `part ${letter}`, parent));
   }
 });
 
@@ -127,10 +133,10 @@ Given(
 );
 
 Given(
-  /^(slice-\w+)'s note "(.+)" has been set by ([\w-]+) in SQLite alone$/u,
-  async (world: Scenario, slice: string, note: string, agent: string) => {
+  /^(slice-\w+) has been taken by ([\w-]+), with the note "(.+)", in SQLite alone$/u,
+  async (world: Scenario, slice: string, agent: string, note: string) => {
     await world.setUp(
-      `DALBO_STORE=sqlite pnpm dalbo slice set ${slice} --note "${note}" --author ${agent}`,
+      `DALBO_STORE=sqlite pnpm dalbo slice set ${slice} --owner ${agent} --note "${note}" --author ${agent}`,
     );
   },
 );
@@ -153,7 +159,7 @@ Given("SQLite holds a slice with no author", async (world: Scenario) => {
     sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
     null,
   );
-  await store.write([sliceFact({ slice: "slice-009" })]);
+  await store.write([sliceAddedFact({ sliceId: "slice-009" })]);
   await store.close();
 });
 
@@ -172,26 +178,30 @@ Given(
   },
 );
 
-// One fact under two authors, as no command writes it: each store written directly (cl-rp1's 8).
+// One fact under two authors, as no command writes it (cl-rp1's 8): since slice-003a2a the author
+// is in the id, so the same words by two authors are two rows; one id under two is kept rows only,
+// each store keeping the first author's id directly.
 Given(
   /^slice-001 has been written as ([\w-]+)'s to SQLite and as ([\w-]+)'s to Evolu$/u,
   async (world: Scenario, inSqlite: string, inEvolu: string) => {
     const folder = storeOf(world.folder);
     await mkdir(folder, { recursive: true });
-    const fact = sliceFact({ name: "first", plan: null });
+    const fact = sliceAddedFact({ sliceName: "first" });
+    const [first, second] = [agentSchema.parse(inSqlite), agentSchema.parse(inEvolu)];
+    const id = await factId(fact, first);
     const sqlite = openSqliteStore(
       DALBO_SQLITE,
       sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
-      agentSchema.parse(inSqlite),
+      first,
     );
-    await sqlite.write([fact]);
+    await sqlite.keep([{ id, author: first, fact }]);
     await sqlite.close();
     const evolu = await openEvoluStore(DALBO_EVOLU, {
       folder: evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)),
-      author: agentSchema.parse(inEvolu),
+      author: second,
       relay: world.relay,
     });
-    await evolu.write([fact]);
+    await evolu.keep([{ id, author: second, fact }]);
     await evolu.close();
   },
 );

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "repoId": { "type": "string", "pattern": "^[0-9a-f]{12}$", "brand": "RepoId" },
+    "atTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+      "brand": "Timestamp"
+    },
+    "sliceId": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^slice-(\\d{3,})((?:[a-z](?:[1-9]\\d*[a-z])*(?:[1-9]\\d*)?)?)(?:\\.(implementation|verification|reconciliation)(?:\\.([a-z](?:[1-9]\\d*[a-z])*(?:[1-9]\\d*)?))?)?$",
+      "brand": "SliceId"
+    },
+    "sliceBranchName": {
+      "type": "string",
+      "maxLength": 250,
+      "pattern": "^(?![-/])(?!.*(?:\\.\\.|\\/\\/|\\.lock$|[./]$))[A-Za-z0-9._/-]+$",
+      "brand": "BranchName"
+    },
+    "startsFromBranchName": {
+      "type": "string",
+      "maxLength": 250,
+      "pattern": "^(?![-/])(?!.*(?:\\.\\.|\\/\\/|\\.lock$|[./]$))[A-Za-z0-9._/-]+$",
+      "brand": "BranchName"
+    },
+    "docLocation": {
+      "anyOf": [
+        { "type": "string", "minLength": 1, "maxLength": 2000, "brand": "DocLocation" },
+        { "type": "null" }
+      ]
+    },
+    "docBlob": {
+      "anyOf": [
+        { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$", "brand": "Blob" },
+        { "type": "null" }
+      ]
+    },
+    "planDraftedIn": {
+      "anyOf": [
+        { "type": "string", "minLength": 1, "maxLength": 2000, "brand": "PlanSource" },
+        { "type": "null" }
+      ]
+    }
+  },
+  "required": [
+    "repoId",
+    "atTime",
+    "sliceId",
+    "sliceBranchName",
+    "startsFromBranchName",
+    "docLocation",
+    "docBlob",
+    "planDraftedIn"
+  ],
+  "additionalProperties": false
+}

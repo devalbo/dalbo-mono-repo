@@ -1,3 +1,4 @@
+import { FACT_TYPES } from "../../src/commands/factsCopy.ts";
 import { Before, Given, Then } from "quickpickle";
 import { readdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -35,7 +36,7 @@ Given("DALBO_STORE is unset", (world: Scenario) => {
   world.unsetStore();
 });
 
-const factTypeSchema = z.enum(["slice", "sliceUpdate", "sliceStarted"]);
+const factTypeSchema = z.enum(FACT_TYPES);
 
 /** How many facts of `type` SQLite, or Evolu (every author's database together), holds. */
 const heldIn = async (world: Scenario, where: "sqlite" | "evolu", type: string): Promise<number> =>

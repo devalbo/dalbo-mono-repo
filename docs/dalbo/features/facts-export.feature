@@ -6,7 +6,7 @@ Feature: dalbo facts export
   Writes every row of the store to one zip, a CSV a kind. Writes nothing to the store.
   ```
 
-  **Being built: slice-003a2d.** Writes every row of the store the command opens (the pair, unless
+  **On `main`:** built by slice-003a2d. Writes every row of the store the command opens (the pair, unless
   `DALBO_STORE` names one) to one zip: a CSV for each kind of row, its columns `id` and `author`
   first, then its fields, its rows in time order, then by id (Design 1). It reads the store as
   `slices` does, but for Evolu alone, read with every author's database as the pair reads it, so
@@ -14,7 +14,7 @@ Feature: dalbo facts export
   the store, taking no lock (Design 2). The zip is written new, never
   over a file. The same facts give the same zip, byte for byte, from SQLite, Evolu or the pair:
   `tests/integration/export.test.ts` holds that, on stores synced through a relay and on stores
-  never synced, as a scenario's facts are written at the time it runs. Written by cl-vk7, the builder, for cl-rv1's review (the `contracts` region's).
+  never synced, as a scenario's facts are written at the time it runs. But for one case: a fact two authors wrote before syncing, the same fields at the same time. Evolu's zip keeps it under the author first by their characters' codes, the pair's under SQLite's, the first to write, so for that fact alone the two may differ (slice-003a2d, What went differently). Written by cl-vk7, the builder, for cl-rv1's review (the `contracts` region's).
 
   Background:
     Given the store is the set's
@@ -30,7 +30,7 @@ Feature: dalbo facts export
       When I run "pnpm dalbo facts export facts.zip --author devalbo"
       Then it prints:
         """
-        dalbo: exported 2 slice, 0 sliceUpdate, 0 sliceStarted to …/facts.zip
+        dalbo: exported 2 sliceAdded, 1 repoNamed to …/facts.zip
         """
       And it exits 0
 

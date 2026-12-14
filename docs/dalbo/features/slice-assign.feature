@@ -7,7 +7,7 @@ Feature: dalbo slice assign
   **On `main`:** built by slice-001; the cases here are slice-002a's, which reach `main` when
   slice-002 lands ([where they stand](README.md#where-they-stand)).
 
-  Gives a slice an owner: a `sliceUpdate` fact with the owner (and the note, if given). The agent is
+  Gives a slice an owner: a `sliceOwnerSet` row with the owner (and the note, if given). The agent is
   given once, bare or as `--owner`. [Every command](common.feature) holds too.
 
   ASSIGN-05 says what to do on a line of its own since slice-002a1's Design 22 (devalbo, 2026-12-07:
@@ -21,7 +21,7 @@ Feature: dalbo slice assign
 
   Rule: Assigned
 
-    The owner is written as a `sliceUpdate`, and `slices` shows it.
+    The owner is written as a `sliceOwnerSet`, and `slices` shows it.
 
     @ASSIGN-01
     Scenario: the agent after the slice

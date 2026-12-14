@@ -245,7 +245,7 @@ From `packages/dalbo`:
 ```sh
 npx vitest run                                                               # the unit tests, with coverage at 100%
 npx vitest run --config vitest.integration.config.ts                         # the integration tests; .property. and .scenarios. the same
-rm -r src/facts/migrations && pnpm exec drizzle-kit generate --name facts   # after changing the schema
+pnpm exec drizzle-kit generate --name facts                                  # after changing the schema: one new migration, the old ones kept
 ```
 
 Coverage is held at 100%, **from the unit tests alone** (`tests/unit/`): each kind of test is a folder and a run of its own, and only the unit run counts toward coverage (slice-014, `packages/vitest-preset`, from bfg-mono-repo). A file left out of coverage needs devalbo's approval, in `coverage-exclusions.approved.json`. A change isn't done until `pnpm check` passes.

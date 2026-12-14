@@ -7,7 +7,9 @@ Feature: dalbo slice set
   **On `main`:** built by slice-001; the cases here are slice-002a's, which reach `main` when
   slice-002 lands ([where they stand](README.md#where-they-stand)).
 
-  Sets a slice's state, owner or note: a `sliceUpdate` fact; what isn't given stays as it was. A
+  Sets a slice's state or owner, each with the note if one is given: a `sliceStateSet` row for a
+  state and a `sliceOwnerSet` row for an owner, both at one time in one write when both are given
+  (slice-003a2a); what isn't given stays as it was. A note goes on a set, never alone (SET-02b). A
   state is a move the lifecycle allows from the state it's in (`SLICE_MOVES`, drawn in
   [the lifecycle](../slice-lifecycle.md)); a slice's first state may be any. Some moves are allowed
   and warned about (`SMELLY_MOVES`): landing without ever being `building`. [Every
@@ -23,7 +25,8 @@ Feature: dalbo slice set
 
   Rule: Set
 
-    What's given is written as a `sliceUpdate`; what isn't stays as it was.
+    What's given is written as a `sliceStateSet` or a `sliceOwnerSet`, or both; what isn't stays as
+    it was.
 
     @SET-01
     Scenario: a move the lifecycle allows
@@ -59,25 +62,27 @@ Feature: dalbo slice set
         slice-001  planned  cl-vk7  first
         """
 
-    @SET-02b
-    Scenario: a note alone
+    # Two rows since slice-003a2a, one a kind, at the same time and with the same note.
+    @SET-02c
+    Scenario: a state and an owner together
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
-      And slice-001 is planned
-      And slice-001 is assigned to cl-vk7
       When I run:
         """
-        pnpm dalbo slice set slice-001 --note "a note" --author devalbo
+        pnpm dalbo slice set slice-001 --state building --owner cl-vk7 --note "go" --author devalbo
         """
       Then it prints:
         """
         dalbo: slice-001 set … to {{store}}
+        dalbo: slice-001 set … to {{store}}
         """
       And it exits 0
+      And the stores hold 1 sliceStateSet facts
+      And the stores hold 1 sliceOwnerSet facts
       And slices lists:
         """
-        slice-001  planned  cl-vk7  first  note: a note
+        slice-001  building  cl-vk7  first  note: go
         """
 
     @SET-04a
@@ -162,7 +167,7 @@ Feature: dalbo slice set
         """
       And it exits 0
       And nothing was written
-      And the stores hold 1 sliceUpdate facts
+      And the stores hold 1 sliceStateSet facts
 
   Rule: Refused, nothing written
 
@@ -177,7 +182,26 @@ Feature: dalbo slice set
       Then it prints:
         """
         dalbo: NOTHING_TO_SET: nothing to set
-          give --state, --owner or --note
+          give --state or --owner, with --note if there's more to say
+        """
+      And it exits 2
+      And nothing was written
+
+    # A note went on a slice by itself in version 1; since slice-003a2a it goes on a set (cl-vk7's
+    # choice, to be agreed with cl-albo1: the plan's "What went differently").
+    @SET-02b
+    Scenario: a note alone
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run:
+        """
+        pnpm dalbo slice set slice-001 --note "a note" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: NOTHING_TO_SET: a note goes on a state or an owner set, not alone
+          give it with --state or --owner
         """
       And it exits 2
       And nothing was written
