@@ -1,4 +1,4 @@
-import { type SliceId, sliceIdSchema } from "../facts/sliceSchema.ts";
+import { PURPOSES, type Purpose, type SliceId, sliceIdSchema } from "../facts/sliceSchema.ts";
 
 /**
  * Slice ids, as bfg-mono-repo numbers its work items: `slice-` and three digits for a top-level
@@ -9,6 +9,11 @@ import { type SliceId, sliceIdSchema } from "../facts/sliceSchema.ts";
  *
  * So an id says where the slice sits, and its parent is its id less its last level. Every id these
  * take and give is a `SliceId`: what they build is parsed back into one before it's handed on.
+ *
+ * A purpose subslice is one step down, after a dot (`slice-003a1.verification`; slice-003a2a,
+ * Design 6): its parent the slice, its depth one more, its first child after a dot again
+ * (`slice-003a1.verification.a`), the levels then going on as any slice's. Its letters are a word,
+ * never levels.
  */
 
 /** One level: a letter, or a number. */
@@ -50,21 +55,57 @@ export const LETTERS = [
 /** What follows `slice-`: the top-level number, then the levels below it. */
 const PREFIX = "slice-".length;
 
-/** The top-level number, and how many levels below it. */
+/** The purpose an id has, or is under: null for a slice with none. */
+export const purposeOf = (id: SliceId): Purpose | null =>
+  PURPOSES.find((purpose) => id.includes(`.${purpose}`)) ?? null;
+
+/** An id split at its purpose: the slice it's under, the purpose, and the levels under that. */
+const splitOf = (
+  id: SliceId,
+): { readonly slice: string; readonly purpose: Purpose | null; readonly under: string } => {
+  const purpose = purposeOf(id);
+  if (purpose === null) {
+    return { slice: id, purpose, under: "" };
+  }
+  const at = id.indexOf(`.${purpose}`);
+  return { slice: id.slice(0, at), purpose, under: id.slice(at + purpose.length + 2) };
+};
+
+/** How many levels a run of them holds. */
+const levelsIn = (levels: string): number => [...levels.matchAll(LEVEL)].length;
+
+/** The top-level number, and how many levels below it, a purpose counted as one. */
 const partsOf = (id: SliceId): { readonly top: number; readonly levels: number } => {
-  const rest = id.slice(PREFIX);
+  const { slice, purpose, under } = splitOf(id);
+  const rest = slice.slice(PREFIX);
   return {
     top: Number(rest.replace(/\D.*$/u, "")),
-    levels: [...rest.replace(/^\d+/u, "").matchAll(LEVEL)].length,
+    levels: levelsIn(rest.replace(/^\d+/u, "")) + (purpose === null ? 0 : 1) + levelsIn(under),
   };
 };
 
-/** A slice's parent, read from its id: null for a top-level slice. */
-export const parentOf = (id: SliceId): SliceId | null =>
-  partsOf(id).levels === 0 ? null : sliceIdSchema.parse(id.replace(LAST_LEVEL, ""));
+/**
+ * A slice's parent, read from its id: null for a top-level slice. A purpose subslice's is the slice
+ * it's for; its first children's, the purpose subslice.
+ */
+export const parentOf = (id: SliceId): SliceId | null => {
+  const { slice, purpose, under } = splitOf(id);
+  if (purpose === null) {
+    return partsOf(id).levels === 0 ? null : sliceIdSchema.parse(id.replace(LAST_LEVEL, ""));
+  }
+  if (under === "") {
+    return sliceIdSchema.parse(slice);
+  }
+  const up = under.replace(LAST_LEVEL, "");
+  return sliceIdSchema.parse(up === "" ? `${slice}.${purpose}` : `${slice}.${purpose}.${up}`);
+};
 
 /** How deep a slice sits: 0 for a top-level slice, 1 for its children, and so on. */
 export const depthOf = (id: SliceId): number => partsOf(id).levels;
+
+/** A slice's purpose subslice: null under a purpose already, whose children inherit it. */
+export const purposeChild = (parent: SliceId, purpose: Purpose): SliceId | null =>
+  purposeOf(parent) === null ? sliceIdSchema.parse(`${parent}.${purpose}`) : null;
 
 /** The next top-level id: one more than the highest number any slice has had. */
 export const nextTopId = (known: Iterable<SliceId>): SliceId => {
@@ -75,10 +116,13 @@ export const nextTopId = (known: Iterable<SliceId>): SliceId => {
 /**
  * A parent's next child, the other kind from the parent's last level: under a number (a top-level
  * slice, or `slice-273c2`), its first letter not yet taken, and null once all 26 are; under a
- * letter, its first number not yet taken, from 1, without end.
+ * letter, its first number not yet taken, from 1, without end. Under a purpose subslice itself, a
+ * letter after a dot, as under a number.
  */
 export const nextChildId = (parent: SliceId, known: ReadonlySet<SliceId>): SliceId | null => {
-  if (/[a-z]$/u.test(parent)) {
+  const { purpose, under } = splitOf(parent);
+  const purposeItself = purpose !== null && under === "";
+  if (!purposeItself && /[a-z]$/u.test(parent)) {
     let number = 1;
     while (known.has(sliceIdSchema.parse(`${parent}${String(number)}`))) {
       number += 1;
@@ -86,8 +130,8 @@ export const nextChildId = (parent: SliceId, known: ReadonlySet<SliceId>): Slice
     return sliceIdSchema.parse(`${parent}${String(number)}`);
   }
   return (
-    LETTERS.map((letter) => sliceIdSchema.parse(`${parent}${letter}`)).find(
-      (id) => !known.has(id),
-    ) ?? null
+    LETTERS.map((letter) =>
+      sliceIdSchema.parse(`${parent}${purposeItself ? "." : ""}${letter}`),
+    ).find((id) => !known.has(id)) ?? null
   );
 };

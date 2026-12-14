@@ -5,6 +5,8 @@ import {
   nextChildId,
   nextTopId,
   parentOf,
+  purposeChild,
+  purposeOf,
 } from "../../../src/commands/sliceIds.ts";
 import { type SliceId, sliceIdSchema } from "../../../src/facts/sliceSchema.ts";
 
@@ -42,5 +44,63 @@ describe("slice ids", () => {
     expect(nextChildId(id("slice-273c"), ids("slice-273c1", "slice-273c3"))).toBe("slice-273c2");
     const nine = ids(...Array.from({ length: 9 }, (_, index) => `slice-273c${String(index + 1)}`));
     expect(nextChildId(id("slice-273c"), nine)).toBe("slice-273c10");
+  });
+});
+
+describe("slice ids with a purpose (slice-003a2a, Design 6)", () => {
+  it("takes one purpose, a step down, and the levels after it a letter first, after a dot", () => {
+    for (const raw of [
+      "slice-001.implementation",
+      "slice-003a1.verification",
+      "slice-003a1.reconciliation.a",
+      "slice-001.verification.a1b",
+    ]) {
+      expect(sliceIdSchema.safeParse(raw).success, raw).toBe(true);
+    }
+    for (const raw of [
+      "slice-001.verification.implementation",
+      "slice-001.planning",
+      "slice-001.verification.1",
+      "slice-001.verification.",
+      "slice-001.verificationa",
+      "slice-001.verification.a.b",
+    ]) {
+      expect(sliceIdSchema.safeParse(raw).success, raw).toBe(false);
+    }
+  });
+});
+
+describe("slice ids with a purpose, read and made (slice-003a2a, Design 6)", () => {
+  it("reads its parent as the slice, then the purpose slice, never by taking off a letter", () => {
+    expect(parentOf(id("slice-003a1.implementation"))).toBe("slice-003a1");
+    expect(parentOf(id("slice-001.verification"))).toBe("slice-001");
+    expect(parentOf(id("slice-001.verification.a"))).toBe("slice-001.verification");
+    expect(parentOf(id("slice-001.verification.a1"))).toBe("slice-001.verification.a");
+  });
+
+  it("counts the purpose as one level, not its letters", () => {
+    expect(depthOf(id("slice-003a1.verification"))).toBe(3);
+    expect(depthOf(id("slice-001.verification.a"))).toBe(2);
+    expect(depthOf(id("slice-003a1.implementation.a1b"))).toBe(6);
+  });
+
+  it("gives a purpose slice's first child a letter after a dot, then goes on as any slice's", () => {
+    expect(nextChildId(id("slice-003a1.implementation"), ids())).toBe(
+      "slice-003a1.implementation.a",
+    );
+    expect(nextChildId(id("slice-003a1.implementation"), ids("slice-003a1.implementation.a"))).toBe(
+      "slice-003a1.implementation.b",
+    );
+    expect(nextChildId(id("slice-001.verification.a"), ids())).toBe("slice-001.verification.a1");
+    const full = ids(...LETTERS.map((letter) => `slice-001.verification.${letter}`));
+    expect(nextChildId(id("slice-001.verification"), full)).toBeNull();
+  });
+
+  it("says the purpose an id has or is under, and the purpose child a slice may have", () => {
+    expect(purposeOf(id("slice-001"))).toBeNull();
+    expect(purposeOf(id("slice-001.verification"))).toBe("verification");
+    expect(purposeOf(id("slice-001.reconciliation.a1"))).toBe("reconciliation");
+    expect(purposeChild(id("slice-003a1"), "verification")).toBe("slice-003a1.verification");
+    expect(purposeChild(id("slice-001.verification.a"), "implementation")).toBeNull();
   });
 });

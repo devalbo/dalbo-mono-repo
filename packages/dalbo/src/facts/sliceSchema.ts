@@ -12,10 +12,25 @@ import { z } from "zod";
 /**
  * A slice's id, whole: `slice-` and three digits (or more), then a level for each step down,
  * alternating one letter and one number, a letter first (`slice-273c2a`; devalbo, 2026-12-05). A
- * number level never starts with 0. Groups: the top-level number, then the levels below it. The
- * rest of what an id means (its parent, its depth, its next child) is in commands/sliceIds.ts.
+ * number level never starts with 0. Then, for a purpose subslice, a dot and its purpose, one step
+ * down, and after it, for its own children, a dot and levels as any slice's
+ * (`slice-003a1.verification`, `slice-003a1.verification.a1`; slice-003a2a, Design 6 and its
+ * amendment). One purpose in an id, never two. Groups: the top-level number, the levels below it,
+ * the purpose, and the levels under the purpose. The rest of what an id means (its parent, its depth,
+ * its next child) is in commands/sliceIds.ts.
  */
-export const SLICE_ID = /^slice-(\d{3,})((?:[a-z](?:[1-9]\d*[a-z])*(?:[1-9]\d*)?)?)$/u;
+/** The purposes a subslice can have, each writing one part of its parent's plan (Design 6). */
+export const PURPOSES = ["implementation", "verification", "reconciliation"] as const;
+export const purposeSchema = z.enum(PURPOSES);
+export type Purpose = Inferred<typeof purposeSchema>;
+
+/** Levels below a slice: a letter, then a number and a letter by turns. */
+const LEVELS = "[a-z](?:[1-9]\\d*[a-z])*(?:[1-9]\\d*)?";
+
+export const SLICE_ID = new RegExp(
+  `^slice-(\\d{3,})((?:${LEVELS})?)(?:\\.(${PURPOSES.join("|")})(?:\\.(${LEVELS}))?)?$`,
+  "u",
+);
 
 export const sliceIdSchema = defaultBranded(
   "SliceId",
@@ -23,7 +38,7 @@ export const sliceIdSchema = defaultBranded(
     .string()
     .regex(
       SLICE_ID,
-      "a slice id is slice- and three digits, then a level per step down, alternating a letter and a number (slice-273, slice-273c, slice-273c2)",
+      "a slice id is slice- and three digits, then a level per step down, alternating a letter and a number (slice-273, slice-273c, slice-273c2), then may be a purpose and levels under it (slice-273c2.verification, slice-273c2.verification.a)",
     ),
 ).schema();
 export type SliceId = Inferred<typeof sliceIdSchema>;
