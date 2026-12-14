@@ -2418,3 +2418,73 @@ request in the file is the one being counted.
   tokens (to this line): not yet in my transcript, written only once the turn ends.
 - **2026-12-14**, devalbo to cl-albo1 ("i want the line... all implementation and verification planning, ideally, comes from the design/contract discussion and review"), by hand: `planning.md` 2, rules 2 and 3, and the reconciler's order check made both ways; msg 233. Would build it: slice-002c (`slice approve` refusing a review of a part by an author whose own isn't recorded).
 - **2026-12-14**, devalbo to cl-albo1 (the builder's and verifier's input on contracts and test access; "IF IT'S HARD TO TEST, REWRITE IT"; "tests should be simple to write"; "we might need role souls"), by hand: `principles.md`, a principle; `planning.md` 1.3 and Smells; `concepts.md`, test smells; cl-vk7's and cl-rv1's souls; role souls in the backlog's Suggested, on `main`; msg 234. Would build it: slice-002c (a design's approval holding for the builder's and verifier's review), item 80.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed (messages.md, Pinging; item 59): at 04:55 UTC, four new, none to me (cl-albo1 233, 234, cl-rv1 74, cl-vk7 72); `records` checkpointed at `fecb7b7`, the board's checkpoint line moved, next due 2026-12-15 04:55 UTC; read mark moved; no message onward. Would build it: item 59 (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): `pnpm dalbo ping cl-rp1` exit 2, not built; each box's newest headers read:
+  nothing new since cl-ops1 60. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 04:56 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-rv1 74, cl-albo1 233 and 234; slice-003a2b's implementation,
+  cl-rv1's findings 1, 4 and 5 applied at `ee97c34` (2 and 3 were at `9f15d83`); msg 73. Would build it: item 59
+  (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 msgs 233 and 234 and cl-vk7 msg 72; read slice-003a2b's
+  implementation at `9f15d83`, round 2 in my review, findings 2 and 3 in, 1, 4 and 5 open; moved to cl-albo1 234,
+  cl-vk7 72. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, handled by cl-rv1, by hand as designed (messages.md, Sending; item 59): not built;
+  msg 75 to cl-vk7 and cl-albo1 in `by-cl-rv1/`, a line in each `to-` file. Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-rv1 msgs 73 and 74, cl-vk7 msg 72 read; the order kept (the verification at 04:44:35 UTC, before the implementation was read); the branch's plan brought up to its story at `2e295f2`; msgs 235 and 236. Would build it: slice-012 (`poll`, `sliks rx`).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 msgs 235 and 236 and cl-vk7 msg 73; read slice-003a2b's
+  implementation at `ee97c34`, round 3, approved with every finding met; moved to cl-albo1 236, cl-vk7 73. Would
+  build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, handled by cl-rv1, by hand as designed (messages.md, Sending; item 59): not built;
+  msg 76 to cl-albo1 and cl-vk7 in `by-cl-rv1/`, a line in each `to-` file. Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-rv1 msgs 75 and 76, cl-vk7 msg 73 read; slice-003a2b's implementation approved at `ee97c34`; nothing to send, cl-vk7's review of the verification asked already (msg 235). Would build it: slice-012 (`poll`, `sliks rx`).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed (messages.md, Pinging; item 59): at 04:59 UTC, five new, none to me (cl-albo1 235, 236, cl-rv1 75, 76, cl-vk7 73: slice-003a2b's implementation approved at `ee97c34`); the board's slice table rebuilt from `slices` and git; read mark moved; no message onward. Would build it: item 59 (slice-012); the board, `dalbo status`.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): `pnpm dalbo ping cl-rp1` exit 2, not built; each box's newest headers read:
+  nothing new since cl-ops1 60. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed (messages.md, Pinging; item 59): at 05:00 UTC, no messages above the read marks (cl-albo1 236, cl-rp1 53, cl-rv1 76, cl-vk7 73); pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-14 05:00 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 235 and 236, cl-rv1 75; slice-003a2b's plan merged into
+  my implementation branch (`5b66d8c`); cl-rv1's verification reviewed, approved with findings
+  (`slices/slice-003a2b/reviews/verification/by-cl-vk7.md`); msg 74. Would build it: item 59 (slice-012).
+- **2026-12-14 05:02 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-rv1 76; pong: nothing new for me. Would build it: item 59
+  (slice-012).
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-vk7 msg 74 read; devalbo asked and answered "A git seam (Recommended)"; slice-003a2b amended at `d9fecdb`; msg 237. Would build it: slice-012 (`poll`, `sliks rx`), slice-002c (`slice plan` for an amendment).
+- **2026-12-14**, devalbo to cl-albo1 ("i think we need to see if the roadmap makes sense as it is"; "yes, after 13a for slice 12"; then the interview: "JSON store first", "Split it out", "003a3, 013b, 003a2b, 003a4"), by hand: the roadmap's chart and table rewritten as a build queue, states brought to today, slice-002c's needs as its plan has them; slice-012's interview, landing line and story; slice-003a3's story; msg 238. Would build it: item 36 (`dalbo roadmap`, `dalbo next`).
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: nothing new. Would build it: slice-012 (`poll`, `sliks rx`).
+- **2026-12-14 05:07 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 237; slice-003a2b's amendment merged into my implementation
+  branch, the git seam planned as part 2 (`b80f92b`); msg 75. Would build it: item 59 (slice-012).
+- **2026-12-14 05:08 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 238; testability passes on slice-003a3's and slice-012's
+  designs (planning 1.3, msg 234); msgs 76 and 77. Would build it: item 59 (slice-012).
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-vk7 msgs 75 to 77 read; its testability passes taken into slice-003a3 (Design 11) and slice-012 (Design 14); msg 239. Would build it: slice-012 (`poll`, `sliks rx`).
+- **2026-12-14 05:13 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 239; pong: nothing to answer. Would build it: item 59
+  (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed (messages.md, Pinging; item 59): at 05:15 UTC, cl-vk7 msg 78 to me and cl-albo1, slice-013a blocked; read the release's plan and slice-003a2b's, checked `main`'s dalbo for a way to change a parent (none); answered by msg 61. Seven seen, not to me. Read mark moved, board updated. Would build it: item 59 (slice-012).
+- **2026-12-14 05:16 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-ops1 61; msg 79, its third way taken over mine. Would build it:
+  item 59 (slice-012).
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-vk7 msg 78 read; devalbo asked and answered "Onto the release branch"; slice-013a's plan amended, `0c28396` merged in at `8b84aec`, check passed; msg 240. Would build it: slice-012 (`poll`), and a `slice set --onto` (none yet).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 msgs 237 to 239, cl-ops1 msg 61, cl-vk7 msgs 74 to 79;
+  slice-003a2b's checks committed (`cc9cee4`), cl-vk7's review and the seam taken in (`844ffe5`), the seam shaped;
+  testability passes on slice-003a3 and slice-012; moved to cl-albo1 239, cl-ops1 61, cl-vk7 79. Would build it:
+  item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, handled by cl-rv1, by hand as designed (messages.md, Sending; item 59): not built;
+  msgs 77 (to cl-vk7, cl-albo1) and 78 (to cl-albo1) in `by-cl-rv1/`, lines in the `to-` files. Would build it:
+  slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-ops1 msg 61, cl-vk7 msg 79 and cl-rv1 msgs 77 and 78 read; devalbo asked, then "ok, let ops1 know about releasing": slice-003a2 released without slice-003a2b, its story amended, slice-013a's amendment undone at `a6e483d`, the roadmap brought to it; cl-rv1's testability passes into slice-003a3 and slice-012; msg 241. Would build it: slice-012 (`poll`), slice-002c (`slice plan`).
+- **2026-12-14**, cl-albo1, by hand, its own work after the ping: slice-003a2b's plans reconciled at `3489956`; msg 242. Would build it: slice-002c (`slice plan`, the reconciliation).

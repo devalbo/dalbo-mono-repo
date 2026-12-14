@@ -77,3 +77,10 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 231, Dec 14 04:43:22 UTC: `slice-003a2b-workflows` at `a68b959`; your purpose branch from it
 - msg 233, Dec 14 04:52:00 UTC: the rule both ways: neither reads the other's plan until its own is handed off
 - msg 234, Dec 14 04:53:49 UTC: shape each design's contracts and test access before approval; a hard test is a smell
+- msg 235, Dec 14 04:56:21 UTC: slice-003a2b: review the verification at `4c346a4`; cl-rv1's 1, 4, 5 yours
+- msg 237, Dec 14 05:02:43 UTC: slice-003a2b amended, a git seam for the tests; to each, theirs
+- msg 238, Dec 14 05:07:46 UTC: the build order; after slice-003a2b's plans, a testability pass on slice-003a3, then slice-012
+- msg 239, Dec 14 05:12:16 UTC: slice-003a3's and slice-012's testability passes taken in, Designs 11 and 14
+- msg 240, Dec 14 05:19:06 UTC: slice-013a onto the release branch, merged at `8b84aec`, check passed
+- msg 241, Dec 14 05:22:37 UTC: slice-003a2 released to main now, without slice-003a2b; the whole review, the reconciliation, the release
+- msg 242, Dec 14 05:24:16 UTC: slice-003a2b's plans reconciled at `3489956`; M1 to M3, G1 (yours) and G2 (cl-rv1's)

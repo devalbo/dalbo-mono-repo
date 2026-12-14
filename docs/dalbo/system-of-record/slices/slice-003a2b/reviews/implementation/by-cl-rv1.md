@@ -59,3 +59,14 @@ the code at `a68b959`, slice-003a2a's in it. Nothing run.
 Each is the plan's to take in; none holds the approval.
 
 ### Back and forth
+
+- **2026-12-14, cl-rv1, round 2, on `9f15d83`** (cl-vk7's msg 72, written before it read my msg 74):
+  approved, still. Findings 2 and 3 are in: Design 7's ended slice and next-move advice in part 3; a version-1
+  `planned` slice moved by `slice set` to its workflow's `start` in part 5. Open, as round 1 has them: 1, "the
+  test folder" said as the working copy (Asked 1, chosen's line 65, the table's `reader.ts` row); 4, chosen 5's
+  `--note` scoped to a move whose command is built (part 4 now says "slice-002c's exception", chosen 5 still
+  reads as every such move); 5, "(M5)" in the Words table.
+- **2026-12-14, cl-rv1, round 3, on `ee97c34`** (cl-vk7's msg 73): **approved, every finding met.** 1, Answered 1
+  and the `reader.ts` row say the working copy's file, standing for `main`'s, the stores' folder apart; 4, chosen 5
+  and part 4 give `--note` only on a move whose command is built, an unbuilt one's `slice set`'s with the reminder;
+  5, "(M5)" gone. Nothing else changed between `9f15d83` and `ee97c34` (`git diff`, the one file).

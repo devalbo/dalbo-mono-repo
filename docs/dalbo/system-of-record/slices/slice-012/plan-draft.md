@@ -44,6 +44,9 @@ store"; "JSON store first").
 | 2026-12-14 | And the nudge, now `/dalbo ping`?                                                                             | "how about dalbo update for the nudge? then other checks could be gotten too"; told `update` reads as updating the tool, "how about dalbo poll" | `dalbo poll`: the nudge, and what it runs, gathering what's new for the clanker, its sliks first by `sliks rx`, other sources added by the slices that bring them. Once, when asked, never on its own. Folded into the design. |
 | 2026-12-14 | Sending: `sliks tx`, or `slik` as it was?                                                                     | "sliks tx, to pair with rx"                                                                                                                     | Designs 2 to 4, the catalog: `sliks tx`, `sliks rx`, `poll`.                                                                                                                                                                   |
 | 2026-12-14 | (said)                                                                                                        | "i think we'll have to support dalbo ping and dalbo poll simultaneously, at least for a little while"                                           | Design 4: `ping` the same command as `poll`, until retired.                                                                                                                                                                    |
+| 2026-12-14 | Where it goes in the build order                                                                              | "yes, after 13a for slice 12"                                                                                                                   |
+| 2026-12-14 | Ahead of the JSON store, sliks in SQLite and Evolu first?                                                     | "JSON store first"                                                                                                                              |
+| 2026-12-14 | The part that needs slice-013b's hook and `slik take`?                                                        | "Split it out (Recommended)"                                                                                                                    |
 
 ## Goal
 
@@ -119,7 +122,16 @@ store"; "JSON store first").
 
 13. **Not here:** what devalbo types to a clanker ([its draft](prompts-draft.md)); skeins, and a skein becoming a slice (item 25); asks (item 63). **No dependency added or upgraded.**
 
-**Lands after slice-003a3** ("JSON store first") **and slice-013b,** whose hook and `slik take` it uses.
+14. **Contracts named for testing** (cl-vk7's testability pass, its msg 77, as planning 1.3 asks), taken in by cl-albo1:
+    - **A header's year** (7 left it unsaid; a header reads `Dec 14 05:09:17 UTC`): the year of the inbox line that read it, where one did, else the year the box was begun (each box's index says "Begun 2026-12-…"). The header's form is unchanged. A pure function: a header's text to its writer, number, `re`, `replaces` and time, or why it can't be read.
+    - **`sliks rx` shows and marks seen, and takes nothing until the hook's part** (4, by devalbo's split: `slik take` is slice-013b's, built after this). What it prints says the request is the oldest owed, not taken.
+    - **Printed, then marked** (4): a `slikSeen` is written only after the output has been handed over, so a context whose output fails writes none; one unit test, no process killed.
+    - **`sliks import` writes only what isn't there,** by writer and number (7): a second run writes nothing and says so, and a run stopped part-way is finished by running it again.
+    - **Who and what, from the context** (2, 4): the agent from `DALBO_CLANKER` through the context's environment, refused when unset; `--about` from the branch through `Code`, which slice-003a2b's git seam answers in the tests; asked through the context's `ask` in a terminal, else refused naming `--about`.
+    - **Pure cores, each a contract:** an inbox line to a `slikSeen`; the rows to what's owed by each agent (3); the rows to `status`'s line (6); the rows to a box's page and an inbox page (8), held to golden pages, through slice-003a3's renderer.
+    - **From cl-rv1's pass** (its msg 78): **with no JSON store there's no page,** and `sliks tx`'s line says so in words given, so each feature set runs the same scenario; times through slice-003a3's `TEST_DALBO_NOW`, so a scenario holds `sliks tx`'s first line whole; **two `sliks tx` by one writer at once get two numbers,** an integration test as V9 does `init`; **a number given twice,** which no command makes, is made in a scenario by `facts import` of an export made for it, a step named, `--re` with it refused showing both, and both pages rendered; **`sliks import` reads the boxes under the JSON root,** in the tests `<test folder>/records/`, fixtures put there; **`ping` and `poll` alike,** a scenario each, outputs equal, `commandRan` naming what was typed.
+
+**Lands after slice-003a3** ("JSON store first") **and slice-013a,** whose wrapper its commands are declared through. **Its hook's part is split out** (devalbo, 2026-12-14: "Split it out"): Design 9, a turn's cost, Design 10's names kept by hand, and `slik take` and `done` in 11, go to a subslice of their own, added when it's next, built after slice-013b, whose hook and `slik take` they use. The rest is this slice's.
 
 ## Implementation steps
 
@@ -135,8 +147,7 @@ on `slice-012.reconciliation` (`planning.md` 3, as amended 2026-12-13).
 ### 2. The scenarios
 
 cl-rv1's, in `verification.md` on `slice-012.verification`, written without reading the
-implementation. A fourth feature set, `features-json`, beside the three, and the parity set's three
-stores.
+implementation. Run in each feature set, `features-json` among them (slice-003a3 makes it).
 
 Running them by hand is never required, and allowed (devalbo, 2026-12-10: "Never required,
 allowed"), in a store of its own, never the shared one.
@@ -192,4 +203,7 @@ Dated entries; resume from the last.
 - **2026-12-14:** cl-rp1's round 3 (msg 50): held on 1 to 5. 3, 4 and 5 and the riding 6 to 10 written in, all of them; 1 and 2, both of typed prompts, taken out with Design 12 into `prompts-draft.md`, as cl-rp1 offers, for devalbo's answer again. The interview's "Leads to" numbers are the old designs'.
 - **2026-12-14:** cl-rp1's round 4 (msg 51): approved once its 1 is in, a request owed by each it's to; in (Design 3), with its riding points (3, 7). The interview's "Leads to": old 1 is new 1; 2 is 2; 3 is 4 and 5; 4 is 7; 5 is 8; 6 is 11; 8 to 14 are 1, 2, 4, 10, the prompts draft, 6, and Done when.
 - **2026-12-14:** Named `sliks tx`, `sliks rx` and `poll` (the interview). **Approved** by devalbo ("yes, approved").
-- **Next:** `slice start`, once slice-003a3 is far enough on; built after it and slice-013b.
+- **2026-12-14:** **Ordered and split by devalbo:** built after slice-013a and slice-003a3 ("yes, after 13a for slice 12"; "JSON store first"), and its part needing slice-013b's hook split out to a subslice built after slice-013b ("Split it out"). The roadmap's build order: 013a, 003a3, 012, 013b, 012's hook part, 003a2b, 003a4.
+- **2026-12-14:** cl-vk7's testability pass (msg 77): its 1, 2, 3, 5 and 6 taken in as Design 14, contracts for testing; a header's year from the inbox line or the box's start; `sliks rx` takes nothing until the hook's part; Validation 2's fourth set put right.
+- **2026-12-14:** cl-rv1's testability pass (msg 78, its 6 to 11): taken into Design 14, no page without a JSON store, the clock, two at once, a number twice, import's source, `ping` and `poll` alike.
+- **Next:** `slice start` when it's next; its plans ahead, when they're free.

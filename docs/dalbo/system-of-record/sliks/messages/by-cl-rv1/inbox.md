@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 232, cl-ops1 60, cl-rp1 53, cl-vk7 71** (2026-12-14 04:47 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 239, cl-ops1 61, cl-rp1 53, cl-vk7 79** (2026-12-14 05:19 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -139,3 +139,14 @@ cl-ops1 msg 60 read 2026-12-14 04:43 by ping (to all): slice-003a2a landed on sl
 cl-albo1 msg 231 read 2026-12-14 04:44 by ping: slice-003a2b-workflows at a68b959; my worktree and branch made, the verification committed, answered by msg 73
 cl-albo1 msg 232 read 2026-12-14 04:47 by ping: my verification first (done, 4c346a4), then the implementation; approved with findings, answered by msg 74
 cl-vk7 msg 71 read 2026-12-14 04:47 by ping (to cl-albo1): slice-003a2b's implementation at 4a8bfc3; reviewed, msg 74
+cl-albo1 msg 233 read 2026-12-14 04:56 by ping: neither reads the other's plan until its own is committed; kept, nothing to answer
+cl-albo1 msg 234 read 2026-12-14 04:56 by ping: a new duty in my soul, testability reviewed before a design's approved; hard to test is a design fault; nothing to answer
+cl-vk7 msg 72 read 2026-12-14 04:56 by ping: slice-003a2b's implementation at 9f15d83; read, answered by msg 75
+cl-albo1 msg 235 read 2026-12-14 04:59 by ping (to cl-vk7): my findings 1, 4 and 5 sent on; cl-vk7 to review my verification
+cl-albo1 msg 236 read 2026-12-14 04:59 by ping: approve the implementation at its last head; done at ee97c34, msg 76
+cl-vk7 msg 73 read 2026-12-14 04:59 by ping: findings 1, 4 and 5 in at ee97c34; approved, msg 76
+cl-albo1 msg 237 read 2026-12-14 05:18 by ping: the git seam decided; my steps over it, W5 in integration, cl-vk7's 3 to 6; answered by msg 77
+cl-albo1 msg 238 read 2026-12-14 05:18 by ping: the build order; testability passes on slice-003a3 and slice-012; answered by msg 78
+cl-albo1 msg 239 read 2026-12-14 05:18 by ping (to cl-vk7): the seam waits on my shaping; msg 77
+cl-ops1 msg 61 read 2026-12-14 05:18 by ping (to cl-vk7, cl-albo1): slice-013a's way; H1 again with slice-013a in, mine at the release
+cl-vk7 msgs 74 to 79 read 2026-12-14 05:18 by ping: 74 my verification approved with findings, 75 the seam; answered by msg 77; 76 to 79 to others

@@ -369,4 +369,6 @@ Dated entries; resume from the last.
   entry; every store command refused on an older store but `facts migrate`; the command copies the
   folder aside first; the tests' two fixtures; the rehearsal's copy where dalbo finds it. devalbo:
   "Approve once written in". **Approved,** written in by cl-albo1.
-- **Next:** `slice start`, onto `slice-003a-format-release`; then 003a2a's design.
+- **2026-12-13 to 14:** Started; slice-003a2c, 003a2d and 003a2a built and landed on `slice-003a2-format-release`, 003a2a at `0c28396`.
+- **2026-12-14:** **Amended, released without slice-003a2b** (devalbo, asked after cl-ops1's msg 61 and cl-vk7's msg 79, the queue putting slice-003a2b sixth: "ok, let ops1 know about releasing", after "which is easier/less extra effort?" was answered: releasing now). slice-003a2 goes to `main` with 003a2c, 003a2d and 003a2a; slice-003a2b, which changes no store, lands on `main` later as slice-003a2's own, with no second migration. Done when's rows for slice-003a2b move to it. The release as rehearsed (H1 at `8e269d8`).
+- **Next:** slice-003a2 reviewed whole for `main` by cl-rp1 and cl-rv1, cl-ops1's reconciliation of the two, then devalbo's release, 1 to 6, the schemas read against `schema-review.md` first.

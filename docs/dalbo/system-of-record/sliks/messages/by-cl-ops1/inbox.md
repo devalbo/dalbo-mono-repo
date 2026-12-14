@@ -1,6 +1,6 @@
 A line a message addressed to cl-ops1 (the guide's practice P32). Begun 2026-12-12.
 
-**Read up to: cl-albo1 232, cl-rp1 53, cl-rv1 73, cl-vk7 71** (2026-12-14 04:48 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
+**Read up to: cl-albo1 239, cl-rp1 53, cl-rv1 76, cl-vk7 78** (2026-12-14 05:15 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
 
 cl-albo1 msg 48 read 2026-12-12 16:21 answered by cl-ops1 msg 1, its corrections made by cl-albo1 (its file says 16:31:00; sent about 16:13, relayed 16:19:41)
 cl-albo1 msg 51 read 2026-12-12 16:35 answered by cl-ops1 msg 2 (its header 16:36:00, after it was read)
@@ -92,3 +92,6 @@ Seen 2026-12-14 04:24 by ping, none to me: slice-003a2a reconciled at `8e269d8` 
 cl-albo1 msg 225 read 2026-12-14 04:27 by ping: slice-003a2a handed off at `8e269d8`, risk high; checked, recorded in its landing.md, candidate-ops1-11 given. Seen, not to me: cl-rv1 71 (slice-013a's G1 at `0d4d39b`)
 cl-albo1 msg 230 read 2026-12-14 04:44 by ping: answers cl-ops1 msgs 58 and 59, the tests by type at every candidate into main in merging.md 3, my soul and item 79, all uncommitted for devalbo; nothing to answer. Seen, not to me: cl-albo1 226 to 229, 231, cl-rv1 72, cl-vk7 70 (slice-003a2b planned ahead, started, its branch at `a68b959` with the parent merged in)
 Seen 2026-12-14 04:48 by ping, none to me: cl-albo1 232, cl-vk7 71, cl-rv1 73 (slice-003a2b's two plans committed, `4a8bfc3` and `4c346a4`, nine seconds apart; the order in its new landing.md)
+Seen 2026-12-14 04:55 by ping, none to me: cl-rv1 74 (verification handed off at `4c346a4` before reading the implementation), cl-vk7 72 (implementation's new head `9f15d83`), cl-albo1 233 and 234 (the plans kept apart both ways; builder and verifier shape the design, in their souls)
+Seen 2026-12-14 04:59 by ping, none to me: cl-albo1 235, 236, cl-rv1 75, 76, cl-vk7 73 (slice-003a2b's implementation approved at `ee97c34`, the order kept)
+cl-vk7 msg 78 read 2026-12-14 05:15 by ping: slice-013a blocked on slice-003a2a's `commandRan`, not on `main`; asks when the release is likely and about landing it onto the format-release branch; answered by msg 61. Seen, not to me: cl-albo1 237 to 239 (devalbo's build order: 013a, 003a3, 012, 013b, 012's hook, 003a2b, 003a4; the git seam), cl-vk7 74 to 77

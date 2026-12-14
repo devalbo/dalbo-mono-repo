@@ -171,6 +171,14 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
     sender, rendered as the boxes are now (`sliks/messages/by-<agent>/msg-<N>.md`). Designed then, not
     here; nothing here may make it harder. **No dependency added or upgraded.**
 
+11. **Contracts named for testing** (cl-vk7's testability pass, its msg 76, as planning 1.3 asks; devalbo, 2026-12-14: "IF IT'S HARD TO TEST, REWRITE IT TO BE EASIER TO TEST!"), taken in by cl-albo1; what the store does is unchanged:
+    - **The store's durability contract is a port of file operations, in order:** read, append, write whole, cut back to a length, remove, list, and sync a file and its folder. Node's adapter is one implementation; an in-memory one records each operation and can stop after any of them. So 3's "stopped at each point of a write" is a unit property: for each point, the store reopened holds the command's facts all or none. That the OS keeps a synced file is trusted, not tested.
+    - **The lock is a port,** take and release, its wait timed by the context's clock, so 3's `STORE_LOCKED` past the wait is a unit test with a stepped clock; SQLite's lock stays Node's implementation.
+    - **Pure cores, each a contract:** which log a fact goes in, **by the day of the fact's own time, UTC, never the clock's** (2, which left it unsaid); a log's text to its facts, a torn last line cut; the journal and logs to what a replay appends, cuts and removes; the trio's lists to the gaps, each naming its store (5); a slice's facts to its page, and every slice's to `slices.md` (7).
+    - **The pages are held to golden pages** in a folder `pnpm check`'s format step covers, never by running the formatter in a test (7).
+    - **Under `TEST_DALBO_STORE_DIR`,** the JSON store's root is a folder in the test's own, named in its config, and its pages are read from there (6).
+    - **From cl-rv1's pass** (its msg 78): under `TEST_DALBO_STORE_DIR`, **`TEST_DALBO_NOW` sets the binary's `now`**, as the git seam answers `Code`, so a scenario names a log's day and matches a page whole, across midnight too; **the JSON root is a fixed folder beside the store's**, `<test folder>/records/`, so the steps find it without the config, and "nothing was written" covers it and its pages; **adding a store is one pure function**, the config and an entry to the config with it added, zod-checked, used by the step, named in the guide's words, and called by the command to come; the feature sets' words name the trio (`to sqlite, evolu and json`), and "the stores hold N" counts three in the parity set; **a torn line is said on stderr**, its words given.
+
 **Brought to the redesigned data, 2026-12-14,** by cl-albo1, a clarification, no meaning changed: 36 kinds of row now (`docs/guide/data/`), not formats.md's. `sliceStarted.from` is `sliceStartedOnBranch.planDraftedIn`. Each kind goes to Design 2's logs as before: a slice's rows to its folder, an agent's to `agents/`, a run's and a candidate's by day, **and every kind with no slice and no log of its own by day**: sliks, `commandRan`, `workSpent`, `measured`, the labels. The pages rendered here stay slices and the roadmap; the boxes' pages are slice-012's.
 
 ## Implementation steps
@@ -245,5 +253,7 @@ Dated entries; resume from the last.
   written in.
 - **2026-12-13:** **Approved** by devalbo ("yes").
 - **2026-12-14:** Brought to slice-003a2a's redesigned data (a clarification); the catalog and docs line added. A question for devalbo: every command run, kept in git.
-- **Next:** `slice start`, onto slice-003a's branch; its parts once cl-vk7 and cl-rv1 are free; built
-  after slice-003a2 lands.
+- **2026-12-14:** **Next to build after slice-013a,** by devalbo's build order ("JSON store first"), before slice-012, slice-013b and slice-003a2b.
+- **2026-12-14:** cl-vk7's testability pass (msg 76): its 1 to 3, and 5 and 6, taken in as Design 11, contracts for testing, what the store does unchanged; a log's day by the fact's own time, UTC, said where 2 left it open.
+- **2026-12-14:** cl-rv1's testability pass (msg 78, its 1 to 5): taken into Design 11, a clock seam, the root's folder in tests, adding a store as one function, the trio's words, a torn line on stderr.
+- **Next:** `slice start`, onto slice-003a's branch; its plans ahead, as they're free.

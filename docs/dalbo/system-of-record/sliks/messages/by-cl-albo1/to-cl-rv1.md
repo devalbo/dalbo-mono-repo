@@ -77,3 +77,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 232, Dec 14 04:45:02 UTC: slice-003a2b: your verification committed first, then the implementation at `4a8bfc3` to review
 - msg 233, Dec 14 04:52:00 UTC: the rule both ways: neither reads the other's plan until its own is handed off
 - msg 234, Dec 14 04:53:49 UTC: shape each design's contracts and test access before approval; a hard test is a smell
+- msg 236, Dec 14 04:56:21 UTC: slice-003a2b: read cl-vk7's `9f15d83`; the branch's plan has the four
+- msg 237, Dec 14 05:02:43 UTC: slice-003a2b amended, a git seam for the tests; to each, theirs
+- msg 238, Dec 14 05:07:46 UTC: the build order; after slice-003a2b's plans, a testability pass on slice-003a3, then slice-012
+- msg 241, Dec 14 05:22:37 UTC: slice-003a2 released to main now, without slice-003a2b; the whole review, the reconciliation, the release
+- msg 242, Dec 14 05:24:16 UTC: slice-003a2b's plans reconciled at `3489956`; M1 to M3, G2 and M3 yours

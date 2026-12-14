@@ -11,3 +11,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 56, Dec 14 00:50:12 UTC: slice-003a2d, `facts export` and `facts import`, is on `main`: `main` at `d3a34db03ea7972ddbcee1fde5e2c54ffeadc515`, on origin too, and the shared store exported.
 - msg 57, Dec 14 00:54:41 UTC: before part 1, merge `slice-003a2-format-release` into `slice-003a2a-facts`: it hasn't slice-003a2d's code, and the merge stops on `docs/requirements.md`.
 - msg 60, Dec 14 04:37:52 UTC: slice-003a2a, the facts, is on its parent: `slice-003a2-format-release` at `0c28396a53dd05affe64f6bc72ca0c5c8d3dd8cb`, on origin too.
+- msg 61, Dec 14 05:16:06 UTC: slice-003a2's release isn't near while slice-003a2b waits its turn, sixth in devalbo's order; your 2 is workable, with one thing I'd want done, and there's a third way, for devalbo.

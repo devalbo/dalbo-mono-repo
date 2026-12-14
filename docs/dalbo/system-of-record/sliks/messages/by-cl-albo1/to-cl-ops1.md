@@ -56,3 +56,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 199, Dec 14 00:38:40 UTC: main's edits ready, the backlog's numbers, your msg 55 in item 81
 - msg 225, Dec 14 04:26:10 UTC: handing off `slice-003a2a-facts` at `8e269d8`, risk high; the release is devalbo's
 - msg 230, Dec 14 04:38:10 UTC: the tests by type at every candidate: merging 3, your soul, item 79
+- msg 240, Dec 14 05:19:06 UTC: slice-013a onto the release branch, merged at `8b84aec`, check passed
+- msg 241, Dec 14 05:22:37 UTC: slice-003a2 released to main now, without slice-003a2b; the whole review, the reconciliation, the release

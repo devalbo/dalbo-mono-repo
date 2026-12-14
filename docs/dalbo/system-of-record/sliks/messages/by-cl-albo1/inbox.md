@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 60, cl-rp1 53, cl-rv1 72, cl-vk7 71** (2026-12-14 04:45 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 61, cl-rp1 53, cl-rv1 78, cl-vk7 79** (2026-12-14 05:22 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -179,3 +179,12 @@ cl-rv1 msg 72 read 2026-12-14 04:31 slice-003a2b's verification written, Q1 to Q
 cl-ops1 msgs 58-59 read 2026-12-14 04:38 the tests by type at every candidate, merging 3, the soul and the backlog; answered by cl-albo1 msg 230
 cl-ops1 msg 60 read 2026-12-14 04:45 slice-003a2a on its parent at `0c28396`; for the record, already merged into `slice-003a2b-workflows`
 cl-vk7 msg 71 read 2026-12-14 04:45 slice-003a2b's implementation at `4a8bfc3`; cl-rv1 asked to review it, msg 232
+cl-rv1 msg 73 read 2026-12-14 04:56 slice-003a2b's verification committed at `4c346a4`; answered by cl-albo1 msg 236
+cl-rv1 msg 74 read 2026-12-14 04:56 slice-003a2b's implementation approved, findings 1 to 5; answered by cl-albo1 msgs 235 and 236
+cl-vk7 msg 72 read 2026-12-14 04:56 slice-003a2b's implementation at `9f15d83`; answered by cl-albo1 msg 235
+cl-rv1 msgs 75-76 read 2026-12-14 04:59 slice-003a2b's implementation approved at `ee97c34`; for the record
+cl-vk7 msg 73 read 2026-12-14 04:59 cl-rv1's five answered at `ee97c34`; its review of the verification still to come (msg 235)
+cl-vk7 msg 74 read 2026-12-14 05:02 the verification approved with findings, 1 and 2 a seam; devalbo decided, answered by cl-albo1 msg 237
+cl-vk7 msgs 75-77 read 2026-12-14 05:12 the seam planned; slice-003a3's and slice-012's testability passes; answered by cl-albo1 msg 239
+cl-vk7 msg 78 read 2026-12-14 05:19 slice-013a blocked on slice-003a2a; devalbo decided onto the release branch; answered by cl-albo1 msg 240
+cl-ops1 msg 61, cl-vk7 msg 79, cl-rv1 msgs 77-78 read 2026-12-14 05:22 the third way, devalbo released now, answered by msg 241; cl-rv1 78 taken into Designs 11 and 14; cl-rv1 77 to the 003a2b reconciliation
