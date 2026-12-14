@@ -30,7 +30,7 @@ const COPY = ["facts", "copy"] as const;
 const LOCK_FOLDER = storeFolderSchema.parse("/home/me/.local/share/dalbo/0123456789ab");
 
 /** The pair's config with the JSON store's entry added, as Design 6's words have a person do it. */
-const added = (to: "sqlite" | "parity"): StoreSeen["config"] => {
+const added = (to: "sqlite" | "evolu" | "parity"): StoreSeen["config"] => {
   const [entry] = configOf("json", FAKE_REPO).stores;
   if (entry === undefined) throw new Error("a config of the JSON store has its entry");
   return readConfig(JSON.stringify(withStoreAdded(configOf(to, FAKE_REPO), entry)));
@@ -106,8 +106,8 @@ describe("facts copy over the trio: what each store takes", () => {
   });
 });
 
-describe("facts copy over SQLite and the JSON store, with no Evolu", () => {
-  it("copies between them, opening no Evolu database", async () => {
+describe("facts copy over the JSON store and one other", () => {
+  it("copies between SQLite and the JSON store, opening no Evolu database", async () => {
     const fake = trio({ ...SET_UP, config: added("sqlite"), evolu: "absent", json: "there" });
     const mine = await putIn(fake, ["sqlite"], FIRST, ME);
     const theirs = await putIn(fake, ["json"], SECOND, OTHER);
@@ -118,6 +118,17 @@ describe("facts copy over SQLite and the JSON store, with no Evolu", () => {
     expect(new Set(fake.opened.map(({ choice }) => choice.kind))).toEqual(
       new Set(["sqlite", "json"]),
     );
+  });
+
+  it("copies between Evolu and the JSON store, opening no SQLite", async () => {
+    const fake = trio({ ...SET_UP, config: added("evolu"), sqlite: "absent", json: "there" });
+    const mine = await putIn(fake, ["json"], FIRST, ME);
+    const theirs = await putIn(fake, ["evolu"], SECOND, OTHER);
+    expect((await cli(fake, ...COPY)).printed).toEqual([
+      `dalbo: copied sliceAdded slice-001 ${mine} to evolu`,
+      `dalbo: copied sliceAdded slice-002 ${theirs} to json`,
+    ]);
+    expect(fake.opened.map(({ choice }) => choice.kind)).not.toContain("sqlite");
   });
 });
 
