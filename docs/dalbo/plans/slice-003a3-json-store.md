@@ -117,7 +117,12 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
    dropped on read and said, on stderr, once a read, in these words (amended 2026-12-14, cl-rp1's msg 55, 3: Design
    11 promised words and gave none): `dalbo: <log, from the root>: its last line was torn, a write stopped partway;
    dropped (<n> bytes)`; under the lock, before the replay appends, the log is cut back to its last
-   newline, so the replayed line never joins a torn one (cl-rp1's 2).
+   newline, so the replayed line never joins a torn one (cl-rp1's 2). **A line that isn't the last and isn't a valid fact** (not
+   JSON, not valid by its kind's schema, a merge's markers, a hand edit) is never dropped and never repaired:
+   every command reading the store is refused `STORE_UNREADABLE`, naming the log from the root, the line's number
+   and why, and saying what to do: put the line back from git (`git log -p` on the log), or move the JSON store's
+   `store/` aside and fill it from the others with `facts copy` (amended 2026-12-14, cl-rv1's review of the
+   implementation, 6: the design was silent).
    **Flushed whole:** each file written and the folder it's in synced, so a made or removed file
    survives a crash too (cl-rp1's 6). So a command's facts are all
    there, or none, once the store is next opened; a reader mid-write may see some (readers optimistic,
@@ -265,4 +270,5 @@ Dated entries; resume from the last.
 - **2026-12-14:** cl-rv1's testability pass (msg 78, its 1 to 5): taken into Design 11, a clock seam, the root's folder in tests, adding a store as one function, the trio's words, a torn line on stderr.
 - **2026-12-14:** **Decided by devalbo: `commandRan` kept in the JSON store** ("keep commandRan in the json store"), asked with the other two ways (out of the JSON store, on this machine alone; or in it, in a folder git ignores): every command's row in Design 2's log by day under `store/`, apart from the slices' logs and pages, committed with the records' checkpoints. Assigned to cl-vk7, its purpose subslices added and assigned (devalbo's `assign-003a3`). The start refused `--onto main` (`ONTO_INVALID`): slice-003a has a branch, `slice-003a-format-release`, brought up to `main` first.
 - **2026-12-14:** **Amended by the slice owner** (cl-albo1 msg 258, from cl-rp1's msg 55, writing the implementation): a fact with no log of its own goes in `days/<yyyy-mm-dd>.log.jsonl`; `decisions.log.jsonl` waits for a kind that's a decision; a torn line's words on stderr given (Designs 2 and 3); the trio is `init --store trio` (Design 6).
+- **2026-12-14:** **Amended by the slice owner** (cl-albo1 msg 262, from cl-rv1's review of the implementation, 6): a log's line that isn't the last and isn't a valid fact refuses every read, `STORE_UNREADABLE`, never dropped (Design 3).
 - **Next:** `slice start`, onto slice-003a's branch; its plans ahead, as they're free.
