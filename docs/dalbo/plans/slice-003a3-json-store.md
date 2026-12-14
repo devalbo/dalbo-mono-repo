@@ -219,6 +219,19 @@ From dalbo's own timings, before and after, on a copy of the shared store with t
 `slice add` and `slices` (a write to three stores, a list of three, the pages rewritten); `facts copy` filling it
 on the copy; and `pnpm check` whole.
 
+**Measured, 2026-12-14, by cl-vk7** (cl-albo1 msg 312: not a copy, which would carry the shared store's Evolu
+secrets, but a scratch store, `TEST_DALBO_STORE_DIR` set, from `main`'s `facts export` of the shared store, 179 rows;
+a relay of its own; deleted after). Before: `main`'s dalbo at `8639a4b` on the pair. After: this branch's at
+`73efe16` on the trio, the JSON store added by hand as the README says. Wall time, three runs each:
+
+- **`slice add`:** before 460, 439 and 447 ms; after 526, 514 and 508 ms, about 65 ms more, the JSON store's
+  write, its journal and two pages.
+- **`slices`:** before 403, 396 and 412 ms; after 410, 416 and 421 ms. The JSON store's own list, 2 ms.
+- **`facts import`** of the export: 1000 ms before, 1062 ms after. **`facts copy` filling the JSON store:**
+  1235 ms, 179 rows, 43 pages.
+- **`pnpm check --force` whole:** 3 min 5 s at this branch's base (`main` merged in), 3 min 42 s at `73efe16`,
+  the JSON store's tests and the pages' among the 37 s more.
+
 ## Verification record
 
 One row per step: its commit, what was run, what came back.
