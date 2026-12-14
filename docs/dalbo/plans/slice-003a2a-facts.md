@@ -64,19 +64,19 @@ The answers that decide it are in slice-003a2's plan, its Interview, and aren't 
 disagree with them, the pages win. cl-rv1's sweep found the old lines standing (its msg 46). devalbo, of where this slice ends: it does every step between slice-003a2d's export and import, and
 `dalbo facts migrate` runs them ("yes").
 
-- [ ] Every kind of row on the data pages, 36, written to and listed from every store with the same fields and id, its schema strict, every string and number branded, every list a zod enum: the contract suite, each store.
-- [ ] A row its schema refuses, refused by every store, nothing of its write kept; a value from a repo's list checked when written, never when read: the contract suite.
-- [ ] No field named as a store keeps for itself; every row's `repoId`, never the name (**clarified, 2026-12-13:** unless an id in the row already says which repo, as the data page has it): a test over every kind.
-- [ ] Every text brand has a maximum, a longer value refused naming it: a test over every kind.
-- [ ] An id worked out once, with its author, when a row is first written, and carried through every export and import, never worked out again: tests.
-- [ ] `dalbo facts migrate` on a version-1 store: exported (slice-003a2d), classified to the new rows, the table of old beside new written for review, rebuilt into new stores, each checked against the classified CSVs in time then id order, and the old store moved aside whole; stopped at each step, nothing lost: tests, and scenarios each store. **Clarified, 2026-12-13** (`reconciliation.md`, M1 to M4): two runs, the second with `--reviewed <hash>`, once a store; each old store moved by itself into `backups/`; stopped between the two moves, said in words, and finished by the next run.
-- [ ] The classifier: one pure function, every value in today's shared store through it, each `sliceUpdate` split by its fields, a migrated row's `stateReason` and `atCommit` empty and what its note says a `rowLabelled` by the classifier, the report naming each old id's new ones: tests over the real values.
-- [ ] `slice add --purpose`, its children, its refusals; `slice start` on one: scenarios and unit tests.
-- [ ] A JSON Schema file for each kind of row, checked equal to its source.
-- [ ] The fences fail `pnpm lint` on an import they forbid, seen red once each.
-- [ ] The rehearsal: the shared store migrated on a copy, by cl-rv1, the review table read by devalbo.
-- [ ] The timings below measured, before and after.
-- [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
+- [x] Every kind of row on the data pages, 36, written to and listed from every store with the same fields and id, its schema strict, every string and number branded, every list a zod enum: the contract suite, each store. **Done:** the kinds' suite, V1 to V3, on memory, SQLite, Evolu and the pair (step 4, `602e7eb` to `61c17df`); signed off at `8e269d8` (cl-rv1, 1).
+- [x] A row its schema refuses, refused by every store, nothing of its write kept; a value from a repo's list checked when written, never when read: the contract suite. **Done:** V2 on every store, seen red before the write check; the lists at write (step 4, `7f34aa2`, `61c17df`).
+- [x] No field named as a store keeps for itself; every row's `repoId`, never the name (**clarified, 2026-12-13:** unless an id in the row already says which repo, as the data page has it): a test over every kind. **Done:** the kinds' tests over every kind (step 4).
+- [x] Every text brand has a maximum, a longer value refused naming it: a test over every kind. **Done:** V5 and V5b, seen red with a bound loosened (step 4); refused by its length, naming both numbers (step 7, `a4188a7`).
+- [x] An id worked out once, with its author, when a row is first written, and carried through every export and import, never worked out again: tests. **Done:** step 3, `5e8a0a9` and `0c053c1`: `keep` in the contract suite, each store; import and copy keep ids and authors.
+- [x] `dalbo facts migrate` on a version-1 store: exported (slice-003a2d), classified to the new rows, the table of old beside new written for review, rebuilt into new stores, each checked against the classified CSVs in time then id order, and the old store moved aside whole; stopped at each step, nothing lost: tests, and scenarios each store. **Clarified, 2026-12-13** (`reconciliation.md`, M1 to M4): two runs, the second with `--reviewed <hash>`, once a store; each old store moved by itself into `backups/`; stopped between the two moves, said in words, and finished by the next run. **Done:** step 7, `d0a8afc` to `a4188a7`: V12 to V16, V28 to V31 through the real binary, each stop and refusal; the scenarios in each store's set; E1 by hand, a store's life across the release (cl-rv1's sign-off).
+- [x] The classifier: one pure function, every value in today's shared store through it, each `sliceUpdate` split by its fields, a migrated row's `stateReason` and `atCommit` empty and what its note says a `rowLabelled` by the classifier, the report naming each old id's new ones: tests over the real values. **Done:** step 7; V13 and P4, each shown failing on a broken copy of `classify.ts` (cl-rv1's sign-off, 2); every value of the shared store through it in H1, 89 rows into 107.
+- [x] `slice add --purpose`, its children, its refusals; `slice start` on one: scenarios and unit tests. **Done:** step 6, `1596582`: unit tests, the purpose scenarios in each set; START-33 and START-38 `@e2e`, run by slice-002e.
+- [x] A JSON Schema file for each kind of row, checked equal to its source. **Done:** V24, seen red with a file changed by hand (step 4, `ca82a2e`).
+- [x] The fences fail `pnpm lint` on an import they forbid, seen red once each. **Done:** each seen red once on a scratch file (step 1, `0a0f94f`).
+- [ ] The rehearsal: the shared store migrated on a copy, by cl-rv1, the review table read by devalbo. **Half done:** H1 by cl-rv1, 89 rows into 107, its review table `slices/slice-003a2a/reviews/sign-off/h1-review-by-cl-rv1.md` on `records`; **left unticked** until devalbo reads the release's `review.md`, made on the day (cl-ops1 msg 65).
+- [x] The timings below measured, before and after. **Done:** `5fcd303`, the Timings section.
+- [x] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%. **Done:** signed off by cl-rv1 at `8e269d8` (`slices/slice-003a2a/reviews/sign-off/by-cl-rv1.md` on `records`); `pnpm check --force` exit 0 there and at the candidate `0c28396`.
 
 ## Design and contracts
 
@@ -353,15 +353,40 @@ learned. Never the plan rewritten.
 
 ## Closeout
 
-Filled in when the slice ends, landed or not, and committed as the branch's last commit: each
-"Done when" criterion ticked against its proof (or finished, or moved to a named follow-up), the
-branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
-the landing, every fact about the slice from the store, the docs review, and what's left (which
-becomes subslices).
+Written by cl-vk7, 2026-12-14, for slice-003a2's release (cl-rp1's 2 on its whole review; cl-albo1 msg 246,
+cl-ops1 msg 65). Landed on its parent; not yet on `main`.
+
+- **Done when:** 12 of 13 ticked above, each naming its proof; the rehearsal's half that's devalbo's reading of the
+  day's review table waits for the release.
+- **The branch:** `slice-003a2a-facts`, from `c91c47e` with its plan `01d452b`; the parent merged in at `5f5b6eb`; the
+  build, steps 1 to 8, `0a0f94f` to `506b38f` (the Verification record); cl-rv1's verification merged at `4b10d5b`;
+  reconciled by cl-albo1 at `8e269d8`, the head handed off.
+- **The final check:** `pnpm check --force` at `8e269d8`, exit 0: unit 947 passed and 1 expected fail, coverage
+  100%; property 8; integration 66 and 1 expected fail; scenarios 297, 1 expected fail, 149 skipped; brands 55,
+  vitest-preset 16; format clean. The same at the candidate.
+- **The validation:** E1 and H1 by hand (cl-rv1's sign-off); no `@e2e` scenario run, slice-002e's.
+- **Changes from the plan:** in "What went differently from the plan, and why": the in-place migration's checks
+  retired for the two runs, a value over its maximum refused by its length, and the rest there.
+- **The merge and the landing:** onto `slice-003a2-format-release` as `0c28396` (`d86e797` merged `--no-ff` with
+  `8e269d8`), by devalbo's `land-ops1-13`, about 04:37 UTC; pushed. Set `landed-on-parent` (fact `ovmgvdwp`) just
+  before the land, an exception in `landing.md`. Its facts: set `building`, owner cl-vk7 (fact `jquALdas`), then
+  `landed-on-parent` (`ovmgvdwp`); the rest in `landing.md`, on `records`.
+- **The docs:** the README, AGENTS.md's schema command, `slice-lifecycle.md`'s purpose subslices (`018787d`); the
+  catalog's lines for `facts migrate`, `IMPORT_OLDER`, `slice set --note` alone and a purpose branch there already, on
+  `records`, read against `dalbo help` at the sign-off.
+- **What's left:** the release into `main` with slice-003a2, devalbo's "The release" 1 to 6, the schemas read
+  against `schema-review.md` before the shared store's migration. The three expected fails are other slices'
+  (slice-003a3's two, backlog item 54's ALL-09c).
 
 ## Retro
 
-Written at the closeout: what went well, what didn't, and what to do differently next time.
+Written at the closeout, by cl-vk7:
+
+- **Went well:** the kinds' contract suite over every store caught each store's own gaps early; the two-run
+  migration, once reconciled, rehearsed clean on a copy of the shared store.
+- **Didn't:** part 5 switched dalbo to version 2 before part 7 could rebuild a version-1 store, so several
+  commits failed `pnpm check` in between (step 5's row).
+- **Next time:** order a switch after what keeps the old data working, so every step's head passes.
 
 ## Review
 
@@ -430,4 +455,8 @@ Dated entries; resume from the last.
 - **2026-12-14:** Step 7 built by cl-vk7, `d0a8afc` to `a4188a7`: `facts migrate`'s two runs, the review and the rebuild, each refusal and each stop, `IMPORT_OLDER`; the older checks of the in-place way retired (cl-rv1's msg 61).
 - **2026-12-14:** cl-rv1's verification merged in at `4b10d5b`, its held checks unmarked there; `pnpm check --force` exit 0.
 - **2026-12-14:** Step 8 by cl-vk7: the timings (`5fcd303`) and the docs (`018787d`). The build is done.
-- **Next:** the reconciliation, by cl-albo1, on `slice-003a2a.reconciliation`, once cl-rv1 says its part is done; two of cl-vk7's choices to be agreed there (a note alone, a purpose branch there already).
+- **2026-12-14:** Reconciled by cl-albo1 at `8e269d8`; signed off by cl-rv1 there; handed off, and landed on
+  `slice-003a2-format-release` as `0c28396` (`landing.md`).
+- **2026-12-14:** Done when ticked and the closeout written by cl-vk7, for slice-003a2's whole review (cl-rp1's 2).
+- **Next:** the release into `main` with slice-003a2; the rehearsal's last line ticked once devalbo has read the
+  day's review table.
