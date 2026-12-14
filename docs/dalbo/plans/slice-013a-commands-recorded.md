@@ -127,8 +127,9 @@ get none of its facts or branches.
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                              | Commit                                                                | Verified by                                                                                                                                                                                                                                                                                     | Came back                                                                                                       |
+| --------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1, the wrapper, recording nothing | `7565384`, after `main` merged in at `d91a353` (slice-003a2 released) | cl-vk7: `pnpm check`, exit 0: unit 949 passed and 1 expected fail, coverage 100%; property 8; scenarios 297 passed, 37 expected fail, 149 skipped; integration 67 passed, 10 expected fail; brands 55, preset 16. The test over every command seen red once with `relay` left out of `COMMANDS` | every scenario passing before passes unchanged; the expected fails are cl-rv1's, waiting for this slice's parts |
 
 ## What went differently from the plan, and why
 
