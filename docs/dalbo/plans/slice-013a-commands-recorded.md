@@ -145,6 +145,23 @@ same way. **A block of one line, `dalbo slices`,** against `slices` alone, after
 Evolu, 352 against 311 on the pair; the block's run and `cmd`'s row are a write, which Evolu's and the pair's cost. Stopped
 here for the slice owner, as part 7 says, with the numbers (cl-vk7 msg 100).
 
+**The recording's own cost, as Design 24 holds it since `d221e4e`** (cl-albo1 msgs 272 and 273): the wall's change less
+the load's, taken the same way, before and after interleaved, nine runs each on a fresh copy, the load measured beside
+them (`await import` of the command line, before 134.6, after 140.8, +6.2), medians:
+
+| Command     | Store  | Before | After | The wall's change | Less the load: the recording's |
+| ----------- | ------ | ------ | ----- | ----------------- | ------------------------------ |
+| `slices`    | SQLite | 242.3  | 257.4 | +15.1             | 8.9                            |
+| `slices`    | Evolu  | 290.6  | 301.2 | +10.6             | 4.4                            |
+| `slices`    | pair   | 310.0  | 317.9 | +7.9              | 1.7                            |
+| `slice add` | SQLite | 240.6  | 247.6 | +7.0              | 0.8                            |
+| `slice add` | Evolu  | 311.7  | 318.4 | +6.7              | 0.5                            |
+| `slice add` | pair   | 330.2  | 346.7 | +16.5             | 10.3                           |
+
+**`slice add` on the pair, 10.3, taken again:** its nine runs spread about 20 ms between quartiles, so 0.3 over can't
+be told from noise; twenty-five runs each, interleaved, gave before 324.8, after 335.7, the load +8.0, **the recording's
+2.9.** Every one within 10 ms, so part 7 goes on. Noise is a few ms at this many runs: the numbers say no more than that.
+
 ## Verification record
 
 One row per step: its commit, what was run, what came back.
@@ -247,6 +264,13 @@ learned. Never the plan rewritten.
     `cmd`'s own row and its run's `targetsTyped` never keep a `--relay` value given in a line.
   - **Two codes:** `CMD_LINE_REFUSED`, and `BLOCK_NOT_FOUND` for `usage --block` of a block that hasn't run.
   - **R3 unmarked,** on cl-rv1's fix (`4f36f97`, merged), passing.
+- **Part 7: two docs late.** The package README was to change with each part, and the data pages
+  (`commands-run.md`, `runs.md` on `records`) at part 3; I wrote both at part 7, found missing when I read the plan's
+  docs table for the closeout. The catalog was kept with each part. The README, AGENTS.md and the dalbo-work skill at
+  `de608ad`; the data pages on `records`, uncommitted till devalbo's next checkpoint.
+- **Part 7's timings** were over 24's 10 ms on the wall; the part stopped (cl-vk7 msg 100), and Design 24 was amended
+  to hold the recording's own cost, the load apart and accepted by devalbo (cl-albo1 msgs 272 and 273, `d221e4e`
+  merged at `cd20d6d`). Measured so, each within it: the Timings above.
 
 ## Closeout
 
