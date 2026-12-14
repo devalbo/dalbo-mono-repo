@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { AddedFile, Context, FilePath } from "../adapters/ports.ts";
 import type { NoteFreeText, Timestamp } from "../facts/kinds/brands.ts";
 import type { DalboFacts, FactType, StoredOf } from "../facts/schema.ts";
@@ -5,6 +6,7 @@ import {
   type Agent,
   agentSchema,
   type Blob,
+  blobSchema,
   type BranchName,
   type Commit,
   type PlanPath,
@@ -148,6 +150,15 @@ export const firstStartOf = (
     .toSorted(newestFirst)
     .at(-1) ?? null;
 
+/** A start's plan: its place and blob, both there or neither, as the kind holds them. */
+const startedPlanSchema = z.object({ docLocation: planPathSchema, docBlob: blobSchema });
+
+/** A start's plan, read as `slices` shows it; null for a start with none. */
+const planOf = (start: StoredOf<DalboFacts, "sliceStartedOnBranch">): SliceStart["plan"] => {
+  const plan = startedPlanSchema.safeParse(start);
+  return plan.success ? { path: plan.data.docLocation, blob: plan.data.docBlob } : null;
+};
+
 /** How a slice started, from its first start. */
 const startOf = (first: StoredOf<DalboFacts, "sliceStartedOnBranch"> | null): SliceStart | null =>
   first === null
@@ -155,10 +166,7 @@ const startOf = (first: StoredOf<DalboFacts, "sliceStartedOnBranch"> | null): Sl
     : {
         branch: first.sliceBranchName,
         onto: first.startsFromBranchName,
-        plan:
-          first.docLocation === null || first.docBlob === null
-            ? null
-            : { path: planPathSchema.parse(first.docLocation), blob: first.docBlob },
+        plan: planOf(first),
         at: first.atTime,
       };
 

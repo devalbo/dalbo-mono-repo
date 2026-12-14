@@ -14,7 +14,10 @@ import { sliceAddedFact, sliceStartedFact, stateSetFact } from "../../../helpers
 
 const FACTS = [
   { fact: sliceAddedFact(), author: DEVALBO },
-  { fact: sliceAddedFact({ sliceId: "slice-002", atTime: "2026-12-06T00:00:00.000Z" }), author: CLANKER },
+  {
+    fact: sliceAddedFact({ sliceId: "slice-002", atTime: "2026-12-06T00:00:00.000Z" }),
+    author: CLANKER,
+  },
   { fact: stateSetFact({ note: 'a note, "quoted"\nover two lines' }), author: CLANKER },
   { fact: sliceStartedFact(), author: DEVALBO },
 ];
@@ -155,7 +158,9 @@ describe("facts import, refused for its zip", () => {
   it("is refused for a kind's rows dalbo couldn't take", async () => {
     const texts = textsOf(await exportedOf(FACTS));
     const zip = await zipWith({ ...texts, "sliceAdded.csv": "id\r\n" });
-    expect(await refusal(into(zip))).toMatch(/can't be imported: sliceAdded\.csv: its columns aren't /u);
+    expect(await refusal(into(zip))).toMatch(
+      /can't be imported: sliceAdded\.csv: its columns aren't /u,
+    );
   });
 });
 

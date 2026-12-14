@@ -103,7 +103,9 @@ describe("slice start: the plan in the working copy", () => {
       ),
     );
     expect(fake.printed).toEqual([]);
-    expect([...fake.rows.sqlite.values()].map((row) => row.fact.type)).toContain("sliceStartedOnBranch");
+    expect([...fake.rows.sqlite.values()].map((row) => row.fact.type)).toContain(
+      "sliceStartedOnBranch",
+    );
     expect(fake.startsAsked).toEqual([]);
   });
 });

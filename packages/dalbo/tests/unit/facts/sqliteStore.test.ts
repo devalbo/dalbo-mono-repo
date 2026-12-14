@@ -197,7 +197,10 @@ describe("the sqlite store's held write (slice-003a1, the pair's hold)", () => {
     const store = openSqliteStore(DALBO_SQLITE, MEMORY, null);
     await expect(store.writeHeld([sliceAddedFact()], failing)).rejects.toThrow("evolu refused");
     expect(await store.list("sliceAdded")).toEqual([]);
-    expect(await store.writeHeld([sliceAddedFact()], passing)).toMatchObject({ written: 1, skipped: 0 });
+    expect(await store.writeHeld([sliceAddedFact()], passing)).toMatchObject({
+      written: 1,
+      skipped: 0,
+    });
     expect(await store.list("sliceAdded")).toHaveLength(1);
     await store.close();
   });

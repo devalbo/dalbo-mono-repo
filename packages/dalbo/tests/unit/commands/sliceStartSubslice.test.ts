@@ -45,7 +45,10 @@ describe("slice start: a parent with two starts recorded", () => {
       branches: { main: MAIN_HEAD, "slice-001-first": commitSchema.parse("d".repeat(40)) },
     });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    const later = sliceStartedFact({ sliceBranchName: "slice-001-later", atTime: "2026-12-06T09:00:00.000Z" });
+    const later = sliceStartedFact({
+      sliceBranchName: "slice-001-later",
+      atTime: "2026-12-06T09:00:00.000Z",
+    });
     const first = sliceStartedFact({ sliceBranchName: "slice-001-first" });
     for (const fact of [later, first]) {
       seedBoth(fake.rows, fact, DEVALBO);

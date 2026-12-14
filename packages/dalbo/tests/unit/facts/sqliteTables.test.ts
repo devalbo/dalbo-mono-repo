@@ -28,7 +28,9 @@ describe("the SQLite tables, made from the fact schemas", () => {
 
   it("names a table, and a column, in snake case", () => {
     expect(
-      ["sliceAdded", "sliceStartedOnBranch"].map((type) => tableNameOf(factTypeNameSchema.parse(type))),
+      ["sliceAdded", "sliceStartedOnBranch"].map((type) =>
+        tableNameOf(factTypeNameSchema.parse(type)),
+      ),
     ).toEqual(["slice_added", "slice_started_on_branch"]);
     expect(columnNameOf(fieldNameSchema.parse("docBlob"))).toBe("doc_blob");
     const columns = new Map(Object.entries(getTableColumns(SQLITE_TABLES.sliceStartedOnBranch)));

@@ -113,6 +113,24 @@ describe("slices: what's shown", () => {
   });
 });
 
+describe("slices: what's shown of a row the commands don't write", () => {
+  it("shows no state for a word off version 1's six, which the moves don't know", async () => {
+    const fake = workspace();
+    seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
+    seedBoth(fake.rows, stateSetFact({ sliceState: "parked" }), DEVALBO);
+    const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+    expect(shown.success && shown.data.map((view) => view.state)).toEqual([null]);
+  });
+
+  it("shows a start with no plan as started with none", async () => {
+    const fake = workspace();
+    seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
+    seedBoth(fake.rows, sliceStartedFact({ docLocation: null, docBlob: null }), DEVALBO);
+    const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+    expect(shown.success && shown.data.map((view) => view.started?.plan)).toEqual([null]);
+  });
+});
+
 describe("slices: a slice started", () => {
   it("shows how it started, and its started plan in place of slice add's", async () => {
     const fake = workspace();
@@ -178,7 +196,11 @@ const seen = async (
       ...(found === null ? {} : { starts: { [START.sliceBranchName]: found } }),
     },
   });
-  const facts = [sliceAddedFact(), START, ...(state === null ? [] : [stateSetFact({ sliceState: state })])];
+  const facts = [
+    sliceAddedFact(),
+    START,
+    ...(state === null ? [] : [stateSetFact({ sliceState: state })]),
+  ];
   for (const fact of facts) {
     seedBoth(fake.rows, fact, DEVALBO);
   }
@@ -189,9 +211,10 @@ const seen = async (
 describe("slices: a started slice's branch made, changed or merged", () => {
   it("is made when its first commit adds a file at the plan's path, changed or not (Design 8)", async () => {
     const began = { kind: "began", commit: COMMIT, parent: PARENT } as const;
-    expect(
-      await seen({ ...began, added: [added("a.md", "3".repeat(40)), added(PLAN)] }),
-    ).toEqual({ kind: "made", changed: false });
+    expect(await seen({ ...began, added: [added("a.md", "3".repeat(40)), added(PLAN)] })).toEqual({
+      kind: "made",
+      changed: false,
+    });
     expect(await seen({ ...began, added: [added(PLAN, "3".repeat(40))] })).toEqual({
       kind: "made",
       changed: true,

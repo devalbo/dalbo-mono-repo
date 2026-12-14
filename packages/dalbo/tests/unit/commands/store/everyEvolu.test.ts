@@ -40,7 +40,8 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
     await b.write([sliceAddedFact()]);
     const asA = await everyEvoluStore(a, [b]).list("sliceAdded");
     const asB = await everyEvoluStore(b, [a]).list("sliceAdded");
-    expect(asA.map(({ author }) => author).toSorted()).toEqual(["cl-x", "devalbo"]);
+    expect(asA).toHaveLength(2);
+    expect(new Set(asA.map(({ author }) => author))).toEqual(new Set(["cl-x", "devalbo"]));
     expect(new Set(asB)).toEqual(new Set(asA));
   });
 

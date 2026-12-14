@@ -162,8 +162,10 @@ describe("slice set: owner and note", () => {
       await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "landed-on-main" })),
     ).toMatchObject({ success: true });
   });
+});
 
-  it("sets a state and an owner as two rows, at one time with one note, in one write (slice-003a2a)", async () => {
+describe("slice set: a state and an owner together (slice-003a2a)", () => {
+  it("sets a state and an owner as two rows, at one time with one note, in one write", async () => {
     const fake = await withSlice();
     const both = await updateSlice(
       fake.ctx,
@@ -205,23 +207,27 @@ describe("slice set: owner and note", () => {
     expect(refused).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
     expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([1, 1]);
   });
+});
 
+describe("slice set: refused", () => {
   it("refuses nothing to set, a note alone, and a slice that wasn't added", async () => {
     const fake = workspace();
-    expect(plainResult(await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE })))).toEqual({
-      success: false,
-      error: {
-        code: "NOTHING_TO_SET",
-        message:
-          "nothing to set\ngive --state or --owner, with --note if there's more to say",
+    expect(plainResult(await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE })))).toEqual(
+      {
+        success: false,
+        error: {
+          code: "NOTHING_TO_SET",
+          message: "nothing to set\ngive --state or --owner, with --note if there's more to say",
+        },
       },
-    });
+    );
     const alone = set({ slice: SLICE, note: note("just this") });
     expect(plainResult(await updateSlice(fake.ctx, IN_REPO, WRITE, alone))).toEqual({
       success: false,
       error: {
         code: "NOTHING_TO_SET",
-        message: "a note goes on a state or an owner set, not alone\ngive it with --state or --owner",
+        message:
+          "a note goes on a state or an owner set, not alone\ngive it with --state or --owner",
       },
     });
     expect(

@@ -95,7 +95,9 @@ describe("DevParityStore over stores in memory", () => {
     expect(await parity.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
     expect(await own.list("sliceAdded")).toHaveLength(1);
     expect(await other.list("sliceAdded")).toHaveLength(0);
-    expect((await parity.list("sliceAdded")).map((row) => row.id)).toEqual([idOf(sliceAddedFact(), AGENT_A)]);
+    expect((await parity.list("sliceAdded")).map((row) => row.id)).toEqual([
+      idOf(sliceAddedFact(), AGENT_A),
+    ]);
   });
 
   it("compares SQLite with every author's Evolu together, naming each gap each way", async () => {
@@ -285,7 +287,9 @@ describe("DevParityStore on the real stores: the write held open (slice-003a1, V
       lift();
       expect((await copiedIn(stores)).success).toBe(true);
       const whole = await openAs(stores)(AGENT_A);
-      expect((await whole.list("sliceAdded")).map((row) => row.id)).toEqual([idOf(sliceAddedFact(), AGENT_A)]);
+      expect((await whole.list("sliceAdded")).map((row) => row.id)).toEqual([
+        idOf(sliceAddedFact(), AGENT_A),
+      ]);
       await whole.close();
     },
   );

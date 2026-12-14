@@ -79,7 +79,7 @@ describe("facts export's rows", () => {
         to: ZIP,
         rows: FACT_TYPES.map((type) => ({
           type,
-          count: { sliceAdded: 2, sliceOwnerSet: 1 }[String(type)] ?? 0,
+          count: type === "sliceAdded" ? 2 : Number(type === "sliceOwnerSet"),
         })),
       },
     });
@@ -91,6 +91,9 @@ describe("facts export's rows", () => {
   });
 });
 
+/** A fact's id as the clanker's. */
+const idOfIt = (fact: object) => idOf(fact, CLANKER);
+
 describe("facts export's order", () => {
   it("orders by time, not by the order a store lists, and by id within a millisecond", async () => {
     const fake = workspace();
@@ -99,7 +102,6 @@ describe("facts export's order", () => {
     const sameB = stateSetFact({ note: "b", atTime: "2026-12-06T00:00:00.000Z" });
     const sameC = stateSetFact({ note: "c", atTime: "2026-12-06T00:00:00.000Z" });
     // The three of one time listed out of their ids' order, the middle first, so both ways are met.
-    const idOfIt = (fact: object) => idOf(fact, CLANKER);
     const byId = [sameA, sameB, sameC].toSorted((a, b) => (idOfIt(a) < idOfIt(b) ? -1 : 1));
     const listed = [...byId.slice(1, 2), ...byId.slice(0, 1), ...byId.slice(2)];
     for (const fact of [later, sliceAddedFact(), ...listed]) {
@@ -107,12 +109,9 @@ describe("facts export's order", () => {
     }
     await exportFacts(fake.ctx, IN_REPO, READ, path(ZIP));
     const lines = written(fake);
-    expect((lines["sliceAdded.csv"] ?? "").split("\r\n").map((line) => line.split(",")[4])).toEqual([
-      "sliceId",
-      "slice-001",
-      "slice-002",
-      undefined,
-    ]);
+    expect((lines["sliceAdded.csv"] ?? "").split("\r\n").map((line) => line.split(",")[4])).toEqual(
+      ["sliceId", "slice-001", "slice-002", undefined],
+    );
     const updates = (lines["sliceStateSet.csv"] ?? "").split("\r\n").slice(1, 4);
     const ids = updates.map((line) => line.split(",")[0] ?? "");
     // By the characters' codes, as `toSorted` with no compare orders them: "_" after the letters.

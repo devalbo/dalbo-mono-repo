@@ -119,11 +119,7 @@ const setUpUnderLock = async (
  * repo goes by another name now; nothing when its newest is this one. A store set up already, by
  * an older dalbo, is named too.
  */
-const nameRepo = async (
-  ctx: Context,
-  from: FilePath,
-  args: WriteArgs,
-): Promise<Named> => {
+const nameRepo = async (ctx: Context, from: FilePath, args: WriteArgs): Promise<Named> => {
   const named = await signAndMaybeWrite(ctx, from, args, async ({ at, repo, repoId, store }) => {
     const [newest] = ofRepo(await store.list("repoNamed"), repoId).toSorted(newestFirst);
     const repoName = repoNameSchema.parse(repo);
@@ -147,7 +143,8 @@ const namedIn = async (
   from: FilePath,
   args: WriteArgs,
   said: Omit<InitSaid, "named">,
-): Promise<CommandResult<InitSaid>> => succeeded({ ...said, named: await nameRepo(ctx, from, args) });
+): Promise<CommandResult<InitSaid>> =>
+  succeeded({ ...said, named: await nameRepo(ctx, from, args) });
 
 export const init = async (
   ctx: Context,

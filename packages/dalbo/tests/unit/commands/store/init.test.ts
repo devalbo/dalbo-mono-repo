@@ -73,7 +73,9 @@ describe("dalbo init on nothing (V46)", () => {
     expect(ran.printed.join("\n")).toMatch(/STORE_REQUIRED: .*\n.*--store/u);
     expect(fake.layout.written).toEqual([]);
   });
+});
 
+describe("dalbo init on nothing, in a test's folder or after a making stopped (V46)", () => {
   it("writes no repo under TEST_DALBO_STORE_DIR, where git isn't asked", async () => {
     const fake = fakeOn(NOTHING, { testStoreDir: "/tmp/store" });
     await cli(fake, "init", "--store", "sqlite");
@@ -149,14 +151,18 @@ describe("dalbo init on a folder set up (V46; S16; V9)", () => {
     );
     expect(fake.layout).toMatchObject({ made: [], written: [] });
   });
+});
 
+describe("dalbo init naming the repo (slice-003a2a, V30, G7)", () => {
   it("names the repo again when it goes by another name, its newest name the one now (V30)", async () => {
     const clock = Array.from({ length: 60 }, (_, second) => Date.UTC(2026, 11, 5, 23, 0, second));
     const fake = fakeOn(SET_UP, { clock });
     await cli(fake, "init", "--store", "sqlite");
     fake.files.set("/repo/package.json", JSON.stringify({ name: "renamed" }));
     const again = await cli(fake, "init", "--store", "sqlite");
-    expect(again.printed.at(-1)).toMatch(/^dalbo: repo named renamed: [\w-]{8} to sqlite and evolu$/u);
+    expect(again.printed.at(-1)).toMatch(
+      /^dalbo: repo named renamed: [\w-]{8} to sqlite and evolu$/u,
+    );
     const names = [...fake.rows.sqlite.values()].map(({ fact }) =>
       fact.type === "repoNamed" ? fact.repoName : fact.type,
     );

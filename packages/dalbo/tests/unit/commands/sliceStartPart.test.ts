@@ -88,7 +88,11 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
     );
     expect(result.success ? null : result.error.output).toMatch(/^# slice-001: /u);
     expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
-    expect(typesIn(fake.rows.evolu)).toEqual(["sliceAdded", "sliceStartedOnBranch", "sliceStateSet"]);
+    expect(typesIn(fake.rows.evolu)).toEqual([
+      "sliceAdded",
+      "sliceStartedOnBranch",
+      "sliceStateSet",
+    ]);
   });
 
   it("finishes as the advice says: copied, then the same start run again (rule 11)", async () => {
@@ -96,7 +100,11 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
     seedBoth(fake.rows, sliceAddedFact(), null);
     expect((await startSlice(fake.ctx, IN_REPO, WRITE, start())).success).toBe(false);
     expect((await copyFacts(fake.ctx, IN_REPO, WRITE)).success).toBe(true);
-    expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded", "sliceStartedOnBranch", "sliceStateSet"]);
+    expect(typesIn(fake.rows.sqlite)).toEqual([
+      "sliceAdded",
+      "sliceStartedOnBranch",
+      "sliceStateSet",
+    ]);
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
     expect(again.success && again.data.signed.map(({ written }) => written)).toEqual([
       false,

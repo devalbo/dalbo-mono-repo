@@ -48,9 +48,7 @@ describe("factId", () => {
       await factId(sliceAddedFact(), null),
     ]);
     expect(ids.size).toBe(3);
-    expect(await factId(sliceAddedFact(), AUTHOR)).not.toBe(
-      await versionOneIdOf(sliceAddedFact()),
-    );
+    expect(await factId(sliceAddedFact(), AUTHOR)).not.toBe(await versionOneIdOf(sliceAddedFact()));
   });
 
   it("is the same whatever the key order, and differs when anything differs", async () => {

@@ -4,11 +4,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { FilePath } from "../../src/adapters/ports.ts";
-import {
-  makeSqliteStore,
-  openSqliteStore,
-  sqliteFileSchema,
-} from "../../src/facts/sqliteStore.ts";
+import { makeSqliteStore, openSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { sqliteUpTo } from "../helpers/invented.ts";
 import {

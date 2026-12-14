@@ -230,7 +230,9 @@ describe("dalbo's command line: slice start", () => {
     const { fake, started } = await startedOne();
     expect(started.code).toBe(0);
     expect(started.printed).toEqual([
-      expect.stringMatching(/^dalbo: slice-001 sliceStartedOnBranch [\w-]{8} to sqlite and evolu$/u),
+      expect.stringMatching(
+        /^dalbo: slice-001 sliceStartedOnBranch [\w-]{8} to sqlite and evolu$/u,
+      ),
       expect.stringMatching(/^dalbo: slice-001 sliceStateSet [\w-]{8} to sqlite and evolu$/u),
       "dalbo: slice-001 starts on slice-001-start-it, from main, with docs/dalbo/plans/slice-001-start-it.md",
     ]);

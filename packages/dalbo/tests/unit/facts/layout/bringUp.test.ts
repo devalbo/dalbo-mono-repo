@@ -12,10 +12,7 @@ import { EvoluBringUpFailed } from "../../../../src/facts/layout/bringUpFailed.t
 import { readMigrations } from "../../../../src/facts/layout/migrations.ts";
 import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import {
-  makeSqliteStore,
-  openSqliteStore,
-} from "../../../../src/facts/sqliteStore.ts";
+import { makeSqliteStore, openSqliteStore } from "../../../../src/facts/sqliteStore.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { INVENTED_EVOLU, INVENTED_SQLITE, sqliteUpTo } from "../../../helpers/invented.ts";
 import { v1SliceFact } from "../../../helpers/v1Facts.ts";

@@ -3,9 +3,10 @@ import { shortNameSchema } from "../../../src/commands/planFile.ts";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";
 import { branchNameSchema } from "../../../src/facts/sliceSchema.ts";
-import { path } from "../../helpers/fakeContext.ts";
 import { plainError } from "../../helpers/plainError.ts";
-import { asked, CLANKER, id, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
+import { asked, CLANKER, DEVALBO, id, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
+import { path, seedBoth } from "../../helpers/fakeContext.ts";
+import { sliceStartedFact } from "../../helpers/sliceFacts.ts";
 import { MAIN_HEAD, PLAN, refused, start, starting } from "../../helpers/sliceStarting.ts";
 
 /**
@@ -139,6 +140,24 @@ describe("slice start run again: each field the held start's, or SLICE_STARTED (
     fake.files.delete("/repo/docs/dalbo/plans/slice-001a-plan-the-start.md");
     const result = await refused(fake, { ...sub, onto: branchNameSchema.parse("other") });
     expect(result?.message).toContain("this run's branch to start on is other, not main");
+  });
+});
+
+describe("slice start run again over a held start with no plan, as dalbo doesn't write one", () => {
+  it("says the held start had no plan, and that this run's plan isn't its none", async () => {
+    const fake = starting();
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const held = sliceStartedFact({
+      sliceBranchName: BRANCH,
+      docLocation: null,
+      docBlob: null,
+      planDraftedIn: null,
+      atTime: "2026-12-05T23:00:01.000Z",
+    });
+    seedBoth(fake.rows, held, DEVALBO);
+    expect((await refused(fake))?.message).toBe(
+      `slice-001 started already, at 2026-12-05T23:00:01.000Z, with no plan on ${BRANCH}\nthis run's plan's path is docs/dalbo/plans/${BRANCH}.md, not none\n${ADVICE}`,
+    );
   });
 });
 
