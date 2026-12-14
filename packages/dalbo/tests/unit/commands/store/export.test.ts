@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../../src/commands/sliceAdd.ts";
-import { exportFacts } from "../../../../src/commands/store/export.ts";
+import { FACT_TYPES } from "../../../../src/commands/factsCopy.ts";
+import { columnsOf, exportFacts } from "../../../../src/commands/store/export.ts";
 import { sha256Of } from "../../../../src/facts/export/manifest.ts";
 import { filesOf } from "../../../../src/facts/export/zip.ts";
 import { idOf } from "../../../helpers/idOf.ts";
@@ -32,37 +33,31 @@ const written = (fake: ReturnType<typeof workspace>, at = ZIP): Record<string, s
 };
 
 describe("facts export", () => {
-  it("writes a CSV a kind, its columns id and author first, then its fields", async () => {
+  it("writes a CSV a kind, all 36, its columns id and author first, then its fields", async () => {
     const fake = workspace();
     const done = await cli(fake, "facts", "export", "facts.zip");
-    expect(done).toEqual({
-      code: 0,
-      printed: [`dalbo: exported 0 slice, 0 sliceUpdate, 0 sliceStarted to ${ZIP}`],
-    });
+    expect(done).toEqual({ code: 0, printed: [`dalbo: exported no rows to ${ZIP}`] });
     const { "manifest.json": manifest, ...kinds } = written(fake);
-    expect(kinds).toEqual({
-      "slice.csv": "id,author,repo,slice,name,parent,plan,at\r\n",
-      "sliceUpdate.csv": "id,author,repo,slice,state,owner,note,at\r\n",
-      "sliceStarted.csv": "id,author,repo,slice,branch,onto,plan,planBlob,from,at\r\n",
-    });
+    expect(kinds).toEqual(
+      Object.fromEntries(
+        FACT_TYPES.map((type) => [`${type}.csv`, `${columnsOf(type).join(",")}\r\n`]),
+      ),
+    );
+    expect(kinds["sliceAdded.csv"]).toBe(
+      "id,author,repoId,atTime,sliceId,sliceName,parentSliceId\r\n",
+    );
     expect(Object.keys(written(fake)).at(-1)).toBe("manifest.json");
     expect(JSON.parse(manifest ?? "")).toEqual({
       format: 1,
       repo: { id: "0123456789ab", name: "dalbo-mono-repo" },
       version: fake.ctx.facts.known.at(-1),
-      files: [
-        { name: "slice.csv", rows: 0, sha256: await sha256Of(text(kinds["slice.csv"])) },
-        {
-          name: "sliceUpdate.csv",
+      files: await Promise.all(
+        FACT_TYPES.map(async (type) => ({
+          name: `${type}.csv`,
           rows: 0,
-          sha256: await sha256Of(text(kinds["sliceUpdate.csv"])),
-        },
-        {
-          name: "sliceStarted.csv",
-          rows: 0,
-          sha256: await sha256Of(text(kinds["sliceStarted.csv"])),
-        },
-      ],
+          sha256: await sha256Of(text(kinds[`${type}.csv`])),
+        })),
+      ),
     });
   });
 });
@@ -82,17 +77,16 @@ describe("facts export's rows", () => {
       success: true,
       data: {
         to: ZIP,
-        rows: [
-          { type: "slice", count: 2 },
-          { type: "sliceUpdate", count: 1 },
-          { type: "sliceStarted", count: 0 },
-        ],
+        rows: FACT_TYPES.map((type) => ({
+          type,
+          count: { sliceAdded: 2, sliceOwnerSet: 1 }[String(type)] ?? 0,
+        })),
       },
     });
-    const slices = (written(fake)["slice.csv"] ?? "").split("\r\n");
-    expect(slices.slice(1, 3).map((line) => line.split(",").slice(1, 4))).toEqual([
-      ["devalbo", "dalbo-mono-repo", "slice-001"],
-      ["devalbo", "dalbo-mono-repo", "slice-002"],
+    const slices = (written(fake)["sliceAdded.csv"] ?? "").split("\r\n");
+    expect(slices.slice(1, 3).map((line) => line.split(",").slice(1, 5))).toEqual([
+      ["devalbo", "0123456789ab", "2026-12-05T23:00:00.000Z", "slice-001"],
+      ["devalbo", "0123456789ab", "2026-12-05T23:00:01.000Z", "slice-002"],
     ]);
   });
 });
@@ -101,24 +95,25 @@ describe("facts export's order", () => {
   it("orders by time, not by the order a store lists, and by id within a millisecond", async () => {
     const fake = workspace();
     const later = sliceAddedFact({ sliceId: "slice-002", atTime: "2026-12-06T00:00:01.000Z" });
-    const sameA = sliceUpdateFact({ note: "a", at: "2026-12-06T00:00:00.000Z" });
-    const sameB = sliceUpdateFact({ note: "b", at: "2026-12-06T00:00:00Z" });
-    const sameC = sliceUpdateFact({ note: "c", at: "2026-12-06T00:00:00.000Z" });
+    const sameA = stateSetFact({ note: "a", atTime: "2026-12-06T00:00:00.000Z" });
+    const sameB = stateSetFact({ note: "b", atTime: "2026-12-06T00:00:00.000Z" });
+    const sameC = stateSetFact({ note: "c", atTime: "2026-12-06T00:00:00.000Z" });
     // The three of one time listed out of their ids' order, the middle first, so both ways are met.
-    const byId = [sameA, sameB, sameC].toSorted((a, b) => (idOf(a) < idOf(b) ? -1 : 1));
+    const idOfIt = (fact: object) => idOf(fact, CLANKER);
+    const byId = [sameA, sameB, sameC].toSorted((a, b) => (idOfIt(a) < idOfIt(b) ? -1 : 1));
     const listed = [...byId.slice(1, 2), ...byId.slice(0, 1), ...byId.slice(2)];
     for (const fact of [later, sliceAddedFact(), ...listed]) {
       seedBoth(fake.rows, fact, CLANKER);
     }
     await exportFacts(fake.ctx, IN_REPO, READ, path(ZIP));
     const lines = written(fake);
-    expect((lines["slice.csv"] ?? "").split("\r\n").map((line) => line.split(",")[3])).toEqual([
-      "slice",
+    expect((lines["sliceAdded.csv"] ?? "").split("\r\n").map((line) => line.split(",")[4])).toEqual([
+      "sliceId",
       "slice-001",
       "slice-002",
       undefined,
     ]);
-    const updates = (lines["sliceUpdate.csv"] ?? "").split("\r\n").slice(1, 4);
+    const updates = (lines["sliceStateSet.csv"] ?? "").split("\r\n").slice(1, 4);
     const ids = updates.map((line) => line.split(",")[0] ?? "");
     // By the characters' codes, as `toSorted` with no compare orders them: "_" after the letters.
     expect(ids).toEqual(ids.toSorted());
