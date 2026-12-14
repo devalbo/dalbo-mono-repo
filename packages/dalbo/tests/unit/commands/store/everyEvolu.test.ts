@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import type { Facts } from "../../../../src/adapters/ports.ts";
+import {
+  everyEvoluOver,
+  everyEvoluStore,
+  together,
+} from "../../../../src/commands/store/everyEvolu.ts";
+import { FACTS, type DalboFacts, type FactId } from "../../../../src/facts/schema.ts";
+import { madeStoreOf } from "../../../../src/facts/layout/version.ts";
+import { relayAddressSchema } from "../../../../src/facts/relay.ts";
+import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import type { FactStore } from "../../../../src/facts/store.ts";
+import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import { fakeContext } from "../../../helpers/fakeContext.ts";
+import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
+import { sliceFact } from "../../../helpers/sliceFacts.ts";
+
+const agent = (raw: string) => agentSchema.parse(raw);
+
+/** An author's own database, in memory: what only they have written, before any sync. */
+const databaseOf = (author: string | null): FactStore<DalboFacts> =>
+  memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), author === null ? null : agent(author));
+
+describe("an Evolu store read with every author's database (cl-rv1's finding 1)", () => {
+  it("lists every author's rows, each once, though none has synced", async () => {
+    const [own, other] = [databaseOf("devalbo"), databaseOf("cl-x")];
+    await own.write([sliceFact({ name: "one" })]);
+    await other.write([sliceFact({ slice: "slice-002", name: "two" })]);
+    const store = everyEvoluStore(own, [other]);
+    const rows = await store.list("slice");
+    expect(new Set(rows.map(({ author, name }) => `${String(author)} ${name}`))).toEqual(
+      new Set(["cl-x two", "devalbo one"]),
+    );
+  });
+
+  it("keeps a fact two authors wrote under the one first by code, whoever reads", async () => {
+    const [a, b] = [databaseOf("devalbo"), databaseOf("cl-x")];
+    await a.write([sliceFact()]);
+    await b.write([sliceFact()]);
+    const asA = await everyEvoluStore(a, [b]).list("slice");
+    const asB = await everyEvoluStore(b, [a]).list("slice");
+    expect(asA.map(({ author }) => author)).toEqual(["cl-x"]);
+    expect(asB).toEqual(asA);
+  });
+
+  it("keeps an author's row over one with no author, either way round", async () => {
+    const [none, theirs] = [databaseOf(null), databaseOf("cl-x")];
+    await none.write([sliceFact()]);
+    await theirs.write([sliceFact()]);
+    const [unsigned, signed] = [await none.list("slice"), await theirs.list("slice")];
+    expect(together([unsigned, signed])).toEqual(signed);
+    expect(together([signed, unsigned])).toEqual(signed);
+    expect(together([unsigned, unsigned])).toEqual(unsigned);
+  });
+});
+
+describe("an Evolu store read with every author's database, as the runner's own", () => {
+  it("writes, holds and declares its batches as the runner's own store, and closes the others first", async () => {
+    const closed: string[] = [];
+    const closing = (name: string, store: FactStore<DalboFacts>): FactStore<DalboFacts> => ({
+      ...store,
+      close: () => {
+        closed.push(name);
+        return store.close();
+      },
+    });
+    const own = databaseOf("devalbo");
+    const other = databaseOf("cl-x");
+    const store = everyEvoluStore(closing("own", own), [
+      closing("first", other),
+      closing("second", databaseOf("cl-y")),
+    ]);
+    expect(store.batches).toBe(own.batches);
+    expect(await store.exclusive(() => store.write([sliceFact()]))).toMatchObject({ written: 1 });
+    expect(await own.list("slice")).toHaveLength(1);
+    expect(await other.list("slice")).toHaveLength(0);
+    await store.close();
+    expect(closed).toEqual(["second", "first", "own"]);
+  });
+});
+
+const judged = madeStoreOf(storeFolderSchema.parse("/store"));
+const opening = () => {
+  const opened: string[] = [];
+  const { facts } = fakeContext().ctx;
+  const over: Facts = {
+    ...facts,
+    open: (_judged, { kind, author }) => {
+      opened.push(`${kind} ${author}`);
+      return Promise.resolve(databaseOf(author));
+    },
+    authorsIn: () => Promise.resolve([agent("cl-x"), agent("devalbo"), agent("cl-y")]),
+  };
+  return { opened, facts: everyEvoluOver(over) };
+};
+const choice = (kind: "evolu" | "sqlite") => ({
+  kind,
+  author: agent("devalbo"),
+  relay: relayAddressSchema.parse("ws://localhost:9/"),
+});
+
+describe("everyEvoluOver", () => {
+  it("opens Evolu alone as the runner's database, then every other author's to read", async () => {
+    const { opened, facts } = opening();
+    await facts.open(judged, choice("evolu"));
+    expect(opened).toEqual(["evolu devalbo", "reader cl-x", "reader cl-y"]);
+  });
+
+  it("opens any other store as it is", async () => {
+    const { opened, facts } = opening();
+    await facts.open(judged, choice("sqlite"));
+    expect(opened).toEqual(["sqlite devalbo"]);
+  });
+});

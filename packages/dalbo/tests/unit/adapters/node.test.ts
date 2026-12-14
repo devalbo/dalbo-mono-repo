@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -82,6 +82,15 @@ describe("nodeFiles", () => {
     const file = path(join(folder, "made", "here", "b.md"));
     await nodeFiles.writeText(file, fileTextSchema.parse("two"));
     expect(await nodeFiles.readText(file)).toBe("two");
+  });
+
+  it("writes bytes to a new file, making its folders, and refuses one there", async () => {
+    const file = path(join(folder, "zips", "facts.zip"));
+    await nodeFiles.writeBytes(file, new Uint8Array([0x50, 0x4b]));
+    expect(await readFile(file)).toEqual(Buffer.from([0x50, 0x4b]));
+    await expect(nodeFiles.writeBytes(file, new Uint8Array([1]))).rejects.toThrow(/EEXIST/u);
+    expect(await readFile(file)).toEqual(Buffer.from([0x50, 0x4b]));
+    expect(await nodeFiles.readBytes(file)).toEqual(new Uint8Array([0x50, 0x4b]));
   });
 });
 

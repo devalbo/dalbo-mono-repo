@@ -201,7 +201,8 @@ on devalbo's approval of ts-morph.
     `snapshots/<date>/` beside it, keeping the last few; facts are only added, so any snapshot is
     a valid store, short only of what came after. Until then, by hand: `cp -R
     ~/.local/share/dalbo/<repo-id> ~/.local/share/dalbo/<repo-id>-backup-$(date +%Y%m%d-%H%M%S)`.
-15. **The facts exported into git, off the machine.** `facts export`, byte-identical from either
+15. **The facts exported into git, off the machine** (`facts export` built in slice-003a2d, the same
+    zip from any store; the git ref still to come). `facts export`, byte-identical from either
     store (the parity item, below), written to a git ref and pushed with the repo, so the facts
     outlive the machine (devalbo, as 15; and earlier: "since git is more durable, i'm OK with
     leveraging it for these code tracking purposes"). With it, a lost store is rebuilt from the
@@ -602,7 +603,9 @@ on devalbo's approval of ts-morph.
     **Begun, 2026-12-13, by slice-003a2c:** `dalbo init` sets up the store, its `dalbo-store.json`,
     asking in a terminal or taking `--store` (devalbo: "dalbo init, now"); its first person and the
     rest stay here.
-43. **Several stores at once, unaware of each other, shown equal by export and import.** devalbo,
+43. **Several stores at once, unaware of each other, shown equal by export and import** (the test
+    built in slice-003a2d: `facts export` and `facts import`, a store of each kind built from one
+    zip, exporting it back byte for byte). devalbo,
     2026-12-11: "we need to support multiple stores simultaneously (unaware of each other, but
     should be able to test for equivalence via imports/exports)". Each store is an implementation
     behind one interface, and decides when and where a slice's history is kept (SQLite outside

@@ -1,0 +1,218 @@
+import { lineBreak, message, value } from "@optique/core/message";
+import type { Context, FilePath } from "../../adapters/ports.ts";
+import { checkedZip, type Manifest } from "../../facts/export/manifest.ts";
+import type { ZipName } from "../../facts/export/zip.ts";
+import type { Importing } from "../../facts/layout/make.ts";
+import { type Kept, keptBy, setUpFor } from "../../facts/layout/setUp.ts";
+import type { StoreSeen } from "../../facts/layout/version.ts";
+import type { DalboFacts } from "../../facts/schema.ts";
+import type { Agent } from "../../facts/sliceSchema.ts";
+import type { FactStore } from "../../facts/store.ts";
+import type { StoreFolder, StoreKind } from "../../facts/storeWhere.ts";
+import { type CommandResult, failed, succeeded } from "../result.ts";
+import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
+import { together } from "./everyEvolu.ts";
+import { kindFiles, type Listing } from "./export.ts";
+import { rowsOf, type ZipRows } from "./importRows.ts";
+import { lockedRefusal } from "./judged.ts";
+
+/**
+ * `dalbo facts import <zip>` (slice-003a2d, Designs 3 to 5): a new store built from an export, in a
+ * folder with none, as `DALBO_STORE` names it, each author's rows written as theirs (Design 4's
+ * amendment). It's built apart, checked by exporting it again, and put in place with its config, as
+ * `init` writes one, only once it exports as the zip; refused, nothing is kept.
+ */
+
+/** What `facts import` built: from which zip, into which folder, which store, and its rows. */
+export interface Imported {
+  readonly from: FilePath;
+  readonly into: StoreFolder;
+  readonly kind: StoreKind;
+  readonly authors: readonly Agent[];
+  readonly counts: ZipRows["counts"];
+}
+
+/** What's in a folder that holds a store, said; null when it holds none. */
+const heldIn = (seen: StoreSeen): string | null => {
+  const held = [
+    ...(seen.config.is === "none" ? [] : ["a config"]),
+    ...(seen.sqlite === "absent" ? [] : ["dalbo-db.sqlite"]),
+    ...(seen.evolu === "absent" ? [] : ["dalbo-db-evolu"]),
+  ];
+  return held.length === 0 ? null : held.join(", ");
+};
+
+/** Refused when the folder holds a store: import makes a new one only (Design 3). */
+const notEmpty = async (ctx: Context, folder: StoreFolder): Promise<CommandResult<null>> => {
+  const held = heldIn(await ctx.facts.look(folder));
+  return held === null
+    ? succeeded(null)
+    : failed(
+        "IMPORT_NOT_EMPTY",
+        message`${value(folder)} holds a store already: ${held}${lineBreak()}import builds a new store only: name a folder with none in it, with DALBO_STORE_DIR`,
+      );
+};
+
+/** A zip read: its manifest, its kinds' files, and their rows. */
+interface ZipRead {
+  readonly manifest: Manifest;
+  readonly rows: ZipRows;
+  readonly files: ReadonlyMap<ZipName, Uint8Array>;
+}
+
+/** The zip read, checked against its manifest, and its rows; or why it's refused. */
+const zipOf = async (ctx: Context, zip: FilePath): Promise<CommandResult<ZipRead>> => {
+  const refused = (why: string): CommandResult<never> =>
+    failed(
+      "IMPORT_INVALID",
+      message`${value(zip)} can't be imported: ${why}${lineBreak()}import takes a zip as facts export wrote it, by this dalbo or an older one: name another, or export the store again`,
+    );
+  if (!(await ctx.files.exists(zip))) return refused("it isn't there");
+  const checked = await checkedZip(await ctx.files.readBytes(zip), ctx.facts.known);
+  if (checked.is === "refused") return refused(checked.why);
+  const read = rowsOf(checked.files);
+  if (read.is === "refused") return refused(read.why);
+  return succeeded({ manifest: checked.manifest, rows: read.rows, files: checked.files });
+};
+
+/** Each store kept made in the folder it's built in, then each author's rows written as theirs. */
+const build = async (
+  ctx: Context,
+  place: Place,
+  importing: Importing,
+  rows: ZipRows,
+): Promise<void> => {
+  for (const store of keptBy(place.kind)) {
+    await ctx.facts.make(importing.store.folder, store, place.me);
+    for (const [author, facts] of rows.byAuthor) {
+      const opened = await ctx.facts.open(importing.store, {
+        kind: store,
+        author,
+        relay: place.relay,
+      });
+      try {
+        await opened.write(facts);
+      } finally {
+        await opened.close();
+      }
+    }
+  }
+};
+
+/** Every row of `stores` once, by its id: what every author's Evolu databases hold together. */
+const listingOf = (stores: readonly FactStore<DalboFacts>[]): Listing => ({
+  list: async (type) => together(await Promise.all(stores.map((store) => store.list(type)))),
+});
+
+/** A kept store, read as an export reads it: SQLite; every author's Evolu database, together. */
+const openedToCheck = async (
+  ctx: Context,
+  place: Place,
+  importing: Importing,
+  store: Kept,
+): Promise<readonly FactStore<DalboFacts>[]> => {
+  const authors = store === "sqlite" ? [place.me] : await ctx.facts.authorsIn(importing.store);
+  const kind = store === "sqlite" ? "sqlite" : "reader";
+  return Promise.all(
+    authors.map((author) => ctx.facts.open(importing.store, { kind, author, relay: place.relay })),
+  );
+};
+
+/** Whether two files are the same, byte for byte. */
+const same = (a: Uint8Array, b: Uint8Array | undefined): boolean =>
+  b !== undefined && a.length === b.length && a.every((byte, at) => byte === b[at]);
+
+/** The first file a kept store exports that isn't the zip's (Design 5): its store and name. */
+const differing = async (
+  ctx: Context,
+  place: Place,
+  importing: Importing,
+  files: ReadonlyMap<ZipName, Uint8Array>,
+): Promise<string | null> => {
+  for (const store of keptBy(place.kind)) {
+    const opened = await openedToCheck(ctx, place, importing, store);
+    try {
+      const again = await kindFiles(listingOf(opened));
+      const changed = again.find(({ name, bytes }) => !same(bytes, files.get(name)));
+      if (changed !== undefined) return `${store}'s ${changed.name}`;
+    } finally {
+      await Promise.all(opened.map((each) => each.close()));
+    }
+  }
+  return null;
+};
+
+/** Under the lock: the folder looked at again, the store built apart, checked, and put in place. */
+const importUnderLock = async (
+  ctx: Context,
+  place: Place,
+  zip: FilePath,
+  read: ZipRead,
+): Promise<CommandResult<Imported>> => {
+  const empty = await notEmpty(ctx, place.folder);
+  if (!empty.success) return empty;
+  const importing = await ctx.facts.importing(place.folder);
+  let changed;
+  try {
+    await build(ctx, place, importing, read.rows);
+    changed = await differing(ctx, place, importing, read.files);
+  } catch (error) {
+    await importing.drop();
+    throw error;
+  }
+  if (changed !== null) {
+    await importing.drop();
+    return failed(
+      "IMPORT_CHECK_FAILED",
+      message`the store built from ${value(zip)} doesn't export as it: ${changed} differs${lineBreak()}nothing was kept: its rows aren't as dalbo writes them`,
+    );
+  }
+  await importing.done();
+  const { repoId } = await storeWhereOf(ctx, place.root, place.kind);
+  const repo = repoId === null ? null : { id: repoId, name: place.repo };
+  await ctx.facts.writeConfig(place.folder, setUpFor([], place.kind, ctx.facts.known, repo).config);
+  return succeeded({
+    from: zip,
+    into: place.folder,
+    kind: place.kind,
+    authors: [...read.rows.byAuthor.keys()],
+    counts: read.rows.counts,
+  });
+};
+
+/** Refused when the zip is another repo's: both known, and not the same. */
+const otherRepo = async (
+  ctx: Context,
+  place: Place,
+  zip: FilePath,
+  manifest: Manifest,
+): Promise<CommandResult<null>> => {
+  const { repoId } = await storeWhereOf(ctx, place.root, place.kind);
+  const theirs = manifest.repo.id;
+  return repoId === null || theirs === null || theirs === repoId
+    ? succeeded(null)
+    : failed(
+        "IMPORT_WRONG_REPO",
+        message`${value(zip)} is ${manifest.repo.name}'s store, ${theirs}, and this repo is ${repoId}${lineBreak()}import it in its own repo`,
+      );
+};
+
+export const importFacts = async (
+  ctx: Context,
+  from: FilePath,
+  args: WriteArgs,
+  zip: FilePath,
+): Promise<CommandResult<Imported>> => {
+  const place = await placeOf(ctx, from, args);
+  if (!place.success) return place;
+  const empty = await notEmpty(ctx, place.data.folder);
+  if (!empty.success) return empty;
+  const read = await zipOf(ctx, zip);
+  if (!read.success) return read;
+  const repo = await otherRepo(ctx, place.data, zip, read.data.manifest);
+  if (!repo.success) return repo;
+  const done = await ctx.facts.holdingLock(place.data.folder, () =>
+    importUnderLock(ctx, place.data, zip, read.data),
+  );
+  return done.held ? done.value : lockedRefusal(place.data.folder);
+};

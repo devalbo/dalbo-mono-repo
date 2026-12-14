@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { openEvoluReader } from "../evoluReader.ts";
@@ -70,5 +71,37 @@ export const fillingSqlite = async (folder: StoreFolder): Promise<Filling> => {
       await rename(file, join(folder, STORE_FILES.sqlite));
       await rm(at, { recursive: true, force: true });
     },
+  };
+};
+
+/** A store being built by `facts import`, and how it's put in place, or dropped. */
+export interface Importing {
+  readonly store: JudgedStore;
+  /** Each store built moved into the folder, then the folder it was built in deleted. */
+  readonly done: () => Promise<void>;
+  /** The folder it was built in deleted, and nothing put in place. */
+  readonly drop: () => Promise<void>;
+}
+
+/**
+ * A store built by `facts import` in a folder of its own, `dalbo-store-importing/` (slice-003a2d,
+ * Designs 3 and 5), one a stopped import left deleted first. Once it's checked, `done` moves its
+ * SQLite file and Evolu folder into place; refused, `drop` deletes it, so the folder is left as it
+ * was found, but for the lock's empty file.
+ */
+export const importingInto = async (folder: StoreFolder): Promise<Importing> => {
+  const at = storeFolderSchema.parse(join(folder, STORE_FILES.importing));
+  const drop = () => rm(at, { recursive: true, force: true });
+  await drop();
+  await mkdir(at, { recursive: true });
+  return {
+    store: madeStoreOf(at),
+    done: async () => {
+      for (const name of [STORE_FILES.sqlite, STORE_FILES.evolu]) {
+        if (existsSync(join(at, name))) await rename(join(at, name), join(folder, name));
+      }
+      await drop();
+    },
+    drop,
   };
 };
