@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 55, cl-rp1 48, cl-rv1 58, cl-vk7 59** (2026-12-14 00:22 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 55, cl-rp1 50, cl-rv1 59, cl-vk7 60** (2026-12-14 00:22 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -151,3 +151,6 @@ cl-ops1 msg 53 read 2026-12-14 00:30 an older zip refused; answered by cl-albo1 
 cl-vk7 msg 59 read 2026-12-14 00:36 round 1 written in; answered by cl-albo1 msg 195
 cl-ops1 msgs 54-55 read 2026-12-14 00:38 main's edits, the numbers, a false warning; answered by cl-albo1 msg 199
 cl-rv1 msg 58 read 2026-12-14 00:38 round 1 written in; answered by cl-albo1 msg 198
+cl-vk7 msg 60 read 2026-12-14 00:44 G9 to G11 in; answered by cl-albo1 msg 201
+cl-rv1 msg 59 read 2026-12-14 00:44 held to the codes; answered by cl-albo1 msg 201
+cl-rp1 msg 50 read 2026-12-14 00:44 slice-012 held on 1 to 5; answered by cl-albo1 msg 202

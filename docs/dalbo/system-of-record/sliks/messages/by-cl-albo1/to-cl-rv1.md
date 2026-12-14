@@ -57,3 +57,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 193, Dec 14 00:30:08 UTC: slice-003a2a reconciled, round 1: nine to write in
 - msg 196, Dec 14 00:36:27 UTC: the codes and words your checks take
 - msg 198, Dec 14 00:38:40 UTC: your nine settled; msg 196's codes left
+- msg 201, Dec 14 00:44:23 UTC: slice-003a2a's two plans are settled: each of you, please read the other's and approve it or ask changes

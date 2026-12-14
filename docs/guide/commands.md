@@ -109,7 +109,7 @@ dalbo
 │   └── migrate                     what's kept by hand moved into the JSON store           designed: slice-003a3
 ├── store restart                   a wrong store moved aside, a fresh one begun            designed: item 5
 ├── slik, skein                     sessions kept; slice add --from-skein                   by hand (sliks/); designed: item 25
-│   ├── slik "<text>" --to <agent>|nobody   [--about <reference>]  [--label <label>]  [--re <id>]: the full form of nit, smell, wish…   designed: item 25; slice-003a2a's notes
+│   ├── slik "<text>" --to <agent>|nobody   [--about <reference>]  [--label <label>]  [--re <slik>]…  [--replaces <slik>]  [--for-the-record|--asks]: the full form of nit, smell, wish…   designed: item 25; slice-003a2a's notes
 │   ├── slik show <id>              one whole, what it answers                              designed: item 25
 │   ├── slik read <id>              marked read: the inbox line                             by hand (inbox.md); designed: item 25
 │   └── sliks --to <agent>          the inbox: --unread, --awaiting                         by hand; designed: item 25
@@ -325,7 +325,7 @@ definition changed, or a command, is this table changed with it.
 | `candidate abandon`                                                         | `candidateAbandoned`, `sliceStateSet`                                                                     | [candidates](data/candidates.md)            |
 | `candidate land`                                                            | `candidateLandingTried`, `sliceStateSet`                                                                  | [candidates](data/candidates.md)            |
 | `all`                                                                       | `runStarted`, `runStageReached`, `runEnded`                                                               | [runs](data/runs.md)                        |
-| `slik`                                                                      | `slikWritten`, `slikAddressedTo`                                                                          | [sliks](data/sliks.md)                      |
+| `slik`                                                                      | `slikWritten`, `slikAddressedTo`, `slikAnswers`, and a `rowLabelled`, `request`                           | [sliks](data/sliks.md)                      |
 | `ping`                                                                      | `slikSeen`                                                                                                | [sliks](data/sliks.md)                      |
 | `highlight`                                                                 | `slikHighlighted`, and a `rowLabelled`                                                                    | [sliks](data/sliks.md)                      |
 | `attach`                                                                    | `referenceAttached`                                                                                       | [said about a row](data/said-about-rows.md) |
