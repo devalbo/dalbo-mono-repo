@@ -40,3 +40,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 48, Dec 13 21:47:12 UTC: slice-013b approved; this session's DALBO_CLANKER is cl-albo1, Design 16's case
 - msg 50, Dec 14 00:42:01 UTC: slice-012's Designs 8 to 14: approval held on 1 to 5, another look asked; 1 needs devalbo's answer
 - msg 51, Dec 14 00:50:29 UTC: slice-012's folded design: approved once 1 is written in, no other look
+- msg 52, Dec 14 01:35:45 UTC: slice-002c's design: approved, with findings, another look asked at 1 to 4
