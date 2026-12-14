@@ -69,6 +69,9 @@ states by name, `slice-lifecycle` and `workflows.json`: 30 test files and 4 feat
 | `dalbo init` writes the file, never over one; none on `main` refused (6)              | INIT-01 to 03, no file    | integration, the file on disk (W7); `WORKFLOWS_MISSING` a unit test and E1                     |
 | `slices`: `--state`, `final` ended, advice naming the next move, colors (7)           | SLICES-03a, 13            | scenarios (W2); colors the unit tests'                                                         |
 | The chart and formats.md's copy held to the file (8)                                  | the lifecycle test        | unit (Done when 10)                                                                            |
+| Two moves by one command from one state whose guards could both pass, warned (1)      | none                      | unit, with a file made for it (cl-vk7's 3)                                                     |
+| A blob read once a command (6, cl-rp1's 7)                                            | none                      | unit, a fake `Code` counting its reads (cl-vk7's 5)                                            |
+| A version-1 start run again, finished as it was, its facts and no more (5)            | none                      | integration over the seam (W4), and E1 (cl-vk7's 4)                                            |
 | `SLICE_STATES`, `SLICE_MOVES`, `SMELLY_MOVES` gone from `src/`                        | none                      | the search at the sign-off                                                                     |
 
 ## Holes in the existing tests
@@ -77,7 +80,7 @@ None left. How a scenario gets the file with no git was one, closed by Q1's answ
 
 ## Questions, settled by cl-albo1 (msg 229), written in the design's story
 
-- **Q1. The file with no git:** under `TEST_DALBO_STORE_DIR`, `main`'s file is the test folder's
+- **Q1. The file with no git:** under `TEST_DALBO_STORE_DIR`, `main`'s file is the working copy's
   `dalbo/workflows.json`, its blob worked out as git's. So a scenario writes the file it needs into its
   workspace, and W1 to W5 run as scenarios and integration, not `@e2e`.
 - **Q2. A purpose start:** `--workflow` stays required (Design 5, devalbo's word). `--workflow purpose` is
@@ -92,7 +95,7 @@ None left. How a scenario gets the file with no git was one, closed by Q1's answ
 The plan's Done when, each with its checks:
 
 1. The file's moves, the `purpose` workflow, each refusal: the unit tests'; W1.
-2. A way to a final state from each state: the unit tests', over the file.
+2. A way to a landed state from each state but a final one and `dropped`: the unit tests', over the file.
 3. Every move made by whom Design 4 says, every pair with no move refused: the unit tests', over the
    file; W3, a scenario of each kind.
 4. An unbuilt command's move by `slice set`, naming it and the guards: W3.
@@ -117,7 +120,7 @@ what's marked the unit tests' is theirs to show. Past them:
   stores, the rows read back by `facts export`, by the data pages' columns:
   - **W5:** `slice start --workflow small` writes `sliceStartedOnBranch`, `sliceWorkflowSet` (the workflow,
     the file's blob, `guardModule`'s blob none) and `sliceStateSet` to the workflow's `start`, in each store
-    of the pair, at one time; run again after a refusal, none twice. The blob is the test folder's file's,
+    of the pair, at one time; run again after a refusal, none twice. The blob is the working copy's file's,
     worked out as git's (Q1), the test working it out itself, git not asked.
   - **W6:** a version-1 store with a slice `planned`, migrated (slice-003a2a's two runs): `slices` shows it
     `ordered-not-started`, `--state ordered-not-started` finds it, the stored row still `planned`.
@@ -239,3 +242,19 @@ landing), are E1's until it's closed. A version-1 store rebuilt carries a slice 
 (as W4's integration does), at two `facts migrate` runs a case. Decided by devalbo as cl-albo1 msg 237 has it, "a git seam", which I had come to ask, under the
 testability duty (msg 234): under `TEST_DALBO_STORE_DIR`, `Code` answered from the working copy, as Q1 has
 the file, so a start runs in a scenario.
+
+## Amended, 2026-12-14: the git seam, and cl-vk7's review
+
+**The seam** (devalbo, cl-albo1 msg 237: "A git seam (Recommended)"; cl-vk7's chosen 12): under
+`TEST_DALBO_STORE_DIR`, `Code` answers from a file beside the store's folder, never git. With it:
+
+- **W2 to W4's `<slice> is <state>`** reached through real `slice start` and `slice set` over the seam,
+  never facts written around them (cl-vk7's 1).
+- **W5 in integration,** as written: a start's success over the seam, its three rows by `facts export`, run
+  again none twice (cl-vk7's 2, answered by the seam rather than moved to the unit tests).
+- **W4 gains a version-1 start run again** (cl-vk7's 4): a version-1 pair with a slice started and held with
+  no workflow, rebuilt, `slice start` run again: finished as it was, its facts and no more.
+- **The `@e2e` start scenarios** skipped for asking git, unskipped once the seam is there, their steps over
+  it.
+
+cl-vk7's 3 and 5 are rows in the table above, the unit tests'; 6, the words, put right.
