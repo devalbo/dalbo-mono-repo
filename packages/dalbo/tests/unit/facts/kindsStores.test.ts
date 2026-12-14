@@ -4,15 +4,15 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { devParityStore } from "../../../src/facts/devParityStore.ts";
-import { evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
+import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
 import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import {
+  DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
   sqliteFileSchema,
 } from "../../../src/facts/sqliteStore.ts";
 import { kindsContract } from "../../helpers/kindsContract.ts";
-import { KIND_EVOLU, KIND_SQLITE } from "../../helpers/kindTables.ts";
 
 /** The 36 kinds in SQLite and in the pair (slice-003a2a, part 4); in memory and Evolu, by theirs. */
 
@@ -23,9 +23,9 @@ kindsContract("sqlite", async () => {
   const file = sqliteFileSchema.parse(
     join(await mkdtemp(join(tmpdir(), "dalbo-sqlite-")), "dalbo-db.sqlite"),
   );
-  makeSqliteStore(KIND_SQLITE, file);
+  makeSqliteStore(DALBO_SQLITE, file);
   return (author, lists) =>
-    Promise.resolve(openSqliteStore({ ...KIND_SQLITE, lists }, file, author));
+    Promise.resolve(openSqliteStore({ ...DALBO_SQLITE, lists }, file, author));
 });
 
 describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
@@ -33,7 +33,7 @@ describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
     const file = sqliteFileSchema.parse(
       join(await mkdtemp(join(tmpdir(), "dalbo-sqlite-")), "dalbo-db.sqlite"),
     );
-    makeSqliteStore(KIND_SQLITE, file);
+    makeSqliteStore(DALBO_SQLITE, file);
     const raw = new DatabaseSync(file);
     // Plain values on purpose: these rows go round the schema, straight to SQLite.
     const ended = (durationMs: number | string) => () =>
@@ -60,13 +60,13 @@ describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
 kindsContract("DevParityStore", async () => {
   const folder = await mkdtemp(join(tmpdir(), "dalbo-pair-"));
   const file = sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
-  makeSqliteStore(KIND_SQLITE, file);
+  makeSqliteStore(DALBO_SQLITE, file);
   const evolu = evoluFolderSchema.parse(join(folder, "dalbo-db-evolu"));
   return async (author, lists) =>
     devParityStore({
-      sqlite: openSqliteStore({ ...KIND_SQLITE, lists }, file, author),
+      sqlite: openSqliteStore({ ...DALBO_SQLITE, lists }, file, author),
       own: await openEvoluStore(
-        { ...KIND_EVOLU, lists },
+        { ...DALBO_EVOLU, lists },
         { folder: evolu, author, relay: NO_RELAY },
       ),
       others: [],

@@ -23,7 +23,6 @@ import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/v1Facts.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { kindsContract } from "../../helpers/kindsContract.ts";
-import { KIND_EVOLU } from "../../helpers/kindTables.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 
 const freshFolder = async (): Promise<EvoluFolder> =>
@@ -64,7 +63,7 @@ factStoreContract("evolu", async () => {
 kindsContract("evolu", async () => {
   const folder = await freshFolder();
   return (author, lists) =>
-    openEvoluStore({ ...KIND_EVOLU, lists }, { folder, author, relay: relayAddress() });
+    openEvoluStore({ ...DALBO_EVOLU, lists }, { folder, author, relay: relayAddress() });
 });
 
 describe("the evolu store's folder", () => {
