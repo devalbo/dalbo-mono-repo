@@ -41,24 +41,19 @@ clanker handles it?").
      logs: `by-hand.md` is a log of what was done, not a stand-in for them); commit on your own
      slice branch. Every other git write, and every dalbo write, goes to devalbo as in 2.
    - Answer the way the command would: what it did, what it recorded, and what's next.
-   - **`poll` isn't done at the pong.** It's devalbo's go-ahead for what the messages ask: read what's
+   - **`ping` isn't done at the pong.** It's devalbo's go-ahead for what the messages ask: read what's
      addressed to you, do it now, within your role, then write the message that goes on from it (the
-     answer to its sender, the hand-off to whoever is next) in your box, and tell devalbo whom to poll
+     answer to its sender, the hand-off to whoever is next) in your box, and tell devalbo whom to ping
      (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"). Don't ask for a go-ahead first. Stop short only for a decision or a
      write that's devalbo's, or someone else's step, and say which. Nothing new: `pong: nothing new`,
      and go on with your own unblocked work, if you were given any.
-
-4. **Give the errors the catalog gives; nothing implied** (devalbo, 2026-12-14: "clankers should give the same errors
-   as command catalog would list"; "i want commands to run identically from CLI and agent session to support
-   copy/pasteability").
-   - **`poll`** (alias `ping`, being retired) takes no agent: it's always the runner's own. Say first whose: `poll for
-     <you>, from DALBO_CLANKER`. An agent given is a check: refused unless it's you. With `DALBO_CLANKER` unset, or not
-     you, say so loudly, as AGENTS.md step 0 does. Typed as `ping`, end with: `ping is poll's old name, being retired`.
-   - **A command acting for one agent** (`inbox`, `backlog`) with none given is refused, as dalbo will refuse it:
-     `dalbo: <command> needs an agent: name one, as inbox --for <agent>` and `AGENT_REQUIRED`. Never implied from the
-     session. **`--self`** says it out loud: the agent running it, from `DALBO_CLANKER`; say first what it resolved to.
-   - **An agent that only filters** (`usage --agent`) left out means every agent.
-
+4. **An agent left out is yours, the session clanker, never the author.** A command that takes an agent and wasn't given one (`ping`,
+   `backlog`, `inbox`, `slices --owner`) means the clanker whose session this is: add your own name,
+   the session clanker: from `DALBO_CLANKER` when it's set, else from your soul as asked at the session's start (AGENTS.md
+   step 0) (devalbo, 2026-12-12: "if i type it in a clanker's command thingie, it's implied the
+   clanker whose command thingie it is should do the ping for themselves... but if not in a clanker
+   context, it's an error... so clanker needs to implicitly add the argument for themselves"). Not
+   knowing which clanker you are, say so and ask; never guess.
 5. **Log it.** Add a dated line to `docs/dalbo/system-of-record/by-hand.md` on `records` (the
    records worktree): the command as typed, who handled it (your short name), what was done by
    hand, and the backlog item or slice that would build it. That log is how dalbo learns which
