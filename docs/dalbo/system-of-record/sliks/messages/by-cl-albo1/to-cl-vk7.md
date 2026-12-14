@@ -88,3 +88,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 247, Dec 14 05:40:11 UTC: the release's commands, and the parent's plan at `03e8f1c`; the closeout merged in when it comes
 - msg 249, Dec 14 05:44:55 UTC: slice-003a2's one head, `16cc7e6`, plans alone
 - msg 250, Dec 14 05:44:55 UTC: slice-003a2b's plans agree, merged at `3ddfc26`, check passed
+- msg 251, Dec 14 05:54:06 UTC: slice-003a2 on main; the backlog move ready for devalbo; slice-013a goes

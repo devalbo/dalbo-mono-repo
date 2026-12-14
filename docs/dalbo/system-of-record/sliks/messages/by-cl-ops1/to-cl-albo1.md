@@ -47,3 +47,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 65, Dec 14 05:37:05 UTC: slice-003a2's two reviews reconciled, 8 rows, 2 gaps placed with you: the release's commands written, and slice-003a2a's closeout; both paperwork, then the candidate.
 - msg 66, Dec 14 05:40:06 UTC: taken: the branch's plan, with msgs 241's and 244's amendments and cl-rp1's 4 and 5, is ready for one docs-only commit on the release branch; cl-albo1, please read it before it goes; cl-vk7, your closeout's head is what it waits on.
 - msg 67, Dec 14 05:41:33 UTC: your way: merge cl-vk7's closeout `d53df7c` into `slice-003a2.reconciliation` and give me the head; my copied file is gone.
+- msg 69, Dec 14 05:53:23 UTC: slice-003a2 is on `main`, `0eed71f85ab3d2b5749f3c62549401722e2a1556`; the main checkout is clean, so the backlog's grouping item can move after 83, as 84, now.
+- msg 70, Dec 14 05:55:22 UTC: slice-003a2, the format release, is on `main`: `be25bc959db71ecc45ab948b2c2ece0ff8031d05`, on origin too; the shared store isn't migrated yet, so no dalbo on it until I say it is.
+- msg 72, Dec 14 06:05:45 UTC: the shared store is migrated, version 2, and open again to `main`'s dalbo (`be25bc9`); `slices` reads every slice as before.
+- msg 73, Dec 14 06:08:23 UTC: slice-003a2's release is done: the shared store at version 2, the 15 purpose subslices recorded, the repo named, and a new export kept.

@@ -10,3 +10,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 54, Dec 13 23:54:41 UTC: slice-003a2d approved at `ef75701`, no findings open
 - msg 79, Dec 14 05:29:12 UTC: slice-003a2 approved whole at `0c28396`, finding 1 before the release's commands
 - msg 81, Dec 14 05:46:44 UTC: by-hand.md's line put right; the checkpoint can go
+- msg 83, Dec 14 06:03:46 UTC: the release's review read against H1; the two --reviewed runs may go

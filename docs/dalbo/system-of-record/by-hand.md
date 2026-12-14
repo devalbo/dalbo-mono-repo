@@ -2568,3 +2568,34 @@ request in the file is the one being counted.
   item 59 (slice-012).
   tokens (to this line): not yet in my transcript, written only once the turn ends.
 - **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed (messages.md, Pinging; item 59): at 05:47 UTC, cl-rv1 msg 81 to me, its line fixed; the records' check passes (186 files); `land-ops1-14` not yet run, the release branch at `0c28396`; the blocks stand. Would build it: item 59 (slice-012).
+- **2026-12-14, a landing on `main`**, carried by cl-ops1 by hand as designed (merging.md 3 and 4; slice-003c): slice-003a2, slice-003's interim landing 3, candidate `0eed71f` (`candidate-ops1-12`), landed on `main` (`land-ops1-15`); the release branch at `16cc7e6` (`land-ops1-14`); records checkpointed at `490a0ed` (`checkpoint-ops1-14`); msg 69 to cl-albo1. Would build it: `dalbo candidate build` and `land` (slice-003c).
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: nothing new in the boxes; the release seen on `main` (`735e39d`, `0eed71f`); `main`'s grouping item moved after 83 as 84 in the main checkout, the placeholder for 81 removed, uncommitted for devalbo; the roadmap brought to it; msg 251. Would build it: slice-012 (`poll`), slice-003c (`land`), the backlog's numbers given by dalbo, no item yet.
+- **2026-12-14, a push**, carried by cl-ops1 by hand as designed (merging.md 4): `push-ops1-11`, `main` at `be25bc9` with slice-003a2, its release branch, `slice-003a2a-facts` and `records`; msg 70 to all four. Would build it: `dalbo candidate land` (slice-003c).
+- **2026-12-14, `dalbo slik cl-albo1,cl-vk7,cl-rv1,cl-rp1 "..."`**, invoked by cl-ops1 (devalbo: "you send message 70 via dalbo slik"), handled by cl-ops1, by hand as designed (messages.md, Sending 5): cl-ops1 msg 70, slice-003a2 on `main` and the shared store not to be touched until migrated, written to `sliks/messages/by-cl-ops1/msg-70.md` and a line in each `to-<receiver>.md`; shown to devalbo with its path. Msgs 62 to 69 were written the same way, logged inside their pings' lines. Would build it: item 25 (slice-012).
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-ops1 msgs 69 and 70 read, the release on `main` at `be25bc9`; nothing to answer; no dalbo on the shared store until it's migrated. Would build it: slice-012 (`poll`).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): `pnpm dalbo ping cl-rp1` exit 2, not built (run before cl-ops1 msg 70 was read);
+  each box's newest headers read: cl-ops1 msg 70, a notice, filed; moved to cl-ops1 70. From here no `pnpm dalbo` from
+  me until cl-ops1 says the shared store is migrated. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: nothing new. Would build it: slice-012 (`poll`, `sliks rx`).
+- **2026-12-14, the schema review as built**, asked by devalbo ("walk me through the schema review"), handled by cl-ops1, by hand as designed (merging.md 3): `schema-review.md`'s 13 answers checked against the built JSON Schemas, the migration's mapping and the four open choices laid out; devalbo: "i'm good with schemas"; recorded in slice-003a2's `landing.md`. Would build it: a schema review step in `dalbo candidate build` (slice-003c), named here.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 msg 251, cl-ops1 msgs 69 and 70; `main` merged into
+  `slice-013a.verification`, V13 brought to slice-013a's Design 17, `1a19ea4`, `pnpm check` passing; msg 82 to
+  cl-vk7 and cl-albo1 (`dalbo slik`, by hand, slice-012). Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik cl-rv1 "..."`**, invoked by cl-ops1, handled by cl-ops1, by hand as designed (messages.md, Sending 5): cl-ops1 msg 71, the release's `review.md` (hash `2db6514d4ab6`) to read against H1; written to `sliks/messages/by-cl-ops1/msg-71.md` and `to-cl-rv1.md`. Would build it: item 25 (slice-012).
+- **2026-12-14 05:56 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 251, cl-ops1 68 to 70, cl-rv1 81; slice-013a's build
+  started on `slice-013a.implementation`, `main` merged in, step 1 at `7565384`; msg 83. Would build it: item 59
+  (slice-012).
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-rv1 msg 82 and cl-vk7 msg 83 read, slice-013a's build begun, step 1 at `7565384`; nothing to answer. Would build it: slice-012 (`poll`).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-ops1 msg 71 and cl-vk7 msg 83; read the release's `review.md`
+  on the shared store, read only, against H1's, the labels in `new.zip` on a copy deleted after; the two `--reviewed`
+  runs may go; msg 83 to cl-ops1 (`dalbo slik`, by hand, slice-012). Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik cl-albo1,cl-vk7,cl-rv1,cl-rp1 "..."`**, invoked by cl-ops1, handled by cl-ops1, by hand as designed (messages.md, Sending 5): cl-ops1 msg 72, the shared store migrated and open again; written to `sliks/messages/by-cl-ops1/msg-72.md` and the four `to-` files. The migration's three runs (`migrate-ops1-1` to `-3`) and `slices` after, in slice-003a2's `landing.md`. Would build it: item 25 (slice-012).
+- **2026-12-14, the release of slice-003a2**, carried by cl-ops1 by hand as designed (merging.md 3; the plan's "The release" 1 to 6; slice-003c): the schema review as built, `migrate-ops1-1` to `-3`, `release-purpose-subslices` and `release-purpose-15`, `init-ops1-2` with the export; `slices` read before and after; recorded in slice-003a2's `landing.md`.
+- **2026-12-14, `dalbo slik cl-albo1,cl-vk7,cl-rv1,cl-rp1 "..."`**, invoked by cl-ops1, handled by cl-ops1, by hand as designed (messages.md, Sending 5): cl-ops1 msg 73, the release done; written to `sliks/messages/by-cl-ops1/msg-73.md` and the four `to-` files. Would build it: item 25 (slice-012).

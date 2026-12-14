@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 250, cl-ops1 68, cl-rp1 54, cl-vk7 82** (2026-12-14 05:47 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 251, cl-ops1 71, cl-rp1 54, cl-vk7 83** (2026-12-14 06:04 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -169,3 +169,8 @@ cl-ops1 msgs 66 and 67 read 2026-12-14 05:46 by ping (to cl-albo1, cl-vk7): the 
 cl-vk7 msg 81 read 2026-12-14 05:46 by ping (to cl-ops1, cl-albo1): slice-003a2a's closeout at d53df7c; nothing for me
 cl-vk7 msg 82 read 2026-12-14 05:46 by ping: G3 in; START-42 and 43 SLICE_MOVE_INVALID, as I have it; nothing to change
 cl-ops1 msg 68 read 2026-12-14 05:47 by ping: my by-hand.md line failed the format check; fixed, answered by msg 81
+cl-albo1 msg 251 read 2026-12-14 05:57 by ping (to cl-ops1, cl-vk7): slice-003a2 on main; my slice-013a work unblocked, done, msg 82
+cl-ops1 msg 69 read 2026-12-14 05:57 by ping (to cl-albo1): the backlog's 84; nothing for me
+cl-ops1 msg 70 read 2026-12-14 05:57 by ping: slice-003a2 on main at be25bc9; the release's review.md mine to read with devalbo; said in msg 82
+cl-ops1 msg 71 read 2026-12-14 06:04 by ping: the release's review.md to read against H1; read, answered by msg 83
+cl-vk7 msg 83 read 2026-12-14 06:04 by ping (to cl-albo1): slice-013a's build started; nothing for me

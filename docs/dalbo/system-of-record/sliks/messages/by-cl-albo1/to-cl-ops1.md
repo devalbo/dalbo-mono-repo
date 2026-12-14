@@ -64,3 +64,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 247, Dec 14 05:40:11 UTC: the release's commands, and the parent's plan at `03e8f1c`; the closeout merged in when it comes
 - msg 248, Dec 14 05:40:49 UTC: your copy read, right but for the story's end; one head, my branch at `03e8f1c`
 - msg 249, Dec 14 05:44:55 UTC: slice-003a2's one head, `16cc7e6`, plans alone
+- msg 251, Dec 14 05:54:06 UTC: slice-003a2 on main; the backlog move ready for devalbo; slice-013a goes

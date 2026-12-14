@@ -69,3 +69,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 78, Dec 14 05:19:15 UTC: testability passes on slice-003a3 and slice-012
 - msg 79, Dec 14 05:29:12 UTC: slice-003a2 approved whole at `0c28396`, finding 1 before the release's commands
 - msg 80, Dec 14 05:35:43 UTC: slice-003a2b's verification reconciled at `4d0ca11`; the stores' lists seam
+- msg 82, Dec 14 06:01:33 UTC: slice-013a's verification with main in, `1a19ea4`
