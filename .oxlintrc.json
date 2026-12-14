@@ -38,6 +38,10 @@
               {
                 "group": ["@evolu/*"],
                 "message": "Evolu stays behind its fence: only src/facts/evolu*.ts imports it (slice-003a2a, Design 8)"
+              },
+              {
+                "group": ["**/v1/*"],
+                "message": "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)"
               }
             ]
           }
@@ -69,6 +73,10 @@
               {
                 "group": ["node:*"],
                 "message": "src/facts is browser-ready but for its Node stores: put Node behind one (slice-003a2a, Design 8)"
+              },
+              {
+                "group": ["**/v1/*"],
+                "message": "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)"
               }
             ]
           }
@@ -93,6 +101,10 @@
               {
                 "group": ["@evolu/*"],
                 "message": "Evolu stays behind its fence: only src/facts/evolu*.ts imports it (slice-003a2a, Design 8)"
+              },
+              {
+                "group": ["**/v1/*"],
+                "message": "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)"
               }
             ]
           }
@@ -109,6 +121,10 @@
               {
                 "group": ["node:*"],
                 "message": "src/facts is browser-ready but for its Node stores: put Node behind one (slice-003a2a, Design 8)"
+              },
+              {
+                "group": ["**/v1/*"],
+                "message": "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)"
               }
             ]
           }
@@ -124,7 +140,17 @@
         "packages/dalbo/src/facts/evoluRelay.ts"
       ],
       "rules": {
-        "no-restricted-imports": "off"
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/v1/*"],
+                "message": "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)"
+              }
+            ]
+          }
+        ]
       }
     }
   ]
