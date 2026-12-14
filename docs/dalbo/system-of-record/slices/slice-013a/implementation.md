@@ -133,9 +133,10 @@ slice-003a2a lands, before part 1; everything below is read at `slice-003a2a-fac
     written; said once on stderr, `dalbo: this command wasn't recorded: <why>`, the exit unchanged.
 13. **A store under another command's lock** (round 2, 8): the row goes to the pending file, so a
     read stays as quick as today.
-14. **`--prompted-by`** (round 1, 8) takes a slik's id, so it's of no use until slice-012; until then
-    a message is named in `--because` (`--because "re cl-albo1 msg 213"`), which the dalbo-work skill
-    says.
+14. **`--prompted-by`** (round 1, 8; **reconciled, M1**, cl-albo1 msg 223): until slice-012 it
+    takes a row id's form, checked for its form alone, never that a slik with that id is there;
+    slice-012 adds that check. cl-rv1's R3 gives it a `commandRan`'s id. A hand-written message's
+    number goes in `--because` (`--because "re cl-albo1 msg 213"`), which the dalbo-work skill says.
 15. **`dalbo relay` stopped by a signal** (Design 23): the Node adapter resolves `serveRelay` on
     SIGINT and SIGTERM, so its body returns and its row is `done`.
 16. **`dalboVersion`:** `Code.dalboCommit(folder)`, git's head for dalbo's own folder, once a
@@ -149,7 +150,7 @@ slice-003a2a lands, before part 1; everything below is read at `slice-003a2a-fac
     under it; else `~/.local/share/dalbo/pending/<repo id>.jsonl` (Design 9).
 18. **`askedByAgent` given as `--asked-by <agent>`** on every command, by the wrapper beside
     `--because`, kept and never printed; `/dalbo`'s skill adds it (my review of the verification,
-    3: asked of the slice owner, built in part 4 once answered).
+    3; **settled by the slice owner**, cl-albo1 msg 223), built in part 4.
 
 ## Where it lives
 
@@ -245,14 +246,14 @@ shared store's size, as slice-003a2a's were taken; the median against 24's 10 ms
 
 ## Words, in docs
 
-| Doc                                                           | What changes                                                                                            | Whose, and part                             |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `docs/guide/commands.md` on `records`                         | `usage` and `cmd` built; `--because`, `--prompted-by` on every command; what each writes (`commandRan`) | mine, parts 4 to 6, in the records worktree |
-| `docs/guide/data/commands-run.md` and `runs.md` on `records`  | "built", how withheld is said, the pending file                                                         | mine, part 3                                |
-| `packages/dalbo/README.md`                                    | the wrapper, the marks, the pending file, `usage`, `cmd`, `src/recording/`                              | mine, each part                             |
-| `docs/dalbo/features/`                                        | `--because`, `usage`, `cmd`; "nothing was written" counting every kind but `commandRan` (15)            | cl-rv1's new ones; the step's words mine    |
-| `AGENTS.md` and the dalbo skill (`.claude/commands/dalbo.md`) | a clanker's own `commandRan` isn't a write given to devalbo (8); `--because` for a message's number     | mine, part 7; the skill as devalbo says     |
-| `packages/dalbo/skills/dalbo-work/`                           | `--because`, `--prompted-by`, `dalbo cmd` for the blocks given devalbo                                  | mine, part 7                                |
+| Doc                                                           | What changes                                                                                                                                                                                                                                | Whose, and part                             |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `docs/guide/commands.md` on `records`                         | `usage` and `cmd` built; `--because`, `--prompted-by` on every command; what each writes (`commandRan`)                                                                                                                                     | mine, parts 4 to 6, in the records worktree |
+| `docs/guide/data/commands-run.md` and `runs.md` on `records`  | "built", how withheld is said, the pending file                                                                                                                                                                                             | mine, part 3                                |
+| `packages/dalbo/README.md`                                    | the wrapper, the marks, the pending file, `usage`, `cmd`, `src/recording/`                                                                                                                                                                  | mine, each part                             |
+| `docs/dalbo/features/`                                        | `--because`, `usage`, `cmd`; "nothing was written" counting every kind but `commandRan` (15)                                                                                                                                                | cl-rv1's new ones; the step's words mine    |
+| `AGENTS.md` and the dalbo skill (`.claude/commands/dalbo.md`) | a clanker's own `commandRan` isn't a write given to devalbo (8), and only `main`'s dalbo is used on the shared store, unchanged, a branch's writing to its own `DALBO_STORE_DIR` store (reconciled, G3); `--because` for a message's number | mine, part 7; the skill as devalbo says     |
+| `packages/dalbo/skills/dalbo-work/`                           | `--because`, `--prompted-by`, `dalbo cmd` for the blocks given devalbo                                                                                                                                                                      | mine, part 7                                |
 
 ## Before handoff
 
