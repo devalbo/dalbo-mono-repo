@@ -123,8 +123,12 @@ slice-003a2a lands, before part 1; everything below is read at `slice-003a2a-fac
     take the same rows; this author's rows are kept into each store missing them (`keep`, ids as
     given, so a row written twice is the same fact), the others' appended back, and the aside
     removed. One found aside at a start is drained the same way. A torn last line is cut back.
-11. **Where it's drained** (Design 16): in `Facts.open`, after each store opens and before the pair
-    compares them, so a `commandRan` written to one store reaches the other before parity is judged.
+11. **Where it's drained** (Design 16; cl-rv1's review, 1): in `withStore`'s opens alone, after
+    each store opens and before the pair compares them, so a `commandRan` written to one store
+    reaches the other before parity is judged. Never in a store being built: `facts import` and
+    `facts migrate`'s second run open the store they build through `ctx.facts.open` and then hold
+    it to the zip, file for file, so a row drained there would make each refused. A unit test that a
+    pending row stops neither `facts import` nor `--reviewed`.
 12. **When recording fails twice** (cl-rp1's round 1, 7): the store refused and the pending file not
     written; said once on stderr, `dalbo: this command wasn't recorded: <why>`, the exit unchanged.
 13. **A store under another command's lock** (round 2, 8): the row goes to the pending file, so a
@@ -141,7 +145,7 @@ slice-003a2a lands, before part 1; everything below is read at `slice-003a2a-fac
 17. **The pending file in tests** (my review of the verification, 2): with `TEST_DALBO_STORE_DIR`
     set, the repo's id is `NO_REPO_ID` and the home is the real one, so a pending file there would
     be shared by every test in parallel, in devalbo's home. With it set, the pending file is
-    `<that folder>.pending.jsonl`, beside it; with `DALBO_STORE_DIR`, `pending/<repo id>.jsonl`
+    `<that folder>.pending.jsonl`, beside it as `backups/` is, never inside it (cl-rv1's review, 3); with `DALBO_STORE_DIR`, `pending/<repo id>.jsonl`
     under it; else `~/.local/share/dalbo/pending/<repo id>.jsonl` (Design 9).
 18. **`askedByAgent` given as `--asked-by <agent>`** on every command, by the wrapper beside
     `--because`, kept and never printed; `/dalbo`'s skill adds it (my review of the verification,
@@ -254,6 +258,10 @@ shared store's size, as slice-003a2a's were taken; the median against 24's 10 ms
 
 - Every test and scenario that counts rows searched for "nothing was written", each counting every
   kind but `commandRan` (15); every comparison of exports leaving `commandRan.csv` out (17).
+- **Not mine, named so part 3 doesn't take them for its own** (cl-rv1's review, 2): slice-003a2a's
+  checks of a store's files before and after (`rebuilt.ts`'s snapshots, in V12, V15, V28, V29) and
+  V13's export against `new.zip` break once every command writes a row; cl-rv1 changes them on
+  `slice-013a.verification` once `main` has slice-003a2a.
 - `main` merged in, with slice-003a2a; `pnpm check --force` at the head, coverage 100%.
 - **Risk: medium.** Every command goes through new code, and a row is written on every run; what
   lowers it: recording never changes what a command prints or its exit (Done when 5, every
