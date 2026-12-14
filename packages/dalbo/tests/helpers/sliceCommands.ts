@@ -1,7 +1,6 @@
 import {
   agentSchema,
   noteSchema,
-  planPathSchema,
   sliceIdSchema,
   sliceNameSchema,
 } from "../../src/facts/sliceSchema.ts";
@@ -37,7 +36,7 @@ export const workspace = (options: Parameters<typeof fakeContext>[0] = {}) =>
 export const asked = (fields: Partial<SliceAsked> = {}): SliceAsked => ({
   parent: null,
   name: sliceNameSchema.parse("promote the minimum from the archive"),
-  plan: planPathSchema.parse("docs/dalbo/plans/slice-001-promote-minimum.md"),
+  plan: null,
   ...fields,
 });
 

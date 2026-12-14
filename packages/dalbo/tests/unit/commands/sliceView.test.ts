@@ -23,7 +23,12 @@ import {
   WRITE,
   workspace,
 } from "../../helpers/sliceCommands.ts";
-import { sliceAddedFact, sliceStartedFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
+import {
+  ownerSetFact,
+  sliceAddedFact,
+  sliceStartedFact,
+  stateSetFact,
+} from "../../helpers/sliceFacts.ts";
 
 describe("slices", () => {
   it("is empty before any slice is added", async () => {
@@ -48,7 +53,7 @@ describe("slices", () => {
       fake.ctx,
       IN_REPO,
       WRITE,
-      set({ slice: id("slice-001"), note: note("halfway") }),
+      set({ slice: id("slice-001"), owner: CLANKER, note: note("halfway") }),
     );
     const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);
     expect(listed.success && listed.data.map((view) => view.slice).slice(0, 3)).toEqual([
@@ -61,7 +66,7 @@ describe("slices", () => {
       slice: "slice-001",
       name: "promote the minimum from the archive",
       parent: null,
-      plan: "docs/dalbo/plans/slice-001-promote-minimum.md",
+      plan: null,
       started: null,
       branch: null,
       state: "building",
@@ -73,11 +78,11 @@ describe("slices", () => {
 });
 
 describe("slices: what's shown", () => {
-  it("shows a slice that was only updated, never added, with no name", async () => {
-    const update = sliceUpdateFact({ repo: "dalbo-mono-repo", slice: "slice-005" });
-    const withUpdate = workspace();
-    seedBoth(withUpdate.rows, update, DEVALBO);
-    const shown = await listSlices(withUpdate.ctx, IN_REPO, READ, ALL);
+  it("shows a slice that was only set, never added, with no name", async () => {
+    const withSets = workspace();
+    seedBoth(withSets.rows, stateSetFact({ sliceId: "slice-005" }), DEVALBO);
+    seedBoth(withSets.rows, ownerSetFact({ sliceId: "slice-005", note: "taken" }), DEVALBO);
+    const shown = await listSlices(withSets.ctx, IN_REPO, READ, ALL);
     expect(shown.success && shown.data).toEqual([
       {
         slice: "slice-005",
@@ -87,10 +92,23 @@ describe("slices: what's shown", () => {
         started: null,
         branch: null,
         state: "building",
-        owner: CLANKER,
-        note: null,
+        owner: "clanker-d-albo-1",
+        note: "taken",
         at: "2026-12-05T23:12:20.614Z",
       },
+    ]);
+  });
+
+  it("shows the newest note of its state and owner sets, and another repo's rows not at all", async () => {
+    const fake = workspace();
+    seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
+    seedBoth(fake.rows, stateSetFact({ note: "older" }), DEVALBO);
+    const newer = ownerSetFact({ note: "newer", atTime: "2026-12-06T00:00:00.000Z" });
+    seedBoth(fake.rows, newer, DEVALBO);
+    seedBoth(fake.rows, sliceAddedFact({ repoId: "ffffffffffff", sliceId: "slice-009" }), DEVALBO);
+    const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+    expect(shown.success && shown.data.map((view) => [view.slice, view.note])).toEqual([
+      ["slice-001", "newer"],
     ]);
   });
 });
@@ -109,8 +127,10 @@ describe("slices: a slice started", () => {
       started: {
         branch: "slice-001-promote-the-minimum",
         onto: "main",
-        plan: "docs/dalbo/plans/slice-001-promote-the-minimum.md",
-        planBlob: "89abcdef0123456789abcdef0123456789abcdef",
+        plan: {
+          path: "docs/dalbo/plans/slice-001-promote-the-minimum.md",
+          blob: "89abcdef0123456789abcdef0123456789abcdef",
+        },
         at: "2026-12-05T23:11:02.117Z",
       },
       at: "2026-12-05T23:11:02.117Z",
@@ -120,9 +140,9 @@ describe("slices: a slice started", () => {
   it("holds to its first start, should a second be written anyway", async () => {
     const fake = workspace();
     const later = sliceStartedFact({
-      branch: "slice-001-again",
-      plan: "docs/dalbo/plans/slice-001-again.md",
-      at: "2026-12-06T09:00:00.000Z",
+      sliceBranchName: "slice-001-again",
+      docLocation: "docs/dalbo/plans/slice-001-again.md",
+      atTime: "2026-12-06T09:00:00.000Z",
     });
     for (const fact of [later, sliceStartedFact()]) {
       seedBoth(fake.rows, fact, DEVALBO);
@@ -134,7 +154,8 @@ describe("slices: a slice started", () => {
 });
 
 const START = sliceStartedFact();
-const PLAN_BLOB = START.planBlob;
+const PLAN_BLOB = START.docBlob ?? "";
+const PLAN = START.docLocation ?? "";
 const COMMIT = commitSchema.parse("1".repeat(40));
 const PARENT = commitSchema.parse("2".repeat(40));
 const added = (path: string, blob: string = PLAN_BLOB) => ({
@@ -153,11 +174,11 @@ const seen = async (
 ) => {
   const fake = workspace({
     code: {
-      holding: { [START.onto]: holding },
-      ...(found === null ? {} : { starts: { [START.branch]: found } }),
+      holding: { [START.startsFromBranchName]: holding },
+      ...(found === null ? {} : { starts: { [START.sliceBranchName]: found } }),
     },
   });
-  const facts = [sliceAddedFact(), START, ...(state === null ? [] : [sliceUpdateFact({ state })])];
+  const facts = [sliceAddedFact(), START, ...(state === null ? [] : [stateSetFact({ sliceState: state })])];
   for (const fact of facts) {
     seedBoth(fake.rows, fact, DEVALBO);
   }
@@ -169,9 +190,9 @@ describe("slices: a started slice's branch made, changed or merged", () => {
   it("is made when its first commit adds a file at the plan's path, changed or not (Design 8)", async () => {
     const began = { kind: "began", commit: COMMIT, parent: PARENT } as const;
     expect(
-      await seen({ ...began, added: [added("a.md", "3".repeat(40)), added(START.plan)] }),
+      await seen({ ...began, added: [added("a.md", "3".repeat(40)), added(PLAN)] }),
     ).toEqual({ kind: "made", changed: false });
-    expect(await seen({ ...began, added: [added(START.plan, "3".repeat(40))] })).toEqual({
+    expect(await seen({ ...began, added: [added(PLAN, "3".repeat(40))] })).toEqual({
       kind: "made",
       changed: true,
     });
@@ -183,7 +204,7 @@ describe("slices: a started slice's branch made, changed or merged", () => {
   });
 
   it("is merged when it has no commit of its own and the branch it started on holds the plan (Design 12)", async () => {
-    expect(await seen({ kind: "empty" }, "building", [START.plan])).toEqual({ kind: "merged" });
+    expect(await seen({ kind: "empty" }, "building", [PLAN])).toEqual({ kind: "merged" });
     expect(await seen({ kind: "empty" }, "building", ["other.md"])).toEqual({
       kind: "no-commit",
     });

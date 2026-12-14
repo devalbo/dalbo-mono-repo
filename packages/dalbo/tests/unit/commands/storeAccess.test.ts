@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { serveRelay, storeWhereOf, withStore, writeTo } from "../../../src/commands/storeAccess.ts";
+import {
+  rowWords,
+  serveRelay,
+  storeWhereOf,
+  withStore,
+  writeTo,
+} from "../../../src/commands/storeAccess.ts";
 import { succeeded } from "../../../src/commands/result.ts";
 import {
   DALBO_RELAY,
@@ -103,7 +109,7 @@ describe("withStore: stores that differ", () => {
       success: false,
       error: {
         code: "STORE_PARITY",
-        message: `the stores differ: slice slice-001 ${[...fake.rows.sqlite.keys()][0]?.slice(0, 8) ?? ""} isn't in evolu\ncopy what each is missing: pnpm dalbo facts copy --author clanker-d-albo-1`,
+        message: `the stores differ: sliceAdded slice-001 ${[...fake.rows.sqlite.keys()][0]?.slice(0, 8) ?? ""} isn't in evolu\ncopy what each is missing: pnpm dalbo facts copy --author clanker-d-albo-1`,
       },
     });
   });
@@ -112,20 +118,20 @@ describe("withStore: stores that differ", () => {
     const fake = inWorkspace({ author: "devalbo" });
     const theirs = sliceAddedFact({ sliceId: "slice-002" });
     const evoluOnly = sliceAddedFact({ sliceId: "slice-003" });
-    fake.rows.sqlite.set(idOf(theirs), { fact: theirs, author: OTHER });
-    fake.rows.evolu.set(idOf(evoluOnly), { fact: evoluOnly, author: OTHER });
+    fake.rows.sqlite.set(idOf(theirs, OTHER), { fact: theirs, author: OTHER });
+    fake.rows.evolu.set(idOf(evoluOnly, OTHER), { fact: evoluOnly, author: OTHER });
     const listed = await withStore(
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
       async (store) => succeeded(await store.list("sliceAdded")),
     );
-    const short = (fact: typeof theirs) => idOf(fact).slice(0, 8);
+    const short = (fact: typeof theirs) => idOf(fact, OTHER).slice(0, 8);
     expect(plainResult(listed)).toEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
-        message: `the stores differ: slice slice-002 ${short(theirs)} isn't in evolu; slice slice-003 ${short(evoluOnly)} isn't in sqlite\ncopy what each is missing: pnpm dalbo facts copy --author cl-b, then pnpm dalbo facts copy`,
+        message: `the stores differ: sliceAdded slice-002 ${short(theirs)} isn't in evolu; sliceAdded slice-003 ${short(evoluOnly)} isn't in sqlite\ncopy what each is missing: pnpm dalbo facts copy --author cl-b, then pnpm dalbo facts copy`,
       },
     });
   });
@@ -142,22 +148,22 @@ describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002
     const fake = inWorkspace({ author: "devalbo" });
     const nobodysInSqlite = sliceAddedFact({ sliceId: "slice-002" });
     const nobodysInEvolu = sliceAddedFact({ sliceId: "slice-003" });
-    fake.rows.sqlite.set(idOf(nobodysInSqlite), { fact: nobodysInSqlite, author: null });
-    fake.rows.evolu.set(idOf(nobodysInSqlite), { fact: nobodysInSqlite, author: OTHER });
-    fake.rows.sqlite.set(idOf(nobodysInEvolu), { fact: nobodysInEvolu, author: OTHER });
-    fake.rows.evolu.set(idOf(nobodysInEvolu), { fact: nobodysInEvolu, author: null });
+    fake.rows.sqlite.set(idOf(nobodysInSqlite, OTHER), { fact: nobodysInSqlite, author: null });
+    fake.rows.evolu.set(idOf(nobodysInSqlite, OTHER), { fact: nobodysInSqlite, author: OTHER });
+    fake.rows.sqlite.set(idOf(nobodysInEvolu, OTHER), { fact: nobodysInEvolu, author: OTHER });
+    fake.rows.evolu.set(idOf(nobodysInEvolu, OTHER), { fact: nobodysInEvolu, author: null });
     const listed = await withStore(
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
       async (store) => succeeded(await store.list("sliceAdded")),
     );
-    const short = (fact: typeof nobodysInSqlite) => idOf(fact).slice(0, 8);
+    const short = (fact: typeof nobodysInSqlite) => idOf(fact, OTHER).slice(0, 8);
     expect(plainResult(listed)).toEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
-        message: `the stores differ: slice slice-002 ${short(nobodysInSqlite)} is no one's in sqlite and cl-b's in evolu; slice slice-003 ${short(nobodysInEvolu)} is cl-b's in sqlite and no one's in evolu\na fact under two authors is a store gone wrong: start the stores again`,
+        message: `the stores differ: sliceAdded slice-002 ${short(nobodysInSqlite)} is no one's in sqlite and cl-b's in evolu; sliceAdded slice-003 ${short(nobodysInEvolu)} is cl-b's in sqlite and no one's in evolu\na fact under two authors is a store gone wrong: start the stores again`,
       },
     });
   });
@@ -216,5 +222,15 @@ describe("serveRelay", () => {
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });
+  });
+});
+
+describe("a row as a refusal names it (slice-003a2a, V22)", () => {
+  it("is its kind, its slice where it has one, and its id's start; never undefined", () => {
+    const id = "abcdefghijklmnopqrstuv";
+    expect(rowWords("sliceAdded", sliceAddedFact(), id)).toBe("sliceAdded slice-001 abcdefgh");
+    expect(rowWords("repoNamed", { repoId: "0123456789ab", repoName: "dalbo" }, id)).toBe(
+      "repoNamed abcdefgh",
+    );
   });
 });
