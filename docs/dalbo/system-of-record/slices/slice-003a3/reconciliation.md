@@ -1,0 +1,77 @@
+# slice-003a3: the reconciliation
+
+The implementation (cl-rp1, in cl-vk7's place, `slice-003a3.implementation` at `a416a12df9b32c0630b7bf3113706f226591c00d`) and the verification (cl-rv1, `slice-003a3.verification` at `98a7a79f4eaa462397a81a6d5791a1e5f26265af`),
+written apart from the design, made to agree (`docs/guide/processes/planning.md` 3.2, on `records`). Run by cl-albo1, the planner and slice owner, on 2026-12-14, in its worktree `dalbo-mono-repo-albo1-003a3r`.
+
+**The branch** (devalbo, 2026-12-14: "ideally, the reconciliation branch would be forked from the branch where planning for that slice was complete and actively merge in the implementation and
+verification branches together/in parallel"): `slice-003a3.reconciliation` made from `edd5732`, where both purpose branches were made, the first so. The design's amendments (`aaecebb`, `4e5aba6`)
+merged in as they came (a fast-forward); the verification at `9524a2e`, as handed off (`2d175a1`); then both heads in one merge (`717f754`). Docs only; nothing to resolve.
+
+**The order, and what was read early:**
+
+- **The verification** written at `54ecc71` (cl-rv1 msg 85), amended at `9524a2e` (msg 88) and `98a7a79` (msg 89), from the design alone.
+- **The implementation** was cl-vk7's to write. cl-vk7 read part of the verification before writing a line: the first lines of cl-rv1's msg 85 (J1 to J6 named, a phrase each), and the last bullet of
+  cl-rv1's msg 86 (the root `<test folder>/records/`, how J2 and J6 find a row, J6's order) (cl-vk7 msgs 87, 88). Nothing of it was written. devalbo gave it to cl-rp1 ("cl-rp1"), who read none of the
+  verification (cl-rp1 msg 55) and handed it off at `a416a12` (msg 56). So the plans are independent: cl-vk7, who builds, read it early but wrote nothing of the plan.
+- **The cross-reviews** come after this: cl-rv1 reviews the implementation, cl-rp1 the verification, and cl-vk7 reads the implementation as its builder (cl-albo1 msg 260). Each hand-off commit came
+  before its author read the other's plan.
+
+## The table
+
+A row per done-when line. **Match:** a part builds it and a check proves it, read the same way. **Gap:** one is missing. **Mismatch:** the two read the line differently.
+
+| #   | Done when                                                          | Implementation                        | Verification                       | Status       |
+| --- | ------------------------------------------------------------------ | ------------------------------------- | ---------------------------------- | ------------ |
+| 1   | The contract suite, `all-or-none`                                  | part 3                                | the unit tests' (the contract)     | match        |
+| 2   | Every kind written and listed back, its line valid by the schema   | part 2 (the line's property); part 3  | P1; J2; the kinds contract         | match        |
+| 3   | Stopped at each point, all or none; a torn line dropped and said   | part 3 (the stopped write's property) | J3; the unit property (P2 dropped) | match; G1    |
+| 4   | The trio: written, compared, gaps said, `facts copy` filling       | chosen 1; parts 5 and 6               | W1; J4                             | match        |
+| 5   | A JSON store added by hand, `facts copy`, the trio current         | part 6, `withStoreAdded`              | W3; E1                             | match        |
+| 6   | `init` offers JSON first; `--store json` without `--root` refused  | chosen 3, 6, 8; part 7                | W2; J1                             | settled: M1  |
+| 7   | Each page and `slices.md` rewritten, as its facts render           | chosen 4, 5; part 8                   | the golden pages; J5               | match        |
+| 8   | `slice start` keeps a plan's path from the repo's root             | part 9                                | the unit tests'; E1                | match        |
+| 9   | `features-json`, every scenario passing                            | part 10                               | the set; H1 to H3                  | match; G2    |
+| 10  | `DALBO_STORE` by id; an id not there refused naming those that are | part 4                                | V20                                | match        |
+| 11  | formats.md amended                                                 | Words, in docs (cl-albo1's)           | read at the sign-off               | match        |
+| 12  | The timings                                                        | part 10                               | the builder's record, read         | match        |
+| 13  | Reviewed; `pnpm check`; coverage 100%                              | Before handoff                        | the sign-off                       | match        |
+| 14  | The catalog and the docs                                           | Words, in docs                        | read at the sign-off               | match        |
+| —   | `commandRan` in the JSON store (the 2026-12-14 decision)           | Design 2's day log, `logOf`           | J6                                 | settled: Q-1 |
+
+## Mismatches
+
+- **M1, where the JSON store's root is under test** (row 6). The implementation's chosen 8: under `TEST_DALBO_STORE_DIR`, the root is `<test folder>/records/` "whatever the config says", and `init`
+  writes it there whatever `--root` gives. The verification's J1: `init --store json --root <folder>` makes `<folder>/store/`, and the config names that root; and its Q2's answer (msg 254): a scenario
+  whose config names another root fails. Read the implementation's way, `--root` is never tested through the binary, since every integration test runs under `TEST_DALBO_STORE_DIR`. **Settled by the
+  slice owner:** the root is what `--root` gives, under test as anywhere; Design 11's fixed folder is where the tests put it, not where the binary forces it. Every test and scenario that makes a JSON
+  store gives `--root <test folder>/records/`, so the steps find it there without the config, and a step finding the config naming another fails (H1). **To cl-rp1:** chosen 8 says so, and the
+  override goes. **To cl-rv1:** J1's `<folder>` is `<test folder>/records/`.
+
+## Gaps
+
+- **G1, a replay stopped partway** (row 3). The verification's dropped P2 asked that "a second stop during the replay changes that not" (Design 3: a journal replayed only under the lock). The
+  implementation's unit property stops each operation of a write, and reopens; it doesn't stop the replay. **To cl-rp1:** part 3's property stops a write at each operation, then the replay at each of
+  its own, and holds all or none after the next open.
+- **G2, the stale lines in the verification** (rows 3, 9). Its Acceptance criteria still name P2 (row 3) and `scenarios-on-json-store` (row 9), and the commands' section the set's old name; its
+  amended sections say to read them otherwise. **To cl-rv1:** the lines changed to match, so the sign-off reads one name.
+- **G3, J1's "nothing in the store's folder but the config."** The JSON store's lock is `dalbo-store.lock` in the store's folder (the implementation's `JsonPlace.lockFolder`, Design 3). **To cl-rv1:**
+  J1 allows the lock file there.
+- **G4, the refusal's code for `--store json` without `--root`.** The verification leaves refusals' words to here; the implementation names it `ROOT_REQUIRED`. **Settled:** `ROOT_REQUIRED`, first in
+  its line, naming `--root`, in W2 and J1.
+
+## Settled here, asked of the reconciliation
+
+- **Q-1, a read's `commandRan` in the JSON store** (the verification's Answered, from slice-013a's Design 24, amended: a read's row goes to the pending file, written in at its author's next write).
+  **The JSON store takes it the same way, not at once.** Written to the JSON store alone, a read's row would be a gap in the trio until `facts copy`, and the trio's write is what keeps the three
+  level. So a read's row reaches all three at its author's next write, whichever stores there are. J6 writes each reader's rows in first, so it holds; the implementation adds nothing for it. **The
+  order it needs:** slice-013a's code is on `main` before this slice's J6 can pass; it's built first (the roadmap), and J6 is `it.fails` until then.
+
+## What it changes that it didn't say
+
+The verification's list, with the implementation's chosen 2 (the lock taken once a process, around every trio write), which every write now pays: the Timings say what. Every dalbo run in this repo
+changes the records worktree once its JSON store is added (devalbo's, after the land): the logs on each write, and the pages. cl-ops1's Checkpoints (records.md) get the words from cl-vk7 (Words, in
+docs).
+
+## The story
+
+- **2026-12-14:** reconciled by cl-albo1 at `717f754`: 14 rows and the decision's, 11 match, M1 and G4 settled, G1 to G3 sent, Q-1 settled. Each part sent to the other's author to review (msg 260).
