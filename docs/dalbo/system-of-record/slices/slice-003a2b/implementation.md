@@ -109,6 +109,28 @@ plan` is built, naming it and its guard to check by hand (Design 4, `BUILT_COMMA
     to the workflow's `start`, through the write slice-003a2a's starts already make all or none; a
     start run again matches the workflow, as it matches the branch.
 
+12. **The git seam for the tests** (amended 2026-12-14, devalbo: "A git seam (Recommended)"; msg 237),
+    shaped with cl-rv1:
+    - **Where:** `dalbo-test-code.json` beside the folder `TEST_DALBO_STORE_DIR` names, never in it
+      (as slice-013a's pending file is), so a store's folder holds stores alone.
+    - **Its form,** zod and strict, the fake's state made a file: `branches` (each name to its head),
+      `starts` (what each branch began with), `files` (by branch, each path to its text; blobs and
+      `holds` worked out from them), `uncommitted`, `landed`. No file: a repo with `main` alone at a
+      fixed commit, nothing uncommitted, landed. `main`'s `dalbo/workflows.json` stays the working
+      copy's (Answered 1), not in the file.
+    - **One implementation, two uses:** `tests/helpers/fakeCode.ts`'s `codeOver` moves into
+      `src/adapters/codeInTests.ts`, over the parsed file, hashing by Web Crypto; the unit tests build
+      their fake from it, and the Node adapter picks it under `TEST_DALBO_STORE_DIR` in place of git.
+      Reading and writing the file is the adapter's (`node:fs`).
+    - **What a start does there:** as with git, it prints the commands and makes nothing. The
+      scenario's step "the branch is made as dalbo said" writes to the file what those commands make
+      (the branch, its head, its first commit adding the plan), and the start run again finishes it.
+      So a scenario reaches `designing` and on through `slice start` and `slice set`, as a user does
+      (msg 237).
+    - Read by every command that asks `Code`, so the steps that wrote the store's slices by `slice set`
+      past `ordered-not-started` go through a start instead; the start scenarios skipped for asking
+      git, unskipped by cl-rv1 once it's there.
+
 ## Where it lives
 
 | Module                                                     | Holds                                                                                                                          | Depends on                 |
@@ -125,7 +147,7 @@ Changed: `src/facts/sliceSchema.ts` (the six-state lists gone), `src/commands/sl
 `sliceStarting.ts`, `sliceStart.ts`, `slicePurpose.ts`, `sliceView.ts`, `store/init.ts`,
 `src/cli/sliceCli.ts` (`--workflow` on `start` and `set`, `--state` a word), `renderSlices.ts`
 (colors), `src/adapters/git.ts` and `ports.ts` (`Code`), `tests/helpers/fakeCode.ts`.
-`src/workflows/` is new, 5 files; `src/commands/` stays at 19.
+`src/workflows/` is new, 5 files; `src/adapters/codeInTests.ts` new; `src/commands/` stays at 19.
 
 ## The functions
 
@@ -159,8 +181,9 @@ const chartOf: (file: Workflows) => readonly ChartLine[];
 
 `Code` gains `fileOn(cwd, branch, path): Promise<{ text: FileText; blob: Blob } | null>` and
 `blobText(cwd, blob): Promise<FileText | null>`; git is `git show <branch>:<path>`,
-`git rev-parse <branch>:<path>` and `git cat-file blob <blob>`; the fake holds files by branch and
-blobs by hash, stepped by hand.
+`git rev-parse <branch>:<path>` and `git cat-file blob <blob>`; `codeInTests.ts` answers
+from its file's `files`, and for `main`'s `dalbo/workflows.json` from the working copy (Answered 1),
+each blob worked out as git's.
 
 ## The parts, in order
 
@@ -170,13 +193,16 @@ Each a commit or a few, each compiling with its unit tests at 100%:
    additions and slice-002c's move back in `dalbo/workflows.json`, the default equal to it; the test
    over the file (every state but a final one and `dropped` reaches a landed one, per workflow). Read
    by nothing yet.
-2. **The file read:** `Code`'s two methods in git and the fake; `WorkflowsReader`, `main`'s file and a
+2. **The git seam** (chosen 12): `codeInTests.ts` and its file's schema, the unit tests' fake built
+   from it, the Node adapter choosing it; the step that makes a branch as dalbo said, mine, shared in
+   `steps.ts`. Before W2 to W5 need it; a start's success then runs as integration and scenario.
+3. **The file read:** `Code`'s two methods in git and the fake; `WorkflowsReader`, `main`'s file and a
    blob, once a command; Asked 1's test-folder file.
-3. **States read through the file:** `stateRead` everywhere a state is read; `slices --state`
+4. **States read through the file:** `stateRead` everywhere a state is read; `slices --state`
    taking the file's states, `planned` refused; the colors (Design 7). **`slices` and an ended
    slice:** one in a `final` state has its branch left unread; advice that names a command (a branch
    merged, the slice not set landed) gives the slice's next move from the file, not the landing.
-4. **`slice set --state` judged by the file** (Design 4): the moves from the state it's in, with
+5. **`slice set --state` judged by the file** (Design 4): the moves from the state it's in, with
    `workflow` null or the slice's own; the state it's in already writes nothing; who makes each
    (its `by`), a built command's refused giving it, an unbuilt one's made with the command and the
    guards by hand said; `has-parent`, `has-no-parent`, `is-purpose`, `not-purpose` checked here;
@@ -184,7 +210,7 @@ Each a commit or a few, each compiling with its unit tests at 100%:
    one of the file's `added`, or moved as one of those moves; a workflow's move on a slice that
    records none refused, giving `slice set --workflow`; `SLICE_MOVE_INVALID` naming the moves there
    are. The six-state lists gone from `src/`.
-5. **`slice start --workflow`, `slice set --workflow`** (Design 5, 6): `--workflow` required, the
+6. **`slice start --workflow`, `slice set --workflow`** (Design 5, 6): `--workflow` required, the
    file's names only, `purpose` on a purpose subslice alone; started from a state its moves don't
    leave (`backlog`) refused, naming `slice set <slice> --state ordered-not-started`; the three rows
    in one write; a start run again matching the workflow, and a version-1 start held with none
@@ -193,13 +219,13 @@ Each a commit or a few, each compiling with its unit tests at 100%:
    a slice not started, refused. A version-1 slice started and still `planned` moved by `slice set`
    to its workflow's `start` once its workflow is recorded. The file a started slice is judged by,
    its latest `sliceWorkflowSet`'s blob, to its end.
-6. **`dalbo init` writes the file** from the default, never over one (Design 6).
-7. **The chart from the file** (Design 8), the lifecycle's superseded parts gone; the docs, the
+7. **`dalbo init` writes the file** from the default, never over one (Design 6).
+8. **The chart from the file** (Design 8), the lifecycle's superseded parts gone; the docs, the
    timings and the review.
 
 **Not code, at the release** (Design 9): cl-albo1's list of each started slice's commands, `slice
 set --workflow` then the moves to where it is, with a total before any is run, for devalbo; my part
-is that each command it lists runs as the design says, which parts 4 and 5 hold.
+is that each command it lists runs as the design says, which parts 5 and 6 hold.
 
 ## Timings
 
@@ -211,10 +237,10 @@ shared store's Evolu secrets aren't mine to copy); and `pnpm check` whole.
 
 | Doc                                                                | What changes                                                                                          | Whose, and part                             |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `docs/guide/commands.md` on `records`                              | `slice set --state` and `--workflow`, `slice start --workflow`, `init` writing the file, the refusals | mine, parts 4 to 6, in the records worktree |
-| `docs/guide/concepts.md`, `docs/guide/data/slices.md` on `records` | states from the file; `sliceWorkflowSet` written; `planned` read as `ordered-not-started`             | mine, parts 3 and 5                         |
-| `docs/dalbo/slice-lifecycle.md`                                    | the chart drawn from the file; `approved` and the roles gone                                          | mine, part 7                                |
-| formats.md (`slices/slice-002/formats.md` on `records`)            | its embedded copy, held to the file; 20 amended (cl-albo1's, as the design says)                      | the copy mine, part 7; 20 cl-albo1's        |
+| `docs/guide/commands.md` on `records`                              | `slice set --state` and `--workflow`, `slice start --workflow`, `init` writing the file, the refusals | mine, parts 5 to 7, in the records worktree |
+| `docs/guide/concepts.md`, `docs/guide/data/slices.md` on `records` | states from the file; `sliceWorkflowSet` written; `planned` read as `ordered-not-started`             | mine, parts 4 and 6                         |
+| `docs/dalbo/slice-lifecycle.md`                                    | the chart drawn from the file; `approved` and the roles gone                                          | mine, part 8                                |
+| formats.md (`slices/slice-002/formats.md` on `records`)            | its embedded copy, held to the file; 20 amended (cl-albo1's, as the design says)                      | the copy mine, part 8; 20 cl-albo1's        |
 | `packages/dalbo/README.md`                                         | the workflows, `src/workflows/`, the script                                                           | mine, each part                             |
 | `docs/dalbo/features/`                                             | each `--state planned` and state word the scenarios print                                             | cl-rv1's new ones; the words mine           |
 | `dalbo/workflows.json`                                             | Design 2's moves and `purpose`                                                                        | cl-albo1's file, the design's words, part 1 |
