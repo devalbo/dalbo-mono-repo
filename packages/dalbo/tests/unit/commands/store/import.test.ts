@@ -11,7 +11,11 @@ import { exportedOf, textsOf, ZIP, zipWith } from "../../../helpers/exportZips.t
 import { path } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { CLANKER, DEVALBO, IN_REPO, WRITE, workspace } from "../../../helpers/sliceCommands.ts";
-import { sliceAddedFact, sliceStartedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+import {
+  sliceAddedFact,
+  sliceStartedOnBranchFact,
+  stateSetFact,
+} from "../../../helpers/sliceFacts.ts";
 
 const FACTS = [
   { fact: sliceAddedFact(), author: DEVALBO },
@@ -20,7 +24,7 @@ const FACTS = [
     author: CLANKER,
   },
   { fact: stateSetFact({ note: 'a note, "quoted"\nover two lines' }), author: CLANKER },
-  { fact: sliceStartedFact(), author: DEVALBO },
+  { fact: sliceStartedOnBranchFact(), author: DEVALBO },
 ];
 
 /** A fake with no store in its folder, the zip given at `ZIP`, Evolu's authors as the zip's. */

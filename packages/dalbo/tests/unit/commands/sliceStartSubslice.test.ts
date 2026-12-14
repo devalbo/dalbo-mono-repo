@@ -5,7 +5,7 @@ import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";
 import { branchNameSchema, commitSchema } from "../../../src/facts/sliceSchema.ts";
 import { asked, DEVALBO, id, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
-import { sliceStartedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
+import { sliceStartedOnBranchFact, stateSetFact } from "../../helpers/sliceFacts.ts";
 import { MAIN_HEAD, refused, start, starting } from "../../helpers/sliceStarting.ts";
 
 /** `slice start` on the fake, for a subslice: the branch it starts on (`sliceStarting.ts`). */
@@ -16,7 +16,7 @@ describe("slice start: a subslice", () => {
       branches: { main: MAIN_HEAD, "slice-001-plan-the-start": commitSchema.parse("b".repeat(40)) },
     });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    const parentStart = sliceStartedFact({ sliceBranchName: "slice-001-plan-the-start" });
+    const parentStart = sliceStartedOnBranchFact({ sliceBranchName: "slice-001-plan-the-start" });
     seedBoth(fake.rows, parentStart, DEVALBO);
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
     expect(
@@ -45,11 +45,11 @@ describe("slice start: a parent with two starts recorded", () => {
       branches: { main: MAIN_HEAD, "slice-001-first": commitSchema.parse("d".repeat(40)) },
     });
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    const later = sliceStartedFact({
+    const later = sliceStartedOnBranchFact({
       sliceBranchName: "slice-001-later",
       atTime: "2026-12-06T09:00:00.000Z",
     });
-    const first = sliceStartedFact({ sliceBranchName: "slice-001-first" });
+    const first = sliceStartedOnBranchFact({ sliceBranchName: "slice-001-first" });
     for (const fact of [later, first]) {
       seedBoth(fake.rows, fact, DEVALBO);
     }
@@ -93,7 +93,7 @@ const warned = async (state: string) => {
   await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
   await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
   const facts = [
-    sliceStartedFact({ sliceBranchName: "slice-001-plan-the-start" }),
+    sliceStartedOnBranchFact({ sliceBranchName: "slice-001-plan-the-start" }),
     stateSetFact({ sliceState: state }),
   ];
   for (const fact of facts) {

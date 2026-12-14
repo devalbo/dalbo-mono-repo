@@ -58,7 +58,7 @@ export const ownerSetFact = (
 });
 
 /** A slice started as `slice start` writes it. */
-export const sliceStartedFact = (
+export const sliceStartedOnBranchFact = (
   fields: Partial<Record<keyof FactOf<DalboFacts, "sliceStartedOnBranch">, unknown>> = {},
 ) => ({
   type: "sliceStartedOnBranch" as const,

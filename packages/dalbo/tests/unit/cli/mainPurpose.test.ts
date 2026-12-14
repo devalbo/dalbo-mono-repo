@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { commitSchema } from "../../../src/facts/sliceSchema.ts";
 import { seedBoth, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { sliceStartedFact } from "../../helpers/sliceFacts.ts";
+import { sliceStartedOnBranchFact } from "../../helpers/sliceFacts.ts";
 import { cli } from "../../helpers/cli.ts";
 import { DEVALBO, workspace } from "../../helpers/sliceCommands.ts";
 
@@ -21,7 +21,7 @@ describe("dalbo's command line: a purpose subslice", () => {
       },
     });
     await cli(fake, "slice", "add", "--name", "first", ...AS_DEVALBO);
-    seedBoth(fake.rows, sliceStartedFact({ sliceBranchName: "slice-001-first" }), DEVALBO);
+    seedBoth(fake.rows, sliceStartedOnBranchFact({ sliceBranchName: "slice-001-first" }), DEVALBO);
     const added = await cli(
       fake,
       "slice",

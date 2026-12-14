@@ -5,7 +5,11 @@ import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { cli } from "../../helpers/cli.ts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { sliceAddedFact, sliceStartedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
+import {
+  sliceAddedFact,
+  sliceStartedOnBranchFact,
+  stateSetFact,
+} from "../../helpers/sliceFacts.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
 
 /** `dalbo facts copy` (slice-002a2, Design 5), on the fake's two stores. */
@@ -18,7 +22,7 @@ const short = (fact: object, author: string | null) => idOf(fact, author).slice(
 describe("dalbo's facts, made again from a stored row", () => {
   it("covers every fact type in the schema, each parsed back as it was", () => {
     expect(FACT_TYPES).toEqual(Object.keys(FACTS));
-    for (const fact of [sliceAddedFact(), stateSetFact(), sliceStartedFact()]) {
+    for (const fact of [sliceAddedFact(), stateSetFact(), sliceStartedOnBranchFact()]) {
       expect(ANY_FACT.parse(fact)).toEqual(fact);
     }
   });

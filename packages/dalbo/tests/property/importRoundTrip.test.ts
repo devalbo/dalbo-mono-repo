@@ -7,7 +7,7 @@ import { exportedOf, ZIP } from "../helpers/exportZips.ts";
 import { path } from "../helpers/fakeContext.ts";
 import { NOTHING } from "../helpers/fakeLayout.ts";
 import { IN_REPO, READ, WRITE, workspace } from "../helpers/sliceCommands.ts";
-import { sliceAddedFact, sliceStartedFact, stateSetFact } from "../helpers/sliceFacts.ts";
+import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "../helpers/sliceFacts.ts";
 import { factOf } from "../helpers/kindFacts.ts";
 import { FACT_TYPES } from "../../src/commands/factsCopy.ts";
 
@@ -64,7 +64,7 @@ const generated = (seed: number) => {
               atTime: at(),
             })
           : kind === "sliceStartedOnBranch"
-            ? sliceStartedFact({ sliceId, planDraftedIn: text(), atTime: at() })
+            ? sliceStartedOnBranchFact({ sliceId, planDraftedIn: text(), atTime: at() })
             : factOf(pick(FACT_TYPES), { atTime: at() });
     facts.push({ fact, author: pick(AUTHORS) });
   }

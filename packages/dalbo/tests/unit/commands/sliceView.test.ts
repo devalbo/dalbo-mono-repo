@@ -26,7 +26,7 @@ import {
 import {
   ownerSetFact,
   sliceAddedFact,
-  sliceStartedFact,
+  sliceStartedOnBranchFact,
   stateSetFact,
 } from "../../helpers/sliceFacts.ts";
 
@@ -125,7 +125,7 @@ describe("slices: what's shown of a row the commands don't write", () => {
   it("shows a start with no plan as started with none", async () => {
     const fake = workspace();
     seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
-    seedBoth(fake.rows, sliceStartedFact({ docLocation: null, docBlob: null }), DEVALBO);
+    seedBoth(fake.rows, sliceStartedOnBranchFact({ docLocation: null, docBlob: null }), DEVALBO);
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
     expect(shown.success && shown.data.map((view) => view.started?.plan)).toEqual([null]);
   });
@@ -134,7 +134,7 @@ describe("slices: what's shown of a row the commands don't write", () => {
 describe("slices: a slice started", () => {
   it("shows how it started, and its started plan in place of slice add's", async () => {
     const fake = workspace();
-    const facts = [sliceAddedFact(), sliceStartedFact()];
+    const facts = [sliceAddedFact(), sliceStartedOnBranchFact()];
     for (const fact of facts) {
       seedBoth(fake.rows, fact, DEVALBO);
     }
@@ -157,12 +157,12 @@ describe("slices: a slice started", () => {
 
   it("holds to its first start, should a second be written anyway", async () => {
     const fake = workspace();
-    const later = sliceStartedFact({
+    const later = sliceStartedOnBranchFact({
       sliceBranchName: "slice-001-again",
       docLocation: "docs/dalbo/plans/slice-001-again.md",
       atTime: "2026-12-06T09:00:00.000Z",
     });
-    for (const fact of [later, sliceStartedFact()]) {
+    for (const fact of [later, sliceStartedOnBranchFact()]) {
       seedBoth(fake.rows, fact, DEVALBO);
     }
     const shown = await listSlices(fake.ctx, IN_REPO, READ, ALL);
@@ -171,7 +171,7 @@ describe("slices: a slice started", () => {
   });
 });
 
-const START = sliceStartedFact();
+const START = sliceStartedOnBranchFact();
 const PLAN_BLOB = START.docBlob ?? "";
 const PLAN = START.docLocation ?? "";
 const COMMIT = commitSchema.parse("1".repeat(40));

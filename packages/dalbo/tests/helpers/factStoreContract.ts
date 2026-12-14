@@ -4,7 +4,7 @@ import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { type Batches, type FactStore } from "../../src/facts/store.ts";
 import { keepingRows, keepingRefused } from "./factStoreKeeping.ts";
 import { idOf } from "./idOf.ts";
-import { sliceAddedFact, sliceStartedFact, stateSetFact } from "./sliceFacts.ts";
+import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "./sliceFacts.ts";
 
 /** Opens the store under test as an author, on the same storage each time within one test. */
 export type OpenAs = (author: Agent) => Promise<FactStore<DalboFacts>>;
@@ -97,7 +97,7 @@ const writingAndReading = (fresh: Fresh) => {
         sliceAddedFact(),
         stateSetFact(),
         stateSetFact({ sliceState: "dropped" }),
-        sliceStartedFact(),
+        sliceStartedOnBranchFact(),
       ]);
       expect(await store.list("sliceAdded")).toHaveLength(1);
       expect(await store.list("sliceStateSet")).toHaveLength(2);
@@ -109,7 +109,7 @@ const writingAndReading = (fresh: Fresh) => {
 const writingAStart = (fresh: Fresh) => {
   it("keeps every field of a slice's start", async () => {
     const { open } = await fresh();
-    const started = sliceStartedFact();
+    const started = sliceStartedOnBranchFact();
     const { type: _type, ...fields } = started;
     const listed = await using(await open(AGENT_A), async (store) => {
       await store.write([started]);
