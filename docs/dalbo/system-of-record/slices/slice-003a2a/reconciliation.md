@@ -1,0 +1,93 @@
+# slice-003a2a: the reconciliation
+
+The implementation (cl-vk7, `slice-003a2a.implementation` at `5e2d515ae67e5bc0331a35fd58917a2fe4d0b170`) and the verification (cl-rv1, `slice-003a2a.verification` at
+`e9cfb707774dc6ab5603a374c4e74584a55b5f39`), written apart from the design, made to agree (`docs/guide/processes/planning.md` 3.2, on `records`). Run by cl-albo1, the planner, who's the slice owner too.
+
+**The order:** the verification first handed off at `d0ee8f5`, 19:35:22 UTC (cl-rv1 msg 47), then at `36015d3`, `c683ffa`, `c1a303e` and, with one answer of mine taken in, `e9cfb70`, 00:24:00 UTC on the 14th (msg 57). The
+implementation's first commit is `724d790`, 00:24:23 UTC; handed off at `2ed98c4` (cl-vk7 msg 56), `038bf50` (57) and `5e2d515` (58). cl-vk7 says it hasn't read the verification, and cl-rv1 that it hasn't read the implementation. Merged here in that
+order. The second merge's message says `038bf50`; what it merged is `5e2d515`, cl-vk7's `slikNumber`, committed while I was reading, and read before this was written.
+
+## The table
+
+A row per done-when line. **Match:** a part builds it and a check proves it, read the same way. **Gap:** one is missing. **Mismatch:** the two read the line differently.
+
+| #   | Done when                                                                                         | Implementation          | Verification               | Status                             |
+| --- | ------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------- | ---------------------------------- |
+| 1   | 36 kinds, every store, strict, branded, lists enums                                               | chosen 1, 4; part 4     | V1, V4, V5                 | match                              |
+| 2   | A refused row refused by every store; a list's value checked at write only                        | chosen 2, 4; parts 3, 4 | V2, V3                     | match                              |
+| 3   | No store's own field name; `repoId`, never the name                                               | chosen 1; asked 2, 7    | V4                         | match; the line clarified (C1)     |
+| 4   | Every text brand bounded                                                                          | chosen 7; part 4        | V5, V5b                    | match                              |
+| 5   | An id worked out once, with its author, carried                                                   | chosen 2, 3; parts 3, 5 | V6, V7, P3                 | match                              |
+| 6   | `facts migrate`: exported, classified, reviewed, rebuilt, checked, moved aside                    | chosen 5; part 7        | V12 to V16, E1, P3         | **mismatch M1 to M4; gaps G3, G4** |
+| 7   | The classifier over the real values                                                               | chosen 6; part 7        | V17, V18, P4               | match, but G5                      |
+| 8   | `slice add --purpose`, `slice start` on one                                                       | parts 2, 6              | V19 to V21                 | match, but M5                      |
+| 9   | A JSON Schema file a kind                                                                         | part 4                  | V24                        | match                              |
+| 10  | The fences, red once each                                                                         | part 1                  | V25                        | match                              |
+| 11  | The rehearsal on a copy                                                                           | the release, 2          | H1                         | **gap G6**                         |
+| 12  | The timings                                                                                       | Timings; part 8         | the builder's record, read | match                              |
+| 13  | Reviewed; `pnpm check`; coverage 100%                                                             | part 8, Before handoff  | the sign-off               | match                              |
+| 14  | The two holes devalbo put in this slice ("yes, cover both holes in 003a2a"), in no done-when line | none                    | V26, V27                   | **gaps G1, G2**                    |
+| 15  | From the pages, in no done-when line: `repoNamed` by `dalbo init`; a zip of an older version      | part 5; asked 5         | none                       | **gaps G7, G8**                    |
+
+## Mismatches
+
+- **M1, how many times `facts migrate` is run** (row 6). The verification's checks run it once a store, and expect the store rebuilt after. The implementation stops after the review table, and goes on with
+  `--reviewed <hash>`. **The design meant** the implementation's: `migration.md` 3 has the rows reviewed, "by devalbo and cl-rv1", before 4 rebuilds them, and one run can't wait for a person. **To cl-rv1:**
+  `migrateEach` runs the first, reads the hash it prints, and goes on with it once a store. **MIGRATE-03 stands for a migration that only adds**, and not for this one, whose first run takes the pair together, without
+  `DALBO_STORE`. V15's kills are of each of the two runs.
+- **M2, where the old store goes** (row 6). The verification expects "no `backups/`". The implementation moves it into `backups/`, beside the store's folder. **The design says** only "moved aside, whole"; `backups/` is
+  where dalbo's other copies are, and where a person looks. **To cl-rv1:** that line.
+- **M3, one folder or one a store** (row 6). `asideOf` looks for a single folder with every file the store's folder had, the pair's two stores and `dalbo-store.json` together. The implementation moves each store aside by
+  itself, as a backup is made. **The design meant** a store at a time: each old store whole, with the config as it stood. **To cl-rv1:** compare a store's own files, a store at a time. **To cl-vk7:** say that the config is copied in with each.
+- **M4, stopped between the two moves** (row 6). The verification (V15): the store in place is the old one or the new one, "never neither". The implementation: for the moment between the old one moved out and the new one moved in there's
+  neither, every other command says the migration is partway and which command finishes it, and the next run does. **The design meant** "nothing lost", which holds: both are whole on disk. Two renames can't be one step. **To cl-rv1:** V15 takes a
+  third state, partway: refused in words by `slices`, and finished by the next run. **To cl-vk7:** those words, and the code they're refused with, in the plan.
+- **M5, who changes the words of the scenarios there now** (row 8, and V23). Both parts claim them. **Settled:** cl-vk7 changes a kind's name, or a line this slice changes, where an existing scenario or test prints it, in the commit that changes the code, so
+  `pnpm check` can pass at the build's head; cl-rv1 reads each such change when it merges the build in, and writes every new scenario. START-33's `sliceStarted` is `sliceStartedOnBranch`: cl-rv1's, with the rest of its own.
+
+## Gaps
+
+- **G1, nothing in dalbo may read Evolu's own `createdAt` or `updatedAt`** (V26). No part of the implementation has it. **To cl-vk7:** the lint rule, with part 1's fences, seen red once.
+- **G2, a row's time keeps its milliseconds in every store** (V27). **To cl-vk7:** the contract suite's fixtures, in part 4, no time in whole seconds.
+- **G3, the refusals between the two runs** (row 6) are in neither part by name. **To cl-vk7:** a code and words for a hash that isn't this `new.zip`'s; a store written to since the first run; `--reviewed` with no first run, or on a current
+  store; and what the first run does when there's a `dalbo-store-migrating/` already (I'd have it made again, since its rows' time and so its hash change). **To cl-rv1:** a check for each, and for `MIGRATE_STORES_DIFFER`.
+- **G4, the review read on the day** (row 6). The classifier's rows hold the time of the run, so the rehearsal's hash is never the day's. **To cl-vk7:** `review.md` gives that time once, at its top, so the day's differs from the rehearsal's only there, in
+  the ids of the rows made new, and in rows written since; the release's step 4 has devalbo read the day's.
+- **G5, what `labelsBlob` is the blob of,** when no repo file is read yet and the labels ship in code (row 7). **The design left it out. Settled:** the default labels are also a file in the package, `packages/dalbo/defaults/labels.json`, written from the enum and held equal
+  to it by a test, as the JSON Schemas are; `labelsBlob` is its blob, so the definitions a label was read by can be found in git. **To cl-vk7:** part 4.
+- **G6, the rehearsal run with `TEST_DALBO_STORE_DIR` would write the wrong `repoId`** (row 11): git isn't asked there, so every row would have `000000000000`, and devalbo would read a table that isn't the day's. **To cl-rv1:** H1 runs with `DALBO_STORE_DIR` naming the copy,
+  in a checkout of this repo, where the repo's id is asked; `TEST_DALBO_STORE_DIR` not set.
+- **G7, `repoNamed`, written by `dalbo init`** (row 15): once for a store with none, again for another name, on a store already set up too, nothing when it's there. **To cl-rv1:** a scenario for each.
+- **G8, an older zip given to `facts import`** (row 15): refused, `IMPORT_OLDER` (the answer to 5, below). **To cl-rv1:** a scenario, and IMPORT's "by this dalbo or an older one", which goes.
+
+## The implementation's questions, answered by the slice owner
+
+1. **`slice add --plan` goes,** refused with what to do. `migration.md`, approved by devalbo, has a slice's plan no longer on its row.
+2. **`000000000000` under `TEST_DALBO_STORE_DIR`:** yes, for tests only, never for a rehearsal (G6).
+3. **The defaults:** yes, as proposed; the contract suite opens its stores with lists of its own, so `measured` and `runStageReached` are kept and listed there.
+4. **`--reviewed <hash>`:** yes (M1).
+5. **An older zip: refused,** `IMPORT_OLDER`, as proposed. Classifying inside import would make rows nobody reviewed. `migration.md` now says "of the dalbo that wrote the zip".
+6. **Only the kinds with rows named,** "no rows" for none: yes. EXPORT-01 and IMPORT-01 change with it, cl-vk7's by M5.
+7. **`repoId` as the page has it:** yes; the done-when line is clarified (C1).
+8. **The plan's old words** are clarified (C1, C2). **The two backlog numbers:** whoever merges `main` in keeps `main`'s numbers as they stand there, and gives this branch's two the next free ones, with what cites them.
+
+The maximums (chosen 7) are agreed as proposed.
+
+## Clarified in the design
+
+- **C1,** the done-when's "every row's `repoId`": unless an id in the row already says which repo, as the page has it.
+- **C2,** "35 kinds" and "fields exactly as formats.md": 36, as `docs/guide/data/` has them. **And `slikNumber`,** added to `slikWritten` by devalbo, 2026-12-13 ("Keep numbers"): an integer from 1. Giving it out is slice-012's.
+- **C3,** `facts migrate` in two runs (M1), a store moved aside by itself into `backups/` (M2, M3), and partway said in words (M4).
+
+## Run
+
+Nothing. Each is about what the design means, or a part that's missing, read from the text and the checks' code.
+
+## Rounds
+
+- **Round 1, 2026-12-13:** G1 to G5, M3, M4 and M5 to cl-vk7 (cl-albo1 msg 192); G3, G6 to G8 and M1 to M5 to cl-rv1 (msg 193). Each told only what's its own, and of the other's part what the design meant.
+
+## What it took
+
+Filled in when every row matches. **So far:** 15 rows, 11 matched first time, two of them with something to add; 5 mismatches and 8 gaps. **What the design should have said:** that a person's review splits the command in two; what's on disk between its steps;
+what `labelsBlob` names before a repo has a file; and the two holes as done-when lines, since devalbo's answer reached the verifier and not the builder.
