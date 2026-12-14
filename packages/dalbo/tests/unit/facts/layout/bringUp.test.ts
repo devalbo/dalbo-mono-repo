@@ -13,15 +13,14 @@ import { readMigrations } from "../../../../src/facts/layout/migrations.ts";
 import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import {
-  DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
 } from "../../../../src/facts/sqliteStore.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { INVENTED_EVOLU, INVENTED_SQLITE, sqliteUpTo } from "../../../helpers/invented.ts";
-import { sliceFact } from "../../../helpers/sliceFacts.ts";
+import { v1SliceFact } from "../../../helpers/v1Facts.ts";
 import { evoluAuthorMade, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
-import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { VERSION_1, VERSION_2 } from "../../../helpers/storeConfigs.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const refusing = () => Promise.reject(new Error("file is not a database"));
@@ -37,9 +36,12 @@ afterEach(() => {
   place.done();
 });
 
-/** What the SQLite store at `file` holds of slices, by id, author and fields, under `schema`. */
+/** Version 1's SQLite, all five: what these bring a store up to (slice-003a2a moved it to `v1/`). */
+const V1_SQLITE = () => sqliteUpTo(VERSION_1.length);
+
+/** What the version-1 SQLite store at `file` holds of slices, by id, author and fields. */
 const slicesIn = async (file: ReturnType<typeof sqliteIn>) => {
-  const store = openSqliteStore(DALBO_SQLITE, file, null);
+  const store = openSqliteStore(V1_SQLITE(), file, null);
   const rows = await store.list("slice");
   await store.close();
   return rows;
@@ -49,11 +51,11 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
   it("from version 1's first four to all five, its facts unchanged", async () => {
     const file = sqliteIn(place.folder);
     makeSqliteStore(sqliteUpTo(4), file);
-    const older = openSqliteStore(DALBO_SQLITE, file, AUTHOR);
-    await older.write([sliceFact()]);
+    const older = openSqliteStore(sqliteUpTo(4), file, AUTHOR);
+    await older.write([v1SliceFact()]);
     await older.close();
     const before = await slicesIn(file);
-    bringUpSqlite(DALBO_SQLITE, file);
+    bringUpSqlite(V1_SQLITE(), file);
     expect(await readMigrations(file)).toEqual({ migrations: VERSION_1 });
     expect(await slicesIn(file)).toEqual(before);
     expect(before).toHaveLength(1);
@@ -61,9 +63,9 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
 
   it("to a schema with an invented fact: its table made, the facts there kept", async () => {
     const file = sqliteIn(place.folder);
-    makeSqliteStore(DALBO_SQLITE, file);
-    const current = openSqliteStore(DALBO_SQLITE, file, AUTHOR);
-    await current.write([sliceFact()]);
+    makeSqliteStore(V1_SQLITE(), file);
+    const current = openSqliteStore(V1_SQLITE(), file, AUTHOR);
+    await current.write([v1SliceFact()]);
     await current.close();
     const invented = INVENTED_SQLITE();
     bringUpSqlite(invented, file);
@@ -121,7 +123,7 @@ describe("a store in a folder brought up, by its type (the adapter's port)", () 
   it("brings SQLite up, no author for it; Evolu with none, none", async () => {
     makeSqliteStore(sqliteUpTo(4), sqliteIn(place.folder));
     expect(await bringUpIn(folder(), "sqlite")).toEqual([]);
-    expect(await readMigrations(sqliteIn(place.folder))).toEqual({ migrations: VERSION_1 });
+    expect(await readMigrations(sqliteIn(place.folder))).toEqual({ migrations: VERSION_2 });
     expect(await bringUpIn(folder(), "evolu")).toEqual([]);
   });
 

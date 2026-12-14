@@ -8,7 +8,7 @@ import {
 } from "../../../../src/facts/layout/migrations.ts";
 import type { Migration } from "../../../../src/facts/layout/config.ts";
 import { DALBO_SQLITE } from "../../../../src/facts/sqliteStore.ts";
-import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { VERSION_1, VERSION_2 } from "../../../helpers/storeConfigs.ts";
 import {
   churningStore,
   holdingStore,
@@ -29,8 +29,8 @@ afterEach(() => {
 const FOUR = VERSION_1.slice(0, 4);
 
 describe("this dalbo's migrations", () => {
-  it("are version 1's five, by name and hash, as drizzle reads them", () => {
-    expect(knownMigrations(DALBO_SQLITE.migrations)).toEqual(VERSION_1);
+  it("are version 1's five and the sixth, by name and hash, as drizzle reads them", () => {
+    expect(knownMigrations(DALBO_SQLITE.migrations)).toEqual(VERSION_2);
   });
 });
 

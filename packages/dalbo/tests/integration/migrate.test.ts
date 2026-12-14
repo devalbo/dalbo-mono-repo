@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { FilePath } from "../../src/adapters/ports.ts";
 import {
-  DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
   sqliteFileSchema,
@@ -20,7 +19,7 @@ import {
   setUpWorkspaceIn,
   storeOf,
 } from "../helpers/realDalbo.ts";
-import { sliceFact } from "../helpers/sliceFacts.ts";
+import { v1SliceFact } from "../helpers/v1Facts.ts";
 import { VERSION_1 } from "../helpers/storeConfigs.ts";
 
 /** Each case spawns dalbo up to eight times. */
@@ -68,8 +67,8 @@ describe("facts migrate on the real binary (Design 2, Design 3)", () => {
       await mkdir(storeOf(workspace), { recursive: true });
       const file = sqliteFileSchema.parse(join(storeOf(workspace), "dalbo-db.sqlite"));
       makeSqliteStore(sqliteUpTo(4), file);
-      const older = openSqliteStore(DALBO_SQLITE, file, agentSchema.parse("devalbo"));
-      await older.write([sliceFact()]);
+      const older = openSqliteStore(sqliteUpTo(4), file, agentSchema.parse("devalbo"));
+      await older.write([v1SliceFact()]);
       await older.close();
       await setUpWorkspaceIn(workspace, "sqlite");
       expect((await slices(workspace, "sqlite")).stdout).toMatch(

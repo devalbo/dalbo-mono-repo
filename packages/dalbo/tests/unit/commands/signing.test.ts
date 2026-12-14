@@ -11,7 +11,7 @@ import type { DalboFacts, FactOf } from "../../../src/facts/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { sliceFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
+import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
 const IN_REPO = path("/repo/packages/p");
@@ -20,7 +20,7 @@ const WRITE = { author: ME, relay: null } as const;
 describe("signAndWrite", () => {
   it("makes the fact from who, when and which repo, and writes it to both stores", async () => {
     const fake = fakeContext({ files: workspaceFiles(), clock: [Date.UTC(2026, 11, 5, 23, 10)] });
-    const fact = sliceFact({ at: "2026-12-05T23:10:00.000Z" });
+    const fact = sliceAddedFact({ atTime: "2026-12-05T23:10:00.000Z" });
     const result = await signAndWrite(fake.ctx, IN_REPO, WRITE, (signing) => {
       expect({ me: signing.me, at: signing.at, repo: signing.repo }).toEqual({
         me: ME,
@@ -48,7 +48,7 @@ describe("signAndWrite", () => {
   it("says which store failed", async () => {
     const fake = fakeContext({ files: workspaceFiles(), failing: "evolu" });
     const result = await signAndWrite(fake.ctx, IN_REPO, WRITE, () =>
-      Promise.resolve(succeeded(sliceFact())),
+      Promise.resolve(succeeded(sliceAddedFact())),
     );
     expect(result).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
   });
@@ -57,7 +57,7 @@ describe("signAndWrite", () => {
 describe("signAndWriteWith", () => {
   it("writes facts together, in order, handing back each as signed and what making them gave", async () => {
     const fake = fakeContext({ files: workspaceFiles() });
-    const facts = [sliceFact(), sliceUpdateFact()] as const;
+    const facts = [sliceAddedFact(), stateSetFact()] as const;
     const result = await signAndWriteWith(fake.ctx, IN_REPO, WRITE, (signing) =>
       Promise.resolve(succeeded({ facts, extra: signing.root })),
     );
@@ -101,7 +101,7 @@ const counting = () => {
 describe("signAndWriteWith, one write a command (slice-003a1, V7)", () => {
   it("asks the store for one write with all the facts", async () => {
     const { ctx, writes } = counting();
-    const facts = [sliceFact(), sliceUpdateFact()] as const;
+    const facts = [sliceAddedFact(), stateSetFact()] as const;
     await signAndWriteWith(ctx, IN_REPO, WRITE, () =>
       Promise.resolve(succeeded({ facts, extra: null })),
     );
@@ -118,7 +118,7 @@ describe("signAndWriteWith, one write a command (slice-003a1, V7)", () => {
       const fake = fakeContext({ files: workspaceFiles(), store, failing, failAtFact: 2 });
       const result = await signAndWriteWith(fake.ctx, IN_REPO, WRITE, () =>
         Promise.resolve(
-          succeeded({ facts: [sliceFact(), sliceUpdateFact()] as const, extra: null }),
+          succeeded({ facts: [sliceAddedFact(), stateSetFact()] as const, extra: null }),
         ),
       );
       expect(result).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
@@ -128,10 +128,10 @@ describe("signAndWriteWith, one write a command (slice-003a1, V7)", () => {
 
   it("says each fact new or already there, by the ids the write added", async () => {
     const fake = fakeContext({ files: workspaceFiles() });
-    const there = sliceFact();
+    const there = sliceAddedFact();
     await signAndWrite(fake.ctx, IN_REPO, WRITE, () => Promise.resolve(succeeded(there)));
     const result = await signAndWriteWith(fake.ctx, IN_REPO, WRITE, () =>
-      Promise.resolve(succeeded({ facts: [there, sliceUpdateFact()] as const, extra: null })),
+      Promise.resolve(succeeded({ facts: [there, stateSetFact()] as const, extra: null })),
     );
     expect(result.success && result.data.signed.map((each) => each.written)).toEqual([false, true]);
   });
@@ -139,7 +139,7 @@ describe("signAndWriteWith, one write a command (slice-003a1, V7)", () => {
 
 /** A slice and its update, made to write together. */
 const twoFacts = () =>
-  Promise.resolve(succeeded({ facts: [sliceFact(), sliceUpdateFact()] as const, extra: null }));
+  Promise.resolve(succeeded({ facts: [sliceAddedFact(), stateSetFact()] as const, extra: null }));
 
 describe("signAndWriteWith, SQLite's COMMIT failing at the end of exclusive (slice-003a1, V10, B5, V21)", () => {
   it("after Evolu stored: Evolu holds them, SQLite none, and copying completes it", async () => {

@@ -22,7 +22,7 @@ import {
   workspace,
 } from "../../helpers/sliceCommands.ts";
 import { plainResult } from "../../helpers/plainError.ts";
-import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 
 const SLICE = id("slice-001");
 
@@ -125,7 +125,7 @@ describe("slice set: refusals and the rest", () => {
 describe("slice set: owner and note", () => {
   it("says why when a store refuses the update", async () => {
     const fake = workspace({ failing: "sqlite" });
-    const added = sliceFact();
+    const added = sliceAddedFact();
     seedBoth(fake.rows, added, DEVALBO);
     const refused = await updateSlice(
       fake.ctx,

@@ -11,7 +11,7 @@ import {
 } from "../../../src/facts/evoluTables.ts";
 import { KINDS } from "../../../src/facts/kinds/all.ts";
 import { idOf } from "../../helpers/idOf.ts";
-import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 
 /** Whether a column takes a value, by its Standard Schema, as Evolu asks it. */
 const takes = (column: EvoluTable[string] | undefined, value: unknown): boolean => {
@@ -70,7 +70,7 @@ describe("a fact's yes or no in evolu (slice-003a2a)", () => {
   });
 
   it("take a fact's content id as a row's id", () => {
-    const id = idOf(sliceFact());
+    const id = idOf(sliceAddedFact());
     expect(FACT_ROW_ID.orThrow(id)).toBe(id);
   });
 });

@@ -5,7 +5,7 @@ import { type ZipName, zipNameSchema } from "../../../../src/facts/export/zip.ts
 import type { FactType, DalboFacts } from "../../../../src/facts/schema.ts";
 import { idOf } from "../../../helpers/idOf.ts";
 import { CLANKER } from "../../../helpers/sliceCommands.ts";
-import { sliceFact } from "../../../helpers/sliceFacts.ts";
+import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
 const head = (type: FactType<DalboFacts>) => `${columnsOf(type).join(",")}\r\n`;
 
@@ -25,11 +25,11 @@ const files = (
     ]),
   );
 
-const { type: _type, ...slice } = sliceFact();
+const { type: _type, ...slice } = sliceAddedFact();
 const sliceLine = (
   author: string,
   fields: Partial<Record<string, string>> = {},
-  id: string = idOf(sliceFact()),
+  id: string = idOf(sliceAddedFact()),
 ) =>
   `${head("slice")}${id},${author},${Object.values({ ...slice, parent: "", ...fields }).join(",")}\r\n`;
 
@@ -39,7 +39,7 @@ describe("a zip's rows read back (slice-003a2d)", () => {
       is: "read",
       rows: {
         byAuthor: new Map([
-          [CLANKER, [{ id: idOf(sliceFact()), author: CLANKER, fact: sliceFact() }]],
+          [CLANKER, [{ id: idOf(sliceAddedFact()), author: CLANKER, fact: sliceAddedFact() }]],
         ]),
         counts: [
           { type: "slice", count: 1 },

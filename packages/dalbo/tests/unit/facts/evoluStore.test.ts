@@ -22,7 +22,7 @@ import { idOf } from "../../helpers/idOf.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { kindsContract } from "../../helpers/kindsContract.ts";
 import { KIND_EVOLU } from "../../helpers/kindTables.ts";
-import { sliceFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
+import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
 
 const freshFolder = async (): Promise<EvoluFolder> =>
   evoluFolderSchema.parse(join(await mkdtemp(join(tmpdir(), "dalbo-evolu-")), STORE_FILES.evolu));
@@ -106,7 +106,7 @@ describe("the evolu store's syncing", () => {
       relay: NO_RELAY,
       syncWaitMs: 200,
     });
-    expect(await offline.write([sliceFact()])).toMatchObject({ written: 1, skipped: 0 });
+    expect(await offline.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
     await offline.close();
     await (
       await openEvoluStore(DALBO_EVOLU, { folder, author: AGENT_A, relay: relayAddress() })
@@ -116,7 +116,7 @@ describe("the evolu store's syncing", () => {
       author: AGENT_B,
       relay: relayAddress(),
     });
-    expect(await other.list("slice")).toHaveLength(1);
+    expect(await other.list("sliceAdded")).toHaveLength(1);
     await other.close();
   });
 
@@ -141,9 +141,9 @@ describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () 
     // slice-003a2a. Evolu packs plain text, so 650,000 characters measure under its 640,000 bytes;
     // a million measure about 750,000.
     const large = sliceUpdateFact({ note: "x".repeat(1_000_000) });
-    const refused = await store.write([sliceFact(), large]).catch((error: unknown) => error);
-    expect(await store.list("slice")).toEqual([]);
-    expect(await store.list("sliceUpdate")).toEqual([]);
+    const refused = await store.write([sliceAddedFact(), large]).catch((error: unknown) => error);
+    expect(await store.list("sliceAdded")).toEqual([]);
+    expect(await store.list("sliceStateSet")).toEqual([]);
     // The refusal names the fact and both sizes (V20).
     expect(refused instanceof Error ? refused.message : refused).toMatch(
       new RegExp(

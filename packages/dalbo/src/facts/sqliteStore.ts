@@ -149,6 +149,10 @@ const MEMORY = ":memory:";
 /** Version 1's tables, which the sixth migration drops (slice-003a2a). */
 const VERSION_ONE_TABLES = ["slice", "slice_update", "slice_started"];
 
+/** Whether a schema keeps version 1's tables, as version 1's own do (`v1/`): this dalbo's drops them. */
+const keepsVersionOne = <S extends FactSchemas<S>>(schema: SqliteSchema<S>): boolean =>
+  Object.keys(schema.tables).includes("slice");
+
 /** A store whose version-1 rows a migration would drop: rebuilt, never brought up in place. */
 export class VersionOneRowsHeld extends Error {
   constructor(rows: number) {
@@ -160,8 +164,9 @@ export class VersionOneRowsHeld extends Error {
 }
 
 /**
- * The guard on the file itself (slice-003a2a, Design 5): no migration runs on a file whose version-1
- * tables hold a row, so no path can drop them. Once they're dropped, or never made, it passes.
+ * The guard on the file itself (slice-003a2a, Design 5): no schema that drops version 1's tables is
+ * migrated onto a file whose version-1 tables hold a row, so no path can drop them. Once they're
+ * dropped, or never made, it passes.
  */
 const refuseVersionOneRows = (client: DatabaseSync): void => {
   const tables = new Set(
@@ -188,7 +193,7 @@ export const makeSqliteStore = <S extends FactSchemas<S>>(
 ): void => {
   const client = connectedTo(file, 10_000);
   try {
-    refuseVersionOneRows(client);
+    if (!keepsVersionOne(schema)) refuseVersionOneRows(client);
     migrate(drizzle({ client }), { migrationsFolder: schema.migrations });
   } finally {
     client.close();

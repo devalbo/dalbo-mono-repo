@@ -13,7 +13,7 @@ import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { fakeContext, path } from "../../helpers/fakeContext.ts";
 import { idOf } from "../../helpers/idOf.ts";
-import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 
 /**
  * dalbo's own timings (slice-002a1's plan, Design 1), on a clock that steps 2 ms a reading, over the
@@ -54,9 +54,9 @@ describe("dalbo's own timings", () => {
       author: agentSchema.parse("agent-a"),
       relay: relayAddressSchema.parse("ws://localhost:9/"),
     });
-    await store.write([sliceFact()]);
-    await store.write([sliceFact()]);
-    expect(await store.list("slice")).toHaveLength(1);
+    await store.write([sliceAddedFact()]);
+    await store.write([sliceAddedFact()]);
+    expect(await store.list("sliceAdded")).toHaveLength(1);
     expect(await store.exclusive(() => Promise.resolve("held"))).toBe("held");
     await store.close();
     const started: string[] = [];
@@ -92,8 +92,8 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
     const timing = timingOn(stepping());
     const facts: Facts = timing.facts(fakeContext().ctx.facts);
     const sqlite = await facts.openSqlite(JUDGED, agentSchema.parse("agent-a"));
-    await sqlite.writeHeld([sliceFact()], () => Promise.resolve());
-    await sqlite.write([sliceFact({ slice: "slice-002" })]);
+    await sqlite.writeHeld([sliceAddedFact()], () => Promise.resolve());
+    await sqlite.write([sliceAddedFact({ sliceId: "slice-002" })]);
     expect(timing.timings.report()).toBe(
       [
         "dalbo: timings, in ms, 14.0 in all:",
@@ -110,7 +110,7 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
     const author = agentSchema.parse("agent-a");
     const sqlite = await facts.openSqlite(JUDGED, author);
     const row = (slice: string) => {
-      const fact = sliceFact({ slice });
+      const fact = sliceAddedFact({ slice });
       return { id: idOf(fact), author, fact };
     };
     await sqlite.keepHeld([row("slice-001")], () => Promise.resolve());

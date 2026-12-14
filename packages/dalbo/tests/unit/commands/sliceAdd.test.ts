@@ -14,7 +14,7 @@ import {
   WRITE,
   workspace,
 } from "../../helpers/sliceCommands.ts";
-import { sliceFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
+import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 
 const sliceOf = (result: Awaited<ReturnType<typeof defineSlice>>) =>
@@ -34,7 +34,7 @@ describe("slice add", () => {
 
   it("takes the next id past the highest in the stores", async () => {
     const fake = workspace();
-    const elsewhere = sliceFact({ repo: "dalbo-mono-repo", slice: "slice-007" });
+    const elsewhere = sliceAddedFact({ repo: "dalbo-mono-repo", sliceId: "slice-007" });
     seedBoth(fake.rows, elsewhere, CLANKER);
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-008");
   });
@@ -42,7 +42,7 @@ describe("slice add", () => {
   it("takes the next id past one only updated, never added, and past other repos' none", async () => {
     const fake = workspace();
     const updated = sliceUpdateFact({ repo: "dalbo-mono-repo", slice: "slice-005" });
-    const otherRepo = sliceFact({ repo: "site-devalbo-com", slice: "slice-040" });
+    const otherRepo = sliceAddedFact({ repo: "site-devalbo-com", sliceId: "slice-040" });
     seedBoth(fake.rows, updated, CLANKER);
     seedBoth(fake.rows, otherRepo, CLANKER);
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-006");

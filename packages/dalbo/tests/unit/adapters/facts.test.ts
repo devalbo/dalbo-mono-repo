@@ -7,7 +7,7 @@ import { factsOver, untilStopped } from "../../../src/adapters/facts.ts";
 import { type RelayAddress, relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
-import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { judgedAt } from "../../helpers/storeFiles.ts";
 
 type Signal = "SIGINT" | "SIGTERM";
@@ -45,7 +45,7 @@ describe("factsOver", () => {
       author: agentSchema.parse("agent-a"),
       relay: relayAddressSchema.parse("ws://localhost:9/"),
     });
-    expect(await store.write([sliceFact()])).toMatchObject({ written: 1, skipped: 0 });
+    expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
     await store.close();
   });
 
@@ -61,7 +61,7 @@ describe("factsOver", () => {
       author: agentSchema.parse("agent-a"),
       relay: address,
     });
-    expect(await store.write([sliceFact()])).toMatchObject({ written: 1, skipped: 0 });
+    expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
     await store.close();
     emit("SIGTERM");
   });
@@ -76,16 +76,16 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
       relay: relayAddressSchema.parse("ws://localhost:9/"),
     };
     const parity = await facts.open(await judgedAt(folder), { kind: "parity", ...choice });
-    expect(await parity.write([sliceFact()])).toMatchObject({ written: 1, skipped: 0 });
+    expect(await parity.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
     await parity.close();
     for (const kind of ["sqlite", "evolu"] as const) {
       const one = await facts.open(await judgedAt(folder), { kind, ...choice });
-      expect(await one.list("slice")).toHaveLength(1);
+      expect(await one.list("sliceAdded")).toHaveLength(1);
       await one.close();
     }
     expect(await facts.authorsIn(await judgedAt(folder))).toEqual(["agent-a"]);
     const reader = await facts.open(await judgedAt(folder), { kind: "reader", ...choice });
-    expect(await reader.list("slice")).toHaveLength(1);
+    expect(await reader.list("sliceAdded")).toHaveLength(1);
     await reader.close();
     await expect(
       factsOver(stopper()).open(await judgedAt(folder), { kind: "parity", ...choice }),

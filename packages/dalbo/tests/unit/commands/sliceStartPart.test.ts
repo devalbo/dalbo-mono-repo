@@ -7,7 +7,7 @@ import type { Row } from "../../helpers/memoryStore.ts";
 import type { DalboFacts } from "../../../src/facts/schema.ts";
 import { seedBoth } from "../../helpers/fakeContext.ts";
 import { asked, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
-import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { plainError } from "../../helpers/plainError.ts";
 import { start, starting } from "../../helpers/sliceStarting.ts";
 
@@ -80,7 +80,7 @@ describe("slice start, Evolu refusing in the pair, under the hold (slice-003a1, 
 describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's one gap)", () => {
   it("Evolu holds them, SQLite none: copying completes them, the plan's text given", async () => {
     const fake = starting({ failingCommit: true });
-    seedBoth(fake.rows, sliceFact(), null);
+    seedBoth(fake.rows, sliceAddedFact(), null);
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
     expect(fake.startsAsked).toEqual([]);
     expect(result.success ? null : plainError(result.error).message).toBe(
@@ -93,7 +93,7 @@ describe("slice start, SQLite's COMMIT failing after Evolu stored (the pair's on
 
   it("finishes as the advice says: copied, then the same start run again (rule 11)", async () => {
     const fake = starting({ failingCommit: true, failTimes: 1 });
-    seedBoth(fake.rows, sliceFact(), null);
+    seedBoth(fake.rows, sliceAddedFact(), null);
     expect((await startSlice(fake.ctx, IN_REPO, WRITE, start())).success).toBe(false);
     expect((await copyFacts(fake.ctx, IN_REPO, WRITE)).success).toBe(true);
     expect(typesIn(fake.rows.sqlite)).toEqual(["slice", "sliceStarted", "sliceUpdate"]);

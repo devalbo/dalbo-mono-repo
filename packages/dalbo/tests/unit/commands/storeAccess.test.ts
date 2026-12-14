@@ -8,7 +8,7 @@ import {
 } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 
@@ -92,12 +92,12 @@ describe("withStore: stores that differ", () => {
   it("refuses stores that differ, naming each fact and where it's missing, then facts copy", async () => {
     const fake = inWorkspace();
     await withStore(fake.ctx, IN_REPO, WRITE, async (store) => {
-      await store.write([sliceFact()]);
+      await store.write([sliceAddedFact()]);
       return succeeded(null);
     });
     fake.rows.evolu.clear();
     const listed = await withStore(fake.ctx, IN_REPO, WRITE, async (store) =>
-      succeeded(await store.list("slice")),
+      succeeded(await store.list("sliceAdded")),
     );
     expect(plainResult(listed)).toEqual({
       success: false,
@@ -110,15 +110,15 @@ describe("withStore: stores that differ", () => {
 
   it("names who copies each gap: anyone into SQLite, only its author into Evolu (cl-rv1's validation)", async () => {
     const fake = inWorkspace({ author: "devalbo" });
-    const theirs = sliceFact({ slice: "slice-002" });
-    const evoluOnly = sliceFact({ slice: "slice-003" });
+    const theirs = sliceAddedFact({ sliceId: "slice-002" });
+    const evoluOnly = sliceAddedFact({ sliceId: "slice-003" });
     fake.rows.sqlite.set(idOf(theirs), { fact: theirs, author: OTHER });
     fake.rows.evolu.set(idOf(evoluOnly), { fact: evoluOnly, author: OTHER });
     const listed = await withStore(
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
-      async (store) => succeeded(await store.list("slice")),
+      async (store) => succeeded(await store.list("sliceAdded")),
     );
     const short = (fact: typeof theirs) => idOf(fact).slice(0, 8);
     expect(plainResult(listed)).toEqual({
@@ -140,8 +140,8 @@ describe("withStore: stores that differ", () => {
 describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002a)", () => {
   it("refuses a fact under two authors, naming each, and says to start the stores again (cl-rp1's finding 8)", async () => {
     const fake = inWorkspace({ author: "devalbo" });
-    const nobodysInSqlite = sliceFact({ slice: "slice-002" });
-    const nobodysInEvolu = sliceFact({ slice: "slice-003" });
+    const nobodysInSqlite = sliceAddedFact({ sliceId: "slice-002" });
+    const nobodysInEvolu = sliceAddedFact({ sliceId: "slice-003" });
     fake.rows.sqlite.set(idOf(nobodysInSqlite), { fact: nobodysInSqlite, author: null });
     fake.rows.evolu.set(idOf(nobodysInSqlite), { fact: nobodysInSqlite, author: OTHER });
     fake.rows.sqlite.set(idOf(nobodysInEvolu), { fact: nobodysInEvolu, author: OTHER });
@@ -150,7 +150,7 @@ describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
-      async (store) => succeeded(await store.list("slice")),
+      async (store) => succeeded(await store.list("sliceAdded")),
     );
     const short = (fact: typeof nobodysInSqlite) => idOf(fact).slice(0, 8);
     expect(plainResult(listed)).toEqual({
@@ -169,7 +169,7 @@ describe("writeTo", () => {
     async (failing) => {
       const fake = inWorkspace({ failing });
       const result = await withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) =>
-        writeTo(store, [sliceFact()], asMe),
+        writeTo(store, [sliceAddedFact()], asMe),
       );
       expect(plainResult(result)).toEqual({
         success: false,
@@ -185,7 +185,7 @@ describe("writeTo", () => {
   it("says copying completes a write Evolu holds, SQLite's COMMIT having failed after it", async () => {
     const fake = inWorkspace({ failingCommit: true });
     const result = await withStore(fake.ctx, IN_REPO, WRITE, (store, { asMe }) =>
-      writeTo(store, [sliceFact()], asMe),
+      writeTo(store, [sliceAddedFact()], asMe),
     );
     expect(plainResult(result)).toEqual({
       success: false,

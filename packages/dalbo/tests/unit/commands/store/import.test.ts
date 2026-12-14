@@ -10,11 +10,11 @@ import { exportedOf, textsOf, ZIP, zipWith } from "../../../helpers/exportZips.t
 import { path } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { CLANKER, DEVALBO, IN_REPO, WRITE, workspace } from "../../../helpers/sliceCommands.ts";
-import { sliceFact, sliceStartedFact, sliceUpdateFact } from "../../../helpers/sliceFacts.ts";
+import { sliceAddedFact, sliceStartedFact, sliceUpdateFact } from "../../../helpers/sliceFacts.ts";
 
 const FACTS = [
-  { fact: sliceFact(), author: DEVALBO },
-  { fact: sliceFact({ slice: "slice-002", at: "2026-12-06T00:00:00.000Z" }), author: CLANKER },
+  { fact: sliceAddedFact(), author: DEVALBO },
+  { fact: sliceAddedFact({ sliceId: "slice-002", atTime: "2026-12-06T00:00:00.000Z" }), author: CLANKER },
   { fact: sliceUpdateFact({ note: 'a note, "quoted"\nover two lines' }), author: CLANKER },
   { fact: sliceStartedFact(), author: DEVALBO },
 ];
@@ -31,10 +31,10 @@ const held = (
   rows: ReadonlyMap<unknown, { fact: { type: string; slice: string }; author: unknown }>,
 ) =>
   [...rows.values()]
-    .map(({ fact, author }) => `${fact.type} ${fact.slice} ${String(author)}`)
+    .map(({ fact, author }) => `${fact.type} ${fact.sliceId} ${String(author)}`)
     .toSorted();
 
-const WANTED = FACTS.map(({ fact, author }) => `${fact.type} ${fact.slice} ${author}`).toSorted();
+const WANTED = FACTS.map(({ fact, author }) => `${fact.type} ${fact.sliceId} ${author}`).toSorted();
 
 describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
   it.each(["sqlite", "evolu", "parity"] as const)(

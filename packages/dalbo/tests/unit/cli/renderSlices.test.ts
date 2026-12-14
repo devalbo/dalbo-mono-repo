@@ -15,9 +15,9 @@ import {
   sliceNameSchema,
 } from "../../../src/facts/sliceSchema.ts";
 import { idOf } from "../../helpers/idOf.ts";
-import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 
-const fact = sliceFact();
+const fact = sliceAddedFact();
 /** Words as they are, as on a pipe; and marked with their style, to see what's styled how. */
 const PLAIN: Paint = (_style, words) => words;
 const MARKED: Paint = (style, words) => shownWords(`<${style}>${words}</${style}>`);

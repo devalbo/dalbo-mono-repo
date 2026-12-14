@@ -14,7 +14,7 @@ import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { fakeContext } from "../../../helpers/fakeContext.ts";
 import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
 import { idOf } from "../../../helpers/idOf.ts";
-import { sliceFact } from "../../../helpers/sliceFacts.ts";
+import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
 const agent = (raw: string) => agentSchema.parse(raw);
 
@@ -25,10 +25,10 @@ const databaseOf = (author: string | null): FactStore<DalboFacts> =>
 describe("an Evolu store read with every author's database (cl-rv1's finding 1)", () => {
   it("lists every author's rows, each once, though none has synced", async () => {
     const [own, other] = [databaseOf("devalbo"), databaseOf("cl-x")];
-    await own.write([sliceFact({ name: "one" })]);
-    await other.write([sliceFact({ slice: "slice-002", name: "two" })]);
+    await own.write([sliceAddedFact({ sliceName: "one" })]);
+    await other.write([sliceAddedFact({ sliceId: "slice-002", sliceName: "two" })]);
     const store = everyEvoluStore(own, [other]);
-    const rows = await store.list("slice");
+    const rows = await store.list("sliceAdded");
     expect(new Set(rows.map(({ author, name }) => `${String(author)} ${name}`))).toEqual(
       new Set(["cl-x two", "devalbo one"]),
     );
@@ -36,19 +36,19 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
 
   it("keeps a fact two authors wrote under the one first by code, whoever reads", async () => {
     const [a, b] = [databaseOf("devalbo"), databaseOf("cl-x")];
-    await a.write([sliceFact()]);
-    await b.write([sliceFact()]);
-    const asA = await everyEvoluStore(a, [b]).list("slice");
-    const asB = await everyEvoluStore(b, [a]).list("slice");
+    await a.write([sliceAddedFact()]);
+    await b.write([sliceAddedFact()]);
+    const asA = await everyEvoluStore(a, [b]).list("sliceAdded");
+    const asB = await everyEvoluStore(b, [a]).list("sliceAdded");
     expect(asA.map(({ author }) => author)).toEqual(["cl-x"]);
     expect(asB).toEqual(asA);
   });
 
   it("keeps an author's row over one with no author, either way round", async () => {
     const [none, theirs] = [databaseOf(null), databaseOf("cl-x")];
-    await none.write([sliceFact()]);
-    await theirs.write([sliceFact()]);
-    const [unsigned, signed] = [await none.list("slice"), await theirs.list("slice")];
+    await none.write([sliceAddedFact()]);
+    await theirs.write([sliceAddedFact()]);
+    const [unsigned, signed] = [await none.list("sliceAdded"), await theirs.list("sliceAdded")];
     expect(together([unsigned, signed])).toEqual(signed);
     expect(together([signed, unsigned])).toEqual(signed);
     expect(together([unsigned, unsigned])).toEqual(unsigned);
@@ -72,13 +72,13 @@ describe("an Evolu store read with every author's database, as the runner's own"
       closing("second", databaseOf("cl-y")),
     ]);
     expect(store.batches).toBe(own.batches);
-    expect(await store.exclusive(() => store.write([sliceFact()]))).toMatchObject({ written: 1 });
-    expect(await own.list("slice")).toHaveLength(1);
-    expect(await other.list("slice")).toHaveLength(0);
-    const kept = sliceFact({ slice: "slice-002" });
+    expect(await store.exclusive(() => store.write([sliceAddedFact()]))).toMatchObject({ written: 1 });
+    expect(await own.list("sliceAdded")).toHaveLength(1);
+    expect(await other.list("sliceAdded")).toHaveLength(0);
+    const kept = sliceAddedFact({ sliceId: "slice-002" });
     const row = { id: idOf(kept), author: agentSchema.parse("devalbo"), fact: kept };
     expect(await store.keep([row])).toMatchObject({ written: 1 });
-    expect(await own.list("slice")).toHaveLength(2);
+    expect(await own.list("sliceAdded")).toHaveLength(2);
     await store.close();
     expect(closed).toEqual(["second", "first", "own"]);
   });

@@ -12,7 +12,7 @@ import {
   setUpWorkspace,
   storeOf,
 } from "../helpers/realDalbo.ts";
-import { sliceFact, sliceStartedFact, sliceUpdateFact } from "../helpers/sliceFacts.ts";
+import { sliceAddedFact, sliceStartedFact, sliceUpdateFact } from "../helpers/sliceFacts.ts";
 
 /** Three spawns to write and export, then an import and an export a store. */
 const SPAWNS_MS = 180_000;
@@ -102,7 +102,7 @@ describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-
       const [devalbo, clanker] = ["devalbo", "cl-vk7"].map((raw) => agentSchema.parse(raw));
       if (devalbo === undefined || clanker === undefined) throw new Error("two authors");
       const zip = await exportedOf([
-        { fact: sliceFact(), author: devalbo },
+        { fact: sliceAddedFact(), author: devalbo },
         { fact: sliceUpdateFact({ note: 'a note, "quoted"\nover two lines' }), author: clanker },
         { fact: sliceStartedFact(), author: devalbo },
       ]);

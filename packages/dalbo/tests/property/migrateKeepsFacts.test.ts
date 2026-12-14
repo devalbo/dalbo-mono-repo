@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 import { generatedAsync, type Random } from "../helpers/seeded.ts";
-import { sliceFact } from "../helpers/sliceFacts.ts";
+import { v1SliceFact } from "../helpers/v1Facts.ts";
 import { VERSION_1 } from "../helpers/storeConfigs.ts";
 import { type Authored, makeVersionOne } from "../helpers/versionOne.ts";
 
@@ -26,12 +26,12 @@ const aName = (random: Random): string =>
   ).join(" ");
 
 /** Slices alone, each with its author: what `slices` lists one line each. */
-type SliceRow = Authored & { readonly fact: ReturnType<typeof sliceFact> };
+type SliceRow = Authored & { readonly fact: ReturnType<typeof v1SliceFact> };
 
 const someFacts = (random: Random): readonly SliceRow[] =>
   Array.from({ length: 1 + random.below(6) }, (_, at) => ({
     author: AUTHORS[random.below(AUTHORS.length)] ?? "devalbo",
-    fact: sliceFact({
+    fact: v1SliceFact({
       slice: `slice-${String(at + 1).padStart(3, "0")}`,
       name: aName(random),
       plan: null,

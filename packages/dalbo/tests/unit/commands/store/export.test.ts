@@ -15,7 +15,7 @@ import {
   WRITE,
   workspace,
 } from "../../../helpers/sliceCommands.ts";
-import { sliceFact, sliceUpdateFact } from "../../../helpers/sliceFacts.ts";
+import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 
 const ZIP = "/repo/packages/p/facts.zip";
 const text = (words: string | undefined) => new TextEncoder().encode(words);
@@ -100,14 +100,14 @@ describe("facts export's rows", () => {
 describe("facts export's order", () => {
   it("orders by time, not by the order a store lists, and by id within a millisecond", async () => {
     const fake = workspace();
-    const later = sliceFact({ slice: "slice-002", at: "2026-12-06T00:00:01.000Z" });
+    const later = sliceAddedFact({ sliceId: "slice-002", atTime: "2026-12-06T00:00:01.000Z" });
     const sameA = sliceUpdateFact({ note: "a", at: "2026-12-06T00:00:00.000Z" });
     const sameB = sliceUpdateFact({ note: "b", at: "2026-12-06T00:00:00Z" });
     const sameC = sliceUpdateFact({ note: "c", at: "2026-12-06T00:00:00.000Z" });
     // The three of one time listed out of their ids' order, the middle first, so both ways are met.
     const byId = [sameA, sameB, sameC].toSorted((a, b) => (idOf(a) < idOf(b) ? -1 : 1));
     const listed = [...byId.slice(1, 2), ...byId.slice(0, 1), ...byId.slice(2)];
-    for (const fact of [later, sliceFact(), ...listed]) {
+    for (const fact of [later, sliceAddedFact(), ...listed]) {
       seedBoth(fake.rows, fact, CLANKER);
     }
     await exportFacts(fake.ctx, IN_REPO, READ, path(ZIP));
@@ -141,7 +141,7 @@ describe("facts export, refused or alike", () => {
     const zips = [];
     for (const store of ["sqlite", "evolu", "parity"] as const) {
       const fake = workspace({ store });
-      for (const fact of [sliceFact(), sliceUpdateFact()]) {
+      for (const fact of [sliceAddedFact(), stateSetFact()]) {
         seedBoth(fake.rows, fact, CLANKER);
       }
       await exportFacts(fake.ctx, IN_REPO, READ, path(ZIP));

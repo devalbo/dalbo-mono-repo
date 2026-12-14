@@ -23,7 +23,7 @@ import {
   WRITE,
   workspace,
 } from "../../helpers/sliceCommands.ts";
-import { sliceFact, sliceStartedFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
+import { sliceAddedFact, sliceStartedFact, sliceUpdateFact } from "../../helpers/sliceFacts.ts";
 
 describe("slices", () => {
   it("is empty before any slice is added", async () => {
@@ -98,7 +98,7 @@ describe("slices: what's shown", () => {
 describe("slices: a slice started", () => {
   it("shows how it started, and its started plan in place of slice add's", async () => {
     const fake = workspace();
-    const facts = [sliceFact(), sliceStartedFact()];
+    const facts = [sliceAddedFact(), sliceStartedFact()];
     for (const fact of facts) {
       seedBoth(fake.rows, fact, DEVALBO);
     }
@@ -157,7 +157,7 @@ const seen = async (
       ...(found === null ? {} : { starts: { [START.branch]: found } }),
     },
   });
-  const facts = [sliceFact(), START, ...(state === null ? [] : [sliceUpdateFact({ state })])];
+  const facts = [sliceAddedFact(), START, ...(state === null ? [] : [sliceUpdateFact({ state })])];
   for (const fact of facts) {
     seedBoth(fake.rows, fact, DEVALBO);
   }
