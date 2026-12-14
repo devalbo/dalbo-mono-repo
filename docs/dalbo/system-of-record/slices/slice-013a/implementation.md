@@ -68,6 +68,15 @@ slice-003a2a lands, before part 1; everything below is read at `slice-003a2a-fac
    output to `outputs/<row id>.txt` under the store's folder and its blob in `outputBlob`, unless
    it's to wait for slice-013b.
 
+**Answered by the slice owner, 2026-12-14** (cl-albo1 msg 219):
+
+1. **Part 3 measures first; over 10 ms, it stops** and brings the numbers to cl-albo1 before
+   choosing. The pending file always isn't taken: it moves the write onto the next command, reads
+   among them, and widens the time the two stores differ.
+2. **`DALBO_MACHINE` when set, else `unnamed`;** no start command gains the variable, nobody is
+   asked to set it until slice-003a4 names machines.
+3. **`--keep-output` is built in part 4:** it's in Design 2, and slice-013b needs it there.
+
 ## What the design left to me, chosen, and why
 
 1. **The command's store is held open for its row** (Design 1): the wrapper gives the run a
@@ -205,9 +214,10 @@ The plan's seven steps, each a commit or a few, each compiling with its unit tes
 3. **`commandRan` written, and the pending file:** first the measurement (Asked, 1), then as it
    settles: the row through the command's store, every field, the pair to both and one store to the
    other through the pending file (16), the drain before the compare, failing twice said once, a
-   lock's row pending, the relay's signal. The 10 ms held by the timings.
-4. **`--because` and `--prompted-by`,** on every command by the wrapper; `--keep-output` as the
-   owner answers (Asked, 3).
+   lock's row pending, the relay's signal. The 10 ms held by the timings; over it, the part stops
+   for the slice owner, with the numbers (Answered, 1).
+4. **`--because`, `--prompted-by` and `--keep-output`,** on every command by the wrapper
+   (Answered, 3).
 5. **`dalbo usage`.**
 6. **`dalbo cmd`:** the block read and checked whole, then run; its run's rows; `git push` and
    anything off the list refused before a line runs.
@@ -238,4 +248,4 @@ shared store's size, as slice-003a2a's were taken; the median against 24's 10 ms
 - **Risk: medium.** Every command goes through new code, and a row is written on every run; what
   lowers it: recording never changes what a command prints or its exit (Done when 5, every
   scenario unchanged), and a failure to record is said once and never stops the command.
-- Asked: cl-rv1, the review; devalbo, Asked 1 to 3.
+- Asked: cl-rv1, the review; cl-albo1, part 3's numbers should they be over 10 ms.
