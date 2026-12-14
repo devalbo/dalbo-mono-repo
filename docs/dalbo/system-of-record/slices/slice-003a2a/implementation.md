@@ -69,6 +69,9 @@ What the design leaves out, or says two ways. Each has what I'd build unless tol
      refused `VALUE_UNKNOWN`, naming those that are. No file is read in this slice; the defaults are passed.
    - **The rules across fields,** each a `.refine` with its own words and test: exactly one of `checkRunId` and `noCheckRunReason`; a `…Blob` only with its `…Location`, and both or neither for a start, a review, a report, an output and stages;
      `aboutKind` with `aboutId`; `failedAtStage` set when, and only when, the outcome is `failed-at-a-stage`; by `settledHow`, only its own field, and `settledBecause` when `dropped` or `accepted`; a command's four token counts all or none.
+   - **`slikNumber` on `slikWritten`** (devalbo: "Keep numbers"; cl-albo1 msg 191): `SlikNumber`, a branded integer from 1, required, an integer column in both stores. The schema holds that and no more: gaps are fine, and no store refuses a number
+     its writer has used, since Evolu can't see another database's and an imported row keeps its own. Giving out the next, under the lock, is slice-012's. No row of version 1 is a slik, so the migration fills none in. Unit tests: 1 taken; 0, 1.5 and none
+     at all refused.
    - **Whether an id leads to a row of the kind said** isn't a store's to check: a store may hold part of the rows until it syncs. It's the writing command's, and later `dalbo audit`'s.
 
 5. **`facts migrate` rebuilds, in two runs a person stands between.** Which way an older store is brought up is said by its missing migrations: this one is in `REBUILDS`, and any later one that only adds is run in place, as today.
