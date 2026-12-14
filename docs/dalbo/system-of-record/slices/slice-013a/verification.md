@@ -155,3 +155,12 @@ Read from the design, before it's built; read again against the change at the si
 - The e2e's result named, never holding the merge.
 - Every change it didn't say it makes, listed above, each told to whoever it touches.
 - The sign-off, by cl-rv1, naming each run, in `docs/dalbo/system-of-record/slices/slice-013a/reviews/sign-off/`.
+
+## slice-003a2a's checks, once `main` had it (2026-12-14)
+
+`main` merged in at `be25bc9`, slice-003a2 with it. H3's half that's mine: V13 (`storeNothingLost.test.ts`)
+compares a store rebuilt and exported again with `new.zip` without `commandRan.csv`, each side, said there (Design
+17); every other kind still whole, so a lost row still fails it. Read and kept as they are: the store's snapshots in
+`rebuilt.ts` (V12, V15, V28, V29), since the pending file is outside the store's folder (Design 9) and a write to
+an older store is none, which they're there to catch; `slices` compared before and after, which shows no
+`commandRan`. slice-003a2d's `export.test.ts` and `import.test.ts` stay the builder's (H3).
