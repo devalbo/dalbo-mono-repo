@@ -1,6 +1,33 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
+import {
+  blobSchema,
+  branchNameSchema,
+  planSourceSchema,
+  sliceIdSchema,
+  sliceNameSchema,
+} from "./kinds/brands.ts";
+
+/** The brands version 1 shares with the kinds of row, defined once there (kinds/brands.ts). */
+export {
+  type Blob,
+  blobSchema,
+  type BranchName,
+  branchNameSchema,
+  type Commit,
+  commitSchema,
+  type PlanSource,
+  planSourceSchema,
+  PURPOSES,
+  type Purpose,
+  purposeSchema,
+  SLICE_ID,
+  type SliceId,
+  sliceIdSchema,
+  type SliceName,
+  sliceNameSchema,
+} from "./kinds/brands.ts";
 
 /**
  * The slice facts: a slice, and a change to one. Their shapes are exactly the archive's, so a fact's
@@ -8,40 +35,6 @@ import { z } from "zod";
  * when the rest comes back (slice-001's plan, Design §2). Every string in them is branded: the
  * rows and the JSON stay plain text, so the ids don't change.
  */
-
-/**
- * A slice's id, whole: `slice-` and three digits (or more), then a level for each step down,
- * alternating one letter and one number, a letter first (`slice-273c2a`; devalbo, 2026-12-05). A
- * number level never starts with 0. Then, for a purpose subslice, a dot and its purpose, one step
- * down, and after it, for its own children, a dot and levels as any slice's
- * (`slice-003a1.verification`, `slice-003a1.verification.a1`; slice-003a2a, Design 6 and its
- * amendment). One purpose in an id, never two. Groups: the top-level number, the levels below it,
- * the purpose, and the levels under the purpose. The rest of what an id means (its parent, its depth,
- * its next child) is in commands/sliceIds.ts.
- */
-/** The purposes a subslice can have, each writing one part of its parent's plan (Design 6). */
-export const PURPOSES = ["implementation", "verification", "reconciliation"] as const;
-export const purposeSchema = z.enum(PURPOSES);
-export type Purpose = Inferred<typeof purposeSchema>;
-
-/** Levels below a slice: a letter, then a number and a letter by turns. */
-const LEVELS = "[a-z](?:[1-9]\\d*[a-z])*(?:[1-9]\\d*)?";
-
-export const SLICE_ID = new RegExp(
-  `^slice-(\\d{3,})((?:${LEVELS})?)(?:\\.(${PURPOSES.join("|")})(?:\\.(${LEVELS}))?)?$`,
-  "u",
-);
-
-export const sliceIdSchema = defaultBranded(
-  "SliceId",
-  z
-    .string()
-    .regex(
-      SLICE_ID,
-      "a slice id is slice- and three digits, then a level per step down, alternating a letter and a number (slice-273, slice-273c, slice-273c2), then may be a purpose and levels under it (slice-273c2.verification, slice-273c2.verification.a)",
-    ),
-).schema();
-export type SliceId = Inferred<typeof sliceIdSchema>;
 
 /**
  * The repo a fact is about: its moniker, the root package.json's `name` (or, without one, the start
@@ -64,54 +57,9 @@ export const agentSchema = defaultBranded(
 ).schema();
 export type Agent = Inferred<typeof agentSchema>;
 
-/** A slice's name: what it's for, in words. */
-export const sliceNameSchema = defaultBranded("SliceName", z.string().min(1)).schema();
-export type SliceName = Inferred<typeof sliceNameSchema>;
-
 /** A slice's plan: its path in the repo (`docs/dalbo/plans/slice-001-promote-minimum.md`). */
 export const planPathSchema = defaultBranded("PlanPath", z.string().min(1)).schema();
 export type PlanPath = Inferred<typeof planPathSchema>;
-
-/** Git's full hash: 40 hex digits (SHA-1), or 64 (SHA-256). */
-const FULL_HASH = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
-
-/** A commit, as git names it in full. */
-export const commitSchema = defaultBranded(
-  "Commit",
-  z.string().regex(FULL_HASH, "a commit is 40 or 64 hex digits"),
-).schema();
-export type Commit = Inferred<typeof commitSchema>;
-
-/**
- * A file's contents as git keeps them, named in full: what a plan hashes to, committed (git can
- * hash text without writing it, so it's known before the commit is made).
- */
-export const blobSchema = defaultBranded(
-  "Blob",
-  z.string().regex(FULL_HASH, "a blob is 40 or 64 hex digits"),
-).schema();
-export type Blob = Inferred<typeof blobSchema>;
-
-/**
- * A branch's name: a label only (devalbo, 2026-12-06: "i'm wondering if commit hashes are more
- * important to record than branch names"), as `main` or `slice-003-some-short-name`. Held to what
- * git allows in one, cut to letters, digits and `._/-`: no `..` or `//`, no `-` or `/` at the
- * start, no `.` or `/` at the end, never `.lock` at the end.
- */
-export const branchNameSchema = defaultBranded(
-  "BranchName",
-  z
-    .string()
-    .regex(
-      /^(?![-/])(?!.*(?:\.\.|\/\/|\.lock$|[./]$))[A-Za-z0-9._/-]+$/u,
-      "a branch name is letters, digits and ._/-, as git allows it",
-    ),
-).schema();
-export type BranchName = Inferred<typeof branchNameSchema>;
-
-/** The file a plan was given as (`--plan-from`), as given: its history before the branch. */
-export const planSourceSchema = defaultBranded("PlanSource", z.string().min(1)).schema();
-export type PlanSource = Inferred<typeof planSourceSchema>;
 
 /** A note on a change to a slice: why, or what's to know. */
 export const noteSchema = defaultBranded("Note", z.string().min(1)).schema();
