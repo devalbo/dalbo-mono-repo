@@ -39,11 +39,12 @@ Read at `ec1cc3d` (the code as it is: slice-003a2c landed, version 1's three fac
     migrates by export, classify and rebuild into new stores, the old moved aside whole (migration.md
     1 to 5). MIGRATE-01, 02 and 04 (not set up, diverged, no author) stand as they are; 03 (the pair
     refused) stands for a migration that only adds, not for this one, whose first run takes the pair
-    (made at 3.2); 05 to 07 are replaced by V12 to V16. **Retired with this release** (made at 3.3, cl-vk7's
-    review, 1): MIGRATE-03, and every "a migration behind" there now (MIGRATE-06, 07, `common.feature`'s S1,
-    `migrate.test.ts`, `storeMigrateHeld.test.ts`), a store at version 1's fourth being rebuilt now, not
-    brought up in place. cl-vk7 takes them out in the commit that changes `facts migrate`, by M5; V28 holds
-    the pair refused for `--reviewed`, and V12 the store at the fourth. `tests/unit/facts/layout/migrations.test.ts`'s "version 1's
+    (made at 3.2); 05 to 07 are replaced by V12 to V16. **What "a migration behind" becomes** (made at 3.3, cl-vk7's
+    review, 1, as its `implementation.md` at `ae6990e` has it, the words being its by M5): a store at version
+    1's fourth is rebuilt now, not brought up in place. MIGRATE-03 becomes the pair refused for `--reviewed`
+    with no `DALBO_STORE`, as V28 has it; 06 and 07 go, V12 and V15 in their place. The rest that make such a
+    store (`common.feature`'s S1, `migrate.test.ts`, `storeMigrateHeld.test.ts`) cl-vk7 changes in the same
+    commit, and I read when I merge it in. V12 holds the store at the fourth. `tests/unit/facts/layout/migrations.test.ts`'s "version 1's
     five, by name and hash" changes with whatever version the rebuilt store is (V12).
 - **Extended:**
   - `factStoreContract.ts`, its field-keeping tests ("keeps every field … nulls too", "lists each type
@@ -57,7 +58,8 @@ Read at `ec1cc3d` (the code as it is: slice-003a2c landed, version 1's three fac
     fact type's table, with exactly its columns"): over every type in `FACTS`, so they grow with it;
     the field kinds (Design 2) added.
   - `tests/property/migrateKeepsFacts.test.ts` (P2): facts kept by `facts migrate` on generated
-    version-1 stores. Its law becomes the rebuild's (P3), and P2 is retired with MIGRATE-03 (made at 3.3).
+    version-1 stores. Its store at version 1's fourth is rebuilt through both runs, its law the same (made at 3.3, cl-vk7's
+    `ae6990e`); P3 holds the rebuild over every kind of store.
   - `tests/unit/commands/storeAccess.test.ts` and `factsCopyFill.test.ts`: the parity refusal and
     `facts copy`, naming a fact by its slice. Rows with no `sliceId` added (Design 9, V22).
   - Every scenario and test that names a fact in what's printed: `sliceUpdate` in 5 features (17
