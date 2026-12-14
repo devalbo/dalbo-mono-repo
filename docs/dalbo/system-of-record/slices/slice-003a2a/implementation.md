@@ -84,6 +84,11 @@ What the design leaves out, or says two ways. Each has what I'd build unless tol
    - **Read by devalbo and cl-rv1:** `review.md` has each old row beside its new ones, ids and all; then each note and what was read in it; then those nothing was read in.
    - **Second run, `DALBO_STORE=<store> facts migrate --reviewed <hash>`,** once a store: the hash is the start of `new.zip`'s SHA-256, so what's built is what was read. The store is exported again and must still be `old.zip`'s; built from
      `new.zip` in `dalbo-store-importing/`; exported, and the same as `new.zip`, byte for byte; the old one moved whole into `backups/`, beside a copy of both zips; the new one moved in; the config's version last.
+   - **A store behind version 1's last migration** (cl-rv1's review, 1): the first run changes no store, so it isn't brought up in place first. A version-1 table it hasn't got is read as no rows, and the store is classified and rebuilt as any version-1 store.
+     **What the "a migration behind" scenarios and tests become** (M5): MIGRATE-03, the pair refused for `--reviewed` with no `DALBO_STORE`, as V28 has it; MIGRATE-06 and 07 go, V12 and V15 in their place; P2 rebuilds its store at 4 of 5 through both runs, its law the same.
+     The unit tests' older stores (`judged`, `version`, `init`, `released`) stay as they are: they judge, and judging hasn't changed.
+   - **The second run holds the folder's lock throughout** (cl-rv1's review, 2), and exports the old store once more just before moving it, so a write since the build is refused `MIGRATE_STORE_CHANGED`, nothing moved. A version-1 dalbo's write
+     doesn't take the lock, so a write between that last look and the move would end up in the backup alone; the release's step 4 says no other dalbo runs until step 5 is done.
    - **Both stores are built from the one `new.zip`,** so the classifier's own rows have one time, one author and one id in both. Classified once for each store, they'd differ, and the pair would be refused.
    - **The config goes with each old store** (M3): a copy of `dalbo-store.json` as it stood just before that store was moved. Each backup is then one step to undo, the last made first.
    - **Stopped before the moves, it's run again** and builds from the start. **Between the moves** (M4), `steps.json` says so before the old store is touched, and until the config's version is written. In that time every command that opens the
@@ -114,7 +119,7 @@ What the design leaves out, or says two ways. Each has what I'd build unless tol
 6. **The classifier: a pure function, and a table for the notes.** `classify(old, { repoId, labelsBlob, by, at })` gives the new rows, and for each what it came from.
    - **Ids:** a row that becomes one row keeps its id. The one with both a state and an owner keeps it on its `sliceStateSet`, and its `sliceOwnerSet` gets its own. Each `rowLabelled` gets its own.
    - **Refused, nothing made:** a row of another repo's name, one with neither a state nor an owner, one with no author, or one whose time hasn't exactly three digits after the second (G9), as version 1's schema took any number or none; each named by its id, each with a unit test. So `keep` never
-     refuses one partway. Every time in the shared store has three.
+     refuses one partway. **In the shared store every row has an author, and every time three digits** (cl-rv1's review, 3): 84 rows, read from a scratch copy on 2026-12-14, so neither refusal is met there.
    - **Notes:** read by how they start: "picked up", "landed at", "landed on", "folded into" and "parked:"; and by "a dependency not yet on main" anywhere in them. Each gives its label on that row's `sliceStateSet` or `sliceOwnerSet`, signed by whoever runs the
      migration, `labelledAtEntry` no. **Any other note gets no label and is listed as not read;** it's never guessed at. The note itself is kept whole on its row always.
    - **On today's 19 notes:** 15 are read: 4 picked up, 8 landed, 1 folded, 1 parked, 1 waiting. 4 aren't: the two "devalbo's own", "the features rewritten …", and "built, signed off by …". If devalbo reads one otherwise at the review, its
@@ -231,7 +236,7 @@ the code; cl-rv1 reads each such change, and writes the new scenarios, `START-33
 1. **The shared store exported with `main`'s dalbo of today,** slice-003a2d's done-when 6. The migration waits for this: it's before `main` takes this slice, and its zip is kept.
 2. cl-rv1's rehearsal on a copy, and its `review.md` read by devalbo.
 3. `main` takes this slice. From here until 5, store commands on the shared store are refused as older.
-4. `facts migrate`; its `old.zip` is compared with 1's zip. The same bytes, if nothing was written between; else the rows that differ are those written since, by id.
+4. **From here until 5 is done, no other dalbo runs on the shared store,** in any worktree. `facts migrate`; its `old.zip` is compared with 1's zip. The same bytes, if nothing was written between; else the rows that differ are those written since, by id.
 5. **devalbo reads the day's `review.md`,** not the rehearsal's, against it; then `facts migrate --reviewed <hash>` for SQLite, then for Evolu.
 6. `dalbo init`, which writes `repoNamed`; `slices`, the same as before; a new export, kept.
 
