@@ -44,7 +44,7 @@ export const sqlNameSchema = defaultBranded(
 ).schema();
 export type SqlName = Inferred<typeof sqlNameSchema>;
 
-/** A name in camel case, in snake case (`sliceUpdate` → `slice_update`). */
+/** A name in camel case, in snake case (`sliceStateSet` → `slice_state_set`). */
 const snakeOf = (name: FactTypeName | FieldName): SqlName =>
   sqlNameSchema.parse(name.replaceAll(/[A-Z]/gu, (upper) => `_${upper.toLowerCase()}`));
 

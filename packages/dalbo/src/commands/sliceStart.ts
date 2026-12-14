@@ -39,8 +39,8 @@ import type { WriteArgs } from "./storeAccess.ts";
 /**
  * `dalbo slice start` (slice-002's plan, Design §1 and §3): run once, by the maintainer. It checks
  * everything before it writes; fills the plan's id and short name in and hashes it; writes it into
- * the working copy at its path (slice-002a1's plan, Design 5); records `sliceStarted` (and
- * `planned`, for a slice with no state yet); and asks `Code` for the branch and its one commit,
+ * the working copy at its path (slice-002a1's plan, Design 5); records `sliceStartedOnBranch`
+ * (and a `sliceStateSet` of `planned`, for a slice with no state yet); and asks `Code` for the branch and its one commit,
  * which for now prints the maintainer's git commands. What git then holds is inferred when it's
  * asked for (`slices`), never recorded.
  */

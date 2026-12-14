@@ -55,7 +55,7 @@ export const factOfSchema = <S extends FactSchemas<S>>(schemas: S) =>
     return schema?.safeParse(fields).success === true;
   });
 
-/** A fact type's name, as a set of fact types keys it (`slice`, `sliceUpdate`). */
+/** A fact type's name, as a set of fact types keys it (`sliceAdded`, `sliceStateSet`). */
 export const factTypeNameSchema = defaultBranded(
   "FactTypeName",
   z.string().regex(/^[a-z][A-Za-z0-9]*$/u, "a fact type's name is camel case"),
