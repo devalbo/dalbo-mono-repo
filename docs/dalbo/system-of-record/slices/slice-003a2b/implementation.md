@@ -113,18 +113,29 @@ plan` is built, naming it and its guard to check by hand (Design 4, `BUILT_COMMA
     shaped with cl-rv1:
     - **Where:** `dalbo-test-code.json` beside the folder `TEST_DALBO_STORE_DIR` names, never in it
       (as slice-013a's pending file is), so a store's folder holds stores alone.
-    - **Its form,** zod and strict, the fake's state made a file: `branches` (each name to its head),
-      `starts` (what each branch began with), `files` (by branch, each path to its text; blobs and
-      `holds` worked out from them), `uncommitted`, `landed`. No file: a repo with `main` alone at a
-      fixed commit, nothing uncommitted, landed. `main`'s `dalbo/workflows.json` stays the working
-      copy's (Answered 1), not in the file.
+    - **Its form,** zod and strict, the fake's state made a file (reconciled, msg 242):
+      - `branches`, each name to its head; `starts`, what each branch began with;
+      - `files`, by branch, each path to its text, `holds` worked out from them; a part merged is
+        `a`'s files written onto `b`'s (M1), which SLICES-13 and Design 7's advice read;
+      - `blobs`, each blob dalbo works out kept by its hash, written the first time it's worked out,
+        so a start's blob still reads after the working copy's `dalbo/workflows.json` changes, and
+        `blobText` answers from here (G1);
+      - `landed`, dalbo's own release (`Code.landed`), never a slice's (M1).
+
+      No `current` and no `uncommitted` (M2): no command asks for the branch it's on, and nothing in
+      `src/commands` calls `hasUncommitted`, which answers no here. No file: a repo with `main` alone
+      at a fixed commit, landed. `main`'s `dalbo/workflows.json` stays the working copy's (Answered 1),
+      not in the file.
+
     - **One implementation, two uses:** `tests/helpers/fakeCode.ts`'s `codeOver` moves into
       `src/adapters/codeInTests.ts`, over the parsed file, hashing by Web Crypto; the unit tests build
       their fake from it, and the Node adapter picks it under `TEST_DALBO_STORE_DIR` in place of git.
       Reading and writing the file is the adapter's (`node:fs`).
     - **What a start does there:** as with git, it prints the commands and makes nothing. The
-      scenario's step "the branch is made as dalbo said" writes to the file what those commands make
-      (the branch, its head, its first commit adding the plan), and the start run again finishes it.
+      scenario's step `<slice>'s branch has been made with its plan committed` writes to the file
+      what those commands make (the branch, its head, its first commit adding the plan), and the
+      start run again finishes it. The steps are the `@e2e` scenarios' own, so they come back
+      unchanged (cl-rv1's msg 77): theirs in `steps.ts`, over a writer of the file that's mine.
       So a scenario reaches `designing` and on through `slice start` and `slice set`, as a user does
       (msg 237).
     - Read by every command that asks `Code`, so the steps that wrote the store's slices by `slice set`
@@ -194,8 +205,8 @@ Each a commit or a few, each compiling with its unit tests at 100%:
    over the file (every state but a final one and `dropped` reaches a landed one, per workflow). Read
    by nothing yet.
 2. **The git seam** (chosen 12): `codeInTests.ts` and its file's schema, the unit tests' fake built
-   from it, the Node adapter choosing it; the step that makes a branch as dalbo said, mine, shared in
-   `steps.ts`. Before W2 to W5 need it; a start's success then runs as integration and scenario.
+   from it, the Node adapter choosing it, the blobs kept (G1); a helper that writes the file, for
+   cl-rv1's steps in `steps.ts`. Before W2 to W5 need it; a start's success then runs as integration and scenario.
 3. **The file read:** `Code`'s two methods in git and the fake; `WorkflowsReader`, `main`'s file and a
    blob, once a command; Asked 1's test-folder file.
 4. **States read through the file:** `stateRead` everywhere a state is read; `slices --state`
