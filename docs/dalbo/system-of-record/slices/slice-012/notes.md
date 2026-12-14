@@ -12,3 +12,4 @@ devalbo, 2026-12-13: "but it should be incoproated into slik inbox/ping commands
 - **`dalbo sliks --sent`:** who has seen, and who has answered, each of yours.
 - **`slik` requires `--about`,** or works it out from the branch.
 - **What devalbo types to a clanker becomes a slik too,** so a chain of what asked for what reaches its start, the person's own words (devalbo, 2026-12-13: "and this can actually chain then, can't it"; `docs/guide/data/commands-run.md`).
+- **`dalbo status` and `dalbo sliks --sent` come here,** from slice-013b, with the rows they read (cl-rp1's call, its msg 45; devalbo: "Into slice-012"). `status` shows what an agent was last on, its latest `workSpent`'s message.

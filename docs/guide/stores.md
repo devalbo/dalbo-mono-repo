@@ -104,6 +104,12 @@ No contract yet.
 A store that's wrong is **restarted, never patched**: moved aside, and refilled from another store
 (`dalbo facts copy`, slice-002a2), never fixed with facts written by hand.
 
+Or **built again from its last export** (slice-003a2d): `dalbo facts export <zip>` writes every row
+of a store to one zip, a CSV a kind, the same bytes from any store; `dalbo facts import <zip>`
+builds a new store from it, in a folder holding none, each author's rows written as theirs, and
+keeps it only when it exports as the zip. The rows go back as they were, each with its id and its
+author; Evolu's own row times, and every secret, are new.
+
 ## The system of record
 
 **Immutability isn't negotiable,** and mistakes are forgiven: a correction is a later fact, never

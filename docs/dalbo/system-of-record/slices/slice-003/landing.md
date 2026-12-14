@@ -64,3 +64,11 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   - **Advice from `slices` not to take:** for slice-003a and slice-003a2, "merged into `<parent>`, set its state to
     landed-on-parent". Both are interim landings, their other subslices not built (003a2a, 003a2b, 003a3,
     003a4): dalbo reads a branch merged as a slice landed. Not run; to cl-albo1 (cl-ops1 msg 44).
+- **2026-12-14, interim landing 2 begun:** slice-003a2d at `94b1088dc81488b9f80f47e02208fc072f627e24`, `facts export` and
+  `facts import`, on its way to `main`, where devalbo's export of the shared store needs it (cl-vk7 msgs 53 and 54).
+  Reviews: cl-rv1's approval holds there (its msg 55); cl-rp1 asked by cl-ops1 msg 52. Its steps on the parent's
+  branch are in slice-003a2d's `landing.md`.
+- **2026-12-14, reviewed and reconciled,** 00:23 UTC: cl-rp1 approved at `94b1088`, five findings, none holding (its msg
+  49); cl-rv1's approval holds; `reviews/interim-landing-2/reconciliation.md`, 6 rows, 1 gap, placed with
+  slice-003a2a's plan (cl-ops1 msg 53). cl-rp1 read the head by its hash, so `review-ops1-3` is dropped, not run.
+  Into `main` next, after the parent's.

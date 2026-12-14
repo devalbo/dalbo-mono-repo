@@ -13,3 +13,8 @@ names"), raised by cl-rp1 on slice-014 (its msg 40):
 
 Where: `packages/dalbo/vitest.scenarios.config.ts`, `docs/dalbo/features/README.md`, `packages/dalbo/README.md`, the dailies, and the current plans; in one go, on slice-003a2a's branch when its build
 first touches the scenarios, the old names said where they were. Reviews and messages already sent keep the old ones.
+
+## A purpose subslice's children: a dot after the purpose
+
+cl-rv1 asked (its msg 52) how Design 6's "first child `.a`" reads: `slice-001.verification.a`, with a dot. The dot keeps the purpose a word of its own; the levels after it go on as any slice's,
+`.a1`, `.a1b`. Agreed by devalbo, 2026-12-13 ("2 - sounds good"). An amendment to Design 6, for the builder to write into the plan on the slice's branch.

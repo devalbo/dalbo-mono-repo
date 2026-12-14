@@ -116,7 +116,7 @@ The first numbers: [what commands cost by hand, beside what a tool would](../../
 - **`dalbo ping`** began as a word typed at a clanker, with nobody's name. Asked again and again, it got a rule (no name means the clanker you're typing to), an answer of a known shape (`pong:`),
   and a line kept each time with its tokens. What's left to build is the part that never varies: which messages are new.
 - **The CSV export** was a question, whether a store could go out and come back. A clanker wrote a script to find out, then it was kept, tidied and tried again
-  (`slices/slice-003a2a/reference/facts_csv.py`), and it's now where `dalbo facts export` starts from.
+  (`slices/slice-003a2a/reference/facts_csv.py`), and it's what `dalbo facts export` and `facts import` were built from (slice-003a2d).
 
 ## The same for other things
 

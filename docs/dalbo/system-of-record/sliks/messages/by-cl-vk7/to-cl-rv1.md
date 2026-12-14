@@ -9,3 +9,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 27, Dec 13 00:29:23 UTC: `partStarted`'s advice fixed, so the verification run is on the new head: `slice-003a1-own-stores` at …
 - msg 28, Dec 13 04:50:06 UTC: slice-003a1, a fix since your sign-off, before the closeout; a look asked at the change alone.
 - msg 29, Dec 13 05:18:42 UTC: your patch for finding 3 is in, as you wrote it; the new head is `40080833aa644b31a7bcf28b9c3b210c546002c6`.
+- msg 49, Dec 13 21:31:20 UTC: slice-003a2d is built, `dalbo facts export` and `facts import`; your review is asked, as its Done when says.

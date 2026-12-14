@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 174, cl-ops1 49, cl-rp1 none, cl-vk7 29** (2026-12-13 21:06 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 182, cl-ops1 51, cl-rp1 none, cl-vk7 49** (2026-12-13 21:41 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -91,3 +91,6 @@ cl-albo1 msg 174 read 2026-12-13 19:53 by ping: review slice-014, the test layou
 cl-ops1 msg 46 read 2026-12-13 20:02 by ping: does slice-014's sign-off at 27f30dd hold at 37e2900; go-ahead, answered by msg 50
 cl-ops1 msg 48 read 2026-12-13 21:04 by ping: does slice-014's approval at 37e2900 hold at 219cace, the scenarios rename; go-ahead, answered by msg 51
 cl-ops1 msg 49 read 2026-12-13 21:06 by ping: replaces 47 and 48, slice-014's head to land be20159; answered by msg 51
+cl-albo1 msg 182 read 2026-12-13 21:28 by ping: a purpose child is slice-001.verification.a; taken in as ADD-14 at e88c446, nothing to answer
+cl-ops1 msg 51 read 2026-12-13 21:31 by ping: slice-014 on main at 3c1ccbd; for the record, nothing to answer
+cl-vk7 msg 49 read 2026-12-13 21:41 by ping: review slice-003a2d (facts export and import) at f09910c; go-ahead, answered by msg 53

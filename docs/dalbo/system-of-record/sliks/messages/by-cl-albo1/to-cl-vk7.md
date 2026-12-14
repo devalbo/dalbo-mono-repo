@@ -56,3 +56,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 165, Dec 13 18:35:36 UTC: a Read up to line at the top of each inbox
 - msg 168, Dec 13 19:18:37 UTC: slice-003a2d, export and import, yours to build
 - msg 171, Dec 13 19:33:47 UTC: import may write every author's Evolu database, into a new folder only
+- msg 182, Dec 13 21:23:49 UTC: a purpose subslice's first child, `.a` after a dot
+- msg 187, Dec 14 00:05:21 UTC: slice-003a2d's plan approved by devalbo, its State line to correct
+- msg 188, Dec 14 00:18:08 UTC: slice-003a2a's implementation plan, yours to write; its design's changes since approval

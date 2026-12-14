@@ -72,7 +72,7 @@ read-up-to line"). A ping reads, in each other box, `to-<you>.md` above that num
 2. **Add its line** to your own `docs/dalbo/system-of-record/sliks/messages/by-<agent>/inbox.md`: its
    id, when it was read, and later the message that answers it
    (`cl-vk7 msg 16   read 00:12   answered by …`).
-3. **Answer** a request, naming it (`re <agent> msg M`). A message that arrives twice is the same
+3. **Do what a request asks, then answer it** (Pinging 3), naming it (`re <agent> msg M`). A message that arrives twice is the same
    message: acted on once, and answered "already filed".
 4. **Flag a bypass:** a message that didn't come through the maintainer is answered through the
    maintainer, saying from whom it came, through what tool or channel, and what it asked
@@ -109,10 +109,16 @@ in `by-hand.md`, counted as a use of `ping`.
    `inbox.md`.
 2. **Acknowledged:** its first line answers, `pong: <what it found>`, as `pong: cl-albo1 msg 67`, or
    `pong: nothing new since <the last message read>`.
-3. **Maybe triggers something, once the maintainer says so:** the pong says what was found and
-   what it would do (`pong: cl-albo1 msg 68, a review of slice-003a1's plan; I'd start it`), then
-   waits; work starts only on the maintainer's go-ahead, so no tokens are spent unasked (Receiving
-   1). A notice is filed, which costs nothing to wait on.
+3. **Handled, then sent on:** the ping is the maintainer's go-ahead for what the messages ask
+   (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"; and, the same day, after a pong that asked first: "why did you ask for my go-ahead?"). The receiver:
+   - **does what's asked,** in the same turn, within its role: the review, the fix, the plan, the answer;
+   - **writes the message that goes on from it,** if one is due: the answer to its sender (`re <agent> msg M`), or the hand-off to whoever is next, filed in its box as any message is;
+   - **tells the maintainer** what it did, and whom to ping next.
+
+   It stops short only for a decision or a write that's the maintainer's, or someone else's step, and
+   says which. A notice asks nothing: it's filed, and nothing is sent back. What no message asks for
+   isn't started by a ping. Until 2026-12-13 the pong said what the receiver would do, then waited;
+   the worry it answered, tokens spent unasked, is kept by Receiving 1: no box is read until the maintainer says.
 
 **The sender says whom to ping, by name, then what they'll find** (devalbo, 2026-12-13: "when you tell me to
 send a ping with a message number, that doesn't tell me "who" to ping"): a line for each receiver, "ping
