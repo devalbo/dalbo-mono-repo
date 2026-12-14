@@ -16,6 +16,7 @@ import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
 import { readAll } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
+import { pagesToWrite, rewritePages } from "./pagesWritten.ts";
 import { type Clock, holdLock, type LockHold, type LockPort } from "./lockHeld.ts";
 
 /**
@@ -39,9 +40,13 @@ export interface JsonPorts {
   readonly said: (words: Message) => void;
 }
 
-/** A write done, and what undoes it, under the same hold, for the trio (chosen 1). */
+/**
+ * A write done: what undoes it, under the same hold, for the trio (chosen 1); and the pages it
+ * touches written, once every store has it (Design 7).
+ */
 export interface JsonWritten extends Written {
   readonly undo: Undo;
+  readonly pages: () => Promise<void>;
 }
 
 export interface JsonStore<S extends FactSchemas<S>> extends FactStore<S> {
@@ -59,6 +64,13 @@ const NOTHING: Undo = () => Promise.resolve();
 
 /** A write as the port has it, its undo left out. */
 const plain = ({ written, skipped, ids }: JsonWritten): Written => ({ written, skipped, ids });
+
+/** A write alone: its pages written once its facts are, under the same hold. */
+const withPages = async (write: Promise<JsonWritten>): Promise<Written> => {
+  const done = await write;
+  await done.pages();
+  return plain(done);
+};
 
 /** The store as opened: where, with what, as whom; and `exclusive`'s hold while its body runs. */
 interface Opened<S extends FactSchemas<S>> {
@@ -105,13 +117,18 @@ const keptIn = async <S extends FactSchemas<S>>(
     ({ id }, at) => !holding.has(id) && rows.findIndex((row) => row.id === id) === at,
   );
   const lines = fresh.map(({ id, author, fact }) => ({ ...fact, id, author }));
+  const pages = await pagesToWrite(ops, opened.files, lines);
   const undo = lines.length === 0 ? NOTHING : await appendRows(ops, opened.files, read, lines);
+  const held = [...read.rows.map(({ type, stored }) => ({ type, ...stored })), ...lines];
   return {
     ...writtenOf(
       given,
       fresh.map(({ id }) => id),
     ),
     undo,
+    pages: async () => {
+      await rewritePages(ops, opened.files, pages, held, said);
+    },
   };
 };
 
@@ -169,8 +186,8 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
     writeHeld,
     keepHeld,
     locking: locked,
-    write: (facts) => locked(async (hold) => plain(await writeHeld(facts, hold))),
-    keep: (rows) => locked(async (hold) => plain(await keepHeld(rows, hold))),
+    write: (facts) => locked((hold) => withPages(writeHeld(facts, hold))),
+    keep: (rows) => locked((hold) => withPages(keepHeld(rows, hold))),
     list: async (type) => {
       await replayed();
       const read = await readAll(ports.ops, files, schemas, ports.said);

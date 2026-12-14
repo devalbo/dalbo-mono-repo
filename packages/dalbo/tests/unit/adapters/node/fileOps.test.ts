@@ -1,5 +1,5 @@
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { nodeFileOps } from "../../../../src/adapters/node/fileOps.ts";
 import { fileTextSchema } from "../../../../src/adapters/ports.ts";
@@ -30,6 +30,19 @@ describe("Node's file operations, writing (Design 11)", () => {
     await nodeFileOps.writeWhole(journal, text("a long first\n"));
     await nodeFileOps.writeWhole(journal, text("b\n"));
     expect(readFileSync(journal, "utf8")).toBe("b\n");
+    expect(readdirSync(dirname(journal))).toEqual(["journal.jsonl"]);
+  });
+
+  it("writes a file whole beside it and renames it over, so a read-only folder refuses it, the old text kept", async () => {
+    const page = at("slices/slice-001/slice.md");
+    await nodeFileOps.writeWhole(page, text("old\n"));
+    chmodSync(dirname(page), 0o555);
+    try {
+      await expect(nodeFileOps.writeWhole(page, text("new\n"))).rejects.toThrow(/EACCES/u);
+    } finally {
+      chmodSync(dirname(page), 0o755);
+    }
+    expect(readFileSync(page, "utf8")).toBe("old\n");
   });
 
   it("cuts a file back to its first bytes, counted as bytes", async () => {

@@ -77,7 +77,7 @@ export const factIdSchema = defaultBranded(
 export type FactId = Inferred<typeof factIdSchema>;
 
 /** What a store keeps with every fact: its id, and who wrote it (if anyone said). */
-const storedHeadSchema = z.looseObject({ id: factIdSchema, author: agentSchema.nullable() });
+export const storedHeadSchema = z.looseObject({ id: factIdSchema, author: agentSchema.nullable() });
 
 export interface StoredHead {
   readonly id: FactId;

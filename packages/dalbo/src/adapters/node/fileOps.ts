@@ -4,6 +4,7 @@ import {
   open,
   readFile,
   readdir,
+  rename,
   rm,
   truncate,
   writeFile,
@@ -52,9 +53,13 @@ export const nodeFileOps: FileOps = {
     await madeFor(path);
     await appendFile(path, text);
   },
+  // Written beside it and renamed over it, so `path` is never seen half-written: a page read while
+  // it's rewritten is the old one or the new (slice-003a3, Design 7), and a read-only folder refuses it.
   writeWhole: async (path, text) => {
     await madeFor(path);
-    await writeFile(path, text);
+    const writing = `${path}.writing`;
+    await writeFile(writing, text);
+    await rename(writing, path);
   },
   cutTo: (path, length) => truncate(path, length),
   remove: (path) => rm(path, { force: true }),

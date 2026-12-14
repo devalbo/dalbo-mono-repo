@@ -6,7 +6,7 @@ import { parentOf, purposeSubsliceOf } from "../../commands/sliceIds.ts";
 import { canonicalJson } from "../factId.ts";
 import { CANDIDATE_KINDS } from "../kinds/candidates.ts";
 import { RUN_KINDS } from "../kinds/runs.ts";
-import { sliceIdSchema, timestampSchema } from "../kinds/brands.ts";
+import { type SliceId, sliceIdSchema, timestampSchema } from "../kinds/brands.ts";
 import { factTypeNameSchema } from "../schema.ts";
 
 /**
@@ -34,11 +34,14 @@ const isCandidate = (type: string): boolean => Object.hasOwn(CANDIDATE_KINDS, ty
  * subslice's in its parent's; `agentAdded` in the agents' log; runs and candidates by day; every
  * other kind in its day's log. The day is the row's own time's, UTC, never the clock's (Design 11).
  */
+/** The folder a slice's rows are in: a purpose subslice's are its slice's (Design 2, chosen 4). */
+export const sliceFolderOf = (slice: SliceId): SliceId =>
+  (purposeSubsliceOf(slice) === null ? null : parentOf(slice)) ?? slice;
+
 export const logOf = (row: Placed): LogPath => {
   const day = row.atTime.slice(0, 10);
   if (row.sliceId !== undefined) {
-    const parent = purposeSubsliceOf(row.sliceId) === null ? null : parentOf(row.sliceId);
-    return logPathSchema.parse(`slices/${parent ?? row.sliceId}/slice.log.jsonl`);
+    return logPathSchema.parse(`slices/${sliceFolderOf(row.sliceId)}/slice.log.jsonl`);
   }
   if (row.type === "agentAdded") return logPathSchema.parse("agents/agents.log.jsonl");
   if (isRun(row.type)) return logPathSchema.parse(`runs/${day}.log.jsonl`);

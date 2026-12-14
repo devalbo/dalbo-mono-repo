@@ -21,7 +21,10 @@ export interface FileOps {
   readonly read: (path: JsonPath) => Promise<FileText | null>;
   /** `text` added to the end of `path`, making it and its folders. */
   readonly append: (path: JsonPath, text: FileText) => Promise<void>;
-  /** `path` holding `text` alone, made with its folders when it isn't there. */
+  /**
+   * `path` holding `text` alone, made with its folders when it isn't there; never seen half-written,
+   * the old text or the new.
+   */
   readonly writeWhole: (path: JsonPath, text: FileText) => Promise<void>;
   /** `path` cut back to its first `length` bytes. */
   readonly cutTo: (path: JsonPath, length: number) => Promise<void>;

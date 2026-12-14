@@ -151,8 +151,8 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
       `dalbo: copied sliceAdded slice-002 ${theirs} to json`,
     ]);
     expect(fake.json.lock.tries()).toBe(1);
-    const journals = fake.json.last().done.filter((op) => op.startsWith("writeWhole"));
-    expect(journals).toEqual([`writeWhole ${STORE}/journal.jsonl`]);
+    const journals = fake.json.last().done.filter((op) => op.endsWith("journal.jsonl"));
+    expect(journals.filter((op) => op.startsWith("writeWhole"))).toHaveLength(1);
     expect(await inJson(fake, "sliceAdded")).toEqual([
       { id: idOf(FIRST, ME), author: ME },
       { id: idOf(SECOND, OTHER), author: OTHER },

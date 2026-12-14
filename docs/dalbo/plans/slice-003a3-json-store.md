@@ -332,6 +332,28 @@ learned. Never the plan rewritten.
   by hand (Design 6). `--store` takes them all the same.
 - **Part 7, `init.feature`'s usage and INIT-03's words changed here,** and `usage.txt`'s: the features are cl-rv1's, told in
   cl-vk7's msg 109. `import` still builds SQLite, Evolu or the pair.
+- **Part 8, the pages named stale before the facts are appended, not only rewritten stale first:** `pagesToWrite`
+  names in `pages-stale.jsonl` the pages a write touches, with those stale already, before its journal; the pages are
+  written once every store has the facts (after SQLite's COMMIT, chosen 1) and the names taken out. A write stopped
+  anywhere, or refused and undone, leaves its pages for the next write, which renders them from the facts then held
+  (`jsonStoreStops.test.ts`). So `rewritePages` takes the pages named and the rows held, not `touched` and `all`.
+- **Part 8, `pages.ts` in three:** `pages.ts` the pure renderers and `pagesTouched`, `pageWords.ts` how a value is
+  written (plain, or in a code span when Markdown would read it), `pagesWritten.ts` the writing and the stale list.
+  `src/facts/json/` holds twelve files.
+- **Part 8, the pages from `slices`' own fold:** `viewSlices` and the rest of `sliceView.ts` are pure; `listSlices`,
+  `dalbo slices`' read through the store and git, moved to `src/commands/slicesListed.ts`, so the JSON store's pages
+  import the fold and nothing that reaches a port. `storedHeadSchema` exported from `schema.ts`, a row's id and author
+  read by it; the folder a slice's rows are in is `sliceFolderOf` in `logs.ts`, its log's and its page's.
+- **Part 8, a purpose subslice's line in `slices.md` and its page's parent:** a purpose subslice has no `sliceAdded`,
+  so its parent is read from its id (chosen 4). A fact's line is its time, kind, author and the id's first eight in a
+  code span, then each field by its name; a slice with no facts says "None yet.", and `slices.md` with none, "No
+  slice yet."
+- **Part 8, Node's `writeWhole` writes beside the file and renames it over:** written in place, a page in a
+  read-only folder was written all the same (cl-rv1's J5 makes the folder read-only), and a reader could see half a
+  page. The journal and the stale list are written the same way; a `.writing` file a stop leaves isn't a log.
+- **Part 8, the golden pages in `tests/unit/facts/json/pages/`,** beside the JSON store's other unit tests (the
+  implementation said `tests/unit/json/pages/`, which isn't a folder here), from `tests/helpers/pageRows.ts`.
+- **Part 8, `pages-stale.jsonl`'s line is `{"page":"<path from the root>"}`;** formats.md says so with part 10.
 - **Part 3, the store split by what it does:** `jsonFiles.ts` (where its files are, from its root), `jsonRead.ts`
   (every log read and checked, `StoreUnreadable`), `jsonWrite.ts` (the write, its undo and the replay, `JournalLeft`)
   and `jsonStore.ts` (the port over them), each well under 300 lines.

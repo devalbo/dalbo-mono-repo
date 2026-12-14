@@ -13,7 +13,7 @@ import { startPurpose } from "../commands/slicePurpose.ts";
 import { updateSlice } from "../commands/sliceSet.ts";
 import { type Started, startSlice } from "../commands/sliceStart.ts";
 import { printStartsAgain } from "../commands/sliceStartAgain.ts";
-import { listSlices } from "../commands/sliceView.ts";
+import { listSlices } from "../commands/slicesListed.ts";
 import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relayAddress.ts";

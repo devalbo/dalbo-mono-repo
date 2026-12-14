@@ -44,14 +44,34 @@ const operationsOfTheWrite = async (): Promise<readonly string[]> => {
   return storage.last().done.slice(from);
 };
 
-/** The write stopped after `count` of its operations; the storage as the process left it. */
+/**
+ * The write stopped after `count` of its operations; the storage as the process left it. A stop
+ * among its pages is a page not written, said, and the write goes on: so it may not be refused.
+ */
 const stoppedAt = async (count: number): Promise<JsonStorage> => {
   const storage = await started();
   const store = await storage.open(AUTHOR);
   storage.last().stopAfter(count);
-  await expect(store.write(WRITE)).rejects.toThrow();
+  await store.write(WRITE).catch(() => null);
   return storage;
 };
+
+/** How many of a write's operations are its facts': those up to its journal's last, then its pages'. */
+const factsOperations = (operations: readonly string[]): number =>
+  operations.findLastIndex((op) => op.endsWith(JOURNAL)) + 1;
+
+/** The pages under the root, beside `store/`, by path. */
+const pagesIn = (storage: JsonStorage): ReadonlyMap<string, string> =>
+  new Map([...storage.files].filter(([path]) => !path.startsWith(`${JSON_ROOT}/store/`)));
+
+/** The pages a store whole holding `held` of the write would have: the write all there, or not. */
+const pagesHeld = async (held: number): Promise<ReadonlyMap<string, string>> => {
+  const storage = await started();
+  if (held > 0) await (await storage.open(AUTHOR)).write(WRITE);
+  return pagesIn(storage);
+};
+
+const STALE = jsonPathSchema.parse(`${JSON_ROOT}/store/pages-stale.jsonl`);
 
 describe("a write stopped after each operation (Design 11)", () => {
   it("holds all of its facts or none after the next open, the journal gone, the fact before kept", async () => {
@@ -63,6 +83,17 @@ describe("a write stopped after each operation (Design 11)", () => {
       expect([0, WRITE.length]).toContain(await heldOf(reopened));
       expect(await reopened.list("sliceAdded")).toHaveLength(1);
       expect(storage.files.has(JOURNAL)).toBe(false);
+    }
+  });
+
+  it("leaves its pages for the next write, which writes them as the facts held render them (Design 7)", async () => {
+    const count = (await operationsOfTheWrite()).length;
+    for (let at = 0; at < count; at += 1) {
+      const storage = await stoppedAt(at);
+      const reopened = await storage.open(AUTHOR);
+      await reopened.write([BEFORE]);
+      expect(pagesIn(storage)).toEqual(await pagesHeld(await heldOf(reopened)));
+      expect(storage.files.has(STALE)).toBe(false);
     }
   });
 
@@ -82,14 +113,16 @@ describe("a write stopped after each operation (Design 11)", () => {
 });
 
 describe("a write failing at a step, nothing stopped (chosen 1)", () => {
-  it("is undone before the lock goes, at every step: the logs as before it, no journal", async () => {
-    const count = (await operationsOfTheWrite()).length;
+  it("is undone before the lock goes, at every step of its facts: the logs as before it, no journal", async () => {
+    const count = factsOperations(await operationsOfTheWrite());
     for (let at = 1; at <= count; at += 1) {
       const storage = await started();
       const store = await storage.open(AUTHOR);
       const before = new Map(storage.files);
       storage.last().failAt(at);
       await expect(store.write(WRITE)).rejects.toThrow("failed, by the test");
+      // the pages it was to write named stale, to be written as the facts are at the next write
+      storage.files.delete(STALE);
       expect(storage.files).toEqual(before);
       expect(storage.lock.held.size).toBe(0);
     }

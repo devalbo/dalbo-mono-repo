@@ -1,7 +1,7 @@
 import { seedBoth } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
-import { listSlices } from "../../../src/commands/sliceView.ts";
+import { listSlices } from "../../../src/commands/slicesListed.ts";
 import { LETTERS } from "../../../src/commands/sliceIds.ts";
 import { planPathSchema } from "../../../src/facts/sliceSchema.ts";
 import {
