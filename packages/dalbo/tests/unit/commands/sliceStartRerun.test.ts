@@ -6,7 +6,7 @@ import { branchNameSchema } from "../../../src/facts/sliceSchema.ts";
 import { plainError } from "../../helpers/plainError.ts";
 import { asked, CLANKER, DEVALBO, id, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
 import { path, seedBoth } from "../../helpers/fakeContext.ts";
-import { sliceStartedFact } from "../../helpers/sliceFacts.ts";
+import { sliceStartedOnBranchFact } from "../../helpers/sliceFacts.ts";
 import { MAIN_HEAD, PLAN, refused, start, starting } from "../../helpers/sliceStarting.ts";
 
 /**
@@ -147,7 +147,7 @@ describe("slice start run again over a held start with no plan, as dalbo doesn't
   it("says the held start had no plan, and that this run's plan isn't its none", async () => {
     const fake = starting();
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    const held = sliceStartedFact({
+    const held = sliceStartedOnBranchFact({
       sliceBranchName: BRANCH,
       docLocation: null,
       docBlob: null,

@@ -8,7 +8,7 @@ import { filePathSchema } from "../../../src/adapters/ports.ts";
 import { listSlices } from "../../../src/commands/sliceView.ts";
 import { planTitleSchema, shortNameSchema } from "../../../src/commands/planFile.ts";
 import { ALL, asked, DEVALBO, id, IN_REPO, READ, WRITE } from "../../helpers/sliceCommands.ts";
-import { sliceStartedFact } from "../../helpers/sliceFacts.ts";
+import { sliceStartedOnBranchFact } from "../../helpers/sliceFacts.ts";
 import { plainError } from "../../helpers/plainError.ts";
 import type { CommandResult } from "../../../src/commands/result.ts";
 import { MAIN_HEAD, starting } from "../../helpers/sliceStarting.ts";
@@ -25,7 +25,7 @@ const withParent = async ({ started = true, branches = {} } = {}) => {
   });
   await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ name: sliceNameSchema.parse("first") }));
   if (started) {
-    seedBoth(fake.rows, sliceStartedFact({ sliceBranchName: PARENT_BRANCH }), DEVALBO);
+    seedBoth(fake.rows, sliceStartedOnBranchFact({ sliceBranchName: PARENT_BRANCH }), DEVALBO);
   }
   return fake;
 };
@@ -186,7 +186,7 @@ describe("slice start on a purpose subslice", () => {
 describe("slice start on a purpose subslice, run again", () => {
   it("finishes a start held when run again, writing the state missing", async () => {
     const fake = await readyToStart();
-    const held = sliceStartedFact({
+    const held = sliceStartedOnBranchFact({
       sliceId: "slice-001.verification",
       sliceBranchName: "slice-001.verification",
       startsFromBranchName: PARENT_BRANCH,
@@ -206,7 +206,7 @@ describe("slice start on a purpose subslice, run again", () => {
 
   it("refuses a start held with a plan, as made by hand: this run's plan is none", async () => {
     const fake = await readyToStart();
-    const held = sliceStartedFact({
+    const held = sliceStartedOnBranchFact({
       sliceId: "slice-001.verification",
       sliceBranchName: "slice-001.verification",
       startsFromBranchName: PARENT_BRANCH,
@@ -253,7 +253,7 @@ describe("slice start on a purpose subslice: refused, its parent's branch or its
     const gone = await readyToStart();
     seedBoth(
       gone.rows,
-      sliceStartedFact({
+      sliceStartedOnBranchFact({
         sliceBranchName: "slice-001-first",
         atTime: "2026-12-04T09:00:00.000Z",
       }),
@@ -261,7 +261,11 @@ describe("slice start on a purpose subslice: refused, its parent's branch or its
     );
     const noBranch = starting();
     await defineSlice(noBranch.ctx, IN_REPO, WRITE, asked());
-    seedBoth(noBranch.rows, sliceStartedFact({ sliceBranchName: "slice-001-gone" }), DEVALBO);
+    seedBoth(
+      noBranch.rows,
+      sliceStartedOnBranchFact({ sliceBranchName: "slice-001-gone" }),
+      DEVALBO,
+    );
     await addPurpose(noBranch);
     expect(said(await startIt(noBranch))).toMatchObject({ code: "BRANCH_NOT_FOUND" });
     const fake = await withParent();
