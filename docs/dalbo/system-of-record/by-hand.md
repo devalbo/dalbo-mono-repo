@@ -2942,3 +2942,32 @@ request in the file is the one being counted.
 - **2026-12-14 15:20 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1, by hand as designed
   (messages.md, Pinging; item 59): not built; nothing new; `pong: nothing new`; checkpoint 131's blocks given. Would build
   it: slice-012.
+- **2026-12-14 15:26 UTC,** devalbo: "if we have linting rules in place, there should be a style guide that documents them so
+  clankers aren't surprised", then "include principles as well for motivations of style decisions... hopefully it's
+  consistent with the zen of python". By cl-albo1: `docs/guide/style-guide.md`, from the configs at `be25bc9` and `npx
+  oxlint --rules`, with eight principles beside PEP 20 and three tensions said; linked from the guide's index and
+  getting-started; **`dalbo slik`**, cl-albo1 msg 270 to all four.
+- **2026-12-14 15:28 UTC,** devalbo: "spikes are for the practicality over purity thing". By cl-albo1: the style guide's first
+  tension rewritten, practicality's place the spike, whose code never lands as it is; and concepts' Spike says its code
+  needn't hold the style guide's rules, the slices that bring its finding in hold them all.
+- **2026-12-14 15:28 UTC,** devalbo: "forks are where the "basic discoveries" should happen, but multiple forks need a
+  clean/shared starting point to be able to support least effort convergence". By cl-albo1: concepts' Spike, its
+  discoveries in forks, each from one clean, shared commit on the spike's branch; the style guide's tension with it.
+- **2026-12-14 15:29 UTC,** devalbo: "spikes don't have to pass checks, but anything folded into main will". By cl-albo1: in
+  concepts' Spike and the style guide's first tension.
+- **2026-12-14 15:29 UTC,** devalbo: "forks are branches off of main, spike, wherever". By cl-albo1: concepts' fork made
+  general, off whatever it's compared against; held to the checks of what it's folded into; the style guide's line with it.
+- **2026-12-14, `dalbo ping`** (cl-ops1, by hand: dalbo has no `ping`): at 15:30 UTC, read above the marks (cl-albo1 268, cl-rp1 60, cl-rv1 95, cl-vk7 95): cl-albo1 269, 270 (to all, cl-ops1 among them: the style guide, read), cl-rv1 96 to 98, cl-vk7 96 to 98; the board's 013a row updated; marks now cl-albo1 270, cl-rp1 60, cl-rv1 98, cl-vk7 98; nothing to answer. Would build it: item 59 (slice-012).
+- **2026-12-14 15:29 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-albo1, by hand as designed
+  (messages.md, Pinging; item 59): not built; nothing new; `pong: nothing new`. Would build it: slice-012.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-albo1 msgs 269 and 270, cl-vk7 msg 98; nothing asked, nothing
+  sent. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 15:29 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-rv1 98, cl-albo1 269 and 270; read the style guide; msg 99 to
+  cl-albo1, four rules it doesn't name. Would build it: item 59 (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read; cl-albo1 msg 270, the style guide: read, nothing asked back. Moved
+  to cl-albo1 270. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.

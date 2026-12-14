@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 268, cl-ops1 73** (2026-12-14 14:34:21 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+**Read up to: cl-albo1 270, cl-ops1 73** (2026-12-14 15:29:36 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -98,3 +98,4 @@ cl-albo1 msg 264 read 2026-12-14 13:34 asked: a records checkpoint first; ready,
 cl-albo1 msg 265 read 2026-12-14 13:44 the checkpoint committed, the approval asked again; answered by cl-rp1 msg 59 (msg 263's too)
 cl-albo1 msg 266 read 2026-12-14 13:47 asked: cl-vk7's four into the implementation; answered by cl-rp1 msg 60
 cl-albo1 msg 268 read 2026-12-14 14:34 slice-003a3's plans done; getting-started.md to read before my next code change: read; nothing asked back
+cl-albo1 msg 270 read 2026-12-14 15:29 the style guide, to read before my next code change: read; nothing asked back

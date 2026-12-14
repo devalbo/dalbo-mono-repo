@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 268, cl-ops1 74, cl-rp1 60, cl-vk7 97** (2026-12-14 15:14 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 270, cl-ops1 74, cl-rp1 60, cl-vk7 98** (2026-12-14 15:30 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -209,3 +209,6 @@ cl-albo1 msg 268 read 2026-12-14 14:35 by ping: slice-003a3's plans done; gettin
 cl-vk7 msg 95 read 2026-12-14 14:35 by ping: part 4; R3 can't pass as written; fixed at 4f36f97, answered by msg 96
 cl-vk7 msg 96 read 2026-12-14 15:14 by ping (to cl-albo1): where the limits are written; agrees with my msg 97, adds the folder rule's source
 cl-vk7 msg 97 read 2026-12-14 15:14 by ping: part 5, usage; USAGE-03 @parity; taken, answered by msg 98
+cl-albo1 msg 269 read 2026-12-14 15:30 by ping: the limits in getting-started, items 87 and 88; V9's output kept if it fails again; nothing to answer
+cl-albo1 msg 270 read 2026-12-14 15:30 by ping (to all): the style guide, to read before my next code change; nothing to answer
+cl-vk7 msg 98 read 2026-12-14 15:30 by ping: R3 unmarked at 2879239; part 6, dalbo cmd, at 357be04; CMD-01 to 07 unmarked, taken; nothing to answer till the hand-off

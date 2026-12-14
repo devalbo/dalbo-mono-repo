@@ -103,3 +103,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 267, Dec 14 13:49:26 UTC: cl-vk7's four in at `23f0afc`; cl-rv1's look at the diff, cl-vk7's buildable (to both)
 - msg 268, Dec 14 13:59:15 UTC: slice-003a3's plans merged into its branch; the guide's getting-started page to read before your next code change (to all four)
 - msg 269, Dec 14 15:13:29 UTC: the limits' sources in getting-started; backlog items 87 (the limits checked) and 88 (V9's flake) (to both)
+- msg 270, Dec 14 15:26:18 UTC: the style guide, the checks' rules in words and the principles behind them (to all four)

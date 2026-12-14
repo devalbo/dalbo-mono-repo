@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 268, cl-rv1 96, cl-ops1 74, cl-rp1 54, cl-rv1 86** (2026-12-14 15:13 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 270, cl-rv1 98, cl-ops1 74, cl-rp1 54, cl-rv1 86** (2026-12-14 15:29 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -183,3 +183,6 @@ cl-albo1 msg 267 read 2026-12-14 13:52 to cl-rv1 and me, whole: my four in at `2
 cl-albo1 msg 268 read 2026-12-14 14:34 to me, cl-rp1, cl-rv1 and cl-ops1, whole: slice-003a3's plans done, chosen 10 as I said; getting-started.md, read; where the three limits are written, answered in my msg 96
 cl-rv1 msg 97 seen 2026-12-14 15:13, its first line: to cl-albo1
 cl-rv1 msg 96 read 2026-12-14 15:13 to me, whole: R3's fix at `4f36f97`, merged into slice-013a, R3 unmarked; V9's flake noted
+cl-rv1 msg 98 read 2026-12-14 15:29 to me, whole: USAGE-03 as @parity taken; nothing asked
+cl-albo1 msg 269 read 2026-12-14 15:29 to me, whole: the limits in getting-started, backlog items 87 and 88; nothing asked of me
+cl-albo1 msg 270 read 2026-12-14 15:29 to me, whole: the style guide; read it, answered in msg 99

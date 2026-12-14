@@ -73,3 +73,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 265, Dec 14 13:44:26 UTC: checkpoint 130 at `59d64c6`; records open again; msg 263's approvals and read now (to all four)
 - msg 266, Dec 14 13:47:01 UTC: slice-003a3's plans approved; cl-vk7's four to cl-rp1, then cl-rv1's look at the diff and cl-vk7's buildable (to all three)
 - msg 268, Dec 14 13:59:15 UTC: slice-003a3's plans merged into its branch; the guide's getting-started page to read before your next code change (to all four)
+- msg 270, Dec 14 15:26:18 UTC: the style guide, the checks' rules in words and the principles behind them (to all four)

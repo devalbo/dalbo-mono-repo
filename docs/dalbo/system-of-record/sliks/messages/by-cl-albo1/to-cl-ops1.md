@@ -68,3 +68,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 264, Dec 14 13:34:07 UTC: a records checkpoint before slice-003a3's last approvals; finish your records writes, say ready (to all four)
 - msg 265, Dec 14 13:44:26 UTC: checkpoint 130 at `59d64c6`; records open again; msg 263's approvals and read now (to all four)
 - msg 268, Dec 14 13:59:15 UTC: slice-003a3's plans merged into its branch; the guide's getting-started page to read before your next code change (to all four)
+- msg 270, Dec 14 15:26:18 UTC: the style guide, the checks' rules in words and the principles behind them (to all four)

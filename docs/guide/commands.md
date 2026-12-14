@@ -153,10 +153,11 @@ dalbo
 ├── wishes                          every wish, newest first, catalogued or not             named: item 60
 ├── usage                           how dalbo is used: each command, by repo and agent      slice-013a's branch
 │   ├── [--command <cmd>]  [--agent <agent>]  [--since <when>]                         slice-013a's branch
-│   ├── [--block <id>]                                                                   with cmd, slice-013a
+│   ├── [--block <id>]                                                                   slice-013a's branch
 │   └── [--repo <name>|all]  [--by-hand]                                                 named: item 61
-├── cmd <id>                        commands given to the maintainer, run and recorded      named: item 71 (was block run)
-│   └── [--not-logged "<why>"]
+├── cmd <id> -- <line>…             commands given to the maintainer, run and recorded      slice-013a's branch
+│   ├── a file of lines                                                                  named: item 71
+│   └── [--not-logged "<why>"]                                                           named: item 71
 ├── cmds                            every cmd run, newest first, with its exit              named: item 71
 │   └── [--by <agent>]  [--since <when>]  [--failed]
 ├── reconcile <slice>                a slice's implementation and verification made to agree   by hand (planning 3.2, building 2); named
@@ -301,7 +302,7 @@ where it's said more; these are the ones whose line alone wasn't enough, with wh
 | `audit`                           | `[--since <when>]`                                                      | moves made without their guards, reviews missing, hand-offs without their fields: findings, never refusals                                                                                                                                                                                                                                  | read `slices` and each slice's `landing.md` against the workflow and `merging.md`             |
 | `log`                             | `[--command <name>] [--since <when>]`                                   | every command run, with what it printed                                                                                                                                                                                                                                                                                                     | `by-hand.md`, and the transcripts in `sliks/`                                                 |
 | `usage`                           | `[--command <name>] [--agent <agent>] [--since <when>] [--block <id>]`  | counts, time, cost and outcomes, by command and agent; built on slice-013a's branch but cost, `--block`, `--repo` and `--by-hand`: [its section](#dalbo-usage-whats-been-run)                                                                                                                                                               | count `by-hand.md`'s lines and tokens, as `analyses/2026-12-13-by-hand-against-a-tool.md` did |
-| `cmd <id>`                        | `-- <commands…>`, or a file of them                                     | each line run and recorded under the block's id, stopping at the first that fails; `git push` refused                                                                                                                                                                                                                                       | the block given in a message, run by devalbo, its output pasted back                          |
+| `cmd <id>`                        | `-- <commands…>`, or a file of them                                     | each line run and recorded under the block's id, stopping at the first that fails; `git push` refused; built on slice-013a's branch but the file form: [its section](#dalbo-cmd-a-block-run-and-kept)                                                                                                                                       | the block given in a message, run by devalbo, its output pasted back                          |
 | `roadmap`, `next`                 | none                                                                    | the slices in order, each with what it waits on; the next one free                                                                                                                                                                                                                                                                          | `roadmap.md` on `records`                                                                     |
 | `slice show <slice>`              | `[--plan]`                                                              | one slice: state, owner, branch and head, goal, Done when ticked or not, story, what it waits on                                                                                                                                                                                                                                            | `slices`, the plan on its branch, its `landing.md`                                            |
 | `facts export <zip>`              | the store `DALBO_STORE` names; `<reads>`                                | every row to a CSV a kind, in time then id order, and a manifest, in one zip, written new                                                                                                                                                                                                                                                   | `slices/slice-003a2a/reference/facts_csv.py export`, on a copy                                |
@@ -504,8 +505,9 @@ nothing but its own run (slice-013a, Design 5; on its branch till it lands).
 - `--since <when>`: runs started since then: an ISO date, from its start (`2026-12-14`), or an ISO
   time in UTC (`2026-12-14T10:30:00Z`); an offset is refused.
 - **The median** is a time a run took: the lower of the middle two for an even count.
-- `--block <id>`, what a block given to the maintainer ran, comes with `dalbo cmd`; `--repo` and
-  `--by-hand` are item 61's.
+- `--block <id>`: a block's last run, a line each, `passed`, `failed` or `not run`, with its time
+  (below); refused `BLOCK_NOT_FOUND` for a block that hasn't run. `--repo` and `--by-hand` are item
+  61's.
 
 ```sh
 $ pnpm dalbo usage
@@ -518,6 +520,54 @@ slices        1     1        0       0    7 ms     7 ms
 
 With nothing run, it prints `dalbo: no commands run`. Contract: [usage](../dalbo/features/README.md),
 USAGE-01 to 04.
+
+## `dalbo cmd`: a block, run and kept
+
+```sh
+pnpm dalbo cmd <id> <writes> -- <line>…
+```
+
+A block of commands given to the maintainer, run a line at a time under its id, each argument after
+`--` a line (slice-013a, Designs 6, 11, 12, 19 and 20; on its branch till it lands). Its id is a word
+for its kind and a count, as the blocks' markers have it ([P31](practices.md)): `checkpoint-13`.
+
+- **What a line can be:** `dalbo …` or `pnpm dalbo …`, run as dalbo runs any command, in the same
+  process; `git` with `switch`, `add`, `commit`, `merge`, `branch`, `log`, `status`, `diff` or
+  `worktree`, its options after the subcommand; `echo …`, printed; `cd /…`, the folder the lines
+  after it run in, named from the root. No shell runs a line: words split on spaces, `"…"` and
+  `'…'` keeping theirs.
+- **Checked whole before a line runs:** a line it won't run (`git push`, anywhere; git's options
+  before its subcommand, as `git -C . push`; git off the list, an alias; `sh`; a quote left open)
+  refuses the block `CMD_LINE_REFUSED`, naming the line, and nothing runs. A push is run by hand.
+- **It stops at the first line that fails,** as `&&` would, says on stderr where, and exits with
+  that line's exit.
+- **What it keeps:** a `command-block` [run](data/runs.md), its id and lines in `targetsTyped`, a
+  stage a line (`line-1` on), and how it ended, in one write at its end with `cmd`'s own
+  `commandRan`; each dalbo line's `commandRan` names the run (`inRunId`), and a git line has one
+  of its own, `git …`, with no command's name. A line that couldn't run at all ends it
+  `unable-to-run`.
+
+```sh
+$ pnpm dalbo cmd checkpoint-1 -- "echo dalbo: run checkpoint-1" "pnpm dalbo slices" "pnpm dalbo slice set slice-404 --state building" "echo dalbo: end checkpoint-1"
+dalbo: run checkpoint-1
+dalbo: no slices
+dalbo: SLICE_NOT_FOUND: no slice slice-404
+  add it before setting it
+dalbo: checkpoint-1 stopped at line 3, which exited 2: pnpm dalbo slice set slice-404 --state building
+$ pnpm dalbo usage --block checkpoint-1
+line 1  passed       1 ms  echo dalbo: run checkpoint-1
+line 2  passed      13 ms  pnpm dalbo slices
+line 3  failed      12 ms  pnpm dalbo slice set slice-404 --state building
+line 4  not run            echo dalbo: end checkpoint-1
+$ pnpm dalbo cmd push-1 -- "dalbo slices" "git push origin main"
+dalbo: CMD_LINE_REFUSED: line 2, git push origin main: a push is never run in a block: run it by hand
+  nothing in the block was run
+```
+
+Run on a scratch store, deleted after.
+
+A file of lines and `--not-logged` are item 71's. Contract: [cmd](../dalbo/features/README.md),
+CMD-01 to 07.
 
 ## `dalbo help`: the usage
 

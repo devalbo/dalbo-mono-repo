@@ -1,0 +1,147 @@
+# The style guide: what the checks hold, said in words
+
+Every rule a check refuses code for, written here, so a clanker knows it before writing rather than from the refusal
+(devalbo, 2026-12-14: "if we have linting rules in place, there should be a style guide that documents them so clankers
+aren't surprised"). Read with [getting started, from the tech side](processes/getting-started.md), before a first
+change. Read from the configs on `main` at `be25bc9`: `.oxlintrc.json`, `.oxlintrc.smells.json`, `tsconfig.base.json`,
+`.oxfmtrc.json`, `.commitlintrc.json` and `.moon/tasks/checks.yml`.
+
+**Kept with the configs:** a slice that changes a config changes this page in the same commit, as its other docs
+(AGENTS.md: "A slice's docs are its own work"). A rule here that no config holds says so, and where it does come from.
+
+## Why: the principles behind the rules
+
+What the rules are for, so a case no rule names is decided the same way (devalbo, 2026-12-14: "include principles as
+well for motivations of style decisions... hopefully it's consistent with the zen of python"). Each is set beside the
+[Zen of Python](https://peps.python.org/pep-0020/) (Tim Peters, PEP 20) where a line of it says the same, and against
+it where it doesn't. Most agree; three tensions are said at the end, not hidden.
+
+1. **Say what you mean, in the types.** Every string branded, no `as`, no `!`, no `any`, a condition a boolean: a
+   value's meaning is in its type, not in the reader's head. _"Explicit is better than implicit."_
+2. **A mistake stops at the edge, loudly.** Values read are parsed by zod at the boundary, never trusted and cast
+   inside; `strict-boolean-expressions`, `no-unsafe-*`, `noUncheckedIndexedAccess` refuse the quiet wrong answer.
+   _"Errors should never pass silently. Unless explicitly silenced."_ Here, silencing is a config change asked of
+   devalbo, never a comment in the code.
+3. **Small enough to read whole.** 50 lines a function and 300 a file, twelve entries a folder, the smells' tighter
+   aims: a reader holds a unit in mind at once, and a folder's names say what's in it. _"Flat is better than nested"_
+   (`max-depth`, `max-nested-callbacks`, `no-else-return`, `no-lonely-if`) and _"Sparse is better than dense."_
+4. **One way, the one already here.** The formatter at its defaults, a helper used rather than a second written,
+   unicorn's `prefer-*` choosing one spelling of a thing, a library's own way before a workaround
+   ([getting started](processes/getting-started.md) 1). _"There should be one-- and preferably only one --obvious way
+   to do it."_
+5. **Readable by whoever comes later,** a person or a clanker: names that define ([principles: names
+   define](principles.md#names-define-and-names-are-shared)), no `TODO` left in code (the backlog holds it), comments
+   above, not inline. _"Readability counts."_
+6. **Hard to test is a design fault** ([principles](principles.md#hard-to-test-is-a-design-fault-rewrite-it)):
+   pure cores over ports, Node and Evolu behind their fences, so the core runs in a browser and a test needs no disk,
+   network or git. _"If the implementation is hard to explain, it's a bad idea."_
+7. **A change changes only what it says** ([principles](principles.md#a-change-changes-only-what-it-says)): a commit's
+   subject is the whole of it, no body; a rule turned off in the code is a change the subject doesn't say, so it's
+   refused. _"Simple is better than complex."_
+8. **Written down, not remembered.** Every rule here traced to the config that holds it, or said to be held by hand;
+   a limit set by a tool's default is still written here (backlog item 87). _"In the face of ambiguity, refuse the
+   temptation to guess."_
+
+**Where it pulls against the Zen, said:**
+
+- _"Practicality beats purity"_ **has its place: the spike** (devalbo, 2026-12-14: "spikes are for the practicality over
+  purity thing"). A [spike](concepts.md#slice) is a slice to find something out, whose code runs to show it and never
+  lands as it is: there, the quick way is fine (a cast, a plain string, a workaround, a rule off), since what it finds is
+  the point, not the code. **A spike needn't pass the checks; anything folded into `main` must** (devalbo, 2026-12-14: "spikes don't have to pass checks, but anything folded into main will"). Basic discoveries are made in forks, branches off `main`, a spike or wherever, each set of them from
+  one clean, shared starting point, so they converge with least effort ([concepts: spike](concepts.md#slice)). What's worth keeping comes in later through slices of its own, held to every rule here. In
+  code that lands, purity wins at the line, and a rule that's wrong for this code is changed in the config for all of
+  it, asked and recorded, never waived in one place.
+- _"Now is better than never"_, against "read the library's docs first". The docs win: a workaround written now is a
+  finding later (devalbo, 2026-12-14: "do research or look at docs if that's warranted and DON'T BE LAZY!").
+- _"Beautiful is better than ugly"_ the rules don't hold, and can't: the formatter settles layout so that taste is
+  spent on names and shapes, which a review reads.
+
+## How it's run
+
+`pnpm check` runs, through moon, `:typecheck :lint :coverage :integration :property :scenarios :exclusions :format`,
+and passes only if all do. The lint is `oxlint --type-aware -c .oxlintrc.json .` (oxlint 1.96.0, with
+`oxlint-tsgolint` for the type-aware rules), so rules that need types (`strict-boolean-expressions`,
+`no-unsafe-*`) hold. `docs/` and `archive/` aren't linted.
+
+## 1. The lint (`.oxlintrc.json`)
+
+**Three of oxlint's categories, as errors:** `correctness` (111 rules here), `suspicious` (44) and `pedantic` (107), counted by `npx oxlint --rules` with this config, 2026-12-14.
+Each is oxlint's own list for the version installed; `npx oxlint --rules` lists them, each enabled one marked. An
+upgrade of oxlint can change the lists and their defaults, so it's read again at each one.
+
+**The pedantic rules most often met,** as cl-vk7 and cl-rv1 met them building:
+
+- **Sizes, at oxlint's defaults, written nowhere else** (cl-vk7's msg 96; backlog item 87): `eslint/max-lines`, 300
+  lines a file; `eslint/max-lines-per-function`, 50 a function; and `max-depth`, `max-nested-callbacks` and
+  `max-classes-per-file` at theirs. A file near 300 is split by subject before it's added to.
+- **Types, strictly:** `typescript/strict-boolean-expressions` (a condition is a boolean, never a string or number taken
+  as one), `no-unsafe-argument`, `-assignment`, `-call`, `-member-access`, `-return` (nothing typed `any` passes
+  through), `switch-exhaustiveness-check` (every case of a union), `restrict-plus-operands`, `prefer-nullish-coalescing`,
+  `no-misused-promises`, `no-confusing-void-expression`, `require-await` and `return-await`, `only-throw-error`,
+  `ban-ts-comment` (no `@ts-ignore`), `no-deprecated`.
+- **Plain JavaScript:** `eqeqeq`, `no-else-return`, `no-negated-condition`, `no-lonely-if`, `no-inline-comments`,
+  `no-warning-comments` (no `TODO` or `FIXME` left in code: the work goes to the backlog), `require-unicode-regexp`
+  (every regex with `u` or `v`), `radix`, `array-callback-return`, `no-fallthrough`.
+- **unicorn's:** `prefer-at`, `prefer-string-slice`, `prefer-string-replace-all`, `prefer-regexp-test`,
+  `prefer-array-some`, `prefer-top-level-await`, `explicit-length-check`, `no-useless-undefined`,
+  `no-array-callback-reference` (a callback written out, never a bare function passed to `map`), `prefer-type-error`.
+- And `oxc/branches-sharing-code`: an `if`'s branches that start or end alike are written once.
+
+**Set here, beyond the categories:**
+
+| Rule                                         | Holds                                                                                |
+| -------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `typescript/no-explicit-any`                 | no `any`                                                                             |
+| `typescript/no-non-null-assertion`           | no `!` after a value; narrow it instead                                              |
+| `typescript/no-unnecessary-condition`        | no check the types already settle                                                    |
+| `typescript/consistent-type-assertions`      | `"assertionStyle": "never"`: no `as`, no `<T>x`; a value is parsed (zod) or narrowed |
+| `typescript/prefer-readonly-parameter-types` | off                                                                                  |
+
+**Fences, by folder** (`no-restricted-imports` and `no-restricted-properties`, each refusal saying why):
+
+- **`@evolu/*`** only in `packages/dalbo/src/facts/evolu*.ts` (slice-003a2a, Design 8).
+- **`node:*`** refused in `src/facts/` but for its Node stores (`sqliteStore.ts` and the `layout/` files listed in the
+  config) and Evolu's Node files; and refused in `src/facts/migrating/` but `readOld.ts` (slice-003a2a). Elsewhere in
+  `src/` it isn't refused by the lint yet, though the rule is the same: `node:*` only in `src/adapters/` and Node's
+  stores (AGENTS.md; backlog item 86).
+- **`src/facts/v1/`** imported only by the migration that rebuilds a version-1 store (slice-003a2a, chosen 11).
+- **`createdAt`, `updatedAt`** never read outside Evolu's files: dalbo reads a row's `atTime` (slice-003a2a, G1).
+
+**No rule disabled in the code** (`// oxlint-disable…`): a rule that's wrong here is changed in the config, asked of
+devalbo, with this page.
+
+## 2. The smells (`.oxlintrc.smells.json`): warnings, run by no check yet
+
+Stricter, for `src/` only (tests left out), and warnings: `complexity` 8, `max-depth` 3, `max-lines` 200 and
+`max-lines-per-function` 30 (blank lines and comments not counted), `max-nested-callbacks` 3, `max-params` 3,
+`max-statements` 15. Run by hand, `npx oxlint -c .oxlintrc.smells.json packages`, as the dailies do (item 8); a check
+for them is slice-010's. Aim for them; the lint's limits are where it refuses.
+
+## 3. Not in any config, held by hand
+
+- **12 entries a folder,** files and folders both, in a package's `src/` or `tests/`: bfg-mono-repo's code-style rule 49,
+  kept here by hand with no check (cl-vk7's msg 96). Over it, a folder is grouped into folders by subject, said in the
+  plan. `src/commands/` holds 19 today. Backlog item 87 makes it checked.
+- **Every string branded,** tests too (AGENTS.md, devalbo 2026-12-05): no check holds it yet; reviews do.
+- **The rest of [getting started](processes/getting-started.md)'s 2:** zod through `value(…)`, browser-ready,
+  coverage, no real git in tests, no dependency unasked.
+
+## 4. The types (`tsconfig.base.json`)
+
+`strict`, with `noUncheckedIndexedAccess` (an index read may be `undefined`), `noUnusedLocals`,
+`noUnusedParameters`, `noFallthroughCasesInSwitch` and `verbatimModuleSyntax` (a type imported as `import type`).
+`ES2024`, ES modules, `Bundler` resolution. TypeScript 7.1.1-rc.
+
+## 5. The format (`.oxfmtrc.json`)
+
+oxfmt 0.81.0, at its defaults, nothing set but the schema. `pnpm check`'s `:format` checks it; `pnpm format` writes it.
+Check before formatting, and read the formatter's diff: it "fixes" a broken fence by rewriting what follows (AGENTS.md).
+Never over all of `tests/`: `tests/fixtures/` is built to fail. On `records`, with `--config
+../dalbo-mono-repo/.oxfmtrc.json`, naming only the files changed. Markdown tables are padded by it; write them unpadded
+and let it.
+
+## 6. Commits (`.commitlintrc.json`, the `commit-msg` hook)
+
+A subject only: `body-empty` and `footer-empty`, as errors, so no body and no `Co-Authored-By` (practice P19). The
+subject's form is the process's, not the hook's: `<kind>: <line>` on a slice branch, lowercase; `records: <line>` on
+`records` (AGENTS.md).

@@ -218,7 +218,7 @@ Read back from `pnpm dalbo slices` and `git`, 2026-12-14 05:00 UTC. The ones in 
 | slice-003a2d | landed-on-parent | -        | done, at `d86e797`; on `main` at `d3a34db`                                                                     |
 | slice-003a3  | -                | -        | the JSON store; plans in its branch, story at `1dc73e3` (cl-albo1 msg 268); built once slice-013a is on `main` |
 | slice-003a4  | -                | -        | the checks' verdict; design approved by cl-rp1 (msg 46)                                                        |
-| slice-013a   | building         | cl-vk7   | part 4 at `d45ba2b` (cl-vk7 msg 95), with cl-rv1; onto `main` direct; lands before slice-003a3                 |
+| slice-013a   | building         | cl-vk7   | part 6, `dalbo cmd`, at `357be04` (cl-vk7 msg 98), with cl-rv1; onto `main` direct; lands before slice-003a3   |
 | slice-014    | landed-on-main   | -        | done, `main` at `3c1ccbd`                                                                                      |
 | slice-004    | building         | devalbo  | devalbo's own                                                                                                  |
 

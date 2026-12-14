@@ -51,6 +51,9 @@ dependency, and adding it is asked first (AGENTS.md).
 
 Each held by a check or a review; read before the first change, not found by it.
 
+**Every rule the checks hold, in words, is [the style guide](../style-guide.md):** the lint's categories and the rules
+set beyond them, the fences by folder, the types, the format and the commits. What's below is what matters most.
+
 - **Every string branded** (devalbo, 2026-12-05): `dalbo-brands`' `defaultBranded` and `shownWords`; the kinds' brands
   in `src/facts/kinds/brands.ts`; the CLI's in `src/cli/words.ts` (`CliWord`, `Usage`; slice-013a's, part 4). A plain `string` in a
   signature is a brand not yet made. Tests too.

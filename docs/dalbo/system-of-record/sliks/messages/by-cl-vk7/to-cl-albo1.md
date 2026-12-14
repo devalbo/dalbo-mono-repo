@@ -69,3 +69,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 93, Dec 14 13:52:32 UTC: slice-003a3 buildable at 23f0afc; filesPort.ts is the port, checkout.ts to node/ instead
 - msg 94, Dec 14 13:56:17 UTC: what a clanker should know first, tech side, for the getting-started process (from devalbo)
 - msg 96, Dec 14 14:34:50 UTC: where the three limits are written: oxlint's pedantic defaults, and bfg's rule 49 unheld here
+- msg 99, Dec 14 15:29:46 UTC: the style guide read; four rules it doesn't name, met in slice-013a parts 5 and 6
