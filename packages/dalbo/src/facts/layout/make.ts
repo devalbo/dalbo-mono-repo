@@ -75,14 +75,21 @@ export const fillingSqlite = async (folder: StoreFolder): Promise<Filling> => {
   };
 };
 
+/** The JSON store's folder, there now: its root, and whether this made it. */
+export interface JsonMade {
+  readonly root: JsonRoot;
+  readonly made: boolean;
+}
+
 /**
  * The JSON store's folder made, where the judged config says (slice-003a3, Design 6): empty, the
- * store is there, and holds nothing. Its root, or thrown with no `json` entry.
+ * store is there, and holds nothing; one there already is left as it is, whatever it holds. Thrown
+ * with no `json` entry.
  */
-export const makeJson = async ({ jsonRoot }: JudgedStore): Promise<JsonRoot> => {
+export const makeJson = async ({ jsonRoot }: JudgedStore): Promise<JsonMade> => {
   if (jsonRoot === null) throw new Error("the JSON store is made only at a root a config names");
-  await mkdir(jsonFilesAt(jsonRoot).store, { recursive: true });
-  return jsonRoot;
+  const made = await mkdir(jsonFilesAt(jsonRoot).store, { recursive: true });
+  return { root: jsonRoot, made: made !== undefined };
 };
 
 /** A store being built by `facts import`, and how it's put in place, or dropped. */

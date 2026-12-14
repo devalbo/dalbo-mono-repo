@@ -1,6 +1,5 @@
-import { shownWords } from "dalbo-brands";
-import type { ShownWords } from "dalbo-brands";
-import type { Ask, Facts } from "../../src/adapters/ports.ts";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { type Answer, answerSchema, type Ask, type Facts } from "../../src/adapters/ports.ts";
 import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
 import type { Kept } from "../../src/facts/layout/setUp.ts";
@@ -11,6 +10,7 @@ import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { configOf, VERSION_1 } from "./storeConfigs.ts";
 import { holdLock, type LockHold, type LockPort } from "../../src/facts/json/lockHeld.ts";
+import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
 import { memoryLock, steppedClock } from "./memoryLock.ts";
 import {
   type FakeRebuild,
@@ -27,6 +27,10 @@ import {
 export interface FakeLayoutOptions {
   /** What's in the store folder: set up as the pair at version 1 unless given. */
   readonly seen?: StoreSeen;
+  /** A JSON store already under the root given, as a clone of the repo has. */
+  readonly jsonThere?: true;
+  /** The root can't be written. */
+  readonly rootRefused?: true;
   /** Another dalbo holds the lock past the wait. */
   readonly locked?: true;
   /** Run inside the lock, before the second look: another `init`, say. */
@@ -71,6 +75,8 @@ export interface FakeLayout {
   /** How many times the folder was looked at. */
   looks: number;
   readonly made: Kept[];
+  /** Each root the JSON store's folder was made under, in order. */
+  readonly jsonMade: JsonRoot[];
   /** Each backup made, and each store brought up, in order. */
   readonly migrated: string[];
   /** Each lost SQLite file filled: begun, and whether it was put in its place. */
@@ -99,6 +105,10 @@ const fakeAsk = (given: readonly string[] | undefined, layout: FakeLayout): Ask 
   const answers = [...(given ?? [])];
   return {
     inTerminal: given !== undefined,
+    text: (question): Promise<Answer> => {
+      layout.asked.push({ question, choices: [] });
+      return Promise.resolve(answerSchema.parse(answers.shift()));
+    },
     choose: (question, choices) => {
       layout.asked.push({ question, choices: choices.map((choice) => choice.words) });
       const wanted = answers.shift();
@@ -127,11 +137,13 @@ const fakeFill =
 
 /** The JSON store's folder made: there from now on. */
 const fakeMakeJson =
-  (layout: FakeLayout): Facts["makeJson"] =>
+  (options: FakeLayoutOptions, layout: FakeLayout): Facts["makeJson"] =>
   ({ jsonRoot }) => {
     if (jsonRoot === null) return Promise.reject(new Error("no JSON store in the config"));
+    if (options.rootRefused === true) return Promise.reject(new Error("EACCES: permission denied"));
+    layout.jsonMade.push(jsonRoot);
     layout.seen = { ...layout.seen, json: "there" };
-    return Promise.resolve(jsonRoot);
+    return Promise.resolve({ root: jsonRoot, made: options.jsonThere !== true });
   };
 
 /** A store built apart: begun, then put in place, the stores made there now the folder's; or dropped. */
@@ -245,6 +257,7 @@ export const fakeLayout = (
     seen: options.seen ?? SET_UP,
     looks: 0,
     made: [],
+    jsonMade: [],
     filled: [],
     imported: [],
     migrated: [],
@@ -268,7 +281,7 @@ export const fakeLayout = (
       },
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),
-      makeJson: fakeMakeJson(layout),
+      makeJson: fakeMakeJson(options, layout),
       importing: fakeImporting(layout),
       ...fakeMigrate(options, layout),
       writeConfig: fakeWriteConfig(options, layout),

@@ -184,7 +184,10 @@ const importUnderLock = async (
   await importing.done();
   const { repoId } = await storeWhereOf(ctx, place.root);
   const repo = repoId === null ? null : { id: repoId, name: place.repo };
-  await ctx.facts.writeConfig(place.folder, setUpFor([], place.kind, ctx.facts.known, repo).config);
+  await ctx.facts.writeConfig(
+    place.folder,
+    setUpFor([], { store: place.kind }, ctx.facts.known, repo).config,
+  );
   return succeeded({
     from: zip,
     into: place.folder,

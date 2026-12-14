@@ -227,6 +227,10 @@ export interface Choice<T extends string> {
   readonly words: ShownWords;
 }
 
+/** What a person typed to a question, trimmed, not yet read as what it names. */
+export const answerSchema = defaultBranded("Answer", z.string().min(1)).schema();
+export type Answer = Inferred<typeof answerSchema>;
+
 /** Questions for the person running dalbo, only in a terminal (slice-003a2c, choice 11). */
 export interface Ask {
   /** Whether there's someone to ask: stdin and stderr both a terminal. */
@@ -236,6 +240,8 @@ export interface Ask {
     question: ShownWords,
     choices: readonly Choice<T>[],
   ) => Promise<T>;
+  /** Asks `question`, its answer typed, until something is (slice-003a3, chosen 6). */
+  readonly text: (question: ShownWords) => Promise<Answer>;
 }
 
 export interface Context {

@@ -113,9 +113,9 @@ describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
     });
     await facts.writeConfig(folder, config);
     expect((await facts.look(folder)).json).toBe("absent");
-    expect(await facts.makeJson(madeStoreOf(folder, config))).toBe(root);
+    expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: true });
     expect((await facts.look(folder)).json).toBe("there");
-    await facts.makeJson(madeStoreOf(folder, config));
+    expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: false });
     expect(readdirSync(join(root, "store"))).toEqual([]);
   });
 

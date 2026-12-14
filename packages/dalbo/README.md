@@ -36,7 +36,7 @@ dalbo facts migrate [--author <agent>]
 DALBO_STORE=<store> dalbo facts migrate --reviewed <hash> [--author <agent>]
 dalbo facts export <zip> <reads>
 DALBO_STORE=<store> dalbo facts import <zip> <writes>
-dalbo init [--store sqlite|evolu|parity] [--author <agent>]
+dalbo init [--store json|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
 dalbo relay [--port 4398]
 dalbo usage [--command <name>] [--agent <agent>] [--since <when>] [--block <id>] <reads>
 dalbo cmd <id> <writes> -- <line>…
@@ -297,8 +297,12 @@ From the repo's root: `pnpm dalbo <command>`.
   by the other's trouble. Judging takes no lock, so a command beside `init` is never kept waiting.
   SQLite is opened as it is, never migrated: `makeSqliteStore` makes one.
 - **`dalbo init` sets a store folder up** (slice-003a2c, Design 1): it says what it found (nothing, or the stores an older dalbo made,
-  each at the version it reads), asks in a terminal which to keep (`sqlite`, `evolu`, or the pair,
-  for developing dalbo), or takes `--store`, and is refused `STORE_REQUIRED` with neither. Under
+  each at the version it reads), asks in a terminal which to keep (`json` first, then `sqlite`, `evolu`,
+  and, for developing dalbo, the pair, `parity`, or all three, `trio`), or takes `--store`, and is refused
+  `STORE_REQUIRED` with neither. The JSON store's root, the system of record's folder, has no default
+  (slice-003a3, Design 6): it's asked too, or is `--root <folder>`, read from where dalbo is run and kept
+  absolute, its links followed, and is refused `ROOT_REQUIRED` with neither; a `store/` already there, as in a
+  clone, is kept as it is. Under
   the folder's lock it looks again, makes whole what it keeps and isn't there, and writes
   `dalbo-store.json`; a store it finds it keeps at its version, unchanged, and one it isn't told to
   keep it leaves and names. On a folder with a config it says what that holds and changes nothing.

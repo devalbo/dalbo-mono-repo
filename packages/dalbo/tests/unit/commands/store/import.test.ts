@@ -60,7 +60,7 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
       const made = store === "parity" ? ["made sqlite", "made evolu"] : [`made ${store}`];
       expect(fake.layout.imported).toEqual(["begun", ...made, "done"]);
       expect(fake.layout.written).toEqual([
-        setUpFor([], store, fake.ctx.facts.known, {
+        setUpFor([], { store }, fake.ctx.facts.known, {
           id: repoIdSchema.parse(FAKE_REPO.id),
           name: repoSchema.parse(FAKE_REPO.name),
         }).config,

@@ -1,13 +1,12 @@
 import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
-import type { Filling, Importing } from "../facts/layout/make.ts";
+import type { Filling, Importing, JsonMade } from "../facts/layout/make.ts";
 import type { Rebuilding } from "../facts/layout/rebuild.ts";
 import type { Kept } from "../facts/layout/setUp.ts";
 import type { OldRows } from "../facts/migrating/classify.ts";
 import type { RebuiltStore } from "../facts/migrating/steps.ts";
 import type { StoreSeen } from "../facts/layout/version.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
-import type { JsonRoot } from "../facts/json/jsonFiles.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
@@ -41,8 +40,8 @@ export interface FolderPorts {
   readonly make: (folder: StoreFolder, store: Kept, author: Agent) => Promise<void>;
   /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */
   readonly fillSqlite: (folder: StoreFolder) => Promise<Filling>;
-  /** The JSON store's folder, `<root>/store`, made where the judged config says, if it isn't there. */
-  readonly makeJson: (store: JudgedStore) => Promise<JsonRoot>;
+  /** The JSON store's folder, `<root>/store`, made where the judged config says, or left as it is. */
+  readonly makeJson: (store: JudgedStore) => Promise<JsonMade>;
   /** A store built apart by `facts import`, then put in place, or dropped (slice-003a2d). */
   readonly importing: (folder: StoreFolder) => Promise<Importing>;
   /** Writes the folder's config whole, renamed over the old (choice 10). */

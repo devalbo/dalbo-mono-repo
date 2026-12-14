@@ -214,7 +214,7 @@ const filling = async (
       hold,
     });
     await fill?.done();
-    const json = missing.includes("json") ? await ctx.facts.makeJson(judged) : null;
+    const json = missing.includes("json") ? (await ctx.facts.makeJson(judged)).root : null;
     return succeeded({ ...done, made: { sqlite: fill !== null, json }, one: false });
   });
   return held.held ? held.value : lockedRefusal(where.folder);
