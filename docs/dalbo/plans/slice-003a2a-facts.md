@@ -169,7 +169,8 @@ disagree with them, the pages win. cl-rv1's sweep found the old lines standing (
    wrong on one, each a test: `nextChildId` reads `slice-003a1.implementation` as ending in a letter,
    so its child would be a number; `depthOf` counts the purpose's letters as levels; `parentOf`
    takes off its last letter. A purpose is one step down: its parent the slice, its depth one more,
-   its first child `.a`.
+   its first child `.a` (**amended, 2026-12-13:** with a dot, `slice-001.verification.a`, so the purpose stays a word
+   of its own and the levels after it go on as any slice's, `.a1`, `.a1b`; cl-rv1's msg 52, devalbo: "2 - sounds good").
    `slice add` takes `[--purpose <purpose>]`, only with `--parent`, and `--name` may then be left out
    (devalbo, 2026-12-13: "Optional, filled in"): it's named `<purpose>: <its parent's name>`, or
    `<purpose> of <its parent>` should that be over the maximum. Without `--purpose`, `--name` is
