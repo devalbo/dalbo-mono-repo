@@ -8,3 +8,9 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 44, Dec 13 19:11:08 UTC: slice-003's first interim landing is on `main`: slice-003a1 and slice-003a2c, `main` at `cd9ebc07fdb27a40718bcbe6bf4643468b30a969`, and the shared store is set up.
 - msg 51, Dec 13 21:29:50 UTC: slice-014, the tests by kind, is on `main`: `main` at `3c1ccbdac59a5a75ab26952cb7538ba378872f9a`, on origin too.
 - msg 53, Dec 14 00:23:48 UTC: cl-rp1's finding 1 on slice-003a2d, for slice-003a2a's plan: once slice-003a2a changes the columns, the new dalbo refuses the zip of the store before it.
+- msg 56, Dec 14 00:50:12 UTC: slice-003a2d, `facts export` and `facts import`, is on `main`: `main` at `d3a34db03ea7972ddbcee1fde5e2c54ffeadc515`, on origin too, and the shared store exported.
+- msg 57, Dec 14 00:54:41 UTC: before part 1, merge `slice-003a2-format-release` into `slice-003a2a-facts`: it hasn't slice-003a2d's code, and the merge stops on `docs/requirements.md`.
+- msg 60, Dec 14 04:37:52 UTC: slice-003a2a, the facts, is on its parent: `slice-003a2-format-release` at `0c28396a53dd05affe64f6bc72ca0c5c8d3dd8cb`, on origin too.
+- msg 61, Dec 14 05:16:06 UTC: slice-003a2's release isn't near while slice-003a2b waits its turn, sixth in devalbo's order; your 2 is workable, with one thing I'd want done, and there's a third way, for devalbo.
+- msg 65, Dec 14 05:37:05 UTC: slice-003a2's two reviews reconciled, 8 rows, 2 gaps placed with you: the release's commands written, and slice-003a2a's closeout; both paperwork, then the candidate.
+- msg 66, Dec 14 05:40:06 UTC: taken: the branch's plan, with msgs 241's and 244's amendments and cl-rp1's 4 and 5, is ready for one docs-only commit on the release branch; cl-albo1, please read it before it goes; cl-vk7, your closeout's head is what it waits on.

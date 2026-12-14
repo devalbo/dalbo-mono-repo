@@ -276,10 +276,10 @@ not repeated here; earlier decisions keep their quotes.
 ## Checks
 
 - **P4. A load lock: designed, with slice-003a's runs** ("Designed, with slice-003a's runs").
-  `dalbo all` takes a lock in lanes (heavy, quick, e2e; from the repo's config), light checks
+  `dalbo check` takes a lock in lanes (heavy, quick, e2e; from the repo's config), light checks
   never waiting, and records the wait in its check run. Meanwhile, by hand: a run that looks stuck is
   reported, never killed.
-  _How dalbo embodies it:_ `dalbo all` takes the lock in lanes from the repo's config, and records the wait in its check run (slice-003a).
+  _How dalbo embodies it:_ `dalbo check` takes the lock in lanes from the repo's config, and records the wait in its check run (slice-003a).
 - **P6. Quick checks by the sender, the full check at the candidate: adopted** ("Adopt fully now").
   The split is by what a check touches, not a trimmed check:
   - **Quick,** by the sender, on every commit that's relied on: `pnpm check` as it is (typecheck,
@@ -294,7 +294,7 @@ not repeated here; earlier decisions keep their quotes.
 
   Before a handoff, the tests are searched for what the branch changes, and a check run is called
   green only from its exit code or summary.
-  _How dalbo embodies it:_ `dalbo all --quick` for the sender; `dalbo candidate build` runs the full check; `handoff` reads the check run's verdict, never a guess (slice-003a, 003c).
+  _How dalbo embodies it:_ `dalbo check` for the sender; `dalbo candidate build` runs the full check; `handoff` reads the check run's verdict, never a guess (slice-003a, 003c).
 
 - **P7. Suspected flakes logged: adopted** ("Adopt by hand now"). Before a failure is put down to
   load or a flake, its output is saved and a row added to
@@ -314,7 +314,7 @@ not repeated here; earlier decisions keep their quotes.
   clanker-1 msg 1). The thing checked carries the proof, not someone's word: a run is recorded at
   the commit it ran on, and a check that runs against something built (a server, a package) refuses
   unless that thing names the expected commit, and was built after the last change to its
-  dependencies or config. _How dalbo embodies it:_ `dalbo all`'s runs recorded at their commit
+  dependencies or config. _How dalbo embodies it:_ `dalbo check --all`'s runs recorded at their commit
   (slice-003a); the end-to-end tier checking the build it runs against (slice-002e).
 
 ## Git

@@ -75,7 +75,9 @@ By the reconciler, on the reconciliation branch, its git writes its own
 
 1. Both merged onto the reconciliation branch, and what came in reviewed.
 2. `pnpm check` and every test run, the result held against the design, and what ran and what came back
-   recorded in `reconciliation.md`.
+   recorded in `reconciliation.md`. **The docs held against it too** (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): the command catalog, each command
+   built, changed or replaced, and the data pages, README and features; one left behind goes back to the builder as
+   code does.
 3. Where it isn't what the design says, the code goes back to the builder or the check to the verifier, and
    done is said again. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
    ([planning](planning.md#1-the-design) 1.4), which may move it out to another slice or subslice (planning 3.2).

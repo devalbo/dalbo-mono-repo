@@ -78,6 +78,9 @@ At any point beside it: `sliceStateSet`, `branchMergedIntoSlice`, anything label
 | `RunOutcome`       | `every-stage-passed`, `failed-at-a-stage`, `unable-to-run`, `stopped`                              |
 | `HandledBy`        | `dalbo`, `clanker-by-hand`                                                                         |
 | `CommandOutcome`   | `done`, `refused`, `failed`                                                                        |
+| `TurnKind`         | `reading`, `working`, `replying`                                                                   |
+| `MeasureUnit`      | `ms`, `bytes`, `tokens`, `count`                                                                   |
+| `MeasureSource`    | `daily`, `hook`, `by-hand`                                                                         |
 | `RowKind`          | any kind of row on this page                                                                       |
 
 `SliceState`, `StageName` and `Label` are the repo's own lists, in its `dalbo/workflows.json`, `dalbo/stages.json` and `dalbo/labels.json`. A list may grow with no migration.
@@ -107,7 +110,7 @@ At any point beside it: `sliceStateSet`, `branchMergedIntoSlice`, anything label
 
 ## Short references, for people
 
-"msg 158" and "finding 2" are views: a row's place in a query ordered by time, then by id. What's stored is always the id.
+"finding 2" is a view: a row's place in a query ordered by time, then by id. "msg 158" is stored, `slikNumber` (devalbo, 2026-12-13: "Keep numbers"). What another row names is always the id.
 
 - **A finding's is steady:** a review's findings are written with it, all or none, so none arrives later.
 - **A slik's is steady while its sender writes from one place.** Two machines signing as one agent could each have a 158 until they meet.

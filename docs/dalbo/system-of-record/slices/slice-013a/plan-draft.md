@@ -10,7 +10,7 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: drafted 2026-12-13 by cl-albo1; design approved by cl-rp1 the same day (its msg 43). Not started.**
+**State: design approved by devalbo, 2026-12-14** ("Approve"), after cl-rp1's review (its msg 43). Not started.
 
 ## Why this slice
 
@@ -20,16 +20,17 @@ fields, too". Backlog items 4, 61 and 71. slice-013's first half (its notes on `
 
 ## Interview
 
-| When       | Asked                       | Answered, in their words                                                                                                                                                                                               | Leads to                    |
-| ---------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| 2026-12-13 | What's recorded             | "every command, including reads... i expect a lot of this code to be in a single implementation, not customized per command, and easy to integrate in for each command (kinda like a wrapper like a python decorator)" | Design 1                    |
-| 2026-12-13 | Secrets in arguments        | "each options says if it's safe... throw exception if not since i'm expecting every option to be safe"                                                                                                                 | Design 3                    |
-| 2026-12-13 | `by-hand.md`'s history      | "Start fresh"                                                                                                                                                                                                          | nothing read in             |
-| 2026-12-13 | How much analysis           | "Record, and a simple dalbo usage (Recommended)"                                                                                                                                                                       | Design 5                    |
-| 2026-12-13 | A clanker's reason          | "Optional, filled in by the skill (Recommended)"                                                                                                                                                                       | Design 4                    |
-| 2026-12-13 | The blocks given devalbo    | "this is where command log/tracker would be helpful"                                                                                                                                                                   | Design 6                    |
-| 2026-12-13 | `dalbo cmd` runs git lines? | "ok to running git lines in block, except for pushes"                                                                                                                                                                  | Design 6                    |
-| 2026-12-13 | Split it?                   | "yes, split it, wrapper and usage first"                                                                                                                                                                               | this slice, then slice-013b |
+| When       | Asked                       | Answered, in their words                                                                                                                                                                                               | Leads to                                           |
+| ---------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 2026-12-13 | What's recorded             | "every command, including reads... i expect a lot of this code to be in a single implementation, not customized per command, and easy to integrate in for each command (kinda like a wrapper like a python decorator)" | Design 1                                           |
+| 2026-12-13 | Secrets in arguments        | "each options says if it's safe... throw exception if not since i'm expecting every option to be safe"                                                                                                                 | Design 3                                           |
+| 2026-12-13 | `by-hand.md`'s history      | "Start fresh"                                                                                                                                                                                                          | nothing read in                                    |
+| 2026-12-13 | How much analysis           | "Record, and a simple dalbo usage (Recommended)"                                                                                                                                                                       | Design 5                                           |
+| 2026-12-13 | A clanker's reason          | "Optional, filled in by the skill (Recommended)"                                                                                                                                                                       | Design 4                                           |
+| 2026-12-13 | The blocks given devalbo    | "this is where command log/tracker would be helpful"                                                                                                                                                                   | Design 6                                           |
+| 2026-12-13 | `dalbo cmd` runs git lines? | "ok to running git lines in block, except for pushes"                                                                                                                                                                  | Design 6                                           |
+| 2026-12-13 | Split it?                   | "yes, split it, wrapper and usage first"                                                                                                                                                                               | this slice, then slice-013b                        |
+| 2026-12-14 | Approve the design?         | "Approve (Recommended)"                                                                                                                                                                                                | Approved; the catalog line added by the docs rule. |
 
 ## Goal
 
@@ -48,6 +49,7 @@ ended. `dalbo cmd <id>` runs a block of commands under one id, so whoever gave i
 - [ ] `dalbo cmd <id>` runs a block's commands, each a `commandRan` under the block's id, and `dalbo usage --block <id>` says how far it got: scenarios.
 - [ ] The timings below measured, before and after: recording adds no more than a few milliseconds to a command.
 - [ ] Reviewed by cl-rv1 and approved; `pnpm check` passes, coverage 100%.
+- [ ] **The command catalog and the docs brought up to date,** in the same work (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): each command this slice adds or changes, in `docs/guide/commands.md` as built, its options and what it writes; the data pages, README and features with it.
 
 ## Design and contracts
 
@@ -141,3 +143,4 @@ here, and where its work was reviewed (with its parent, say).
 ## The story so far
 
 - **2026-12-13:** Drafted by cl-albo1 from devalbo's interview the same day.
+- **2026-12-14:** **Approved** by devalbo; the catalog and docs line added, as every slice now has it.

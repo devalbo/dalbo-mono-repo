@@ -18,3 +18,7 @@ first touches the scenarios, the old names said where they were. Reviews and mes
 
 cl-rv1 asked (its msg 52) how Design 6's "first child `.a`" reads: `slice-001.verification.a`, with a dot. The dot keeps the purpose a word of its own; the levels after it go on as any slice's,
 `.a1`, `.a1b`. Agreed by devalbo, 2026-12-13 ("2 - sounds good"). An amendment to Design 6, for the builder to write into the plan on the slice's branch.
+
+## The rehearsal: go-ahead given
+
+devalbo, 2026-12-14, asked whether cl-rv1 may copy the shared store, Evolu secrets included, into a scratch folder, migrate the copy, give devalbo the review table, then delete the copy: "Yes, now". So H1 is run once the build is done, without asking again.

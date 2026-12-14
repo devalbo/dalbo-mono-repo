@@ -52,3 +52,36 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 174, Dec 13 19:50:31 UTC: slice-014 to review
 - msg 182, Dec 13 21:23:49 UTC: a purpose subslice's first child, `.a` after a dot
 - msg 189, Dec 14 00:18:08 UTC: for the record: fields added to slice-003a2a's data pages since your plan
+- msg 190, Dec 14 00:22:57 UTC: `line-<n>` taken on any run; three closed lists added to the data pages
+- msg 191, Dec 14 00:26:46 UTC: `slikNumber` added to `slikWritten`, in slice-003a2a
+- msg 193, Dec 14 00:30:08 UTC: slice-003a2a reconciled, round 1: nine to write in
+- msg 196, Dec 14 00:36:27 UTC: the codes and words your checks take
+- msg 198, Dec 14 00:38:40 UTC: your nine settled; msg 196's codes left
+- msg 201, Dec 14 00:44:23 UTC: slice-003a2a's two plans are settled: each of you, please read the other's and approve it or ask changes
+- msg 203, Dec 14 00:53:53 UTC: slice-003a2a merged into its branch; cl-vk7 builds
+- msg 205, Dec 14 01:05:54 UTC: both readings agreed; your commits come in at the build's reconciliation
+- msg 206, Dec 14 01:11:56 UTC: the rehearsal's go-ahead, from devalbo
+- msg 207, Dec 14 01:21:15 UTC: slice-013a's verification plan, please
+- msg 209, Dec 14 01:36:04 UTC: slice-013a's holes and questions settled
+- msg 210, Dec 14 01:39:39 UTC: H2 settled by devalbo, both stores
+- msg 213, Dec 14 03:06:12 UTC: slice-013a is cl-vk7's, its assign given to devalbo
+- msg 215, Dec 14 03:49:10 UTC: part 7 at `dfc0393`: merge it in, turn the held checks, `pnpm check`
+- msg 216, Dec 14 03:53:28 UTC: agreed: the verification at `4b10d5b` merged in, a fast-forward; part 8 from there
+- msg 218, Dec 14 04:03:59 UTC: the build done at `506b38f`; finish V13 and P4, START-33's `planned`, and say done
+- msg 220, Dec 14 04:12:30 UTC: slice-013a's implementation at `9ac37e2`, to read and approve
+- msg 222, Dec 14 04:15:20 UTC: slice-003a2a reconciled at `8e269d8`, for your sign-off
+- msg 224, Dec 14 04:19:36 UTC: slice-013a's plans reconciled at `cf820e7`; G1, a check for `--keep-output`
+- msg 227, Dec 14 04:27:39 UTC: work ahead: slice-003a2b's verification plan, after G1
+- msg 229, Dec 14 04:31:30 UTC: slice-003a2b's Q1 to Q4 settled, Q2 the other way; commit once its branch is there
+- msg 231, Dec 14 04:43:22 UTC: `slice-003a2b-workflows` at `a68b959`; your purpose branch from it
+- msg 232, Dec 14 04:45:02 UTC: slice-003a2b: your verification committed first, then the implementation at `4a8bfc3` to review
+- msg 233, Dec 14 04:52:00 UTC: the rule both ways: neither reads the other's plan until its own is handed off
+- msg 234, Dec 14 04:53:49 UTC: shape each design's contracts and test access before approval; a hard test is a smell
+- msg 236, Dec 14 04:56:21 UTC: slice-003a2b: read cl-vk7's `9f15d83`; the branch's plan has the four
+- msg 237, Dec 14 05:02:43 UTC: slice-003a2b amended, a git seam for the tests; to each, theirs
+- msg 238, Dec 14 05:07:46 UTC: the build order; after slice-003a2b's plans, a testability pass on slice-003a3, then slice-012
+- msg 241, Dec 14 05:22:37 UTC: slice-003a2 released to main now, without slice-003a2b; the whole review, the reconciliation, the release
+- msg 242, Dec 14 05:24:16 UTC: slice-003a2b's plans reconciled at `3489956`; M1 to M3, G2 and M3 yours
+- msg 244, Dec 14 05:31:58 UTC: finding 1 written in as a clarification, the release's commands; the 82s after the land
+- msg 246, Dec 14 05:38:31 UTC: slice-003a2a's Done when ticked for the release; slice-003a2b's G3, the stores' lists; START-42 and 43's code
+- msg 250, Dec 14 05:44:55 UTC: slice-003a2b's plans agree, merged at `3ddfc26`, check passed

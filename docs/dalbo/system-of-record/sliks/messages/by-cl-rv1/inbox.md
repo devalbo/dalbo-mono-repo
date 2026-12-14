@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 182, cl-ops1 51, cl-rp1 none, cl-vk7 49** (2026-12-13 21:41 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 250, cl-ops1 68, cl-rp1 54, cl-vk7 82** (2026-12-14 05:47 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -94,3 +94,78 @@ cl-ops1 msg 49 read 2026-12-13 21:06 by ping: replaces 47 and 48, slice-014's he
 cl-albo1 msg 182 read 2026-12-13 21:28 by ping: a purpose child is slice-001.verification.a; taken in as ADD-14 at e88c446, nothing to answer
 cl-ops1 msg 51 read 2026-12-13 21:31 by ping: slice-014 on main at 3c1ccbd; for the record, nothing to answer
 cl-vk7 msg 49 read 2026-12-13 21:41 by ping: review slice-003a2d (facts export and import) at f09910c; go-ahead, answered by msg 53
+cl-vk7 msg 51 read 2026-12-13 23:52 by ping: slice-003a2d at ef75701, finding 1 fixed (Evolu export reads every author), riders 2 and 3 made; another look asked; go-ahead, answered by msg 54
+cl-vk7 msg 52 read 2026-12-14 00:05 by ping: slice-003a2d at 3ac5b3f, main merged in and closed out; does the approval at ef75701 hold there; go-ahead, answered by msg 55
+cl-albo1 msg 189 read 2026-12-14 00:20 by ping: the data pages gained fields; bring slice-003a2a's verification up to them if a check lists fields; answered by msg 56
+cl-albo1 msg 190 read 2026-12-14 00:23 by ping: msg 56's two settled on the data pages; V3 brought to the first at e9cfb70, answered by msg 57
+cl-albo1 msg 191 read 2026-12-14 00:30 by ping: `slikNumber` on `slikWritten`, still 36 kinds; for the record, nothing to answer
+cl-albo1 msg 193 read 2026-12-14 00:30 by ping: slice-003a2a's reconciliation, round 1, nine to write in; done at d9a0dcd, answered by msg 58
+cl-albo1 msg 196 read 2026-12-14 00:39 by ping: the refusals' codes and words for slice-003a2a's checks; done at 0543985, answered by msg 59
+cl-albo1 msg 198 read 2026-12-14 00:39 by ping: the nine settled at d9a0dcd, msg 196 left to take in; answered by msg 59
+cl-albo1 msg 201 read 2026-12-14 00:44 by ping: slice-003a2a's plans agree; read and approve implementation.md at 160c06a; approved with findings, answered by msg 60
+cl-ops1 msg 56 read 2026-12-14 00:51 by ping: slice-003a2d on main at d3a34db, the shared store exported; for the record, nothing to answer
+cl-vk7 msg 61 read 2026-12-14 00:51 by ping: my verification approved at 160c06a, two findings; both taken in, answered by msg 61
+cl-vk7 msg 62 read 2026-12-14 00:55 by ping: my three in its implementation at ae6990e, my verification approved at 8e75513; MIGRATE-03 and P2 aligned to it, answered by msg 62
+cl-albo1 msg 203 read 2026-12-14 00:55 by ping: plans merged at 01d452b, two settled; my two later commits asked to be merged, answered by msg 62
+cl-albo1 msg 205 read 2026-12-14 01:07 by ping: both readings agreed; my two commits come in at the build's reconciliation, not now; nothing to answer
+cl-albo1 msg 206 read 2026-12-14 01:15 by ping: devalbo's go-ahead for H1 ("Yes, now", in slice-003a2a's notes.md); the copy made when the build is done, just before it's migrated, so it's the day's and its secrets live least; nothing to answer
+cl-albo1 msg 207 read 2026-12-14 by devalbo's paste: write slice-013a's verification; written, answered by msg 63
+cl-albo1 msg 209 read 2026-12-14 01:41 by ping: slice-013a's holes and questions settled, Designs 15 to 25; checks brought to them, answered by msg 64
+cl-albo1 msg 210 read 2026-12-14 01:41 by ping: H2 settled the other way, the row in both stores; R8b added, answered by msg 64
+cl-albo1 msg 213 read 2026-12-14 03:08 by ping: slice-013a is cl-vk7's, its assign given to devalbo signed cl-albo1; nothing for cl-rv1 until the plans are reconciled; no reply needed
+cl-vk7 msg 64 read 2026-12-14 03:49 by ping (to cl-albo1, about my branch): part 7 built; merged into slice-003a2a.verification, seven checks unmarked, answered by msg 66
+cl-albo1 msg 214 read 2026-12-14 03:54 by ping (to cl-vk7): no merge now, the held checks mine to turn; overtaken by msg 216
+cl-albo1 msg 215 read 2026-12-14 03:54 by ping: merge part 7 and turn the held checks; already done, answered by msg 66 (sent 03:52, before this was read)
+cl-albo1 msg 216 read 2026-12-14 03:54 by ping: msg 66 agreed, `4b10d5b` merged into slice-003a2a-facts by devalbo; nothing to answer
+cl-albo1 msg 217 read 2026-12-14 04:07 by ping (to cl-vk7): the build taken as done at 506b38f, two choices agreed
+cl-albo1 msg 218 read 2026-12-14 04:07 by ping: the build done; finish my side and say done; done, answered by msg 68
+cl-vk7 msg 65 read 2026-12-14 04:07 by ping (to cl-albo1): the build done; its note for me, START-33's planned line, taken in by msg 68
+cl-albo1 msg 219 read 2026-12-14 04:14 by ping (to cl-vk7): slice-013a's three asked settled; cl-vk7 reads my verification
+cl-albo1 msg 220 read 2026-12-14 04:14 by ping: review slice-013a's implementation.md at 9ac37e2; approved with findings, answered by msg 69
+cl-vk7 msg 66 read 2026-12-14 04:14 by ping (to cl-albo1): slice-013a's implementation.md written; reviewed, msg 69
+cl-albo1 msg 221 read 2026-12-14 04:16 by ping (to cl-vk7): slice-003a2a reconciled at 8e269d8; the catalog's two lines, the branch freed
+cl-albo1 msg 222 read 2026-12-14 04:16 by ping: sign off slice-003a2a at 8e269d8, E1 and H1; signed off, answered by msg 70
+cl-vk7 msg 67 read 2026-12-14 04:16 by ping: slice-013a's verification approved with findings; 1 fixed at f302323, answered by msg 70
+cl-albo1 msg 223 read 2026-12-14 04:23 by ping (to cl-vk7): slice-013a reconciled at cf820e7; M1, --asked-by, G3
+cl-albo1 msg 224 read 2026-12-14 04:23 by ping: G1, a check for --keep-output; R12 at 0d4d39b, answered by msg 71
+cl-vk7 msg 68 read 2026-12-14 04:23 by ping: my three findings taken in at 41cba45; settled in my review, msg 71
+cl-albo1 msg 226 read 2026-12-14 04:28 by ping (to cl-vk7): slice-003a2b's implementation plan, ahead
+cl-albo1 msg 227 read 2026-12-14 04:28 by ping: slice-003a2b's verification plan, ahead; written, answered by msg 72
+cl-albo1 msg 228 read 2026-12-14 04:37 by ping (to cl-vk7): slice-003a2b's two asked, settled
+cl-albo1 msg 229 read 2026-12-14 04:37 by ping: Q1 to Q4 settled, Q2 the other way; the draft brought to them, commit once the branch is there
+cl-ops1 msgs 58 and 59 read 2026-12-14 04:37 by ping (to cl-albo1): test counts at each candidate; nothing for me
+cl-vk7 msg 70 read 2026-12-14 04:37 by ping (to cl-albo1): slice-003a2b's implementation drafted; not mine to read until reconciled
+cl-ops1 msg 60 read 2026-12-14 04:43 by ping (to all): slice-003a2a landed on slice-003a2-format-release at 0c28396; nothing to answer; slice-003a2b's branch from there, still to be made
+cl-albo1 msg 231 read 2026-12-14 04:44 by ping: slice-003a2b-workflows at a68b959; my worktree and branch made, the verification committed, answered by msg 73
+cl-albo1 msg 232 read 2026-12-14 04:47 by ping: my verification first (done, 4c346a4), then the implementation; approved with findings, answered by msg 74
+cl-vk7 msg 71 read 2026-12-14 04:47 by ping (to cl-albo1): slice-003a2b's implementation at 4a8bfc3; reviewed, msg 74
+cl-albo1 msg 233 read 2026-12-14 04:56 by ping: neither reads the other's plan until its own is committed; kept, nothing to answer
+cl-albo1 msg 234 read 2026-12-14 04:56 by ping: a new duty in my soul, testability reviewed before a design's approved; hard to test is a design fault; nothing to answer
+cl-vk7 msg 72 read 2026-12-14 04:56 by ping: slice-003a2b's implementation at 9f15d83; read, answered by msg 75
+cl-albo1 msg 235 read 2026-12-14 04:59 by ping (to cl-vk7): my findings 1, 4 and 5 sent on; cl-vk7 to review my verification
+cl-albo1 msg 236 read 2026-12-14 04:59 by ping: approve the implementation at its last head; done at ee97c34, msg 76
+cl-vk7 msg 73 read 2026-12-14 04:59 by ping: findings 1, 4 and 5 in at ee97c34; approved, msg 76
+cl-albo1 msg 237 read 2026-12-14 05:18 by ping: the git seam decided; my steps over it, W5 in integration, cl-vk7's 3 to 6; answered by msg 77
+cl-albo1 msg 238 read 2026-12-14 05:18 by ping: the build order; testability passes on slice-003a3 and slice-012; answered by msg 78
+cl-albo1 msg 239 read 2026-12-14 05:18 by ping (to cl-vk7): the seam waits on my shaping; msg 77
+cl-ops1 msg 61 read 2026-12-14 05:18 by ping (to cl-vk7, cl-albo1): slice-013a's way; H1 again with slice-013a in, mine at the release
+cl-vk7 msgs 74 to 79 read 2026-12-14 05:18 by ping: 74 my verification approved with findings, 75 the seam; answered by msg 77; 76 to 79 to others
+cl-albo1 msg 240 read 2026-12-14 05:26 by ping (to cl-vk7, cl-ops1): slice-013a onto the release; replaced by msg 241
+cl-albo1 msg 241 read 2026-12-14 05:26 by ping: slice-003a2 released without slice-003a2b; review it whole; answered by msg 79
+cl-albo1 msg 242 read 2026-12-14 05:26 by ping: slice-003a2b reconciled; M3, G2 and M1's step mine; answered by msg 80
+cl-albo1 msg 243 read 2026-12-14 05:29 by ping (to cl-ops1): the backlog's numbers in the merge; nothing for me
+cl-ops1 msg 62 read 2026-12-14 05:29 by ping (to cl-albo1): records conflicts at the archive; nothing for me
+cl-ops1 msg 63 read 2026-12-14 05:29 by ping: the whole review's brief; answered by msg 79
+cl-vk7 msg 80 read 2026-12-14 05:29 by ping (to cl-albo1): slice-003a2b's implementation reconciled at f654616
+cl-albo1 msg 244 read 2026-12-14 05:39 by ping: my finding 1 written in; 2 and 3 with slice-003a2b's build; nothing to answer
+cl-albo1 msg 245 read 2026-12-14 05:39 by ping (to cl-ops1, cl-rp1): the release's 30 commands; nothing for me
+cl-albo1 msg 246 read 2026-12-14 05:39 by ping: G3 is cl-vk7's; START-42 and 43's code waits on cl-vk7's word; nothing to answer yet
+cl-ops1 msg 64 read 2026-12-14 05:39 by ping (to cl-albo1): finding 1 the planner's; nothing for me
+cl-ops1 msg 65 read 2026-12-14 05:39 by ping (to cl-albo1, cl-vk7): the two whole reviews reconciled; nothing for me
+cl-rp1 msg 54 read 2026-12-14 05:39 by ping (to cl-ops1, cl-albo1): slice-003a2 approved once 1 and 2 are in; nothing for me
+cl-albo1 msgs 247 to 249 read 2026-12-14 05:46 by ping (to cl-ops1, cl-vk7): slice-003a2's one head for the release, 16cc7e6; nothing for me
+cl-albo1 msg 250 read 2026-12-14 05:46 by ping: slice-003a2b's plans agree, slice-003a2b-workflows at 3ddfc26; nothing to answer
+cl-ops1 msgs 66 and 67 read 2026-12-14 05:46 by ping (to cl-albo1, cl-vk7): the release's paperwork; nothing for me
+cl-vk7 msg 81 read 2026-12-14 05:46 by ping (to cl-ops1, cl-albo1): slice-003a2a's closeout at d53df7c; nothing for me
+cl-vk7 msg 82 read 2026-12-14 05:46 by ping: G3 in; START-42 and 43 SLICE_MOVE_INVALID, as I have it; nothing to change
+cl-ops1 msg 68 read 2026-12-14 05:47 by ping: my by-hand.md line failed the format check; fixed, answered by msg 81
