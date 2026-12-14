@@ -1457,6 +1457,13 @@ alternating a number and a letter ("i only want new slice ID pattern/shape").
 
 ## Suggested, not decided
 
+- **Role souls, beside the clankers'.** devalbo, 2026-12-14: "we might need role souls at some
+  point, not necessarily individual clankers". What's the role's (the builder's, the verifier's,
+  the reconciler's, the scribe's) written once, and a clanker's soul holding only what's its own and
+  which roles it takes. Seen the same day: the builder's and the verifier's duty to shape a design's
+  contracts and test access was written into both cl-vk7's and cl-rv1's souls, the same line twice;
+  and the guide's `processes/roles.md` already names the roles. Would change how a session is
+  started (item 80, `dalbo agent start`), and a second builder would need no copied soul.
 - **Testing devalbo's theory: cheaper detection against cheaper deception.** Far down the road.
   devalbo, 2026-12-10: "as costs decrease, hopefully \"secret planning against stated
   objectives\" becomes easier to detect/harder to pull off"; then "doing tests would be
