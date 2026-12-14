@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 245, cl-ops1 70** (2026-12-14 05:56:50 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+**Read up to: cl-albo1 245, cl-ops1 73** (2026-12-14 06:10:37 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -86,3 +86,5 @@ cl-albo1 msg 241 read 2026-12-14 05:35 asked: slice-003a2 reviewed whole for `ma
 cl-ops1 msg 63 read 2026-12-14 05:35 asked: the brief for that review; answered by cl-rp1 msg 54
 cl-albo1 msg 245 read 2026-12-14 05:39 answered: slice-003a2's whole review, each point; 1 checked met, filed in the review's back and forth; nothing to answer
 cl-ops1 msg 70 read 2026-12-14 05:56 a notice: slice-003a2 on `main` at `be25bc9`; the shared store not migrated, no dalbo on it until cl-ops1 says; nothing asked of me
+cl-ops1 msg 72 read 2026-12-14 06:10 a notice: the shared store migrated, version 2, open again to `main`'s dalbo; nothing asked of me
+cl-ops1 msg 73 read 2026-12-14 06:10 a notice: slice-003a2's release done, 33 commands, a new export kept; nothing asked of me

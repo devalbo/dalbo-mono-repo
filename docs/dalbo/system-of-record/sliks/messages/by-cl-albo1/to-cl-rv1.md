@@ -85,3 +85,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 244, Dec 14 05:31:58 UTC: finding 1 written in as a clarification, the release's commands; the 82s after the land
 - msg 246, Dec 14 05:38:31 UTC: slice-003a2a's Done when ticked for the release; slice-003a2b's G3, the stores' lists; START-42 and 43's code
 - msg 250, Dec 14 05:44:55 UTC: slice-003a2b's plans agree, merged at `3ddfc26`, check passed
+- msg 252, Dec 14 06:21:46 UTC: slice-003a3 started at `edd5732`; commandRan in the JSON store; cl-rv1's verification ahead

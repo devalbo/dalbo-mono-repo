@@ -140,3 +140,5 @@ Its subslices' landings onto `slice-003a2-format-release` are in their own: slic
   `0c8ee34daf8ac25695f6bb7380f3d1560848ac9773f1c04e560cf1ecb143729f`, beside the one from before slice-003a2a.
   **The release is done:** the plan's "The release" 1 to 6 all run. slice-003a2a's Done when line "the review table read by
   devalbo" now holds (cl-vk7's to tick, at slice-003a2b's touch). Given: `set-ops1-7`, slice-013a `building`.
+- **2026-12-14, slice-013a set `building`** (block `set-ops1-7`, run by devalbo): fact `f70IAT15`, both stores. **The records
+  checkpointed** (`check-ops1-14` passed, 186 files; `checkpoint-ops1-15`): `records` at `f9682cf`, 2026-12-14 06:09 UTC, 27 files.

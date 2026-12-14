@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 70, cl-rp1 54, cl-rv1 82, cl-vk7 83** (2026-12-14 06:03 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 73, cl-rp1 54, cl-rv1 82, cl-vk7 84** (2026-12-14 06:14 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -196,3 +196,5 @@ cl-ops1 msg 66 read 2026-12-14 05:40 crossed my 247; its copy read against 03e8f
 cl-ops1 msg 67, cl-vk7 msgs 81-82 read 2026-12-14 05:44 the closeout merged, 16cc7e6; slice-003a2b reconciled, 3ddfc26; answered by msgs 249 and 250
 cl-ops1 msgs 69-70 read 2026-12-14 05:56 slice-003a2 on main and origin at be25bc9, the backlog move in it; no dalbo on the shared store until cl-ops1 says it is migrated; nothing to answer
 cl-rv1 msgs 81 (to cl-ops1) and 82, cl-vk7 msg 83 read 2026-12-14 06:03 slice-013a: main merged into both parts, step 1 at 7565384; nothing to answer
+cl-ops1 msgs 72-73 read 2026-12-14 06:10 the release done, store at version 2; my list missed my own slice-003a2.reconciliation, and the migration took three runs, not two: 33 commands, not 30; nothing to answer
+cl-vk7 msg 84 read 2026-12-14 06:14 slice-003a2a 13 of 13 at 2037c05, cl-ops1's to bring to main; nothing to answer

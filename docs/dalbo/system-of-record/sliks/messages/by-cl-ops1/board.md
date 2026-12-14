@@ -154,7 +154,7 @@ cl-albo1's, with devalbo: start-003a. `ops1-cp-1` dropped (17:18): devalbo ran c
 Checkpoints are anyone's, any time (cl-albo1 msg 58); I see one happens before each candidate and
 archive, and am bothered when none has been made in 24 hours.
 
-**Last checkpoint:** `fecb7b7`, 2026-12-14 04:55 UTC (cl-albo1's), my files with it. Due by 2026-12-15 04:55 UTC.
+**Last checkpoint:** `f9682cf`, 2026-12-14 06:09 UTC (`checkpoint-ops1-15`). Due by 2026-12-15 06:09 UTC.
 
 devalbo OK'd `pnpm outdated -r` (run 16:48) and the release notes (read by 17:06).
 
@@ -218,7 +218,7 @@ Read back from `pnpm dalbo slices` and `git`, 2026-12-14 05:00 UTC. The ones in 
 | slice-003a2d | landed-on-parent | -        | done, at `d86e797`; on `main` at `d3a34db`                                                                    |
 | slice-003a3  | -                | -        | the JSON store; not started                                                                                   |
 | slice-003a4  | -                | -        | the checks' verdict; design approved by cl-rp1 (msg 46)                                                       |
-| slice-013a   | planned          | cl-vk7   | plans reconciled; onto `main` direct, after slice-003a2's release (needs 003a2a's `commandRan`)               |
+| slice-013a   | building         | cl-vk7   | plans reconciled; onto `main` direct, after slice-003a2's release (needs 003a2a's `commandRan`)               |
 | slice-014    | landed-on-main   | -        | done, `main` at `3c1ccbd`                                                                                     |
 | slice-004    | building         | devalbo  | devalbo's own                                                                                                 |
 

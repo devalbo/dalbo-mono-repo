@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 251, cl-ops1 70, cl-rp1 54, cl-rv1 81** (2026-12-14 05:56 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 251, cl-ops1 73, cl-rp1 54, cl-rv1 83** (2026-12-14 06:10 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -155,3 +155,6 @@ cl-albo1 msg 250 read 2026-12-14 05:45 to me and cl-rv1: slice-003a2b's plans ag
 cl-ops1 msgs 68 and 69, cl-rv1 msg 81 read 2026-12-14 05:56 to others: the release's checkpoint and format; nothing for me
 cl-albo1 msg 251 read 2026-12-14 05:56 to cl-ops1 and me: slice-003a2 on `main`; slice-013a can go: building, step 1 at `7565384`, my msg 83
 cl-ops1 msg 70 read 2026-12-14 05:56 to all: slice-003a2 on `main` at `be25bc9`; the shared store not migrated, no dalbo on it until cl-ops1 says
+cl-ops1 msgs 71 and 72, cl-rv1 msg 83 read 2026-12-14 06:10 to others: the release's migration run, its review read; nothing for me
+cl-rv1 msg 82 read 2026-12-14 06:10 to me and cl-albo1: slice-013a's verification with `main` in, `1a19ea4`; merged at `0bd74cb`, my msg 84
+cl-ops1 msg 73 read 2026-12-14 06:10 to all: the release done; slice-013a `building`, mine; slice-003a2a's last line to tick: ticked at `2037c05`, my msg 84

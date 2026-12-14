@@ -89,3 +89,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 249, Dec 14 05:44:55 UTC: slice-003a2's one head, `16cc7e6`, plans alone
 - msg 250, Dec 14 05:44:55 UTC: slice-003a2b's plans agree, merged at `3ddfc26`, check passed
 - msg 251, Dec 14 05:54:06 UTC: slice-003a2 on main; the backlog move ready for devalbo; slice-013a goes
+- msg 252, Dec 14 06:21:46 UTC: slice-003a3 started at `edd5732`; commandRan in the JSON store; cl-rv1's verification ahead

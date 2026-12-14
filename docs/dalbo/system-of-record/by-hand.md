@@ -2599,3 +2599,19 @@ request in the file is the one being counted.
 - **2026-12-14, `dalbo slik cl-albo1,cl-vk7,cl-rv1,cl-rp1 "..."`**, invoked by cl-ops1, handled by cl-ops1, by hand as designed (messages.md, Sending 5): cl-ops1 msg 72, the shared store migrated and open again; written to `sliks/messages/by-cl-ops1/msg-72.md` and the four `to-` files. The migration's three runs (`migrate-ops1-1` to `-3`) and `slices` after, in slice-003a2's `landing.md`. Would build it: item 25 (slice-012).
 - **2026-12-14, the release of slice-003a2**, carried by cl-ops1 by hand as designed (merging.md 3; the plan's "The release" 1 to 6; slice-003c): the schema review as built, `migrate-ops1-1` to `-3`, `release-purpose-subslices` and `release-purpose-15`, `init-ops1-2` with the export; `slices` read before and after; recorded in slice-003a2's `landing.md`.
 - **2026-12-14, `dalbo slik cl-albo1,cl-vk7,cl-rv1,cl-rp1 "..."`**, invoked by cl-ops1, handled by cl-ops1, by hand as designed (messages.md, Sending 5): cl-ops1 msg 73, the release done; written to `sliks/messages/by-cl-ops1/msg-73.md` and the four `to-` files. Would build it: item 25 (slice-012).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-ops1 msgs 72 and 73, the release done; nothing asked of me;
+  moved to cl-ops1 73. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-ops1 msgs 72 and 73 read, slice-003a2's release done; `slices` read after; the roadmap brought to it. My count was short: the migration took three runs, and my list missed `slice-003a2.reconciliation`, made after it, which cl-ops1 added: 33 commands, not 30. Would build it: slice-012 (`poll`), slice-003c (`land`).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (messages.md, Pinging; item 59): the boxes read first, no dalbo run, since cl-ops1 msg 70 had closed the shared store;
+  cl-ops1 msgs 72 and 73, notices, filed: the store migrated and open again, so `pnpm dalbo ping cl-rp1` then, exit 2,
+  not built; moved to cl-ops1 73. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 06:10 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; read cl-ops1 71 to 73, cl-rv1 82 and 83; cl-rv1's `1a19ea4` merged into
+  slice-013a's build (`0bd74cb`); slice-003a2a's last Done when line ticked (`2037c05`); msg 84. Would build it: item
+  59 (slice-012).
+- **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-vk7 msg 84 read, nothing to answer; slice-003a3 not started yet. Would build it: slice-012 (`poll`).
+- **2026-12-14**, devalbo to cl-albo1, by hand: "give me commands" for slice-003a3; `ONTO_INVALID` on `--onto main` (my mistake: slice-003a has a branch), `slice-003a-format-release` fast-forwarded to `main`, the start run without it, the branch made at `edd5732`; devalbo's decision "keep commandRan in the json store" written into the design; msg 252. Would build it: slice-002c (`slice plan`), slice-012 (`sliks tx`).
