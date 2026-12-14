@@ -23,9 +23,15 @@ import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { nodeEvoluDeps } from "./evoluNode.ts";
-import { type AnyTables, EVOLU_TABLES, type EvoluTables, type FactsEvolu } from "./evoluTables.ts";
+import {
+  type AnyTables,
+  EVOLU_TABLES,
+  type EvoluTables,
+  type FactsEvolu,
+  fromEvolu,
+} from "./evoluTables.ts";
 import { writerOver } from "./evoluWriter.ts";
-import type { RelayAddress } from "./relay.ts";
+import type { RelayAddress } from "./relayAddress.ts";
 import type { Agent } from "./sliceSchema.ts";
 import {
   type DalboFacts,
@@ -37,7 +43,9 @@ import {
   fieldNameSchema,
   parseStored,
 } from "./schema.ts";
-import { type FactStore, writtenOf } from "./store.ts";
+import { type IdOf, withIds } from "./factId.ts";
+import type { RepoLists } from "./kinds/lists.ts";
+import { checkFacts, checkKept, type FactStore, writtenOf } from "./store.ts";
 import { isNamed, STORE_FILES } from "./storeWhere.ts";
 import { waitFor } from "./waitFor.ts";
 
@@ -56,6 +64,10 @@ type SecretFile = Inferred<typeof secretFileSchema>;
 export interface EvoluSchema<S extends FactSchemas<S>> {
   readonly facts: S;
   readonly tables: EvoluTables<S>;
+  /** The repo's lists, checked at write alone; dalbo's defaults unless given. */
+  readonly lists?: RepoLists;
+  /** How the version makes a fact's id: `factId` unless given (version 1's, `v1/`). */
+  readonly idOf?: IdOf;
 }
 
 /** dalbo's facts, as the Evolu store keeps them. */
@@ -188,7 +200,7 @@ export const listerOver =
     const fields = schema.facts[type];
     const names = Object.keys(fields.shape).map((raw) => fieldNameSchema.parse(raw));
     const rows = await rowsOf(evolu, schema.tables, group, factTypeNameSchema.parse(type), names);
-    return rows.map((row) => parseStored(fields, row));
+    return rows.map((row) => parseStored(fields, fromEvolu(fields, row)));
   };
 
 /**
@@ -216,9 +228,22 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
   return {
     batches: "all-or-none",
     write: async (facts) => {
-      const added = await writeFresh(facts);
+      checkFacts(schema.facts, facts, schema.lists);
+      const added = await writeFresh(await withIds(facts, author, schema.idOf));
       await synced();
       return writtenOf(facts, added);
+    },
+    keep: async (rows) => {
+      const theirs = rows.find((row) => row.author !== author);
+      if (theirs !== undefined) {
+        throw new Error(
+          `${theirs.fact.type} ${theirs.id.slice(0, 8)} is ${theirs.author}'s: ${author}'s Evolu database keeps only their own rows`,
+        );
+      }
+      checkKept(schema.facts, rows);
+      const added = await writeFresh(new Map(rows.map(({ id, fact }) => [id, fact])));
+      await synced();
+      return writtenOf(rows, added);
     },
     list: listerOver(schema, evolu, group),
     exclusive: (body) => body(),

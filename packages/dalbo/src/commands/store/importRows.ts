@@ -1,24 +1,27 @@
 import { csvRowsOf, csvTextSchema } from "../../facts/export/csv.ts";
 import { type ZipName, zipNameSchema } from "../../facts/export/zip.ts";
+import { fieldKindsOf, valueAs } from "../../facts/fieldKinds.ts";
 import {
   type DalboFacts,
-  type FactOf,
+  FACTS,
+  factIdSchema,
   type FactType,
   fieldNameSchema,
 } from "../../facts/schema.ts";
+import type { KeptOf } from "../../facts/store.ts";
 import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
 import { ANY_FACT, FACT_TYPES } from "../factsCopy.ts";
 import { columnsOf } from "./export.ts";
 
 /**
  * The rows of a zip `facts import` takes (slice-003a2d, Design 3): each kind's CSV read back as
- * facts, each with the author it names. Its ids aren't read: a fact's id is its content's, so the
- * store built gives them again, and the check after (Design 5) finds any that don't.
+ * rows, each with the id and the author it names, kept as given (slice-003a2a, Design 2), each cell
+ * read as its field's kind; the check after (Design 5) finds any the store doesn't give back.
  */
 
 /** The facts each author wrote, and how many rows of each kind there are. */
 export interface ZipRows {
-  readonly byAuthor: ReadonlyMap<Agent, readonly FactOf<DalboFacts>[]>;
+  readonly byAuthor: ReadonlyMap<Agent, readonly KeptOf<DalboFacts>[]>;
   readonly counts: readonly { readonly type: FactType<DalboFacts>; readonly count: number }[];
 }
 
@@ -35,7 +38,7 @@ const ID = fieldNameSchema.parse("id");
 const factsIn = (
   type: FactType<DalboFacts>,
   bytes: Uint8Array,
-  into: Map<Agent, FactOf<DalboFacts>[]>,
+  into: Map<Agent, KeptOf<DalboFacts>[]>,
 ): string | null => {
   const name = `${type}.csv`;
   let text;
@@ -45,15 +48,21 @@ const factsIn = (
     return `${name} isn't UTF-8`;
   }
   const read = csvRowsOf(text, columnsOf(type));
+  const kinds = fieldKindsOf(FACTS[type]);
   if (read.is === "refused") return `${name}: ${read.why}`;
   for (const [at, row] of read.rows.entries()) {
     const where = `${name}'s row ${String(at + 1)}`;
     const author = agentSchema.safeParse(row.get(AUTHOR));
     if (!author.success) return `${where} has no author an agent can be, so no store takes it`;
-    const fields = [...row].filter(([column]) => column !== ID && column !== AUTHOR);
+    const id = factIdSchema.safeParse(row.get(ID));
+    if (!id.success) return `${where} has no id a fact's can be`;
+    const fields = [...row]
+      .filter(([column]) => column !== ID && column !== AUTHOR)
+      .map(([column, cell]) => [column, valueAs(kinds.get(column), cell)]);
     const fact = ANY_FACT.safeParse({ type, ...Object.fromEntries(fields) });
     if (!fact.success) return `${where} isn't a ${type} dalbo writes`;
-    into.set(author.data, [...(into.get(author.data) ?? []), fact.data]);
+    const kept = { id: id.data, author: author.data, fact: fact.data };
+    into.set(author.data, [...(into.get(author.data) ?? []), kept]);
   }
   return null;
 };
@@ -63,7 +72,7 @@ export const rowsOf = (files: ReadonlyMap<ZipName, Uint8Array>): RowsRead => {
   const kinds = new Set(FACT_TYPES.map((type) => zipNameSchema.parse(`${type}.csv`)));
   const strange = [...files.keys()].find((name) => !kinds.has(name));
   if (strange !== undefined) return refused(`${strange} isn't a kind of dalbo's facts`);
-  const byAuthor = new Map<Agent, FactOf<DalboFacts>[]>();
+  const byAuthor = new Map<Agent, KeptOf<DalboFacts>[]>();
   const counts = [];
   for (const type of FACT_TYPES) {
     const bytes = files.get(zipNameSchema.parse(`${type}.csv`));

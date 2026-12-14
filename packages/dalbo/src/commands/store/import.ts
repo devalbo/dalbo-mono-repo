@@ -1,4 +1,4 @@
-import { lineBreak, message, value } from "@optique/core/message";
+import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context, FilePath } from "../../adapters/ports.ts";
 import { checkedZip, type Manifest } from "../../facts/export/manifest.ts";
 import type { ZipName } from "../../facts/export/zip.ts";
@@ -65,18 +65,25 @@ const zipOf = async (ctx: Context, zip: FilePath): Promise<CommandResult<ZipRead
   const refused = (why: string): CommandResult<never> =>
     failed(
       "IMPORT_INVALID",
-      message`${value(zip)} can't be imported: ${why}${lineBreak()}import takes a zip as facts export wrote it, by this dalbo or an older one: name another, or export the store again`,
+      message`${value(zip)} can't be imported: ${why}${lineBreak()}import takes a zip as facts export wrote it, by this dalbo: name another, or export the store again`,
     );
   if (!(await ctx.files.exists(zip))) return refused("it isn't there");
   const checked = await checkedZip(await ctx.files.readBytes(zip), ctx.facts.known);
   if (checked.is === "refused") return refused(checked.why);
+  const at = checked.manifest.version.name;
+  if (at !== ctx.facts.known.at(-1)?.name) {
+    return failed(
+      "IMPORT_OLDER",
+      message`${value(zip)} was exported by an older dalbo, at ${at}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${commandLine("pnpm dalbo facts migrate")}`,
+    );
+  }
   const read = rowsOf(checked.files);
   if (read.is === "refused") return refused(read.why);
   return succeeded({ manifest: checked.manifest, rows: read.rows, files: checked.files });
 };
 
-/** Each store kept made in the folder it's built in, then each author's rows written as theirs. */
-const build = async (
+/** Each store kept made in the folder it's built in, then each author's rows kept as theirs. */
+export const build = async (
   ctx: Context,
   place: Place,
   importing: Importing,
@@ -84,14 +91,14 @@ const build = async (
 ): Promise<void> => {
   for (const store of keptBy(place.kind)) {
     await ctx.facts.make(importing.store.folder, store, place.me);
-    for (const [author, facts] of rows.byAuthor) {
+    for (const [author, kept] of rows.byAuthor) {
       const opened = await ctx.facts.open(importing.store, {
         kind: store,
         author,
         relay: place.relay,
       });
       try {
-        await opened.write(facts);
+        await opened.keep(kept);
       } finally {
         await opened.close();
       }
@@ -123,7 +130,7 @@ const same = (a: Uint8Array, b: Uint8Array | undefined): boolean =>
   b !== undefined && a.length === b.length && a.every((byte, at) => byte === b[at]);
 
 /** The first file a kept store exports that isn't the zip's (Design 5): its store and name. */
-const differing = async (
+export const differing = async (
   ctx: Context,
   place: Place,
   importing: Importing,

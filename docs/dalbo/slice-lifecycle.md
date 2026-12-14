@@ -303,6 +303,14 @@ the parent, each slice's own state, and how each started (`slice start`: its bra
 branch it starts on, its parent's recorded one or `--onto` for a parent started by hand). **The rest of this section is decided but not built**,
 except where it says it's still open.
 
+- **A purpose subslice is a part of its parent's own work, one of each** (slice-003a2a, Design 6):
+  `slice add --purpose implementation|verification|reconciliation --parent <slice>` adds
+  `<parent>.<purpose>`, named `<purpose>: <the parent's name>` when `--name` is left out, never under
+  a purpose subslice. `slice start <parent>.<purpose>` starts it with no plan, on a branch named its
+  id, from its parent's started branch (refused while the parent isn't started), switching to that
+  branch when it's there already; on it, its clanker writes `implementation.md`, `verification.md` or
+  `reconciliation.md` in the parent's folder. Built, and on `main` once slice-003a2a lands.
+
 - **A subslice's branch comes from its parent's branch, and merges back into it**, generally
   (devalbo, 2026-12-05: "from parents branch, generally, assuming the plan is to merge the parent
   wholesale into main"). A subslice whose work should go to `main` on its own is the exception, and

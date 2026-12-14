@@ -9,7 +9,7 @@ Feature: dalbo slice start
 
   Run once, by the maintainer, for a slice that's added and has no state yet or is `planned`; run
   again, the same start by the same author, it finishes what's missing (Finished, run again). It
-  checks everything before it writes; records `sliceStarted` (and `planned`, for a slice with no
+  checks everything before it writes; records `sliceStartedOnBranch` (and a `sliceStateSet` of `planned`, for a slice with no
   state); writes the plan, filled in, to `docs/dalbo/plans/<branch>.md` in the working copy; and
   prints the maintainer's three git commands. dalbo makes no git writes. [Every command](common.feature)
   holds too.
@@ -107,7 +107,7 @@ Feature: dalbo slice start
       Then it prints:
         """
         {{git-slice-001}}
-        dalbo: slice-001 sliceStarted … to {{store}}
+        dalbo: slice-001 sliceStartedOnBranch … to {{store}}
         dalbo: slice-001 starts on slice-001-validate-slice-start, from main, with docs/dalbo/plans/slice-001-validate-slice-start.md
         """
       And it exits 0
@@ -129,8 +129,8 @@ Feature: dalbo slice start
       Then it prints:
         """
         {{git-slice-001a}}
-        dalbo: slice-001a sliceStarted … to {{store}}
-        dalbo: slice-001a sliceUpdate … to {{store}}
+        dalbo: slice-001a sliceStartedOnBranch … to {{store}}
+        dalbo: slice-001a sliceStateSet … to {{store}}
         dalbo: slice-001a starts on slice-001a-a-part, from slice-001-validate-slice-start, with docs/dalbo/plans/slice-001a-a-part.md
         """
       And it exits 0
@@ -149,8 +149,8 @@ Feature: dalbo slice start
       Then it prints:
         """
         {{git-slice-001a}}
-        dalbo: slice-001a sliceStarted … to {{store}}
-        dalbo: slice-001a sliceUpdate … to {{store}}
+        dalbo: slice-001a sliceStartedOnBranch … to {{store}}
+        dalbo: slice-001a sliceStateSet … to {{store}}
         dalbo: slice-001a starts on slice-001a-a-part, from by-hand, with docs/dalbo/plans/slice-001a-a-part.md
         """
       And it exits 0
@@ -177,8 +177,8 @@ Feature: dalbo slice start
           git switch -c slice-001b-another-part …
           git add docs/dalbo/plans/slice-001b-another-part.md
           git commit -m 'slice-001b its plan'
-        dalbo: slice-001b sliceStarted … to {{store}}
-        dalbo: slice-001b sliceUpdate … to {{store}}
+        dalbo: slice-001b sliceStartedOnBranch … to {{store}}
+        dalbo: slice-001b sliceStateSet … to {{store}}
         dalbo: slice-001b starts on slice-001b-another-part, from slice-001-validate-slice-start, with docs/dalbo/plans/slice-001b-another-part.md
         dalbo: slice-001, which slice-001b is part of, is dropped
           started all the same; if its work isn't over: pnpm dalbo slice set slice-001 --state planned --author devalbo
@@ -244,7 +244,7 @@ Feature: dalbo slice start
         """
       And it exits 2
       And nothing was written
-      And the stores hold 1 sliceStarted facts
+      And the stores hold 1 sliceStartedOnBranch facts
 
     @START-12
     Scenario: a slice past planned
@@ -307,7 +307,7 @@ Feature: dalbo slice start
         """
       And it exits 2
       And nothing was written
-      And the stores hold 1 sliceStarted facts
+      And the stores hold 1 sliceStartedOnBranch facts
 
     @START-15 @e2e
     Scenario: --onto a branch that isn't there
@@ -608,7 +608,7 @@ Feature: dalbo slice start
           its text is on stdout (this on stderr): make docs/dalbo/plans writable, then run this slice start again, which writes it and gives the git commands
         """
       And it exits 2
-      And the stores hold 1 sliceStarted facts
+      And the stores hold 1 sliceStartedOnBranch facts
 
   Rule: Finished, run again
 
@@ -661,7 +661,7 @@ Feature: dalbo slice start
         {{started-slice-001}}
         """
       And it exits 0
-      And the stores hold 1 sliceStarted facts
+      And the stores hold 1 sliceStartedOnBranch facts
       And docs/dalbo/plans/slice-001-validate-slice-start.md holds:
         """
         {{plan-written-slice-001}}
@@ -682,13 +682,110 @@ Feature: dalbo slice start
       Then it prints:
         """
         {{git-slice-001}}
-        dalbo: slice-001 sliceStarted … to {{store}} (already there)
-        dalbo: slice-001 sliceUpdate … to {{store}} (already there)
+        dalbo: slice-001 sliceStartedOnBranch … to {{store}} (already there)
+        dalbo: slice-001 sliceStateSet … to {{store}} (already there)
         dalbo: slice-001 starts on slice-001-validate-slice-start, from main, with docs/dalbo/plans/slice-001-validate-slice-start.md
         """
       And it exits 0
-      And the stores hold 1 sliceStarted facts
+      And the stores hold 1 sliceStartedOnBranch facts
       And docs/dalbo/plans/slice-001-validate-slice-start.md holds:
         """
         {{plan-written-slice-001}}
         """
+
+  Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6)
+
+    It writes one part of its parent's plan, so its start writes none: `sliceStartedOnBranch` with its own
+    branch, from its parent's, and no plan; the branch's command printed, with no commit (cl-rv1's
+    verification of slice-003a2a, V21; built at its part 6).
+
+    @START-33 @e2e
+    Scenario: started, its branch from its parent's
+      Given these slices have been added:
+        | slice       | name       |
+        | slice-003a1 | own stores |
+      And slice-003a1 has been started with the title "Own stores"
+      And slice-003a1's branch has been made with its plan committed
+      And these slices have been added:
+        | slice                    | name                     | parent      |
+        | slice-003a1.verification | verification: own stores | slice-003a1 |
+      When I run:
+        """
+        pnpm dalbo slice start slice-003a1.verification --author devalbo
+        """
+      Then it prints:
+        """
+        For the maintainer, git (from Code's by-hand implementer):
+          git switch -c slice-003a1.verification …
+        dalbo: slice-003a1.verification sliceStartedOnBranch … to {{store}}
+        dalbo: slice-003a1.verification sliceStateSet … to {{store}}
+        dalbo: slice-003a1.verification starts on slice-003a1.verification, from slice-003a1-own-stores, with no plan: it writes verification.md there
+        """
+      And it exits 0
+
+    # Made by hand already, as clankers make their purpose branches (AGENTS.md, 2026-12-14): its
+    # branch is its id, with no --short to name another, so it's switched to, not refused
+    # (cl-vk7's choice, agreed by cl-albo1, msg 217).
+    @START-38 @e2e
+    Scenario: started, its branch there already, switched to
+      Given these slices have been added:
+        | slice       | name       |
+        | slice-003a1 | own stores |
+      And slice-003a1 has been started with the title "Own stores"
+      And slice-003a1's branch has been made with its plan committed
+      And these slices have been added:
+        | slice                    | name                     | parent      |
+        | slice-003a1.verification | verification: own stores | slice-003a1 |
+      And branch slice-003a1.verification has been made from slice-003a1-own-stores
+      When I run:
+        """
+        pnpm dalbo slice start slice-003a1.verification --author devalbo
+        """
+      Then it prints:
+        """
+        For the maintainer, git (from Code's by-hand implementer):
+          git switch slice-003a1.verification
+        dalbo: slice-003a1.verification sliceStartedOnBranch … to {{store}}
+        dalbo: slice-003a1.verification sliceStateSet … to {{store}}
+        dalbo: slice-003a1.verification starts on slice-003a1.verification, from slice-003a1-own-stores, with no plan: it writes verification.md there
+        """
+      And it exits 0
+
+    # Its parent not started, there's no branch to start from (cl-vk7's review of the verification, 2).
+    @START-37
+    Scenario: refused, its parent not started
+      Given these slices have been added:
+        | slice                  | name                | parent    |
+        | slice-001              | first               |           |
+        | slice-001.verification | verification: first | slice-001 |
+      When I run:
+        """
+        pnpm dalbo slice start slice-001.verification --author devalbo
+        """
+      Then what it prints names slice-001 and pnpm dalbo slice start slice-001
+      And it exits 2
+      And nothing was written
+
+    @refusals
+    Scenario Outline: a plan's option refused with it: <option>
+      Given these slices have been added:
+        | slice                  | name                | parent    |
+        | slice-001              | first               |           |
+        | slice-001.verification | verification: first | slice-001 |
+      When I run:
+        """
+        pnpm dalbo slice start slice-001.verification <option> --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: …
+          …
+        """
+      And it exits 2
+      And nothing was written
+
+      Examples:
+        | id       | option              |
+        | START-34 | --title "a title"   |
+        | START-35 | --plan-from plan.md |
+        | START-36 | --short checks      |

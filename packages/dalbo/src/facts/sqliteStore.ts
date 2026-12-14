@@ -1,25 +1,18 @@
+import type { IdOf } from "./factId.ts";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
-import { getTableColumns, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
-import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { z } from "zod";
 import type { Agent } from "./sliceSchema.ts";
-import {
-  type DalboFacts,
-  FACTS,
-  type FactId,
-  type FactOf,
-  type FactSchemas,
-  parseStored,
-} from "./schema.ts";
+import type { RepoLists } from "./kinds/lists.ts";
+import { type DalboFacts, FACTS, type FactOf, type FactSchemas, parseStored } from "./schema.ts";
 import { SQLITE_TABLES, type SqliteTables } from "./sqliteTables.ts";
-import { type FactStore, type Written, withIds, writtenOf } from "./store.ts";
+import type { FactStore, KeptOf, Written } from "./store.ts";
+import { heldWrites, inserterOver } from "./sqliteWrites.ts";
 import { CommitFailed } from "./commitFailed.ts";
-import { StoreWriteError } from "./storeWriteError.ts";
 import { isNamed, STORE_FILES } from "./storeWhere.ts";
 
 /** SQLite's own name for a database in memory, with no file (tests). */
@@ -49,6 +42,10 @@ export interface SqliteSchema<S extends FactSchemas<S>> {
   readonly facts: S;
   readonly tables: SqliteTables<S>;
   readonly migrations: MigrationsFolder;
+  /** The repo's lists, checked at write alone; dalbo's defaults unless given. */
+  readonly lists?: RepoLists;
+  /** How the version makes a fact's id: `factId` unless given (version 1's, `v1/`). */
+  readonly idOf?: IdOf;
 }
 
 /** dalbo's facts, as the SQLite store keeps them. */
@@ -56,36 +53,6 @@ export const DALBO_SQLITE: SqliteSchema<DalboFacts> = {
   facts: FACTS,
   tables: SQLITE_TABLES,
   migrations: migrationsFolderSchema.parse(join(import.meta.dirname, "migrations")),
-};
-
-type Db = ReturnType<typeof drizzle>;
-
-/**
- * Adds one fact as a row of its table, unless its id is there; true when it added it. One insert
- * serves every table: the fact's fields become the table's columns, each through its column's own
- * mapping, so a fact the schema allows always fits its table.
- */
-const insert = (
-  db: Db,
-  table: SQLiteTable,
-  id: FactId,
-  author: Agent | null,
-  fields: object,
-): boolean => {
-  const row = new Map<string, unknown>([...Object.entries(fields), ["id", id], ["author", author]]);
-  const columns = Object.entries(getTableColumns(table));
-  const names = sql.join(
-    columns.map(([, column]) => sql.identifier(column.name)),
-    sql`, `,
-  );
-  const values = sql.join(
-    columns.map(([key, column]) => sql`${column.mapToDriverValue(row.get(key) ?? null)}`),
-    sql`, `,
-  );
-  const result = db.run(
-    sql`INSERT INTO ${table} (${names}) VALUES (${values}) ON CONFLICT DO NOTHING`,
-  );
-  return Number(result.changes) > 0;
 };
 
 /**
@@ -100,6 +67,8 @@ export interface SqliteStore<S extends FactSchemas<S>> extends FactStore<S> {
    * released, the COMMIT still `exclusive`'s; outside it, committed.
    */
   readonly writeHeld: (facts: readonly FactOf<S>[], then: () => Promise<void>) => Promise<Written>;
+  /** Keeps the rows as `keep` does, held as `writeHeld` holds a write. */
+  readonly keepHeld: (rows: readonly KeptOf<S>[], then: () => Promise<void>) => Promise<Written>;
 }
 
 /** Nothing to do before a write is kept. */
@@ -166,19 +135,6 @@ const transactionsOn = (client: DatabaseSync): Transactions => {
   };
 };
 
-/** Adds each fact not held yet, giving the ids it added; one refused is thrown as sqlite's refusal. */
-const inserterOver =
-  <S extends FactSchemas<S>>(db: Db, schema: SqliteSchema<S>, author: Agent | null) =>
-  (facts: readonly FactOf<S>[]): FactId[] => {
-    try {
-      return [...withIds(facts)]
-        .filter(([id, { type, ...rest }]) => insert(db, schema.tables[type], id, author, rest))
-        .map(([id]) => id);
-    } catch (thrown) {
-      throw new StoreWriteError("sqlite", thrown);
-    }
-  };
-
 /** The connection to the file: WAL, waiting `busyMs` for the lock, foreign keys on. */
 const connectedTo = (file: SqliteFile, busyMs: number): DatabaseSync => {
   const client = new DatabaseSync(file);
@@ -190,6 +146,43 @@ const connectedTo = (file: SqliteFile, busyMs: number): DatabaseSync => {
 
 const MEMORY = ":memory:";
 
+/** Version 1's tables, which the sixth migration drops (slice-003a2a). */
+const VERSION_ONE_TABLES = ["slice", "slice_update", "slice_started"];
+
+/** Whether a schema keeps version 1's tables, as version 1's own do (`v1/`): this dalbo's drops them. */
+const keepsVersionOne = <S extends FactSchemas<S>>(schema: SqliteSchema<S>): boolean =>
+  Object.keys(schema.tables).includes("slice");
+
+/** A store whose version-1 rows a migration would drop: rebuilt, never brought up in place. */
+export class VersionOneRowsHeld extends Error {
+  constructor(rows: number) {
+    super(
+      `this store holds ${String(rows)} rows of version 1, which this dalbo's migration would drop: it's rebuilt, by facts migrate, never brought up in place`,
+    );
+    this.name = "VersionOneRowsHeld";
+  }
+}
+
+/**
+ * The guard on the file itself (slice-003a2a, Design 5): no schema that drops version 1's tables is
+ * migrated onto a file whose version-1 tables hold a row, so no path can drop them. Once they're
+ * dropped, or never made, it passes.
+ */
+const refuseVersionOneRows = (client: DatabaseSync): void => {
+  const tables = new Set(
+    client
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+      .all()
+      .map((row) => String(row.name)),
+  );
+  const rows = VERSION_ONE_TABLES.filter((table) => tables.has(table)).reduce(
+    (sum, table) =>
+      sum + Number(client.prepare(`SELECT count(*) AS rows FROM \`${table}\``).get()?.rows),
+    0,
+  );
+  if (rows > 0) throw new VersionOneRowsHeld(rows);
+};
+
 /**
  * Makes `file` a store at this dalbo's version: its tables made, or brought up, by the schema's
  * migrations (slice-003a2c, choice 3). Run only by `dalbo init`, and by `facts migrate` to come.
@@ -200,6 +193,7 @@ export const makeSqliteStore = <S extends FactSchemas<S>>(
 ): void => {
   const client = connectedTo(file, 10_000);
   try {
+    if (!keepsVersionOne(schema)) refuseVersionOneRows(client);
     migrate(drizzle({ client }), { migrationsFolder: schema.migrations });
   } finally {
     client.close();
@@ -230,22 +224,20 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   if (file === MEMORY) {
     migrate(db, { migrationsFolder: schema.migrations });
   }
-  const insertAll = inserterOver(db, schema, author);
-  const { transacted, savepointed } = transactionsOn(client);
-  // In a promise, so a write held off past `busyMs` rejects rather than throws.
-  const writeHeld: SqliteStore<S>["writeHeld"] = (facts, then) =>
-    Promise.resolve().then(async () => {
-      const added = await (locked ? savepointed : transacted)(async () => {
-        const ids = insertAll(facts);
-        await then();
-        return ids;
-      });
-      return writtenOf(facts, added);
-    });
+  const transactions = transactionsOn(client);
+  const { transacted } = transactions;
+  const { writeHeld, keepHeld } = heldWrites(
+    schema,
+    inserterOver(db, schema),
+    () => (locked ? transactions.savepointed : transacted),
+    author,
+  );
   return {
     batches: "all-or-none",
     write: (facts) => writeHeld(facts, NOTHING),
     writeHeld,
+    keep: (rows) => keepHeld(rows, NOTHING),
+    keepHeld,
     list: async (type) => {
       const rows: readonly unknown[] = await db.select().from(schema.tables[type]);
       return rows.map((row) => parseStored(schema.facts[type], row));

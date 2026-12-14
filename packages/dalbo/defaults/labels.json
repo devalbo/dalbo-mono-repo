@@ -1,0 +1,154 @@
+{
+  "labels": [
+    {
+      "label": "observation",
+      "means": "something noticed",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "comment",
+      "means": "words on another row",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "decision",
+      "means": "an answer that settles something",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "status",
+      "means": "what an agent is doing or waiting on, in its own words; the latest of each agent stands",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "belief",
+      "means": "what an agent takes to be true, for others to see",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "low-risk",
+      "means": "how risky a merge, or any work, reads to this reader; anybody's, each signed",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "medium-risk",
+      "means": "how risky a merge, or any work, reads to this reader; anybody's, each signed",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "high-risk",
+      "means": "how risky a merge, or any work, reads to this reader; anybody's, each signed",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "picked-up",
+      "means": "why a slice moved, read from words: a migrated note's, as `StateReason` says for rows written new",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "landed",
+      "means": "why a slice moved, read from words: a migrated note's, as `StateReason` says for rows written new",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "folded-into-another-slice",
+      "means": "why a slice moved, read from words: a migrated note's, as `StateReason` says for rows written new",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "parked",
+      "means": "why a slice moved, read from words: a migrated note's, as `StateReason` says for rows written new",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "waiting-on-a-dependency",
+      "means": "why a slice moved, read from words: a migrated note's, as `StateReason` says for rows written new",
+      "expectsAnswer": false,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "request",
+      "means": "a message that asks something of whoever it's to; put on as it's written, so one without it is owed no answer",
+      "expectsAnswer": true,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "finding",
+      "means": "something noticed that its slice has to answer, of no kind below",
+      "expectsAnswer": true,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "nit",
+      "means": "small, about something there already",
+      "expectsAnswer": true,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "smell",
+      "means": "a source of friction to come",
+      "expectsAnswer": true,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "process-smell",
+      "means": "a source of friction to come",
+      "expectsAnswer": true,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "code-smell",
+      "means": "a source of friction to come",
+      "expectsAnswer": true,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "brittleness-smell",
+      "means": "a source of friction to come",
+      "expectsAnswer": true,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "hole",
+      "means": "something the code does that no test holds",
+      "expectsAnswer": true,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "gap",
+      "means": "one plan has what the other lacks",
+      "expectsAnswer": true,
+      "blocksAtEntry": true
+    },
+    {
+      "label": "mismatch",
+      "means": "two plans read one line differently",
+      "expectsAnswer": true,
+      "blocksAtEntry": true
+    },
+    {
+      "label": "wish",
+      "means": "a feature asked for, or a fix: something somebody wants to be so",
+      "expectsAnswer": true,
+      "blocksAtEntry": false
+    },
+    {
+      "label": "upstream-issue",
+      "means": "a fault in something depended on",
+      "expectsAnswer": true,
+      "blocksAtEntry": false
+    }
+  ]
+}

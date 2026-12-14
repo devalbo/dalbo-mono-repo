@@ -27,7 +27,7 @@ export const makeStore = async (folder: StoreFolder, store: Kept, author: Agent)
     author,
   });
   try {
-    await evolu.list("slice");
+    await evolu.list("sliceAdded");
   } finally {
     await evolu.close();
   }

@@ -12,11 +12,11 @@ import {
   planPathSchema,
   repoSchema,
   SLICE_MOVES,
-  SLICE_SCHEMAS,
   SLICE_STATES,
   sliceIdSchema,
   sliceNameSchema,
 } from "../../../src/facts/sliceSchema.ts";
+import { V1_FACTS } from "../../../src/facts/v1/schemas.ts";
 
 describe("slice id shapes", () => {
   it("accepts levels alternating a letter and a number, a letter first, and nothing else", () => {
@@ -83,13 +83,13 @@ describe("the slice facts", () => {
   };
 
   it("reads a slice and a change to one, field for field, as the archive's dalbo wrote them", () => {
-    expect(SLICE_SCHEMAS.slice.parse(slice)).toEqual(slice);
-    expect(SLICE_SCHEMAS.sliceUpdate.parse(update)).toEqual(update);
+    expect(V1_FACTS.slice.parse(slice)).toEqual(slice);
+    expect(V1_FACTS.sliceUpdate.parse(update)).toEqual(update);
   });
 
   it("refuses a field it doesn't know, and a state that isn't one", () => {
-    expect(SLICE_SCHEMAS.slice.safeParse({ ...slice, extra: "x" }).success).toBe(false);
-    expect(SLICE_SCHEMAS.sliceUpdate.safeParse({ ...update, state: "done" }).success).toBe(false);
+    expect(V1_FACTS.slice.safeParse({ ...slice, extra: "x" }).success).toBe(false);
+    expect(V1_FACTS.sliceUpdate.safeParse({ ...update, state: "done" }).success).toBe(false);
   });
 });
 
@@ -139,7 +139,7 @@ describe("a slice's start", () => {
       from: "/tmp/plans/some.md",
       at: "2026-12-06T12:00:00.000Z",
     };
-    expect(SLICE_SCHEMAS.sliceStarted.parse(started)).toEqual(started);
+    expect(V1_FACTS.sliceStarted.parse(started)).toEqual(started);
     expect(planSourceSchema.safeParse("").success).toBe(false);
     for (const bad of [
       { branch: "-x" },
@@ -148,7 +148,7 @@ describe("a slice's start", () => {
       { from: "" },
       { extra: "x" },
     ]) {
-      expect(SLICE_SCHEMAS.sliceStarted.safeParse({ ...started, ...bad }).success).toBe(false);
+      expect(V1_FACTS.sliceStarted.safeParse({ ...started, ...bad }).success).toBe(false);
     }
   });
 });

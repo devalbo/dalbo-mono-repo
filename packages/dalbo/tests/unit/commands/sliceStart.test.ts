@@ -1,3 +1,4 @@
+import { REPO_ID } from "../../helpers/sliceFacts.ts";
 import { describe, expect, it } from "vitest";
 import { fileTextSchema } from "../../../src/adapters/ports.ts";
 import { shortNameSchema } from "../../../src/commands/planFile.ts";
@@ -31,24 +32,25 @@ describe("slice start", () => {
     );
     expect(result.success && result.data.signed.map((each) => each.fact)).toEqual([
       {
-        type: "sliceStarted",
-        repo: "dalbo-mono-repo",
-        slice: "slice-001",
-        branch,
-        onto: "main",
-        plan,
-        planBlob: gitBlobOf(fileTextSchema.parse(filled)),
-        from: "/repo/plans/new.md",
-        at: "2026-12-05T23:00:01.000Z",
+        type: "sliceStartedOnBranch",
+        repoId: REPO_ID,
+        atTime: "2026-12-05T23:00:01.000Z",
+        sliceId: "slice-001",
+        sliceBranchName: branch,
+        startsFromBranchName: "main",
+        docLocation: plan,
+        docBlob: gitBlobOf(fileTextSchema.parse(filled)),
+        planDraftedIn: "/repo/plans/new.md",
       },
       {
-        type: "sliceUpdate",
-        repo: "dalbo-mono-repo",
-        slice: "slice-001",
-        state: "planned",
-        owner: null,
+        type: "sliceStateSet",
+        repoId: REPO_ID,
+        atTime: "2026-12-05T23:00:01.000Z",
+        sliceId: "slice-001",
+        sliceState: "planned",
+        stateReason: null,
+        atCommit: null,
         note: null,
-        at: "2026-12-05T23:00:01.000Z",
       },
     ]);
     expect(result.success && [result.data.branch, result.data.onto, result.data.plan]).toEqual([
@@ -101,7 +103,9 @@ describe("slice start: the plan in the working copy", () => {
       ),
     );
     expect(fake.printed).toEqual([]);
-    expect([...fake.rows.sqlite.values()].map((row) => row.fact.type)).toContain("sliceStarted");
+    expect([...fake.rows.sqlite.values()].map((row) => row.fact.type)).toContain(
+      "sliceStartedOnBranch",
+    );
     expect(fake.startsAsked).toEqual([]);
   });
 });
@@ -118,7 +122,7 @@ describe("slice start: a slice planned already", () => {
       start({ planFrom: path("../../plans/new.md") }),
     );
     expect(result.success && result.data.signed.map((each) => each.fact.type)).toEqual([
-      "sliceStarted",
+      "sliceStartedOnBranch",
     ]);
   });
 });

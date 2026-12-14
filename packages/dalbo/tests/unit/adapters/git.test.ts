@@ -173,6 +173,25 @@ describe("Code in git: starting a slice, by hand", () => {
   });
 });
 
+describe("Code in git: a purpose subslice's start, with no plan (slice-003a2a, Design 6)", () => {
+  it("prints the command for its branch alone, with no commit", async () => {
+    const { code, printed } = scripted({});
+    await code.startSlice(HERE, {
+      slice: sliceIdSchema.parse("slice-003.verification"),
+      branch: SLICE,
+      onto: commitSchema.parse(HEAD),
+      planPath: null,
+      made: false,
+    });
+    expect(printed).toEqual([
+      [
+        "For the maintainer, git (from Code's by-hand implementer):",
+        `  git switch -c ${SLICE} ${HEAD}`,
+      ].join("\n"),
+    ]);
+  });
+});
+
 describe("Code in git: a slice's branch made already (cl-rp1's finding 2 on slice-002a)", () => {
   it("switches to a branch there already, rather than make it again (cl-rp1's finding 2)", async () => {
     const { code, printed } = scripted({});

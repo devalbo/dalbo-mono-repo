@@ -5,6 +5,21 @@ import { workspace } from "../../helpers/sliceCommands.ts";
 
 /** A value dalbo can't read, refused in its own words, without the usage (Design 22). */
 
+describe("a value over its maximum (slice-003a2a, Design 3)", () => {
+  it("is refused, never cut, by its length and the most, the value not repeated", async () => {
+    const fake = workspace();
+    const name = "n".repeat(100_000);
+    const done = await cli(fake, "slice", "add", "--name", name, "--author", "devalbo");
+    expect(done).toEqual({
+      code: 2,
+      printed: [
+        "dalbo: VALUE_INVALID: --name is 100,000 characters, and the most is 500\n  nothing was written: give a shorter one, or put the whole of it in a file, and say where",
+      ],
+    });
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([0, 0]);
+  });
+});
+
 describe("a value dalbo can't read", () => {
   it("names the values it takes, for an option that takes a list of them", async () => {
     expect(await cli(workspace(), "slices", "--state", "nonsense")).toEqual({
