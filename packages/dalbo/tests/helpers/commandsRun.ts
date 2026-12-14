@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
@@ -109,3 +110,26 @@ export const rowsOf = (rows: readonly RanRow[], name: string): readonly RanRow[]
 /** The refusal's code a run printed first: `dalbo: CODE: …`, or none. */
 export const codeOf = (stdout: string): string | null =>
   /^dalbo: ([A-Z][A-Z_]+):/mu.exec(stdout)?.[1] ?? null;
+
+/** A file's git blob, as `git hash-object` gives it, worked out here so git isn't asked. */
+export const gitBlobOf = (bytes: Uint8Array): string =>
+  createHash("sha1")
+    .update(`blob ${String(bytes.length)}\0`)
+    .update(bytes)
+    .digest("hex");
+
+/** The files under `folders` whose path ends with `location`: where the output was kept. */
+export const keptAt = async (
+  folders: readonly FilePath[],
+  location: string,
+): Promise<readonly string[]> => {
+  const found: string[] = [];
+  for (const folder of folders) {
+    const entries = await readdir(folder, { withFileTypes: true, recursive: true }).catch(() => []);
+    for (const entry of entries) {
+      const path = join(entry.parentPath, entry.name);
+      if (entry.isFile() && (path === location || path.endsWith(`/${location}`))) found.push(path);
+    }
+  }
+  return found;
+};
