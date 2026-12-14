@@ -2,7 +2,7 @@
 
 Template: verification, version 8, 2026-12-13T14:32Z.
 
-Author: cl-rv1. Reviewer: cl-vk7.
+Author: cl-rv1. Reviewer: cl-rp1, who wrote the implementation (cl-albo1 msg 255).
 
 From the design alone: `docs/dalbo/plans/slice-003a3-json-store.md` at `edd5732`, its Goal, Done when and Designs 1
 to 11, with its story's decision of 2026-12-14 (devalbo: "keep commandRan in the json store"), and the rows as
@@ -156,9 +156,11 @@ operations, the lock) are theirs to show. Past them, mine:
   - **J2:** after a write of each kind a command writes (`slice add`, `slice set`, `slice assign`, `slice start`'s
     refusals aside, `facts import` of every kind), each line is one fact, its keys in RFC 8785's order, valid by
     slice-003a2a's JSON Schema of a stored line, under its slice's folder or its day's log by its own time, a
-    purpose subslice's in its parent's folder; nothing in `store/` but the logs. (Conformance, with the schema files.)
-  - **J3:** a write killed partway, many times at many points as V15 does: each time, the next command finds the
-    store holding all of that command's facts or none, the journal gone, no line twice. And a log with a torn last
+    purpose subslice's in its parent's folder; nothing in `store/` but the logs, and `pages-stale.jsonl` after J5's failure. (Conformance, with the schema files.)
+  - **J3:** a write killed partway, a few times, at points a test can reach from outside (the journal there, a line
+    appended): each time, the next command, another process, replays and finds the store holding all of that
+    command's facts or none, the journal gone, no line twice. Every point is the unit property's (Design 11); many
+    kills by time repeat it, and V15's way flaked. And a log with a torn last
     line (written so): dropped and said, once; the next write's line on a line of its own.
   - **J4:** the trio: a command's facts in all three; the JSON store's `store/` lost: the next read says the gap,
     naming it; `facts copy` fills it, every fact with its author, and the trio is current.
@@ -166,7 +168,11 @@ operations, the lock) are theirs to show. Past them, mine:
     owner; a page's folder made read-only: the write's facts kept, the failure said, the page named in
     `pages-stale.jsonl`; made writable, the next write rewrites it and the name goes.
   - **J6:** a read and a refused write each leave their `commandRan` in the JSON store, in the log of the day its own
-    time names, the trio holding it alike (slice-013a's row, the 2026-12-14 decision).
+    time names, the trio holding it alike (slice-013a's row, the 2026-12-14 decision); `it.fails` until slice-013a is
+    on `main` (the reconciliation's Q-1).
+  - **J7:** two commands at once on one JSON store, from two processes, each writing many facts: both end, each
+    command's facts all there, no line joined to another, no line twice; or one refused `STORE_LOCKED`, its facts none.
+    Only real processes show the lock holds another off (chosen 2 changes the lock; cl-rp1's review, 3).
 - **Property** (`tests/property/`):
   - **P1:** any fact of any kind, written to a JSON store and listed back, is the same fact under the same id and
     author; its line is its canonical form (Done when 2).
@@ -218,7 +224,7 @@ every dalbo run (each clanker and devalbo told, with the records' checkpoint pro
 ## What "done" means
 
 - Every check above built, passing on the head handed off, each shown failing once when what it checks is broken.
-  J1 to J6, P1, W1 to W3 mine, on `slice-003a3.verification`, merged in at the reconciliation, each `@fails`
+  J1 to J7, P1, W1 to W3 mine, on `slice-003a3.verification`, merged in at the reconciliation, each `@fails`
   or `it.fails` until its code is there.
 - Nothing regressed: the search for the store's types, `parity` as a pair, `storeWords` and the plan's path, with
   what matched run; every scenario in the four sets; `pnpm check` at the head.
