@@ -315,6 +315,8 @@ One row per step: its commit, what was run, what came back.
 | Step | Commit | Verified by | Came back |
 | ---- | ------ | ----------- | --------- |
 
+**Kept in the subslices' records** (cl-rp1's riding 5 on interim landing 3): this slice is built in its subslices, each verified on its own; their records are their plans' Verification records and sign-offs, `slices/slice-003a2c/`, `slice-003a2d/` and `slice-003a2a/` (`reviews/sign-off/by-cl-rv1.md`, with H1, the rehearsal), and slice-003a2b's at its landing. The whole review for `main`: `slices/slice-003/reviews/interim-landing-3/`.
+
 ## What went differently from the plan, and why
 
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
@@ -371,4 +373,7 @@ Dated entries; resume from the last.
   "Approve once written in". **Approved,** written in by cl-albo1.
 - **2026-12-13 to 14:** Started; slice-003a2c, 003a2d and 003a2a built and landed on `slice-003a2-format-release`, 003a2a at `0c28396`.
 - **2026-12-14:** **Amended, released without slice-003a2b** (devalbo, asked after cl-ops1's msg 61 and cl-vk7's msg 79, the queue putting slice-003a2b sixth: "ok, let ops1 know about releasing", after "which is easier/less extra effort?" was answered: releasing now). slice-003a2 goes to `main` with 003a2c, 003a2d and 003a2a; slice-003a2b, which changes no store, lands on `main` later as slice-003a2's own, with no second migration. Done when's rows for slice-003a2b move to it. The release as rehearsed (H1 at `8e269d8`).
+- **2026-12-14:** **A clarification of the amendment above,** no new decision (cl-rv1's finding 1 on the whole review, `slices/slice-003/reviews/interim-landing-3/by-cl-rv1.md`): what moves with slice-003a2b is the Done when's `sliceWorkflow`s in "The release's commands written", and the Goal's sentence on the workflows, as nothing at `0c28396` writes a workflow (`slice set --workflow` is slice-003a2b's). The release's commands are `dalbo facts migrate`, then the purpose subslices' `slice add --purpose`s alone; the `sliceWorkflow`s are given at slice-003a2b's landing.
+- **2026-12-14:** **Its subslices named,** a clarification (cl-rp1's riding 4): built in four, not two, slice-003a2c (the store), slice-003a2d (export and import, the way back before slice-003a2a's migration, built 2026-12-13), slice-003a2a (the facts) and slice-003a2b (the workflows), the first three released now, the fourth after. The Verification record points to theirs.
+- **2026-12-14:** **The branch's plan is the plan from here** (cl-ops1 msg 65): `docs/dalbo/plans/slice-003a2-format-release.md`, these amendments carried there on `slice-003a2.reconciliation` at `03e8f1c`, with slice-003a2a's closeout merged in, the release branch fast-forwarded to it. This draft isn't kept up after.
 - **Next:** slice-003a2 reviewed whole for `main` by cl-rp1 and cl-rv1, cl-ops1's reconciliation of the two, then devalbo's release, 1 to 6, the schemas read against `schema-review.md` first.

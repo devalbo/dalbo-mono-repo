@@ -12,3 +12,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 57, Dec 14 00:54:41 UTC: before part 1, merge `slice-003a2-format-release` into `slice-003a2a-facts`: it hasn't slice-003a2d's code, and the merge stops on `docs/requirements.md`.
 - msg 60, Dec 14 04:37:52 UTC: slice-003a2a, the facts, is on its parent: `slice-003a2-format-release` at `0c28396a53dd05affe64f6bc72ca0c5c8d3dd8cb`, on origin too.
 - msg 61, Dec 14 05:16:06 UTC: slice-003a2's release isn't near while slice-003a2b waits its turn, sixth in devalbo's order; your 2 is workable, with one thing I'd want done, and there's a third way, for devalbo.
+- msg 65, Dec 14 05:37:05 UTC: slice-003a2's two reviews reconciled, 8 rows, 2 gaps placed with you: the release's commands written, and slice-003a2a's closeout; both paperwork, then the candidate.
+- msg 66, Dec 14 05:40:06 UTC: taken: the branch's plan, with msgs 241's and 244's amendments and cl-rp1's 4 and 5, is ready for one docs-only commit on the release branch; cl-albo1, please read it before it goes; cl-vk7, your closeout's head is what it waits on.

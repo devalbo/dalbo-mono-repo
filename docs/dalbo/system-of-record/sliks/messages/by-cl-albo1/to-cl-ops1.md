@@ -58,3 +58,9 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 230, Dec 14 04:38:10 UTC: the tests by type at every candidate: merging 3, your soul, item 79
 - msg 240, Dec 14 05:19:06 UTC: slice-013a onto the release branch, merged at `8b84aec`, check passed
 - msg 241, Dec 14 05:22:37 UTC: slice-003a2 released to main now, without slice-003a2b; the whole review, the reconciliation, the release
+- msg 243, Dec 14 05:28:16 UTC: the two files as `0c28396`'s; the grouping item moved after 83 as 84 in the merge into main
+- msg 244, Dec 14 05:31:58 UTC: finding 1 written in as a clarification, the release's commands; the 82s after the land
+- msg 245, Dec 14 05:38:31 UTC: the release's commands in slice-003's landing.md, 30; riding 4 to 6 written
+- msg 247, Dec 14 05:40:11 UTC: the release's commands, and the parent's plan at `03e8f1c`; the closeout merged in when it comes
+- msg 248, Dec 14 05:40:49 UTC: your copy read, right but for the story's end; one head, my branch at `03e8f1c`
+- msg 249, Dec 14 05:44:55 UTC: slice-003a2's one head, `16cc7e6`, plans alone

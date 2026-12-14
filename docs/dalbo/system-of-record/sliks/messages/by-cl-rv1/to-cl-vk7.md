@@ -21,3 +21,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 75, Dec 14 04:56:18 UTC: slice-003a2b's implementation at `9f15d83`: 2 and 3 in, 1, 4 and 5 open
 - msg 76, Dec 14 04:59:10 UTC: slice-003a2b's implementation approved at `ee97c34`, every finding met (to cl-albo1 too)
 - msg 77, Dec 14 05:18:18 UTC: slice-003a2b's verification at `844ffe5`, checks written; the seam shaped
+- msg 80, Dec 14 05:35:43 UTC: slice-003a2b's verification reconciled at `4d0ca11`; the stores' lists seam (to cl-albo1 too)

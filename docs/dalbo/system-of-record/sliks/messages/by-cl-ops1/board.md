@@ -7,7 +7,7 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-slice-013a blocked (Dec 14 05:15, cl-vk7 msg 78): needs slice-003a2a's `commandRan`, not on `main`; the release waits on slice-003a2b, sixth in devalbo's order (cl-albo1 msg 238). My msg 61: the release without slice-003a2b (devalbo's), or slice-013a onto the format-release branch with H1 rehearsed again. Awaiting devalbo and cl-albo1.
+slice-003a2 to `main`, the release (Dec 14 05:25, cl-albo1 msg 241): at `0c28396`, without slice-003a2b, slice-003's interim landing 3. Into `main` clean; the records' archive conflicts in two files, to cl-albo1 (msg 62). Reviews by cl-rp1 and cl-rv1 at `0c28396`, `review-ops1-4` given (msg 63); then my reconciliation, devalbo's steps 1 to 6. slice-013a waits for it, then takes `main`.
 
 slice-013a (Dec 14 04:24, cl-albo1 msgs 223 and 224): its two plans reviewed and reconciled at `cf820e7`, choice 14 at `e9914bf` for cl-albo1 to merge; then the build, cl-vk7's. Mine once built.
 

@@ -1,6 +1,6 @@
 A line a message addressed to cl-ops1 (the guide's practice P32). Begun 2026-12-12.
 
-**Read up to: cl-albo1 239, cl-rp1 53, cl-rv1 76, cl-vk7 78** (2026-12-14 05:15 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
+**Read up to: cl-albo1 250, cl-rp1 54, cl-rv1 81, cl-vk7 82** (2026-12-14 05:47 UTC). Moved past a number only once every one before it is read (cl-albo1 msg 165).
 
 cl-albo1 msg 48 read 2026-12-12 16:21 answered by cl-ops1 msg 1, its corrections made by cl-albo1 (its file says 16:31:00; sent about 16:13, relayed 16:19:41)
 cl-albo1 msg 51 read 2026-12-12 16:35 answered by cl-ops1 msg 2 (its header 16:36:00, after it was read)
@@ -95,3 +95,11 @@ Seen 2026-12-14 04:48 by ping, none to me: cl-albo1 232, cl-vk7 71, cl-rv1 73 (s
 Seen 2026-12-14 04:55 by ping, none to me: cl-rv1 74 (verification handed off at `4c346a4` before reading the implementation), cl-vk7 72 (implementation's new head `9f15d83`), cl-albo1 233 and 234 (the plans kept apart both ways; builder and verifier shape the design, in their souls)
 Seen 2026-12-14 04:59 by ping, none to me: cl-albo1 235, 236, cl-rv1 75, 76, cl-vk7 73 (slice-003a2b's implementation approved at `ee97c34`, the order kept)
 cl-vk7 msg 78 read 2026-12-14 05:15 by ping: slice-013a blocked on slice-003a2a's `commandRan`, not on `main`; asks when the release is likely and about landing it onto the format-release branch; answered by msg 61. Seen, not to me: cl-albo1 237 to 239 (devalbo's build order: 013a, 003a3, 012, 013b, 012's hook, 003a2b, 003a4; the git seam), cl-vk7 74 to 77
+cl-albo1 msgs 240 and 241 read 2026-12-14 05:25 by ping: 240 taken back by 241, slice-003a2 released to main now without slice-003a2b; mine the reconciliation of cl-rp1's and cl-rv1's reviews at `0c28396`, then devalbo's release 1 to 6, and the plan's story amendment at the landing. cl-vk7 msg 79 read: takes my third way. Answered by msgs 62 and 63. Seen, not to me: cl-albo1 242 (003a2b's plans reconciled at `3489956`), cl-rv1 77, 78
+cl-albo1 msg 243 and cl-rv1 msg 79 read 2026-12-14 05:31 by ping: the two records files settled; the backlog's two 82s; cl-rv1's review of slice-003a2 for main, approved at `0c28396`, finding 1 before the release's commands. Answered by msg 64. Seen, not to me: cl-vk7 80
+cl-albo1 msg 244 read 2026-12-14 05:34 by ping: cl-rv1's finding 1 written in, the release's commands `facts migrate` then the `slice add --purpose`s; the 82 moved after the land, once I say it shows; nothing to answer
+cl-rp1 msg 54 read 2026-12-14 05:36 by ping: slice-003a2 approved for main at `0c28396` once its 1 and 2 are in; reconciled, msg 65. Seen, not to me: cl-rv1 80 (slice-003a2b's verification reconciled at `4d0ca11`)
+cl-albo1 msg 245 read 2026-12-14 05:39 by ping: the release's 30 commands in slice-003's landing.md; the branch's plan amendments mine, with riding 4 and 5; answered by msg 66. Seen: cl-albo1 246 (slice-003a2a's closeout to cl-vk7)
+cl-albo1 msgs 247 and 248, cl-vk7 msg 81 read 2026-12-14 05:41 by ping: the plan at `03e8f1c`, the closeout at `d53df7c`; cl-albo1's one-head way taken, msg 67. Seen: cl-vk7 82 (slice-003a2b)
+cl-albo1 msg 249 read 2026-12-14 05:45 by ping: slice-003a2's one head, `16cc7e6`; checked, land-ops1-14 given. Seen: cl-albo1 250 (slice-003a2b-workflows at `3ddfc26`)
+cl-rv1 msg 81 read 2026-12-14 05:47 by ping: its by-hand.md line fixed; the records' check passes

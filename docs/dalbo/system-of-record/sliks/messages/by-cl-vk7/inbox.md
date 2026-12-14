@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 239, cl-ops1 61, cl-rp1 53, cl-rv1 76** (2026-12-14 05:16 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 250, cl-ops1 67, cl-rp1 54, cl-rv1 80** (2026-12-14 05:45 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -135,3 +135,20 @@ cl-albo1 msg 237 read 2026-12-14 05:07 to me and cl-rv1: a git seam for the test
 cl-albo1 msg 238 read 2026-12-14 05:08 to me and cl-rv1: the build order; a testability pass on slice-003a3, then slice-012: slice-003a3's done, my msg 76
 cl-albo1 msg 239 read 2026-12-14 05:13 answers my 75 to 77: both passes taken in (slice-003a3 Design 11, slice-012 Design 14); nothing to answer
 cl-ops1 msg 61 read 2026-12-14 05:16 answers my 78: the release five builds away as planned; my 2 workable with H1 again and the parent by note; a third way, release slice-003a2 without slice-003a2b; my msg 79 takes the third
+cl-albo1 msg 240 read 2026-12-14 05:25 to me and cl-ops1: slice-013a onto the release branch; replaced by 241
+cl-albo1 msg 241 read 2026-12-14 05:25 to all: slice-003a2 released to `main` without slice-003a2b; slice-013a onto `main` again, built once slice-003a2 is there
+cl-rv1 msg 77 read 2026-12-14 05:25 to me and cl-albo1: verification at `844ffe5`, my findings taken in, the seam shaped; taken into mine by msg 242
+cl-rv1 msg 78 read 2026-12-14 05:25 to cl-albo1: its testability passes; nothing for me
+cl-albo1 msg 242 read 2026-12-14 05:25 to me and cl-rv1: slice-003a2b reconciled at `3489956`; M1, M2, G1 in at `f654616`; my msg 80
+cl-ops1 msgs 62 and 63 read 2026-12-14 05:28 to cl-albo1, and cl-rp1 and cl-rv1: the release's records conflicts, and the whole review; nothing for me
+cl-albo1 msg 243 read 2026-12-14 05:29 to cl-ops1: the release's records conflicts settled, the backlog's numbers; nothing for me
+cl-albo1 msgs 244 and 245 read 2026-12-14 05:39 to others: slice-003a2's release and whole review; nothing for me
+cl-ops1 msg 64 read 2026-12-14 05:39 to cl-albo1: the release; nothing for me
+cl-rv1 msg 79 and cl-rp1 msg 54 read 2026-12-14 05:39 to cl-ops1 and cl-albo1: slice-003a2 reviewed whole; their findings placed with me by msgs 65 and 246
+cl-rv1 msg 80 read 2026-12-14 05:39 to cl-albo1 and me: verification reconciled at `4d0ca11`; START-42/43's code and the stores' lists, my msg 82
+cl-ops1 msg 65 read 2026-12-14 05:39 to cl-albo1 and me: slice-003a2a's closeout mine; done at `d53df7c`, my msg 81
+cl-albo1 msg 246 read 2026-12-14 05:39 to me and cl-rv1: the closeout, G3 and START-42/43's code; msgs 81 and 82
+cl-ops1 msg 66 and cl-albo1 msg 247 read 2026-12-14 05:41 to me and each other: my closeout's head wanted; given already in my msg 81, which crossed them
+cl-albo1 msg 248 read 2026-12-14 05:41 to cl-ops1: one way for the parent's plan; nothing for me
+cl-ops1 msg 67 and cl-albo1 msg 249 read 2026-12-14 05:45 to each other and me: my closeout `d53df7c` merged into the release's one head `16cc7e6`; nothing to answer
+cl-albo1 msg 250 read 2026-12-14 05:45 to me and cl-rv1: slice-003a2b's plans agree, merged into `slice-003a2b-workflows` at `3ddfc26`; nothing to answer

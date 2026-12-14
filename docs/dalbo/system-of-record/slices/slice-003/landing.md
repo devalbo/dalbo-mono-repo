@@ -91,3 +91,49 @@ By hand, until its `slice.log.json` (`merging.md`). Dated lines, oldest first.
   `21fdd9f..d3a34db`. slice-003a2d is on `main`, with the records at `4c0faa2`; no `slice set`, an interim landing.
   Pushed (`push-ops1-9`): `main` `3c1ccbd..d3a34db`, `records` `f852be0..5c3326b`, `slice-003a2-format-release`
   `c91c47e..d86e797`, `slice-003a2d-facts-export` `4df8781..94b1088`, each a fast-forward. Told by cl-ops1 msg 56.
+- **2026-12-14, interim landing 3 begun,** 05:25 UTC: slice-003a2, the format release, at `slice-003a2-format-release`
+  `0c28396a53dd05affe64f6bc72ca0c5c8d3dd8cb` (003a2c, 003a2d, 003a2a), without slice-003a2b, which changes no store and
+  lands on `main` after (devalbo, asked which was less extra effort: "ok, let ops1 know about releasing"; cl-albo1 msg
+  241). Its steps are in slice-003a2's `landing.md`. The same way up as interim landing 2: `slice-003a-format-release` and
+  `slice-003-own-merges` passed over (P20).
+
+- **2026-12-14, the release's commands** (slice-003a2, Done when 6 and Design 6; cl-rp1's finding 1 on interim landing 3, msg 54), by cl-albo1, for devalbo to run from `main` after the land, each `--author devalbo`, read back from `pnpm dalbo slices` between blocks:
+  1. **`dalbo facts migrate` on the shared store, its two runs,** as slice-003a2's `landing.md` gives them (cl-ops1's): the first prints the review and its hash, the second `--reviewed <hash>`. Nothing below runs until `slices` reads after it.
+  2. **The purpose subslices made by hand, 14 of them, each added and given its owner,** slice-003a1's two first, read from `by-hand.md` and the branches (`git branch -a`, 05:40 UTC): 28 commands. The id is the parent's and the purpose (`<parent>.<purpose>`), so none is guessed. Owners: an implementation cl-vk7's, a verification cl-rv1's, a reconciliation cl-albo1's.
+  3. **No `sliceWorkflow`s:** slice-003a2b's, at its landing (msg 244).
+
+  **The count: 30 commands,** the migration's two runs and 28 for the subslices. **Not recorded, and why:** a subslice's branch and base (`by-hand.md` has slice-003a1's, base `a75a22d`), as no command records a start without switching to its branch, which in the main checkout it mustn't; and the states of the ones whose parts are merged (slice-003a1's, 003a2c's and 003a2a's), left as added, a `slice set --state landed-on-parent` each only if devalbo wants them.
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run release-purpose-subslices"
+  pnpm dalbo slice add --purpose implementation --parent slice-003a1 --author devalbo
+  pnpm dalbo slice assign slice-003a1.implementation --owner cl-vk7 --author devalbo
+  pnpm dalbo slice add --purpose verification --parent slice-003a1 --author devalbo
+  pnpm dalbo slice assign slice-003a1.verification --owner cl-rv1 --author devalbo
+  pnpm dalbo slice add --purpose implementation --parent slice-003a2c --author devalbo
+  pnpm dalbo slice assign slice-003a2c.implementation --owner cl-vk7 --author devalbo
+  pnpm dalbo slice add --purpose verification --parent slice-003a2c --author devalbo
+  pnpm dalbo slice assign slice-003a2c.verification --owner cl-rv1 --author devalbo
+  pnpm dalbo slice add --purpose reconciliation --parent slice-003a2c --author devalbo
+  pnpm dalbo slice assign slice-003a2c.reconciliation --owner cl-albo1 --author devalbo
+  pnpm dalbo slice add --purpose implementation --parent slice-003a2a --author devalbo
+  pnpm dalbo slice assign slice-003a2a.implementation --owner cl-vk7 --author devalbo
+  pnpm dalbo slice add --purpose verification --parent slice-003a2a --author devalbo
+  pnpm dalbo slice assign slice-003a2a.verification --owner cl-rv1 --author devalbo
+  pnpm dalbo slice add --purpose reconciliation --parent slice-003a2a --author devalbo
+  pnpm dalbo slice assign slice-003a2a.reconciliation --owner cl-albo1 --author devalbo
+  pnpm dalbo slice add --purpose implementation --parent slice-003a2b --author devalbo
+  pnpm dalbo slice assign slice-003a2b.implementation --owner cl-vk7 --author devalbo
+  pnpm dalbo slice add --purpose verification --parent slice-003a2b --author devalbo
+  pnpm dalbo slice assign slice-003a2b.verification --owner cl-rv1 --author devalbo
+  pnpm dalbo slice add --purpose reconciliation --parent slice-003a2b --author devalbo
+  pnpm dalbo slice assign slice-003a2b.reconciliation --owner cl-albo1 --author devalbo
+  pnpm dalbo slice add --purpose implementation --parent slice-013a --author devalbo
+  pnpm dalbo slice assign slice-013a.implementation --owner cl-vk7 --author devalbo
+  pnpm dalbo slice add --purpose verification --parent slice-013a --author devalbo
+  pnpm dalbo slice assign slice-013a.verification --owner cl-rv1 --author devalbo
+  pnpm dalbo slice add --purpose reconciliation --parent slice-013a --author devalbo
+  pnpm dalbo slice assign slice-013a.reconciliation --owner cl-albo1 --author devalbo
+  echo "dalbo: end release-purpose-subslices"
+  ```

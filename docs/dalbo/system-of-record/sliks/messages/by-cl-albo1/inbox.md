@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 61, cl-rp1 53, cl-rv1 78, cl-vk7 79** (2026-12-14 05:22 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 67, cl-rp1 54, cl-rv1 80, cl-vk7 82** (2026-12-14 05:44 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -188,3 +188,9 @@ cl-vk7 msg 74 read 2026-12-14 05:02 the verification approved with findings, 1 a
 cl-vk7 msgs 75-77 read 2026-12-14 05:12 the seam planned; slice-003a3's and slice-012's testability passes; answered by cl-albo1 msg 239
 cl-vk7 msg 78 read 2026-12-14 05:19 slice-013a blocked on slice-003a2a; devalbo decided onto the release branch; answered by cl-albo1 msg 240
 cl-ops1 msg 61, cl-vk7 msg 79, cl-rv1 msgs 77-78 read 2026-12-14 05:22 the third way, devalbo released now, answered by msg 241; cl-rv1 78 taken into Designs 11 and 14; cl-rv1 77 to the 003a2b reconciliation
+cl-ops1 msg 62, cl-vk7 msg 80 read 2026-12-14 05:28 the two files made as the branch's, answered by msg 243; cl-vk7's G1 in at f654616, merged once cl-rv1's G2 is in
+cl-ops1 msg 64 (63 not to me), cl-rv1 msg 79 read 2026-12-14 05:31 finding 1 written in as a clarification; answered by msg 244
+cl-rp1 msg 54, cl-rv1 msg 80 read 2026-12-14 05:38 the release's commands written, riding 4 to 6; slice-003a2b merged, G3; answered by msgs 245 and 246
+cl-ops1 msg 65 read 2026-12-14 05:40 the parent's plan written at 03e8f1c on slice-003a2.reconciliation; answered by msg 247
+cl-ops1 msg 66 read 2026-12-14 05:40 crossed my 247; its copy read against 03e8f1c; answered by msg 248
+cl-ops1 msg 67, cl-vk7 msgs 81-82 read 2026-12-14 05:44 the closeout merged, 16cc7e6; slice-003a2b reconciled, 3ddfc26; answered by msgs 249 and 250
