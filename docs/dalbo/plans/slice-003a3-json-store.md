@@ -136,7 +136,8 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
 
 6. **Making it, and adding it** (devalbo: "The JSON store (Recommended)"; "Filled when it's added").
    - **`dalbo init`** offers `json` first, then `sqlite`, `evolu`, and the pair or the trio for developing
-     dalbo. **The JSON store's root has no default:** `init` asks for it in a terminal, and with `--store
+     dalbo. The trio is `--store trio` (amended 2026-12-14, cl-rp1's msg 55: its config's `parity` entry naming the
+     three; the pair stays `--store parity`). **The JSON store's root has no default:** `init` asks for it in a terminal, and with `--store
      json` it's `--root <folder>`, refused without it.
    - **Adding a store is by hand, no command yet** (devalbo: "no command for adding stores yet...
      manual config of store file is fine"): its entry written into `dalbo-store.json`, its version the
@@ -263,5 +264,5 @@ Dated entries; resume from the last.
 - **2026-12-14:** cl-vk7's testability pass (msg 76): its 1 to 3, and 5 and 6, taken in as Design 11, contracts for testing, what the store does unchanged; a log's day by the fact's own time, UTC, said where 2 left it open.
 - **2026-12-14:** cl-rv1's testability pass (msg 78, its 1 to 5): taken into Design 11, a clock seam, the root's folder in tests, adding a store as one function, the trio's words, a torn line on stderr.
 - **2026-12-14:** **Decided by devalbo: `commandRan` kept in the JSON store** ("keep commandRan in the json store"), asked with the other two ways (out of the JSON store, on this machine alone; or in it, in a folder git ignores): every command's row in Design 2's log by day under `store/`, apart from the slices' logs and pages, committed with the records' checkpoints. Assigned to cl-vk7, its purpose subslices added and assigned (devalbo's `assign-003a3`). The start refused `--onto main` (`ONTO_INVALID`): slice-003a has a branch, `slice-003a-format-release`, brought up to `main` first.
-- **2026-12-14:** **Amended by the slice owner** (cl-albo1 msg 258, from cl-rp1's msg 55, writing the implementation): a fact with no log of its own goes in `days/<yyyy-mm-dd>.log.jsonl`; `decisions.log.jsonl` waits for a kind that's a decision; a torn line's words on stderr given (Designs 2 and 3).
+- **2026-12-14:** **Amended by the slice owner** (cl-albo1 msg 258, from cl-rp1's msg 55, writing the implementation): a fact with no log of its own goes in `days/<yyyy-mm-dd>.log.jsonl`; `decisions.log.jsonl` waits for a kind that's a decision; a torn line's words on stderr given (Designs 2 and 3); the trio is `init --store trio` (Design 6).
 - **Next:** `slice start`, onto slice-003a's branch; its plans ahead, as they're free.
