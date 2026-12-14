@@ -233,6 +233,7 @@ One row per step: its commit, what was run, what came back.
 | 6    | `2d988b7` | cl-vk7: `pnpm check --force` | exit 0: unit 1252 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 79. The hold not passed, the store's folder not made, and another author's fact given to Evolu, each broken by hand: the copy's tests fail |
 | 7    | `1898f28` | cl-vk7: `pnpm check --force` | exit 0: unit 1267 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 81. The JSON store's making taken out of `init` by hand: its tests fail                                                                    |
 | 8    | `710dbbf` | cl-vk7: `pnpm check --force` | exit 0: unit 1287 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 82. The stale naming taken out of `rewritePages` by hand: a unit test and the integration test fail                                        |
+| 9    | `9db0ee1` | cl-vk7: `pnpm check --force` | exit 0: unit 1289 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 82. The source kept whole under the root by hand: 4 unit tests fail                                                                        |
 
 ## What went differently from the plan, and why
 
