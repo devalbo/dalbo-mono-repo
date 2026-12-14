@@ -1,7 +1,7 @@
 Feature: dalbo cmd
 
   ```text
-  dalbo cmd <id> -- <command>… [--author <agent>]
+  dalbo cmd <id> [--author <agent>] -- <command>…
   ```
 
   **On `main`:** designed, not built: slice-013a builds it.
@@ -24,7 +24,7 @@ Feature: dalbo cmd
     Scenario: every line run, each a command of the block
       When I run:
         """
-        pnpm dalbo cmd blk-1 -- "echo dalbo: run blk-1" "pnpm dalbo slice add --name one --author devalbo" "dalbo slice add --name two --author devalbo" "echo dalbo: end blk-1" --author devalbo
+        pnpm dalbo cmd blk-1 --author devalbo -- "echo dalbo: run blk-1" "pnpm dalbo slice add --name one --author devalbo" "dalbo slice add --name two --author devalbo" "echo dalbo: end blk-1"
         """
       Then it exits 0
       And slices lists:
@@ -40,7 +40,7 @@ Feature: dalbo cmd
     Scenario: a push refused at its line, no line run
       When I run:
         """
-        pnpm dalbo cmd blk-2 -- "pnpm dalbo slice add --name before --author devalbo" "git push origin main" "pnpm dalbo slice add --name after --author devalbo" --author devalbo
+        pnpm dalbo cmd blk-2 --author devalbo -- "pnpm dalbo slice add --name before --author devalbo" "git push origin main" "pnpm dalbo slice add --name after --author devalbo"
         """
       Then what it prints names git push and line 2
       And it exits 2
@@ -51,7 +51,7 @@ Feature: dalbo cmd
     Scenario Outline: a line it won't run, refused: <line>
       When I run:
         """
-        pnpm dalbo cmd blk-3 -- "<line>" "pnpm dalbo slice add --name after --author devalbo" --author devalbo
+        pnpm dalbo cmd blk-3 --author devalbo -- "<line>" "pnpm dalbo slice add --name after --author devalbo"
         """
       Then what it prints names line 1
       And it exits 2
@@ -71,7 +71,7 @@ Feature: dalbo cmd
     Scenario: the block's lines, by dalbo usage --block
       When I run:
         """
-        pnpm dalbo cmd blk-4 -- "pnpm dalbo slices --author devalbo" "pnpm dalbo slice set slice-404 --state building --author devalbo" "pnpm dalbo slice add --name after --author devalbo" --author devalbo
+        pnpm dalbo cmd blk-4 --author devalbo -- "pnpm dalbo slices --author devalbo" "pnpm dalbo slice set slice-404 --state building --author devalbo" "pnpm dalbo slice add --name after --author devalbo"
         """
       Then it exits 2
       And dalbo usage --block blk-4 names slices and line 2
