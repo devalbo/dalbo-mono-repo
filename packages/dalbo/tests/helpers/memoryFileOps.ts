@@ -1,0 +1,86 @@
+import { fileTextSchema } from "../../src/adapters/ports.ts";
+import type { FileOps, JsonPath } from "../../src/facts/json/fileOps.ts";
+
+/**
+ * The JSON store's file operations in memory (slice-003a3, Design 11): each operation recorded, in
+ * order, and stoppable after any, as a process killed there would be. A store reopened after a stop
+ * is opened on `memoryFileOps(stopped.files)`: the same files, nothing stopping.
+ */
+
+/** What a stop throws: the process is gone from here on. */
+export class Stopped extends Error {
+  constructor(at: number) {
+    super(`stopped after operation ${String(at)}`);
+  }
+}
+
+export interface MemoryFileOps {
+  readonly ops: FileOps;
+  /** Each file's text, by its path. */
+  readonly files: Map<JsonPath, string>;
+  /** Each operation done, in order, as `<name> <path>`. */
+  readonly done: readonly string[];
+  /** Every operation after the `count`th from now throws `Stopped`. */
+  readonly stopAfter: (count: number) => void;
+}
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+/** The operations over `files`, each first passing `step`, which records it or stops. */
+const opsOver = (
+  files: Map<JsonPath, string>,
+  step: (name: string, path: JsonPath) => void,
+): FileOps => ({
+  read: (path) => {
+    step("read", path);
+    const text = files.get(path);
+    return Promise.resolve(text === undefined ? null : fileTextSchema.parse(text));
+  },
+  append: (path, text) => {
+    step("append", path);
+    files.set(path, `${files.get(path) ?? ""}${text}`);
+    return Promise.resolve();
+  },
+  writeWhole: (path, text) => {
+    step("writeWhole", path);
+    files.set(path, text);
+    return Promise.resolve();
+  },
+  cutTo: (path, length) => {
+    step("cutTo", path);
+    files.set(path, decoder.decode(encoder.encode(files.get(path) ?? "").slice(0, length)));
+    return Promise.resolve();
+  },
+  remove: (path) => {
+    step("remove", path);
+    files.delete(path);
+    return Promise.resolve();
+  },
+  list: (folder) => {
+    step("list", folder);
+    return Promise.resolve([...files.keys()].filter((path) => path.startsWith(`${folder}/`)));
+  },
+  sync: (path) => {
+    step("sync", path);
+    return Promise.resolve();
+  },
+});
+
+/** File operations over `files`, the same map a reopened store is given. */
+export const memoryFileOps = (files = new Map<JsonPath, string>()): MemoryFileOps => {
+  const done: string[] = [];
+  let stopAt: number | null = null;
+  const step = (name: string, path: JsonPath): void => {
+    if (stopAt !== null && done.length >= stopAt) throw new Stopped(stopAt);
+    done.push(`${name} ${path}`);
+  };
+  return {
+    ops: opsOver(files, step),
+    files,
+    done,
+    stopAfter: (count) => {
+      stopAt = done.length + count;
+    },
+  };
+};

@@ -192,6 +192,7 @@ const envOf = (options: FakeOptions): Context["env"] => ({
   node: nodeVersionSchema.parse(options.node ?? "26.14.0"),
   author: options.author === undefined ? null : envValueSchema.parse(options.author),
   store: options.store === undefined ? null : envValueSchema.parse(options.store),
+  testNow: null,
   machine: options.machine === undefined ? null : envValueSchema.parse(options.machine),
 });
 

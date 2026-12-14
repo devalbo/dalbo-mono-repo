@@ -25,9 +25,8 @@ import type { Files } from "./filesPort.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
- * fakes (tests/helpers/fakeContext.ts). Cut to what the slice commands need: the working copy's
- * ports have the rest (streaming, writing files, the merge's git, the history), for the slices that
- * bring back what uses them.
+ * fakes (tests/helpers/fakeContext.ts). Cut to what the commands need: the working copy's ports have
+ * the rest (streaming, the merge's git, the history), for the slices that bring back what uses them.
  */
 
 /** A path on this machine, to a file or a folder. */
@@ -206,10 +205,11 @@ export interface Environment {
   /** `DALBO_STORE_DIR`: where the stores live instead (a shared folder, or validation's own). */
   readonly storeDir: StoreFolder | null;
   /**
-   * `TEST_DALBO_STORE_DIR`: the store folder itself, for tests of the real binary. Set, dalbo uses
-   * it as it is and never asks git for the repo's first commit; never set it outside a test.
+   * `TEST_DALBO_STORE_DIR`: the store folder itself, for tests of the real binary, git never asked.
+   * With it, `TEST_DALBO_NOW`, `testNow`: `now`'s time in ms (slice-003a3, Design 11). Tests only.
    */
   readonly testStoreDir: StoreFolder | null;
+  readonly testNow: number | null;
   /** The Node running dalbo, as `26.14.0`: refused when older than the repo's `.nvmrc`. */
   readonly node: NodeVersion;
   /**

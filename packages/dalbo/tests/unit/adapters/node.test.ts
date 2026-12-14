@@ -134,6 +134,7 @@ describe("environmentFrom", () => {
       dalboFolder: DALBO_FOLDER,
       storeDir: "/shared",
       testStoreDir: "/test",
+      testNow: null,
       node: process.versions.node,
       author: "cl-vk7",
       store: "sqlite",
@@ -147,6 +148,7 @@ describe("environmentFrom", () => {
       dalboFolder: DALBO_FOLDER,
       storeDir: null,
       testStoreDir: null,
+      testNow: null,
       node: process.versions.node,
       author: null,
       store: null,
@@ -160,6 +162,19 @@ describe("environmentFrom", () => {
   });
 });
 
+describe("environmentFrom, TEST_DALBO_NOW (slice-003a3, Design 11)", () => {
+  it("reads TEST_DALBO_NOW under TEST_DALBO_STORE_DIR alone, and refuses one that isn't a time", () => {
+    const now = "2026-12-14T23:59:59.999Z";
+    expect(
+      environmentFrom({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t", TEST_DALBO_NOW: now }).testNow,
+    ).toBe(Date.parse(now));
+    expect(environmentFrom({ HOME: "/h", TEST_DALBO_NOW: now }).testNow).toBeNull();
+    expect(() =>
+      environmentFrom({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t", TEST_DALBO_NOW: "tomorrow" }),
+    ).toThrow("dalbo: TEST_DALBO_NOW is not a time, as 2026-12-14T09:30:00.000Z: tomorrow");
+  });
+});
+
 describe("nodeContext", () => {
   it("prints a line to stdout and reads a clock", () => {
     const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
@@ -168,6 +183,15 @@ describe("nodeContext", () => {
     expect(write).toHaveBeenCalledWith("hello\n");
     write.mockRestore();
     expect(ctx.now()).toBeGreaterThan(0);
+  });
+
+  it("reads TEST_DALBO_NOW's time as its clock, under TEST_DALBO_STORE_DIR (Design 11)", () => {
+    const ctx = nodeContext({
+      HOME: "/home/me",
+      TEST_DALBO_STORE_DIR: "/test",
+      TEST_DALBO_NOW: "2026-12-14T00:00:00.000Z",
+    });
+    expect(ctx.now()).toBe(Date.parse("2026-12-14T00:00:00.000Z"));
   });
 
   it("prints a refusal that comes with output to stderr (Design 21)", () => {
