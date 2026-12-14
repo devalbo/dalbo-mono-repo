@@ -223,13 +223,38 @@ on the copy; and `pnpm check` whole.
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit    | Verified by                  | Came back                                                                                                                                                                                                                         |
+| ---- | --------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `c7872dd` | cl-vk7: `pnpm check --force` | exit 0: unit 1020 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 expected fail, 151 skipped; integration 77 and 1 expected fail. The baseline before it, `main` merged in at `69324c3`: the same but unit 1001 |
+| 2    | `3d5b18f` | cl-vk7: `pnpm check --force` | exit 0: unit 1106 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1                                                                                                                 |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
 learned. Never the plan rewritten.
+
+- **Part 1, `checkout.ts` moved into `src/adapters/node/`, not `filesPort.ts`** (cl-vk7's msg 93, taken by the slice
+  owner): `checkout.ts` is Node's reading of `.git`'s files; `filesPort.ts` holds the `Files` port, an interface, and
+  stays. `src/adapters/` holds eleven files and `node/`, which holds three (`checkout.ts`, `fileOps.ts`, `lock.ts`).
+- **Part 1, `StoreLocked` in a file of its own,** `src/facts/json/storeLocked.ts`: the lint holds a file to one class,
+  and `lockHeld.ts` has `LockHold`. `facts/layout/lock.ts` exports it from there, so its callers don't change.
+  `src/facts/json/` will hold more than the implementation's six (`jsonFiles.ts`, `jsonRead.ts` and `jsonWrite.ts`
+  come with part 3, splitting the store by what it does), under twelve.
+- **Part 1, the lock and clock in memory in `tests/helpers/memoryLock.ts`,** beside `memoryFileOps.ts`, which the
+  implementation names alone; `tests/helpers/` is past twelve already (40 entries), so one more is said here.
+- **Part 1, `holdingLock`'s body is given the hold** (chosen 2), so `init`, `facts copy`, `facts import` and `facts
+  migrate` can pass it down later; their bodies take no argument today, and don't change.
+- **Part 1, `facts/layout/lock.ts` imports Node's port from `src/adapters/node/lock.ts`:** facts importing an adapter,
+  as the implementation's table has it ("over `holdLock` and Node's port").
+- **Part 1, `ports.ts` at its 300 lines:** `TEST_DALBO_NOW`'s words joined `TEST_DALBO_STORE_DIR`'s comment, and the
+  file's heading lost a line, rather than the file split.
+- **Part 2, a journal's last line counts its rows,** `{"rows":N}`: a journal stopped at a line's end reads whole by its
+  lines alone, so Design 3's "torn" needs the count to be told. `journalOf` writes it; `replayOf` keeps nothing of a
+  journal whose count is missing or isn't its rows'.
+- **Part 2, `logs.ts` imports `parentOf` and `purposeSubsliceOf` from `src/commands/sliceIds.ts`,** as the
+  implementation's table names `parentOf`: the facts reading a command module's pure functions.
+- **Part 2, the line's round trip over every kind, full and empty, in the unit tests:** each kind's rows are fixed by
+  `kindRowsFilled.ts`, so no generator is needed; P1, through a store, is cl-rv1's.
 
 ## Closeout
 
