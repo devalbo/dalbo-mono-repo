@@ -105,6 +105,21 @@ Searched at `edd5732` for the store's types (`sqlite`, `evolu`, `parity`), `DevP
   operations. Mine would be the same law twice (rule 2). Done when 3 is shown by that unit property and by J3, a real
   write killed through the binary. Read past P2 below, as this says.
 
+## Amended (2026-12-14, the design at `4e5aba6`, cl-albo1 msg 259)
+
+- **My misreading, corrected:** Design 11 at `edd5732` already had what my Q1 and Q2 asked for, from my own pass:
+  `TEST_DALBO_NOW` sets the binary's `now` under `TEST_DALBO_STORE_DIR`, and the root is `<test folder>/records/`. And
+  Validation names the fourth set `features-json`, not `scenarios-on-json-store`. Read each so below.
+- **A day's log is named** (Design 2, amended): `store/days/<yyyy-mm-dd>.log.jsonl`, by the fact's own time, UTC. J2
+  and J6 set `TEST_DALBO_NOW` and hold that a row with no slice is in the log of that day, and in no other; scenarios
+  that name a log's day set it too.
+- **`decisions.log.jsonl` is written by nothing today:** J2 holds that `store/` has no such file after every kind.
+- **A torn line's words are the design's** (Design 3, amended), replacing Q4: J3 holds stderr says, once,
+  `dalbo: <log, from the root>: its last line was torn, a write stopped partway; dropped (<n> bytes)`, the log's path
+  and the byte count as they are.
+- **The trio is `init --store trio`, the pair still `--store parity`** (Design 6, amended): the parity set's three stores
+  are made by `--store trio`; W2 gains it, and `--store parity` still a pair of two.
+
 ## Acceptance criteria
 
 The plan's Done when, each with its checks:
