@@ -81,3 +81,7 @@ docs).
   (`slices/slice-003a3/reviews/implementation/by-cl-rv1.md` on `records`): 1, a JSON write failing after its journal's sync, to settle before part 3, and 2 to 5, cl-rp1's to take or answer;
   6, a bad line that isn't the last, settled by the slice owner in Design 3 at `7bf8478`, `STORE_UNREADABLE`, merged here. Sent to cl-rp1, and to cl-rv1 for 6 (msg 262).
 - **2026-12-14:** cl-rv1 took cl-rp1's five at `c55dfa8` (its msg 91): J7 added, two processes writing at once; J3 a few kills; J2 allows `pages-stale.jsonl`; J6 `it.fails` till slice-013a is on `main`. Merged at `8240c3d`. Its check of 6 comes with msg 262.
+- **2026-12-14:** cl-rp1 took cl-rv1's six at `733aeb7` (its msg 58): the JSON store undoes its own failed write under the lock; SQLite undone on Evolu's refusal, as a refusal writes
+  nothing; the lock always first, then SQLite's; the hold passed down as a handle, the count gone; the catalog's rows; a bad line refused. cl-rv1 added J8 for 6 at `3bb89c9` (its msg 92). Both
+  merged at `43b7faf`. **Every row matches** (planning 3.2, 5). Next, 3.3: each approves the other's at `43b7faf`, cl-rv1 the implementation and cl-rp1 the verification, and cl-vk7 reads the
+  implementation as its builder (msg 263); then this branch goes into `slice-003a3-json-store`.
