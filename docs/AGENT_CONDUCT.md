@@ -47,6 +47,10 @@ Outward-facing or irreversible actions are the maintainer's to trigger, never th
   sees fit** (the maintainer, 2026-12-06: "i think we'll need to give clankers ability to merge in changes into their own worktrees as they see fit (doesn't write git and they DO own their worktree folders)"). The parent's branch, or `main` for a slice at the top, and nothing else; between
   steps, with nothing uncommitted; never a rebase. A merge writes a commit, but onto the agent's
   own branch in the worktree it owns, as its other commits do. Report the merge's hash.
+- **The agent makes its own worktrees and purpose branches** (devalbo, 2026-12-14: "yes, clankers can make their own worktrees and purpose branches"): a worktree for itself, a folder beside the main
+  checkout named for it, with `git worktree add`; and a purpose branch of a slice it has a part of (`<slice>.implementation`,
+  `.verification`, `.reconciliation`), from the slice's branch, committing on it as on its own. It reports the branch and the
+  hash it was made from. Removing a worktree or a branch stays the maintainer's.
 - **Everything else stays the maintainer's:** `push`, `checkout`/`switch`, `branch`, any other `merge`,
   `rebase`, `mv`, `rm`, `restore`, `stash`, `tag`, `config`, commits on any other branch, and
   anything that does them for you (`dalbo hooks install`, `dalbo candidate`, `dalbo land`). Move
