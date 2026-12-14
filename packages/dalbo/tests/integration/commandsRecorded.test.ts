@@ -1,11 +1,18 @@
 import { spawn } from "node:child_process";
-import { createHash } from "node:crypto";
-import { readFile, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { describe, expect, it } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
-import { codeOf, commandsIn, type RanRow, ranIn, rowsOf, writeIn } from "../helpers/commandsRun.ts";
+import {
+  codeOf,
+  commandsIn,
+  gitBlobOf,
+  keptAt,
+  type RanRow,
+  ranIn,
+  rowsOf,
+  writeIn,
+} from "../helpers/commandsRun.ts";
 import {
   BIN,
   dalbo,
@@ -57,12 +64,15 @@ describe("R1: every command dalbo has, reads too, kept as it ends (Done when 1; 
     async () => {
       const workspace = await setUpWorkspace("sqlite");
       const help = await dalbo(workspace, ["help"]);
-      const commands = commandsIn(help.stdout);
+      // Once each: `help` names a command with two forms (`slice add`, `slice start`, `facts migrate`) twice.
+      const commands = [...new Set(commandsIn(help.stdout))];
       expect(commands).toContain("slices");
+      const since = new Date().toISOString();
       for (const name of commands) {
         await dalbo(workspace, [...name.split(" "), ...(ENDING[name] ?? [])], AS);
       }
-      const rows = await ranIn(workspace);
+      // Its own runs alone: the workspace's set-up ran `init` before them.
+      const rows = (await ranIn(workspace)).filter(({ startedAt }) => (startedAt ?? "") >= since);
       for (const name of commands) {
         const kept = rowsOf(rows, name);
         expect(kept, `${name}'s commandRan`).toHaveLength(1);
@@ -119,29 +129,6 @@ describe("R3: --because and --prompted-by, on every command (Done when 3; Design
     SPAWNS_MS,
   );
 });
-
-/** A file's git blob, as `git hash-object` gives it, worked out here so git isn't asked. */
-const gitBlobOf = (bytes: Uint8Array): string =>
-  createHash("sha1")
-    .update(`blob ${String(bytes.length)}\0`)
-    .update(bytes)
-    .digest("hex");
-
-/** The files under `folders` whose path ends with `location`: where the output was kept. */
-const keptAt = async (
-  folders: readonly FilePath[],
-  location: string,
-): Promise<readonly string[]> => {
-  const found: string[] = [];
-  for (const folder of folders) {
-    const entries = await readdir(folder, { withFileTypes: true, recursive: true }).catch(() => []);
-    for (const entry of entries) {
-      const path = join(entry.parentPath, entry.name);
-      if (entry.isFile() && (path === location || path.endsWith(`/${location}`))) found.push(path);
-    }
-  }
-  return found;
-};
 
 describe("R12: --keep-output, the output kept as a file only when asked (Design 2; reconciliation G1)", () => {
   it.fails(
