@@ -1,7 +1,7 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { RelayAddress } from "../facts/relay.ts";
+import type { RelayAddress } from "../facts/relayAddress.ts";
 import type { DalboFacts } from "../facts/schema.ts";
 import type {
   Agent,

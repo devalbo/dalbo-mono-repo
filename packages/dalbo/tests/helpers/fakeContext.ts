@@ -11,7 +11,7 @@ import {
 } from "../../src/adapters/ports.ts";
 import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
 import { factId } from "../../src/facts/store.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import {
   type FakeLayout,
   type FakeLayoutOptions,

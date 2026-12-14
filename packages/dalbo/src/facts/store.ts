@@ -1,7 +1,7 @@
-import { createIdFromString } from "@evolu/common";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
+import { evoluIdOf } from "./evoluIds.ts";
 import {
   type FactId,
   factIdSchema,
@@ -80,8 +80,7 @@ export const canonicalJson = (value: unknown): CanonicalJson =>
   );
 
 /** A fact's id: a hash of its type and fields, in Evolu's id format, the same in every store. */
-export const factId = (fact: object): FactId =>
-  factIdSchema.parse(createIdFromString(canonicalJson(fact)));
+export const factId = (fact: object): FactId => factIdSchema.parse(evoluIdOf(canonicalJson(fact)));
 
 /** Facts with their ids, each id once, in the order given. */
 export const withIds = <F extends object>(facts: readonly F[]): ReadonlyMap<FactId, F> =>

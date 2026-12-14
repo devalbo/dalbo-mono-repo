@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import {
   AS,
   changed,

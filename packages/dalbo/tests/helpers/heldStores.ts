@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { FilePath } from "../../src/adapters/ports.ts";
 import { evoluAuthorsIn, openEvoluReader } from "../../src/facts/evoluReader.ts";
 import { DALBO_EVOLU, evoluFolderSchema } from "../../src/facts/evoluStore.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { DALBO_SQLITE, openSqliteStore } from "../../src/facts/sqliteStore.ts";
 import { dalbo, freshWorkspace, storeOf } from "./realDalbo.ts";
 import { snapshot, sqliteIn } from "./storeFiles.ts";

@@ -9,7 +9,7 @@ import { copiedOver, freshStores, type FreshStores } from "../../helpers/parityS
 import { StoreWriteError, whyOf } from "../../../src/facts/storeWriteError.ts";
 import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
 import { DALBO_EVOLU, type EvoluFolder, openEvoluStore } from "../../../src/facts/evoluStore.ts";
-import { relayAddressSchema } from "../../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { FACTS, type DalboFacts, type FactId } from "../../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, openSqliteStore } from "../../../src/facts/sqliteStore.ts";

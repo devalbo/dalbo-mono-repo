@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { serveRelay, storeWhereOf, withStore, writeTo } from "../../../src/commands/storeAccess.ts";
 import { succeeded } from "../../../src/commands/result.ts";
-import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../../../src/facts/relay.ts";
+import {
+  DALBO_RELAY,
+  type RelayAddress,
+  relayAddressSchema,
+} from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";

@@ -1,4 +1,4 @@
-import { relayAddressSchema } from "../../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { describe, expect, it } from "vitest";
 import {

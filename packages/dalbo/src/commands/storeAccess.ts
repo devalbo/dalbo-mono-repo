@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import { type ParityGap, StoreParityError } from "../facts/devParityStore.ts";
 import { StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
-import { DALBO_RELAY, type RelayAddress } from "../facts/relay.ts";
+import { DALBO_RELAY, type RelayAddress } from "../facts/relayAddress.ts";
 import type { DalboFacts, FactOf } from "../facts/schema.ts";
 import type { Agent, Repo } from "../facts/sliceSchema.ts";
 import type { FactStore, Written } from "../facts/store.ts";

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "../../../src/adapters/parity.ts";
 import { factsOver, untilStopped } from "../../../src/adapters/facts.ts";
-import { type RelayAddress, relayAddressSchema } from "../../../src/facts/relay.ts";
+import { type RelayAddress, relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";

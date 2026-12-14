@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { dalbo, freshWorkspace, type RealRun, storeOf } from "./realDalbo.ts";
 import type { Kind } from "./rebuilt.ts";
 import { sliceFact, sliceUpdateFact } from "./sliceFacts.ts";

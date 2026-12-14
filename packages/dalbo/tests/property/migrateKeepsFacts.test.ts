@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 import { generatedAsync, type Random } from "../helpers/seeded.ts";
 import { sliceFact } from "../helpers/sliceFacts.ts";

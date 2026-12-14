@@ -25,7 +25,7 @@ import { z } from "zod";
 import { nodeEvoluDeps } from "./evoluNode.ts";
 import { type AnyTables, EVOLU_TABLES, type EvoluTables, type FactsEvolu } from "./evoluTables.ts";
 import { writerOver } from "./evoluWriter.ts";
-import type { RelayAddress } from "./relay.ts";
+import type { RelayAddress } from "./relayAddress.ts";
 import type { Agent } from "./sliceSchema.ts";
 import {
   type DalboFacts,

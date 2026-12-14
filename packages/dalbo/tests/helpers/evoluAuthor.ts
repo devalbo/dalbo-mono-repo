@@ -3,7 +3,7 @@
 // and exits. In a process of its own, as a version-1 dalbo made it: Evolu keeps the schema a
 // database was first opened with in a process, so the test's own first open is the bring-up's.
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../src/facts/evoluStore.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { sliceFact } from "./sliceFacts.ts";
 

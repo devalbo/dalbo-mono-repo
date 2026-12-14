@@ -16,8 +16,8 @@ import {
   relayAddressSchema,
   relayFolderSchema,
   type RunningRelay,
-  startRelay,
-} from "../../src/facts/relay.ts";
+} from "../../src/facts/relayAddress.ts";
+import { startRelay } from "../../src/facts/evoluRelay.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process, in a workspace of its own with

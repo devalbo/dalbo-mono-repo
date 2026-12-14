@@ -7,7 +7,7 @@ import {
 } from "../../../../src/commands/store/everyEvolu.ts";
 import { FACTS, type DalboFacts, type FactId } from "../../../../src/facts/schema.ts";
 import { madeStoreOf } from "../../../../src/facts/layout/version.ts";
-import { relayAddressSchema } from "../../../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { FactStore } from "../../../../src/facts/store.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";

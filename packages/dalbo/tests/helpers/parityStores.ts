@@ -5,7 +5,7 @@ import type { Facts } from "../../src/adapters/ports.ts";
 import { copyFacts } from "../../src/commands/factsCopy.ts";
 import { evoluFolderSchema } from "../../src/facts/evoluStore.ts";
 import { writeConfig } from "../../src/facts/layout/make.ts";
-import { relayAddressSchema } from "../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";

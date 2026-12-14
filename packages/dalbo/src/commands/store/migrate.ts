@@ -5,7 +5,7 @@ import { whyOf } from "../../facts/storeWriteError.ts";
 import type { Context, FilePath } from "../../adapters/ports.ts";
 import type { BackupOf, BackupPath, Backups } from "../../facts/layout/backup.ts";
 import type { MigrationName, StoreConfig, StoreEntry } from "../../facts/layout/config.ts";
-import { EvoluBringUpFailed } from "../../facts/layout/bringUp.ts";
+import { EvoluBringUpFailed } from "../../facts/layout/bringUpFailed.ts";
 import { judge, storesIn } from "../../facts/layout/version.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
 import type { StoreFolder } from "../../facts/storeWhere.ts";

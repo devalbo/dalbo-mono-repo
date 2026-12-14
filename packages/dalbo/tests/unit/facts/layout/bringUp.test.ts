@@ -7,14 +7,10 @@ import {
   evoluFolderSchema,
   openEvoluStore,
 } from "../../../../src/facts/evoluStore.ts";
-import {
-  bringUpEvolu,
-  bringUpIn,
-  bringUpSqlite,
-  EvoluBringUpFailed,
-} from "../../../../src/facts/layout/bringUp.ts";
+import { bringUpEvolu, bringUpIn, bringUpSqlite } from "../../../../src/facts/layout/bringUp.ts";
+import { EvoluBringUpFailed } from "../../../../src/facts/layout/bringUpFailed.ts";
 import { readMigrations } from "../../../../src/facts/layout/migrations.ts";
-import { relayAddressSchema } from "../../../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import {
   DALBO_SQLITE,

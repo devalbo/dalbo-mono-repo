@@ -13,8 +13,8 @@ import {
   relayAddressSchema,
   relayFolderSchema,
   type RunningRelay,
-  startRelay,
-} from "../../../src/facts/relay.ts";
+} from "../../../src/facts/relayAddress.ts";
+import { startRelay } from "../../../src/facts/evoluRelay.ts";
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
 import { readOnly } from "../../helpers/storeFaults.ts";

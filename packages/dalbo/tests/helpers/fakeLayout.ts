@@ -6,7 +6,7 @@ import { readConfig } from "../../src/facts/layout/configRead.ts";
 import type { Kept } from "../../src/facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "../../src/facts/layout/version.ts";
 import { backupPathSchema } from "../../src/facts/layout/backup.ts";
-import { EvoluBringUpFailed } from "../../src/facts/layout/bringUp.ts";
+import { EvoluBringUpFailed } from "../../src/facts/layout/bringUpFailed.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { configOf, VERSION_1 } from "./storeConfigs.ts";

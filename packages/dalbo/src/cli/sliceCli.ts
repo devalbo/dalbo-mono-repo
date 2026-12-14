@@ -20,7 +20,7 @@ import type { Signed } from "../commands/signing.ts";
 import { listSlices } from "../commands/sliceView.ts";
 import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
-import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relay.ts";
+import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relayAddress.ts";
 import {
   type Agent,
   agentSchema,
