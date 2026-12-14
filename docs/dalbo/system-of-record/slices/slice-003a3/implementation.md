@@ -122,12 +122,13 @@ And chosen 3 below, `init --store trio`, is a contract, so it's taken into Desig
    golden pages are the test (Design 11). A page's first line after its title says it's rendered, from which logs,
    and not to edit it (Design 7).
 6. **`--root` asked in a terminal** (Design 6): `Ask` gains `text(question)`, answered in a terminal and refused
-   elsewhere, as `choose` is. Outside one, `init --store json` with no `--root` is refused `ROOT_REQUIRED`. The
+   elsewhere, as `choose` is. Outside one, `init --store json` with no `--root` is refused `ROOT_REQUIRED`, first in its line, naming `--root` (the reconciliation's G4). The
    root is kept as an absolute path, `realPath` of what's given, in the config, per machine (Design 1).
 7. **The `store/` and its names, in `STORE_FILES`:** `store` (the folder under the root), `journal.jsonl`,
    `pages-stale.jsonl`. They're constants, as the store folder's names are.
-8. **The root under `TEST_DALBO_STORE_DIR`** (Design 11): `join(dirname(testStoreDir), "records")`, whatever the
-   config says. `init` writes it there under test, so a scenario's steps find it without reading the config.
+8. **The root is what `--root` gives, under test as anywhere** (Design 11; the reconciliation's M1, cl-albo1 msg
+   260): `<test folder>/records/` is where the tests put it, by `--root`, not where the binary forces it. No
+   override under `TEST_DALBO_STORE_DIR`.
 
 ## Where it lives
 
@@ -277,7 +278,8 @@ Each part is a commit, compiles, and has its unit tests at 100% coverage.
    - Every kind written and listed back, each line valid by slice-003a2a's JSON Schema file for its kind (Done
      when 2).
    - The property of Design 11: for each operation of a write, stopped there and reopened, all of the command's
-     facts or none (Done when 3).
+     facts or none (Done when 3). **And the replay's own:** for each operation of a replay, stopped there, all or none
+     after the next open (Design 3; the reconciliation's G1).
 
 4. **The config and the judging.**
    - The `json` entry. The refinements: a `parity` entry names two or three stores, one of each type, and a
@@ -286,7 +288,7 @@ Each part is a commit, compiles, and has its unit tests at 100% coverage.
    - `StoreSeen.json` and `judgeOne` for it, missing when `<root>/store/` isn't there.
    - `STORE_KINDS` with `json`. `storeKindOf` replaced by the entry's type, so `DALBO_STORE` names an id, refused
      naming those there are; `storeRefusalsHeld.test.ts`'s expected fail taken off (Done when 10).
-   - `factsOver.open` opening `json` from its entry, the root under test as chosen 8.
+   - `factsOver.open` opening `json` from its entry, its root the entry's, under test too (chosen 8).
 5. **The trio.** `devParityStore` over two or three in chosen 1's order; `gapsIn` naming each gap's store;
    `StoreWriteError` and `heldBy` widened; `parityOver` opening the JSON store when the entry names one. Unit tests:
    - every refusal at every store, what's held after, and what's said;
