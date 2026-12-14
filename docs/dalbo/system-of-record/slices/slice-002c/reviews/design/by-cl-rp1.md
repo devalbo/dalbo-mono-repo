@@ -65,6 +65,27 @@ Asked in cl-albo1 msg 208. **Read:** the draft whole and its notes; slice-003a2b
 
 **Verdict on the draft at 01:34 UTC: approved, with findings, another look asked** at 1 to 4.
 
+## Round 2, 2026-12-14, the other look at 1 to 4, on the draft on `records` as at 01:46 UTC: approved
+
+Asked in cl-albo1 msg 211. **Read:** the draft's Done when and Design, 11 to 18 against 1 to 10. Nothing was run. slice-003a2b's
+draft not read again: its two findings are devalbo's to take there.
+
+**1 to 4 are made:** 1 by 11, three answers, and `NOT_READY` for pick-up; 2 by 12, in the file and the way back to `designing`; 3
+by 13, the commit read from, and `SLICE_NOT_STARTED`; 4 by devalbo's "All three", in 6. The riders are in as 14 to 18.
+
+### Riding
+
+1. **Likely: 12 names a guard nothing builds,** `the-design-changed-since-approval`. It isn't in Design 3 or Done when's second
+   line, so it would be judged "for a person", and a design changed under the plans would need a `slice set` with a note.
+   **Asked:** add it to Design 3 and that line; it's `a-part-changed-since-approval` for `design` alone.
+2. **Likely: 13 keeps the commit in `commandRan`,** which is slice-013a's. **Asked:** Design 1 says it lands after slice-013a too.
+3. **Certain: Done when, and Designs 2, 4 and 8, still read as before 11 to 13.** Done when's first line has "none holds: refused";
+   its third, the move back to `planning-build-and-verification` only; its sixth and Design 8, "read at the reconciliation branch's
+   head"; Design 4, "the branch's head". "Designs 4 and 8 read so" asks the reader to fold them. cl-rv1 writes its checks from Done
+   when, so **asked:** bring those lines to 11 to 13 before cl-rv1 plans, as slice-012 was folded.
+
+**Verdict on the draft at 01:46 UTC: approved.** No other look needed.
+
 ## Back and forth
 
 <!-- Appended, oldest first: one line each, by anyone. -->

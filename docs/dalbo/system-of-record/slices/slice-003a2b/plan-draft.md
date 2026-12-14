@@ -238,7 +238,7 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 
 **Brought to the redesigned data, 2026-12-14,** by cl-albo1, a clarification, no meaning changed: the data devalbo approved on 2026-12-13 (`docs/guide/data/` on `records`) renamed the rows this design names, and replaces formats.md where they differ. Read: `sliceUpdate`'s state as `sliceStateSet` (`stateName`, with `stateReason` and `atCommit`), its owner as `sliceOwnerSet`; `sliceStarted` as `sliceStartedOnBranch`; `sliceWorkflow` as `sliceWorkflowSet`; "formats.md" as the data pages, and formats.md's numbered points where the pages are silent. A command that sets a state and an owner writes both rows, all or none, as slice-003a2a builds it. The workflows file itself is this design's, as it was.
 
-**Found by slice-002c's design review, 2026-12-14** (cl-rp1, its round 1, 2 and 5; slice-002c's Designs 12 and 14), for devalbo with slice-002c's approval:
+**Found by slice-002c's design review, 2026-12-14** (cl-rp1, its round 1, 2 and 5; slice-002c's Designs 12 and 14), approved by devalbo with slice-002c's, 2026-12-14 ("Approve (Recommended)"):
 
 - **The move back on a changed part is `by: "slice plan"`,** not "a plan part set", which no command is; and a move from `planning-build-and-verification` to `designing`, `by: "slice plan"`, guard `the-design-changed-since-approval`, added to the file.
 - **Design 4's refusal of `slice set` for a move whose command is built** has one exception: a move with a guard dalbo has no function for, made by `slice set` with `--note` naming the guard checked by hand.
@@ -318,5 +318,6 @@ Dated entries; resume from the last.
   slice kept to its file's version; the release counted first; a repo always has its own file.
 - **2026-12-13:** **Approved** by devalbo ("yes").
 - **2026-12-14:** Brought to slice-003a2a's redesigned data, its rows' new names (a clarification); the catalog and docs line added.
+- **2026-12-14:** Two findings from slice-002c's design review approved by devalbo with it: the move back by `slice plan`, and `slice set --note` for a guard dalbo can't judge.
 - **Next:** `slice start`, once slice-003a2c's two parts are reconciled; built last, after slice-003a2c
   and slice-003a2a land.

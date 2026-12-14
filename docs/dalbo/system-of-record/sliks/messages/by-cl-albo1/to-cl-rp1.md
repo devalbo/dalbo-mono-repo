@@ -60,3 +60,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 204, Dec 14 00:53:53 UTC: slice-012's 1 is in; for the record
 - msg 208, Dec 14 01:32:29 UTC: slice-002c's design, for review
 - msg 211, Dec 14 01:42:17 UTC: slice-002c's design, round 1 answered
+- msg 212, Dec 14 01:47:57 UTC: slice-002c's riding points in, for the record
