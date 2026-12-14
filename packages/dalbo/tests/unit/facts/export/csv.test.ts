@@ -6,11 +6,11 @@ import {
   csvTextSchema,
   EmptyTextStored,
 } from "../../../../src/facts/export/csv.ts";
-import { type FieldName, fieldNameSchema } from "../../../../src/facts/schema.ts";
+import { type FieldName, fieldNameSchema, type FieldValue } from "../../../../src/facts/schema.ts";
 
 const columns = (...names: string[]): readonly FieldName[] =>
   names.map((name) => fieldNameSchema.parse(name));
-const row = (cells: Record<string, string | null>): CsvRow =>
+const row = (cells: Record<string, FieldValue>): CsvRow =>
   new Map(Object.entries(cells).map(([name, cell]) => [fieldNameSchema.parse(name), cell]));
 
 const read = (text: string, ...names: string[]) =>
@@ -24,6 +24,15 @@ describe("a kind's CSV", () => {
     expect(
       csvOf(columns("id", "name"), [row({ id: "a", name: "one" }), row({ id: "b", name: "two" })]),
     ).toBe("id,name\r\na,one\r\nb,two\r\n");
+  });
+
+  it("writes a whole number in digits, and yes or no as true or false (slice-003a2a)", () => {
+    expect(
+      csvOf(columns("id", "count", "seen"), [
+        row({ id: "a", count: 0, seen: true }),
+        row({ id: "b", count: 12, seen: false }),
+      ]),
+    ).toBe("id,count,seen\r\na,0,true\r\nb,12,false\r\n");
   });
 
   it("is its columns alone with no rows", () => {

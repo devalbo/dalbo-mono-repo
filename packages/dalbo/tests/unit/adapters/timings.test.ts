@@ -1,4 +1,4 @@
-import { relayAddressSchema } from "../../../src/facts/relay.ts";
+import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { describe, expect, it } from "vitest";
 import {
@@ -12,7 +12,8 @@ import { NO_TIMINGS, timingOn } from "../../../src/adapters/timings.ts";
 import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { fakeContext, path } from "../../helpers/fakeContext.ts";
-import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { idOf } from "../../helpers/idOf.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 
 /**
  * dalbo's own timings (slice-002a1's plan, Design 1), on a clock that steps 2 ms a reading, over the
@@ -53,9 +54,9 @@ describe("dalbo's own timings", () => {
       author: agentSchema.parse("agent-a"),
       relay: relayAddressSchema.parse("ws://localhost:9/"),
     });
-    await store.write([sliceFact()]);
-    await store.write([sliceFact()]);
-    expect(await store.list("slice")).toHaveLength(1);
+    await store.write([sliceAddedFact()]);
+    await store.write([sliceAddedFact()]);
+    expect(await store.list("sliceAdded")).toHaveLength(1);
     expect(await store.exclusive(() => Promise.resolve("held"))).toBe("held");
     await store.close();
     const started: string[] = [];
@@ -69,7 +70,7 @@ describe("dalbo's own timings", () => {
         "dalbo: timings, in ms, 22.0 in all:",
         "  sqlite open  2.0",
         "  sqlite write ×2  4.0",
-        "  sqlite list slice  2.0",
+        "  sqlite list sliceAdded  2.0",
         "  sqlite close  2.0",
       ].join("\n"),
     );
@@ -91,8 +92,8 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
     const timing = timingOn(stepping());
     const facts: Facts = timing.facts(fakeContext().ctx.facts);
     const sqlite = await facts.openSqlite(JUDGED, agentSchema.parse("agent-a"));
-    await sqlite.writeHeld([sliceFact()], () => Promise.resolve());
-    await sqlite.write([sliceFact({ slice: "slice-002" })]);
+    await sqlite.writeHeld([sliceAddedFact()], () => Promise.resolve());
+    await sqlite.write([sliceAddedFact({ sliceId: "slice-002" })]);
     expect(timing.timings.report()).toBe(
       [
         "dalbo: timings, in ms, 14.0 in all:",
@@ -100,6 +101,22 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
         "  sqlite writeHeld  2.0",
         "  sqlite write  2.0",
       ].join("\n"),
+    );
+  });
+
+  it("times its held keep beside its keep (slice-003a2a, Design 2)", async () => {
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const author = agentSchema.parse("agent-a");
+    const sqlite = await facts.openSqlite(JUDGED, author);
+    const row = (slice: string) => {
+      const fact = sliceAddedFact({ sliceId: slice });
+      return { id: idOf(fact, author), author, fact };
+    };
+    await sqlite.keepHeld([row("slice-001")], () => Promise.resolve());
+    await sqlite.keep([row("slice-002")]);
+    expect(timing.timings.report()).toMatch(
+      /\n {2}sqlite keepHeld {2}2\.0\n {2}sqlite keep {2}2\.0$/u,
     );
   });
 });

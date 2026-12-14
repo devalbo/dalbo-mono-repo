@@ -13,14 +13,17 @@ import {
   relayAddressSchema,
   relayFolderSchema,
   type RunningRelay,
-  startRelay,
-} from "../../../src/facts/relay.ts";
+} from "../../../src/facts/relayAddress.ts";
+import { startRelay } from "../../../src/facts/evoluRelay.ts";
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
 import { readOnly } from "../../helpers/storeFaults.ts";
-import { factId } from "../../../src/facts/store.ts";
+import { v1IdOf } from "../../helpers/idOf.ts";
+import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/v1Facts.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
-import { sliceFact } from "../../helpers/sliceFacts.ts";
+import { kindsContract } from "../../helpers/kindsContract.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 
 const freshFolder = async (): Promise<EvoluFolder> =>
   evoluFolderSchema.parse(join(await mkdtemp(join(tmpdir(), "dalbo-evolu-")), STORE_FILES.evolu));
@@ -55,6 +58,12 @@ factStoreContract("evolu", async () => {
       return readOnly(folder);
     },
   };
+});
+
+kindsContract("evolu", async () => {
+  const folder = await freshFolder();
+  return (author, lists) =>
+    openEvoluStore({ ...DALBO_EVOLU, lists }, { folder, author, relay: relayAddress() });
 });
 
 describe("the evolu store's folder", () => {
@@ -98,7 +107,7 @@ describe("the evolu store's syncing", () => {
       relay: NO_RELAY,
       syncWaitMs: 200,
     });
-    expect(await offline.write([sliceFact()])).toMatchObject({ written: 1, skipped: 0 });
+    expect(await offline.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
     await offline.close();
     await (
       await openEvoluStore(DALBO_EVOLU, { folder, author: AGENT_A, relay: relayAddress() })
@@ -108,7 +117,7 @@ describe("the evolu store's syncing", () => {
       author: AGENT_B,
       relay: relayAddress(),
     });
-    expect(await other.list("slice")).toHaveLength(1);
+    expect(await other.list("sliceAdded")).toHaveLength(1);
     await other.close();
   });
 
@@ -128,16 +137,18 @@ describe("the evolu store's syncing", () => {
 describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () => {
   it("refuses a batch with a fact over maxMutationSize before its first upsert, storing none", async () => {
     const folder = await freshFolder();
-    const store = await openEvoluStore(DALBO_EVOLU, { folder, author: AGENT_A, relay: NO_RELAY });
-    // Unbounded until slice-003a2, so a name this long parses. Evolu packs plain text, so 650,000
-    // characters measure under its 640,000 bytes; a million measure about 750,000.
-    const large = sliceFact({ slice: "slice-002", name: "x".repeat(1_000_000) });
-    const refused = await store.write([sliceFact(), large]).catch((error: unknown) => error);
+    // Every kind's text has a maximum since slice-003a2a, so none of the 36 reaches Evolu's
+    // 640,000 bytes; version 1's note has none, so the refusal is met through its schema. Evolu
+    // packs plain text, so a million characters measure about 750,000 bytes.
+    const store = await openEvoluStore(V1_EVOLU, { folder, author: AGENT_A, relay: NO_RELAY });
+    const large = v1SliceUpdateFact({ note: "x".repeat(1_000_000) });
+    const refused = await store.write([v1SliceFact(), large]).catch((error: unknown) => error);
     expect(await store.list("slice")).toEqual([]);
+    expect(await store.list("sliceUpdate")).toEqual([]);
     // The refusal names the fact and both sizes (V20).
     expect(refused instanceof Error ? refused.message : refused).toMatch(
       new RegExp(
-        `^slice ${factId(large).slice(0, 8)} is \\d+ bytes, over Evolu's maxMutationSize \\(640000\\)$`,
+        `^sliceUpdate ${v1IdOf(large).slice(0, 8)} is \\d+ bytes, over Evolu's maxMutationSize \\(640000\\)$`,
         "u",
       ),
     );

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evoluFileSchema } from "../../../src/facts/evoluReader.ts";
 import { evoluFolderSchema } from "../../../src/facts/evoluStore.ts";
-import { relayFolderSchema } from "../../../src/facts/relay.ts";
+import { relayFolderSchema } from "../../../src/facts/relayAddress.ts";
 import { sqliteFileSchema } from "../../../src/facts/sqliteStore.ts";
 import { repoIdSchema, STORE_FILES, storeWhereSchema } from "../../../src/facts/storeWhere.ts";
 

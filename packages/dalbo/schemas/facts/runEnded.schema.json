@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "atTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+      "brand": "Timestamp"
+    },
+    "runId": { "type": "string", "pattern": "^[\\w-]{22}$", "brand": "RunId" },
+    "runOutcome": {
+      "type": "string",
+      "enum": ["every-stage-passed", "failed-at-a-stage", "unable-to-run", "stopped"]
+    },
+    "failedAtStage": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 250,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "brand": "StageName"
+        },
+        { "type": "null" }
+      ]
+    },
+    "errorMessage": {
+      "anyOf": [
+        { "type": "string", "minLength": 1, "maxLength": 20000, "brand": "ErrorFreeText" },
+        { "type": "null" }
+      ]
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "brand": "DurationMs"
+    },
+    "savedByCacheMs": {
+      "anyOf": [
+        { "type": "integer", "minimum": 0, "maximum": 9007199254740991, "brand": "DurationMs" },
+        { "type": "null" }
+      ]
+    },
+    "reportLocation": {
+      "anyOf": [
+        { "type": "string", "minLength": 1, "maxLength": 2000, "brand": "DocLocation" },
+        { "type": "null" }
+      ]
+    },
+    "reportBlob": {
+      "anyOf": [
+        { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$", "brand": "Blob" },
+        { "type": "null" }
+      ]
+    }
+  },
+  "required": [
+    "atTime",
+    "runId",
+    "runOutcome",
+    "failedAtStage",
+    "errorMessage",
+    "durationMs",
+    "savedByCacheMs",
+    "reportLocation",
+    "reportBlob"
+  ],
+  "additionalProperties": false
+}

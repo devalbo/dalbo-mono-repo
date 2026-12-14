@@ -6,14 +6,13 @@ import { backUp } from "../../../../src/facts/layout/backup.ts";
 import { bringUpEvolu, bringUpSqlite } from "../../../../src/facts/layout/bringUp.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import {
-  DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
   type SqliteFile,
 } from "../../../../src/facts/sqliteStore.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { INVENTED_EVOLU, sqliteUpTo } from "../../../helpers/invented.ts";
-import { sliceFact } from "../../../helpers/sliceFacts.ts";
+import { v1SliceFact } from "../../../helpers/v1Facts.ts";
 import { evoluAuthorMade, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
 
 /** Two of cl-rv1's checks on slice-003a2c's `facts migrate`, below the command (V23, V28). */
@@ -27,13 +26,16 @@ afterEach(() => {
   place.done();
 });
 
+/** Version 1's SQLite, all five: these run on version 1's schemas since slice-003a2a. */
+const V1_SQLITE = () => sqliteUpTo(5);
+
 const written = async (file: SqliteFile, slice: string): Promise<void> => {
-  const store = openSqliteStore(DALBO_SQLITE, file, AUTHOR);
-  await store.write([sliceFact({ slice })]);
+  const store = openSqliteStore(V1_SQLITE(), file, AUTHOR);
+  await store.write([v1SliceFact({ slice })]);
   await store.close();
 };
 const slicesIn = async (file: SqliteFile): Promise<readonly string[]> => {
-  const store = openSqliteStore(DALBO_SQLITE, file, null);
+  const store = openSqliteStore(V1_SQLITE(), file, null);
   const facts = await store.list("slice");
   await store.close();
   return facts.map((fact) => fact.slice).toSorted();
@@ -55,7 +57,7 @@ describe("facts migrate, between its steps (Design 2)", () => {
       Date.UTC(2026, 11, 13),
     );
     await written(file, "slice-002");
-    bringUpSqlite(DALBO_SQLITE, file);
+    bringUpSqlite(V1_SQLITE(), file);
     expect(await slicesIn(file)).toEqual(["slice-001", "slice-002"]);
     expect(await slicesIn(sqliteIn(backup))).toEqual(["slice-001"]);
   });

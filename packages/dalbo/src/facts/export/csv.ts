@@ -15,6 +15,9 @@ export type CsvText = Inferred<typeof csvTextSchema>;
 /** A row's cell as its column holds it, by the column's name. */
 export type CsvRow = ReadonlyMap<FieldName, FieldValue>;
 
+/** A row a CSV gives back: each cell its text, or null where it's empty. */
+export type CsvCells = ReadonlyMap<FieldName, string | null>;
+
 /** Text stored empty: a store gone wrong, since no schema allows it. */
 export class EmptyTextStored extends Error {
   readonly column: FieldName;
@@ -29,6 +32,7 @@ const QUOTED = /[",\r\n]/u;
 const cellOf = (column: FieldName, value: FieldValue | undefined): string => {
   if (value === "") throw new EmptyTextStored(column);
   if (value === null || value === undefined) return "";
+  if (typeof value !== "string") return String(value);
   return QUOTED.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 };
 
@@ -45,7 +49,7 @@ export const csvOf = (columns: readonly FieldName[], rows: readonly CsvRow[]): C
 
 /** A CSV read: its rows, each by the columns asked for; or why it isn't one `csvOf` writes. */
 export type CsvRead =
-  | { readonly is: "read"; readonly rows: readonly CsvRow[] }
+  | { readonly is: "read"; readonly rows: readonly CsvCells[] }
   | { readonly is: "refused"; readonly why: string };
 
 /** A cell, quoted or not, then what ends it: a comma, or a line's end. */
@@ -72,7 +76,7 @@ const linesIn = (text: CsvText): readonly (readonly string[])[] | null => {
 };
 
 /** A cell's value: an empty one null; a row has a cell a column, so none is missing. */
-const valueOf = (cell: string | undefined): FieldValue =>
+const valueOf = (cell: string | undefined): string | null =>
   cell === undefined || cell === "" ? null : cell;
 
 /**
@@ -93,7 +97,7 @@ export const csvRowsOf = (text: CsvText, columns: readonly FieldName[]): CsvRead
   return {
     is: "read",
     rows: rest.map(
-      (cells): CsvRow => new Map(columns.map((column, at) => [column, valueOf(cells.at(at))])),
+      (cells): CsvCells => new Map(columns.map((column, at) => [column, valueOf(cells.at(at))])),
     ),
   };
 };

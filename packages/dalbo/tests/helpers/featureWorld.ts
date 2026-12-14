@@ -5,7 +5,7 @@ import { expect } from "vitest";
 import { existsSync } from "node:fs";
 import { type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
 import { STORE_FILES, type StoreKind, storeKindSchema } from "../../src/facts/storeWhere.ts";
-import type { RelayAddress } from "../../src/facts/relay.ts";
+import type { RelayAddress } from "../../src/facts/relayAddress.ts";
 import { commandSchema, readCommand } from "./featureWords.ts";
 import {
   dalbo,

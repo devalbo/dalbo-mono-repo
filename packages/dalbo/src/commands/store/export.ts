@@ -11,7 +11,7 @@ import {
   type FieldName,
   fieldNameSchema,
 } from "../../facts/schema.ts";
-import { atSchema } from "../../facts/sliceSchema.ts";
+import { timestampSchema } from "../../facts/kinds/brands.ts";
 import type { FactStore } from "../../facts/store.ts";
 import { FACT_TYPES } from "../factsCopy.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
@@ -24,16 +24,19 @@ export interface Exported {
   readonly rows: readonly { readonly type: FactType<DalboFacts>; readonly count: number }[];
 }
 
-/** A stored row, every column text or null: its id, its author and its fields. */
-const storedRowSchema = z.record(fieldNameSchema, z.string().nullable());
+/** A stored row, every column text, a number, yes or no, or null: its id, its author and its fields. */
+const storedRowSchema = z.record(
+  fieldNameSchema,
+  z.union([z.string(), z.number(), z.boolean()]).nullable(),
+);
 
 /** A kind's columns: `id` and `author` first, then its fields, in its schema's order. */
 export const columnsOf = (type: FactType<DalboFacts>): readonly FieldName[] =>
   ["id", "author", ...Object.keys(FACTS[type].shape)].map((raw) => fieldNameSchema.parse(raw));
 
-/** The time a row was written, in milliseconds, to order by. */
+/** The time a row was written, in milliseconds, to order by: every kind has `atTime`. */
 const timeOf = (row: CsvRow): number =>
-  Date.parse(atSchema.parse(row.get(fieldNameSchema.parse("at"))));
+  Date.parse(timestampSchema.parse(row.get(fieldNameSchema.parse("atTime"))));
 
 /** Two ids compared by their characters' codes, as no locale changes. */
 const byCode = (a: string, b: string): number => (a < b ? -1 : Number(a > b));

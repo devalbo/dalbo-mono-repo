@@ -1,8 +1,8 @@
 # A backlog item, waiting to go in: a stub for every command not built
 
-**In the backlog, 2026-12-13:** `docs/requirements.md` on `slice-003a2a-facts`, items 80 and 81; this file was its draft.
+**In the backlog, 2026-12-13:** `docs/requirements.md` on `slice-003a2a-facts`, items 82 and 83 (80 and 81 until 2026-12-14, `main` having its own by those numbers); this file was its draft.
 
-To go into `docs/requirements.md` as item 80, once slice-003a2c's branch has landed (79 is there).
+To go into `docs/requirements.md` as item 80 (82 since 2026-12-14), once slice-003a2c's branch has landed (79 is there).
 
 **80. A stub for every command that isn't built.** devalbo, 2026-12-13: "can we stub out implementations for all of these
 commands with an instruction for the clanker to handle it as the "low cost" implementation? that way, the clanker

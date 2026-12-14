@@ -1,4 +1,4 @@
 {{git-slice-001}}
-dalbo: slice-001 sliceStarted … to {{store}}
-dalbo: slice-001 sliceUpdate … to {{store}}
+dalbo: slice-001 sliceStartedOnBranch … to {{store}}
+dalbo: slice-001 sliceStateSet … to {{store}}
 dalbo: slice-001 starts on slice-001-validate-slice-start, from main, with docs/dalbo/plans/slice-001-validate-slice-start.md

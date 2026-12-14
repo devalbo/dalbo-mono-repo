@@ -11,9 +11,10 @@ const byAuthor = (a: { readonly author: string | null }, b: { readonly author: s
       : -1;
 
 /**
- * Every row of `stores` once, by its id: what every author's Evolu databases hold together. A fact
- * two authors wrote before they synced is held once in each of their databases, under each: the one
- * kept is under the author first by their characters' codes, so whoever reads, it's the same row.
+ * Every row of `stores` once, by its id: what every author's Evolu databases hold together. The
+ * same words by two authors are two rows, the author in each id (slice-003a2a, Design 3); one id
+ * held twice, as rows kept with their ids can be, is kept under an author before none, then under
+ * the author first by their characters' codes, so whoever reads, it's the same row.
  */
 export const together = <T extends FactType<DalboFacts>>(
   lists: readonly (readonly StoredOf<DalboFacts, T>[])[],
@@ -37,6 +38,7 @@ export const everyEvoluStore = (
 ): FactStore<DalboFacts> => ({
   batches: own.batches,
   write: (facts) => own.write(facts),
+  keep: (rows) => own.keep(rows),
   list: async (type) =>
     together(await Promise.all([own, ...others].map((store) => store.list(type)))),
   exclusive: (body) => own.exclusive(body),

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "repoId": { "type": "string", "pattern": "^[0-9a-f]{12}$", "brand": "RepoId" },
+    "atTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$",
+      "brand": "Timestamp"
+    },
+    "sliceId": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^slice-(\\d{3,})((?:[a-z](?:[1-9]\\d*[a-z])*(?:[1-9]\\d*)?)?)(?:\\.(implementation|verification|reconciliation)(?:\\.([a-z](?:[1-9]\\d*[a-z])*(?:[1-9]\\d*)?))?)?$",
+      "brand": "SliceId"
+    },
+    "workflowName": {
+      "type": "string",
+      "maxLength": 250,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "brand": "WorkflowName"
+    },
+    "workflowsBlob": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+      "brand": "Blob"
+    },
+    "guardsBlob": {
+      "anyOf": [
+        { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$", "brand": "Blob" },
+        { "type": "null" }
+      ]
+    },
+    "changedBecause": {
+      "anyOf": [
+        { "type": "string", "minLength": 1, "maxLength": 4000, "brand": "BecauseFreeText" },
+        { "type": "null" }
+      ]
+    }
+  },
+  "required": [
+    "repoId",
+    "atTime",
+    "sliceId",
+    "workflowName",
+    "workflowsBlob",
+    "guardsBlob",
+    "changedBecause"
+  ],
+  "additionalProperties": false
+}
