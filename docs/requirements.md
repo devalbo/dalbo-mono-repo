@@ -1301,7 +1301,15 @@ on devalbo's approval of ts-morph.
     (unit, integration, e2e by its `@e2e` tag, property), read from a test run's report, since
     `vitest list` finds no tests in a contract suite's file; the list and the counts printed, and kept
     as `docs/dalbo/system-of-record/tests.md`, a rendering once the JSON store is built. By hand until
-    then, the dailies' part 12. Beside item 45, `dalbo daily`, which runs it.
+    then, the dailies' part 12. Beside item 45, `dalbo daily`, which runs it. **And at every
+    candidate into `main`** (devalbo, 2026-12-14, asking why 149 scenarios were skipped: "as a
+    candidate gets brought to main, it would be good to have a count of the different test types
+    brought in and where (e2e, integration, etc)"): each kind's passed, expected to fail and
+    skipped, the target's last check against the candidate's and the difference, the skips by tag
+    (`@e2e`, `@parity`, `@designed`, `@by-hand`), and the test files added, changed and removed by
+    folder, in the slice's `landing.md`; written by `dalbo candidate build` (slice-003c) from the
+    reports moon writes to `packages/*/.check/numbers/`. By hand by the scribe until then
+    (`processes/merging.md` 3, on `records`).
 80. **`dalbo agent start <clanker>`: a clanker's session start command, from its soul.** devalbo,
     2026-12-13: "each soul should have its own starting command somewhere in its docs"; then, of this
     item, "do the backlog item as well". Prints the commands that start the clanker's session, the
