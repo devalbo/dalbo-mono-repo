@@ -39,17 +39,17 @@ ended. `dalbo cmd <id>` runs a block of commands under one id, so whoever gave i
 
 ## Done when
 
-- [ ] Every command dalbo has, reads too, writes one `commandRan` when it ends, done, refused or failed, every field [the data page](../../../../guide/data/commands-run.md) gives filled or said to be none: a test over every command, and a command added later fails it till it's wrapped.
-- [ ] A command's option with no safety mark throws where the command is declared; one marked not safe is kept as left out, and said so: tests.
-- [ ] `--because` and `--prompted-by` on every command, kept: tests, and a scenario.
-- [ ] A command that can't open the store, as on a folder not set up, still has its `commandRan`, kept aside and written the next time one can: tests.
-- [ ] Recording never changes what a command prints, or its exit: the existing scenarios, all passing unchanged.
-- [ ] `dalbo usage`, its counts, times and outcomes, by command and by agent, `--since`: scenarios.
-- [ ] `dalbo cmd <id>` refuses a block with `git push` in it, at that line, running nothing after: tests.
-- [ ] `dalbo cmd <id>` runs a block's commands, each a `commandRan` under the block's id, and `dalbo usage --block <id>` says how far it got: scenarios.
-- [ ] The timings below measured, before and after: recording adds no more than a few milliseconds to a command.
-- [ ] Reviewed by cl-rv1 and approved; `pnpm check` passes, coverage 100%.
-- [ ] **The command catalog and the docs brought up to date,** in the same work (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): each command this slice adds or changes, in `docs/guide/commands.md` as built, its options and what it writes; the data pages, README and features with it.
+- [x] Every command dalbo has, reads too, writes one `commandRan` when it ends, done, refused or failed, every field [the data page](../../../../guide/data/commands-run.md) gives filled or said to be none: a test over every command, and a command added later fails it till it's wrapped. **Ticked:** R1 to R13 (`commandsRecorded.test.ts`), each failing when a run's row isn't kept (cl-rv1's sign-off, 1 and 2).
+- [x] A command's option with no safety mark throws where the command is declared; one marked not safe is kept as left out, and said so: tests. **Ticked:** step 2's tests (`7565384`, `ed7b882`); R10 failing when a withheld value is kept (sign-off 2).
+- [x] `--because` and `--prompted-by` on every command, kept: tests, and a scenario. **Ticked:** step 4's tests (`d45ba2b`) and ALL-29 (sign-off 1).
+- [x] A command that can't open the store, as on a folder not set up, still has its `commandRan`, kept aside and written the next time one can: tests. **Ticked:** `commandsReadLate.test.ts` (R1 to R13's pending half), failing when pending rows aren't written in (sign-off 2).
+- [x] Recording never changes what a command prints, or its exit: the existing scenarios, all passing unchanged. **Ticked:** every scenario from `main` unchanged and passing (sign-off 4: 163 lines added, none removed).
+- [x] `dalbo usage`, its counts, times and outcomes, by command and by agent, `--since`: scenarios. **Ticked:** USAGE-01 to 04 (sign-off 1).
+- [x] `dalbo cmd <id>` refuses a block with `git push` in it, at that line, running nothing after: tests. **Ticked:** CMD-01 to 07, and the e2e by hand (sign-off 6: `CMD_LINE_REFUSED`, nothing run).
+- [x] `dalbo cmd <id>` runs a block's commands, each a `commandRan` under the block's id, and `dalbo usage --block <id>` says how far it got: scenarios. **Ticked:** CMD-01 to 07 and USAGE `--block`, and the e2e by hand (sign-off 6).
+- [x] The timings below measured, before and after: recording adds no more than a few milliseconds to a command. **Ticked:** the Timings, row 7 at `761e06e`: load 140.8 ms against 150, the recording 0.5 to 8.9 ms against 10 (Design 24's baseline).
+- [x] Reviewed by cl-rv1 and approved; `pnpm check` passes, coverage 100%. **Ticked:** cl-rv1's sign-off at `e5730ea` (its msg 101); `pnpm check --force` exit 0 at `5676857`, coverage 100% (the hand-off, cl-albo1 msg 279).
+- [x] **The command catalog and the docs brought up to date,** in the same work (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): each command this slice adds or changes, in `docs/guide/commands.md` as built, its options and what it writes; the data pages, README and features with it. **Ticked:** the README, AGENTS.md and the dalbo-work skill at `de608ad`; the data pages and the catalog on `records`, the catalog's `usage` line given `[--block <id>]` and the "on its branch" words made as landed at the landing (cl-ops1's msg 76, gap 10); the data pages late, as "What went differently" says.
 
 ## Design and contracts
 
@@ -280,6 +280,19 @@ Filled in when the slice ends, landed or not, and committed as the branch's last
 branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
 the landing, every fact about the slice from the store, the docs review, and what's left (which
 becomes subslices).
+
+**Closed out at the hand-off, 2026-12-14, by cl-albo1, the reconciler** (merging.md 1: Done when ticked here, not after).
+Every Done when line ticked against its proof above. Built by cl-vk7 (`slice-013a.implementation`, parts 1 to 7),
+verified and signed off by cl-rv1 at `e5730ea`, reconciled here at `a0a148c`, `main` (`be25bc9`) merged in at `0fa3262`;
+`pnpm check --force` exit 0 at `5676857`: unit 1001 and 1 expected fail, coverage 100%; integration 77 and 1; scenarios
+331, 1 and 151 skipped; property 10. Reviewed into `main` by cl-rp1 and cl-rv1, reconciled by cl-ops1 (12 rows,
+`slices/slice-013a/reviews/landing/reconciliation.md` on `records`). **Riding:** a run killed mid-drain strands every
+author's pending rows (cl-rv1); `usage` counts a block's git lines under "(not a command)" (cl-rv1); a `cd` to a file
+passes `cmd`'s check (cl-rp1's finding 5); what a block may do, Design 12's list, devalbo's (cl-ops1's 9). **`pnpm
+outdated -r`,** at `5676857`: `@moonrepo/cli` 2.6.8 to 2.6.9, `@types/node` 26.6.11 to 26.6.12, `oxfmt` 0.81.0 to 0.82.0,
+`oxlint` 1.96.0 to 1.97.0, `pnpm` 12.25.1 to 12.29.0, `quickpickle` 1.11.2 to 1.12.0; `drizzle-kit` and `drizzle-orm`
+1.0.0-rc.6 shown "latest" as an older `rc.5` build, so not behind. None upgraded here (AGENTS.md: asked first). **What's
+left:** the landing; the retro, merging.md 5.
 
 ## Retro
 
