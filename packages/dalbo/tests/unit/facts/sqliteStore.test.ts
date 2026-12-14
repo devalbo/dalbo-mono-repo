@@ -65,7 +65,7 @@ describe("the sqlite store's migrations", () => {
         .all(table)
         .map((row) => String(row["name"]))
         .toSorted();
-    for (const type of ["slice", "sliceUpdate", "sliceStarted"] as const) {
+    for (const type of ["sliceAdded", "sliceStateSet", "sliceStartedOnBranch"] as const) {
       expect(columnsOf(tableNameOf(factTypeNameSchema.parse(type)))).toEqual(
         [
           "id",
@@ -86,14 +86,16 @@ describe("the sqlite store's checks", () => {
     await openSqliteStore(DALBO_SQLITE, file, null).close();
     const raw = new DatabaseSync(file);
     // Plain strings on purpose: these rows go round the schema, straight to SQLite.
-    const update = (state: string, note: string | null) => () =>
+    const stateSet = (reason: string | null, note: string | null) => () =>
       raw
         .prepare(
-          `INSERT INTO slice_update (id, repo, slice, state, note, at) VALUES ('x', 'r', 's', ?, ?, 'a')`,
+          `INSERT INTO slice_state_set (id, repo_id, at_time, slice_id, slice_state, state_reason, note) VALUES ('x', 'r', 'a', 's', 'building', ?, ?)`,
         )
-        .run(state, note);
-    expect(update("done", null)).toThrow(/CHECK constraint failed: slice_update_state/u);
-    expect(update("building", "")).toThrow(/CHECK constraint failed: slice_update_note/u);
+        .run(reason, note);
+    expect(stateSet("done", null)).toThrow(
+      /CHECK constraint failed: slice_state_set_state_reason/u,
+    );
+    expect(stateSet(null, "")).toThrow(/CHECK constraint failed: slice_state_set_note/u);
     raw.close();
   });
 

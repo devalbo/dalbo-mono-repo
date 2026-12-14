@@ -5,11 +5,21 @@ import { join } from "node:path";
 import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
-import { makeSqliteStore, sqliteFileSchema } from "../../../src/facts/sqliteStore.ts";
+import { readMigrations } from "../../../src/facts/layout/migrations.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import {
+  DALBO_SQLITE,
+  makeSqliteStore,
+  openSqliteStore,
+  sqliteFileSchema,
+  VersionOneRowsHeld,
+} from "../../../src/facts/sqliteStore.ts";
 import { V1_EVOLU_TABLES } from "../../../src/facts/v1/evoluTables.ts";
 import { V1_FACTS } from "../../../src/facts/v1/schemas.ts";
 import { V1_SQLITE_TABLES } from "../../../src/facts/v1/sqliteTables.ts";
 import { sqliteUpTo } from "../../helpers/invented.ts";
+import { VERSION_1, VERSION_2 } from "../../helpers/storeConfigs.ts";
+import { v1SliceFact } from "../../helpers/v1Facts.ts";
 
 /**
  * What SQLite says of a table's columns: each one's name, type and whether it takes null, the
@@ -62,5 +72,52 @@ describe("version 1, kept to read (slice-003a2a, implementation 11)", () => {
         [...Object.keys(V1_FACTS[type].shape), "id", "author"].toSorted(),
       );
     }
+  });
+});
+
+/** A version-1 store's file, made at its five migrations, holding `facts` by devalbo. */
+const versionOneFile = async (facts: readonly ReturnType<typeof v1SliceFact>[]) => {
+  const file = sqliteFileSchema.parse(
+    join(await mkdtemp(join(tmpdir(), "dalbo-v1-")), "dalbo-db.sqlite"),
+  );
+  makeSqliteStore(sqliteUpTo(5), file);
+  const store = openSqliteStore(sqliteUpTo(5), file, agentSchema.parse("devalbo"));
+  await store.write(facts);
+  await store.close();
+  return file;
+};
+
+describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () => {
+  it("refuses this dalbo's migrations on a file whose version-1 tables hold a row, changing nothing", async () => {
+    const file = await versionOneFile([v1SliceFact(), v1SliceFact({ slice: "slice-002" })]);
+    expect(() => {
+      makeSqliteStore(DALBO_SQLITE, file);
+    }).toThrow(VersionOneRowsHeld);
+    expect(() => {
+      makeSqliteStore(DALBO_SQLITE, file);
+    }).toThrow(/holds 2 rows of version 1/u);
+    expect(await readMigrations(file)).toEqual({ migrations: VERSION_1 });
+  });
+
+  it("migrates one holding none, dropping version 1's tables; and version 1's own schemas pass", async () => {
+    const held = await versionOneFile([v1SliceFact()]);
+    makeSqliteStore(sqliteUpTo(5), held);
+    const empty = await versionOneFile([]);
+    makeSqliteStore(DALBO_SQLITE, empty);
+    expect(await readMigrations(empty)).toEqual({ migrations: VERSION_2 });
+    const raw = new DatabaseSync(empty);
+    const tables = raw
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'slice%'")
+      .all()
+      .map((row) => String(row.name))
+      .toSorted();
+    raw.close();
+    expect(tables).toEqual([
+      "slice_added",
+      "slice_owner_set",
+      "slice_started_on_branch",
+      "slice_state_set",
+      "slice_workflow_set",
+    ]);
   });
 });
