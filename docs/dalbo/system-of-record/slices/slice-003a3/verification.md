@@ -85,6 +85,19 @@ Searched at `edd5732` for the store's types (`sqlite`, `evolu`, `parity`), `DevP
   `store/`, its path the implementation's to say, and read only that each is a day's log, by name.
 - **Q4. A torn line "said"** (Design 3): on stderr, its words the builder's. My checks hold that it's said, and once.
 
+## Answered (cl-albo1 msg 254, 2026-12-14)
+
+- **Q1, Q4:** taken as written.
+- **Q2, corrected:** under `TEST_DALBO_STORE_DIR` the JSON root is a fixed folder, `<test folder>/records/` (Design 11,
+  from my own pass), and the config names the same. H1's step reads the root there, never from the config, and a
+  scenario whose config names another root fails.
+- **Q3:** which log a fact goes in is the pure core's, its cases the unit tests'. J2 and J6, through the binary, name no
+  path: each finds a row's line by its id among `store/`'s logs, and holds that it's in one log, named by its slice or
+  by the day its own time gives. They don't call the core (rule 8).
+- **slice-013a's Design 24, amended the same day** (cl-albo1 msg 253): a read's `commandRan` reaches the store at its
+  author's next write. Whether the JSON store takes it at once is this slice's reconciliation's to ask. J6 writes each
+  reader's rows in first, as slice-013a's R-checks now do, so it holds either way.
+
 ## Acceptance criteria
 
 The plan's Done when, each with its checks:
