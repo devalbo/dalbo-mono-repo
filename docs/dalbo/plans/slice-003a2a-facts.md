@@ -332,5 +332,6 @@ Dated entries; resume from the last.
 - **2026-12-13:** The redesigned data approved by devalbo ("yes"): 36 kinds of row, `docs/guide/data/` on `records`, its migration `slices/slice-003a2a/migration.md`; export and import first, a subslice.
 - **2026-12-13:** Done when brought to the redesign (cl-rv1's sweep, msg 46); this slice does the steps between export and import, run by `facts migrate` (devalbo, "yes").
 - **2026-12-13:** The implementation plan (`5e2d515`) and the verification (`e9cfb70`) brought together on `slice-003a2a.reconciliation`, the verification first: 5 mismatches and 8 gaps, sent back to both (`reconciliation.md`).
-- **Next:** both answered, each approved by the other's author, then built. Before that: its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
+- **2026-12-14:** Settled in two rounds, every row (`reconciliation.md`).
+- **Next:** each approved by the other's author, then built. Before that: its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.

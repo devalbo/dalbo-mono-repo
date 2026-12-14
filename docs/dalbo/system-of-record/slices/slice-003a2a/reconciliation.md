@@ -18,16 +18,16 @@ A row per done-when line. **Match:** a part builds it and a check proves it, rea
 | 3   | No store's own field name; `repoId`, never the name                                               | chosen 1; asked 2, 7    | V4                         | match; the line clarified (C1)     |
 | 4   | Every text brand bounded                                                                          | chosen 7; part 4        | V5, V5b                    | match                              |
 | 5   | An id worked out once, with its author, carried                                                   | chosen 2, 3; parts 3, 5 | V6, V7, P3                 | match                              |
-| 6   | `facts migrate`: exported, classified, reviewed, rebuilt, checked, moved aside                    | chosen 5; part 7        | V12 to V16, E1, P3         | **mismatch M1 to M4; gaps G3, G4** |
-| 7   | The classifier over the real values                                                               | chosen 6; part 7        | V17, V18, P4               | match, but G5                      |
-| 8   | `slice add --purpose`, `slice start` on one                                                       | parts 2, 6              | V19 to V21                 | match, but M5                      |
+| 6   | `facts migrate`: exported, classified, reviewed, rebuilt, checked, moved aside                    | chosen 5; part 7        | V12 to V16, E1, P3         | settled: M1 to M4, G3, G4, G9, G11 |
+| 7   | The classifier over the real values                                                               | chosen 6; part 7        | V17, V18, P4               | settled: G5                        |
+| 8   | `slice add --purpose`, `slice start` on one                                                       | parts 2, 6              | V19 to V21                 | settled: M5                        |
 | 9   | A JSON Schema file a kind                                                                         | part 4                  | V24                        | match                              |
 | 10  | The fences, red once each                                                                         | part 1                  | V25                        | match                              |
-| 11  | The rehearsal on a copy                                                                           | the release, 2          | H1                         | **gap G6**                         |
+| 11  | The rehearsal on a copy                                                                           | the release, 2          | H1                         | settled: G6                        |
 | 12  | The timings                                                                                       | Timings; part 8         | the builder's record, read | match                              |
 | 13  | Reviewed; `pnpm check`; coverage 100%                                                             | part 8, Before handoff  | the sign-off               | match                              |
-| 14  | The two holes devalbo put in this slice ("yes, cover both holes in 003a2a"), in no done-when line | none                    | V26, V27                   | **gaps G1, G2**                    |
-| 15  | From the pages, in no done-when line: `repoNamed` by `dalbo init`; a zip of an older version      | part 5; asked 5         | none                       | **gaps G7, G8**                    |
+| 14  | The two holes devalbo put in this slice ("yes, cover both holes in 003a2a"), in no done-when line | none                    | V26, V27                   | settled: G1, G2                    |
+| 15  | From the pages, in no done-when line: `repoNamed` by `dalbo init`; a zip of an older version      | part 5; asked 5         | none                       | settled: G7, G8                    |
 
 ## Mismatches
 
@@ -98,7 +98,17 @@ Nothing. Each is about what the design means, or a part that's missing, read fro
 - **Two more to cl-vk7** (cl-albo1 msg 197): **G10,** `tests/helpers/versionOne.ts` writes the old stores with today's schemas, so part 5 moves it onto `v1/`, and the lint lets that helper import it; **G11,** the stop between the two moves is a unit test with the second move made to
   fail, as a kill can't be sure to land there.
 
+- **Round 2, 2026-12-14:** cl-vk7 msg 60 at `60c3f9b` (00:40:20 UTC), G9 to G11 in; cl-rv1 msg 59 at `0543985` (00:41:37 UTC), its checks held to the codes. Two things it raised, both settled:
+  - **One store rebuilt, the other written to since:** `MIGRATE_STORE_CHANGED` and `MIGRATE_HALF_DONE` would each send a person to the other. The implementation's table has the way out cl-rv1 asks for: put the rebuilt store's backup back, its path said, then make the review again. The backup holds
+    the config as it stood (M3), which goes back with it.
+  - **A first run made again gives another hash only when `new.zip` differs:** when rows changed, or when a note was read, as a `rowLabelled` holds the run's time. With neither, the same bytes and the same hash, which is harmless. The implementation's "new time, new hash" is read as this;
+    cl-rv1's check holds it only where rows changed.
+- **Settled, every row.** Both parts merged here, the verification first.
+- **The labels gain `request`,** for slice-012 (cl-rp1's round 3 there, 4): in `docs/guide/data/said-about-rows.md`, so in `defaults/labels.json` with the rest. No part changes.
+
 ## What it took
 
-Filled in when every row matches. **So far:** 15 rows, 11 matched first time, two of them with something to add; 5 mismatches and 11 gaps. **What the design should have said:** that a person's review splits the command in two; what's on disk between its steps;
-what `labelsBlob` names before a repo has a file; and the two holes as done-when lines, since devalbo's answer reached the verifier and not the builder.
+- **Rows:** 15; matched first time 9, two more matched with something to add, 4 not.
+- **5 mismatches, 11 gaps;** **What the design should have said:** that a person's review splits the command in two; what's on disk between its steps;
+  what `labelsBlob` names before a repo has a file; and the two holes as done-when lines, since devalbo's answer reached the verifier and not the builder.
+- **Rounds:** 2, from 00:30 to 00:42 UTC. **Run:** by cl-rv1, that reading an Evolu store changes no byte of it; by cl-vk7, the lint rule and the labels' blob.
