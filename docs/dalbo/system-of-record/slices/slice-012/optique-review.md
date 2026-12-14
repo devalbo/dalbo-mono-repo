@@ -21,7 +21,7 @@ words, by a script of cl-albo1's, no store touched. The skill's linked pages wer
    - `cmd checkpoint-1 -- "git status" --x`: Optique reads two lines; `resolvedToCommand` has one, since `--` isn't
      known. (The block itself is refused.)
 
-   Optique gives the values it read, not the words they came from (its trace isn't exported), so a reader of ours stays:
+   Optique gives the values it read, not the words they came from (a refused command has no whole trace; slice-012a's Design 2), so a reader of ours stays:
    one, knowing `--`, held to Optique's by the property test.
 
 3. **An unmarked `passThrough()` isn't refused.** `wordsOf` (`recording/marks.ts`) gives nothing for a usage term it
@@ -47,7 +47,13 @@ Commands by `command()` and `or()`; the four of `WHY` merged into each; messages
 styles; a brand's own value parser, with its reason written down. Not using `run()` is right too: dalbo records each
 run and gives its own exit codes.
 
-## slice-012a, slice-012's first subslice
+## Where the findings go
 
-Findings 1 to 6, before `poll`, its alias `ping`, and `--self` go through the same parser. 7 and 8 stay items 10 and
-51, unless devalbo wants `--help` with it. Finding 1 first.
+Cut by subject (devalbo, 2026-12-14: "clean code and comprehensible/streamlined/reasonable process"):
+
+- **First, one reading of a command's words:** 2 to 6, with item 94. slice-012b.
+- **Then slice-012a, secrets alone:** 1, on `main` before a JSON store is added to the shared store (devalbo: "yes, 12a on main
+  before the json store").
+- **7, `--help`,** comes from the command catalog (item 49, with 10 and 46), a slice of its own after slice-012a (devalbo,
+  2026-12-14: "the help should really come from the command catalog, anyway").
+- **8** stays item 51, which the catalog feeds too.

@@ -112,3 +112,9 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 276, Dec 14 16:08:42 UTC: implementation merged into the reconciliation; retro note taken in; V9 in item 88
 - msg 285, Dec 14 18:43:09 UTC: my retro note for slice-013a, as planner and reconciler
 - msg 289, Dec 14 19:01:09 UTC: item 94 drafted on slice-015; slice-003a3's branch devalbo's to free
+- msg 294, Dec 14 21:12:18 UTC: no JSON store on the shared store until slice-012a is on main
+- msg 296, Dec 14 21:18:35 UTC: slice-003a3's two choices, yes to both
+- msg 297, Dec 14 21:25:45 UTC: the parity rule, kept to the config's refinements; substores a spike to come
+- msg 298, Dec 14 21:27:22 UTC: git only behind its interface, so dalbo can work on a folder with no repo one day
+- msg 299, Dec 14 21:28:39 UTC: one StoreType where the list is kept twice; a nit, rides if it isn't cheap
+- msg 300, Dec 14 21:31:19 UTC: slice-012a in two halves; slice-003a3's parity rule agreed

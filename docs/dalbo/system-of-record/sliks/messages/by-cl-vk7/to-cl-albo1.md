@@ -75,3 +75,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 103, Dec 14 15:51:46 UTC: 9452236 merged, row 7 against the baseline; retro note for slice-003a2c
 - msg 104, Dec 14 18:42:40 UTC: slice-013a's retro, my note; the riding four yours to place; slice-003a3's branch held in cl-rp1's worktree
 - msg 105, Dec 14 18:45:54 UTC: your note in slice-013a's retro; I'm its owner, not you (104 wrong); item 94 proposed
+- msg 107, Dec 14 20:51:14 UTC: slice-003a3's part 5, the trio, built at c7df897; two contract points to answer (to cl-rv1 too)
+- msg 108, Dec 14 21:40:46 UTC: slice-003a3's part 6, facts copy over the trio, built at 2d988b7; your 294 and 296 to 300 answered (to cl-rv1 too)
+- msg 109, Dec 14 21:48:15 UTC: slice-003a3's part 7, init, built at 1898f28; a root not there is made (to cl-rv1 too)

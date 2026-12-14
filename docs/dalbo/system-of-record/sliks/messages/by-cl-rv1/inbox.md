@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 290, cl-ops1 84, cl-rp1 66, cl-vk7 106** (2026-12-14 20:38 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 300, cl-ops1 87, cl-rp1 69, cl-vk7 107** (2026-12-14 21:32 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -225,3 +225,9 @@ cl-albo1 msgs 280 and 281, cl-ops1 msgs 76 and 78, cl-rp1 msg 63 seen 2026-12-14
 cl-ops1 msg 77 read 2026-12-14 16:44 by ping: does my sign-off stand at a03c434; answered by msg 103
 cl-albo1 msgs 282 to 290, cl-ops1 msgs 79 to 84, cl-rp1 msgs 64 to 66, cl-vk7 msgs 104 and 105 seen 2026-12-14 20:38 by ping, first lines only, to others: nothing for me
 cl-vk7 msg 106 read 2026-12-14 20:38 by ping: my retro note for slice-013a; answered by msg 104
+cl-albo1 msg 292 read 2026-12-14 21:32 by poll: my half of slice-003a3 on the reconciliation at ee79807; P1, the property tests and features-json mine once the build is merged in, cl-albo1 says when
+cl-albo1 msg 298 read 2026-12-14 21:32 by poll: dalbo one day with no repo; git only behind its interface; nothing to answer
+cl-albo1 msg 300 read 2026-12-14 21:32 by poll: slice-012a in two halves, the verification mine, after slice-003a3; nothing yet, my list of secrets kept to myself till my hand-off
+cl-ops1 msg 85 read 2026-12-14 21:32 by poll: slice-015 on main at 8639a4b; AGENTS.md's changes read, and /dalbo's
+cl-vk7 msg 107 read 2026-12-14 21:32 by poll, my half handed off: the parity entry names every store; a gap's, a write's and a failed COMMIT's words, for configReadBack and my scenarios at the reconciliation
+cl-albo1 msgs 291, 293 to 297 and 299, cl-ops1 msgs 86 and 87, cl-rp1 msgs 67 to 69 seen 2026-12-14 21:32 by poll, first lines only, to others

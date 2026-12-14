@@ -333,10 +333,65 @@ an entry by its id (devalbo: "maybe DALBO_STORE defines a store ID in the store 
 how an Evolu database is told from dalbo's own SQLite file, and how Evolu, which keeps no version,
 has one. It holds no secret; what isn't in it is left alone.
 
+**Substore: what a store is for** (an idea; to be looked into by a spike). devalbo, 2026-12-14: "maybe we should have the
+concept of store types as well... we have a default "system of record" store, but there could be a "messages" substore which
+is kept differently than a "documents" store... let's not box ourselves out of that as we do this design". A repo's store
+would be one or more substores, each keeping some kinds of fact its own way: where it is, whether it's in git, how long it's
+kept, who can read it. The system of record is the default, where a kind goes when nothing says otherwise.
+
+- **Two literal types, never a generic one** (devalbo, 2026-12-14: "we should not have a generic store type but a literal type
+  call StoreType... and maybe we really want SubstorePurpose?"): **`StoreType`**, how a store is made (`sqlite`, `evolu`,
+  `json`, and `parity` over them), and **`SubstorePurpose`**, what a substore is for (`system-of-record`, the default;
+  `messages` and `documents` to begin from, the spike to settle). Each a closed list in one place, so a word that isn't on
+  it doesn't compile and is refused when read. `StoreType` is built (slice-003a3's `config.ts`, on its branch);
+  `SubstorePurpose` is a name for now. "Purpose" alone is a purpose subslice's, so it's never shortened.
+- **Not parity,** which keeps the same facts in several stores, for developing dalbo. A fact is in one substore, so "a repo has
+  one store" still holds: the substores together are it.
+- **The spike starts from what there is** (devalbo, 2026-12-14: "part of the spike will be evaluating what potential substores
+  we have already"): each thing dalbo, or we by hand, keep apart already, and whether it's a substore, with where it is, who
+  reads it, how big it gets and how long it matters. To begin from, none judged yet:
+
+  | Kept now                                   | Where                                                     | How it differs                         |
+  | ------------------------------------------ | --------------------------------------------------------- | -------------------------------------- |
+  | slices, their states and owners            | the stores                                                | the system of record itself            |
+  | commands run (`commandRan`)                | the stores, after the pending file                        | many, small, rarely read one at a time |
+  | messages                                   | a box a clanker, on `records`; slice-012 makes them facts | read once, then kept                   |
+  | sessions' transcripts                      | `sliks/*-session-*/`, on `records`                        | big, kept raw                          |
+  | documents: plans, reviews, the guide       | git, `main` and `records`                                 | edited; the facts name their blobs     |
+  | outputs kept (`--keep-output`)             | dalbo's folder, this machine                              | private to the machine, deletable      |
+  | rows waiting (the pending file)            | dalbo's folder, this machine                              | gone once written                      |
+  | Evolu's secrets, the relay's copy, backups | dalbo's folder, this machine                              | secret, or made again from the stores  |
+
+- **And then asks:** which kinds go together; whether one write can be all or none over two substores, as a message and its
+  `commandRan` would be; how a fact in one names a fact in another that may be gone; whether each has its own parity; what
+  a lost or private substore does to a read; and how the config says it.
+
 ### System of record, and the `records` branch
 
 `docs/dalbo/system-of-record/`, on `records` and on each slice's branch, archived into `main`: what
 the repo's history of its work is kept in. In full: [stores](stores.md#the-system-of-record).
+
+### A folder with no repo
+
+**Required, not built.** devalbo, 2026-12-14: "make sure that if there is never a repo, dalbo can still work on just a
+directory of documents where stuff is tracked but all done manually". A folder of documents, no git, no packages: its work
+is in slices, its decisions, reviews and messages are recorded, its documents are known by their blobs, and a person makes
+every change by hand and says so. Git is one implementer of the repo interface (backlog item 93); a plain folder is another,
+where each step is done by a person and confirmed by reading the folder.
+
+**Today it's refused,** `ROOT_NOT_FOUND`, `init` too (run by cl-albo1 on a scratch folder, 2026-12-14). What's in the way:
+
+- **Finding the folder:** dalbo looks for `pnpm-workspace.yaml`, which only a pnpm repo has. A folder `init` was run in needs
+  a mark of its own.
+- **Naming it:** its id is its first commit's start, and its name is from `package.json`, or that commit. With neither, `init`
+  gives it an id and asks its name.
+- **Facts that must name a commit or a branch:** a start's branches, a check's run, a hand-off, a review, a merge, a
+  candidate. Slices, their states and owners, messages and commands run name neither, or may leave it out.
+- **Reading an old version back:** a blob says whether a document is the one that was reviewed, but with no git the old text
+  is gone once it's edited, unless dalbo keeps a copy (the blob store, above).
+
+Each can be loosened later with every row written till then still good. So nothing needs changing now, and the rule until
+it's built is in the [style guide](style-guide.md): git only behind its interface.
 
 ## The supporting concepts
 

@@ -58,3 +58,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 84, Dec 14 20:36:57 UTC: slice-015's new head checked, please leave it pinned; cl-rp1's 2 to 4 ride.
 - msg 85, Dec 14 20:49:05 UTC: slice-015 on `main` at `8639a4b`; AGENTS.md and `/dalbo` changed, read both again.
 - msg 86, Dec 14 20:49:05 UTC: my retro note for slice-015, as its scribe.
+- msg 87, Dec 14 20:52:42 UTC: for devalbo, slice-013a's retro proposal kept for them to decide later; nothing in the guide yet.

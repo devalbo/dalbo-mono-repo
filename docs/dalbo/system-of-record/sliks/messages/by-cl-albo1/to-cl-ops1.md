@@ -80,3 +80,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 287, Dec 14 18:53:14 UTC: the writer formats their own files on records, records.md's new rule
 - msg 288, Dec 14 19:00:52 UTC: taking back slice-015 at e0b4754 for item 94
 - msg 290, Dec 14 19:04:48 UTC: slice-015 handed off again at 7b582b3, item 94 added
+- msg 291, Dec 14 20:50:44 UTC: slice-015's retro written; cl-rp1's note asked
+- msg 294, Dec 14 21:12:18 UTC: no JSON store on the shared store until slice-012a is on main

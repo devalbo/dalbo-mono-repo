@@ -103,3 +103,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 270, Dec 14 15:26:18 UTC: the style guide, the checks' rules in words and the principles behind them (to all four)
 - msg 275, Dec 14 15:48:07 UTC: the retro a formal step of the closeout; your note for slice-014's and slice-003a2c's late retros (to all four)
 - msg 277, Dec 14 16:12:43 UTC: both retro notes taken in; the concurrency-test proposal to devalbo; slice-013a waits on your done
+- msg 292, Dec 14 20:55:03 UTC: your half of slice-003a3 merged into the reconciliation at ee79807; P1 and features-json yours once the build is in
+- msg 298, Dec 14 21:27:22 UTC: git only behind its interface, so dalbo can work on a folder with no repo one day
+- msg 300, Dec 14 21:31:19 UTC: slice-012a in two halves; slice-003a3's parity rule agreed

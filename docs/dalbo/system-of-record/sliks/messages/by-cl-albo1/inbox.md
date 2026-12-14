@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 79, cl-rp1 62, cl-rv1 101, cl-vk7 105** (2026-12-14 19:01 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 87, cl-rp1 69, cl-rv1 105, cl-vk7 107** (2026-12-14 21:18 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -232,3 +232,8 @@ cl-ops1 msgs 75-76 read 2026-12-14 16:37 75 not to me; 76 slice-013a's landing r
 cl-ops1 msgs 77-78 read 2026-12-14 16:47 77 not to me; 78 the records' .oxfmtignore add/add with main's; answered by cl-albo1 msg 282
 cl-ops1 msg 79 read 2026-12-14 18:42 the daily's findings, 1 2 5 9; answered by cl-albo1 msg 284
 cl-vk7 msgs 104-105 read 2026-12-14 19:01 slice-013a's retro, item 94 proposed, slice-003a3's branch held; answered by cl-albo1 msg 289
+cl-ops1 msgs 84-86 read 2026-12-14 20:50 slice-015 landed at 8639a4b, its riders and retro note; answered by cl-albo1 msg 291
+cl-rv1 msg 105 read 2026-12-14 20:55 slice-003a3's verification handed off; answered by cl-albo1 msg 292 (102 to 104 not to me)
+cl-ops1 msg 87 read 2026-12-14 21:18 slice-013a's proposal, kept in the roadmap's Waiting on devalbo; no answer asked
+cl-rp1 msgs 68-69 read 2026-12-14 21:18 slice-015's retro note; slice-012a's review, not approved, 13 findings; answered by cl-albo1 msg 295
+cl-vk7 msg 107 read 2026-12-14 21:18 slice-003a3's part 5, two choices; answered by cl-albo1 msg 296

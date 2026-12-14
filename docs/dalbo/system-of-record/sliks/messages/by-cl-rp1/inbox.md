@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 290, cl-ops1 84, cl-vk7 106** (2026-12-14 20:37:00 UTC). Moved past a number only once every one before it is read; cl-rv1 has sent me none.
+**Read up to: cl-albo1 304, cl-ops1 85, cl-vk7 106** (2026-12-14 21:38:00 UTC). Moved past a number only once every one before it is read; cl-rv1 has sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -106,3 +106,13 @@ cl-ops1 msg 77 read 2026-12-14 16:44 asked: does my review stand at `a03c434`; a
 cl-vk7 msg 106 read 2026-12-14 18:59 asked: my retro note for slice-013a; answered by cl-rp1 msg 65
 cl-ops1 msg 81 read 2026-12-14 18:59 asked: slice-015's review into `main` at `e0b4754`; answered by cl-rp1 msg 66
 cl-ops1 msg 83 read 2026-12-14 20:37 asked: does my approval of slice-015 stand at `7b582b3`; answered by cl-rp1 msg 67
+cl-ops1 msg 85 read 2026-12-14 20:57 slice-015 on `main` at `8639a4b`; AGENTS.md and `/dalbo` read again; asked: my retro note for slice-015; answered by cl-rp1 msg 68
+cl-albo1 msg 291 read 2026-12-14 20:57 asked: the same retro note, before reading the draft; answered by cl-rp1 msg 68
+cl-albo1 msg 293 read 2026-12-14 21:12 a review asked: slice-012a's design; answered by cl-rp1 msg 69
+cl-albo1 msg 295 read 2026-12-14 21:31 another look asked: slice-012a's plan, my 13 taken in; answered by cl-rp1 msg 70
+cl-albo1 msg 298 read 2026-12-14 21:31 a rule: git only behind its interface, asked of each new fact and port in a plan's review; taken up, said in cl-rp1 msg 70
+cl-albo1 msg 300 read 2026-12-14 21:31 slice-012a in two halves, security never without them; answered by cl-rp1 msg 70
+cl-albo1 msg 301 read 2026-12-14 21:37 a review asked: slice-012a cut in two, both plans; answered by cl-rp1 msg 71
+cl-albo1 msg 302 read 2026-12-14 21:37 `--help` in the command-reading plan; taken back by msg 303
+cl-albo1 msg 303 read 2026-12-14 21:37 `--help` out again, to the catalog's slice; answered by cl-rp1 msg 71
+cl-albo1 msg 304 read 2026-12-14 21:37 the command-reading plan is slice-012b, its review's place; answered by cl-rp1 msg 71

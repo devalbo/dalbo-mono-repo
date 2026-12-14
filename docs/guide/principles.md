@@ -33,6 +33,7 @@ dalbo embodies it; the [practices](practices.md) that follow from them link here
 - [Public and read-only, ideally; personal information withheld, for now](#public-and-read-only-ideally-personal-information-withheld-for-now)
 - [Raw, then curated: organized for whoever comes later](#raw-then-curated-organized-for-whoever-comes-later)
 - [Diffuse what's found by running it, not by describing it](#diffuse-whats-found-by-running-it-not-by-describing-it)
+- [Clean and comprehensible before fast](#clean-and-comprehensible-before-fast)
 - [Hard to test is a design fault: rewrite it](#hard-to-test-is-a-design-fault-rewrite-it)
 - [What dalbo resembles](#what-dalbo-resembles)
 
@@ -577,6 +578,14 @@ verification reviewer's brief); a hand-off says what its branch changes; a plan'
 from the plan, and why" catches the deviations; the regression suite holds every expectation
 until one is changed on purpose; a renamed command keeps its old word as an alias that says the
 new one (backlog item 46); the dailies post what changed since the last (item 45).
+
+## Clean and comprehensible before fast
+
+devalbo, 2026-12-14: "i'm not worried about speed... i'll tell you if i am... i'm more focused on clean code and
+comprehensible/streamlined/reasonable process". How soon something lands isn't a reason to choose one way over another unless
+devalbo says it is. "i believe doing things clean and well compounds, so any slowdowns early are outweighed by maintenance and future work" (the same day). What is: whether the code comes out clean, whether someone can follow what was done and why, and whether
+each step of the process earns its place. So a piece of work is cut where its subject changes, not where it would land
+soonest, and a recommendation gives those as its reasons.
 
 ## Hard to test is a design fault: rewrite it
 

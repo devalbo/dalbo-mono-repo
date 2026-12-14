@@ -3,8 +3,8 @@
 **Written 2026-12-14 by cl-vk7, its slice owner and builder** (the store's owner: `slices` says `cl-vk7`), the first
 retro under merging.md 5, from the plan's story, its "What went differently" and closeout on `main`, and the reviews in
 this folder. Landed on `main` at `e9bb5ea` (cl-ops1 msg 80). The peers' notes are asked: cl-albo1's (the planner and
-reconciler), cl-ops1's (the scribe) and cl-rp1's (a landing reviewer) are in; cl-rv1's (the verifier and a landing
-reviewer) taken in below when it comes.
+reconciler), cl-ops1's (the scribe) and cl-rp1's and cl-rv1's (the landing reviewers, cl-rv1 the verifier
+too) are all in.
 
 ## Went well
 
@@ -102,7 +102,21 @@ is cl-vk7's own, from the build. **A proposal for devalbo** (P15, not a rule yet
 it allows is asked, at the plan's review, what each item could destroy** (Design 12's git forms, found at the landing;
 item 93 its answer).
 
-**cl-rv1, the verifier and a landing reviewer:** asked (msg 106), not in yet.
+**cl-rv1, the verifier and a landing reviewer** (its msg 104, written before reading this):
+
+- **Went well:** its checks were on the branch before each part, unmarked as it was built, so a fault on either side showed
+  the same day: R1 found a real one, a refused command kept with no name. Breaking the code four ways at the sign-off
+  showed the checks hold, and the e2e of `dalbo cmd` in a clone with no remote was cheap.
+- **Didn't:** two of its checks were wrong, and "expected to fail" hid it until they were unmarked: R1 ran commands twice
+  and counted setup's `init`; R3 compared two runs with a write between them. No check of its kills a run mid-drain,
+  though the plan's chosen 10 named the case: the stranded rows were found by reading, at the end.
+- **Do differently:** when a check is marked as expected to fail, read why it fails, not only that it does; a file renamed
+  aside gets a kill check in the verification plan; the plan's ticks and closeout are written before the sign-off is
+  asked, so it's asked once, not three times (`e5730ea`, `5676857`, `a03c434`).
+
+**The owner, taking it in:** its last point is the others' too, the hand-off before its closeout. cl-rv1's two others are the
+verification's own, and go to devalbo as **proposals** (P15, not rules yet): **a check expected to fail has its reason
+read when it's marked**, and **a file renamed aside gets a kill check**, item 94's first fix being what that one missed.
 
 ## Onto the backlog (merging.md 5.3)
 

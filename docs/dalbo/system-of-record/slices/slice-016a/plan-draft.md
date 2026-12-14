@@ -1,0 +1,125 @@
+# slice-NNN: the catalog, with dalbo's parser, code and help on it
+
+Branch `slice-NNN-<short>`. Built by cl-vk7, signing as `cl-vk7`. Decided by devalbo.
+
+Affects: `packages/dalbo`: the catalog, then recording, commands and cli.
+
+**State: drafted 2026-12-14 by cl-albo1, not approved yet.**
+
+## Why this slice
+
+The first half of slice-016: one JSON file says what every built command is, and dalbo's code takes its words and its help from
+it. Until now each command's words are spelled in the parser, the usage, the handlers and the commands dalbo suggests.
+slice-016's plan (`slices/slice-016/plan-draft.md` on `records`) has the design both subslices share, its Designs by number here, and the whole interview.
+
+## Interview
+
+| When       | Asked                    | Answered, in their words                                                                         | Leads to                          |
+| ---------- | ------------------------ | ------------------------------------------------------------------------------------------------ | --------------------------------- |
+| 2026-12-14 | The shape of the catalog | "there should be a zod schema backing the catalog structure"                                     | slice-016's Design 2              |
+| 2026-12-14 | Help's text              | "help should just be strings in the json though, right?"                                         | slice-016's Design 4              |
+| 2026-12-14 | Split it, and halves?    | "yes, JSON and split it that way"; to both parts built without halves, reviewed by cl-rv1: "yes" | this slice, built by cl-vk7 alone |
+
+## Goal
+
+`dalbo slices --help` says what `slices` does and what each option is, from the catalog; and a command's word is changed in one
+place, the compiler finding the rest.
+
+## Done when
+
+- [ ] The catalog is parsed through its zod schema, and one that isn't valid is refused, saying where: a test a refinement.
+- [ ] Every built command and option is in it, and nothing the code hasn't: a test over the catalog and `COMMANDS`, failing both ways.
+- [ ] No command's or option's word is spelled in `src/` but in what's made from the catalog: a check, with what it can't tell apart said.
+- [ ] The constants and the JSON Schema are what the catalog and the zod schema make: a check, as `generateSchemas.ts` has.
+- [ ] `--help` on every command and group prints the catalog's strings, as written, exits 0, and needs no store and no author: a test over the catalog, and a scenario of `dalbo slices --help`.
+- [ ] `dalbo help` names every built command and no other: a scenario. Every other scenario passes unchanged.
+- [ ] dalbo's load is within 150 ms: the Timings.
+- [ ] The docs brought up to date in the same commits: the README, the data page's `catalogBlob`, the guide's commands page by hand, as it's kept until slice-016b.
+- [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
+
+## Design and contracts
+
+slice-016's Designs 1 to 4, 6 and 7, and:
+
+1. **Where things are.** `catalog/commands.json`, the data; `src/catalog/`, its zod schema, the types inferred from it, and the one
+   function that parses it; the constants and `schemas/commands.schema.json`, both made by `bin/generateSchemas.ts`' way and held
+   to it by a check. Nothing in `src/catalog/` is Node's: the JSON is imported, not read from disk.
+2. **What the code keeps.** Each command's parser is still written in the code, an option a line, its word and its help taken from the
+   catalog's entry: `state: optional(given(SLICES.state, sliceStateSchema, …))`. The value's zod schema, its placeholder, and whether
+   it may be left out stay in the code, since they're what gives the body its types; the test both ways holds each to what the catalog
+   says of it. Run by cl-albo1, 2026-12-14, on 1.4.0 and the repo's `tsconfig`: every type kept, with no cast. Building
+   the whole parser from the entry also keeps them, but takes three `as`, which the style guide refuses. Words read straight from the
+   JSON are plain strings to the compiler, so the constants are needed (slice-016's Design 3).
+3. **The marks come from the catalog.** `safe(…)` and `withheld(…)` in the code go, the entry's `mark` in their place, so an option with none
+   isn't a valid catalog. slice-012a's scrubber asks the same question of the same place.
+4. **The commands dalbo suggests** ("run `pnpm dalbo facts copy`") are built from the constants, by one function that takes a command and its
+   options, so a suggestion can't name an option its command hasn't.
+5. **A word that isn't a command, or a mistake in one,** prints what it prints now: the refusal, then what `dalbo help` prints.
+6. **`dalbo help`** is each built command's usage line, as Optique writes it, under the catalog's groups, then the options every command
+   takes, once. Its words change from today's, so START-25 and the scenarios that print the usage are read again.
+7. **`ping`** isn't here: `poll` isn't built until slice-012. The schema has the field for another word and its note, and a test uses it.
+
+## Implementation steps
+
+1. The zod schema and its refinements; the JSON Schema made from it (Design 1).
+2. The catalog, every built command in it; the check both ways against `COMMANDS`.
+3. The constants; each parser's words and help from the entries, the marks with them (Designs 2 and 3).
+4. The suggested commands (Design 4); the check that no word is spelled.
+5. `--help`, then `dalbo help`, `USAGE` gone (Designs 5 and 6); `catalogBlob`.
+6. The docs review, the closeout.
+
+## Validation
+
+### 1. Automated
+
+`pnpm check`: typecheck, lint, format, coverage at 100%, every package.
+
+### 2. The scenarios
+
+The slice's commands, case by case, as scenarios in [their contracts](../features/README.md): the
+tags this slice adds or changes (`@START-07`), and what each shows. `pnpm check` runs them.
+
+Running them by hand is never required, and allowed (devalbo, 2026-12-10: "Never required,
+allowed"): a reader pastes a scenario's commands and reads each `Then` under them, in a store of
+its own (`DALBO_STORE_DIR`), with `DALBO_AUTHOR` set and `DALBO_STORE` unset, and, when git is touched, a scratch clone, so the real repo and store
+get none of its facts or branches.
+
+## Timings
+
+dalbo's load, before and after, over nine runs interleaved, within slice-013a's Design 24 (150 ms): parsing the catalog on each run is what's new.
+
+## Verification record
+
+One row per step: its commit, what was run, what came back.
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
+learned. Never the plan rewritten.
+
+## Closeout
+
+Filled in when the slice ends, landed or not, and committed as the branch's last commit: each
+"Done when" criterion ticked against its proof (or finished, or moved to a named follow-up), the
+branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
+the landing, every fact about the slice from the store, the docs review, and what's left (which
+becomes subslices).
+
+## Retro
+
+Written at the closeout: what went well, what didn't, and what to do differently next time.
+
+## Review
+
+The reviewers' reports, their answers, the last round, and the maintainer's answer to each finding
+(a fix, an amendment or a follow-up subslice), verbatim and dated, as
+[the reviewers' briefs](../review-briefs.md) have them. A slice not reviewed on its own says so
+here, and where its work was reviewed (with its parent, say).
+
+## The story so far
+
+- **2026-12-14:** Added by devalbo, `fvugEBW9`; drafted by cl-albo1 from slice-016's plan.
+- **Next:** cl-rp1's review, devalbo's approval. Built after slice-012a.

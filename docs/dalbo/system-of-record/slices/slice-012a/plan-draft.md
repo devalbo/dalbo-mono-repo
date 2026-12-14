@@ -1,4 +1,4 @@
-# slice-NNN: the Optique integration's fixes: a mistyped secret never kept, one reading of the words
+# slice-NNN: a secret never kept in a command's record
 
 Branch `slice-NNN-<short>`. Built by cl-vk7, signing as `cl-vk7`. Decided by devalbo.
 
@@ -10,77 +10,99 @@ Affects: `packages/dalbo`: recording, then cli.
 
 dalbo reads its command line with `@optique/core` 1.4.0, then reads the words a second time with a scanner of its own,
 to keep each run's `commandRan`. The second reading knows only exact option names, so a mistyped `--relay` is refused
-and its address, a secret in it or not, is kept in a row that's append-only and synced. The review against Optique's
-own skill found it, with four smaller faults (`slices/slice-012/optique-review.md` on `records`, cl-albo1, 2026-12-14).
-slice-012 adds `poll`, its alias and `--self` through the same parser, so these go first.
+and its address, with any password in it, is kept in a row that's append-only and synced. The review against Optique's
+own skill found it (`slices/slice-012/optique-review.md` on `records`, cl-albo1, 2026-12-14, finding 1).
+
+**slice-003a3 makes it worse:** it keeps `commandRan` in the JSON store (devalbo, 2026-12-14: "keep commandRan in the
+json store"), whose files are in git on `records`, which is pushed. So this is on `main` before a JSON store is added
+to the shared store.
 
 **Nothing has been kept yet:** no `ws://` or `wss://` in the shared store's SQLite or the pending file (read by
 cl-albo1, 2026-12-14, on a copy).
 
 ## Interview
 
-| When       | Asked                                              | Answered, in their words                                                                                                                     | Leads to                                 |
-| ---------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| 2026-12-14 | (said, not asked)                                  | "as part of closing out the command stuff, we should use the optique skill we just installed to do a code review of our optique integration" | the review                               |
-| 2026-12-14 | (said, not asked)                                  | "can we add it as a subslice to any upcoming work?"                                                                                          | slice-012a, added by devalbo, `RDy8vmdZ` |
-| 2026-12-11 | START-25, a start given neither a plan nor a title | "go with A, the parser's default"                                                                                                            | Design 5: its words stay                 |
+| When       | Asked                                                                              | Answered, in their words                                                                                                                                                                                                                                                                                 | Leads to                                                                         |
+| ---------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 2026-12-14 | (said, not asked)                                                                  | "as part of closing out the command stuff, we should use the optique skill we just installed to do a code review of our optique integration"                                                                                                                                                             | the review                                                                       |
+| 2026-12-14 | (said, not asked)                                                                  | "can we add it as a subslice to any upcoming work?"                                                                                                                                                                                                                                                      | slice-012a, added by devalbo, `RDy8vmdZ`                                         |
+| 2026-12-14 | When is it built?                                                                  | "After slice-003a3 (Recommended)"                                                                                                                                                                                                                                                                        | built after it                                                                   |
+| 2026-12-14 | On `main` before a JSON store is added to the shared store?                        | "yes, 12a on main before the json store"                                                                                                                                                                                                                                                                 | Why's condition; slice-003a3 may be built and landed first                       |
+| 2026-12-14 | Split it, or two halves?                                                           | "Split the secret fix out"                                                                                                                                                                                                                                                                               | this slice is the secret fix; the rest a second slice, with item 94 and `--help` |
+| 2026-12-14 | What's kept of a mistyped command: names, the command alone, or all but addresses? | "can we keep the raw text?"; then, told that rows go to git: "i guess if we're worried about secrets, we should be explicit and not keep the raw string since a non-parsed string could have secrets as well"                                                                                            | Designs 1 and 4                                                                  |
+| 2026-12-14 | Only the words dalbo knows kept, of a command it couldn't read?                    | "let's not keep raw-text, but have a classifier/scrubber function to scrub secrets... it's best effort for a "bad string", and if we detect a secret in a valid command (i don't think we support any now anyway), we just put in `"***redacted***"` or a fuzzy explanation of the command in its place" | Design 1; `--relay` is one a valid command takes now                             |
+| 2026-12-14 | Built without the two halves, cl-rv1 writing the leak test first?                  | "since 12a is for security, we should do that with the 2 halves... other stuff is more maintenance-y and we have regression coverage, so we are just trying to do that as cleanly as feasible without too much ceremony"                                                                                 | Design 5; the second slice goes without halves                                   |
+| 2026-12-14 | What else goes in?                                                                 | "Item 94's fixes (Recommended)", "--help on each command"                                                                                                                                                                                                                                                | the second slice                                                                 |
+| 2026-12-14 | Cut by subject: the reading of commands first, this one for secrets alone?         | "i'm more focused on clean code and comprehensible/streamlined/reasonable process", then "i believe doing things clean and well compounds, so any slowdowns early are outweighed by maintenance and future work"                                                                                         | the cut; slice-012b goes first                                                   |
 
 ## Goal
 
-A mistyped command is recorded without any value dalbo doesn't know to be safe; what's recorded of a command is what
-Optique read; a bad value is told apart without relying on Optique's wording; a port is a whole number.
+What's recorded of a command has its secrets taken out, as well as dalbo can tell them, with a word for what was there.
 
 ## Done when
 
-- [ ] No value of a withheld option, nor of an option dalbo doesn't know, nor a relay's address, is kept by a refused command, on its own or as a `dalbo cmd` line: tests over each form in Design 1, and a scenario reading the kept row.
-- [ ] What's kept reads back, by the command's own parser, to what Optique read, for every command in `COMMANDS`, `--` and values that begin with `--` among what's generated: the property test.
-- [ ] A command taking a kind of term the marks don't know refuses to load: a test with `passThrough()`.
-- [ ] Every option and argument of every command that can refuse a value refuses it as `VALUE_INVALID`: a test over `COMMANDS`.
-- [ ] `relay --port` refuses `0x50`, `1e3` and `" 80 "`, in dalbo's words: a scenario.
-- [ ] START-25's words are the parser's own: a test comparing them with what Optique says.
-- [ ] The docs brought up to date in the same commits: the data page's `commandTyped`, the README, the catalog where a command's words change.
+- [ ] Each kind of secret in Design 1 is replaced, in every field named there, in a command read, one that wasn't, and a `dalbo cmd` line: a test a kind; cl-rv1's property test, putting one at any place in a line and never finding it in the row; and a scenario reading the row of a mistyped `--relay`.
+- [ ] Nothing that isn't a secret is taken for one: dalbo's ids, hashes, branch names and paths, the shared store's rows, and every message on `records`, come through unchanged but for `--relay`'s value and the examples in slice-012a's own pages: a run of `bin/scrubCheck.ts`, its output kept.
+- [ ] The docs brought up to date in the same commits: the data page's `commandTyped`, its two "on its branch till it lands" of slice-013a mended with it; the README; the catalog.
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
 
-1. **What a refused command keeps.** `commandTyped` has `<withheld>` in place of:
-   - the value of an option marked withheld, as now;
-   - the value of an option dalbo doesn't know, the next word or what's after `=` or `:`. The option's name is kept, since
-     what people mistype is worth knowing: `dalbo slices --rely <withheld>`, `--relay:<withheld>`;
-   - any `ws://` or `wss://` address, and any address with a user or password in it (`https://token@host`), wherever it
-     is, but in the value of an option marked safe: `--note` is kept as its writer wrote it.
+1. **A scrubber, and no raw text** (devalbo: "let's not keep raw-text, but have a classifier/scrubber function to scrub
+   secrets... it's best effort for a "bad string", and if we detect a secret in a valid command ... we just put in
+   `"***redacted***"` or a fuzzy explanation of the command in its place"). One pure function, `recording/scrub.ts`: a
+   line's words in, words out, each secret it finds replaced by what it was, never by any of it:
+   `***redacted: a relay address***`, or `***redacted***` when it can't say. Scrubbing twice gives what once does.
 
-   A bare word dalbo doesn't know is kept (`dalbo slic add`). The same holds for a line inside `dalbo cmd`; in a git or
-   `echo` line the addresses alone are withheld, git's options being git's.
+   **What goes through it:** `commandTyped`, `resolvedToCommand`, `invokedBecause`, `targetsTyped` and `runEnded`'s
+   `errorMessage`. Scrubbed first, then cut to the field's length, so a cut never leaves half a secret.
+   - **By place:** what follows the name of an option marked `withheld` (`--relay`, the one secret a valid command takes
+     today), always, whatever it looks like and whatever came before it.
+   - **By shape,** anywhere in what goes through it. Each kind a row in one table, with where it starts and ends:
 
-2. **One reading of ours, held to Optique's.** Both `commandTyped` and `resolvedToCommand` come from one reader in
-   `recording/typed.ts`, which knows `--` and takes the word after an option that takes a value as its value, whatever it
-   is. So `--note --relay --owner devalbo` keeps `--owner devalbo`. `resolvedToCommand` has `--` before its positionals
-   when one begins with `-`.
+     | Kind                   | Starts                                                                                                                          | Ends                                                                                                          |
+     | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+     | a relay address        | `ws://` or `wss://`                                                                                                             | the end of the word the shell gave, its spaces too, when the address is the word's start; else the next space |
+     | a login in an address  | any scheme with a user or password before its `@`                                                                               | as above                                                                                                      |
+     | a login with no scheme | `user:password@host`, a colon before the `@`; never `git@github.com:o/r`                                                        | the next space                                                                                                |
+     | a private key          | its `BEGIN` line                                                                                                                | its `END` line, or the end of the word                                                                        |
+     | a token                | an issuer's prefix: GitHub, AWS, Slack, Anthropic, OpenAI, npm; a JWT's form; what follows `Bearer`                             | the next space or quote                                                                                       |
+     | a named secret         | `password`, `passwd`, `passphrase`, `secret`, `token`, `api-key`, `api_key` or `apikey`, then `=` or `:` with no space after it | the next space or quote                                                                                       |
 
-   **Why a reader at all,** against the skill's "Do not hand-write argument scanners around Optique parsers": a parse
-   gives the values, not which words gave them. Optique traces those inside itself, but exports no way to read the trace
-   (`package.json`'s `exports`, 1.4.0). The property test is what keeps the two the same.
+   - **In a dalbo command dalbo couldn't read,** also the value of an option it doesn't know: any word that begins with
+     `-`, or with a dash a Mac has joined (`—relay`), and isn't an option of that command. Its value is what's after `=` or
+     `:`, or else the next word, unless that's an option dalbo knows: `slices --note --relay hunter2` is kept as
+     `slices --note --relay ***redacted: a relay address***`. Every other word is kept, so what people mistype can be seen.
+   - **In a block,** each dalbo line is judged as a command of its own wherever it's kept, `cmd`'s own two fields and the
+     run's `targetsTyped` among them. A git or `echo` line goes by shape alone: dalbo has no parser for it, and a commit's
+     message isn't a mistyped option.
 
-3. **A term the marks don't know throws.** `wordsOf` and the reader's `optionTerms` share one walk over a usage, which
-   gives nothing for `command`, `literal` and `ellipsis`, and throws for `passthrough` and any kind to come.
-4. **A refused value is dalbo's message from the start.** dalbo's own `option` and `argument`, beside `value()` in
-   `cli/args.ts`, give Optique `errors.invalidValue`, so the whole message, the option's name in it, is built there;
-   `sayUnread` knows it by that, not by Optique's `": "`. Every command uses them. What's printed doesn't change.
-   (Run by cl-albo1: the hook replaces the whole message, for an option and an argument both.)
-5. **START-25 stays as it is,** the parser's words printed by `runStart` (devalbo's answer, 2026-12-11), with a test
-   that they're what Optique says, so an upgrade that changes them is seen.
-6. **The port is read as digits,** 1 to 65535, then made a number, through dalbo's `value()`, refused as "a port is a
-   whole number from 1 to 65535". Not Optique's `integer()`, whose words are its own and whose number isn't branded.
-7. **Left out:** `--help` on each command (item 10), completion (item 51).
+   **Best effort, and said so** in the README and the data page: a password typed as a stray word, with no shape to know
+   it by, is kept. Nor is a word judged by how random it looks: dalbo's own ids, hashes and commit ids would be taken. So
+   Evolu's own secrets, random bytes in base64url with nothing to know them by, aren't caught; no command takes one.
+
+   `***redacted***` replaces `<withheld>` in rows from now on; rows already written stay as they are.
+
+2. **Only the record of the command is scrubbed.** A note is also a fact of its own (`sliceStateSet`'s), kept as its writer
+   wrote it, and so is a commit's message in git: a secret put there is there still. `--keep-output`'s file, on this
+   machine alone, is what was printed, byte for byte, as now.
+3. **Two halves, as usual, since it's security** (devalbo: "since 12a is for security, we should do that with the 2
+   halves"). cl-vk7 the implementation, cl-rv1 the verification, its leak property test and its own list of secrets written
+   before it reads the build, cl-albo1 the reconciliation.
+4. **Looked for again before the JSON store is added.** Until this lands, rows are kept the old way, and `facts copy` would
+   carry them into the JSON store. So, just before a JSON store is added to the shared store: a script,
+   `bin/scrubCheck.ts`, runs the scrubber over an export of the shared store, every row of it, and over the pending file and
+   any `.draining-` file beside it, and says which rows it would change, never what's in them. cl-ops1 gives devalbo the
+   block. **Anything found, the JSON store isn't added,** and devalbo decides; a row is never changed in place, nor scrubbed
+   as it drains, since it would get a new id in one store and not another.
+5. **Over one reading of the words,** slice-012b's, which this relies on to know whose value a word is. Nothing
+   here reads a command line again.
 
 ## Implementation steps
 
-1. The one walk over a usage, and its throw (Design 3).
-2. The one reader, and what a refused command keeps (Designs 1 and 2), the property test over every command.
-3. `errors.invalidValue` (Design 4), and START-25's test (5).
-4. The port (Design 6).
-5. The docs review, the closeout.
+1. The scrubber (Design 1), every field it names through it.
+2. `bin/scrubCheck.ts` (Design 4), and its run over the store and the messages.
+3. The docs review, the closeout.
 
 ## Validation
 
@@ -90,8 +112,7 @@ Optique read; a bad value is told apart without relying on Optique's wording; a 
 
 ### 2. The scenarios
 
-New: a mistyped `--relay` refused, and its row read; `relay --port 0x50` refused. Every scenario there now passes
-unchanged.
+New: a mistyped `--relay` refused, and its row read. Every scenario there now passes unchanged.
 
 The slice's commands, case by case, as scenarios in [their contracts](../features/README.md): the
 tags this slice adds or changes (`@START-07`), and what each shows. `pnpm check` runs them.
@@ -138,5 +159,13 @@ here, and where its work was reviewed (with its parent, say).
 
 ## The story so far
 
-- **2026-12-14:** Drafted by cl-albo1 from the review; its interview asked of devalbo.
-- **Next:** the interview, then cl-rp1's review of the plan.
+- **2026-12-14:** Drafted by cl-albo1 from the review.
+- **2026-12-14:** devalbo's interview: after slice-003a3; the secret fix split out, this slice; item 94 and `--help` in
+  the second. No raw text kept; a scrubber, best effort (Design 1).
+- **2026-12-14:** On `main` before the shared store has a JSON store (devalbo). cl-rp1's review asked (cl-albo1 msg 293).
+- **2026-12-14:** cl-rp1's round 1 (msg 69, `reviews/design/by-cl-rp1.md`): the approach right, not approved, 1 to 6 to settle.
+  All 13 taken in: Designs 1, 2, 5 and 7 as they were then numbered, Done when. Its 1 was cl-albo1's mistake: Design 2 said the trace couldn't be
+  read, from the names the package exports, not from trying it.
+- **2026-12-14:** Two halves, devalbo's answer (Design 3).
+- **2026-12-14:** Cut by subject: the one reading and the marks' walk go to slice-012b, built first.
+- **Next:** cl-rp1's second look, then devalbo's approval, then its three purpose subslices.

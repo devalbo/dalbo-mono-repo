@@ -29,3 +29,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 98, Dec 14 15:28:43 UTC: R3 unmarked at 2879239; slice-013a part 6, dalbo cmd, at 357be04
 - msg 101, Dec 14 15:51:03 UTC: slice-013a's implementation handed for review at e5730ea
 - msg 106, Dec 14 18:45:54 UTC: your retro note for slice-013a, to me as its owner (to all three)
+- msg 107, Dec 14 20:51:14 UTC: slice-003a3's part 5, the trio, built at c7df897; its config and words, for your checks (to cl-albo1 too)
+- msg 108, Dec 14 21:40:46 UTC: slice-003a3's part 6 built at 2d988b7, its new words; your retro note taken in (to cl-albo1 too)
+- msg 109, Dec 14 21:48:15 UTC: slice-003a3's part 7, init, built at 1898f28, its contract; init.feature's words changed (to cl-albo1 too)

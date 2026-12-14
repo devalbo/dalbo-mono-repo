@@ -28,8 +28,11 @@ rest, "003a3, 013b, 003a2b, 003a4". Plans go ahead of the builds, when the build
 flowchart LR
   a2a(["003a2a, the facts<br/>on main, 735e39d"]) --> b13a["013a<br/>every command recorded<br/>on main, e9bb5ea"]
   b13a --> b3["003a3<br/>the JSON store<br/>building"]
-  b3 --> b12a["012a<br/>the Optique fixes<br/>drafted, its place asked"]
-  b12a --> b12["012<br/>the message tool"]
+  b3 --> brd["012b<br/>one reading of a command<br/>drafted"]
+  brd --> b12a["012a<br/>a secret never kept<br/>drafted"]
+  b12a --> bcat["016a<br/>the command catalog, help from it<br/>drafted"]
+  bcat --> bpage["016b<br/>the guide's commands page from it<br/>drafted"]
+  bpage --> b12["012<br/>the message tool"]
   b12 --> b13b["013b<br/>the hook, usage across frameworks"]
   b13b --> b12h["012's hook part<br/>split out, after 013b"]
   b12h --> b2b["003a2b<br/>workflows.json, moves checked<br/>plans being reconciled"]
@@ -43,34 +46,37 @@ flowchart LR
 **Each subslice has a row of its own** (devalbo, 2026-12-14: "show subslices in roadmap as their own rows"); a slice's
 `.implementation`, `.verification` and `.reconciliation` are its own work, so they aren't rows.
 
-| #   | Slice                 | Lands                                                                                        | Needs first       | State (2026-12-14)                                                                               |
-| --- | --------------------- | -------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
-| 1   | slice-001             | the slice commands and their two stores                                                      |                   | landed on main                                                                                   |
-| 2   | slice-002a            | the plan template and `slice start`                                                          | 001               | on main by interim landing, `985df99`                                                            |
-| 3   | slice-002a1           | its validation's fixes                                                                       | 002a              | on main by interim landing, `985df99`                                                            |
-| 4   | slice-002a2           | the stores in parity, `DALBO_AUTHOR`                                                         | 002a              | on main by interim landing, `985df99`                                                            |
-| 5   | slice-002a3           | the Gherkin integration tests, the contracts as features                                     | 002a              | on main by interim landing, `985df99`                                                            |
-| 6   | slice-002a3a          | the features rewritten to the Gherkin style guide                                            | 002a3             | on main by interim landing, `985df99`                                                            |
-| 7   | slice-003a1           | each store on its own, all or none                                                           | 002a              | on main, `55890f5`                                                                               |
-| 8   | slice-003a2c          | `dalbo-store.json`, the store's version, `facts migrate`                                     | 002a              | on main, `55890f5`                                                                               |
-| 9   | slice-003a2d          | `facts export`, `facts import`                                                               | 003a2c            | on main, `d3a34db`                                                                               |
-| 10  | slice-003a2a          | the facts: 36 kinds, bounds, the id dalbo's own, JSON Schema, purpose ids, the one migration | 003a2d            | on main, `be25bc9`, released without 003a2b (devalbo, 2026-12-14); the shared store at version 2 |
-| 11  | slice-013a            | every command recorded: the wrapper, `dalbo usage`, `dalbo cmd`                              | 003a2a on main    | on main, `e9bb5ea` (2026-12-14); cl-vk7; its riders are item 94                                  |
-| 12  | slice-003a3           | the JSON store on records, a third in parity, its renderings; the default for burn-in        | 003a2a            | building, steps 1 to 4 in at `e984a33`; cl-vk7, its checks cl-rv1's                              |
-| 13  | slice-012a            | the Optique integration's fixes: a mistyped secret never kept, one reading of the words      | 013a              | drafted; when it's built asked of devalbo; proposed after 003a3, before the rest of 012          |
-| 14  | slice-012             | the message tool: sliks, `poll`, `sliks rx`, sending; not the hook's part                    | 003a3, 013a, 012a | design approved; to be split                                                                     |
-| 15  | slice-013b            | the hook, `workSpent`, `measured`, `slik take`; for any agent framework                      | 013a              | design approved                                                                                  |
-| 16  | slice-012's hook part | what slice-012 does with slice-013b's hook and `slik take`                                   | 012, 013b         | to be split out of slice-012                                                                     |
-| 17  | slice-003a2b          | `dalbo/workflows.json`, states read from it, moves checked; the tests' git seam              | 003a2a            | plans being reconciled; cl-vk7; lands on main later, as 003a2's own, no migration                |
-| 18  | slice-003a4           | `dalbo check` (`--all`), `runs`, `verdict`                                                   | 003a2a            | design approved                                                                                  |
-| 19  | slice-002c            | `slice plan`, `slice approve`, `slice pick-up`, the workflow engine and its guards           | 003a2b, 013a      | design approved                                                                                  |
-| 20  | slice-003b            | `handoff`, `handoffs`, `review`; approvals carried                                           | 003a              | not designed                                                                                     |
-| 21  | slice-003c            | `dalbo candidate` build, show, list, retry, abandon, land                                    | 003b              | not designed                                                                                     |
-| 22  | slice-002d            | `agent add`, roles                                                                           | 002c              | not designed                                                                                     |
-| 23  | slice-002e            | the cycles tested end to end                                                                 | 002c              | not designed                                                                                     |
-| 24  | slice-002g            | the retro                                                                                    | 002c              | not designed                                                                                     |
-| 25  | slice-003             | lands on main, through `dalbo candidate`                                                     | 003c              | building, by its subslices                                                                       |
-| 26  | slice-002             | lands on main, through `dalbo candidate`                                                     | 002c to 002g      | building, by its subslices                                                                       |
+| #   | Slice                 | Lands                                                                                                                                       | Needs first                   | State (2026-12-14)                                                                                                         |
+| --- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1   | slice-001             | the slice commands and their two stores                                                                                                     |                               | landed on main                                                                                                             |
+| 2   | slice-002a            | the plan template and `slice start`                                                                                                         | 001                           | on main by interim landing, `985df99`                                                                                      |
+| 3   | slice-002a1           | its validation's fixes                                                                                                                      | 002a                          | on main by interim landing, `985df99`                                                                                      |
+| 4   | slice-002a2           | the stores in parity, `DALBO_AUTHOR`                                                                                                        | 002a                          | on main by interim landing, `985df99`                                                                                      |
+| 5   | slice-002a3           | the Gherkin integration tests, the contracts as features                                                                                    | 002a                          | on main by interim landing, `985df99`                                                                                      |
+| 6   | slice-002a3a          | the features rewritten to the Gherkin style guide                                                                                           | 002a3                         | on main by interim landing, `985df99`                                                                                      |
+| 7   | slice-003a1           | each store on its own, all or none                                                                                                          | 002a                          | on main, `55890f5`                                                                                                         |
+| 8   | slice-003a2c          | `dalbo-store.json`, the store's version, `facts migrate`                                                                                    | 002a                          | on main, `55890f5`                                                                                                         |
+| 9   | slice-003a2d          | `facts export`, `facts import`                                                                                                              | 003a2c                        | on main, `d3a34db`                                                                                                         |
+| 10  | slice-003a2a          | the facts: 36 kinds, bounds, the id dalbo's own, JSON Schema, purpose ids, the one migration                                                | 003a2d                        | on main, `be25bc9`, released without 003a2b (devalbo, 2026-12-14); the shared store at version 2                           |
+| 11  | slice-013a            | every command recorded: the wrapper, `dalbo usage`, `dalbo cmd`                                                                             | 003a2a on main                | on main, `e9bb5ea` (2026-12-14); cl-vk7; its riders are item 94                                                            |
+| 12  | slice-003a3           | the JSON store on records, a third in parity, its renderings; the default for burn-in                                                       | 003a2a                        | building, steps 1 to 5 in at `8ed12f6`, cl-vk7; cl-rv1's checks in the reconciliation, `ee79807`                           |
+| 13  | slice-012b            | one reading of a command's words, the Optique review's fixes, item 94                                                                       | 003a3                         | drafted, in review, cl-rp1                                                                                                 |
+| 14  | slice-012a            | a secret never kept in a command's record                                                                                                   | 012b                          | drafted; on `main` before the shared store's JSON store                                                                    |
+| 15  | slice-016a            | the command catalog, JSON behind a zod schema: the built commands, the parser's words, `--help` and `dalbo help` from it (items 49, 10, 46) | 012a                          | drafted, in review, cl-rp1; before slice-012 adds commands (devalbo, 2026-12-14: "i am fine with catalog taking priority") |
+| 16  | slice-016b            | every command not built yet in the catalog, and the guide's commands page made from it                                                      | 016a                          | drafted, in review, cl-rp1                                                                                                 |
+| 17  | slice-012             | the message tool: sliks, `poll`, `sliks rx`, sending; not the hook's part                                                                   | 003a3, 013a, 012b, 012a, 016a | design approved; to be split                                                                                               |
+| 18  | slice-013b            | the hook, `workSpent`, `measured`, `slik take`; for any agent framework                                                                     | 013a                          | design approved                                                                                                            |
+| 19  | slice-012's hook part | what slice-012 does with slice-013b's hook and `slik take`                                                                                  | 012, 013b                     | to be split out of slice-012                                                                                               |
+| 20  | slice-003a2b          | `dalbo/workflows.json`, states read from it, moves checked; the tests' git seam                                                             | 003a2a                        | plans being reconciled; cl-vk7; lands on main later, as 003a2's own, no migration                                          |
+| 21  | slice-003a4           | `dalbo check` (`--all`), `runs`, `verdict`                                                                                                  | 003a2a                        | design approved                                                                                                            |
+| 22  | slice-002c            | `slice plan`, `slice approve`, `slice pick-up`, the workflow engine and its guards                                                          | 003a2b, 013a                  | design approved                                                                                                            |
+| 23  | slice-003b            | `handoff`, `handoffs`, `review`; approvals carried                                                                                          | 003a                          | not designed                                                                                                               |
+| 24  | slice-003c            | `dalbo candidate` build, show, list, retry, abandon, land                                                                                   | 003b                          | not designed                                                                                                               |
+| 25  | slice-002d            | `agent add`, roles                                                                                                                          | 002c                          | not designed                                                                                                               |
+| 26  | slice-002e            | the cycles tested end to end                                                                                                                | 002c                          | not designed                                                                                                               |
+| 27  | slice-002g            | the retro                                                                                                                                   | 002c                          | not designed                                                                                                               |
+| 28  | slice-003             | lands on main, through `dalbo candidate`                                                                                                    | 003c                          | building, by its subslices                                                                                                 |
+| 29  | slice-002             | lands on main, through `dalbo candidate`                                                                                                    | 002c to 002g                  | building, by its subslices                                                                                                 |
 
 **slice-003a2c and slice-003a1 landed on `main` early,** as slice-003's first interim landing, `55890f5`, once slice-003a2c was signed off (devalbo, 2026-12-13: "i'm fine with taking those changes to main now"); slice-003a2d, slice-003a2a and slice-003a2b follow it. Since then `slices` says slice-003a and slice-003a2 are merged, and gives `slice set --state landed-on-parent` for each: not to be run, as both have subslices open (backlog item 81).
 
@@ -84,17 +90,26 @@ slice-002f is dropped, folded into 003a3 (devalbo, 2026-12-11: "i am ok with fol
 
 **Not ordered yet:** slice-004 (the BBN notes into the principles), slice-005 (spike: Linked Data
 and content addressing), slice-006 (observations), slice-007 (spike: a slice mapped to issues in other trackers, item 47), slice-009 and slice-010 (the hook's kind check, the linters as a baseline: in the backlog's "Up next", with slice-004 and slice-005, claimable in parallel), and the backlog's numbered items. They have no
-"needs first" recorded; item 36 is what would record it.
+"needs first" recorded; item 36 is what would record it. A spike on **substores** (a messages store kept differently from a documents store;
+the guide's concepts, "Substore"), devalbo's of 2026-12-14, is to be added, for later, not before slice-012 (devalbo); its backlog item goes to `main` with the next slice's docs. So is **dalbo on a folder with no repo** (the
+concepts' "A folder with no repo"), required by devalbo the same day: it builds on the repo interface, item 93.
 
 **Landed on `main` outside the order:** slice-008 (the dalbo-work skill, `3a8c90b`) and slice-014
-(tests by kind, coverage from the unit tests alone, `3c1ccbd`). slice-015 (the rules of 2026-12-14, docs only) is
-approved at `7b582b3`, its candidate given to devalbo.
+(tests by kind, coverage from the unit tests alone, `3c1ccbd`). slice-015 (the rules of 2026-12-14, docs only) landed at `8639a4b`.
 
-**slice-012a,** the Optique integration's fixes, slice-012's first subslice (added 2026-12-14, `RDy8vmdZ`): drafted,
-`slices/slice-012a/plan-draft.md`; when it's built is asked of devalbo.
+**The Optique review's findings** (`slices/slice-012/optique-review.md`) are cut by subject: the reading of commands first, then
+slice-012a for secrets, on `main` before a JSON store is added to the shared store (devalbo, 2026-12-14: "yes, 12a on main before
+the json store"), since command records go to git with it.
 
 **What the order said about open findings, and what was done:** slice-003a ships `workflows.json`
 as the contract (slice-003a2b), before the workflow engine (slice-002c), so a fault in the file's moves would
 ship with 003a. cl-rp1's P6 to P8 were faults in the file, and devalbo had them fixed before the
 interim landing: P6 and P9 went away with the roles (formats.md 13), P7 with a definition of done
 in every plan (15), P8 by devalbo recording each started slice's workflow at 003a (16).
+
+**Waiting on devalbo,** to decide when they like:
+
+- **A design that lists what it allows is asked, at the plan's review, what each item could destroy.** A proposal, not a rule
+  (cl-rp1's, `slices/slice-013a/retro.md`; cl-ops1 msg 87; devalbo, 2026-12-14: "i'll visit it eventually"). cl-albo1, as the
+  guide's keeper: yes. It's one question, asked when an answer is cheapest, and slice-013a's git forms are what it costs to
+  ask it at the landing. It would go in planning.md 1.3, with what the plan reviewer does.

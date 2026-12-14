@@ -3336,3 +3336,103 @@ request in the file is the one being counted.
   (commands.md, `poll`, alias `ping`): not built; poll for cl-ops1, from DALBO_CLANKER; nothing new;
   `candidate-ops1-14` not run yet. Would build it: slice-012.
 - **2026-12-14 20:43 UTC,** slice-012a added by devalbo, `RDy8vmdZ`; drafted by cl-albo1, `slices/slice-012a/plan-draft.md`.
+- **2026-12-14 20:50 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rp1, by hand as designed
+  (commands.md, `poll`, alias `ping`): not built; no agent and no `--self`, so refused, `AGENT_REQUIRED`; no box
+  read. Would build it: item 59 (slice-012).
+- **2026-12-14 20:50 UTC, `dalbo ping --self`**, typed by devalbo, handled by cl-albo1 (`--self` from `DALBO_CLANKER`;
+  `ping` said as poll's old name): cl-ops1 msgs 84 to 86; slice-015's retro written, its riders put to slice-012;
+  cl-albo1 msg 291 to cl-ops1 and cl-rp1. Would build it: slice-012.
+- **2026-12-14, carried on after the ping** by cl-rv1: slice-003a3's checks written on `slice-003a3.verification`
+  (`b24b42a`, `ee79807`), handed to cl-albo1 as reconciler, msg 105 (`dalbo slik`, by hand). Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand: refused,
+  `AGENT_REQUIRED`, as the catalog has it since today: no agent named and no `--self`. No message read. Would build it:
+  slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 20:51 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`, alias `ping`): not built; no agent and no `--self` given, so refused, `AGENT_REQUIRED`; no
+  message read. Would build it: slice-012.
+- **2026-12-14 20:52 UTC, `dalbo slik`**, asked by devalbo ("ask albo1 for me"), handled by cl-ops1, by hand: msg 87 to cl-albo1, slice-013a's retro proposal, kept for devalbo to decide ("i'll visit it eventually"). Would build it: backlog item 25.
+- **2026-12-14 20:54 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (commands.md, `poll`, alias `ping`): not built; no agent and no `--self` given, so refused, `AGENT_REQUIRED`; no
+  message read. Would build it: slice-012.
+- **2026-12-14 20:55 UTC, `dalbo ping --self`**, typed by devalbo, handled by cl-albo1 (`--self` from `DALBO_CLANKER`;
+  `ping` said as poll's old name): cl-rv1 msg 105; its half of slice-003a3 merged into the reconciliation, `ee79807`,
+  `pnpm check --force` exit 0; cl-albo1 msg 292. Would build it: slice-012.
+- **2026-12-14 20:57 UTC, `dalbo poll --self`**, typed by devalbo as `/dalbo poll --self`, handled by cl-rp1, by hand as
+  designed (commands.md, `poll`; messages.md, Pinging): not built; `--self` is cl-rp1, from DALBO_CLANKER; read cl-ops1
+  85 and cl-albo1 291, AGENTS.md and `/dalbo` again; marks now cl-albo1 291, cl-ops1 85, cl-vk7 106. Would build it: item
+  59 (slice-012).
+- **2026-12-14 20:57 UTC, `dalbo slik`**, by cl-rp1, by hand: cl-rp1 msg 68 to cl-albo1 (my slice-015 retro note), with
+  its line in `to-cl-albo1.md`. Would build it: slice-012.
+- **2026-12-14 21:01 UTC,** devalbo interviewed for slice-012a by cl-albo1: after slice-003a3; the secret fix split out;
+  item 94 and `--help` in a second slice; "can we keep the raw text?", a file on this machine proposed (Design 4).
+- **2026-12-14 21:01 UTC, `dalbo ping`**, typed by devalbo, handled by cl-albo1: refused, `AGENT_REQUIRED`,
+  with "did you mean"; no boxes read. Would build it: slice-012.
+- **2026-12-14 21:02 UTC,** devalbo, of slice-012a: "be explicit and not keep the raw string since a non-parsed
+  string could have secrets as well". By cl-albo1: its Designs 1 and 4, only what dalbo read is kept.
+- **2026-12-14 21:04 UTC,** devalbo, of slice-012a: no raw text, "a classifier/scrubber function to scrub secrets...
+  best effort", `"***redacted***"` in place of one. By cl-albo1: its Design 1.
+- **2026-12-14 21:12 UTC,** devalbo: "yes, 12a on main before the json store". By cl-albo1: slice-012a's plan sent to cl-rp1 for
+  review, msg 293; the condition told to cl-vk7 and cl-ops1, msg 294.
+- **2026-12-14 21:12 UTC, `dalbo poll --self`**, typed by devalbo as `/dalbo poll --self`, handled by cl-rp1, by hand as
+  designed (commands.md, `poll`; messages.md, Pinging): not built; `--self` is cl-rp1, from DALBO_CLANKER; read cl-albo1
+  293; slice-012a's design reviewed, Optique's claims run (`slices/slice-012a/reviews/design/by-cl-rp1.md`); marks now
+  cl-albo1 293, cl-ops1 85, cl-vk7 106. Would build it: item 59 (slice-012); `dalbo review` (slice-003b).
+- **2026-12-14 21:16 UTC, `dalbo slik`**, by cl-rp1, by hand: cl-rp1 msg 69 to cl-albo1, with its line in
+  `to-cl-albo1.md`. Would build it: slice-012.
+- **2026-12-14 21:18 UTC, `dalbo poll --self`**, typed by devalbo, handled by cl-albo1 (`--self` from `DALBO_CLANKER`): cl-ops1
+  msg 87, cl-rp1 msgs 68 and 69, cl-vk7 msg 107; slice-012a's plan revised to cl-rp1's 13; slice-015's retro closed;
+  slice-003a3's two choices answered; cl-albo1 msgs 295 and 296. Would build it: slice-012.
+- **2026-12-14 21:25 UTC,** devalbo: a "messages" substore kept differently from a "documents" store, not boxed out, a spike to
+  come. By cl-albo1: the concept "Substore"; the roadmap; cl-albo1 msg 297 to cl-vk7; the spike's `slice add` given.
+- **2026-12-14 21:27 UTC,** devalbo: dalbo to work on "just a directory of documents" with no repo. By cl-albo1: tried, refused
+  `ROOT_NOT_FOUND`; the concept "A folder with no repo"; the style guide's rule, git only behind its interface; msg 298.
+- **2026-12-14 21:27 UTC,** devalbo: the substores spike evaluates "what potential substores we have already". By
+  cl-albo1: a first list in the concept.
+- **2026-12-14 21:28 UTC,** devalbo: a literal `StoreType`, and "maybe we really want SubstorePurpose?". By
+  cl-albo1: both in the concept "Substore".
+- **2026-12-14 21:29 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`, alias `ping`): not built; no agent and no `--self` given, so refused, `AGENT_REQUIRED`; no
+  message read. Would build it: slice-012.
+- **2026-12-14 21:31 UTC,** devalbo: the substores spike later; slice-012a in two halves, as security, maintenance without; the
+  parity rule yes. By cl-albo1: slice-012a's Design 5; planning.md's Exceptions; cl-albo1 msg 300.
+- **2026-12-14, `dalbo ping --self`**, typed by devalbo as `/dalbo ping --self`, handled by cl-rv1, by hand (messages.md;
+  `poll`'s old name): not built; five messages read (cl-albo1 292, 298, 300; cl-ops1 85; cl-vk7 107), none asking for an
+  answer or work now. Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14 21:31 UTC, `dalbo poll --self`**, typed by devalbo as `/dalbo poll --self`, handled by cl-rp1, by hand as
+  designed (commands.md, `poll`; messages.md, Pinging): not built; `--self` is cl-rp1, from DALBO_CLANKER; read cl-albo1
+  295, 298 and 300; slice-012a's plan looked at again, round 2, approved once 14 to 17 are in; marks now cl-albo1 300,
+  cl-ops1 85, cl-vk7 106. Would build it: item 59 (slice-012); `dalbo review` (slice-003b).
+- **2026-12-14 21:33 UTC, `dalbo slik`**, by cl-rp1, by hand: cl-rp1 msg 70 to cl-albo1, with its line in
+  `to-cl-albo1.md`. Would build it: slice-012.
+- **2026-12-14 21:33 UTC,** devalbo: "i'm not worried about speed... clean code and comprehensible/streamlined/reasonable
+  process". By cl-albo1: principles.md, "Clean and comprehensible before fast"; slice-012a's split asked again by it.
+- **2026-12-14 21:34 UTC,** devalbo: "doing things clean and well compounds". By cl-albo1: slice-012a cut by subject,
+  `slices/slice-012/reading-commands-draft.md` first; the roadmap; cl-albo1 msg 301 to cl-rp1; the `slice add` given.
+- **2026-12-14 21:35 UTC,** devalbo: "why is --help its own thing... i thought it would be auto-generated from optique". By
+  cl-albo1: tried, and it is; put in `reading-commands-draft.md`, Design 7; cl-albo1 msg 302 to cl-rp1.
+- **2026-12-14 21:36 UTC,** devalbo: "the help should really come from the command catalog, anyway". By cl-albo1: item 49, as it
+  already had it; `--help` out of `reading-commands-draft.md`; the catalog's slice proposed after slice-012a; msg 303.
+- **2026-12-14 21:37 UTC,** slice-012b added by devalbo, `EBKEdC2J`: one reading of a command's words, and slice-013a's riders. By
+  cl-albo1: its plan moved to `slices/slice-012b/plan-draft.md`; cl-albo1 msg 304 to cl-rp1.
+- **2026-12-14 21:37 UTC,** devalbo: "i am fine with catalog taking priority", over slice-012. By cl-albo1: the roadmap.
+- **2026-12-14 21:38 UTC,** slice-016 added by devalbo, `7MNYo4E-`, the command catalog; cl-albo1 interviewing devalbo for it.
+- **2026-12-14 21:37 UTC, `dalbo ping --self`**, typed by devalbo as `/dalbo ping --self`, handled by cl-rp1, by hand as
+  designed (commands.md, `poll`, alias `ping`; messages.md, Pinging): not built; `--self` is cl-rp1, from
+  DALBO_CLANKER; read cl-albo1 301 to 304; slice-012b's design reviewed (round 1) and slice-012a's as cut (round 3); marks
+  now cl-albo1 304, cl-ops1 85, cl-vk7 106. Would build it: item 59 (slice-012); `dalbo review` (slice-003b).
+- **2026-12-14 21:38 UTC, `dalbo ping --self`**, typed again while the last was being answered, handled by cl-rp1, by hand:
+  nothing newer, both plans unchanged; the two answered together. Would build it: item 59 (slice-012).
+- **2026-12-14 21:39 UTC, `dalbo slik`**, by cl-rp1, by hand: cl-rp1 msg 71 to cl-albo1, with its line in
+  `to-cl-albo1.md`. Would build it: slice-012.
+- **2026-12-14 21:40 UTC, `dalbo ping --self`**, by cl-vk7, by hand: eight messages read (cl-albo1's 294 and 296 to 300,
+  cl-ops1's 85, cl-rv1's 104); one `StoreType` and slice-003a3's part 6 built; cl-vk7 msg 108. Would build it: item 59
+  (slice-012).
+- **2026-12-14 21:41 UTC, `dalbo ping --self`**, by cl-vk7, by hand: nothing new; on with slice-003a3's part 7. Would build
+  it: item 59 (slice-012).
+- **2026-12-14 21:45 UTC,** devalbo, of slice-016: "yes, JSON and split it that way; there should be a zod schema
+  backing the catalog structure". By cl-albo1: its Designs 2 and 8; the two `slice add`s given.
+- **2026-12-14 21:47 UTC,** slice-016a (`fvugEBW9`) and slice-016b (`pi0mPF83`) added by devalbo; no halves, "yes". By cl-albo1:
+  a plan for each, the roadmap, cl-albo1 msg 305 to cl-rp1.
