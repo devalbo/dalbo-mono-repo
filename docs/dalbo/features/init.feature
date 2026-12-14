@@ -35,21 +35,23 @@ Feature: dalbo init
     And it exits 0
     And nothing was written
 
-  # S15: stores version 1 made, kept at the version read, unchanged; then current, as nothing in
-  # slice-003a2c adds a migration.
+  # S15: stores version 1 made, kept at the version read, unchanged; then older, as slice-003a2a's
+  # migration rebuilds them, and current once rebuilt.
   @INIT-02
   Scenario: a store version 1 made, set up
     Given the store is version 1's
     When I run init for the set's store
     Then what it prints names holds what an older dalbo made, with no config: and at 20261206171733_facts
     And it exits 0
-    And the stores hold 2 slice facts
     When I run "pnpm dalbo slices --author devalbo"
-    Then it prints:
-      """
-      slice-001  -  -  first
-      slice-002  -  -  second
-      """
+    Then what it prints names STORE_OLDER and make the review its rebuild is made from
+    And it exits 2
+    When the store is rebuilt by facts migrate's two runs
+    # Each author's slice, through whichever store: Evolu alone gives its reader's own (V12).
+    And I run "pnpm dalbo slices --author devalbo"
+    Then what it prints names slice-001  -  -  first
+    When I run "pnpm dalbo slices --author cl-x"
+    Then what it prints names slice-002  -  -  second
 
   # S17: no terminal to ask in, and no --store.
   @INIT-03

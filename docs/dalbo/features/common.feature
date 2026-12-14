@@ -500,20 +500,6 @@ Feature: Every dalbo command
       And it exits 2
       And nothing was written
 
-    # S1: set up, and older: a migration behind, since a store version 1 made is current here.
-    # Its reason's words are the line's rest; one store a run.
-    @ALL-22
-    Scenario: a store made by an older dalbo
-      Given the store has been set up a migration behind
-      When I run "pnpm dalbo slices --author devalbo"
-      Then it prints:
-        """
-        dalbo: STORE_OLDER: the store at … was made by an older dalbo: …
-          bring it up to date, one store a run, the pair refused until both are: DALBO_STORE=… pnpm dalbo facts migrate --author devalbo
-        """
-      And it exits 2
-      And nothing was written
-
     # S2: a migration a newer dalbo, or a draft, applied.
     @ALL-23
     Scenario: a store from a dalbo this one doesn't know

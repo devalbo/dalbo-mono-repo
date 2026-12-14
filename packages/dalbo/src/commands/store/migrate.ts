@@ -168,11 +168,21 @@ const inPlace = async (
   return bringingUp(ctx, where, set, one, of, added);
 };
 
-/** No `--reviewed`: the first run when a store is to be rebuilt, else the in-place way. */
+/**
+ * No `--reviewed`: the first run when every store is to be rebuilt, or one is rebuilt already from
+ * the review there, which it refuses; else the in-place way, which refuses a store lost or
+ * unreadable as any command does. A store current beside one to rebuild, with no review, is never
+ * read as version 1's.
+ */
 const firstRun = async (under: Under): Promise<CommandResult<MigrateSaid>> => {
   const { ctx, place, where, seen, set, entry } = under;
-  const ids = set.stores.flatMap((each) => (each.type === "parity" ? [] : [each.id]));
-  if (rebuildsBy(judge(seen, ctx.facts.known, where.repo, ids))) {
+  const each = set.stores.flatMap((one) =>
+    one.type === "parity" ? [] : [judge(seen, ctx.facts.known, where.repo, [one.id])],
+  );
+  const steps = await ctx.facts.rebuilding(where.folder).steps();
+  const halfway = steps !== null && steps.rebuilt.length > 0;
+  const rebuilds = each.map((version) => rebuildsBy(version));
+  if (rebuilds.every(Boolean) || (halfway && rebuilds.includes(true))) {
     const made = await review(ctx, place, where, set);
     if (!made.success) return made;
     const [store = "sqlite"] = made.data.stores;

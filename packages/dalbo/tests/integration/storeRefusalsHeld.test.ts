@@ -16,6 +16,7 @@ import {
   sqliteFacts,
 } from "../helpers/heldStores.ts";
 import { dalbo, freshWorkspace, relayForTests, storeOf } from "../helpers/realDalbo.ts";
+import { migrateEach } from "../helpers/rebuilt.ts";
 import { sqliteIn } from "../helpers/storeFiles.ts";
 import { makeVersionOne } from "../helpers/versionOne.ts";
 
@@ -30,7 +31,20 @@ const viaRelay = relayForTests();
 const slices = (workspace: FilePath, store = "") =>
   dalbo(workspace, ["slices", ...viaRelay()], { ...AS, DALBO_STORE: store });
 
-/** Each trouble a command meets, made on version 1's pair, and the code it's refused with. */
+/** Version 1's store set up, then rebuilt by `facts migrate`'s two runs: a store this dalbo opens. */
+const setUpCurrent = async (kind: "parity"): Promise<FilePath> => {
+  const workspace = await setUp(kind);
+  await migrateEach(workspace, kind);
+  return workspace;
+};
+
+/** The backups beside the store: the rebuild's asides, and any a refusal would make. */
+const backupsIn = (workspace: FilePath) => readdir(join(workspace, "backups"));
+
+/**
+ * Each trouble a command meets, made on version 1's pair rebuilt (slice-003a2a: version 1's is
+ * older here), and the code it's refused with.
+ */
 const TROUBLES: readonly (readonly [string, (workspace: FilePath) => Promise<void> | void])[] = [
   ["STORE_NOT_SET_UP", (workspace) => rm(configAt(workspace))],
   [
@@ -67,9 +81,10 @@ describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () =>
   it.each(TROUBLES)(
     "%s: a read, a write and facts migrate, each file the same after",
     async (code, trouble) => {
-      const workspace = await setUp("parity");
+      const workspace = await setUpCurrent("parity");
       await trouble(workspace);
       const before = held(storeOf(workspace));
+      const backups = await backupsIn(workspace);
       const sqlite = { ...AS, DALBO_STORE: code === "STORE_NOT_SET_UP" ? "" : "sqlite" };
       const runs = [
         await slices(workspace),
@@ -82,7 +97,7 @@ describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () =>
       for (const run of said) expect(run.stdout).toMatch(new RegExp(`^dalbo: ${code}: `, "u"));
       for (const run of runs) expect(run.stderr).not.toMatch(/\n\s+at /u);
       expect(held(storeOf(workspace))).toEqual(before);
-      expect(await readdir(workspace)).not.toContain("backups");
+      expect(await backupsIn(workspace)).toEqual(backups);
     },
     SPAWNS_MS,
   );
@@ -137,7 +152,7 @@ describe("init, on real files (V6, V14, V20)", () => {
 
 /** The pair, its SQLite entry's id `main` and the pair's own `both`, as a person may write them. */
 const otherIds = async (): Promise<FilePath> => {
-  const workspace = await setUp("parity");
+  const workspace = await setUpCurrent("parity");
   await changed(workspace, (config) => {
     for (const entry of config.stores) {
       if (entry.type === "sqlite") entry.id = "main";

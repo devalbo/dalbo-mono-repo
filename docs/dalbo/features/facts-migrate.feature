@@ -1,17 +1,22 @@
 Feature: dalbo facts migrate
 
   ```text
-  usage: DALBO_STORE=<store> dalbo facts migrate [--author <agent>]
+  usage: dalbo facts migrate [--author <agent>]
+         DALBO_STORE=<store> dalbo facts migrate --reviewed <hash> [--author <agent>]
 
-  Brings one of this repo's stores to this dalbo's format: backs it up, then adds what's missing.
-  Writes no fact. Run it once a store, on each machine, with no other dalbo command running.
+  Brings this repo's stores to this dalbo's format, with no other dalbo command running. A store
+  that's to be rebuilt: the first run reads every store and writes a review beside them, changing
+  none; the second, once a store, builds it new from what was reviewed and moves the old one aside.
+  A migration that only adds is run in place, a store a run: backed up, then what's missing added.
+  Writes no fact.
   ```
 
-  **On `main`:** built by slice-003a2c. Brings one store, the one `DALBO_STORE` names, up to this dalbo's
-  format (slice-003a2c, Design 2): backs it up into `backups/`, then applies what's missing, and
-  writes the store's version. The pair is migrated a store at a time, and refused as a pair.
-  cl-rv1's checks, written before the code that keeps them, and kept since slice-003a2c's step 6 built
-  the command.
+  **On `main`:** built by slice-003a2c, the in-place way: brings one store, the one `DALBO_STORE`
+  names, up to this dalbo's format (Design 2): backs it up into `backups/`, then applies what's
+  missing, and writes the store's version. The pair is migrated a store at a time, and refused as a
+  pair. **On slice-003a2a's branch:** a version-1 store is rebuilt in two runs (implementation 5);
+  cl-rv1's V12 to V15, V28 and V29 hold them through the real binary, and the unit tests each
+  refusal and each stop. cl-rv1's checks, written before the code that keeps them.
 
   Background:
     Given the store is the set's
@@ -46,15 +51,6 @@ Feature: dalbo facts migrate
       And it exits 2
       And nothing was written
 
-    # S13: the pair, migrated a store at a time; its words name the stores to run it for.
-    @MIGRATE-03 @parity
-    Scenario: the pair, refused
-      Given the store has been set up a migration behind
-      When I run "pnpm dalbo facts migrate --author devalbo"
-      Then what it prints names DALBO_STORE=sqlite and DALBO_STORE=evolu
-      And it exits 2
-      And nothing was written
-
     # S10: as every command, the author first.
     @MIGRATE-04
     Scenario: no author
@@ -81,68 +77,3 @@ Feature: dalbo facts migrate
         """
       And it exits 0
       And nothing was written
-
-    # S6, and E1 in slice-003a2c's verification: a store a migration behind, brought up a store at a
-    # time, then used as before. Each run's backup and its line; the pair refused between the two.
-    @MIGRATE-06 @parity
-    Scenario: a store a migration behind, brought up and used
-      Given the store has been set up a migration behind
-      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
-      Then it prints:
-        """
-        dalbo: backed up sqlite to …
-          it holds the store, as the store does: yours to delete once you've checked it
-        dalbo: sqlite: current, …
-        """
-      And it exits 0
-      When I run "pnpm dalbo slices --author devalbo"
-      Then what it prints names STORE_OLDER and DALBO_STORE=evolu
-      And it exits 2
-      When I run "DALBO_STORE=evolu pnpm dalbo facts migrate --author devalbo"
-      Then it prints:
-        """
-        dalbo: backed up evolu to …
-          it holds the store's secrets, as the store does: yours to delete once you've checked it
-        dalbo: evolu: current, for …
-        """
-      And it exits 0
-      When I run "pnpm dalbo slices --author devalbo"
-      Then it prints:
-        """
-        slice-001  -  -  first
-        slice-002  -  -  second
-        """
-      When I run:
-        """
-        pnpm dalbo slice add --name "third" --author devalbo
-        """
-      Then it prints:
-        """
-        dalbo: slice-003 added … to sqlite and evolu
-        """
-      And the stores hold 3 sliceAdded facts
-
-  Rule: Backups kept, and said when there are many
-
-    # S9 in slice-003a2c's verification: a fourth backup of a repo's store, and each listed, oldest
-    # first, with its size; dalbo deletes none.
-    @MIGRATE-07 @parity
-    Scenario: a fourth backup
-      Given SQLite has been backed up 3 times
-      And the store has been set up a migration behind
-      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
-      Then it prints:
-        """
-        dalbo: backed up sqlite to …
-          it holds the store, as the store does: yours to delete once you've checked it
-        dalbo: sqlite: current, …
-        dalbo: … has 4 backups of sqlite, each with the store's …:
-          …  …
-          …  …
-          …  …
-          …  …
-          yours to delete, in …: the oldest first, once you've checked the store
-        """
-      And it exits 0
-      And there are 4 backups of sqlite
-

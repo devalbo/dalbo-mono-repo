@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
-import { exportedOf, textsOf } from "../helpers/exportZips.ts";
+import { exportedOf, textsOf, zipWith } from "../helpers/exportZips.ts";
+import { VERSION_2 } from "../helpers/storeConfigs.ts";
 import {
   dalbo,
   freshWorkspace,
@@ -103,13 +104,15 @@ describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-
     async () => {
       const [devalbo, clanker] = ["devalbo", "cl-vk7"].map((raw) => agentSchema.parse(raw));
       if (devalbo === undefined || clanker === undefined) throw new Error("two authors");
-      const zip = await exportedOf([
+      // Exported on the fake, its manifest at the real dalbo's version, as this dalbo writes it.
+      const fake = await exportedOf([
         { fact: stateSetFact({ note: 'a note, "quoted"\nover two lines' }), author: clanker },
         ...FACT_TYPES.map((type, at) => ({
           fact: factOf(type),
           author: at % 2 === 0 ? devalbo : clanker,
         })),
       ]);
+      const zip = await zipWith(textsOf(fake), { version: VERSION_2.at(-1) });
       const into = await freshWorkspace();
       await writeFile(join(into, "given.zip"), zip);
       const env = { ...as("cl-albo1"), DALBO_STORE: "evolu" };

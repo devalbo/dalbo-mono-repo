@@ -36,12 +36,11 @@ import {
  * 1 to 5), two runs: the first exports and classifies every store, and stops for a person to review;
  * the second, once a store, rebuilds it from that zip, the old one moved aside whole into `backups/`.
  * Through the real binary, seen from outside: what `slices` lists, as each author and through each
- * store, and what's on disk. Each expected to fail until slice-003a2a's code is there: today's
- * dalbo finds a version-1 store current, and moves nothing aside.
+ * store, and what's on disk.
  */
 
 describe("V12, V14: a version-1 store rebuilt (migration.md 1 to 5)", () => {
-  it.fails.each(KINDS)(
+  it.each(KINDS)(
     "%s: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current",
     async (kind) => {
       const workspace = await versionOneIn(kind);
@@ -63,7 +62,7 @@ describe("V12, V14: a version-1 store rebuilt (migration.md 1 to 5)", () => {
     SPAWNS_MS,
   );
 
-  it.fails.each(["evolu", "parity"] as const)(
+  it.each(["evolu", "parity"] as const)(
     "%s: each author's secret new, readable by this user alone; the old ones aside",
     async (kind) => {
       const workspace = await versionOneIn(kind);
@@ -137,7 +136,7 @@ const stoppedThenRun = async (store: OneStore, ms: number): Promise<void> => {
  * hold, wherever the stop falls, that a read is right or refused, and nothing is lost.
  */
 describe("V15: stopped at any moment, nothing lost, and the next run finishes", () => {
-  it.fails.each([400, 1_500])(
+  it.each([400, 1_500])(
     "the first run killed after %i ms: no store changed, and run again, rebuilt",
     async (ms) => {
       const workspace = await versionOneIn("parity");
@@ -162,7 +161,7 @@ describe("V15: stopped at any moment, nothing lost, and the next run finishes", 
     ["evolu", 1_200],
     ["evolu", 2_500],
   ];
-  it.fails.each(STOPS)(
+  it.each(STOPS)(
     "%s's second run killed after %i ms: read right or refused, nothing lost, then finished",
     stoppedThenRun,
     SPAWNS_MS,

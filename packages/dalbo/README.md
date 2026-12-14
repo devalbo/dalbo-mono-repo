@@ -32,7 +32,8 @@ dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <nam
 dalbo slice start <slice>.<purpose> [--onto <branch>] <writes>
 dalbo slices [--state <state>] [--owner <agent>] <reads>
 dalbo facts copy <writes>
-DALBO_STORE=<store> dalbo facts migrate [--author <agent>]
+dalbo facts migrate [--author <agent>]
+DALBO_STORE=<store> dalbo facts migrate --reviewed <hash> [--author <agent>]
 dalbo facts export <zip> <reads>
 DALBO_STORE=<store> dalbo facts import <zip> <writes>
 dalbo init [--store sqlite|evolu|parity] [--author <agent>]
@@ -151,7 +152,7 @@ From the repo's root: `pnpm dalbo <command>`.
   the parity words and `facts copy`'s; `facts export` and `facts import` name the kinds with rows,
   or say "no rows". Version 1's three kinds are kept in `src/facts/v1/`, to read only: only the
   migration imports them, held by the lint, and dalbo refuses to bring a store holding version 1's
-  rows up in place, `facts migrate` rebuilding it instead (part 7).
+  rows up in place, `facts migrate` rebuilding it instead.
 - **Every store checks what it's given to write** (slice-003a2a, V2, V3): each fact by its kind's
   schema, every field and no other, before anything is written, so a store keeps only rows its
   schema takes (`checkFacts`, as `keep` has `checkKept`); and each word from one of the repo's lists
@@ -188,7 +189,9 @@ From the repo's root: `pnpm dalbo <command>`.
 - **`facts import <zip>` builds a new store from an export** (slice-003a2d): the store
   `DALBO_STORE` names (the pair unless set), in the store folder, which must hold none
   (`IMPORT_NOT_EMPTY`). The zip is checked against its manifest, and must be from a dalbo this one
-  knows and from this repo (`IMPORT_INVALID`, `IMPORT_WRONG_REPO`). Each author's rows are kept
+  knows and from this repo (`IMPORT_INVALID`, `IMPORT_WRONG_REPO`), at this dalbo's version: an
+  older dalbo's zip is refused `IMPORT_OLDER`, naming its migration, to be imported by a dalbo at it
+  and brought up with `facts migrate`. Each author's rows are kept
   as theirs, with the ids the zip gives (`keep`, slice-003a2a, Design 2), Evolu's in each author's own database, its secret made new: a rebuild only, into a new
   folder (Design 4's amendment; `facts copy` still writes only its runner's). It's built apart, in
   `dalbo-store-importing/`, exported again and compared with the zip, file by file, then moved into
@@ -209,6 +212,25 @@ From the repo's root: `pnpm dalbo <command>`.
   count. A whole one a stopped run left, at the version the store still has (read from the config
   copied with it), it names as the store as it was before, the one to keep. A refusal for a lost or unreadable store with none left to fill from names the newest
   backup, and the `mv` a refusal prints quotes its paths.
+- **A store missing the migration that rebuilds is rebuilt, in two runs a person stands between**
+  (slice-003a2a, implementation 5). The first, `facts migrate`, under the folder's lock, reads every
+  store in the config as version 1 wrote it, SQLite from a copy, Evolu with every author's database,
+  a version-1 table a store hasn't got as no rows; a pair whose stores differ is refused
+  `MIGRATE_STORES_DIFFER`, and a row the classifier can't make `MIGRATE_ROW_INVALID`. It writes
+  `old.zip`, `new.zip`, `review.md` and `steps.json` to `dalbo-store-migrating/` in the store
+  folder, changing no store, and prints each store's second run, the hash the first 12 of
+  `new.zip`'s SHA-256. Run again, it makes them again, saying the review before is replaced; once a
+  store is rebuilt, it's refused `MIGRATE_HALF_DONE`. The second, `DALBO_STORE=<store> facts migrate
+  --reviewed <hash>`, once a store, under the lock throughout: refused with no review
+  (`MIGRATE_NOT_STARTED`), a hash not `new.zip`'s (`MIGRATE_NOT_REVIEWED`), or a store not
+  `old.zip`'s any more, looked at before the build and again before the moves
+  (`MIGRATE_STORE_CHANGED`). The new store is built from `new.zip` in `dalbo-store-importing/` and
+  must export as it, byte for byte; then `steps.json` names the store moving, the old one is moved
+  whole into `backups/`, with a copy of the config and both zips, the new one moved in, and the
+  config's version written last. Between those, every command that opens the stores, `init`, `facts
+  copy` and any other `facts migrate` is refused `STORE_PARTWAY`, and the next second run makes the
+  moves that are left. The folder is removed when the last store is done. Evolu's secrets are new;
+  the old go aside with the old store. `STORE_OLDER`, for such a store, names the first run alone.
 - **Until the release, only `main`'s dalbo on the shared store** (slice-003a2c, Design 4). The
   shared store is known by its folder, the one dalbo uses with no variable set, each link followed,
   whatever variable named it. A dalbo that isn't released finds it older `STORE_OLDER` with its
