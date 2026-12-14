@@ -1,8 +1,10 @@
-import { copyFile, readFile, readdir } from "node:fs/promises";
+import { copyFile, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
+import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
+import { exportedOf, textsOf } from "../helpers/exportZips.ts";
 import {
   dalbo,
   freshWorkspace,
@@ -10,6 +12,7 @@ import {
   setUpWorkspace,
   storeOf,
 } from "../helpers/realDalbo.ts";
+import { sliceFact, sliceStartedFact, sliceUpdateFact } from "../helpers/sliceFacts.ts";
 
 /** Three spawns to write and export, then an import and an export a store. */
 const SPAWNS_MS = 180_000;
@@ -87,6 +90,34 @@ describe("facts import, on real stores (slice-003a2d, done-when 2, 3 and 5)", ()
         expect(refused).toMatchObject({ code: 2 });
         expect(refused.stdout).toContain("holds a store already");
       }
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-003a2d)", () => {
+  it(
+    "writes every kind into real Evolu, each author's as theirs, and it exports as the zip",
+    async () => {
+      const [devalbo, clanker] = ["devalbo", "cl-vk7"].map((raw) => agentSchema.parse(raw));
+      if (devalbo === undefined || clanker === undefined) throw new Error("two authors");
+      const zip = await exportedOf([
+        { fact: sliceFact(), author: devalbo },
+        { fact: sliceUpdateFact({ note: 'a note, "quoted"\nover two lines' }), author: clanker },
+        { fact: sliceStartedFact(), author: devalbo },
+      ]);
+      const into = await freshWorkspace();
+      await writeFile(join(into, "given.zip"), zip);
+      const env = { ...as("cl-albo1"), DALBO_STORE: "evolu" };
+      const run = await dalbo(into, ["facts", "import", "given.zip", ...viaRelay()], env);
+      expect(run).toMatchObject({ code: 0, stderr: "" });
+      expect(run.stdout).toContain("imported 1 slice, 1 sliceUpdate, 1 sliceStarted");
+      const again = await dalbo(into, ["facts", "export", "again.zip", ...viaRelay()], env);
+      expect(again).toMatchObject({ code: 0 });
+      // Its files: the manifest names the fake's repo, where a test's folder has none.
+      expect(textsOf(new Uint8Array(await readFile(join(into, "again.zip"))))).toEqual(
+        textsOf(zip),
+      );
     },
     SPAWNS_MS,
   );

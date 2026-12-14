@@ -4,7 +4,7 @@ Feature: dalbo init
   usage: dalbo init [--store sqlite|evolu|parity] [--author <agent>]
   ```
 
-  **Being built: slice-003a2c.** Sets a store up (slice-003a2c, Design 1): looks, says what it found,
+  **On `main`:** built by slice-003a2c. Sets a store up (slice-003a2c, Design 1): looks, says what it found,
   asks which store in a terminal or takes `--store`, and writes `dalbo-store.json` under the lock,
   each store it keeps at the version it reads, changing none it finds. No other command writes a
   config. cl-rv1's checks, written before the code that keeps them: kept since slice-003a2c's

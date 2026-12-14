@@ -6,7 +6,7 @@ Feature: dalbo facts import
   Builds a new store from an export, in a folder with none, checked by exporting it again.
   ```
 
-  **Being built: slice-003a2d.** Builds the store `DALBO_STORE` names (the pair, unless it names
+  **On `main`:** built by slice-003a2d. Builds the store `DALBO_STORE` names (the pair, unless it names
   one) from a zip `facts export` wrote, in the store folder, which must hold no store (Design 3).
   Each author's rows are written as theirs, Evolu's in each author's own database (Design 4's
   amendment). It's built apart, exported again and compared with the zip, then put in place with

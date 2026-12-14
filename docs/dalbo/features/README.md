@@ -16,8 +16,10 @@ are developed").
 | `dalbo slice set`     | [slice-set.feature](slice-set.feature)                                              | built (slice-001); slice-002a's cases when slice-002 lands |
 | `dalbo slice assign`  | [slice-assign.feature](slice-assign.feature)                                        | built (slice-001); slice-002a's cases when slice-002 lands |
 | `dalbo facts copy`    | [facts-copy.feature](facts-copy.feature)                                            | **designed, not built on `main`**: slice-002a2 builds it   |
-| `dalbo init`          | [init.feature](init.feature)                                                        | **being built**: slice-003a2c, built at its step 3         |
-| `dalbo facts migrate` | [facts-migrate.feature](facts-migrate.feature)                                      | **being built**: slice-003a2c, built at its step 6         |
+| `dalbo init`          | [init.feature](init.feature)                                                        | built (slice-003a2c)                                       |
+| `dalbo facts migrate` | [facts-migrate.feature](facts-migrate.feature)                                      | built (slice-003a2c)                                       |
+| `dalbo facts export`  | [facts-export.feature](facts-export.feature)                                        | built (slice-003a2d)                                       |
+| `dalbo facts import`  | [facts-import.feature](facts-import.feature)                                        | built (slice-003a2d)                                       |
 
 `dalbo relay` and `dalbo help` have none yet.
 

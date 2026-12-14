@@ -136,7 +136,7 @@ From the repo's root: `pnpm dalbo <command>`.
   made again under new secrets, what a relay holds under the old ones lost. An unreadable SQLite
   file is set aside by the `mv` its refusal prints, then filled. With one store it says there's
   nothing to copy between, and looks at nothing more.
-- **`facts export <zip>` writes every row of the store to one zip** (slice-003a2d, being built), a CSV a kind,
+- **`facts export <zip>` writes every row of the store to one zip** (slice-003a2d), a CSV a kind,
   `<kind>.csv`, its columns `id` and `author` first, then its fields as `schema.ts` names them, its rows in time
   order, then by id, by their characters' codes; an empty cell is null. It reads the store as `slices` does, the
   pair refused when its stores differ, but Evolu alone read with every author's database, synced or not, as the
@@ -144,8 +144,8 @@ From the repo's root: `pnpm dalbo <command>`.
   `EXPORT_EXISTS`. Last in it, `manifest.json`: the repo, the store's version (the newest migration of
   the dalbo that wrote it, its name and hash), and each file's rows and SHA-256, which `facts import` checks
   (`checkedZip`). The zip is written by dalbo itself (`src/facts/export/`, web APIs alone): every file stored, not
-  compressed, dated 1980-01-01, so the same facts give the same bytes from any store, on any machine.
-- **`facts import <zip>` builds a new store from an export** (slice-003a2d, being built): the store
+  compressed, dated 1980-01-01, so the same facts give the same bytes from any store, on any machine. But for one case: a fact two authors wrote before syncing, the same fields at the same time. Evolu's zip keeps it under the author first by their characters' codes, the pair's under SQLite's, the first to write, so for that fact alone the two may differ (slice-003a2d, What went differently).
+- **`facts import <zip>` builds a new store from an export** (slice-003a2d): the store
   `DALBO_STORE` names (the pair unless set), in the store folder, which must hold none
   (`IMPORT_NOT_EMPTY`). The zip is checked against its manifest, and must be from a dalbo this one
   knows and from this repo (`IMPORT_INVALID`, `IMPORT_WRONG_REPO`). Each author's rows are written

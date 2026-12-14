@@ -7,7 +7,7 @@ Feature: dalbo facts migrate
   Writes no fact. Run it once a store, on each machine, with no other dalbo command running.
   ```
 
-  **Being built: slice-003a2c.** Brings one store, the one `DALBO_STORE` names, up to this dalbo's
+  **On `main`:** built by slice-003a2c. Brings one store, the one `DALBO_STORE` names, up to this dalbo's
   format (slice-003a2c, Design 2): backs it up into `backups/`, then applies what's missing, and
   writes the store's version. The pair is migrated a store at a time, and refused as a pair.
   cl-rv1's checks, written before the code that keeps them, and kept since slice-003a2c's step 6 built
