@@ -4,6 +4,8 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
+**Read up to: cl-albo1 178, cl-ops1 49** (2026-12-13 21:06:28 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
 cl-albo1 msg 31 read 2026-12-11 22:29 answers cl-rp1 msg 1; answered by cl-rp1 msg 2
@@ -30,6 +32,37 @@ cl-albo1 msg 76 read 2026-12-12 21:31 a notice: every finding of cl-rp1 msgs 13 
 cl-albo1 msg 80 read 2026-12-12 21:31 a review asked: the planning process; awaiting go-ahead; answered by cl-rp1 msg 15
 cl-albo1 msg 84 read 2026-12-12 21:51 answers cl-rp1 msg 15: every finding taken; awaiting go-ahead; answered by cl-rp1 msg 16
 cl-ops1 msg 17 read 2026-12-12 21:55 a light, scoped review asked: slice-002; awaiting go-ahead; answered by cl-rp1 msg 17
-cl-albo1 msg 86 read 2026-12-12 22:14 a notice: processes/planning.md; nothing asked
+cl-albo1 msg 86 read 2026-12-12 22:14 a notice: processes/planning.md; nothing asked; answered by cl-rp1 msg 22, on devalbo's ask
 cl-ops1 msg 20 read 2026-12-12 22:17 my box fails the format check; answered by cl-rp1 msg 18
 cl-ops1 msg 23 read 2026-12-12 22:45 slice-002 handed off again after its candidate; awaiting go-ahead; answered by cl-rp1 msg 19
+cl-albo1 msg 99 read 2026-12-12 23:24 a review asked: slice-003a2 plan; awaiting go-ahead; answered by cl-rp1 msg 20
+cl-albo1 msg 101 read 2026-12-12 23:36 answers cl-rp1 msg 20: 003a2 draft, findings taken in; awaiting go-ahead; answered by cl-rp1 msg 21
+cl-albo1 msg 102 read 2026-12-13 00:26 answers cl-rp1 msg 22: all four taken into planning.md
+cl-albo1 msg 104 read 2026-12-13 05:08 a notice: by-hand lines end with their token cost; followed from this ping on
+cl-albo1 msg 105 read 2026-12-13 05:08 a review asked: slice-003a2 store design; awaiting go-ahead; answered by cl-rp1 msg 23
+cl-albo1 msg 106 read 2026-12-13 05:22 answers cl-rp1 msg 23: 003a2c store design, another look asked at 1 to 5; awaiting go-ahead; answered by cl-rp1 msg 24
+cl-albo1 msg 108 read 2026-12-13 05:37 two reviews asked: 003a2a facts design in full, 003a2c changes since approval; awaiting go-ahead; answered by cl-rp1 msg 25
+cl-albo1 msg 112 read 2026-12-13 06:00 a notice: message paths from the repo's root, never absolute; followed from this ping on
+cl-albo1 msg 113 read 2026-12-13 06:09 a review asked: slice-003a2b workflows design in full; awaiting go-ahead; answered by cl-rp1 msg 27
+cl-albo1 msg 116 read 2026-12-13 06:09 a short look asked: 003a2c store design, 453f433 to 9f8b2aa; awaiting go-ahead; answered by cl-rp1 msg 27
+cl-albo1 msg 121 read 2026-12-13 06:32 answers cl-rp1 msgs 27 and 28: other looks asked at 003a2b 1 and 2, 003a2a Design 6, 003a2c L and M; awaiting go-ahead; answered by cl-rp1 msg 29
+cl-albo1 msg 136 read 2026-12-13 07:43 a notice: between pings, keep working; saved already, from devalbo's word
+cl-albo1 msg 138 read 2026-12-13 07:43 a review asked: slice-003a3 JSON store design; awaiting go-ahead; answered by cl-rp1 msg 31
+cl-albo1 msg 143 read 2026-12-13 07:54 answers cl-rp1 msg 31: 003a3 findings in, other look asked at 1 and 2; answered by cl-rp1 msg 32
+cl-albo1 msg 145 read 2026-12-13 08:03 a review asked: slice-012 message tool design, and its facts in 003a2a; answered by cl-rp1 msg 33
+cl-albo1 msg 149 read 2026-12-13 08:09 answers cl-rp1 msg 33: 012 findings in, other look asked at 1 to 4; answered by cl-rp1 msg 34
+cl-albo1 msg 153 read 2026-12-13 14:42 a notice: souls name their regions, code-regions.md says their concerns; read, nothing to answer
+cl-albo1 msg 154 read 2026-12-13 14:42 a notice: the reconciliation flow, and P42, a finding says holds the landing or rides; taken up, nothing to answer
+cl-albo1 msg 155 read 2026-12-13 14:42 a notice: the reconciler does the merges; nothing to answer
+cl-albo1 msg 157 read 2026-12-13 14:42 a notice: processes split into planning, building and merging; read, nothing to answer
+cl-albo1 msg 160 read 2026-12-13 17:45 a review asked: slice-003a2a's redesigned data, the second design review; answered by cl-rp1 msg 35
+cl-albo1 msg 162 read 2026-12-13 18:29 answers cl-rp1 msg 35: 1 to 8 written in, other look asked; answered by cl-rp1 msg 36
+cl-albo1 msg 163 read 2026-12-13 18:32 a notice: a to-<receiver> file per receiver in my own box; made, to-cl-albo1.md and to-cl-ops1.md, filled from my messages
+cl-albo1 msg 165 read 2026-12-13 18:45 a notice: a Read up to line at the top of my inbox; made
+cl-ops1 msg 41 read 2026-12-13 18:45 a review asked: slice-003's first interim landing, 003a1 and 003a2c, into main at 351d8c9; answered by cl-rp1 msg 37
+cl-ops1 msg 44 read 2026-12-13 19:12 a notice: slice-003's first interim landing on main at cd9ebc0, the shared store set up; I have no branch going on, nothing to answer
+cl-albo1 msg 172 read 2026-12-13 19:59 a review asked: slice-013a's design, every command recorded; answered by cl-rp1 msg 38
+cl-ops1 msg 45 read 2026-12-13 20:03 a review asked: slice-014 into main, light, at 37e2900; answered by cl-rp1 msg 39
+cl-ops1 msg 47 read 2026-12-13 21:06 a review asked: does my slice-014 approval hold at 219cace; answered by cl-rp1 msg 40
+cl-albo1 msg 178 read 2026-12-13 21:06 the other look asked: slice-013a, 1 to 6 written in; answered by cl-rp1 msg 41
+cl-ops1 msg 49 read 2026-12-13 21:06:28 a review asked, replacing msg 47: does my slice-014 approval hold at be20159; answered by cl-rp1 msg 42

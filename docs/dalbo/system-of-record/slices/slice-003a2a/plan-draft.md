@@ -1,0 +1,281 @@
+# slice-003a2a: the facts: every schema, bounds, purpose ids, the one migration
+
+Branch `slice-003a2a-facts`. Onto slice-003a2's branch. Designed by cl-albo1; built by cl-vk7, signing as `cl-vk7`; verified by cl-rv1; the plan reviewed by cl-rp1. Decided by devalbo.
+
+Affects: `packages/dalbo`: facts (every fact's schema, the brands, the field kinds, the bounds, the fact id, the tables of SQLite and Evolu, one migration, the JSON Schema files), then commands (`slice add --purpose`, `facts copy`, the parity words), then the lint config (the fences); `docs/dalbo/features/`.
+
+This document is the story of the branch: why it was made, what was decided, how the work went,
+and how it ended, landed or stopped. The plan proper (design and contracts, implementation,
+validation) is approved before work starts; once it has, it changes only by amendments agreed with
+devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
+(docs/AGENT_CONDUCT.md §13).
+
+**State: design approved by devalbo, 2026-12-13** ("yes"), after cl-rp1's review, its findings 1 and 2
+in, and an interview on it, whose small changes cl-rp1 hasn't read. This is its design and contracts; cl-vk7
+writes its implementation and cl-rv1 its verification, apart, once it's approved.
+
+## Why this slice
+
+slice-003a2's second subslice, after the store's config and `dalbo facts migrate`. Every later slice records facts dalbo can't keep yet: this one gives
+the stores every one of them at once, so they change once. Its contract is written already:
+`docs/dalbo/system-of-record/slices/slice-002/formats.md` (approved by devalbo at `bfeee85`) says
+each fact's fields, and slice-003a2's plan (`docs/dalbo/plans/slice-003a2-format-release.md`,
+Design 1 to 5 and 8 to 10) says what holds across its subslices. This plan doesn't repeat them; it
+says what they leave open, and what the code as it stands makes of them, read at slice-003a1's
+`1e643a5`.
+
+## Interview
+
+The answers that decide it are in slice-003a2's plan, its Interview, and aren't repeated here.
+
+| When       | Asked                                                                                                                       | Answered, in their words                                                           | Leads to                                                                                                                                         |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-13 | Should `slice start` work on a purpose subslice?                                                                            | "no, explain why not"                                                              | Refused, the refusal saying why (Design 6).                                                                                                      |
+| 2026-12-13 | One purpose subslice of each kind under a slice?                                                                            | "yes, until it becomes a real world issue"                                         | A second is refused (Design 6); looked at again when someone needs two.                                                                          |
+| 2026-12-13 | Split 003a2a, the store part first?                                                                                         | "yes, split it, store part first"                                                  | The store's config, version and `facts migrate` in a subslice of their own, built before 003a2a (slice-003a2's plan, Design 1 as amended).       |
+| 2026-12-13 | (cl-rp1's finding 1) `planPart`'s `author` is also every store's own column: what's the field called?                       | "planAuthor"                                                                       | formats.md amended; no fact may have a field the stores keep for themselves (Design 1).                                                          |
+| 2026-12-13 | (cl-albo1's interview) All 18 facts now, or only what's needed next, now that `facts migrate` makes a later migration safe? | "All 18 now (Recommended)"                                                         | As planned (Design 1).                                                                                                                           |
+| 2026-12-13 | A run's fact says which machine: what does it keep, since the record may be pushed?                                         | "A name you choose (Recommended)"                                                  | `machine` is a name a person sets, `unnamed` until then, never the computer's own (Design 1); formats.md amended; how it's set is slice-003a4's. |
+| 2026-12-13 | A value over its maximum?                                                                                                   | "Refuse, give the numbers (Recommended)"                                           | Nothing saved or cut; the words (Design 3).                                                                                                      |
+| 2026-12-13 | `--name` with `slice add --purpose`?                                                                                        | "Optional, filled in (Recommended)"                                                | Named from its parent when left out (Design 6).                                                                                                  |
+| 2026-12-13 | A purpose subslice started, after all?                                                                                      | "why can't it be started? it starts when planning starts, doesn't it?"; then "yes" | `slice start` starts it with no plan, its branch's commands printed (Design 6), replacing the refusal.                                           |
+
+## Goal
+
+- dalbo can keep every fact formats.md designs, in SQLite and in Evolu, and give each back the same,
+  under the same id. No command writes the new ones yet.
+- `pnpm dalbo facts migrate` brings an older store up to it, adding tables and changing no fact.
+- `pnpm dalbo slice add --purpose verification --parent slice-003a1 --name "<name>"` adds
+  `slice-003a1.verification`.
+- Every fact already stored keeps its id, its author and its words.
+
+## Done when
+
+- [ ] Each of the 18 new facts (Design 1) written to and listed from every store with the same fields and the same id, integers, booleans and nulls included: the contract suite, run for memory, SQLite, Evolu and the pair.
+- [ ] A fact its schema refuses, refused by every store, nothing of its write kept: the contract suite (Design 2).
+- [ ] No fact type with a field the stores keep for themselves: a test over every fact type (Design 1).
+- [ ] Every text brand has a maximum, a longer value refused naming the brand and its maximum; each fact type's maxima, times 3, under 640,000: a test over every fact type (Design 3).
+- [ ] dalbo's id equals Evolu's `createIdFromString` for every fact type, and each id of a fixture of version-1 facts is unchanged: tests (Design 4).
+- [ ] One new migration folder, the five there now untouched, and of version 1's tables only `slice_update` altered, its states' CHECK gone: a test on a version-1 store brought up by `facts migrate`, every row the same before and after, the other tables' SQL too, and a state of `dalbo/workflows.json` taken by the table, written as SQL, as the store refuses it until slice-003a2b (Design 2, 5).
+- [ ] `slice add --purpose`, its children, its refusals; `slice start` on one, no plan written, and its plan options refused; `parentOf`, `depthOf` and `nextChildId` on purpose ids: scenarios and unit tests (Design 6).
+- [ ] A JSON Schema file for each fact type, checked equal to its source by a test (Design 7).
+- [ ] The fences fail `pnpm lint` on an import they forbid, seen red once each (Design 8).
+- [ ] The parity refusal and `facts copy` name a fact that has no slice: tests (Design 9).
+- [ ] The timings below measured, before and after.
+- [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
+
+## Design and contracts
+
+1. **The facts: 18 new, beside version 1's three.** Fields exactly as formats.md, "The facts, by who
+   builds them": `agentAdded`; `sliceWorkflow`, `planPart`, `planApproved`, `sliceTakes`;
+   `decision`; `runStarted`, `runEnded`, `taskRun`; `handOff`, `reviewAsked`, `review`,
+   `reviewFindingFixed`; `candidate`, `candidateBranch`, `candidateStage`, `candidateEnded`,
+   `candidateLanded`. Each a strict object in `FACTS`, the closed sets as formats.md has them
+   (`PLAN_PARTS` as amended), the new brands by `defaultBranded`.
+   **`planPart`'s `author` is `planAuthor`** (devalbo, 2026-12-13; cl-rp1's finding 1, run): every store
+   keeps its own `author` with a fact, who wrote the fact, and it overwrote the plan's writer, then
+   couldn't be listed. **No fact has a field called `id`, `author` or `type`,** which dalbo keeps for
+   itself, or one of Evolu's own columns: a test over every fact type.
+   **`runStarted.machine` is a name a person chose,** never the computer's own (devalbo, 2026-12-13: "A
+   name you choose"), since the record is kept in files that may be pushed: `unnamed` until one is set.
+   The schema can't tell one from the other, so it's the writer's rule; how it's set is slice-003a4's,
+   which writes the first run. `worktree` is the folder's name alone, never its path.
+   **Integers are whole and bounded:** `finding` and `order` from 1; `tasks`, `cached`, `ms` and
+   `savedMs` from 0; none over `Number.MAX_SAFE_INTEGER`. What formats.md says a command refuses
+   (an approval by the part's own author, a second `sliceWorkflow`) is that command's slice's, not
+   the schema's.
+
+2. **Field kinds: text, integer, boolean, null.** `FieldValue` widens to them, and a field of
+   another kind still doesn't compile.
+
+   | Kind    | In the fact and its id | SQLite's column and CHECK      | Evolu's column           |
+   | ------- | ---------------------- | ------------------------------ | ------------------------ |
+   | text    | a string               | `TEXT`, not empty, as today    | as today                 |
+   | integer | a number               | `INTEGER`, `typeof` integer    | its integer, as a number |
+   | boolean | `true` or `false`      | `INTEGER`, 0 or 1              | `SqliteBoolean`, 0 or 1  |
+   | null    | `null`                 | `NULL`, where the field allows | `null`                   |
+
+   A boolean is translated on the way in and out, inside the store: the id is always of the fact
+   with `true` or `false` in it, never 0 or 1. **The CHECKs carry the kind, never a bound or a
+   closed set's values:** the tables are generated from the schemas, so a list that grows, or a
+   maximum changed, would mean a table made again each time. **So every store parses a fact by
+   its schema before it computes its id** (cl-rp1's finding 2, run), where none does today: the types
+   stop a bad fact when it compiles and nothing does when it runs, and since a fact is never changed,
+   one bad one kept makes its whole type unreadable for good. A refused fact refuses its write, none
+   kept; a contract test, in every store.
+   **One of version 1's tables changes for it, `slice_update`** (devalbo, 2026-12-13: "while developing,
+   it's OK to use old data to rebuild so facts are equivalent"): its CHECK names version 1's six states, so no state of
+   `dalbo/workflows.json` could be stored.
+
+3. **Bounds** (the parent's 2). cl-vk7 proposes each maximum. The floor, the longest now in the
+   shared store's SQLite, read 2026-12-13: a slice's name 83, a note 89, an agent 16, a branch 26, a
+   plan's path 46, a plan's source 116. The archive's values are cl-vk7's to read too. `SliceId` has one as well, its
+   pattern having no limit on levels (cl-rp1's 6). Version 1 has no maximum, so a longer note can be
+   stored any day until the release: each maximum is set well above its floor, and the release's own
+   commands list every fact before and after (cl-rp1's 5). **Refused, never cut**
+   (devalbo, 2026-12-13: "Refuse, give the numbers"), nothing of the command saved, and the value not
+   repeated:
+
+   ```text
+   dalbo: VALUE_INVALID: --note is 5,012 characters, and the most is 4,000
+     put the whole of it in a file, and say where in the note
+   ```
+
+4. **The fact id** (the parent's 3): `factId(fact): Promise<FactId>`, `withIds` with it, RFC 8785's
+   key order, Web Crypto. Ids are computed before a write's own transaction or savepoint, and
+   nothing is awaited between its inserts. Uses at `1e643a5`: one each in `signing.ts`,
+   `evoluWriter.ts` and `sqliteStore.ts`, the rest in the tests.
+
+5. **The one migration** (the parent's 5), on slice-003a2c's `dalbo facts migrate`, built first
+   and as designed there. Every new fact a new table: SQLite's by drizzle-kit, one new folder, the
+   five there now untouched; Evolu's made when `facts migrate` opens each author's database and lists from
+   it (slice-003a2c's Design 2). Version
+   1's facts aren't altered, nor its tables but `slice_update`, made again without the CHECK that
+   names its six states, as drizzle-kit does it (a new table, its rows copied, the old one dropped),
+   every row the same. The store's version is this migration from then on, with no
+   change to how it's read. Rehearsed on a copy of the shared store by cl-rv1 (the parent's 5).
+
+6. **Purpose ids** (the parent's 8). `SLICE_ID` gains `(\.(implementation|verification|reconciliation))` (**amended, 2026-12-13:** the third
+   purpose, devalbo: "reconciliation", the planner's, `planning.md` 3) and the
+   levels after it, a letter first; one purpose in an id, never two. What the code at `1e643a5` gets
+   wrong on one, each a test: `nextChildId` reads `slice-003a1.implementation` as ending in a letter,
+   so its child would be a number; `depthOf` counts the purpose's letters as levels; `parentOf`
+   takes off its last letter. A purpose is one step down: its parent the slice, its depth one more,
+   its first child `.a`.
+   `slice add` takes `[--purpose <purpose>]`, only with `--parent`, and `--name` may then be left out
+   (devalbo, 2026-12-13: "Optional, filled in"): it's named `<purpose>: <its parent's name>`, or
+   `<purpose> of <its parent>` should that be over the maximum. Without `--purpose`, `--name` is
+   required, as now. It's refused with a parent not added,
+   under a purpose slice already (its children inherit it: leave `--purpose` out), or when that
+   purpose is there, naming the one there and how to split it (devalbo, of one of each: "yes, until
+   it becomes a real world issue"). **`slice start` on one starts it, with no plan** (devalbo, 2026-12-13, of cl-rp1's finding 1 on
+   slice-003a2b: "why can't it be started? it starts when planning starts, doesn't it?"; then "yes").
+   An earlier answer, "no, explain why not", was of a start that writes a plan from the template, and
+   that still never happens: a purpose subslice writes one part of its parent's plan. Its start records
+   `sliceStarted` with its id for its branch, its parent's branch to start on, and no plan; and prints
+   the git commands that make the branch, with no commit:
+
+   ```text
+   $ pnpm dalbo slice start slice-003a1.verification --author devalbo
+   For the maintainer, git (from Code's by-hand implementer):
+     git switch -c slice-003a1.verification <slice-003a1's branch's head>
+   dalbo: slice-003a1.verification sliceStarted … to sqlite and evolu
+   dalbo: slice-003a1.verification starts on slice-003a1.verification, from slice-003a1-own-stores, with no plan: it writes verification.md there
+   ```
+
+   `--plan-from`, `--title` and `--short` are refused with it. `sliceStarted.plan` and `planBlob`
+   become nullable, for this alone (cl-rp1's C): SQLite's `slice_started` is made again in the one
+   migration for it, its `NOT NULL`s gone, its rows the same, as `slice_update` is; and `slices`, the
+   re-run's match (`sliceStartChecks.ts`) and `slice start`'s CLI each say a start with no plan for what
+   it is, never "another plan": a schema change in this release, as every new field is. Its
+   workflow and state are slice-003a2b's (its `purpose` workflow); here it's started with
+   `ordered-not-started`'s update, as version 1's starts are. The same for a child of one.
+
+7. **JSON Schema files** (the parent's 4): `packages/dalbo/schemas/facts/<type>.schema.json`, one a
+   fact type, of a stored line: `type`, `id`, `author`, and the fact's fields, strict. Written by a
+   package script; a test says which file differs and the script to run.
+
+8. **The fences** (the parent's 9): `@evolu/*` only in `src/facts/evolu*.ts`, `relay.ts` renamed
+   `evoluRelay.ts`; `node:*` in `src/facts` only in the Node stores. `src/facts/sqliteStore.ts` and
+   the copy `facts migrate` makes are Node's; what compares versions isn't, and is written so by the
+   store subslice, slice-003a2c.
+
+9. **Facts with no slice.** 12 of the 18 have no `slice` field (`agentAdded`, the runs, the
+   reviews, the candidates), and version 1's code takes it that every fact has one: the parity
+   refusal (`storeAccess.ts`, `gapWords`) and `facts copy` (`factsCopy.ts`, `Held.slice`). Each
+   names the fact by its slice where it has one, by its type and id where it doesn't, and never
+   prints `undefined`. `ANY_FACT`, written out by hand, comes to hold every type, or doesn't
+   compile.
+
+10. **What reading 21 types costs.** The Evolu write looks for its ids in every fact type's table
+    (`evoluWriter.ts`, `heldIds`), and `facts copy` lists every type: 3 queries an author become 21.
+    The write looks only in the tables of the types it's writing, since an id is a hash that covers
+    the type. The rest is measured (Timings), and changed only if it shows.
+
+11. **Until 003a2b:** `sliceUpdate.state` keeps version 1's list (the parent's 10a). `StateName`,
+    `MoveName`, `WorkflowName` and `GuardName` come in here as brands; `dalbo/workflows.json` isn't
+    read. A stored fact its schema refuses is said in words, as the parent's 5 has it, with its type
+    and id.
+
+12. **No dependency added or upgraded.**
+
+## Implementation steps
+
+cl-vk7's, in `implementation.md` on `slice-003a2a.implementation`, brought in when both parts are
+reconciled.
+
+## Validation
+
+### 1. Automated
+
+`pnpm check`: typecheck, lint, format, coverage at 100%, every package.
+
+### 2. The scenarios
+
+cl-rv1's, in `verification.md` on `slice-003a2a.verification`, written without reading the
+implementation, and brought in with it.
+
+Running them by hand is never required, and allowed (devalbo, 2026-12-10: "Never required,
+allowed"), in a store of its own (`DALBO_STORE_DIR`), never the shared one.
+
+## Timings
+
+From dalbo's own timings (`DALBO_TIMINGS=1`), before and after, on a copy of the shared store:
+`slice add` and `slices`, for the async id (4) and the 18 new tables (10); `facts copy` and `facts
+migrate`; and `pnpm check` whole.
+
+## Verification record
+
+One row per step: its commit, what was run, what came back.
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
+learned. Never the plan rewritten.
+
+## Closeout
+
+Filled in when the slice ends, landed or not, and committed as the branch's last commit: each
+"Done when" criterion ticked against its proof (or finished, or moved to a named follow-up), the
+branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
+the landing, every fact about the slice from the store, the docs review, and what's left (which
+becomes subslices).
+
+## Retro
+
+Written at the closeout: what went well, what didn't, and what to do differently next time.
+
+## Review
+
+The reviewers' reports, their answers, the last round, and the maintainer's answer to each finding
+(a fix, an amendment or a follow-up subslice), verbatim and dated, as
+[the reviewers' briefs](../review-briefs.md) have them. A slice not reviewed on its own says so
+here, and where its work was reviewed (with its parent, say).
+
+## The story so far
+
+Dated entries; resume from the last.
+
+- **2026-12-13:** Drafted by cl-albo1 from slice-003a2's plan, formats.md and the code at
+  slice-003a1's `1e643a5`. Found while drafting: 12 of the new facts have no slice, which the parity
+  refusal and `facts copy` take every fact to have (9); three functions wrong on a purpose id (6).
+- **2026-12-13:** The store's config, its version and `dalbo facts migrate` split out, built first:
+  devalbo, "yes, split it, store part first" (`slices/slice-003a2/store-plan-draft.md` on `records`).
+- **2026-12-13:** Found while drafting slice-003a2b: `slice_update`'s CHECK refuses every new state,
+  so this migration makes that table again (2, 5); devalbo: "it's OK to use old data to rebuild so
+  facts are equivalent".
+- **2026-12-13:** slice-003a2c's design approved. cl-rp1's review of this one (`reviews/design/by-cl-rp1.md`,
+  msgs 25 and 26, on `8ec8d18`): approved, once 1 and 2 are written in, no other look needed. All six
+  taken: `planAuthor` (1, devalbo's word), every store parsing what it writes (2), the state test as
+  SQL (3), formats.md's "a subslice too" amended for purpose subslices (4), bounds well above their
+  floors (5), `SliceId`'s maximum (6). It ran the `slice_update` migration: rows the same.
+- **2026-12-13:** devalbo's interview on it, by cl-albo1: all 18 kept; a machine's chosen name; a long
+  value refused with its numbers; a purpose subslice named from its parent.
+- **2026-12-13:** **Approved** by devalbo ("yes").
+- **2026-12-13:** A purpose subslice is started by `slice start`, with no plan (devalbo: "yes"), in
+  place of the refusal; `sliceStarted.plan` and `planBlob` nullable for it.
+- **Next:** `slice start`, once cl-vk7's and cl-rv1's parts of slice-003a2c are done; then its own two
+  parts, apart. Built after slice-003a2c lands.

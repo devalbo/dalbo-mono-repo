@@ -1,7 +1,7 @@
 # Reviews
 
 How a plan, a design or a change is reviewed, by kind of work ([processes](README.md)), by hand
-until `dalbo review` and the review facts (slice-003b; `reviewAsked`, formats.md 19). Moved here from
+until `dalbo review` and the review facts (slice-003b; `mergeReviewAsked`, formats.md 19). Moved here from
 the reviewers' briefs' "How a review goes" on 2026-12-12, its steps unchanged, the sniff test added;
 the briefs keep what each reviewer is asked and the rules that bind them
 (`docs/dalbo/review-briefs.md` on `main`).
@@ -24,7 +24,7 @@ Two weights (devalbo, 2026-12-12: "so a sniff check is a "light review" step"):
    `slice start`'s reader first (`readPlan`), until plans are facts (item 68).
 2. **Asked, by name.** The writer asks each reviewer in a message (`dalbo slik`,
    [messages](messages.md)), naming what, the branch and commit, and where to look hardest; the
-   maintainer carries it. Later, a `reviewAsked` fact for each (slice-003b).
+   maintainer carries it. Later, a `mergeReviewAsked` fact for each (slice-003b).
 
 3. **The concepts swept** (devalbo, 2026-12-12: "as due diligence, once could argue every concept
    should be reviewed for every slice on pickup or review"). At a slice's start and at its full
@@ -54,4 +54,15 @@ answers, the last round, and the maintainer's answer to each finding.
 - **A smell a review found is recorded** as one, by type ([smell](../concepts.md#smell-and-its-types);
   `dalbo smell add`, item 62, by hand until then), so the next sniff test has it.
 - **A fresh reader** (no soul, little context) may be asked for a design whole, as `formats.md` was
-  on 2026-12-12; its reports kept word for word on `records`, beside the slice's reviews.
+  on 2026-12-12; its reports kept word for word on `records`, beside the slice's reviews. **It walks
+  the maintainer through the design,** a section at a time, asking where there's a choice, quoting
+  the answers, and ends with the maintainer's verdict and a record the planner writes in (slice-003a1's
+  design, 2026-12-12; slice-003a2's). **`dalbo review fresh <slice>`** (devalbo, 2026-12-12: "i feel
+  like this "clean clanker review" should be a command/skill"; named "dalbo review fresh <slice>"),
+  with a skill, `fresh-reader`: dalbo writes the brief from the slice (its plan, interview, reviews,
+  sources, the last fresh read's record), the maintainer pastes it into a new session, and the
+  record comes back to `slices/<slice>/reviews/design/by-fresh-reader.md`. By hand until then: the
+  planner writes the brief, as for slice-003a2. **Another round goes to the same reader** (devalbo, 2026-12-13: "i think
+  it's ok to use same reader for the 2nd pass, since you're addressing their comments, though a
+  fresh reader has its benefits, too"): it knows what it asked, so it checks its changes went in as
+  meant; a new fresh reader is for a design much rewritten, or a read wanted with no history.

@@ -43,6 +43,7 @@ export type LayoutPorts =
   | "holdingLock"
   | "make"
   | "fillSqlite"
+  | "importing"
   | "writeConfig"
   | "backUp"
   | "backups"
@@ -58,6 +59,8 @@ export interface FakeLayout {
   readonly migrated: string[];
   /** Each lost SQLite file filled: begun, and whether it was put in its place. */
   readonly filled: ("begun" | "done")[];
+  /** What `facts import` did in its own folder: begun, each store made, then done or dropped. */
+  readonly imported: string[];
   readonly written: StoreConfig[];
   readonly asked: { readonly question: ShownWords; readonly choices: readonly ShownWords[] }[];
 }
@@ -98,6 +101,29 @@ const fakeFill =
       done: () => {
         layout.filled.push("done");
         layout.seen = { ...layout.seen, sqlite: { migrations: VERSION_1 } };
+        return Promise.resolve();
+      },
+    });
+  };
+
+/** A store built apart: begun, then put in place, the stores made there now the folder's; or dropped. */
+const fakeImporting =
+  (layout: FakeLayout): Facts["importing"] =>
+  (folder) => {
+    layout.imported.push("begun");
+    return Promise.resolve({
+      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.importing}`)),
+      done: () => {
+        layout.imported.push("done");
+        layout.seen = {
+          ...layout.seen,
+          ...(layout.imported.includes("made sqlite") ? { sqlite: { migrations: VERSION_1 } } : {}),
+          ...(layout.imported.includes("made evolu") ? { evolu: "there" } : {}),
+        };
+        return Promise.resolve();
+      },
+      drop: () => {
+        layout.imported.push("dropped");
         return Promise.resolve();
       },
     });
@@ -173,6 +199,7 @@ export const fakeLayout = (
     looks: 0,
     made: [],
     filled: [],
+    imported: [],
     migrated: [],
     written: [],
     asked: [],
@@ -190,7 +217,11 @@ export const fakeLayout = (
         options.underLock?.(layout);
         return { held: true, value: await body() };
       },
-      make: (_folder, store) => {
+      make: (folder, store) => {
+        if (folder.endsWith(STORE_FILES.importing)) {
+          layout.imported.push(`made ${store}`);
+          return Promise.resolve();
+        }
         layout.made.push(store);
         layout.seen = {
           ...layout.seen,
@@ -199,6 +230,7 @@ export const fakeLayout = (
         return Promise.resolve();
       },
       fillSqlite: fakeFill(layout),
+      importing: fakeImporting(layout),
       ...fakeMigrate(options, layout),
       writeConfig: fakeWriteConfig(options, layout),
     },

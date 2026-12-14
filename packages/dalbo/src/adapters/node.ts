@@ -54,6 +54,7 @@ export const nodeProcesses: Processes = {
 
 export const nodeFiles: Files = {
   readText: async (path) => fileTextSchema.parse(await readFile(path, "utf8")),
+  readBytes: async (path) => new Uint8Array(await readFile(path)),
   exists: (path) =>
     access(path).then(
       () => true,
@@ -62,6 +63,10 @@ export const nodeFiles: Files = {
   writeText: async (path, text) => {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, text, "utf8");
+  },
+  writeBytes: async (path, bytes) => {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, bytes, { flag: "wx" });
   },
   realPath: (path) =>
     realpath(path).then(

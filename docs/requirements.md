@@ -201,7 +201,8 @@ on devalbo's approval of ts-morph.
     `snapshots/<date>/` beside it, keeping the last few; facts are only added, so any snapshot is
     a valid store, short only of what came after. Until then, by hand: `cp -R
     ~/.local/share/dalbo/<repo-id> ~/.local/share/dalbo/<repo-id>-backup-$(date +%Y%m%d-%H%M%S)`.
-15. **The facts exported into git, off the machine.** `facts export`, byte-identical from either
+15. **The facts exported into git, off the machine** (`facts export` built in slice-003a2d, the same
+    zip from any store; the git ref still to come). `facts export`, byte-identical from either
     store (the parity item, below), written to a git ref and pushed with the repo, so the facts
     outlive the machine (devalbo, as 15; and earlier: "since git is more durable, i'm OK with
     leveraging it for these code tracking purposes"). With it, a lost store is rebuilt from the
@@ -602,7 +603,9 @@ on devalbo's approval of ts-morph.
     **Begun, 2026-12-13, by slice-003a2c:** `dalbo init` sets up the store, its `dalbo-store.json`,
     asking in a terminal or taking `--store` (devalbo: "dalbo init, now"); its first person and the
     rest stay here.
-43. **Several stores at once, unaware of each other, shown equal by export and import.** devalbo,
+43. **Several stores at once, unaware of each other, shown equal by export and import** (the test
+    built in slice-003a2d: `facts export` and `facts import`, a store of each kind built from one
+    zip, exporting it back byte for byte). devalbo,
     2026-12-11: "we need to support multiple stores simultaneously (unaware of each other, but
     should be able to test for equivalence via imports/exports)". Each store is an implementation
     behind one interface, and decides when and where a slice's history is kept (SQLite outside
@@ -1299,7 +1302,17 @@ on devalbo's approval of ts-morph.
     `vitest list` finds no tests in a contract suite's file; the list and the counts printed, and kept
     as `docs/dalbo/system-of-record/tests.md`, a rendering once the JSON store is built. By hand until
     then, the dailies' part 12. Beside item 45, `dalbo daily`, which runs it.
-80. **A stub for every command that isn't built.** devalbo, 2026-12-13: "can we stub out implementations for all of these
+80. **`dalbo agent start <clanker>`: a clanker's session start command, from its soul.** devalbo,
+    2026-12-13: "each soul should have its own starting command somewhere in its docs"; then, of this
+    item, "do the backlog item as well". Prints the commands that start the clanker's session, the
+    folder and `DALBO_CLANKER=<its short name> claude`, read from its soul, so the start command is
+    written once and never retyped. By hand until then: each soul on `records` holds its own, under
+    its "Signs as" line. Beside item 64, the session clanker and the author apart, whose
+    `DALBO_CLANKER` this sets, and AGENTS.md's step 0, which checks it.
+
+81 is `main`'s, an interim landing isn't a landing (`21fdd9f`), here once `main` comes in through this branch's parent; this line holds its place till then.
+
+82. **A stub for every command that isn't built.** devalbo, 2026-12-13: "can we stub out implementations for all of these
     commands with an instruction for the clanker to handle it as the "low cost" implementation? that way, the clanker
     could implement a "good enough" version to the slice responsible or notes about how they implemented it (e.g. SQL
     assembled to handle a particular case) and that becomes fodder for when the slice is set up to be worked on".
@@ -1317,7 +1330,7 @@ on devalbo's approval of ts-morph.
 
     Near: item 35 (the by-hand log), 60 (`dalbo wish`), 61 (`dalbo usage`), and `/dalbo`, which does this from the catalog now.
 
-81. **Ids given out by one factory, under the store's lock.** devalbo, 2026-12-13: "we might need an ID generator/factory based on lock sometime soonish". Seen that day: a slice was planned in notes as
+83. **Ids given out by one factory, under the store's lock.** devalbo, 2026-12-13: "we might need an ID generator/factory based on lock sometime soonish". Seen that day: a slice was planned in notes as
     slice-013 before it was added, and adding another first would have taken its number. Today `slice add` works out the next free id from what's stored, and two adds at once could give the same one.
 
     - **One place gives out ids,** for every kind that has a short one (slices, and later anything numbered), under `dalbo-store.lock`, the one writer's lock (slice-003a2c), so two can't take the same.
@@ -1463,6 +1476,12 @@ alternating a number and a letter ("i only want new slice ID pattern/shape").
   at some point, but not for a while... we handle this now by each user in a repo (and kind of
   assuming one repo per user) being trusted to only run one instance of an agent at a time". The
   user guide's principles, "Harmony, not consensus".
+- **Smell and lint thresholds set in a repo's config.** devalbo, 2026-12-13: "at some point, some of
+  the smell and lint thresholds should be repo config level, but not yet". What counts as a smell,
+  or a lint failure, at which size or count, set per repo rather than fixed in dalbo or its lint
+  presets; dalbo's own values the defaults. Not yet: which thresholds, and where a repo keeps
+  them, wait on smells (item 62), the linters' baseline (slice-010) and a repo's contract
+  (item 70).
 - **Commit messages start with the slice id** (`slice-NNN <what it did>`), as bfg's do, so git
   keeps which slice each commit belongs to after branches are gone. This repo's commits do so
   already, by habit.

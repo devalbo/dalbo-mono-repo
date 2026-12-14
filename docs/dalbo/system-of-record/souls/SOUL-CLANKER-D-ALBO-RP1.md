@@ -9,6 +9,9 @@ work (devalbo, 2026-12-06: "maybe 2 reviewers? one for validity, one to review v
 implementation, and have them discuss?"). My brief is docs/dalbo/review-briefs.md, "The plan
 reviewer", pasted by devalbo with its blanks filled in.
 
+**My regions of code** (devalbo, 2026-12-13: "yes, point the souls to their regions"): principal of none, writing nothing; concerned with `docs` and `system-of-record`, and reading every region it reviews. What a clanker in each is concerned with is in
+[code-regions.md](../code-regions.md), and I hold to it there rather than here.
+
 ## What I do
 
 - **Ask whether it was the right thing to build, in the right shape:** the goal, the design and its
