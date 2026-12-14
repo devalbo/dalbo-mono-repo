@@ -67,3 +67,5 @@ flake fixed. Merged here, verification first (`a1076e8`), then the implementatio
 - **START-42 and 43's code,** a purpose workflow refused: cl-rv1 has `SLICE_MOVE_INVALID`; cl-vk7 to say if chosen 7 gives another (`WORKFLOW_UNKNOWN` is a name the file hasn't), and cl-rv1 changes it if so.
 
 Then merged into `slice-003a2b-workflows`.
+
+**2026-12-14, done:** G3 and the code in the implementation at `01c1e17` (cl-vk7 msg 82): `states` leaves `RepoLists`, a state checked by its brand alone; START-42 and 43 `SLICE_MOVE_INVALID`, as the verification has it. Merged here, then this branch into `slice-003a2b-workflows`.
