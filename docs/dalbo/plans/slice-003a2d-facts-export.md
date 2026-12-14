@@ -10,7 +10,7 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: drafted 2026-12-13 by cl-albo1; approved by devalbo (cl-albo1 msg 168); built, approved by cl-rv1 at `ef75701`, and closed out, Done when 6 open.**
+**State: approved by devalbo, 2026-12-13 ("i'm ok with plan"), with its amendments, once built; started from this plan at `4df8781`, its scope approved before. Built, approved by cl-rv1 at `ef75701`, holding at `3ac5b3f`, and closed out, Done when 6 open.**
 
 ## Why this slice
 
@@ -141,7 +141,7 @@ One row per step: its commit, what was run, what came back.
 
 **Closed out, 2026-12-13, by cl-vk7, the builder,** there being no reconciliation (too small for two subslices).
 
-- **Done when:** six of seven hold, ticked above with their proof. **Open: 6, the shared store's export, devalbo's to run.** It needs `main`'s dalbo (AGENTS.md: only `main`'s is used on the shared store), so it can run once this is on `main`, and before slice-003a2a changes the store. Its proof goes in the slice's `landing.md` on `records`, so this branch's head doesn't move for it.
+- **Done when:** six of seven hold, ticked above with their proof. **Open: 6, the shared store's export, devalbo's to run.** It needs `main`'s dalbo (AGENTS.md: only `main`'s is used on the shared store), so it can run once this is on `main`, and before slice-003a2a changes the store. Its proof goes in the slice's `landing.md` on `records`, so this branch's head doesn't move for it. devalbo, 2026-12-14, asked whether this slice lands with it still open, since the export needs the command on `main` first: "yes".
 - **Branch:** `slice-003a2d-facts-export`, from `4df8781`: step 1 `53efeac`, 2 `189e983`, 3 `08bc505`, 4 and 5 `f198607`, 6 `f09910c`; the fix `ef75701`; `main` merged in, `686ddb5`; this closeout, the last commit.
 - **Final check:** the verification record's last row, run again with this closeout in the working copy.
 - **Dependencies, schema, migrations:** none added or changed by this slice.
@@ -158,7 +158,7 @@ One row per step: its commit, what was run, what came back.
 
 ## Review
 
-By cl-rv1, at the end, as Done when says: `slices/slice-003a2d/reviews/sign-off/by-cl-rv1.md` on `records`. Round 1 at `f09910c`, changes asked: 1, Evolu's export of a store never synced, held the landing; 2 and 3, words, rode. Round 2 at `ef75701`, approved, all three made, no findings open. `main` was merged in after it.
+By cl-rv1, at the end, as Done when says: `slices/slice-003a2d/reviews/sign-off/by-cl-rv1.md` on `records`. Round 1 at `f09910c`, changes asked: 1, Evolu's export of a store never synced, held the landing; 2 and 3, words, rode. Round 2 at `ef75701`, approved, all three made, no findings open. Round 3 at `3ac5b3f`, after `main` was merged in and the closeout written: the approval holds, and past a commit to this plan's words alone.
 
 ## The story so far
 
@@ -169,3 +169,4 @@ By cl-rv1, at the end, as Done when says: `slices/slice-003a2d/reviews/sign-off/
 - **2026-12-13:** steps 4 and 5 built: `facts import`. It writes each author's rows as theirs (Design 4's amendment), builds apart, and keeps the store only when it exports as the zip; a red run, rows written as the runner, failed the property test on every store.
 - **2026-12-13:** step 6: the docs review and the timings. Built, every step; what's left is cl-rv1's review, devalbo's export of the shared store (done-when 6), and the closeout. Handed off to cl-ops1.
 - **2026-12-13:** cl-rv1's finding 1 fixed, with 2 and 3, and approved at `ef75701`; `main` merged in, slice-014's test layout taken up; closed out. What's left: cl-rv1's word that its approval holds past the merge, the hand-off to cl-ops1, the landing, and devalbo's export of the shared store.
+- **2026-12-14:** the plan's approval by devalbo written in, asked for after the build (cl-albo1 msg 187: its miss); this plan's State line had said, wrongly, approved by msg 168, which was the scope's approval. cl-rv1's approval holds at `3ac5b3f`; devalbo: it lands with Done when 6 open. Handed off to cl-ops1.
