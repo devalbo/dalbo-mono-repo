@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { createServer } from "node:net";
 import { describe, expect, it } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
-import { codeOf, commandsIn, type RanRow, ranIn, rowsOf } from "../helpers/commandsRun.ts";
+import { codeOf, commandsIn, type RanRow, ranIn, rowsOf, writeIn } from "../helpers/commandsRun.ts";
 import {
   BIN,
   dalbo,
@@ -83,7 +83,7 @@ describe("R2: how it ended, and the refusal's code (Design 2)", () => {
       });
       const set = await dalbo(workspace, ["slice", "set", "slice-404", "--state", "building"], AS);
       expect(set.code).toBe(2);
-      const rows = await ranIn(workspace);
+      const rows = await ranIn(workspace, {}, ["cl-vk7", "devalbo"]);
       expect(rowsOf(rows, "slices")).toMatchObject([
         { author: "cl-vk7", commandOutcome: "done", refusalCode: "" },
       ]);
@@ -214,8 +214,10 @@ describe("R8b: a command's row in both stores of the pair, however it was run (D
       const workspace = await setUpWorkspace("parity");
       await dalbo(workspace, ["slices"], { ...AS, DALBO_STORE: "sqlite" });
       expect(await dalbo(workspace, ["slices"], AS)).toMatchObject({ code: 0 });
-      const [alone] = rowsOf(await ranIn(workspace, { DALBO_STORE: "sqlite" }), "slices");
-      const evolu = await ranIn(workspace, { DALBO_STORE: "evolu" });
+      await writeIn(workspace, ["devalbo"]);
+      const [alone] = rowsOf(await ranIn(workspace, { DALBO_STORE: "sqlite" }, []), "slices");
+      expect(alone).toBeDefined();
+      const evolu = await ranIn(workspace, { DALBO_STORE: "evolu" }, []);
       expect(evolu.map(({ id }) => id)).toContain(alone?.["id"]);
     },
     SPAWNS_MS,
