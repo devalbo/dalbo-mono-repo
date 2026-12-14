@@ -253,6 +253,37 @@ From dalbo's own timings (`DALBO_TIMINGS=1`), before and after, on a copy of the
 `slice add` and `slices`, for the async id (4) and the 24 new tables (10); `facts copy` and `facts
 migrate`; and `pnpm check` whole.
 
+**Taken, 2026-12-14, at `210b995`** (cl-vk7), on a scratch pair the shared store's size, as its
+export before this slice counts it (`a5e9d7879587-before-slice-003a2a.zip`: 36 `slice`, 41
+`sliceUpdate`, 7 `sliceStarted`), not a copy of it, whose Evolu secrets aren't mine to handle: made
+by `main`'s dalbo at `be723e5`, 36 slices added and 41 set, each with a state, an owner and a note,
+by three authors, no relay; then rebuilt by this branch's dalbo for the after. The starts are left
+out, as a start needs git. Three runs each, each on a fresh copy, the wall in ms, Node's start with
+it; dalbo's own (`DALBO_TIMINGS`) beside. The pair, but where it says SQLite.
+
+| Command                     | Before, `main` | After, this branch | dalbo's own, after against before                                            |
+| --------------------------- | -------------- | ------------------ | ---------------------------------------------------------------------------- |
+| `slice add`                 | 327, 330, 325  | 367, 359, 359      | 104 against 86: the slice kinds read for the next id, 3 tables in place of 1 |
+| `slices`                    | 327, 320, 321  | 343, 340, 342      | 82 against 78                                                                |
+| `slices`, SQLite            | 250, 244, 243  | 272, 272, 278      |                                                                              |
+| `facts copy`                | 305, 312, 305  | 339, 341, 342      |                                                                              |
+| `facts export`              | 312, 316, 332  | 503, 508, 514      | 247 against 72: every kind listed in each of three reads, 108 lists          |
+| `facts import`              | 416, 420, 420  | 650, 624, 644      | 372 against 183: the same lists, at the check, as each of three authors      |
+| `facts migrate`, first run  |                | 449, 376, 371      | every store read as version 1, two zips, the review                          |
+| its second run, SQLite      |                | 305, 308, 311      |                                                                              |
+| its second run, Evolu       |                | 739, 768, 751      | each author's database built                                                 |
+| `pnpm check --force`, whole | 88 s, exit 0   | 154 s, exit 1      | integration 1m27 to 2m34, property 23 s to 47 s                              |
+
+**What shows, and what's left as it is:** reading every kind where there were 3, as expected, in
+`facts export` and `facts import`, about 200 ms each, most of the lists empty; the commands run every
+day, `slice add` and `slices`, read the slice kinds alone and take 20 to 40 ms more. Not changed:
+export and import are run at a release, and skipping a kind with no rows would need each kind
+counted first, as dear. `pnpm check`'s growth is the new checks, not dalbo: `storeRebuildHeld` 68 s
+(its kills), P3 42 s against the retired P2's 16 s, `storeRefusalsHeld` 13 s to 24 s (each trouble
+made on a rebuilt pair). Its exit 1 was the six in `storeReviewHeld` still marked to fail, before
+the merge at `4b10d5b` took them off. `main`'s was run in a worktree of cl-vk7's at `be723e5`,
+`dalbo-mono-repo-vk7-main-timings`, for devalbo to remove.
+
 ## Verification record
 
 One row per step: its commit, what was run, what came back.
