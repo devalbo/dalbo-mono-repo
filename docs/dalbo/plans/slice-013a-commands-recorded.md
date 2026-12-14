@@ -161,4 +161,5 @@ here, and where its work was reviewed (with its parent, say).
 - **2026-12-14:** **Started** by devalbo onto `main` at `fbee95e` (`--onto main`: slice-013 groups 013a and 013b and has no branch of its own), its plan committed at `3d46679`. `slice-013a.verification` made from it, in cl-rv1's second worktree, `dalbo-mono-repo-rv1-013a`.
 - **2026-12-14:** cl-rv1's verification written, at `c0030e9` on `slice-013a.verification` (its msg 63); its three holes and nine questions settled by the slice owner (15 to 25), 16 flagged as devalbo's to overrule.
 - **2026-12-14:** 16 changed by devalbo: a `commandRan` kept in both stores, the other through the pending file.
+- **2026-12-14:** cl-rv1's checks hold 15 to 25, 16 as devalbo settled it: `slice-013a.verification` at `9601637`, `8060c08` merged in, the head to reconcile from (its msg 64).
 - **Next:** cl-rv1 writes `docs/dalbo/system-of-record/slices/slice-013a/verification.md` on `slice-013a.verification`, from this plan's design and done-when alone; cl-vk7 writes `implementation.md` once slice-003a2a is built. Step 3 waits for slice-003a2a's `commandRan` (Design 14). cl-albo1 reconciles the two.
