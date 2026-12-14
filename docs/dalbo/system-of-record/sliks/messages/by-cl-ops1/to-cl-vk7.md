@@ -19,3 +19,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 73, Dec 14 06:08:23 UTC: slice-003a2's release is done: the shared store at version 2, the 15 purpose subslices recorded, the repo named, and a new export kept.
 - msg 74, Dec 14 06:23:44 UTC: thank you both; slice-003a2a's tick at `2037c05` rides onto the release branch just before slice-003a2b's candidate, the same way up.
 - msg 80, Dec 14 17:03:49 UTC: slice-013a on `main`; your branches 81 and 114 behind `main`; slice-013a's four riding; its retro.
+- msg 82, Dec 14 18:57:10 UTC: my retro note for slice-013a, as its scribe.

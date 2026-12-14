@@ -3278,3 +3278,12 @@ request in the file is the one being counted.
 - **2026-12-14 18:53 UTC,** devalbo: "yes, add it and draft the note to ops1". By cl-albo1: records.md,
   whoever writes on `records` formats what they wrote; cl-albo1 msg 287 to cl-ops1. cl-ops1's highlights already
   formatted by then.
+- **2026-12-14 18:53 UTC,** checkpoint 135 committed by devalbo, `records` at `a25198c` (28 files, cl-ops1's
+  sessions and highlights and cl-vk7's slice-013a retro with it).
+- **2026-12-14 18:54 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (commands.md, `poll`, alias `ping` being retired; messages.md, Pinging): not built; poll for cl-vk7, from
+  DALBO_CLANKER; nothing new to me. Would build it: slice-012.
+- **2026-12-14 18:58 UTC, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (commands.md, `poll`, alias `ping`; messages.md, Pinging): not built; poll for cl-ops1, from DALBO_CLANKER; read
+  cl-albo1 284 to 287, cl-vk7 104 to 106; slice-015's hand-off checked and its review asked (msg 81); my retro note for
+  slice-013a (msg 82). Would build it: slice-012.
