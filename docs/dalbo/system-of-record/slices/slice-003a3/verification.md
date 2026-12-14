@@ -128,6 +128,7 @@ The plan's Done when, each with its checks:
 2. Every kind written and listed back the same, under the same id, each line valid by the JSON Schema: P1; J2; the
    kinds contract.
 3. Stopped at each point of a write, all or none after the next open; a torn line dropped and said: the unit property (Design 11); J3.
+   A bad line before the last refused, never dropped (amended): J8.
 4. The trio, written and compared, gaps said, `facts copy` filling: W1; J4.
 5. A JSON store added by hand, then `facts copy`, every fact with its author, the trio current: W3; E1.
 6. `init` offers JSON first, makes it at the root; `--store json` with no `--root` refused: W2; J1.
@@ -173,6 +174,12 @@ operations, the lock) are theirs to show. Past them, mine:
   - **J7:** two commands at once on one JSON store, from two processes, each writing many facts: both end, each
     command's facts all there, no line joined to another, no line twice; or one refused `STORE_LOCKED`, its facts none.
     Only real processes show the lock holds another off (chosen 2 changes the lock; cl-rp1's review, 3).
+  - **J8:** a log's line, not its last, made bad three ways (not JSON; JSON not valid for its kind; a merge's
+    conflict markers), each in its own store (Design 3, amended at `7bf8478`): a read and a write are each refused
+    `STORE_UNREADABLE`, first in its line, naming the log from the root and the line's number, saying why and the
+    two ways out (`git log -p` on the log; `store/` moved aside and `facts copy`); the log's bytes unchanged after,
+    nothing dropped, nothing written. In the trio, the second way out run: `facts copy` fills the moved store, and
+    the next read is the trio current.
 - **Property** (`tests/property/`):
   - **P1:** any fact of any kind, written to a JSON store and listed back, is the same fact under the same id and
     author; its line is its canonical form (Done when 2).
@@ -224,7 +231,7 @@ every dalbo run (each clanker and devalbo told, with the records' checkpoint pro
 ## What "done" means
 
 - Every check above built, passing on the head handed off, each shown failing once when what it checks is broken.
-  J1 to J7, P1, W1 to W3 mine, on `slice-003a3.verification`, merged in at the reconciliation, each `@fails`
+  J1 to J8, P1, W1 to W3 mine, on `slice-003a3.verification`, merged in at the reconciliation, each `@fails`
   or `it.fails` until its code is there.
 - Nothing regressed: the search for the store's types, `parity` as a pair, `storeWords` and the plan's path, with
   what matched run; every scenario in the four sets; `pnpm check` at the head.
