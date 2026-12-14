@@ -159,16 +159,16 @@ export const read = <T>(
 };
 
 /**
- * A handler for a command that takes `words`: reads them (printing why not, and `usage`, when it
- * can't), then runs `body` with what they read as.
+ * A handler for the commands `parser` reads (one, or a group of them by their next word): reads the
+ * words (printing why not, and `usage`, when it can't), then runs the command they name, bound to
+ * what was asked (slice-013a, Design 1).
  */
-export const taking =
-  <T>(
-    words: Parser<"sync", T>,
+export const running =
+  (
+    parser: Parser<"sync", (ctx: Context, cwd: FilePath) => Promise<number>>,
     usage: Usage,
-    body: (ctx: Context, asked: T, cwd: FilePath) => Promise<number>,
   ): Handler =>
   (ctx, rest, cwd) => {
-    const asked = read(ctx, words, rest, usage);
-    return asked === null ? Promise.resolve(UNABLE) : body(ctx, asked, cwd);
+    const bound = read(ctx, parser, rest, usage);
+    return bound === null ? Promise.resolve(UNABLE) : bound(ctx, cwd);
   };
