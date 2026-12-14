@@ -152,7 +152,7 @@ cl-albo1's, with devalbo: start-003a. `ops1-cp-1` dropped (17:18): devalbo ran c
 Checkpoints are anyone's, any time (cl-albo1 msg 58); I see one happens before each candidate and
 archive, and am bothered when none has been made in 24 hours.
 
-**Last checkpoint:** `5c3326b`, 2026-12-14 00:44 UTC (cl-albo1's). Due by 2026-12-15 00:44 UTC.
+**Last checkpoint:** `a889fae`, 2026-12-14 01:26 UTC (cl-albo1's). Due by 2026-12-15 01:26 UTC.
 
 devalbo OK'd `pnpm outdated -r` (run 16:48) and the release notes (read by 17:06).
 

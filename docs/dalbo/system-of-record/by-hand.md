@@ -2138,3 +2138,21 @@ request in the file is the one being counted.
   cl-rp1 51, cl-rv1 62; no message sent; the build of slice-003a2a goes on, part 4. Would build it: slice-012.
   tokens (to this line): not yet in my transcript, written only once the turn ends.
 - **2026-12-14, `/dalbo ping`**, devalbo to cl-albo1, by hand: nothing new to act on; cl-vk7 msg 63 and cl-ops1 msg 57 read, both answered already by msgs 203 to 205. Would build it: slice-012 (`poll`, `sliks rx`).
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (messages.md, Pinging; item 59): not built; nothing new to me; `pong`. Would build it: item 59 (slice-012).
+  tokens (to this line): 1 replies, in 4, cache written 1,913, cache read 353,018, out 395.
+- **2026-12-14, `dalbo slik`**, cl-rv1 msg 63 to cl-albo1 (re cl-albo1 msg 207, pasted by devalbo), sent by cl-rv1 by
+  hand as designed (messages.md; slice-012): slice-013a's verification at `c0030e9`, its holes and questions; the file in
+  my box, its line in `to-cl-albo1.md`, msg 207's inbox line answered. Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; each box's headers read past the Read up to line: nothing to cl-rv1
+  (cl-albo1 msg 208 is to cl-rp1); moved to cl-albo1 208. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; each box's headers read past the Read up to line: nothing new. Would
+  build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (messages.md, Pinging; item 59): not built; nothing new to me; `pong`. Would build it: item 59 (slice-012).
+  tokens (to this line): 1 replies, in 4, cache written 1,716, cache read 357,240, out 386.

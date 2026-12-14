@@ -45,6 +45,7 @@ dalbo
 │   ├── start <slice>               its workflow, branch and plan                           built
 │   │   └── ends with a reminder: the notes since the design's approval, to sweep          designed: planning 2
 │   │   └── --workflow <name>         required; which workflow it follows                     designed: slice-003a2b
+│   ├── plan <slice> <part> <file>  a plan part recorded at its blob, by its author         designed: slice-002c
 │   ├── approve <slice> <part>      a plan part approved at its blob, by a peer             designed: slice-002c
 │   ├── attest <slice>              work said good at a commit, its message with it         by hand (building 1, 3); named: slice-003b
 │   │   └── --of build|checks|reconciled  [--message "<text>"]
@@ -489,7 +490,7 @@ first:
 | `dalbo slice start`                                                 | [workflow](concepts.md#workflow), [plan](concepts.md#plan-and-its-parts)     | slice-002a                         |
 | `dalbo facts copy`; `DALBO_AUTHOR`                                  | [stores](stores.md#when-a-store-goes-wrong)                                  | slice-002a2                        |
 | `dalbo decide`, `decisions`                                         | [decision](concepts.md#decision)                                             | slice-002b                         |
-| `dalbo slice approve`, `pick-up`                                    | [plan](concepts.md#plan-and-its-parts)                                       | slice-002c                         |
+| `dalbo slice plan`, `approve`, `pick-up`                            | [plan](concepts.md#plan-and-its-parts)                                       | slice-002c                         |
 | `dalbo check`, `runs`, `outcome`                                    | [check run](concepts.md#check-check-run-and-their-outcome)                   | slice-003a                         |
 | `dalbo handoff`, `handoffs`, `review`                               | [handoff](concepts.md#handoff), [review](concepts.md#review-and-verdict)     | slice-003b                         |
 | `dalbo candidate build`, `show`, `list`, `retry`, `abandon`, `land` | [candidate](concepts.md#merge-candidate), [landing](concepts.md#landing)     | slice-003c                         |
