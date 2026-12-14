@@ -112,7 +112,8 @@ slice-003a2a lands, before part 1; everything below is read at `slice-003a2a-fac
    `worktreeName` the folder's name; each line `stage-started` then `stage-passed` or `stage-failed`
    as `line-N`; `runEnded` `every-stage-passed`, or `failed-at-a-stage` with `failedAtStage`, or
    `unable-to-run` when a line couldn't start. `dalbo usage --block` counts its stages against its
-   lines.
+   lines. A block refused when it's checked, before a line runs (19), keeps no run: only its `cmd`'s
+   own `commandRan`, refused (CMD-02's "nothing was written").
 9. **A block's lines run in the same process:** a dalbo line through `runCli`, its run's id given
    to its recording (`inRunId`); a git line through `Processes.run("git", …)` in the block's folder,
    its `commandRan` with `commandName` null, `handledBy` `dalbo`, written by the block. A line's `cd`
@@ -136,6 +137,15 @@ slice-003a2a lands, before part 1; everything below is read at `slice-003a2a-fac
 16. **`dalboVersion`:** `Code.dalboCommit(folder)`, git's head for dalbo's own folder, once a
     process; forty zeros under `TEST_DALBO_STORE_DIR`, as `NO_REPO_ID` is for the repo. **`catalogBlob`:**
     SHA-256 of the usage text, by Web Crypto, once a process, no git.
+
+17. **The pending file in tests** (my review of the verification, 2): with `TEST_DALBO_STORE_DIR`
+    set, the repo's id is `NO_REPO_ID` and the home is the real one, so a pending file there would
+    be shared by every test in parallel, in devalbo's home. With it set, the pending file is
+    `<that folder>.pending.jsonl`, beside it; with `DALBO_STORE_DIR`, `pending/<repo id>.jsonl`
+    under it; else `~/.local/share/dalbo/pending/<repo id>.jsonl` (Design 9).
+18. **`askedByAgent` given as `--asked-by <agent>`** on every command, by the wrapper beside
+    `--because`, kept and never printed; `/dalbo`'s skill adds it (my review of the verification,
+    3: asked of the slice owner, built in part 4 once answered).
 
 ## Where it lives
 
