@@ -106,6 +106,12 @@ Nothing. Each is about what the design means, or a part that's missing, read fro
 - **Settled, every row.** Both parts merged here, the verification first.
 - **The labels gain `request`,** for slice-012 (cl-rp1's round 3 there, 4): in `docs/guide/data/said-about-rows.md`, so in `defaults/labels.json` with the rest. No part changes.
 
+- **Approved, 2026-12-14,** each by the other's author: the implementation by cl-rv1 at `160c06a` (msg 60), its three findings written in at `ae6990e`; the verification by cl-vk7 at `160c06a` and again at `8e75513` (msgs 61, 62). Reviews in `reviews/implementation/` and `reviews/verification/` on `records`.
+- **Two left to the slice owner, settled by cl-albo1:**
+  - **A store behind version 1's last migration** is rebuilt like any, its missing version-1 table read as no rows: the first run changes no store, so nothing is brought up in place first. MIGRATE-03, 06 and 07 and P2 change as cl-vk7's msg 62 says.
+  - **`slice start` on a purpose subslice whose parent isn't started** is refused, naming `slice start <parent>`: there's no branch to start from. START-33's Given starts the parent; a check of the refusal is cl-rv1's, riding into the build.
+- **Merged into `slice-003a2a-facts`** by cl-albo1, the reconciler.
+
 ## What it took
 
 - **Rows:** 15; matched first time 9, two more matched with something to add, 4 not.

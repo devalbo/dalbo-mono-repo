@@ -333,5 +333,6 @@ Dated entries; resume from the last.
 - **2026-12-13:** Done when brought to the redesign (cl-rv1's sweep, msg 46); this slice does the steps between export and import, run by `facts migrate` (devalbo, "yes").
 - **2026-12-13:** The implementation plan (`5e2d515`) and the verification (`e9cfb70`) brought together on `slice-003a2a.reconciliation`, the verification first: 5 mismatches and 8 gaps, sent back to both (`reconciliation.md`).
 - **2026-12-14:** Settled in two rounds, every row (`reconciliation.md`).
-- **Next:** each approved by the other's author, then built. Before that: its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
+- **2026-12-14:** Each plan approved by the other's author; the reconciliation merged in. A purpose subslice whose parent isn't started is refused, naming `slice start <parent>` (clarifies Design 6); a store behind version 1's last migration is rebuilt like any (clarifies Design 5).
+- **Next:** built by cl-vk7, from part 1. Before that: its implementation (cl-vk7) and verification (cl-rv1), written apart once each is free of
   slice-003a2c's build; built after slice-003a2c lands.
