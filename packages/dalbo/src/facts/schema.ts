@@ -13,12 +13,11 @@ export const FACTS = { ...SLICE_SCHEMAS } as const;
 export type DalboFacts = typeof FACTS;
 
 /**
- * What a fact's field holds, so far: text, or null. Both stores keep only that (sqliteTables.ts
- * refuses any other kind when it makes a table), so the type says it too, and Evolu, which wants a
- * column's values to be ones SQLite keeps, takes a fact's fields as its columns. A slice that adds a
- * kind (a number, say) widens this, and the stores' tables with it.
+ * What a fact's field holds: text, a whole number, yes or no, or null (slice-003a2a). SQLite keeps
+ * yes or no as 1 or 0 (sqliteTables.ts), and so does Evolu (evoluTables.ts), which wants a column's
+ * values to be ones SQLite keeps.
  */
-export type FieldValue = string | null;
+export type FieldValue = string | number | boolean | null;
 
 /** A fact type's fields, by name, each a zod schema of a field's value. */
 export type FactShape = { readonly [field: string]: z.ZodType<FieldValue> };

@@ -1,5 +1,5 @@
 import { createQueryBuilder, maxMutationSize, type SharedOwner } from "@evolu/common";
-import { type AnyTables, FACT_ROW_ID, type FactsEvolu } from "./evoluTables.ts";
+import { type AnyTables, FACT_ROW_ID, type FactsEvolu, toEvolu } from "./evoluTables.ts";
 import type { Agent } from "./sliceSchema.ts";
 import { type FactId, type FactOf, type FactSchemas, factTypeNameSchema } from "./schema.ts";
 import { settlesBatch } from "./waitFor.ts";
@@ -47,7 +47,7 @@ const checkSizes = <S extends FactSchemas<S>>(
   author: Agent,
 ): void => {
   for (const [id, { type, ...fields }] of fresh) {
-    const size = evolu.getMutationSize(type, { ...fields, author });
+    const size = evolu.getMutationSize(type, { ...toEvolu(fields), author });
     if (size > maxMutationSize) {
       throw new Error(
         `${type} ${id.slice(0, 8)} is ${String(size)} bytes, over Evolu's maxMutationSize (${String(maxMutationSize)})`,
@@ -78,7 +78,7 @@ export const writerOver =
       fresh.forEach(([id, { type, ...fields }], index) => {
         evolu.upsert(
           type,
-          { ...fields, id: FACT_ROW_ID.orThrow(id), author },
+          { ...toEvolu(fields), id: FACT_ROW_ID.orThrow(id), author },
           { owner: group, ...settlesBatch(index, fresh.length, resolve, reject) },
         );
       });

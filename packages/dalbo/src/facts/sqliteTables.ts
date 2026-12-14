@@ -3,13 +3,15 @@ import type { Inferred } from "dalbo-brands";
 import type { SQL } from "drizzle-orm";
 import {
   check,
+  integer,
   type SQLiteColumn,
   type SQLiteTable,
   sqliteTable,
   text,
 } from "drizzle-orm/sqlite-core";
 import { z } from "zod";
-import { type EnumLiteral, enumLiteralSchema, isText, oneOf, orNull } from "./columns.ts";
+import { isBoolean, isInteger, isText, oneOf, orNull } from "./columns.ts";
+import { type FieldKind, fieldKindsOf } from "./fieldKinds.ts";
 import {
   type DalboFacts,
   FACTS,
@@ -26,7 +28,8 @@ import {
  * The SQLite store's tables, made from the fact schemas (schema.ts) rather than written by hand:
  * one table per fact type, a column per field (its name in snake case), plus `id` and `author`. Drizzle has no STRICT
  * tables, so each column's rule is a CHECK as well, and SQLite itself refuses a row the schema
- * would: text that isn't empty, null only where the field allows it, an enum's own values.
+ * would: text that isn't empty, null only where the field allows it, an enum's own values, a
+ * whole number at least its minimum, yes or no as 1 or 0.
  *
  * drizzle-kit reads the tables this module exports by name to write the migrations
  * (drizzle.config.ts; `pnpm --filter dalbo db:generate`).
@@ -51,58 +54,39 @@ export const tableNameOf = (type: FactTypeName): SqlName => snakeOf(type);
 /** A field's column name: its name in snake case (`planBlob` → `plan_blob`). */
 export const columnNameOf = (field: FieldName): SqlName => snakeOf(field);
 
-/**
- * A field's kind, as zod's own JSON Schema gives it (`z.toJSONSchema`): text, and an enum's values;
- * a nullable field is that or null. What else it says (a pattern, a brand) is left out. A field is
- * only ever text so far (schema.ts, `FieldValue`), so a field of another kind doesn't compile; one
- * that got here anyway fails this parse.
- */
-const jsonKindSchema = z.object({
-  type: z.literal("string"),
-  enum: z.array(enumLiteralSchema).optional(),
-});
-const jsonFieldSchema = z.union([
-  z.object({ anyOf: z.tuple([jsonKindSchema, z.object({ type: z.literal("null") })]) }),
-  jsonKindSchema,
-]);
-
-/** What a field's column holds: whether it may be null, and its values when it's an enum. */
-interface Field {
-  readonly nullable: boolean;
-  readonly values: readonly EnumLiteral[] | null;
-}
-
-/** A field as its column holds it. */
-const fieldOf = (field: z.core.$ZodType): Field => {
-  const json = jsonFieldSchema.parse(z.toJSONSchema(field));
-  const kind = "anyOf" in json ? json.anyOf[0] : json;
-  return { nullable: "anyOf" in json, values: kind.enum ?? null };
+/** The CHECK a field's column carries, by its kind. */
+const ruleOf = (column: SQLiteColumn, field: FieldKind): SQL => {
+  const rule =
+    field.type === "boolean"
+      ? isBoolean(column)
+      : field.type === "integer"
+        ? isInteger(column, field.minimum)
+        : field.enum === undefined
+          ? isText(column)
+          : oneOf(column, field.enum);
+  return field.nullable ? orNull(column, rule) : rule;
 };
 
-/** The CHECK a field's column carries. */
-const ruleOf = (column: SQLiteColumn, field: Field): SQL => {
-  const rule = field.values === null ? isText(column) : oneOf(column, field.values);
-  return field.nullable ? orNull(column, rule) : rule;
+/** A field's column, by its kind: text, a whole number, or yes or no kept as 1 or 0. */
+const columnOf = (key: FieldName, field: FieldKind) => {
+  const name = columnNameOf(key);
+  const column =
+    field.type === "boolean"
+      ? integer(name, { mode: "boolean" })
+      : field.type === "integer"
+        ? integer(name)
+        : text(name);
+  return field.nullable ? column : column.notNull();
 };
 
 /** One fact type's table, made from its schema. */
 export const sqliteTableOf = (type: FactTypeName, schema: FactSchema) => {
   const name = tableNameOf(type);
-  const fields = new Map(
-    Object.entries<z.core.$ZodType>(schema.shape).map(([raw, field]) => {
-      const key = fieldNameSchema.parse(raw);
-      return [key, fieldOf(field)];
-    }),
-  );
+  const fields = fieldKindsOf(schema);
   const columns = {
     id: text().primaryKey(),
     author: text(),
-    ...Object.fromEntries(
-      [...fields].map(([key, field]) => {
-        const column = text(columnNameOf(key));
-        return [key, field.nullable ? column : column.notNull()];
-      }),
-    ),
+    ...Object.fromEntries([...fields].map(([key, field]) => [key, columnOf(key, field)])),
   };
   return sqliteTable(name, columns, (table) => [
     check(`${name}_id`, isText(table.id)),

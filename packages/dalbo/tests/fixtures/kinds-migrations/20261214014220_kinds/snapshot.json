@@ -1,0 +1,5413 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "id": "d4e746ab-2160-4a59-9c94-0ce207e9b23a",
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
+  "ddl": [
+    {
+      "name": "agent_added",
+      "entityType": "tables"
+    },
+    {
+      "name": "branch_merged_into_slice",
+      "entityType": "tables"
+    },
+    {
+      "name": "candidate_abandoned",
+      "entityType": "tables"
+    },
+    {
+      "name": "candidate_included",
+      "entityType": "tables"
+    },
+    {
+      "name": "candidate_landing_tried",
+      "entityType": "tables"
+    },
+    {
+      "name": "candidate_proposed",
+      "entityType": "tables"
+    },
+    {
+      "name": "candidate_ready_to_land",
+      "entityType": "tables"
+    },
+    {
+      "name": "command_ran",
+      "entityType": "tables"
+    },
+    {
+      "name": "measured",
+      "entityType": "tables"
+    },
+    {
+      "name": "merge_requested",
+      "entityType": "tables"
+    },
+    {
+      "name": "merge_review_asked",
+      "entityType": "tables"
+    },
+    {
+      "name": "merge_reviewed",
+      "entityType": "tables"
+    },
+    {
+      "name": "plan_approved",
+      "entityType": "tables"
+    },
+    {
+      "name": "plan_part_written",
+      "entityType": "tables"
+    },
+    {
+      "name": "reference_attached",
+      "entityType": "tables"
+    },
+    {
+      "name": "repo_named",
+      "entityType": "tables"
+    },
+    {
+      "name": "row_blocked",
+      "entityType": "tables"
+    },
+    {
+      "name": "row_labelled",
+      "entityType": "tables"
+    },
+    {
+      "name": "row_settled",
+      "entityType": "tables"
+    },
+    {
+      "name": "row_unblocked",
+      "entityType": "tables"
+    },
+    {
+      "name": "run_ended",
+      "entityType": "tables"
+    },
+    {
+      "name": "run_stage_reached",
+      "entityType": "tables"
+    },
+    {
+      "name": "run_started",
+      "entityType": "tables"
+    },
+    {
+      "name": "slice_added",
+      "entityType": "tables"
+    },
+    {
+      "name": "slice_owner_set",
+      "entityType": "tables"
+    },
+    {
+      "name": "slice_started_on_branch",
+      "entityType": "tables"
+    },
+    {
+      "name": "slice_state_set",
+      "entityType": "tables"
+    },
+    {
+      "name": "slice_workflow_set",
+      "entityType": "tables"
+    },
+    {
+      "name": "slik_addressed_to",
+      "entityType": "tables"
+    },
+    {
+      "name": "slik_answers",
+      "entityType": "tables"
+    },
+    {
+      "name": "slik_highlighted",
+      "entityType": "tables"
+    },
+    {
+      "name": "slik_seen",
+      "entityType": "tables"
+    },
+    {
+      "name": "slik_written",
+      "entityType": "tables"
+    },
+    {
+      "name": "work_accepted",
+      "entityType": "tables"
+    },
+    {
+      "name": "work_done",
+      "entityType": "tables"
+    },
+    {
+      "name": "work_spent",
+      "entityType": "tables"
+    },
+    {
+      "table": "agent_added",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_added",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_added",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_added",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_added",
+      "name": "agent_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_added",
+      "name": "agent_kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "slice_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "merged_in_branch_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_abandoned",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_abandoned",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_abandoned",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_abandoned",
+      "name": "candidate_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_abandoned",
+      "name": "abandoned_because",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_included",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_included",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_included",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_included",
+      "name": "candidate_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_included",
+      "name": "merge_request_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "candidate_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "landing_outcome",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "error_message",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "target_now_at_commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "target_branch_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "target_base_commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "candidate_branch_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "merge_message",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "retries_candidate_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "candidate_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "run_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "merge_commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "records_commit",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_name",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_typed",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "resolved_to_command",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "catalog_blob",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "in_run_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "asked_by_agent",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "handled_by",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_outcome",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "refusal_code",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "duration_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "started_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "prompted_by_slik_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "invoked_because",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "dalbo_version",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "model_name",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "machine_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "tokens_in",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "tokens_cache_written",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "tokens_cache_read",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "tokens_out",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "output_location",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "command_ran",
+      "name": "output_blob",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "about_kind",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "about_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "measure_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "measured_value",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "measure_unit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "measured_by",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "from_slik_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "measured",
+      "name": "from_slik_named",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "slice_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "slice_branch_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "at_commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_risk",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "check_run_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "no_check_run_reason",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "behind_because",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_requested",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "merge_request_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "reviewer_asked",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "asked_because",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_request_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "read_from_commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "at_commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "review_verdict",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "doc_location",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "doc_blob",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_approved",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_approved",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_approved",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_approved",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_approved",
+      "name": "slice_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_approved",
+      "name": "plan_part_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_approved",
+      "name": "doc_blob",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_approved",
+      "name": "at_commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "slice_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_part_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "doc_location",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "doc_blob",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_author",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "reference_attached",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "reference_attached",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "reference_attached",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "reference_attached",
+      "name": "about_kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "reference_attached",
+      "name": "about_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_location",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_blob",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_says_what",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "repo_named",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "repo_named",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "repo_named",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "repo_named",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "repo_named",
+      "name": "repo_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_blocked",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_blocked",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_blocked",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_blocked",
+      "name": "blocked_kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_blocked",
+      "name": "blocked_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_blocked",
+      "name": "blocked_by_kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_blocked",
+      "name": "blocked_by_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_blocked",
+      "name": "blocked_because",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_labelled",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_labelled",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_labelled",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_labelled",
+      "name": "about_kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_labelled",
+      "name": "about_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_labelled",
+      "name": "label",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_labelled",
+      "name": "labels_blob",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_labelled",
+      "name": "labelled_at_entry",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_labelled",
+      "name": "labelled_because",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_settled",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_settled",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_settled",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_settled",
+      "name": "about_kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_settled",
+      "name": "about_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_settled",
+      "name": "settled_how",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_settled",
+      "name": "fixed_in_commit",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_settled",
+      "name": "moved_to_slice_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_settled",
+      "name": "duplicates_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_settled",
+      "name": "settled_because",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_unblocked",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_unblocked",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_unblocked",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_unblocked",
+      "name": "block_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "row_unblocked",
+      "name": "unblocked_because",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_outcome",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "failed_at_stage",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "error_message",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "duration_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "saved_by_cache_ms",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "report_location",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_ended",
+      "name": "report_blob",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "run_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "stage_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "stage_progress",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "run_kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "about_kind",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "about_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "at_commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "stages_location",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "stages_blob",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "targets_typed",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "cache_ignored",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "machine_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "run_started",
+      "name": "worktree_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_added",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_added",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_added",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_added",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_added",
+      "name": "slice_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_added",
+      "name": "slice_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_added",
+      "name": "parent_slice_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "slice_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "slice_owner",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_branch_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "starts_from_branch_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "doc_location",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "doc_blob",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "plan_drafted_in",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_state",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "state_reason",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "at_commit",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "note",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "slice_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "workflow_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "workflows_blob",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "guards_blob",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "changed_because",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_addressed_to",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_addressed_to",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_addressed_to",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_addressed_to",
+      "name": "slik_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_addressed_to",
+      "name": "to_agent",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_answers",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_answers",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_answers",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_answers",
+      "name": "slik_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_answers",
+      "name": "answers_slik_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "slik_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "highlighted_text",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "about_kind",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "about_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_seen",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_seen",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_seen",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_seen",
+      "name": "slik_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_seen",
+      "name": "seen_by_agent",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_written",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_written",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_written",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_written",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_written",
+      "name": "written_by_agent",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_written",
+      "name": "slik_number",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_written",
+      "name": "replaces_slik_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "slik_written",
+      "name": "slik_text",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_accepted",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_accepted",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_accepted",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_accepted",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_accepted",
+      "name": "slice_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_accepted",
+      "name": "slice_branch_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_accepted",
+      "name": "at_commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_accepted",
+      "name": "check_run_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_accepted",
+      "name": "no_check_run_reason",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_accepted",
+      "name": "still_open",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_accepted",
+      "name": "said_in_slik_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "slice_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "work_part",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "slice_branch_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "at_commit",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "check_run_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "no_check_run_reason",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "still_open",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_done",
+      "name": "said_in_slik_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "author",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "repo_id",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "at_time",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "answering_slik_id",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "answering_slik_named",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "turn_kind",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "started_at",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "duration_ms",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "model_name",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "tokens_in",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "tokens_cache_written",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "tokens_cache_read",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "work_spent",
+      "name": "tokens_out",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "agent_added",
+      "name": "agent_added_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "branch_merged_into_slice_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "candidate_abandoned",
+      "name": "candidate_abandoned_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "candidate_included",
+      "name": "candidate_included_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "candidate_landing_tried_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "candidate_proposed_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "candidate_ready_to_land_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "merge_review_asked_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_reviewed_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "plan_approved",
+      "name": "plan_approved_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_part_written_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_attached_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "repo_named",
+      "name": "repo_named_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "row_blocked",
+      "name": "row_blocked_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "row_labelled",
+      "name": "row_labelled_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "row_settled",
+      "name": "row_settled_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "row_unblocked",
+      "name": "row_unblocked_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "run_stage_reached_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slice_added",
+      "name": "slice_added_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "slice_owner_set_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_started_on_branch_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_state_set_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "slice_workflow_set_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slik_addressed_to",
+      "name": "slik_addressed_to_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slik_answers",
+      "name": "slik_answers_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "slik_highlighted_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slik_seen",
+      "name": "slik_seen_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "slik_written",
+      "name": "slik_written_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_pk",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "agent_added",
+      "name": "agent_added_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "agent_added",
+      "name": "agent_added_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "agent_added",
+      "name": "agent_added_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "agent_added",
+      "name": "agent_added_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "agent_added",
+      "name": "agent_added_agent_name",
+      "value": "typeof(\"agent_name\") = 'text' AND length(\"agent_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "agent_added",
+      "name": "agent_added_agent_kind",
+      "value": "\"agent_kind\" IN ('person', 'clanker')",
+      "entityType": "checks"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "branch_merged_into_slice_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "branch_merged_into_slice_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "branch_merged_into_slice_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "branch_merged_into_slice_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "branch_merged_into_slice_slice_id",
+      "value": "typeof(\"slice_id\") = 'text' AND length(\"slice_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "branch_merged_into_slice",
+      "name": "branch_merged_into_slice_merged_in_branch_name",
+      "value": "typeof(\"merged_in_branch_name\") = 'text' AND length(\"merged_in_branch_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_abandoned",
+      "name": "candidate_abandoned_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_abandoned",
+      "name": "candidate_abandoned_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_abandoned",
+      "name": "candidate_abandoned_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_abandoned",
+      "name": "candidate_abandoned_candidate_id",
+      "value": "typeof(\"candidate_id\") = 'text' AND length(\"candidate_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_abandoned",
+      "name": "candidate_abandoned_abandoned_because",
+      "value": "typeof(\"abandoned_because\") = 'text' AND length(\"abandoned_because\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_included",
+      "name": "candidate_included_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_included",
+      "name": "candidate_included_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_included",
+      "name": "candidate_included_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_included",
+      "name": "candidate_included_candidate_id",
+      "value": "typeof(\"candidate_id\") = 'text' AND length(\"candidate_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_included",
+      "name": "candidate_included_merge_request_id",
+      "value": "typeof(\"merge_request_id\") = 'text' AND length(\"merge_request_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "candidate_landing_tried_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "candidate_landing_tried_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "candidate_landing_tried_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "candidate_landing_tried_candidate_id",
+      "value": "typeof(\"candidate_id\") = 'text' AND length(\"candidate_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "candidate_landing_tried_landing_outcome",
+      "value": "\"landing_outcome\" IN ('target-fast-forwarded-to-candidate', 'landing-refused-target-unchanged')",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "candidate_landing_tried_error_message",
+      "value": "\"error_message\" IS NULL OR (typeof(\"error_message\") = 'text' AND length(\"error_message\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_landing_tried",
+      "name": "candidate_landing_tried_target_now_at_commit",
+      "value": "typeof(\"target_now_at_commit\") = 'text' AND length(\"target_now_at_commit\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "candidate_proposed_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "candidate_proposed_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "candidate_proposed_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "candidate_proposed_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "candidate_proposed_target_branch_name",
+      "value": "typeof(\"target_branch_name\") = 'text' AND length(\"target_branch_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "candidate_proposed_target_base_commit",
+      "value": "typeof(\"target_base_commit\") = 'text' AND length(\"target_base_commit\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "candidate_proposed_candidate_branch_name",
+      "value": "typeof(\"candidate_branch_name\") = 'text' AND length(\"candidate_branch_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "candidate_proposed_merge_message",
+      "value": "typeof(\"merge_message\") = 'text' AND length(\"merge_message\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_proposed",
+      "name": "candidate_proposed_retries_candidate_id",
+      "value": "\"retries_candidate_id\" IS NULL OR (typeof(\"retries_candidate_id\") = 'text' AND length(\"retries_candidate_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "candidate_ready_to_land_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "candidate_ready_to_land_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "candidate_ready_to_land_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "candidate_ready_to_land_candidate_id",
+      "value": "typeof(\"candidate_id\") = 'text' AND length(\"candidate_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "candidate_ready_to_land_run_id",
+      "value": "typeof(\"run_id\") = 'text' AND length(\"run_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "candidate_ready_to_land_merge_commit",
+      "value": "typeof(\"merge_commit\") = 'text' AND length(\"merge_commit\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "candidate_ready_to_land",
+      "name": "candidate_ready_to_land_records_commit",
+      "value": "\"records_commit\" IS NULL OR (typeof(\"records_commit\") = 'text' AND length(\"records_commit\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_command_name",
+      "value": "\"command_name\" IS NULL OR (typeof(\"command_name\") = 'text' AND length(\"command_name\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_command_typed",
+      "value": "typeof(\"command_typed\") = 'text' AND length(\"command_typed\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_resolved_to_command",
+      "value": "\"resolved_to_command\" IS NULL OR (typeof(\"resolved_to_command\") = 'text' AND length(\"resolved_to_command\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_catalog_blob",
+      "value": "\"catalog_blob\" IS NULL OR (typeof(\"catalog_blob\") = 'text' AND length(\"catalog_blob\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_in_run_id",
+      "value": "\"in_run_id\" IS NULL OR (typeof(\"in_run_id\") = 'text' AND length(\"in_run_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_asked_by_agent",
+      "value": "\"asked_by_agent\" IS NULL OR (typeof(\"asked_by_agent\") = 'text' AND length(\"asked_by_agent\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_handled_by",
+      "value": "\"handled_by\" IN ('dalbo', 'clanker-by-hand')",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_command_outcome",
+      "value": "\"command_outcome\" IN ('done', 'refused', 'failed')",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_refusal_code",
+      "value": "\"refusal_code\" IS NULL OR (typeof(\"refusal_code\") = 'text' AND length(\"refusal_code\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_duration_ms",
+      "value": "typeof(\"duration_ms\") = 'integer' AND \"duration_ms\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_started_at",
+      "value": "typeof(\"started_at\") = 'text' AND length(\"started_at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_prompted_by_slik_id",
+      "value": "\"prompted_by_slik_id\" IS NULL OR (typeof(\"prompted_by_slik_id\") = 'text' AND length(\"prompted_by_slik_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_invoked_because",
+      "value": "\"invoked_because\" IS NULL OR (typeof(\"invoked_because\") = 'text' AND length(\"invoked_because\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_dalbo_version",
+      "value": "typeof(\"dalbo_version\") = 'text' AND length(\"dalbo_version\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_model_name",
+      "value": "\"model_name\" IS NULL OR (typeof(\"model_name\") = 'text' AND length(\"model_name\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_machine_name",
+      "value": "typeof(\"machine_name\") = 'text' AND length(\"machine_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_tokens_in",
+      "value": "\"tokens_in\" IS NULL OR (typeof(\"tokens_in\") = 'integer' AND \"tokens_in\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_tokens_cache_written",
+      "value": "\"tokens_cache_written\" IS NULL OR (typeof(\"tokens_cache_written\") = 'integer' AND \"tokens_cache_written\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_tokens_cache_read",
+      "value": "\"tokens_cache_read\" IS NULL OR (typeof(\"tokens_cache_read\") = 'integer' AND \"tokens_cache_read\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_tokens_out",
+      "value": "\"tokens_out\" IS NULL OR (typeof(\"tokens_out\") = 'integer' AND \"tokens_out\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_output_location",
+      "value": "\"output_location\" IS NULL OR (typeof(\"output_location\") = 'text' AND length(\"output_location\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "command_ran",
+      "name": "command_ran_output_blob",
+      "value": "\"output_blob\" IS NULL OR (typeof(\"output_blob\") = 'text' AND length(\"output_blob\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_about_kind",
+      "value": "\"about_kind\" IS NULL OR (\"about_kind\" IN ('sliceAdded', 'sliceStateSet', 'sliceOwnerSet', 'sliceStartedOnBranch', 'sliceWorkflowSet', 'branchMergedIntoSlice', 'planPartWritten', 'planApproved', 'workDone', 'workAccepted', 'mergeRequested', 'mergeReviewAsked', 'mergeReviewed', 'rowLabelled', 'rowBlocked', 'rowUnblocked', 'rowSettled', 'referenceAttached', 'candidateProposed', 'candidateIncluded', 'candidateReadyToLand', 'candidateAbandoned', 'candidateLandingTried', 'runStarted', 'runStageReached', 'runEnded', 'slikWritten', 'slikAnswers', 'slikAddressedTo', 'slikSeen', 'slikHighlighted', 'commandRan', 'workSpent', 'measured', 'repoNamed', 'agentAdded'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_about_id",
+      "value": "\"about_id\" IS NULL OR (typeof(\"about_id\") = 'text' AND length(\"about_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_measure_name",
+      "value": "typeof(\"measure_name\") = 'text' AND length(\"measure_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_measured_value",
+      "value": "typeof(\"measured_value\") = 'integer' AND \"measured_value\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_measure_unit",
+      "value": "\"measure_unit\" IN ('ms', 'bytes', 'tokens', 'count')",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_measured_by",
+      "value": "\"measured_by\" IN ('daily', 'hook', 'by-hand')",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_from_slik_id",
+      "value": "\"from_slik_id\" IS NULL OR (typeof(\"from_slik_id\") = 'text' AND length(\"from_slik_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "measured",
+      "name": "measured_from_slik_named",
+      "value": "\"from_slik_named\" IS NULL OR (typeof(\"from_slik_named\") = 'text' AND length(\"from_slik_named\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_slice_id",
+      "value": "typeof(\"slice_id\") = 'text' AND length(\"slice_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_slice_branch_name",
+      "value": "typeof(\"slice_branch_name\") = 'text' AND length(\"slice_branch_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_at_commit",
+      "value": "typeof(\"at_commit\") = 'text' AND length(\"at_commit\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_merge_risk",
+      "value": "\"merge_risk\" IN ('low', 'medium', 'high')",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_check_run_id",
+      "value": "\"check_run_id\" IS NULL OR (typeof(\"check_run_id\") = 'text' AND length(\"check_run_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_no_check_run_reason",
+      "value": "\"no_check_run_reason\" IS NULL OR (\"no_check_run_reason\" IN ('docs-only', 'runs-not-recorded-yet'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_behind_because",
+      "value": "\"behind_because\" IS NULL OR (typeof(\"behind_because\") = 'text' AND length(\"behind_because\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_requested",
+      "name": "merge_requested_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "merge_review_asked_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "merge_review_asked_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "merge_review_asked_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "merge_review_asked_merge_request_id",
+      "value": "typeof(\"merge_request_id\") = 'text' AND length(\"merge_request_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "merge_review_asked_reviewer_asked",
+      "value": "typeof(\"reviewer_asked\") = 'text' AND length(\"reviewer_asked\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_review_asked",
+      "name": "merge_review_asked_asked_because",
+      "value": "\"asked_because\" IS NULL OR (typeof(\"asked_because\") = 'text' AND length(\"asked_because\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_reviewed_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_reviewed_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_reviewed_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_reviewed_merge_request_id",
+      "value": "typeof(\"merge_request_id\") = 'text' AND length(\"merge_request_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_reviewed_read_from_commit",
+      "value": "typeof(\"read_from_commit\") = 'text' AND length(\"read_from_commit\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_reviewed_at_commit",
+      "value": "typeof(\"at_commit\") = 'text' AND length(\"at_commit\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_reviewed_review_verdict",
+      "value": "\"review_verdict\" IN ('approved', 'approved-with-findings', 'approved-with-findings-another-look-asked', 'changes-asked')",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_reviewed_doc_location",
+      "value": "\"doc_location\" IS NULL OR (typeof(\"doc_location\") = 'text' AND length(\"doc_location\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_reviewed_doc_blob",
+      "value": "\"doc_blob\" IS NULL OR (typeof(\"doc_blob\") = 'text' AND length(\"doc_blob\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "merge_reviewed",
+      "name": "merge_reviewed_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_approved",
+      "name": "plan_approved_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_approved",
+      "name": "plan_approved_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_approved",
+      "name": "plan_approved_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_approved",
+      "name": "plan_approved_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_approved",
+      "name": "plan_approved_slice_id",
+      "value": "typeof(\"slice_id\") = 'text' AND length(\"slice_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_approved",
+      "name": "plan_approved_plan_part_name",
+      "value": "\"plan_part_name\" IN ('small-slice-plan', 'design', 'implementation', 'verification')",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_approved",
+      "name": "plan_approved_doc_blob",
+      "value": "typeof(\"doc_blob\") = 'text' AND length(\"doc_blob\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_approved",
+      "name": "plan_approved_at_commit",
+      "value": "typeof(\"at_commit\") = 'text' AND length(\"at_commit\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_part_written_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_part_written_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_part_written_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_part_written_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_part_written_slice_id",
+      "value": "typeof(\"slice_id\") = 'text' AND length(\"slice_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_part_written_plan_part_name",
+      "value": "\"plan_part_name\" IN ('small-slice-plan', 'design', 'implementation', 'verification')",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_part_written_doc_location",
+      "value": "typeof(\"doc_location\") = 'text' AND length(\"doc_location\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_part_written_doc_blob",
+      "value": "typeof(\"doc_blob\") = 'text' AND length(\"doc_blob\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "plan_part_written",
+      "name": "plan_part_written_plan_author",
+      "value": "typeof(\"plan_author\") = 'text' AND length(\"plan_author\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_attached_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_attached_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_attached_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_attached_about_kind",
+      "value": "\"about_kind\" IN ('sliceAdded', 'sliceStateSet', 'sliceOwnerSet', 'sliceStartedOnBranch', 'sliceWorkflowSet', 'branchMergedIntoSlice', 'planPartWritten', 'planApproved', 'workDone', 'workAccepted', 'mergeRequested', 'mergeReviewAsked', 'mergeReviewed', 'rowLabelled', 'rowBlocked', 'rowUnblocked', 'rowSettled', 'referenceAttached', 'candidateProposed', 'candidateIncluded', 'candidateReadyToLand', 'candidateAbandoned', 'candidateLandingTried', 'runStarted', 'runStageReached', 'runEnded', 'slikWritten', 'slikAnswers', 'slikAddressedTo', 'slikSeen', 'slikHighlighted', 'commandRan', 'workSpent', 'measured', 'repoNamed', 'agentAdded')",
+      "entityType": "checks"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_attached_about_id",
+      "value": "typeof(\"about_id\") = 'text' AND length(\"about_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_attached_reference_location",
+      "value": "typeof(\"reference_location\") = 'text' AND length(\"reference_location\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_attached_reference_blob",
+      "value": "\"reference_blob\" IS NULL OR (typeof(\"reference_blob\") = 'text' AND length(\"reference_blob\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "reference_attached",
+      "name": "reference_attached_reference_says_what",
+      "value": "typeof(\"reference_says_what\") = 'text' AND length(\"reference_says_what\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "repo_named",
+      "name": "repo_named_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "repo_named",
+      "name": "repo_named_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "repo_named",
+      "name": "repo_named_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "repo_named",
+      "name": "repo_named_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "repo_named",
+      "name": "repo_named_repo_name",
+      "value": "typeof(\"repo_name\") = 'text' AND length(\"repo_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_blocked",
+      "name": "row_blocked_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_blocked",
+      "name": "row_blocked_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_blocked",
+      "name": "row_blocked_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_blocked",
+      "name": "row_blocked_blocked_kind",
+      "value": "\"blocked_kind\" IN ('sliceAdded', 'sliceStateSet', 'sliceOwnerSet', 'sliceStartedOnBranch', 'sliceWorkflowSet', 'branchMergedIntoSlice', 'planPartWritten', 'planApproved', 'workDone', 'workAccepted', 'mergeRequested', 'mergeReviewAsked', 'mergeReviewed', 'rowLabelled', 'rowBlocked', 'rowUnblocked', 'rowSettled', 'referenceAttached', 'candidateProposed', 'candidateIncluded', 'candidateReadyToLand', 'candidateAbandoned', 'candidateLandingTried', 'runStarted', 'runStageReached', 'runEnded', 'slikWritten', 'slikAnswers', 'slikAddressedTo', 'slikSeen', 'slikHighlighted', 'commandRan', 'workSpent', 'measured', 'repoNamed', 'agentAdded')",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_blocked",
+      "name": "row_blocked_blocked_id",
+      "value": "typeof(\"blocked_id\") = 'text' AND length(\"blocked_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_blocked",
+      "name": "row_blocked_blocked_by_kind",
+      "value": "\"blocked_by_kind\" IN ('sliceAdded', 'sliceStateSet', 'sliceOwnerSet', 'sliceStartedOnBranch', 'sliceWorkflowSet', 'branchMergedIntoSlice', 'planPartWritten', 'planApproved', 'workDone', 'workAccepted', 'mergeRequested', 'mergeReviewAsked', 'mergeReviewed', 'rowLabelled', 'rowBlocked', 'rowUnblocked', 'rowSettled', 'referenceAttached', 'candidateProposed', 'candidateIncluded', 'candidateReadyToLand', 'candidateAbandoned', 'candidateLandingTried', 'runStarted', 'runStageReached', 'runEnded', 'slikWritten', 'slikAnswers', 'slikAddressedTo', 'slikSeen', 'slikHighlighted', 'commandRan', 'workSpent', 'measured', 'repoNamed', 'agentAdded')",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_blocked",
+      "name": "row_blocked_blocked_by_id",
+      "value": "typeof(\"blocked_by_id\") = 'text' AND length(\"blocked_by_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_blocked",
+      "name": "row_blocked_blocked_because",
+      "value": "\"blocked_because\" IS NULL OR (typeof(\"blocked_because\") = 'text' AND length(\"blocked_because\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_labelled",
+      "name": "row_labelled_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_labelled",
+      "name": "row_labelled_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_labelled",
+      "name": "row_labelled_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_labelled",
+      "name": "row_labelled_about_kind",
+      "value": "\"about_kind\" IN ('sliceAdded', 'sliceStateSet', 'sliceOwnerSet', 'sliceStartedOnBranch', 'sliceWorkflowSet', 'branchMergedIntoSlice', 'planPartWritten', 'planApproved', 'workDone', 'workAccepted', 'mergeRequested', 'mergeReviewAsked', 'mergeReviewed', 'rowLabelled', 'rowBlocked', 'rowUnblocked', 'rowSettled', 'referenceAttached', 'candidateProposed', 'candidateIncluded', 'candidateReadyToLand', 'candidateAbandoned', 'candidateLandingTried', 'runStarted', 'runStageReached', 'runEnded', 'slikWritten', 'slikAnswers', 'slikAddressedTo', 'slikSeen', 'slikHighlighted', 'commandRan', 'workSpent', 'measured', 'repoNamed', 'agentAdded')",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_labelled",
+      "name": "row_labelled_about_id",
+      "value": "typeof(\"about_id\") = 'text' AND length(\"about_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_labelled",
+      "name": "row_labelled_label",
+      "value": "typeof(\"label\") = 'text' AND length(\"label\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_labelled",
+      "name": "row_labelled_labels_blob",
+      "value": "typeof(\"labels_blob\") = 'text' AND length(\"labels_blob\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_labelled",
+      "name": "row_labelled_labelled_at_entry",
+      "value": "typeof(\"labelled_at_entry\") = 'integer' AND \"labelled_at_entry\" IN (0, 1)",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_labelled",
+      "name": "row_labelled_labelled_because",
+      "value": "\"labelled_because\" IS NULL OR (typeof(\"labelled_because\") = 'text' AND length(\"labelled_because\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_settled",
+      "name": "row_settled_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_settled",
+      "name": "row_settled_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_settled",
+      "name": "row_settled_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_settled",
+      "name": "row_settled_about_kind",
+      "value": "\"about_kind\" IN ('sliceAdded', 'sliceStateSet', 'sliceOwnerSet', 'sliceStartedOnBranch', 'sliceWorkflowSet', 'branchMergedIntoSlice', 'planPartWritten', 'planApproved', 'workDone', 'workAccepted', 'mergeRequested', 'mergeReviewAsked', 'mergeReviewed', 'rowLabelled', 'rowBlocked', 'rowUnblocked', 'rowSettled', 'referenceAttached', 'candidateProposed', 'candidateIncluded', 'candidateReadyToLand', 'candidateAbandoned', 'candidateLandingTried', 'runStarted', 'runStageReached', 'runEnded', 'slikWritten', 'slikAnswers', 'slikAddressedTo', 'slikSeen', 'slikHighlighted', 'commandRan', 'workSpent', 'measured', 'repoNamed', 'agentAdded')",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_settled",
+      "name": "row_settled_about_id",
+      "value": "typeof(\"about_id\") = 'text' AND length(\"about_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_settled",
+      "name": "row_settled_settled_how",
+      "value": "\"settled_how\" IN ('fixed', 'moved-to-a-slice', 'duplicate', 'dropped', 'accepted', 'answered')",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_settled",
+      "name": "row_settled_fixed_in_commit",
+      "value": "\"fixed_in_commit\" IS NULL OR (typeof(\"fixed_in_commit\") = 'text' AND length(\"fixed_in_commit\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_settled",
+      "name": "row_settled_moved_to_slice_id",
+      "value": "\"moved_to_slice_id\" IS NULL OR (typeof(\"moved_to_slice_id\") = 'text' AND length(\"moved_to_slice_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_settled",
+      "name": "row_settled_duplicates_id",
+      "value": "\"duplicates_id\" IS NULL OR (typeof(\"duplicates_id\") = 'text' AND length(\"duplicates_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_settled",
+      "name": "row_settled_settled_because",
+      "value": "\"settled_because\" IS NULL OR (typeof(\"settled_because\") = 'text' AND length(\"settled_because\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_unblocked",
+      "name": "row_unblocked_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_unblocked",
+      "name": "row_unblocked_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_unblocked",
+      "name": "row_unblocked_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_unblocked",
+      "name": "row_unblocked_block_id",
+      "value": "typeof(\"block_id\") = 'text' AND length(\"block_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "row_unblocked",
+      "name": "row_unblocked_unblocked_because",
+      "value": "typeof(\"unblocked_because\") = 'text' AND length(\"unblocked_because\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_run_id",
+      "value": "typeof(\"run_id\") = 'text' AND length(\"run_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_run_outcome",
+      "value": "\"run_outcome\" IN ('every-stage-passed', 'failed-at-a-stage', 'unable-to-run', 'stopped')",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_failed_at_stage",
+      "value": "\"failed_at_stage\" IS NULL OR (typeof(\"failed_at_stage\") = 'text' AND length(\"failed_at_stage\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_error_message",
+      "value": "\"error_message\" IS NULL OR (typeof(\"error_message\") = 'text' AND length(\"error_message\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_duration_ms",
+      "value": "typeof(\"duration_ms\") = 'integer' AND \"duration_ms\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_saved_by_cache_ms",
+      "value": "\"saved_by_cache_ms\" IS NULL OR (typeof(\"saved_by_cache_ms\") = 'integer' AND \"saved_by_cache_ms\" >= 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_report_location",
+      "value": "\"report_location\" IS NULL OR (typeof(\"report_location\") = 'text' AND length(\"report_location\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_ended",
+      "name": "run_ended_report_blob",
+      "value": "\"report_blob\" IS NULL OR (typeof(\"report_blob\") = 'text' AND length(\"report_blob\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "run_stage_reached_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "run_stage_reached_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "run_stage_reached_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "run_stage_reached_run_id",
+      "value": "typeof(\"run_id\") = 'text' AND length(\"run_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "run_stage_reached_stage_name",
+      "value": "typeof(\"stage_name\") = 'text' AND length(\"stage_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_stage_reached",
+      "name": "run_stage_reached_stage_progress",
+      "value": "\"stage_progress\" IN ('stage-started', 'stage-passed', 'stage-failed', 'stage-skipped-not-needed')",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_run_kind",
+      "value": "\"run_kind\" IN ('check', 'candidate-build', 'migration', 'command-block')",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_about_kind",
+      "value": "\"about_kind\" IS NULL OR (\"about_kind\" IN ('sliceAdded', 'sliceStateSet', 'sliceOwnerSet', 'sliceStartedOnBranch', 'sliceWorkflowSet', 'branchMergedIntoSlice', 'planPartWritten', 'planApproved', 'workDone', 'workAccepted', 'mergeRequested', 'mergeReviewAsked', 'mergeReviewed', 'rowLabelled', 'rowBlocked', 'rowUnblocked', 'rowSettled', 'referenceAttached', 'candidateProposed', 'candidateIncluded', 'candidateReadyToLand', 'candidateAbandoned', 'candidateLandingTried', 'runStarted', 'runStageReached', 'runEnded', 'slikWritten', 'slikAnswers', 'slikAddressedTo', 'slikSeen', 'slikHighlighted', 'commandRan', 'workSpent', 'measured', 'repoNamed', 'agentAdded'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_about_id",
+      "value": "\"about_id\" IS NULL OR (typeof(\"about_id\") = 'text' AND length(\"about_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_at_commit",
+      "value": "typeof(\"at_commit\") = 'text' AND length(\"at_commit\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_stages_location",
+      "value": "\"stages_location\" IS NULL OR (typeof(\"stages_location\") = 'text' AND length(\"stages_location\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_stages_blob",
+      "value": "\"stages_blob\" IS NULL OR (typeof(\"stages_blob\") = 'text' AND length(\"stages_blob\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_targets_typed",
+      "value": "\"targets_typed\" IS NULL OR (typeof(\"targets_typed\") = 'text' AND length(\"targets_typed\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_cache_ignored",
+      "value": "typeof(\"cache_ignored\") = 'integer' AND \"cache_ignored\" IN (0, 1)",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_machine_name",
+      "value": "typeof(\"machine_name\") = 'text' AND length(\"machine_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "run_started",
+      "name": "run_started_worktree_name",
+      "value": "typeof(\"worktree_name\") = 'text' AND length(\"worktree_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_added",
+      "name": "slice_added_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_added",
+      "name": "slice_added_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_added",
+      "name": "slice_added_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_added",
+      "name": "slice_added_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_added",
+      "name": "slice_added_slice_id",
+      "value": "typeof(\"slice_id\") = 'text' AND length(\"slice_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_added",
+      "name": "slice_added_slice_name",
+      "value": "typeof(\"slice_name\") = 'text' AND length(\"slice_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_added",
+      "name": "slice_added_parent_slice_id",
+      "value": "\"parent_slice_id\" IS NULL OR (typeof(\"parent_slice_id\") = 'text' AND length(\"parent_slice_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "slice_owner_set_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "slice_owner_set_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "slice_owner_set_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "slice_owner_set_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "slice_owner_set_slice_id",
+      "value": "typeof(\"slice_id\") = 'text' AND length(\"slice_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "slice_owner_set_slice_owner",
+      "value": "typeof(\"slice_owner\") = 'text' AND length(\"slice_owner\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_owner_set",
+      "name": "slice_owner_set_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_started_on_branch_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_started_on_branch_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_started_on_branch_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_started_on_branch_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_started_on_branch_slice_id",
+      "value": "typeof(\"slice_id\") = 'text' AND length(\"slice_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_started_on_branch_slice_branch_name",
+      "value": "typeof(\"slice_branch_name\") = 'text' AND length(\"slice_branch_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_started_on_branch_starts_from_branch_name",
+      "value": "typeof(\"starts_from_branch_name\") = 'text' AND length(\"starts_from_branch_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_started_on_branch_doc_location",
+      "value": "\"doc_location\" IS NULL OR (typeof(\"doc_location\") = 'text' AND length(\"doc_location\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_started_on_branch_doc_blob",
+      "value": "\"doc_blob\" IS NULL OR (typeof(\"doc_blob\") = 'text' AND length(\"doc_blob\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_started_on_branch",
+      "name": "slice_started_on_branch_plan_drafted_in",
+      "value": "\"plan_drafted_in\" IS NULL OR (typeof(\"plan_drafted_in\") = 'text' AND length(\"plan_drafted_in\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_state_set_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_state_set_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_state_set_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_state_set_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_state_set_slice_id",
+      "value": "typeof(\"slice_id\") = 'text' AND length(\"slice_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_state_set_slice_state",
+      "value": "typeof(\"slice_state\") = 'text' AND length(\"slice_state\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_state_set_state_reason",
+      "value": "\"state_reason\" IS NULL OR (\"state_reason\" IN ('picked-up', 'landed', 'folded-into-another-slice', 'parked', 'waiting-on-a-dependency'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_state_set_at_commit",
+      "value": "\"at_commit\" IS NULL OR (typeof(\"at_commit\") = 'text' AND length(\"at_commit\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_state_set",
+      "name": "slice_state_set_note",
+      "value": "\"note\" IS NULL OR (typeof(\"note\") = 'text' AND length(\"note\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "slice_workflow_set_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "slice_workflow_set_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "slice_workflow_set_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "slice_workflow_set_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "slice_workflow_set_slice_id",
+      "value": "typeof(\"slice_id\") = 'text' AND length(\"slice_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "slice_workflow_set_workflow_name",
+      "value": "typeof(\"workflow_name\") = 'text' AND length(\"workflow_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "slice_workflow_set_workflows_blob",
+      "value": "typeof(\"workflows_blob\") = 'text' AND length(\"workflows_blob\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "slice_workflow_set_guards_blob",
+      "value": "\"guards_blob\" IS NULL OR (typeof(\"guards_blob\") = 'text' AND length(\"guards_blob\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slice_workflow_set",
+      "name": "slice_workflow_set_changed_because",
+      "value": "\"changed_because\" IS NULL OR (typeof(\"changed_because\") = 'text' AND length(\"changed_because\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_addressed_to",
+      "name": "slik_addressed_to_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_addressed_to",
+      "name": "slik_addressed_to_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_addressed_to",
+      "name": "slik_addressed_to_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_addressed_to",
+      "name": "slik_addressed_to_slik_id",
+      "value": "typeof(\"slik_id\") = 'text' AND length(\"slik_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_addressed_to",
+      "name": "slik_addressed_to_to_agent",
+      "value": "typeof(\"to_agent\") = 'text' AND length(\"to_agent\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_answers",
+      "name": "slik_answers_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_answers",
+      "name": "slik_answers_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_answers",
+      "name": "slik_answers_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_answers",
+      "name": "slik_answers_slik_id",
+      "value": "typeof(\"slik_id\") = 'text' AND length(\"slik_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_answers",
+      "name": "slik_answers_answers_slik_id",
+      "value": "typeof(\"answers_slik_id\") = 'text' AND length(\"answers_slik_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "slik_highlighted_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "slik_highlighted_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "slik_highlighted_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "slik_highlighted_slik_id",
+      "value": "typeof(\"slik_id\") = 'text' AND length(\"slik_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "slik_highlighted_highlighted_text",
+      "value": "\"highlighted_text\" IS NULL OR (typeof(\"highlighted_text\") = 'text' AND length(\"highlighted_text\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "slik_highlighted_about_kind",
+      "value": "\"about_kind\" IS NULL OR (\"about_kind\" IN ('sliceAdded', 'sliceStateSet', 'sliceOwnerSet', 'sliceStartedOnBranch', 'sliceWorkflowSet', 'branchMergedIntoSlice', 'planPartWritten', 'planApproved', 'workDone', 'workAccepted', 'mergeRequested', 'mergeReviewAsked', 'mergeReviewed', 'rowLabelled', 'rowBlocked', 'rowUnblocked', 'rowSettled', 'referenceAttached', 'candidateProposed', 'candidateIncluded', 'candidateReadyToLand', 'candidateAbandoned', 'candidateLandingTried', 'runStarted', 'runStageReached', 'runEnded', 'slikWritten', 'slikAnswers', 'slikAddressedTo', 'slikSeen', 'slikHighlighted', 'commandRan', 'workSpent', 'measured', 'repoNamed', 'agentAdded'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_highlighted",
+      "name": "slik_highlighted_about_id",
+      "value": "\"about_id\" IS NULL OR (typeof(\"about_id\") = 'text' AND length(\"about_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_seen",
+      "name": "slik_seen_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_seen",
+      "name": "slik_seen_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_seen",
+      "name": "slik_seen_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_seen",
+      "name": "slik_seen_slik_id",
+      "value": "typeof(\"slik_id\") = 'text' AND length(\"slik_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_seen",
+      "name": "slik_seen_seen_by_agent",
+      "value": "typeof(\"seen_by_agent\") = 'text' AND length(\"seen_by_agent\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_written",
+      "name": "slik_written_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_written",
+      "name": "slik_written_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_written",
+      "name": "slik_written_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_written",
+      "name": "slik_written_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_written",
+      "name": "slik_written_written_by_agent",
+      "value": "typeof(\"written_by_agent\") = 'text' AND length(\"written_by_agent\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_written",
+      "name": "slik_written_slik_number",
+      "value": "typeof(\"slik_number\") = 'integer' AND \"slik_number\" >= 1",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_written",
+      "name": "slik_written_replaces_slik_id",
+      "value": "\"replaces_slik_id\" IS NULL OR (typeof(\"replaces_slik_id\") = 'text' AND length(\"replaces_slik_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "slik_written",
+      "name": "slik_written_slik_text",
+      "value": "typeof(\"slik_text\") = 'text' AND length(\"slik_text\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_slice_id",
+      "value": "typeof(\"slice_id\") = 'text' AND length(\"slice_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_slice_branch_name",
+      "value": "typeof(\"slice_branch_name\") = 'text' AND length(\"slice_branch_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_at_commit",
+      "value": "typeof(\"at_commit\") = 'text' AND length(\"at_commit\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_check_run_id",
+      "value": "\"check_run_id\" IS NULL OR (typeof(\"check_run_id\") = 'text' AND length(\"check_run_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_no_check_run_reason",
+      "value": "\"no_check_run_reason\" IS NULL OR (\"no_check_run_reason\" IN ('docs-only', 'runs-not-recorded-yet'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_still_open",
+      "value": "\"still_open\" IS NULL OR (typeof(\"still_open\") = 'text' AND length(\"still_open\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_accepted",
+      "name": "work_accepted_said_in_slik_id",
+      "value": "\"said_in_slik_id\" IS NULL OR (typeof(\"said_in_slik_id\") = 'text' AND length(\"said_in_slik_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_slice_id",
+      "value": "typeof(\"slice_id\") = 'text' AND length(\"slice_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_work_part",
+      "value": "\"work_part\" IN ('build', 'checks')",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_slice_branch_name",
+      "value": "typeof(\"slice_branch_name\") = 'text' AND length(\"slice_branch_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_at_commit",
+      "value": "typeof(\"at_commit\") = 'text' AND length(\"at_commit\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_check_run_id",
+      "value": "\"check_run_id\" IS NULL OR (typeof(\"check_run_id\") = 'text' AND length(\"check_run_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_no_check_run_reason",
+      "value": "\"no_check_run_reason\" IS NULL OR (\"no_check_run_reason\" IN ('docs-only', 'runs-not-recorded-yet'))",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_still_open",
+      "value": "\"still_open\" IS NULL OR (typeof(\"still_open\") = 'text' AND length(\"still_open\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_done",
+      "name": "work_done_said_in_slik_id",
+      "value": "\"said_in_slik_id\" IS NULL OR (typeof(\"said_in_slik_id\") = 'text' AND length(\"said_in_slik_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_id",
+      "value": "typeof(\"id\") = 'text' AND length(\"id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_author",
+      "value": "\"author\" IS NULL OR (typeof(\"author\") = 'text' AND length(\"author\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_repo_id",
+      "value": "typeof(\"repo_id\") = 'text' AND length(\"repo_id\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_at_time",
+      "value": "typeof(\"at_time\") = 'text' AND length(\"at_time\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_answering_slik_id",
+      "value": "\"answering_slik_id\" IS NULL OR (typeof(\"answering_slik_id\") = 'text' AND length(\"answering_slik_id\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_answering_slik_named",
+      "value": "\"answering_slik_named\" IS NULL OR (typeof(\"answering_slik_named\") = 'text' AND length(\"answering_slik_named\") > 0)",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_turn_kind",
+      "value": "\"turn_kind\" IN ('reading', 'working', 'replying')",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_started_at",
+      "value": "typeof(\"started_at\") = 'text' AND length(\"started_at\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_duration_ms",
+      "value": "typeof(\"duration_ms\") = 'integer' AND \"duration_ms\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_model_name",
+      "value": "typeof(\"model_name\") = 'text' AND length(\"model_name\") > 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_tokens_in",
+      "value": "typeof(\"tokens_in\") = 'integer' AND \"tokens_in\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_tokens_cache_written",
+      "value": "typeof(\"tokens_cache_written\") = 'integer' AND \"tokens_cache_written\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_tokens_cache_read",
+      "value": "typeof(\"tokens_cache_read\") = 'integer' AND \"tokens_cache_read\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "table": "work_spent",
+      "name": "work_spent_tokens_out",
+      "value": "typeof(\"tokens_out\") = 'integer' AND \"tokens_out\" >= 0",
+      "entityType": "checks"
+    }
+  ],
+  "renames": []
+}

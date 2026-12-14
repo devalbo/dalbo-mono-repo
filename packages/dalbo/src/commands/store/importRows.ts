@@ -1,7 +1,9 @@
 import { csvRowsOf, csvTextSchema } from "../../facts/export/csv.ts";
 import { type ZipName, zipNameSchema } from "../../facts/export/zip.ts";
+import { fieldKindsOf, valueAs } from "../../facts/fieldKinds.ts";
 import {
   type DalboFacts,
+  FACTS,
   factIdSchema,
   type FactType,
   fieldNameSchema,
@@ -13,8 +15,8 @@ import { columnsOf } from "./export.ts";
 
 /**
  * The rows of a zip `facts import` takes (slice-003a2d, Design 3): each kind's CSV read back as
- * rows, each with the id and the author it names, kept as given (slice-003a2a, Design 2); the check
- * after (Design 5) finds any the store doesn't give back.
+ * rows, each with the id and the author it names, kept as given (slice-003a2a, Design 2), each cell
+ * read as its field's kind; the check after (Design 5) finds any the store doesn't give back.
  */
 
 /** The facts each author wrote, and how many rows of each kind there are. */
@@ -46,6 +48,7 @@ const factsIn = (
     return `${name} isn't UTF-8`;
   }
   const read = csvRowsOf(text, columnsOf(type));
+  const kinds = fieldKindsOf(FACTS[type]);
   if (read.is === "refused") return `${name}: ${read.why}`;
   for (const [at, row] of read.rows.entries()) {
     const where = `${name}'s row ${String(at + 1)}`;
@@ -53,7 +56,9 @@ const factsIn = (
     if (!author.success) return `${where} has no author an agent can be, so no store takes it`;
     const id = factIdSchema.safeParse(row.get(ID));
     if (!id.success) return `${where} has no id a fact's can be`;
-    const fields = [...row].filter(([column]) => column !== ID && column !== AUTHOR);
+    const fields = [...row]
+      .filter(([column]) => column !== ID && column !== AUTHOR)
+      .map(([column, cell]) => [column, valueAs(kinds.get(column), cell)]);
     const fact = ANY_FACT.safeParse({ type, ...Object.fromEntries(fields) });
     if (!fact.success) return `${where} isn't a ${type} dalbo writes`;
     const kept = { id: id.data, author: author.data, fact: fact.data };

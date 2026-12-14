@@ -23,7 +23,13 @@ import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { nodeEvoluDeps } from "./evoluNode.ts";
-import { type AnyTables, EVOLU_TABLES, type EvoluTables, type FactsEvolu } from "./evoluTables.ts";
+import {
+  type AnyTables,
+  EVOLU_TABLES,
+  type EvoluTables,
+  type FactsEvolu,
+  fromEvolu,
+} from "./evoluTables.ts";
 import { writerOver } from "./evoluWriter.ts";
 import type { RelayAddress } from "./relayAddress.ts";
 import type { Agent } from "./sliceSchema.ts";
@@ -189,7 +195,7 @@ export const listerOver =
     const fields = schema.facts[type];
     const names = Object.keys(fields.shape).map((raw) => fieldNameSchema.parse(raw));
     const rows = await rowsOf(evolu, schema.tables, group, factTypeNameSchema.parse(type), names);
-    return rows.map((row) => parseStored(fields, row));
+    return rows.map((row) => parseStored(fields, fromEvolu(fields, row)));
   };
 
 /**

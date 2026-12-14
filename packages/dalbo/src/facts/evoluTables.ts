@@ -1,13 +1,22 @@
-import { type Evolu, id, type TableId } from "@evolu/common";
-import type { z } from "zod";
+import {
+  booleanToSqliteBoolean,
+  type Evolu,
+  FiniteNumber,
+  id,
+  SqliteBoolean,
+  type TableId,
+} from "@evolu/common";
+import { z } from "zod";
+import { type FieldKind, fieldKindOf, fieldKindsOf } from "./fieldKinds.ts";
 import { agentSchema } from "./sliceSchema.ts";
 import {
   type DalboFacts,
   FACTS,
   type FactSchema,
   type FactSchemas,
-  type FactShape,
   type FactType,
+  fieldNameSchema,
+  type FieldValue,
 } from "./schema.ts";
 
 /**
@@ -17,34 +26,89 @@ import {
 export const FACT_ROW_ID = id("Fact");
 export type FactRowId = TableId<"Fact">;
 
+/** A value Evolu keeps, as it's given. */
+const evoluValueSchema = z.union([
+  z.string(),
+  z.custom<FiniteNumber>((value) => FiniteNumber.is(value)),
+  z.null(),
+]);
+
+/** A row Evolu gives: its columns, by name. */
+const rowSchema = z.record(z.string(), z.unknown());
+
+/**
+ * A field's own schema as an Evolu column: it is one when its values are text, numbers or null,
+ * which every field but yes or no's are (`columnOf`); one that isn't refuses whatever it's given.
+ */
+const evoluValueOf = (field: z.ZodType<FieldValue>): z.ZodType<EvoluValue> =>
+  evoluValueSchema.refine((value) => field.safeParse(value).success, {
+    message: "a value its field's schema refuses",
+  });
+
 /** Who wrote a row: an agent, or no one said. */
 const authorColumn = agentSchema.nullable();
 
-/** One fact type's Evolu table: its fields, as their zod schemas, and the id and author. */
-export type EvoluTable<F extends FactSchema> = F["shape"] & {
-  readonly id: FactRowId;
+/** What an Evolu column holds: what SQLite keeps, a number finite, a yes or no as 1 or 0. */
+export type EvoluValue = string | FiniteNumber | SqliteBoolean | null;
+
+/** A fact type's columns in Evolu, by field: each a Standard Schema of what it holds. */
+export type EvoluShape = { readonly [field: string]: z.ZodType<EvoluValue> };
+
+/** One fact type's Evolu table: its fields' columns, and the id and author. */
+export type EvoluTable = {
+  readonly [column: string]: z.ZodType<EvoluValue> | typeof FACT_ROW_ID;
+  readonly id: typeof FACT_ROW_ID;
   readonly author: typeof authorColumn;
 };
 
 /** Evolu's tables for a set of fact types: one per type, by the type's name. */
-export type EvoluTables<S extends FactSchemas<S>> = {
-  readonly [K in FactType<S>]: EvoluTable<S[K]>;
+export type EvoluTables<S extends FactSchemas<S>> = { readonly [K in FactType<S>]: EvoluTable };
+
+/** Yes or no, as Evolu keeps it: a raw `true` throws inside Evolu (slice-003a2a, tried). */
+const zeroOrOne = z.custom<SqliteBoolean>((value) => SqliteBoolean.is(value));
+
+/** A field's column: its own schema, or for yes or no, 1 or 0. */
+const columnOf = (field: z.ZodType<FieldValue>, kind: FieldKind): z.ZodType<EvoluValue> => {
+  if (kind.type === "boolean") return kind.nullable ? zeroOrOne.nullable() : zeroOrOne;
+  return evoluValueOf(field);
 };
 
 /**
  * One fact type's Evolu table, made from its schema (Design §3). Evolu takes Standard Schema
- * columns, so a fact's zod fields serve as they are, brands and all. Evolu has no migrations: it
- * makes a table or column it doesn't have when it opens, and never drops one, so nothing here is
- * written by drizzle-kit, and the SQLite store's migrations don't touch it (devalbo, 2026-12-05:
- * "evolu should not be coupled to vanilla DB migration").
+ * columns, so a fact's zod fields serve as they are, brands and all, but for yes or no, which
+ * Evolu keeps as 1 or 0. Evolu has no migrations: it makes a table or column it doesn't have when
+ * it opens, and never drops one, so nothing here is written by drizzle-kit, and the SQLite store's
+ * migrations don't touch it (devalbo, 2026-12-05: "evolu should not be coupled to vanilla DB
+ * migration").
  */
-export const evoluTableOf = <Shape extends FactShape>(
-  schema: z.ZodObject<Shape, z.core.$ZodObjectConfig>,
-): Shape & { readonly id: FactRowId; readonly author: typeof authorColumn } => ({
-  ...schema.shape,
-  id: FACT_ROW_ID,
-  author: authorColumn,
-});
+export const evoluTableOf = (schema: FactSchema): EvoluTable => {
+  const columns: EvoluShape = Object.fromEntries(
+    Object.entries(schema.shape).map(([raw, field]) => [raw, columnOf(field, fieldKindOf(field))]),
+  );
+  return { ...columns, id: FACT_ROW_ID, author: authorColumn };
+};
+
+/** A fact's fields as Evolu keeps them: yes or no as 1 or 0. */
+export const toEvolu = (fields: object): Readonly<Record<string, EvoluValue>> =>
+  Object.fromEntries(
+    Object.entries(fields).map(([field, value]) => [
+      field,
+      typeof value === "boolean" ? booleanToSqliteBoolean(value) : evoluValueSchema.parse(value),
+    ]),
+  );
+
+/** A row Evolu gives, its 1 or 0 as yes or no where `schema` has a field of yes or no. */
+export const fromEvolu = (schema: FactSchema, row: unknown): Readonly<Record<string, unknown>> => {
+  const kinds = fieldKindsOf(schema);
+  return Object.fromEntries(
+    Object.entries(rowSchema.parse(row)).map(([raw, value]) => [
+      raw,
+      kinds.get(fieldNameSchema.parse(raw))?.type === "boolean" && (value === 0 || value === 1)
+        ? value === 1
+        : value,
+    ]),
+  );
+};
 
 /** dalbo's facts, as Evolu keeps them: a fact type without a table doesn't compile. */
 export const EVOLU_TABLES = {
@@ -54,11 +118,11 @@ export const EVOLU_TABLES = {
 } as const satisfies EvoluTables<DalboFacts>;
 
 /**
- * Evolu's view of any store's tables: each a fact type's text fields, and the id. A store is
+ * Evolu's view of any store's tables: each a fact type's columns, and the id. A store is
  * generic over its schema, and Evolu's own types check a schema they can see whole, so the store
  * hands Evolu its tables as this, which every `EvoluTables<S>` is.
  */
-export type AnyTables = { readonly [type: string]: FactShape & { readonly id: FactRowId } };
+export type AnyTables = { readonly [type: string]: EvoluTable };
 
 /** An Evolu app over a store's tables. */
 export type FactsEvolu = Evolu<AnyTables>;
