@@ -25,8 +25,7 @@ import {
 /**
  * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of
  * slice-013a, R1 to R4, R8 to R12), as settled in the plan's Designs 15 to 25: what's kept is read back through `facts export`, as anyone outside
- * dalbo would read it. R3 and R12 expected to fail until part 4 adds their options; R1 until help's
- * names are read once each (cl-vk7's msg 89).
+ * dalbo would read it. R3 and R12 expected to fail until part 4 adds their options.
  */
 
 const SPAWNS_MS = 180_000;
@@ -60,7 +59,7 @@ const expectWhole = (row: RanRow): void => {
 };
 
 describe("R1: every command dalbo has, reads too, kept as it ends (Done when 1; Design 1, 2)", () => {
-  it.fails(
+  it(
     "each command help names, run once, has a commandRan, every field filled or none",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
