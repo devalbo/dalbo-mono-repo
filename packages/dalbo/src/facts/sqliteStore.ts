@@ -2,25 +2,15 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
-import { getTableColumns, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
-import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { z } from "zod";
 import type { Agent } from "./sliceSchema.ts";
-import {
-  type DalboFacts,
-  FACTS,
-  type FactId,
-  type FactOf,
-  type FactSchemas,
-  parseStored,
-} from "./schema.ts";
+import { type DalboFacts, FACTS, type FactOf, type FactSchemas, parseStored } from "./schema.ts";
 import { SQLITE_TABLES, type SqliteTables } from "./sqliteTables.ts";
-import { withIds } from "./factId.ts";
-import { type FactStore, type Written, writtenOf } from "./store.ts";
+import type { FactStore, KeptOf, Written } from "./store.ts";
+import { heldWrites, inserterOver } from "./sqliteWrites.ts";
 import { CommitFailed } from "./commitFailed.ts";
-import { StoreWriteError } from "./storeWriteError.ts";
 import { isNamed, STORE_FILES } from "./storeWhere.ts";
 
 /** SQLite's own name for a database in memory, with no file (tests). */
@@ -59,36 +49,6 @@ export const DALBO_SQLITE: SqliteSchema<DalboFacts> = {
   migrations: migrationsFolderSchema.parse(join(import.meta.dirname, "migrations")),
 };
 
-type Db = ReturnType<typeof drizzle>;
-
-/**
- * Adds one fact as a row of its table, unless its id is there; true when it added it. One insert
- * serves every table: the fact's fields become the table's columns, each through its column's own
- * mapping, so a fact the schema allows always fits its table.
- */
-const insert = (
-  db: Db,
-  table: SQLiteTable,
-  id: FactId,
-  author: Agent | null,
-  fields: object,
-): boolean => {
-  const row = new Map<string, unknown>([...Object.entries(fields), ["id", id], ["author", author]]);
-  const columns = Object.entries(getTableColumns(table));
-  const names = sql.join(
-    columns.map(([, column]) => sql.identifier(column.name)),
-    sql`, `,
-  );
-  const values = sql.join(
-    columns.map(([key, column]) => sql`${column.mapToDriverValue(row.get(key) ?? null)}`),
-    sql`, `,
-  );
-  const result = db.run(
-    sql`INSERT INTO ${table} (${names}) VALUES (${values}) ON CONFLICT DO NOTHING`,
-  );
-  return Number(result.changes) > 0;
-};
-
 /**
  * The SQLite store: the store contract, and a write held open while something else is done,
  * undone if that fails (slice-003a1, implementation, chosen 2). Only SQLite can hold a write so,
@@ -101,6 +61,8 @@ export interface SqliteStore<S extends FactSchemas<S>> extends FactStore<S> {
    * released, the COMMIT still `exclusive`'s; outside it, committed.
    */
   readonly writeHeld: (facts: readonly FactOf<S>[], then: () => Promise<void>) => Promise<Written>;
+  /** Keeps the rows as `keep` does, held as `writeHeld` holds a write. */
+  readonly keepHeld: (rows: readonly KeptOf<S>[], then: () => Promise<void>) => Promise<Written>;
 }
 
 /** Nothing to do before a write is kept. */
@@ -167,22 +129,6 @@ const transactionsOn = (client: DatabaseSync): Transactions => {
   };
 };
 
-/**
- * Adds each fact not held yet, its id worked out before, giving the ids it added; one refused is
- * thrown as sqlite's refusal.
- */
-const inserterOver =
-  <S extends FactSchemas<S>>(db: Db, schema: SqliteSchema<S>, author: Agent | null) =>
-  (facts: ReadonlyMap<FactId, FactOf<S>>): FactId[] => {
-    try {
-      return [...facts]
-        .filter(([id, { type, ...rest }]) => insert(db, schema.tables[type], id, author, rest))
-        .map(([id]) => id);
-    } catch (thrown) {
-      throw new StoreWriteError("sqlite", thrown);
-    }
-  };
-
 /** The connection to the file: WAL, waiting `busyMs` for the lock, foreign keys on. */
 const connectedTo = (file: SqliteFile, busyMs: number): DatabaseSync => {
   const client = new DatabaseSync(file);
@@ -234,23 +180,20 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   if (file === MEMORY) {
     migrate(db, { migrationsFolder: schema.migrations });
   }
-  const insertAll = inserterOver(db, schema, author);
-  const { transacted, savepointed } = transactionsOn(client);
-  // In a promise, so a write held off past `busyMs` rejects rather than throws.
-  const writeHeld: SqliteStore<S>["writeHeld"] = (facts, then) =>
-    Promise.resolve().then(async () => {
-      const identified = await withIds(facts);
-      const added = await (locked ? savepointed : transacted)(async () => {
-        const ids = insertAll(identified);
-        await then();
-        return ids;
-      });
-      return writtenOf(facts, added);
-    });
+  const transactions = transactionsOn(client);
+  const { transacted } = transactions;
+  const { writeHeld, keepHeld } = heldWrites(
+    schema,
+    inserterOver(db, schema),
+    () => (locked ? transactions.savepointed : transacted),
+    author,
+  );
   return {
     batches: "all-or-none",
     write: (facts) => writeHeld(facts, NOTHING),
     writeHeld,
+    keep: (rows) => keepHeld(rows, NOTHING),
+    keepHeld,
     list: async (type) => {
       const rows: readonly unknown[] = await db.select().from(schema.tables[type]);
       return rows.map((row) => parseStored(schema.facts[type], row));

@@ -37,7 +37,8 @@ import {
   fieldNameSchema,
   parseStored,
 } from "./schema.ts";
-import { type FactStore, writtenOf } from "./store.ts";
+import { withIds } from "./factId.ts";
+import { checkKept, type FactStore, writtenOf } from "./store.ts";
 import { isNamed, STORE_FILES } from "./storeWhere.ts";
 import { waitFor } from "./waitFor.ts";
 
@@ -216,9 +217,21 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
   return {
     batches: "all-or-none",
     write: async (facts) => {
-      const added = await writeFresh(facts);
+      const added = await writeFresh(await withIds(facts));
       await synced();
       return writtenOf(facts, added);
+    },
+    keep: async (rows) => {
+      const theirs = rows.find((row) => row.author !== author);
+      if (theirs !== undefined) {
+        throw new Error(
+          `${theirs.fact.type} ${theirs.id.slice(0, 8)} is ${theirs.author}'s: ${author}'s Evolu database keeps only their own rows`,
+        );
+      }
+      checkKept(schema.facts, rows);
+      const added = await writeFresh(new Map(rows.map(({ id, fact }) => [id, fact])));
+      await synced();
+      return writtenOf(rows, added);
     },
     list: listerOver(schema, evolu, group),
     exclusive: (body) => body(),

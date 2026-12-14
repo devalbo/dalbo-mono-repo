@@ -5,6 +5,7 @@ import {
   type FactType,
   type StoredOf,
 } from "./schema.ts";
+import type { Agent } from "./sliceSchema.ts";
 
 /**
  * What a write did: facts it added, and facts already there (by id), which it left alone; and the
@@ -21,6 +22,26 @@ export interface Written {
 export const writtenOf = (facts: readonly unknown[], ids: Iterable<FactId>): Written => {
   const added = new Set(ids);
   return { written: added.size, skipped: facts.length - added.size, ids: added };
+};
+
+/** A row with its id and author already: what `keep` takes (slice-003a2a, Design 2). */
+export interface KeptOf<S extends FactSchemas<S>> {
+  readonly id: FactId;
+  readonly author: Agent;
+  readonly fact: FactOf<S>;
+}
+
+/** Each kept row checked by its kind's schema, so a store keeps only what it would write. */
+export const checkKept = <S extends FactSchemas<S>>(
+  schemas: S,
+  rows: readonly KeptOf<S>[],
+): void => {
+  for (const { id, fact } of rows) {
+    const { type, ...fields } = fact;
+    if (!schemas[type].safeParse(fields).success) {
+      throw new Error(`${type} ${id.slice(0, 8)} isn't a ${type} this dalbo keeps`);
+    }
+  }
 };
 
 /**
@@ -48,7 +69,15 @@ export type Batches = "all-or-none" | "completable";
  */
 export interface FactStore<S extends FactSchemas<S>> {
   readonly batches: Batches;
+  /** Writes facts happening now, each its id worked out, as the store's author. */
   readonly write: (facts: readonly FactOf<S>[]) => Promise<Written>;
+  /**
+   * Keeps rows that have an id and an author already, as given (slice-003a2a, Design 2): what
+   * `facts copy` and `facts import` write, never a fact happening now. Each checked by its kind's
+   * schema first; ids taken as given; a row whose id is held left alone; all or none, as `write`.
+   * SQLite keeps any author's; Evolu refuses a row that isn't its own author's.
+   */
+  readonly keep: (rows: readonly KeptOf<S>[]) => Promise<Written>;
   /** Every fact of a type, in no particular order, parsed by its schema. */
   readonly list: <T extends FactType<S>>(type: T) => Promise<readonly StoredOf<S, T>[]>;
   /**

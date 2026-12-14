@@ -37,6 +37,10 @@ export type EvoluFile = Inferred<typeof evoluFileSchema>;
  * 2026-12-07, in 002a2's story). Opened through Evolu as that author, with their secret from the
  * store's folder, as Evolu encrypts each author's file with their own key.
  */
+/** What a reader says of a write or a keep: it refuses both, keeping none. */
+const neverWritten = (author: string): Error =>
+  new Error(`${author}'s Evolu database is open to read: it's never written`);
+
 export const openEvoluReader = async <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   options: Omit<EvoluStoreOptions, "relay" | "syncWaitMs">,
@@ -45,10 +49,8 @@ export const openEvoluReader = async <S extends FactSchemas<S>>(
   return {
     // It refuses every write, keeping none.
     batches: "all-or-none",
-    write: () =>
-      Promise.reject(
-        new Error(`${options.author}'s Evolu database is open to read: it's never written`),
-      ),
+    write: () => Promise.reject(neverWritten(options.author)),
+    keep: () => Promise.reject(neverWritten(options.author)),
     list: listerOver(schema, evolu, group),
     exclusive: (body) => body(),
     close: end,

@@ -37,6 +37,7 @@ export const everyEvoluStore = (
 ): FactStore<DalboFacts> => ({
   batches: own.batches,
   write: (facts) => own.write(facts),
+  keep: (rows) => own.keep(rows),
   list: async (type) =>
     together(await Promise.all([own, ...others].map((store) => store.list(type)))),
   exclusive: (body) => own.exclusive(body),

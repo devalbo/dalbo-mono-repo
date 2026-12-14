@@ -9,7 +9,7 @@ import {
 import type { Agent } from "./sliceSchema.ts";
 import { CommitFailed } from "./commitFailed.ts";
 import type { SqliteStore } from "./sqliteStore.ts";
-import type { FactStore } from "./store.ts";
+import type { FactStore, Written } from "./store.ts";
 import { type MissingFrom, StoreWriteError } from "./storeWriteError.ts";
 
 /**
@@ -102,6 +102,32 @@ const heldError = (thrown: unknown, evoluStored: boolean): unknown => {
 };
 
 /**
+ * SQLite's write or keep, held open while Evolu's runs, kept once Evolu has stored, `stored` told
+ * then; Evolu refusing undoes SQLite's.
+ */
+const heldWhile =
+  (stored: () => void) =>
+  async (
+    inSqlite: (then: () => Promise<void>) => Promise<Written>,
+    inEvolu: () => Promise<Written>,
+  ): Promise<Written> => {
+    let evoluStored = false;
+    try {
+      return await inSqlite(async () => {
+        try {
+          await inEvolu();
+        } catch (thrown) {
+          throw new StoreWriteError("evolu", thrown);
+        }
+        evoluStored = true;
+        stored();
+      });
+    } catch (thrown) {
+      throw heldError(thrown, evoluStored);
+    }
+  };
+
+/**
  * The store contract kept by calling each store that keeps it (devalbo, 2026-12-07: "for now, we
  * should have an implementation of the contract that calls each DB implementation of the
  * contract"; "store contract implementation should be called DevParityStore, since it contains
@@ -121,24 +147,21 @@ export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>):
   // Whether a write in the running exclusive body reached Evolu: one body at a time, a command
   // opening one store.
   let evoluStored = false;
+  const heldBy = heldWhile(() => {
+    evoluStored = true;
+  });
   return {
     batches: "completable",
-    write: async (facts) => {
-      let stored = false;
-      try {
-        return await sqlite.writeHeld(facts, async () => {
-          try {
-            await own.write(facts);
-          } catch (thrown) {
-            throw new StoreWriteError("evolu", thrown);
-          }
-          stored = true;
-          evoluStored = true;
-        });
-      } catch (thrown) {
-        throw heldError(thrown, stored);
-      }
-    },
+    write: (facts) =>
+      heldBy(
+        (then) => sqlite.writeHeld(facts, then),
+        () => own.write(facts),
+      ),
+    keep: (rows) =>
+      heldBy(
+        (then) => sqlite.keepHeld(rows, then),
+        () => own.keep(rows),
+      ),
     list: async (type) => {
       const fromSqlite = await sqlite.list(type);
       const everyEvolu = (await Promise.all(evolus.map((store) => store.list(type)))).flat();

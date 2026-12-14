@@ -11,7 +11,7 @@ import {
   type StoredOf,
 } from "../facts/schema.ts";
 import type { Agent, SliceId } from "../facts/sliceSchema.ts";
-import type { FactStore } from "../facts/store.ts";
+import type { FactStore, KeptOf } from "../facts/store.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import { type JudgedWhere, judgedToCopy, lockedRefusal } from "./store/judged.ts";
 import { type Place, placeOf, using, whereOf, type WriteArgs } from "./storeAccess.ts";
@@ -83,17 +83,10 @@ export interface CopyDone {
 
 const NOTHING_BETWEEN: CopyDone = { copied: [], left: [], filled: false, one: true };
 
-/** Facts written to SQLite as each one's own author, so each keeps who wrote it. */
-const intoSqlite = async (
-  open: (author: Agent) => Promise<FactStore<DalboFacts>>,
-  facts: readonly (Held & { readonly author: Agent })[],
-): Promise<void> => {
-  for (const author of new Set(facts.map((each) => each.author))) {
-    await using(await open(author), (store) =>
-      store.write(facts.filter((each) => each.author === author).map((each) => each.fact)),
-    );
-  }
-};
+/** Held facts as a store keeps them: each its id and its author, as held (slice-003a2a, Design 2). */
+const keptOf = (
+  held: readonly (Held & { readonly author: Agent })[],
+): readonly KeptOf<DalboFacts>[] => held.map(({ id, author, fact }) => ({ id, author, fact }));
 
 /** A fact that says who wrote it. */
 const signed = (held: Held): held is Held & { readonly author: Agent } => held.author !== null;
@@ -131,9 +124,11 @@ const copyBetween = async (
     // now"): a fact with no author is left, said, for the store to be started again.
     const toSqlite = missingInSqlite.filter((each) => signed(each));
     const missingInEvolu = inSqlite.filter((each) => !evoluIds.has(each.id));
-    const mine = missingInEvolu.filter((each) => each.author === me);
-    await intoSqlite((author) => open("sqlite", author), toSqlite);
-    await own.write(mine.map((each) => each.fact));
+    const mine = missingInEvolu.filter((each) => signed(each)).filter((each) => each.author === me);
+    if (toSqlite.length > 0) {
+      await using(await open("sqlite", me), (store) => store.keep(keptOf(toSqlite)));
+    }
+    await own.keep(keptOf(mine));
     return {
       copied: [
         ...toSqlite.map((held) => ({ held, to: "sqlite" as const })),

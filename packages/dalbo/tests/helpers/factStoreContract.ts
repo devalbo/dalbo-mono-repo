@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DalboFacts, FactId, FactType } from "../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { type Batches, type FactStore } from "../../src/facts/store.ts";
+import { keepingRows, keepingRefused } from "./factStoreKeeping.ts";
 import { idOf } from "./idOf.ts";
 import { sliceFact, sliceStartedFact, sliceUpdateFact } from "./sliceFacts.ts";
 
@@ -239,6 +240,10 @@ export const factStoreContract = (name: StoreName, fresh: Fresh): void => {
     });
     describe("writing once", () => {
       writingOnce(fresh);
+    });
+    describe("keeping rows with an id and an author (slice-003a2a, Design 2)", () => {
+      keepingRows(name, fresh);
+      keepingRefused(fresh);
     });
     describe("authors", () => {
       sharingBetweenAuthors(fresh);

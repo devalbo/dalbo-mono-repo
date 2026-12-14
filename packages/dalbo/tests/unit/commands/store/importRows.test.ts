@@ -3,6 +3,7 @@ import { columnsOf } from "../../../../src/commands/store/export.ts";
 import { rowsOf } from "../../../../src/commands/store/importRows.ts";
 import { type ZipName, zipNameSchema } from "../../../../src/facts/export/zip.ts";
 import type { FactType, DalboFacts } from "../../../../src/facts/schema.ts";
+import { idOf } from "../../../helpers/idOf.ts";
 import { CLANKER } from "../../../helpers/sliceCommands.ts";
 import { sliceFact } from "../../../helpers/sliceFacts.ts";
 
@@ -25,15 +26,21 @@ const files = (
   );
 
 const { type: _type, ...slice } = sliceFact();
-const sliceLine = (author: string, fields: Partial<Record<string, string>> = {}) =>
-  `${head("slice")}anyid,${author},${Object.values({ ...slice, parent: "", ...fields }).join(",")}\r\n`;
+const sliceLine = (
+  author: string,
+  fields: Partial<Record<string, string>> = {},
+  id: string = idOf(sliceFact()),
+) =>
+  `${head("slice")}${id},${author},${Object.values({ ...slice, parent: "", ...fields }).join(",")}\r\n`;
 
 describe("a zip's rows read back (slice-003a2d)", () => {
-  it("gives each kind's facts by their authors, and each kind's count", () => {
+  it("gives each kind's rows by their authors, each its id and author as given, and each kind's count", () => {
     expect(rowsOf(files({ "slice.csv": sliceLine(CLANKER) }))).toEqual({
       is: "read",
       rows: {
-        byAuthor: new Map([[CLANKER, [sliceFact()]]]),
+        byAuthor: new Map([
+          [CLANKER, [{ id: idOf(sliceFact()), author: CLANKER, fact: sliceFact() }]],
+        ]),
         counts: [
           { type: "slice", count: 1 },
           { type: "sliceUpdate", count: 0 },
@@ -54,6 +61,10 @@ describe("a zip's rows read back (slice-003a2d)", () => {
     [
       { "slice.csv": sliceLine("Not An Agent") },
       "slice.csv's row 1 has no author an agent can be, so no store takes it",
+    ],
+    [
+      { "slice.csv": sliceLine(CLANKER, {}, "anyid") },
+      "slice.csv's row 1 has no id a fact's can be",
     ],
     [
       { "slice.csv": sliceLine(CLANKER, { slice: "nine" }) },

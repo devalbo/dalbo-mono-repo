@@ -171,6 +171,10 @@ describe("DevParityStore on the real stores: another author's database", () => {
     await expect(reader.write([sliceFact()])).rejects.toThrow(
       "agent-b's Evolu database is open to read: it's never written",
     );
+    const row = { id: idOf(sliceFact()), author: AGENT_B, fact: sliceFact() };
+    await expect(reader.keep([row])).rejects.toThrow(
+      "agent-b's Evolu database is open to read: it's never written",
+    );
     expect(await reader.exclusive(() => Promise.resolve("ran"))).toBe("ran");
     await reader.close();
     const parity = await openAs(stores)(AGENT_A);

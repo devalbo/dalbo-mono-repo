@@ -75,7 +75,7 @@ const zipOf = async (ctx: Context, zip: FilePath): Promise<CommandResult<ZipRead
   return succeeded({ manifest: checked.manifest, rows: read.rows, files: checked.files });
 };
 
-/** Each store kept made in the folder it's built in, then each author's rows written as theirs. */
+/** Each store kept made in the folder it's built in, then each author's rows kept as theirs. */
 const build = async (
   ctx: Context,
   place: Place,
@@ -84,14 +84,14 @@ const build = async (
 ): Promise<void> => {
   for (const store of keptBy(place.kind)) {
     await ctx.facts.make(importing.store.folder, store, place.me);
-    for (const [author, facts] of rows.byAuthor) {
+    for (const [author, kept] of rows.byAuthor) {
       const opened = await ctx.facts.open(importing.store, {
         kind: store,
         author,
         relay: place.relay,
       });
       try {
-        await opened.write(facts);
+        await opened.keep(kept);
       } finally {
         await opened.close();
       }

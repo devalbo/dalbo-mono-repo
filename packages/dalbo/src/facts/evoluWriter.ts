@@ -2,7 +2,6 @@ import { createQueryBuilder, maxMutationSize, type SharedOwner } from "@evolu/co
 import { type AnyTables, FACT_ROW_ID, type FactsEvolu } from "./evoluTables.ts";
 import type { Agent } from "./sliceSchema.ts";
 import { type FactId, type FactOf, type FactSchemas, factTypeNameSchema } from "./schema.ts";
-import { withIds } from "./factId.ts";
 import { settlesBatch } from "./waitFor.ts";
 
 /**
@@ -58,8 +57,8 @@ const checkSizes = <S extends FactSchemas<S>>(
 };
 
 /**
- * Writes the facts the group doesn't hold yet, in one Evolu batch, all or none; gives the ids it
- * wrote.
+ * Writes the facts the group doesn't hold yet, by the ids given, worked out or kept, in one Evolu
+ * batch, all or none; gives the ids it wrote.
  */
 export const writerOver =
   <S extends FactSchemas<S>>(
@@ -68,8 +67,7 @@ export const writerOver =
     group: SharedOwner,
     author: Agent,
   ) =>
-  async (facts: readonly FactOf<S>[]): Promise<readonly FactId[]> => {
-    const ids = await withIds(facts);
+  async (ids: ReadonlyMap<FactId, FactOf<S>>): Promise<readonly FactId[]> => {
     const held = await heldIds(evolu, tables, group, [...ids.keys()]);
     const fresh = [...ids].filter(([id]) => !held.has(id));
     checkSizes(evolu, fresh, author);

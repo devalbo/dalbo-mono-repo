@@ -190,9 +190,10 @@ describe("facts import's check (Design 5)", () => {
   it("is refused, IMPORT_CHECK_FAILED, when what it built doesn't export as the zip, keeping none", async () => {
     const texts = textsOf(await exportedOf(FACTS));
     const slices = texts["slice.csv"] ?? "";
-    // An id that isn't its row's content's: the store gives the row its own.
-    const wrongId = slices.replace(/\r\n[^,]+,/u, "\r\nnotTheId_____________,");
-    const fake = into(await zipWith({ ...texts, "slice.csv": wrongId }), { store: "sqlite" });
+    // Its rows in another order than export writes them: the store keeps them, and exports them in its own.
+    const [columns = "", first = "", second = "", ...rest] = slices.split("\r\n");
+    const swapped = [columns, second, first, ...rest].join("\r\n");
+    const fake = into(await zipWith({ ...texts, "slice.csv": swapped }), { store: "sqlite" });
     expect(await refusal(fake)).toBe(
       `dalbo: IMPORT_CHECK_FAILED: the store built from ${ZIP} doesn't export as it: sqlite's slice.csv differs\n  nothing was kept: its rows aren't as dalbo writes them`,
     );

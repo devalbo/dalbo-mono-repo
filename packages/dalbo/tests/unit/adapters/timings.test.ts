@@ -12,6 +12,7 @@ import { NO_TIMINGS, timingOn } from "../../../src/adapters/timings.ts";
 import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { fakeContext, path } from "../../helpers/fakeContext.ts";
+import { idOf } from "../../helpers/idOf.ts";
 import { sliceFact } from "../../helpers/sliceFacts.ts";
 
 /**
@@ -100,6 +101,22 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
         "  sqlite writeHeld  2.0",
         "  sqlite write  2.0",
       ].join("\n"),
+    );
+  });
+
+  it("times its held keep beside its keep (slice-003a2a, Design 2)", async () => {
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const author = agentSchema.parse("agent-a");
+    const sqlite = await facts.openSqlite(JUDGED, author);
+    const row = (slice: string) => {
+      const fact = sliceFact({ slice });
+      return { id: idOf(fact), author, fact };
+    };
+    await sqlite.keepHeld([row("slice-001")], () => Promise.resolve());
+    await sqlite.keep([row("slice-002")]);
+    expect(timing.timings.report()).toMatch(
+      /\n {2}sqlite keepHeld {2}2\.0\n {2}sqlite keep {2}2\.0$/u,
     );
   });
 });

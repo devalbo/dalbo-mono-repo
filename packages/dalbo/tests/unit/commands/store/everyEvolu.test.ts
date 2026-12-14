@@ -13,6 +13,7 @@ import type { FactStore } from "../../../../src/facts/store.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { fakeContext } from "../../../helpers/fakeContext.ts";
 import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
+import { idOf } from "../../../helpers/idOf.ts";
 import { sliceFact } from "../../../helpers/sliceFacts.ts";
 
 const agent = (raw: string) => agentSchema.parse(raw);
@@ -74,6 +75,10 @@ describe("an Evolu store read with every author's database, as the runner's own"
     expect(await store.exclusive(() => store.write([sliceFact()]))).toMatchObject({ written: 1 });
     expect(await own.list("slice")).toHaveLength(1);
     expect(await other.list("slice")).toHaveLength(0);
+    const kept = sliceFact({ slice: "slice-002" });
+    const row = { id: idOf(kept), author: agentSchema.parse("devalbo"), fact: kept };
+    expect(await store.keep([row])).toMatchObject({ written: 1 });
+    expect(await own.list("slice")).toHaveLength(2);
     await store.close();
     expect(closed).toEqual(["second", "first", "own"]);
   });

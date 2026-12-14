@@ -128,7 +128,7 @@ From the repo's root: `pnpm dalbo <command>`.
   upsert, and refuses a write with one over its `maxMutationSize`, naming it. The contract suite
   (`tests/helpers/factStoreContract.ts`) holds each store to what it declares.
 - **`facts copy` refills a lost or short store from the other** (Design 5): SQLite takes what any
-  author's Evolu database holds, each fact as its own author; the running author's own Evolu
+  author's Evolu database holds, each fact as its own author, with its id (`keep`); the running author's own Evolu
   database takes their facts from SQLite, never another author's, whose gaps are listed for them
   to copy. It copies, and never patches. A store lost it fills, where every other command is
   refused `STORE_MISSING` (slice-003a2c, choice 9): a SQLite file in `dalbo-store-filling/`, closed,
@@ -148,8 +148,8 @@ From the repo's root: `pnpm dalbo <command>`.
 - **`facts import <zip>` builds a new store from an export** (slice-003a2d): the store
   `DALBO_STORE` names (the pair unless set), in the store folder, which must hold none
   (`IMPORT_NOT_EMPTY`). The zip is checked against its manifest, and must be from a dalbo this one
-  knows and from this repo (`IMPORT_INVALID`, `IMPORT_WRONG_REPO`). Each author's rows are written
-  as theirs, Evolu's in each author's own database, its secret made new: a rebuild only, into a new
+  knows and from this repo (`IMPORT_INVALID`, `IMPORT_WRONG_REPO`). Each author's rows are kept
+  as theirs, with the ids the zip gives (`keep`, slice-003a2a, Design 2), Evolu's in each author's own database, its secret made new: a rebuild only, into a new
   folder (Design 4's amendment; `facts copy` still writes only its runner's). It's built apart, in
   `dalbo-store-importing/`, exported again and compared with the zip, file by file, then moved into
   place with its config, as `init` writes one; one that doesn't export as the zip is dropped,

@@ -1,10 +1,16 @@
-import type { FactId, FactOf, FactSchemas } from "../../src/facts/schema.ts";
+import type { FactId, FactOf, FactSchemas, FactType } from "../../src/facts/schema.ts";
 import { parseStored } from "../../src/facts/schema.ts";
 import { CommitFailed } from "../../src/facts/commitFailed.ts";
 import type { Agent } from "../../src/facts/sliceSchema.ts";
 import type { SqliteStore } from "../../src/facts/sqliteStore.ts";
 import { withIds } from "../../src/facts/factId.ts";
-import { type FactStore, writtenOf } from "../../src/facts/store.ts";
+import {
+  checkKept,
+  type FactStore,
+  type KeptOf,
+  type Written,
+  writtenOf,
+} from "../../src/facts/store.ts";
 
 /** A fact a memory store holds, and who wrote it. */
 export interface Row<S extends FactSchemas<S>> {
@@ -22,14 +28,43 @@ export interface MemoryOptions {
    * all-or-none store refuses (slice-003a1, implementation, chosen 7); none unless given.
    */
   readonly refusing?: ReadonlySet<string>;
+  /** Keeps only its own author's rows, as an Evolu database does; any author's, as SQLite, unless. */
+  readonly ownRowsOnly?: boolean;
 }
+
+/**
+ * Rows kept as given, each refused as `refusing` says or by its kind's schema, all or none; each id
+ * once, a row whose id is held left alone.
+ */
+const keepIn = <S extends FactSchemas<S>>(
+  facts: S,
+  rows: Map<FactId, Row<S>>,
+  kept: readonly KeptOf<S>[],
+  refusing: (by: Agent, type: FactType<S>) => boolean,
+): Written => {
+  const refused = kept.find(({ fact, author: by }) => refusing(by, fact.type));
+  if (refused !== undefined) {
+    throw new Error(`${refused.fact.type} ${refused.id} refused by the test`);
+  }
+  checkKept(facts, kept);
+  const fresh = kept.filter(
+    ({ id }, at) => !rows.has(id) && kept.findIndex((row) => row.id === id) === at,
+  );
+  for (const { id, fact, author: by } of fresh) {
+    rows.set(id, { fact, author: by });
+  }
+  return writtenOf(
+    kept,
+    fresh.map(({ id }) => id),
+  );
+};
 
 /** A FactStore in memory, over rows shared by everything opened on the same `rows`. */
 export const memoryStore = <S extends FactSchemas<S>>(
   facts: S,
   rows: Map<FactId, Row<S>>,
   author: Agent | null,
-  { refusing = new Set() }: MemoryOptions = {},
+  { refusing = new Set(), ownRowsOnly = false }: MemoryOptions = {},
 ): FactStore<S> => ({
   batches: "all-or-none",
   exclusive: (body) => {
@@ -57,6 +92,10 @@ export const memoryStore = <S extends FactSchemas<S>>(
       fresh.map(([id]) => id),
     );
   },
+  keep: (kept) =>
+    Promise.resolve().then(() =>
+      keepIn(facts, rows, kept, (by, type) => refusing.has(type) || (ownRowsOnly && by !== author)),
+    ),
   list: (type) => {
     return Promise.resolve(
       [...rows]
@@ -81,6 +120,36 @@ const undoIn = <S extends FactSchemas<S>>(
 };
 
 /**
+ * A write or a keep held: undone when what it waits on throws; then its ids added to the running
+ * exclusive body's, or, outside one, its COMMIT failed while `failingCommit` says so.
+ */
+const heldBy =
+  <S extends FactSchemas<S>>(
+    rows: Map<FactId, Row<S>>,
+    body: () => Set<FactId> | null,
+    failingCommit: () => boolean,
+    failed: (ids: Iterable<FactId>) => CommitFailed,
+  ) =>
+  async (run: () => Promise<Written>, then: () => Promise<void>): Promise<Written> => {
+    const written = await run();
+    try {
+      await then();
+    } catch (error) {
+      undoIn(rows, written.ids);
+      throw error;
+    }
+    const inBody = body();
+    if (inBody !== null) {
+      for (const id of written.ids) {
+        inBody.add(id);
+      }
+    } else if (failingCommit()) {
+      throw failed(written.ids);
+    }
+    return written;
+  };
+
+/**
  * A memory store as the pair takes SQLite (slice-003a1, implementation, chosen 2): its held write
  * undone when what it waits on throws. While `failingCommit` says so, its COMMIT fails as a full disk makes
  * it, what it wrote undone and `CommitFailed` thrown: at the end of `exclusive`, after the body,
@@ -97,27 +166,16 @@ export const heldOver = <S extends FactSchemas<S>>(
   };
   // The ids written in the running exclusive body, for its COMMIT to undo; null outside one.
   let inBody: Set<FactId> | null = null;
-  const writeHeld: SqliteStore<S>["writeHeld"] = async (facts, then) => {
-    const written = await store.write(facts);
-    try {
-      await then();
-    } catch (error) {
-      undoIn(rows, written.ids);
-      throw error;
-    }
-    if (inBody !== null) {
-      for (const id of written.ids) {
-        inBody.add(id);
-      }
-    } else if (failingCommit()) {
-      throw failed(written.ids);
-    }
-    return written;
-  };
+  const held = heldBy(rows, () => inBody, failingCommit, failed);
+  const writeHeld: SqliteStore<S>["writeHeld"] = (facts, then) =>
+    held(() => store.write(facts), then);
+  const keepHeld: SqliteStore<S>["keepHeld"] = (kept, then) => held(() => store.keep(kept), then);
   return {
     ...store,
     write: (facts) => writeHeld(facts, () => Promise.resolve()),
     writeHeld,
+    keep: (kept) => keepHeld(kept, () => Promise.resolve()),
+    keepHeld,
     exclusive: (body) =>
       store.exclusive(async () => {
         const written = new Set<FactId>();
