@@ -90,7 +90,7 @@ ended. `dalbo cmd <id>` runs a block of commands under one id, so whoever gave i
 21. **`--since`** takes an ISO date or time, UTC.
 22. **A pending row is written in only by a command of its own author,** the rest left in the file for theirs (Evolu takes only its own author's rows).
 23. **`dalbo relay` stopped by a signal** is kept, as `done`.
-24. **"A few milliseconds" is 10 ms,** on the median of `slices` and `slice add`, each store, against the commit before.
+24. **"A few milliseconds" is 10 ms,** on the median of `slices` and `slice add`, each store, against the commit before. **Amended 2026-12-14** (cl-vk7's measure, its msg 85: a read's row as its own write, a median of 27 ms on parity, 23 on Evolu, 4 on SQLite; a write's, in its own write, 1 to 2 ms more): **a write's row goes in that command's own write; a read's goes to the pending file** (9), an append, written in by its author's next write. `dalbo usage` reads the pending file beside the store, so a read is counted at once; its row reaches the store one write late. 10 ms stands.
 25. **Withheld today: `--relay`,** whose address can hold a login. Every other option is safe; a new one is marked when it's added.
 
 ## Implementation steps
@@ -167,4 +167,6 @@ here, and where its work was reviewed (with its parent, say).
 - **2026-12-14:** Plans reconciled and merged at `c426a6b`.
 - **2026-12-14:** **Amended, onto the release branch** (devalbo, asked after cl-vk7's msg 78, the build blocked on slice-003a2a's `commandRan` not being on `main`: "Onto the release branch (Recommended)", over waiting for the release or releasing first): built onto `slice-003a2-format-release`, its merge `0c28396` brought in, and landed there, so slice-003a2's release to `main` carries it. It adds no kind and no migration. Recorded at the start as `--onto main`; dalbo has no command to change it, so it's said here.
 - **2026-12-14:** **The amendment above undone** (devalbo, after cl-ops1's msg 61: slice-003a2 released to `main` now, without slice-003a2b, "ok, let ops1 know about releasing"): slice-013a is onto `main` again, as started. `0c28396`, merged in at `8b84aec`, holds only what the release brings to `main`.
-- **Next:** once slice-003a2 is on `main`, cl-vk7 merges `main` in and builds, part 1 first (the cost of recording measured, over 10 ms brought back).
+- **2026-12-14:** Building, by cl-vk7: parts 1 and 2 at `8991ba1` on `slice-013a.implementation`, `pnpm check --force` passing. Part 3 measured over 10 ms for a read's row wherever Evolu is, and stopped (its msg 85).
+- **2026-12-14:** **Design 24 amended by the slice owner** (cl-albo1 msg 253, cl-vk7's recommendation taken over raising 10 ms to 30): a read's row through the pending file, a write's in its own write. devalbo's to overrule.
+- **Next:** cl-vk7 builds part 3 as amended, then parts 4 to 7.
