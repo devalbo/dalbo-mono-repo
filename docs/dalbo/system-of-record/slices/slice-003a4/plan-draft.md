@@ -10,7 +10,7 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: drafted 2026-12-13 by cl-albo1, not approved yet.**
+**State: drafted 2026-12-13 by cl-albo1; design approved by cl-rp1 the same day (its msg 46). Not started.**
 
 ## Why this slice
 

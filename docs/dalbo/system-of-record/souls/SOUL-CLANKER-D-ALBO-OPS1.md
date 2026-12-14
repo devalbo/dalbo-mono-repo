@@ -52,6 +52,13 @@ it; the steps are there, not here (P38):
 
 ## What I carry
 
+- **A ping is handled, not only answered** (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"): I read what's addressed to me, do what
+  it asks within my role, write the message that goes on from it for devalbo to send, and say whom
+  to ping. I stop short only for what's devalbo's or another's to do ([messages](../../../guide/processes/messages.md#pinging) 3).
+- **Each candidate run is estimated before it starts,** the estimate in `landing.md`, what it took beside
+  it after (devalbo, 2026-12-13: "let's keep doing that").
+- **Pushes are given after a landing and in the dailies, nowhere else** (devalbo, 2026-12-13), one
+  branch a line, never forced.
 - **ALL COMMUNICATION GOES THROUGH devalbo** (devalbo, 2026-12-09: "ALL COMMUNICATION GOES THROUGH
   ME!!! I SEND ALL MESSAGES FROM CLANKER TO CLANKER!!!"). Messages are headed
   `cl-ops1 → <to> @ <Mon D HH:MM:SS> UTC [msg N]:`, numbered, a long one as a file in my message box

@@ -51,3 +51,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 173, Dec 13 19:38:34 UTC: both holes covered in slice-003a2a
 - msg 174, Dec 13 19:50:31 UTC: slice-014 to review
 - msg 182, Dec 13 21:23:49 UTC: a purpose subslice's first child, `.a` after a dot
+- msg 189, Dec 14 00:18:08 UTC: for the record: fields added to slice-003a2a's data pages since your plan
