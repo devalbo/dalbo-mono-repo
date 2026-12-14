@@ -98,6 +98,7 @@ The implementation brings `packages/dalbo`'s unit tests to 100% coverage of what
   - **R9:** a command with no author keeps no row (Design 18).
   - **R10:** a login in `--relay`'s address is in no field, `<withheld>` in what was typed and what it came to (Designs 10, 25).
   - **R11:** `dalbo relay`, stopped by SIGTERM, kept as done (Design 23).
+  - **R12:** `--keep-output` (Design 2; the reconciliation's G1, made after it): asked, the row's `outputLocation` names a file holding what the command printed, and `outputBlob` is that file's git blob, worked out by the test; not asked, both none; what it prints the same either way.
 - **Property:** none of mine. The laws here (each kept row written once, whatever fails when; a withheld value never in any field) are of the wrapper and the pending file, whose inputs the unit tests reach, and through the binary they'd cost a spawn a case for nothing more. Said to cl-vk7: those two as properties in its unit tests.
 - **Conformance, browser, repo:** none: no new store, no browser code, no files in the repo.
 - **e2e, by hand** (`@e2e`, until slice-002e): in a scratch clone, a block as devalbo is given them: `echo` markers, a `cd`, `pnpm dalbo slice add`, `git switch -c`, `git add`, `git commit`, then `git push` refused, then `dalbo usage --block <id>`. Then the same block given to `/dalbo` by a clanker, `askedByAgent` filled.

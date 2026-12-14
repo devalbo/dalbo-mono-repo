@@ -1,4 +1,7 @@
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFile, readdir } from "node:fs/promises";
+import { join } from "node:path";
 import { createServer } from "node:net";
 import { describe, expect, it } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
@@ -14,7 +17,7 @@ import {
 
 /**
  * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of
- * slice-013a, R1 to R4 and R8 to R11), as settled in the plan's Designs 15 to 25: what's kept is read back through `facts export`, as anyone outside
+ * slice-013a, R1 to R4, R8 to R12), as settled in the plan's Designs 15 to 25: what's kept is read back through `facts export`, as anyone outside
  * dalbo would read it. Each but R8 expected to fail until slice-013a's code is there.
  */
 
@@ -112,6 +115,52 @@ describe("R3: --because and --prompted-by, on every command (Done when 3; Design
       const said = { invokedBecause: "to see what's open", promptedBySlikId: asked };
       expect(rowsOf(rows, "slices").at(-1)).toMatchObject(said);
       expect(rowsOf(rows, "slice add")).toMatchObject([said]);
+    },
+    SPAWNS_MS,
+  );
+});
+
+/** A file's git blob, as `git hash-object` gives it, worked out here so git isn't asked. */
+const gitBlobOf = (bytes: Uint8Array): string =>
+  createHash("sha1")
+    .update(`blob ${String(bytes.length)}\0`)
+    .update(bytes)
+    .digest("hex");
+
+/** The files under `folders` whose path ends with `location`: where the output was kept. */
+const keptAt = async (
+  folders: readonly FilePath[],
+  location: string,
+): Promise<readonly string[]> => {
+  const found: string[] = [];
+  for (const folder of folders) {
+    const entries = await readdir(folder, { withFileTypes: true, recursive: true }).catch(() => []);
+    for (const entry of entries) {
+      const path = join(entry.parentPath, entry.name);
+      if (entry.isFile() && (path === location || path.endsWith(`/${location}`))) found.push(path);
+    }
+  }
+  return found;
+};
+
+describe("R12: --keep-output, the output kept as a file only when asked (Design 2; reconciliation G1)", () => {
+  it.fails(
+    "asked, its location and blob kept, the file what it printed; not asked, neither",
+    async () => {
+      const workspace = await setUpWorkspace("sqlite");
+      await dalbo(workspace, ["slice", "add", "--name", "one"], AS);
+      const plain = await dalbo(workspace, ["slices"], AS);
+      const kept = await dalbo(workspace, ["slices", "--keep-output"], AS);
+      expect(kept).toMatchObject({ code: plain.code, stdout: plain.stdout });
+      const [notAsked, asked] = rowsOf(await ranIn(workspace), "slices");
+      expect(notAsked).toMatchObject({ outputLocation: "", outputBlob: "" });
+      const location = asked?.["outputLocation"] ?? "";
+      expect(location).not.toBe("");
+      const files = await keptAt([workspace, storeOf(workspace)], location);
+      expect(files, location).toHaveLength(1);
+      const bytes = await readFile(files[0] ?? "");
+      expect(new TextDecoder().decode(bytes)).toBe(plain.stdout);
+      expect(asked?.["outputBlob"]).toBe(gitBlobOf(bytes));
     },
     SPAWNS_MS,
   );
