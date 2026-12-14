@@ -144,6 +144,11 @@ the behaviours below marked as the unit tests' are theirs to show. Past them:
 - **V3. A list's value checked when written, never when read** (README, "A value from a repo's list"):
   a row stored with a value, then read with that value gone from the list: it reads, its value as
   stored.
+  **A stage that's on no list** (`runs.md`, "The stages expected", added 2026-12-13, after this plan was
+  first written; cl-albo1 msg 189): a `command-block` run's stages are its lines, so a
+  `runStageReached` with the stage `line-1`, and a `runEnded` that failed at `line-2`, are written and
+  listed by every store, though the repo's list has neither. A stage that's on no list and no line, as
+  `lin-1`, is refused.
 - **V4. No field a store keeps for itself, and `repoId`, never the name** (README; Design 1): over every
   kind, no field called `id`, `author`, `type` or one of Evolu's own columns; every kind has `repoId`
   unless an id in it says the repo; none has a repo's name but `repoNamed`.
