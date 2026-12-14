@@ -4,7 +4,7 @@ Template: implementation, version 4, 2026-12-13T14:33Z.
 
 Author: cl-vk7. Reviewer: cl-rv1.
 
-How the design is built: the design is the pages in `docs/guide/data/` and `docs/dalbo/system-of-record/slices/slice-003a2a/migration.md`, read on `records` on 2026-12-14, with the fields cl-albo1 msg 188
+How the design is built: the design is the pages in `docs/guide/data/` and `docs/dalbo/system-of-record/slices/slice-003a2a/migration.md`, read on `records` on 2026-12-14 at 00:24 UTC, changes not yet committed there included, with the fields cl-albo1 msg 188
 names; then Designs 1 to 11 of `docs/dalbo/plans/slice-003a2a-facts.md` at `1c4bb33`, where the pages don't say otherwise. Written on `slice-003a2a.implementation`, docs only. The build is on `slice-003a2a-facts`, once
 both plans are reconciled and slice-003a2d and slice-014 have reached that branch through `slice-003a2-format-release`. The code was read at slice-003a2d's `94b1088`, which has both.
 
@@ -34,15 +34,15 @@ What the design leaves out, or says two ways. Each has what I'd build unless tol
 
 1. **`slice add --plan <path>` has nowhere to go:** `sliceAdded` has no plan, and the catalog still lists the option. **I'd take it out,** refused with what to do: a slice's plan is recorded by `slice start`.
 2. **`repoId` under `TEST_DALBO_STORE_DIR`** is null today, since git is never asked there, and every row now needs one. **I'd use `000000000000`** there, for rows alone.
-3. **Four lists have no page that closes them:** `TurnKind`, `MeasureUnit` and `MeasureSource` are named in `commands-run.md` and not in the closed lists. **I'd take** `reading`, `working`, `replying`; `ms`, `bytes`, `tokens`, `count`;
-   `daily`, `hook`, `by-hand`. **And the defaults dalbo ships for stages and measures** are said nowhere: the page gives labels alone. **I'd ship labels, and version 1's six states,** with stages `line-<n>` for a `command-block`, and no other
-   stage or measure until slice-003a4 and slice-013b bring their files, so a write of one is refused, naming the list as empty.
+3. **What's in the defaults dalbo ships for stages and measures:** the README says there is one for each repo list, and the pages give the labels' alone. **I'd ship** the labels as the page has them, version 1's six states,
+   and no stage or measure until slice-003a4 and slice-013b bring theirs, so a write of one is refused, saying the list is empty. `line-<n>` is taken as a stage on any run, as `runs.md` says.
 4. **How a person says the classified rows are right** is in no command's contract. **I'd have `facts migrate` stop after the review table and go on with `--reviewed <hash>`** (chosen 5).
 5. **An older zip given to `facts import`:** its refusal promises "by this dalbo or an older one", and an older one's kinds are no longer this one's. **I'd refuse it, `IMPORT_OLDER`:** import it with the dalbo that wrote it,
    then `facts migrate`. Classifying it inside import would skip the review.
 6. **`facts export`'s and `facts import`'s line counts every kind,** which is 36 now. **I'd name only those with rows,** as `exported 33 sliceAdded, 25 sliceStateSet to …`, and "no rows" for none. It changes EXPORT-01, IMPORT-01.
 7. **Done when's "every row's `repoId`"** against the page's "unless an id in it already says which repo". **I'd follow the page:** 19 kinds have it, 17 don't (below). A `SliceId` isn't a row's id and says no repo, so a row with only that has it.
-8. **Notes nobody has taken up:** the slice's plan still says "35 kinds" and names `formats.md` for the fields (Design 1), and its Done when for `sliceUpdate` says nothing of notes that fit no label (chosen 6).
+8. **Notes nobody has taken up:** the slice's plan still says "35 kinds" and names `formats.md` for the fields (Design 1), and its Done when for `sliceUpdate` says nothing of notes that fit no label (chosen 6). **And two backlog numbers clash:** this branch's items 80 and 81
+   (`1c4bb33`) are other items on `main`, so the merge needs two of them renumbered, and what cites them with them.
 
 ## What the design left to me, chosen, and why
 
@@ -80,23 +80,23 @@ What the design leaves out, or says two ways. Each has what I'd build unless tol
 6. **The classifier: a pure function, and a table for the notes.** `classify(old, { repoId, labelsBlob, by, at })` gives the new rows, and for each what it came from.
    - **Ids:** a row that becomes one row keeps its id. The one with both a state and an owner keeps it on its `sliceStateSet`, and its `sliceOwnerSet` gets its own. Each `rowLabelled` gets its own.
    - **Refused, nothing made:** a row of another repo's name, one with neither a state nor an owner, or one with no author, each by its id.
-   - **Notes:** read by the start of their words: "picked up", "landed at", "landed on", "folded into", "parked:", and "a dependency not yet on main". Each gives its label on that row's `sliceStateSet` or `sliceOwnerSet`, signed by whoever runs the
+   - **Notes:** read by how they start: "picked up", "landed at", "landed on", "folded into" and "parked:"; and by "a dependency not yet on main" anywhere in them. Each gives its label on that row's `sliceStateSet` or `sliceOwnerSet`, signed by whoever runs the
      migration, `labelledAtEntry` no. **Any other note gets no label and is listed as not read;** it's never guessed at. The note itself is kept whole on its row always.
    - **On today's 19 notes:** 15 are read: 4 picked up, 8 landed, 1 folded, 1 parked, 1 waiting. 4 aren't: the two "devalbo's own", "the features rewritten …", and "built, signed off by …". If devalbo reads one otherwise at the review, its
      words go in the table, with a test, and the first run is made again.
 
 7. **The maximums,** in characters as JavaScript counts them. The floor is the longest in the shared store, today, or the archive's:
 
-   | Brands                                                                                                                                                  | Floor                        | Maximum |
-   | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------- |
-   | `SliceName`                                                                                                                                             | 201, the archive's           | 500     |
-   | `SliceId`                                                                                                                                               | 12                           | 100     |
-   | `NoteFreeText`, every `…Because`, `StillOpenFreeText`, `ReferenceFreeText`                                                                              | 164, the archive's           | 4,000   |
-   | `BranchName`, `WorktreeName`, `StageName`, `Label`, `MeasureName`, `WorkflowName`, `ModelName`, `MachineName`, `CommandName`, `SlikName`, `RefusalCode` | 26, a branch                 | 250     |
-   | `DocLocation`, `PlanSource`                                                                                                                             | 123, a plan's source         | 2,000   |
-   | `CommandFreeText`, `TargetsFreeText`                                                                                                                    | none stored                  | 8,000   |
-   | `ErrorFreeText`, `MergeMessageFreeText`                                                                                                                 | none stored                  | 20,000  |
-   | `SlikFreeText`                                                                                                                                          | 16,087 bytes, cl-rp1's msg 7 | 64,000  |
+   | Brands                                                                                                                                                  | Floor                  | Maximum |
+   | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------- |
+   | `SliceName`                                                                                                                                             | 201, the archive's     | 500     |
+   | `SliceId`                                                                                                                                               | 12                     | 100     |
+   | `NoteFreeText`, every `…Because`, `StillOpenFreeText`, `ReferenceFreeText`                                                                              | 164, the archive's     | 4,000   |
+   | `BranchName`, `WorktreeName`, `StageName`, `Label`, `MeasureName`, `WorkflowName`, `ModelName`, `MachineName`, `CommandName`, `SlikName`, `RefusalCode` | 26, a branch           | 250     |
+   | `DocLocation`, `PlanSource`                                                                                                                             | 123, a plan's source   | 2,000   |
+   | `CommandFreeText`, `TargetsFreeText`                                                                                                                    | none stored            | 8,000   |
+   | `ErrorFreeText`, `MergeMessageFreeText`                                                                                                                 | none stored            | 20,000  |
+   | `SlikFreeText`                                                                                                                                          | 16,087, cl-rp1's msg 7 | 64,000  |
 
    Ids, commits, blobs, times, agents and repos have theirs in their patterns. The largest row is `slikWritten`, under 200,000 bytes at three a character, well below Evolu's 640,000; a test sums every kind. **A value over it** is refused in
    Design 3's words, made from zod's `too_big` issue, which has the maximum (tried); the length is counted from the value, which is never repeated.
