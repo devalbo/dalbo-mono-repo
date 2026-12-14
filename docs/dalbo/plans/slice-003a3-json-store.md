@@ -228,6 +228,7 @@ One row per step: its commit, what was run, what came back.
 | 1    | `c7872dd` | cl-vk7: `pnpm check --force` | exit 0: unit 1020 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 expected fail, 151 skipped; integration 77 and 1 expected fail. The baseline before it, `main` merged in at `69324c3`: the same but unit 1001      |
 | 2    | `3d5b18f` | cl-vk7: `pnpm check --force` | exit 0: unit 1106 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1                                                                                                                      |
 | 3    | `ea9fda4` | cl-vk7: `pnpm check --force` | exit 0: unit 1146 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1. The two contracts and the stopped write's property each shown failing once, the undo and the journal broken by hand |
+| 4    | `e78e5df` | cl-vk7: `pnpm check --force` | exit 0: unit 1174 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 78, V20's expected fail taken off as built                                                                                    |
 
 ## What went differently from the plan, and why
 
@@ -254,6 +255,38 @@ learned. Never the plan rewritten.
   journal whose count is missing or isn't its rows'.
 - **Part 2, `logs.ts` imports `parentOf` and `purposeSubsliceOf` from `src/commands/sliceIds.ts`,** as the
   implementation's table names `parentOf`: the facts reading a command module's pure functions.
+- **Part 4, `DALBO_STORE` read by the config alone, and `import` apart:** `placeOf` no longer reads it, and
+  `Place` has no `kind`; the kind a command opens is its entry's type, from `entryFor`, as `withStore` already
+  took it. `facts import`, which builds a store where there's no config yet to name one by its id, reads it as a
+  type (`builtKindOf`, the `sqlite`, `evolu` or `parity` it builds, a `Building` place); `StoreWhere` lost its
+  `kind`, which nothing read.
+- **Part 4, `HeldStore` gains `json` now, not at part 5:** `DALBO_STORE` naming a `json` entry makes a writer's
+  `kind` `json`, so a run's row can be missing from it.
+- **Part 4, `Facts` and `StoreChoice` moved into `folderPorts.ts`,** re-exported from `ports.ts`: `ports.ts` is at
+  its 300 lines and `src/adapters/` at its 12 entries, and `Facts` extends `FolderPorts` there.
+- **Part 4, `factsOver` takes `said`,** the JSON store's words for a torn line, printed on stderr as `sayError`
+  words them (cl-vk7's 4, by `nodeContext`).
+- **Part 4, `facts migrate` and the JSON store:** chosen 9 left it untouched; named alone (`DALBO_STORE=json`) it's
+  said current, or refused as any command refuses it (`jsonLeft`); the pair's one-at-a-time runs name SQLite's
+  and Evolu's alone; a missing store's backups are looked for among SQLite's and Evolu's only, the JSON store's
+  history being git's.
+- **Part 4, `STORE_MISSING` names the JSON store's folder,** `<root>/store isn't there, and dalbo-store.json names
+  it`, then `facts copy`, beside the pair's words, which are unchanged.
+- **Part 4, `STORE_UNREADABLE` and `STORE_LOCKED` reach a command** (part 3's deferral): `withStore` refuses
+  them, `StoreUnreadable` now carrying its root, in Design 3's amended words: the log from the root, its line
+  and why, then put the line back from git (`git log -p -- <log>`, in the root), or move `<root>/store` aside and
+  `facts copy`.
+- **Part 4, the JSON root's brand holds it absolute** (Design 1), so the config refuses a relative one in
+  dalbo's words.
+- **Part 4, `init` and `import` make the pair's stores until part 7:** `Kept` is SQLite or Evolu, `Built` those
+  or the pair, and `--store` takes `Built`; the feature sets stay the pair's three until part 10.
+- **Part 4, ALL-16's words:** `DALBO_STORE` that's no id is refused `isn't a store … names`, `give …, or leave it
+  unset`, the ids being each set's own.
+- **Parts 1 to 3's README rows came with part 4:** `src/facts/json/` and `src/adapters/node/` should have been in
+  `Where the code is` with the code that made them (AGENTS.md: "A slice's docs are its own work, never after it");
+  missed, and added here.
+- **The formatter run once without `--check` first** (AGENTS.md: "Check the format before formatting"), over
+  `src` and the tests; its diff read after, every file one this part had changed.
 - **Part 3, the store split by what it does:** `jsonFiles.ts` (where its files are, from its root), `jsonRead.ts`
   (every log read and checked, `StoreUnreadable`), `jsonWrite.ts` (the write, its undo and the replay, `JournalLeft`)
   and `jsonStore.ts` (the port over them), each well under 300 lines.
