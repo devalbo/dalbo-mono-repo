@@ -55,6 +55,10 @@ dashboard at some point, i want to be able to show where progress is without hav
 - **A `command-block` run's stages are its lines,** `line-1` on, needing no list: the one kind whose stages are numbered, not the repo's (slice-013a; cl-rp1's review, msg 41).
   A `StageName` of `line-<n>` is taken on any run, since `runStageReached` holds the run's id and not its kind; only a `command-block` is written with one, which is its writer's to hold, not the schema's
   (cl-albo1, 2026-12-13, settling cl-rv1's msg 56).
+  **As built** (slice-013a, on its branch): `targetsTyped` holds the block's id, then `--`, then each line as given,
+  withheld applied (`blk-4 -- "pnpm dalbo slices" …`), so `dalbo usage --block <id>` finds a block's last run by it;
+  `atCommit` is the head where it ran; the run's rows are written in one write when the block ends, with `cmd`'s own
+  `commandRan`, so a block whose end write is refused keeps no run.
 - **Stages are few, so they're rows; what's inside one is many, so it's the report's.** A stage is something a person waits for. A task or a test isn't a stage.
 
 ```mermaid

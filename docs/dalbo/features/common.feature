@@ -595,3 +595,20 @@ Feature: Every dalbo command
         """
       And it exits 2
 
+
+  Rule: Why it was run, said on any command (slice-013a, Design 4)
+
+    `--because "<words>"` and `--prompted-by <slik>` are taken by every command, kept on its
+    `commandRan`, and change nothing it prints (cl-rv1's verification of slice-013a, R3).
+
+    @ALL-29
+    Scenario: a read with its reason, printed as without
+      When I run:
+        """
+        pnpm dalbo slices --because "to see what's open" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: no slices
+        """
+      And it exits 0

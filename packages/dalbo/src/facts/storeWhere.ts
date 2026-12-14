@@ -1,6 +1,7 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
+import { type FilePath, filePathSchema } from "../adapters/ports.ts";
 
 /**
  * Which store a command opened, so a clanker can see it's the one the others use (devalbo,
@@ -69,3 +70,10 @@ export const storeWhereSchema = z.strictObject({
   kind: storeKindSchema,
 });
 export type StoreWhere = Inferred<typeof storeWhereSchema>;
+
+/**
+ * Where the stores, the pending files and kept outputs are, with no variable set:
+ * `~/.local/share/dalbo`. A path by `/`, as every path dalbo keeps is, so it needs no Node.
+ */
+export const sharedBaseOf = (home: FilePath): FilePath =>
+  filePathSchema.parse(`${home.replace(/\/+$/u, "")}/.local/share/dalbo`);

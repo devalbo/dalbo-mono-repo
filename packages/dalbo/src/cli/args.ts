@@ -8,30 +8,31 @@ import {
   text,
   valueSet,
 } from "@optique/core/message";
-import { defaultBranded, shownWords } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { CommandError, CommandResult } from "../commands/result.ts";
+import type { CommandName } from "../facts/kinds/brands.ts";
+import { runRecorded } from "../recording/run.ts";
 import { renderError } from "./renderSlices.ts";
-
-/** One word of the command line, as the shell gave it. */
-export const cliWordSchema = defaultBranded("CliWord", z.string()).schema();
-export type CliWord = Inferred<typeof cliWordSchema>;
-
-/** The usage, as `help` prints it. */
-export const usageSchema = defaultBranded("Usage", z.string().min(1)).schema();
-export type Usage = Inferred<typeof usageSchema>;
+import { type CliWord, type Usage } from "./words.ts";
 
 /** Exit codes: 0 done, 2 dalbo couldn't do what was asked. */
 export const PASSED = 0;
 export const UNABLE = 2;
 
-/** A command's handler: the words after its name, and the folder it runs in; gives the exit code. */
-export type Handler = (ctx: Context, rest: readonly CliWord[], cwd: FilePath) => Promise<number>;
+/** A command's handler: every word after `dalbo`, its name first, and the folder it runs in; gives the exit code. */
+export type Handler = (ctx: Context, words: readonly CliWord[], cwd: FilePath) => Promise<number>;
+
+/** What a bound command is run with: every word after `dalbo`, and the usage, for its row. */
+export interface Call {
+  readonly words: readonly CliWord[];
+  readonly usage: Usage;
+}
 
 /** Prints why dalbo can't do what was asked; gives the exit code that says so. */
 export const refuse = (ctx: Context, error: CommandError): number => {
+  ctx.recording?.refused(error.code);
   if (error.output === undefined) {
     ctx.print(renderError(error, ctx.say));
   } else {
@@ -130,45 +131,71 @@ const isUnreadValue = ([first, second]: Message): boolean =>
   second?.type === "text" &&
   second.text === ": ";
 
-/** `rest` read by `parser`: its words, or null once it has printed why it can't read them, and `usage`. */
-export const read = <T>(
-  ctx: Context,
-  parser: Parser<"sync", T>,
-  rest: readonly CliWord[],
-  usage: Usage,
-): T | null => {
-  const parsed = parseSync(parser, rest);
-  if (parsed.success) {
-    return parsed.value;
-  }
-  if (isUnreadValue(parsed.error)) {
+/** Says why the words couldn't be read (Optique's `error`), and the usage when it's Optique's own. */
+const sayUnread = (ctx: Context, error: Message, usage: Usage): void => {
+  if (isUnreadValue(error)) {
     // A value it can't read is dalbo's own refusal, without the usage (Design 22); one said of the
     // option itself loses Optique's colon.
-    const words = parsed.error.slice(2);
+    const words = error.slice(2);
     const [first] = words;
     const ofIt = first?.type === "text" && first.text.startsWith(OF_THE_OPTION);
     refuse(ctx, {
       code: "VALUE_INVALID",
-      message: ofIt ? [...parsed.error.slice(0, 1), ...words] : parsed.error,
+      message: ofIt ? [...error.slice(0, 1), ...words] : error,
     });
-    return null;
+    return;
   }
-  ctx.print(shownWords(`dalbo: ${formatMessage(parsed.error)}`));
+  ctx.print(shownWords(`dalbo: ${formatMessage(error)}`));
   ctx.print(shownWords(usage));
-  return null;
 };
 
 /**
- * A handler for a command that takes `words`: reads them (printing why not, and `usage`, when it
- * can't), then runs `body` with what they read as.
+ * A handler for the commands `parser` reads (one, or a group of them by their next word): reads the
+ * words (printing why not, and `usage`, when it can't), then runs the command they name, bound to
+ * what was asked (slice-013a, Design 1).
  */
-export const taking =
-  <T>(
-    words: Parser<"sync", T>,
+export const running =
+  (
+    parser: Parser<"sync", (ctx: Context, cwd: FilePath, call: Call) => Promise<number>>,
     usage: Usage,
-    body: (ctx: Context, asked: T, cwd: FilePath) => Promise<number>,
+    names: readonly CommandName[],
   ): Handler =>
-  (ctx, rest, cwd) => {
-    const asked = read(ctx, words, rest, usage);
-    return asked === null ? Promise.resolve(UNABLE) : body(ctx, asked, cwd);
+  (ctx, words, cwd) => {
+    const parsed = parseSync(parser, words.slice(1));
+    return parsed.success
+      ? parsed.value(ctx, cwd, { words, usage })
+      : unread(
+          ctx,
+          cwd,
+          { words, usage },
+          (inner) => {
+            sayUnread(inner, parsed.error, usage);
+            return UNABLE;
+          },
+          namedIn(names, words),
+        );
   };
+
+/** The command `words` name, of `names`: the one its first words are; null when none is. */
+const namedIn = (names: readonly CommandName[], words: readonly CliWord[]): CommandName | null =>
+  names.find((name) => name.split(" ").every((word, at) => words[at] === word)) ?? null;
+
+/**
+ * Words dalbo couldn't read as a command, said as `say` says them, kept as a run named by the command
+ * its first words name, or by none (slice-013a, chosen 5 and 6): refused, with the code said, or none
+ * for a usage error; nothing resolved, and none of the four of `WHY` read.
+ */
+export const unread = (
+  ctx: Context,
+  cwd: FilePath,
+  { words, usage }: Call,
+  say: (ctx: Context) => number,
+  name: CommandName | null = null,
+): Promise<number> =>
+  runRecorded(
+    ctx,
+    cwd,
+    { name, options: null, words, usage, why: null, program: "dalbo", inRun: ctx.inRun ?? null },
+    null,
+    (inner) => Promise.resolve(say(inner)),
+  );

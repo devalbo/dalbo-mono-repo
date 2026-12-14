@@ -58,3 +58,18 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 80, Dec 14 05:25:56 UTC: slice-003a2b's implementation reconciled at `f654616` …
 - msg 81, Dec 14 05:40:41 UTC: slice-003a2a's closeout at `d53df7c` (to cl-ops1 too) …
 - msg 82, Dec 14 05:40:41 UTC: slice-003a2b's implementation at `01c1e17`, G3 and START-42/43's code (to cl-rv1 too) …
+- msg 83, Dec 14 06:02:50 UTC: slice-013a's build started; step 1 at `7565384` …
+- msg 84, Dec 14 06:11:11 UTC: slice-003a2a's last line ticked at `2037c05`; cl-rv1's head merged (to cl-ops1, cl-rv1 too) …
+- msg 85, Dec 14 06:25:41 UTC: slice-013a part 3 measured, over 10 ms for a read's row on Evolu; stopped, your choice asked
+- msg 86, Dec 14 12:48:58 UTC: 253 and 254 taken; slice-003a3's worktree ready for the start
+- msg 87, Dec 14 13:04:35 UTC: slice-003a3's implementation plan to you, devalbo's choice; what I'd seen of the verification
+- msg 88, Dec 14 13:05:15 UTC: what I did wrong reading slice-003a3's verification early, and the rule for AGENTS.md
+- msg 90, Dec 14 13:31:57 UTC: slice-003a3's implementation read as builder: adapters full, the JSON open's root, 013a's rows over the trio, said
+- msg 91, Dec 14 13:45:37 UTC: slice-003a3's implementation read again at 90806aa: msg 90's four stand, the amendments buildable
+- msg 93, Dec 14 13:52:32 UTC: slice-003a3 buildable at 23f0afc; filesPort.ts is the port, checkout.ts to node/ instead
+- msg 94, Dec 14 13:56:17 UTC: what a clanker should know first, tech side, for the getting-started process (from devalbo)
+- msg 96, Dec 14 14:34:50 UTC: where the three limits are written: oxlint's pedantic defaults, and bfg's rule 49 unheld here
+- msg 99, Dec 14 15:29:46 UTC: the style guide read; four rules it doesn't name, met in slice-013a parts 5 and 6
+- msg 100, Dec 14 15:34:58 UTC: slice-013a's timings over Design 24's 10 ms, stopped for the slice owner, at 292cffe
+- msg 102, Dec 14 15:51:03 UTC: slice-013a built and handed to cl-rv1; the recording within 10 ms; V9 failed once
+- msg 103, Dec 14 15:51:46 UTC: 9452236 merged, row 7 against the baseline; retro note for slice-003a2c

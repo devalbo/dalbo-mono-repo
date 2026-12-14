@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
-import { argument, command, constant, object, option, optional, or } from "@optique/core";
+import { argument, command, merge, object, option, optional, or } from "@optique/core";
+import { WHY } from "../recording/why.ts";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { type Context, filePathSchema } from "../adapters/ports.ts";
@@ -11,8 +12,11 @@ import { type Exported, exportFacts } from "../commands/store/export.ts";
 import { type Imported, importFacts } from "../commands/store/import.ts";
 import { migrate } from "../commands/store/migrate.ts";
 import { printMigrated } from "./migrateCli.ts";
-import { type Handler, PASSED, settle, taking, value as valueOf } from "./args.ts";
-import { author, relay, USAGE, writeOf } from "./sliceCli.ts";
+import { PASSED, settle, value as valueOf } from "./args.ts";
+import { author, relay, writeOf } from "./sliceCli.ts";
+import { commandNameSchema } from "../facts/kinds/brands.ts";
+import { recorded } from "../recording/recorded.ts";
+import { safe } from "../recording/marks.ts";
 import { printWarning } from "./slicePrint.ts";
 
 /**
@@ -78,49 +82,64 @@ const printImported = (ctx: Context, { counts, into, kind, authors }: Imported):
 };
 
 /** Where `facts export` writes: a path, as given, read from where dalbo runs. */
-const ZIP = argument(valueOf(filePathSchema, "ZIP", filePathSchema.parse("facts.zip")));
+const ZIP = safe(argument(valueOf(filePathSchema, "ZIP", filePathSchema.parse("facts.zip"))));
 
-const factsWords = or(
-  command("copy", object({ asked: constant("copy"), author, relay })),
-  command(
-    "migrate",
-    object({
-      asked: constant("migrate"),
-      author,
-      reviewed: optional(
-        option("--reviewed", valueOf(givenHashSchema, "HASH", givenHashSchema.parse("0"))),
-      ),
-    }),
-  ),
-  command("export", object({ asked: constant("export"), zip: ZIP, author, relay })),
-  command("import", object({ asked: constant("import"), zip: ZIP, author, relay })),
+/** `dalbo facts copy` (slice-002a2, Design 5): each fact another store lacks, copied there. */
+export const FACTS_COPY = recorded(
+  commandNameSchema.parse("facts copy"),
+  merge(object({ author, relay }), WHY),
+  async (ctx, asked, cwd) =>
+    settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) => printCopied(ctx, done)),
 );
 
-/**
- * `dalbo facts copy` (slice-002a2, Design 5), `dalbo facts migrate` (slice-003a2c, Design 2) and
- * `dalbo facts export` and `dalbo facts import` (slice-003a2d).
- */
-export const FACTS_HANDLERS: Readonly<Record<"facts", Handler>> = {
-  facts: taking(factsWords, USAGE, async (ctx, asked, cwd) => {
-    if (asked.asked === "copy") {
-      return settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) =>
-        printCopied(ctx, done),
-      );
-    }
-    if (asked.asked === "migrate") {
-      const args = writeOf(asked);
-      return settle(ctx, await migrate(ctx, cwd, args, asked.reviewed ?? null), (said) =>
-        printMigrated(ctx, said, asMeOf(args.author)),
-      );
-    }
+/** `dalbo facts migrate` (slice-003a2a, Design 5): the review's run, or a store rebuilt. */
+export const FACTS_MIGRATE = recorded(
+  commandNameSchema.parse("facts migrate"),
+  merge(
+    object({
+      author,
+      reviewed: optional(
+        safe(option("--reviewed", valueOf(givenHashSchema, "HASH", givenHashSchema.parse("0")))),
+      ),
+    }),
+    WHY,
+  ),
+  async (ctx, asked, cwd) => {
+    const args = writeOf(asked);
+    return settle(ctx, await migrate(ctx, cwd, args, asked.reviewed ?? null), (said) =>
+      printMigrated(ctx, said, asMeOf(args.author)),
+    );
+  },
+);
+
+/** `dalbo facts export` (slice-003a2d): every row, to a zip. */
+export const FACTS_EXPORT = recorded(
+  commandNameSchema.parse("facts export"),
+  merge(object({ zip: ZIP, author, relay }), WHY),
+  async (ctx, asked, cwd) => {
     const zip = filePathSchema.parse(resolve(cwd, asked.zip));
-    if (asked.asked === "import") {
-      return settle(ctx, await importFacts(ctx, cwd, writeOf(asked), zip), (done) =>
-        printImported(ctx, done),
-      );
-    }
     return settle(ctx, await exportFacts(ctx, cwd, writeOf(asked), zip), (done) =>
       printExported(ctx, done),
     );
-  }),
-};
+  },
+);
+
+/** `dalbo facts import` (slice-003a2d): a zip's rows, into a store new there. */
+export const FACTS_IMPORT = recorded(
+  commandNameSchema.parse("facts import"),
+  merge(object({ zip: ZIP, author, relay }), WHY),
+  async (ctx, asked, cwd) => {
+    const zip = filePathSchema.parse(resolve(cwd, asked.zip));
+    return settle(ctx, await importFacts(ctx, cwd, writeOf(asked), zip), (done) =>
+      printImported(ctx, done),
+    );
+  },
+);
+
+/** The `facts` commands, read as one: Optique picks the one named, its words as they were. */
+export const FACTS_GROUP = or(
+  command("copy", FACTS_COPY.parser),
+  command("migrate", FACTS_MIGRATE.parser),
+  command("export", FACTS_EXPORT.parser),
+  command("import", FACTS_IMPORT.parser),
+);

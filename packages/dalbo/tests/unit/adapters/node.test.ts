@@ -94,8 +94,32 @@ describe("nodeFiles", () => {
   });
 });
 
+describe("nodeFiles, for the pending file (slice-013a)", () => {
+  let folder = "";
+  beforeAll(async () => {
+    folder = await mkdtemp(join(tmpdir(), "dalbo-pending-"));
+  });
+  afterAll(async () => {
+    await rm(folder, { recursive: true, force: true });
+  });
+
+  it("appends, making the file and its folders; renames; removes, and nothing when it's gone", async () => {
+    const file = path(join(folder, "pending", "rows.jsonl"));
+    await nodeFiles.appendText(file, fileTextSchema.parse("one\n"));
+    await nodeFiles.appendText(file, fileTextSchema.parse("two\n"));
+    const aside = path(`${file}.aside`);
+    await nodeFiles.rename(file, aside);
+    expect(await nodeFiles.exists(file)).toBe(false);
+    expect(await nodeFiles.readText(aside)).toBe("one\ntwo\n");
+    await nodeFiles.remove(aside);
+    await nodeFiles.remove(aside);
+    expect(await nodeFiles.exists(aside)).toBe(false);
+    await expect(nodeFiles.rename(file, aside)).rejects.toThrow(/ENOENT/u);
+  });
+});
+
 describe("environmentFrom", () => {
-  it("reads home, the store overrides, DALBO_AUTHOR and DALBO_STORE", () => {
+  it("reads home, the store overrides, DALBO_AUTHOR, DALBO_STORE and DALBO_MACHINE", () => {
     expect(
       environmentFrom({
         HOME: "/home/me",
@@ -103,6 +127,7 @@ describe("environmentFrom", () => {
         TEST_DALBO_STORE_DIR: "/test",
         DALBO_AUTHOR: "cl-vk7",
         DALBO_STORE: "sqlite",
+        DALBO_MACHINE: "the desk",
       }),
     ).toEqual({
       home: "/home/me",
@@ -112,6 +137,7 @@ describe("environmentFrom", () => {
       node: process.versions.node,
       author: "cl-vk7",
       store: "sqlite",
+      machine: "the desk",
     });
   });
 
@@ -124,6 +150,7 @@ describe("environmentFrom", () => {
       node: process.versions.node,
       author: null,
       store: null,
+      machine: null,
     });
   });
 

@@ -78,4 +78,12 @@ for that isn't built: each is what says where to sharpen next ([a use case](../u
 - **Every command is wrapped** in one place that writes this row, whatever the command, so none is left out and none is counted twice.
 - **A token count is a measure,** told once by the API, not a count of rows kept elsewhere.
 - **Nothing secret is written,** since a row is never changed: a login in an address, a key, a token given as an argument is left out before it's kept, and said to have been.
-- **Kept in the repo's own store,** never sent anywhere. Till it's built, `by-hand.md` is this, by hand.
+  **As built** (slice-013a, on its branch till it lands): each option and argument is marked `safe` or `withheld` where
+  its command is declared, and one not marked refuses to load; a withheld value is kept as `<withheld>` in its place,
+  in `commandTyped` and `resolvedToCommand` both, and inside a line given as one word (a `dalbo cmd` block's). Today
+  only `--relay`'s is withheld.
+- **Kept in the repo's own store,** never sent anywhere. **Built on slice-013a's branch:** a write's row goes in that
+  command's own write; a read's, or one whose store couldn't be written, waits in the pending file
+  (`~/.local/share/dalbo/pending/<repo id>.jsonl`, a JSON row a line), written in at its author's next write, each
+  row once, its id the same in every store. `dalbo usage` reads the pending file with the store. With no author,
+  nothing is kept. Till it lands on `main`, `by-hand.md` is this, by hand.
