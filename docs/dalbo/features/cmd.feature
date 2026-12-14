@@ -4,7 +4,7 @@ Feature: dalbo cmd
   dalbo cmd <id> [--author <agent>] -- <command>…
   ```
 
-  **On `main`:** designed, not built: slice-013a builds it.
+  **On `main`:** designed, not built: slice-013a builds it, on its branch.
 
   A block of commands run under one id, a line each, so whoever gave it can ask how far it got
   (`dalbo usage --block <id>`). Each line is dalbo's own command, or git with a subcommand on the
@@ -12,15 +12,14 @@ Feature: dalbo cmd
   block is checked before a line runs: a line not allowed, a push among them, refuses it, naming the
   line, and nothing runs (slice-013a, Designs 6, 11, 12 and 19). No shell runs a line. Each argument
   after `--` is a line, `dalbo …` or `pnpm dalbo …` (Design 20). These need no git: a block's git
-  lines are the e2e's and the unit tests'. Each expected to fail until slice-013a builds it (cl-rv1's
-  verification of slice-013a, R6 and R7).
+  lines are the e2e's and the unit tests'. (cl-rv1's verification of slice-013a, R6 and R7.)
 
   Background:
     Given the store is the set's
 
   Rule: A block run, a line at a time
 
-    @CMD-01 @fails
+    @CMD-01
     Scenario: every line run, each a command of the block
       When I run:
         """
@@ -36,7 +35,7 @@ Feature: dalbo cmd
   Rule: A push is never run
 
     # Done when 7, as Design 19 settles it: the whole block checked first, nothing run.
-    @CMD-02 @fails
+    @CMD-02
     Scenario: a push refused at its line, no line run
       When I run:
         """
@@ -47,7 +46,7 @@ Feature: dalbo cmd
       And nothing was written
 
     # Design 12: no shell, no -C with a push, no alias; each refused at its line, before anything runs.
-    @fails @refusals
+    @refusals
     Scenario Outline: a line it won't run, refused: <line>
       When I run:
         """
@@ -67,7 +66,7 @@ Feature: dalbo cmd
   Rule: How far it got
 
     # A line that fails as it runs stops the block there, as && would (Design 6).
-    @CMD-07 @fails
+    @CMD-07
     Scenario: the block's lines, by dalbo usage --block
       When I run:
         """

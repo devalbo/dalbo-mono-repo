@@ -40,6 +40,16 @@ const idsOf = (text: string): readonly string[] => {
   return rows.map((row) => row.split(",")[at] ?? "");
 };
 
+/**
+ * A zip's texts without `commandRan.csv` (slice-013a, Design 17): each command run, the migration's
+ * and the export's own among them, adds its row, so the rows of commands differ by design between
+ * new.zip and a later export. Every other kind is compared whole.
+ */
+const withoutCommands = (texts: Readonly<Record<string, string>>): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(texts).filter(([name]) => name.split("/").at(-1) !== "commandRan.csv"),
+  );
+
 /** Every id in every file of a zip's texts. */
 const everyId = (texts: Readonly<Record<string, string>>): ReadonlySet<string> =>
   new Set(Object.values(texts).flatMap((text) => idsOf(text)));
@@ -50,7 +60,7 @@ describe("V13: nothing lost (migration.md 5)", () => {
     async (kind) => {
       const workspace = await versionOneIn(kind);
       await migrateEach(workspace, kind);
-      const classified = textsOf(await keptZip(workspace, "new.zip"));
+      const classified = withoutCommands(textsOf(await keptZip(workspace, "new.zip")));
       const old = everyId(textsOf(await keptZip(workspace, "old.zip")));
       expect(old.size).toBeGreaterThan(0);
       for (const store of storesOfKind(kind)) {
@@ -60,7 +70,7 @@ describe("V13: nothing lost (migration.md 5)", () => {
         });
         expect(run.code, `${store}: ${run.stdout}${run.stderr}`).toBe(0);
         const again = textsOf(await readFile(zip));
-        expect(again, store).toEqual(classified);
+        expect(withoutCommands(again), store).toEqual(classified);
         const held = everyId(again);
         expect(
           [...old].filter((id) => !held.has(id)),

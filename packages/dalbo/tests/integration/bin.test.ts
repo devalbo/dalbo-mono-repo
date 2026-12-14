@@ -187,8 +187,12 @@ describe("bin/dalbo.ts: facts copy (slice-002a2, Design 5)", { timeout: SPAWNS_M
     expect(theirs.code).toBe(0);
     const copied = await dalbo(workspace, ["facts", "copy", ...viaRelay()], AS_DEVALBO);
     expect(copied).toMatchObject({ code: 0, stderr: "" });
-    const lines = copied.stdout.split("\n").filter(Boolean);
+    // Each write's own commandRan is copied too, held to parity as any row (slice-013a, Design 16);
+    // counted apart (Design 15).
+    const all = copied.stdout.split("\n").filter(Boolean);
+    const lines = all.filter((line) => !line.includes(" commandRan "));
     expect(lines).toHaveLength(2);
+    expect(all.length - lines.length).toBe(2);
     for (const to of ["sqlite", "evolu"]) {
       expect(lines).toContainEqual(
         expect.stringMatching(

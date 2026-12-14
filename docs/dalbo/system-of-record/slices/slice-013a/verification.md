@@ -155,3 +155,27 @@ Read from the design, before it's built; read again against the change at the si
 - The e2e's result named, never holding the merge.
 - Every change it didn't say it makes, listed above, each told to whoever it touches.
 - The sign-off, by cl-rv1, naming each run, in `docs/dalbo/system-of-record/slices/slice-013a/reviews/sign-off/`.
+
+## slice-003a2a's checks, once `main` had it (2026-12-14)
+
+`main` merged in at `be25bc9`, slice-003a2 with it. H3's half that's mine: V13 (`storeNothingLost.test.ts`)
+compares a store rebuilt and exported again with `new.zip` without `commandRan.csv`, each side, said there (Design
+17); every other kind still whole, so a lost row still fails it. Read and kept as they are: the store's snapshots in
+`rebuilt.ts` (V12, V15, V28, V29), since the pending file is outside the store's folder (Design 9) and a write to
+an older store is none, which they're there to catch; `slices` compared before and after, which shows no
+`commandRan`. slice-003a2d's `export.test.ts` and `import.test.ts` stay the builder's (H3).
+
+## Design 24 amended (2026-12-14)
+
+cl-albo1 msg 253, at `5a6e2ed`: a write's row in its own write; a read's to the pending file, written in by its author's
+next write. Every check reading back a read's row through `facts export` (R1 to R4, R8b to R12) would have failed on the
+build for that alone, so each now writes its readers' rows in first: `ranIn` runs a write by each author named (`slice
+add`, named `written-in-by-<author>`, its row left out) before it exports. R2 names both its authors. R8b writes in on
+the pair, then reads each store as it stands. A refused write's row reaches the store by the same write, whichever way
+it's built.
+
+- **R13** (`tests/integration/commandsReadLate.test.ts`), new: a read's row isn't in the store before its author's next
+  write, nor after another author's, and is after it, once. Run unmarked at `1a19ea4`'s code, it fails as it should: no
+  row kept.
+- **Unchanged:** the scenarios. `usage` reads the pending file beside the store, so a read counts at once; ALL-29 reads
+  no row.

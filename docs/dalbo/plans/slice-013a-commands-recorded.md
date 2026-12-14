@@ -123,17 +123,155 @@ get none of its facts or branches.
 
 `slices` and `slice add`, each store, before and after: what recording adds to a command.
 
+**Taken, 2026-12-14** (cl-vk7), Node 26.14.0: before is `main`'s dalbo at `be25bc9`, where this branch starts; after is
+`slice-013a.implementation` at `de608ad`. On a scratch pair the shared store's size as slice-003a2a counted it, made
+by `main`'s dalbo: 36 slices added and 41 set, each with a state, an owner and a note, by three authors, no relay,
+`TEST_DALBO_STORE_DIR` set, so git isn't asked on either side. Three runs each, each on a fresh copy, the wall in ms,
+Node's start with it; deleted after.
+
+| Command                       | SQLite, before | SQLite, after | Evolu, before | Evolu, after  | Pair, before  | Pair, after   |
+| ----------------------------- | -------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| `slices`                      | 235, 227, 236  | 264, 252, 249 | 283, 279, 278 | 309, 315, 342 | 304, 302, 294 | 311, 307, 338 |
+| `slice add`                   | 233, 233, 243  | 267, 249, 261 | 303, 304, 302 | 326, 347, 320 | 319, 317, 337 | 344, 336, 332 |
+| `cmd blk-1 -- "dalbo slices"` |                | 260, 252, 253 |               | 328, 331, 325 |               | 347, 354, 352 |
+
+**The medians, after against before:** `slices` +17 on SQLite, +36 on Evolu, +9 on the pair; `slice add` +28, +23 and
++17. Over 24's 10 ms but for `slices` on the pair; three runs, so a few ms either way is noise (Evolu's `slices`, 342
+among them). **Where it goes,** `slices` on SQLite with one slice, seven runs each: the wall's median 226 to 241, +15;
+loading the command line alone (`await import` of `main.ts`, then `commands.ts`), nine runs, 126 to 134, **+8, the
+code loaded**; dalbo's own timing of the command (`DALBO_TIMINGS`, its stores) 10.4 to 11.5, +1; so about **5 for the
+recording after the command,** the conditions and the pending file's append. `help`, which opens no store, +14 the
+same way. **A block of one line, `dalbo slices`,** against `slices` alone, after: 253 against 252 on SQLite, 328 against 315 on
+Evolu, 352 against 311 on the pair; the block's run and `cmd`'s row are a write, which Evolu's and the pair's cost. Stopped
+here for the slice owner, as part 7 says, with the numbers (cl-vk7 msg 100).
+
+**The recording's own cost, as Design 24 holds it since `d221e4e`** (cl-albo1 msgs 272 and 273): the wall's change less
+the load's, taken the same way, before and after interleaved, nine runs each on a fresh copy, the load measured beside
+them (`await import` of the command line, before 134.6, after 140.8, +6.2), medians:
+
+| Command     | Store  | Before | After | The wall's change | Less the load: the recording's |
+| ----------- | ------ | ------ | ----- | ----------------- | ------------------------------ |
+| `slices`    | SQLite | 242.3  | 257.4 | +15.1             | 8.9                            |
+| `slices`    | Evolu  | 290.6  | 301.2 | +10.6             | 4.4                            |
+| `slices`    | pair   | 310.0  | 317.9 | +7.9              | 1.7                            |
+| `slice add` | SQLite | 240.6  | 247.6 | +7.0              | 0.8                            |
+| `slice add` | Evolu  | 311.7  | 318.4 | +6.7              | 0.5                            |
+| `slice add` | pair   | 330.2  | 346.7 | +16.5             | 10.3                           |
+
+**`slice add` on the pair, 10.3, taken again:** its nine runs spread about 20 ms between quartiles, so 0.3 over can't
+be told from noise; twenty-five runs each, interleaved, gave before 324.8, after 335.7, the load +8.0, **the recording's
+2.9.** Every one within 10 ms, so part 7 goes on. Noise is a few ms at this many runs: the numbers say no more than that.
+
 ## Verification record
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                   | Commit                                                                                                                                                                                      | Verified by                                                                                                                                                                                                                                                                                                                                                                                                                 | Came back                                                                                                                                                                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, the wrapper, recording nothing      | `7565384`, after `main` merged in at `d91a353` (slice-003a2 released)                                                                                                                       | cl-vk7: `pnpm check`, exit 0: unit 949 passed and 1 expected fail, coverage 100%; property 8; scenarios 297 passed, 37 expected fail, 149 skipped; integration 67 passed, 10 expected fail; brands 55, preset 16. The test over every command seen red once with `relay` left out of `COMMANDS`                                                                                                                             | every scenario passing before passes unchanged; the expected fails are cl-rv1's, waiting for this slice's parts                                                                                                                     |
+| 2, the marks                           | `ed7b882`, with cl-rv1's `1a19ea4` merged in at `0bd74cb`                                                                                                                                   | cl-vk7: `pnpm check --force`, exit 0: unit 957 passed and 1 expected fail, coverage 100%; property 10; scenarios 297 passed, 37 expected fail, 149 skipped; integration 67 passed, 10 expected fail. Seen red: the resolved form reading back (property, seed 14) with `"` not escaped. A run before it failed V15 once on the lock's journal, the flake cl-rv1 fixed at `4d0ca11`, not yet here; passing three times after | `--relay` withheld, every other option and argument safe; a withheld argument refused, since only an option's value is withheld in what's kept                                                                                      |
+| 3, `commandRan` written                | `8db8076`, and `42e7bb5` (a usage error named by its command; `pnpm check --force` again, exit 0, the same counts), with Design 24's amendment (`5a6e2ed`) and cl-rv1's `2892439` merged in | cl-vk7: `pnpm check --force`, exit 0: unit 971 passed and 1 expected fail, coverage 100%; property 10; scenarios 297 passed, 37 expected fail, 149 skipped; integration 74 passed, 4 expected fail. cl-rv1's R2, R4, R8b, R9, R10, R11 and R13 unmarked and passing; R1 still marked, for the test's doubled names (cl-vk7 msg 89); R3 and R12 for part 4                                                                   | the measurement first (msg 85), over 10 ms for a read; Design 24 amended; what went differently written                                                                                                                             |
+| 4, the four on every command           | `d45ba2b`                                                                                                                                                                                   | cl-vk7: `pnpm check --force`, exit 0: unit 977 passed and 1 expected fail, coverage 100%; property 10, the four generated; scenarios 300 passed, 34 expected fail, 149 skipped, ALL-29 unmarked; integration 76 passed, 2 expected fail: R12 unmarked and passing, R3 still marked for its test (cl-vk7 msg 95)                                                                                                             | devalbo's corrections during it, in what went differently                                                                                                                                                                           |
+| 5, `dalbo usage`                       | `59310c4`                                                                                                                                                                                   | cl-vk7: `pnpm check --force`, exit 0: unit 984 passed and 1 expected fail, coverage 100%; property 10; scenarios 310 passed, 22 expected fail, 151 skipped, USAGE-01 to 04 unmarked, USAGE-03 on the pair (cl-vk7 msg 97); integration 76 passed, 2 expected fail                                                                                                                                                           | `--block` with part 6                                                                                                                                                                                                               |
+| 6, `dalbo cmd`                         | `357be04`                                                                                                                                                                                   | cl-vk7: `pnpm check --force`, exit 0: unit 1001 passed and 1 expected fail, coverage 100%; property 10; scenarios 331 passed, 1 expected fail, 151 skipped, CMD-01 to 07 unmarked; integration 77 passed, 1 expected fail, R3 unmarked                                                                                                                                                                                      | a file of lines, item 71's                                                                                                                                                                                                          |
+| 7, the docs, the timings, the closeout | `348a26f`                                                                                                                                                                                   | cl-vk7: `pnpm check --force`, exit 0 on its second run: unit 1001 passed and 1 expected fail, coverage 100%; property 10; scenarios 331 passed, 1 expected fail, 151 skipped; integration 77 passed, 1 expected fail. Its first run failed V9 alone, `main`'s flake (backlog item 88), what it printed cut by the assertion; the log kept                                                                                   | against 24's baseline (`9452236`): the load 140.8 and 138.6 ms, the medians of nine and of twenty-five `await import`s, under its 150; the recording's own cost 0.5 to 8.9 ms each store, under its 10; handed to cl-rv1 for review |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
 learned. Never the plan rewritten.
+
+- **Step 2: an argument can't be marked withheld** (`positionalWords`, at `ed7b882`). Design 3 marks
+  options and arguments alike, but only an option's value is put as `<withheld>` in what's kept, so a
+  withheld argument would be kept as given. None is withheld; one that needs to be is taken as an
+  option.
+- **Part 3 stopped at its measurement** (Asked, 1): a read's `commandRan`, its own write, is 23 ms
+  on Evolu and 27 on parity, the median of a run's first; over 24's 10 ms. A write's row, in that
+  write, adds 1 to 2 ms. The numbers to cl-albo1 in cl-vk7's msg 85; part 3 waits on the choice.
+- **Part 3, as Design 24's amendment built it** (cl-albo1 msg 253):
+  - **The pending file holds facts, not signed rows,** and an author's next write writes them with its own, in one
+    write, as that author; a fact's id comes from its content and author, so a row written twice is the same row.
+    Chosen 10's `keep` would have been a second write, the cost 24 rules out.
+  - **Drained in a write alone** (`signAndWriteWith`, `signAndMaybeWrite`), never at an open: chosen 11's drain
+    before the pair is compared is gone with it. A write on one store of the pair leaves its row in that store and
+    pending for the other, as the write's own facts are left; the pair is level again by `facts copy`, as before.
+  - **The rows are taken before the store is held and settled after it commits,** so a COMMIT failing at the end
+    of `exclusive` never counts them written; a write that wrote nothing keeps its row as a read's.
+  - **`dalboVersion` is read from the checkout's `.git` files** (`checkoutCommit`), not by git: a process on every
+    run would cost more than the row's own write.
+  - **`help` is a declared command,** so it's kept as any read; a usage error and a word dalbo doesn't know are kept
+    with no command's name (chosen 5 and 6).
+  - **The scenarios' `it prints:` leaves each `commandRan` out,** its lines and its count in a list, since its id
+    comes from its times; and V12's snapshot leaves out the pending file, which isn't the store's (Designs 9, 15).
+    For cl-rv1's review (cl-vk7 msg 89).
+  - **Not done:** a `.draining-` file left by a run killed mid-drain isn't taken up at the next start (chosen 10);
+    its rows stay aside till a later part, and are said here so they're not forgotten.
+- **Part 4, the four on every command** (devalbo, 2026-12-14, during it: "read optique docs and leverage good
+  branding and zod schemas rather than come up with shitty workarounds"; "no basic strings... use branding!";
+  "don't be node specific... want to be able to run in browsers"):
+  - **`merge(own, WHY)` where each command is declared,** Optique's own way for options every command shares (its
+    cookbook, "Shared options across subcommands"), each absent one `withDefault` to null or false, `Why` the
+    parser's inferred type. Not done inside `recorded`: `merge` over a generic command's type stays unresolved in
+    TypeScript, so `recorded` takes `<T extends Why>`, and a command declared without the four doesn't compile.
+    My first try, a `tuple` and a function mapped over the command's options to dodge the generic, was the
+    workaround devalbo named, and is gone.
+  - **`--asked-by`,** chosen 18, built here beside `--because`, `--prompted-by` and `--keep-output`; `help`'s usage
+    names the four on a line of their own, and the features' `usage.txt` with it.
+  - **`--keep-output`'s file is under dalbo's folder, not the store's** (`outputs/<repo id>/<random>.txt`,
+    beside `pending/`; under a test, beside its store): chosen 17 keeps the store's folder to its facts, and the
+    snapshots and exports compared would differ by it. Its name is random, not the row's id, since the row's id is
+    worked out from its fields, the file's place among them. A run keeping its output keeps its row pending, a
+    write's too, since its output isn't all printed when its write is made.
+  - **Every string in `src/recording/` branded:** `CliWord` and `Usage` moved to `src/cli/words.ts`, so the
+    recording reads them without loading the CLI; new, `CommandLine` (`typed.ts`) and `TermWord` (`marks.ts`); the
+    digests `Blob`, by one `blobOf` over Web Crypto; `HeldStore` inferred from `heldStoreSchema`. Parts 1 to 3's
+    plain strings were mine, and are put right here.
+  - **`sharedBaseOf` moved, pure, to `facts/storeWhere.ts`,** so the recording never reaches `node:path` through
+    `commands/store/released.ts`. Other `node:*` imports outside the adapters, from before this slice, are listed to
+    cl-albo1 (cl-vk7 msg 94).
+  - **R3 stays `it.fails` for its test:** its plain `slices` runs before `ranIn`'s write adds a slice, so the two
+    print differently. Run after it, R3 passes (cl-vk7 msg 95). R12 and ALL-29 pass unmarked.
+- **Part 5, `dalbo usage`,** read first: the getting-started page (cl-albo1 msg 268), Optique's docs as before, zod
+  4.6.7's types for `z.iso.date()` and `z.iso.datetime()` (no file for agents in its package):
+  - **`--block` comes with `dalbo cmd`,** part 6, since a block's rows are what `cmd` writes; `--repo` and `--by-hand`
+    stay item 61's, as the catalog has them.
+  - **In `src/recording/usage.ts`, not `src/commands/usage.ts`:** `src/commands/` is at 20 entries, over the twelve;
+    the table is a view of the recording's rows. Its declaration is `src/cli/usageCli.ts`, `src/cli/` at twelve.
+  - **The median is a time a run took,** the lower of the middle two for an even count, worked out over the runs
+    with no index into them; the table's columns each carry their heading, cell and side, so no cell is looked up by
+    number. My first draft had a fallback for an empty list no group can be, and a sort by a high code point: both
+    gone before the commit.
+  - **USAGE-03 tagged `@parity`** on my branch: another author's runs are in their own Evolu, which a store of Evolu
+    alone reaches only through the relay no scenario runs (cl-vk7 msg 97). USAGE-01 to 04 pass unmarked.
+- **Part 6, `dalbo cmd`** (devalbo, 2026-12-14: "go for dalbo cmd, btw"), read first: Optique 1.4.0's types for `--`
+  (no option matched after it, so `multiple(argument(…))` takes the lines) and `valueSet`, `commandLine` in its
+  messages; P31 for a block's id:
+  - **A block's id is a word and a count** (P31: `checkpoint-13`), branded `BlockName`, not the 22-letter `BlockId`,
+    which is a row's. No field held it: it's kept first in its run's `targetsTyped`, before `--` and the lines, and
+    `usage --block` finds the block's last run by it.
+  - **The run's rows go in one write at the block's end,** through `signAndWriteWith` with `cmd`'s own row and the
+    pending ones, the run's id worked out before the first line as a write gives it, so each line's row can name it.
+    My first draft wrote them through `withStore` and `writeTo`, which skip the run's rows; the unit test found it.
+    So a block whose end write is refused keeps no run (said in the catalog's section).
+  - **`Code.head`,** a new port, for `atCommit`; forty zeros under `TEST_DALBO_STORE_DIR`, as dalbo's version is.
+    **`Context.inRun`** carries the run's id to a line's recording, `ports.ts` at its 300 lines.
+  - **`runCli` moved into `src/cli/commands.ts`,** `main.ts` gone: `cmd`'s dalbo lines run through it, and its
+    declaration is made there from `cmdOf(runCli)`, so no module imports in a loop. `usage` and `cmd` are declared in
+    `src/cli/runsCli.ts` (was `usageCli.ts`), `src/cli/` at eleven; the block in `src/commands/cmd/`, as chosen.
+  - **A git line's row** has `commandTyped` `git …` (`Ran.program`), no command's name, as chosen 9 has it.
+  - **`cd` names a folder from the root** (P31); a relative one refuses the block, since dalbo in a browser has no
+    path library to resolve it. A file of lines, and `--not-logged`, stay item 71's.
+  - **Withheld inside a line:** a word that's a whole line has its withheld values withheld (`withheldIn`), so
+    `cmd`'s own row and its run's `targetsTyped` never keep a `--relay` value given in a line.
+  - **Two codes:** `CMD_LINE_REFUSED`, and `BLOCK_NOT_FOUND` for `usage --block` of a block that hasn't run.
+  - **R3 unmarked,** on cl-rv1's fix (`4f36f97`, merged), passing.
+- **Part 7: two docs late.** The package README was to change with each part, and the data pages
+  (`commands-run.md`, `runs.md` on `records`) at part 3; I wrote both at part 7, found missing when I read the plan's
+  docs table for the closeout. The catalog was kept with each part. The README, AGENTS.md and the dalbo-work skill at
+  `de608ad`; the data pages on `records`, uncommitted till devalbo's next checkpoint.
+- **Part 7's timings** were over 24's 10 ms on the wall; the part stopped (cl-vk7 msg 100), and Design 24 was amended
+  to hold the recording's own cost, the load apart and accepted by devalbo (cl-albo1 msgs 272 and 273, `d221e4e`
+  merged at `cd20d6d`). Measured so, each within it: the Timings above.
 
 ## Closeout
 

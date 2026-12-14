@@ -1,6 +1,6 @@
 import type { ShownWords } from "dalbo-brands";
-import { cliWordSchema } from "../../src/cli/args.ts";
-import { runCli } from "../../src/cli/main.ts";
+import { cliWordSchema } from "../../src/cli/words.ts";
+import { runCli } from "../../src/cli/commands.ts";
 import type { Fake } from "./fakeContext.ts";
 import { IN_REPO } from "./sliceCommands.ts";
 

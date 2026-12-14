@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
@@ -47,14 +48,39 @@ export const rowsOfCsv = (text: string): readonly RanRow[] => {
   });
 };
 
+/** The name each write that writes the readers' rows in is given, so its own row is told apart. */
+const WRITTEN_IN = "written-in-by-";
+
+/**
+ * Each author's rows written in: a write by each (`slice add`, named for it), as a read's row reaches
+ * the store at its author's next write (Design 24, amended 2026-12-14). Its own row is left out by
+ * `ranIn`.
+ */
+export const writeIn = async (
+  workspace: FilePath,
+  authors: readonly string[],
+  more: Readonly<Record<string, string>> = {},
+): Promise<void> => {
+  for (const author of authors) {
+    const written = await dalbo(workspace, ["slice", "add", "--name", `${WRITTEN_IN}${author}`], {
+      DALBO_AUTHOR: author,
+      ...more,
+    });
+    expect(written.code, written.stdout + written.stderr).toBe(0);
+  }
+};
+
 /**
  * Every `commandRan` row the workspace's store holds, through `facts export` as `devalbo`, to a zip
- * in a folder of its own. The export's own row, written as it ends, isn't in its zip.
+ * in a folder of its own, once `writtenBy`'s rows are written in (`writeIn`; none, to read the store
+ * as it stands). The export's own row, a read's, isn't in its zip, nor are `writeIn`'s.
  */
 export const ranIn = async (
   workspace: FilePath,
   more: Readonly<Record<string, string>> = {},
+  writtenBy: readonly string[] = ["devalbo"],
 ): Promise<readonly RanRow[]> => {
+  await writeIn(workspace, writtenBy, more);
   const zip = join(await freshFolder(), "rows.zip");
   const exported = await dalbo(workspace, ["facts", "export", zip], {
     DALBO_AUTHOR: "devalbo",
@@ -65,7 +91,9 @@ export const ranIn = async (
   if (read.is === "refused") throw new Error(`the export can't be read: ${read.why}`);
   const file = read.files.find(({ name }) => name === "commandRan.csv");
   if (file === undefined) throw new Error("the export has no commandRan.csv");
-  return rowsOfCsv(new TextDecoder().decode(file.bytes));
+  return rowsOfCsv(new TextDecoder().decode(file.bytes)).filter(
+    (row) => !(row["commandTyped"] ?? "").includes(WRITTEN_IN),
+  );
 };
 
 /** The command's words as `help` names them, each line of its usage: `slice add`, `facts copy`. */
@@ -82,3 +110,26 @@ export const rowsOf = (rows: readonly RanRow[], name: string): readonly RanRow[]
 /** The refusal's code a run printed first: `dalbo: CODE: …`, or none. */
 export const codeOf = (stdout: string): string | null =>
   /^dalbo: ([A-Z][A-Z_]+):/mu.exec(stdout)?.[1] ?? null;
+
+/** A file's git blob, as `git hash-object` gives it, worked out here so git isn't asked. */
+export const gitBlobOf = (bytes: Uint8Array): string =>
+  createHash("sha1")
+    .update(`blob ${String(bytes.length)}\0`)
+    .update(bytes)
+    .digest("hex");
+
+/** The files under `folders` whose path ends with `location`: where the output was kept. */
+export const keptAt = async (
+  folders: readonly FilePath[],
+  location: string,
+): Promise<readonly string[]> => {
+  const found: string[] = [];
+  for (const folder of folders) {
+    const entries = await readdir(folder, { withFileTypes: true, recursive: true }).catch(() => []);
+    for (const entry of entries) {
+      const path = join(entry.parentPath, entry.name);
+      if (entry.isFile() && (path === location || path.endsWith(`/${location}`))) found.push(path);
+    }
+  }
+  return found;
+};

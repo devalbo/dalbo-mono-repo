@@ -21,9 +21,12 @@ const filesUnder = async (folder: string): Promise<readonly string[]> => {
   return entries.filter((each) => each.isFile()).map((each) => join(each.parentPath, each.name));
 };
 
-/** Every file under `folder`, each as its hash and mode, by its path from `folder`. */
+/**
+ * Every file under `folder`, each as its hash and mode, by its path from `folder`; not the pending
+ * file beside the store, which isn't the store's and gains a row at every read (slice-013a, Design 9).
+ */
 export const snapshotOf = async (folder: string): Promise<Snapshot> => {
-  const files = await filesUnder(folder);
+  const files = (await filesUnder(folder)).filter((file) => !file.endsWith(".pending.jsonl"));
   const pairs = await Promise.all(
     files.map(async (file): Promise<[string, string]> => {
       const hash = createHash("sha256")
@@ -36,10 +39,14 @@ export const snapshotOf = async (folder: string): Promise<Snapshot> => {
   return new Map(pairs);
 };
 
-/** A store's own files, those `facts migrate` is to keep whole: not the lock, which only marks a hold. */
+/**
+ * A store's own files, those `facts migrate` is to keep whole: not the lock, which only marks a hold,
+ * nor its journal, which a run killed holding it leaves and the next open removes (V15's flake,
+ * 2026-12-14).
+ */
 export const storeFilesOf = async (workspace: FilePath): Promise<Snapshot> => {
   const all = await snapshotOf(storeOf(workspace));
-  return new Map([...all].filter(([path]) => path !== "dalbo-store.lock"));
+  return new Map([...all].filter(([path]) => !path.startsWith("dalbo-store.lock")));
 };
 
 export type Kind = "sqlite" | "evolu" | "parity";
