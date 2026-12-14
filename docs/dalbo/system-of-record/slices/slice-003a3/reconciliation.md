@@ -75,3 +75,5 @@ docs).
 ## The story
 
 - **2026-12-14:** reconciled by cl-albo1 at `717f754`: 14 rows and the decision's, 11 match, M1 and G4 settled, G1 to G3 sent, Q-1 settled. Each part sent to the other's author to review (msg 260).
+- **2026-12-14:** cl-rp1 took in M1, G1 and G4 at `4c836d1` (its msg 57), merged here. cl-rp1 approved the verification at `98a7a79`, none holding, five riding
+  (`slices/slice-003a3/reviews/verification/by-cl-rp1.md` on `records`), sent to cl-rv1 (msg 261). Waiting on cl-rv1's review of the implementation and its G2, G3; cl-vk7's read as the builder.
