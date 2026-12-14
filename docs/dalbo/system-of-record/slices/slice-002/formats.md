@@ -160,7 +160,7 @@ another (P20), `sliceTakes { repo, slice, branch: BranchName, at }`, a fact of i
 a contract entry for 003a2. 10: archives and checkpoints get facts later, additive;
 `records-archived` is skipped into a parent (`stage-skipped-not-needed`). 11: 003a is split in
 four, in its plan (`docs/dalbo/plans/slice-003a-format-release.md`). 12: plan parts stay dalbo's
-closed set; a repo's own come later, as guards do. 9b: the JSON store commits its own paths by name. 9d: a slice's history read from its logs (four: the slice's, its decisions', the runs', the candidates'). 13: the leftover names fixed: `SLICE_MOVES` replaced by `dalbo/workflows.json` (lines on the moves and the lifecycle's test), `MoveName` added to the brands, the `Guard`'s `by` renamed `agent`, and the state diagram marked abridged. The three left
+closed set; a repo's own come later, as guards do. 9b: the JSON store writes files and makes no commits; whoever keeps its folder commits `store/` and the pages, by name, with no dalbo running, never the journal (amended by slice-003a3, Design 9). 9d: a slice's history read from its logs (four: the slice's, its decisions', the runs', the candidates'). 13: the leftover names fixed: `SLICE_MOVES` replaced by `dalbo/workflows.json` (lines on the moves and the lifecycle's test), `MoveName` added to the brands, the `Guard`'s `by` renamed `agent`, and the state diagram marked abridged. The three left
 open, answered by devalbo through cl-ops1 (msg 16), 22 to 24 above.
 
 ## The contract
@@ -1008,6 +1008,12 @@ branch in, its own log to that point with it, so what lands carries its record. 
 
 ### Where each fact is kept in the JSON store (slice-003a; slice-002f's, folded in)
 
+**As built by slice-003a3** (its Design 9, amending what follows): the JSON store is found by its entry in `dalbo-store.json`: its
+`root`, the system of record's folder (`docs/dalbo/system-of-record/` on `records` here), with `store/` under it; not by
+`dalbo/branches.json`. Its renderings are `slices.md` and each slice's `slices/<slice>/slice.md`, beside `store/`, a purpose
+subslice's facts on its slice's page; `roadmap.md` and `agents.md` stay kept by hand for now, and there's no `decisions.md` until
+there's a decisions log. What was designed before it, for the record:
+
 `dalbo/branches.json`, at the repo's root, names the branches dalbo keeps its record on (`records`)
 and where the store sits on it. **The store is rooted in one directory,** `docs/dalbo/system-of-record/store/`, and holds nothing
 but its logs (devalbo, 2026-12-10: "for the JSON store, let's require it to be rooted in a single
@@ -1018,26 +1024,29 @@ rendering names where),
 `roadmap.md` and `agents.md` at the top. Each names the log it's rendered from. Paths
 below are from the store's root.
 
-| Fact                                                                                                                                                                         | Log                                                           |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `slice`, `sliceUpdate`, `sliceStarted`, `sliceTakes`, `sliceWorkflow`, `planPart`, `planApproved`, `workDone`, `workAccepted`, `finding`, `findingSettled`, `mergeRequested` | `slices/<slice>/slice.log.jsonl`                              |
-| `agentAdded`                                                                                                                                                                 | `agents/agents.log.jsonl`                                     |
-| `repo`                                                                                                                                                                       | `repos/repos.log.jsonl`                                       |
-| `decision`                                                                                                                                                                   | `slices/<slice>/decisions.log.jsonl`                          |
-| `mergeReviewed`, `mergeReviewAsked`                                                                                                                                          | its handoff's slice's `slice.log.jsonl`                       |
-| `runStarted`, `runEnded`, `taskRun`                                                                                                                                          | `runs/<yyyy-mm-dd>.log.jsonl`, by the run's start             |
-| `candidate…`, `candidateLanded`                                                                                                                                              | `candidates/<yyyy-mm-dd>.log.jsonl`, by the candidate's start |
+| Fact                                                                                                                                                                         | Log                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `slice`, `sliceUpdate`, `sliceStarted`, `sliceTakes`, `sliceWorkflow`, `planPart`, `planApproved`, `workDone`, `workAccepted`, `finding`, `findingSettled`, `mergeRequested` | `slices/<slice>/slice.log.jsonl`                                                           |
+| `agentAdded`                                                                                                                                                                 | `agents/agents.log.jsonl`                                                                  |
+| `repo`                                                                                                                                                                       | `repos/repos.log.jsonl`                                                                    |
+| `decision`                                                                                                                                                                   | `slices/<slice>/decisions.log.jsonl`, when a kind that's a decision is added (slice-003a3) |
+| `mergeReviewed`, `mergeReviewAsked`                                                                                                                                          | its handoff's slice's `slice.log.jsonl`                                                    |
+| `runStarted`, `runEnded`, `taskRun`                                                                                                                                          | `runs/<yyyy-mm-dd>.log.jsonl`, by the run's start                                          |
+| `candidate…`, `candidateLanded`                                                                                                                                              | `candidates/<yyyy-mm-dd>.log.jsonl`, by the candidate's start                              |
+| any fact with no log of its own (slice-003a3)                                                                                                                                | `days/<yyyy-mm-dd>.log.jsonl`, by the fact's own time, UTC                                 |
 
 A log is JSON Lines (22), one fact a line with its type, id, author and fields, appended to,
 never rewritten; a torn last line is detected and dropped. A fact whose log can't be told (a `taskRun` with no run) goes to its day's log.
+Beside the logs, `store/journal.jsonl` holds a write whole until it's appended, and `store/pages-stale.jsonl` holds a line
+`{"page":"<path>"}` for each page not yet written. Neither is a log (slice-003a3).
 
 One write, three stores in parity, the default once it's built (21); a slice's history is read
 from four logs, its slice's, its decisions', the runs' and the candidates', and its `slice.md` reads all four; the JSON store's root, `store/`, lives on `records`, committed in
 its one worktree, under the lock, by name: `git commit -- store/…`, never the index, which holds
 clankers' uncommitted files (cl-rp1's finding 9b; `records.md`'s checkpoints by name). **Who commits on `records`** (devalbo, 2026-12-10, of cl-rp1's
-P13: "devalbo now, dalbo later"): now, clankers write documents there and devalbo commits; once
-slice-003a is built, dalbo commits its own writes under the lock. A store's logs are only ever
-dalbo's to write, never a clanker's by hand. `dalbo/branches.json` points here.
+P13: "devalbo now, dalbo later"): now, clankers write documents there and devalbo commits; as built by slice-003a3,
+dalbo writes the files under `dalbo-store.lock`, all or none by its journal; committing them stays the maintainer's, at a
+checkpoint. A store's logs are only ever dalbo's to write, never a clanker's by hand.
 
 ```mermaid
 flowchart LR
@@ -1048,7 +1057,7 @@ flowchart LR
   json --> layout["the layout module<br/>(slice, part, blob → file)"]
   layout --> logs["store/**/*.log.jsonl, appended<br/>in dalbo-mono-repo-records"]
   logs --> render["renderings, outside store/<br/>beside the docs (*.md, never edited)"]
-  logs --> commit["one commit a write, on records"]
+  logs --> commit["committed at a checkpoint, on records"]
   commit --> archive["archived into main<br/>with each landing, or on demand"]
 ```
 
@@ -1100,7 +1109,8 @@ runner when the fact had no author. Later: a signature as a fact of its own, ids
 inspect with human agent"). Once 003a builds it, it's the store a repo uses unless it chooses
 another, while dalbo is being burned in: what's recorded can be read by a person, as files, at any
 point. Until it's built, SQLite is the default; the pair stays a tool. **Superseded** by 21 as
-amended: the pair until 003a3, then all three in parity, the JSON store the system of record.
+amended: the pair until 003a3, then all three in parity, the JSON store the system of record. **As built by slice-003a3:**
+this repo's default is `parity` over the three; a repo's own default is one store, and `init` offers the JSON store first.
 
 **What "in parity" means for 003a's store** (cl-rp1's P28 on the second interim landing, its
 paragraph struck by the fresh read of 2026-12-12 at `966573e`, devalbo's interview): 21 as amended, and the four-way split in slice-003a's plan;
