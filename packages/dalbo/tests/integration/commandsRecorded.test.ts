@@ -25,8 +25,7 @@ import {
 /**
  * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of
  * slice-013a, R1 to R4, R8 to R12), as settled in the plan's Designs 15 to 25: what's kept is read back through `facts export`, as anyone outside
- * dalbo would read it. R3 expected to fail until its plain `slices` runs after `ranIn`'s write
- * (cl-vk7's msg 95).
+ * dalbo would read it.
  */
 
 const SPAWNS_MS = 180_000;
@@ -110,7 +109,7 @@ describe("R2: how it ended, and the refusal's code (Design 2)", () => {
 });
 
 describe("R3: --because and --prompted-by, on every command (Done when 3; Design 4)", () => {
-  it.fails(
+  it(
     "kept on a read and on a write, what each prints unchanged",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
