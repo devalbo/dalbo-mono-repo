@@ -10,7 +10,7 @@ validation) is approved before work starts; once it has, it changes only by amen
 devalbo, and what goes otherwise is assessed in "What went differently from the plan, and why"
 (docs/AGENT_CONDUCT.md §13).
 
-**State: design approved by devalbo, 2026-12-13** ("yes"), after cl-rp1's two rounds.
+**State: design approved by devalbo, 2026-12-13** ("yes"), after cl-rp1's two rounds; **amended the same day** for the data's redesign (Designs 8 to 14), the amendments not yet reviewed.
 
 ## Why this slice
 
@@ -24,15 +24,20 @@ store"; "JSON store first").
 
 ## Interview
 
-| When       | Asked                                    | Answered, in their words                                                    | Leads to                                                                                                         |
-| ---------- | ---------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 2026-12-13 | The first version of the message tool    | "As facts, with the JSON store"                                             | Messages are facts; their files are the JSON store's pages (Designs 1, 5).                                       |
-| 2026-12-13 | Which first                              | "JSON store first"                                                          | Built after slice-003a3.                                                                                         |
-| 2026-12-13 | Who runs `dalbo slik`                    | "The clanker, as itself (Recommended)"                                      | Each clanker sends, pings and reads as itself; the one exception to "devalbo runs every dalbo write" (Design 6). |
-| 2026-12-13 | The 220 messages already in the boxes    | "Imported as facts (Recommended)"                                           | `dalbo sliks import`, once (Design 4).                                                                           |
-| 2026-12-13 | Threads (skeins)                         | "Replies only, threads later (Recommended)"                                 | `--re` and `--replaces`, no skein yet (Design 1).                                                                |
-| 2026-12-13 | What counts as read                      | "can the ping mark them as seen by addressed clanker, along with timestamp" | `slikSeen`, by the receiver, when its ping shows it (Designs 1, 3).                                              |
-| 2026-12-13 | Its facts joining slice-003a2a's release | "yes"                                                                       | Added there (`40188dc` on `slice-003a2a-facts`), formats.md with it; no migration of its own (Design 1).         |
+| When       | Asked                                                                                                         | Answered, in their words                                                    | Leads to                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 2026-12-13 | The first version of the message tool                                                                         | "As facts, with the JSON store"                                             | Messages are facts; their files are the JSON store's pages (Designs 1, 5).                                       |
+| 2026-12-13 | Which first                                                                                                   | "JSON store first"                                                          | Built after slice-003a3.                                                                                         |
+| 2026-12-13 | Who runs `dalbo slik`                                                                                         | "The clanker, as itself (Recommended)"                                      | Each clanker sends, pings and reads as itself; the one exception to "devalbo runs every dalbo write" (Design 6). |
+| 2026-12-13 | The 220 messages already in the boxes                                                                         | "Imported as facts (Recommended)"                                           | `dalbo sliks import`, once (Design 4).                                                                           |
+| 2026-12-13 | Threads (skeins)                                                                                              | "Replies only, threads later (Recommended)"                                 | `--re` and `--replaces`, no skein yet (Design 1).                                                                |
+| 2026-12-13 | What counts as read                                                                                           | "can the ping mark them as seen by addressed clanker, along with timestamp" | `slikSeen`, by the receiver, when its ping shows it (Designs 1, 3).                                              |
+| 2026-12-13 | Its facts joining slice-003a2a's release                                                                      | "yes"                                                                       | Added there (`40188dc` on `slice-003a2a-facts`), formats.md with it; no migration of its own (Design 1).         |
+| 2026-12-13 | Numbers, which the data's redesign dropped                                                                    | "Keep numbers (Recommended)"                                                | `slikNumber`, in slice-003a2a (Design 8).                                                                        |
+| 2026-12-13 | What `ping` prints for each message                                                                           | "Whole messages (Recommended)"                                              | Design 10.                                                                                                       |
+| 2026-12-13 | What devalbo types to a clanker, recorded too                                                                 | "i think it's in the works to have my messages become sliks, too"           | In this slice; how is Design 12's.                                                                               |
+| 2026-12-13 | `dalbo status`'s first version                                                                                | "Who needs a ping (Recommended)"                                            | Design 13.                                                                                                       |
+| 2026-12-13 | Typed prompts recorded on `records`, pushed to origin, but for pastes, `/dalbo` commands and `off the record` | "yes, i'm fine with my prompts being recorded as messages for records"      | Design 12.                                                                                                       |
 
 ## Goal
 
@@ -115,6 +120,25 @@ store"; "JSON store first").
 7. **Not here:** skeins and a skein becoming a slice (item 25), what's awaited (item 13's `waiting`),
    asks (item 63). **No dependency added or upgraded.**
 
+**Amended, 2026-12-13,** after slice-003a2a's data was redesigned and with devalbo's answers (the interview's last four). Where these differ from 1 to 7, these win:
+
+8. **The rows are the data page's** (`docs/guide/data/sliks.md`), built in slice-003a2a: `slikWritten` for `slik`, `slikAddressedTo` for `slikTo`, `slikSeen`, and `slikAnswers` for `re`, as many as it
+   answers. `slikNumber` is kept ("Keep numbers"). Who wrote and who saw are fields, refused when they aren't the signer, as before. A text is up to 64,000 characters (cl-vk7's maximum, the longest now being 16,087). **No store refuses a number used already** (cl-vk7 msg 58): the lock is one folder's, so one writer on two machines not synced could give one number twice; there's one machine for now, and the id still tells them apart.
+9. **`dalbo slik "<text>" --to <agent>[,<agent>]|nobody [--re <agent> <n>]… [--replaces <n>] [--about <reference>] [--for-the-record]`**, the catalog's form. `--about` is worked out from the branch
+   when it's a slice's, and asked for otherwise. `--for-the-record` labels it a notice, which nobody owes an answer; anything else is a request. It ends with whom to ping.
+10. **`ping` prints each new message whole,** oldest first, then one line: do what they ask, send on what follows, and say whom to ping. Printed first, then marked seen. It takes the oldest request as
+    what the session is answering (slice-013b's `slik take`). `inbox` is a line each, and marks nothing; `inbox --for <agent>` is devalbo's, to see whether a ping is worth sending.
+11. **Names kept by hand are read across once:** slice-013b's `answeringSlikNamed` and `fromSlikNamed`, found by writer and number after the import (4), into new rows, the old ones unchanged.
+12. **What devalbo types to a clanker becomes a slik** (devalbo, 2026-12-13, told it goes to `records`, which is pushed: "yes, i'm fine with my prompts being recorded as messages for records"): a prompt hook, shipped and installed as slice-013b's is, writes each prompt as devalbo's `slikWritten`, to that
+    session's `DALBO_CLANKER`. **Pasted text is left out,** a mark in its place with its length; a `/dalbo` command is a `commandRan` already, so it isn't one; a prompt beginning `off the record` is not
+    written. The hook failing never stops the prompt. With it, a chain of what asked for what starts at a person.
+13. **`dalbo status`: who needs a ping.** A line an agent: messages not yet seen, requests seen and not answered, and the message its latest `workSpent` was on. From rows alone. The rest of the scribe's
+    board stays by hand. **`dalbo sliks --sent`:** each of yours, who has seen it and when, who has answered.
+14. **Done when, with these:** each command above to its words; a hook's prompt written with its paste left out; `status` right for an agent with none, some unseen, and some unanswered; the names read
+    across, each found or listed.
+
+**Lands after slice-003a3** ("JSON store first") **and slice-013b,** whose hook and `slik take` it uses.
+
 ## Implementation steps
 
 cl-vk7's, in `implementation.md` on `slice-012.implementation`, brought together with the verification
@@ -181,4 +205,6 @@ Dated entries; resume from the last.
 - **2026-12-13:** cl-rp1's other look (msg 34): **approved**, no other look needed; its note on the
   signer-only facts answered in slice-003a2a's design.
 - **2026-12-13:** **Approved** by devalbo ("yes").
-- **Next:** `slice start`, once slice-003a3 is far enough on; built after it.
+- **2026-12-13:** Amended for slice-003a2a's redesigned data, and devalbo interviewed again on what it changed (Designs 8 to 14). cl-albo1 had told devalbo this slice had only notes, without opening its folder.
+- **2026-12-13:** Design 12 agreed by devalbo.
+- **Next:** cl-rp1's review of 8 to 14, then `slice start`, once slice-003a3 is far enough on; built after it.

@@ -52,3 +52,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 176, Dec 13 20:21:33 UTC: slice-014 handed off again, scenarios renamed
 - msg 177, Dec 13 20:34:31 UTC: slice-014's head to land, be20159
 - msg 184, Dec 13 21:23:49 UTC: candidate estimates, in slice-003c's notes
+- msg 194, Dec 14 00:30:08 UTC: the older zip settled, and the plans' order; for the record
+- msg 199, Dec 14 00:38:40 UTC: main's edits ready, the backlog's numbers, your msg 55 in item 81

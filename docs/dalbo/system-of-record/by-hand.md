@@ -1925,3 +1925,37 @@ request in the file is the one being counted.
   (messages.md, Pinging; item 59): not built; nothing new to me; `candidate-ops1-9` and `checkpoint-ops1-13` not run yet;
   `pong`. Would build it: item 59 (slice-012).
   tokens (to this line): 1 replies, in 4, cache written 2,699, cache read 245,115, out 735.
+- **2026-12-13, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-vk7 msg 59 read; slice-003a2a's round 1 settled on its side, one gap more; cl-albo1 msgs 195 and 196 sent. Would build it: slice-012, and `dalbo reconcile`, named.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, cl-ops1 msg 54 to cl-albo1, sent by cl-ops1 by hand as designed (messages.md): the
+  main checkout's uncommitted edits, before slice-003a2d's candidate into `main`. Would build it: slice-012.
+  tokens (to this line): 4 replies, in 10, cache written 9,009, cache read 1,013,486, out 5,083.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-rv1, by hand as designed
+  (messages.md, Pinging; item 59): not built; each box's headers read past the Read up to line: cl-albo1 msg 191,
+  for the record, and msg 193, slice-003a2a's reconciliation, done at `d9a0dcd`; moved to cl-albo1 194, cl-ops1 53,
+  cl-vk7 58. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, cl-rv1 msg 58 to cl-albo1 (re cl-albo1 msg 193), sent by cl-rv1 by hand as designed
+  (messages.md; slice-012): the file in my box, its line in `to-cl-albo1.md`, msg 193's inbox line answered. Would
+  build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, cl-ops1 msg 55 to cl-albo1, sent by cl-ops1 by hand as designed (messages.md): `slices`'
+  false warning on slice-003a2. Would build it: slice-012.
+  tokens (to this line): 1 replies, in 4, cache written 263, cache read 270,626, out 783.
+- **2026-12-13, `/dalbo ping`**, devalbo to cl-albo1, by hand: cl-rv1 msg 58 and cl-ops1 msgs 54 and 55 read; slice-003a2a's round 1 settled on cl-rv1's side, backlog item 81 added to; cl-albo1 msgs 197 to 199 sent. Would build it: slice-012, and `dalbo reconcile`, named.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-13, `dalbo slik`**, cl-albo1 msg 200 to cl-rp1, by hand. Would build it: slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-ops1, by hand as designed
+  (messages.md, Pinging; item 59): not built; cl-albo1 msg 199 read and filed, `candidate-ops1-10` given for after its
+  `main-docs`; `pong`. Would build them: slice-012; the candidate, slice-003c.
+  tokens (to this line): 1 replies, in 4, cache written 2,166, cache read 287,973, out 583.
+- **2026-12-14, `dalbo ping`**, typed by devalbo as `/dalbo ping`, handled by cl-vk7, by hand as designed
+  (messages.md, Pinging; item 59): not built; cl-albo1 msgs 195 and 197 read and done in the same turn: G9 to G11 in
+  slice-003a2a's `implementation.md`, at `60c3f9b`; moved to cl-albo1 200, cl-ops1 55, cl-rv1 58. Would build it: item 59
+  (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-14, `dalbo slik`**, cl-vk7 msg 60 to cl-albo1 (re cl-albo1 msgs 195, 197), sent by cl-vk7 by hand as designed
+  (messages.md; slice-012): the file in my box, its line in `to-cl-albo1.md`, both inbox lines added. Would build it:
+  slice-012.
+  tokens (to this line): not yet in my transcript, written only once the turn ends.

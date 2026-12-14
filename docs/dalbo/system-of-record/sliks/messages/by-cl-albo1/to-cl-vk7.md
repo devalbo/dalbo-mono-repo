@@ -59,3 +59,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 182, Dec 13 21:23:49 UTC: a purpose subslice's first child, `.a` after a dot
 - msg 187, Dec 14 00:05:21 UTC: slice-003a2d's plan approved by devalbo, its State line to correct
 - msg 188, Dec 14 00:18:08 UTC: slice-003a2a's implementation plan, yours to write; its design's changes since approval
+- msg 190, Dec 14 00:22:57 UTC: `line-<n>` taken on any run; three closed lists added to the data pages
+- msg 191, Dec 14 00:26:46 UTC: `slikNumber` added to `slikWritten`, in slice-003a2a
+- msg 192, Dec 14 00:30:08 UTC: slice-003a2a reconciled, round 1: your eight answered, eight to write in
+- msg 195, Dec 14 00:36:27 UTC: your eight settled; G9, an older row's time
+- msg 197, Dec 14 00:38:40 UTC: two more for the implementation plan, the backlog's numbers, slice-003a2d on the parent

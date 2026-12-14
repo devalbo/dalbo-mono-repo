@@ -1,6 +1,6 @@
 # A backlog item, waiting to go in: a stub for every command not built
 
-**In the backlog, 2026-12-13:** `docs/requirements.md` on `slice-003a2a-facts`, items 80 and 81; this file was its draft.
+**In the backlog, 2026-12-13:** `docs/requirements.md` on `slice-003a2a-facts`, items 80 and 81, to be 82 and 83 once `main` is merged in, as `main` has an 80 and 81 of its own; this file was its draft.
 
 To go into `docs/requirements.md` as item 80, once slice-003a2c's branch has landed (79 is there).
 

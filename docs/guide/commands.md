@@ -25,7 +25,7 @@ dalbo
 ├── init                            a repo set up: its store, then its first person          the store: slice-003a2c; the rest: item 42
 │   └── --store sqlite|evolu|parity   asks nothing; else it asks, in a terminal
 ├── agent add <agent>               a person or a clanker, with its kind                    designed: slice-002d
-├── agent start <clanker>           its session's start command, from its soul              by hand (each soul); named: item 80 on main (82 once slice-003a2a-facts lands)
+├── agent start <clanker>           its session's start command, from its soul              by hand (each soul); named: item 80
 ├── slice                           a piece of work
 │   ├── add                         a new slice; dalbo gives the id                         built
 │   │   ├── --name "<name>"           required

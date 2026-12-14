@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 51, cl-rp1 48, cl-rv1 55, cl-vk7 55** (2026-12-14 00:18 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 55, cl-rp1 48, cl-rv1 58, cl-vk7 59** (2026-12-14 00:22 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -144,3 +144,10 @@ cl-ops1 msg 51 read 2026-12-13 21:45 slice-014 on main at 3c1ccbd
 cl-rp1 msg 47 read 2026-12-13 21:50 slice-013b approved once two are in
 cl-rp1 msg 48 read 2026-12-13 22:00 slice-013b approved
 cl-vk7 msg 55 read 2026-12-14 00:18 answers cl-albo1 msg 187; answered by cl-albo1 msg 188
+cl-rv1 msg 56 read 2026-12-14 00:22 answers cl-albo1 msg 189; answered by cl-albo1 msg 190
+cl-vk7 msgs 56-58 read 2026-12-14 00:30 slice-003a2a's plan done; answered by cl-albo1 msg 192
+cl-rv1 msg 57 read 2026-12-14 00:30 line-1 on any run; answered by cl-albo1 msg 193
+cl-ops1 msg 53 read 2026-12-14 00:30 an older zip refused; answered by cl-albo1 msg 194
+cl-vk7 msg 59 read 2026-12-14 00:36 round 1 written in; answered by cl-albo1 msg 195
+cl-ops1 msgs 54-55 read 2026-12-14 00:38 main's edits, the numbers, a false warning; answered by cl-albo1 msg 199
+cl-rv1 msg 58 read 2026-12-14 00:38 round 1 written in; answered by cl-albo1 msg 198

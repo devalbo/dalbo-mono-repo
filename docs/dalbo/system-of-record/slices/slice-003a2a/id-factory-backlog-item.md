@@ -1,6 +1,6 @@
 # A backlog item, waiting to go in: ids given out under the lock
 
-**In the backlog, 2026-12-13:** `docs/requirements.md` on `slice-003a2a-facts`, items 80 and 81; this file was its draft.
+**In the backlog, 2026-12-13:** `docs/requirements.md` on `slice-003a2a-facts`, items 80 and 81, to be 82 and 83 once `main` is merged in, as `main` has an 80 and 81 of its own; this file was its draft.
 
 To go into `docs/requirements.md` with the stubs item, once a branch with the backlog is next touched.
 

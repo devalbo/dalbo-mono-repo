@@ -78,6 +78,9 @@ At any point beside it: `sliceStateSet`, `branchMergedIntoSlice`, anything label
 | `RunOutcome`       | `every-stage-passed`, `failed-at-a-stage`, `unable-to-run`, `stopped`                              |
 | `HandledBy`        | `dalbo`, `clanker-by-hand`                                                                         |
 | `CommandOutcome`   | `done`, `refused`, `failed`                                                                        |
+| `TurnKind`         | `reading`, `working`, `replying`                                                                   |
+| `MeasureUnit`      | `ms`, `bytes`, `tokens`, `count`                                                                   |
+| `MeasureSource`    | `daily`, `hook`, `by-hand`                                                                         |
 | `RowKind`          | any kind of row on this page                                                                       |
 
 `SliceState`, `StageName` and `Label` are the repo's own lists, in its `dalbo/workflows.json`, `dalbo/stages.json` and `dalbo/labels.json`. A list may grow with no migration.

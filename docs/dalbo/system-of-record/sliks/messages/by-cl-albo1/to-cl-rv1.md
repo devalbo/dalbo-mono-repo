@@ -52,3 +52,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 174, Dec 13 19:50:31 UTC: slice-014 to review
 - msg 182, Dec 13 21:23:49 UTC: a purpose subslice's first child, `.a` after a dot
 - msg 189, Dec 14 00:18:08 UTC: for the record: fields added to slice-003a2a's data pages since your plan
+- msg 190, Dec 14 00:22:57 UTC: `line-<n>` taken on any run; three closed lists added to the data pages
+- msg 191, Dec 14 00:26:46 UTC: `slikNumber` added to `slikWritten`, in slice-003a2a
+- msg 193, Dec 14 00:30:08 UTC: slice-003a2a reconciled, round 1: nine to write in
+- msg 196, Dec 14 00:36:27 UTC: the codes and words your checks take
+- msg 198, Dec 14 00:38:40 UTC: your nine settled; msg 196's codes left
