@@ -93,11 +93,19 @@ plan` is built, naming it and its guard to check by hand (Design 4, `BUILT_COMMA
 6. **`planned` read as `ordered-not-started`** in one place, `stateRead` in `src/workflows/names.ts`,
    used by every read of a state (`slices`, `slice set`, `slice start`); `--state planned` refused
    there, on `slice set` and `slices` both, giving the new name (`STATE_RENAMED`; Answered).
+   **Its write side** (G3, cl-rv1's find, reconciled in msg 246): every store checks a written state
+   against `DEFAULT_LISTS.states`, version 1's six, through `checkListed` (`src/facts/store.ts`), so
+   `ordered-not-started` would be refused by the store whatever the file says. By Design 3 a state is
+   any well-formed name, judged by the file: `states` leaves `RepoLists`, and the store checks a
+   state only by its brand's schema, well-formed, never listed. The file is the one list of states;
+   no store reads it.
 7. **The refusals' codes,** the design's: `WORKFLOWS_INVALID`, `WORKFLOWS_MISSING`,
    `SLICE_MOVE_INVALID`, `WORKFLOW_REQUIRED`; and, where it gives the words but no code, mine:
    `MOVE_BY_ANOTHER_COMMAND` for a move whose command is built (giving it), `WORKFLOW_UNKNOWN` for a name the
    file hasn't, `STATE_RENAMED`, `STATE_UNKNOWN` for a stored state the slice's file hasn't, `MOVES_AMBIGUOUS`
-   as the warning's code.
+   as the warning's code. A purpose subslice's start with a workflow other than `purpose`, and `purpose`
+   on a slice that isn't one, are `SLICE_MOVE_INVALID`: the start's move is refused by its guard
+   (`is-purpose`, `not-purpose`), naming the workflow it takes, as cl-rv1 has START-42 and 43.
 8. **The default the file is copied from** is `packages/dalbo/defaults/workflows.json`, beside
    `labels.json`, held equal to the repo's byte for byte by a test (Design 6).
 9. **The JSON Schema** is `packages/dalbo/schemas/workflows.schema.json`, written by
@@ -210,7 +218,8 @@ Each a commit or a few, each compiling with its unit tests at 100%:
 3. **The file read:** `Code`'s two methods in git and the fake; `WorkflowsReader`, `main`'s file and a
    blob, once a command; Asked 1's test-folder file.
 4. **States read through the file:** `stateRead` everywhere a state is read; `slices --state`
-   taking the file's states, `planned` refused; the colors (Design 7). **`slices` and an ended
+   taking the file's states, `planned` refused; the colors (Design 7). The stores' `states` list
+   gone, a state checked well-formed only (chosen 6, G3), before part 5 writes one. **`slices` and an ended
    slice:** one in a `final` state has its branch left unread; advice that names a command (a branch
    merged, the slice not set landed) gives the slice's next move from the file, not the landing.
 5. **`slice set --state` judged by the file** (Design 4): the moves from the state it's in, with
