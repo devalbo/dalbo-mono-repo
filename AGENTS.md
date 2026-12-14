@@ -151,7 +151,11 @@ wanted next is in [the backlog](docs/requirements.md).
   on passes: the commit a step's verification row names, one named in a relay message to merge or
   branch from, and anything merged into a parent or `main`. In your own worktree you may also merge your slice's
   parent branch (or `main`, for a slice at the top) into your slice branch, when you see fit:
-  between steps, with nothing uncommitted, never a rebase. Any other git write (push, checkout,
+  between steps, with nothing uncommitted, never a rebase. You may also make a worktree of your own, a folder
+  beside the main checkout named for you (`dalbo-mono-repo-rv1-013a`), and a purpose branch of a slice
+  you're given a part of (`<slice>.implementation`, `.verification`, `.reconciliation`), from the slice's
+  branch, and commit on it (devalbo, 2026-12-14: "yes, clankers can make their own worktrees and purpose branches"); removing either stays the
+  maintainer's. Any other git write (push, checkout,
   branch, any other merge, config, a commit on another branch) is the trigger to give the
   maintainer the command instead, in a block to copy and paste. Reading git is fine.
 

@@ -19,6 +19,7 @@ erDiagram
   slikWritten ||--o{ slikHighlighted : "words picked out"
   slikWritten {
     AgentName writtenByAgent
+    SlikNumber slikNumber "the writer's next, from 1"
     SlikId replacesSlikId "or none"
     SlikFreeText slikText
   }
@@ -48,6 +49,7 @@ devalbo, 2026-12-13: "if someone's making an observation, should it come from a 
 sliks?"
 
 - **`slikWritten`:** words somebody wrote, as they wrote them, to nobody in particular or to as many as `slikAddressedTo` says.
+- **Each has its writer's number** beside its id, `slikNumber`, so it's named as people name it, "cl-vk7 msg 55" (devalbo, 2026-12-13: "Keep numbers"): the highest that writer has, plus one, given under the store's lock, never a count; an imported one keeps its own, gaps and all.
 - **`slikHighlighted`:** some of those words picked out, and the row they're about, if any. `highlightedText` is the words exactly, refused if the slik doesn't have them, and empty for
   the whole slik.
 - **What they are is a label,** put on the highlight: an observation, a nit, a decision ([what's said about a row](said-about-rows.md)).

@@ -73,7 +73,7 @@ they differ.
 
 1. **slice-003a, the format release:** every fact's schema; the workflow's states read from
    `dalbo/workflows.json`, a repo's own; **the JSON store**, files on a `records` branch with
-   Markdown renderings, kept in parity; `dalbo all`, `runs`, `verdict`: the checks as one recorded
+   Markdown renderings, kept in parity; `dalbo check`, `runs`, `verdict`: the checks as one recorded
    verdict.
 2. **slice-003b:** `handoff`, `handoffs`, `review`: a branch at a pinned head, and verdicts on it.
 3. **slice-003c:** `dalbo candidate` build, show, list, retry, abandon, land: the merge built and

@@ -81,6 +81,14 @@ flowchart TD
    ([reviews](reviews.md#before-its-asked)).
 3. **Reviewed:** the design alone, by the plan reviewer, then as the user wishes, a fresh
    reader walking the user through it ([reviews](reviews.md)).
+   **And by the builder and the verifier, on its contracts and how it's tested** (devalbo, 2026-12-14: "verifier and builder should have HUGE input on contracts/interaction and test accessibility and points of access for test code against system under test... and IF IT'S HARD TO TEST, REWRITE IT TO BE EASIER TO TEST!"; [principles](../principles.md#hard-to-test-is-a-design-fault-rewrite-it)):
+   each reads the design's contracts, how its parts meet, and where a test reaches the system under
+   test, and says what would be hard to build or hard to test, with what would make it easy: a port, a
+   pure function, a seam named in the contract. What they say goes into the design before it's
+   approved, the slice owner taking it in, or to the user where it's a choice. Neither writes its plan
+   yet; the plans start at 2, from the design as approved. **Hard to test, found later,** is the same:
+   a design matter for the slice owner, and the code rewritten to be easy to test, never the check bent
+   around it.
    **A slice that changes what's stored has its data schemas reviewed too,** with the user, before 1.4 (devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review"):
    every new or changed fact, field by field, what a null means, what it's named, and what it can't say; since
    nothing is dearer to change once facts are written. Kept as `schema-review.md` in the slice's folder.
@@ -98,6 +106,12 @@ build; one written from the design alone checks what was asked for, so a step th
 done-when line is found, not designed away ([principles: susfactor](../principles.md#susfactor);
 the one relation, not the author validates the author). **Why at once:** neither waits on the
 other.
+
+**Ahead, when free** (devalbo, 2026-12-14: "if clankers have availability, it's good for them to work ahead of slices"):
+a builder or verifier with nothing of its own waiting writes its plan for a slice further on, one whose design is
+approved, while the slices before it are built or land. The slice owner names which, in the roadmap's order, and sends
+it as at any other start. Only the plans go ahead: a build still waits for what its slice needs first, and its plan is
+read again against that code before the build begins.
 
 1. **Two purpose subslices, onto the slice's branch** ([concepts: subslice](../concepts.md#subslice)),
    each its own branch, one writer, one file:
@@ -148,19 +162,25 @@ other.
    branch head, named as their ids, with no slice facts, and logs each in `by-hand.md` with what
    its recording will need: id, parent, branch, base commit, owner (who it's assigned to). **At 003a2's release** the
    user records each from that line (devalbo, 2026-12-12: "At the release"), as formats.md's
-   answer 16 does for slices started before the workflows.
+   answer 16 does for slices started before the workflows. **After it** (built on slice-003a2a's
+   branch), dalbo does both: `slice add --purpose <purpose> --parent <slice>`, then
+   `slice start <slice>.<purpose>`, which takes no plan and prints the branch's one git command.
 
    **Both openings are checked when a plan is approved** (devalbo, 2026-12-13: "Check the section is there"): one
    whose alignment, or whose analysis, is missing or empty isn't approved. By hand, by the one approving; then
    `dalbo slice approve`'s to refuse (slice-002c). What they say is the approver's to judge.
 
-2. **The verifier reads neither the implementation nor any message about it** until both are
-   merged (devalbo, 2026-12-12: "Rule + no redo"): its verification is written from the approved
-   design and the code as it is, and a matter of the implementation goes to the builder alone. The
-   builder may read the verification as it's written.
+2. **Neither reads the other's part, nor any message about it, until its own is handed off,**
+   committed (3) (devalbo, 2026-12-12: "Rule + no redo"; 2026-12-14: "contract and design are
+   supposed to be the only inputs to verification", then, of the builder, "i want the line... all
+   implementation and verification planning, ideally, comes from the design/contract discussion and
+   review"). Each is written from the approved design and the code as it is; a matter of the other
+   part goes to its author alone, and one the design doesn't settle to the slice owner. Only then
+   does each read the other's, to approve it, and nothing in its own changes for what it reads
+   there: a difference between them is the reconciliation's.
 3. **Each part handed off** when written: committed, the format check passed, the reconciler told, naming the commit, through the
-   user ([messages](messages.md)). **The verification first, or at once:** its
-   hand-off commit is what shows, later, that it was written before the implementation was read.
+   user ([messages](messages.md)). **That commit is what shows, later, that it was written before
+   the other was read;** which is handed off first doesn't matter.
 
 ## 3. Brought together
 
@@ -175,10 +195,10 @@ validate them as part of the process"; then "actually, the reconciler should "do
 notified by implementor and verifier"). Never a rebase, never forced. First for slice-003a2c.
 
 1. **The implementation and verification plans merged** by the reconciler, once both are handed off, onto the reconciliation branch, made
-   from the slice's branch: **the verification first,** so the order is in its history; docs only, so the
+   from the slice's branch, the verification first; docs only, so the
    format check on the files changed and no full check (devalbo, 2026-12-12: "Format check only"). **The
-   order checked** (devalbo: "Order + mark"): the reconciler confirms the verification's hand-off commit
-   came before the implementation was merged, and tells the scribe, who records it in the slice's
+   order checked** (devalbo: "Order + mark"): the reconciler confirms each part's hand-off commit
+   came before its author's review of the other part (2), and tells the scribe, who records it in the slice's
    `landing.md` with the two commits; the planner carries it into the slice's story. The reconciling may
    begin before the merges (devalbo, 2026-12-12: "Allow, and amend 3.1"): they change neither file.
 2. **Reconciled, the planner running point** (devalbo, 2026-12-12: "there should be a little bit of
@@ -244,8 +264,15 @@ small.
 
 ## Smells
 
-A verifier whose verification was written after reading the implementation, or a message about it:
+A builder or a verifier whose part was written after reading the other's, or a message about it:
 **anchored validation**, a [process smell](../concepts.md#smell-and-its-types). Silent: git doesn't
 record what anyone reads, so it's shown by order (3.1), declared by the verifier, and named in the
 review, back to step 2.2. First seen in this process's own first use: cl-albo1's msg 79 told the
 verifier the builder's first step (cl-rp1's finding 3).
+
+**A test that isn't simple to write** (devalbo, 2026-12-14: "tests should be simple to write, and if
+they aren't, that's a smell!!!!"): a long setup, a real git or clock or network, a check reaching past
+a contract, a fixture copied from test to test. A [test smell](../concepts.md#smell-and-its-types),
+said by whoever writes the test, the builder's unit tests or the verifier's checks: to the slice owner,
+and the code rewritten to be easy to test, never the test made to cope
+([principles](../principles.md#hard-to-test-is-a-design-fault-rewrite-it)).

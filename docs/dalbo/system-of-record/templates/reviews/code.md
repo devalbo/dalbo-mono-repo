@@ -1,6 +1,6 @@
 # Reviewing a branch's code
 
-Template: review guide: code, version 3, 2026-12-09T23:48Z.
+Template: review guide: code, version 4, 2026-12-14T01:04Z.
 
 <!--
 The guide for a code review (bfg-mono-repo's docs/work-items.md, "A review"), by clanker-1 and the owner of each
@@ -9,6 +9,7 @@ docs/dalbo/system-of-record/slices/<slice-NNN>/reviews/code/by-<reviewer>.md (do
 other/<branch>/ for a branch with no slice).
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 4, 2026-12-14T01:04Z: the docs checked, the command catalog first (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work").
 - 3, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
 - 2, 2026-12-09T04:10Z: review files by-<reviewer>.md, first from-; the slice's sign-off in sign-off/, first verification/.
 - 1, 2026-12-09T03:58Z: first.
@@ -25,3 +26,5 @@ Read the branch's own change against where it meets `main`, whole, with its plan
 5. **Commit messages:** each one-line, by code-style-rule-29, no old version names.
 6. **The handoff:** its risk rating, its departures (any name or word people see, changed), its
    passing `--quick` on the pinned head.
+7. **The docs, with the code:** each command this branch adds, changes or replaces is in the command catalog as built, its status, options
+   and what it writes; the data pages, README, features and processes say what the code does. A doc left behind is a finding.

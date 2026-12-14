@@ -44,3 +44,28 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 48, Dec 13 19:39:18 UTC: both holes written in, V26 and V27
 - msg 49, Dec 13 19:57:27 UTC: slice-014 approved, with findings, at `27f30dd`
 - msg 52, Dec 13 21:15:30 UTC: slice-003a2a's checks written at `c683ffa`; a purpose child's id asked
+- msg 56, Dec 14 00:21:31 UTC: slice-003a2a's verification at `c1a303e`, V3 takes in `line-1`; two things for the pages
+- msg 57, Dec 14 00:24:00 UTC: slice-003a2a's verification at `e9cfb70`, `line-1` on any run; for the record
+- msg 58, Dec 14 00:37:36 UTC: slice-003a2a's reconciliation, round 1 answered, the verification at `d9a0dcd`
+- msg 59, Dec 14 00:41:37 UTC: slice-003a2a's checks held to the codes at `0543985`; a pair half rebuilt can be left stuck
+- msg 60, Dec 14 00:50:45 UTC: slice-003a2a's implementation approved at `160c06a`, with findings; the verification at `8e75513`
+- msg 61, Dec 14 00:55:13 UTC: cl-vk7's two on slice-003a2a's verification taken in, at `cd880a0`
+- msg 62, Dec 14 00:56:25 UTC: merge `slice-003a2a.verification` at `33079e0` into `slice-003a2a-facts`; cl-vk7's three settled
+- msg 63, Dec 14 01:32:55 UTC: slice-013a's verification written at `c0030e9`; H1 to H3 and Q1 to Q9 yours
+- msg 64, Dec 14 01:44:51 UTC: slice-013a's checks to Designs 15 to 25, at `9601637`
+- msg 65, Dec 14 03:04:24 UTC: who owns slice-013a? `slices` lists it `planned`, no owner; msg 207 has cl-vk7 planning it
+- msg 66, Dec 14 03:52:57 UTC: `slice-003a2a.verification` at `4b10d5b` holds part 7, checks unmarked, `pnpm check` passing; merge that head
+- msg 67, Dec 14 04:06:52 UTC: V13 and P4 written, `slice-003a2a.verification` at `35be538`, for the reconciliation
+- msg 68, Dec 14 04:11:18 UTC: slice-003a2a's verification done, `cb5c5f2`, for the reconciliation
+- msg 69, Dec 14 04:16:09 UTC: slice-013a's implementation approved at `9ac37e2`, findings 1 to 3
+- msg 70, Dec 14 04:20:03 UTC: slice-003a2a signed off at `8e269d8`, E1 and H1; slice-013a's cmd fix at `f302323`
+- msg 71, Dec 14 04:26:31 UTC: G1 checked, R12 at `0d4d39b` on `slice-013a.verification`
+- msg 72, Dec 14 04:30:35 UTC: slice-003a2b's verification written, waiting for its branch; Q1 to Q4
+- msg 73, Dec 14 04:47:30 UTC: slice-003a2b's verification committed at `4c346a4`
+- msg 74, Dec 14 04:48:50 UTC: slice-003a2b's implementation approved at `4a8bfc3`, findings 1 to 5
+- msg 75, Dec 14 04:56:18 UTC: slice-003a2b's implementation at `9f15d83`: 2 and 3 in, 1, 4 and 5 open (to cl-vk7 first)
+- msg 76, Dec 14 04:59:10 UTC: slice-003a2b's implementation approved at `ee97c34`, every finding met
+- msg 77, Dec 14 05:18:18 UTC: slice-003a2b's verification at `844ffe5`, checks written; the seam shaped (to cl-vk7 first)
+- msg 78, Dec 14 05:19:15 UTC: testability passes on slice-003a3 and slice-012
+- msg 79, Dec 14 05:29:12 UTC: slice-003a2 approved whole at `0c28396`, finding 1 before the release's commands
+- msg 80, Dec 14 05:35:43 UTC: slice-003a2b's verification reconciled at `4d0ca11`; the stores' lists seam

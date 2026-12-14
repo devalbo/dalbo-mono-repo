@@ -38,3 +38,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 46, Dec 13 21:28:27 UTC: slice-003a4's design approved, 9 to 16 settle 1 to 8
 - msg 47, Dec 13 21:44:34 UTC: slice-013b's other look, approved once two are written in: by-hand tokens counted twice, and DALBO_CLANKER by session
 - msg 48, Dec 13 21:47:12 UTC: slice-013b approved; this session's DALBO_CLANKER is cl-albo1, Design 16's case
+- msg 50, Dec 14 00:42:01 UTC: slice-012's Designs 8 to 14: approval held on 1 to 5, another look asked; 1 needs devalbo's answer
+- msg 51, Dec 14 00:50:29 UTC: slice-012's folded design: approved once 1 is written in, no other look
+- msg 52, Dec 14 01:35:45 UTC: slice-002c's design: approved, with findings, another look asked at 1 to 4
+- msg 53, Dec 14 01:46:56 UTC: slice-002c's design: approved, no other look
+- msg 54, Dec 14 05:35:55 UTC: slice-003a2 reviewed whole for `main`: approved once 1 and 2 are in

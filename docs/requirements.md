@@ -1301,7 +1301,15 @@ on devalbo's approval of ts-morph.
     (unit, integration, e2e by its `@e2e` tag, property), read from a test run's report, since
     `vitest list` finds no tests in a contract suite's file; the list and the counts printed, and kept
     as `docs/dalbo/system-of-record/tests.md`, a rendering once the JSON store is built. By hand until
-    then, the dailies' part 12. Beside item 45, `dalbo daily`, which runs it.
+    then, the dailies' part 12. Beside item 45, `dalbo daily`, which runs it. **And at every
+    candidate into `main`** (devalbo, 2026-12-14, asking why 149 scenarios were skipped: "as a
+    candidate gets brought to main, it would be good to have a count of the different test types
+    brought in and where (e2e, integration, etc)"): each kind's passed, expected to fail and
+    skipped, the target's last check against the candidate's and the difference, the skips by tag
+    (`@e2e`, `@parity`, `@designed`, `@by-hand`), and the test files added, changed and removed by
+    folder, in the slice's `landing.md`; written by `dalbo candidate build` (slice-003c) from the
+    reports moon writes to `packages/*/.check/numbers/`. By hand by the scribe until then
+    (`processes/merging.md` 3, on `records`).
 80. **`dalbo agent start <clanker>`: a clanker's session start command, from its soul.** devalbo,
     2026-12-13: "each soul should have its own starting command somewhere in its docs"; then, of this
     item, "do the backlog item as well". Prints the commands that start the clanker's session, the
@@ -1326,9 +1334,6 @@ on devalbo's approval of ts-morph.
     "adds" some 350 files "not its plan", and named each on one line. Its plan was committed long
     before. The rule: the first commit is looked for among the branch's own, merges left out; and a
     list of files in a warning has a limit, as "5 named, and 345 more".
-
-81 is `main`'s, an interim landing isn't a landing (`21fdd9f`), here once `main` comes in through this branch's parent; this line holds its place till then.
-
 82. **A stub for every command that isn't built.** devalbo, 2026-12-13: "can we stub out implementations for all of these
     commands with an instruction for the clanker to handle it as the "low cost" implementation? that way, the clanker
     could implement a "good enough" version to the slice responsible or notes about how they implemented it (e.g. SQL
@@ -1355,6 +1360,13 @@ on devalbo's approval of ts-morph.
     - **Sliks' numbers too:** each sender's next, given out the same way, not counted from a folder.
 
     Near: slice-003a2a's ids (worked out once, carried); slice-012, sliks' numbers; item 43, the lock.
+
+84. **A slice that only groups others starts its children on its target, unasked.** Seen by cl-albo1,
+    2026-12-14, starting slice-013a: slice-013 groups 013a and 013b and has no branch, so `slice
+    start` refused, `ONTO_INVALID: slice-013 has no start recorded`, and took `--onto main` by
+    hand. A parent with no start, at the top, has `main` as its children's target; under a started
+    slice, its branch. dalbo works that out and says so, leaving `--onto` for the rare other case.
+    (82 and 83 came to `main` with slice-003a2; this was 82 until then, cl-albo1 msg 199.)
 
 ## Found while drawing subslices
 
@@ -1472,6 +1484,13 @@ alternating a number and a letter ("i only want new slice ID pattern/shape").
 
 ## Suggested, not decided
 
+- **Role souls, beside the clankers'.** devalbo, 2026-12-14: "we might need role souls at some
+  point, not necessarily individual clankers". What's the role's (the builder's, the verifier's,
+  the reconciler's, the scribe's) written once, and a clanker's soul holding only what's its own and
+  which roles it takes. Seen the same day: the builder's and the verifier's duty to shape a design's
+  contracts and test access was written into both cl-vk7's and cl-rv1's souls, the same line twice;
+  and the guide's `processes/roles.md` already names the roles. Would change how a session is
+  started (item 80, `dalbo agent start`), and a second builder would need no copied soul.
 - **Testing devalbo's theory: cheaper detection against cheaper deception.** Far down the road.
   devalbo, 2026-12-10: "as costs decrease, hopefully \"secret planning against stated
   objectives\" becomes easier to detect/harder to pull off"; then "doing tests would be
