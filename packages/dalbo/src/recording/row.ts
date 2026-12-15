@@ -20,7 +20,14 @@ import type { Conditions } from "./conditions.ts";
 import type { KeptOutput } from "./output.ts";
 import type { Reading } from "./reader.ts";
 import { scrubLine, scrubText } from "./scrub.ts";
-import { type CommandLine, commandLineSchema, type Program, resolvedOf, typedOf } from "./typed.ts";
+import {
+  type CommandLine,
+  commandLineSchema,
+  type Program,
+  resolvedOf,
+  splitWords,
+  typedOf,
+} from "./typed.ts";
 import type { Why } from "./why.ts";
 
 /**
@@ -73,15 +80,22 @@ const becauseOf = (because: BecauseFreeText | null): BecauseFreeText | null =>
  * A row written the old way, waiting in the pending file in no store yet, scrubbed as it's drained
  * (slice-012a, Design 4): its line, what it resolved to and why it was run, each cut after.
  */
+/**
+ * A kept line judged again at the drain: one cut at 8,000 inside a quote, as this dalbo cuts a long
+ * line, is closed first, so it's judged as its command rather than put as `***redacted***` whole;
+ * then cut again (cl-rv1's V1, run over the build).
+ */
+const drained = (line: string): CommandFreeText => {
+  const closed = splitWords(commandLineSchema.parse(line)) === null ? `${line}"` : line;
+  return kept(scrubLine(commandLineSchema.parse(closed)));
+};
+
 export const scrubbedRow = (
   fact: FactOf<DalboFacts, "commandRan">,
 ): FactOf<DalboFacts, "commandRan"> => ({
   ...fact,
-  commandTyped: kept(scrubLine(commandLineSchema.parse(fact.commandTyped))),
-  resolvedToCommand:
-    fact.resolvedToCommand === null
-      ? null
-      : kept(scrubLine(commandLineSchema.parse(fact.resolvedToCommand))),
+  commandTyped: drained(fact.commandTyped),
+  resolvedToCommand: fact.resolvedToCommand === null ? null : drained(fact.resolvedToCommand),
   invokedBecause: becauseOf(fact.invokedBecause),
 });
 

@@ -108,6 +108,21 @@ describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, De
   });
 });
 
+describe("a long line at the drain (slice-012a, cl-rv1's V1)", () => {
+  it("keeps a line cut inside a quote as its command, not redacted whole", async () => {
+    const fake = workspace();
+    const long = "a".repeat(7990);
+    await cli(fake, "slices", "--because", `x ${long}`);
+    await cli(fake, "slice", "add", "--name", "one");
+    const slices = [...fake.rows.sqlite.values()].find(
+      ({ fact }) => fact.type === "commandRan" && fact.commandName === "slices",
+    );
+    const typedLine = slices?.fact.type === "commandRan" ? slices.fact.commandTyped : "";
+    expect(typedLine.startsWith('dalbo slices --because "x aaa')).toBe(true);
+    expect(typedLine.length).toBeLessThanOrEqual(8000);
+  });
+});
+
 describe("rows a store is still missing, and what's carried", () => {
   it("on one store of the pair, keeps what the other is missing pending, till a write reaches it", async () => {
     const fake = workspace({ store: "sqlite" });
