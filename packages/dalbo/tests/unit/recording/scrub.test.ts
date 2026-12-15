@@ -1,0 +1,210 @@
+import { describe, expect, it } from "vitest";
+import { option, string } from "@optique/core";
+import { z } from "zod";
+import { SLICES } from "../../../src/cli/sliceCli.ts";
+import { COMMANDS } from "../../../src/cli/commands.ts";
+import { cliWordSchema, commandLineSchema, type CliWord } from "../../../src/cli/words.ts";
+import { commandNameSchema } from "../../../src/facts/kinds/brands.ts";
+import { commandIn, knownCommand } from "../../../src/recording/marks.ts";
+import { readWords, type Reading, UNREAD } from "../../../src/recording/reader.ts";
+import { REDACTED, scrubLine, scrubWords } from "../../../src/recording/scrub.ts";
+import { cli } from "../../helpers/cli.ts";
+import { workspace } from "../../helpers/sliceCommands.ts";
+
+/**
+ * A secret never kept in a command's record (slice-012a, Design 1): by place, by an unknown
+ * option's value in words not read, in a block's lines, and by shape across words.
+ */
+
+const RELAY = "***redacted: a relay address***";
+
+const PENDING = "/home/me/.local/share/dalbo/pending/0123456789ab.jsonl";
+
+/** Words as the shell gives them. */
+const words = (...given: readonly string[]): readonly CliWord[] =>
+  given.map((word) => cliWordSchema.parse(word));
+
+/** The words scrubbed, as `reading` parts them. */
+const scrubbed = (reading: Reading, ...given: readonly string[]): readonly string[] => {
+  const read = readWords(words(...given), reading);
+  return scrubWords(
+    read.map(({ word }) => word),
+    read.map(({ part }) => part),
+  );
+};
+
+/** `slices`, named, its words refused. */
+const SLICES_UNREAD: Reading = { named: 1, options: SLICES.options.usage, read: false };
+const SLICES_READ: Reading = { ...SLICES_UNREAD, read: true };
+
+/** A usage of one option, for a command known by name. */
+const usageOf = (name: `--${string}`) => option(name, string()).usage;
+
+/** A line kept, scrubbed. */
+const line = (text: string): string => scrubLine(commandLineSchema.parse(text));
+
+describe("an unknown option's value, in words dalbo couldn't read (Design 1)", () => {
+  it("takes the next word, as its shape's kind or redacted", () => {
+    expect(scrubbed(SLICES_UNREAD, "slices", "--rely", "hunter2")).toEqual([
+      "slices",
+      "--rely",
+      REDACTED,
+    ]);
+    expect(
+      scrubbed(SLICES_UNREAD, "slices", "--rely", "ws://someone:a-secret@localhost:9/"),
+    ).toEqual(["slices", "--rely", RELAY]);
+  });
+
+  it("judges each dashed word as an option of its own, a Mac's dash too", () => {
+    expect(scrubbed(SLICES_UNREAD, "slices", "--onwer", "--rely", "hunter2")).toEqual([
+      "slices",
+      "--onwer",
+      "--rely",
+      REDACTED,
+    ]);
+    expect(scrubbed(UNREAD, "—relay", "hunter2")).toEqual(["—relay", REDACTED]);
+    expect(scrubbed(SLICES_UNREAD, "slices", "--rely", "--owner", "devalbo")).toEqual([
+      "slices",
+      "--rely",
+      "--owner",
+      "devalbo",
+    ]);
+  });
+
+  it("takes a value given after = or :, and leaves an empty one", () => {
+    expect(scrubbed(UNREAD, "--rely=hunter2", "--rely:x", "--rely=")).toEqual([
+      `--rely=${REDACTED}`,
+      `--rely:${REDACTED}`,
+      "--rely=",
+    ]);
+  });
+});
+
+describe("what an unknown option leaves (Design 1)", () => {
+  it("leaves a dashed word Optique took as an argument, in a command read", () => {
+    expect(scrubbed(SLICES_READ, "slices", "--", "--rely", "hunter2")).toEqual([
+      "slices",
+      "--",
+      "--rely",
+      "hunter2",
+    ]);
+  });
+
+  it("leaves what's already in a secret's place, so twice is once", () => {
+    const once = scrubbed(SLICES_UNREAD, "slices", "--rely", "hunter2", "--relay=ws://x");
+    expect(scrubbed(SLICES_UNREAD, ...once)).toEqual(once);
+    expect(scrubbed(UNREAD, "--rely", "<withheld>", `--rely=${REDACTED}`)).toEqual([
+      "--rely",
+      "<withheld>",
+      `--rely=${REDACTED}`,
+    ]);
+    expect(scrubbed(UNREAD, "--relay=<withheld>")).toEqual(["--relay=<withheld>"]);
+  });
+});
+
+describe("by shape, over the words as one line (Design 1)", () => {
+  it("takes a secret whose shape runs across words, keeping what's around it", () => {
+    expect(scrubbed(SLICES_READ, "slices", "--note", "password:", "hunter2", "x")).toEqual([
+      "slices",
+      "--note",
+      "password:",
+      "***redacted: a named secret***",
+      "x",
+    ]);
+    expect(
+      scrubbed(
+        UNREAD,
+        "a",
+        "-----BEGIN",
+        "PRIVATE",
+        "KEY-----",
+        "MIIE",
+        "-----END",
+        "PRIVATE",
+        "KEY-----z",
+      ),
+    ).toEqual(["a", "***redacted: a private key***", "z"]);
+    expect(scrubbed(UNREAD, "x=ws://a", "b")).toEqual([`x=${RELAY}`, "b"]);
+  });
+
+  it("judges words given with no parts by shape, as positionals", () => {
+    expect(scrubWords(words("--rely", "ghp_" + "a".repeat(36)), [])).toEqual([
+      "--rely",
+      "***redacted: a token***",
+    ]);
+  });
+
+  it("judges a line by the longest command name that fits its words", () => {
+    knownCommand(commandNameSchema.parse("try"), usageOf("--rely"));
+    knownCommand(commandNameSchema.parse("try it"), usageOf("--other"));
+    expect(commandIn(words("try", "it", "x"))?.named).toBe(2);
+    expect(commandIn(words("nothing"))).toBeNull();
+  });
+
+  it("takes a whole word that starts as a relay's address, its spaces too", () => {
+    expect(scrubbed(UNREAD, "ws://a b c", "d")).toEqual([RELAY, "d"]);
+  });
+});
+
+describe("a block's lines, each judged as its own (Design 1, In a block)", () => {
+  it("judges a dalbo line as its command, not read", () => {
+    expect(COMMANDS.length).toBeGreaterThan(0);
+    expect(line("dalbo slices --rely hunter2")).toBe(`dalbo slices --rely ${REDACTED}`);
+    expect(line("pnpm dalbo slices --owner devalbo --relay ws://x")).toBe(
+      `pnpm dalbo slices --owner devalbo --relay "${RELAY}"`,
+    );
+    expect(line("dablo slices --rely hunter2")).toBe(`dablo slices --rely ${REDACTED}`);
+  });
+
+  it("judges git, echo and cd by shape alone", () => {
+    expect(line('git commit -m "--rely hunter2"')).toBe('git commit -m "--rely hunter2"');
+    expect(line("git commit -m password=x")).toBe(
+      'git commit -m "password=***redacted: a named secret***"',
+    );
+    expect(line("echo --rely hunter2")).toBe("echo --rely hunter2");
+  });
+
+  it("puts a line with a quote left open as redacted, whole", () => {
+    expect(line('dalbo slices "open')).toBe(REDACTED);
+  });
+
+  it("judges cmd's lines inside its own words, and any other word with spaces by place and shape", () => {
+    const cmd = COMMANDS.find(({ name }) => name === "cmd");
+    const reading: Reading = { named: 1, options: cmd?.options.usage ?? null, read: true };
+    expect(scrubbed(reading, "cmd", "blk-1", "--", "dalbo slices --rely hunter2")).toEqual([
+      "cmd",
+      "blk-1",
+      "--",
+      `dalbo slices --rely ${REDACTED}`,
+    ]);
+    expect(scrubbed(SLICES_READ, "slices", "--note", "fix -x thing --relay ws://y")).toEqual([
+      "slices",
+      "--note",
+      `fix -x thing --relay "${RELAY}"`,
+    ]);
+    expect(scrubbed(SLICES_READ, "slices", "--note", "a plain note")).toEqual([
+      "slices",
+      "--note",
+      "a plain note",
+    ]);
+    expect(scrubbed(SLICES_READ, "slices", "--note", 'say "hi password=x')).toEqual([
+      "slices",
+      "--note",
+      'say "hi password=***redacted: a named secret***',
+    ]);
+  });
+});
+
+describe("why it was run, scrubbed and cut (cl-rv1's implementation review, 1)", () => {
+  it("cuts --because at 4,000 after its scrub, so a secret's longer words never take it past", async () => {
+    const fake = workspace();
+    const because = `${"a".repeat(3985)} ws://x:y@z`;
+    expect((await cli(fake, "slices", "--because", because)).code).toBe(0);
+    const [row] = (fake.files.get(PENDING) ?? "").split("\n");
+    const kept = z
+      .object({ fact: z.object({ invokedBecause: z.string() }) })
+      .parse(JSON.parse(row ?? "{}")).fact.invokedBecause;
+    expect(kept).toBe(`${"a".repeat(3985)} ${RELAY}`.slice(0, 4000));
+    expect(kept).not.toContain("x:y");
+  });
+});

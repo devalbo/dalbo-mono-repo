@@ -38,10 +38,13 @@ export interface Reading {
 /** Words read as no command: nothing named, no options, not read. */
 export const UNREAD: Reading = { named: 0, options: null, read: false };
 
+/** A dash a word may begin with: the shell's, or one a Mac has joined (`—relay`; slice-012a, Design 1). */
+export const startsWithDash = (word: CliWord): boolean => /^[-\u2013\u2014]/u.test(word);
+
 /** The option a word names, `--relay` of `--relay=…`; null for a word that doesn't begin with a dash. */
 export const optionIn = (word: CliWord): TermWord | null => {
   const [name = ""] = word.split("=");
-  return word.startsWith("-") ? termWordSchema.parse(name) : null;
+  return startsWithDash(word) ? termWordSchema.parse(name) : null;
 };
 
 /** Each option a usage takes, by each of its names, and whether it takes a value. */
@@ -64,7 +67,7 @@ interface At {
 
 /** Whether `word` is the value of the option waiting for one. */
 const isValue = (word: CliWord, awaiting: TermWord | null, reading: Reading): boolean =>
-  awaiting !== null && (reading.read || markOf(awaiting) === "withheld" || !word.startsWith("-"));
+  awaiting !== null && (reading.read || markOf(awaiting) === "withheld" || !startsWithDash(word));
 
 /**
  * A word after the command's name: an option's value; after `--`, a positional; `--` itself; an

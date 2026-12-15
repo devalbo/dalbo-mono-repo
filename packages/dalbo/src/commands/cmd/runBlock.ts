@@ -18,7 +18,8 @@ import type { DalboFacts, FactOf } from "../../facts/schema.ts";
 import type { RepoId } from "../../facts/storeWhere.ts";
 import { type Conditions, conditionsOf } from "../../recording/conditions.ts";
 import { commandRow } from "../../recording/row.ts";
-import { type CommandLine, quoted, withheldIn } from "../../recording/typed.ts";
+import { scrubLine, scrubText } from "../../recording/scrub.ts";
+import { type CommandLine, quoted } from "../../recording/typed.ts";
 import { type CommandResult, succeeded } from "../result.ts";
 import { signAndWriteWith } from "../signing.ts";
 import { placeOf, type WriteArgs } from "../storeAccess.ts";
@@ -59,10 +60,10 @@ const timeOf = (ms: number) => timestampSchema.parse(new Date(ms).toISOString())
 /** The commit where git isn't asked: under `TEST_DALBO_STORE_DIR`, as dalbo's version is. */
 const NO_COMMIT = commitSchema.parse("0".repeat(40));
 
-/** The block as its run keeps it (`targetsTyped`): its id, then each line, withheld applied. */
+/** The block as its run keeps it (`targetsTyped`): its id, then each line, scrubbed (slice-012a), cut after. */
 const targetsOf = (block: Block) =>
   targetsFreeTextSchema.parse(
-    [block.name, "--", ...withheldIn(block.lines.map(({ line }) => cliWordSchema.parse(line)))]
+    [block.name, "--", ...block.lines.map(({ line }) => scrubLine(line))]
       .map((word) => quoted(cliWordSchema.parse(word)))
       .join(" ")
       .slice(0, 8000),
@@ -193,7 +194,9 @@ const endedRow = (
       ? stageNameSchema.parse(`line-${String(stopped.at)}`)
       : null,
   errorMessage:
-    thrown === null ? null : errorFreeTextSchema.parse(String(thrown.error).slice(0, 20_000)),
+    thrown === null
+      ? null
+      : errorFreeTextSchema.parse(scrubText(String(thrown.error)).slice(0, 20_000)),
   durationMs: durationMsSchema.parse(Math.max(0, Math.round(ms - startedAt))),
   savedByCacheMs: null,
   reportLocation: null,

@@ -2,7 +2,7 @@ import { map, type Parser } from "@optique/core";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { CommandName } from "../facts/kinds/brands.ts";
 import type { Call } from "../cli/args.ts";
-import { checkMarked } from "./marks.ts";
+import { checkMarked, knownCommand } from "./marks.ts";
 import { runRecorded } from "./run.ts";
 import type { Why } from "./why.ts";
 
@@ -34,6 +34,7 @@ export const recorded = <T extends Why>(
   body: Body<T>,
 ): Declared => {
   checkMarked(name, options);
+  knownCommand(name, options.usage);
   return {
     name,
     options,

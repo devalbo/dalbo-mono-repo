@@ -3,6 +3,8 @@ import type { z } from "zod";
 import type { ErrorCode } from "../commands/result.ts";
 import type { CliWord, Usage } from "../cli/words.ts";
 import {
+  type BecauseFreeText,
+  becauseFreeTextSchema,
   type CommandFreeText,
   commandFreeTextSchema,
   type CommandName,
@@ -17,6 +19,7 @@ import type { RepoId } from "../facts/storeWhere.ts";
 import type { Conditions } from "./conditions.ts";
 import type { KeptOutput } from "./output.ts";
 import type { Reading } from "./reader.ts";
+import { scrubText } from "./scrub.ts";
 import { type CommandLine, type Program, resolvedOf, typedOf } from "./typed.ts";
 import type { Why } from "./why.ts";
 
@@ -62,6 +65,10 @@ const readingOf = (ran: Ran): Reading => ({
 const kept = (line: CommandLine): CommandFreeText =>
   commandFreeTextSchema.parse(line.slice(0, 8000));
 
+/** Why it was run, scrubbed first, then cut to the field's 4,000, since a secret's words can be longer than it. */
+const becauseOf = (because: BecauseFreeText | null): BecauseFreeText | null =>
+  because === null ? null : becauseFreeTextSchema.parse(scrubText(because).slice(0, 4000));
+
 const timeOf = (ms: number) => timestampSchema.parse(new Date(ms).toISOString());
 
 /** The run's `commandRan` (`data/commands-run.md`): every field filled, or none, as the row says. */
@@ -94,7 +101,7 @@ export const commandRow = (
   durationMs: durationMsSchema.parse(Math.max(0, Math.round(times.at - times.startedAt))),
   startedAt: timeOf(times.startedAt),
   promptedBySlikId: ran.why?.promptedBy ?? null,
-  invokedBecause: ran.why?.because ?? null,
+  invokedBecause: becauseOf(ran.why?.because ?? null),
   dalboVersion: conditions.dalboVersion,
   modelName: null,
   machineName: conditions.machineName,
