@@ -46,7 +46,7 @@ against it before step 1, and anything that moves goes to the slice owner.
     kind's CSV a fact and its author. The check reuses both: it reads no store.
   - **Surprised by nothing in the design.** One thing it doesn't say: how "every message on `records`" (Done when 2) goes
     through the check, whose use takes an export and pending files. Asked of the slice owner as a contract question
-    (Asked, 1); the parts don't wait on it.
+    (Asked, 1), answered in msg 346: `--text <file>…`, part 6.
 
 ## Where it lives
 
@@ -87,7 +87,7 @@ export const scrubLine: (line: CommandLine) => CommandLine;
 
 // src/secrets/check.ts
 export interface CheckRead { readonly byKind: …; readonly byFile: …; readonly changed: readonly { file; row; kind; field }[] }
-export const checkOf: (zip: Uint8Array, pending: readonly { file: FilePath; text: FileText }[]) => CheckRead | { refused: string };
+export const checkOf: (zip: Uint8Array, pending: readonly Given[], texts: readonly Given[]) => CheckRead | { refused: string };
 export const exitOf: (read: CheckRead | { refused: string }) => 0 | 1 | 2;
 ```
 
@@ -120,9 +120,11 @@ bin reads for it, so its tests give it fixtures and never a file.
    it's taken (`commandTyped` and `resolvedToCommand` by `scrubLine`, `invokedBecause` by `scrubText`); one with
    `missing` set is taken as it is.
 6. **The check** (Design 4, before), `src/secrets/check.ts` and `bin/scrubCheck.ts`: `node packages/dalbo/bin/scrubCheck.ts
-   <export zip> [--pending <file>]…`. It reads each file it's named and nothing else, judges `commandRan`'s three fields and
+   <export zip> [--pending <file>]… [--text <file>]…`. It reads each file it's named and nothing else, judges `commandRan`'s three fields and
    `runStarted`'s `targetsTyped` and `runEnded`'s `errorMessage` as the scrubber would now, and prints the rows read by
-   kind and by file, then each row it would change by file, row and field, never what's in it. Exit 0, 1 or 2, as the
+   kind and by file, then each row it would change by file, row and field, never what's in it. A `--text` file (a
+   message on `records`) is judged whole by `scrubText`, counted by file, a change said by file and line (cl-albo1 msg
+   346, Design 4 at `7d43de4`); Done when 2's run gives every `by-*/msg-*.md`, the gate's run none. Exit 0, 1 or 2, as the
    contract says. Unit tests over fixtures built with `zipOf`; the bin, a few lines, outside the unit coverage as `bin/` is.
 7. **The docs and the timings** (below), and the check run over a scratch store's export and its pending file.
 
@@ -165,7 +167,8 @@ a unit test's clock alone, nothing asserted on time.
 1. **Of the slice owner, a contract question:** Done when 2 has "every message on `records`" come through the scrubber
    unchanged, by "a run of `bin/scrubCheck.ts`", and its use (Design 4, clarified) takes an export and pending files.
    Is a message's text judged by `scrubText`, and how is it given to the check: a third kind of path (`--text <file>…`),
-   or a run of its own?
+   or a run of its own? **Answered** (cl-albo1 msg 346, Design 4 at `7d43de4`): judged whole by `scrubText`, given by
+   `--text <file>…`, counted and exited as the rest; part 6 takes it.
 
 ## Chosen, where the design left it to the builder
 
