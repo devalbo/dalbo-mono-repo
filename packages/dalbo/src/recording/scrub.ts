@@ -6,6 +6,7 @@ import {
   quoted,
   splitWords,
 } from "../cli/words.ts";
+import { agentNameSchema } from "../facts/kinds/brands.ts";
 import { type Found, type SecretKind, secretsIn } from "../secrets/shapes.ts";
 import { type Parser, parseSync } from "@optique/core";
 import {
@@ -108,10 +109,11 @@ const judgedRead = (read: ReadWords): readonly CliWord[] => {
   return byShape(read, out);
 };
 
-/** A value in words not read: an agent's name kept (C7); a withheld option's, its kind (C9); else `<withheld>`. */
+/** A value not read: an agent's name, and only that, kept (C7); a withheld option's, its kind (C9); else withheld. */
 const valueKept = (option: TermWord, value: CliWord, known: boolean): CliWord => {
   if (value === "" || isPlaceholder(value)) return value;
-  if (known && markOf(option) === "safe" && isAgentValued(option)) return value;
+  const agent = known && markOf(option) === "safe" && isAgentValued(option);
+  if (agent && agentNameSchema.safeParse(value).success) return value;
   const kind = known ? kindOf(option) : null;
   return kind === null ? WITHHELD : withheldAs(kind);
 };
@@ -145,11 +147,7 @@ const unreadWord = ({ word, part }: ReadWord): CliWord => {
   return WITHHELD;
 };
 
-/**
- * A command dalbo couldn't read (A2): the words naming it, each word that begins with a dash as
- * typed, `--` among them, and the value of an option it marks safe; every other word `<withheld>`,
- * a run of them one. Nothing judged by shape: no stray word is kept to judge.
- */
+/** A command not read (A2, C7, C9, C10): its names, option names, agents' names; the rest `<withheld>`, a run one. */
 const judgedUnread = (read: ReadWords): readonly CliWord[] =>
   read
     .map((each) => unreadWord(each))
