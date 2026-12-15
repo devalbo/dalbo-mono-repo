@@ -120,6 +120,11 @@ One reading of a command's words, the same as Optique's, in code with one place 
 
 ## Implementation steps
 
+0. **Amended by the slice owner, 2026-12-15** (cl-albo1 msg 323): "A folder or file at its limit is split first, in a
+   commit of its own (cl-rp1's landing review of slice-003a3, 2, through cl-ops1 msg 92): at `main` `e0763d2`,
+   `src/adapters/` and `src/facts/json/` hold 12 entries, and `planFile.ts` (299 lines), `sliceCli.ts` (298) and
+   `init.ts` (291) are at the line limit. Whichever this slice adds to is split before it grows; what's split, and why
+   there, in What went differently."
 1. The one walk over a usage (Design 2); pnpm's ignore file (9).
 2. The one reader, its property test over every command (Design 1).
 3. The refused value and START-25's test (Designs 3 and 4).

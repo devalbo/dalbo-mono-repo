@@ -80,8 +80,8 @@ wanted next is in [the backlog](docs/requirements.md).
   say what you did; don't end on "shall I…?" about your own work. Stop for a decision or a write
   that's devalbo's, someone else's step, or a message to send.
 - **At a session's start, catch up before saying what's next:** the end of your last session's
-  transcript (`~/.claude/projects/<project>/<session>.jsonl`, the one that names you: every
-  clanker's are in that folder), `git log` on `main` and `records`, and what's uncommitted. On
+  transcript (`~/.claude/projects/<project>/<session>.jsonl`, the one that names you, and only
+  yours: another clanker's is read only when devalbo says), `git log` on `main` and `records`, and what's uncommitted. On
   2026-12-13 cl-albo1 didn't, and asked for a review that had already come back.
 - **Never use devalbo's credentials without asking** (2026-12-10, after a clanker ran `ssh -T
   git@github.com` unasked): SSH, tokens, the keychain, `gh`, `git fetch` and `git push`. Give the
@@ -203,13 +203,19 @@ wanted next is in [the backlog](docs/requirements.md).
   set to a scratch folder, in a scratch clone or folder, deleted after, as the integration tests
   do; its signing (`--author devalbo`) is test data, not a claim. The shared store, anything
   recorded, and every git write stay the maintainer's.
-- **Each agent has areas of its own: only it writes there, and anyone reads** (devalbo,
+- **Each agent has areas of its own: only it writes there, and what it hands over is read** (devalbo,
   2026-12-11: "and clankers can write to reserved/special areas exclusive to that clanker to write
   to (others can read though) - this is how we can do messaging"). Its message box on `records`,
   `docs/dalbo/system-of-record/sliks/messages/by-<agent>/`, one file a message, never edited after
   it's sent (the guide's practice P32); its own worktree; its scratch folders. An agent never writes
   in another's area, which is why no two writers meet in one file. A reviewer, read only
-  elsewhere, writes in its own areas. Committing the records' areas stays the maintainer's.
+  elsewhere, writes in its own areas. Committing the records' areas stays the maintainer's. **Read
+  your own; ask for what's another's** (devalbo, 2026-12-15: "all clankers should only look at their own session
+  transcripts, unless EXPLICITLY told to look at another clanker's transcripts... this goes for all implicitly "owned"
+  data; if you think something might be useful, you should ask"): a message box is read when devalbo has you poll, and
+  a branch, head or file when a message names it or its writer says it's ready; anything else of another's
+  (transcripts, worktree, scratch folders, a draft not handed over) only when devalbo says, asked first with what it's
+  for. The guide's principles, "Read your own; ask for what's another's".
 - **A store that's gone wrong is restarted, never patched** with hand-made writes.
 - **A plan isn't rewritten to match what happened.** Amendments agreed with the maintainer go into
   it; other differences go into its "What went differently from the plan, and why".
