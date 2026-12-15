@@ -12,13 +12,14 @@ import { type Context, type FilePath, filePathSchema } from "../adapters/ports.t
 import type { StoredOf } from "../facts/schema.ts";
 import type { DalboFacts } from "../facts/schema.ts";
 import type { Timestamp } from "../facts/kinds/brands.ts";
-import type {
-  Agent,
-  Blob,
-  BranchName,
-  PlanPath,
-  PlanSource,
-  SliceId,
+import {
+  type Agent,
+  type Blob,
+  type BranchName,
+  type PlanPath,
+  type PlanSource,
+  planSourceSchema,
+  type SliceId,
 } from "../facts/sliceSchema.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { parentOf } from "./sliceIds.ts";
@@ -87,6 +88,18 @@ export interface Again {
   /** Its branch is made already: git's commands switch to it. */
   readonly made: boolean;
 }
+
+/**
+ * Where a plan came from, as a start keeps it (slice-003a3, Design 8; the messages' rule, devalbo,
+ * 2026-12-13): a file in the repo by its path from the repo's root, one outside it by its name
+ * alone, so no one's home folder is kept. A source kept already from the root is as it is.
+ */
+export const sourceOf = (root: FilePath, file: string): PlanSource => {
+  if (file.startsWith(`${root}/`)) return planSourceSchema.parse(file.slice(root.length + 1));
+  return planSourceSchema.parse(
+    file.startsWith("/") ? file.slice(file.lastIndexOf("/") + 1) : file,
+  );
+};
 
 /** The held start in the command's words: each field a refusal names, as text, or none. */
 const heldWords = (held: HeldStart): Readonly<Record<keyof StartGiven, string | null>> => ({
@@ -190,7 +203,9 @@ export const againOf = async (
   { facts, held, me }: { readonly facts: SliceFacts; readonly held: HeldStart; readonly me: Agent },
   given: StartGiven,
 ): Promise<CommandResult<Again>> => {
-  const why = differs(held, me, given);
+  // A start held before slice-003a3 kept its plan's full path: read as a start keeps it now.
+  const source = held.planDraftedIn === null ? null : sourceOf(root, held.planDraftedIn);
+  const why = differs({ ...held, planDraftedIn: source }, me, given);
   if (why !== null) {
     return startedAlready(held, why);
   }

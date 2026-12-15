@@ -1,6 +1,7 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { DalboFacts } from "../facts/schema.ts";
+import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { Facts, Processes, Timings } from "./ports.ts";
@@ -81,12 +82,21 @@ export const timingOn = (clock: Clock): Timing => {
     writeHeld: (facts, then) => time("sqlite writeHeld", () => inner.writeHeld(facts, then)),
     keepHeld: (rows, then) => time("sqlite keepHeld", () => inner.keepHeld(rows, then)),
   });
+  // The JSON store's writes under the trio's hold the same; its lock's wait is in none of them.
+  const jsonStore = (inner: JsonStore<DalboFacts>): JsonStore<DalboFacts> => ({
+    ...store("json", inner),
+    locking: (body) => inner.locking(body),
+    writeHeld: (facts, hold) => time("json writeHeld", () => inner.writeHeld(facts, hold)),
+    keepHeld: (rows, hold) => time("json keepHeld", () => inner.keepHeld(rows, hold)),
+  });
   return {
     timings: { report: () => summary(totals, clock() - began) },
     facts: (facts) => ({
       ...facts,
       openSqlite: async (judged, author) =>
         sqliteStore(await time("sqlite open", () => facts.openSqlite(judged, author))),
+      openJson: async (judged, as) =>
+        jsonStore(await time("json open", () => facts.openJson(judged, as))),
       open: async (judged, choice) =>
         store(choice.kind, await time(`${choice.kind} open`, () => facts.open(judged, choice))),
     }),

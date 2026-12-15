@@ -1,8 +1,18 @@
 import { spawn } from "node:child_process";
-import { access, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import {
+  access,
+  appendFile,
+  mkdir,
+  readFile,
+  realpath,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { dirname, resolve as absolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askOver } from "./ask.ts";
+import { checkoutCommit } from "./node/checkout.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "./git.ts";
@@ -10,6 +20,7 @@ import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, timingOn } from "./timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
 import { storeFolderSchema } from "../facts/storeWhere.ts";
+import { timestampSchema } from "../facts/kinds/brands.ts";
 import {
   type Context,
   type Environment,
@@ -73,6 +84,12 @@ export const nodeFiles: Files = {
       (real) => filePathSchema.parse(real),
       () => filePathSchema.parse(absolute(path)),
     ),
+  appendText: async (path, text) => {
+    await mkdir(dirname(path), { recursive: true });
+    await appendFile(path, text, "utf8");
+  },
+  rename: (from, to) => rename(from, to),
+  remove: (path) => rm(path, { force: true }),
 };
 
 /** dalbo's package folder: two up from this file, in `src/adapters`. */
@@ -83,10 +100,12 @@ type VarName =
   | "HOME"
   | "DALBO_STORE_DIR"
   | "TEST_DALBO_STORE_DIR"
+  | "TEST_DALBO_NOW"
   | "NO_COLOR"
   | "DALBO_TIMINGS"
   | "DALBO_AUTHOR"
-  | "DALBO_STORE";
+  | "DALBO_STORE"
+  | "DALBO_MACHINE";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
 const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName) => {
@@ -97,6 +116,17 @@ const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName
 /** A variable's value, branded, or null when it's not set. */
 const envValueOrNull = (value: string | null): EnvValue | null =>
   value === null ? null : envValueSchema.parse(value);
+
+/**
+ * `TEST_DALBO_NOW` as the time it names, read under `TEST_DALBO_STORE_DIR` alone (slice-003a3,
+ * Design 11), so a test names a log's day; refused when it isn't a time to the millisecond.
+ */
+const testNowOf = (value: string | null): number | null => {
+  if (value === null) return null;
+  if (!timestampSchema.safeParse(value).success)
+    throw new Error(`dalbo: TEST_DALBO_NOW is not a time, as 2026-12-14T09:30:00.000Z: ${value}`);
+  return Date.parse(value);
+};
 
 /** The environment as dalbo reads it, from a process's variables, parsed at once. */
 export const environmentFrom = (
@@ -110,14 +140,17 @@ export const environmentFrom = (
     const value = setIn(vars, name);
     return value === null ? null : storeFolderSchema.parse(value);
   };
+  const testStoreDir = folder("TEST_DALBO_STORE_DIR");
   return {
     home: filePathSchema.parse(home),
     dalboFolder: filePathSchema.parse(DALBO_FOLDER),
     storeDir: folder("DALBO_STORE_DIR"),
-    testStoreDir: folder("TEST_DALBO_STORE_DIR"),
+    testStoreDir,
+    testNow: testStoreDir === null ? null : testNowOf(setIn(vars, "TEST_DALBO_NOW")),
     node: nodeVersionSchema.parse(process.versions.node),
     author: envValueOrNull(setIn(vars, "DALBO_AUTHOR")),
     store: envValueOrNull(setIn(vars, "DALBO_STORE")),
+    machine: envValueOrNull(setIn(vars, "DALBO_MACHINE")),
   };
 };
 
@@ -146,14 +179,17 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
   );
   const timing = setIn(vars, "DALBO_TIMINGS") === null ? null : timingOn(() => performance.now());
   const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
-  const facts = factsOver(process);
+  const facts = factsOver(process, (words) => {
+    printError(sayError(words));
+  });
+  const env = environmentFrom(vars);
   return {
     processes,
     files: nodeFiles,
-    code: gitCodeByHand(processes, print, paint),
+    code: { ...gitCodeByHand(processes, print, paint), dalboCommit: checkoutCommit },
     facts: parityOver(timing === null ? facts : timing.facts(facts)),
-    now: () => Date.now(),
-    env: environmentFrom(vars),
+    now: () => env.testNow ?? Date.now(),
+    env,
     print,
     printError,
     paint,

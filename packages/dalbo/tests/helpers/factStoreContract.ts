@@ -10,7 +10,7 @@ import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "./sliceF
 export type OpenAs = (author: Agent) => Promise<FactStore<DalboFacts>>;
 
 /** The stores the contract is run against. */
-export type StoreName = "memory" | "sqlite" | "evolu" | "DevParityStore";
+export type StoreName = "memory" | "sqlite" | "evolu" | "DevParityStore" | "json";
 
 /** Makes the storage undo a refusal: what it refused, it takes again. */
 export type Lift = () => Promise<void>;
@@ -36,6 +36,7 @@ const BATCHES: Readonly<Record<StoreName, Batches>> = {
   sqlite: "all-or-none",
   evolu: "all-or-none",
   DevParityStore: "completable",
+  json: "all-or-none",
 };
 
 const using = async <T>(

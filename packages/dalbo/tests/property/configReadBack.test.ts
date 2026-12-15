@@ -11,7 +11,9 @@ import { generated, generatedAsync, type Random } from "../helpers/seeded.ts";
 /**
  * P1 (cl-rv1's verification of slice-003a2c, Design 1): a config the schema takes reads back as
  * written, and one with a field broken is refused in dalbo's words. Over generated configs, by a
- * seeded generator, so a failure names its seed and runs again the same.
+ * seeded generator, so a failure names its seed and runs again the same. Extended by slice-003a3
+ * (cl-rv1's verification, "Extended, mine"): the JSON store's entry, at an absolute root, alone, in
+ * a pair, or in the trio, its parity entry naming every store there is (Design 6, amended).
  */
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
@@ -42,11 +44,23 @@ interface Config {
   readonly relay: { readonly folder: string };
 }
 
-/** A config the schema takes: one store or the pair, ids distinct, a repo or none. */
+/** `items` in an order of `random`'s. */
+const shuffled = <T>(random: Random, items: readonly T[]): T[] => {
+  const left = [...items];
+  const out: T[] = [];
+  while (left.length > 0) out.push(...left.splice(random.below(left.length), 1));
+  return out;
+};
+
+/** An absolute root, as a person gives it (slice-003a3, Design 1). */
+const aRoot = (random: Random): string =>
+  `/${Array.from({ length: 1 + random.below(4) }, () => of(random, `${LETTERS}0123456789-`, 1 + random.below(10))).join("/")}`;
+
+/** A config the schema takes: one store, two or three with a parity entry, ids distinct, a repo or none. */
 const aConfig = (random: Random): Config => {
   const ids = new Set<string>();
-  while (ids.size < 3) ids.add(anId(random));
-  const [sqliteId, evoluId, parityId] = [...ids];
+  while (ids.size < 4) ids.add(anId(random));
+  const [sqliteId, evoluId, parityId, jsonId] = [...ids];
   const sqlite = {
     id: sqliteId,
     type: "sqlite",
@@ -64,11 +78,27 @@ const aConfig = (random: Random): Config => {
     type: "parity",
     config: { stores: random.below(2) === 0 ? [sqliteId, evoluId] : [evoluId, sqliteId] },
   };
-  const shapes: Entry[][] = [[sqlite], [evolu], [sqlite, evolu, parity], [parity, evolu, sqlite]];
+  const json = {
+    id: jsonId,
+    type: "json",
+    config: { root: aRoot(random) },
+    version: aVersion(random),
+  };
+  const kept = shuffled(random, [sqlite, evolu, json]).slice(0, 1 + random.below(3));
+  const named = {
+    ...parity,
+    config: {
+      stores: shuffled(
+        random,
+        kept.map((entry) => entry.id),
+      ),
+    },
+  };
+  const stores = kept.length === 1 ? kept : shuffled(random, [...kept, named]);
   return {
     format: 1,
     repo: aRepo(random),
-    stores: shapes[random.below(shapes.length)] ?? [sqlite],
+    stores,
     relay: { folder: "dalbo-db-relay" },
   };
 };
@@ -106,6 +136,23 @@ const BREAKS: readonly ((config: Config, random: Random) => unknown)[] = [
     if (config.stores.length === 1 && only !== undefined) config.stores.push(only);
   },
   (config) => Reflect.set(config, "relay", { folder: "elsewhere" }),
+  (config, random) =>
+    Reflect.set(
+      config.stores.find((entry) => entry.type === "json") ?? config.stores[0] ?? {},
+      "config",
+      {
+        root: of(random, LETTERS, 1 + random.below(8)),
+      },
+    ),
+  (config) => {
+    const parity = config.stores.find((entry) => entry.type === "parity");
+    const named: unknown = parity?.["config"];
+    if (typeof named === "object" && named !== null) {
+      const ids: unknown = Reflect.get(named, "stores");
+      if (Array.isArray(ids)) Reflect.set(named, "stores", ids.slice(1));
+    } else
+      config.stores.push({ ...structuredClone(config.stores[0] ?? { type: "" }), id: "another" });
+  },
 ];
 
 /** dalbo's words: `<field>: <what's wrong>`, never zod's own text. */
@@ -150,6 +197,28 @@ describe("P1, a config read back as written (property)", () => {
         expect(line).toMatch(DALBO_LINE);
         expect(line).not.toMatch(ZODS_WORDS);
       }
+    });
+  });
+});
+
+describe("P1, the trio's parity entry (slice-003a3, property)", () => {
+  it("refuses a parity entry that leaves a store out, naming it (slice-003a3, Design 6)", () => {
+    generated(300, (random) => {
+      const config = aConfig(random);
+      const parity = config.stores.find((entry) => entry.type === "parity");
+      const named: unknown = parity?.["config"];
+      if (typeof named !== "object" || named === null) return;
+      const listed: unknown = Reflect.get(named, "stores");
+      const ids: readonly unknown[] = Array.isArray(listed) ? listed : [];
+      if (ids.length < 3) return;
+      const out: unknown = ids[0];
+      Reflect.set(named, "stores", ids.slice(1));
+      const read = readConfig(JSON.stringify(config, null, 2));
+      expect(read.is).toBe("invalid");
+      if (read.is !== "invalid") return;
+      expect(read.lines).toContain(
+        `stores: the parity entry names every store there is: not ${String(out)}`,
+      );
     });
   });
 });

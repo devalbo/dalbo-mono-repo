@@ -117,7 +117,7 @@ describe("slice start run again: each field the held start's, or SLICE_STARTED (
       "plan's source",
       {},
       { planFrom: path("/repo/plans/copy.md") },
-      "plan's source is /repo/plans/copy.md, not /repo/plans/new.md",
+      "plan's source is plans/copy.md, not plans/new.md",
     ],
   ] as const)("refuses a start whose %s differs", async (_field, first, again, said) => {
     const fake = starting({

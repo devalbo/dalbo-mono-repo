@@ -50,16 +50,18 @@ describe("dalbo init on nothing (V46)", () => {
     },
   );
 
-  it("asks in a terminal, picking none, the pair said to be for developing dalbo", async () => {
+  it("asks in a terminal, the JSON store first, the pair and the trio said to be for developing dalbo", async () => {
     const fake = fakeOn(NOTHING, { answers: ["evolu"] });
     expect((await cli(fake, "init")).code).toBe(0);
     expect(fake.layout.asked).toEqual([
       {
         question: "which store should this repo keep?",
         choices: [
+          "json: files of JSON lines in the repo's system of record, kept in git (recommended)",
           "sqlite: one SQLite file",
           "evolu: Evolu's databases, one an author",
-          "parity: both, kept equal, for developing dalbo",
+          "parity: sqlite and evolu, kept equal, for developing dalbo",
+          "trio: all three, kept equal, for developing dalbo",
         ],
       },
     ]);
@@ -163,8 +165,9 @@ describe("dalbo init naming the repo (slice-003a2a, V30, G7)", () => {
     expect(again.printed.at(-1)).toMatch(
       /^dalbo: repo named renamed: [\w-]{8} to sqlite and evolu$/u,
     );
-    const names = [...fake.rows.sqlite.values()].map(({ fact }) =>
-      fact.type === "repoNamed" ? fact.repoName : fact.type,
+    // Each init's own commandRan left out (slice-013a, Design 15).
+    const names = [...fake.rows.sqlite.values()].flatMap(({ fact }) =>
+      fact.type === "commandRan" ? [] : [fact.type === "repoNamed" ? fact.repoName : fact.type],
     );
     expect(names.toSorted()).toEqual(["dalbo-mono-repo", "renamed"]);
     expect((await cli(fake, "init", "--store", "sqlite")).printed.at(-1)).toBe(

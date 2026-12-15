@@ -81,6 +81,10 @@ flowchart TD
    ([reviews](reviews.md#before-its-asked)).
 3. **Reviewed:** the design alone, by the plan reviewer, then as the user wishes, a fresh
    reader walking the user through it ([reviews](reviews.md)).
+   **The plan reviewer runs what the design claims of its libraries,** as standard: a claim about how SQLite, Evolu,
+   a parser or any library behaves is tried in a scratch folder, not taken from reading (devalbo, 2026-12-14, of the retros' proposal 4: "yes"); in
+   slice-003a2c's design review it found three things that would have broken the build. **And names the slice's
+   risk,** low, medium or high, **with its rationale** (devalbo, 2026-12-14, of the retros' proposal 6: "can't hurt, but should include rationale").
    **And by the builder and the verifier, on its contracts and how it's tested** (devalbo, 2026-12-14: "verifier and builder should have HUGE input on contracts/interaction and test accessibility and points of access for test code against system under test... and IF IT'S HARD TO TEST, REWRITE IT TO BE EASIER TO TEST!"; [principles](../principles.md#hard-to-test-is-a-design-fault-rewrite-it)):
    each reads the design's contracts, how its parts meet, and where a test reaches the system under
    test, and says what would be hard to build or hard to test, with what would make it easy: a port, a
@@ -92,8 +96,10 @@ flowchart TD
    **A slice that changes what's stored has its data schemas reviewed too,** with the user, before 1.4 (devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review"):
    every new or changed fact, field by field, what a null means, what it's named, and what it can't say; since
    nothing is dearer to change once facts are written. Kept as `schema-review.md` in the slice's folder.
-4. **Approved** by the user: the design, quoted in the plan's State line. From here it changes
-   only by amendments agreed with the user.
+4. **Approved** by the user: the design, quoted in the plan's State line. **Settled whole before approval is
+   asked,** not reviewed as it grows. From here it changes only by amendments agreed with the user, and **amending is
+   fine for what's newly learned:** new information, experience or a finding, each amendment saying what was learned
+   (devalbo, 2026-12-14, of the retros' proposal 5: "pretty much, and it's ok to amend because of new learnings, information, or experience").
 
 ## 2. The implementation and the verification, apart and at once
 
@@ -106,6 +112,26 @@ build; one written from the design alone checks what was asked for, so a step th
 done-when line is found, not designed away ([principles: susfactor](../principles.md#susfactor);
 the one relation, not the author validates the author). **Why at once:** neither waits on the
 other.
+
+**Apart till each half is done, but the contract is talked over** (devalbo, 2026-12-14: "clankers should not communicate
+details of their planning with their opposite (verifier vs implementer) until the design is complete on their own side.
+questions about contract ARE allowed and encouraged, however!"). Until its own hand-off commit, neither the builder nor
+the verifier tells the other how it plans its half (its steps, its checks, what it chose), nor reads the other's
+([messages](messages.md), Receiving 6). **A question about the contract is welcome at any time,** through the maintainer:
+what the design's contracts, ports, kinds and words mean, what a command promises, where a contract seems to have a gap,
+asked of the other, or of the slice owner, with the answer taken into the design when it changes it. It's said as the
+contract, never as "in my plan I…".
+
+- **Why the plans are kept from each other:** two plans that agree because each was written from the design are
+  evidence the design is clear; two that agree because one saw the other are evidence of nothing. A detail read early
+  pulls the reader's half toward the other's choices, and the reconciliation then finds no gap where the design had one.
+  Independence can't be put back once it's lost, so an early read is said at once, and the slice owner decides
+  whether the half is rewritten by someone who hasn't read it (slice-003a3, 2026-12-14: its implementation plan moved
+  from cl-vk7 to cl-rp1, cl-vk7's msgs 87 and 88).
+- **Why contract questions are wanted:** the contract is what both halves are written against, so a question about
+  it is a question about the design, not about either plan. Asked early, its answer reaches both halves and the
+  design, and they meet the same contract; left unasked, each half guesses, and the guesses become the reconciliation's
+  mismatches. A contract that needs a question is a finding about the design ("hard to test is a design fault", 1.3).
 
 **Ahead, when free** (devalbo, 2026-12-14: "if clankers have availability, it's good for them to work ahead of slices"):
 a builder or verifier with nothing of its own waiting writes its plan for a slice further on, one whose design is
@@ -194,11 +220,24 @@ reconciler's own:** the branch, the merges onto it, and its merge into the slice
 validate them as part of the process"; then "actually, the reconciler should "do" the merge, but be
 notified by implementor and verifier"). Never a rebase, never forced. First for slice-003a2c.
 
-1. **The implementation and verification plans merged** by the reconciler, once both are handed off, onto the reconciliation branch, made
-   from the slice's branch, the verification first; docs only, so the
+**Forked where planning was done, and both brought in together** (devalbo, 2026-12-14: "ideally, the reconciliation branch would be forked from the branch where planning for that slice was complete and actively merge in the implementation and verification branches together/in parallel"). The reconciliation branch is
+made from the commit of the slice's branch that the implementation and verification branches were made from, the design
+approved and the docs swept, at the same time as they are, not after. Each purpose branch is merged in **as its
+hand-off is said, and again whenever it moves**, the reconciler pulling, not waiting for both to be finished; once both
+are handed off, **both in one merge** (`git merge <slice>.implementation <slice>.verification`), or, where git can't,
+one straight after the other with nothing between. An amendment made on the slice's branch meanwhile is merged in with
+them. **Why:** the three start from one design, so what each adds is read against the same base, and a mismatch
+shows as the work comes in, not at the end; neither half is brought in first, so neither is the one the other is read
+against. The reconciliation branch holds both halves, so neither writer reads it before its own hand-off
+(2, apart).
+
+1. **The implementation and verification plans merged** by the reconciler onto the reconciliation branch, made
+   where planning was done (above), each as it's handed off and both together once both are; docs only, so the
    format check on the files changed and no full check (devalbo, 2026-12-12: "Format check only"). **The
    order checked** (devalbo: "Order + mark"): the reconciler confirms each part's hand-off commit
-   came before its author's review of the other part (2), and tells the scribe, who records it in the slice's
+   came before its author's review of the other part (2), and that neither author read the other's plan, or a
+   message carrying it, before then; an early read is named, with what was seen, and the rows it touches are said not
+   to be independent. It tells the scribe, who records it in the slice's
    `landing.md` with the two commits; the planner carries it into the slice's story. The reconciling may
    begin before the merges (devalbo, 2026-12-12: "Allow, and amend 3.1"): they change neither file.
 2. **Reconciled, the planner running point** (devalbo, 2026-12-12: "there should be a little bit of

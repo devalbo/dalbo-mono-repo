@@ -33,11 +33,11 @@ Feature: Every dalbo command
   DALBO_AUTHOR=<you>`); `--author` overrides it (slice-002a2, Design 2; devalbo: "i don't want to
   always have to set --author flag").
 
-  The stores: every command that touches them opens one, `DevParityStore`, which writes to SQLite,
-  then the author's own Evolu database, and reads SQLite and every author's Evolu database, refusing
-  when they differ (slice-002a2, Design 1; devalbo: "i thought we were keeping parity in all aspects
-  for both from the outset"). `DALBO_STORE=sqlite|evolu|parity` picks one alone, for tests and
-  diagnosis; `parity` unless set. Once the stores differ, every command refuses until `pnpm dalbo
+  The stores: every command that touches them opens one, `DevParityStore`, which writes to each store
+  the config names, SQLite, the JSON store where there is one, and the author's own Evolu database, and
+  reads them and every author's Evolu database, refusing when they differ (slice-002a2, Design 1; devalbo: "i thought we were keeping parity in all aspects
+  for both from the outset"). `DALBO_STORE` names one of the store config's entries by its id,
+  `sqlite` or `evolu` alone for tests and diagnosis (slice-003a3, part 4); unset, the `parity` entry. Once the stores differ, every command refuses until `pnpm dalbo
   facts copy` copies over what each is missing ([facts copy](facts-copy.feature)).
 
   ALL-08 is dalbo's own refusal since slice-002a1's Design 22 (devalbo, 2026-12-07: "get them into
@@ -239,7 +239,7 @@ Feature: Every dalbo command
         | ALL-08a | a value that isn't one of a list         | pnpm dalbo slices --state nonsense --author devalbo | VALUE_INVALID: --state: nonsense can't be read as STATE             | give planned, backlog, building, landed-on-parent, landed-on-main, or dropped |
         | ALL-08b | a value that breaks its rule             | pnpm dalbo slices --author "Not An Agent"        | VALUE_INVALID: --author: Not An Agent can't be read as AGENT           | an agent is lowercase letters, digits and dashes                              |
         | ALL-12  | a DALBO_AUTHOR that isn't an agent       | DALBO_AUTHOR="Not An Agent" pnpm dalbo slices    | VALUE_INVALID: DALBO_AUTHOR: Not An Agent can't be read as AGENT       | an agent is lowercase letters, digits and dashes                              |
-        | ALL-16  | a DALBO_STORE it can't read              | DALBO_STORE=postgres pnpm dalbo slices --author devalbo | VALUE_INVALID: DALBO_STORE: postgres can't be read as STORE     | give sqlite, evolu, or parity, or leave it unset for parity                   |
+        | ALL-16  | a DALBO_STORE that's no id in the config | DALBO_STORE=postgres pnpm dalbo slices --author devalbo | VALUE_INVALID: DALBO_STORE: postgres isn't a store … names      | give …, or leave it unset                                                     |
 
     @ALL-03
     Scenario: run outside the repo
@@ -595,3 +595,20 @@ Feature: Every dalbo command
         """
       And it exits 2
 
+
+  Rule: Why it was run, said on any command (slice-013a, Design 4)
+
+    `--because "<words>"` and `--prompted-by <slik>` are taken by every command, kept on its
+    `commandRan`, and change nothing it prints (cl-rv1's verification of slice-013a, R3).
+
+    @ALL-29
+    Scenario: a read with its reason, printed as without
+      When I run:
+        """
+        pnpm dalbo slices --because "to see what's open" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: no slices
+        """
+      And it exits 0

@@ -114,7 +114,8 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
    a write stopped partway: whole, its facts are
    appended where they're missing, by id, then it's removed; torn, it's removed and nothing of it kept,
    since no log was touched before it was whole. **A log's torn last line** (stopped mid-append) is
-   dropped on read and said, on stderr, once a read, in these words (amended 2026-12-14, cl-rp1's msg 55, 3: Design
+   dropped on read and said, on stderr, once a command however many times it reads the log (amended 2026-12-15,
+   cl-rv1's msg 107: "once a read" said one torn line four times in one `slices`), in these words (amended 2026-12-14, cl-rp1's msg 55, 3: Design
    11 promised words and gave none): `dalbo: <log, from the root>: its last line was torn, a write stopped partway;
    dropped (<n> bytes)`; under the lock, before the replay appends, the log is cut back to its last
    newline, so the replayed line never joins a torn one (cl-rp1's 2). **A line that isn't the last and isn't a valid fact** (not
@@ -150,7 +151,13 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
      not there, so missing (cl-rp1's 3: the JSON store is there when `<root>/store/` is; its version, as
      Evolu's, is the config's claim; and slice-003a2c's refinement widened, a `parity` entry naming two or
      three stores, one of each type), and refuses as slice-003a2c has it, naming `facts copy`, which fills it with every
-     fact the others hold, each with its author ("Filled when it's added"). This repo's, at or after
+     fact the others hold, each with its author ("Filled when it's added"). **Its loss is said in the others' words**
+     (amended 2026-12-15, cl-rv1's msg 107, 2: ALL-26 is one scenario over every set): `store isn't in <root>, and dalbo-store.json
+     says it was made`, as `dalbo-db.sqlite isn't in <folder>` is, the root and folder given as values. **The `parity` entry names every store
+     there is** (amended 2026-12-14, cl-vk7's msg 107, "yes", cl-albo1 msg 300): a store listed in the config and left
+     out of `parity`'s list would take no write and never be compared, so the config is refused, naming the one left
+     out (`the parity entry names every store there is: not json`). Parity is over the stores it names, any two or the
+     three: SQLite or Evolu need not be one of them. This repo's, at or after
      slice-003's interim landing, done by devalbo, rehearsed by cl-rv1 on a copy, the edit given as words
      to follow. A command for it is the backlog's.
 
@@ -219,17 +226,203 @@ From dalbo's own timings, before and after, on a copy of the shared store with t
 `slice add` and `slices` (a write to three stores, a list of three, the pages rewritten); `facts copy` filling it
 on the copy; and `pnpm check` whole.
 
+**Measured, 2026-12-14, by cl-vk7** (cl-albo1 msg 312: not a copy, which would carry the shared store's Evolu
+secrets, but a scratch store, `TEST_DALBO_STORE_DIR` set, from `main`'s `facts export` of the shared store, 179 rows;
+a relay of its own; deleted after). Before: `main`'s dalbo at `8639a4b` on the pair. After: this branch's at
+`73efe16` on the trio, the JSON store added by hand as the README says. Wall time, three runs each:
+
+- **`slice add`:** before 460, 439 and 447 ms; after 526, 514 and 508 ms, about 65 ms more, the JSON store's
+  write, its journal and two pages.
+- **`slices`:** before 403, 396 and 412 ms; after 410, 416 and 421 ms. The JSON store's own list, 2 ms.
+- **`facts import`** of the export: 1000 ms before, 1062 ms after. **`facts copy` filling the JSON store:**
+  1235 ms, 179 rows, 43 pages.
+- **`pnpm check --force` whole:** 3 min 5 s at this branch's base (`main` merged in), 3 min 42 s at `73efe16`,
+  the JSON store's tests and the pages' among the 37 s more.
+
 ## Verification record
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit    | Verified by                  | Came back                                                                                                                                                                                                                                           |
+| ---- | --------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `c7872dd` | cl-vk7: `pnpm check --force` | exit 0: unit 1020 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 expected fail, 151 skipped; integration 77 and 1 expected fail. The baseline before it, `main` merged in at `69324c3`: the same but unit 1001                   |
+| 2    | `3d5b18f` | cl-vk7: `pnpm check --force` | exit 0: unit 1106 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1                                                                                                                                   |
+| 3    | `ea9fda4` | cl-vk7: `pnpm check --force` | exit 0: unit 1146 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 77 and 1. The two contracts and the stopped write's property each shown failing once, the undo and the journal broken by hand              |
+| 4    | `e78e5df` | cl-vk7: `pnpm check --force` | exit 0: unit 1174 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 78, V20's expected fail taken off as built                                                                                                 |
+| 5    | `c7df897` | cl-vk7: `pnpm check --force` | exit 0: unit 1234 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 78. The JSON store's undo, and its journal written again first, each taken out by hand: the trio's tests fail                              |
+| 6    | `2d988b7` | cl-vk7: `pnpm check --force` | exit 0: unit 1252 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 79. The hold not passed, the store's folder not made, and another author's fact given to Evolu, each broken by hand: the copy's tests fail |
+| 7    | `1898f28` | cl-vk7: `pnpm check --force` | exit 0: unit 1267 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 81. The JSON store's making taken out of `init` by hand: its tests fail                                                                    |
+| 8    | `710dbbf` | cl-vk7: `pnpm check --force` | exit 0: unit 1287 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 82. The stale naming taken out of `rewritePages` by hand: a unit test and the integration test fail                                        |
+| 9    | `9db0ee1` | cl-vk7: `pnpm check --force` | exit 0: unit 1289 and 1 expected fail, coverage 100%; property 10; scenarios 331, 1 and 151; integration 82. The source kept whole under the root by hand: 4 unit tests fail                                                                        |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
 learned. Never the plan rewritten.
+
+- **Part 1, `checkout.ts` moved into `src/adapters/node/`, not `filesPort.ts`** (cl-vk7's msg 93, taken by the slice
+  owner): `checkout.ts` is Node's reading of `.git`'s files; `filesPort.ts` holds the `Files` port, an interface, and
+  stays. `src/adapters/` holds eleven files and `node/`, which holds three (`checkout.ts`, `fileOps.ts`, `lock.ts`).
+- **Part 1, `StoreLocked` in a file of its own,** `src/facts/json/storeLocked.ts`: the lint holds a file to one class,
+  and `lockHeld.ts` has `LockHold`. `facts/layout/lock.ts` exports it from there, so its callers don't change.
+  `src/facts/json/` will hold more than the implementation's six (`jsonFiles.ts`, `jsonRead.ts` and `jsonWrite.ts`
+  come with part 3, splitting the store by what it does), under twelve.
+- **Part 1, the lock and clock in memory in `tests/helpers/memoryLock.ts`,** beside `memoryFileOps.ts`, which the
+  implementation names alone; `tests/helpers/` is past twelve already (40 entries), so one more is said here.
+- **Part 1, `holdingLock`'s body is given the hold** (chosen 2), so `init`, `facts copy`, `facts import` and `facts
+  migrate` can pass it down later; their bodies take no argument today, and don't change.
+- **Part 1, `facts/layout/lock.ts` imports Node's port from `src/adapters/node/lock.ts`:** facts importing an adapter,
+  as the implementation's table has it ("over `holdLock` and Node's port").
+- **Part 1, `ports.ts` at its 300 lines:** `TEST_DALBO_NOW`'s words joined `TEST_DALBO_STORE_DIR`'s comment, and the
+  file's heading lost a line, rather than the file split.
+- **Part 2, a journal's last line counts its rows,** `{"rows":N}`: a journal stopped at a line's end reads whole by its
+  lines alone, so Design 3's "torn" needs the count to be told. `journalOf` writes it; `replayOf` keeps nothing of a
+  journal whose count is missing or isn't its rows'.
+- **Part 2, `logs.ts` imports `parentOf` and `purposeSubsliceOf` from `src/commands/sliceIds.ts`,** as the
+  implementation's table names `parentOf`: the facts reading a command module's pure functions.
+- **Part 4, `DALBO_STORE` read by the config alone, and `import` apart:** `placeOf` no longer reads it, and
+  `Place` has no `kind`; the kind a command opens is its entry's type, from `entryFor`, as `withStore` already
+  took it. `facts import`, which builds a store where there's no config yet to name one by its id, reads it as a
+  type (`builtKindOf`, the `sqlite`, `evolu` or `parity` it builds, a `Building` place); `StoreWhere` lost its
+  `kind`, which nothing read.
+- **Part 4, `HeldStore` gains `json` now, not at part 5:** `DALBO_STORE` naming a `json` entry makes a writer's
+  `kind` `json`, so a run's row can be missing from it.
+- **Part 4, `Facts` and `StoreChoice` moved into `folderPorts.ts`,** re-exported from `ports.ts`: `ports.ts` is at
+  its 300 lines and `src/adapters/` at its 12 entries, and `Facts` extends `FolderPorts` there.
+- **Part 4, `factsOver` takes `said`,** the JSON store's words for a torn line, printed on stderr as `sayError`
+  words them (cl-vk7's 4, by `nodeContext`).
+- **Part 4, `facts migrate` and the JSON store:** chosen 9 left it untouched; named alone (`DALBO_STORE=json`) it's
+  said current, or refused as any command refuses it (`jsonLeft`); the pair's one-at-a-time runs name SQLite's
+  and Evolu's alone; a missing store's backups are looked for among SQLite's and Evolu's only, the JSON store's
+  history being git's.
+- **Part 4, `STORE_MISSING` names the JSON store's folder,** `<root>/store isn't there, and dalbo-store.json names
+  it`, then `facts copy`, beside the pair's words, which are unchanged.
+- **Part 4, `STORE_UNREADABLE` and `STORE_LOCKED` reach a command** (part 3's deferral): `withStore` refuses
+  them, `StoreUnreadable` now carrying its root, in Design 3's amended words: the log from the root, its line
+  and why, then put the line back from git (`git log -p -- <log>`, in the root), or move `<root>/store` aside and
+  `facts copy`.
+- **Part 4, the JSON root's brand holds it absolute** (Design 1), so the config refuses a relative one in
+  dalbo's words.
+- **Part 4, `init` and `import` make the pair's stores until part 7:** `Kept` is SQLite or Evolu, `Built` those
+  or the pair, and `--store` takes `Built`; the feature sets stay the pair's three until part 10.
+- **Part 4, ALL-16's words:** `DALBO_STORE` that's no id is refused `isn't a store … names`, `give …, or leave it
+  unset`, the ids being each set's own.
+- **Parts 1 to 3's README rows came with part 4:** `src/facts/json/` and `src/adapters/node/` should have been in
+  `Where the code is` with the code that made them (AGENTS.md: "A slice's docs are its own work, never after it");
+  missed, and added here.
+- **The formatter run once without `--check` first** (AGENTS.md: "Check the format before formatting"), over
+  `src` and the tests; its diff read after, every file one this part had changed.
+- **Part 5, parity over any two, not SQLite and Evolu always:** the implementation's `ParityParts` has `sqlite` and
+  `own` always there, and `parityOver` adding the JSON store. Design 5 has it over "the stores its `parity` entry
+  names, two or three", and `withStoreAdded` makes a pair of SQLite and the JSON store from SQLite alone: opened so,
+  that pair would have made an Evolu store no one asked for. Each part is null where the config hasn't it, and
+  `JudgedStore.holds` says which there are, as `jsonRoot` says where (chosen 9).
+- **Part 5, the parity entry names every store there is:** part 4 took a third store listed and left out of it. It
+  would take no write and never be compared, its rows pending forever, so the config is refused, naming it.
+- **Part 5, the JSON store's undo writes its journal again first.** After a write that's done the journal is gone, so
+  an undo stopped between two logs would have left some of a command's facts. Now, stopped anywhere, the next open
+  holds all of them or none, held by a test that stops it after each file operation.
+- **Part 5, the trio takes the lock through the JSON store,** `JsonStore.locking`, which gives the hold it has: the
+  one it was opened with, the running `exclusive`'s, or one taken. `Facts` gains `openJson` beside `openSqlite`.
+  `Facts.holdingLock` giving its body the hold moves to part 6, with the first caller that needs it.
+- **Part 5, what a write's line says:** `Signed.into` is the stores written, so a line says `to sqlite, evolu and
+  json`; `parity` alone would have said "sqlite and evolu" for the trio.
+- **Part 5, two files and a folder the plan hadn't:** `src/facts/parity/` (`gaps.ts`, `writes.ts`), and
+  `src/commands/storeRefusals.ts`, the stores' refusals out of `storeAccess.ts`, which was at its 300 lines.
+- **Part 5, the JSON store alone refusing with its undo failed** says to look before running it again, there being
+  nothing to copy between; a log's line gone bad, found by a write, is `STORE_UNREADABLE`, as it is by a read.
+- **After part 5, one `StoreType` and one `HeldStore`** (cl-albo1's msg 299, devalbo's word), in `storeWhere.ts`:
+  `StoreKind`, `MissingFrom` and `StoreHeld`, which the implementation names, were the same lists again and are gone;
+  `BUILT_KINDS` and `rebuiltStoreSchema` are held to them by `satisfies`. `storesHeldBy` reads the parity entry's list,
+  not "every store there is" (its msg 297).
+- **Part 6, `facts copy` takes the lock only to fill a lost store,** as it did: with every store there, the JSON store's
+  own `keep` takes it. `facts import`'s body isn't given the hold yet, since it builds no JSON store.
+- **Part 6, `<root>/store/` made once a JSON store is filled, with no fact to fill it with too** (`Facts.makeJson`): else
+  a store added to an empty pair would have stayed missing after its copy. `init` is to call the same at part 7.
+- **Part 6, a JSON store made is said,** `dalbo: made <root>/store, filled from the others`, as SQLite's is; and
+  `facts copy` is refused `STORE_UNREADABLE` and `STORE_LOCKED` in the words every command has.
+- **Part 6, Done when 5's scenario is an integration test** (`tests/integration/jsonStoreAdded.test.ts`), on the real
+  binary and real files: the features are cl-rv1's, and a scenario of the same is its to add or not.
+- **Part 6, `stores.md` in the guide still says the JSON store is designed:** to be put right with part 10's docs.
+- **Part 7, a JSON store already under the root is kept as it is,** and said (`kept json as it is, at <root>/store`): a
+  clone of the repo has its logs already, and `init` there writes only this machine's config.
+- **Part 7, what's typed as the root:** read from where dalbo is run, `~/` as the home folder; `--root` with a store that
+  isn't the JSON store's, `/` itself, and a folder that can't be written in are refused `VALUE_INVALID`. The JSON
+  store is made before the others, so that last one leaves nothing made. A root not there is made, so a mistyped one is too:
+  the path it made is printed.
+- **Part 7, with stores already in the folder** `init` offers what it did before, not `json` or `trio`: adding a store is
+  by hand (Design 6). `--store` takes them all the same.
+- **Part 7, `init.feature`'s usage and INIT-03's words changed here,** and `usage.txt`'s: the features are cl-rv1's, told in
+  cl-vk7's msg 109. `import` still builds SQLite, Evolu or the pair.
+- **Part 8, found after, at cl-vk7's own look:** the formatter indents a code span's second line, and fences a code
+  span with the fewest backticks no run in it matches. So words with a line break are written as their JSON string,
+  on one line, and `codeSpan` fences as the formatter does; a golden page of such words (`slice-002.md`) holds it.
+  `jsonStoreAdded.test.ts` now reads a page `facts copy` wrote. A store's pages show every repo's rows it holds;
+  the store folder is one repo's, so that's one repo's. Left so, with the limit written down (cl-albo1 msg 314,
+  "(a)"); pages a repo each are part of several repos, backlog item 97, not designed.
+- **Part 10, `features-json` wired at the reconciliation, not before:** the set's project needs cl-rv1's steps and
+  world (`featureWorld.ts`, `storeSteps.ts`, `storeCounts.ts`; verification H1 to H3), on
+  `slice-003a3.verification`. Wired on this branch alone, every scenario in it fails at `DALBO_FEATURE_STORE=json`,
+  so the project and the parity set's third store go in with the merge of the two halves.
+- **Part 10, the docs written on `records` and here:** the catalog (the pages, `slice start`'s source), concepts'
+  Store, the guide's `stores.md`, the data page's `planDraftedIn`, uncommitted on `records` for devalbo; AGENTS.md's
+  "No database file in git" and dalbo-work's line here. formats.md (cl-albo1's) and `records.md`'s Checkpoints
+  (cl-ops1's) are given their words in cl-vk7's msg 112.
+- **Part 9, the plan's source from the root `slice start` writes plans under,** the workspace's (`findRoot`, where
+  `pnpm-workspace.yaml` is), not `Code.repoRoot` as the implementation said: the same folder here, and no git
+  asked. A plan drafted from the template is kept as `docs/dalbo/plans/TEMPLATE.md`.
+- **Part 9, a start held before this slice is read as a start keeps it now:** its full path, when it's under the root,
+  is compared as its path from the root, so `slice start` run again over it isn't refused `SLICE_STARTED` for its
+  plan's source. The facts held stay as they are (Design 8). `sourceOf` is in `sliceStartChecks.ts`, which
+  `slicePlan.ts` imports from already; `planFile.ts` is at its 300 lines.
+- **Part 9, the data page's words for `planDraftedIn`** (`docs/guide/data/slices.md` on `records`) say it's from
+  the repo root, or its name alone outside it.
+- **Part 8, the pages named stale before the facts are appended, not only rewritten stale first:** `pagesToWrite`
+  names in `pages-stale.jsonl` the pages a write touches, with those stale already, before its journal; the pages are
+  written once every store has the facts (after SQLite's COMMIT, chosen 1) and the names taken out. A write stopped
+  anywhere, or refused and undone, leaves its pages for the next write, which renders them from the facts then held
+  (`jsonStoreStops.test.ts`). So `rewritePages` takes the pages named and the rows held, not `touched` and `all`.
+- **Part 8, `pages.ts` in three:** `pages.ts` the pure renderers and `pagesTouched`, `pageWords.ts` how a value is
+  written (plain, or in a code span when Markdown would read it), `pagesWritten.ts` the writing and the stale list.
+  `src/facts/json/` holds twelve files.
+- **Part 8, the pages from `slices`' own fold:** `viewSlices` and the rest of `sliceView.ts` are pure; `listSlices`,
+  `dalbo slices`' read through the store and git, moved to `src/commands/slicesListed.ts`, so the JSON store's pages
+  import the fold and nothing that reaches a port. `storedHeadSchema` exported from `schema.ts`, a row's id and author
+  read by it; the folder a slice's rows are in is `sliceFolderOf` in `logs.ts`, its log's and its page's.
+- **Part 8, a purpose subslice's line in `slices.md` and its page's parent:** a purpose subslice has no `sliceAdded`,
+  so its parent is read from its id (chosen 4). A fact's line is its time, kind, author and the id's first eight in a
+  code span, then each field by its name; a slice with no facts says "None yet.", and `slices.md` with none, "No
+  slice yet."
+- **Part 8, Node's `writeWhole` writes beside the file and renames it over:** written in place, a page in a
+  read-only folder was written all the same (cl-rv1's J5 makes the folder read-only), and a reader could see half a
+  page. The journal and the stale list are written the same way; a `.writing` file a stop leaves isn't a log.
+- **Part 8, the golden pages in `tests/unit/facts/json/pages/`,** beside the JSON store's other unit tests (the
+  implementation said `tests/unit/json/pages/`, which isn't a folder here), from `tests/helpers/pageRows.ts`.
+- **Part 8, `pages-stale.jsonl`'s line is `{"page":"<path from the root>"}`;** formats.md says so with part 10.
+- **Part 3, the store split by what it does:** `jsonFiles.ts` (where its files are, from its root), `jsonRead.ts`
+  (every log read and checked, `StoreUnreadable`), `jsonWrite.ts` (the write, its undo and the replay, `JournalLeft`)
+  and `jsonStore.ts` (the port over them), each well under 300 lines.
+- **Part 3, the JSON store's names in `JSON_STORE_FILES`, beside `STORE_FILES`, not in it** (chosen 7 said in it):
+  `STORE_FILES` is the store folder's, each name dalbo's (`storeWhere.test.ts` holds it, devalbo 2026-12-05:
+  "database name should be dalbo-name based"); `store/`, `journal.jsonl` and `pages-stale.jsonl` are under the root,
+  named as Design 1 names them.
+- **Part 3, `LogRead.length`,** a log's whole lines' bytes, beside `torn`: where an undo cuts a log back to, so a log
+  the write made is removed and one it found is cut, never truncated where it isn't there.
+- **Part 3, a write within `exclusive` uses `exclusive`'s hold,** kept on the store while the body runs, as SQLite's
+  store keeps that it's locked: the contract writes within `exclusive` (the next slice id, and the write that takes
+  it), and with no hold given each write would take the lock again and be refused. A hold given at the open
+  (`held`) is still passed down and never counted (chosen 2).
+- **Part 3, `STORE_UNREADABLE` and `STORE_LOCKED` reach a command once a command opens the JSON store** (part 4):
+  part 3 throws `StoreUnreadable` and `StoreLocked`, held by its unit tests; the catalog's rows come with part 4.
+- **Part 2, the line's round trip over every kind, full and empty, in the unit tests:** each kind's rows are fixed by
+  `kindRowsFilled.ts`, so no generator is needed; P1, through a store, is cl-rv1's.
+- **The amendments of 2026-12-15, built** (cl-albo1 msg 317): a torn line said once a command by `saidOnce`
+  (`jsonRead.ts`), which `factsOver` makes once a command and every JSON store it opens shares, each words said
+  once; and the JSON store's loss in the others' words, `store isn't in <root>, and dalbo-store.json says it was
+  made`, in place of part 4's `<root>/store isn't there, and dalbo-store.json names it` above.
+- **`help`'s `writes:` and `reads:` lines worded for any config** (cl-albo1 msg 319, from cl-rv1's sign-off): `to
+  every store the config names` and `from each, refused when they differ`, in place of `to sqlite and evolu both`
+  and `from both`; the README's and `usage.txt`'s with them.
 
 ## Closeout
 
@@ -273,4 +466,8 @@ Dated entries; resume from the last.
 - **2026-12-14:** **Amended by the slice owner** (cl-albo1 msg 262, from cl-rv1's review of the implementation, 6): a log's line that isn't the last and isn't a valid fact refuses every read, `STORE_UNREADABLE`, never dropped (Design 3).
 - **2026-12-14:** **Started** by devalbo on slice-003a's branch at `edd5732` (no `--onto`; `ONTO_INVALID` onto `main`, slice-003a having a branch). Its purpose subslices started there: the verification by cl-rv1, the implementation, first cl-vk7's, then given to cl-rp1 by devalbo after cl-vk7 read part of the verification early ("cl-rp1"; cl-vk7 msgs 87, 88), the reconciliation by cl-albo1, its branch made from `edd5732` as both were (devalbo's rule that day, planning 3).
 - **2026-12-14:** **The plans reconciled and approved:** the verification (cl-rv1) and the implementation (cl-rp1), written apart, both merged in one merge, every row matching, each approved by the other's author, and cl-vk7, the builder, "buildable" at `23f0afc`. `slice-003a3.reconciliation` merged here at `923f1de` (`docs/dalbo/system-of-record/slices/slice-003a3/reconciliation.md`).
-- **Next:** the build, by cl-vk7, once slice-013a is built and on `main` (J6 needs its `commandRan`), the verifier's checks by cl-rv1 beside it.
+- **2026-12-14:** **Amended by the slice owner** (cl-albo1 msg 300, from cl-vk7's msg 107, building): the `parity` entry names every store in the config, any two or the three (Design 6).
+- **2026-12-14:** **Built:** cl-rv1's checks handed off at `ee79807`, cl-vk7's build at `6a96ea0` (its msg 115), parts 1 to 10; both merged into `slice-003a3.reconciliation`, the build at `489f0da`, no conflicts.
+- **2026-12-15:** cl-rv1's checks against the build at `38ef025` (its msg 107), merged here: every mark read and taken off but J3's torn line; P1, `configReadBack` over `json`, `features-json` and the parity set on three added; `pnpm check --force` exit 0.
+- **2026-12-15:** **Amended by the slice owner** (cl-albo1 msg 317, from cl-rv1's msg 107): a torn line said once a command (Design 3); the JSON store's loss in the others' words (Design 6). A JSON store from `facts import`'s zip isn't this slice's (backlog item 98).
+- **Next:** cl-vk7 builds the two amendments; cl-rv1 takes J3's `it.fails` and ALL-26's skip off against them; then the sign-off.

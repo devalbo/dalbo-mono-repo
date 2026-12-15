@@ -1,7 +1,7 @@
 import { seedBoth } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
-import { listSlices } from "../../../src/commands/sliceView.ts";
+import { listSlices } from "../../../src/commands/slicesListed.ts";
 import { LETTERS } from "../../../src/commands/sliceIds.ts";
 import { planPathSchema } from "../../../src/facts/sliceSchema.ts";
 import {
@@ -27,7 +27,7 @@ describe("slice add", () => {
     const first = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     expect(first).toMatchObject({
       success: true,
-      data: { slice: "slice-001", into: "parity", written: true },
+      data: { slice: "slice-001", into: ["sqlite", "evolu"], written: true },
     });
     expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-002");
     expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([2, 2]);

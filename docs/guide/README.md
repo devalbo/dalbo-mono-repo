@@ -106,6 +106,7 @@ is wrong is to find, or write, the expectation it breaks.
    and the system of record.
 5. **[Working practices](practices.md)** (and [writing Gherkin](gherkin.md), P35): how people and clankers work here, beyond the
    commands; taken from bfg-mono-repo's, each adopted, designed or not adopted.
+   **[The style guide](style-guide.md):** every rule the checks hold, in words, and the principles behind them.
 6. **[The data](data/README.md):** every kind of row a store keeps, its fields, and how they join, as defined now.
 7. **[Processes](processes/README.md):** how things are done, step by step, by the kind of work
    each step is, never by who does it (P38): [planning](processes/planning.md), [building](processes/building.md),

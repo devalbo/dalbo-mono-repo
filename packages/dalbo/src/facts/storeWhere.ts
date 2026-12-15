@@ -1,6 +1,7 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
+import { type FilePath, filePathSchema } from "../adapters/ports.ts";
 
 /**
  * Which store a command opened, so a clanker can see it's the one the others use (devalbo,
@@ -45,6 +46,17 @@ export const STORE_FILES = {
 } as const;
 export type StoreFile = (typeof STORE_FILES)[keyof typeof STORE_FILES];
 
+/**
+ * The JSON store's names under its root, not the store folder (slice-003a3, Design 1 and chosen
+ * 7): the logs' folder, the journal and the pages not yet rewritten in it. Constant, as the store
+ * folder's are; named as the design names them, the root being the system of record's folder.
+ */
+export const JSON_STORE_FILES = {
+  store: "store",
+  journal: "journal.jsonl",
+  pagesStale: "pages-stale.jsonl",
+} as const;
+
 /** Whether a path's last part is a store's name: what each path's brand checks. */
 export const isNamed =
   (name: StoreFile) =>
@@ -52,12 +64,18 @@ export const isNamed =
     path.split(/[\\/]/u).at(-1) === name;
 
 /**
- * The stores a command can open (`DALBO_STORE`): `parity`, both at once (`DevParityStore`, the
- * default), or SQLite or Evolu alone, for tests and diagnosis (slice-002a2, Design 1).
+ * How a store is made, the type of its entry in the config: the one list of them (devalbo,
+ * 2026-12-14: "we should not have a generic store type but a literal type call StoreType").
+ * `parity` is over two or three others at once (`DevParityStore`, slice-003a3, Design 5); a command
+ * opens it, or one alone (slice-002a2, Design 1).
  */
-export const STORE_KINDS = ["sqlite", "evolu", "parity"] as const;
-export const storeKindSchema = z.enum(STORE_KINDS);
-export type StoreKind = Inferred<typeof storeKindSchema>;
+export const STORE_TYPES = ["sqlite", "evolu", "json", "parity"] as const;
+export const storeTypeSchema = z.enum(STORE_TYPES);
+export type StoreType = Inferred<typeof storeTypeSchema>;
+
+/** A store that holds facts: any type but `parity`, which is over them. */
+export const heldStoreSchema = storeTypeSchema.exclude(["parity"]);
+export type HeldStore = Inferred<typeof heldStoreSchema>;
 
 /**
  * Where a command's store is: its folder, and the repo id that named it. The repo id is null only
@@ -66,6 +84,12 @@ export type StoreKind = Inferred<typeof storeKindSchema>;
 export const storeWhereSchema = z.strictObject({
   folder: storeFolderSchema,
   repoId: repoIdSchema.nullable(),
-  kind: storeKindSchema,
 });
 export type StoreWhere = Inferred<typeof storeWhereSchema>;
+
+/**
+ * Where the stores, the pending files and kept outputs are, with no variable set:
+ * `~/.local/share/dalbo`. A path by `/`, as every path dalbo keeps is, so it needs no Node.
+ */
+export const sharedBaseOf = (home: FilePath): FilePath =>
+  filePathSchema.parse(`${home.replace(/\/+$/u, "")}/.local/share/dalbo`);

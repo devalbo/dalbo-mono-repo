@@ -1,8 +1,9 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
+import { type JsonRoot, jsonRootSchema } from "../json/jsonFiles.ts";
 import { repoSchema } from "../sliceSchema.ts";
-import { repoIdSchema, STORE_FILES } from "../storeWhere.ts";
+import { type HeldStore, repoIdSchema, STORE_FILES } from "../storeWhere.ts";
 
 /**
  * A store's config, `dalbo-store.json`: what its folder holds, and at what version (slice-003a2c,
@@ -41,11 +42,7 @@ export const migrationSchema = z.strictObject({
 });
 export type Migration = Inferred<typeof migrationSchema>;
 
-export const STORE_TYPES = ["sqlite", "evolu", "parity"] as const;
-export type StoreType = (typeof STORE_TYPES)[number];
-export const storeTypeSchema = z.enum(STORE_TYPES);
-
-const storeEntrySchema = z.discriminatedUnion("type", [
+export const storeEntrySchema = z.discriminatedUnion("type", [
   z.strictObject({
     id: storeIdSchema,
     type: z.literal("sqlite"),
@@ -57,6 +54,13 @@ const storeEntrySchema = z.discriminatedUnion("type", [
     id: storeIdSchema,
     type: z.literal("evolu"),
     config: z.strictObject({ folder: z.literal(STORE_FILES.evolu) }),
+    version: migrationSchema,
+  }),
+  z.strictObject({
+    id: storeIdSchema,
+    type: z.literal("json"),
+    // the system of record's folder, absolute, on this machine; never a default (slice-003a3, Design 1)
+    config: z.strictObject({ root: jsonRootSchema }),
     version: migrationSchema,
   }),
   z.strictObject({
@@ -82,22 +86,28 @@ const refinements: readonly ((stores: Stores) => string | null)[] = [
     return twice.length === 0 ? null : `one entry of each type at most: ${twice[0]}`;
   },
   (stores) =>
-    stores.some((entry) => entry.type !== "parity")
-      ? null
-      : "one sqlite or evolu entry at least: there's no store",
+    stores.some((entry) => entry.type !== "parity") ? null : "one store at least: there's no store",
   (stores) =>
-    stores.filter((entry) => entry.type !== "parity").length === 2 &&
+    stores.filter((entry) => entry.type !== "parity").length >= 2 &&
     !stores.some((entry) => entry.type === "parity")
-      ? "two stores only with a parity entry"
+      ? "two stores or three only with a parity entry"
       : null,
   (stores) => {
     const parity = stores.find((entry) => entry.type === "parity");
     if (parity === undefined) return null;
-    const named = parity.config.stores.map((id) => stores.find((entry) => entry.id === id));
-    const types = named.map((entry) => entry?.type);
-    return types.length === 2 && types.includes("sqlite") && types.includes("evolu")
-      ? null
-      : "the parity entry names one sqlite and one evolu entry by their ids";
+    const types = parity.config.stores.map((id) => stores.find((entry) => entry.id === id)?.type);
+    const each = new Set(types);
+    if (
+      types.length < 2 ||
+      each.size !== types.length ||
+      each.has(undefined) ||
+      each.has("parity")
+    ) {
+      return "the parity entry names two or three stores by their ids, one of each type";
+    }
+    // a store left out would take no write, and never be compared (slice-003a3, part 5)
+    const out = stores.find((entry) => !each.has(entry.type) && entry.type !== "parity");
+    return out === undefined ? null : `the parity entry names every store there is: not ${out.id}`;
   },
 ];
 
@@ -115,6 +125,24 @@ export const storeConfigSchema = z.strictObject({
 });
 export type StoreConfig = Inferred<typeof storeConfigSchema>;
 
+/** The JSON store's root, as the config's `json` entry names it; null with none (slice-003a3, chosen 9). */
+export const jsonRootOf = (config: StoreConfig): JsonRoot | null =>
+  config.stores.find((entry) => entry.type === "json")?.config.root ?? null;
+
+/**
+ * The stores the config's facts are in: those its parity entry names, or the one there is. Asked
+ * of the entry, never of "every store there is", which is a refinement's to hold and may be
+ * loosened (cl-albo1 msg 297: a store kept for something else, one day, isn't in parity).
+ */
+export const storesHeldBy = ({ stores }: StoreConfig): readonly HeldStore[] => {
+  const named = stores.find((entry) => entry.type === "parity")?.config.stores;
+  return stores.flatMap((entry) =>
+    entry.type !== "parity" && (named === undefined || named.includes(entry.id))
+      ? [entry.type]
+      : [],
+  );
+};
+
 /** Where the config's JSON Schema is kept, from the package's folder, for an editor or another reader. */
 export const CONFIG_JSON_SCHEMA = "schemas/dalbo-store.schema.json";
 
@@ -123,3 +151,18 @@ export const CONFIG_JSON_SCHEMA = "schemas/dalbo-store.schema.json";
  * out by the formatter, so the file is held equal to this as JSON, not as text.
  */
 export const configJsonSchema = (): unknown => z.toJSONSchema(storeConfigSchema, { io: "input" });
+
+/**
+ * `config` with `entry` added, and its id in the parity entry's list (slice-003a3, Design 6 and
+ * 11): the edit a person makes by hand to add a store, as one function, checked by the schema, so
+ * a step does it the same way, and the command to come calls it. With no parity entry, one is made
+ * over the stores there and the one added.
+ */
+export const withStoreAdded = (config: StoreConfig, entry: StoreEntry): StoreConfig => {
+  const held = config.stores.filter((each) => each.type !== "parity");
+  const parity = config.stores.find((each) => each.type === "parity");
+  const over = [...(parity?.config.stores ?? held.map(({ id }) => id)), entry.id];
+  const id = parity?.id ?? storeIdSchema.parse("parity");
+  const stores = [...held, entry, { id, type: "parity", config: { stores: over } }];
+  return storeConfigSchema.parse({ ...config, stores });
+};

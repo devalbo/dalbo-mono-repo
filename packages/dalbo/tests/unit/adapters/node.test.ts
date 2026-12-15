@@ -18,6 +18,12 @@ import {
   toolSchema,
 } from "../../../src/adapters/ports.ts";
 import { path } from "../../helpers/fakeContext.ts";
+import { configOf } from "../../helpers/storeConfigs.ts";
+import { storeConfigSchema } from "../../../src/facts/layout/config.ts";
+import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
+import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 
 const NODE = toolSchema.parse(process.execPath);
 const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
@@ -94,8 +100,32 @@ describe("nodeFiles", () => {
   });
 });
 
+describe("nodeFiles, for the pending file (slice-013a)", () => {
+  let folder = "";
+  beforeAll(async () => {
+    folder = await mkdtemp(join(tmpdir(), "dalbo-pending-"));
+  });
+  afterAll(async () => {
+    await rm(folder, { recursive: true, force: true });
+  });
+
+  it("appends, making the file and its folders; renames; removes, and nothing when it's gone", async () => {
+    const file = path(join(folder, "pending", "rows.jsonl"));
+    await nodeFiles.appendText(file, fileTextSchema.parse("one\n"));
+    await nodeFiles.appendText(file, fileTextSchema.parse("two\n"));
+    const aside = path(`${file}.aside`);
+    await nodeFiles.rename(file, aside);
+    expect(await nodeFiles.exists(file)).toBe(false);
+    expect(await nodeFiles.readText(aside)).toBe("one\ntwo\n");
+    await nodeFiles.remove(aside);
+    await nodeFiles.remove(aside);
+    expect(await nodeFiles.exists(aside)).toBe(false);
+    await expect(nodeFiles.rename(file, aside)).rejects.toThrow(/ENOENT/u);
+  });
+});
+
 describe("environmentFrom", () => {
-  it("reads home, the store overrides, DALBO_AUTHOR and DALBO_STORE", () => {
+  it("reads home, the store overrides, DALBO_AUTHOR, DALBO_STORE and DALBO_MACHINE", () => {
     expect(
       environmentFrom({
         HOME: "/home/me",
@@ -103,15 +133,18 @@ describe("environmentFrom", () => {
         TEST_DALBO_STORE_DIR: "/test",
         DALBO_AUTHOR: "cl-vk7",
         DALBO_STORE: "sqlite",
+        DALBO_MACHINE: "the desk",
       }),
     ).toEqual({
       home: "/home/me",
       dalboFolder: DALBO_FOLDER,
       storeDir: "/shared",
       testStoreDir: "/test",
+      testNow: null,
       node: process.versions.node,
       author: "cl-vk7",
       store: "sqlite",
+      machine: "the desk",
     });
   });
 
@@ -121,15 +154,30 @@ describe("environmentFrom", () => {
       dalboFolder: DALBO_FOLDER,
       storeDir: null,
       testStoreDir: null,
+      testNow: null,
       node: process.versions.node,
       author: null,
       store: null,
+      machine: null,
     });
   });
 
   it("throws without a home", () => {
     expect(() => environmentFrom({})).toThrow("dalbo: HOME is not set");
     expect(() => environmentFrom({ HOME: "" })).toThrow("dalbo: HOME is not set");
+  });
+});
+
+describe("environmentFrom, TEST_DALBO_NOW (slice-003a3, Design 11)", () => {
+  it("reads TEST_DALBO_NOW under TEST_DALBO_STORE_DIR alone, and refuses one that isn't a time", () => {
+    const now = "2026-12-14T23:59:59.999Z";
+    expect(
+      environmentFrom({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t", TEST_DALBO_NOW: now }).testNow,
+    ).toBe(Date.parse(now));
+    expect(environmentFrom({ HOME: "/h", TEST_DALBO_NOW: now }).testNow).toBeNull();
+    expect(() =>
+      environmentFrom({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t", TEST_DALBO_NOW: "tomorrow" }),
+    ).toThrow("dalbo: TEST_DALBO_NOW is not a time, as 2026-12-14T09:30:00.000Z: tomorrow");
   });
 });
 
@@ -141,6 +189,15 @@ describe("nodeContext", () => {
     expect(write).toHaveBeenCalledWith("hello\n");
     write.mockRestore();
     expect(ctx.now()).toBeGreaterThan(0);
+  });
+
+  it("reads TEST_DALBO_NOW's time as its clock, under TEST_DALBO_STORE_DIR (Design 11)", () => {
+    const ctx = nodeContext({
+      HOME: "/home/me",
+      TEST_DALBO_STORE_DIR: "/test",
+      TEST_DALBO_NOW: "2026-12-14T00:00:00.000Z",
+    });
+    expect(ctx.now()).toBe(Date.parse("2026-12-14T00:00:00.000Z"));
   });
 
   it("prints a refusal that comes with output to stderr (Design 21)", () => {
@@ -171,5 +228,36 @@ describe("nodeContext", () => {
     expect(nodeContext({ HOME: "/home/me" }).timings.report()).toBeNull();
     const timed = nodeContext({ HOME: "/home/me", DALBO_TIMINGS: "1" });
     expect(timed.timings.report()).toMatch(/^dalbo: timings, in ms, [\d.]+ in all:$/u);
+  });
+});
+
+describe("nodeContext, the JSON store's words", () => {
+  it("says what the JSON store says of a torn line on stderr, in dalbo's words (slice-003a3)", async () => {
+    const folder = await mkdtemp(join(tmpdir(), "dalbo-node-json-"));
+    const store = storeFolderSchema.parse(join(folder, "store"));
+    await mkdir(store);
+    await mkdir(join(folder, "records", "store", "agents"), { recursive: true });
+    await writeFile(join(folder, "records", "store", "agents", "agents.log.jsonl"), "{");
+    const config = configOf("trio");
+    const trio = storeConfigSchema.parse({
+      ...config,
+      stores: config.stores.map((entry) =>
+        entry.type === "json" ? { ...entry, config: { root: join(folder, "records") } } : entry,
+      ),
+    });
+    const write = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    const ctx = nodeContext({ HOME: "/home/me", NO_COLOR: "1" });
+    const opened = await ctx.facts.open(judgedStoreOf(store, { is: "current" }, trio), {
+      kind: "json",
+      author: agentSchema.parse("cl-vk7"),
+      relay: relayAddressSchema.parse("ws://localhost:9/"),
+      held: null,
+    });
+    await opened.list("agentAdded");
+    expect(write).toHaveBeenCalledWith(
+      "dalbo: store/agents/agents.log.jsonl: its last line was torn, a write stopped partway; dropped (1 bytes)\n",
+    );
+    write.mockRestore();
+    await rm(folder, { recursive: true });
   });
 });

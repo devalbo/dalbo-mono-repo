@@ -9,6 +9,7 @@ import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../storeWhere.
 import type { StoreConfig } from "./config.ts";
 import { storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
+import { jsonFilesAt, type JsonRoot } from "../json/jsonFiles.ts";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 
 /**
@@ -66,12 +67,29 @@ export const fillingSqlite = async (folder: StoreFolder): Promise<Filling> => {
   await mkdir(at, { recursive: true });
   makeSqliteStore(DALBO_SQLITE, file);
   return {
-    store: madeStoreOf(at),
+    store: madeStoreOf(at, null),
     done: async () => {
       await rename(file, join(folder, STORE_FILES.sqlite));
       await rm(at, { recursive: true, force: true });
     },
   };
+};
+
+/** The JSON store's folder, there now: its root, and whether this made it. */
+export interface JsonMade {
+  readonly root: JsonRoot;
+  readonly made: boolean;
+}
+
+/**
+ * The JSON store's folder made, where the judged config says (slice-003a3, Design 6): empty, the
+ * store is there, and holds nothing; one there already is left as it is, whatever it holds. Thrown
+ * with no `json` entry.
+ */
+export const makeJson = async ({ jsonRoot }: JudgedStore): Promise<JsonMade> => {
+  if (jsonRoot === null) throw new Error("the JSON store is made only at a root a config names");
+  const made = await mkdir(jsonFilesAt(jsonRoot).store, { recursive: true });
+  return { root: jsonRoot, made: made !== undefined };
 };
 
 /** A store being built by `facts import`, and how it's put in place, or dropped. */
@@ -95,7 +113,7 @@ export const importingInto = async (folder: StoreFolder): Promise<Importing> => 
   await drop();
   await mkdir(at, { recursive: true });
   return {
-    store: madeStoreOf(at),
+    store: madeStoreOf(at, null),
     done: async () => {
       for (const name of [STORE_FILES.sqlite, STORE_FILES.evolu]) {
         if (existsSync(join(at, name))) await rename(join(at, name), join(folder, name));

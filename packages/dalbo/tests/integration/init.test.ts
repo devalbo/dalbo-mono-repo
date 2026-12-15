@@ -43,7 +43,9 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
       const workspace = await freshWorkspace();
       const run = await dalbo(workspace, ["init", "--author", "cl-vk7"]);
       expect(run.code).toBe(2);
-      expect(run.stdout).toMatch(/STORE_REQUIRED: .*\n.*--store sqlite, evolu or parity/u);
+      expect(run.stdout).toMatch(
+        /STORE_REQUIRED: .*\n.*--store json, sqlite, evolu, parity or trio/u,
+      );
       await expect(readdir(storeOf(workspace))).rejects.toThrow(/ENOENT/u);
     },
     SPAWNS_MS,

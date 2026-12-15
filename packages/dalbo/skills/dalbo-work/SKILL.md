@@ -61,14 +61,25 @@ Every rule below links to where it's set out, in dalbo's user guide and docs on
   maintainer to run, **signed by whoever's act it is** ([dalbo's `AGENTS.md`][agents]; [concepts],
   "Agent"). A scratch store is a test fixture, not a write: any agent may run dalbo against a
   throwaway store (`TEST_DALBO_STORE_DIR`), deleted after ([dalbo's `AGENTS.md`][agents]).
+- **A JSON store's files are dalbo's, though git keeps them:** its logs under `store/` and the pages beside
+  it, `slices.md` and each slice's `slice.md`, are written by dalbo alone, never edited by hand; `store/` and
+  the pages are committed by whoever keeps the folder, with no dalbo running, and `store/journal.jsonl` never
+  ([concepts], "Store"; [dalbo's `AGENTS.md`][agents]).
 - **Ids are read back, never guessed:** a slice's id comes from what dalbo printed
-  ([dalbo's `AGENTS.md`][agents]). Reads, which write nothing, you run yourself.
+  ([dalbo's `AGENTS.md`][agents]). Reads, which write nothing, you run yourself: dalbo keeps a record
+  of each run, a read's too (`commandRan`), and that record is dalbo's own, not a write given to the
+  maintainer ([dalbo's `AGENTS.md`][agents]).
 
 ## Commands and messages
 
 - **Commands for the maintainer are given exactly, in a marked block:** `echo "dalbo: run <id>:
   <what>"` first, `echo "dalbo: end <id>"` last, an `echo` line above each command, no `#` comments;
-  each block starting with an absolute `cd` ([practices], P31).
+  each block starting with an absolute `cd` ([practices], P31). Where dalbo has `dalbo cmd`, the
+  block's dalbo and git lines can be given as one, `pnpm dalbo cmd <id> -- "<line>" …`, run and kept
+  under its id, `pnpm dalbo usage --block <id>` saying how far it got; `git push` is never in one.
+- **Say why a write was asked for, on the write:** `--because "re cl-albo1 msg 213"` for a message's
+  number, `--prompted-by <slik>` for the row that prompted it, `--asked-by <agent>` when it isn't
+  its author's own idea; kept on its record, changing nothing it does ([dalbo's `AGENTS.md`][agents]).
 - **Every id carries its label:** a commit as its hash and its subject, the full hash for anything
   acted on, so the reader can check it's what it claims ([practices], P31; [principles], "When
   someone deceives").

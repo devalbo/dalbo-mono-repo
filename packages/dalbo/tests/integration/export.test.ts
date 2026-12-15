@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { filesOf } from "../../src/facts/export/zip.ts";
+import { setUpJson } from "../helpers/jsonStoreHeld.ts";
 import { dalbo, relayForTests, setUpWorkspace } from "../helpers/realDalbo.ts";
 
 /** Four spawns to write, three to export. */
@@ -51,7 +52,8 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
         // Where it ran, links followed: macOS's temporary folder is under a link.
         expect(exported.stdout).toMatch(
           new RegExp(
-            `^dalbo: exported 2 sliceAdded, 1 sliceStateSet, 1 repoNamed to /.+/${zip}\n$`,
+            // Each command's own commandRan, kept beside what it wrote (slice-013a, Design 15).
+            `^dalbo: exported 2 sliceAdded, 1 sliceStateSet, \\d+ commandRan, 1 repoNamed to /.+/${zip}\n$`,
             "u",
           ),
         );
@@ -65,6 +67,41 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
         ["devalbo", "000000000000", "slice-001", "one"],
         ["cl-vk7", "000000000000", "slice-002", "two"],
         [],
+      ]);
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("facts export, the JSON store among them (slice-003a3, cl-rv1's verification)", () => {
+  it(
+    "gives the same zip, byte for byte, from each of the trio's three and the trio",
+    async () => {
+      const workspace = await setUpJson("trio");
+      for (const [author, args] of [
+        ["devalbo", ["slice", "add", "--name", "one"]],
+        ["cl-vk7", ["slice", "add", "--name", "two"]],
+        ["cl-vk7", ["slice", "set", "slice-001", "--state", "building"]],
+      ] as const) {
+        expect(await dalbo(workspace, [...args, ...viaRelay()], as(author))).toMatchObject({
+          code: 0,
+        });
+      }
+      const zips = [];
+      for (const store of ["json", "sqlite", "evolu", "parity"]) {
+        const zip = `${store}.zip`;
+        const exported = await dalbo(workspace, ["facts", "export", zip, ...viaRelay()], {
+          ...as("devalbo"),
+          DALBO_STORE: store,
+        });
+        expect(exported, `${exported.stdout}${exported.stderr}`).toMatchObject({ code: 0 });
+        expect(exported.stdout).toMatch(/^dalbo: exported 2 sliceAdded, 1 sliceStateSet, /u);
+        zips.push(await readFile(join(workspace, zip)));
+      }
+      for (const zip of zips.slice(1)) expect(zip).toEqual(zips[0]);
+      expect(addedIn(zips[0]).slice(1, 3)).toEqual([
+        ["devalbo", "000000000000", "slice-001", "one"],
+        ["cl-vk7", "000000000000", "slice-002", "two"],
       ]);
     },
     SPAWNS_MS,

@@ -22,7 +22,7 @@ between clankers goes through the user** ([messages](messages.md)).
   branch, or one too small for a reconciliation, built (its Exceptions).
 - **Back, to [building](building.md#3-signed-off):** a fix made here that changes what the slice or subslice does, signed off again
   before its new hand-off.
-- **Out:** landed on its parent's branch or `main`, then its closeout.
+- **Out:** landed on its parent's branch or `main`, then closed out, its retro written (5).
 
 ## The flow
 
@@ -50,7 +50,10 @@ flowchart TD
   does -->|"no: a new hand-off, a new head pinned"| asked
   again -->|"a new hand-off, a new head pinned"| asked
   check -->|"yes"| land["4. Landed: fast-forward, the slice's state set<br/>(user)"]
-  land --> recorded(["4. Recorded in landing.md, by the scribe; the closeout"])
+  land --> recorded["4. Recorded in landing.md<br/>(scribe)"]
+  recorded --> notes["5. A retro note from each peer<br/>(builder, verifier, reviewers, reconciler, scribe)"]
+  notes --> retro{"5. Retro written, or skipped<br/>with the user's permission?<br/>(slice owner)"}
+  retro -->|"written, or skipped and said"| closed(["Closed out"])
 ```
 
 ## 1. Hand off (slice-003b: `dalbo handoff`)
@@ -64,7 +67,9 @@ builder). Once the slice is built, signed off and merged into its own branch
 1. Sees that the slice's branch is at the commit the verifier signed off, or a clean merge past it (devalbo,
    2026-12-13: "Check it at the hand-off"; by hand, then `dalbo handoff`'s to refuse), and `pnpm check` pass at
    the head it hands off, nothing uncommitted (slice-003a: `dalbo check`, the
-   run recorded at that commit).
+   run recorded at that commit). **Every Done when line ticked against its proof here,** at the hand-off, not left
+   for the closeout (devalbo, 2026-12-14, of the retros' proposal 2: "yes, but claims are hopefully automated (or included in some other check) that integrity remains in case of error introduced in subsequent work"): a line's proof is a test or check where it can be, so later work that
+   breaks it fails `pnpm check`, not a reader.
 2. Sends, through the user, `<reconciler> → <scribe> @ <time> UTC [msg N]: handing off <branch>
    at <full head>; pnpm check passed there (<its summary line>); risk <low|medium|high>; <what it
    changes, the tests searched and run>; <what's left undone, and where it went>.`
@@ -77,11 +82,18 @@ integrator is the scribe, in this work).
 
 The scribe adds a dated line to the slice's `landing.md`, on `records` (never on the slice's
 branch, where it would move the head it pins): the branch, the full head, the check's summary, the
-risk. That line is the hand-off. **The head is pinned:** a commit after it is a new hand-off.
+risk. That line is the hand-off. **The head is pinned:** a commit after it is a new hand-off. **A pinned head is
+taken back before it moves** (devalbo, 2026-12-14, of the daily's finding 9, slice-013a's ticks committed while
+`5676857` was handed off: "Yes, write it"): whoever handed it off says so in a message first, `taking back <branch> at
+<head>: <why>`, then commits, checks, and hands off again; no one reads a head that's moving.
 
 ## 2. Review (slice-003b: `dalbo review`)
 
 The reviews the slice's process asks, each at the pinned head:
+
+**`pnpm check` is run once, by whoever hands off, and attested** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary line, at the full head, is the proof (1). A reviewer reads it and needn't
+run it again; it runs it where it doubts the proof, and says why. Until `dalbo check` records the run (slice-003a),
+the attestation is the hand-off's words.
 
 - **Into `main`:** a plan reviewer and a verifier, from their briefs, in rounds the user
   passes between them.
@@ -179,4 +191,33 @@ pnpm dalbo slice set <slice> --state <landed-on-main|landed-on-parent> --author 
 `dalbo candidate land` will do both, in that order (slice-003c).
 
 The scribe adds the landing to `landing.md`: the target, the commit it's at, and the slice's new
-state. The closeout follows.
+state. The closeout follows (5).
+
+## 5. Close out: the retro
+
+**A formal step: a slice isn't closed out until its retro is written, or skipped with the user's permission** (devalbo, 2026-12-14: "i'd like to add it as a formal step, with the option to skip with the user's permission").
+Before it, the retro was in the plan's template and practice P15 but no step's, and four landed slices kept the
+template's line in place of one (slice-003a, 003a2, 003a2c, 014).
+
+1. **A note from each peer,** to the slice owner, as a message, once the slice has landed: the builder, the verifier,
+   each reviewer, the reconciler and the scribe, each in a few lines from where it stood: **what went well, what didn't,
+   what to do differently.** A peer with nothing to say says so. Kept apart from the other notes until sent, as the
+   halves are, so each is its own view.
+2. **The retro, by the slice owner,** in `retro.md` in the slice's folder on `records`
+   (`docs/dalbo/system-of-record/slices/<slice>/`), since it comes after the landing and the plan is on `main` by then;
+   the plan's `## Retro` names it when the plan is next changed. The notes taken in, each signed, with the owner's own;
+   what the slice's story shows that no note says (a stop, a finding that came late, a time over its estimate).
+   **A change to the process it suggests goes to the user as a proposal,** never straight into a rule (P15); what the
+   user takes goes into the guide, quoted and dated, as any rule does.
+3. **What rode, onto the backlog:** each finding left riding stays in the closeout's note, as it was; the retro is what
+   puts it on the backlog, a line in the retro naming the item, or saying why it isn't one (devalbo, 2026-12-14, of the retros' proposal 3: "findings should stay closeout note... retro is what gets them onto backlog").
+4. **The findings curated,** by the slice owner ([roles](roles.md#slice-owner)): each settled, joined or left to ride on
+   purpose.
+5. **Closed:** the scribe notes it in the slice's `landing.md`, with the retro's commit on `records`.
+
+**Skipping it:** only with the user's permission, asked by the slice owner with why (a slice too small to learn
+from, say), and said in `retro.md` with the user's words and date, in place of the retro. Never skipped by
+leaving it unwritten. **The dailies** flag a landed slice with no `retro.md`, neither written nor skipped.
+
+**What dalbo will do:** `dalbo retro` (named; backlog), the notes asked and kept as facts, and a slice's state
+`closed` once its retro or its skip is in.

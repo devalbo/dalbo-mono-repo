@@ -19,16 +19,18 @@ import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { expanded } from "../helpers/featureTexts.ts";
 import { sliceAddedFact } from "../helpers/sliceFacts.ts";
 import { asShown } from "../helpers/featureWords.ts";
+import { existsSync } from "node:fs";
 import {
   MAINTAINER,
   NOTHING_WRITTEN,
   PLANS,
   Scenario,
-  setStore,
   storeWords,
 } from "../helpers/featureWorld.ts";
 import { storeOf } from "../helpers/realDalbo.ts";
+import { logsOf } from "../helpers/jsonStoreHeld.ts";
 import { readOnly } from "../helpers/storeFaults.ts";
+import { withoutCommandsRan } from "../helpers/scenarioOutput.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
@@ -211,7 +213,9 @@ Given(
 Given("the stores have been started again", async (world: Scenario) => {
   const folder = storeOf(world.folder);
   await rename(folder, `${folder}-gone-wrong`);
-  await world.setUp(`pnpm dalbo init --store ${setStore()} --author ${MAINTAINER}`);
+  const logs = logsOf(world.folder);
+  if (existsSync(logs)) await rename(logs, `${logs}-gone-wrong`);
+  await world.setUp(`pnpm dalbo init ${world.initStore()} --author ${MAINTAINER}`);
 });
 
 Given("facts copy has been run", async (world: Scenario) => {
@@ -265,7 +269,7 @@ When("I run:", async (world: Scenario, command: DocString) => {
 // What came back.
 
 Then("it prints:", async (world: Scenario, said: DocString) => {
-  await expectShown(world.ran.stdout, said.toString());
+  await expectShown(withoutCommandsRan(world.ran.stdout), said.toString());
 });
 
 Then("it prints the usage", async (world: Scenario) => {

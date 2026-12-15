@@ -120,6 +120,82 @@ Searched at `edd5732` for the store's types (`sqlite`, `evolu`, `parity`), `DevP
 - **The trio is `init --store trio`, the pair still `--store parity`** (Design 6, amended): the parity set's three stores
   are made by `--store trio`; W2 gains it, and `--store parity` still a pair of two.
 
+## Built so far (2026-12-14, with slice-013a on `main`)
+
+- **J1 to J8, 15 checks,** each `it.fails`: `tests/integration/jsonStoreHeld.test.ts` (J1, J2, J4, J5, J6, J8's second way
+  out) and `jsonStoreBroken.test.ts` (J3, J7, J8), reading the files through `tests/helpers/jsonStoreHeld.ts`, which calls
+  none of the store's code. Run unmarked, each stops at `init`: `--store json`, `--root` and `ROOT_REQUIRED` aren't there.
+  So what each holds past `init` is first seen against the build, at the reconciliation, where each is read failing for
+  its own reason before it's unmarked. The helper was run over a line of each of the 36 kinds, a bad one and a torn one.
+- **J3's points, made on disk and not by time:** a torn last line; a whole journal with one of its two facts in the log; a
+  torn journal. They take `journal.jsonl` to hold the facts as the logs do, a line each, whole when it ends in a newline
+  (Design 3: "the command's facts written whole to `journal.jsonl`"). If the build's journal has more in it, that's asked
+  at the reconciliation. And a real write killed when its journal appears, three times.
+- **J2 is over what commands write,** not `facts import`'s every kind: that's P1's, with the property tests.
+- **J6 is `it.fails` for the JSON store now,** not for slice-013a, which is on `main`.
+- **W1 to W3, four scenarios,** each `@fails`: COPY-09 (W1) and COPY-10 (W3) in `facts-copy.feature`, INIT-04 and INIT-05
+  (W2) in `init.feature`, their steps in `jsonStoreSteps.ts`. Run unmarked, each stops at its own missing piece; COPY-10
+  as far as the refusal naming `facts copy`. W1 is a fact in SQLite alone, so two gaps are said, not one; one store's
+  gap is J4's. W3's step edits the config itself until the build's function that adds an entry is there (Design 11).
+- **H1 and H3, in part:** "nothing was written" covers the JSON store's root, its lines by kind and every page whole.
+- **To come, at the reconciliation,** each needing `json` as a store's type in the code: P1, `configReadBack` and
+  `importRoundTrip` extended; the `features-json` set, H2, "the stores hold N" over three, the set's words.
+
+## At the reconciliation (2026-12-15, the build merged at `0c1dc86`)
+
+- **Each mark read against the build, failing for its own reason, before it came off.** Ten of the 15 J checks and
+  the four W scenarios passed as they were. Five failed; four were my checks':
+  - J1b: `ROOT_REQUIRED` names `--root <folder>` on its second line, not its first.
+  - J5: a note given alone is refused `NOTHING_TO_SET`, so my write never reached the pages; it now sets the owner.
+  - J6: `commandName` is the command's words, `slices`, as every store holds it, not `dalbo slices`.
+  - J3's whole journal: the build's journal ends with a line counting its rows, `{"rows":N}` (`journal.ts`), so it
+    tells a journal stopped at a line's end from a whole one. Design 3 says only "written whole", so mine had none,
+    and was read as torn. Mine now ends with its count. The torn journal is held both ways: stopped mid-line, and
+    stopped at a line's end before its count.
+- **Still failing, kept `it.fails`:** J3's torn last line, said once a read (`jsonRead.ts`), four times by one
+  `dalbo slices`; I hold it once a command. A mismatch, for the reconciler.
+- **`features-json`** (H2): a fourth project, `scenarios-on-json-store`, the JSON store at `records/` in the
+  scenario's folder; `{{store}}` is `json` there and `sqlite, evolu and json` in the parity set.
+- **The parity set on three** (Validation 2): the trio, except a scenario about the pair (`@parity`) or one starting
+  from version 1, which are set up as the pair, since each is about two stores, and version 1 was SQLite and
+  Evolu's alone. `the stores hold N` counts the scenario's stores (H3), one at a time, as Evolu's open changes the
+  process's folder; after each scenario, the root holds no JSON store in a set without one (H2).
+- **Skipped in the JSON set, each with why in `jsonStoreSteps.ts`:** a store version 1 (none of the JSON store's);
+  `facts import`'s three, since import builds what `DALBO_STORE` names as a type, SQLite, Evolu or the pair, and
+  takes no root; and ALL-26, whose behaviour is the design's, but which words the JSON store's loss as `<root>/store
+  isn't there, and dalbo-store.json names it`, where the others say `… isn't in …, and … says it was made`. Both are
+  asked.
+- **P1** (`tests/property/jsonListsBack.test.ts`): rows of all 36 kinds, and slices' with text JSON escapes, each
+  under its own author, kept in a JSON store on real files and listed back: the same rows under the same ids, each
+  line canonical, nothing said. Made to fail by a line written with `JSON.stringify`: it failed at seed 1.
+- **`configReadBack`:** the JSON entry, at an absolute root, alone, in a pair or the trio, in any order; broken by a
+  root that isn't absolute, and a parity entry leaving one out, refused naming it, `the parity entry names every
+  store there is: not <id>`.
+- **`importRoundTrip`** isn't extended: import builds no JSON store (above). **Export** is:
+  `export.test.ts` gives the same zip from each of the trio's three and from the trio.
+- **Made to fail:** the parity set run with the pair for every scenario, its trio taken away: 7 of `slice-add`'s
+  15 failed, at `the stores hold N`.
+
+## Settled, and what it took (2026-12-15, the amendments at `16bb38d`; cl-albo1 msgs 317 and 318)
+
+- **J3's torn line, said once a command** (Design 3, amended): its `it.fails` is off. It still failed after the build
+  had changed, for a reason of mine: its write was a note alone, refused `NOTHING_TO_SET`, the same mistake as J5's.
+  It now sets the owner beside the note. Made to fail: with `saidOnce` saying every time, it got 4 lines, not 1.
+- **ALL-26, the JSON store's loss in the others' words** (Design 6, amended): its skip in the JSON set is off, and it
+  passes on the JSON, SQLite and Evolu sets.
+- **`facts import` and a JSON store:** backlog item 98, not this slice's. The JSON set's skip of IMPORT-01 to 03
+  stays, its why naming the item, and `importRoundTrip` stays over the others.
+- **What it took, from my side:**
+  - **The journal's whole form was unsaid** in Design 3 ("the command's facts written whole"). My J3 took a journal
+    to be whole when its last line ended in a newline. The build ends it with a line counting its rows,
+    `{"rows":N}` (the plan's "What went differently", part 2), so that a journal stopped at a line's end is told
+    from a whole one. That's the better rule; the contract a check needs is the file's form, said in the design.
+  - **"Said" didn't say how often:** once a read, or once a command. Two readings, one amendment.
+  - **A refusal's words for one store against the others'** (ALL-26): a scenario over every set holds one wording,
+    which the design didn't say. One amendment.
+  - **Two of my checks gave a note alone** (J3, J5), which dalbo refuses: both were mistakes I made writing before
+    the build, found only when they were run against it.
+
 ## Acceptance criteria
 
 The plan's Done when, each with its checks:

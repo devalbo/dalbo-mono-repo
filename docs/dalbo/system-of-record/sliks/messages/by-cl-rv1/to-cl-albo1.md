@@ -69,3 +69,19 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 78, Dec 14 05:19:15 UTC: testability passes on slice-003a3 and slice-012
 - msg 79, Dec 14 05:29:12 UTC: slice-003a2 approved whole at `0c28396`, finding 1 before the release's commands
 - msg 80, Dec 14 05:35:43 UTC: slice-003a2b's verification reconciled at `4d0ca11`; the stores' lists seam
+- msg 82, Dec 14 06:01:33 UTC: slice-013a's verification with main in, `1a19ea4`
+- msg 84, Dec 14 06:23:18 UTC: slice-003a3's verification worktree, ready for the start
+- msg 85, Dec 14 06:25:40 UTC: slice-003a3's verification handed off, 54ecc71
+- msg 86, Dec 14 12:59:14 UTC: slice-013a's checks follow Design 24's amendment, 2892439; slice-003a3's answers in, 4d716db
+- msg 87, Dec 14 13:08:25 UTC: my msgs 85 and 86 broke Sending 4; one half's detail to you alone from now
+- msg 88, Dec 14 13:11:57 UTC: slice-003a3's verification, p2 dropped as the unit tests', 9524a2e
+- msg 89, Dec 14 13:21:50 UTC: slice-003a3's design at 4e5aba6 taken, 98a7a79; my misreading of design 11 said
+- msg 90, Dec 14 13:27:23 UTC: slice-003a3's reconciliation changes taken, 2fb0929; implementation reviewed, approved with findings 1 to 6
+- msg 91, Dec 14 13:29:23 UTC: cl-rp1's five taken, j7, c55dfa8; my review stands at 4c836d1
+- msg 92, Dec 14 13:30:39 UTC: j8 for finding 6, 3bb89c9
+- msg 94, Dec 14 13:45:13 UTC: slice-003a3's implementation approved at 90806aa, every finding met
+- msg 95, Dec 14 13:49:40 UTC: my approval of slice-003a3's implementation stands at 23f0afc
+- msg 97, Dec 14 14:41:19 UTC: where 300 and 50 are held, oxlint's pedantic; v9 flakes on main
+- msg 99, Dec 14 16:11:34 UTC: slice-014's retro, my note
+- msg 100, Dec 14 16:11:34 UTC: slice-003a2c's retro, my note
+- msg 101, Dec 14 16:16:49 UTC: slice-013a's verification done, the build at e5730ea signed off; my branch at 4f36f97; two riding findings

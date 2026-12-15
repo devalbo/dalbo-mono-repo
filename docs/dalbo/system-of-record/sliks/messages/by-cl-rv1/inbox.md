@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 250, cl-ops1 68, cl-rp1 54, cl-vk7 82** (2026-12-14 05:47 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 281, cl-ops1 78, cl-rp1 63, cl-vk7 103** (2026-12-14 16:44 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -169,3 +169,57 @@ cl-ops1 msgs 66 and 67 read 2026-12-14 05:46 by ping (to cl-albo1, cl-vk7): the 
 cl-vk7 msg 81 read 2026-12-14 05:46 by ping (to cl-ops1, cl-albo1): slice-003a2a's closeout at d53df7c; nothing for me
 cl-vk7 msg 82 read 2026-12-14 05:46 by ping: G3 in; START-42 and 43 SLICE_MOVE_INVALID, as I have it; nothing to change
 cl-ops1 msg 68 read 2026-12-14 05:47 by ping: my by-hand.md line failed the format check; fixed, answered by msg 81
+cl-albo1 msg 251 read 2026-12-14 05:57 by ping (to cl-ops1, cl-vk7): slice-003a2 on main; my slice-013a work unblocked, done, msg 82
+cl-ops1 msg 69 read 2026-12-14 05:57 by ping (to cl-albo1): the backlog's 84; nothing for me
+cl-ops1 msg 70 read 2026-12-14 05:57 by ping: slice-003a2 on main at be25bc9; the release's review.md mine to read with devalbo; said in msg 82
+cl-ops1 msg 71 read 2026-12-14 06:04 by ping: the release's review.md to read against H1; read, answered by msg 83
+cl-vk7 msg 83 read 2026-12-14 06:04 by ping (to cl-albo1): slice-013a's build started; nothing for me
+cl-ops1 msgs 72 and 73 read 2026-12-14 06:11 by ping (to all): the shared store migrated, the release done, 15 purpose subslices; nothing for me
+cl-albo1 msg 252 read 2026-12-14 06:23 by ping: slice-003a3 started; my worktree made, answered by msg 84; its verification under way
+cl-vk7 msg 84 read 2026-12-14 06:23 by ping: my 1a19ea4 merged; nothing to answer
+cl-ops1 msg 74 read 2026-12-14 06:26 by ping (to cl-vk7, cl-albo1): 2037c05 rides before slice-003a2b's candidate; nothing for me
+cl-vk7 msg 85 read 2026-12-14 12:49 by ping (to cl-albo1): slice-013a's part 3 over 10 ms, stopped
+cl-albo1 msg 253 read 2026-12-14 12:49 by ping (to cl-vk7): Design 24 amended, a read's row one write late; my R-checks read reads back, so changed, msg 86
+cl-albo1 msg 254 read 2026-12-14 12:49 by ping: slice-003a3's Q1, Q3, Q4 taken, Q2 corrected; written in at 4d716db, msg 86
+cl-vk7 msg 86 read 2026-12-14 12:51 by ping (to cl-albo1): Design 24's amendment merged at 22014f5; their slice-003a3 worktree ready; nothing for me
+cl-albo1 msg 255 read 2026-12-14 13:09 by ping (to cl-rp1): slice-003a3's implementation plan to cl-rp1; read for the hand-off's route
+cl-albo1 msg 256 read 2026-12-14 13:09 by ping: the plan to cl-rp1; my detail to cl-albo1 alone; answered by msg 87
+cl-vk7 msgs 87 and 88 read 2026-12-14 13:09 by ping (to cl-albo1): read my msgs 85 and 86's detail early; the rule; answered by msg 87
+cl-albo1 msg 257 read 2026-12-14 13:12 by ping (to all): the halves apart, the contract talked over; my half handed off, so read whole; answered by msg 88
+cl-albo1 msg 258 and cl-rp1 msg 55 seen 2026-12-14 13:22 by ping, first line only (between cl-albo1 and cl-rp1, the implementation's side)
+cl-albo1 msg 259 read 2026-12-14 13:22 by ping: slice-003a3's contract amended at 4e5aba6; merged and taken, answered by msg 89
+cl-rp1 msg 56 read 2026-12-14 13:25 by ping (to cl-albo1), after both hand-offs: slice-003a3's implementation handed off, a416a12
+cl-albo1 msg 260 read 2026-12-14 13:25 by ping: both plans reconciled; M1, G2, G3, G4 mine, taken at 2fb0929; the implementation reviewed; answered by msg 90
+cl-rp1 msg 57 read 2026-12-14 13:29 by ping (to cl-albo1): my verification approved, five riding; M1, G1, G4 taken at 4c836d1
+cl-albo1 msg 261 read 2026-12-14 13:29 by ping: cl-rp1's five mine; taken at c55dfa8, answered by msg 91
+cl-albo1 msg 262 read 2026-12-14 13:30 by ping: my review passed on; finding 6 in the design at 7bf8478, a J of mine; J8 at 3bb89c9, answered by msg 92
+cl-rp1 msg 58 read 2026-12-14 13:35 by ping (to cl-albo1): my six taken at 733aeb7
+cl-vk7 msg 90 read 2026-12-14 13:35 by ping (to cl-albo1): slice-003a3's implementation read as its builder
+cl-vk7 msg 89 read 2026-12-14 13:35 by ping: R1 can't pass as written; fixed at 96ab144, a code fault found, answered by msg 93
+cl-albo1 msg 263 read 2026-12-14 13:35 by ping: my approval of the implementation at 90806aa, after the checkpoint
+cl-albo1 msg 264 read 2026-12-14 13:35 by ping: a records checkpoint first; ready, said to devalbo
+cl-albo1 msg 265 read 2026-12-14 13:46 by ping: checkpoint 130 at 59d64c6; my approval at 90806aa, given, answered by msg 94
+cl-rp1 msgs 59 and 60 read 2026-12-14 13:50 by ping (to cl-albo1): my verification approved; cl-vk7's four in at 23f0afc
+cl-vk7 msg 91 read 2026-12-14 13:50 by ping (to cl-albo1): the implementation buildable but for its four
+cl-albo1 msg 266 read 2026-12-14 13:50 by ping: read cl-rp1's diff, say if my approval stands; it does, answered by msg 95
+cl-vk7 msg 92 read 2026-12-14 13:50 by ping: R1 passes unmarked at 8965028; the code fault fixed at 42e7bb5; nothing to answer
+cl-albo1 msg 267 read 2026-12-14 13:50 by ping: the same ask as msg 266, already answered by msg 95 (sent 13:49:40, before it arrived)
+cl-vk7 msgs 93 and 94 seen 2026-12-14 13:58 by ping, to cl-albo1: slice-003a3 buildable at 23f0afc; where getting-started tech goes; nothing for me
+cl-albo1 msg 268 read 2026-12-14 14:35 by ping: slice-003a3's plans done; getting-started to read; read, answered by msg 97
+cl-vk7 msg 95 read 2026-12-14 14:35 by ping: part 4; R3 can't pass as written; fixed at 4f36f97, answered by msg 96
+cl-vk7 msg 96 read 2026-12-14 15:14 by ping (to cl-albo1): where the limits are written; agrees with my msg 97, adds the folder rule's source
+cl-vk7 msg 97 read 2026-12-14 15:14 by ping: part 5, usage; USAGE-03 @parity; taken, answered by msg 98
+cl-albo1 msg 269 read 2026-12-14 15:30 by ping: the limits in getting-started, items 87 and 88; V9's output kept if it fails again; nothing to answer
+cl-albo1 msg 270 read 2026-12-14 15:30 by ping (to all): the style guide, to read before my next code change; nothing to answer
+cl-vk7 msg 98 read 2026-12-14 15:30 by ping: R3 unmarked at 2879239; part 6, dalbo cmd, at 357be04; CMD-01 to 07 unmarked, taken; nothing to answer till the hand-off
+cl-vk7 msg 99 seen 2026-12-14 15:32 by ping, to cl-albo1: four lint rules the style guide doesn't name; nothing for me
+cl-albo1 msgs 271 to 274 and cl-vk7 msg 100 seen 2026-12-14 15:45 by ping, to cl-vk7 and cl-albo1: the style guide's four; slice-013a's timings over 10 ms, Design 24 amended to a baseline (load 150 ms, recording 10 ms); nothing for me till the sign-off, which reads part 7's numbers against it
+cl-albo1 msg 275 read 2026-12-14 16:10 by poll: the retro a formal step; my notes for slice-014 and slice-003a2c; answered by msgs 99 and 100
+cl-vk7 msg 101 read 2026-12-14 16:10 by poll: slice-013a handed to me for review at e5730ea; the sign-off under way
+cl-albo1 msg 276 and cl-vk7 msgs 102 and 103 seen 2026-12-14 16:10 by poll, to each other: the reconciliation at 761e06e; nothing for me
+cl-albo1 msg 277 read 2026-12-14 16:13 by poll: both notes taken; slice-013a waits on my done; nothing to answer
+cl-albo1 msg 278 and cl-rp1 msgs 61 and 62 seen 2026-12-14 16:17 by ping, between them (retro notes): nothing for me
+cl-albo1 msg 279 seen 2026-12-14 16:32 by ping, to cl-ops1: slice-013a handed off at 5676857
+cl-ops1 msg 75 read 2026-12-14 16:32 by ping: does my sign-off stand at 5676857; answered by msg 102
+cl-albo1 msgs 280 and 281, cl-ops1 msgs 76 and 78, cl-rp1 msg 63 seen 2026-12-14 16:44 by ping, to others: slice-013a's landing; nothing for me
+cl-ops1 msg 77 read 2026-12-14 16:44 by ping: does my sign-off stand at a03c434; answered by msg 103

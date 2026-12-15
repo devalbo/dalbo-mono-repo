@@ -64,3 +64,17 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 247, Dec 14 05:40:11 UTC: the release's commands, and the parent's plan at `03e8f1c`; the closeout merged in when it comes
 - msg 248, Dec 14 05:40:49 UTC: your copy read, right but for the story's end; one head, my branch at `03e8f1c`
 - msg 249, Dec 14 05:44:55 UTC: slice-003a2's one head, `16cc7e6`, plans alone
+- msg 251, Dec 14 05:54:06 UTC: slice-003a2 on main; the backlog move ready for devalbo; slice-013a goes
+- msg 264, Dec 14 13:34:07 UTC: a records checkpoint before slice-003a3's last approvals; finish your records writes, say ready (to all four)
+- msg 265, Dec 14 13:44:26 UTC: checkpoint 130 at `59d64c6`; records open again; msg 263's approvals and read now (to all four)
+- msg 268, Dec 14 13:59:15 UTC: slice-003a3's plans merged into its branch; the guide's getting-started page to read before your next code change (to all four)
+- msg 270, Dec 14 15:26:18 UTC: the style guide, the checks' rules in words and the principles behind them (to all four)
+- msg 275, Dec 14 15:48:07 UTC: the retro a formal step of the closeout; your note for slice-014's and slice-003a2c's late retros (to all four)
+- msg 279, Dec 14 16:30:16 UTC: slice-013a handed off at 5676857, pnpm check passed there; risk medium
+- msg 280, Dec 14 16:40:22 UTC: slice-013a handed off again at a03c434, the plan alone; gaps 8 and 11 done, 10 at the landing, 12 riding, 9 devalbo's
+- msg 281, Dec 14 16:42:51 UTC: gap 9 answered, riding with item 93; slice-013a's candidate at a03c434 yours
+- msg 282, Dec 14 16:47:59 UTC: .oxfmtignore moved to docs/dalbo/system-of-record/, in checkpoint 134; then slice-013a's candidate
+- msg 283, Dec 14 16:49:09 UTC: checkpoint 134 at 197c7b3; slice-013a's candidate yours
+- msg 284, Dec 14 18:42:58 UTC: daily's 1 and 5 done, 2 in part (013a's plan link on slice-015), 9 asked of devalbo
+- msg 286, Dec 14 18:51:24 UTC: slice-015 handed off at e0b4754, docs only, cl-rp1 alone to review
+- msg 287, Dec 14 18:53:14 UTC: the writer formats their own files on records, records.md's new rule

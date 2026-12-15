@@ -1,0 +1,124 @@
+import { formatMessage, type Message } from "@optique/core/message";
+import { describe, expect, it } from "vitest";
+import { fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { type FileOps, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
+import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
+import {
+  type PagePath,
+  pagePathSchema,
+  SLICES_PAGE,
+  slicePageOf,
+} from "../../../../src/facts/json/pages.ts";
+import { pagesToWrite, rewritePages, staleIn } from "../../../../src/facts/json/pagesWritten.ts";
+import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
+import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { JSON_ROOT, jsonStorage } from "../../../helpers/jsonStores.ts";
+import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
+import { PAGE_ROWS } from "../../../helpers/pageRows.ts";
+import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+
+/**
+ * Design 7, cl-rp1's 5: the pages a write touches rewritten after its facts, under its hold; one
+ * that can't be written said, the facts kept, and named in `store/pages-stale.jsonl` until a
+ * write writes it.
+ */
+
+const AUTHOR = agentSchema.parse("cl-vk7");
+const FILES = jsonFilesAt(JSON_ROOT);
+const SLICE_001 = slicePageOf(sliceIdSchema.parse("slice-001"));
+const where = (page: PagePath) => jsonPathSchema.parse(`${JSON_ROOT}/${page}`);
+const plain = (said: readonly Message[]) =>
+  said.map((words) => formatMessage(words, { quotes: false }));
+
+/** File operations over `files` whose `refused` operation on `path` fails, every time. */
+const refusing = (
+  files: ReturnType<typeof memoryFileOps>["files"],
+  refused: "writeWhole" | "remove",
+  path: string,
+): FileOps => {
+  const { ops } = memoryFileOps(files);
+  const fails = (name: string, at: string) => name === refused && at === path;
+  return {
+    ...ops,
+    writeWhole: (at, text) =>
+      fails("writeWhole", at) ? Promise.reject(new Error("read-only")) : ops.writeWhole(at, text),
+    remove: (at) => (fails("remove", at) ? Promise.reject(new Error("read-only")) : ops.remove(at)),
+  };
+};
+
+describe("a write's pages (Design 7)", () => {
+  it("are written after its facts, its slice's and slices.md, and nothing is left stale", async () => {
+    const storage = jsonStorage();
+    await (await storage.open(AUTHOR)).write([sliceAddedFact(), stateSetFact()]);
+    expect(storage.files.get(where(SLICE_001))).toContain("- **State:** building");
+    expect(storage.files.get(where(SLICES_PAGE))).toContain(
+      "[slice-001](slices/slice-001/slice.md)",
+    );
+    expect(storage.files.has(FILES.pagesStale)).toBe(false);
+    expect(storage.said).toEqual([]);
+  });
+
+  it("are none for a write about no slice, the stale list not touched", async () => {
+    const storage = jsonStorage();
+    await (await storage.open(AUTHOR)).write([]);
+    expect([...storage.files.keys()].filter((path) => path.endsWith(".md"))).toEqual([]);
+  });
+});
+
+describe("a page that can't be written", () => {
+  it("is said, the facts kept, and named stale; the next write writes it and the name goes", async () => {
+    const files = memoryFileOps().files;
+    const said: Message[] = [];
+    const say = (words: Message) => {
+      said.push(words);
+    };
+    const failing = refusing(files, "writeWhole", where(SLICE_001));
+    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS);
+    expect(await rewritePages(failing, FILES, pages, PAGE_ROWS, say)).toEqual([SLICE_001]);
+    expect(plain(said)).toEqual([
+      "dalbo: slices/slice-001/slice.md wasn't written: read-only; the facts are kept, and it's named in store/pages-stale.jsonl to be written at the next write",
+    ]);
+    expect(files.has(where(SLICES_PAGE))).toBe(true);
+    expect(staleIn(files.get(FILES.pagesStale) ?? null)).toEqual([SLICE_001]);
+    const { ops } = memoryFileOps(files);
+    const next = await pagesToWrite(ops, FILES, []);
+    expect(next).toEqual([SLICE_001]);
+    expect(await rewritePages(ops, FILES, next, PAGE_ROWS, say)).toEqual([]);
+    expect(files.has(where(SLICE_001))).toBe(true);
+    expect(files.has(FILES.pagesStale)).toBe(false);
+  });
+
+  it("names the stale list, and when that can't be written either, says so, the facts kept", async () => {
+    const files = memoryFileOps().files;
+    const said: Message[] = [];
+    const failing = refusing(files, "remove", FILES.pagesStale);
+    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS);
+    const left = await rewritePages(failing, FILES, pages, PAGE_ROWS, (words) => {
+      said.push(words);
+    });
+    expect(left).toEqual([]);
+    expect(plain(said)).toEqual([
+      "dalbo: store/pages-stale.jsonl wasn't written: read-only; the facts are kept",
+    ]);
+  });
+});
+
+describe("the stale list", () => {
+  it("is read a page a line, a torn line, another file's line and one naming no page left out", () => {
+    const text = fileTextSchema.parse(
+      '{"page":"slices.md"}\n{"page":"slices/slice-001/sl\n{"log":"x"}\n{"page":"roadmap.md"}\n',
+    );
+    expect(staleIn(text)).toEqual([SLICES_PAGE, "roadmap.md"]);
+    expect(staleIn(null)).toEqual([]);
+  });
+
+  it("writes a named page that isn't one, as roadmap.md, never, and drops its name", async () => {
+    const files = memoryFileOps().files;
+    files.set(FILES.pagesStale, '{"page":"roadmap.md"}\n');
+    const { ops } = memoryFileOps(files);
+    const pages = await pagesToWrite(ops, FILES, []);
+    expect(await rewritePages(ops, FILES, pages, PAGE_ROWS, () => {})).toEqual([]);
+    expect(files.has(where(pagePathSchema.parse("roadmap.md")))).toBe(false);
+    expect(files.has(FILES.pagesStale)).toBe(false);
+  });
+});

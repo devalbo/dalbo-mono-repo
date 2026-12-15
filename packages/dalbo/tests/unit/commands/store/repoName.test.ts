@@ -16,6 +16,7 @@ const olderFor = (repo: { readonly id: string; readonly name: string }): StoreSe
   config: readConfig(JSON.stringify(configOf("sqlite", repo))),
   sqlite: { migrations: VERSION_1.slice(0, 4) },
   evolu: "absent",
+  json: "absent",
 });
 
 const migrated = async (seen: StoreSeen) => {

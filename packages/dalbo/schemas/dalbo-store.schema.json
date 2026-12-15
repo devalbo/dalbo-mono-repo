@@ -93,6 +93,40 @@
             "type": "object",
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "brand": "StoreId" },
+              "type": { "type": "string", "const": "json" },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "root": { "type": "string", "pattern": "^\\/.", "brand": "JsonRoot" }
+                },
+                "required": ["root"],
+                "additionalProperties": false
+              },
+              "version": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^\\d{14}_[a-z0-9_]+$",
+                    "brand": "MigrationName"
+                  },
+                  "hash": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$",
+                    "brand": "MigrationHash"
+                  }
+                },
+                "required": ["name", "hash"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["id", "type", "config", "version"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "brand": "StoreId" },
               "type": { "type": "string", "const": "parity" },
               "config": {
                 "type": "object",

@@ -70,5 +70,6 @@ kindsContract("DevParityStore", async () => {
         { folder: evolu, author, relay: NO_RELAY },
       ),
       others: [],
+      json: null,
     });
 });

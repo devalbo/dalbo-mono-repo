@@ -1,10 +1,9 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { RelayAddress } from "../facts/relayAddress.ts";
-import type { DalboFacts } from "../facts/schema.ts";
+import type { RunId } from "../facts/kinds/brands.ts";
+import type { Recording } from "./recordingPorts.ts";
 import type {
-  Agent,
   Blob,
   BranchName,
   Commit,
@@ -14,17 +13,14 @@ import type {
 } from "../facts/sliceSchema.ts";
 import type { Message } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
-import type { SqliteStore } from "../facts/sqliteStore.ts";
-import type { FactStore } from "../facts/store.ts";
-import type { StoreFolder, StoreKind } from "../facts/storeWhere.ts";
-import type { JudgedStore } from "../facts/layout/version.ts";
-import type { FolderPorts } from "./folderPorts.ts";
+import type { StoreFolder } from "../facts/storeWhere.ts";
+import type { Facts } from "./folderPorts.ts";
+import type { Files } from "./filesPort.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
- * fakes (tests/helpers/fakeContext.ts). Cut to what the slice commands need: the working copy's
- * ports have the rest (streaming, writing files, the merge's git, the history), for the slices that
- * bring back what uses them.
+ * fakes (tests/helpers/fakeContext.ts). Cut to what the commands need: the working copy's ports have
+ * the rest (streaming, the merge's git, the history), for the slices that bring back what uses them.
  */
 
 /** A path on this machine, to a file or a folder. */
@@ -71,18 +67,7 @@ export interface Processes {
   ) => Promise<ProcessOutput>;
 }
 
-export interface Files {
-  readonly readText: (path: FilePath) => Promise<FileText>;
-  /** What a file holds, as bytes: a zip `facts import` reads. */
-  readonly readBytes: (path: FilePath) => Promise<Uint8Array>;
-  readonly exists: (path: FilePath) => Promise<boolean>;
-  /** Writes `text` to `path`, making its folders. */
-  readonly writeText: (path: FilePath, text: FileText) => Promise<void>;
-  /** Writes `bytes` to `path`, a file new there, making its folders; refused when one is there. */
-  readonly writeBytes: (path: FilePath, bytes: Uint8Array) => Promise<void>;
-  /** `path` absolute, each link followed; as it's written, made absolute, where there's none there. */
-  readonly realPath: (path: FilePath) => Promise<FilePath>;
-}
+export type { Files };
 
 /**
  * Whether dalbo's own code is released (slice-003a2c, Design 4): its commit on the first-parent line
@@ -147,6 +132,8 @@ export interface Code {
   readonly repoIdentity: (cwd: FilePath) => Promise<Commit>;
   /** The repo's folder, its top level. */
   readonly repoRoot: (cwd: FilePath) => Promise<FilePath>;
+  /** The commit checked out where `cwd` is: a block's run's `atCommit` (slice-013a). */
+  readonly head: (cwd: FilePath) => Promise<Commit>;
   /** The commit new work on `onto` starts on: that branch's head; null when it isn't there. */
   readonly whereWorkStarts: (cwd: FilePath, onto: BranchName) => Promise<Commit | null>;
   /** What `branch` began with, against `onto`, the branch it started on. */
@@ -169,36 +156,14 @@ export interface Code {
   readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
   /** Whether the dalbo whose code is at `folder` is released (Design 4); a throw when git fails. */
   readonly landed: (folder: FilePath) => Promise<Landed>;
-}
-
-/**
- * Which store to open, as whom, and the relay its author's Evolu database syncs through. A
- * `reader` is another author's Evolu database, opened to read only (slice-002a2, Design 1).
- */
-export interface StoreChoice {
-  readonly kind: StoreKind | "reader";
-  readonly author: Agent;
-  readonly relay: RelayAddress;
-}
-
-/** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
-export interface Facts extends FolderPorts {
-  /** Opens the chosen store, in a folder judged current for it (slice-003a2c, choice 5). */
-  readonly open: (store: JudgedStore, choice: StoreChoice) => Promise<FactStore<DalboFacts>>;
   /**
-   * Opens SQLite as `author`, as the pair takes it: with its held write (`writeHeld`), which only
-   * SQLite has (slice-003a1, implementation, chosen 2, made at 3.2).
+   * The commit dalbo's code at `folder` is checked out at, read from its checkout's files, no
+   * process run (slice-013a, chosen 16); null in no checkout, a package installed.
    */
-  readonly openSqlite: (store: JudgedStore, author: Agent) => Promise<SqliteStore<DalboFacts>>;
-  /** The authors with an Evolu database in the judged folder's Evolu store. */
-  readonly authorsIn: (store: JudgedStore) => Promise<readonly Agent[]>;
-  /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
-  readonly serveRelay: (
-    folder: StoreFolder,
-    port: number,
-    started: (address: RelayAddress) => void,
-  ) => Promise<void>;
+  readonly dalboCommit: (folder: FilePath) => Promise<Commit | null>;
 }
+
+export type { Facts, StoreChoice } from "./folderPorts.ts";
 
 export interface Environment {
   readonly home: FilePath;
@@ -207,10 +172,11 @@ export interface Environment {
   /** `DALBO_STORE_DIR`: where the stores live instead (a shared folder, or validation's own). */
   readonly storeDir: StoreFolder | null;
   /**
-   * `TEST_DALBO_STORE_DIR`: the store folder itself, for tests of the real binary. Set, dalbo uses
-   * it as it is and never asks git for the repo's first commit; never set it outside a test.
+   * `TEST_DALBO_STORE_DIR`: the store folder itself, for tests of the real binary, git never asked.
+   * With it, `TEST_DALBO_NOW`, `testNow`: `now`'s time in ms (slice-003a3, Design 11). Tests only.
    */
   readonly testStoreDir: StoreFolder | null;
+  readonly testNow: number | null;
   /** The Node running dalbo, as `26.14.0`: refused when older than the repo's `.nvmrc`. */
   readonly node: NodeVersion;
   /**
@@ -220,6 +186,8 @@ export interface Environment {
   readonly author: EnvValue | null;
   /** `DALBO_STORE`: the store the commands open, `parity` unless set; for tests and diagnosis. */
   readonly store: EnvValue | null;
+  /** `DALBO_MACHINE`: the machine's name, as a person chose it, for what's kept of a run. */
+  readonly machine: EnvValue | null;
 }
 
 /**
@@ -259,6 +227,10 @@ export interface Choice<T extends string> {
   readonly words: ShownWords;
 }
 
+/** What a person typed to a question, trimmed, not yet read as what it names. */
+export const answerSchema = defaultBranded("Answer", z.string().min(1)).schema();
+export type Answer = Inferred<typeof answerSchema>;
+
 /** Questions for the person running dalbo, only in a terminal (slice-003a2c, choice 11). */
 export interface Ask {
   /** Whether there's someone to ask: stdin and stderr both a terminal. */
@@ -268,6 +240,8 @@ export interface Ask {
     question: ShownWords,
     choices: readonly Choice<T>[],
   ) => Promise<T>;
+  /** Asks `question`, its answer typed, until something is (slice-003a3, chosen 6). */
+  readonly text: (question: ShownWords) => Promise<Answer>;
 }
 
 export interface Context {
@@ -292,4 +266,8 @@ export interface Context {
   /** dalbo's own timings, taken when `DALBO_TIMINGS` is set. */
   readonly timings: Timings;
   readonly ask: Ask;
+  /** The command's run, being recorded (slice-013a): there while a declared command runs. */
+  readonly recording?: Recording;
+  /** The block a command runs in, as a line of `dalbo cmd`: its rows' `inRunId` (Design 11). */
+  readonly inRun?: RunId;
 }

@@ -13,6 +13,7 @@ import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { fakeContext, path } from "../../helpers/fakeContext.ts";
 import { idOf } from "../../helpers/idOf.ts";
+import { configOf } from "../../helpers/storeConfigs.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 
 /**
@@ -29,7 +30,7 @@ const stepping = () => {
 };
 
 const FOLDER = storeFolderSchema.parse("/store");
-const JUDGED = judgedStoreOf(FOLDER, { is: "current" });
+const JUDGED = judgedStoreOf(FOLDER, { is: "current" }, configOf("parity"));
 const GIT = toolSchema.parse("git");
 const args = (...raw: string[]) => raw.map((arg) => toolArgSchema.parse(arg));
 const answering: Processes = {
@@ -53,6 +54,7 @@ describe("dalbo's own timings", () => {
       kind: "sqlite",
       author: agentSchema.parse("agent-a"),
       relay: relayAddressSchema.parse("ws://localhost:9/"),
+      held: null,
     });
     await store.write([sliceAddedFact()]);
     await store.write([sliceAddedFact()]);
@@ -117,6 +119,29 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
     await sqlite.keep([row("slice-002")]);
     expect(timing.timings.report()).toMatch(
       /\n {2}sqlite keepHeld {2}2\.0\n {2}sqlite keep {2}2\.0$/u,
+    );
+  });
+});
+
+describe("dalbo's own timings of the JSON store as the trio opens it (slice-003a3)", () => {
+  it("times its open, its writes under the hold, and not the lock's", async () => {
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const author = agentSchema.parse("agent-a");
+    const judged = judgedStoreOf(FOLDER, { is: "current" }, configOf("trio"));
+    const json = await facts.openJson(judged, { author, held: null });
+    const kept = sliceAddedFact({ sliceId: "slice-002" });
+    await json.locking(async (hold) => {
+      await json.writeHeld([sliceAddedFact()], hold);
+      await json.keepHeld([{ id: idOf(kept, author), author, fact: kept }], hold);
+    });
+    expect(timing.timings.report()).toBe(
+      [
+        "dalbo: timings, in ms, 14.0 in all:",
+        "  json open  2.0",
+        "  json writeHeld  2.0",
+        "  json keepHeld  2.0",
+      ].join("\n"),
     );
   });
 });
