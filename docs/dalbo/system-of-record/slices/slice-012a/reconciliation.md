@@ -109,3 +109,21 @@ at `07697d0`:** exit 0, 22 tasks, 4 min 30 s (20:21:25 to 20:25:55 UTC): `sizes`
 limit but the 9 listed"; `limits` passing; unit 1379 and 1 expected fail, coverage 100% (5471/5471); property 32;
 scenarios 453, 1 expected fail, 230 skipped; integration 110 of 110; `packages/limits` 49. Past it, this paragraph
 alone.
+
+## Taken back at the landing: A5 and A6, brought together
+
+cl-rp1's landing review found a secret kept after `--owner` in a command dalbo couldn't read (its finding 1), and
+`PGPASSWORD=` kept (its question 2); devalbo had both reworked into the slice, A5 and A6 (`cf964c4`). The build (cl-vk7,
+`9f49c2f`, msg 145) and the checks (cl-rv1, `69ef871`, msg 157) merged at `9f0d69f` and `234a51c`, cleanly; C12, a value
+A5 keeps judged by shape too, at `a35a3b8`.
+
+**`pnpm check --force` at `a35a3b8`:** exit 0, 22 tasks, 4 min 26 s (21:26:12 to 21:30:38 UTC). Unit 1383 and 1 expected
+fail, coverage 100% (5472/5472, branches 2706/2706); property 46 (`scrubPlaces` new); scenarios 453, 1 expected fail, 230
+skipped; integration 111 of 111; `sizes` and `limits` passing.
+
+**What reaches the kept places** (building 2, step 4): a value kept in a command not read is held at three levels. The
+unit tests, `tests/unit/secrets/unread.test.ts` (cl-vk7's), twelve places, each a good value kept and three secrets
+withheld, as the next word and after `=`. The property test, `tests/property/scrubPlaces.test.ts` (cl-rv1's), built from
+`COMMANDS` itself, every command and every option that takes a value, so a new option is reached without anyone adding
+it. And the integration case, V1's A5 and A6 describe in `tests/integration/scrubbed/fields.test.ts`, through the binary.
+No case named for the verifier.
