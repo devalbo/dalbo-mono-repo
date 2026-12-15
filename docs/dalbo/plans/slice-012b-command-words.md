@@ -120,11 +120,11 @@ One reading of a command's words, the same as Optique's, in code with one place 
 
 ## Implementation steps
 
-0. **Amended by the slice owner, 2026-12-15** (cl-albo1 msg 323): "A folder or file at its limit is split first, in a
-   commit of its own (cl-rp1's landing review of slice-003a3, 2, through cl-ops1 msg 92): at `main` `e0763d2`,
-   `src/adapters/` and `src/facts/json/` hold 12 entries, and `planFile.ts` (299 lines), `sliceCli.ts` (298) and
-   `init.ts` (291) are at the line limit. Whichever this slice adds to is split before it grows; what's split, and why
-   there, in What went differently."
+0. **Amended by the slice owner, 2026-12-15** (cl-albo1 msg 326, in place of msg 323's wording): "A file at its limit is
+   split first, in a commit of its own (cl-rp1's landing review of slice-003a3, 2, through cl-ops1 msg 92): at `main`
+   `e0763d2`, `planFile.ts` (299 lines), `sliceCli.ts` (298) and `init.ts` (291) are at the lint's 300. Whichever this
+   slice adds to is split by subject before it grows; what's split, and why there, in What went differently. Folders
+   are held by the size slice's ratchet, item 87, not by hand here (devalbo, 2026-12-15)."
 1. The one walk over a usage (Design 2); pnpm's ignore file (9).
 2. The one reader, its property test over every command (Design 1).
 3. The refused value and START-25's test (Designs 3 and 4).
@@ -169,12 +169,12 @@ One row per step: its commit, what was run, what came back.
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
 learned. Never the plan rewritten.
 
-- **Step 0, `sliceCli.ts` split: `dalbo relay` into `src/cli/relayCli.ts`** (298 lines to 277, and 31). It's the file
-  this slice grows: Design 3's option and argument are used there, and Design 5's port is `relay`'s. `relay` is a
-  command of its own, as `init` and `usage` are, each in its own `*Cli.ts`, and Designs 5 and 10 land in it.
-  `src/cli/` goes from 11 entries to 12, at the limit, not over it. The other files at their limit, `planFile.ts`
-  and `init.ts`, and the folders `src/adapters/` and `src/facts/json/`, get nothing new from this slice's design;
-  `Processes.running` and `Files.isFolder` (Design 6) add a method each to ports there are, and no file.
+- **Step 0, `sliceCli.ts` split by subject: `dalbo relay` into `src/cli/relayCli.ts`** (298 lines to 277, and 31).
+  It's the file this slice grows: Design 3's option and argument are used there, and Design 5's port is `relay`'s.
+  `relay` is a command of its own, as `init` and `usage` are, each in its own `*Cli.ts`, and Designs 5 and 10 land in
+  it. `planFile.ts` and `init.ts` get nothing from this slice's design. Built to msg 323's wording, folders too;
+  msg 326 then left folders to item 87, and asks only that none at or under 12 goes past it: `src/cli/` is at 12,
+  `src/recording/` at 11, `tests/property/` at 8.
 - **Step 1, a kind to come refused by the typecheck too:** the walk names every kind Optique has today, `passthrough`
   thrown, and its default takes `never`, so a kind Optique adds fails the typecheck here as well as the load.
 - **Step 2, the reader in a file of its own,** `src/recording/reader.ts` (11 entries there): `typed.ts` keeps the
