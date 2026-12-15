@@ -240,6 +240,15 @@ describe("R10: --relay withheld, in every field (Designs 10, 25)", () => {
       expect(row?.["commandTyped"]).toContain("<withheld>");
       // Words not read resolve to no command: an empty cell in the export's CSV.
       expect(row?.["resolvedToCommand"]).toBe("");
+      // An address it takes, in a command read: withheld in both (cl-rv1's review of slice-012b, 3).
+      const taken = ["--relay", "ws://localhost:9/"];
+      expect(await dalbo(workspace, ["slices", ...taken], AS)).toMatchObject({ code: 0 });
+      const read = rowsOf(await ranIn(workspace), "slices").find(
+        (each) => each["refusalCode"] === "",
+      );
+      expect(JSON.stringify(read)).not.toContain("localhost:9");
+      expect(read?.["commandTyped"]).toContain("<withheld>");
+      expect(read?.["resolvedToCommand"]).toContain("<withheld>");
     },
     SPAWNS_MS,
   );

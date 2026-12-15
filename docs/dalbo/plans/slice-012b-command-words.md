@@ -222,7 +222,8 @@ learned. Never the plan rewritten.
   gains `list`, since a drain left behind is found by listing the pending file's folder; `isFolder` with them, for the
   `cd`. A drain of a run that's gone is moved to one of the taker's own before it's read, so of two runs taking it in,
   one does. An older dalbo's drain, `.draining-<random>`, whose random begins with eight digits and a dash, reads as
-  that pid's, and is taken in when no such process runs: a drain left behind all the same.
+  that pid's, and is taken in when no such process runs: a drain left behind all the same. The other 39 in 40 are never
+  taken in, left as `main` would leave them (cl-rv1's review, 4).
 - **Step 5, Design 10, the relay's address refused, not given its `/`:** cl-vk7's to propose, and it's refused. What's
   typed is what's used, as the port is; `--relay` is withheld, so an address dalbo changed would be seen nowhere it's
   kept; and the refusal names the way it's written (`give it as the URL standard writes it: ws://localhost:4499/`), so
@@ -233,6 +234,16 @@ learned. Never the plan rewritten.
   the test sees the refused run's row keep it withheld, with no resolved command.
 - **Step 5, `usage` counted a row twice when it was in the pending file twice:** the plan says it counts it once by its
   id (cl-rp1's 4); it did only against the store's. `withPending` now keeps each id once, the store's first.
+
+- **cl-rv1's review, round 1** (its msg 116, at `12dcdf1`), each taken:
+  1. **A withheld value after `--`, in words not read, was kept** (blocking): the reader ended options there for every
+     command. Now, in words not read, a withheld option after `--` is still an option, so its value is withheld, every
+     other word after it a positional; and a lone `--relay=…` is withheld wherever it is, an argument after `--` in a
+     command read too, where Optique took it as one, the reader's parts left as Optique's. Both failed before.
+  2. **The address's refusal printed a login back:** a user, a password, a fragment or port 0 is asked first, and the last
+     asked, so the form named after it is never printed with a login.
+  3. **R10 shows `--relay` withheld in a command read again,** a second case, `ws://localhost:9/`, in the same test.
+  4. The line above, of an older dalbo's drains.
 
 ## Closeout
 

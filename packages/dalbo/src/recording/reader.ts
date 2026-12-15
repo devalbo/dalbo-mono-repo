@@ -71,7 +71,7 @@ const isValue = (word: CliWord, awaiting: TermWord | null, reading: Reading): bo
  * option, of its own, known or not, waiting for its value when it takes one and has no `=`; or a
  * positional. In a command Optique read, a word with a dash that isn't one of its options is an
  * argument, as Optique took it. An option the command doesn't have waits only when it's withheld, so the word after
- * `--relay` is never kept, whatever was read before it.
+ * `--relay` is never kept, whatever was read before it: in words not read, after `--` too (cl-rv1's review, 1).
  */
 const partOf = (
   word: CliWord,
@@ -82,12 +82,14 @@ const partOf = (
   if (isValue(word, at.awaiting, reading)) {
     return { part: { is: "value", of: at.awaiting }, next: { ...at, awaiting: null } };
   }
-  const option = at.ended || word === "--" ? null : optionIn(word);
+  const option = word === "--" ? null : optionIn(word);
   if (word === "--" && !at.ended) {
     return { part: { is: "end-of-options" }, next: { awaiting: null, ended: true } };
   }
+  // After `--`, a positional; but, in words not read, a withheld option, so its value is never kept.
+  const ended = option !== null && at.ended && (reading.read || markOf(option) !== "withheld");
   // Optique read the command, so a word with a dash it has no option for is one it took as an argument.
-  if (option === null || (reading.read && !takes.has(option))) {
+  if (option === null || ended || (reading.read && !takes.has(option))) {
     return { part: { is: "positional" }, next: { ...at, awaiting: null } };
   }
   const waits = !word.includes("=") && (takes.get(option) ?? markOf(option) === "withheld");

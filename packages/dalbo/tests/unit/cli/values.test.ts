@@ -188,6 +188,7 @@ describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {
     const parts = "a relay's address has no user, password or fragment, nor port 0";
     for (const address of [
       "ws://me:pw@localhost:4499/",
+      "ws://me:pw@localhost:4499",
       "ws://localhost:4499/#x",
       "ws://localhost:0/",
     ]) {

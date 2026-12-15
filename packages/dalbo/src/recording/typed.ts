@@ -40,7 +40,8 @@ const isWithheld = (option: TermWord | null): boolean =>
 const withheldOf = (read: ReadWords): readonly CliWord[] =>
   read.map(({ word, part }) => {
     if (part.is === "value" && isWithheld(part.of)) return WITHHELD;
-    const option = part.is === "option" ? optionIn(word) : null;
+    // A withheld option's word, `--relay=…`, is withheld wherever it is: an argument after `--` too.
+    const option = optionIn(word);
     return word.includes("=") && isWithheld(option)
       ? cliWordSchema.parse(`${String(option)}=${WITHHELD}`)
       : withinLine(word);

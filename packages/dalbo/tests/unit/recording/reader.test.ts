@@ -98,3 +98,33 @@ describe("what's kept, from the one reading (slice-012b, Design 1)", () => {
     );
   });
 });
+
+describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)", () => {
+  it("withholds it in words not read, as main did", () => {
+    const reading = { named: 1, options: SLICES.options.usage, read: false };
+    const login = "--relay=ws://someone:a-secret@localhost:9/";
+    expect(typedOf(words("slices", "--", login), "dalbo", reading)).toBe(
+      `dalbo slices -- --relay=${WITHHELD}`,
+    );
+    expect(typedOf(words("slices", "--", "--relay", "hunter2"), "dalbo", reading)).toBe(
+      `dalbo slices -- --relay ${WITHHELD}`,
+    );
+    expect(partsOf(words("slices", "--", "--frob", "x"), reading)).toEqual([
+      COMMAND,
+      ENDED,
+      POSITIONAL,
+      POSITIONAL,
+    ]);
+  });
+
+  it("withholds a lone --relay=… after -- in a command read, an argument there", () => {
+    const login = "--relay=ws://someone:a-secret@localhost:9/";
+    const reading = { named: 2, options: FACTS_EXPORT.options.usage, read: true };
+    expect(typedOf(words("facts", "export", "--", login), "dalbo", reading)).toBe(
+      `dalbo facts export -- --relay=${WITHHELD}`,
+    );
+    expect(resolvedOf(FACTS_EXPORT.name, words("--", login), FACTS_EXPORT.options)).toBe(
+      `dalbo facts export -- --relay=${WITHHELD}`,
+    );
+  });
+});

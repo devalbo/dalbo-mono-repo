@@ -34,10 +34,14 @@ export const relayAddressSchema = defaultBranded(
   "RelayAddress",
   z
     .url({ protocol: /^wss?$/u, error: "a relay's address is a ws:// or wss:// URL" })
+    // Asked first, and the last asked of one refused: the form named next would print a login back.
+    .refine(isRelayable, {
+      error: "a relay's address has no user, password or fragment, nor port 0",
+      abort: true,
+    })
     .refine((address) => writtenOf(address) === address, {
       error: (issue) => `give it as the URL standard writes it: ${writtenOf(issue.input)}`,
-    })
-    .refine(isRelayable, "a relay's address has no user, password or fragment, nor port 0"),
+    }),
 ).schema();
 export type RelayAddress = Inferred<typeof relayAddressSchema>;
 
