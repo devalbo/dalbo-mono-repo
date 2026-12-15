@@ -1,0 +1,151 @@
+import { describe, expect, it } from "vitest";
+import { filePathSchema, fileTextSchema } from "../../../src/adapters/ports.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { checkOf, exitOf, type Given } from "../../../src/secrets/check.ts";
+import { exportedOf, textsOf, zipWith } from "../../helpers/exportZips.ts";
+import { ANY_FACT } from "../../../src/commands/factsCopy.ts";
+import { rawRowOf } from "../../helpers/kindRows.ts";
+
+/**
+ * `bin/scrubCheck.ts`'s judging (slice-012a, Design 4, before; C3): rows read by kind and by file,
+ * each it would change named by where it is, never by what's in it; an empty read judged by what
+ * was given.
+ */
+
+const ME = agentSchema.parse("cl-vk7");
+const SECRET = "ws://someone:a-secret@localhost:9/";
+
+/** A row of `kind`, `fields` over the fixture's, as `ME`'s. */
+const kept = (kind: Parameters<typeof rawRowOf>[0], fields: Record<string, unknown> = {}) => ({
+  fact: ANY_FACT.parse({ type: kind, ...rawRowOf(kind, fields) }),
+  author: ME,
+});
+
+const ran = (fields: Record<string, unknown>) => kept("commandRan", fields);
+
+/** An export holding the rows given: one clean, and those of the test. */
+const exportOf = (...more: readonly ReturnType<typeof ran>[]) =>
+  exportedOf([ran({ commandTyped: "dalbo slices --owner cl-vk7" }), ...more]);
+
+/** A file the check is given, its text as written. */
+const file = (path: string, text: string | null): Given => ({
+  file: filePathSchema.parse(path),
+  text: text === null ? null : fileTextSchema.parse(text),
+});
+
+/** A pending file's line, as dalbo writes one. */
+const pendingLine = (fields: Record<string, unknown>, missing: readonly string[] | null = null) =>
+  JSON.stringify({ ...ran(fields), missing });
+
+describe("the check over an export (Design 4)", () => {
+  it("counts the rows by kind and, with nothing to change, exits 0", async () => {
+    const checked = checkOf(await exportOf(), [], []);
+    expect(checked).toEqual({
+      is: "read",
+      lines: ["rows read, by kind:", "  commandRan: 1", "nothing it would change"],
+      changed: 0,
+    });
+    expect(exitOf(checked)).toBe(0);
+  });
+
+  it("names each row it would change by kind, id and field, never what's in it, and exits 1", async () => {
+    const zip = await exportedOf([
+      ran({
+        commandTyped: `dalbo slices --relay ${SECRET}`,
+        resolvedToCommand: `dalbo slices --relay ${SECRET}`,
+      }),
+      ran({ invokedBecause: "password=hunter2" }),
+      kept("runStarted", { targetsTyped: `blk-1 -- "dalbo slices --relay ${SECRET}"` }),
+      kept("runStarted", { targetsTyped: `blk-1 -- "open ${SECRET}` }),
+      kept("runStarted", { targetsTyped: 'blk-2 -- "dalbo slices"' }),
+      kept("runEnded", { errorMessage: `refused ${SECRET}` }),
+      kept("runEnded", { errorMessage: null }),
+      kept("repoNamed"),
+    ]);
+    const checked = checkOf(zip, [], []);
+    expect(exitOf(checked)).toBe(1);
+    const shown = checked.is === "read" ? checked.lines : [];
+    expect(shown.join("\n")).not.toContain("a-secret");
+    expect(shown.join("\n")).not.toContain("hunter2");
+    expect(shown.filter((line) => line.startsWith("  commandRan "))).toHaveLength(3);
+    expect(shown.filter((line) => line.endsWith(": targetsTyped"))).toHaveLength(2);
+    expect(shown.filter((line) => line.endsWith(": errorMessage"))).toHaveLength(1);
+    expect(shown).toContain("it would change 6:");
+  });
+});
+
+describe("an export the check refuses (Design 4; C3)", () => {
+  it("refuses an export with no row, whatever else is given, and one it can't read (C3)", async () => {
+    const empty = checkOf(await exportedOf([]), [], [file("/m/msg-1.md", "a line")]);
+    expect(empty).toEqual({
+      is: "refused",
+      why: "the export has no row, so nothing was looked at",
+    });
+    expect(exitOf(empty)).toBe(2);
+    expect(checkOf(new Uint8Array([1, 2]), [], [])).toMatchObject({ is: "refused" });
+    const strange = await zipWith({ ...textsOf(await exportOf()), "other.csv": "x\r\n" });
+    expect(checkOf(strange, [], [])).toMatchObject({
+      is: "refused",
+      why: "the export can't be read: other.csv isn't a kind of dalbo's facts",
+    });
+  });
+});
+
+describe("the check over pending files and text files (Design 4; C3)", () => {
+  it("names a pending row it would change by file, line and field; an empty one counts 0", async () => {
+    const pending = file(
+      "/p/0123.jsonl",
+      [
+        pendingLine({ commandTyped: "dalbo slices" }),
+        "torn {",
+        "",
+        pendingLine({ commandTyped: `dalbo slices --relay ${SECRET}` }, ["evolu"]),
+      ].join("\n"),
+    );
+    const checked = checkOf(await exportOf(), [pending, file("/p/0123.jsonl.draining-1", "")], []);
+    expect(checked).toMatchObject({
+      is: "read",
+      lines: [
+        "rows read, by kind:",
+        "  commandRan: 1",
+        "by file:",
+        "  /p/0123.jsonl: 2 rows",
+        "  /p/0123.jsonl.draining-1: 0 rows",
+        "it would change 1:",
+        "  /p/0123.jsonl:4: commandTyped",
+      ],
+    });
+  });
+
+  it("judges a text file whole by shape, a change by line; a mistyped option in prose is left", async () => {
+    const message = file("/m/msg-9.md", `# a message\n\nsee ${SECRET}\nthen --rely hunter2\n`);
+    const checked = checkOf(await exportOf(), [], [message, file("/m/msg-8.md", "clean")]);
+    expect(checked).toMatchObject({
+      is: "read",
+      lines: [
+        "rows read, by kind:",
+        "  commandRan: 1",
+        "by file:",
+        "  /m/msg-9.md: 5 lines",
+        "  /m/msg-8.md: 1 lines",
+        "it would change 1:",
+        "  /m/msg-9.md:3",
+      ],
+    });
+  });
+});
+
+describe("a file the check refuses (C3)", () => {
+  it("refuses a file it can't read, and an empty text file, by name (C3)", async () => {
+    const zip = await exportOf();
+    expect(checkOf(zip, [file("/p/gone.jsonl", null)], [])).toEqual({
+      is: "refused",
+      why: "/p/gone.jsonl can't be read",
+    });
+    expect(checkOf(zip, [], [file("/m/gone.md", null)])).toMatchObject({ is: "refused" });
+    expect(checkOf(zip, [], [file("/m/empty.md", "")])).toEqual({
+      is: "refused",
+      why: "/m/empty.md is empty, so nothing was looked at",
+    });
+  });
+});

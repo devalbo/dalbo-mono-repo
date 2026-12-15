@@ -35,7 +35,7 @@ const pendingRowSchema = z.strictObject({
 });
 
 /** A line read back as a row; null for one torn or not dalbo's, which is dropped. */
-const rowOf = (line: FileText): PendingRow | null => {
+export const pendingRowOf = (line: FileText): PendingRow | null => {
   try {
     const row = pendingRowSchema.parse(JSON.parse(line));
     const { type: _type, ...fields } = row.fact;
@@ -96,7 +96,7 @@ const stillMissing = (
 const rowsIn = (text: FileText): readonly PendingRow[] =>
   text
     .split("\n")
-    .flatMap((line) => (line === "" ? [] : [rowOf(fileTextSchema.parse(line))]))
+    .flatMap((line) => (line === "" ? [] : [pendingRowOf(fileTextSchema.parse(line))]))
     .filter((row): row is PendingRow => row !== null);
 
 /** Every row waiting in the pending file, every author's, the file left as it is: for a view. */
