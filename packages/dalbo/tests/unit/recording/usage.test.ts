@@ -4,6 +4,7 @@ import { cliWordSchema, usageSchema } from "../../../src/cli/words.ts";
 import { factId } from "../../../src/facts/factId.ts";
 import {
   blobSchema,
+  commandFreeTextSchema,
   commandNameSchema,
   dalboVersionSchema,
   machineNameSchema,
@@ -68,7 +69,7 @@ const stored = async (
 };
 
 describe("the table, a line a command", () => {
-  it("counts each command's runs by how they ended, its median the lower middle and its longest", async () => {
+  it("counts each command's runs by how they ended, its median the lower middle and its longest, a block's git lines as git", async () => {
     const rows = [
       await stored("slices", DONE, 4),
       await stored("slices", DONE, 9),
@@ -76,8 +77,10 @@ describe("the table, a line a command", () => {
       await stored("slices", { outcome: "failed", refusalCode: null }, 30),
       await stored("init", DONE, 7),
       await stored(null, { outcome: "refused", refusalCode: null }, 2),
+      { ...(await stored(null, DONE, 3)), commandTyped: commandFreeTextSchema.parse("git status") },
     ];
     expect(usageOf(rows, ALL)).toEqual([
+      { command: "git", runs: 1, done: 1, refused: 0, failed: 0, median: 3, longest: 3 },
       { command: "init", runs: 1, done: 1, refused: 0, failed: 0, median: 7, longest: 7 },
       { command: "slices", runs: 4, done: 2, refused: 1, failed: 1, median: 4, longest: 30 },
       { command: null, runs: 1, done: 0, refused: 1, failed: 0, median: 2, longest: 2 },

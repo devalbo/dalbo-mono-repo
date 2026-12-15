@@ -42,9 +42,15 @@ export interface UsageAsked {
 }
 
 /** A command's line: its runs, how many ended each way, its median and longest time. */
+/** What a block's git lines are counted as: a line of their own (slice-012b, item 94). */
+const GIT = "git";
+
+/** What a line counts: a dalbo command, a block's git lines, or (none) words dalbo couldn't read. */
+export type Counted = CommandName | typeof GIT | null;
+
 export interface UsageLine {
   /** None for words dalbo couldn't read as a command (chosen 5 and 6). */
-  readonly command: CommandName | null;
+  readonly command: Counted;
   readonly runs: number;
   readonly done: number;
   readonly refused: number;
@@ -103,12 +109,16 @@ const medianOf = (runs: Runs): DurationMs => {
   );
 };
 
-/** A command's line, from its runs. */
-const lineOf = (runs: Runs): UsageLine => {
+/** What a row counts toward: its command, `git` for a block's git line, or none. */
+const countedOf = (row: RanStored): Counted =>
+  row.commandName ?? (row.commandTyped.startsWith(`${GIT} `) ? GIT : null);
+
+/** A line, from its runs. */
+const lineOf = (command: Counted, runs: Runs): UsageLine => {
   const count = (outcome: RanStored["commandOutcome"]) =>
     runs.filter((run) => run.commandOutcome === outcome).length;
   return {
-    command: runs[0].commandName,
+    command,
     runs: runs.length,
     done: count("done"),
     refused: count("refused"),
@@ -118,21 +128,21 @@ const lineOf = (runs: Runs): UsageLine => {
   };
 };
 
-/** Commands by name, words dalbo couldn't read as one after them all. */
-const byCommand = (a: CommandName | null, b: CommandName | null): number => {
+/** Commands by name, git's among them, words dalbo couldn't read as one after them all. */
+const byCommand = (a: Counted, b: Counted): number => {
   if (a === null || b === null) return Number(a === null) - Number(b === null);
   return a.localeCompare(b);
 };
 
-/** The table: a line a command, by its name, words dalbo couldn't read last. */
+/** The table: a line a command, by its name, a block's git lines one, words dalbo couldn't read last. */
 export const usageOf = (rows: readonly RanStored[], asked: UsageAsked): readonly UsageLine[] => {
-  const groups = new Map<CommandName | null, Runs>();
+  const groups = new Map<Counted, Runs>();
   for (const row of rows.filter((each) => isAsked(each, asked))) {
-    const had = groups.get(row.commandName);
-    groups.set(row.commandName, had === undefined ? [row] : [...had, row]);
+    const had = groups.get(countedOf(row));
+    groups.set(countedOf(row), had === undefined ? [row] : [...had, row]);
   }
-  return [...groups.values()]
-    .map((runs) => lineOf(runs))
+  return [...groups.entries()]
+    .map(([command, runs]) => lineOf(command, runs))
     .toSorted((a, b) => byCommand(a.command, b.command));
 };
 
