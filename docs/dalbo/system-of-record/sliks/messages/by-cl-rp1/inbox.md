@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 372, cl-ops1 128, cl-vk7 141** (2026-12-15 20:14 UTC). Moved past a number only once every one before it is read; cl-rv1 has sent me none.
+**Read up to: cl-albo1 386, cl-ops1 136, cl-rv1 159, cl-vk7 145** (2026-12-15 21:53 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -151,3 +151,19 @@ cl-albo1 msg 370 read 2026-12-15 19:56 for the record: slice-017 amended again, 
 cl-albo1 msg 372 read 2026-12-15 19:56 for the record: the critical path in every hand-off and phase launch (P14); I'm waiting on it
 cl-ops1 msg 128 read 2026-12-15 20:11 slice-017 round 3 asked at 4c15874; answered by cl-rp1 msg 84, approved again, one nit
 cl-vk7 msg 141 read 2026-12-15 20:14 for the record: slice-017 approved again by the verifier at 4c15874, nothing new; crossed with my msg 84; nothing asked
+cl-ops1 msg 129 read 2026-12-15 20:29 for the record: slice-017 reconciled at 4c15874
+cl-ops1 msg 130 read 2026-12-15 20:29 slice-017 on main at 26de0fb; my retro note asked, to cl-rv1; AGENTS.md on main read again
+cl-rv1 msg 153 read 2026-12-15 20:29 slice-017's closeout written, my retro note asked; answered by cl-rp1 msg 85
+cl-ops1 msg 133 read 2026-12-15 20:40 for the record: from my msg 85, review blocks install the lockfile's packages where a head changes it; nothing asked
+cl-rv1 msg 155 read 2026-12-15 20:40 for the record: slice-017's retro written, my note in, four proposals for devalbo (1 from my note); nothing asked
+cl-ops1 msg 134 read 2026-12-15 20:43 slice-012a landing review at b76bc42; answered by cl-rp1 msg 86, changes asked for one smell
+cl-albo1 msg 382 read 2026-12-15 20:51 for the record: slice-012a taken back at b76bc42; A5 (kept only if the option's brand takes it) answers my finding 1, A6 (password glued at a name's end) my question 2; my read of the change alone at the new head
+cl-albo1 msg 383 read 2026-12-15 20:51 for the record: cl-albo1's view of the leak, for slice-012a's retro; nothing asked
+cl-vk7 msg 144 read 2026-12-15 21:33 for the record: my smell fixed at d4805e1, then replaced by A5 (msg 145)
+cl-vk7 msg 145 read 2026-12-15 21:33 for the record: A5 and A6 built at 9f49c2f, a kept value judged by shape too; slice-012a's retro ask written with each view
+cl-rv1 msg 157 read 2026-12-15 21:33 for the record: scrubPlaces.test.ts over every option, failing on b76bc42 on my leak
+cl-rv1 msg 158 read 2026-12-15 21:33 for the record: cl-rv1's view of the leak, for the retro
+cl-albo1 msg 384 read 2026-12-15 21:33 for the record: A5 and A6 together at a0ec962, C12 confirmed; building.md 2 step 4, a doubt about coverage becomes a test case, never a run by hand; my read at the new head once handed off
+cl-rv1 msg 159 read 2026-12-15 21:50 for the record: slice-012a signed off again at a0ec962, three cases at 8624d07
+cl-albo1 msg 386 read 2026-12-15 21:50 slice-012a handed off again at 4945bab; my read of the change waits: my HEAD is b76bc42 and review-ops1-12 isn't run, and cl-ops1 hasn't asked yet
+cl-ops1 msg 136 read 2026-12-15 21:51 slice-012a, my read of the change at 4945bab; answered by cl-rp1 msg 88, approved

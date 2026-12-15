@@ -132,8 +132,13 @@ or take-back, and if either fails, stops and says so. Item 110's tool does both 
 lets a review refuse a stale head; and the one who receives a hand-off acknowledges it, gathering what the reviews will
 use (item 113).
 
-The scribe gives the user the command block that puts each reviewer's worktree at the pinned
-head ([P31](../practices.md)), and the reviewer's brief. Each review is written in
+The scribe asks each review, naming the full pinned head and what to read, with the reviewer's brief. **The reviewer
+moves its own worktree** (devalbo, 2026-12-15, through cl-ops1's msg 137: "shouldn't rp1 ask me to move its head rather
+than you assume to do it?"): a worktree is its clanker's own area, and only it knows what's there, uncommitted work, a
+package to install, or that it reads from git instead. So the reviewer gives the user the block for its own worktree, the
+switch to the pinned head and, where the head changes `pnpm-lock.yaml` or adds a package,
+`pnpm install --frozen-lockfile --offline --silent` after it ([P31](../practices.md)), or says it reads from git; the
+scribe gives no block that moves another's worktree. Each review is written in
 `slices/<slice>/reviews/<part>/by-<reviewer>.md` from `templates/reviews/review.md`, its verdict
 naming the head: by the reviewer, or by the scribe copying the reviewer's message verbatim. An
 approval holds for that head only; a new hand-off asks again, unless the reviewer says nothing it

@@ -165,3 +165,29 @@
 - **Outcome:** item 115 says each, quoted.
 - **Done when:** your answers, quoted into item 115.
 - **Asked:** 2026-12-15, from cl-ops1's msgs 118 to 123; written here 18:54 UTC.
+
+### cl-albo1 ask 11: the message tool's plan, refreshed: agree its amendments, and two choices - open
+
+- **Kind:** decide.
+- **Framing:** before slice-012c, 012d and 012e start, slice-012's design (approved 2026-12-14) was refreshed against all
+  since, as your rule asks ("if it's planned but in backlog, the first thing to do is refresh the plan"). Eleven findings,
+  R1 to R11, in `slices/slice-012/plan-draft.md`, "Refreshed (2026-12-15)". Most follow rules you've already set:
+  - **R1:** agents named or `--self`, never implied (your "nothing implied");
+  - **R2:** a message past a command's 8,000 given by `--file` (slice-012a's A4);
+  - **R3:** the sliks' code in a folder of its own, since `src/commands` is held at 23 (slice-017);
+  - **R5:** an inbox line read as several messages, and the "Read up to" line;
+  - **R7:** pages only once the JSON store is on the shared store;
+  - **R8:** rendered pages pass the formatter.
+
+  **Two are choices:**
+  1. **R4, the header words besides `re` and `replaces`** (`after` 94 times, `adds` 8, `corrects` 2, `from` 1).
+     Recommended: `adds` and `corrects` imported as answers (`re`), since they answer the message they name; `after`
+     and `from` as a label on the row naming it, since they order without answering. Or all four as labels, or dropped.
+  2. **R6, the `to-<agent>.md` indexes each writer keeps by hand.** Recommended: rendered from the rows like the
+     messages, no longer kept by hand. Or left by hand, or dropped.
+
+- **Blocks:** slice-012c's start (its design), then 012d and 012e.
+- **How:** "agree" for R1 to R11 as written, or which to change; and 1 and 2.
+- **Outcome:** the amendments in the design, quoted; 012c started from it.
+- **Done when:** your answers, quoted into the design.
+- **Asked:** 2026-12-15, the refresh; written here 20:41 UTC.

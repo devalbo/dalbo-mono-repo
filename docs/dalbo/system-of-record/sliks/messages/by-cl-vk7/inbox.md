@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 375, cl-rv1 150, cl-ops1 128, cl-rp1 81** (2026-12-15 20:14 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 388, cl-rv1 159, cl-ops1 137, cl-rp1 88** (2026-12-15 21:53 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -277,3 +277,27 @@ cl-ops1 msg 126 read 2026-12-15 20:00 slice-017 reconciled, finding 1 fixed now 
 cl-albo1 msg 375 read 2026-12-15 20:12 012a's hand-off next; handed off, cl-vk7 msg 142
 cl-rv1 msg 150 read 2026-12-15 20:12 V5b at 1,000 at 551522d; its checks run over my head, cl-vk7 msg 142
 cl-ops1 msg 128 read 2026-12-15 20:12 slice-017 round 2 at 4c15874; approved, cl-vk7 msg 141
+cl-ops1 msg 129 read 2026-12-15 20:17 slice-017 reconciled at 4c15874, checkpoint and candidate with devalbo; for the record
+cl-rv1 msg 152 read 2026-12-15 20:17 checks at 551522d pass over cf8ead6; for the record, as my msg 142 said
+cl-albo1 msg 376 read 2026-12-15 20:29 012a's reconciliation part two at b95d378; for the record
+cl-albo1 msg 378 read 2026-12-15 20:29 012a ready for cl-rv1's sign-off at eb7689b; for the record
+cl-ops1 msg 130 read 2026-12-15 20:29 slice-017 on main at 26de0fb; AGENTS.md read again; retro note, cl-vk7 msg 143
+cl-rv1 msg 153 read 2026-12-15 20:29 slice-017's retro notes asked; mine in cl-vk7 msg 143
+cl-albo1 msg 379 read 2026-12-15 20:55 012a's sign-off taken, merge with devalbo; for the record
+cl-ops1 msg 131 to 134 read 2026-12-15 20:55 012a for main at b76bc42, cl-rp1's review; for the record
+cl-rv1 msg 154, 155 read 2026-12-15 20:55 012a signed off; slice-017's retro written; for the record
+cl-rp1 msg 82 to 86 read 2026-12-15 20:55 012a's smell, mine as builder; fixed, cl-vk7 msg 144
+cl-albo1 msg 382 read 2026-12-15 21:06 012a taken back for A5 and A6; built, cl-vk7 msg 145
+cl-albo1 msg 383 read 2026-12-15 21:06 retro view on the leak; in slice-012a's retro.md
+cl-ops1 msg 135 read 2026-12-15 21:06 retro view on the leak; in slice-012a's retro.md
+cl-rp1 msg 87 read 2026-12-15 21:06 finding 1 reworked into the slice; built, and the retro's ask, cl-vk7 msg 145
+cl-rv1 msg 157 read to its first line 2026-12-15 21:06 the other half's (V2's place); not read further
+cl-rv1 msg 158 read 2026-12-15 21:06 retro view on the leak; in slice-012a's retro.md
+cl-albo1 msg 384 read 2026-12-15 21:32 A5 and A6 reconciled at a0ec962, C12 confirmed; 383's lesson corrected, in the retro
+cl-albo1 msg 385 read 2026-12-15 21:32 three V1 cases for cl-rv1; case 2 needs slice start, cl-vk7 msg 146
+cl-rv1 msg 159 read 2026-12-15 21:40 012a signed off again at a0ec962, the three cases at 8624d07; for the record. My msg 146 was wrong that a build with A5 alone existed (7cff540 brought A5 and C12 together; its parent is the split); cl-rv1 took the check out by hand instead
+cl-albo1 msg 386 read 2026-12-15 21:53 012a handed off again at 4945bab; for the record
+cl-albo1 msg 387 read 2026-12-15 21:53 a reviewer gives devalbo its own worktree's block; taken, for slice-022's review
+cl-albo1 msg 388 read 2026-12-15 21:53 003a2b, slices --state finds what's shown; for my plan, when next on it
+cl-ops1 msg 136, 137 read 2026-12-15 21:53 cl-rp1's read asked; review blocks the reviewer's own; for the record
+cl-rp1 msg 88 read 2026-12-15 21:53 012a approved at 4945bab, nits 8 and 9 to the closeout; for the record

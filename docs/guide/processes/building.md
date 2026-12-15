@@ -93,7 +93,24 @@ By the reconciler, on the reconciliation branch, its git writes its own
 3. Where it isn't what the design says, the code goes back to the builder or the check to the verifier, and
    done is said again. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
    ([planning](planning.md#1-the-design) 1.4), which may move it out to another slice or subslice (planning 3.2).
-4. **A check that fails only on wording,** the behaviour being the design's, takes the code's words, fixed by
+4. **A doubt about coverage becomes a test case, never a run by hand** (devalbo, 2026-12-15, after cl-albo1 put secrets
+   into slice-012a's merged build by hand, duplicating the tests that already held them: "why are you doing hand probes if
+   it's just duplicative?"; then "test review like this should lead to test cases, not just speculative one off tests"):
+   the reconciler reads the checks for whether they reach each place the design names, a value kept, a field, a form, and
+   where one doesn't, names the case, and the verifier adds it to its checks, where `pnpm check` holds it from then on. A
+   case already covered is said so, with the test that covers it, **and may still be added at another level** (devalbo:
+   "it's OK to have extra test coverage and some duplication at different levels... it's a multi-layer defensive
+   strategy"): a unit test, a property test, an integration test and a scenario each catch what the others miss, so a
+   case held at one is worth holding at another where it guards something different. What's never kept is a run by hand,
+   which holds nothing after it. Unit coverage says every line was reached; whether the parts behave together is the integration tests', so
+   the reconciler reads them hardest (devalbo: "integration is where the real interactions can get interesting";
+   [concepts](../concepts.md#the-kinds-of-test-and-coverage), "What each kind is for"). **A case tried by hand is converted, not thrown away** (devalbo: "the intention behind the hand cases was good, but
+   they are easy enough to convert to integration/regression cases once they've been developed, so let's do that!"):
+   each becomes an integration case, the verifier's, so what was worked out is held after. **And the count of tests is
+   watched:** "too many tests can be a later analysis problem and maybe lead to a review and/or rethink of the
+   system/code architecture", so a slice whose tests grow much faster than its code is a smell the dailies note, a sign
+   the design may want a rethink (item 118's view of what's grown).
+5. **A check that fails only on wording,** the behaviour being the design's, takes the code's words, fixed by
    the reconciler on its branch and listed for the verifier; it isn't a round ([P42](../practices.md)).
 
 **A hole in the existing tests noticed while building** is a decision of its own, the slice owner's or who it goes up to, as in

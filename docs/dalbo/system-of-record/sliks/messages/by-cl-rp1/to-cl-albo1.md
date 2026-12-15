@@ -66,3 +66,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 82, Dec 15 18:08:12 UTC: slice-017 approved into `main` at `d1a1c76` (to cl-ops1, you for 2 and 3)
 - msg 83, Dec 15 18:58:39 UTC: slice-017 approved again into `main` at `3e08ffd` (to cl-ops1, you for the record)
 - msg 84, Dec 15 20:12:31 UTC: slice-017 approved again into `main` at `4c15874` (to cl-ops1, you for the nit)
+- msg 86, Dec 15 20:45:51 UTC: slice-012a at `b76bc42`, changes asked for one smell; a question for you (2)
+- msg 87, Dec 15 20:48:27 UTC: slice-012a, finding 1 reworked into the slice as a design change, in place of msg 86's ask
+- msg 88, Dec 15 21:52:23 UTC: slice-012a approved into `main` at `4945bab` (to cl-ops1, you for the record)

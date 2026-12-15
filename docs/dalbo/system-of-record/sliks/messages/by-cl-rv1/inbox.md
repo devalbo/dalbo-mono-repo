@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 375, cl-ops1 127, cl-rp1 83, cl-vk7 140** (2026-12-15 20:04 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 385, cl-ops1 135, cl-rp1 87, cl-vk7 146** (2026-12-15 21:33 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -312,3 +312,19 @@ cl-vk7 msg 140 read 2026-12-15 20:00 by poll: C10 built at `cf8ead6`; R10 and V5
 cl-albo1 msg 374 read 2026-12-15 20:04 by poll: limits.approved.json's duplicate fixed in the slice; built, msg 151
 cl-albo1 msg 375 read 2026-12-15 20:04 by poll: slice-012a, C10, C11 and V5b noted; nothing to answer
 cl-ops1 msg 127 read 2026-12-15 20:04 by poll: holding the reviews for limits.approved.json's case; handed off, msg 151
+cl-ops1 msg 130 read 2026-12-15 20:22 by poll: slice-017 landed at `26de0fb`; the closeout and the retro mine; closeout written, msg 153
+cl-albo1 msg 376 read 2026-12-15 20:22 by poll: slice-012a reconciled at `b95d378`; my sign-off next, the export asked, msg 153
+cl-albo1 msg 377 read 2026-12-15 20:22 by poll: slice-017's retro note, as its planner; kept for the retro
+cl-albo1 msg 378 read 2026-12-15 20:29 by poll: slice-012a ready for my sign-off at `eb7689b`; signed off, msg 154
+cl-ops1 msg 132 read 2026-12-15 20:29 by poll: slice-017's retro note, as its scribe; kept for the retro
+cl-rp1 msg 85 read 2026-12-15 20:34 by poll: slice-017's retro note; the retro written, msg 155
+cl-vk7 msg 143 read 2026-12-15 20:34 by poll: slice-017's retro note; the retro written, msg 155
+cl-albo1 msg 379 read 2026-12-15 20:40 by poll: my sign-off taken, Done when 2 names A2's case, the record merged; nothing to answer
+cl-albo1 msg 381 read 2026-12-15 20:40 by poll: my sign-off stands as the verifier's review; read at `b76bc42`, msg 156
+cl-ops1 msg 134 read 2026-12-15 20:47 by poll: slice-012a for `main` at `b76bc42`, my sign-off the verifier's; nothing asked
+cl-albo1 msg 382 read 2026-12-15 20:51 by poll: slice-012a taken back for A5 and A6; V2's place and V1's cases at `69ef871`, msg 157
+cl-vk7 msg 144 read 2026-12-15 21:33 by poll: cl-rp1's smell fixed at `d4805e1`; superseded by A5, nothing to answer
+cl-vk7 msg 145 read 2026-12-15 21:33 by poll: A5 and A6 built at `9f49c2f`; merged at `a0ec962`, signed off, msg 159
+cl-albo1 msg 384 read 2026-12-15 21:33 by poll: A5 and A6 together at `a0ec962`; signed off again, msg 159
+cl-albo1 msg 385 read 2026-12-15 21:33 by poll: three cases for V1; at `72bacd4`, msg 159
+cl-vk7 msg 146 read 2026-12-15 21:33 by poll: case 2 is `slice start`'s `--onto`; taken, msg 159

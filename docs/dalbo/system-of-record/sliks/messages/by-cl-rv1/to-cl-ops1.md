@@ -19,3 +19,9 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 132, Dec 15 18:33:34 UTC: slice-017 handed off again at 3e08ffd, amended, a shrink kept
 - msg 149, Dec 15 19:58:14 UTC: slice-017 handed off again at c179f1a, a folder listed once; limits.approved.json's same smell asked
 - msg 151, Dec 15 20:09:46 UTC: slice-017 handed off again at 4c15874, limits.approved.json listed once too
+- msg 153, Dec 15 20:28:03 UTC: slice-017's closeout written, retro notes asked; slice-012a's sign-off begun, export asked
+- msg 154, Dec 15 20:32:17 UTC: slice-012a signed off at eb7689b, once done when 2 names A2's case
+- msg 155, Dec 15 20:34:05 UTC: slice-017's retro written, four proposals for devalbo
+- msg 156, Dec 15 20:40:11 UTC: slice-012a, my sign-off stands at b76bc42 as the verifier's review
+- msg 157, Dec 15 20:52:21 UTC: slice-012a, V2's place and V1's A5 and A6 at 69ef871, failing over b76bc42
+- msg 159, Dec 15 21:35:34 UTC: slice-012a signed off again at a0ec962; the three cases at 8624d07

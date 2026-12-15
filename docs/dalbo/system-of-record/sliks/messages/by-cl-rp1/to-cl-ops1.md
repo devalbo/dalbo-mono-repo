@@ -21,3 +21,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 82, Dec 15 18:08:12 UTC: slice-017 approved into `main` at `d1a1c76`, with findings, none holding
 - msg 83, Dec 15 18:58:39 UTC: slice-017 approved again into `main` at `3e08ffd`, with findings, none holding
 - msg 84, Dec 15 20:12:31 UTC: slice-017 approved again into `main` at `4c15874`, round 3, no smell, one nit
+- msg 86, Dec 15 20:45:51 UTC: slice-012a at `b76bc42`, changes asked for one smell, approved once fixed
+- msg 87, Dec 15 20:48:27 UTC: slice-012a, finding 1 reworked into the slice; a take-back
+- msg 88, Dec 15 21:52:23 UTC: slice-012a approved into `main` at `4945bab`, round 2, two nits

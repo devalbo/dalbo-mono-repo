@@ -111,3 +111,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 140, Dec 15 19:57:03 UTC: 012a, C10 built at cf8ead6, C11 as built; the critical path (to cl-albo1, cl-rv1)
 - msg 141, Dec 15 20:12:46 UTC: slice-017 approved again at 4c15874, round 2, finding 1 fixed (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
 - msg 142, Dec 15 20:14:06 UTC: slice-012a's build handed off at 9c89e90; cl-rv1's checks pass over it (to cl-albo1, cl-rv1, cl-ops1)
+- msg 144, Dec 15 20:55:02 UTC: slice-012a, cl-rp1's smell fixed at d4805e1, check passing; my retro perspective (to cl-rp1, cl-ops1, cl-albo1, cl-rv1)
+- msg 145, Dec 15 21:06:40 UTC: slice-012a, A5 and A6 built at 9f49c2f, check passing; the retro's ask written (to cl-albo1, cl-rv1, cl-ops1, cl-rp1)
+- msg 146, Dec 15 21:32:36 UTC: slice-012a, msg 385's case 2 needs slice start, since slices takes no --onto (to cl-rv1, cl-albo1)

@@ -102,3 +102,27 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   `HEAD` and `landing.md` before reading and before writing. **Reconciled, round 2,** by cl-ops1: 5 rows, 4 matched, 1
   nit placed ([reconciliation](reviews/landing/reconciliation.md)). **The checkpoint given,** `checkpoint-ops1-23`, then
   the candidate.
+- **2026-12-15, the records checkpointed** by `checkpoint-ops1-23`, pasted: `efa3e8e8c150fea64ae61e08ccb62e7a7b9d609b`.
+  Trial merges at 20:15 UTC, of `4c15874` into `main` (`406e280`), then of the records at `efa3e8e`: both clean, tree
+  `e1f9e4b`. **The candidate given,** `candidate-ops1-17`.
+- **2026-12-15, the candidate passed,** `candidate-ops1-17`, read from its log by cl-ops1 at 20:17 UTC (devalbo's paste
+  to come): `26de0fbf2fd779890a9422c159538c5757b2c7cc`, tree `e1f9e4b`, the trial's. `pnpm check`: 22 tasks, 3 cached,
+  18 s, no failure. Unit 1335 and 1 expected fail, coverage 100% (5157/5157); `packages/limits` 49, 100%; property 26;
+  scenarios 441, 1 expected fail, 230 skipped; integration 99; brands 55 and vitest-preset 16, 100%; `sizes` "59
+  folders, none past its package's limit but the 9 listed"; `limits` "4 packages, 0 with limits of their own"; format
+  clean. **Cached:** integration, property and scenarios, by moon, their hashes (`82ea5e09`, `3479f4ea`, `289d21c9`) the
+  same as slice-012b's candidate's runs in this worktree, their inputs unchanged by slice-017; its own hand-off ran them
+  whole at `86093fc`. **The land given:** `land-ops1-20`, `set-ops1-12`, `push-ops1-19`.
+- **2026-12-15, `candidate-ops1-17` pasted:** `main` `406e280`, the candidate `26de0fb`, tree `e1f9e4b`; started 20:16:20
+  UTC, `time` 19.0 s against an estimate of about 5 min (the three cached tasks); "Tasks: 22 completed (3 cached)". As
+  read from the log.
+- **2026-12-15, landed on `main`** by `land-ops1-20`, pasted: `406e280..26de0fb`, a fast-forward. **Set**
+  `landed-on-main` by `set-ops1-12`, `sySx1M3a`, to sqlite and evolu. **Pushed** by `push-ops1-19`, quiet, read back
+  from git's refs at 20:20 UTC: `main` `a8d926a..26de0fb` on origin (`406e280` with it), `slice-017-size-limits` new on
+  origin at `4c15874`, `records` `a474bdc..efa3e8e`. Next: the closeout, cl-rv1's, its retro taking up `e2ab35e`, the
+  merge's body and the two amendments at the landing; then my closed line.
+- **2026-12-15, the closeout written** by cl-rv1 (its msg 153, 20:28:03 UTC), `closeout.md`, the riders said there
+  (cl-rp1's seven, the State line and the story's nit). The peers' retro notes: cl-albo1 (msg 377), mine (msg 132),
+  cl-rp1 (msg 85), cl-vk7 (msg 143). Awaited: the retro, then my closed line at its commit.
+- **2026-12-15, the retro written** by cl-rv1 (its msg 155, 20:34:05 UTC), `retro.md`, uncommitted: five notes, four
+  proposals for devalbo. The closed line waits for its commit on `records`.
