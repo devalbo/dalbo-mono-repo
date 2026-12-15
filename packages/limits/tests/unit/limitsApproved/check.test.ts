@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { limitsReport, listSchema, packageNameSchema } from "../../../src/limitsApproved/check.ts";
+import { overridesOf } from "../../../src/limits.ts";
+import { repoPathSchema } from "../../../src/report.ts";
+
+/** limits-approved's judging (src/limitsApproved/check.ts; slice-017, Design 4). */
+
+const own = (name: string, limits?: unknown) => ({
+  name: packageNameSchema.parse(name),
+  folder: repoPathSchema.parse(`packages/${name}`),
+  overrides: overridesOf({ limits }),
+});
+/** limits.approved.json's rows: one approving long's fileLines at `most`. */
+const rows = (most: number) =>
+  listSchema.parse({
+    approved: [
+      { package: "long", limit: "fileLines", most, approvedBy: "devalbo, 2026-12-15: yes" },
+    ],
+  }).approved;
+const looser = { fileLines: { most: 400, why: "a generated table" } };
+
+describe("limits-approved, passing", () => {
+  it("passes a stricter limit with no row, and a looser one its row approves", () => {
+    // Act
+    const report = limitsReport(
+      [
+        own("plain"),
+        own("strict", { functionLines: { most: 30, why: "short" } }),
+        own("long", looser),
+      ],
+      rows(400),
+    );
+
+    // Assert
+    expect(report).toStrictEqual({
+      passed: true,
+      lines: [
+        "limits-approved ✓: 3 packages, 2 with limits of their own, 1 looser and each approved",
+      ],
+    });
+  });
+});
+
+describe("limits-approved, refusing", () => {
+  it("refuses a looser limit with no row", () => {
+    // Act, Assert
+    expect(limitsReport([own("long", looser)], []).lines).toStrictEqual([
+      "✗ packages/long: fileLines at 400, looser than the style guide's 300, with no row in limits.approved.json: devalbo approves a looser limit",
+      "limits-approved ✗: 1 refused",
+    ]);
+  });
+
+  it("refuses a looser limit past its row", () => {
+    // Act, Assert
+    expect(limitsReport([own("long", looser)], rows(350)).lines).toStrictEqual([
+      "✗ packages/long: fileLines at 400, past the 350 its row in limits.approved.json approves",
+      "limits-approved ✗: 1 refused",
+    ]);
+  });
+
+  it("refuses a row no package loosens to any more", () => {
+    // Act, Assert
+    expect(limitsReport([own("long")], rows(400)).lines).toStrictEqual([
+      "✗ limits.approved.json approves long's fileLines at 400, which it no longer loosens: remove its row",
+      "limits-approved ✗: 1 refused",
+    ]);
+  });
+});

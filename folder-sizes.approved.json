@@ -1,0 +1,41 @@
+{
+  "approval": "devalbo, 2026-12-15: \"Ratchet, as bfg (Recommended)\": each folder past 12 entries when folder-sizes came in (slice-017), at its count then, from main at e0763d2 and counted again at the build; a listed folder may only shrink, and its row comes off once it's within 12",
+  "oversized": [
+    {
+      "folder": "packages/dalbo/src/commands",
+      "entries": 23
+    },
+    {
+      "folder": "packages/dalbo/src/commands/store",
+      "entries": 13
+    },
+    {
+      "folder": "packages/dalbo/src/facts",
+      "entries": 30
+    },
+    {
+      "folder": "packages/dalbo/src/facts/kinds",
+      "entries": 14
+    },
+    {
+      "folder": "packages/dalbo/tests/helpers",
+      "entries": 52
+    },
+    {
+      "folder": "packages/dalbo/tests/integration",
+      "entries": 22
+    },
+    {
+      "folder": "packages/dalbo/tests/unit/commands",
+      "entries": 24
+    },
+    {
+      "folder": "packages/dalbo/tests/unit/commands/store",
+      "entries": 15
+    },
+    {
+      "folder": "packages/dalbo/tests/unit/facts",
+      "entries": 21
+    }
+  ]
+}

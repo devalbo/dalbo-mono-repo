@@ -1,0 +1,32 @@
+# dalbo-limits
+
+The style guide's size limits, typed once (slice-017), from bfg-mono-repo's `@brute-force-games/limits` and its
+tooling's folder-sizes and limits-approved checks at `7ce6e0d`, cut to the three the style guide names, as `LIMITS`:
+
+| Limit           | Most | Held by                                                       |
+| --------------- | ---- | ------------------------------------------------------------- |
+| `fileLines`     | 300  | the lint, `max-lines` (`oxlint.config.ts` reads it from here) |
+| `functionLines` | 50   | the lint, `max-lines-per-function`                            |
+| `folderEntries` | 12   | folder-sizes, `pnpm check`'s `sizes` task, a ratchet (below)  |
+
+A package may set its own value for a limit in its `package.json`, with why:
+
+```json
+"limits": { "fileLines": { "most": 400, "why": "the generated schema table is one file" } }
+```
+
+Every check then judges that package by its own value (`limitsWith(overridesOf(packageJson))`). A stricter value needs
+nothing; a looser one must be in `limits.approved.json` at the root, with devalbo's words, or the `limits` task refuses
+it (`node packages/limits/bin/limitsApproved.ts`). Each package's limit is listed once there: two rows for one are
+refused, naming both.
+
+**folder-sizes** (`node packages/limits/bin/folderSizes.ts`) counts the entries, files and folders, of each folder
+under a package's `src/` and `tests/`, from the files git lists (tracked, or untracked and not ignored). The root,
+fixtures' packages and `archive/` aren't counted. `folder-sizes.approved.json` lists each folder past 12 when the check
+came in, at its count then: a listed folder may shrink, never grow, and a shrink is kept, since one below its row fails
+until the row is lowered to it; a folder not listed may never pass its limit; and a listed one back within it fails until
+its row is taken off. The check never writes the list: the commit that shrinks a folder lowers its row. Each folder
+is listed once: a list with two rows for one folder is refused whole, naming it and both counts.
+
+The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
+and runs `git ls-files` (`bin/nodePorts.ts`). The package has no `node:*` in `src/`, as dalbo's core hasn't.

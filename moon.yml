@@ -8,3 +8,15 @@ tasks:
     command: "oxfmt"
     args: ["--check", "--ignore-path", ".gitignore", "--ignore-path", ".oxfmtignore"]
     inputs: ["/**/*.{ts,tsx,js,mjs,json,jsonc,md,css,yml,yaml}", "/.oxfmtrc.json", "/.oxfmtignore"]
+  # The style guide's folder limit, a ratchet: each folder past 12 entries, listed when the check
+  # came in, may only shrink (slice-017, Design 3). It reads git's list of files, tracked or not.
+  sizes:
+    command: "node"
+    args: ["packages/limits/bin/folderSizes.ts"]
+    inputs: ["/packages/**/*", "/folder-sizes.approved.json"]
+  # A package's own limit looser than the style guide's has devalbo's approval, in
+  # limits.approved.json; a stricter one is free (slice-017, Design 4).
+  limits:
+    command: "node"
+    args: ["packages/limits/bin/limitsApproved.ts"]
+    inputs: ["/packages/*/package.json", "/limits.approved.json"]
