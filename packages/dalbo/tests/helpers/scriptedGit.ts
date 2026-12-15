@@ -45,3 +45,8 @@ export const scripted = (script: Script, paint: Paint = (_style, words) => words
   );
   return { code, seen, printed };
 };
+
+/** Processes that run nothing: a test that runs none fails when one is run. */
+export const noProcesses = (): Processes => ({
+  run: () => Promise.reject(new Error("the fake runs no processes")),
+});
