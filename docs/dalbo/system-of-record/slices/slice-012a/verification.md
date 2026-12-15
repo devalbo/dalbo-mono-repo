@@ -10,7 +10,8 @@ implementation plan isn't written, and I've read nothing of it. Where a check na
 `main` at `e0763d2`. slice-012b's single reading of the words comes first and isn't on `main` yet (Design 5): checks
 here say what's seen in a row, never how the words were read. Written for `slice-012a.verification`, 2026-12-15
 (cl-albo1 msg 331). My four questions (msg 113) answered in the design at `0984d3b` (cl-albo1 msg 334), and taken in here;
-so is `--text`, the check's third kind of path, clarified at `7d43de4` (cl-albo1 msg 346).
+so is `--text`, the check's third kind of path, clarified at `7d43de4` (cl-albo1 msg 346), and the reconciliation's C2
+(cl-albo1 msg 348).
 
 **The docs sweep** (planning.md 2): slice-012a has no `notes.md`. Its parent's, `slices/slice-012/notes.md`, says nothing
 of secrets, scrubbing or `<withheld>`. Since the approval, only the plan's step 0 (2026-12-15) was added, and it bears on
@@ -154,8 +155,9 @@ None new. `commandRan` and `runEnded` keep their fields and lengths.
 
 - **V9, read at the sign-off** (Done when 3): the data page's `commandTyped` names the scrubber, its kinds and its words,
   and says it's best effort, with the stray password and Evolu's secrets missed and `npm:foo@1.2.3` and `mailto:` taken.
-  Its two "on its branch till it lands" of slice-013a are mended. The README says the same. The catalog, for each
-  command whose row it changes. Each read against the build, not the plan.
+  Its two "on its branch till it lands" of slice-013a are mended. The README says the same. The catalog says it
+  once, where it says what's recorded of a command, and no command's options or output are said to change (Done when 3,
+  clarified at the reconciliation, C2, `a944a6f`). Each read against the build, not the plan.
 
 ## By hand, once
 
