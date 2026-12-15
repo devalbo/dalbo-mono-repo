@@ -227,3 +227,18 @@ Kept as the build goes, by cl-vk7; the plan above isn't rewritten.
    broken by hand" was kept for the two bugs of 3 alone.
 7. **Small moves not named:** `WITHHELD` gone from `typed.ts` once nothing used it; `pending.ts`'s row reader exported as
    `pendingRowOf`, for the check; `withinWord` and `byPlace` take the word they judge, so nothing indexes past the words.
+
+## Timings, measured
+
+2026-12-15, by cl-vk7, on devalbo's laptop: `DALBO_TIMINGS=1`'s "in all", seven runs each on a scratch SQLite store of
+its own (deleted after), `main`'s dalbo (`a8d926a`) beside the branch's (`74363f1`), the median.
+
+| Command                              | `main` | the branch | the scrub's cost |
+| ------------------------------------ | ------ | ---------- | ---------------- |
+| `slices --because "…"`, its row kept | 12.4   | 13.3       | 0.9 ms           |
+| `slice add`, the pending drained     | 15.6   | 17.2       | 1.6 ms           |
+
+Within slice-013a's Design 24 (10 ms). The long line, by a script's clock alone (`performance.now()`, the median of
+seven): `scrubLine` over a `dalbo slices --note …` line of 8,632 characters, 470 words a secret's shape in five of six,
+2.8 ms, every secret taken; `scrubText` over 7,909 characters of the same, 0.7 ms. A first try cut the line at 8,000
+inside a quote, and it came back `***redacted***` whole in 0.1 ms: a line cut mid-quote isn't judged, it's taken.
