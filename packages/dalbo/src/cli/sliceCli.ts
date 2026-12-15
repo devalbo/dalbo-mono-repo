@@ -3,7 +3,6 @@ import { WHY } from "../recording/why.ts";
 import { lineBreak, message, optionName, value as valueOf } from "@optique/core/message";
 import type { InferValue } from "@optique/core/parser";
 import { shownWords } from "dalbo-brands";
-import { z } from "zod";
 import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
 import { planTitleSchema, shortNameSchema } from "../commands/planFile.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
@@ -14,7 +13,7 @@ import { updateSlice } from "../commands/sliceSet.ts";
 import { type Started, startSlice } from "../commands/sliceStart.ts";
 import { printStartsAgain } from "../commands/sliceStartAgain.ts";
 import { listSlices } from "../commands/slicesListed.ts";
-import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
+import type { WriteArgs } from "../commands/storeAccess.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relayAddress.ts";
 import {
@@ -267,26 +266,6 @@ export const SLICES = recorded(
     await printStartsAgain(ctx, cwd, listed.data);
     return PASSED;
   },
-);
-
-/** `dalbo relay`'s port: one a relay can listen on. */
-const PORT_RANGE = "a port is a whole number from 1 to 65535";
-const portSchema = z.coerce.number().int(PORT_RANGE).min(1, PORT_RANGE).max(65_535, PORT_RANGE);
-
-const relayWords = object({ port: safe(valued("--port", portSchema, "PORT", RELAY_PORT)) });
-
-/** `dalbo relay`: a relay the stores sync through, until stopped. */
-export const RELAY = recorded(
-  commandNameSchema.parse("relay"),
-  merge(relayWords, WHY),
-  async (ctx, asked, cwd) =>
-    settle(
-      ctx,
-      await serveRelay(ctx, cwd, asked.port ?? RELAY_PORT, (address) => {
-        ctx.print(shownWords(`dalbo: relay at ${address}, until stopped`));
-      }),
-      () => PASSED,
-    ),
 );
 
 /** The `slice` commands, read as one: Optique picks the one named, its words as they were. */

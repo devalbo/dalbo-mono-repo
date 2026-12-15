@@ -166,6 +166,13 @@ One row per step: its commit, what was run, what came back.
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
 learned. Never the plan rewritten.
 
+- **Step 0, `sliceCli.ts` split: `dalbo relay` into `src/cli/relayCli.ts`** (298 lines to 277, and 31). It's the file
+  this slice grows: Design 3's option and argument are used there, and Design 5's port is `relay`'s. `relay` is a
+  command of its own, as `init` and `usage` are, each in its own `*Cli.ts`, and Designs 5 and 10 land in it.
+  `src/cli/` goes from 11 entries to 12, at the limit, not over it. The other files at their limit, `planFile.ts`
+  and `init.ts`, and the folders `src/adapters/` and `src/facts/json/`, get nothing new from this slice's design;
+  `Processes.running` and `Files.isFolder` (Design 6) add a method each to ports there are, and no file.
+
 ## Closeout
 
 Filled in when the slice ends, landed or not, and committed as the branch's last commit: each

@@ -8,9 +8,9 @@ import { type Handler, PASSED, refuse, running, UNABLE, unread } from "./args.ts
 import { cliWordSchema, type CliWord } from "./words.ts";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
+import { RELAY } from "./relayCli.ts";
 import { cmdOf, USAGE_COMMAND } from "./runsCli.ts";
 import {
-  RELAY,
   SLICE_ADD,
   SLICE_ASSIGN,
   SLICE_GROUP,
