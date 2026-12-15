@@ -24,7 +24,7 @@ rest (slice-002's record formats).
 git/FS backed, vaniall sqlite, and evolu store/service implementations"). Today the record that's
 relied on is git and files: the documents on `records`, kept by hand, and the commands' writes given
 to a person to run (safe mode, backlog item 48). SQLite and Evolu are built, written together on
-every command; the git-backed JSON store is designed (slice-003a, with the format release). Each is an implementation of one
+every command; the git-backed JSON store is built on slice-003a3's branch, not landed. Each is an implementation of one
 contract, chosen at `dalbo init` (backlog items 42, 43).
 
 **What each store is for** (devalbo, 2026-12-11: "during "manual testing" and "day to day
@@ -74,18 +74,19 @@ fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`. A read comes from o
 
   Evolu's authors' files are encrypted: read them through dalbo, not `sqlite3`.
 
-- **JSON,** **designed** (slice-003a): a log per slice, per day of check runs and of candidates,
-  and for roles and agents, under one root, `store/`, on the `records` branch; nothing else is in
-  `store/`. Renderings for people (`slice.md`, `roadmap.md`) are written outside it, beside the
-  documents they go with.
+- **JSON,** **built on slice-003a3's branch, not landed:** a log per slice, per day of check runs and of
+  candidates, one for agents and one a day for any other fact, under `store/` in the root its config names
+  (`records`' system of record, here); beside them only the journal, `journal.jsonl`, and the stale pages'
+  names, `pages-stale.jsonl`. Renderings for people, `slices.md` and each slice's `slices/<slice>/slice.md`, are
+  written outside it, beside `store/`, by every write; `roadmap.md` stays kept by hand.
 
 ## What a store requires
 
-| Store           | Where it lives                                    | What it needs running                                                                     | Who may write, and how                                                 | Kept safe by                                                                                | Shared with                                       |
-| --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| SQLite          | a file per machine, outside the repo              | nothing                                                                                   | any command, signed; one writer at a time                              | nothing yet: lost with the machine; refilled from another store (`facts copy`, slice-002a2) | no one                                            |
-| Evolu           | a folder per machine, outside the repo            | a relay to sync through (`dalbo relay`); without one, it waits 5 s, then goes on unsynced | any command, signed                                                    | its other replicas, through the relay                                                       | the machines it syncs with                        |
-| JSON (designed) | `store/` on the `records` branch, in one worktree | git, and the `records` worktree checked out                                               | any command, signed, under a lock, serialized; the commit is devalbo's | git: every version, pushed where devalbo pushes                                             | everyone with the repo, once archived into `main` |
+| Store                                | Where it lives                                    | What it needs running                                                                     | Who may write, and how                                                 | Kept safe by                                                                                | Shared with                                       |
+| ------------------------------------ | ------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| SQLite                               | a file per machine, outside the repo              | nothing                                                                                   | any command, signed; one writer at a time                              | nothing yet: lost with the machine; refilled from another store (`facts copy`, slice-002a2) | no one                                            |
+| Evolu                                | a folder per machine, outside the repo            | a relay to sync through (`dalbo relay`); without one, it waits 5 s, then goes on unsynced | any command, signed                                                    | its other replicas, through the relay                                                       | the machines it syncs with                        |
+| JSON (built on slice-003a3's branch) | `store/` on the `records` branch, in one worktree | git, and the `records` worktree checked out                                               | any command, signed, under a lock, serialized; the commit is devalbo's | git: every version, pushed where devalbo pushes                                             | everyone with the repo, once archived into `main` |
 
 ## The relay: what Evolu needs
 
@@ -109,6 +110,15 @@ of a store to one zip, a CSV a kind, the same bytes from any store; `dalbo facts
 builds a new store from it, in a folder holding none, each author's rows written as theirs, and
 keeps it only when it exports as the zip. The rows go back as they were, each with its id and its
 author; Evolu's own row times, and every secret, are new.
+
+## Trying something on the shared store's facts
+
+A rehearsal, a timing or a check run by hand (a slice's E1) on the facts this repo holds is run on a
+scratch store, `TEST_DALBO_STORE_DIR` set to a folder of its own, deleted after. **It's filled from an
+export** (`dalbo facts export`, then `facts import` into the scratch folder), which carries no secret.
+**A copy of the shared store's folder only when devalbo says so for that run** (devalbo, 2026-12-15,
+asked after cl-rv1's slice-003a3 E1 ran on a copy: "Copy, with asking"): a copy carries Evolu's
+secrets, so it's run with the relay pointed where nothing listens, and deleted after.
 
 ## The system of record
 

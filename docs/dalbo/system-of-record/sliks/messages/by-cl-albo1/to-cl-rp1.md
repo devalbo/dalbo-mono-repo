@@ -87,3 +87,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 304, Dec 14 21:37:06 UTC: the command-reading plan is slice-012b, moved to its own folder
 - msg 305, Dec 14 21:47:43 UTC: slice-016, 016a and 016b, the command catalog, for review after 012b and 012a
 - msg 306, Dec 14 21:48:21 UTC: slice-016a's Design 2 run and changed, no casts
+- msg 307, Dec 14 21:54:05 UTC: your findings in all four plans; 012b and 016 for another look
+- msg 308, Dec 14 21:55:55 UTC: 016b's Design 4 agreed, the page only on main
+- msg 309, Dec 14 21:58:46 UTC: 012b's 12 in; 012a's approval written in
+- msg 311, Dec 14 22:21:20 UTC: the catalog's three plans approved, option ids added
+- msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)

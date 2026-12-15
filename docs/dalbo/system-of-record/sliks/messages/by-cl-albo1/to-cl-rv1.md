@@ -106,3 +106,12 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 292, Dec 14 20:55:03 UTC: your half of slice-003a3 merged into the reconciliation at ee79807; P1 and features-json yours once the build is in
 - msg 298, Dec 14 21:27:22 UTC: git only behind its interface, so dalbo can work on a folder with no repo one day
 - msg 300, Dec 14 21:31:19 UTC: slice-012a in two halves; slice-003a3's parity rule agreed
+- msg 310, Dec 14 22:01:27 UTC: slice-012b and 012a approved, built after 003a3
+- msg 311, Dec 14 22:21:20 UTC: the catalog's three plans approved, option ids added
+- msg 316, Dec 15 00:47:02 UTC: slice-003a3's build reconciled at 0c1dc86; the marks to read, P1 and features-json yours (to cl-vk7 too)
+- msg 317, Dec 15 01:31:19 UTC: your three answered: import is item 98, ALL-26 one wording, the journal's form in part 2; wait for cl-vk7's build (to cl-vk7 too)
+- msg 318, Dec 15 01:47:51 UTC: slice-003a3's amendments merged at 16bb38d; ALL-26 unskipped, J3's write fixed, then the sign-off (to cl-vk7 too)
+- msg 319, Dec 15 01:58:49 UTC: your sign-off merged at abd54b5; re-read help's line once cl-vk7's change is in; E1's copy asked of devalbo (to cl-vk7 too)
+- msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)
+- msg 321, Dec 15 02:11:59 UTC: help's lines reworded at 1692f24; your re-read, then the sign-off stands or not
+- msg 322, Dec 15 02:23:28 UTC: slice-003a3 handed off to cl-ops1 at e937bb1; nothing now (to cl-ops1 too)

@@ -238,6 +238,24 @@ Nothing recorded yet joins the two, so a renamed repo's facts would look like an
 its id and the name it goes by from then on (slice-003a2a). It has no location: every clone is the whole repo, and where
 one is to be found is git's remotes to say, or a setting (devalbo, 2026-12-13: "git repos can be at multiple locations").
 
+**The repo in context, so a slice's id can stay short** (an idea, not designed, backlog item 97; devalbo, 2026-12-14: "if we can handle
+multiple repos, we might need to have a "single repo context" so that slices per repo stay distinguished with shorthand"; then
+"multiple repos is a "context management" UX type of problem especially when it comes to "referencability"... i think context management/whatever URL concept there is is going to be have to be based on comm/reference/substitution patterns"). It's a matter of context and of what can be referred to: an id is short in its context and qualified outside it, as a
+relative link is, and the form a reference takes is to come from how references are sent, written and substituted, not be
+invented first. Every fact already names its repo, so ids like `slice-012` repeat across repos and are only unique with it.
+What's in the way of several repos is how they're named, not what's stored:
+
+- **The context:** each command runs in one repo, the one whose folder it's run in (or a future setting), and a short id,
+  `slice-012`, means that repo's. Today the repo is found this way already, so one repo at a time works now.
+- **The qualified form,** for naming another repo's slice, or in anything read across repos (a message, a shared view, a
+  link): the repo then the id, `dalbo-mono-repo:slice-012`, by the repo's name or the start of its id where names collide.
+- **Rendered pages, too:** slice-003a3's JSON store renders every row it holds onto one set of pages, which is right while a
+  store's folder is one repo's; a store holding two repos' rows would share a page between their two `slice-001`s (cl-vk7 msg
+  114, found in a scratch store).
+- **To settle:** which separator, and whether a message or a reference in one repo naming another's slice is checked; which
+  commands span repos (a list of every repo's slices, a dashboard) and how they print ids; and whether the catalog (slice-016)
+  declares a slice's id as a type that takes either form.
+
 ### Attestation
 
 An agent's signed word that something holds, about one exact version of it: never "the plan is good", but this
@@ -279,8 +297,9 @@ dalbo records about the work, often about a document, appended and never changed
 
 ### Store
 
-Where facts are kept: SQLite and Evolu per machine now, a JSON store on the `records` branch
-designed. What each requires, and what makes one fit to be the system of record:
+Where facts are kept: SQLite and Evolu per machine now, and a JSON store, files kept in git under a
+root its config names (built on slice-003a3's branch, not landed; this repo's, the `records` worktree's
+`docs/dalbo/system-of-record/`, once slice-012a is on `main`). What each requires, and what makes one fit to be the system of record:
 [stores](stores.md).
 
 **A write asked as a transaction, honored by the store** (designed: slice-003a1). A command gives
@@ -315,6 +334,17 @@ branch, not landed). A write goes into every one or none: the writer's lock take
 JSON store's made, then Evolu's, then SQLite's kept; whichever refuses, the rest are undone. One gap can't be undone,
 SQLite's last step failing after Evolu stored, and it's said with what completes it, `facts copy`. A read compares
 them all, and names each store a fact is missing from.
+
+**The JSON store** (slice-003a3, built on its branch, not landed). Its facts are lines of JSON in logs under
+`store/`: a slice's, `slices/<slice>/slice.log.jsonl` (a purpose subslice's in its slice's), runs and candidates
+by day, the agents', and any other fact by its day, `days/<yyyy-mm-dd>.log.jsonl`. A write is all or none, under
+the writer's lock: its lines are first written whole to `store/journal.jsonl`, then appended, then the journal
+removed, so a write stopped anywhere is finished or undone at the next open. A torn last line is cut and said; a
+line that isn't a fact refuses every read, `STORE_UNREADABLE`, never dropped. It writes files and makes no
+commits: committing `store/` is whoever keeps the folder's, with no dalbo running, and the journal never.
+**Its pages are rendered, never edited:** `slices.md` and each slice's `slices/<slice>/slice.md`, beside
+`store/`, rewritten by each write whose facts they show; a page that can't be written is named in
+`store/pages-stale.jsonl` until a write writes it.
 
 **The writer's lock, `dalbo-store.lock`** (designed: slice-003a2c). One lock for whatever changes a
 store, in its folder: readers never wait for it, and writers take turns (devalbo, of backlog item 43:

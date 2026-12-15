@@ -59,6 +59,11 @@ going to be a thing").
    change a quoted line) and every saved session (`sliks/*-session-*/`), kept raw. A file added to it says why, in its comment; a message
    sent from now on is formatted before it's sent, so the list doesn't grow.
 
+   **Once a JSON store is on `records`** (slice-003a3's, not before slice-012a is on `main`; cl-vk7's words, msg 112): `store/` and the
+   pages (`slices.md`, `slices/*/slice.md`) are committed by name, with no dalbo command running, so no write is caught
+   halfway. `store/journal.jsonl` and `store/pages-stale.jsonl` are never committed; they go in `records`' `.gitignore`. The
+   block adds by name, never `-A`, and has a line saying no dalbo command is running. Until then, this paragraph waits.
+
    **Whoever writes on `records` formats what they wrote before they say it's ready** (devalbo, 2026-12-14, of a
    clanker's new highlights failing the check: "hopefully ops1 knows to run the formatter after the edits", then
    "yes, add it"): a message, a review, a highlight, a transcript's README, each formatted by its writer, from the

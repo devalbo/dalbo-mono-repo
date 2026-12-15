@@ -423,6 +423,13 @@ export; slice-003a2d).
   why. **A write besides,** where there's a JSON store: `STORE_LOCKED`, another dalbo holding `dalbo-store.lock` past
   10 seconds (a read too, when it finds a write stopped partway to finish); and `STORE_WRITE_FAILED`, the store that refused and why, written in none of them, or, when one kept
   it all the same, saying which and to run `facts copy`.
+- **A write to a JSON store rewrites its pages** (built on slice-003a3, not landed): the page of each slice it
+  writes about, `slices/<slice>/slice.md`, and `slices.md`, under the store's root, after the facts. A page that
+  can't be written is said on stderr, `dalbo: <page> wasn't written: <why>; the facts are kept, and it's named in
+  store/pages-stale.jsonl to be written at the next write`, and the command goes on, exit 0.
+- **`slice start` keeps where its plan came from** (`planDraftedIn`; built on slice-003a3, not landed): a file in
+  the repo by its path from the repo's root, one outside it by its name alone; a start held before, with a full
+  path, read the same way when it's run again.
 - **Color** only on a terminal, none with `NO_COLOR`. `DALBO_TIMINGS=1` adds timings on stderr.
 
 Every case: [common](../dalbo/features/README.md).

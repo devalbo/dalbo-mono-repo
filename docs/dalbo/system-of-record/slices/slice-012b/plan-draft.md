@@ -4,7 +4,7 @@ Branch `slice-NNN-<short>`. Built by cl-vk7, signing as `cl-vk7`. Decided by dev
 
 Affects: `packages/dalbo`: recording, then commands, then cli.
 
-**State: drafted 2026-12-14 by cl-albo1, not approved yet.**
+**State: approved by devalbo, 2026-12-14 (the Interview), and by cl-rp1 (its round 2); built after slice-003a3.**
 
 ## Why this slice
 
@@ -16,13 +16,18 @@ keeps secrets out of what's recorded, stands on it.
 
 ## Interview
 
-| When       | Asked                                              | Answered, in their words                                                                                                                                                                                         | Leads to                              |
-| ---------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| 2026-12-14 | What else goes in?                                 | "Item 94's fixes (Recommended)", "--help on each command"                                                                                                                                                        | Designs 6 and 7                       |
-| 2026-12-14 | Halves?                                            | "other stuff is more maintenance-y and we have regression coverage, so we are just trying to do that as cleanly as feasible without too much ceremony"                                                           | Design 8                              |
-| 2026-12-14 | Cut by subject, this first?                        | "i'm more focused on clean code and comprehensible/streamlined/reasonable process", then "i believe doing things clean and well compounds, so any slowdowns early are outweighed by maintenance and future work" | this slice                            |
-| 2026-12-14 | (of `--help` as a slice of its own)                | "why is --help its own thing... i thought it would be auto-generated from optique", then "the help should really come from the command catalog, anyway"                                                          | Design 7, left to the catalog's slice |
-| 2026-12-11 | START-25, a start given neither a plan nor a title | "go with A, the parser's default"                                                                                                                                                                                | Design 4: its words stay              |
+| When       | Asked                                                                                                                               | Answered, in their words                                                                                                                                                                                         | Leads to                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| 2026-12-14 | What else goes in?                                                                                                                  | "Item 94's fixes (Recommended)", "--help on each command"                                                                                                                                                        | Designs 6 and 7                       |
+| 2026-12-14 | Halves?                                                                                                                             | "other stuff is more maintenance-y and we have regression coverage, so we are just trying to do that as cleanly as feasible without too much ceremony"                                                           | Design 8                              |
+| 2026-12-14 | Cut by subject, this first?                                                                                                         | "i'm more focused on clean code and comprehensible/streamlined/reasonable process", then "i believe doing things clean and well compounds, so any slowdowns early are outweighed by maintenance and future work" | this slice                            |
+| 2026-12-14 | (of `--help` as a slice of its own)                                                                                                 | "why is --help its own thing... i thought it would be auto-generated from optique", then "the help should really come from the command catalog, anyway"                                                          | Design 7, left to the catalog's slice |
+| 2026-12-11 | START-25, a start given neither a plan nor a title                                                                                  | "go with A, the parser's default"                                                                                                                                                                                | Design 4: its words stay              |
+| 2026-12-14 | Optique's trace, marked internal, read in tests only, to hold the two readings equal word for word?                                 | "Yes, in tests only (Recommended)"                                                                                                                                                                               | Design 1's property test              |
+| 2026-12-14 | `relay --port` refusing `0x50`, `1e3`, `080`, `+80`; a block stopping at a `cd` to what isn't a folder; `usage`'s own line for git? | "All OK (Recommended)"                                                                                                                                                                                           | Designs 5 and 6                       |
+| 2026-12-14 | A drain file left behind, taken in by anyone's next run, its own rows kept and the others' put back?                                | "Yes, anyone's run (Recommended)"                                                                                                                                                                                | Design 6                              |
+| 2026-12-14 | Approve it as it stands, no halves, after slice-003a3?                                                                              | "Approve (Recommended)"                                                                                                                                                                                          | approved                              |
+| 2026-12-14 | (an amendment) `--relay` without its trailing `/` crashes with a stack trace; fix it here?                                          | "ok to adding fix to slice 12b"                                                                                                                                                                                  | Design 10                             |
 
 ## Goal
 
@@ -30,7 +35,8 @@ One reading of a command's words, the same as Optique's, in code with one place 
 
 ## Done when
 
-- [ ] What's kept of a command is what Optique read, word for word by `consumed`, and reads back to the same values, for every command in `COMMANDS`, `--` and values that begin with `--` among what's generated, withheld values aside: the property test.
+- [ ] What's kept of a command is what Optique read, word for word by its trace, and reads back to the same values, for every command in `COMMANDS`, `--` and values that begin with `--` among what's generated, withheld values aside: the property test.
+- [ ] The reader gives each word's part, as Design 1's type has it, for a command read and one not: tests, `--note --relay hunter2` among them.
 - [ ] A command taking a kind of term the marks don't know refuses to load: a test with `passThrough()`.
 - [ ] Every option and argument that can refuse a value refuses it as `VALUE_INVALID`: a test over `COMMANDS`.
 - [ ] START-25's words are the parser's own: a test comparing them with what Optique says.
@@ -49,24 +55,57 @@ One reading of a command's words, the same as Optique's, in code with one place 
 
    **Why a reader at all,** against the skill's "Do not hand-write argument scanners around Optique parsers": a command
    Optique refused has no whole trace of which words went where, and it's recorded all the same (run by cl-rp1 on 1.4.0). For
-   one it read, a wrapped parser can see it (`ParserResult.consumed`), and the property test holds our reader to that, word
-   for word, not only to the values read back. The test alone uses it: its entries are marked `@internal`.
+   one it read, the parse's trace says which option took which word, and the property test holds our reader to it, word for
+   word, not only to the values read back. The test alone reads it: the trace's entries are marked `@internal`
+   (`ParserResult.consumed` is public, but gives a whole command's words at once; cl-rp1's 5).
 
-   What's withheld, and the word for it, `<withheld>`, stay as they are: slice-012a changes them.
+   **What it gives, a type, for every command read or not** (cl-rp1's 1): each word in order, and its part:
+
+   ```ts
+   type Part =
+     | { readonly is: "command" } // `slice`, `set`
+     | { readonly is: "positional" }
+     | { readonly is: "option"; readonly known: boolean } // `--state`, `--rely`
+     | { readonly is: "value"; readonly of: TermWord | null } // the option it's the value of, if any
+     | { readonly is: "end-of-options" }; // `--`
+   type ReadWords = readonly { readonly word: CliWord; readonly part: Part }[];
+   ```
+
+   It's given the options of the command the first words name, or none when they name no command; `unread` passes them, as
+   `recorded` does now. **Each word that begins with a dash is an option of its own,** known or not, never another's value,
+   but after `--`, and but where the command was read and Optique took it as a value: there the reader follows Optique.
+
+   **Withheld, as now, with one gap closed** (cl-rp1's 3, and slice-012a's 25): in a command that was read, the reader decides
+   whose value a word is, so `--note --relay --owner devalbo` keeps `--owner devalbo`. In one that wasn't, the word after
+   `--relay` is withheld always, whatever came before it, so `slices --note --relay hunter2` keeps no `hunter2`, as today. The
+   word for it, `<withheld>`, stays: slice-012a changes it.
+
+   **`resolvedToCommand` puts its options first** whenever it has a `--`, since after it everything is a positional (cl-rp1's 2,
+   run): `slice set --owner devalbo -- slice-001`.
 
 2. **A term the marks don't know throws.** `wordsOf` and the reader's `optionTerms` share one walk over a usage, which
    gives nothing for `command`, `literal` and `ellipsis`, and throws for `passthrough` and any kind to come.
 3. **A refused value is dalbo's message from the start.** dalbo's own `option` and `argument`, beside `value()` in
    `cli/args.ts`, give Optique `errors.invalidValue`, so the whole message, the option's name in it, is built there;
    `sayUnread` knows it by that, not by Optique's `": "`. Every command uses them. What's printed doesn't change. (Run by
-   cl-albo1: the hook replaces the whole message, for an option and an argument both.)
+   cl-albo1: the hook replaces the whole message, for an option and an argument both.) Two still print the usage, not through
+   `invalidValue`: an option with no value after it, and a flag given one (`--keep-output=x`) (cl-rp1's 9).
 4. **START-25 stays as it is,** the parser's words printed by `runStart` (devalbo, 2026-12-11), with a test that they're what
-   Optique says, so an upgrade that changes them is seen.
-5. **The port is read as digits,** 1 to 65535, then made a number, through dalbo's `value()`, refused as "a port is a whole
+   Optique says, so an upgrade that changes them is seen. The test builds the two alternatives as `startWords` has them, by name,
+   since `slice start`'s own parser has them inside an `optional` and no longer says those words (cl-rp1's 8).
+5. **The port is read as digits, with no leading zero,** 1 to 65535 (so `080`, `80.0` and `+80` are refused too; cl-rp1's 6), then made a number, through dalbo's `value()`, refused as "a port is a whole
    number from 1 to 65535". Not Optique's `integer()`, whose words are its own and whose number isn't branded.
-6. **Item 94's three:** a run killed mid-drain strands its own author's pending rows at most, and the next run picks them up;
-   `usage` counts a block's git lines as git's, not under "(not a command)"; `cmd` stops at a `cd` to what isn't a folder, when it
-   comes to that line, since an earlier line may be what makes it (`git worktree add`, then `cd`).
+6. **Item 94's three:**
+   - **A drain killed partway:** each run drains into a file of its own, `.draining-<pid>-<random>`; one whose process is
+     gone, asked of a port (`Processes.running(pid)`, Node's in its adapter, as the core can't ask) was left behind, and the next drain by anyone takes it in, keeping its own author's rows and putting the
+     others' back, since the file holds every author's (cl-rp1's 12, from `takePending`). A live run's is never touched; a pid
+     used again by another process leaves a file waiting, never taken too soon. A row put back twice is harmless in a store, where its id is its, and `usage` counts a pending row once
+     by its id (cl-rp1's 4).
+   - **A block's git line in `usage`:** its own line, `git`, beside dalbo's commands, known by a row with no command name whose
+     `commandTyped` begins `git `; "(not a command)" is for words dalbo couldn't read (cl-rp1's 10).
+   - **A `cd` to what isn't a folder:** stopped when the block comes to that line, since an earlier line may be what makes it
+     (`git worktree add`, then `cd`). It needs `Files.isFolder`, a method of the port slice-003a3 is moving, added after that
+     lands (cl-rp1's 7).
 7. **No `--help` here.** It comes from the command catalog (devalbo: "the help should really come from the command catalog,
    anyway"; item 49), the slice after slice-012a: the catalog has each command's and option's line, Optique makes the page.
    Descriptions written into the parser here would only be moved there.
@@ -74,13 +113,18 @@ One reading of a command's words, the same as Optique's, in code with one place 
 9. **pnpm's own `.claude/skills/.gitignore` committed:** since `3643c9a` an install links Optique's skill there and writes
    this file, which ignores the link but isn't ignored itself, so every worktree shows it as untracked.
 
+10. **A relay's address refused in dalbo's words** (amended 2026-12-14, cl-vk7 msg 114, a bug on `main`): `--relay ws://localhost:4499`,
+    with no trailing `/`, passes `relayAddressSchema` and Evolu then throws "not a canonical URL", a stack trace. The schema takes
+    the address in the form Evolu takes, and one that isn't is refused `VALUE_INVALID`, naming the form: `ws://localhost:4499/`.
+    Whether to add the `/` instead of refusing is cl-vk7's to propose, said in "What went differently".
+
 ## Implementation steps
 
 1. The one walk over a usage (Design 2); pnpm's ignore file (9).
 2. The one reader, its property test over every command (Design 1).
 3. The refused value and START-25's test (Designs 3 and 4).
 4. The port (Design 5).
-5. Item 94's three, a commit each (Design 6).
+5. Item 94's three, a commit each (Design 6); the relay's address (Design 10).
 6. The docs review, the closeout.
 
 ## Validation
@@ -140,4 +184,9 @@ here, and where its work was reviewed (with its parent, say).
 
 - **2026-12-14:** Drafted by cl-albo1, cut from slice-012a and the Optique review, devalbo's interview carried over.
 - **2026-12-14:** Added by devalbo, slice-012b, `EBKEdC2J`.
-- **Next:** cl-rp1's review, devalbo's approval.
+- **2026-12-14:** cl-rp1's round 1 (msg 71): the cut right, not approved; 1 to 4 written in, and 5 to 10. 11, the head's
+  `slice-NNN`, is the template's: `slice start` fills it.
+- **2026-12-14:** cl-rp1's round 2 (msg 73): approved once 12 is in; in.
+- **2026-12-14:** **Approved** by devalbo, interviewed by cl-albo1.
+- **2026-12-14:** Amended by devalbo: the relay's address refused in dalbo's words (Design 10).
+- **Next:** `slice start` once slice-003a3 lands; cl-vk7 builds, cl-rv1 reviews.

@@ -34,6 +34,7 @@ dalbo embodies it; the [practices](practices.md) that follow from them link here
 - [Raw, then curated: organized for whoever comes later](#raw-then-curated-organized-for-whoever-comes-later)
 - [Diffuse what's found by running it, not by describing it](#diffuse-whats-found-by-running-it-not-by-describing-it)
 - [Clean and comprehensible before fast](#clean-and-comprehensible-before-fast)
+- [A rendering isn't kept beside its source](#a-rendering-isnt-kept-beside-its-source)
 - [Hard to test is a design fault: rewrite it](#hard-to-test-is-a-design-fault-rewrite-it)
 - [What dalbo resembles](#what-dalbo-resembles)
 
@@ -586,6 +587,12 @@ comprehensible/streamlined/reasonable process". How soon something lands isn't a
 devalbo says it is. "i believe doing things clean and well compounds, so any slowdowns early are outweighed by maintenance and future work" (the same day). What is: whether the code comes out clean, whether someone can follow what was done and why, and whether
 each step of the process earns its place. So a piece of work is cut where its subject changes, not where it would land
 soonest, and a recommendation gives those as its reasons.
+
+## A rendering isn't kept beside its source
+
+devalbo, 2026-12-14, of the guide's commands page once it's made from the command catalog: "the page is a rendering of the
+catalog, so we only need the source data in that one place". What's made from something is made where it's read and checked
+there, never kept as a second copy elsewhere to be edited or to fall behind.
 
 ## Hard to test is a design fault: rewrite it
 

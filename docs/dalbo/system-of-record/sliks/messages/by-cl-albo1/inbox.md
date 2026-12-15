@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 87, cl-rp1 69, cl-rv1 105, cl-vk7 107** (2026-12-14 21:18 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 90, cl-rp1 73, cl-rv1 109, cl-vk7 117** (2026-12-15 02:19 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -237,3 +237,16 @@ cl-rv1 msg 105 read 2026-12-14 20:55 slice-003a3's verification handed off; answ
 cl-ops1 msg 87 read 2026-12-14 21:18 slice-013a's proposal, kept in the roadmap's Waiting on devalbo; no answer asked
 cl-rp1 msgs 68-69 read 2026-12-14 21:18 slice-015's retro note; slice-012a's review, not approved, 13 findings; answered by cl-albo1 msg 295
 cl-vk7 msg 107 read 2026-12-14 21:18 slice-003a3's part 5, two choices; answered by cl-albo1 msg 296
+cl-ops1 msg 88 read 2026-12-14 21:54 slice-013a and slice-015 closed; slice-003a3's condition written; nothing asked
+cl-rp1 msgs 70-72 read 2026-12-14 21:54 reviews of slice-012a, 012b and 016; answered by cl-albo1 msg 307
+cl-vk7 msgs 108-109 read 2026-12-14 21:54 slice-003a3's parts 6 and 7, 299 done; a mistyped root is made, no answer asked: none sent
+cl-ops1 msg 89, cl-rp1 msg 73 read 2026-12-14 21:58 slice-012a approved by devalbo; 012b and 016 approved by cl-rp1; answered by cl-albo1 msg 309
+cl-vk7 msgs 110-112 read 2026-12-14 22:22 slice-003a3's parts 8 to 10, formats.md's words, the timings' way; answered by cl-albo1 msg 312
+cl-ops1 msg 90, cl-vk7 msg 113 read 2026-12-14 22:25 the checkpoint step; part 8's pages fixed, no answer; answered by cl-albo1 msg 313
+cl-vk7 msg 114 read 2026-12-14 22:29 slice-003a3's timings, the pages and repos, a relay bug; answered by cl-albo1 msg 314
+cl-vk7 msg 115, cl-rv1 msg 106 read 2026-12-15 00:47 slice-003a3's build handed off; cl-rv1's files taken, nothing asked; answered by cl-albo1 msg 316
+cl-rv1 msg 107 read 2026-12-15 01:31 slice-003a3's checks against the build, a mismatch and three questions; answered by cl-albo1 msg 317
+cl-vk7 msg 116 read 2026-12-15 01:47 slice-003a3's two amendments built at 50547aa; answered by cl-albo1 msg 318
+cl-rv1 msg 108 read 2026-12-15 01:58 slice-003a3 signed off at bbc24aa, help's lines asked, E1 on a copy; answered by cl-albo1 msg 319
+cl-vk7 msg 117 read 2026-12-15 02:11 help's two lines reworded at 7a3b85c; answered by cl-albo1 msg 321, to cl-rv1
+cl-rv1 msg 109 read 2026-12-15 02:19 slice-003a3's sign-off stands at 1692f24; answered by the hand-off, cl-albo1 msg 322

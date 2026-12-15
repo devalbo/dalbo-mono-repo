@@ -4,7 +4,7 @@ Branch `slice-NNN-<short>`. Built by cl-vk7, signing as `cl-vk7`. Decided by dev
 
 Affects: `packages/dalbo`: the catalog, then recording, commands and cli.
 
-**State: drafted 2026-12-14 by cl-albo1, not approved yet.**
+**State: approved by devalbo, 2026-12-14 (slice-016's Interview), and by cl-rp1 (msg 73); built after slice-012a.**
 
 ## Why this slice
 
@@ -33,13 +33,14 @@ place, the compiler finding the rest.
 - [ ] The constants and the JSON Schema are what the catalog and the zod schema make: a check, as `generateSchemas.ts` has.
 - [ ] `--help` on every command and group prints the catalog's strings, as written, exits 0, and needs no store and no author: a test over the catalog, and a scenario of `dalbo slices --help`.
 - [ ] `dalbo help` names every built command and no other: a scenario. Every other scenario passes unchanged.
+- [ ] slice-012a's leak property test, cl-rv1's, passes unchanged (cl-rp1's 9).
 - [ ] dalbo's load is within 150 ms: the Timings.
 - [ ] The docs brought up to date in the same commits: the README, the data page's `catalogBlob`, the guide's commands page by hand, as it's kept until slice-016b.
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
 
-slice-016's Designs 1 to 4, 6 and 7, and:
+slice-016's Designs 1 to 4 and 6 to 8, and:
 
 1. **Where things are.** `catalog/commands.json`, the data; `src/catalog/`, its zod schema, the types inferred from it, and the one
    function that parses it; the constants and `schemas/commands.schema.json`, both made by `bin/generateSchemas.ts`' way and held
@@ -56,8 +57,15 @@ slice-016's Designs 1 to 4, 6 and 7, and:
    options, so a suggestion can't name an option its command hasn't.
 5. **A word that isn't a command, or a mistake in one,** prints what it prints now: the refusal, then what `dalbo help` prints.
 6. **`dalbo help`** is each built command's usage line, as Optique writes it, under the catalog's groups, then the options every command
-   takes, once. Its words change from today's, so START-25 and the scenarios that print the usage are read again.
-7. **`ping`** isn't here: `poll` isn't built until slice-012. The schema has the field for another word and its note, and a test uses it.
+   takes, once. Those are hidden from each command's line with Optique's `hidden: "usage"`, and stay on its own page (cl-rp1's 2,
+   run). Its words change from today's, so START-25 and the scenarios that print the usage are read again.
+   - **What a line can't say goes in the command's longer words** (cl-rp1's 3): that `slice add` needs a name or a purpose, that
+     `slice assign`'s agent is given one way or the other, which start takes no plan. "Needed" can be "needed, unless `--purpose`".
+   - **`--plan`,** which `slice add` takes only to refuse, is hidden from every page.
+7. **`--help` is Optique's help option** (cl-rp1's 4, run: `--note --help` is a note, which a search of the words would miss). It's
+   in the catalog, an option every command takes, so no code spells it. A `--help` is a run, recorded as `help` is.
+8. **The schema refuses a withheld argument,** as `marks.ts` does now (cl-rp1's 8).
+9. **`ping`** isn't here: `poll` isn't built until slice-012. The schema has the field for another word and its note, and a test uses it.
 
 ## Implementation steps
 
@@ -65,7 +73,7 @@ slice-016's Designs 1 to 4, 6 and 7, and:
 2. The catalog, every built command in it; the check both ways against `COMMANDS`.
 3. The constants; each parser's words and help from the entries, the marks with them (Designs 2 and 3).
 4. The suggested commands (Design 4); the check that no word is spelled.
-5. `--help`, then `dalbo help`, `USAGE` gone (Designs 5 and 6); `catalogBlob`.
+5. `--help`, then `dalbo help`, `USAGE` gone (Designs 5 to 7); `catalogBlob`.
 6. The docs review, the closeout.
 
 ## Validation
@@ -122,4 +130,6 @@ here, and where its work was reviewed (with its parent, say).
 ## The story so far
 
 - **2026-12-14:** Added by devalbo, `fvugEBW9`; drafted by cl-albo1 from slice-016's plan.
-- **Next:** cl-rp1's review, devalbo's approval. Built after slice-012a.
+- **2026-12-14:** cl-rp1's round 1 (msg 72), on the three plans: 1 to 5 in, and 6 to 10; 11, the head, is the template's.
+- **2026-12-14:** **Approved** by devalbo, with slice-016 (its Interview).
+- **Next:** `slice start` once slice-012a lands.

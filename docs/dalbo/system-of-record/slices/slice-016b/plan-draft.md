@@ -4,7 +4,7 @@ Branch `slice-NNN-<short>`. Built by cl-vk7, signing as `cl-vk7`. Decided by dev
 
 Affects: `packages/dalbo`: the catalog, and what renders it; the guide's commands page and concepts.
 
-**State: drafted 2026-12-14 by cl-albo1, not approved yet.**
+**State: approved by devalbo, 2026-12-14 (slice-016's Interview), and by cl-rp1 (msg 73); built after slice-012a.**
 
 ## Why this slice
 
@@ -14,11 +14,12 @@ slice-016's plan (`slices/slice-016/plan-draft.md` on `records`) has the design 
 
 ## Interview
 
-| When       | Asked                        | Answered, in their words                                                                                         | Leads to                          |
-| ---------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| 2026-12-14 | Commands not built yet, too? | "All commands, with status (Recommended)"                                                                        | slice-016's Design 1              |
-| 2026-12-14 | How much of the page?        | "i think of the catalog like the source of truth for the command API, ideally all in a single unit of defnition" | slice-016's Design 5              |
-| 2026-12-14 | Split it, and halves?        | "yes, JSON and split it that way"; to both parts built without halves, reviewed by cl-rv1: "yes"                 | this slice, built by cl-vk7 alone |
+| When       | Asked                                   | Answered, in their words                                                                                         | Leads to                          |
+| ---------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| 2026-12-14 | Commands not built yet, too?            | "All commands, with status (Recommended)"                                                                        | slice-016's Design 1              |
+| 2026-12-14 | How much of the page?                   | "i think of the catalog like the source of truth for the command API, ideally all in a single unit of defnition" | slice-016's Design 5              |
+| 2026-12-14 | Split it, and halves?                   | "yes, JSON and split it that way"; to both parts built without halves, reviewed by cl-rv1: "yes"                 | this slice, built by cl-vk7 alone |
+| 2026-12-14 | The page only on `main`, off `records`? | "yes, i think the page is a rendering of the catalog, so we only need the source data in that one place"         | Design 4                          |
 
 ## Goal
 
@@ -43,10 +44,13 @@ slice-016's Design 5, and:
    writes, its refusals, its contract; then the commands by process and role, which the entries name.
 3. **What moves.** Why a command is as it is, and who said so, to the concept it's about, by cl-albo1, as the guide's keeper, before the page is
    replaced. Nothing is dropped without being listed.
-4. **How `records` gets the page.** The guide is kept on `records` and archived into `main`, and the catalog is on `main`. So the page is written on `main`, and
-   `records` takes it from there at its next checkpoint. **To settle at the review:** whether the page then leaves `records` altogether.
-5. **A command named between slices** waits in a short list on `records`, as backlog items drafted there do, and goes into the catalog with the next
-   slice's docs. `/dalbo` looks in both.
+4. **The page leaves `records` altogether** (devalbo: "yes, i think the page is a rendering of the catalog, so we only need the
+   source data in that one place"). A copy there would be old
+   from each landing to the next checkpoint, and an edit to it by hand would meet `main`'s at the archive. Once: `records` removes
+   the page, and that's archived into `main`, before `main` first renders it, with no stub left behind. The guide's README on
+   `records` says where it is; its 14 links into it work on `main`, where the guide is read whole, and `/dalbo` reads it there.
+5. **A command named or changed between slices** waits in a short list on `records`, as backlog items drafted there do, and goes into
+   the catalog with the next slice's docs. `/dalbo` looks in both (cl-rp1's 10).
 
 ## Implementation steps
 
@@ -74,7 +78,8 @@ get none of its facts or branches.
 
 ## Timings
 
-None of its own: nothing here runs when dalbo does.
+dalbo's load, since every command not built goes into the file dalbo parses on each run: within 150 ms, measured as 016a's is
+(cl-rp1's 6: about a millisecond, with 140.8 ms used when slice-013a was handed off).
 
 ## Verification record
 
@@ -110,4 +115,7 @@ here, and where its work was reviewed (with its parent, say).
 ## The story so far
 
 - **2026-12-14:** Added by devalbo, `pi0mPF83`; drafted by cl-albo1 from slice-016's plan.
-- **Next:** cl-rp1's review, devalbo's approval. Built after slice-016a.
+- **2026-12-14:** cl-rp1's round 1 (msg 72): Design 4 its view, written as proposed; 10 and 6 in.
+- **2026-12-14:** Design 4 agreed by devalbo.
+- **2026-12-14:** **Approved** by devalbo, with slice-016 (its Interview).
+- **Next:** `slice start` once slice-016a lands. Built after slice-016a.
