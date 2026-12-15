@@ -4,7 +4,7 @@ Branch `slice-012a-secret-scrubber`. Built by cl-vk7, signing as `cl-vk7`. Decid
 
 Affects: `packages/dalbo`: recording, then cli.
 
-**State: built, reconciled and signed off (cl-rv1, at `eb7689b`); handed off for `main` 2026-12-15. Approved by devalbo, 2026-12-14 (the Interview), and by cl-rp1 (its round 3).**
+**State: taken back from its landing 2026-12-15 for A5 and A6 (cl-rp1's landing review); built, reconciled and signed off before (cl-rv1, at `eb7689b`). Approved by devalbo, 2026-12-14 (the Interview), and by cl-rp1 (its round 3).**
 
 ## Why this slice
 
@@ -47,10 +47,10 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
 
 ## Done when
 
-- [x] Each kind of secret in Design 1 is replaced, in every field named there, in a command read, one that wasn't, and a `dalbo cmd` line: a test a kind; cl-rv1's property test, putting one at any place in a line and never finding it in the row; and a scenario reading the row of a mistyped `--relay`. **Ticked** at the hand-off, 2026-12-15: a unit test a kind (`tests/unit/secrets/shapes.test.ts`, `tests/unit/recording/scrub.test.ts`); V2, `tests/property/scrubLeaks.test.ts`, 32 of 32; V5 and V6, USAGE-05, USAGE-06 and CMD-08; V1 and V3, `tests/integration/scrubbed/fields.test.ts` and `block.test.ts`; all in `pnpm check --force` at `07697d0`.
+- [ ] Each kind of secret in Design 1 is replaced, in every field named there, in a command read, one that wasn't, and a `dalbo cmd` line: a test a kind; cl-rv1's property test, putting one at any place in a line and never finding it in the row; and a scenario reading the row of a mistyped `--relay`. **Ticked** at the hand-off, 2026-12-15: a unit test a kind (`tests/unit/secrets/shapes.test.ts`, `tests/unit/recording/scrub.test.ts`); V2, `tests/property/scrubLeaks.test.ts`, 32 of 32; V5 and V6, USAGE-05, USAGE-06 and CMD-08; V1 and V3, `tests/integration/scrubbed/fields.test.ts` and `block.test.ts`; all in `pnpm check --force` at `07697d0`. _(Unticked 2026-12-15: taken back for A5 and A6.)_
 - [x] Nothing that isn't a secret is taken for one: dalbo's ids, hashes, branch names and paths, the shared store's rows, and every message on `records`, come through unchanged but for `--relay`'s value and the examples in slice-012a's own pages and the words a command dalbo couldn't read doesn't keep (A2; clarified 2026-12-15 at the sign-off, cl-rv1's msg 154): a run of `bin/scrubCheck.ts`, its output kept. **Ticked** at the hand-off, 2026-12-15: V4, `tests/property/scrubKeeps.test.ts`; and `bin/scrubCheck.ts` run by hand by cl-rv1 over devalbo's `export-1`, the shared pending file and 828 messages: exit 1, 33 changes, each allowed (28 slice-012a's or slice-012b's own examples, 5 rows A2 withholds), its output in the verification record (`d8f0b70`) and the sign-off.
 - [x] The docs brought up to date in the same commits: the data page's `commandTyped`, its two "on its branch till it lands" of slice-013a mended with it; the README; the catalog. The catalog says it once, where it says what's recorded of a command, since no command's options or output change (2026-12-15, by the planner, at the reconciliation, row 3, C2). **Ticked** at the hand-off, 2026-12-15: the README at `cf8ead6`; the data page's `commandTyped` and its two slice-013a lines mended, and the catalog (`COMMAND_TOO_LONG`, the recording's line), on `records`, uncommitted, for the checkpoint that lands with it; read against Design 1 as amended by the reconciler and by cl-rv1 (V9).
-- [x] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%. **Ticked** at the hand-off, 2026-12-15: signed off by cl-rv1 at `eb7689b` (msg 154, `slices/slice-012a/reviews/sign-off/by-cl-rv1.md`); `pnpm check --force` at `07697d0` exit 0, 22 tasks, coverage 100% (5471/5471).
+- [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%. **Ticked** at the hand-off, 2026-12-15: signed off by cl-rv1 at `eb7689b` (msg 154, `slices/slice-012a/reviews/sign-off/by-cl-rv1.md`); `pnpm check --force` at `07697d0` exit 0, 22 tasks, coverage 100% (5471/5471). _(Unticked 2026-12-15: taken back for A5 and A6.)_
 
 ## Design and contracts
 
@@ -110,7 +110,7 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
    - **The word is one word, quoted as any word with spaces is** wherever words are joined into a line
      (`"***redacted: a relay address***"`), so the line splits back into the same words. Scrubbing it again leaves it as it is.
 
-   **Amended at the build, 2026-12-15** (A1 to A4 devalbo's; C4 to C11 the planner's, from cl-rv1's msgs 133 to 148 and cl-vk7's 136 to 139, run
+   **Amended at the build, 2026-12-15** (A1 to A6 devalbo's, A5 and A6 at the landing; C4 to C11 the planner's, from cl-rv1's msgs 133 to 148 and cl-vk7's 136 to 139, run
    over cl-vk7's steps at `6a67b74`):
    - **A1, the placeholder is `<withheld>`** (devalbo, to cl-rv1: "for 12a, if people are more used to seeing <withheld>
      than redacted message use that"): `<withheld>` where the scrubber can't say what it was, `<withheld: a relay
@@ -159,7 +159,22 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      `--name` and `--title` are marked `safe` but are free text, so in a command dalbo couldn't read their values are
      `<withheld>`. Kept: the value of a safe option whose value is an agent's name (`--author`, `--owner`, `--asked-by`),
      which is who ran it and for whom, devalbo's "who sent it". `slices --because "api_key=…" --rely x` is kept as `slices
-     --because <withheld> --rely <withheld>`.
+     --because <withheld> --rely <withheld>`. _(Replaced by A5: the build checked which option, not the value, and kept a secret there.)_
+   - **A5, at the landing: a value is kept in a command dalbo couldn't read only when it parses as its option's own value**
+     (devalbo, 2026-12-15, of cl-rp1's landing finding 1, `--owner ws://u:p@h:9/` kept as typed: "are we saying we should
+     parse these in as branded values? that seems like something that could have been designed in pretty easily"; "we
+     should probably go back and rework this in to the slice"; in place of C7). The value after an option the named command
+     marks `safe` is kept only when that option's own value parser, the branded schema Optique reads it with, takes it;
+     else `<withheld>`. An option whose brand takes any text (`--note`, `--because`, `--title`, `--name`) is never kept so.
+     One rule in place of C7's list. `slices --owner ws://u:p@h:9/ --rely x` is kept as `slices --owner <withheld> --rely
+     <withheld>`; `slices --owner cl-vk7 --rely x` as `slices --owner cl-vk7 --rely <withheld>`. **Its limit, said in the
+     README and the data page:** a secret that fits a brand, a lowercase password that parses as an agent's name, is kept.
+     **Tested as a place:** for each option whose value can be kept, a token, a relay address with a login and an AWS key
+     put at its value in a line not read, a unit test; and that place added to the leak property test (cl-rv1's).
+   - **A6, at the landing: `password`, `passwd` and `passphrase` count at a name's end with no separator** (devalbo,
+     2026-12-15, of cl-rp1's landing question 2, `PGPASSWORD=hunter2` kept: "Yes, same take-back"): `PGPASSWORD=`,
+     `MYSQLPASSWD=` are named secrets, as `DB_PASSWORD=` is. `token` and `secret` don't, glued, since too many ordinary
+     names end in them; they still count as a word or after a separator. A unit test of each, and the table's row says so.
    - **C8, `scrubWords`' second argument is slice-012b's reading itself,** `ReadWords`, the reader's list of each word
      and its part, as built at `51e4fad` (cl-rv1's msg 137, 2).
    - **C10, of A2: a word kept as an option's name has an option name's form** (cl-vk7's msg 137, from cl-rv1's V2): one
