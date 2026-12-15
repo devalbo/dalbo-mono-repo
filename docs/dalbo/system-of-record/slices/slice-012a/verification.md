@@ -232,3 +232,7 @@ with who it touches.
   through `--because`'s value in a command read, V1's 8,000 cut through a block's long line, since a command not read
   keeps too little to straddle. Two contract questions asked first (cl-rv1 msg 137): a safe free-text value in a command
   not read, and `scrubWords`' argument, taken as the reader's list as built.
+- **A fifth fault of mine, and a finding withdrawn for it:** V1's and V3's blocks had ids the block's rule refuses
+  (`blk-v3`, `blk-cut`; a word, then a count, as `checkpoint-13`), so each `cmd` was refused for its words; over
+  `2ead9bd` I took the rows that came back for a build fault, F (cl-rv1 msg 147), and withdrew it (msg 148). Valid ids
+  at `ecff867`. Design 1's A4 (a command over its most refused, cl-albo1 msg 367) and C9 taken in the same commit.
