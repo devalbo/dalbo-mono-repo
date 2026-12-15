@@ -24,14 +24,14 @@ Searched at `b2b9a27` for `withheld`, `WITHHELD`, `commandTyped`, `resolvedToCom
 
 - **Replaced or changed, the builder's (unit):**
   - `tests/unit/recording/typed.test.ts` and `marks.test.ts`: `<withheld>` after `--relay`, in `--relay=…` and inside a
-    line given as one word. From this slice, `***redacted: a relay address***`, and the kinds by shape (Design 1).
+    line given as one word. From this slice, `<withheld: a relay address>` where it can say, and the kinds by shape (Design 1, amended at `6969362`).
   - `tests/unit/commands/cmd/runBlock.test.ts` and `blockView.test.ts`: a block's `targetsTyped` with `<withheld>`. Each
     dalbo line judged as a command of its own, other lines by shape (Design 1, "In a block").
   - `tests/unit/recording/run.test.ts`, `why.test.ts` and `usage.test.ts`: a row's fields, `--because` among them. They
     gain `invokedBecause` scrubbed.
 - **Changed, mine:** `tests/integration/commandsRecorded.test.ts` R10 (slice-013a's): a login in `--relay`'s address
   never kept, `<withheld>` in `commandTyped` and `resolvedToCommand`. It keeps its absence checks and expects
-  `***redacted: a relay address***` in place of `<withheld>` (Design 1, last paragraph). V1 below extends it.
+  `<withheld: a relay address>` for a command read, `<withheld>` for one not (Design 1, amended). V1 below extends it.
 - **Leveraged as they are:**
   - `tests/integration/commandsRecorded.test.ts` R1 to R4, R8 to R12, and `commandsReadLate.test.ts` R13: every
     command's row kept, how it ended, `--because`, the pending file written in at the author's next write. They show the
@@ -59,7 +59,7 @@ Searched at `b2b9a27` for `withheld`, `WITHHELD`, `commandTyped`, `resolvedToCom
 | `bin/scrubCheck.ts`: counts by kind and file, rows it would change, never their content (Design 4)              | none                    | integration, V8, over a scratch store's export and pending files                             |
 | `bin/scrubCheck.ts --text <file>…`: each file whole by `scrubText`, a change by file and line (Design 4)        | none                    | integration, V8, over messages of mine                                                       |
 | A pending row scrubbed as it drains when `missing` is null; one in some stores never changed (Design 4)         | R13, the drain alone    | integration, V10                                                                             |
-| `***redacted***` in place of `<withheld>` from now on; old rows as they are (Design 1)                          | R10                     | V1, R10 changed; old rows by V10's second case                                               |
+| `<withheld>` kept, `<withheld: <kind>>` where it can say; old rows read the same (Design 1, amended, A1)        | R10                     | V1, R10 changed; old rows by V10's second case                                               |
 
 ## Holes in the existing tests
 
@@ -100,7 +100,7 @@ Past them:
     at `e26f3ad`, from my review's finding 1). R10 is changed with it.
   - **V3, a block:** `dalbo cmd` with a dalbo line holding a secret, a mistyped one, a git line with one in its message,
     a line with a quote left open. The `cmd` row's `commandTyped` and `resolvedToCommand`, the run's `targetsTyped`, and
-    each dalbo line's own row hold no piece of any; the open-quote line is `***redacted***` whole. Only what the shape
+    each dalbo line's own row hold no piece of any; the open-quote line is `<withheld>` whole. Only what the shape
     rule takes is gone from the git line.
   - **V7, only the command's record:** `slice set --note` with a secret's shape: the `sliceStateSet` note kept as
     written, the `commandRan` of the same command scrubbed (Design 2).
@@ -149,8 +149,8 @@ None new. `commandRan` and `runEnded` keep their fields and lengths.
 
 - **V5, `usage.feature`, a new tag after USAGE-04:** a mistyped `--relay` refused, its row read. `pnpm dalbo slices
   --rely ws://someone:a-secret@localhost:9/ --author devalbo` exits 2. The row of `slices` names
-  `***redacted: a relay address***` and holds neither `someone` nor `a-secret`. One with the address given to an unknown
-  option and no shape (`--rely hunter2`) holds `***redacted***` in its place. Each is one word, quoted in the line as any
+  `--rely <withheld>` and holds neither `someone` nor `a-secret` (Design 1, amended, A2: a command not read keeps its
+  names and options, each other word withheld). One with no shape (`--rely hunter2`) holds `<withheld>` in its place. Each is one word, quoted in the line as any
   word with spaces is (Design 1, clarified at `0984d3b`).
 - **V6, `cmd.feature`, a new tag after CMD-07:** a block with a mistyped `--relay` in a dalbo line, read back by
   `pnpm dalbo usage --block`: the line shown with the kind in the secret's place, and nothing of it.
@@ -175,7 +175,7 @@ None new. `commandRan` and `runEnded` keep their fields and lengths.
 ## What it changes that it didn't say
 
 Read for at the sign-off, by the whole change against the plan's Affects. Said already: `<withheld>` becomes
-`***redacted: a relay address***` in new rows, and `usage --block` shows the new words. Anything else a user or a script
+`<withheld: a relay address>` in new rows of a command read, and `usage --block` shows the new words. Anything else a user or a script
 could see, such as a mistyped command's row now with fewer words than typed, or a refusal's text, is listed here then,
 with who it touches.
 
@@ -211,7 +211,7 @@ with who it touches.
   block that runs has an `echo` line with a secret (judged by shape alone, as git's is), and a second block, refused
   before any line runs by its `git push`, holds the git line and the open quote, read back from `cmd`'s own row.
 - **V5 runs `usage`, not `slices`, with the author by `DALBO_AUTHOR`.** A slice command in the scenarios is given the
-  tests' relay, whose own word, `***redacted: a relay address***`, would satisfy the check whatever the scrubber did; and
+  tests' relay, whose own word, `<withheld: a relay address>`, would satisfy the check whatever the scrubber did; and
   words not read can't name an author, so a row needs `DALBO_AUTHOR` (R9). Two steps added to read a kept row back
   (`the row kept of … names` and `doesn't name`, by `facts export`), and one for `usage --block … doesn't name`.
 - **V10's second case is made, not written by hand:** a write on SQLite alone keeps its row pending with `missing`
@@ -226,3 +226,9 @@ with who it touches.
   build's shape (`e310d69`). V1 named a login only as `a login`, and V3 refused a word quoted inside its line, which the
   contract asks for (`3e94bc0`). Each check's failing before the build (the record) was true, but for V2 and V4 not for
   the reason it said.
+- **Design 1 amended at the build** (cl-albo1 msg 362, `6969362`, from devalbo's answers): `<withheld>` and
+  `<withheld: <kind>>` in place of the redacted words (A1), a login one kind; a command not read keeps its names, its
+  options as typed and its safe values, every other word `<withheld>` (A2). The checks taken to it at `8831328`: V4 now
+  through `--because`'s value in a command read, V1's 8,000 cut through a block's long line, since a command not read
+  keeps too little to straddle. Two contract questions asked first (cl-rv1 msg 137): a safe free-text value in a command
+  not read, and `scrubWords`' argument, taken as the reader's list as built.
