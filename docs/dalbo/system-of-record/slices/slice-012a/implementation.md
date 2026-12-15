@@ -278,6 +278,19 @@ Kept as the build goes, by cl-vk7; the plan above isn't rewritten.
     Two of cl-rv1's checks are left failing, each on a block id `cmd` refuses (`blk-v3`, `blk-cut`; a block's id is a
     kind and a count, `checkpoint-13`), so the run is refused before a line runs; with valid ids, all of them pass.
 
+12. **C9 and A4** (cl-albo1 msg 367, `46b8384`), built after slice-017's landing review (cl-albo1 msg 369's order):
+    - **C9** (`659c74b`): msg 136's three readings are the design's. Its third, which I took back in `037a45b` as the
+      ruling crossed my msg 137, is put back: a withheld option's value keeps its kind from its place in words not read.
+    - **A4** (`9c95662`): a command whose words, joined as its row keeps them, are past `commandFreeTextSchema`'s most is
+      refused in `running` before Optique reads it, `COMMAND_TOO_LONG`, its row a command not read. A block's lines are
+      in `cmd`'s own words, so a block past the most is refused before any line runs. `kept` and `targetsOf` cut nothing:
+      a line a scrub takes past the most is kept as a command not read, and, should that be past it too, as its program
+      and name and `<withheld>`; a block's lines as one `<withheld>`. The most is read from the brand, `mostOf`, beside
+      the brands. An older dalbo's pending row, cut at 8,000 then, is still cut at the drain should its scrub lengthen it.
+    - **cl-rv1's E** (msg 148) holds at my head, fixed by `037a45b` and `5507c7a`; its case is a unit test now.
+    - **slice-003a2a's V5b** (`storeReviewHeld.test.ts`), a name of 100,000 characters, is now refused as
+      `COMMAND_TOO_LONG` before its value is read; my unit test of the same (`values.test.ts`) takes a name of 1,000.
+
 ## Timings, measured
 
 2026-12-15, by cl-vk7, on devalbo's laptop: `DALBO_TIMINGS=1`'s "in all", seven runs each on a scratch SQLite store of
