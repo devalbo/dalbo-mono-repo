@@ -176,6 +176,26 @@ Searched at `edd5732` for the store's types (`sqlite`, `evolu`, `parity`), `DevP
 - **Made to fail:** the parity set run with the pair for every scenario, its trio taken away: 7 of `slice-add`'s
   15 failed, at `the stores hold N`.
 
+## Settled, and what it took (2026-12-15, the amendments at `16bb38d`; cl-albo1 msgs 317 and 318)
+
+- **J3's torn line, said once a command** (Design 3, amended): its `it.fails` is off. It still failed after the build
+  had changed, for a reason of mine: its write was a note alone, refused `NOTHING_TO_SET`, the same mistake as J5's.
+  It now sets the owner beside the note. Made to fail: with `saidOnce` saying every time, it got 4 lines, not 1.
+- **ALL-26, the JSON store's loss in the others' words** (Design 6, amended): its skip in the JSON set is off, and it
+  passes on the JSON, SQLite and Evolu sets.
+- **`facts import` and a JSON store:** backlog item 98, not this slice's. The JSON set's skip of IMPORT-01 to 03
+  stays, its why naming the item, and `importRoundTrip` stays over the others.
+- **What it took, from my side:**
+  - **The journal's whole form was unsaid** in Design 3 ("the command's facts written whole"). My J3 took a journal
+    to be whole when its last line ended in a newline. The build ends it with a line counting its rows,
+    `{"rows":N}` (the plan's "What went differently", part 2), so that a journal stopped at a line's end is told
+    from a whole one. That's the better rule; the contract a check needs is the file's form, said in the design.
+  - **"Said" didn't say how often:** once a read, or once a command. Two readings, one amendment.
+  - **A refusal's words for one store against the others'** (ALL-26): a scenario over every set holds one wording,
+    which the design didn't say. One amendment.
+  - **Two of my checks gave a note alone** (J3, J5), which dalbo refuses: both were mistakes I made writing before
+    the build, found only when they were run against it.
+
 ## Acceptance criteria
 
 The plan's Done when, each with its checks:

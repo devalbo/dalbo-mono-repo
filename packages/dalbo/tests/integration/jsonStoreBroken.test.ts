@@ -45,9 +45,8 @@ const linesOf = async (workspace: FilePath): Promise<readonly [string, string]> 
 };
 
 describe("a write stopped partway (J3)", () => {
-  // Still failing, at 0c1dc86: the build says a torn line once a read, and `slices` reads four
-  // times, so it's said four times; my verification holds once a command. A mismatch, for the reconciler.
-  it.fails(
+  // Once a command, however often it reads the log (Design 3, amended 2026-12-15).
+  it(
     "a torn last line is dropped and said once, and the next write's line is its own",
     async () => {
       const workspace = await withTwoLines();
@@ -62,7 +61,11 @@ describe("a write stopped partway (J3)", () => {
         saidBy(read),
       ).toHaveLength(1);
       const write = passed(
-        await dalbo(workspace, ["slice", "set", "slice-001", "--note", "after"], AS),
+        await dalbo(
+          workspace,
+          ["slice", "set", "slice-001", "--owner", "cl-rv1", "--note", "after"],
+          AS,
+        ),
       );
       const lines = withoutRan(await loggedIn(workspace)).filter((line) => line.includes("after"));
       expect(lines, saidBy(read, write)).toHaveLength(1);

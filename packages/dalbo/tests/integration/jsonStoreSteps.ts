@@ -13,14 +13,13 @@ import { loggedIn, logsOf, rootOf } from "../helpers/jsonStoreHeld.ts";
  * never writes it out (Design 11).
  */
 
-// Not in the JSON set, each until it's settled (cl-rv1's msg 107): `facts import` builds the store
-// `DALBO_STORE` names as a type and takes no root, so no JSON store, which the design leaves
-// unsaid; and ALL-26, whose behaviour is the design's, words the JSON store's loss as "<root>/store
-// isn't there, and dalbo-store.json names it", the others' "… isn't in …, and … says it was made".
+// `facts import`'s scenarios aren't in the JSON set: it builds the store `DALBO_STORE` names as a
+// type, SQLite, Evolu or the pair, and takes no root, so no JSON store; that's backlog item 98, not
+// slice-003a3's (cl-albo1's msg 317).
 Before((world: Scenario) => {
-  const unsettled =
-    world.info.feature.includes("dalbo facts import") || world.tagsMatch(["@ALL-26"]) !== null;
-  if (setStore() === "json" && unsettled) world.context.skip();
+  if (setStore() === "json" && world.info.feature.includes("dalbo facts import")) {
+    world.context.skip();
+  }
   return Promise.resolve();
 });
 
