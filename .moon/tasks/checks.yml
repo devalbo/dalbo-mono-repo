@@ -13,8 +13,8 @@ tasks:
     inputs: ["@group(sources)", "@group(tests)", "bin/**/*", "tsconfig.json", "/tsconfig.base.json"]
   lint:
     command: "oxlint"
-    args: ["--type-aware", "-c", "$workspaceRoot/.oxlintrc.json", "."]
-    inputs: ["@group(sources)", "@group(tests)", "bin/**/*", "/.oxlintrc.json"]
+    args: ["--type-aware", "-c", "$workspaceRoot/oxlint.config.ts", "."]
+    inputs: ["@group(sources)", "@group(tests)", "bin/**/*", "/oxlint.config.ts", "/packages/limits/src/**/*", "/pnpm-workspace.yaml", "/packages/*/package.json"]
   coverage:
     command: "vitest"
     args: ["run", "--coverage"]

@@ -13,3 +13,5 @@ export {
   overridesSchema,
 } from "./limits.ts";
 export type { LimitName, Limits, Most, Overrides } from "./limits.ts";
+export { limitOverrides, limitRules, packageFolderSchema, sharedLimitRules } from "./lint.ts";
+export type { LimitOverride, LimitRules, PackageFolder, PackageLimits } from "./lint.ts";
