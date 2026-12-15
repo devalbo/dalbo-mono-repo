@@ -133,7 +133,8 @@ const pendingRead = ({ file, text }: Given): FileRead | string => {
 const textRead = ({ file, text }: Given): FileRead | string => {
   if (text === null) return `${file} can't be read`;
   if (text === "") return `${file} is empty, so nothing was looked at`;
-  const lines = text.split("\n");
+  // A last newline ends the last line; it doesn't start one.
+  const lines = text.replace(/\n$/u, "").split("\n");
   const changes = lines.flatMap((line, at) =>
     scrubText(line) === line ? [] : [shownWords(`  ${file}:${String(at + 1)}`)],
   );

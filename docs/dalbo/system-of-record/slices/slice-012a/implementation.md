@@ -200,3 +200,30 @@ a unit test's clock alone, nothing asserted on time.
    option's value after it is taken. What's lost is a mistyped line's word, never a secret.
 5. **A placeholder is never a secret,** `<withheld>` included, so scrubbing twice gives what once does, and a pending row
    written the old way keeps what it has where nothing else is found.
+
+## What went differently from this plan, and why
+
+Kept as the build goes, by cl-vk7; the plan above isn't rewritten.
+
+1. **Parts 1 to 4 came as one commit, `da88d27`, not four;** part 5 came with the property test's change in `6a67b74`,
+   part 6 in `f920cc6`. `pnpm check --force` ran at part 6 alone, not at 2, 3 and 5 as well: unit, property and scenarios
+   passed at each commit, and integration fails at every one of them on R10 alone (below). The parts were written
+   together because 2 to 4 share `judged`, and it wasn't worth splitting what was written whole.
+2. **R10 fails until cl-rv1 changes it:** `commandsRecorded.test.ts` expects `<withheld>` in a row, and Design 1 puts
+   `***redacted: a relay address***` there. The test is cl-rv1's (the plan's Before handoff), so `pnpm check` is red at
+   my heads until it's in; told in cl-vk7 msg 134.
+3. **Two bugs the unit tests found, each test seen to fail first:** a word already scrubbed was split again at the
+   spaces in its own placeholder (`***redacted: a relay address***`), so scrubbing twice wasn't once; and a private
+   key's `-----BEGIN` was taken for an unknown option, its next word put as `***redacted***` before the key's shape
+   could take it whole. Now a word is an option only when a dash or two is followed by a letter or digit.
+4. **The check loads every command** (`import "../cli/commands.ts"` in `src/secrets/check.ts`): without it no command is
+   registered (chosen 3), a line has no command, and a clean `dalbo slices --owner cl-vk7` was judged as words not read,
+   `cl-vk7` taken as an unknown option's value. dalbo's binary always loads them; anything else calling `scrubLine` must
+   too. Learned: chosen 3's table filled at load is filled only by what's loaded.
+5. **The check reads an export whatever dalbo wrote it:** its manifest set aside, not checked against this dalbo's
+   migrations as `facts import` does, so an export from `main`'s dalbo is read; the kinds' files are still read by this
+   dalbo's schema, so one of another schema is refused, exit 2.
+6. **The drain's test and the check's were written after their code,** not seen to fail first; the plan's "each fix is
+   broken by hand" was kept for the two bugs of 3 alone.
+7. **Small moves not named:** `WITHHELD` gone from `typed.ts` once nothing used it; `pending.ts`'s row reader exported as
+   `pendingRowOf`, for the check; `withinWord` and `byPlace` take the word they judge, so nothing indexes past the words.

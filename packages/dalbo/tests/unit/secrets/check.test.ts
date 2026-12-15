@@ -126,7 +126,7 @@ describe("the check over pending files and text files (Design 4; C3)", () => {
         "rows read, by kind:",
         "  commandRan: 1",
         "by file:",
-        "  /m/msg-9.md: 5 lines",
+        "  /m/msg-9.md: 4 lines",
         "  /m/msg-8.md: 1 lines",
         "it would change 1:",
         "  /m/msg-9.md:3",
