@@ -111,7 +111,9 @@ bin reads for it, so its tests give it fixtures and never a file.
    `***redacted: a relay address***`, as slice-012b's reader parts it, in `--relay=…`, and after a lone `--relay` taken as
    an argument after `--` (cl-albo1 msg 344's rule, kept); in words not read, each word that begins with a dash or a joined
    one (`—`, `–`) and isn't an option the command has, judged as an option: its value after `=` or `:`, or the next word
-   unless that begins with a dash, as `***redacted***`, or its shape's word when it has one. Then each word by shape.
+   unless that begins with a dash, as `***redacted***`, or its shape's word when it has one. Then by shape, over the
+   words as one line, each found secret's words replaced, so a key pasted as many words and `password: hunter2` across
+   two are taken whole (Design 1's table: "across words", "a space after it").
    `typedOf` and `resolvedOf` go through it; `withheldOf` and `withinLine` are removed. A word with spaces is quoted as
    any is (`quoted`), so the line splits back into the same words (the contract's third).
 3. **Lines judged as their own commands,** `scrubLine`: `recorded` registers each command's name and options as it's
@@ -158,6 +160,9 @@ a unit test's clock alone, nothing asserted on time.
 
 ## Before handoff
 
+- **slice-012b's own tests that name `WITHHELD`** (mine, from that build): `reader.test.ts`, and the property
+  `readerFollowsOptique.test.ts`, whose words-for-words check sets withheld values aside; it sets aside what the scrubber
+  puts in too, so a generated word with a secret's shape isn't taken for the reader's mistake.
 - **Every test and fixture searched for `<withheld>`:** `typed.test.ts` (1), `commandsRecorded.test.ts` (4, R10's among
   them), the README (1), the data page; each brought to `***redacted: a relay address***` in the part that changes it.
   Rows already written keep `<withheld>`: a fixture with one stays.
