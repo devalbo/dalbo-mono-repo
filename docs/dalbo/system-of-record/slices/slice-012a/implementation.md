@@ -349,7 +349,9 @@ land): **in a command not read, `--author`, `--owner` and `--asked-by` kept thei
 login in an address or an AWS key among them. C7 said "an agent's name", but `valueKept` asked only whether the option
 takes one, never whether the value is one. Now kept only when `agentNameSchema` takes it, else `<withheld>`; its unit test
 puts three secrets after each of the three options and in `--owner=`, seen failing first. `slice-012a-secret-scrubber`
-at `b76bc42` merged in first, a fast-forward.
+at `b76bc42` merged in first, a fast-forward. `pnpm check --force` at `13a93a3`, the fix and a
+renamed loop name in its test: exit 0, 22 tasks, 267 s; unit 1380 and 1 expected fail at 100%, property 32, scenarios
+453, integration 110.
 
 How it got past me: C7's test, mine, put only what C7 keeps (an agent's name) and what it withholds (free text) after
 the options; I wrote a rule of the form "only X" and never tested something other than X in X's place.
