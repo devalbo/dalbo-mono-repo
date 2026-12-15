@@ -94,6 +94,17 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
 
    `***redacted***` replaces `<withheld>` in rows from now on; rows already written stay as they are.
 
+   **The contract, clarified** (2026-12-15, by the planner, from cl-rv1's msg 113, 1, 3 and 4):
+   - **Two pure functions in `recording/scrub.ts`.** `scrubWords(words, parts)`: a command line's words, and slice-012b's
+     reading of them, each word's part (Design 5; 012b's reader gives one for a command read and one not), in; the words
+     out. It's what judges by place, then by shape. `scrubText(text)`: free text in, by shape alone, out, for
+     `invokedBecause` and `errorMessage`. A property test reaches the scrubbing through these two, and the row through the
+     binary, read back by `facts export`.
+   - **An unknown option's value with no shape** (`slices --rely hunter2`, `—relay hunter2`) is `***redacted***`: the
+     scrubber can't say what it was.
+   - **The word is one word, quoted as any word with spaces is** wherever words are joined into a line
+     (`"***redacted: a relay address***"`), so the line splits back into the same words. Scrubbing it again leaves it as it is.
+
 2. **Only the record of the command is scrubbed.** A note is also a fact of its own (`sliceStateSet`'s), kept as its writer
    wrote it, and so is a commit's message in git: a secret put there is there still. `--keep-output`'s file, on this
    machine alone, is what was printed, byte for byte, as now.
@@ -107,6 +118,10 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      `.draining-` file beside it. It says how many rows it read, by kind and by file, so an empty read can't pass for a clean
      one, and which rows it would change, never what's in them (cl-rp1's 23). cl-ops1 gives devalbo the block. **Anything
      found, the JSON store isn't added,** and devalbo decides.
+     **Its use, clarified** (2026-12-15, by the planner, from cl-rv1's msg 113, 2): `node packages/dalbo/bin/scrubCheck.ts
+     <export zip> [--pending <file>]…`, every path given, nothing looked up, so it reads no store and asks git nothing. It
+     exits 0 when it read rows and would change none, 1 when it would change any, and 2 when it read no row at all or was
+     given what it can't read, so an empty read never passes.
    - **After it, a pending row is scrubbed as it's drained** when its `missing` is null: it's in no store yet, so it has no id
      to change. A worktree whose dalbo hasn't this slice still writes rows the old way into the same pending file (cl-rp1's
      17). A row already in some stores is never changed, in place or as it drains, since it would get a new id in one
@@ -191,5 +206,6 @@ here, and where its work was reviewed (with its parent, say).
   18 is slice-012b's now; 24, the head's `slice-NNN`, is the template's: `slice start` fills it.
 - **2026-12-14:** **Approved** by devalbo, interviewed by cl-ops1 at their asking (cl-ops1 msg 89); cl-rp1's 14 to 17 and 25 in.
 - **2026-12-15:** a step 0 added by the slice owner: a file at its limit split first, folders left to item 87's ratchet (cl-rp1's finding 2 on slice-003a3, cl-ops1 msg 92).
+- **2026-12-15:** **Started** by devalbo on `main` at `e0763d2` (`--onto main`, slice-012 having no branch): `slice-012a-secret-scrubber` at `b2b9a27`; `.verification` (cl-rv1) and `.reconciliation` (cl-albo1) started from it, `.implementation` cl-vk7's after slice-012b. cl-rv1's verification plan handed off at `96808a8` (its msg 113), from the design alone. **Clarified by the planner** (cl-albo1 msg 334, from its four questions): `scrubWords` and `scrubText` (Design 1), an unknown option's value `***redacted***`, the word quoted as one word, and `bin/scrubCheck.ts`'s use and exit codes (Design 4).
 - **Next:** built after slice-003a3 and slice-012b, by its three purpose subslices; back to devalbo if 012b's reader changes
   what Design 5 relies on.
