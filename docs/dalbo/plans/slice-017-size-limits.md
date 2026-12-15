@@ -51,7 +51,7 @@ Each limit written once, read by everything that holds it, overridable by a repo
       and leaves `archive/` out: unit tests of each, over paths given. On the repo's tree it's proved by `pnpm check` running
       its task with the nine rows, never by a test, since tests never run git. _Why:_ the folders over 12 can shrink and never
       grow, and no new one goes over. **Ticked:** `tests/unit/folderSizes/` (`8d709d6`), `archive/` among the packages left out; the shrink, ticked again against `check.test.ts`'s "refuses a listed folder shrunk below its row" (`6996855`), seen failing on the check before it; a folder listed twice, ticked again against `command.test.ts`'s "names a list that's naming one folder twice" (`ed18301`), seen failing first; `pnpm check`'s `sizes` at the head, "59 folders, none past its package's limit but the 9 listed".
-- [x] A looser limit than the style guide's is refused unless `limits.approved.json` lists it with devalbo's words; a stricter
+- [ ] A looser limit than the style guide's is refused unless `limits.approved.json` lists it with devalbo's words, and a list naming one package's limit twice (amended 2026-12-15); a stricter
       one is free: tests, and its own task in `pnpm check`. _Why:_ an override can't quietly undo the limits. **Ticked:** `tests/unit/limitsApproved/` (`37fd9df`); `pnpm check`'s `limits` at the head, "4 packages, 0 with limits of their own".
 - [x] The style guide's section 3 rule moves to section 2's checked rules, naming the package, the checks and the lists; item
       87 off the backlog. _Why:_ the guide says what's checked, and where. **Ticked:** the style guide and getting-started on `records`, uncommitted, for the next checkpoint (section 1, the checked one: below); item 87 closed in `docs/requirements.md` (`1a71d3a`).
@@ -97,7 +97,8 @@ Each limit written once, read by everything that holds it, overridable by a repo
    had. The check never writes the list; a person or a clanker lowers the row, in the commit that shrank the folder.
    **Each folder is listed once** (amended 2026-12-15, devalbo, asked cl-vk7's landing finding 1, "Fix in 017 first"; then "that seems like a smell anyway... let's not let smells in"):
    `folder-sizes.approved.json` with two rows for one folder is refused as a whole, naming the folder and both counts,
-   before any folder is counted, since the check would take the last row and a loose row could hide a tight one. Its refusals are bfg's
+   before any folder is counted, since the check would take the last row and a loose row could hide a tight one. And
+   `limits.approved.json` the same: two rows for one package's one limit are refused, naming both (cl-ops1 msg 126). Its refusals are bfg's
    words, the rule named as the style guide's. A root moon task, `sizes`, runs it once over the repo; `pnpm check` names it.
    **Git behind its interface** (cl-rp1's 5): the core takes the paths listed, and `bin/` lists them through a runner, as
    bfg's `command.ts` takes its `Runner`.
