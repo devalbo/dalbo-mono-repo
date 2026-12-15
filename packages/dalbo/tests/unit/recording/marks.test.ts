@@ -59,10 +59,10 @@ describe("each option marked safe or withheld (slice-013a, Design 3, 10, 25)", (
 
   it("refuses a word marked safe in one place and withheld in another", () => {
     safe(option("--twice-x", string()));
-    expect(() => withheld(option("--twice-x", string()))).toThrow(
+    expect(() => withheld("a relay address")(option("--twice-x", string()))).toThrow(
       conflictWords(termWordSchema.parse("--twice-x")),
     );
-    expect(() => withheld(argument(string({ metavar: "SECRET_X" })))).toThrow(
+    expect(() => withheld("a relay address")(argument(string({ metavar: "SECRET_X" })))).toThrow(
       positionalWords(termWordSchema.parse("SECRET_X")),
     );
   });

@@ -13,6 +13,7 @@ import { COMMANDS_RUN_KINDS } from "../facts/kinds/commandsRun.ts";
 import type { FactOf, DalboFacts } from "../facts/schema.ts";
 import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
 import { type HeldStore, type RepoId, heldStoreSchema, sharedBaseOf } from "../facts/storeWhere.ts";
+import { scrubbedRow } from "./row.ts";
 
 /**
  * The pending file (slice-013a, Designs 7, 9, 22 and 24): a command's `commandRan` not in every
@@ -34,7 +35,7 @@ const pendingRowSchema = z.strictObject({
 });
 
 /** A line read back as a row; null for one torn or not dalbo's, which is dropped. */
-const rowOf = (line: FileText): PendingRow | null => {
+export const pendingRowOf = (line: FileText): PendingRow | null => {
   try {
     const row = pendingRowSchema.parse(JSON.parse(line));
     const { type: _type, ...fields } = row.fact;
@@ -95,7 +96,7 @@ const stillMissing = (
 const rowsIn = (text: FileText): readonly PendingRow[] =>
   text
     .split("\n")
-    .flatMap((line) => (line === "" ? [] : [rowOf(fileTextSchema.parse(line))]))
+    .flatMap((line) => (line === "" ? [] : [pendingRowOf(fileTextSchema.parse(line))]))
     .filter((row): row is PendingRow => row !== null);
 
 /** Every row waiting in the pending file, every author's, the file left as it is: for a view. */
@@ -151,7 +152,10 @@ export const takePending = async (ctx: Context, file: FilePath, me: Agent): Prom
   if (drains.length === 0) return NOTHING_TAKEN;
   const texts = await Promise.all(drains.map((drain) => ctx.files.readText(drain)));
   const rows = texts.flatMap((text) => rowsIn(text));
-  const mine = rows.filter((row) => row.author === me);
+  // A row in no store yet is scrubbed as it's taken: it has no id to change (slice-012a, Design 4).
+  const mine = rows
+    .filter((row) => row.author === me)
+    .map((row) => (row.missing === null ? { ...row, fact: scrubbedRow(row.fact) } : row));
   const others = rows.filter((row) => row.author !== me);
   return {
     mine,

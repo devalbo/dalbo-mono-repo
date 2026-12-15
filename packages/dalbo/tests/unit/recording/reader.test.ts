@@ -5,7 +5,7 @@ import { SLICE_SET, SLICES } from "../../../src/cli/sliceCli.ts";
 import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
 import { termWordSchema } from "../../../src/recording/marks.ts";
 import { type Part, type Reading, readWords, UNREAD } from "../../../src/recording/reader.ts";
-import { resolvedOf, typedOf, WITHHELD } from "../../../src/recording/typed.ts";
+import { resolvedOf, typedOf } from "../../../src/recording/typed.ts";
 
 /** Words as the shell gives them. */
 const words = (...given: readonly string[]): readonly CliWord[] =>
@@ -96,7 +96,7 @@ describe("what's kept, from the one reading (slice-012b, Design 1)", () => {
   it("keeps no hunter2 from slices --note --relay hunter2, refused", () => {
     const reading = { named: 1, options: SLICES.options.usage, read: false };
     expect(typedOf(words("slices", "--note", "--relay", "hunter2"), "dalbo", reading)).toBe(
-      `dalbo slices --note --relay ${WITHHELD}`,
+      `dalbo slices --note --relay "<withheld: a relay address>"`,
     );
   });
 
@@ -113,10 +113,10 @@ describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)"
     const reading = { named: 1, options: SLICES.options.usage, read: false };
     const login = "--relay=ws://someone:a-secret@localhost:9/";
     expect(typedOf(words("slices", "--", login), "dalbo", reading)).toBe(
-      `dalbo slices -- --relay=${WITHHELD}`,
+      `dalbo slices -- "--relay=<withheld: a relay address>"`,
     );
     expect(typedOf(words("slices", "--", "--relay", "hunter2"), "dalbo", reading)).toBe(
-      `dalbo slices -- --relay ${WITHHELD}`,
+      `dalbo slices -- --relay "<withheld: a relay address>"`,
     );
     expect(partsOf(words("slices", "--", "--frob", "x"), reading)).toEqual([
       COMMAND,
@@ -130,10 +130,10 @@ describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)"
     const login = "--relay=ws://someone:a-secret@localhost:9/";
     const reading = { named: 2, options: FACTS_EXPORT.options.usage, read: true };
     expect(typedOf(words("facts", "export", "--", login), "dalbo", reading)).toBe(
-      `dalbo facts export -- --relay=${WITHHELD}`,
+      `dalbo facts export -- "--relay=<withheld: a relay address>"`,
     );
     expect(resolvedOf(FACTS_EXPORT.name, words("--", login), FACTS_EXPORT.options)).toBe(
-      `dalbo facts export -- --relay=${WITHHELD}`,
+      `dalbo facts export -- "--relay=<withheld: a relay address>"`,
     );
   });
 
@@ -141,7 +141,7 @@ describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)"
     const reading = { named: 1, options: CMD.options.usage, read: true };
     const given = words("blk-1", "--", "--relay", "ws://someone:a-secret@localhost:9/");
     expect(typedOf(words("cmd", ...given), "dalbo", reading)).toBe(
-      `dalbo cmd blk-1 -- --relay ${WITHHELD}`,
+      `dalbo cmd blk-1 -- --relay "<withheld: a relay address>"`,
     );
     expect(resolvedOf(CMD.name, given, CMD.options)).not.toContain("a-secret");
   });

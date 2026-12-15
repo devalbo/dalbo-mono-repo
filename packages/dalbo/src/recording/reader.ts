@@ -16,10 +16,11 @@ export type Part =
   | { readonly is: "value"; readonly of: TermWord | null }
   | { readonly is: "end-of-options" };
 
-/** A word of a command line, and its part. */
+/** A word of a command line, its part, and whether Optique read its command (unsaid: it did). */
 export interface ReadWord {
   readonly word: CliWord;
   readonly part: Part;
+  readonly read?: boolean;
 }
 
 export type ReadWords = readonly ReadWord[];
@@ -38,10 +39,13 @@ export interface Reading {
 /** Words read as no command: nothing named, no options, not read. */
 export const UNREAD: Reading = { named: 0, options: null, read: false };
 
+/** A dash a word may begin with: the shell's, or one a Mac has joined (`—relay`; slice-012a, Design 1). */
+export const startsWithDash = (word: CliWord): boolean => /^[-\u2013\u2014]/u.test(word);
+
 /** The option a word names, `--relay` of `--relay=…`; null for a word that doesn't begin with a dash. */
 export const optionIn = (word: CliWord): TermWord | null => {
   const [name = ""] = word.split("=");
-  return word.startsWith("-") ? termWordSchema.parse(name) : null;
+  return startsWithDash(word) ? termWordSchema.parse(name) : null;
 };
 
 /** Each option a usage takes, by each of its names, and whether it takes a value. */
@@ -64,7 +68,7 @@ interface At {
 
 /** Whether `word` is the value of the option waiting for one. */
 const isValue = (word: CliWord, awaiting: TermWord | null, reading: Reading): boolean =>
-  awaiting !== null && (reading.read || markOf(awaiting) === "withheld" || !word.startsWith("-"));
+  awaiting !== null && (reading.read || markOf(awaiting) === "withheld" || !startsWithDash(word));
 
 /**
  * A word after the command's name: an option's value; after `--`, a positional; `--` itself; an
@@ -106,10 +110,10 @@ export const readWords = (words: readonly CliWord[], reading: Reading): ReadWord
   let at: At = { awaiting: null, ended: false };
   for (const [index, word] of words.entries()) {
     if (index < reading.named) {
-      read.push({ word, part: { is: "command" } });
+      read.push({ word, part: { is: "command" }, read: reading.read });
     } else {
       const { part, next } = partOf(word, at, reading, takes);
-      read.push({ word, part });
+      read.push({ word, part, read: reading.read });
       at = next;
     }
   }

@@ -23,7 +23,7 @@
     },
     {
       "folder": "packages/dalbo/tests/integration",
-      "entries": 22
+      "entries": 20
     },
     {
       "folder": "packages/dalbo/tests/unit/commands",

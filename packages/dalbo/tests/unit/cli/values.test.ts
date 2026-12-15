@@ -15,12 +15,12 @@ import { workspace } from "../../helpers/sliceCommands.ts";
 describe("a value over its maximum (slice-003a2a, Design 3)", () => {
   it("is refused, never cut, by its length and the most, the value not repeated", async () => {
     const fake = workspace();
-    const name = "n".repeat(100_000);
+    const name = "n".repeat(1000);
     const done = await cli(fake, "slice", "add", "--name", name, "--author", "devalbo");
     expect(done).toEqual({
       code: 2,
       printed: [
-        "dalbo: VALUE_INVALID: --name is 100,000 characters, and the most is 500\n  nothing was written: give a shorter one, or put the whole of it in a file, and say where",
+        "dalbo: VALUE_INVALID: --name is 1,000 characters, and the most is 500\n  nothing was written: give a shorter one, or put the whole of it in a file, and say where",
       ],
     });
     expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([0, 0]);

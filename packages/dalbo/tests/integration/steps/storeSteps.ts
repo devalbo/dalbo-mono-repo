@@ -1,12 +1,12 @@
-import { FACT_TYPES } from "../../src/commands/factsCopy.ts";
+import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
 import { Before, Given, Then } from "quickpickle";
 import { readdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { expect } from "vitest";
 import { z } from "zod";
-import { Scenario, setStore } from "../helpers/featureWorld.ts";
-import { logsOf } from "../helpers/jsonStoreHeld.ts";
-import { storeOf } from "../helpers/realDalbo.ts";
+import { Scenario, setStore } from "../../helpers/featureWorld.ts";
+import { logsOf } from "../../helpers/jsonStoreHeld.ts";
+import { storeOf } from "../../helpers/realDalbo.ts";
 
 /**
  * The features' steps about the store (slice-003a1, Design 1, implementation, chosen 8): the set's

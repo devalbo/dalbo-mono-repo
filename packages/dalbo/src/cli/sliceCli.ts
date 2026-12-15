@@ -68,7 +68,9 @@ const AGENT = agentSchema.parse("devalbo");
 
 const sliceArg = safe(argument(value(sliceIdSchema, "SLICE", SLICE)));
 export const author = safe(valued("--author", agentSchema, "AGENT", AGENT));
-export const relay = withheld(valued("--relay", relayAddressSchema, "URL", DALBO_RELAY));
+export const relay = withheld("a relay address")(
+  valued("--relay", relayAddressSchema, "URL", DALBO_RELAY),
+);
 const state = safe(valued("--state", sliceStateSchema, "STATE", "planned"));
 const owner = safe(valued("--owner", agentSchema, "AGENT", AGENT));
 const note = safe(valued("--note", noteSchema, "TEXT", noteSchema.parse("-")));

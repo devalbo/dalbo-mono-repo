@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import {
+  commandFreeTextSchema,
+  mostOf,
+  targetsFreeTextSchema,
+} from "../../../src/facts/kinds/brands.ts";
+import { type DalboFacts, FACTS, type FactType } from "../../../src/facts/schema.ts";
+import { cli } from "../../helpers/cli.ts";
+import type { Fake } from "../../helpers/fakeContext.ts";
+import { memoryStore } from "../../helpers/memoryStore.ts";
+import { workspace } from "../../helpers/sliceCommands.ts";
+
+/** A command past its brand's most: refused before it runs, and nothing kept ever cut (slice-012a, A4). */
+
+const MOST = mostOf(commandFreeTextSchema);
+
+const TOKEN = `ghp_${"A".repeat(36)}`;
+
+const rowsOf = <K extends FactType<DalboFacts>>(fake: Fake, type: K) =>
+  memoryStore(FACTS, fake.rows.sqlite, null).list(type);
+
+/** The `commandRan` row of the command named `name`, once a write has drained the pending file. */
+const ranOf = async (fake: Fake, name: string | null) => {
+  await cli(fake, "slice", "add", "--name", "drain");
+  return (await rowsOf(fake, "commandRan")).find(({ commandName }) => commandName === name);
+};
+
+describe("a command past the most its row keeps (A4)", () => {
+  it("reads the most from the brand", () => {
+    expect([MOST, mostOf(targetsFreeTextSchema)]).toEqual([8000, 8000]);
+    expect(() => mostOf(z.string())).toThrow("a brand with no most has none to read");
+  });
+
+  it("is refused before it runs, its length and the most said, its row as A2 keeps it", async () => {
+    const fake = workspace();
+    const long = `${"a".repeat(MOST)} ${TOKEN}`;
+    expect(await cli(fake, "slices", "--author", "devalbo", long)).toEqual({
+      code: 2,
+      printed: [
+        `dalbo: COMMAND_TOO_LONG: the command is ${(long.length + 32).toLocaleString("en")} characters, and the most is 8,000\n  nothing was run: give a shorter one, or put what's long in a file, and say where`,
+      ],
+    });
+    const row = await ranOf(fake, "slices");
+    expect(row).toMatchObject({
+      commandTyped: "dalbo slices --author devalbo <withheld>",
+      resolvedToCommand: null,
+      commandOutcome: "refused",
+      refusalCode: "COMMAND_TOO_LONG",
+    });
+    expect(JSON.stringify(row)).not.toContain(TOKEN);
+  });
+});
+
+describe("a command a scrub takes past the most (A4)", () => {
+  it("runs one at the most, which a scrub takes past it, keeping it as A2 does, never cut", async () => {
+    const fake = workspace();
+    const named = Array.from({ length: 360 }, () => "password=x").join(" ");
+    const added = await cli(
+      fake,
+      "slice",
+      "add",
+      "--name",
+      "one",
+      "--because",
+      named,
+      "--author",
+      "devalbo",
+    );
+    expect(added.code).toBe(0);
+    const row = (await rowsOf(fake, "commandRan")).find(
+      ({ commandName }) => commandName === "slice add",
+    );
+    expect(row).toMatchObject({
+      commandTyped: "dalbo slice add --name <withheld> --because <withheld> --author devalbo",
+      resolvedToCommand: "dalbo slice add --name <withheld> --because <withheld> --author devalbo",
+    });
+  });
+
+  it("keeps its name alone when A2's words are past the most too", async () => {
+    const fake = workspace();
+    const relays = Array.from({ length: 480 }, () => "--relay=ws://a/");
+    expect((await cli(fake, "slices", ...relays)).code).toBe(2);
+    expect(await ranOf(fake, "slices")).toMatchObject({ commandTyped: "dalbo slices <withheld>" });
+    expect((await cli(fake, "nosuch", ...relays)).code).toBe(2);
+    expect(await ranOf(fake, null)).toMatchObject({ commandTyped: "dalbo <withheld>" });
+  });
+});
+
+describe("a block's lines past the most (A4)", () => {
+  it("refuses a block past it before any line runs", async () => {
+    const fake = workspace();
+    const ran = await cli(
+      fake,
+      "cmd",
+      "blk-1",
+      "dalbo slice add --name one",
+      `echo ${"a".repeat(MOST)}`,
+    );
+    expect(ran.code).toBe(2);
+    expect(await rowsOf(fake, "sliceAdded")).toEqual([]);
+    expect(await rowsOf(fake, "runStarted")).toEqual([]);
+  });
+
+  it("keeps lines a scrub took past it as one <withheld>, never cut", async () => {
+    const fake = workspace();
+    const named = Array.from({ length: 700 }, () => "password=x").join(" ");
+    expect((await cli(fake, "cmd", "blk-1", `echo ${named}`)).code).toBe(0);
+    const [started] = await rowsOf(fake, "runStarted");
+    expect(started?.targetsTyped).toBe("blk-1 -- <withheld>");
+  });
+});

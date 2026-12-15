@@ -226,9 +226,9 @@ describe("R9: a command with no author keeps no row (Design 18)", () => {
   );
 });
 
-describe("R10: --relay withheld, in every field (Designs 10, 25)", () => {
+describe("R10: --relay withheld, in every field (Designs 10, 25; slice-012a, V1)", () => {
   it(
-    "a login in the relay's address refused, and never kept, <withheld> where it was (slice-012b, Design 10)",
+    "a login in the relay's address refused, and never kept, its kind where it was (slice-012b, Design 10; slice-012a, Design 1)",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
       const relay = ["--relay", "ws://someone:a-secret@localhost:9/"];
@@ -237,7 +237,7 @@ describe("R10: --relay withheld, in every field (Designs 10, 25)", () => {
       expect(JSON.stringify(row)).not.toContain("a-secret");
       expect(JSON.stringify(row)).not.toContain("someone");
       expect(row?.["refusalCode"]).toBe("VALUE_INVALID");
-      expect(row?.["commandTyped"]).toContain("<withheld>");
+      expect(row?.["commandTyped"]).toMatch(/--relay "?<withheld: a relay address>"?/u);
       // Words not read resolve to no command: an empty cell in the export's CSV.
       expect(row?.["resolvedToCommand"]).toBe("");
       // An address it takes, in a command read: withheld in both (cl-rv1's review of slice-012b, 3).
@@ -247,8 +247,8 @@ describe("R10: --relay withheld, in every field (Designs 10, 25)", () => {
         (each) => each["refusalCode"] === "",
       );
       expect(JSON.stringify(read)).not.toContain("localhost:9");
-      expect(read?.["commandTyped"]).toContain("<withheld>");
-      expect(read?.["resolvedToCommand"]).toContain("<withheld>");
+      expect(read?.["commandTyped"]).toContain("<withheld: a relay address>");
+      expect(read?.["resolvedToCommand"]).toContain("<withheld: a relay address>");
     },
     SPAWNS_MS,
   );
