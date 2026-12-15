@@ -94,7 +94,20 @@ slice-002c needs slice-003a2b and slice-013a (its plan's Design 1), not the whol
 
 slice-002f is dropped, folded into 003a3 (devalbo, 2026-12-11: "i am ok with folding it in").
 
-**Not ordered yet:** slice-004 (the BBN notes into the principles), slice-005 (spike: Linked Data
+**Blockers now** (devalbo, 2026-12-15: track "why a slice can't start" as soon as it's known; by hand until item 105), each
+with how it's known cleared:
+
+- **slice-012a's build:** slice-012b on `main` (a slice); then cl-vk7's implementation plan, reconciled with cl-rv1's (a
+  trigger: both handed off, the reconciliation's rows all match).
+- **The JSON store in the shared store:** slice-012a on `main` (a slice); `scrubCheck` over an export finding nothing (a
+  trigger, exit 0); devalbo's go (a trigger).
+- **slice-017's landing:** slice-012b on `main` (a slice), then its folders counted again (a trigger: the list matches).
+- **slice-012c:** slice-012a and slice-016a on `main` (slices).
+- **slice-012e:** item 101's `status` view built (a slice, not yet added).
+- **slice-003a2b's build:** its two plans taking in Design 11 (a trigger: both handed off again, reconciled).
+- **slice-018, slice-019:** not designed or not reviewed (to monitor: a plan approved).
+
+**Not ordered yet:** slice-020, why a slice can't start, its blockers (item 105, added 2026-12-15); slice-019, one home for each document, reached by reference (added 2026-12-15, a first plan drafted); slice-018, the dailies' sessions part as a tool (item 103, added 2026-12-15, not designed); slice-004 (the BBN notes into the principles), slice-005 (spike: Linked Data
 and content addressing), slice-006 (observations), slice-007 (spike: a slice mapped to issues in other trackers, item 47), slice-009 and slice-010 (the hook's kind check, the linters as a baseline: in the backlog's "Up next", with slice-004 and slice-005, claimable in parallel), and the backlog's numbered items. They have no
 "needs first" recorded; item 36 is what would record it. Three backlog items wait on `records` to be carried to `main` with the next slice's docs (`backlog-to-carry.md`): 95, a spike
 on **substores**, for later; 96, **dalbo on a plain folder** with no repo; 97, **several repos or contexts**, short ids and

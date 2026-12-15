@@ -80,6 +80,47 @@ in [the roadmap](../dalbo/system-of-record/roadmap.md)'s "Needs first", and answ
 **designed:** `slice link --blockedby`, `slice blockedby`, `blocking`, `needs`, `neededby`, and the
 same words as `slices` filters (backlog item 36).
 
+**Why a slice can't start: a slice it needs, or a blocker** (devalbo, 2026-12-15: "we should keep track of "why a slice
+can't start" and my theory is there's either a subslice or a "blocker", which is something to monitor or to be triggered").
+
+- **A slice:** one it needs landed first, a subslice or another, as above.
+- **A blocker:** anything else it waits on, of two kinds:
+  - **to monitor,** a condition looked at until it holds: an upstream issue fixed (`upstream.md`), a dependency's release,
+    a builder free, the shared store at a version;
+  - **to be triggered,** an event that ends it when it happens: a slice landing, `scrubCheck` finding nothing, devalbo's
+    answer, a date.
+- **Each says how it's known cleared,** so whoever looks can tell, and a trigger can one day clear it by itself.
+- **Recorded as soon as it's known** ("whenever we start a slice or planning via interview, we should try to track it
+  ASAP"): asked in the interview and at `slice start`, written in the plan's "Waits on", and the roadmap's "Needs first" with
+  it. By hand until the slice that builds it (backlog item 105, beside item 36's links).
+
+### Where work stands, and the backlog
+
+Three questions about any piece of work, each answered apart (devalbo, 2026-12-15, asked "are backlog and unplanned
+synonymous?", then of these: "i like your definition of backlog - let's can that somewhere"):
+
+| Question                  | Answers                              | Kept in                                |
+| ------------------------- | ------------------------------------ | -------------------------------------- |
+| Is it wanted?             | yes; or dropped, with why            | the backlog, or the slice's state      |
+| How far is its design?    | none, drafted, approved              | its plan's State line                  |
+| Is it ordered, or moving? | unordered, ordered, underway, landed | the roadmap's order; the slice's state |
+
+**The backlog is what's wanted and not yet underway, whatever its design.** So "unplanned" isn't its other name: a slice
+with an approved plan and no work begun (slice-016a, 2026-12-15) is in the backlog, and a dropped idea is unplanned and not.
+**Underway** is `building`, or a state past a workflow's start once slice-003a2b's states are in; `planned` is ordered,
+not begun (the dailies' part 17).
+
+- **Picked up from the backlog with a plan already written, the plan is refreshed first** (devalbo: "if it's planned but
+  in backlog, the first thing to do is refresh the plan to make sure it's up to date since it was written"): every note,
+  decision and landing since it was approved swept, what's changed under it said, and taken in or left with why, before its
+  implementation and verification are written ([planning](processes/planning.md) 2; the slice owner's sweep, [roles](processes/roles.md#slice-owner)).
+- **The slice state `backlog` mixes two of the questions:** it says parked, a state of the work, where what's meant is
+  wanted and not moving. Kept as it is until slice-003a2b's workflows file is next changed.
+- **Its shape to come, not decided:** an item might be a label, `backlog`, put where it came up (a finding, a retro's
+  proposal, a message), the list a [view](#view) of everything labelled so, and an item's state following from its facts:
+  open, its slice's, or settled with why. It waits on messages as facts (slice-012c to 012e); slice-019 moves the backlog
+  to `records` as a file meanwhile.
+
 ### Subslice
 
 A slice under a slice: `slice-002a` under `slice-002`, `slice-002a3` under `slice-002a` (letters
@@ -407,6 +448,45 @@ kept, who can read it. The system of record is the default, where a kind goes wh
   `commandRan` would be; how a fact in one names a fact in another that may be gone; whether each has its own parity; what
   a lost or private substore does to a read; and how the config says it.
 
+### Checkpoint
+
+A point a store can be brought back to, or compared against: the intention, said once, that each store carries out its own
+way (devalbo, 2026-12-15, of a `checkpoint` command: "i feel like the stores would need knowledge of checkpoint concepts
+(and either support or explicitly not support them)").
+
+- **The command says the intention, never the store** ("a command shouldn't say what store it means, since that's set up at
+  config... a store fails loudly if it can't support the intention"): `checkpoint` acts on the stores the config names, each
+  making its own or refusing.
+- **No store's own options on it** ("this would be a separate step rather than overlaod the command/interface itself"):
+  what's particular to a store, where a copy goes or how many are kept, is a step of its own, not an argument here.
+- **A refusal names what to use instead** ("i agree"): `CHECKPOINT_UNSUPPORTED`, the store's type, and its alternative.
+- **What each store would make,** as first thought (cl-albo1, 2026-12-15), to be settled by the substores spike (item 95):
+  the JSON store, a git commit of `store/` and its pages, what a records checkpoint is today by hand; SQLite, a copy of its
+  file, as `backups/` holds and `STORE_MISSING` already looks for; Evolu, none, pointing to `facts export`. Not SQLite's own
+  "checkpoint" of its write-ahead log, a different thing by the same name, which the code names apart.
+
+**The ripples, tracked** ("checkpoints shouldn't care, but maybe you're revealing some ripple effects that should be
+accounted for and tracked"), each an open question until something answers it:
+
+1. **Fails loudly, with Evolu in every config:** Evolu refuses, and this repo's stores are the pair or the trio, so a
+   checkpoint fails every time unless a store that can't make one is said and passed over. Which, is devalbo's.
+2. **The JSON store's checkpoint is a git commit,** and git writes are devalbo's: the command run by devalbo, or printing
+   the commit for devalbo to run, as `slice start` prints its branch.
+3. **Documents aren't in a store** (messages, plans, the guide on `records`), yet a records checkpoint commits them with the
+   facts: a documents substore, or a step of their own (item 95).
+4. **Readiness:** a checkpoint takes only what its writers say is ready; today that's a sentence in a message, by hand.
+5. **The store contract gains it:** each store type's support said and held by its contract test, so a caller can know
+   before it asks.
+6. **What follows from one:** the facts since a checkpoint, for the daily and a candidate; and a store restarted from one,
+   never patched, the rest filled by `facts copy`.
+7. **The store-specific steps** (a SQLite copy's place and how many are kept; an export's path): each a command or a
+   setting of its own, named when it's needed.
+
+Not built, not designed: a concept, with item 95's spike to answer what it is for each store and substore, starting from
+slice-003a3, the JSON store ([its plan](https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/dalbo/plans/slice-003a3-json-store.md)
+on `main`; [its folder](../dalbo/system-of-record/slices/slice-003a3/) here), whose checkpoint is a git commit (devalbo,
+2026-12-15: "i think the spike should also link to slice 3a3").
+
 ### System of record, and the `records` branch
 
 `docs/dalbo/system-of-record/`, on `records` and on each slice's branch, archived into `main`: what
@@ -432,7 +512,7 @@ where each step is done by a person and confirmed by reading the folder.
   is gone once it's edited, unless dalbo keeps a copy (the blob store, above).
 
 Each can be loosened later with every row written till then still good. So nothing needs changing now, and the rule until
-it's built is in the [style guide](style-guide.md): git only behind its interface.
+it's built is in the [style guide](style-guide.md): git only behind its interface. How to work in such a folder till then, all by hand: [bringing dalbo into a folder](bringing-dalbo-into-a-folder.md).
 
 ## The supporting concepts
 

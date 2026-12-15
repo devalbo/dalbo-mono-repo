@@ -65,3 +65,11 @@ them up.
 
 **Next:** cl-albo1 drafts 003a3's design from these three rounds, formats.md's JSON store and
 slice-003a2c's store config, then cl-rp1's review.
+
+## After the land: where this store's ideas go on
+
+- **Checkpoints** (devalbo, 2026-12-15: "i think the spike should also link to slice 3a3", then "and vice versa?"): this
+  store's checkpoint would be a git commit of `store/` and its pages, what a records checkpoint is by hand today. What a
+  checkpoint is for each store and substore, or that it refuses one, is the substores spike's question, backlog item 95
+  (amended 2026-12-15, in `backlog-to-carry.md` until it's on `main`), and the guide's concepts,
+  [Checkpoint](../../../../guide/concepts.md#checkpoint), tracks the ripples.

@@ -139,3 +139,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 336, Dec 15 13:09:12 UTC: 003a2b amended, Design 11, a parent's state computed; for when you're back on it
 - msg 337, Dec 15 13:18:03 UTC: slice-003a3's retro, all five proposals taken, in the guide; slice-017 cl-rv1's to build at e2e4fbd
 - msg 338, Dec 15 13:27:42 UTC: AGENTS.md's 'Ask dalbo about your work', to carry with whichever docs commit comes next
+- msg 343, Dec 15 14:34:44 UTC: 012b noted; the flakes to item 88; outdated to devalbo; 012a's title
+- msg 344, Dec 15 14:44:57 UTC: 012b, withheld after -- too, read or not; the clarification for Design 1

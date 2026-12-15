@@ -6,16 +6,8 @@ when it has.
 
 **Not carried yet:**
 
-**Words for AGENTS.md's "Rules that catch agents out", a bullet of its own after "At a session's start, catch up":**
-
-> **Ask dalbo about your work before you act on it** (devalbo, 2026-12-15, asked whether AGENTS.md tells clankers to use
-> dalbo's reads for their work: "yes"). What dalbo records is the record: `pnpm dalbo slices --owner <you>` for your slices,
-> their states and owners; `pnpm dalbo usage --agent <you>` for what you've run. Read it at a session's start, at each
-> step's start and at each hand-off, before a message, a plan's State line or your memory, and say what it reads. Where it's
-> wrong, give devalbo the `slice set` or `slice assign` to put it right; where it can't answer, say what you'd ask it, so the
-> command can be added (the guide's merging 1 and building 1).
-
-Carried by whichever of slice-012b and slice-017 commits its docs next.
+**AGENTS.md's "Ask dalbo about your work before you act on it"** is carried on `slice-017-size-limits` at `e2ab35e` (cl-rv1
+msg 115); it leaves this page once slice-017 lands.
 
 100. **`slice start`'s commit in the AGENTS.md form.** It prints `git commit -m '<slice> its plan'`, a slice id in a commit
      on a slice branch, which AGENTS.md says never has one ("the branch names the slice"); it should print
@@ -38,6 +30,49 @@ Carried by whichever of slice-012b and slice-017 commits its docs next.
      plain TypeScript and rules, compared for size and clarity; branded types at the edges, zod on the way in and out.
      **Decides:** whether views past `status` are built on it. The guide's concepts, "View". _Needs first:_ item 101's
      `status`, built plainly, as the thing to compare against.
+103. **A tool for the daily's sessions part: what it found, without the reader loading it.** devalbo, 2026-12-15, of
+     the daily's part 14: "you do it, but ideally a tool will prevent you from really having to load anything into your
+     context... if a tool will be helpful anyway, let's get it added as a slice to improve the dailies process". By hand
+     today (cl-ops1 msg 97): each session's clanker found by counting its `--self is` lines, `refresh-skein.py` run over
+     each, each transcript searched by count for personal details, none read. The tool does all three and prints only
+     rows: which sessions, whose, how many lines, what it withheld; never a transcript's text. From `refresh-skein.py`
+     (cl-ops1's stopgap) and `extract-session.py` (cl-albo1's). Added as slice-018 (`L0SHlyzN`), the dailies' first tool, not designed yet.
+     _Needs first:_ nothing.
+104. **`dalbo slices` over its 1 s ceiling under load.** The 2026-12-15 daily's part 6 (cl-ops1 msg 97): 1.22 to 1.33 s
+     at load 60, 0.50 s at load 20; each started slice costs a `git rev-list`, 16 of them now, and more with every start.
+     For whoever next plans work on `slices`: one git call for all the branches, or the counts only when asked. _Needs
+     first:_ nothing.
+105. **Why a slice can't start: the slices it needs and its blockers, recorded and watched** (slice-020, `J1KCk2yK`, added
+     2026-12-15). devalbo, 2026-12-15: "we
+     should keep track of "why a slice can't start" and my theory is there's either a subslice or a "blocker", which is
+     something to monitor or to be triggered - this should become a slice of its own, but whenever we start a slice or
+     planning via interview, we should try to track it ASAP". A blocker is a fact of its own, to monitor (a condition looked
+     at) or to be triggered (an event that clears it), each with how it's known cleared; `slice start` says what's still
+     waiting; `status` and the roadmap read them. Beside item 36's slice links, which it joins. The guide's concepts, "Why
+     a slice can't start". By hand meanwhile: the plan's "Waits on" and the roadmap's "Blockers now". _Needs first:_ item 36's
+     links, or built with them.
+106. **Many operations, one opening of the stores.** devalbo, 2026-12-15, after a block of 14 `slice set`s: "this is the type
+     of thing where being able to handle multiple calls with single command invocation would be helpful", then "don't
+     build now, but something to consider when performance comes up (put on backlog now)... once we have store open, we can
+     do all the operations and save the time per command". Each dalbo command opens the stores, much of a
+     `slice add`'s 0.45 s or so, how much not yet measured (`DALBO_TIMINGS=1` says); 14 commands paid it 14 times. Opened once, every operation of a block runs against them,
+     its writes all or none, and the block's lines still kept each as its own `commandRan`. The forms to weigh: `slice set
+     <slice>…` taking several, or `dalbo cmd`'s block (slice-013a) running dalbo's own lines in one process. Not now: when
+     performance is next looked at, beside item 104 (`slices` over its ceiling). _Needs first:_ nothing.
+
+**Item 95, an amendment to its words, at its end:** "And what a checkpoint is for each store and substore, or that it
+refuses one, naming what to use instead (devalbo, 2026-12-15: "i feel like the stores would need knowledge of checkpoint
+concepts (and either support or explicitly not support them)"); the ripples the guide's concepts, "Checkpoint", tracks. And slice-003a3, the JSON store, linked as where it starts
+(devalbo, 2026-12-15: "i think the spike should also link to slice 3a3"): its store is the one whose checkpoint is a git
+commit, its pages are written beside its facts, and its plan (`docs/dalbo/plans/slice-003a3-json-store.md`) says what's
+in `store/` and what isn't."
+
+**Item 88, an amendment to its words, at its end:** "And `backup.test.ts`, its writer refusing nothing, under load 70 to 87
+in cl-vk7's whole check at slice-012b's `1a4614f`, passing 5 of 5 alone; V9 failing 2 of 6 alone there, the second `init`
+not seeing the repo the first named in Evolu, and naming it again (cl-vk7 msg 121). Both timing tests under load."
+
+**Item 97, an amendment to its words, at its end:** "And a reference's target: slice-019's links name this repo's owner on
+GitHub, which breaks for a fork and for a repo that brings dalbo in (cl-rp1's review of slice-019, round 2, 6)."
 
 **Item 22, an amendment to its words, at its end:** "To start, computed from the slices alone (devalbo, 2026-12-15: "i
 think i'd rather compute it from slice status info to start"): each agent from the slices and purpose subslices it owns,
@@ -56,7 +91,7 @@ commit is on `main`; until then, this is the copy to restore from if slice-012b 
     The guide's concepts, "Substore". _Needs first:_ nothing; not before slice-012.
 96. **dalbo on a plain folder of documents, no repo, every change made by hand.** devalbo, 2026-12-14: "make sure that if there is
     never a repo, dalbo can still work on just a directory of documents where stuff is tracked but all done manually". Refused
-    today, `ROOT_NOT_FOUND`. The guide's concepts, "A folder with no repo"; the style guide's "Git only behind its interface".
+    today, `ROOT_NOT_FOUND`. The guide's concepts, "A folder with no repo"; the style guide's "Git only behind its interface". Till then, by hand: the guide's "Bringing dalbo into a folder".
     _Needs first:_ item 93, the repo interface.
 97. **Several repos, or contexts: short ids within one, qualified across, as references are.** devalbo, 2026-12-14: "if we can
     handle multiple repos, we might need to have a "single repo context" so that slices per repo stay distinguished with

@@ -81,6 +81,11 @@ flowchart TD
    ([reviews](reviews.md#before-its-asked)). **A word that counts says per what** (devalbo, 2026-12-15, taking
    slice-003a3's retro proposal 3: "this can't hurt"): "once a command", "each write", "per read", never "once" alone;
    slice-003a3's Design 3 said a torn line "once a read", and one `slices` said it four times.
+   **And what it waits on, asked as early as it's known** (devalbo, 2026-12-15: "whenever we start a slice or planning via
+   interview, we should try to track it ASAP"): each slice it needs, and each blocker, to monitor or to be triggered, with
+   how it's known cleared ([concepts](../concepts.md#slice), "Why a slice can't start"). Written in the plan's "Waits on",
+   under its State line, and in the roadmap's "Needs first"; asked again at `slice start`, and said there if anything's
+   still waiting.
 3. **Reviewed:** the design alone, by the plan reviewer, then as the user wishes, a fresh
    reader walking the user through it ([reviews](reviews.md)).
    **The plan reviewer runs what the design claims of its libraries,** as standard: a claim about how SQLite, Evolu,
@@ -104,6 +109,12 @@ flowchart TD
    (devalbo, 2026-12-14, of the retros' proposal 5: "pretty much, and it's ok to amend because of new learnings, information, or experience").
 
 ## 2. The implementation and the verification, apart and at once
+
+**A plan written a while ago is refreshed first** (devalbo, 2026-12-15: "if it's planned but in backlog, the first thing
+to do is refresh the plan to make sure it's up to date since it was written"): picked up from the backlog, its design is
+swept by the planner against everything since its approval (notes, decisions, what landed, the code as it is now), and what
+changed under it is said in its story, taken in as an amendment or left with why, before either part is written
+([concepts](../concepts.md#where-work-stands-and-the-backlog)).
 
 **First, a docs sweep by the slice owner** (devalbo, 2026-12-13: "right before build, there should be a docs sweep by the slice owner when handing off work to builder and verifier for planning (builder and verifier can also do their own, and raise unaddressed post-initial design notes)"), when the design goes to the builder and the verifier: the slice's `notes.md`, its parent's,
 and anything written about it since the design was approved. Each is taken into the design as an amendment, with the user's word, or left with why, said where the builder and the verifier

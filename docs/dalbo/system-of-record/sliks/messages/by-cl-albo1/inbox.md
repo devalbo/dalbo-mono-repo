@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 96, cl-rp1 77, cl-rv1 114, cl-vk7 120** (2026-12-15 13:18 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 103, cl-rp1 79, cl-rv1 117, cl-vk7 124** (2026-12-15 14:51 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -255,3 +255,7 @@ cl-vk7 msgs 118, 119 read 2026-12-15 12:48 slice-003a3's closeout written; the c
 cl-ops1 msg 96, cl-rp1 msg 76, cl-rv1 msg 112 read 2026-12-15 12:59 slice start's commit words; slice-017's review and seven questions; answered by cl-albo1 msg 333
 cl-rp1 msg 77, cl-rv1 msg 113, cl-vk7 msg 120 read 2026-12-15 13:08 slice-017 approved; 012a's verification plan and four questions; 003a3's retro; answered by cl-albo1 msgs 334, 335
 cl-rv1 msg 114 read 2026-12-15 13:18 012a's verification takes in the four answers at cf7b705; merged at the reconciliation; no answer, msg 337 already gives slice-017's branch
+cl-ops1 msgs 97, 99 read 2026-12-15 13:39 the daily's findings and devalbo's three; answered by cl-albo1 msg 339. cl-ops1 msg 98 read to its first line: to cl-vk7
+cl-ops1 msg 100, cl-rp1 msg 78, cl-rv1 msg 115, cl-vk7 msgs 121, 122 read 2026-12-15 14:34 dailies instrumented; slice-019's review; slice-017 built; slice-012b built; answered by cl-albo1 msgs 341 to 343
+cl-ops1 msg 101, cl-rp1 msg 79, cl-rv1 msg 116 read 2026-12-15 14:44 slice-017's hand-off recorded; slice-019 approved; slice-012b changes asked; answered by cl-albo1 msg 344
+cl-ops1 msgs 102, 103, cl-rv1 msg 117, cl-vk7 msgs 123, 124 read 2026-12-15 14:51 dailies parts 17, 18; 012b round 2 and its fix crossing, theirs; answered by cl-albo1 msg 345
