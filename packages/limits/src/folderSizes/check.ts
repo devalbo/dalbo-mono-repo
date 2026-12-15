@@ -11,8 +11,10 @@ import type { FolderSize } from "./sizes.ts";
  * folder-sizes' list (slice-017, Design 3), from bfg-mono-repo's tooling folderSizes/check.ts at
  * 7ce6e0d: folder-sizes.approved.json, each folder past the limit when the check came in, at the
  * entries it held then (devalbo, 2026-12-15: "Ratchet, as bfg (Recommended)"). A listed folder may
- * shrink, never grow; a folder not listed may never pass the limit; and a listed folder back within
- * it, or gone, fails until its row is removed, so the list only ever gets shorter.
+ * shrink, never grow, and a shrink is kept: below its row, it fails until the row is lowered to it
+ * (amended at the landing, devalbo: "Yes, in slice-017 now"); a folder not listed may never pass the
+ * limit; and a listed folder back within it, or gone, fails until its row is removed, so the list
+ * only ever gets shorter and lower.
  */
 
 export const LIST_FILE = repoPathSchema.parse("folder-sizes.approved.json");
@@ -35,6 +37,7 @@ export const listSchema = z.strictObject({
 interface Measured {
   readonly unlisted: readonly FolderSize[];
   readonly grown: readonly (FolderSize & { readonly listed: number })[];
+  readonly shrunk: readonly (FolderSize & { readonly listed: number })[];
   readonly stale: readonly (OversizedRow & { readonly now: number; readonly limit: Most })[];
 }
 
@@ -49,6 +52,10 @@ const measured = (sizes: readonly FolderSize[], rows: readonly OversizedRow[]): 
       const was = listed.get(size.folder);
       return was !== undefined && size.entries > was ? [{ ...size, listed: was }] : [];
     }),
+    shrunk: over.flatMap((size) => {
+      const was = listed.get(size.folder);
+      return was !== undefined && size.entries < was ? [{ ...size, listed: was }] : [];
+    }),
     stale: rows.flatMap((row) => {
       // A folder that's gone holds none, against the style guide's limit.
       const { entries, limit } = now.get(row.folder) ?? { entries: 0, limit: LIMITS.folderEntries };
@@ -58,7 +65,7 @@ const measured = (sizes: readonly FolderSize[], rows: readonly OversizedRow[]): 
 };
 
 /** What the check says of each folder it refuses. */
-const refusalLines = ({ unlisted, grown, stale }: Measured): readonly string[] => [
+const refusalLines = ({ unlisted, grown, shrunk, stale }: Measured): readonly string[] => [
   ...unlisted.map(
     ({ folder, entries, limit }) =>
       `✗ ${folder}: ${String(entries)} entries, past ${String(limit)}: group it by subject (${RULE})`,
@@ -66,6 +73,10 @@ const refusalLines = ({ unlisted, grown, stale }: Measured): readonly string[] =
   ...grown.map(
     ({ folder, entries, listed }) =>
       `✗ ${folder}: ${String(entries)} entries, grown from the ${String(listed)} ${LIST_FILE} lists: a listed folder may only shrink`,
+  ),
+  ...shrunk.map(
+    ({ folder, entries, listed }) =>
+      `✗ ${folder}: ${String(entries)} entries, below the ${String(listed)} ${LIST_FILE} lists: lower its row to ${String(entries)}, so the shrink is kept`,
   ),
   ...stale.map(
     ({ folder, entries, now, limit }) =>
@@ -87,6 +98,6 @@ export const sizesReport = (
       )
     : failing([
         ...lines,
-        `folder-sizes ✗: ${String(found.unlisted.length)} unlisted, ${String(found.grown.length)} grown, ${String(found.stale.length)} stale, of ${count}`,
+        `folder-sizes ✗: ${String(found.unlisted.length)} unlisted, ${String(found.grown.length)} grown, ${String(found.shrunk.length)} shrunk, ${String(found.stale.length)} stale, of ${count}`,
       ]);
 };

@@ -15,9 +15,9 @@ const row = (folder: string, entries: number) => ({
 });
 
 describe("folder-sizes, passing", () => {
-  it("passes every folder within its limit, and a listed one shrunk but still past it", () => {
+  it("passes every folder within its limit, and a listed one at its row", () => {
     // Act
-    const report = sizesReport([size("p/src", 12), size("p/tests", 14)], [row("p/tests", 15)]);
+    const report = sizesReport([size("p/src", 12), size("p/tests", 15)], [row("p/tests", 15)]);
 
     // Assert
     expect(report).toStrictEqual({
@@ -41,7 +41,7 @@ describe("folder-sizes, refusing", () => {
       passed: false,
       lines: [
         "✗ p/src: 13 entries, past 12: group it by subject (the style guide's 12 entries a folder)",
-        "folder-sizes ✗: 1 unlisted, 0 grown, 0 stale, of 1 folder",
+        "folder-sizes ✗: 1 unlisted, 0 grown, 0 shrunk, 0 stale, of 1 folder",
       ],
     });
   });
@@ -50,7 +50,15 @@ describe("folder-sizes, refusing", () => {
     // Act, Assert
     expect(sizesReport([size("p/src", 16)], [row("p/src", 15)]).lines).toStrictEqual([
       "✗ p/src: 16 entries, grown from the 15 folder-sizes.approved.json lists: a listed folder may only shrink",
-      "folder-sizes ✗: 0 unlisted, 1 grown, 0 stale, of 1 folder",
+      "folder-sizes ✗: 0 unlisted, 1 grown, 0 shrunk, 0 stale, of 1 folder",
+    ]);
+  });
+
+  it("refuses a listed folder shrunk below its row, still past its limit, until the row is lowered (amended)", () => {
+    // Act, Assert
+    expect(sizesReport([size("p/tests", 14)], [row("p/tests", 15)]).lines).toStrictEqual([
+      "✗ p/tests: 14 entries, below the 15 folder-sizes.approved.json lists: lower its row to 14, so the shrink is kept",
+      "folder-sizes ✗: 0 unlisted, 0 grown, 1 shrunk, 0 stale, of 1 folder",
     ]);
   });
 
@@ -62,7 +70,7 @@ describe("folder-sizes, refusing", () => {
     expect(report.lines).toStrictEqual([
       "✗ folder-sizes.approved.json lists p/src at 15, now 12: within 12, so remove its row",
       "✗ folder-sizes.approved.json lists p/gone at 20, now 0: within 12, so remove its row",
-      "folder-sizes ✗: 0 unlisted, 0 grown, 2 stale, of 1 folder",
+      "folder-sizes ✗: 0 unlisted, 0 grown, 0 shrunk, 2 stale, of 1 folder",
     ]);
   });
 });
