@@ -4,7 +4,6 @@ import {
   type FilePath,
   envValueSchema,
   filePathSchema,
-  type ProcessOutput,
   type Say,
   type SliceStartAsked,
   type StoreChoice,
@@ -24,7 +23,8 @@ import {
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { filesOver } from "./fakeFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
-import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
+import { noProcesses } from "./scriptedGit.ts";
+import { commitFailing, heldOver, memoryStore, type Row } from "./memoryStore.ts";
 import { type JsonStorage, jsonStorage } from "./jsonStores.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
@@ -43,6 +43,8 @@ export interface FakeOptions extends FakeLayoutOptions {
   /** Links in the files, each one's path to where it points: followed by `realPath`. */
   readonly links?: Readonly<Record<string, string>>;
   readonly testStoreDir?: string;
+  /** Processes still running, by pid, beside the fake's own (`FAKE_PID`); every other is gone. */
+  readonly running?: readonly number[];
   /** Successive clock readings; the last repeats. */
   readonly clock?: readonly number[];
   /** A kind of store whose writes fail, as a full disk would make them. */
@@ -110,18 +112,6 @@ export interface Fake {
   readonly bytes: Map<string, Uint8Array>;
 }
 
-/** Whether SQLite's COMMIT fails, asked at each: `failTimes` times when that's given, then taken. */
-const commitFailing = (options: FakeOptions): (() => boolean) => {
-  let asked = 0;
-  return () => {
-    asked += 1;
-    return (
-      options.failingCommit === true &&
-      (options.failTimes === undefined || asked <= options.failTimes)
-    );
-  };
-};
-
 const folderOrNull = (raw: string | undefined): StoreFolder | null =>
   raw === undefined ? null : storeFolderSchema.parse(raw);
 
@@ -181,7 +171,7 @@ const factsOver = (
     opened.push({ folder: judged.folder, choice });
   };
   const open = openerOver(options, rows);
-  const commitFails = commitFailing(options);
+  const commitFails = commitFailing(options.failingCommit === true, options.failTimes);
   const sqliteAs = (author: Agent) => heldOver(open("sqlite", author), rows.sqlite, commitFails);
   return {
     open: (judged, choice) => {
@@ -245,9 +235,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   const startsAsked: SliceStartAsked[] = [];
   const folder = fakeLayout(options, json.lock.port);
   const ctx: Context = {
-    processes: {
-      run: (): Promise<ProcessOutput> => Promise.reject(new Error("the fake runs no processes")),
-    },
+    processes: noProcesses(options.running),
     files: filesOver(files, options.readOnly, options.links, bytes),
     code: codeOver(options.code ?? {}, startsAsked),
     facts: parityOver({ ...factsOver(options, { rows, json }, opened), ...folder.facts }),

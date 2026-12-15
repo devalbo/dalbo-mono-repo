@@ -101,6 +101,7 @@ export const timingOn = (clock: Clock): Timing => {
         store(choice.kind, await time(`${choice.kind} open`, () => facts.open(judged, choice))),
     }),
     processes: (processes) => ({
+      ...processes,
       run: (tool, args, cwd, input) =>
         time(`${tool} ${args[0] ?? ""}`.trim(), () => processes.run(tool, args, cwd, input)),
     }),

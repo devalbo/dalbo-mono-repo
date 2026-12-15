@@ -1,9 +1,8 @@
-import { argument, command, merge, object, option, optional, or } from "@optique/core";
+import { command, merge, object, optional, or } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { lineBreak, message, optionName, value as valueOf } from "@optique/core/message";
 import type { InferValue } from "@optique/core/parser";
 import { shownWords } from "dalbo-brands";
-import { z } from "zod";
 import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
 import { planTitleSchema, shortNameSchema } from "../commands/planFile.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
@@ -14,7 +13,7 @@ import { updateSlice } from "../commands/sliceSet.ts";
 import { type Started, startSlice } from "../commands/sliceStart.ts";
 import { printStartsAgain } from "../commands/sliceStartAgain.ts";
 import { listSlices } from "../commands/slicesListed.ts";
-import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
+import type { WriteArgs } from "../commands/storeAccess.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relayAddress.ts";
 import {
@@ -31,7 +30,7 @@ import {
 import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
 import { safe, withheld } from "../recording/marks.ts";
-import { PASSED, refuse, settle, UNABLE, value, valued } from "./args.ts";
+import { argument, option, PASSED, refuse, settle, UNABLE, value, valued } from "./args.ts";
 import { type Usage, usageSchema } from "./words.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
 import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
@@ -105,6 +104,22 @@ const assignWords = object({
 
 const setWords = object({ slice: sliceArg, state, owner, note, author, relay });
 
+/** `slice start`'s plan: a file or a title, one of the two. */
+export const PLAN_WORDS = or(
+  object({
+    planFrom: safe(option("--plan-from", value(filePathSchema, "FILE", filePathSchema.parse("-")))),
+  }),
+  object({
+    title: safe(option("--title", value(planTitleSchema, "TITLE", planTitleSchema.parse("-")))),
+  }),
+);
+
+/**
+ * What Optique says of a plan given neither, which `runStart` prints: a test holds it to what
+ * `PLAN_WORDS` says, so an upgrade that changes it is seen (slice-012b, Design 4).
+ */
+export const NEITHER_WORDS = shownWords("dalbo: No matching option found.");
+
 // A plan's file or a title, one of the two, refused by Optique as any other argument mistake
 // is, its words then the usage (slice-002a3a's plan, amended: devalbo, 2026-12-11, of START-25:
 // "go with A, the parser's default").
@@ -118,18 +133,7 @@ const startWords = merge(
   }),
   // Optional since a purpose subslice's start takes none (slice-003a2a, Design 6); any
   // other's given neither is refused in the parser's words all the same (`runStart`).
-  optional(
-    or(
-      object({
-        planFrom: safe(
-          option("--plan-from", value(filePathSchema, "FILE", filePathSchema.parse("-"))),
-        ),
-      }),
-      object({
-        title: safe(option("--title", value(planTitleSchema, "TITLE", planTitleSchema.parse("-")))),
-      }),
-    ),
-  ),
+  optional(PLAN_WORDS),
 );
 
 const agentOf = (bare: Agent | null, byOwner: Agent | null): CommandResult<Agent> => {
@@ -174,7 +178,7 @@ const runStart = async (ctx: Context, asked: StartWords, cwd: FilePath): Promise
     planFrom === null ? (title === null ? null : { planFrom, title }) : { planFrom, title: null };
   if (plan === null) {
     // What the parser said of a start given neither, before it took that.
-    ctx.print(shownWords("dalbo: No matching option found."));
+    ctx.print(NEITHER_WORDS);
     ctx.print(shownWords(USAGE));
     return UNABLE;
   }
@@ -267,26 +271,6 @@ export const SLICES = recorded(
     await printStartsAgain(ctx, cwd, listed.data);
     return PASSED;
   },
-);
-
-/** `dalbo relay`'s port: one a relay can listen on. */
-const PORT_RANGE = "a port is a whole number from 1 to 65535";
-const portSchema = z.coerce.number().int(PORT_RANGE).min(1, PORT_RANGE).max(65_535, PORT_RANGE);
-
-const relayWords = object({ port: safe(valued("--port", portSchema, "PORT", RELAY_PORT)) });
-
-/** `dalbo relay`: a relay the stores sync through, until stopped. */
-export const RELAY = recorded(
-  commandNameSchema.parse("relay"),
-  merge(relayWords, WHY),
-  async (ctx, asked, cwd) =>
-    settle(
-      ctx,
-      await serveRelay(ctx, cwd, asked.port ?? RELAY_PORT, (address) => {
-        ctx.print(shownWords(`dalbo: relay at ${address}, until stopped`));
-      }),
-      () => PASSED,
-    ),
 );
 
 /** The `slice` commands, read as one: Optique picks the one named, its words as they were. */

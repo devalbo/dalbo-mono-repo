@@ -2,6 +2,7 @@ import { type ShownWords } from "dalbo-brands";
 import { gitCodeByHand } from "../../src/adapters/git.ts";
 import {
   type Paint,
+  pidSchema,
   type ProcessOutput,
   type Processes,
   type ToolArg,
@@ -28,6 +29,7 @@ export const scripted = (script: Script, paint: Paint = (_style, words) => words
   const seen: { readonly args: readonly ToolArg[]; readonly input: ToolInput | null }[] = [];
   const printed: ShownWords[] = [];
   const processes: Processes = {
+    ...noProcesses(),
     run: (_tool, args, _cwd, input = null) => {
       seen.push({ args, input });
       const answer = script[args.join(" ")];
@@ -45,3 +47,16 @@ export const scripted = (script: Script, paint: Paint = (_style, words) => words
   );
   return { code, seen, printed };
 };
+
+/** The fake's own process, always running. */
+export const FAKE_PID = pidSchema.parse(4242);
+
+/**
+ * Processes that run nothing (a test that runs none fails when one is run): the fake's own, and
+ * those `running` names, still running; every other gone.
+ */
+export const noProcesses = (running: readonly number[] = []): Processes => ({
+  run: () => Promise.reject(new Error("the fake runs no processes")),
+  pid: FAKE_PID,
+  running: (pid) => Promise.resolve(pid === FAKE_PID || running.includes(pid)),
+});

@@ -1,4 +1,4 @@
-import { argument, merge, multiple, object, option, withDefault } from "@optique/core";
+import { merge, multiple, object, withDefault } from "@optique/core";
 import { shownWords } from "dalbo-brands";
 import { blockNameSchema, blockOf } from "../commands/cmd/block.ts";
 import { readBlock, renderBlock } from "../commands/cmd/blockView.ts";
@@ -10,7 +10,7 @@ import { type Declared, recorded } from "../recording/recorded.ts";
 import { commandLineSchema } from "../recording/typed.ts";
 import { readUsage, renderUsage, sinceSchema } from "../recording/usage.ts";
 import { WHY } from "../recording/why.ts";
-import { PASSED, refuse, settle, value } from "./args.ts";
+import { argument, option, PASSED, refuse, settle, value } from "./args.ts";
 import { author, relay, USAGE, writeOf } from "./sliceCli.ts";
 
 /**
