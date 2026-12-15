@@ -1,20 +1,13 @@
 import { type CliWord, cliWordSchema } from "../cli/words.ts";
-import { agentNameSchema } from "../facts/kinds/brands.ts";
-import {
-  isAgentValued,
-  kindOf,
-  markOf,
-  type TermWord,
-  termWordSchema,
-} from "../recording/marks.ts";
+import { keptAsItsBrand, kindOf, type TermWord, termWordSchema } from "../recording/marks.ts";
 import { type Part, type ReadWord, type ReadWords, startsWithDash } from "../recording/reader.ts";
+import { secretsIn } from "./shapes.ts";
 import { inlineAt, isPlaceholder, WITHHELD, withheldAs } from "./withheld.ts";
 
-/** A value not read: an agent's name, and only that, kept (C7); a withheld option's, its kind (C9); else withheld. */
+/** A value not read: kept when its option's brand takes it and no shape is in it (A5); a withheld option's, its kind (C9). */
 const valueKept = (option: TermWord, value: CliWord, known: boolean): CliWord => {
   if (value === "" || isPlaceholder(value)) return value;
-  const agent = known && markOf(option) === "safe" && isAgentValued(option);
-  if (agent && agentNameSchema.safeParse(value).success) return value;
+  if (known && keptAsItsBrand(option, value) && secretsIn(value).length === 0) return value;
   const kind = known ? kindOf(option) : null;
   return kind === null ? WITHHELD : withheldAs(kind);
 };
@@ -48,7 +41,7 @@ const unreadWord = ({ word, part }: ReadWord): CliWord => {
   return WITHHELD;
 };
 
-/** A command not read (A2, C7, C9, C10): its names, option names, agents' names; the rest `<withheld>`, a run one. */
+/** A command not read (A2, A5, C9, C10): its names, option names, values their brands take; the rest `<withheld>`, a run one. */
 export const judgedUnread = (read: ReadWords): readonly CliWord[] =>
   read
     .map((each) => unreadWord(each))

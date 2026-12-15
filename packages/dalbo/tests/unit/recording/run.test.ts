@@ -94,7 +94,7 @@ describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, De
       ({ fact }) => fact.type === "commandRan" && fact.commandName === "slices",
     );
     expect(slices?.fact).toMatchObject({
-      // the relay refuses an address with a login, so the line isn't read: --because's text withheld (C7)
+      // the relay refuses an address with a login, so the line isn't read: --because's text withheld (A5)
       commandTyped: 'dalbo slices --relay "<withheld: a relay address>" --because <withheld>',
       invokedBecause: "password=<withheld: a named secret>",
     });

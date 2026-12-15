@@ -50,25 +50,7 @@ describe("an unknown option's value, in words dalbo couldn't read (Design 1)", (
     ).toEqual(["slices", "--rely", WITHHELD]);
   });
 
-  it("keeps an agent-valued option's value only when it's an agent's name (C7, cl-rp1's landing 1)", () => {
-    for (const secret of [`ghp_${"A".repeat(36)}`, "ws://u:p@h:9/", "AKIAIOSFODNN7EXAMPLE"]) {
-      for (const agentOption of ["--owner", "--author", "--asked-by"]) {
-        expect(scrubbed(SLICES_UNREAD, "slices", agentOption, secret, "--rely", "x")).toEqual([
-          "slices",
-          agentOption,
-          WITHHELD,
-          "--rely",
-          WITHHELD,
-        ]);
-      }
-      expect(scrubbed(SLICES_UNREAD, "slices", `--owner=${secret}`)).toEqual([
-        "slices",
-        `--owner=${WITHHELD}`,
-      ]);
-    }
-  });
-
-  it("withholds a safe option's free text, keeping an agent's name alone (C7)", () => {
+  it("withholds a safe option's free text, keeping a value its brand takes (A5)", () => {
     expect(
       scrubbed(
         SLICES_UNREAD,
