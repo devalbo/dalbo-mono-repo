@@ -126,7 +126,8 @@ bin reads for it, so its tests give it fixtures and never a file.
    be longer than the secret (`***redacted: a relay address***` is 31 characters) and a `--because` near its limit
    would come out past it (cl-rv1's implementation review, 1). A unit test with a secret at 3,990.
 5. **The pending drain** (Design 4, after): a row of `takePending`'s with `missing` null has its three fields scrubbed as
-   it's taken (`commandTyped` and `resolvedToCommand` by `scrubLine`, `invokedBecause` by `scrubText`); one with
+   it's taken (`commandTyped` and `resolvedToCommand` by `scrubLine`, `invokedBecause` by `scrubText`, each cut and
+   parsed by its field's schema as part 4 does, `invokedBecause` at 4,000; cl-rv1's round 2); one with
    `missing` set is taken as it is.
 6. **The check** (Design 4, before), `src/secrets/check.ts` and `bin/scrubCheck.ts`: `node packages/dalbo/bin/scrubCheck.ts
    <export zip> [--pending <file>]… [--text <file>]…`. It reads each file it's named and nothing else, judges `commandRan`'s three fields and
@@ -135,7 +136,9 @@ bin reads for it, so its tests give it fixtures and never a file.
    field, which finds it in a store; a pending or `.draining-` file's, which has no id yet, by file, line and field
    (cl-rv1's implementation review, 3; my verification review, riding 1). A `--text` file (a
    message on `records`) is judged whole by `scrubText`, counted by file, a change said by file and line (cl-albo1 msg
-   346, Design 4 at `7d43de4`); Done when 2's run gives every `by-*/msg-*.md`, the gate's run none. Exit 0, 1 or 2, as the
+   346, Design 4 at `7d43de4`); Done when 2's run gives every `by-*/msg-*.md`, the gate's run none. **An empty read is
+   judged by what was given** (C3, Design 4 at `9b11cff`, cl-albo1 msg 352): an export with no row exits 2, whatever
+   else is given; an empty `--text` file exits 2, named, as one that can't be read; an empty `--pending` file counts 0. Exit 0, 1 or 2, as the
    contract says. Unit tests over fixtures built with `zipOf`; the bin, a few lines, outside the unit coverage as `bin/` is.
 7. **The docs and the timings** (below), and the check run over a scratch store's export and its pending file.
 
