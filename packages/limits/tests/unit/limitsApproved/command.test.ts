@@ -95,3 +95,32 @@ describe("limitsApprovedRun, refusing", () => {
     ]);
   });
 });
+
+/** A row approving `plain`'s `fileLines` up to `most`. */
+const plainRow = (most: number) => ({
+  package: "plain",
+  limit: "fileLines",
+  most,
+  approvedBy: "devalbo",
+});
+
+describe("limitsApprovedRun, a list naming one package's limit twice (amended)", () => {
+  it("refuses the list whole, naming the package, the limit and both rows' most", () => {
+    // Arrange
+    const list = JSON.stringify({ approved: [plainRow(400), plainRow(350)] });
+
+    // Act
+    const report = limitsApprovedRun(
+      [],
+      fakePortsAt(fakePorts({ ...REPO, "limits.approved.json": list })),
+    );
+
+    // Assert
+    expect(report).toStrictEqual({
+      passed: false,
+      lines: [
+        "✗ limits.approved.json: not as it should be: approved.1 plain's fileLines is listed twice, at 400 and at 350: each package's limit once",
+      ],
+    });
+  });
+});

@@ -32,7 +32,29 @@ const rowSchema = z.strictObject({
 });
 export type LimitRow = Inferred<typeof rowSchema>;
 
-export const listSchema = z.strictObject({ approved: z.array(rowSchema) });
+/**
+ * Each package's limit listed once (amended at the landing, cl-ops1 msg 126): the check reads the
+ * first row for one, so a loose row listed first could hide a tight one after it; the list is
+ * refused whole, naming both.
+ */
+const listedOnce = (rows: readonly LimitRow[], context: z.RefinementCtx): void => {
+  const first = new Map<string, LimitRow>();
+  for (const [at, row] of rows.entries()) {
+    const key = `${row.package}'s ${row.limit}`;
+    const was = first.get(key);
+    if (was === undefined) {
+      first.set(key, row);
+    } else {
+      context.addIssue({
+        code: "custom",
+        path: [at],
+        message: `${key} is listed twice, at ${String(was.most)} and at ${String(row.most)}: each package's limit once`,
+      });
+    }
+  }
+};
+
+export const listSchema = z.strictObject({ approved: z.array(rowSchema).superRefine(listedOnce) });
 
 /** A package's own limits, as its package.json gives them. */
 export interface OwnLimits {

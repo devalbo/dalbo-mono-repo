@@ -17,7 +17,8 @@ A package may set its own value for a limit in its `package.json`, with why:
 
 Every check then judges that package by its own value (`limitsWith(overridesOf(packageJson))`). A stricter value needs
 nothing; a looser one must be in `limits.approved.json` at the root, with devalbo's words, or the `limits` task refuses
-it (`node packages/limits/bin/limitsApproved.ts`).
+it (`node packages/limits/bin/limitsApproved.ts`). Each package's limit is listed once there: two rows for one are
+refused, naming both.
 
 **folder-sizes** (`node packages/limits/bin/folderSizes.ts`) counts the entries, files and folders, of each folder
 under a package's `src/` and `tests/`, from the files git lists (tracked, or untracked and not ignored). The root,
