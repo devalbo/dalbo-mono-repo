@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FACTS_EXPORT } from "../../../src/cli/factsCli.ts";
+import { COMMANDS } from "../../../src/cli/commands.ts";
 import { SLICE_SET, SLICES } from "../../../src/cli/sliceCli.ts";
 import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
 import { termWordSchema } from "../../../src/recording/marks.ts";
@@ -9,6 +10,14 @@ import { resolvedOf, typedOf, WITHHELD } from "../../../src/recording/typed.ts";
 /** Words as the shell gives them. */
 const words = (...given: readonly string[]): readonly CliWord[] =>
   given.map((word) => cliWordSchema.parse(word));
+
+/** Fails the file when a command it reads isn't declared. */
+const missing = (name: string): never => {
+  throw new Error(`no ${name} among the commands`);
+};
+
+/** `dalbo cmd`, as dalbo declares it: its lines, after `--`, are arguments. */
+const CMD = COMMANDS.find(({ name }) => name === "cmd") ?? missing("cmd");
 
 const COMMAND: Part = { is: "command" };
 const POSITIONAL: Part = { is: "positional" };
@@ -126,5 +135,14 @@ describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)"
     expect(resolvedOf(FACTS_EXPORT.name, words("--", login), FACTS_EXPORT.options)).toBe(
       `dalbo facts export -- --relay=${WITHHELD}`,
     );
+  });
+
+  it("withholds the word after a lone --relay after -- in a command read (cl-albo1 msg 344)", () => {
+    const reading = { named: 1, options: CMD.options.usage, read: true };
+    const given = words("blk-1", "--", "--relay", "ws://someone:a-secret@localhost:9/");
+    expect(typedOf(words("cmd", ...given), "dalbo", reading)).toBe(
+      `dalbo cmd blk-1 -- --relay ${WITHHELD}`,
+    );
+    expect(resolvedOf(CMD.name, given, CMD.options)).not.toContain("a-secret");
   });
 });

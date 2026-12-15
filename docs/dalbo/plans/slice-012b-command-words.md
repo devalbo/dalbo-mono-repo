@@ -77,7 +77,7 @@ One reading of a command's words, the same as Optique's, in code with one place 
 
    **Withheld, as now, with one gap closed** (cl-rp1's 3, and slice-012a's 25): in a command that was read, the reader decides
    whose value a word is, so `--note --relay --owner devalbo` keeps `--owner devalbo`. In one that wasn't, the word after
-   `--relay` is withheld always, whatever came before it, so `slices --note --relay hunter2` keeps no `hunter2`, as today. The
+   `--relay` is withheld always, whatever came before it, so `slices --note --relay hunter2` keeps no `hunter2`, as today. **Nothing `main` withholds becomes kept** (clarified by the planner, 2026-12-15, cl-albo1 msg 344, from cl-rv1's review, 1): after `--` too, read or not, the value given `--relay`, by `=` or as the next word, is withheld. The
    word for it, `<withheld>`, stays: slice-012a changes it.
 
    **`resolvedToCommand` puts its options first** whenever it has a `--`, since after it everything is a positional (cl-rp1's 2,
@@ -241,6 +241,8 @@ learned. Never the plan rewritten.
      command. Now, in words not read, a withheld option after `--` is still an option, so its value is withheld, every
      other word after it a positional; and a lone `--relay=…` is withheld wherever it is, an argument after `--` in a
      command read too, where Optique took it as one, the reader's parts left as Optique's. Both failed before.
+     Then, as the planner clarified it (cl-albo1 msg 344, in Design 1), the word after a lone `--relay` taken as an
+     argument after `--` is withheld too (`cmd blk-1 -- --relay …`); it failed before.
   2. **The address's refusal printed a login back:** a user, a password, a fragment or port 0 is asked first, and the last
      asked, so the form named after it is never printed with a login.
   3. **R10 shows `--relay` withheld in a command read again,** a second case, `ws://localhost:9/`, in the same test.

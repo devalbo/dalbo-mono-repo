@@ -34,12 +34,17 @@ const isWithheld = (option: TermWord | null): boolean =>
   option !== null && markOf(option) === "withheld";
 
 /**
- * The words, each withheld value as `<withheld>`: the value of a withheld option, or in `--relay=…`;
- * and inside a word that's a whole line, as `dalbo cmd`'s lines are.
+ * The words, each withheld value as `<withheld>`: the value of a withheld option, or in `--relay=…`,
+ * or after a lone `--relay` taken as an argument; and inside a word that's a whole line, as `dalbo
+ * cmd`'s lines are.
  */
 const withheldOf = (read: ReadWords): readonly CliWord[] =>
-  read.map(({ word, part }) => {
+  read.map(({ word, part }, at) => {
     if (part.is === "value" && isWithheld(part.of)) return WITHHELD;
+    // The word after a lone `--relay` Optique took as an argument, after `--`: nothing `main`
+    // withholds becomes kept (cl-albo1 msg 344).
+    const before = read[at - 1];
+    if (before?.part.is === "positional" && isWithheld(optionIn(before.word))) return WITHHELD;
     // A withheld option's word, `--relay=…`, is withheld wherever it is: an argument after `--` too.
     const option = optionIn(word);
     return word.includes("=") && isWithheld(option)
