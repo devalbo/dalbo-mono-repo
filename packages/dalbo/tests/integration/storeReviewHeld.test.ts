@@ -118,18 +118,16 @@ describe("V29: a pair whose two stores hold different rows", () => {
 
 describe("V5b: a value over its maximum, refused through a command (Design 3)", () => {
   it(
-    "slice add with a name of 100,000 characters: VALUE_INVALID, both numbers, nothing written",
+    "slice add with a name of 1,000 characters: VALUE_INVALID, both numbers, nothing written (within slice-012a's command most, A4)",
     async () => {
       const workspace = await freshWorkspace();
       const set = await dalbo(workspace, ["init", "--store", "parity", "--author", "devalbo"]);
       expect(set.code).toBe(0);
-      const name = "n".repeat(100_000);
+      const name = "n".repeat(1000);
       const run = await dalbo(workspace, ["slice", "add", "--name", name, "--author", "devalbo"]);
       expect(run.code).toBe(2);
       const words = run.stdout + run.stderr;
-      expect(words).toMatch(
-        /VALUE_INVALID: --name is 100,000 characters, and the most is [\d,]+\n/u,
-      );
+      expect(words).toMatch(/VALUE_INVALID: --name is 1,000 characters, and the most is [\d,]+\n/u);
       expect(words).not.toContain(name);
       const listed = await dalbo(workspace, ["slices", "--author", "devalbo"]);
       expect(listed.stdout).toBe("dalbo: no slices\n");
