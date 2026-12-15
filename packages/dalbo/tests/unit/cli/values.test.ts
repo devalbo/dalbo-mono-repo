@@ -5,6 +5,7 @@ import { COMMANDS } from "../../../src/cli/commands.ts";
 import { cliWordSchema } from "../../../src/cli/words.ts";
 import { leavesOf } from "../../../src/recording/marks.ts";
 import type { Declared } from "../../../src/recording/recorded.ts";
+import { portSchema } from "../../../src/cli/relayCli.ts";
 import { NEITHER_WORDS, PLAN_WORDS, USAGE } from "../../../src/cli/sliceCli.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
@@ -147,5 +148,20 @@ describe("START-25's words are the parser's own (slice-012b, Design 4)", () => {
     const parsed = parseSync(PLAN_WORDS, []);
     expect(parsed.success).toBe(false);
     if (!parsed.success) expect(`dalbo: ${formatMessage(parsed.error)}`).toBe(NEITHER_WORDS);
+  });
+});
+
+describe("relay's port read as digits, with no leading zero (slice-012b, Design 5)", () => {
+  it.each(["0x50", "1e3", " 80 ", "080", "80.0", "+80", "0", "65536"])(
+    "refuses %j in dalbo's words",
+    async (port) => {
+      expect((await cli(workspace(), "relay", "--port", port)).printed).toEqual([
+        `dalbo: VALUE_INVALID: --port: ${port} can't be read as PORT\n  a port is a whole number from 1 to 65535`,
+      ]);
+    },
+  );
+
+  it("takes 1 to 65535, as a number", () => {
+    expect(["1", "80", "65535"].map((port) => portSchema.parse(port))).toEqual([1, 80, 65_535]);
   });
 });

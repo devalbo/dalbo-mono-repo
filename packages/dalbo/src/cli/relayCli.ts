@@ -10,9 +10,16 @@ import { PASSED, settle, valued } from "./args.ts";
 
 /** `dalbo relay`, a command of its own, beside the slice commands (slice-012b, step 0). */
 
-/** `dalbo relay`'s port: one a relay can listen on. */
+/**
+ * `dalbo relay`'s port, one a relay can listen on (slice-012b, Design 5): read as digits with no
+ * leading zero, so `0x50`, `1e3`, `080`, `80.0`, `+80` and ` 80 ` are refused, then made a number.
+ */
 const PORT_RANGE = "a port is a whole number from 1 to 65535";
-const portSchema = z.coerce.number().int(PORT_RANGE).min(1, PORT_RANGE).max(65_535, PORT_RANGE);
+export const portSchema = z
+  .string()
+  .regex(/^[1-9]\d{0,4}$/u, PORT_RANGE)
+  .transform(Number)
+  .pipe(z.number().max(65_535, PORT_RANGE));
 
 const relayWords = object({ port: safe(valued("--port", portSchema, "PORT", RELAY_PORT)) });
 

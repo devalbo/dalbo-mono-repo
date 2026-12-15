@@ -163,7 +163,8 @@ One row per step: its commit, what was run, what came back.
 | 0    | `ede8c8d`          | cl-vk7: typecheck, lint, format; unit tests with coverage                                                                                                               | 1290 and 1 expected fail, coverage 100%                                                                                |
 | 1    | `bebf888`          | cl-vk7: the same; the passthrough test fails before it (`wordsOf` gave nothing for one)                                                                                 | 1293 and 1 expected fail, coverage 100%                                                                                |
 | 2    | `a67f286`          | cl-vk7: `pnpm check --force`, exit 0, 4 min 2 s; the value rule broken by hand, every command's property case failed                                                    | unit 1301 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
-| 3    | this step's commit | cl-vk7: `pnpm check --force`, exit 0, 4 min; `facts`' `ZIP` put back on Optique's `argument` by hand, `facts export` and `facts import` failed the test over `COMMANDS` | unit 1316 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
+| 3    | `c37f820`          | cl-vk7: `pnpm check --force`, exit 0, 4 min; `facts`' `ZIP` put back on Optique's `argument` by hand, `facts export` and `facts import` failed the test over `COMMANDS` | unit 1316 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
+| 4    | this step's commit | cl-vk7: `pnpm check --force`, exit 0, 4 min 4 s; each of RELAY-01's three taken as a number on `main` (`z.coerce`)                                                      | unit 1325 and 1 expected fail, coverage 100%; property 26; scenarios 441, 1 expected fail, 230 skipped; integration 99 |
 
 ## What went differently from the plan, and why
 
@@ -207,6 +208,9 @@ learned. Never the plan rewritten.
   exported and `startWords` takes it, so the test parses what `slice start` declares, rather than a copy built by
   name as Design 4 has it; `NEITHER_WORDS` is what `runStart` prints. In `values.test.ts`, as `main.test.ts` is at 300
   lines.
+- **Step 4, `relay` given a feature of its own,** `relay.feature`, RELAY-01 (`dalbo relay` had none). RELAY-01c, the
+  port with spaces, is a scenario of its own: an Examples cell is trimmed of the spaces it would show. `stores.md` on
+  `records` names it, and the port's rule, in words, since the formatter strips a code span's spaces.
 
 ## Closeout
 
