@@ -221,6 +221,14 @@ learned. Never the plan rewritten.
   `cd`. A drain of a run that's gone is moved to one of the taker's own before it's read, so of two runs taking it in,
   one does. An older dalbo's drain, `.draining-<random>`, whose random begins with eight digits and a dash, reads as
   that pid's, and is taken in when no such process runs: a drain left behind all the same.
+- **Step 5, Design 10, the relay's address refused, not given its `/`:** cl-vk7's to propose, and it's refused. What's
+  typed is what's used, as the port is; `--relay` is withheld, so an address dalbo changed would be seen nowhere it's
+  kept; and the refusal names the way it's written (`give it as the URL standard writes it: ws://localhost:4499/`), so
+  the fix is one paste. Checked with the web's own `URL` (`href`), as `@evolu/*` stays in `src/facts/evolu*.ts`, with
+  what Evolu's `isWebSocketUrl` refuses besides (a user, a password, a fragment, port 0). No scenario: the scenarios'
+  world gives every command a `--relay` of its own, and Optique refuses a second; the unit tests hold it.
+  slice-013a's R10 test gave the relay a login, to see it never kept: a login is now refused, as Evolu takes none, and
+  the test sees the refused run's row keep it withheld, with no resolved command.
 - **Step 5, `usage` counted a row twice when it was in the pending file twice:** the plan says it counts it once by its
   id (cl-rp1's 4); it did only against the store's. `withPending` now keeps each id once, the store's first.
 

@@ -228,16 +228,18 @@ describe("R9: a command with no author keeps no row (Design 18)", () => {
 
 describe("R10: --relay withheld, in every field (Designs 10, 25)", () => {
   it(
-    "a login in the relay's address never kept, <withheld> where it was",
+    "a login in the relay's address refused, and never kept, <withheld> where it was (slice-012b, Design 10)",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
       const relay = ["--relay", "ws://someone:a-secret@localhost:9/"];
-      expect(await dalbo(workspace, ["slices", ...relay], AS)).toMatchObject({ code: 0 });
+      expect(await dalbo(workspace, ["slices", ...relay], AS)).toMatchObject({ code: 2 });
       const [row] = rowsOf(await ranIn(workspace), "slices");
       expect(JSON.stringify(row)).not.toContain("a-secret");
       expect(JSON.stringify(row)).not.toContain("someone");
+      expect(row?.["refusalCode"]).toBe("VALUE_INVALID");
       expect(row?.["commandTyped"]).toContain("<withheld>");
-      expect(row?.["resolvedToCommand"]).toContain("<withheld>");
+      // Words not read resolve to no command: an empty cell in the export's CSV.
+      expect(row?.["resolvedToCommand"]).toBe("");
     },
     SPAWNS_MS,
   );

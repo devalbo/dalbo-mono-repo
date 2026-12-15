@@ -165,3 +165,39 @@ describe("relay's port read as digits, with no leading zero (slice-012b, Design 
     expect(["1", "80", "65535"].map((port) => portSchema.parse(port))).toEqual([1, 80, 65_535]);
   });
 });
+
+/** What `slices` says of a relay's address it refuses. */
+const refused = async (address: string) =>
+  (await cli(workspace(), "slices", "--author", "devalbo", "--relay", address)).printed;
+
+/** A refusal of a relay's address, and why. */
+const said = (address: string, why: string) =>
+  `dalbo: VALUE_INVALID: --relay: ${address} can't be read as URL\n  ${why}`;
+
+describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {
+  it("refuses one the URL standard writes otherwise, naming how it's written", async () => {
+    expect(await refused("ws://localhost:4499")).toEqual([
+      "dalbo: VALUE_INVALID: --relay: ws://localhost:4499 can't be read as URL\n  give it as the URL standard writes it: ws://localhost:4499/",
+    ]);
+    expect(await refused("WS://LOCALHOST:4499/")).toEqual([
+      "dalbo: VALUE_INVALID: --relay: WS://LOCALHOST:4499/ can't be read as URL\n  give it as the URL standard writes it: ws://localhost:4499/",
+    ]);
+  });
+
+  it("refuses a user, a password, a fragment or port 0, and what isn't a ws:// URL", async () => {
+    const parts = "a relay's address has no user, password or fragment, nor port 0";
+    for (const address of [
+      "ws://me:pw@localhost:4499/",
+      "ws://localhost:4499/#x",
+      "ws://localhost:0/",
+    ]) {
+      expect(await refused(address)).toEqual([said(address, parts)]);
+    }
+    expect(await refused("http://localhost:4499/")).toEqual([
+      said("http://localhost:4499/", "a relay's address is a ws:// or wss:// URL"),
+    ]);
+    expect(await refused("nowhere")).toEqual([
+      said("nowhere", "a relay's address is a ws:// or wss:// URL"),
+    ]);
+  });
+});

@@ -9,10 +9,35 @@ import { isNamed, STORE_FILES } from "./storeWhere.ts";
  * `evoluRelay.ts`'s.
  */
 
-/** Where a relay is: a WebSocket address (`ws://localhost:4398/`). */
+/**
+ * An address as the URL standard writes it (`ws://localhost:4499` as `ws://localhost:4499/`); one
+ * that isn't a URL as it is, left to the URL's own refusal.
+ */
+const writtenOf = (address: unknown): string => {
+  const given = String(address);
+  return URL.canParse(given) ? new URL(given).href : given;
+};
+
+/** What Evolu refuses in an address the standard writes: a user, a password, a fragment, port 0. */
+const isRelayable = (address: string): boolean => {
+  if (!URL.canParse(address)) return true;
+  const { username, password, hash, port } = new URL(address);
+  return [username, password, hash].every((part) => part === "") && port !== "0";
+};
+
+/**
+ * Where a relay is: a WebSocket address (`ws://localhost:4398/`), as the URL standard writes it,
+ * since Evolu takes no other and throws, past dalbo's refusals (slice-012b, Design 10). One that's
+ * written otherwise is refused, naming the way it's written, never changed to it.
+ */
 export const relayAddressSchema = defaultBranded(
   "RelayAddress",
-  z.url({ protocol: /^wss?$/u }),
+  z
+    .url({ protocol: /^wss?$/u, error: "a relay's address is a ws:// or wss:// URL" })
+    .refine((address) => writtenOf(address) === address, {
+      error: (issue) => `give it as the URL standard writes it: ${writtenOf(issue.input)}`,
+    })
+    .refine(isRelayable, "a relay's address has no user, password or fragment, nor port 0"),
 ).schema();
 export type RelayAddress = Inferred<typeof relayAddressSchema>;
 
