@@ -79,6 +79,11 @@ wanted next is in [the backlog](docs/requirements.md).
   working continuously"). Given the go-ahead, carry on into whatever is yours and not blocked, and
   say what you did; don't end on "shall I…?" about your own work. Stop for a decision or a write
   that's devalbo's, someone else's step, or a message to send.
+- **Each question for devalbo is written down, one by one, as well as asked** (devalbo, 2026-12-15: "yes, clankers can
+  put their questions in that directory for me, one by one"): an ask of kind decide in your own
+  `backlogs/for-devalbo/from-<you>.md` on `records`, framed so it can be answered from there alone (how it came up, the
+  options and their costs, your recommendation) and naming what waits on it; closed with the answer, quoted. The form is
+  `backlogs/README.md`; the view to come, `dalbo view questions` (backlog item 109).
 - **At a session's start, catch up before saying what's next:** the end of your last session's
   transcript (`~/.claude/projects/<project>/<session>.jsonl`, the one that names you, and only
   yours: another clanker's is read only when devalbo says), `git log` on `main` and `records`, and what's uncommitted. On
