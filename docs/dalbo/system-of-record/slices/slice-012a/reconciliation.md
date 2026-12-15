@@ -47,6 +47,9 @@ which sends a word holding a line through it (part 3), so it's no mismatch.
   `***redacted: a relay address***`. 2026-12-15.
 - **C2,** Done when 3: the catalog says it once, where it says what's recorded of a command. 2026-12-15.
 
+- **C3,** Design 4, after the reconciliation (cl-rv1 msg 123, crossing msg 350): an empty read is judged by what was
+  given; the export must hold a row, each `--text` file a line, and a `--pending` file may be empty. 2026-12-15.
+
 ## Run
 
 Nothing: both are about what the design means, not how code, a library or a store behaves.

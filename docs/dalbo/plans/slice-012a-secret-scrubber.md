@@ -132,6 +132,11 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      gives every `by-*/msg-*.md` on `records`; the gate's run before a JSON store gives none. One tool, one count, one exit
      rule, so not a run of its own. What Done when 2 lets change (`--relay`'s value, slice-012a's own examples) is read
      from the run's kept output at the review; the check doesn't know it.
+     **An empty read, by what was given** (2026-12-15, by the planner, from cl-rv1's msg 123, the reconciliation's C3):
+     the export must hold a row, so an export with none exits 2 whatever else is given; each `--text` file must hold a line,
+     since a message never is empty, so an empty one exits 2, named, as a file that can't be read is; a `--pending` file
+     may be empty, as a pending file most often is, and counts 0. So a glob that matched the wrong files can't pass as
+     clean, and the gate's run, with no `--text`, is as it was.
    - **After it, a pending row is scrubbed as it's drained** when its `missing` is null: it's in no store yet, so it has no id
      to change. A worktree whose dalbo hasn't this slice still writes rows the old way into the same pending file (cl-rp1's
      17). A row already in some stores is never changed, in place or as it drains, since it would get a new id in one
@@ -217,5 +222,10 @@ here, and where its work was reviewed (with its parent, say).
 - **2026-12-14:** **Approved** by devalbo, interviewed by cl-ops1 at their asking (cl-ops1 msg 89); cl-rp1's 14 to 17 and 25 in.
 - **2026-12-15:** a step 0 added by the slice owner: a file at its limit split first, folders left to item 87's ratchet (cl-rp1's finding 2 on slice-003a3, cl-ops1 msg 92).
 - **2026-12-15:** **Started** by devalbo on `main` at `e0763d2` (`--onto main`, slice-012 having no branch): `slice-012a-secret-scrubber` at `b2b9a27`; `.verification` (cl-rv1) and `.reconciliation` (cl-albo1) started from it, `.implementation` cl-vk7's after slice-012b. cl-rv1's verification plan handed off at `96808a8` (its msg 113), from the design alone. **Clarified by the planner** (cl-albo1 msg 334, from its four questions): `scrubWords` and `scrubText` (Design 1), an unknown option's value `***redacted***`, the word quoted as one word, and `bin/scrubCheck.ts`'s use and exit codes (Design 4).
+- **2026-12-15:** **Reconciled** by cl-albo1 at `14ea2bb` (`slices/slice-012a/reconciliation.md`), every row matched in one
+  round: G1, a word two kinds match (C1, Design 1), and M1, the catalog said once (C2, Done when 3). **Approved,** each by the
+  other's author, at `14ea2bb`: the implementation by cl-rv1 (msg 124, its findings 1, 3 and 4 settled by cl-vk7 at
+  `e26f3ad`), the verification by cl-vk7 (msg 130, three riding). C3, an empty read with `--text` (Design 4), from cl-rv1's
+  msg 123, after.
 - **Next:** built after slice-003a3 and slice-012b, by its three purpose subslices; back to devalbo if 012b's reader changes
   what Design 5 relies on.
