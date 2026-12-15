@@ -14,9 +14,7 @@ describe("each kind of secret by its shape (slice-012a, Design 1's table)", () =
   });
 
   it("takes an address with a login before its @, any scheme", () => {
-    expect(kept("clone https://me:pw@example.com/o/r.git")).toBe(
-      "clone <withheld: a login>",
-    );
+    expect(kept("clone https://me:pw@example.com/o/r.git")).toBe("clone <withheld: a login>");
     expect(kept("see https://example.com/a@b")).toBe("see https://example.com/a@b");
   });
 
@@ -27,9 +25,7 @@ describe("each kind of secret by its shape (slice-012a, Design 1's table)", () =
 
 describe("the logins, and the harmless words taken (Design 1)", () => {
   it("takes a login, never git's own address", () => {
-    expect(kept("push me:hunter2@host.example")).toBe(
-      "push <withheld: a login>",
-    );
+    expect(kept("push me:hunter2@host.example")).toBe("push <withheld: a login>");
     expect(kept("--remote=me:pw@host")).toBe("--remote=<withheld: a login>");
     expect(kept("git@github.com:o/r")).toBe("git@github.com:o/r");
   });
@@ -63,9 +59,7 @@ describe("tokens and named secrets (Design 1)", () => {
     for (const token of tokens) {
       expect(kept(`use "${token}" here`), token).toBe('use "<withheld: a token>" here');
     }
-    expect(kept("Authorization: Bearer abc.def")).toBe(
-      "Authorization: Bearer <withheld: a token>",
-    );
+    expect(kept("Authorization: Bearer abc.def")).toBe("Authorization: Bearer <withheld: a token>");
     expect(kept(`slice-${"f".repeat(40)} ghp_short`)).toBe(`slice-${"f".repeat(40)} ghp_short`);
     // cl-rv1's V2 found a short project key kept (msg 130's checks, run over the build)
     expect(kept("sk-proj-OpenAiK3yV4lueXyz")).toBe("<withheld: a token>");
