@@ -201,3 +201,28 @@ describe("slice-012a, V1: --because near its most (Design 1)", () => {
     SPAWNS_MS,
   );
 });
+
+describe("slice-012a, V1: a safe value kept only as its brand takes it (A5); a glued password (A6)", () => {
+  it(
+    "--owner given an address with a login, not read, withheld; PGPASSWORD= taken, MYTOKEN= kept",
+    async () => {
+      const workspace = await setUpWorkspace("sqlite");
+      await dalbo(workspace, ["slices", "--owner", "ws://u:a5Secret@h:9/", "--rely", "x"], AS);
+      const glued = "PGPASSWORD=a6Hunter2 and MYTOKEN=keptTok123";
+      await dalbo(workspace, ["slices", "--author", "devalbo", "--because", glued], AS);
+      const rows = await ranIn(workspace);
+
+      const owner = rowWith(rows, "slices", "--owner");
+      expect(typed(owner)).not.toContain("a5Secret");
+      expect(typed(owner)).toContain("slices --owner <withheld> --rely <withheld>");
+      const because = rowsOf(rows, "slices").find((row) =>
+        (row["invokedBecause"] ?? "").includes("MYTOKEN"),
+      );
+      expect(JSON.stringify(because)).not.toContain("a6Hunter2");
+      expect(because?.["invokedBecause"]).toContain(wordOf("a named secret"));
+      // A6: `token` glued at a name's end isn't a named secret, so it's kept as typed.
+      expect(because?.["invokedBecause"]).toContain("MYTOKEN=keptTok123");
+    },
+    SPAWNS_MS,
+  );
+});
