@@ -101,3 +101,11 @@ at the sign-off; the export is devalbo's write.
 **What it took:** one merge each way and one full run; nothing mismatched. Every mismatch found during the build had
 already been settled into the design as it was found (A1 to A4, C4 to C11), through cl-rv1's msgs 133 to 152 and cl-vk7's
 135 to 142, between 18:37 and 20:15 UTC.
+
+**`main` merged in after slice-017 landed** (`26de0fb`, merged at `2465731`), cleanly, and `tests/integration`'s row
+in `folder-sizes.approved.json` lowered from 22 to 20 (`07697d0`), the shrink kept, as cl-rp1's finding 6 on slice-017
+asked of whichever landed second. `sizes` before the row: "1 shrunk, of 63 folders", that one alone. **`pnpm check --force`
+at `07697d0`:** exit 0, 22 tasks, 4 min 30 s (20:21:25 to 20:25:55 UTC): `sizes` "63 folders, none past its package's
+limit but the 9 listed"; `limits` passing; unit 1379 and 1 expected fail, coverage 100% (5471/5471); property 32;
+scenarios 453, 1 expected fail, 230 skipped; integration 110 of 110; `packages/limits` 49. Past it, this paragraph
+alone.
