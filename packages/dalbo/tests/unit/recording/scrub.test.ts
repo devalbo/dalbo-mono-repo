@@ -52,10 +52,10 @@ describe("an unknown option's value, in words dalbo couldn't read (Design 1)", (
 
   it("keeps an agent-valued option's value only when it's an agent's name (C7, cl-rp1's landing 1)", () => {
     for (const secret of [`ghp_${"A".repeat(36)}`, "ws://u:p@h:9/", "AKIAIOSFODNN7EXAMPLE"]) {
-      for (const option of ["--owner", "--author", "--asked-by"]) {
-        expect(scrubbed(SLICES_UNREAD, "slices", option, secret, "--rely", "x")).toEqual([
+      for (const agentOption of ["--owner", "--author", "--asked-by"]) {
+        expect(scrubbed(SLICES_UNREAD, "slices", agentOption, secret, "--rely", "x")).toEqual([
           "slices",
-          option,
+          agentOption,
           WITHHELD,
           "--rely",
           WITHHELD,
