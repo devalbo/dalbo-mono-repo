@@ -110,7 +110,7 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
    - **The word is one word, quoted as any word with spaces is** wherever words are joined into a line
      (`"***redacted: a relay address***"`), so the line splits back into the same words. Scrubbing it again leaves it as it is.
 
-   **Amended at the build, 2026-12-15** (A1 to A3 devalbo's; C4 to C6 the planner's, from cl-rv1's msgs 133 to 135, run
+   **Amended at the build, 2026-12-15** (A1 to A3 devalbo's; C4 to C8 the planner's, from cl-rv1's msgs 133 to 137, run
    over cl-vk7's steps at `6a67b74`):
    - **A1, the placeholder is `<withheld>`** (devalbo, to cl-rv1: "for 12a, if people are more used to seeing <withheld>
      than redacted message use that"): `<withheld>` where the scrubber can't say what it was, `<withheld: a relay
@@ -135,6 +135,13 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      into a line; scrubbing it again leaves it as it is.
    - **C6, scrubbed, then cut** (cl-rv1's C): the scrubbed line is kept to the field's length, never put in its place whole
      for being long.
+   - **C7, of A2: a safe value kept is an agent's name, and only that** (cl-rv1's msg 137, 1): `--because`, `--note`,
+     `--name` and `--title` are marked `safe` but are free text, so in a command dalbo couldn't read their values are
+     `<withheld>`. Kept: the value of a safe option whose value is an agent's name (`--author`, `--owner`, `--asked-by`),
+     which is who ran it and for whom, devalbo's "who sent it". `slices --because "api_key=…" --rely x` is kept as `slices
+     --because <withheld> --rely <withheld>`.
+   - **C8, `scrubWords`' second argument is slice-012b's reading itself,** `ReadWords`, the reader's list of each word
+     and its part, as built at `51e4fad` (cl-rv1's msg 137, 2).
    - **The kinds' words** (cl-rv1's D): `a relay address`, `a login` (both login rows), `a private key`, `a token`, `a named
      secret`.
 
