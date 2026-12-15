@@ -67,8 +67,8 @@ Feature: dalbo init
     And it exits 2
     And nothing was written
 
-  # W2 in slice-003a3's verification (its Design 6), written before the code: @fails until it's
-  # there. Tagged @parity to run once, as it names its own store, not the set's.
+  # W2 in slice-003a3's verification (its Design 6), written before the code. Tagged @parity to run
+  # once, as it names its own store, not the set's.
   @INIT-04 @parity
   Scenario: a JSON store, made at the root given, and used
     Given the store hasn't been set up

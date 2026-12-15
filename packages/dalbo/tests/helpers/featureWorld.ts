@@ -3,8 +3,9 @@ import { join } from "node:path";
 import { QuickPickleWorld } from "quickpickle";
 import { expect } from "vitest";
 import { existsSync } from "node:fs";
+import { z } from "zod";
+import type { Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
-import { type Built, builtKindSchema } from "../../src/facts/layout/setUp.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import type { RelayAddress } from "../../src/facts/relayAddress.ts";
 import { commandSchema, readCommand } from "./featureWords.ts";
@@ -16,7 +17,7 @@ import {
   relayForTests,
   storeOf,
 } from "./realDalbo.ts";
-import { jsonCounts } from "./jsonStoreHeld.ts";
+import { jsonCounts, logsOf, rootOf } from "./jsonStoreHeld.ts";
 import { type Counts, storeCounts } from "./storeCounts.ts";
 
 /**
@@ -34,20 +35,30 @@ export const NOTHING_WRITTEN = "nothing was written";
 const viaRelay = relayForTests();
 
 /**
+ * The sets, each a store's id in the config `init` makes for it: SQLite, Evolu, the JSON store
+ * (slice-003a3), and `parity`, whose entry names the three (slice-003a3, Validation 2; H2).
+ */
+export const FEATURE_STORES = ["sqlite", "evolu", "json", "parity"] as const;
+export const featureStoreSchema = z.enum(FEATURE_STORES);
+export type FeatureStore = Inferred<typeof featureStoreSchema>;
+
+/**
  * The set's store: its project's `DALBO_FEATURE_STORE` (vitest.config.ts; slice-003a1, Design 1),
  * which every scenario's commands are run with; a project without one is refused, never defaulted.
  */
-export const setStore = (): Built => {
+export const setStore = (): FeatureStore => {
   const raw = process.env["DALBO_FEATURE_STORE"];
   if (raw === undefined) {
     throw new Error("the features run in a set: DALBO_FEATURE_STORE names its store");
   }
-  return builtKindSchema.parse(raw);
+  return featureStoreSchema.parse(raw);
 };
 
 /** The set's words for where a write went: `{{store}}` within a doc string's line. */
 export const storeWords = (): string =>
-  ({ sqlite: "sqlite", evolu: "evolu", parity: "sqlite and evolu" })[setStore()];
+  ({ sqlite: "sqlite", evolu: "evolu", json: "json", parity: "sqlite, evolu and json" })[
+    setStore()
+  ];
 
 /** A scenario: its folder, what's read-only in it, what its last command did, and the stores before it. */
 export class Scenario extends QuickPickleWorld {
@@ -57,6 +68,11 @@ export class Scenario extends QuickPickleWorld {
   private before: Counts | null = null;
   /** `Given DALBO_STORE is unset`: dalbo's own default, not the set's (G3). */
   private storeUnset = false;
+  /**
+   * A scenario about the pair (`@parity`, storeSteps.ts) or a store version 1 made, which was
+   * SQLite and Evolu alone: in the parity set, set up as the pair, not the trio (slice-003a3).
+   */
+  private pairOnly = false;
 
   override async init(): Promise<void> {
     await super.init();
@@ -106,6 +122,30 @@ export class Scenario extends QuickPickleWorld {
     return viaRelay()[1];
   }
 
+  /** The scenario is about the pair, or, set up as the trio by its own step, not: see `pairOnly`. */
+  aboutThePair(pair = true): void {
+    this.pairOnly = pair;
+  }
+
+  /** Whether the scenario's stores include `store`: the set's, the pair's or the trio's. */
+  holds(store: "sqlite" | "evolu" | "json"): boolean {
+    const set = setStore();
+    if (set !== "parity") return set === store;
+    return store !== "json" || !this.pairOnly;
+  }
+
+  /**
+   * What `init` is told to make the set's store: the JSON store and the trio at the scenario's root
+   * (slice-003a3, Design 6), which the steps find there, never from the config (Design 11); the
+   * pair, in the parity set, for a scenario about it.
+   */
+  initStore(): string {
+    const store = setStore();
+    if (store === "sqlite" || store === "evolu") return `--store ${store}`;
+    if (store === "parity" && this.pairOnly) return "--store parity";
+    return `--store ${store === "json" ? "json" : "trio"} --root ${rootOf(this.folder)}`;
+  }
+
   /** The scenario's commands run with `DALBO_STORE` empty, which dalbo reads as unset. */
   unsetStore(): void {
     this.storeUnset = true;
@@ -123,20 +163,27 @@ export class Scenario extends QuickPickleWorld {
   }
 
   /**
-   * The store folder holds only the set's stores (cl-rp1's 5a): no Evolu folder in the SQLite set,
-   * no SQLite file in the Evolu set; so a set whose store didn't reach dalbo fails.
+   * The scenario holds only the set's stores (cl-rp1's 5a; slice-003a3's H2): none the set hasn't,
+   * the JSON store's logs at the root among them; so a set whose store didn't reach dalbo fails. Not
+   * that each is there: a scenario may set up none.
    */
   expectSetStores(): void {
     const store = storeOf(this.folder);
     const kind = setStore();
+    const has = (each: "sqlite" | "evolu" | "json"): boolean => kind === each || kind === "parity";
     expect(
       {
         sqlite: existsSync(join(store, STORE_FILES.sqlite)),
         evolu: existsSync(join(store, STORE_FILES.evolu)),
+        json: existsSync(logsOf(this.folder)),
       },
-      `the ${kind} set opened another store`,
+      `the ${kind} set opened another store, or not its own`,
     ).toMatchObject(
-      kind === "sqlite" ? { evolu: false } : kind === "evolu" ? { sqlite: false } : {},
+      Object.fromEntries(
+        (["sqlite", "evolu", "json"] as const)
+          .filter((each) => !has(each))
+          .map((each) => [each, false]),
+      ),
     );
   }
 
