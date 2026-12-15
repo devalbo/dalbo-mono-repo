@@ -89,7 +89,11 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Command blocks are plain** (devalbo, 2026-12-12: "i don't like these "programs in a command"
   like this... NO! bad clanker!"): one command a line, no variables, `&&`, loops or `#` comments
   (devalbo's zsh runs them); an absolute `cd` first; `echo "dalbo: run <word-id>"` and `echo "dalbo:
-  end <word-id>"` around it; the check in a block of its own before the commit's. A long command's
+  end <word-id>"` around it; the check in a block of its own before the commit's. **No placeholder
+  for devalbo to fill in:** a step needing a value an earlier step prints is given once that step has
+  run, the value written in; and a git command that can page is `git --no-pager` (devalbo,
+  2026-12-15, after an archive's merge took `<records head>` as its subject, and `git show` stopped
+  at a pager: "add both lessons to... other clankers that give blocks"; "probably agents.md"). A long command's
   output goes to a log, its last lines a summary to paste back. Give a checkpoint when someone is
   about to read from it or the day is ending, not each time a draft changes (devalbo, 2026-12-13:
   "do i need to run all these checkpoints?"). Practice P31, and `processes/records.md`, Checkpoints.
