@@ -50,6 +50,9 @@ which sends a word holding a line through it (part 3), so it's no mismatch.
 - **C3,** Design 4, after the reconciliation (cl-rv1 msg 123, crossing msg 350): an empty read is judged by what was
   given; the export must hold a row, each `--text` file a line, and a `--pending` file may be empty. 2026-12-15.
 
+**C3 taken in by both:** cl-rv1's V8 at `50a4a41` (msg 128), cl-vk7's part 6 at `510c511` (msg 133), merged at `21a8ed9`,
+the head merged into `slice-012a-secret-scrubber`.
+
 ## Run
 
 Nothing: both are about what the design means, not how code, a library or a store behaves.
