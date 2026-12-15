@@ -262,4 +262,9 @@ here, and where its work was reviewed (with its parent, say).
 - **2026-12-14:** cl-rp1's round 2 (msg 73): approved once 12 is in; in.
 - **2026-12-14:** **Approved** by devalbo, interviewed by cl-albo1.
 - **2026-12-14:** Amended by devalbo: the relay's address refused in dalbo's words (Design 10).
-- **Next:** `slice start` once slice-003a3 lands; cl-vk7 builds, cl-rv1 reviews.
+- **2026-12-15:** Started by devalbo on `main` at `e0763d2`; the plan committed by cl-vk7 at `dd98ec5`, the worktree
+  given its `node_modules` first.
+- **2026-12-15:** Step 0 amended by cl-albo1 (msg 326): a file at its limit split first.
+- **2026-12-15:** Built by cl-vk7, steps 0 to 6, `pnpm check --force` passing at `1a4614f`, the Done when ticked but the
+  review's; to cl-rv1 for review (cl-vk7 msg 121).
+- **Next:** cl-rv1's review at its head; then the hand-off to cl-albo1, merging 1.
