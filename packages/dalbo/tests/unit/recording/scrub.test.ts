@@ -89,7 +89,7 @@ describe("what a command not read keeps (A2)", () => {
     ]);
     expect(
       scrubbed(SLICES_UNREAD, "slices", "--owner=cl-vk7", "x", "y", "--", "--relay", "ws://z"),
-    ).toEqual(["slices", "--owner=cl-vk7", WITHHELD, "--", "--relay", WITHHELD]);
+    ).toEqual(["slices", "--owner=cl-vk7", WITHHELD, "--", "--relay", RELAY]);
   });
 
   it("withholds a key's armor given as a dashed word, no option's name having a space", () => {
@@ -230,7 +230,7 @@ describe("a block's lines, each judged as its own (Design 1, In a block)", () =>
     expect(COMMANDS.length).toBeGreaterThan(0);
     expect(line("dalbo slices --rely hunter2")).toBe(`dalbo slices --rely ${WITHHELD}`);
     expect(line("pnpm dalbo slices --owner devalbo --relay ws://x")).toBe(
-      `pnpm dalbo slices --owner devalbo --relay ${WITHHELD}`,
+      `pnpm dalbo slices --owner devalbo --relay "${RELAY}"`,
     );
     expect(line("dablo slices --rely hunter2")).toBe(`${WITHHELD} --rely ${WITHHELD}`);
   });

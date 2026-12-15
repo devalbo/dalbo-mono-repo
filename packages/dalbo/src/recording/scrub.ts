@@ -108,13 +108,13 @@ const judgedRead = (read: ReadWords): readonly CliWord[] => {
   return byShape(read, out);
 };
 
-/** A value in words not read: kept for a safe option whose value is an agent's name (C7), else withheld. */
-const valueKept = (option: TermWord, value: CliWord, known: boolean): CliWord =>
-  value === "" ||
-  isPlaceholder(value) ||
-  (known && markOf(option) === "safe" && isAgentValued(option))
-    ? value
-    : WITHHELD;
+/** A value in words not read: an agent's name kept (C7); a withheld option's, its kind (C9); else `<withheld>`. */
+const valueKept = (option: TermWord, value: CliWord, known: boolean): CliWord => {
+  if (value === "" || isPlaceholder(value)) return value;
+  if (known && markOf(option) === "safe" && isAgentValued(option)) return value;
+  const kind = known ? kindOf(option) : null;
+  return kind === null ? WITHHELD : withheldAs(kind);
+};
 
 /** An option's word in words not read: its name as typed, a value after `=` or `:` as `valueKept`. */
 const optionKept = (word: CliWord, part: Part): CliWord => {

@@ -96,7 +96,7 @@ describe("what's kept, from the one reading (slice-012b, Design 1)", () => {
   it("keeps no hunter2 from slices --note --relay hunter2, refused", () => {
     const reading = { named: 1, options: SLICES.options.usage, read: false };
     expect(typedOf(words("slices", "--note", "--relay", "hunter2"), "dalbo", reading)).toBe(
-      `dalbo slices --note --relay <withheld>`,
+      `dalbo slices --note --relay "<withheld: a relay address>"`,
     );
   });
 
@@ -113,10 +113,10 @@ describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)"
     const reading = { named: 1, options: SLICES.options.usage, read: false };
     const login = "--relay=ws://someone:a-secret@localhost:9/";
     expect(typedOf(words("slices", "--", login), "dalbo", reading)).toBe(
-      `dalbo slices -- --relay=<withheld>`,
+      `dalbo slices -- "--relay=<withheld: a relay address>"`,
     );
     expect(typedOf(words("slices", "--", "--relay", "hunter2"), "dalbo", reading)).toBe(
-      `dalbo slices -- --relay <withheld>`,
+      `dalbo slices -- --relay "<withheld: a relay address>"`,
     );
     expect(partsOf(words("slices", "--", "--frob", "x"), reading)).toEqual([
       COMMAND,
