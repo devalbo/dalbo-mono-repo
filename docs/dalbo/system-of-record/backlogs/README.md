@@ -28,7 +28,16 @@ How:        the steps or the framed command block to run (P31), or what to read 
 Outcome:    what's true when it's done
 Done when:  how the agent will know: the output pasted back, a commit, a fact, an answer
 Asked:      when, and where it came from (a message, a review, a turn)
+Framing:    for a question (kind decide): how it came up, the background, the options and what each
+            costs, a recommendation and why; enough to answer it from here alone
+Blocks:     for a question: each slice, step or ask that waits on its answer
+Given to:   when it's handed to another agent to answer: who, by whom, when, and why
 ```
+
+**A clanker puts each question it needs answered here, one by one** (devalbo, 2026-12-15: "yes, clankers can put their
+questions in that directory for me, one by one"), as an ask of kind decide in its own `from-<clanker>.md`, framed whole,
+as well as asking in its turn: so every question waiting on devalbo is in one place, `dalbo view questions` by hand
+(backlog item 109), and the answer closes it, quoted.
 
 **Closed by the agent that asked,** when it sees "Done when" met (whoever's asked needn't
 edit anything): marked `done <time>` with what showed it, or `dropped <time>` with why. An ask that's

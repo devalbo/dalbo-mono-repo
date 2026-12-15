@@ -94,6 +94,21 @@ can't start" and my theory is there's either a subslice or a "blocker", which is
   ASAP"): asked in the interview and at `slice start`, written in the plan's "Waits on", and the roadmap's "Needs first" with
   it. By hand until the slice that builds it (backlog item 105, beside item 36's links).
 
+**The critical path: the steps left to the top of the order landing, and who holds the next** (devalbo, 2026-12-15, after
+cl-albo1 named who needed a nudge: "tracking critical path is a good idea at each step/phase... making notes of that as
+stuff launches would be good color to add to a handoff/phase launch"). Worked out from what's recorded, in four:
+
+1. **The target:** the first slice in the roadmap's order.
+2. **Its steps left,** in its process's order: for a landing, [merging](processes/merging.md)'s hand-off, reviews,
+   checkpoint, candidate and land; earlier, planning's.
+3. **Who holds each,** from the latest messages, the slice's row and its `landing.md`.
+4. **Each agent sorted:** **on the path,** holding the next step; **waiting on it,** its next step after one on the path;
+   **in parallel,** work of its own that the path doesn't wait on.
+
+Said at each hand-off and each phase's launch (practice P14), and in the roadmap's "Blockers now", so whoever reads it
+knows whom the work is waiting on, and who can go on. By hand until the slice that builds item 105's blockers can compute
+it, which item 117 asks.
+
 ### Where work stands, and the backlog
 
 Three questions about any piece of work, each answered apart (devalbo, 2026-12-15, asked "are backlog and unplanned
@@ -921,7 +936,9 @@ hand:** [`backlogs/`](../dalbo/system-of-record/backlogs/README.md) on `records`
 (its backlog; `backlogs/for-devalbo/` the user backlog), a file per asker in it;
 **designed:** `dalbo ask`, `asks`, and **`dalbo backlog [<agent>]`**, the query for an agent's
 backlog, the runner's own when none's named, `--all` every agent's (devalbo, 2026-12-12: "we'll
-also need a way to query for each agents backlog via dalbo") (backlog item 63).
+also need a way to query for each agents backlog via dalbo") (backlog item 63). **The questions waiting on an agent** are its asks of kind decide, each framed whole and with what
+waits on its answer, and one can be handed to another agent to answer: `dalbo view questions` (named: backlog item
+109).
 
 ### Concept store, and sokratic
 

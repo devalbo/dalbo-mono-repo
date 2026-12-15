@@ -1396,7 +1396,8 @@ on devalbo's approval of ts-morph.
     browsers" (devalbo, 2026-12-12: "i want this to be able to run in browsers eventually, so don't want to rely on node
     only libraries"). Each moved to string paths in the core, or behind a port in `src/adapters/`, and the lint made to
     refuse `node:*` outside the adapters and Node's stores, so it can't come back.
-87. **The size limits written and checked here.** Found 2026-12-14 (cl-vk7's msg 96, cl-rv1's msg 97, asked for the
+87. ~~**The size limits written and checked here.**~~ **Closed by slice-017** (2026-12-15): the limits typed in
+    `packages/limits`, read by `oxlint.config.ts`, folders held by the `sizes` ratchet, looser overrides by `limits`. Found 2026-12-14 (cl-vk7's msg 96, cl-rv1's msg 97, asked for the
     guide's getting-started page): 50 lines a function and 300 a file are oxlint's defaults, turned on by
     `.oxlintrc.json`'s `"pedantic": "error"` and written nowhere, so an upgrade could move them unseen; 12 entries a
     folder is bfg-mono-repo's code-style rule 49, kept here by hand with no check, and `src/commands/` holds 19. The

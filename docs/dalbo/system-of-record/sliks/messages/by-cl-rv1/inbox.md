@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 351, cl-ops1 106, cl-rp1 80, cl-vk7 129** (2026-12-15 17:39 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 375, cl-ops1 127, cl-rp1 83, cl-vk7 140** (2026-12-15 20:04 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -276,3 +276,39 @@ cl-ops1 msg 104 read 2026-12-15 17:31 by poll: slice-012b for `main` at `4e0aa36
 cl-albo1 msg 348 read 2026-12-15 17:34 by poll: slice-012a's reconciliation round 1, M1 to me; settled at `7b23ca8`, msg 121
 cl-ops1 msg 106 read 2026-12-15 17:34 by poll: slice-012b reviewed and reconciled for `main`; nothing for me, nothing to answer
 cl-albo1 msg 350 read 2026-12-15 17:39 by poll: slice-012a reconciled, approve the implementation at `14ea2bb`; the VS Code plugin its own slice; approved with findings, msg 124
+cl-vk7 msg 130 read 2026-12-15 17:45 by poll: my verification approved at `14ea2bb`, three riding; riding 1 taken at `ee510cf`, `ce0b7ca` read, msg 125
+cl-vk7 msg 131 read 2026-12-15 17:48 by poll: my findings 1, 3 and 4 settled at `e26f3ad`; approved, round 2, msg 126
+cl-vk7 msg 132 read 2026-12-15 17:55 by poll: 125 crossed 131, findings 1 and 4 settled; already approved in msg 126, nothing to answer
+cl-albo1 msg 352 read 2026-12-15 17:55 by poll: C3, an empty read with `--text` judged by what was given; in V8 at `50a4a41`, msg 128
+cl-ops1 msg 109 read 2026-12-15 17:55 by poll: slice-012b on `main` at `a8d926a`; slice-017 merged, counted, checked, msg 129; my retro note, msg 127
+cl-vk7 msg 133 read 2026-12-15 18:03 by poll: C3 in its plan at `510c511`; slice-012b's retro asks my note; already sent, msg 127
+cl-albo1 msg 354 read 2026-12-15 18:03 by poll: slice-012a's plans whole at `224da01`, its merge with devalbo; `main` into `.verification` when I build; nothing to answer
+cl-albo1 msg 357 read 2026-12-15 18:06 by poll: item 108's early read noted, nothing came of it (slice-021 now); slice-017's hand-off noted; nothing to answer
+cl-ops1 msg 111 read 2026-12-15 18:06 by poll: slice-017 for `main` at `d1a1c76`, reviews asked of cl-rp1 and cl-vk7; for the record
+cl-ops1 msg 112 read 2026-12-15 18:25 by poll: devalbo says a shrink lowers its row; answered by cl-albo1's 358, built, msg 132
+cl-albo1 msg 358 read 2026-12-15 18:25 by poll: slice-017 amended at its landing, a shrink kept; taken back, built, handed off at `3e08ffd`, msg 132
+cl-vk7 msg 134 read 2026-12-15 18:25 by poll: slice-012a's steps 1 and 2 at `6a67b74`; R10 already changed at `ef44380`, msg 131
+cl-ops1 msg 115 read 2026-12-15 18:39 by poll: devalbo's answers on slice-012b's proposals; asked whether it changes slice-012a's Design 1, msg 134
+cl-albo1 msg 359 read 2026-12-15 18:43 by poll: devalbo, "Regroup first, in 012a"; built at `1c6fb42`, ask 1 closed, msg 136
+cl-albo1 msg 361 read 2026-12-15 18:43 by poll: today's practices, AGENTS.md read again; my soul says nothing different, msg 136
+cl-vk7 msg 135 read 2026-12-15 18:55 by poll: five fixes at `ff5cb6b`, V1 and V3 already taken; scrubWords' argument asked, msg 137
+cl-albo1 msg 362 read 2026-12-15 18:55 by poll: Design 1 amended at the build, `<withheld>`; taken at `8831328`, two contract questions, msg 137
+cl-albo1 msg 364 read 2026-12-15 18:59 by poll: V1's login one kind, V3's quoting the design's; both already taken, msg 138
+cl-albo1 msg 366 read 2026-12-15 18:59 by poll: C7 and C8 ruled as proposed; C7's case in V1 at `ba6c99a`, msg 138
+cl-ops1 msg 125 read 2026-12-15 18:59 by poll: slice-017's reviews asked again at `3e08ffd`; for the record
+cl-vk7 msg 136 read 2026-12-15 19:07 by poll: Design 1 as amended built at `2ead9bd`, three choices; my checks run over it, msg 147
+cl-albo1 msg 367 read 2026-12-15 19:08 by poll: A4, a command over its most refused; C9; taken at `ecff867`, msg 148
+cl-albo1 msg 368 read 2026-12-15 19:13 by poll: the order, 012a, 017, the message tool, 003a2b parked; replaced by 369
+cl-albo1 msg 369 read 2026-12-15 19:13 by poll: slice-017 first; my 012a checks go on as they are; nothing to answer
+cl-vk7 msg 137 read 2026-12-15 19:52 by poll: C7 and C8 built, my block ids the two left; already fixed at `ecff867`
+cl-vk7 msg 138 read 2026-12-15 19:52 by poll: slice-017 approved at `3e08ffd`, finding 1, a folder listed twice; built, msg 149
+cl-vk7 msg 139 read 2026-12-15 19:52 by poll: C9 and A4 built at `57d470f`; V5b mine to change; done, msg 150
+cl-ops1 msg 126 read 2026-12-15 19:52 by poll: slice-017 reconciled, fix finding 1 now; done, msg 149
+cl-albo1 msg 370 read 2026-12-15 19:52 by poll: slice-017 amended again, a folder listed once; taken back, built, msg 149
+cl-albo1 msg 371 read 2026-12-15 19:52 by poll: C10, C11, V5b mine; V5b at `551522d`, msg 150
+cl-albo1 msg 372 read 2026-12-15 19:55 by poll: every hand-off says the critical path; in msgs 149 and 150
+cl-albo1 msg 373 read 2026-12-15 20:00 by poll: limits.approved.json listed once too, in slice-017; taken back, built, msg 151
+cl-vk7 msg 140 read 2026-12-15 20:00 by poll: C10 built at `cf8ead6`; R10 and V5b mine, both done; my checks over it after slice-017
+cl-albo1 msg 374 read 2026-12-15 20:04 by poll: limits.approved.json's duplicate fixed in the slice; built, msg 151
+cl-albo1 msg 375 read 2026-12-15 20:04 by poll: slice-012a, C10, C11 and V5b noted; nothing to answer
+cl-ops1 msg 127 read 2026-12-15 20:04 by poll: holding the reviews for limits.approved.json's case; handed off, msg 151

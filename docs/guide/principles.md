@@ -30,6 +30,7 @@ dalbo embodies it; the [practices](practices.md) that follow from them link here
 - [Susfactor](#susfactor)
 - [Harmony, not consensus: no one's identity destroyed](#harmony-not-consensus-no-ones-identity-destroyed)
 - [Knowledge grows by cases](#knowledge-grows-by-cases)
+- [Ad hoc with clankers, until the one obvious way emerges](#ad-hoc-with-clankers-until-the-one-obvious-way-emerges)
 - [Public and read-only, ideally; personal information withheld, for now](#public-and-read-only-ideally-personal-information-withheld-for-now)
 - [Raw, then curated: organized for whoever comes later](#raw-then-curated-organized-for-whoever-comes-later)
 - [Diffuse what's found by running it, not by describing it](#diffuse-whats-found-by-running-it-not-by-describing-it)
@@ -400,6 +401,29 @@ from; a misread rule is a new case, and the docs are made clearer
 match what happened, its differences recorded beside it; the practices were adopted one by one
 from bfg-mono-repo's experience, not designed up front; and every concept is written down
 completely as it's known, then refined as the code holds it.
+
+## Ad hoc with clankers, until the one obvious way emerges
+
+**Before a step is automated, dalbo helps people and clankers do it ad hoc, and the tool takes it over only once one
+way of doing it has emerged** (devalbo, 2026-12-15: "i think from an automation perspecitve, dalbo might assist doing
+things with LLMs/clankers in ad hoc ways until the "one obvious way to do it" from the Zen of Python emerges"). _"There
+should be one-- and preferably only one --obvious way to do it. Although that way may not be obvious at first unless
+you're Dutch."_ ([PEP 20](https://peps.python.org/pep-0020/))
+
+dalbo's theme is moving manual processes into the tool, recorded by it (devalbo, 2026-12-06). Between the manual and the
+automated there's a stage where a clanker does the step, each time a little differently, reading what the guide says of
+it and judging the rest. That variety is how the one obvious way is found: each variation is a case
+([knowledge grows by cases](#knowledge-grows-by-cases)), and the ways that work are seen beside those that don't. Code
+written before then fixes one guess as the way; written after, it fixes the way that was found.
+
+**When it has emerged:** the same step done the same way, by different clankers, without being told; or a person tired
+of the differences, as devalbo was of each clanker's command blocks (backlog item 107, from cl-ops1's msg 105). Then it's
+a slice, and what the clankers did is its design's evidence.
+
+_How dalbo embodies it:_ any command can be typed through `/dalbo`, built or not, and a clanker does what isn't built by
+hand, from the guide ([bringing dalbo in](bringing-dalbo-in.md); the `dalbo-init` skill's "personal, then manual, then
+automated"); each is logged in `by-hand.md`, so the commands done most, and how, show what to build next (backlog item
+35); and a rule a clanker keeps by hand goes into AGENTS.md or the guide, and the tool holds it only once it's settled.
 
 ## Public and read-only, ideally; personal information withheld, for now
 

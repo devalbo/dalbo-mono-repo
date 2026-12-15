@@ -86,6 +86,13 @@ flowchart TD
    how it's known cleared ([concepts](../concepts.md#slice), "Why a slice can't start"). Written in the plan's "Waits on",
    under its State line, and in the roadmap's "Needs first"; asked again at `slice start`, and said there if anything's
    still waiting.
+   **A design that names a secret says where it's kept, everywhere a command's words can put it** (devalbo, 2026-12-15,
+   taking slice-012b's retro proposals 1 and 2, interviewed by cl-ops1, msg 115: "yes, at least for now... and maybe
+   command catalog should put this info as doc/help text for each command where there's a reasonable risk of a secret
+   being used, and temper this all with your suggestion and best practices"): for a command read and one not; before and
+   after `--`; as `--x v` and `--x=v`. What the record keeps is only what's known safe (slice-012a's A2), and the property
+   test puts the secret on either side of `--`, alone and with `=`. The catalog says, for each command a secret could
+   reach, which options take one and what's kept (backlog item 112).
 3. **Reviewed:** the design alone, by the plan reviewer, then as the user wishes, a fresh
    reader walking the user through it ([reviews](reviews.md)).
    **The plan reviewer runs what the design claims of its libraries,** as standard: a claim about how SQLite, Evolu,

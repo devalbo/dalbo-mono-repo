@@ -79,7 +79,11 @@ not repeated here; earlier decisions keep their quotes.
 
 - **P14. What a handoff says: adopted** ("Adopt by hand now"). Its changes against its target; every
   change a user sees; each dependency added, with why; the tests searched for what it changes;
-  the conflicts it expects; and what to expect when it's run, with why. In its note by hand; designed into `mergeRequested` in slice-003b.
+  the conflicts it expects; and what to expect when it's run, with why; **and the critical path as it stands** (devalbo,
+  2026-12-15: "making notes of that as stuff launches would be good color to add to a handoff/phase launch"): the steps
+  left to the top of the order landing, who holds the next, who waits on it, and who goes on in parallel
+  ([concepts](concepts.md#slice), "The critical path"); a phase's launch, a plan handed off or a build begun, says the
+  same. In its note by hand; designed into `mergeRequested` in slice-003b.
   _How dalbo embodies it:_ `dalbo handoff` works out the changes and dependencies from git and the lockfile, and asks for the user-visible changes, tests searched and expected conflicts (slice-003b).
 - **P18. Who reviews a region's changes: adopted** ("Adopt by hand now"). A code region's principal
   reviews changes to its behaviour or design; mechanical ones (renames, formatting, moves) need
@@ -151,9 +155,17 @@ not repeated here; earlier decisions keep their quotes.
   the full hash for anything acted on ("refs/ IDs that are hard to expand/get back to source/what
   it contains are a great attack vector"). **A single command is framed too:** bfg-mono-repo asked
   for single commands to go bare (clanker-1 msg 1, 2026-12-12), then framed every block, single
-  commands included, as its user chose (clanker-1 msg 3), so no repo goes bare now. _How dalbo embodies it:_ safe mode prints its blocks
+  commands included, as its user chose (clanker-1 msg 3), so no repo goes bare now. **A long line says it's running, and
+  how long it was expected to take** (devalbo, 2026-12-15, through cl-ops1's msg 108: "i don't want lots of text in
+  terminal, but enough to let me know it's running (maybe include estimates vs actual times per message?)"): a line that
+  takes more than a few seconds is given as `echo "dalbo: <what>, about <estimate> (last <time it took last>)"`, then
+  `date -u "+dalbo: started %H:%M:%S UTC"`, then `time <the line> > <log> 2>&1`, whose one line of time taken is all
+  it prints, then `tail -3 <log>` for its summary. No `echo "dalbo: exit $?"`, which this practice's echoes and
+  AGENTS.md's plain blocks keep out: the summary says how it ended. The estimate is read from the last run's record
+  (`timings.md`, a slice's `landing.md`). _How dalbo embodies it:_ safe mode prints its blocks
   this way, each block's id a reference (backlog item 48); a check of references against their
-  labels (the principles' "When someone deceives", gap 4).
+  labels (the principles' "When someone deceives", gap 4); `ask2run` (backlog item 107) makes the frame, the estimate
+  from a like line's last run, kept with the block's run beside the time it took.
 - **P32. Messages: one request and response pattern, every agent's: adopted** (devalbo,
   2026-12-11: "timeliness/shared views require improved coordination across agents"; "if we're
   expecting a message response, it might be better to ask for a message ID in the response to make
