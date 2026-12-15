@@ -1,10 +1,17 @@
-import { formatMessage, option, optional, parseSync } from "@optique/core";
-import type { NonEmptyString, Parser, ValueParser } from "@optique/core";
+import {
+  argument as optiqueArgument,
+  formatMessage,
+  option as optiqueOption,
+  optional,
+  parseSync,
+} from "@optique/core";
+import type { ArgumentOptions, NonEmptyString, Parser, ValueParser } from "@optique/core";
 import {
   lineBreak,
   type Message,
   message,
   metavar as metavarTerm,
+  optionNames,
   text,
   valueSet,
 } from "@optique/core/message";
@@ -12,10 +19,11 @@ import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { CommandError, CommandResult } from "../commands/result.ts";
-import type { CommandName } from "../facts/kinds/brands.ts";
+import type { Declared } from "../recording/recorded.ts";
 import { runRecorded } from "../recording/run.ts";
+import { commandFreeTextSchema, mostOf } from "../facts/kinds/brands.ts";
 import { renderError } from "./renderSlices.ts";
-import { type CliWord, type Usage } from "./words.ts";
+import { type CliWord, quoted, type Usage } from "./words.ts";
 
 /** Exit codes: 0 done, 2 dalbo couldn't do what was asked. */
 export const PASSED = 0;
@@ -114,6 +122,39 @@ export const value = <S extends z.ZodType>(
   format: String,
 });
 
+/** Each refusal of a value built here: `sayUnread` knows dalbo's own by this, not by its words. */
+const REFUSALS = new WeakSet<Message>();
+
+/**
+ * A value refused, whole, in dalbo's words (slice-012b, Design 3): the option or argument, then why;
+ * after a colon, or, said of the option itself (`--note is …`), with none.
+ */
+const refusal =
+  (named: Message) =>
+  (error: Message): Message => {
+    const [first] = error;
+    const ofIt = first?.type === "text" && first.text.startsWith(OF_THE_OPTION);
+    const whole = ofIt ? [...named, ...error] : message`${named}: ${error}`;
+    REFUSALS.add(whole);
+    return whole;
+  };
+
+/** Whether Optique's refusal is one of dalbo's own: a value refused by an option or argument of dalbo's. */
+export const isRefusal = (error: Message): boolean => REFUSALS.has(error);
+
+/** An option with a value, dalbo's: a value it refuses is said whole, in dalbo's words (Design 3). */
+export const option = <T>(name: `--${string}`, parser: ValueParser<"sync", T>) =>
+  optiqueOption(name, parser, {
+    errors: { invalidValue: refusal(message`${optionNames([name])}`) },
+  });
+
+/** An argument, dalbo's: a value it refuses is said whole, in dalbo's words (Design 3). */
+export const argument = <T>(parser: ValueParser<"sync", T>, options: ArgumentOptions = {}) =>
+  optiqueArgument(parser, {
+    ...options,
+    errors: { invalidValue: refusal(message`${metavarTerm(parser.metavar)}`) },
+  });
+
 /** An option with a value, given or not: `--name <METAVAR>`. */
 export const valued = <S extends z.ZodType>(
   name: `--${string}`,
@@ -122,27 +163,21 @@ export const valued = <S extends z.ZodType>(
   placeholder: NoInfer<z.output<S>>,
 ) => optional(option(name, value(schema, metavar, placeholder)));
 
-/**
- * Whether Optique's refusal is a value parser's: the option or argument, then ": ", then the value
- * parser's words. Optique's own refusals (an option missing, unknown, twice) never begin so.
- */
-const isUnreadValue = ([first, second]: Message): boolean =>
-  (first?.type === "optionNames" || first?.type === "metavar") &&
-  second?.type === "text" &&
-  second.text === ": ";
+/** The words as typed, joined as a row keeps them, before any scrub (slice-012a, A4). */
+const lengthTyped = (words: readonly CliWord[]): number =>
+  `dalbo ${words.map((word) => quoted(word)).join(" ")}`.length;
+
+/** A command past the most its row keeps: refused before it runs, never cut (A4). */
+const commandTooLong = (length: number): CommandError => ({
+  code: "COMMAND_TOO_LONG",
+  message: message`${text(`the command is ${counted(length)} characters, and the most is ${counted(mostOf(commandFreeTextSchema))}`)}${lineBreak()}nothing was run: give a shorter one, or put what's long in a file, and say where`,
+});
 
 /** Says why the words couldn't be read (Optique's `error`), and the usage when it's Optique's own. */
 const sayUnread = (ctx: Context, error: Message, usage: Usage): void => {
-  if (isUnreadValue(error)) {
-    // A value it can't read is dalbo's own refusal, without the usage (Design 22); one said of the
-    // option itself loses Optique's colon.
-    const words = error.slice(2);
-    const [first] = words;
-    const ofIt = first?.type === "text" && first.text.startsWith(OF_THE_OPTION);
-    refuse(ctx, {
-      code: "VALUE_INVALID",
-      message: ofIt ? [...error.slice(0, 1), ...words] : error,
-    });
+  if (isRefusal(error)) {
+    // A value it can't read is dalbo's own refusal, without the usage (Design 22).
+    refuse(ctx, { code: "VALUE_INVALID", message: error });
     return;
   }
   ctx.print(shownWords(`dalbo: ${formatMessage(error)}`));
@@ -158,9 +193,19 @@ export const running =
   (
     parser: Parser<"sync", (ctx: Context, cwd: FilePath, call: Call) => Promise<number>>,
     usage: Usage,
-    names: readonly CommandName[],
+    declared: readonly Named[],
   ): Handler =>
   (ctx, words, cwd) => {
+    const length = lengthTyped(words);
+    if (length > mostOf(commandFreeTextSchema)) {
+      return unread(
+        ctx,
+        cwd,
+        { words, usage },
+        (inner) => refuse(inner, commandTooLong(length)),
+        namedIn(declared, words),
+      );
+    }
     const parsed = parseSync(parser, words.slice(1));
     return parsed.success
       ? parsed.value(ctx, cwd, { words, usage })
@@ -172,30 +217,43 @@ export const running =
             sayUnread(inner, parsed.error, usage);
             return UNABLE;
           },
-          namedIn(names, words),
+          namedIn(declared, words),
         );
   };
 
-/** The command `words` name, of `names`: the one its first words are; null when none is. */
-const namedIn = (names: readonly CommandName[], words: readonly CliWord[]): CommandName | null =>
-  names.find((name) => name.split(" ").every((word, at) => words[at] === word)) ?? null;
+/** A command as the reader needs it, for words Optique refused: its name and its options. */
+export type Named = Pick<Declared, "name" | "options">;
+
+/** The command `words` name, of `declared`: the one its first words are; null when none is. */
+const namedIn = (declared: readonly Named[], words: readonly CliWord[]): Named | null =>
+  declared.find(({ name }) => name.split(" ").every((word, at) => words[at] === word)) ?? null;
 
 /**
  * Words dalbo couldn't read as a command, said as `say` says them, kept as a run named by the command
  * its first words name, or by none (slice-013a, chosen 5 and 6): refused, with the code said, or none
- * for a usage error; nothing resolved, and none of the four of `WHY` read.
+ * for a usage error; nothing resolved, and none of the four of `WHY` read. The named command's
+ * options go to the reader, for what's withheld (slice-012b, Design 1).
  */
 export const unread = (
   ctx: Context,
   cwd: FilePath,
   { words, usage }: Call,
   say: (ctx: Context) => number,
-  name: CommandName | null = null,
+  named: Named | null = null,
 ): Promise<number> =>
   runRecorded(
     ctx,
     cwd,
-    { name, options: null, words, usage, why: null, program: "dalbo", inRun: ctx.inRun ?? null },
+    {
+      name: named?.name ?? null,
+      options: named?.options ?? null,
+      read: false,
+      words,
+      usage,
+      why: null,
+      program: "dalbo",
+      inRun: ctx.inRun ?? null,
+    },
     null,
     (inner) => Promise.resolve(say(inner)),
   );

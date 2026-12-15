@@ -232,6 +232,15 @@ export type StillOpenFreeText = Inferred<typeof stillOpenFreeTextSchema>;
 export const referenceFreeTextSchema = freeText("ReferenceFreeText", 4000);
 export type ReferenceFreeText = Inferred<typeof referenceFreeTextSchema>;
 export const commandFreeTextSchema = freeText("CommandFreeText", 8000);
+
+/**
+ * The most a text brand holds, read from the brand itself, so the two never drift apart (slice-012a,
+ * A4; devalbo: "the brand and the size should be coupled").
+ */
+export const mostOf = (schema: { readonly maxLength: number | null }): number => {
+  if (schema.maxLength === null) throw new Error("a brand with no most has none to read");
+  return schema.maxLength;
+};
 export type CommandFreeText = Inferred<typeof commandFreeTextSchema>;
 export const targetsFreeTextSchema = freeText("TargetsFreeText", 8000);
 export type TargetsFreeText = Inferred<typeof targetsFreeTextSchema>;

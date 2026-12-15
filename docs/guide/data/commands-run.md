@@ -82,8 +82,15 @@ for that isn't built: each is what says where to sharpen next ([a use case](../u
   its command is declared, and one not marked refuses to load; a withheld value is kept as `<withheld>` in its place,
   in `commandTyped` and `resolvedToCommand` both, and inside a line given as one word (a `dalbo cmd` block's). Today
   only `--relay`'s is withheld.
+  **Read once** (slice-012b): both come from one reading of the words, held to Optique's own, word for word, by a
+  property test over every command. A word after an option that takes a value is its value, whatever it begins with,
+  where Optique took it so; `--` ends the options; `resolvedToCommand` has `--` before its positionals when one begins
+  with `-`. Words dalbo couldn't read are read the same way, each word that begins with a dash an option of its own, so
+  `--note --relay hunter2` keeps `hunter2` withheld.
 - **Kept in the repo's own store,** never sent anywhere. **Built on slice-013a's branch:** a write's row goes in that
   command's own write; a read's, or one whose store couldn't be written, waits in the pending file
   (`~/.local/share/dalbo/pending/<repo id>.jsonl`, a JSON row a line), written in at its author's next write, each
-  row once, its id the same in every store. `dalbo usage` reads the pending file with the store. With no author,
+  row once, its id the same in every store. A write drains the file into one of its run's own (`.draining-<pid>-<random>`);
+  one left by a run that's gone is taken in by the next write, anyone's, each author's rows kept for theirs
+  (slice-012b). `dalbo usage` reads the pending file with the store, a row in both, or in the file twice, counted once. With no author,
   nothing is kept. Till it lands on `main`, `by-hand.md` is this, by hand.

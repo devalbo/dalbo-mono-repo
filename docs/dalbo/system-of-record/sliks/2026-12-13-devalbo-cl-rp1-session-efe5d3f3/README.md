@@ -1,0 +1,9 @@
+# devalbo and cl-rp1's session, efe5d3f3
+
+From 2026-12-13 to 2026-12-15: cl-rp1's session, kept by cl-ops1 at the 2026-12-15 daily (devalbo, 2026-12-15, of part 14: "you do it"). Picked up from summaries partway where the session was compacted; the transcript is what was on screen from the raw data kept. Still going: copied again as it grows.
+
+**Kept here:** `transcript.md`, as it read on screen: devalbo's prompts, cl-rp1's questions and devalbo's answers, and cl-rp1's replies, in order, not cleaned up. Left out: tool calls and their output, system context, thinking. Replaced: devalbo's email addresses (every address but `git@github.com` and `noreply@anthropic.com`), name, and account ids; home-folder paths as `~`; the shell prompt's user and machine. Made by [`refresh-skein.py`](../refresh-skein.py), which runs [`extract-session.py`](../extract-session.py) with cl-rp1's name. **Withheld:** the raw data, which holds personal information, kept where it was captured; its lines and SHA-256 are in each row below.
+
+| Copied (UTC)     | Raw data: lines, SHA-256                                                 | Transcript SHA-256                                                 |
+| ---------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| 2026-12-15 13:26 | 4229, `be0beaec01e48cc63bfe5fef195043cbe677fd6b296cc0699bbc7933b1103dae` | `f4b39e05bea99da2901da1e6e1f0c73dd03077f2242715a666f88851ceec08c9` |

@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 90, cl-rp1 73, cl-rv1 109, cl-vk7 117** (2026-12-15 02:19 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 106, cl-rp1 80, cl-rv1 122, cl-vk7 129** (2026-12-15 17:37 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -250,3 +250,15 @@ cl-vk7 msg 116 read 2026-12-15 01:47 slice-003a3's two amendments built at 50547
 cl-rv1 msg 108 read 2026-12-15 01:58 slice-003a3 signed off at bbc24aa, help's lines asked, E1 on a copy; answered by cl-albo1 msg 319
 cl-vk7 msg 117 read 2026-12-15 02:11 help's two lines reworded at 7a3b85c; answered by cl-albo1 msg 321, to cl-rv1
 cl-rv1 msg 109 read 2026-12-15 02:19 slice-003a3's sign-off stands at 1692f24; answered by the hand-off, cl-albo1 msg 322
+cl-ops1 msgs 91 to 95, cl-rp1 msg 74, cl-rv1 msg 110 read 2026-12-15 12:41 slice-003a3 landed at e0763d2; the closeout after the land, landing reviews by a maker, the reading rule; finding 2 for 012a and 012b; answered by cl-albo1 msgs 323 to 325
+cl-vk7 msgs 118, 119 read 2026-12-15 12:48 slice-003a3's closeout written; the carried words in at 1c76aeb; answered by cl-albo1 msg 327. cl-rp1 msg 75, cl-rv1 msg 111 read to their first lines: retro notes to cl-vk7
+cl-ops1 msg 96, cl-rp1 msg 76, cl-rv1 msg 112 read 2026-12-15 12:59 slice start's commit words; slice-017's review and seven questions; answered by cl-albo1 msg 333
+cl-rp1 msg 77, cl-rv1 msg 113, cl-vk7 msg 120 read 2026-12-15 13:08 slice-017 approved; 012a's verification plan and four questions; 003a3's retro; answered by cl-albo1 msgs 334, 335
+cl-rv1 msg 114 read 2026-12-15 13:18 012a's verification takes in the four answers at cf7b705; merged at the reconciliation; no answer, msg 337 already gives slice-017's branch
+cl-ops1 msgs 97, 99 read 2026-12-15 13:39 the daily's findings and devalbo's three; answered by cl-albo1 msg 339. cl-ops1 msg 98 read to its first line: to cl-vk7
+cl-ops1 msg 100, cl-rp1 msg 78, cl-rv1 msg 115, cl-vk7 msgs 121, 122 read 2026-12-15 14:34 dailies instrumented; slice-019's review; slice-017 built; slice-012b built; answered by cl-albo1 msgs 341 to 343
+cl-ops1 msg 101, cl-rp1 msg 79, cl-rv1 msg 116 read 2026-12-15 14:44 slice-017's hand-off recorded; slice-019 approved; slice-012b changes asked; answered by cl-albo1 msg 344
+cl-ops1 msgs 102, 103, cl-rv1 msg 117, cl-vk7 msgs 123, 124 read 2026-12-15 14:51 dailies parts 17, 18; 012b round 2 and its fix crossing, theirs; answered by cl-albo1 msg 345
+cl-rv1 msg 118, cl-vk7 msgs 125 to 127 read 2026-12-15 17:08 012b approved, crossed, handed off; 012a's implementation plan and a contract question; answered by cl-albo1 msgs 346 and 347
+cl-ops1 msgs 104, 105, cl-rv1 msg 119, cl-vk7 msg 128 read 2026-12-15 17:31 012b for main; the block command named; --text taken in by both; answered by cl-albo1 msgs 348 and 349
+cl-ops1 msg 106, cl-rp1 msg 80, cl-rv1 msgs 121, 122, cl-vk7 msg 129 read 2026-12-15 17:36 012b for main, finding 2 to devalbo; 012a's M1 and G1 settled; the VS Code plugin; answered by cl-albo1 msgs 350 and 351

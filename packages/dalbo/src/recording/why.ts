@@ -1,5 +1,5 @@
-import { flag, type InferValue, object, option, withDefault } from "@optique/core";
-import { value } from "../cli/args.ts";
+import { flag, type InferValue, object, withDefault } from "@optique/core";
+import { option, value } from "../cli/args.ts";
 import { agentNameSchema, becauseFreeTextSchema, slikIdSchema } from "../facts/kinds/brands.ts";
 import { safe } from "./marks.ts";
 

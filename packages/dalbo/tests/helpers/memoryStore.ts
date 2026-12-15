@@ -197,3 +197,12 @@ export const heldOver = <S extends FactSchemas<S>>(
       }),
   };
 };
+
+/** Whether SQLite's COMMIT fails, asked at each: `times` times when that's given, then taken. */
+export const commitFailing = (failing: boolean, times?: number): (() => boolean) => {
+  let asked = 0;
+  return () => {
+    asked += 1;
+    return failing && (times === undefined || asked <= times);
+  };
+};

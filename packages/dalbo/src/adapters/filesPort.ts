@@ -18,4 +18,8 @@ export interface Files {
   readonly rename: (from: FilePath, to: FilePath) => Promise<void>;
   /** Removes the file at `path`; nothing when it isn't there. */
   readonly remove: (path: FilePath) => Promise<void>;
+  /** The files in `folder`, each its whole path; none when there's no folder (slice-012b). */
+  readonly list: (folder: FilePath) => Promise<readonly FilePath[]>;
+  /** Whether `path` is a folder: a block's `cd` to one that isn't is stopped (slice-012b). */
+  readonly isFolder: (path: FilePath) => Promise<boolean>;
 }

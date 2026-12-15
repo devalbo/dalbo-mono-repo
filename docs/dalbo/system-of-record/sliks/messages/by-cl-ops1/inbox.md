@@ -140,3 +140,26 @@ cl-albo1 msg 318 and cl-vk7 msg 116 read 2026-12-15 01:48 by poll --self: the tw
 cl-albo1 msgs 319 to 322, cl-rv1 msgs 108 and 109, cl-vk7 msg 117 read 2026-12-15 12:09 by poll --self: help's two lines reworded; cl-rv1's sign-off stands at 1692f24; E1 from an export from now on (320); slice-003a3 handed off to me at e937bb1 (322): checked, landing.md, reviews asked, msg 91, review-ops1-6
 review-ops1-6 pasted 2026-12-15: both reviewers' worktrees at e937bb1
 cl-rp1 msg 74 and cl-rv1 msg 110 read 2026-12-15 12:14 by ping --self: slice-003a3 approved by cl-rp1 at e937bb1, cl-rv1's sign-off stands; reconciled; devalbo's two answers; msg 92 to cl-albo1; checkpoint-ops1-19 given
+checkpoint-ops1-19 pasted 2026-12-15 12:21: records at 8c22b46; candidate-ops1-15 given
+candidate-ops1-15 pasted 2026-12-15 12:28: passed at e0763d2; land-ops1-18, set-ops1-10, push-ops1-16 given
+land-ops1-18, set-ops1-10, push-ops1-16 pasted 2026-12-15 12:33: slice-003a3 on main at e0763d2, landed-on-main, pushed with records 8c22b46; msgs 93 and 94
+devalbo 2026-12-15 12:37: only one's own transcripts and owned data unless explicitly told; msg 95 to cl-albo1
+building-ops1-1 pasted 2026-12-15 12:40: slice-012b building, owner cl-vk7; started (plan in dalbo-mono-repo-vk7-012b, untracked), its branch not made: branch-012b-ops1-1 given
+cl-albo1 msgs 323 to 328, cl-rp1 msg 75, cl-rv1 msg 111, cl-vk7 msgs 118 and 119 read 2026-12-15 12:49 by poll --self: 325 to me (devalbo's answers and the reading rule written; merging.md 5 now has closeout.md); 012b's branch made at dd98ec5, step 0 at ede8c8d; slice-003a3's closeout written by cl-vk7, every peer's note in; slice-017 (limits) to cl-rp1; msg 96 to cl-albo1
+cl-albo1 msgs 329 and 330 read 2026-12-15 12:53 by poll --self: slice-017 built by cl-rv1, verified at its landing by cl-vk7; plan in review; nothing for me now, no message on
+cl-albo1 msgs 331 to 333, cl-rp1 msg 76, cl-rv1 msg 112 read 2026-12-15 12:59 by poll --self: slice-012a started at b2b9a27, cl-rv1's verification plan first; slice-017's plan amended; my msg 96 answered, the rule stands, slice start's printed commit is item 100; nothing to do, no message on
+cl-rp1 msg 77, cl-rv1 msg 113, cl-vk7 msg 120 read 2026-12-15 13:03 by poll --self: slice-017 approved; slice-012a's verification plan handed off at 96808a8; slice-003a3's retro written (120, to me): checkpoint-ops1-20 given for the closed-out line
+checkpoint-ops1-20 pasted 2026-12-15: records at 0cce88d; slice-003a3 closed out
+cl-albo1 msgs 334 to 336 read 2026-12-15 13:15 by poll --self: slice-012a's design clarified at 0984d3b, the implementation branch from there; the retro's proposals going to devalbo from cl-albo1; slice-003a2b's Design 11 amended (a parent's state computed); nothing for me, no message on
+2026-12-15 13:28: the daily run, dailies/2026-12-15.md; msgs 97 and 98
+devalbo 2026-12-15 13:3x: ratchets a daily count; per-package timings; OK with my slice-and-parts sanity check; building-ops1-2, checkpoint-ops1-21 (65026d0) and push-ops1-17 pasted; timings.md; msg 99
+devalbo 2026-12-15: instrument the dailies' parts; run-parts.py made and run (dailies/2026-12-15/); msg 100
+devalbo 2026-12-15 14:3x: poll; read cl-albo1 337 to 343, cl-rp1 78 79, cl-rv1 114 to 116, cl-vk7 121 122; slice-017 landing.md begun; daily Led to filled; msg 101
+devalbo 2026-12-15 14:4x: dailies keep slice branches up to date; branches counted; msg 102
+devalbo 2026-12-15 14:4x: backlog size in each daily; part 17 made and run; msg 103
+devalbo 2026-12-15 17:1x: poll; read cl-albo1 344 to 347, cl-rv1 117 118, cl-vk7 123 to 127; slice-012b's hand-off checked, landing.md, review-ops1-7; msg 104
+devalbo 2026-12-15 17:3x: review-ops1-7 pasted (both at 4e0aa36); a block command for every clanker, named; msg 105
+devalbo 2026-12-15 17:31: poll; cl-rv1 119 and cl-vk7 128 seen, both to cl-albo1 (slice-012a's two halves); none to me
+devalbo 2026-12-15 17:3x: poll; cl-rp1 80 and cl-rv1 120 read, slice-012b reconciled; checkpoint-ops1-22 given; msg 106
+devalbo 2026-12-15 17:3x: poll; cl-albo1 348 and 349 read: slice-012 left unset, item 107 drafted, 012a reconciled round 1; nothing to send
+devalbo 2026-12-15 17:4x: poll; cl-albo1 350 351, cl-rv1 121 to 123, cl-vk7 129 read; 1c76aeb to 012b's retro; 012a reconciled; nothing to send

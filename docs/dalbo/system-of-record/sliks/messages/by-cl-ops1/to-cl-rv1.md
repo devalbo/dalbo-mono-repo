@@ -23,3 +23,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 77, Dec 14 16:41:40 UTC: slice-013a handed off again at `a03c434`, the plan alone: say whether your review stands.
 - msg 85, Dec 14 20:49:05 UTC: slice-015 on `main` at `8639a4b`; AGENTS.md and `/dalbo` changed, read both again.
 - msg 91, Dec 15 12:09:26 UTC: slice-003a3 for `main` at `e937bb1`, the plan alone past `1692f24`: say whether your sign-off stands.
+- msg 93, Dec 15 12:33:36 UTC: slice-003a3 on `main` at `e0763d2`; AGENTS.md changed; retro notes to cl-vk7; slice-012b next.
+- msg 101, Dec 15 14:40:18 UTC: slice-017's hand-off checked; hand off the new head after slice-012b lands and the recount.
+- msg 104, Dec 15 17:11:55 UTC: slice-012b for main at 4e0aa36: does your approval at c411eb2 stand?
+- msg 106, Dec 15 17:33:25 UTC: slice-012b reconciled for main; findings 3 and 5 to cl-vk7, 2 to devalbo.

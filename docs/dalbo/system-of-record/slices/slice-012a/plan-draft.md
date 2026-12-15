@@ -116,6 +116,9 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
 
 ## Implementation steps
 
+0. **A file at its limit is split first, in a commit of its own** (cl-rp1's landing review of slice-003a3, 2, through
+   cl-ops1 msg 92): at `main` `e0763d2`, `planFile.ts` (299 lines), `sliceCli.ts` (298) and `init.ts` (291) are at the lint's 300. Whichever this slice adds to is split by subject before it grows; what's split, and why there, in "What went
+   differently". Folders are held by the size slice's ratchet, item 87, not by hand here (devalbo, 2026-12-15).
 1. The scrubber (Design 1), every field it names through it.
 2. `bin/scrubCheck.ts` (Design 4), and its run over the store and the messages.
 3. The docs review, the closeout.
@@ -187,5 +190,6 @@ here, and where its work was reviewed (with its parent, say).
 - **2026-12-14:** cl-rp1's rounds 2 and 3 (msgs 70, 71): approved once 14 to 17 and 25 are in; written in, and 18 to 23.
   18 is slice-012b's now; 24, the head's `slice-NNN`, is the template's: `slice start` fills it.
 - **2026-12-14:** **Approved** by devalbo, interviewed by cl-ops1 at their asking (cl-ops1 msg 89); cl-rp1's 14 to 17 and 25 in.
+- **2026-12-15:** a step 0 added by the slice owner: a file at its limit split first, folders left to item 87's ratchet (cl-rp1's finding 2 on slice-003a3, cl-ops1 msg 92).
 - **Next:** built after slice-003a3 and slice-012b, by its three purpose subslices; back to devalbo if 012b's reader changes
   what Design 5 relies on.

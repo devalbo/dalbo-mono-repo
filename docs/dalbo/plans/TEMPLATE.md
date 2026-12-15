@@ -107,7 +107,9 @@ learned. Never the plan rewritten.
 
 ## Closeout
 
-Filled in when the slice ends, landed or not, and committed as the branch's last commit: each
+Written after the land, by the slice owner, in `closeout.md` in the slice's folder on `records` (devalbo,
+2026-12-15: "Closeout shouldn't really go until the land is completed into main"; merging.md 5); a slice stopped
+unlanded is closed out the same way. It holds: each
 "Done when" criterion ticked against its proof (or finished, or moved to a named follow-up), the
 branch and its commits, the final `pnpm check`, the validation, changes from the plan, the merge,
 the landing, every fact about the slice from the store, the docs review, and what's left (which
@@ -115,7 +117,7 @@ becomes subslices).
 
 ## Retro
 
-Written at the closeout: what went well, what didn't, and what to do differently next time.
+Written after the closeout, in `retro.md` beside it (merging.md 5).
 
 ## Review
 
