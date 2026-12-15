@@ -149,6 +149,12 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
 0. **A file at its limit is split first, in a commit of its own** (cl-rp1's landing review of slice-003a3, 2, through
    cl-ops1 msg 92): at `main` `e0763d2`, `planFile.ts` (299 lines), `sliceCli.ts` (298) and `init.ts` (291) are at the lint's 300. Whichever this slice adds to is split by subject before it grows; what's split, and why there, in "What went
    differently". Folders are held by the size slice's ratchet, item 87, not by hand here (devalbo, 2026-12-15).
+   **And `tests/integration/` is regrouped before it grows** (amended 2026-12-15, devalbo, asked cl-rv1's msg 130 question,
+   "Regroup first, in 012a"): the verification's `scrubbed/` would take it from 22 entries to 23, past slice-017's row of 22.
+   So its four steps files (`steps.ts`, `storeSteps.ts`, `storeVersionSteps.ts`, `jsonStoreSteps.ts`) move into
+   `tests/integration/steps/`, a commit of its own by cl-rv1, whose tests they are, before `scrubbed/` is merged: 22 to
+   19, then 20. Once slice-017 is on `main`, the merge that brings it lowers that folder's row to its count, the shrink
+   kept.
 1. The scrubber (Design 1), every field it names through it.
 2. `bin/scrubCheck.ts` (Design 4), and its run over the store and the messages.
 3. The docs review, the closeout.
