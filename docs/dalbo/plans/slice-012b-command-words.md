@@ -44,7 +44,7 @@ One reading of a command's words, the same as Optique's, in code with one place 
 - [x] Item 94's three, each with a test that fails on `main` today. **Proof:** a drain left behind, `run.test.ts`; `usage`'s git line, `usage.test.ts`; a `cd` to a file, `runBlock.test.ts`. Each failed with `main`'s code put back by hand in the branch, not run on `main` itself.
 - [x] Every other scenario passes unchanged. **Proof:** 429 passing before, 441 after: RELAY-01's three on four stores; the one expected to fail and the 230 skipped as they were.
 - [x] The docs brought up to date in the same commits: the data page, the README, the catalog. **Proof:** the package's README and the features' README here; on `records`, uncommitted for devalbo: `docs/guide/data/commands-run.md` (the words read once, the drain), `docs/guide/commands.md` (`usage`'s git line, a block's `cd`), `docs/guide/stores.md` (the port, the relay's address, RELAY-01).
-- [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
+- [x] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%. **Proof:** approved at `c411eb2`, round 3 (cl-rv1 msg 118), `slices/slice-012b/reviews/code/by-cl-rv1.md` on `records`; `pnpm check --force` at `75b8110`, exit 0, coverage 100%, only the plan after it.
 
 ## Design and contracts
 
@@ -268,6 +268,10 @@ The reviewers' reports, their answers, the last round, and the maintainer's answ
 [the reviewers' briefs](../review-briefs.md) have them. A slice not reviewed on its own says so
 here, and where its work was reviewed (with its parent, say).
 
+cl-rv1's code review, three rounds, in `slices/slice-012b/reviews/code/by-cl-rv1.md` on `records`: round 1 (msg 116), changes
+asked, four findings, all taken at `bd6ae66`; round 2 (msg 117), changes asked, both already built at `75b8110`; round 3
+(msg 118), approved at `c411eb2`.
+
 ## The story so far
 
 - **2026-12-14:** Drafted by cl-albo1, cut from slice-012a and the Optique review, devalbo's interview carried over.
@@ -284,4 +288,6 @@ here, and where its work was reviewed (with its parent, say).
   review's; to cl-rv1 for review (cl-vk7 msg 121).
 - **2026-12-15:** cl-rv1's review, round 1 (msg 116): changes asked, for one finding; all four taken at `bd6ae66` (cl-vk7 msg 123).
 - **2026-12-15:** Design 1 clarified by the planner (cl-albo1 msg 344); built at `75b8110`.
-- **Next:** cl-rv1's round 2; then the hand-off to cl-albo1, merging 1.
+- **2026-12-15:** cl-rv1's round 2 (msg 117) crossed msg 124, its asks built at `75b8110` (cl-vk7 msg 125); round 3 (msg 118),
+  **approved** at `c411eb2`. The Done when all ticked; handed off to cl-albo1, merging 1 (cl-vk7 msg 126).
+- **Next:** cl-albo1 merges 1; cl-vk7 writes slice-012a's implementation plan.
