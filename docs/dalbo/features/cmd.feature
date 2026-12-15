@@ -78,3 +78,14 @@ Feature: dalbo cmd
         """
         dalbo: no slices
         """
+
+    # cl-rv1's V6: slice-012a, Design 1, a block's dalbo line judged as a command of its own.
+    @CMD-08
+    Scenario: a mistyped --relay in a block's line, read back with the kind in its place
+      When I run:
+        """
+        DALBO_AUTHOR=devalbo pnpm dalbo cmd blk-5 -- "pnpm dalbo usage --rely ws://someone:a-secret@localhost:9/"
+        """
+      Then it exits 2
+      And dalbo usage --block blk-5 names usage and ***redacted: a relay address***
+      And dalbo usage --block blk-5 doesn't name someone and a-secret

@@ -61,3 +61,22 @@ Feature: dalbo usage
       When I run "pnpm dalbo usage --since 2999-01-01T00:00:00.000Z --author devalbo"
       Then what it prints doesn't name slice add
       And it exits 0
+
+  Rule: What's kept of a mistyped command (slice-012a)
+
+    # cl-rv1's V5: Design 1, an unknown option's value in words not read, its kind when it has one.
+    # usage, not slices: a slice command is given the tests' relay, whose own word would be counted.
+    # The author by DALBO_AUTHOR: words not read can't name one, and a row needs one (R9).
+    @USAGE-05
+    Scenario: a mistyped --relay refused, its row kept with the kind in the secret's place
+      When I run "DALBO_AUTHOR=devalbo pnpm dalbo usage --rely ws://someone:a-secret@localhost:9/"
+      Then it exits 2
+      And the row kept of usage names --rely and ***redacted: a relay address***
+      And the row kept of usage doesn't name someone and a-secret
+
+    @USAGE-06
+    Scenario: a mistyped option's value with no shape, kept as ***redacted***
+      When I run "DALBO_AUTHOR=devalbo pnpm dalbo usage --rely hunter2"
+      Then it exits 2
+      And the row kept of usage names --rely ***redacted***
+      And the row kept of usage doesn't name hunter2
