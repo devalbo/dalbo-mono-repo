@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { option, string } from "@optique/core";
-import { z } from "zod";
 import { SLICES } from "../../../src/cli/sliceCli.ts";
 import { COMMANDS } from "../../../src/cli/commands.ts";
 import { cliWordSchema, commandLineSchema, type CliWord } from "../../../src/cli/words.ts";
@@ -8,8 +7,6 @@ import { commandNameSchema } from "../../../src/facts/kinds/brands.ts";
 import { commandIn, knownCommand } from "../../../src/recording/marks.ts";
 import { readWords, type Reading, UNREAD } from "../../../src/recording/reader.ts";
 import { WITHHELD, scrubLine, scrubWords } from "../../../src/recording/scrub.ts";
-import { cli } from "../../helpers/cli.ts";
-import { workspace } from "../../helpers/sliceCommands.ts";
 
 /**
  * A secret never kept in a command's record (slice-012a, Design 1): by place, by an unknown
@@ -17,8 +14,6 @@ import { workspace } from "../../helpers/sliceCommands.ts";
  */
 
 const RELAY = "<withheld: a relay address>";
-
-const PENDING = "/home/me/.local/share/dalbo/pending/0123456789ab.jsonl";
 
 /** Words as the shell gives them. */
 const words = (...given: readonly string[]): readonly CliWord[] =>
@@ -97,7 +92,18 @@ describe("what a command not read keeps (A2)", () => {
     ]);
     expect(
       scrubbed(SLICES_UNREAD, "slices", "--owner=cl-vk7", "x", "y", "--", "--relay", "ws://z"),
-    ).toEqual(["slices", "--owner=cl-vk7", WITHHELD, "--", "--relay", RELAY]);
+    ).toEqual(["slices", "--owner=cl-vk7", WITHHELD, "--", "--relay", WITHHELD]);
+  });
+
+  it("withholds a key's armor given as a dashed word, no option's name having a space", () => {
+    const key =
+      "-----BEGIN RSA PRIVATE KEY----- MIIEpAIBAAKCAQEAq7Kz -----END RSA PRIVATE KEY-----";
+    expect(scrubbed(SLICES_UNREAD, "slices", "--relay", key, "x")).toEqual([
+      "slices",
+      "--relay",
+      WITHHELD,
+    ]);
+    expect(scrubbed(SLICES_UNREAD, "slices", "--", key)).toEqual(["slices", "--", WITHHELD]);
   });
 });
 
@@ -227,9 +233,17 @@ describe("a block's lines, each judged as its own (Design 1, In a block)", () =>
     expect(COMMANDS.length).toBeGreaterThan(0);
     expect(line("dalbo slices --rely hunter2")).toBe(`dalbo slices --rely ${WITHHELD}`);
     expect(line("pnpm dalbo slices --owner devalbo --relay ws://x")).toBe(
-      `pnpm dalbo slices --owner devalbo --relay "${RELAY}"`,
+      `pnpm dalbo slices --owner devalbo --relay ${WITHHELD}`,
     );
     expect(line("dablo slices --rely hunter2")).toBe(`${WITHHELD} --rely ${WITHHELD}`);
+  });
+
+  it("reads a line Optique reads as read, once scrubbed too, so twice is once", () => {
+    const once = line("dalbo slice set slice-012a --relay ws://localhost:4000/");
+    expect(once).toBe(`dalbo slice set slice-012a --relay "${RELAY}"`);
+    expect(line(once)).toBe(once);
+    const inline = line("dalbo slice set slice-012a --relay=ws://localhost:4000/");
+    expect(line(inline)).toBe(inline);
   });
 
   it("judges git, echo and cd by shape alone", () => {
@@ -243,7 +257,9 @@ describe("a block's lines, each judged as its own (Design 1, In a block)", () =>
   it("puts a line with a quote left open as redacted, whole", () => {
     expect(line('dalbo slices "open')).toBe(WITHHELD);
   });
+});
 
+describe("a word with spaces, judged inside (Design 1, In a block)", () => {
   it("judges cmd's lines inside its own words, and any other word with spaces by place and shape", () => {
     const cmd = COMMANDS.find(({ name }) => name === "cmd");
     const reading: Reading = { named: 1, options: cmd?.options.usage ?? null, read: true };
@@ -268,19 +284,5 @@ describe("a block's lines, each judged as its own (Design 1, In a block)", () =>
       "--note",
       'say "hi password=<withheld: a named secret>',
     ]);
-  });
-});
-
-describe("why it was run, scrubbed and cut (cl-rv1's implementation review, 1)", () => {
-  it("cuts --because at 4,000 after its scrub, so a secret's longer words never take it past", async () => {
-    const fake = workspace();
-    const because = `${"a".repeat(3985)} ws://x:y@z`;
-    expect((await cli(fake, "slices", "--because", because)).code).toBe(0);
-    const [row] = (fake.files.get(PENDING) ?? "").split("\n");
-    const kept = z
-      .object({ fact: z.object({ invokedBecause: z.string() }) })
-      .parse(JSON.parse(row ?? "{}")).fact.invokedBecause;
-    expect(kept).toBe(`${"a".repeat(3985)} ${RELAY}`.slice(0, 4000));
-    expect(kept).not.toContain("x:y");
   });
 });

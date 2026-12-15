@@ -56,9 +56,7 @@ describe("what's kept of what was typed (slice-013a, Design 2, chosen 4 and 7)",
           read: true,
         },
       ),
-    ).toBe(
-      'dalbo cmd blk-1 "dalbo slices --relay \\"<withheld: a relay address>\\"" "dalbo slices"',
-    );
+    ).toBe('dalbo cmd blk-1 "dalbo slices --relay <withheld>" "dalbo slices"');
     expect(typedOf(words("status"), "git")).toBe("git status");
   });
 });

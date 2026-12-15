@@ -7,7 +7,7 @@ import {
   splitWords,
 } from "../cli/words.ts";
 import { type Found, type SecretKind, secretsIn } from "../secrets/shapes.ts";
-import { parseSync } from "@optique/core";
+import { type Parser, parseSync } from "@optique/core";
 import {
   commandIn,
   isAgentValued,
@@ -109,14 +109,14 @@ const judgedRead = (read: ReadWords): readonly CliWord[] => {
 
 /**
  * A value's word in words not read: kept for an option the command marks safe whose value is an
- * agent's name, who ran it and for whom (C7); any other withheld, a safe free text's too.
+ * agent's name, who ran it and for whom (C7); any other `<withheld>`, a safe free text's too.
  */
-const valueKept = (option: TermWord, value: CliWord, known: boolean): CliWord => {
-  if (value === "" || isPlaceholder(value)) return value;
-  if (known && markOf(option) === "safe" && isAgentValued(option)) return value;
-  const kind = kindOf(option);
-  return kind === null ? WITHHELD : withheldAs(kind);
-};
+const valueKept = (option: TermWord, value: CliWord, known: boolean): CliWord =>
+  value === "" ||
+  isPlaceholder(value) ||
+  (known && markOf(option) === "safe" && isAgentValued(option))
+    ? value
+    : WITHHELD;
 
 /** An option's word in words not read: its name as typed, a value after `=` or `:` as `valueKept`. */
 const optionKept = (word: CliWord, part: Part): CliWord => {
@@ -129,10 +129,19 @@ const optionKept = (word: CliWord, part: Part): CliWord => {
   );
 };
 
+/** A space in a dashed word's name: no option's name has one, a key's armor given as a word does. */
+const HAS_SPACE = /\s/u;
+
+/** A dashed word's name: before `=` or `:` where one is given inline. */
+const nameIn = (word: CliWord): string => {
+  const at = inlineAt(word);
+  return at === -1 ? word : word.slice(0, at);
+};
+
 /** One word of a command dalbo couldn't read, as A2 keeps it. */
 const unreadWord = ({ word, part }: ReadWord): CliWord => {
   if (part.is === "command" || isPlaceholder(word)) return word;
-  if (startsWithDash(word)) return optionKept(word, part);
+  if (startsWithDash(word)) return HAS_SPACE.test(nameIn(word)) ? WITHHELD : optionKept(word, part);
   if (part.is === "value" && part.of !== null) return valueKept(part.of, word, true);
   return WITHHELD;
 };
@@ -252,6 +261,21 @@ const programOf = (
 };
 
 /**
+ * Whether Optique reads a line's options, a withheld option already put in its place left out: what's
+ * withheld is optional, so a line read before it was scrubbed is read after (scrubbing twice is once).
+ */
+const parsed = (parser: Parser, words: readonly CliWord[]): boolean =>
+  parseSync(
+    parser,
+    words.filter(
+      (word, at) =>
+        !isPlaceholder(word) &&
+        !isPlaceholder(word.slice(inlineAt(word) + 1)) &&
+        !(startsWithDash(word) && inlineAt(word) === -1 && isPlaceholder(words[at + 1] ?? "")),
+    ),
+  ).success;
+
+/**
  * A whole line kept (a block's, `dalbo …`, `git …`): a dalbo line judged as its command, read where
  * Optique reads it and A2's where it doesn't; git, `echo` and `cd` by shape alone; any other as a
  * command dalbo couldn't read; one that won't split, a quote left open, `<withheld>` whole.
@@ -264,9 +288,7 @@ export const scrubLine = (line: CommandLine): CommandLine => {
   const named = skip === 0 ? null : commandIn(rest);
   const read = readWords(
     rest,
-    named === null
-      ? UNREAD
-      : { ...named, read: parseSync(named.parser, rest.slice(named.named)).success },
+    named === null ? UNREAD : { ...named, read: parsed(named.parser, rest.slice(named.named)) },
   );
   const scrubbed = judged(dalbo ? read : byShapeAlone(read));
   return commandLineSchema.parse(

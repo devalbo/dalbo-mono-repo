@@ -95,7 +95,7 @@ describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, De
     );
     expect(slices?.fact).toMatchObject({
       // the relay refuses an address with a login, so the line isn't read: --because's text withheld (C7)
-      commandTyped: 'dalbo slices --relay "<withheld: a relay address>" --because <withheld>',
+      commandTyped: "dalbo slices --relay <withheld> --because <withheld>",
       invokedBecause: "password=<withheld: a named secret>",
     });
     expect(JSON.stringify(slices?.fact)).not.toContain("hunter2");
@@ -104,7 +104,7 @@ describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, De
       ({ fact }) => fact.type === "commandRan" && fact.resolvedToCommand === null,
     );
     expect(refused?.fact).toMatchObject({
-      commandTyped: 'dalbo slices --relay "<withheld: a relay address>" --rely <withheld>',
+      commandTyped: "dalbo slices --relay <withheld> --rely <withheld>",
     });
   });
 });
