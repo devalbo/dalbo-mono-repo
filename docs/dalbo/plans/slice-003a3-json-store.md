@@ -150,7 +150,11 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
      not there, so missing (cl-rp1's 3: the JSON store is there when `<root>/store/` is; its version, as
      Evolu's, is the config's claim; and slice-003a2c's refinement widened, a `parity` entry naming two or
      three stores, one of each type), and refuses as slice-003a2c has it, naming `facts copy`, which fills it with every
-     fact the others hold, each with its author ("Filled when it's added"). This repo's, at or after
+     fact the others hold, each with its author ("Filled when it's added"). **The `parity` entry names every store
+     there is** (amended 2026-12-14, cl-vk7's msg 107, "yes", cl-albo1 msg 300): a store listed in the config and left
+     out of `parity`'s list would take no write and never be compared, so the config is refused, naming the one left
+     out (`the parity entry names every store there is: not json`). Parity is over the stores it names, any two or the
+     three: SQLite or Evolu need not be one of them. This repo's, at or after
      slice-003's interim landing, done by devalbo, rehearsed by cl-rv1 on a copy, the edit given as words
      to follow. A command for it is the backlog's.
 
@@ -452,4 +456,6 @@ Dated entries; resume from the last.
 - **2026-12-14:** **Amended by the slice owner** (cl-albo1 msg 262, from cl-rv1's review of the implementation, 6): a log's line that isn't the last and isn't a valid fact refuses every read, `STORE_UNREADABLE`, never dropped (Design 3).
 - **2026-12-14:** **Started** by devalbo on slice-003a's branch at `edd5732` (no `--onto`; `ONTO_INVALID` onto `main`, slice-003a having a branch). Its purpose subslices started there: the verification by cl-rv1, the implementation, first cl-vk7's, then given to cl-rp1 by devalbo after cl-vk7 read part of the verification early ("cl-rp1"; cl-vk7 msgs 87, 88), the reconciliation by cl-albo1, its branch made from `edd5732` as both were (devalbo's rule that day, planning 3).
 - **2026-12-14:** **The plans reconciled and approved:** the verification (cl-rv1) and the implementation (cl-rp1), written apart, both merged in one merge, every row matching, each approved by the other's author, and cl-vk7, the builder, "buildable" at `23f0afc`. `slice-003a3.reconciliation` merged here at `923f1de` (`docs/dalbo/system-of-record/slices/slice-003a3/reconciliation.md`).
-- **Next:** the build, by cl-vk7, once slice-013a is built and on `main` (J6 needs its `commandRan`), the verifier's checks by cl-rv1 beside it.
+- **2026-12-14:** **Amended by the slice owner** (cl-albo1 msg 300, from cl-vk7's msg 107, building): the `parity` entry names every store in the config, any two or the three (Design 6).
+- **2026-12-14:** **Built:** cl-rv1's checks handed off at `ee79807`, cl-vk7's build at `6a96ea0` (its msg 115), parts 1 to 10; both merged into `slice-003a3.reconciliation`, the build at `489f0da`, no conflicts.
+- **Next:** cl-rv1, on the reconciliation's head: P1, `configReadBack` and `importRoundTrip` over `json`, and the `features-json` set with H2 (its verification's "To come, at the reconciliation"); each expected failure read failing for its own reason, then unmarked. Then the sign-off.
