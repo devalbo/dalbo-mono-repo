@@ -171,6 +171,9 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      README and the data page:** a secret that fits a brand, a lowercase password that parses as an agent's name, is kept.
      **Tested as a place:** for each option whose value can be kept, a token, a relay address with a login and an AWS key
      put at its value in a line not read, a unit test; and that place added to the leak property test (cl-rv1's).
+     **C12, a value A5 keeps is judged by shape as well** (cl-vk7's msg 145, confirmed): a brand can take a secret
+     (`--onto`'s branch name takes a GitHub token and an AWS key), and Design 1 judges by shape "anywhere in what goes
+     through it", so a kept value goes through the shapes too.
    - **A6, at the landing: `password`, `passwd` and `passphrase` count at a name's end with no separator** (devalbo,
      2026-12-15, of cl-rp1's landing question 2, `PGPASSWORD=hunter2` kept: "Yes, same take-back"): `PGPASSWORD=`,
      `MYSQLPASSWD=` are named secrets, as `DB_PASSWORD=` is. `token` and `secret` don't, glued, since too many ordinary
