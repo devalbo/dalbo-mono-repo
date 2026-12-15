@@ -10,8 +10,8 @@ implementation plan isn't written, and I've read nothing of it. Where a check na
 `main` at `e0763d2`. slice-012b's single reading of the words comes first and isn't on `main` yet (Design 5): checks
 here say what's seen in a row, never how the words were read. Written for `slice-012a.verification`, 2026-12-15
 (cl-albo1 msg 331). My four questions (msg 113) answered in the design at `0984d3b` (cl-albo1 msg 334), and taken in here;
-so is `--text`, the check's third kind of path, clarified at `7d43de4` (cl-albo1 msg 346), and the reconciliation's C2
-(cl-albo1 msg 348).
+so is `--text`, the check's third kind of path, clarified at `7d43de4` (cl-albo1 msg 346), the reconciliation's C2
+(cl-albo1 msg 348), and C3, an empty read with `--text` (cl-albo1 msg 352).
 
 **The docs sweep** (planning.md 2): slice-012a has no `notes.md`. Its parent's, `slices/slice-012/notes.md`, says nothing
 of secrets, scrubbing or `<withheld>`. Since the approval, only the plan's step 0 (2026-12-15) was added, and it bears on
@@ -95,7 +95,9 @@ Past them:
     `—relay`) on a command refused for its words; a word with a secret's shape where a positional goes. In each row no
     piece of the secret is found, in any field, and `commandTyped` names the kind where it was. One more, a line long
     enough that the secret straddles the field's 8,000-character cut: no piece of it kept (Design 1, scrubbed first, then
-    cut). R10 is changed with it.
+    cut). And a `--because` of 3,990 characters with a relay address near its end: the row is written, `invokedBecause` at
+    most 4,000, no piece of the address kept, its word cut where it falls (cut at 4,000 after the scrub, the implementation
+    at `e26f3ad`, from my review's finding 1). R10 is changed with it.
   - **V3, a block:** `dalbo cmd` with a dalbo line holding a secret, a mistyped one, a git line with one in its message,
     a line with a quote left open. The `cmd` row's `commandTyped` and `resolvedToCommand`, the run's `targetsTyped`, and
     each dalbo line's own row hold no piece of any; the open-quote line is `***redacted***` whole. Only what the shape
@@ -104,13 +106,16 @@ Past them:
     written, the `commandRan` of the same command scrubbed (Design 2).
   - **V8, `bin/scrubCheck.ts`:** over a scratch store's export, a pending file and a `.draining-` file, with rows of
     mine holding secrets put in by hand in dalbo's own row form, each path given (`<export zip> --pending <file>…`). It
-    prints the rows read by kind and by file, and the ids of the rows it would change; no piece of any secret is in its
+    prints the rows read by kind and by file, and each row it would change, an export's by its fact's id and a pending
+    file's by file and line, since a pending row has no id (cl-vk7's review, riding 1); no piece of any secret is in its
     output; it exits 1. Over clean rows it names none and exits 0. Over an export with no rows, or a file it can't read,
     it exits 2, so an empty read never passes for clean (Design 4, its use clarified at `0984d3b`).
     **With `--text <file>…`** (Design 4, clarified at `7d43de4`): message files of mine, one holding a secret of each
     kind on a known line, one clean. It counts them by file, beside the rows; names the file and line of each change,
-    and no piece of the secret; exits 1. The clean file alone exits 0. A `--text` file that can't be read exits 2, and
-    so does a run given only `--text` files that are empty, since it read nothing. A message is judged by shape alone:
+    and no piece of the secret; exits 1. The clean file alone exits 0. A `--text` file that can't be read exits 2. An empty
+    read is judged by what was given (Design 4, C3, `9b11cff`): an export with no rows exits 2 even with `--text` files
+    that have lines; an empty `--text` file exits 2, named, as an unreadable one is; an empty `--pending` file counts 0
+    and, beside an export with rows, exits 0. A message is judged by shape alone:
     a mistyped `--relay hunter2` in prose is left as it is, a token's shape taken (the property test's, V2, for
     `scrubText`).
   - **V10, the drain:** a pending row with `missing` null, a secret put back into its `commandTyped` in dalbo's own form
