@@ -81,7 +81,7 @@ export const redactedAs: (kind: SecretKind) => CliWord; // ***redacted: a relay 
 /** By place, then by shape: a withheld value, an unknown option's value in words not read, then each word's shapes. */
 export const scrubWords: (words: readonly CliWord[], parts: readonly Part[]) => readonly CliWord[];
 /** Free text, by shape alone: `invokedBecause` and `errorMessage`. */
-export const scrubText: <T extends string>(text: T) => T;   // branded in, the same brand out, by its schema
+export const scrubText: (text: string) => string;   // plain text out: the caller parses it by its field's schema, after its cut
 /** A whole line kept (`dalbo …`, `git …`): split, judged as its program's, joined back quoted; a quote left open, REDACTED whole. */
 export const scrubLine: (line: CommandLine) => CommandLine;
 
@@ -121,14 +121,19 @@ bin reads for it, so its tests give it fixtures and never a file.
    importing `cli/`. A dalbo line (`dalbo`, `pnpm dalbo`) is judged by its command's options as words not read; git, `echo`
    and `cd`, by shape alone; any other, as a dalbo command not read; one that won't split, `***redacted***` whole. A word
    of a row's words that holds a line (`cmd`'s own) goes through it; `targetsTyped` too, a line at a time.
-4. **The free text:** `invokedBecause` and `errorMessage` through `scrubText`, before each cut.
+4. **The free text:** `invokedBecause` and `errorMessage` through `scrubText`, then cut and parsed by the field's own
+   schema: `errorMessage` at 20,000 as now, and `invokedBecause` at 4,000, a cut it hasn't had, since a secret's word can
+   be longer than the secret (`***redacted: a relay address***` is 31 characters) and a `--because` near its limit
+   would come out past it (cl-rv1's implementation review, 1). A unit test with a secret at 3,990.
 5. **The pending drain** (Design 4, after): a row of `takePending`'s with `missing` null has its three fields scrubbed as
    it's taken (`commandTyped` and `resolvedToCommand` by `scrubLine`, `invokedBecause` by `scrubText`); one with
    `missing` set is taken as it is.
 6. **The check** (Design 4, before), `src/secrets/check.ts` and `bin/scrubCheck.ts`: `node packages/dalbo/bin/scrubCheck.ts
    <export zip> [--pending <file>]… [--text <file>]…`. It reads each file it's named and nothing else, judges `commandRan`'s three fields and
    `runStarted`'s `targetsTyped` and `runEnded`'s `errorMessage` as the scrubber would now, and prints the rows read by
-   kind and by file, then each row it would change by file, row and field, never what's in it. A `--text` file (a
+   kind and by file, then each row it would change, never what's in it: an export's by its kind, the fact's id and the
+   field, which finds it in a store; a pending or `.draining-` file's, which has no id yet, by file, line and field
+   (cl-rv1's implementation review, 3; my verification review, riding 1). A `--text` file (a
    message on `records`) is judged whole by `scrubText`, counted by file, a change said by file and line (cl-albo1 msg
    346, Design 4 at `7d43de4`); Done when 2's run gives every `by-*/msg-*.md`, the gate's run none. Exit 0, 1 or 2, as the
    contract says. Unit tests over fixtures built with `zipOf`; the bin, a few lines, outside the unit coverage as `bin/` is.
@@ -163,7 +168,8 @@ a unit test's clock alone, nothing asserted on time.
 - **slice-012b's own tests that name `WITHHELD`** (mine, from that build): `reader.test.ts`, and the property
   `readerFollowsOptique.test.ts`, whose words-for-words check sets withheld values aside; it sets aside what the scrubber
   puts in too, so a generated word with a secret's shape isn't taken for the reader's mistake.
-- **Every test and fixture searched for `<withheld>`:** `typed.test.ts` (1), `commandsRecorded.test.ts` (4, R10's among
+- **Every test, fixture and source file searched for `<withheld>`,** `src/recording/marks.ts` and `typed.ts` among them,
+  which part 2 changes (cl-rv1's implementation review, 4): `typed.test.ts` (1), `commandsRecorded.test.ts` (4, R10's among
   them), the README (1), the data page; each brought to `***redacted: a relay address***` in the part that changes it.
   Rows already written keep `<withheld>`: a fixture with one stays.
 - `main` merged in; `pnpm check --force` passing at the head, its summary in the hand-off.
