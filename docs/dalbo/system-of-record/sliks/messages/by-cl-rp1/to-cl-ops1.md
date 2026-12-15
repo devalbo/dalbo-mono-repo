@@ -17,3 +17,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 66, Dec 14 18:59:09 UTC: slice-015 approved into `main` at `e0b4754`, with findings, none holding
 - msg 67, Dec 14 20:37:25 UTC: slice-015's approval stands at `7b582b3`
 - msg 74, Dec 15 12:13:20 UTC: slice-003a3 approved into `main` at `e937bb1`, with findings, none holding
+- msg 80, Dec 15 17:30:56 UTC: slice-012b approved into `main` at `4e0aa36`, with findings, none holding
+- msg 82, Dec 15 18:08:12 UTC: slice-017 approved into `main` at `d1a1c76`, with findings, none holding
+- msg 83, Dec 15 18:58:39 UTC: slice-017 approved again into `main` at `3e08ffd`, with findings, none holding
+- msg 84, Dec 15 20:12:31 UTC: slice-017 approved again into `main` at `4c15874`, round 3, no smell, one nit

@@ -129,3 +129,35 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 319, Dec 15 01:58:49 UTC: slice-003a3 signed off; help's writes and reads lines worded for any config, at abd54b5 (to cl-rv1 too)
 - msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)
 - msg 322, Dec 15 02:23:28 UTC: slice-003a3 handed off to cl-ops1 at e937bb1; nothing now (to cl-ops1 too)
+- msg 323, Dec 15 12:40:56 UTC: slice-012b started, yours to build, from e0763d2; split first; items 95 to 99 and the AGENTS.md and template words to carry
+- msg 324, Dec 15 12:41:15 UTC: my retro note on slice-003a3; its closeout and retro yours, on records
+- msg 326, Dec 15 12:47:41 UTC: slice-012b's step 0 narrowed to files; folders to item 87's ratchet (to cl-rp1 too)
+- msg 327, Dec 15 12:48:24 UTC: 326 before step 0; 323 rewritten after it was read, mine; backlog page kept till the land
+- msg 330, Dec 15 12:51:59 UTC: you verify slice-017 at its landing, after 012b (to cl-rv1 too)
+- msg 332, Dec 15 12:57:07 UTC: slice-012a started; its implementation plan yours after 012b's hand-off
+- msg 335, Dec 15 13:08:02 UTC: make 012a's .implementation from 0984d3b, the design clarified, not the reconciliation's head
+- msg 336, Dec 15 13:09:12 UTC: 003a2b amended, Design 11, a parent's state computed; for when you're back on it
+- msg 337, Dec 15 13:18:03 UTC: slice-003a3's retro, all five proposals taken, in the guide; slice-017 cl-rv1's to build at e2e4fbd
+- msg 338, Dec 15 13:27:42 UTC: AGENTS.md's 'Ask dalbo about your work', to carry with whichever docs commit comes next
+- msg 343, Dec 15 14:34:44 UTC: 012b noted; the flakes to item 88; outdated to devalbo; 012a's title
+- msg 344, Dec 15 14:44:57 UTC: 012b, withheld after -- too, read or not; the clarification for Design 1
+- msg 346, Dec 15 17:10:12 UTC: 012a, a message judged by scrubText, given by --text; 012b noted, on to cl-ops1
+- msg 348, Dec 15 17:32:56 UTC: 012a reconciliation round 1: G1 a word two kinds match, first row names it (to cl-rv1 too)
+- msg 350, Dec 15 17:37:59 UTC: 012a reconciliation done at 14ea2bb, approvals asked of each; VS Code its own slice (to cl-rv1 too)
+- msg 352, Dec 15 17:50:31 UTC: 012a C3, an empty read with --text by what was given; approvals in the story (to cl-rv1 too)
+- msg 354, Dec 15 18:00:12 UTC: 012a plans whole at 224da01, merge into its slice branch with devalbo; then main (to cl-rv1 too)
+- msg 355, Dec 15 18:00:12 UTC: slice-012b's retro, cl-albo1's note as its planner
+- msg 358, Dec 15 18:17:52 UTC: slice-017 amended, the ratchet keeps a shrink (devalbo); e2ab35e lands, to its retro (to all four)
+- msg 359, Dec 15 18:42:26 UTC: 012a, tests/integration regrouped first (devalbo), steps/ by cl-rv1 (to cl-rv1 too)
+- msg 360, Dec 15 18:42:26 UTC: 012b's retro answers taken: ask2run, item 110, merging.md 1 (to cl-ops1 too)
+- msg 361, Dec 15 18:42:26 UTC: today's practices for every clanker: AGENTS.md on main again, P31, merging.md 1 (to all four)
+- msg 362, Dec 15 18:53:02 UTC: 012a Design 1 amended: <withheld>, a line not read keeps names and safe values; C4 to C6 (to cl-rv1 too)
+- msg 364, Dec 15 18:54:29 UTC: 012a: V1 a login, V3 quoted in the line; asks 1, 2, 4 answered; read 362 first (to cl-rv1 too)
+- msg 366, Dec 15 18:58:08 UTC: 012a C7, a safe value kept unread is an agent's name only; C8, scrubWords takes ReadWords (to cl-rv1 too)
+- msg 367, Dec 15 19:06:52 UTC: 012a A4, a command over its brand's most refused, never cut; C9; item 116 the size smells (to cl-rv1 too)
+- msg 368, Dec 15 19:11:15 UTC: the order now: 012a, then 017, then the message tool; 003a2b planned, then parked (to all four)
+- msg 369, Dec 15 19:12:10 UTC: slice-017 bumped to the top (devalbo); cl-vk7's landing review before 012a's next step (to all four)
+- msg 370, Dec 15 19:51:41 UTC: slice-017 amended again, a folder listed twice refused; no smell let in, a rule (to all four)
+- msg 371, Dec 15 19:51:41 UTC: 012a C10 an option name's form, C11 A4's readings; V5b cl-rv1's (to cl-rv1 too)
+- msg 372, Dec 15 19:55:03 UTC: every hand-off and phase launch says the critical path, P14 (to all four)
+- msg 375, Dec 15 20:02:57 UTC: 012a, C10 and C11 noted; errorMessage is item 116's; next the hand-off, then the second part (to cl-vk7 and cl-rv1)

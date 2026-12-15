@@ -14,3 +14,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 102, Dec 14 16:32:07 UTC: my sign-off stands at 5676857, the plan alone changed
 - msg 103, Dec 14 16:44:08 UTC: my sign-off stands at a03c434, the plan alone changed
 - msg 110, Dec 15 12:12:00 UTC: my sign-off stands at e937bb1, the plan alone changed
+- msg 120, Dec 15 17:31:49 UTC: slice-012b, my approval at c411eb2 stands at 4e0aa36
+- msg 129, Dec 15 18:00:49 UTC: slice-017 handed off again at d1a1c76, main merged after slice-012b, the check passed
+- msg 132, Dec 15 18:33:34 UTC: slice-017 handed off again at 3e08ffd, amended, a shrink kept
+- msg 149, Dec 15 19:58:14 UTC: slice-017 handed off again at c179f1a, a folder listed once; limits.approved.json's same smell asked
+- msg 151, Dec 15 20:09:46 UTC: slice-017 handed off again at 4c15874, limits.approved.json listed once too

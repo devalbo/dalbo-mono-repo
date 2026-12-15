@@ -18,7 +18,7 @@ the usage guide will change, but internally it should be self consistent at a po
 the design changes, and the guide with it, but at any commit of `records` its pages agree with
 each other.
 
-**Bringing dalbo into another repo?** Read [Bringing dalbo into a repo](bringing-dalbo-in.md) first.
+**Bringing dalbo into another repo?** Read [Bringing dalbo into a repo](bringing-dalbo-in.md) first. A folder of documents with no repo: [Bringing dalbo into a folder](bringing-dalbo-into-a-folder.md).
 
 **The way of working changes as it's used** (devalbo, 2026-12-11: "yes, we are tweaking/updating
 our SDLC process in real time"): a change to the process is made when it's found to be needed, in

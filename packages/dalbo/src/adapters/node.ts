@@ -3,13 +3,15 @@ import {
   access,
   appendFile,
   mkdir,
+  readdir,
   readFile,
   realpath,
   rename,
   rm,
+  stat,
   writeFile,
 } from "node:fs/promises";
-import { dirname, resolve as absolute } from "node:path";
+import { dirname, join, resolve as absolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askOver } from "./ask.ts";
 import { checkoutCommit } from "./node/checkout.ts";
@@ -29,12 +31,26 @@ import {
   type Files,
   filePathSchema,
   fileTextSchema,
+  type Pid,
+  pidSchema,
   type ProcessOutput,
   type Processes,
   toolOutputSchema,
 } from "./ports.ts";
 
+/** Whether a process runs: one that's there but not ours to signal (`EPERM`) runs too. */
+const alive = (pid: Pid): boolean => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error instanceof Error && "code" in error && error.code === "EPERM";
+  }
+};
+
 export const nodeProcesses: Processes = {
+  pid: pidSchema.parse(process.pid),
+  running: (pid) => Promise.resolve(alive(pid)),
   run: (tool, args, cwd, input = null) =>
     new Promise<ProcessOutput>((resolve, reject) => {
       // stdin is a pipe only when there's input for it: a process that never reads stdin would
@@ -90,6 +106,16 @@ export const nodeFiles: Files = {
   },
   rename: (from, to) => rename(from, to),
   remove: (path) => rm(path, { force: true }),
+  list: (folder) =>
+    readdir(folder).then(
+      (names) => names.map((name) => filePathSchema.parse(join(folder, name))),
+      () => [],
+    ),
+  isFolder: (path) =>
+    stat(path).then(
+      (found) => found.isDirectory(),
+      () => false,
+    ),
 };
 
 /** dalbo's package folder: two up from this file, in `src/adapters`. */

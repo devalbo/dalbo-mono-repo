@@ -78,7 +78,21 @@ flowchart TD
    the plan written there from the template.
 2. **Interviewed and designed** by the planner, on the slice's branch: every answer that decides it
    a row in its Interview, quoted and dated; the concept sweep run
-   ([reviews](reviews.md#before-its-asked)).
+   ([reviews](reviews.md#before-its-asked)). **A word that counts says per what** (devalbo, 2026-12-15, taking
+   slice-003a3's retro proposal 3: "this can't hurt"): "once a command", "each write", "per read", never "once" alone;
+   slice-003a3's Design 3 said a torn line "once a read", and one `slices` said it four times.
+   **And what it waits on, asked as early as it's known** (devalbo, 2026-12-15: "whenever we start a slice or planning via
+   interview, we should try to track it ASAP"): each slice it needs, and each blocker, to monitor or to be triggered, with
+   how it's known cleared ([concepts](../concepts.md#slice), "Why a slice can't start"). Written in the plan's "Waits on",
+   under its State line, and in the roadmap's "Needs first"; asked again at `slice start`, and said there if anything's
+   still waiting.
+   **A design that names a secret says where it's kept, everywhere a command's words can put it** (devalbo, 2026-12-15,
+   taking slice-012b's retro proposals 1 and 2, interviewed by cl-ops1, msg 115: "yes, at least for now... and maybe
+   command catalog should put this info as doc/help text for each command where there's a reasonable risk of a secret
+   being used, and temper this all with your suggestion and best practices"): for a command read and one not; before and
+   after `--`; as `--x v` and `--x=v`. What the record keeps is only what's known safe (slice-012a's A2), and the property
+   test puts the secret on either side of `--`, alone and with `=`. The catalog says, for each command a secret could
+   reach, which options take one and what's kept (backlog item 112).
 3. **Reviewed:** the design alone, by the plan reviewer, then as the user wishes, a fresh
    reader walking the user through it ([reviews](reviews.md)).
    **The plan reviewer runs what the design claims of its libraries,** as standard: a claim about how SQLite, Evolu,
@@ -102,6 +116,12 @@ flowchart TD
    (devalbo, 2026-12-14, of the retros' proposal 5: "pretty much, and it's ok to amend because of new learnings, information, or experience").
 
 ## 2. The implementation and the verification, apart and at once
+
+**A plan written a while ago is refreshed first** (devalbo, 2026-12-15: "if it's planned but in backlog, the first thing
+to do is refresh the plan to make sure it's up to date since it was written"): picked up from the backlog, its design is
+swept by the planner against everything since its approval (notes, decisions, what landed, the code as it is now), and what
+changed under it is said in its story, taken in as an amendment or left with why, before either part is written
+([concepts](../concepts.md#where-work-stands-and-the-backlog)).
 
 **First, a docs sweep by the slice owner** (devalbo, 2026-12-13: "right before build, there should be a docs sweep by the slice owner when handing off work to builder and verifier for planning (builder and verifier can also do their own, and raise unaddressed post-initial design notes)"), when the design goes to the builder and the verifier: the slice's `notes.md`, its parent's,
 and anything written about it since the design was approved. Each is taken into the design as an amendment, with the user's word, or left with why, said where the builder and the verifier
@@ -204,6 +224,9 @@ read again against that code before the build begins.
    part goes to its author alone, and one the design doesn't settle to the slice owner. Only then
    does each read the other's, to approve it, and nothing in its own changes for what it reads
    there: a difference between them is the reconciliation's.
+   **The verifier asks the design for every format its checks read** (devalbo, 2026-12-15, taking slice-003a3's retro
+   proposal 4: "yes"): a file's lines, a journal's form, a refusal's words, a code. Each is a contract question, asked
+   before the checks are written, so no check assumes one; slice-003a3's J3 assumed the journal's last line.
 3. **Each part handed off** when written: committed, the format check passed, the reconciler told, naming the commit, through the
    user ([messages](messages.md)). **That commit is what shows, later, that it was written before
    the other was read;** which is handed off first doesn't matter.

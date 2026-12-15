@@ -79,9 +79,20 @@ wanted next is in [the backlog](docs/requirements.md).
   working continuously"). Given the go-ahead, carry on into whatever is yours and not blocked, and
   say what you did; don't end on "shall I…?" about your own work. Stop for a decision or a write
   that's devalbo's, someone else's step, or a message to send.
+- **Ask dalbo about your work before you act on it** (devalbo, 2026-12-15, asked whether AGENTS.md tells clankers to use
+  dalbo's reads for their work: "yes"). What dalbo records is the record: `pnpm dalbo slices --owner <you>` for your slices,
+  their states and owners; `pnpm dalbo usage --agent <you>` for what you've run. Read it at a session's start, at each
+  step's start and at each hand-off, before a message, a plan's State line or your memory, and say what it reads. Where it's
+  wrong, give devalbo the `slice set` or `slice assign` to put it right; where it can't answer, say what you'd ask it, so the
+  command can be added (the guide's merging 1 and building 1).
+- **Each question for devalbo is written down, one by one, as well as asked** (devalbo, 2026-12-15: "yes, clankers can
+  put their questions in that directory for me, one by one"): an ask of kind decide in your own
+  `backlogs/for-devalbo/from-<you>.md` on `records`, framed so it can be answered from there alone (how it came up, the
+  options and their costs, your recommendation) and naming what waits on it; closed with the answer, quoted. The form is
+  `backlogs/README.md`; the view to come, `dalbo view questions` (backlog item 109).
 - **At a session's start, catch up before saying what's next:** the end of your last session's
-  transcript (`~/.claude/projects/<project>/<session>.jsonl`, the one that names you: every
-  clanker's are in that folder), `git log` on `main` and `records`, and what's uncommitted. On
+  transcript (`~/.claude/projects/<project>/<session>.jsonl`, the one that names you, and only
+  yours: another clanker's is read only when devalbo says), `git log` on `main` and `records`, and what's uncommitted. On
   2026-12-13 cl-albo1 didn't, and asked for a review that had already come back.
 - **Never use devalbo's credentials without asking** (2026-12-10, after a clanker ran `ssh -T
   git@github.com` unasked): SSH, tokens, the keychain, `gh`, `git fetch` and `git push`. Give the
@@ -89,7 +100,11 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Command blocks are plain** (devalbo, 2026-12-12: "i don't like these "programs in a command"
   like this... NO! bad clanker!"): one command a line, no variables, `&&`, loops or `#` comments
   (devalbo's zsh runs them); an absolute `cd` first; `echo "dalbo: run <word-id>"` and `echo "dalbo:
-  end <word-id>"` around it; the check in a block of its own before the commit's. A long command's
+  end <word-id>"` around it; the check in a block of its own before the commit's. **No placeholder
+  for devalbo to fill in:** a step needing a value an earlier step prints is given once that step has
+  run, the value written in; and a git command that can page is `git --no-pager` (devalbo,
+  2026-12-15, after an archive's merge took `<records head>` as its subject, and `git show` stopped
+  at a pager: "add both lessons to... other clankers that give blocks"; "probably agents.md"). A long command's
   output goes to a log, its last lines a summary to paste back. Give a checkpoint when someone is
   about to read from it or the day is ending, not each time a draft changes (devalbo, 2026-12-13:
   "do i need to run all these checkpoints?"). Practice P31, and `processes/records.md`, Checkpoints.
@@ -203,13 +218,19 @@ wanted next is in [the backlog](docs/requirements.md).
   set to a scratch folder, in a scratch clone or folder, deleted after, as the integration tests
   do; its signing (`--author devalbo`) is test data, not a claim. The shared store, anything
   recorded, and every git write stay the maintainer's.
-- **Each agent has areas of its own: only it writes there, and anyone reads** (devalbo,
+- **Each agent has areas of its own: only it writes there, and what it hands over is read** (devalbo,
   2026-12-11: "and clankers can write to reserved/special areas exclusive to that clanker to write
   to (others can read though) - this is how we can do messaging"). Its message box on `records`,
   `docs/dalbo/system-of-record/sliks/messages/by-<agent>/`, one file a message, never edited after
   it's sent (the guide's practice P32); its own worktree; its scratch folders. An agent never writes
   in another's area, which is why no two writers meet in one file. A reviewer, read only
-  elsewhere, writes in its own areas. Committing the records' areas stays the maintainer's.
+  elsewhere, writes in its own areas. Committing the records' areas stays the maintainer's. **Read
+  your own; ask for what's another's** (devalbo, 2026-12-15: "all clankers should only look at their own session
+  transcripts, unless EXPLICITLY told to look at another clanker's transcripts... this goes for all implicitly "owned"
+  data; if you think something might be useful, you should ask"): a message box is read when devalbo has you poll, and
+  a branch, head or file when a message names it or its writer says it's ready; anything else of another's
+  (transcripts, worktree, scratch folders, a draft not handed over) only when devalbo says, asked first with what it's
+  for. The guide's principles, "Read your own; ask for what's another's".
 - **A store that's gone wrong is restarted, never patched** with hand-made writes.
 - **A plan isn't rewritten to match what happened.** Amendments agreed with the maintainer go into
   it; other differences go into its "What went differently from the plan, and why".
@@ -247,7 +268,7 @@ Node 26 or later (`.nvmrc`; dalbo refuses an older one, saying `nvm use`), pnpm 
 
 ```sh
 pnpm install
-pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format: every package, through moon
+pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits: every package, through moon
 export DALBO_AUTHOR=<you>         # who you are, once per shell: every store command needs it
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices

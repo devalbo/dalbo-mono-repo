@@ -78,12 +78,41 @@ for that isn't built: each is what says where to sharpen next ([a use case](../u
 - **Every command is wrapped** in one place that writes this row, whatever the command, so none is left out and none is counted twice.
 - **A token count is a measure,** told once by the API, not a count of rows kept elsewhere.
 - **Nothing secret is written,** since a row is never changed: a login in an address, a key, a token given as an argument is left out before it's kept, and said to have been.
-  **As built** (slice-013a, on its branch till it lands): each option and argument is marked `safe` or `withheld` where
-  its command is declared, and one not marked refuses to load; a withheld value is kept as `<withheld>` in its place,
-  in `commandTyped` and `resolvedToCommand` both, and inside a line given as one word (a `dalbo cmd` block's). Today
-  only `--relay`'s is withheld.
-- **Kept in the repo's own store,** never sent anywhere. **Built on slice-013a's branch:** a write's row goes in that
+  **As built** (slice-013a, on `main`): each option and argument is marked `safe` or `withheld` where its command is
+  declared, and one not marked refuses to load. Today only `--relay`'s is withheld.
+  **Scrubbed** (slice-012a, on its branch till it lands; Design 1 as amended at the build): `commandTyped`,
+  `resolvedToCommand`, `invokedBecause`, a block's `targetsTyped` and a run's `errorMessage` are scrubbed before
+  they're kept. A command whose words are past `commandTyped`'s most is refused before it runs, `COMMAND_TOO_LONG`
+  (A4), so a line is never cut: one a scrub takes past the most is kept as a command dalbo couldn't read, and a
+  block's lines as one `<withheld>`; `invokedBecause` and `errorMessage` are cut to their most after the scrub. A
+  secret is put as `<withheld>`, or `<withheld: a relay address>` where its kind can be said, as rows before
+  slice-012a held, so old rows and new read the same. **In a command dalbo read,** a withheld value by its place, in
+  both lines and inside a line given as one word (a `dalbo cmd` block's, each line read by Optique as its own
+  command), and anywhere, whatever has a secret's shape: a relay address, a login (in an address, or
+  `user:password@host`), a private key (across words too), a token (by its issuer's prefix, a JWT's form, after
+  `Bearer`), a named secret's value (`password=`, `token:`, `API_KEY=`). It's best effort: a password typed as a stray
+  word has no shape and is kept; `npm:foo@1.2.3` and a `mailto:` address are taken as logins. **In a command dalbo
+  couldn't read,** only what's known safe is kept ("record only what's known safe", cl-ops1's words, taken by
+  devalbo): the words naming it, each option's name as typed (in an option name's form, C10: a dash or two, a letter,
+  then letters, digits and dashes; `-----BEGIN` isn't one), `--` among them, and an agent's name given to an option it
+  marks safe (`--author`, `--owner`, `--asked-by`; devalbo: "are we recording who sent it? that's going to be
+  important for analytics"); a withheld option's value is put by its kind (C9); every other word is `<withheld>`, a
+  run of them one, a safe option's free text (`--because`, `--note`) among them (C7): `slices --onwer cl-vk7 --rely
+  hunter2` is kept as `slices --onwer <withheld> --rely <withheld>`. Each of a block's lines is read as its command
+  is, by Optique, and judged as read where it's read. Optique takes no abbreviation, so `--rel` is never `--relay`.
+  What's put in a secret's place is never taken again, so scrubbing twice is once. A row waiting in the pending file
+  is scrubbed as it's written in; one already in a store isn't changed, since its id would differ between stores.
+  `bin/scrubCheck.ts` looks over an export, the pending files and text files for what it would take now, naming each
+  by where it is, never what's in it.
+  **Read once** (slice-012b): both come from one reading of the words, held to Optique's own, word for word, by a
+  property test over every command. A word after an option that takes a value is its value, whatever it begins with,
+  where Optique took it so; `--` ends the options; `resolvedToCommand` has `--` before its positionals when one begins
+  with `-`. Words dalbo couldn't read are read the same way, each word that begins with a dash an option of its own, so
+  `--note --relay hunter2` keeps `hunter2` out.
+- **Kept in the repo's own store,** never sent anywhere. **Built** (slice-013a, on `main`): a write's row goes in that
   command's own write; a read's, or one whose store couldn't be written, waits in the pending file
   (`~/.local/share/dalbo/pending/<repo id>.jsonl`, a JSON row a line), written in at its author's next write, each
-  row once, its id the same in every store. `dalbo usage` reads the pending file with the store. With no author,
-  nothing is kept. Till it lands on `main`, `by-hand.md` is this, by hand.
+  row once, its id the same in every store. A write drains the file into one of its run's own (`.draining-<pid>-<random>`);
+  one left by a run that's gone is taken in by the next write, anyone's, each author's rows kept for theirs
+  (slice-012b). `dalbo usage` reads the pending file with the store, a row in both, or in the file twice, counted once. With no author,
+  nothing is kept. Before slice-013a, `by-hand.md` was this, by hand.

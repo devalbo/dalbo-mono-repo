@@ -7,9 +7,12 @@ import {
   option,
   optional,
   or,
+  passThrough,
   string,
 } from "@optique/core";
+import type { Usage } from "@optique/core/usage";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { COMMANDS } from "../../../src/cli/commands.ts";
 import { SLICE_GROUP } from "../../../src/cli/sliceCli.ts";
 import { commandNameSchema } from "../../../src/facts/kinds/brands.ts";
@@ -17,9 +20,11 @@ import {
   checkMarked,
   conflictWords,
   positionalWords,
+  leavesOf,
   markOf,
   OptionUnmarked,
   safe,
+  termUnknownWords,
   termWordSchema,
   withheld,
   wordsOf,
@@ -54,10 +59,10 @@ describe("each option marked safe or withheld (slice-013a, Design 3, 10, 25)", (
 
   it("refuses a word marked safe in one place and withheld in another", () => {
     safe(option("--twice-x", string()));
-    expect(() => withheld(option("--twice-x", string()))).toThrow(
+    expect(() => withheld("a relay address")(option("--twice-x", string()))).toThrow(
       conflictWords(termWordSchema.parse("--twice-x")),
     );
-    expect(() => withheld(argument(string({ metavar: "SECRET_X" })))).toThrow(
+    expect(() => withheld("a relay address")(argument(string({ metavar: "SECRET_X" })))).toThrow(
       positionalWords(termWordSchema.parse("SECRET_X")),
     );
   });
@@ -72,5 +77,31 @@ describe("each option marked safe or withheld (slice-013a, Design 3, 10, 25)", (
     );
     expect(wordsOf(parser.usage)).toEqual(["--a-x", "--b-x", "C_X"]);
     expect(wordsOf(SLICE_GROUP.usage)).toContain("--plan-from");
+  });
+});
+
+describe("one walk over a usage, for the marks and the reader (slice-012b, Design 2)", () => {
+  it("gives each option and argument, in order, and nothing for a command, a literal or an ellipsis", () => {
+    const parser = command(
+      "walk",
+      object({ a: option("--a-w", string()), b: argument(string({ metavar: "B_W" })) }),
+    );
+    expect(leavesOf(parser.usage).map((leaf) => leaf.type)).toEqual(["option", "argument"]);
+    expect(leavesOf([{ type: "literal", value: "--" }, { type: "ellipsis" }])).toEqual([]);
+  });
+
+  it("refuses to load a command taking a passthrough, as the marks can't keep or withhold what it takes", () => {
+    const options = merge(
+      object({ rest: safe(option("--rest-w", string())), raw: passThrough() }),
+      WHY,
+    );
+    expect(() => recorded(commandNameSchema.parse("pass it"), options, PASS)).toThrow(
+      termUnknownWords("passthrough"),
+    );
+  });
+
+  it("refuses a kind of term Optique adds later, at load", () => {
+    const later = z.custom<Usage>().parse([{ type: "later" }]);
+    expect(() => leavesOf(later)).toThrow(termUnknownWords('{"type":"later"}'));
   });
 });

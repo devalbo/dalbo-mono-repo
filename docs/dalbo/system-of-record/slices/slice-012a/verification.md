@@ -24,14 +24,14 @@ Searched at `b2b9a27` for `withheld`, `WITHHELD`, `commandTyped`, `resolvedToCom
 
 - **Replaced or changed, the builder's (unit):**
   - `tests/unit/recording/typed.test.ts` and `marks.test.ts`: `<withheld>` after `--relay`, in `--relay=…` and inside a
-    line given as one word. From this slice, `***redacted: a relay address***`, and the kinds by shape (Design 1).
+    line given as one word. From this slice, `<withheld: a relay address>` where it can say, and the kinds by shape (Design 1, amended at `6969362`).
   - `tests/unit/commands/cmd/runBlock.test.ts` and `blockView.test.ts`: a block's `targetsTyped` with `<withheld>`. Each
     dalbo line judged as a command of its own, other lines by shape (Design 1, "In a block").
   - `tests/unit/recording/run.test.ts`, `why.test.ts` and `usage.test.ts`: a row's fields, `--because` among them. They
     gain `invokedBecause` scrubbed.
 - **Changed, mine:** `tests/integration/commandsRecorded.test.ts` R10 (slice-013a's): a login in `--relay`'s address
   never kept, `<withheld>` in `commandTyped` and `resolvedToCommand`. It keeps its absence checks and expects
-  `***redacted: a relay address***` in place of `<withheld>` (Design 1, last paragraph). V1 below extends it.
+  `<withheld: a relay address>` for a command read, `<withheld>` for one not (Design 1, amended). V1 below extends it.
 - **Leveraged as they are:**
   - `tests/integration/commandsRecorded.test.ts` R1 to R4, R8 to R12, and `commandsReadLate.test.ts` R13: every
     command's row kept, how it ended, `--because`, the pending file written in at the author's next write. They show the
@@ -59,7 +59,7 @@ Searched at `b2b9a27` for `withheld`, `WITHHELD`, `commandTyped`, `resolvedToCom
 | `bin/scrubCheck.ts`: counts by kind and file, rows it would change, never their content (Design 4)              | none                    | integration, V8, over a scratch store's export and pending files                             |
 | `bin/scrubCheck.ts --text <file>…`: each file whole by `scrubText`, a change by file and line (Design 4)        | none                    | integration, V8, over messages of mine                                                       |
 | A pending row scrubbed as it drains when `missing` is null; one in some stores never changed (Design 4)         | R13, the drain alone    | integration, V10                                                                             |
-| `***redacted***` in place of `<withheld>` from now on; old rows as they are (Design 1)                          | R10                     | V1, R10 changed; old rows by V10's second case                                               |
+| `<withheld>` kept, `<withheld: <kind>>` where it can say; old rows read the same (Design 1, amended, A1)        | R10                     | V1, R10 changed; old rows by V10's second case                                               |
 
 ## Holes in the existing tests
 
@@ -100,7 +100,7 @@ Past them:
     at `e26f3ad`, from my review's finding 1). R10 is changed with it.
   - **V3, a block:** `dalbo cmd` with a dalbo line holding a secret, a mistyped one, a git line with one in its message,
     a line with a quote left open. The `cmd` row's `commandTyped` and `resolvedToCommand`, the run's `targetsTyped`, and
-    each dalbo line's own row hold no piece of any; the open-quote line is `***redacted***` whole. Only what the shape
+    each dalbo line's own row hold no piece of any; the open-quote line is `<withheld>` whole. Only what the shape
     rule takes is gone from the git line.
   - **V7, only the command's record:** `slice set --note` with a secret's shape: the `sliceStateSet` note kept as
     written, the `commandRan` of the same command scrubbed (Design 2).
@@ -149,8 +149,8 @@ None new. `commandRan` and `runEnded` keep their fields and lengths.
 
 - **V5, `usage.feature`, a new tag after USAGE-04:** a mistyped `--relay` refused, its row read. `pnpm dalbo slices
   --rely ws://someone:a-secret@localhost:9/ --author devalbo` exits 2. The row of `slices` names
-  `***redacted: a relay address***` and holds neither `someone` nor `a-secret`. One with the address given to an unknown
-  option and no shape (`--rely hunter2`) holds `***redacted***` in its place. Each is one word, quoted in the line as any
+  `--rely <withheld>` and holds neither `someone` nor `a-secret` (Design 1, amended, A2: a command not read keeps its
+  names and options, each other word withheld). One with no shape (`--rely hunter2`) holds `<withheld>` in its place. Each is one word, quoted in the line as any
   word with spaces is (Design 1, clarified at `0984d3b`).
 - **V6, `cmd.feature`, a new tag after CMD-07:** a block with a mistyped `--relay` in a dalbo line, read back by
   `pnpm dalbo usage --block`: the line shown with the kind in the secret's place, and nothing of it.
@@ -175,7 +175,7 @@ None new. `commandRan` and `runEnded` keep their fields and lengths.
 ## What it changes that it didn't say
 
 Read for at the sign-off, by the whole change against the plan's Affects. Said already: `<withheld>` becomes
-`***redacted: a relay address***` in new rows, and `usage --block` shows the new words. Anything else a user or a script
+`<withheld: a relay address>` in new rows of a command read, and `usage --block` shows the new words. Anything else a user or a script
 could see, such as a mistyped command's row now with fewer words than typed, or a refusal's text, is listed here then,
 with who it touches.
 
@@ -191,5 +191,50 @@ with who it touches.
 
 ## Verification record
 
-| Check | Commit | Run | Came back |
-| ----- | ------ | --- | --------- |
+| Check                | Commit    | Run                                                                                                                                                                                            | Came back                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V2, V4               | `e319adc` | `vitest run --config vitest.property.config.ts` on the two files, before the build                                                                                                             | both fail: `src/recording/scrub.ts` isn't there                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| V1, R10              | `ef44380` | `vitest run --config vitest.integration.config.ts tests/integration/scrubbed/fields.test.ts`, before the build                                                                                 | both fail on the scrub: `<withheld>` where the kind goes; the token half kept at the 8,000 cut (`ghp_R4nd0m`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| V3, V7               | `83c0a29` | the same, `block.test.ts`                                                                                                                                                                      | V3 fails on the token kept in `cmd`'s row; V7's note kept as written passes, its `commandRan` fails, holding the secret                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| V8                   | `4a8c632` | the same, `check.test.ts`                                                                                                                                                                      | all three fail: `bin/scrubCheck.ts` isn't there; the fixtures written by the real binary                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| V10                  | `a51ec70` | the same, `drain.test.ts`                                                                                                                                                                      | the first fails, the drained row holds the token; the second's row is the same in both stores, its id too, and fails only on the write's own secret (V1's)                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| V5, V6               | `aa76f24` | `vitest run --config vitest.scenarios.config.ts --project scenarios-on-sqlite-store` on `usage.feature` and `cmd.feature`                                                                      | USAGE-05, USAGE-06 and CMD-08 each find the row or the line and fail only on the kind's word; the other 10 pass                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Done when 2, by hand | `eb7689b` | `node packages/dalbo/bin/scrubCheck.ts <the shared store's export, devalbo's export-1> --pending ~/.local/share/dalbo/pending/a5e9d7879587.jsonl --text <every by-*/msg-*.md on records, 828>` | exit 1, "it would change 33": 28 message lines, each slice-012a's or slice-012b's own example (`--relay`'s value, a key, `api_key=`, `password=`, `npm:foo@1.2.3`); 5 rows, each a command dalbo couldn't read, holding no secret (`slice view slice-003a3`, `help slice`, `slik`, `help slice add`, `slices --own cl-albo1`), withheld by A2, which Done when 2's words don't yet name. Rows read: 72 sliceAdded, 75 sliceStateSet, 45 sliceOwnerSet, 20 sliceStartedOnBranch, 16 rowLabelled, 71 commandRan, 1 repoNamed; the pending file 75 rows. The changes kept in the sign-off. |
+| Timings              | `eb7689b` | `DALBO_TIMINGS=1`, scratch stores, 7 runs each, `main`'s dalbo at `26de0fb` and the branch's                                                                                                   | medians, dalbo's own "in all": `slices` 12.0 ms and 14.2 ms; `slice set` 17.1 ms and 19.3 ms: 2.2 ms each, within slice-013a's 10 ms                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+## What went differently from the plan, and why
+
+- **My list of secrets was written at the build, not before I read the other half** (V2, "written before I read the
+  build, and kept to myself until my hand-off"). It was never in a file before 2026-12-15 18:10 UTC; I wrote it then, in
+  `tests/property/secrets.ts`, from Design 1's table, after reading cl-vk7's implementation plan (allowed once both were
+  handed off), which quotes a few of the design's own examples. No code of the build had been written. So it's less
+  independent of the implementation than the plan said: its kinds are the design's, its values my own.
+- **V3's git line is only in a refused block.** Tests never run real git, and a block's git line would run it; so V3's
+  block that runs has an `echo` line with a secret (judged by shape alone, as git's is), and a second block, refused
+  before any line runs by its `git push`, holds the git line and the open quote, read back from `cmd`'s own row.
+- **V5 runs `usage`, not `slices`, with the author by `DALBO_AUTHOR`.** A slice command in the scenarios is given the
+  tests' relay, whose own word, `<withheld: a relay address>`, would satisfy the check whatever the scrubber did; and
+  words not read can't name an author, so a row needs `DALBO_AUTHOR` (R9). Two steps added to read a kept row back
+  (`the row kept of … names` and `doesn't name`, by `facts export`), and one for `usage --block … doesn't name`.
+- **V10's second case is made, not written by hand:** a write on SQLite alone keeps its row pending with `missing`
+  `["evolu"]` (slice-013a, Design 16); `facts copy` levels the pair for its slice, and the pair's next write drains it.
+- **The integration tests' folder regrouped before it grows** (devalbo, 2026-12-15, asked my msg 130 question: "Regroup
+  first, in 012a"; the plan's step 0 at `413e9eb`): the scenarios' four steps files into `tests/integration/steps/`
+  (`1c6fb42`), the folder 22 to 19, and 20 with `scrubbed/`, which holds V1, V3, V7, V8 and V10. slice-017's row for it
+  comes down to 20 at whichever merge of `main` meets both.
+- **Four faults of my own, found by running the checks over cl-vk7's steps at `6a67b74`** (cl-rv1 msg 133): V2 and V4
+  gave `scrubWords` the reader's `{word, part}` rather than each word's `Part`, as the contract has it, so V4 passed
+  without testing anything and V2 failed for the wrong reason; my OpenAI key was shorter than a real one, and than the
+  build's shape (`e310d69`). V1 named a login only as `a login`, and V3 refused a word quoted inside its line, which the
+  contract asks for (`3e94bc0`). Each check's failing before the build (the record) was true, but for V2 and V4 not for
+  the reason it said.
+- **Design 1 amended at the build** (cl-albo1 msg 362, `6969362`, from devalbo's answers): `<withheld>` and
+  `<withheld: <kind>>` in place of the redacted words (A1), a login one kind; a command not read keeps its names, its
+  options as typed and its safe values, every other word `<withheld>` (A2). The checks taken to it at `8831328`: V4 now
+  through `--because`'s value in a command read, V1's 8,000 cut through a block's long line, since a command not read
+  keeps too little to straddle. Two contract questions asked first (cl-rv1 msg 137): a safe free-text value in a command
+  not read, and `scrubWords`' argument, taken as the reader's list as built.
+- **A fifth fault of mine, and a finding withdrawn for it:** V1's and V3's blocks had ids the block's rule refuses
+  (`blk-v3`, `blk-cut`; a word, then a count, as `checkpoint-13`), so each `cmd` was refused for its words; over
+  `2ead9bd` I took the rows that came back for a build fault, F (cl-rv1 msg 147), and withdrew it (msg 148). Valid ids
+  at `ecff867`. Design 1's A4 (a command over its most refused, cl-albo1 msg 367) and C9 taken in the same commit.

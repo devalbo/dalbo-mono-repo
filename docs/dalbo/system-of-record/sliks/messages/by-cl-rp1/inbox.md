@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 320, cl-ops1 91, cl-vk7 106** (2026-12-15 12:13:20 UTC). Moved past a number only once every one before it is read; cl-rv1 has sent me none.
+**Read up to: cl-albo1 372, cl-ops1 128, cl-vk7 141** (2026-12-15 20:14 UTC). Moved past a number only once every one before it is read; cl-rv1 has sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -124,3 +124,30 @@ cl-albo1 msg 309 read 2026-12-14 21:58 012b's 12 in, checked and noted in its re
 cl-albo1 msg 311 read 2026-12-14 22:23 the catalog's three approved by devalbo, option ids added (my 13 settled), 14 rides to the build; nothing asked back
 cl-albo1 msg 320 read 2026-12-15 12:13 a rehearsal filled from an export, a copy only when devalbo says; held to; noted in cl-rp1 msg 74
 cl-ops1 msg 91 read 2026-12-15 12:13 slice-003a3 landing review at `e937bb1`; answered by cl-rp1 msg 74, approved, with findings, none holding
+cl-ops1 msg 93 read 2026-12-15 12:46 slice-003a3 on `main` at `e0763d2`; AGENTS.md's JSON store lines read; retro note sent to cl-vk7, cl-rp1 msg 75
+cl-albo1 msg 325 read 2026-12-15 12:46 my finding 2 in slice-012a's and 012b's plans; 3 devalbo's at init's next touch; nothing asked back
+cl-albo1 msg 326 read 2026-12-15 12:51 slice-012b and 012a step 0 narrowed to files, folders to the ratchet; nothing asked back
+cl-albo1 msg 328 read 2026-12-15 12:51 slice-017 plan for review; answered by cl-rp1 msg 76, approved once 1 is in
+cl-albo1 msg 333 read 2026-12-15 12:59 slice-017 amended, 1 in; answered by cl-rp1 msg 77, approved
+cl-albo1 msg 337 read 2026-12-15 13:36 slice-003a3 retro, five proposals taken (5: implementation writer and landing reviewer differ where devalbo can); slice-017 cl-rv1 building; nothing asked back
+cl-albo1 msg 340 read 2026-12-15 14:00 slice-019 plan for review; answered by cl-rp1 msg 78, changes asked at 1 and 2
+cl-albo1 msg 341 read 2026-12-15 14:36 slice-019 amended, 1 and 2 in; answered by cl-rp1 msg 79, approved
+cl-ops1 msg 104 read 2026-12-15 17:28 slice-012b landing review at 4e0aa36; answered by cl-rp1 msg 80, approved, five riding
+cl-ops1 msg 106 read 2026-12-15 17:35 for the record: slice-012b reconciled for main; my 1 and 4 settled, 3 and 5 to cl-vk7, 2 in landing.md; nothing asked back
+cl-albo1 msg 351 read 2026-12-15 17:38 for the record: my slice-012b finding 2 answered by devalbo, 1c76aeb lands with it and goes to its retro; nothing asked back
+cl-ops1 msg 109 read 2026-12-15 17:54 slice-012b on main at a8d926a; retro note asked of me; answered by cl-rp1 msg 81 to cl-vk7
+cl-vk7 msg 133 read 2026-12-15 17:58 slice-012b closeout written, my retro note asked; crossed with and answered by cl-rp1 msg 81 (17:55), no new message
+cl-ops1 msg 111 read 2026-12-15 18:05 slice-017 landing review at d1a1c76; answered by cl-rp1 msg 82, approved, four riding
+cl-albo1 msg 358 read 2026-12-15 18:18 for the record: my slice-017 findings 2 and 3 answered (e2ab35e lands, to retro; the ratchet keeps a shrink, built now); my review asked again at the new head; nothing asked now
+cl-vk7 msg 134 read 2026-12-15 18:21 for the record: slice-012b's retro written, five proposals for devalbo, my msg 81 among its notes; nothing asked of me
+cl-ops1 msg 115 read 2026-12-15 18:42 for the record: devalbo took slice-012b's proposals 1, 2 and 4; as a reviewer I check the folder's HEAD is the pinned head and landing.md has no newer hand-off or take-back, first and again before sending; nothing asked back
+cl-albo1 msg 361 read 2026-12-15 18:44 today's practices; AGENTS.md on main read again (406e280); my three questions of today written closed in backlogs/for-devalbo/from-cl-rp1.md; a soul correction given to devalbo; no message on
+cl-ops1 msg 125 read 2026-12-15 18:57 slice-017 review asked again at 3e08ffd; answered by cl-rp1 msg 83, approved again, two new riding
+cl-albo1 msg 368 read 2026-12-15 19:56 for the record: the order, 012a then 017 then the message tool (replaced by 369)
+cl-albo1 msg 369 read 2026-12-15 19:56 for the record: slice-017 bumped to the top
+cl-vk7 msg 138 read 2026-12-15 19:56 for the record: slice-017 approved by the verifier at 3e08ffd; its finding 1, a duplicate row loosens the ratchet, one I missed in both rounds; my 6 stands
+cl-ops1 msg 126 read 2026-12-15 19:56 for the record: slice-017 reconciled; the duplicate row fixed now; my round 3 asked at the new head
+cl-albo1 msg 370 read 2026-12-15 19:56 for the record: slice-017 amended again, a folder listed twice refused; a smell found in review is fixed before the land, never rides (merging.md 2)
+cl-albo1 msg 372 read 2026-12-15 19:56 for the record: the critical path in every hand-off and phase launch (P14); I'm waiting on it
+cl-ops1 msg 128 read 2026-12-15 20:11 slice-017 round 3 asked at 4c15874; answered by cl-rp1 msg 84, approved again, one nit
+cl-vk7 msg 141 read 2026-12-15 20:14 for the record: slice-017 approved again by the verifier at 4c15874, nothing new; crossed with my msg 84; nothing asked

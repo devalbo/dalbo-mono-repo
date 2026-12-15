@@ -6,7 +6,7 @@ import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { repoIdSchema } from "../../../src/facts/storeWhere.ts";
 import { runRecorded } from "../../../src/recording/run.ts";
 import { cli } from "../../helpers/cli.ts";
-import { type Fake, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { type Fake, type FakeOptions, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
 import { TRIO_SEEN } from "../../helpers/trio.ts";
 import type { Ran } from "../../../src/recording/row.ts";
@@ -21,6 +21,7 @@ import { cliWordSchema, usageSchema } from "../../../src/cli/words.ts";
 const TRY_IT: Ran = {
   name: commandNameSchema.parse("try it"),
   options: object({}),
+  read: true,
   words: ["try", "it"].map((word) => cliWordSchema.parse(word)),
   usage: usageSchema.parse("usage"),
   why: null,
@@ -79,6 +80,53 @@ describe("a read's row, pending until its author's next write", () => {
   });
 });
 
+describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, Design 4)", () => {
+  it("scrubs a pending row's line, what it resolved to and why, as it's written in", async () => {
+    const fake = workspace();
+    await cli(fake, "slices", "--because", "first");
+    expect((await cli(fake, "slices", "--rely", "hunter2")).code).toBe(2);
+    const old = (fake.files.get(PENDING) ?? "")
+      .replaceAll('"dalbo slices', '"dalbo slices --relay ws://me:pw@host')
+      .replace('"first"', '"password=hunter2"');
+    fake.files.set(PENDING, old);
+    await cli(fake, "slice", "add", "--name", "one");
+    const slices = [...fake.rows.sqlite.values()].find(
+      ({ fact }) => fact.type === "commandRan" && fact.commandName === "slices",
+    );
+    expect(slices?.fact).toMatchObject({
+      // the relay refuses an address with a login, so the line isn't read: --because's text withheld (C7)
+      commandTyped: 'dalbo slices --relay "<withheld: a relay address>" --because <withheld>',
+      invokedBecause: "password=<withheld: a named secret>",
+    });
+    expect(JSON.stringify(slices?.fact)).not.toContain("hunter2");
+    expect(JSON.stringify(slices?.fact)).not.toContain("me:pw");
+    const refused = [...fake.rows.sqlite.values()].find(
+      ({ fact }) => fact.type === "commandRan" && fact.resolvedToCommand === null,
+    );
+    expect(refused?.fact).toMatchObject({
+      commandTyped: 'dalbo slices --relay "<withheld: a relay address>" --rely <withheld>',
+    });
+  });
+});
+
+describe("a long line at the drain (slice-012a, cl-rv1's V1)", () => {
+  it("keeps a line cut inside a quote as its command, not withheld whole", async () => {
+    const fake = workspace();
+    await cli(fake, "slices");
+    // As an older dalbo kept a long line: cut at 8,000 inside its quote.
+    const cutLine = `dalbo slices --owner cl-vk7 "x ${"a".repeat(7960)}`;
+    fake.files.set(
+      PENDING,
+      (fake.files.get(PENDING) ?? "").replace('"dalbo slices"', JSON.stringify(cutLine)),
+    );
+    await cli(fake, "slice", "add", "--name", "one");
+    const slices = [...fake.rows.sqlite.values()].find(
+      ({ fact }) => fact.type === "commandRan" && fact.commandName === "slices",
+    );
+    expect(slices?.fact).toMatchObject({ commandTyped: "dalbo slices --owner cl-vk7 <withheld>" });
+  });
+});
+
 describe("rows a store is still missing, and what's carried", () => {
   it("on one store of the pair, keeps what the other is missing pending, till a write reaches it", async () => {
     const fake = workspace({ store: "sqlite" });
@@ -99,6 +147,47 @@ describe("rows a store is still missing, and what's carried", () => {
     await cli(fake, "slice", "set", "slice-001", "--state", "building");
     expect(ranIn(fake, "sqlite").toSorted()).toEqual(["slice add done", "slice set done"]);
     expect(pendingIn(fake)).toMatchObject([{ fact: { commandName: "slice set" } }]);
+  });
+});
+
+describe("a drain left behind by a run that's gone (slice-012b, Design 6)", () => {
+  const DRAIN = `${PENDING}.draining-999-left`;
+
+  /** A read by each of two authors, their rows in a drain of run 999's, as a run killed partway leaves it. */
+  const leftAt = async (options: FakeOptions = {}) => {
+    const fake = workspace(options);
+    await cli(fake, "slices");
+    await cli(fake, "slices", "--author", "cl-rv1");
+    fake.files.set(DRAIN, fake.files.get(PENDING) ?? "");
+    fake.files.delete(PENDING);
+    return fake;
+  };
+
+  it("is taken in by the next write: its author's rows written, another's put back, the drain gone", async () => {
+    const fake = await leftAt();
+    await cli(fake, "slice", "add", "--name", "one");
+    expect(ranIn(fake, "sqlite").toSorted()).toEqual(["slice add done", "slices done"]);
+    expect(pendingIn(fake)).toMatchObject([{ fact: { commandName: "slices" } }]);
+    expect([...fake.files.keys()].filter((file) => file.includes(".draining-"))).toEqual([]);
+  });
+
+  it("is left while its run still runs, as is a file that names no run", async () => {
+    const fake = await leftAt({ running: [999] });
+    fake.files.set(`${PENDING}.draining-left`, "");
+    await cli(fake, "slice", "add", "--name", "one");
+    expect(ranIn(fake, "sqlite")).toEqual(["slice add done"]);
+    expect([fake.files.has(DRAIN), fake.files.has(`${PENDING}.draining-left`)]).toEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it("is left to the run that moved it first", async () => {
+    const fake = await leftAt();
+    const files = { ...fake.ctx.files, rename: () => Promise.reject(new Error("ENOENT")) };
+    await cli({ ...fake, ctx: { ...fake.ctx, files } }, "slice", "add", "--name", "one");
+    expect(ranIn(fake, "sqlite")).toEqual(["slice add done"]);
+    expect(fake.files.has(DRAIN)).toBe(true);
   });
 });
 

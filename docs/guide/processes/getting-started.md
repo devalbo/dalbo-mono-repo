@@ -63,16 +63,17 @@ set beyond them, the fences by folder, the types, the format and the commits. Wh
   `src/facts/evolu*.ts`; Web Crypto (`crypto.subtle`, `crypto.randomUUID`), `TextEncoder` and string paths in the
   core, async throughout. A core module mustn't reach `node:*` through what it imports, either. Some of
   `src/commands/` still do, from before (backlog item 86).
-- **What the lint refuses** (`.oxlintrc.json`, run by `pnpm check`): `any`, a non-null `!`, and type assertions
+- **What the lint refuses** (`oxlint.config.ts`, run by `pnpm check`): `any`, a non-null `!`, and type assertions
   (`typescript/consistent-type-assertions`); and no rule is disabled in the code.
-- **The sizes held to,** each said where it's held (cl-vk7's msg 96, cl-rv1's msg 97, looked up, not remembered):
-  - **50 lines a function, 300 a file:** oxlint's own defaults for `eslint/max-lines-per-function` and
-    `eslint/max-lines`, turned on as errors by `.oxlintrc.json`'s `"pedantic": "error"`, with no options, so held by
-    `pnpm check` but written nowhere here; an oxlint upgrade could change them unseen (backlog item 87).
-    `.oxlintrc.smells.json` warns sooner, at 30 and 200, run by no check yet (slice-010).
-  - **12 entries a folder, files and folders both:** bfg-mono-repo's code-style rule 49 (its `docs/style-guide.md`, held
-    there by a ratchet), kept here by hand, with no check; `src/commands/` holds 19 already (item 87). A folder at
-    twelve is split before it's added to, and said in the plan.
+- **The sizes held to,** each written once in `packages/limits` and checked by `pnpm check` (slice-017; the
+  [style guide](../style-guide.md), 1):
+  - **50 lines a function, 300 a file:** read by the lint from `packages/limits`. `.oxlintrc.smells.json` warns sooner,
+    at 30 and 200, run by no check yet (slice-010).
+  - **12 entries a folder, files and folders both:** the `sizes` task, a ratchet. The nine folders over it when it came in
+    are listed in `folder-sizes.approved.json` and may only shrink, a shrink lowering the row in the same commit; a folder
+    at twelve is split before it's added to, and said in the plan.
+  - **A package's own limit,** in its `package.json`'s `"limits"`: stricter is free; looser needs devalbo's row in
+    `limits.approved.json`, held by the `limits` task.
 - **Coverage 100%, from `tests/unit/` alone;** a file left out needs devalbo's approval
   (`coverage-exclusions.approved.json`).
 - **Tests never run real git;** integration tests run the binary with `TEST_DALBO_STORE_DIR` set.

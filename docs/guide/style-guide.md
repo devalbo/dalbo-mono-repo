@@ -3,8 +3,9 @@
 Every rule a check refuses code for, written here, so a clanker knows it before writing rather than from the refusal
 (devalbo, 2026-12-14: "if we have linting rules in place, there should be a style guide that documents them so clankers
 aren't surprised"). Read with [getting started, from the tech side](processes/getting-started.md), before a first
-change. Read from the configs on `main` at `be25bc9`: `.oxlintrc.json`, `.oxlintrc.smells.json`, `tsconfig.base.json`,
-`.oxfmtrc.json`, `.commitlintrc.json` and `.moon/tasks/checks.yml`.
+change. Read from the configs on `main` at `be25bc9`: `.oxlintrc.json` (`oxlint.config.ts` from slice-017),
+`.oxlintrc.smells.json`, `tsconfig.base.json`, `.oxfmtrc.json`, `.commitlintrc.json` and `.moon/tasks/checks.yml`; and
+from slice-017, `packages/limits`, `folder-sizes.approved.json` and `limits.approved.json`.
 
 **Kept with the configs:** a slice that changes a config changes this page in the same commit, as its other docs
 (AGENTS.md: "A slice's docs are its own work"). A rule here that no config holds says so, and where it does come from.
@@ -58,13 +59,13 @@ it where it doesn't. Most agree; three tensions are said at the end, not hidden.
 
 ## How it's run
 
-`pnpm check` runs, through moon, `:typecheck :lint :coverage :integration :property :scenarios :exclusions :format`,
-and passes only if all do. The lint is `oxlint --type-aware -c .oxlintrc.json .` (oxlint 1.96.0, with
+`pnpm check` runs, through moon, `:typecheck :lint :coverage :integration :property :scenarios :exclusions :format
+:sizes :limits`, and passes only if all do. The lint is `oxlint --type-aware -c oxlint.config.ts .` (oxlint 1.96.0, with
 `oxlint-tsgolint` for the type-aware rules), so rules that need types (`strict-boolean-expressions`,
 `no-unsafe-*`) hold. `docs/` and `archive/` aren't linted. **Tests are linted as code is,** every limit included: a `describe` is a
 function, so one over 50 lines is refused, and a test file is split into `describe`s by subject (cl-vk7's msg 99).
 
-## 1. The lint (`.oxlintrc.json`)
+## 1. The lint (`oxlint.config.ts`), and the sizes
 
 **Three of oxlint's categories, as errors:** `correctness` (111 rules here), `suspicious` (44) and `pedantic` (107), counted by `npx oxlint --rules` with this config, 2026-12-14.
 Each is oxlint's own list for the version installed; `npx oxlint --rules` lists them, each enabled one marked. An
@@ -72,9 +73,19 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
 
 **The pedantic rules most often met,** as cl-vk7 and cl-rv1 met them building:
 
-- **Sizes, at oxlint's defaults, written nowhere else** (cl-vk7's msg 96; backlog item 87): `eslint/max-lines`, 300
-  lines a file; `eslint/max-lines-per-function`, 50 a function; and `max-depth`, `max-nested-callbacks` and
-  `max-classes-per-file` at theirs. A file near 300 is split by subject before it's added to.
+- **Sizes, written once and checked** (slice-017; backlog item 87). The limits are typed in `packages/limits`
+  (`LIMITS`): **300 lines a file and 50 a function**, which the lint reads (`max-lines`, `max-lines-per-function`), and
+  **12 entries a folder**, files and folders both, in a package's `src/` or `tests/`, which the `sizes` task holds. A
+  package may set its own in its `package.json`'s `"limits"`, each `{ "most", "why" }`; a stricter one is free, and a
+  looser one needs a row in `limits.approved.json` with devalbo's words, held by the `limits` task, one row a package's limit. The other three size
+  rules `pedantic` holds are written in `oxlint.config.ts` at the values it held them by: `max-classes-per-file` 1,
+  `max-depth` 4, `max-nested-callbacks` 10. A file near 300 is split by subject before it's added to.
+- **The folder limit is a ratchet** (devalbo, 2026-12-15: "Ratchet, as bfg (Recommended)"): `folder-sizes.approved.json`
+  lists each folder that was over 12 when the check came in, at its count then, nine in `packages/dalbo`. A listed
+  folder may shrink, never grow, and a shrink is kept: one below its row fails until the commit that shrank it lowers the
+  row to its count (devalbo, 2026-12-15: "Yes, in slice-017 now"); a folder not listed may never pass 12; and a listed
+  one back within it fails until its row is taken off. Each folder is listed once; a list naming one twice is refused. Over it, a folder is grouped into folders by subject, said in the plan. `archive/` and fixtures'
+  packages aren't counted. Run alone: `node packages/limits/bin/folderSizes.ts`.
 - **Types, strictly:** `typescript/strict-boolean-expressions` (a condition is a boolean, never a string or number taken
   as one), `no-unsafe-argument`, `-assignment`, `-call`, `-member-access`, `-return` (nothing typed `any` passes
   through), `switch-exhaustiveness-check` (every case of a union), `restrict-plus-operands`, `prefer-nullish-coalescing`,
@@ -128,10 +139,8 @@ for them is slice-010's. Aim for them; the lint's limits are where it refuses.
 
 ## 3. Not in any config, held by hand
 
-- **12 entries a folder,** files and folders both, in a package's `src/` or `tests/`: bfg-mono-repo's code-style rule 49,
-  kept here by hand with no check (cl-vk7's msg 96). Over it, a folder is grouped into folders by subject, said in the
-  plan. `src/commands/` holds 19 on `main` (`be25bc9`), and 20 on `slice-013a.implementation`, where `cmd/` was added as its
-  plan chose (`357be04`); `src/cli/` is at 11 there (cl-vk7's msg 99). Backlog item 87 makes it checked.
+- **This page's numbers kept to `LIMITS` by hand,** at each review: no test reads this page, which is written on
+  `records` (slice-017, Design 5).
 - **A test of things at once, or of a kill, can be read from one failure** (devalbo, 2026-12-14: "yes, add it to the style guide and template", taking slice-003a2c's retro proposal from cl-vk7's msg 103 and cl-rv1's msg 100): it prints what each
   side did, its output and exit, when it fails, from its first commit, never an assertion that cuts them; and it kills
   at a point the test can reach (a hook, a file appearing), never after a time. V9 and V15 each flaked and couldn't be

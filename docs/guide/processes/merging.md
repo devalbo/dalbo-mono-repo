@@ -64,6 +64,20 @@ builder). Once the slice is built, signed off and merged into its own branch
 ([building](building.md#4-merged-into-the-slices-branch)), it decides it's done enough to land
 ([P42](../practices.md)). Then it:
 
+0. **Reads the slice's row in the store, and says it** (devalbo, 2026-12-15, taking slice-003a3's retro proposal 2: "that's
+   what it's there for - feel free to use it!!!"): `pnpm dalbo slices`, the slice's state, its owner, each purpose
+   subslice's owner. Whatever isn't so is put right first, its `slice set` or `slice assign` given to the user, and the
+   hand-off says what the row reads. In slice-003a3 it would have caught the slice never `building`, `.implementation`
+   still cl-rp1's, and the reconciliation naming the wrong owner, before the landing; `dalbo handoff` (slice-003b) is to
+   check it.
+
+   **A commit carried on the branch to land with it is named in the plan's story, when it's put there** (devalbo,
+   2026-12-15, taking slice-012b's retro proposal 3: "if it makes telling something is out of sync easier, to trigger a
+   followup/investigation, this is fine, since those arriving at the work learn that something might be out of date";
+   after `1c76aeb` on slice-012b and `e2ab35e` on slice-017 each reached its landing unnamed): words for `main` that ride
+   with a slice, say. Carrying isn't forbidden; a commit the plan doesn't name is what the hand-off reads as out of sync,
+   and follows up.
+
 1. Sees that the slice's branch is at the commit the verifier signed off, or a clean merge past it (devalbo,
    2026-12-13: "Check it at the hand-off"; by hand, then `dalbo handoff`'s to refuse), and `pnpm check` pass at
    the head it hands off, nothing uncommitted (slice-003a: `dalbo check`, the
@@ -96,12 +110,27 @@ run it again; it runs it where it doubts the proof, and says why. Until `dalbo c
 the attestation is the hand-off's words.
 
 - **Into `main`:** a plan reviewer and a verifier, from their briefs, in rounds the user
-  passes between them.
+  passes between them. **A landing reviewer may be one who planned or built the slice** (devalbo, 2026-12-15,
+  after cl-rp1, who wrote slice-003a3's implementation plan, said so first: "Landing reviews make sense as an
+  implementer because they're reviewing the process to bring stuff into the main branch, which isn't a process they
+  really control"): a landing review reads whether the slice is fit to merge now, not whether its design was right, so
+  it's no less a review for being read by its maker. Saying so first, as cl-rp1 did, is still the form. **But the
+  implementation plan's writer and the landing's reviewer are different clankers, where the user can** (devalbo,
+  2026-12-15, taking slice-003a3's retro proposal 5, cl-rp1's: "i'm ok with 5 as it is"): a reviewer who wrote the plan
+  reads its own choices back. Where no other is free, the maker reviews, saying so first.
 - **Into a parent's branch:** none required; one asked where the part is big. A parent is reviewed
   whole once its subslices have landed ([P36](../practices.md)).
 - **Archiving the records ([the records](records.md)):** none; the reviews are for a slice's work
   (devalbo, 2026-12-10, asked whether the reviewers read the records branch before it merges into
   `main`: "true... merging into main verbage is historically for code/slice work").
+
+**A review reads what's intended** (devalbo, 2026-12-15, taking slice-012b's retro proposal 4 as cl-ops1 reframed it,
+msg 115: "yes, that sounds good"; first, "part of reviewing is making sure you're reviewing what's intended (stuff getting
+out of sync can be a real problem)"): every review asked names the full pinned head; the reviewer checks, before it
+reads and again before it sends, that its worktree's `HEAD` is that commit and that `landing.md` has no newer hand-off
+or take-back, and if either fails, stops and says so. Item 110's tool does both at once; `dalbo handoff` (slice-003b)
+lets a review refuse a stale head; and the one who receives a hand-off acknowledges it, gathering what the reviews will
+use (item 113).
 
 The scribe gives the user the command block that puts each reviewer's worktree at the pinned
 head ([P31](../practices.md)), and the reviewer's brief. Each review is written in
@@ -110,7 +139,10 @@ naming the head: by the reviewer, or by the scribe copying the reviewer's messag
 approval holds for that head only; a new hand-off asks again, unless the reviewer says nothing it
 read changed. Changes asked send the branch back to building. The scribe never judges a finding:
 the user answers each, with a fix, an amendment or a follow-up; a nit rides to the next touch
-([P29](../practices.md)).
+([P29](../practices.md)). **But a smell isn't let in** (devalbo, 2026-12-15, of cl-vk7's finding on slice-017, a folder listed twice
+loosening the ratchet: "that seems like a smell anyway... let's not let smells in"): a finding that is a
+[smell](../concepts.md#smell-and-its-types), friction to come in what lands, is fixed before the land, as an amendment,
+never left to ride or sent to the backlog. A nit, a wording or a style that costs nothing later, still rides.
 
 **Reconciled, the scribe running point** (cl-ops1's proposal, msg 19, from the first, slice-002's
 third interim landing; devalbo, 2026-12-12: "how about you act as reconciler now then?"). Once the
@@ -193,7 +225,16 @@ pnpm dalbo slice set <slice> --state <landed-on-main|landed-on-parent> --author 
 The scribe adds the landing to `landing.md`: the target, the commit it's at, and the slice's new
 state. The closeout follows (5).
 
-## 5. Close out: the retro
+## 5. Close out: the closeout and the retro
+
+**The closeout is written after the land** (devalbo, 2026-12-15: "Closeout shouldn't really go until the land is
+completed into main"), by the slice owner, in `closeout.md` in the slice's folder on `records`, beside `landing.md` and
+`retro.md`, since the plan is on `main` by then and isn't changed for it. It holds what the plan's Closeout section
+names: each Done when line and its proof (ticked at the hand-off, 1), the branch and its commits, the final `pnpm
+check` (the candidate's), the merge and the landing, the slice's facts from the store, the docs, `pnpm outdated -r`,
+the findings that rode, and what's left. The plan's State line, Closeout and Retro point to these files when the plan
+is next changed. Before 2026-12-15 the template had the closeout committed as the branch's last commit; slice-013a's
+was written before its candidate.
 
 **A formal step: a slice isn't closed out until its retro is written, or skipped with the user's permission** (devalbo, 2026-12-14: "i'd like to add it as a formal step, with the option to skip with the user's permission").
 Before it, the retro was in the plan's template and practice P15 but no step's, and four landed slices kept the
@@ -209,7 +250,7 @@ template's line in place of one (slice-003a, 003a2, 003a2c, 014).
    what the slice's story shows that no note says (a stop, a finding that came late, a time over its estimate).
    **A change to the process it suggests goes to the user as a proposal,** never straight into a rule (P15); what the
    user takes goes into the guide, quoted and dated, as any rule does.
-3. **What rode, onto the backlog:** each finding left riding stays in the closeout's note, as it was; the retro is what
+3. **What rode, onto the backlog:** each finding left riding stays in `closeout.md`, as it was; the retro is what
    puts it on the backlog, a line in the retro naming the item, or saying why it isn't one (devalbo, 2026-12-14, of the retros' proposal 3: "findings should stay closeout note... retro is what gets them onto backlog").
 4. **The findings curated,** by the slice owner ([roles](roles.md#slice-owner)): each settled, joined or left to ride on
    purpose.

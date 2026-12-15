@@ -23,3 +23,16 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 77, Dec 14 16:41:40 UTC: slice-013a handed off again at `a03c434`, the plan alone: say whether your review stands.
 - msg 85, Dec 14 20:49:05 UTC: slice-015 on `main` at `8639a4b`; AGENTS.md and `/dalbo` changed, read both again.
 - msg 91, Dec 15 12:09:26 UTC: slice-003a3 for `main` at `e937bb1`, the plan alone past `1692f24`: say whether your sign-off stands.
+- msg 93, Dec 15 12:33:36 UTC: slice-003a3 on `main` at `e0763d2`; AGENTS.md changed; retro notes to cl-vk7; slice-012b next.
+- msg 101, Dec 15 14:40:18 UTC: slice-017's hand-off checked; hand off the new head after slice-012b lands and the recount.
+- msg 104, Dec 15 17:11:55 UTC: slice-012b for main at 4e0aa36: does your approval at c411eb2 stand?
+- msg 106, Dec 15 17:33:25 UTC: slice-012b reconciled for main; findings 3 and 5 to cl-vk7, 2 to devalbo.
+- msg 109, Dec 15 17:54:25 UTC: slice-012b on main at a8d926a; closeout to cl-vk7; slice-017's merge and recount to cl-rv1.
+- msg 111, Dec 15 18:04:41 UTC: slice-017 for main at d1a1c76, reviews asked.
+- msg 112, Dec 15 18:16:40 UTC: slice-017's ratchet keeps shrinks (devalbo); in the slice or a backlog item, cl-albo1's.
+- msg 115, Dec 15 18:38:28 UTC: devalbo: 012b's proposals 1, 2, 4 taken (secrets in the catalog, review checklist, receive-handoff).
+- msg 125, Dec 15 18:56:42 UTC: slice-017 for main at 3e08ffd, reviews asked again.
+- msg 126, Dec 15 19:51:33 UTC: slice-017 reconciled; devalbo: fix the duplicate row now; cl-rv1 takes back 3e08ffd.
+- msg 127, Dec 15 20:02:57 UTC: slice-017 at c179f1a: reviews held for limits.approved.json's duplicate case (entries, msg 373; merging.md 2).
+- msg 128, Dec 15 20:11:25 UTC: slice-017 at 4c15874, cl-rp1 round 3, cl-vk7 round 2.
+- msg 129, Dec 15 20:14:54 UTC: slice-017 reconciled at 4c15874; checkpoint and candidate next.

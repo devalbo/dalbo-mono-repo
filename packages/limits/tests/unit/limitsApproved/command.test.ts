@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import { limitsApprovedRun, USAGE } from "../../../src/limitsApproved/command.ts";
+import type { FolderPath } from "../../../src/report.ts";
+import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
+
+/** limits-approved over a repo, git and the files stood in (src/limitsApproved/command.ts). */
+
+const REPO = {
+  "package.json": JSON.stringify({ name: "root" }),
+  "p/strict/package.json": JSON.stringify({
+    name: "strict",
+    limits: { fileLines: { most: 200, why: "short files" } },
+  }),
+  "p/plain/package.json": JSON.stringify({ name: "plain" }),
+  "archive/old/package.json": JSON.stringify({ name: "old", limits: { fileLines: { most: 900 } } }),
+  "limits.approved.json": JSON.stringify({ approved: [] }),
+};
+
+describe("limitsApprovedRun, reading", () => {
+  it("judges each package but the root and the archive's, at the root it's given", () => {
+    // Arrange
+    const asked: FolderPath[] = [];
+
+    // Act
+    const report = limitsApprovedRun(["/a/repo"], fakePortsAt(fakePorts(REPO), asked));
+
+    // Assert
+    expect({ report, asked }).toStrictEqual({
+      report: {
+        passed: true,
+        lines: [
+          "limits-approved ✓: 2 packages, 1 with limits of their own, 0 looser and each approved",
+        ],
+      },
+      asked: ["/a/repo"],
+    });
+  });
+
+  it("refuses a looser limit, read from a package.json, with no row", () => {
+    // Arrange
+    const loose = JSON.stringify({
+      name: "plain",
+      limits: { folderEntries: { most: 20, why: "w" } },
+    });
+
+    // Act
+    const report = limitsApprovedRun(
+      [],
+      fakePortsAt(fakePorts({ ...REPO, "p/plain/package.json": loose })),
+    );
+
+    // Assert
+    expect(report.passed).toBe(false);
+  });
+});
+
+describe("limitsApprovedRun, refusing", () => {
+  it("says its usage when given more than a root", () => {
+    // Act, Assert
+    expect(limitsApprovedRun(["a", "b"], fakePortsAt(fakePorts(REPO))).lines).toStrictEqual([
+      USAGE,
+    ]);
+  });
+
+  it("says when git can't list the files", () => {
+    // Act, Assert
+    expect(limitsApprovedRun([], fakePortsAt(fakePorts(REPO, "git can't"))).lines).toStrictEqual([
+      "✗ git couldn't list the root's files",
+    ]);
+  });
+
+  it("names a list that isn't there", () => {
+    // Arrange
+    const { "limits.approved.json": _, ...rest } = REPO;
+
+    // Act, Assert
+    expect(limitsApprovedRun([], fakePortsAt(fakePorts(rest))).lines).toStrictEqual([
+      "✗ limits.approved.json: not there",
+    ]);
+  });
+
+  it("names a package.json whose limits aren't the style guide's", () => {
+    // Arrange
+    const odd = JSON.stringify({ name: "plain", limits: { fileLines: { most: 400 } } });
+
+    // Act
+    const report = limitsApprovedRun(
+      [],
+      fakePortsAt(fakePorts({ ...REPO, "p/plain/package.json": odd })),
+    );
+
+    // Assert
+    expect(report.lines).toStrictEqual([
+      "✗ p/plain/package.json: not as it should be: limits.fileLines.why Invalid input: expected string, received undefined",
+    ]);
+  });
+});
+
+/** A row approving `plain`'s `fileLines` up to `most`. */
+const plainRow = (most: number) => ({
+  package: "plain",
+  limit: "fileLines",
+  most,
+  approvedBy: "devalbo",
+});
+
+describe("limitsApprovedRun, a list naming one package's limit twice (amended)", () => {
+  it("refuses the list whole, naming the package, the limit and both rows' most", () => {
+    // Arrange
+    const list = JSON.stringify({ approved: [plainRow(400), plainRow(350)] });
+
+    // Act
+    const report = limitsApprovedRun(
+      [],
+      fakePortsAt(fakePorts({ ...REPO, "limits.approved.json": list })),
+    );
+
+    // Assert
+    expect(report).toStrictEqual({
+      passed: false,
+      lines: [
+        "✗ limits.approved.json: not as it should be: approved.1 plain's fileLines is listed twice, at 400 and at 350: each package's limit once",
+      ],
+    });
+  });
+});

@@ -48,7 +48,7 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
 ## Done when
 
 - [ ] Each kind of secret in Design 1 is replaced, in every field named there, in a command read, one that wasn't, and a `dalbo cmd` line: a test a kind; cl-rv1's property test, putting one at any place in a line and never finding it in the row; and a scenario reading the row of a mistyped `--relay`.
-- [ ] Nothing that isn't a secret is taken for one: dalbo's ids, hashes, branch names and paths, the shared store's rows, and every message on `records`, come through unchanged but for `--relay`'s value and the examples in slice-012a's own pages: a run of `bin/scrubCheck.ts`, its output kept.
+- [ ] Nothing that isn't a secret is taken for one: dalbo's ids, hashes, branch names and paths, the shared store's rows, and every message on `records`, come through unchanged but for `--relay`'s value and the examples in slice-012a's own pages and the words a command dalbo couldn't read doesn't keep (A2; clarified 2026-12-15 at the sign-off, cl-rv1's msg 154): a run of `bin/scrubCheck.ts`, its output kept.
 - [ ] The docs brought up to date in the same commits: the data page's `commandTyped`, its two "on its branch till it lands" of slice-013a mended with it; the README; the catalog. The catalog says it once, where it says what's recorded of a command, since no command's options or output change (2026-12-15, by the planner, at the reconciliation, row 3, C2).
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
 
@@ -81,7 +81,7 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      `-`, or with a dash a Mac has joined (`—relay`), and isn't an option of that command. Each such word is judged as an
      option itself, even where it could be another's value (`--onwer --rely hunter2` takes `hunter2`; cl-rp1's 16). Its value
      is what's after `=` or `:`, or else the next word, unless that begins with a dash: `slices --note --relay hunter2` is kept as
-     `slices --note --relay ***redacted: a relay address***`. Every other word is kept, so what people mistype can be seen.
+     `slices --note --relay ***redacted: a relay address***`. Every other word is kept, so what people mistype can be seen. _(Amended at the build, A2 below.)_
    - **In a block,** each dalbo line is judged as a command of its own wherever it's kept, `cmd`'s own two fields and the
      run's `targetsTyped` among them. A git, `echo` or `cd` line goes by shape alone: dalbo has no parser for it, and a commit's
      message isn't a mistyped option. **Any other line** (`dablo slices --rely hunter2`) is judged as a dalbo command that
@@ -96,7 +96,8 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
    logins with no scheme (cl-rp1's 21). Nor is a word judged by how random it looks: dalbo's own ids, hashes and commit ids would be taken. So
    Evolu's own secrets, random bytes in base64url with nothing to know them by, aren't caught; no command takes one.
 
-   `***redacted***` replaces `<withheld>` in rows from now on; rows already written stay as they are.
+   `***redacted***` replaces `<withheld>` in rows from now on; rows already written stay as they are. _(Amended at the
+   build, A1 below.)_
 
    **The contract, clarified** (2026-12-15, by the planner, from cl-rv1's msg 113, 1, 3 and 4):
    - **Two pure functions in `recording/scrub.ts`.** `scrubWords(words, parts)`: a command line's words, and slice-012b's
@@ -108,6 +109,70 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      scrubber can't say what it was.
    - **The word is one word, quoted as any word with spaces is** wherever words are joined into a line
      (`"***redacted: a relay address***"`), so the line splits back into the same words. Scrubbing it again leaves it as it is.
+
+   **Amended at the build, 2026-12-15** (A1 to A4 devalbo's; C4 to C11 the planner's, from cl-rv1's msgs 133 to 148 and cl-vk7's 136 to 139, run
+   over cl-vk7's steps at `6a67b74`):
+   - **A1, the placeholder is `<withheld>`** (devalbo, to cl-rv1: "for 12a, if people are more used to seeing <withheld>
+     than redacted message use that"): `<withheld>` where the scrubber can't say what it was, `<withheld: a relay
+     address>` where it can, in place of `***redacted***` and `***redacted: …***` throughout. Rows already written and new
+     ones read the same. One word, quoted where words are joined into a line, as the contract says.
+   - **A2, a command dalbo couldn't read keeps its name, its option names and the values of its safe options, and
+     nothing else** (devalbo, 2026-12-15, asked which: "name and option names - are we recording who sent it? that's going
+     to be important for analytics"; taking slice-012b's retro proposals 1 and 2, cl-ops1 msg 115: "record only what's
+     known safe"). The words that name a dalbo command are kept; each word that begins with a dash, or one a Mac has joined,
+     is kept as typed, `--` among them, so a mistyped option's name is seen; the value of an option the named command marks
+     `safe` (`--author`, `--owner`), after `=` or as the next word, is kept, so who ran it and for whom stay readable; every
+     other word is `<withheld>`, a run of them one `<withheld>`. Nothing is judged by shape there: no stray word is kept to
+     judge. `slices --onwer cl-vk7 --rely hunter2` is kept as `slices --onwer <withheld> --rely <withheld>`, and
+     `slices --owner cl-vk7 --rely hunter2` as `slices --owner cl-vk7 --rely <withheld>`. A block's line that's no dalbo
+     command (`dablo slices --rely hunter2`) keeps its option names alone: `<withheld> --rely <withheld>`. Who ran a
+     command is its fact's author, and who asked it `askedByAgent`, on every row.
+   - **A3, abbreviations:** Optique takes none (`slices --own` is refused, "Did you mean `--owner`?", tried 2026-12-15), so
+     `--rel` is never `--relay`'s, and a line holding it is one dalbo couldn't read, A2's.
+   - **C4, by place and by shape each judge the words as typed** (cl-rv1's B): what either takes is withheld, so a private
+     key across words after `--relay` is taken from its `BEGIN` line to its `END` line, not its first word alone.
+   - **C5, a placeholder is one word, with no quotes inside it** (cl-rv1's A): quotes are put only where words are joined
+     into a line; scrubbing it again leaves it as it is.
+   - **C6, scrubbed, then cut** (cl-rv1's C): the scrubbed line is kept to the field's length, never put in its place whole
+     for being long. _(Replaced by A4.)_
+   - **A4, a command over its most is refused, never cut** (devalbo, 2026-12-15, to cl-rv1, msg 139: "if commands are over
+     8000 characters, let's throw an exception... caller should do some work"; "8000 is just a working number for now, but
+     seems reasonable"; "the brand and the size should be coupled", msg 146). The most is the command's brand's,
+     `commandFreeTextSchema`'s, read from it (its `maxLength`, or an accessor beside `freeText` in `dalbo-brands`), never
+     a number of its own; a block's lines by `targetsFreeTextSchema`'s the same way. Settled from cl-rv1's five (msg 139):
+     1. **Measured on the words as typed,** joined as the line is kept, before any scrub, so the caller can count.
+     2. **Refused before it runs,** nothing done, `COMMAND_TOO_LONG`, its words naming the most and the length.
+     3. **Its row is kept,** as A2's with C7: the command's names, its option names and an agent's name kept, the rest
+        `<withheld>`, so it's seen that a long command was refused, and by whom.
+     4. **A block:** `cmd`'s own line over its most is refused as any; and each of its lines, before any line runs.
+     5. **A scrub that takes a line past its most** (a placeholder longer than the word it replaced): the line came in
+        within it, so it isn't refused; it's kept as A2's with C7, never cut.
+
+     A pending row written by an older dalbo, cut at 8,000 before this slice, is drained as it is, its quote closed
+     (`e70ba70`).
+
+   - **C9, cl-vk7's three readings of the amendment** (msg 136), each the design's: the reading carries whether the command
+     was read, and A2 follows it; a block's dalbo line is read by Optique as it's kept, judged as read when Optique takes
+     it and as A2's when it refuses it; and in words not read, a withheld option's value keeps its kind
+     (`--relay <withheld: a relay address>`), from its place, with no judging by shape.
+   - **C7, of A2: a safe value kept is an agent's name, and only that** (cl-rv1's msg 137, 1): `--because`, `--note`,
+     `--name` and `--title` are marked `safe` but are free text, so in a command dalbo couldn't read their values are
+     `<withheld>`. Kept: the value of a safe option whose value is an agent's name (`--author`, `--owner`, `--asked-by`),
+     which is who ran it and for whom, devalbo's "who sent it". `slices --because "api_key=…" --rely x` is kept as `slices
+     --because <withheld> --rely <withheld>`.
+   - **C8, `scrubWords`' second argument is slice-012b's reading itself,** `ReadWords`, the reader's list of each word
+     and its part, as built at `51e4fad` (cl-rv1's msg 137, 2).
+   - **C10, of A2: a word kept as an option's name has an option name's form** (cl-vk7's msg 137, from cl-rv1's V2): one
+     or two dashes (or a Mac's joined dash), then a letter, then letters, digits and dashes, with its value after `=` judged
+     apart; `--` alone too. Any other word beginning with a dash, a key's armor (`-----BEGIN`, `KEY-----`) or a dashed word
+     with a space in it, is `<withheld>`.
+   - **C11, cl-vk7's three readings of A4** (msg 139), each the design's: when A2's line is itself past the most, it's kept
+     as its program, its command's name and `<withheld>`; `resolvedToCommand` past its most takes the same A2 line as
+     `commandTyped`; and `invokedBecause` and `errorMessage` are free text, not a command's words, so A4 doesn't reach
+     them: each came in within its most (`--because` refused past 4,000 by its brand), and is scrubbed, then cut to it,
+     the cut taking only what the scrub added.
+   - **The kinds' words** (cl-rv1's D): `a relay address`, `a login` (both login rows), `a private key`, `a token`, `a named
+     secret`.
 
 2. **Only the record of the command is scrubbed.** A note is also a fact of its own (`sliceStateSet`'s), kept as its writer
    wrote it, and so is a commit's message in git: a secret put there is there still. `--keep-output`'s file, on this
@@ -149,6 +214,12 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
 0. **A file at its limit is split first, in a commit of its own** (cl-rp1's landing review of slice-003a3, 2, through
    cl-ops1 msg 92): at `main` `e0763d2`, `planFile.ts` (299 lines), `sliceCli.ts` (298) and `init.ts` (291) are at the lint's 300. Whichever this slice adds to is split by subject before it grows; what's split, and why there, in "What went
    differently". Folders are held by the size slice's ratchet, item 87, not by hand here (devalbo, 2026-12-15).
+   **And `tests/integration/` is regrouped before it grows** (amended 2026-12-15, devalbo, asked cl-rv1's msg 130 question,
+   "Regroup first, in 012a"): the verification's `scrubbed/` would take it from 22 entries to 23, past slice-017's row of 22.
+   So its four steps files (`steps.ts`, `storeSteps.ts`, `storeVersionSteps.ts`, `jsonStoreSteps.ts`) move into
+   `tests/integration/steps/`, a commit of its own by cl-rv1, whose tests they are, before `scrubbed/` is merged: 22 to
+   19, then 20. Once slice-017 is on `main`, the merge that brings it lowers that folder's row to its count, the shrink
+   kept.
 1. The scrubber (Design 1), every field it names through it.
 2. `bin/scrubCheck.ts` (Design 4), and its run over the store and the messages.
 3. The docs review, the closeout.

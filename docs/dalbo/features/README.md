@@ -20,8 +20,9 @@ are developed").
 | `dalbo facts migrate` | [facts-migrate.feature](facts-migrate.feature)                                      | built (slice-003a2c)                                       |
 | `dalbo facts export`  | [facts-export.feature](facts-export.feature)                                        | built (slice-003a2d)                                       |
 | `dalbo facts import`  | [facts-import.feature](facts-import.feature)                                        | built (slice-003a2d)                                       |
+| `dalbo relay`         | [relay.feature](relay.feature)                                                      | built (slice-001); its port's refusals slice-012b's        |
 
-`dalbo relay` and `dalbo help` have none yet.
+`dalbo help` has none yet.
 
 ## How a contract is kept
 
@@ -68,8 +69,8 @@ are developed").
   the timings, a store made read-only), run in the parity set only: skipped in the others by the
   steps, not by quickpickle's tags, as the projects share one transform of each feature.
 - **The steps are few and fixed** (slice-002a3's plan, as slice-002a3a's and slice-002a2's amend it), in
-  [`packages/dalbo/tests/integration/steps.ts`](../../../packages/dalbo/tests/integration/steps.ts),
-  and the store's in [`storeSteps.ts`](../../../packages/dalbo/tests/integration/storeSteps.ts):
+  [`packages/dalbo/tests/integration/steps/steps.ts`](../../../packages/dalbo/tests/integration/steps/steps.ts),
+  and the store's in [`storeSteps.ts`](../../../packages/dalbo/tests/integration/steps/storeSteps.ts):
   a scenario is written in those, and a plan names any step it adds.
 - **The words are the whole output,** line for line. `…` stands for what varies in a line (an id, a
   time, a path): one character or more of that line, never a line's end. Words are dalbo's

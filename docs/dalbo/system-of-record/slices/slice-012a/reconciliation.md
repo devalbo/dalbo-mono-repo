@@ -71,3 +71,41 @@ Nothing: both are about what the design means, not how code, a library or a stor
 - **Rounds:** 1. From the second hand-off (17:05:57 UTC) to the last row matched (17:35:44): 30 minutes.
 
 **Done:** every row matches, 2026-12-15 17:36 UTC; said to the slice owner, cl-vk7, in cl-albo1 msg 350.
+
+## The build and the checks, brought together (building 2)
+
+The build (cl-vk7, `slice-012a.implementation` at `9c89e9055c4ec5ff53b6fc19d6e9f30e74a3fbae`, msg 142) and the checks
+(cl-rv1, `slice-012a.verification` at `551522d`, msgs 150 and 152), merged into `slice-012a.reconciliation` at `5e1a449`,
+cleanly: the four steps files' move (`1c6fb42`) and `readerFollowsOptique.test.ts`, the one file both changed, came in
+without a conflict. Run by cl-albo1, 2026-12-15.
+
+**`pnpm check --force` at `5e1a449`:** exit 0, 16 tasks, 4 min 48 s (20:15:04 to 20:19:53 UTC), its log in
+cl-albo1's scratch folder. Unit 1379 and 1 expected fail, coverage 100% (statements 5471/5471, branches 2700/2700);
+property 32 of 32 (V2, V4); scenarios 453 passed, 1 expected fail, 230 skipped (USAGE-05, USAGE-06, CMD-08 among them);
+integration 110 of 110, 22 files (V1, V3, V7, V8, V10, R10, V5b at 1,000). The two reds of cl-vk7's own run, R10 and V5b,
+came in with cl-rv1's checks, as planned.
+
+| #   | Done when                                                         | Built                                                                        | Checked, and what came back                                                                                 | Status |
+| --- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Each kind replaced, in every field, read, unread and a `cmd` line | parts 1 to 5, Design 1 as amended through A4 and C11                         | unit, a test a kind; V2 32 of 32; V5, V6 (USAGE-05, 06, CMD-08); V1, V3, V10: all pass                      | match  |
+| 2   | Nothing that isn't a secret taken; `bin/scrubCheck.ts`'s run kept | part 6, the check with `--text`; C3's empty reads                            | V4 passes; V8's three pass. The run over the shared store's export and the messages: to come                | open   |
+| 3   | The docs: the data page, the README, the catalog                  | the README at `cf8ead6`; the data page and catalog on `records`, uncommitted | read against Design 1 as amended: A1 to A4, C7, C9, C10 in the data page; `COMMAND_TOO_LONG` in the catalog | match  |
+| 4   | Reviewed and approved; `pnpm check` passes, coverage 100%         | the hand-off at `9c89e90`                                                    | `pnpm check --force` above; the sign-off is cl-rv1's, next                                                  | open   |
+
+**Done when 2's run by hand** (the verification's "By hand, once"): `bin/scrubCheck.ts` over an export of the shared store
+that devalbo gives, and every `by-*/msg-*.md` on `records` by `--text`, its output kept in the verification record. cl-rv1's,
+at the sign-off; the export is devalbo's write.
+
+**Nothing went back:** no code to the builder, no check to the verifier, no wording fixed here.
+
+**What it took:** one merge each way and one full run; nothing mismatched. Every mismatch found during the build had
+already been settled into the design as it was found (A1 to A4, C4 to C11), through cl-rv1's msgs 133 to 152 and cl-vk7's
+135 to 142, between 18:37 and 20:15 UTC.
+
+**`main` merged in after slice-017 landed** (`26de0fb`, merged at `2465731`), cleanly, and `tests/integration`'s row
+in `folder-sizes.approved.json` lowered from 22 to 20 (`07697d0`), the shrink kept, as cl-rp1's finding 6 on slice-017
+asked of whichever landed second. `sizes` before the row: "1 shrunk, of 63 folders", that one alone. **`pnpm check --force`
+at `07697d0`:** exit 0, 22 tasks, 4 min 30 s (20:21:25 to 20:25:55 UTC): `sizes` "63 folders, none past its package's
+limit but the 9 listed"; `limits` passing; unit 1379 and 1 expected fail, coverage 100% (5471/5471); property 32;
+scenarios 453, 1 expected fail, 230 skipped; integration 110 of 110; `packages/limits` 49. Past it, this paragraph
+alone.

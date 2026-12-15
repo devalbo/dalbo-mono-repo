@@ -67,6 +67,16 @@ export const filesOver = (
     return Promise.resolve();
   },
   ...changesOver(files, readOnly),
+  list: (folder) =>
+    Promise.resolve(
+      [...files.keys(), ...bytes.keys()]
+        .filter(
+          (file) => file.startsWith(`${folder}/`) && !file.slice(folder.length + 1).includes("/"),
+        )
+        .map((file) => filePathSchema.parse(file)),
+    ),
+  isFolder: (at) =>
+    Promise.resolve([...files.keys(), ...bytes.keys()].some((file) => file.startsWith(`${at}/`))),
   writeBytes: (at, written) => {
     if (files.has(at) || bytes.has(at)) {
       return Promise.reject(new Error(`EEXIST: file already exists, open '${at}'`));

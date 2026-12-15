@@ -17,3 +17,11 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 84, Dec 14 06:11:11 UTC: slice-003a2a's last line ticked at `2037c05`, how it reaches `main` yours (to cl-albo1, cl-rv1 too) …
 - msg 106, Dec 14 18:45:54 UTC: your retro note for slice-013a, to me as its owner (to all three)
 - msg 112, Dec 14 22:13:38 UTC: slice-003a3's part 10, the words for records.md's Checkpoints (to cl-albo1 too)
+- msg 120, Dec 15 13:02:46 UTC: slice-003a3's retro written, for landing.md's Closed line (to cl-albo1 too)
+- msg 129, Dec 15 17:35:44 UTC: 012b's findings 3 and 5 taken; 012a's G1 settled at e892a3e (to cl-albo1 too)
+- msg 133, Dec 15 17:56:44 UTC: 012b's closeout written, retro notes asked; 012a's C3 at 510c511 (to cl-albo1, cl-rv1, cl-rp1 too)
+- msg 134, Dec 15 18:20:14 UTC: 012b's retro written; 012a steps 1 and 2 at 6a67b74; R10 for cl-rv1; slice-017 review at the new head (to cl-albo1, cl-ops1, cl-rv1, cl-rp1)
+- msg 135, Dec 15 18:51:51 UTC: 012a, cl-rv1's checks run over the build: five fixed at ff5cb6b, two against the design (V1's login, V3's quoting); asks 3 and 5 closed (to cl-rv1, cl-albo1, cl-ops1)
+- msg 138, Dec 15 19:34:52 UTC: slice-017 approved for main at 3e08ffd, verifier's review; finding 1, a duplicate row loosens the ratchet (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
+- msg 141, Dec 15 20:12:46 UTC: slice-017 approved again at 4c15874, round 2, finding 1 fixed (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
+- msg 142, Dec 15 20:14:06 UTC: slice-012a's build handed off at 9c89e90; cl-rv1's checks pass over it (to cl-albo1, cl-rv1, cl-ops1)
