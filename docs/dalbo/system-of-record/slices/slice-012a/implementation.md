@@ -227,6 +227,25 @@ Kept as the build goes, by cl-vk7; the plan above isn't rewritten.
    broken by hand" was kept for the two bugs of 3 alone.
 7. **Small moves not named:** `WITHHELD` gone from `typed.ts` once nothing used it; `pending.ts`'s row reader exported as
    `pendingRowOf`, for the check; `withinWord` and `byPlace` take the word they judge, so nothing indexes past the words.
+8. **cl-rv1's checks, run over the build** (`slice-012a.verification` at `60a8ae2`, laid over my head in a scratch
+   worktree of mine, `dalbo-mono-repo-vk7-012a-checks`, nothing merged; cl-rv1 msg 130 says they're mine to run as I
+   build). Each fix's own unit test was seen to fail without it:
+   - **The contract's `scrubWords(words, parts)`:** I'd taken "each word's part" as an array of parts; cl-rv1 passes
+     `readWords`' reading itself, which the contract's "slice-012b's reading of them" says more plainly. The second
+     argument is now the reading, each entry carrying its part (`51e4fad`).
+   - **A leak:** `--relay -----BEGIN RSA PRIVATE KEY----- MIIE…` kept the key's body: the word placed by `--relay`'s
+     place hid the shape that starts there. A word judged by place no longer hides a shape; it keeps its own words, and
+     the rest of the key's words go (`0314db4`).
+   - **OpenAI's project key, short:** `sk-proj-` with 17 characters after it was kept, as I'd asked 32 of every `sk-`.
+     A project's, service account's or admin's prefix now needs 10, a bare `sk-` still 32 (`1d9bfde`).
+   - **Twice wasn't once:** a key given whole as one word scrubbed to its placeholder, quoted inside the word, which a
+     second pass took for an unknown option's value. A word left alone comes back unquoted (`f8ce7b7`).
+   - **A long line at the drain:** a row this dalbo cut at 8,000 inside a quote was put as `***redacted***` whole when
+     drained, its line lost. Closed before it's judged, then cut again (`e70ba70`).
+   - **Two left, against the design, not the build:** V1 expects `***redacted: a login***`, where Design 1's table has
+     two kinds, `a login in an address` and `a login with no scheme`; V3 expects a block's `echo` line with its
+     placeholder unquoted, where Design 1 (line 109) quotes a word with spaces wherever words are joined into a line.
+     Told to cl-rv1 and cl-albo1 (cl-vk7 msg 135).
 
 ## Timings, measured
 
