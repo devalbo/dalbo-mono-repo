@@ -81,7 +81,7 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      `-`, or with a dash a Mac has joined (`—relay`), and isn't an option of that command. Each such word is judged as an
      option itself, even where it could be another's value (`--onwer --rely hunter2` takes `hunter2`; cl-rp1's 16). Its value
      is what's after `=` or `:`, or else the next word, unless that begins with a dash: `slices --note --relay hunter2` is kept as
-     `slices --note --relay ***redacted: a relay address***`. Every other word is kept, so what people mistype can be seen.
+     `slices --note --relay ***redacted: a relay address***`. Every other word is kept, so what people mistype can be seen. _(Amended at the build, A2 below.)_
    - **In a block,** each dalbo line is judged as a command of its own wherever it's kept, `cmd`'s own two fields and the
      run's `targetsTyped` among them. A git, `echo` or `cd` line goes by shape alone: dalbo has no parser for it, and a commit's
      message isn't a mistyped option. **Any other line** (`dablo slices --rely hunter2`) is judged as a dalbo command that
@@ -96,7 +96,8 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
    logins with no scheme (cl-rp1's 21). Nor is a word judged by how random it looks: dalbo's own ids, hashes and commit ids would be taken. So
    Evolu's own secrets, random bytes in base64url with nothing to know them by, aren't caught; no command takes one.
 
-   `***redacted***` replaces `<withheld>` in rows from now on; rows already written stay as they are.
+   `***redacted***` replaces `<withheld>` in rows from now on; rows already written stay as they are. _(Amended at the
+   build, A1 below.)_
 
    **The contract, clarified** (2026-12-15, by the planner, from cl-rv1's msg 113, 1, 3 and 4):
    - **Two pure functions in `recording/scrub.ts`.** `scrubWords(words, parts)`: a command line's words, and slice-012b's
@@ -108,6 +109,34 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      scrubber can't say what it was.
    - **The word is one word, quoted as any word with spaces is** wherever words are joined into a line
      (`"***redacted: a relay address***"`), so the line splits back into the same words. Scrubbing it again leaves it as it is.
+
+   **Amended at the build, 2026-12-15** (A1 to A3 devalbo's; C4 to C6 the planner's, from cl-rv1's msgs 133 to 135, run
+   over cl-vk7's steps at `6a67b74`):
+   - **A1, the placeholder is `<withheld>`** (devalbo, to cl-rv1: "for 12a, if people are more used to seeing <withheld>
+     than redacted message use that"): `<withheld>` where the scrubber can't say what it was, `<withheld: a relay
+     address>` where it can, in place of `***redacted***` and `***redacted: …***` throughout. Rows already written and new
+     ones read the same. One word, quoted where words are joined into a line, as the contract says.
+   - **A2, a command dalbo couldn't read keeps its name, its option names and the values of its safe options, and
+     nothing else** (devalbo, 2026-12-15, asked which: "name and option names - are we recording who sent it? that's going
+     to be important for analytics"; taking slice-012b's retro proposals 1 and 2, cl-ops1 msg 115: "record only what's
+     known safe"). The words that name a dalbo command are kept; each word that begins with a dash, or one a Mac has joined,
+     is kept as typed, `--` among them, so a mistyped option's name is seen; the value of an option the named command marks
+     `safe` (`--author`, `--owner`), after `=` or as the next word, is kept, so who ran it and for whom stay readable; every
+     other word is `<withheld>`, a run of them one `<withheld>`. Nothing is judged by shape there: no stray word is kept to
+     judge. `slices --onwer cl-vk7 --rely hunter2` is kept as `slices --onwer <withheld> --rely <withheld>`, and
+     `slices --owner cl-vk7 --rely hunter2` as `slices --owner cl-vk7 --rely <withheld>`. A block's line that's no dalbo
+     command (`dablo slices --rely hunter2`) keeps its option names alone: `<withheld> --rely <withheld>`. Who ran a
+     command is its fact's author, and who asked it `askedByAgent`, on every row.
+   - **A3, abbreviations:** Optique takes none (`slices --own` is refused, "Did you mean `--owner`?", tried 2026-12-15), so
+     `--rel` is never `--relay`'s, and a line holding it is one dalbo couldn't read, A2's.
+   - **C4, by place and by shape each judge the words as typed** (cl-rv1's B): what either takes is withheld, so a private
+     key across words after `--relay` is taken from its `BEGIN` line to its `END` line, not its first word alone.
+   - **C5, a placeholder is one word, with no quotes inside it** (cl-rv1's A): quotes are put only where words are joined
+     into a line; scrubbing it again leaves it as it is.
+   - **C6, scrubbed, then cut** (cl-rv1's C): the scrubbed line is kept to the field's length, never put in its place whole
+     for being long.
+   - **The kinds' words** (cl-rv1's D): `a relay address`, `a login` (both login rows), `a private key`, `a token`, `a named
+     secret`.
 
 2. **Only the record of the command is scrubbed.** A note is also a fact of its own (`sliceStateSet`'s), kept as its writer
    wrote it, and so is a commit's message in git: a secret put there is there still. `--keep-output`'s file, on this
