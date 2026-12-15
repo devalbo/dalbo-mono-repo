@@ -331,8 +331,8 @@ From the repo's root: `pnpm dalbo <command>`.
   a private key, a token (by its issuer's prefix, a JWT's form, after `Bearer`), a named secret's
   value (`password=`, `token:`, `API_KEY=`). That's best effort: a password typed alone, as a stray
   word, has no shape and is kept; `npm:foo@1.2.3` and `mailto:` addresses are taken as logins. In a
-  command dalbo couldn't read, only what's known safe is kept: the words naming it, each option's
-  name as typed, `--` among them, and an agent's name given to an option it marks safe (`--author`,
+  command dalbo couldn't read, only what's known safe is kept: the words naming it, each option's name as typed (a dash or two, a letter, then letters, digits and dashes;
+  a key's `-----BEGIN` isn't one), `--` among them, and an agent's name given to an option it marks safe (`--author`,
   `--owner`, `--asked-by`); a withheld option's value is put by its kind
   (`--relay <withheld: a relay address>`); every other word is `<withheld>`, a run of them one, a safe
   option's free text (`--because`, `--note`) too. **A command past the most its row keeps** (8,000

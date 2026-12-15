@@ -290,6 +290,10 @@ Kept as the build goes, by cl-vk7; the plan above isn't rewritten.
     - **cl-rv1's E** (msg 148) holds at my head, fixed by `037a45b` and `5507c7a`; its case is a unit test now.
     - **slice-003a2a's V5b** (`storeReviewHeld.test.ts`), a name of 100,000 characters, is now refused as
       `COMMAND_TOO_LONG` before its value is read; my unit test of the same (`values.test.ts`) takes a name of 1,000.
+13. **C10 and C11** (cl-albo1 msg 371, `4c35438`): msg 137's reading of A2 made a form, built in `a66c168`: a dashed word
+    is kept as an option's name only in that form (one or two dashes or a Mac's joined dash, a letter, then letters,
+    digits and dashes; `--` alone), any other, `-----BEGIN` or `KEY-----`, `<withheld>`. C11 rules msg 139's three A4
+    readings the design's, as built in `9c95662`; nothing changed for it.
 
 ## Timings, measured
 
