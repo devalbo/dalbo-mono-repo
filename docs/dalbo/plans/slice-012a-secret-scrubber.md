@@ -110,7 +110,7 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
    - **The word is one word, quoted as any word with spaces is** wherever words are joined into a line
      (`"***redacted: a relay address***"`), so the line splits back into the same words. Scrubbing it again leaves it as it is.
 
-   **Amended at the build, 2026-12-15** (A1 to A4 devalbo's; C4 to C9 the planner's, from cl-rv1's msgs 133 to 146 and cl-vk7's 136, run
+   **Amended at the build, 2026-12-15** (A1 to A4 devalbo's; C4 to C11 the planner's, from cl-rv1's msgs 133 to 148 and cl-vk7's 136 to 139, run
    over cl-vk7's steps at `6a67b74`):
    - **A1, the placeholder is `<withheld>`** (devalbo, to cl-rv1: "for 12a, if people are more used to seeing <withheld>
      than redacted message use that"): `<withheld>` where the scrubber can't say what it was, `<withheld: a relay
@@ -162,6 +162,15 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      --because <withheld> --rely <withheld>`.
    - **C8, `scrubWords`' second argument is slice-012b's reading itself,** `ReadWords`, the reader's list of each word
      and its part, as built at `51e4fad` (cl-rv1's msg 137, 2).
+   - **C10, of A2: a word kept as an option's name has an option name's form** (cl-vk7's msg 137, from cl-rv1's V2): one
+     or two dashes (or a Mac's joined dash), then a letter, then letters, digits and dashes, with its value after `=` judged
+     apart; `--` alone too. Any other word beginning with a dash, a key's armor (`-----BEGIN`, `KEY-----`) or a dashed word
+     with a space in it, is `<withheld>`.
+   - **C11, cl-vk7's three readings of A4** (msg 139), each the design's: when A2's line is itself past the most, it's kept
+     as its program, its command's name and `<withheld>`; `resolvedToCommand` past its most takes the same A2 line as
+     `commandTyped`; and `invokedBecause` and `errorMessage` are free text, not a command's words, so A4 doesn't reach
+     them: each came in within its most (`--because` refused past 4,000 by its brand), and is scrubbed, then cut to it,
+     the cut taking only what the scrub added.
    - **The kinds' words** (cl-rv1's D): `a relay address`, `a login` (both login rows), `a private key`, `a token`, `a named
      secret`.
 
