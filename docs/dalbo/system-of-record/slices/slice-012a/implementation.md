@@ -355,3 +355,25 @@ renamed loop name in its test: exit 0, 22 tasks, 267 s; unit 1380 and 1 expected
 
 How it got past me: C7's test, mine, put only what C7 keeps (an agent's name) and what it withholds (free text) after
 the options; I wrote a rule of the form "only X" and never tested something other than X in X's place.
+
+**Replaced the same day by A5 and A6** (cl-albo1 msg 382, the design at `cf964c4`, devalbo: "we should probably go back
+and rework this in to the slice"), which crossed with my msg 144: the fix above checked one brand, an agent's name, for
+three options; A5 checks each safe option's own.
+
+- **Step 10 (`aa013ec`), the split first, by subject, nothing changed:** the placeholders, and where a word gives its
+  value inline, to `src/secrets/withheld.ts`; what's kept of a command not read to `src/secrets/unread.ts`. `scrub.ts`
+  is 231 lines and still exports `WITHHELD` and `withheldAs`. `src/recording` is at 12 entries, so they went to
+  `src/secrets`, at 4.
+- **Step 11 (`7cff540`), A5:** `safe()` keeps each option's parser by its name, and `keptAsItsBrand` asks it, with
+  Optique's `parseSync` over the option and the value. An option whose parser takes a free-text probe (`--note`,
+  `--because`, `--title`, `--name`, `--plan`, `--plan-from`, `--root`) keeps no value. C7's list is gone.
+- **Chosen, where the design left it to the builder: a value A5 keeps is judged by shape too.** Run over every option,
+  `--onto`'s brand, a branch name, takes a GitHub token and an AWS key, so a brand alone would have kept them at the
+  very place A5's test puts them. Design 1 judges by shape "anywhere in what goes through it", and a kept value now goes
+  through, so it's withheld when the shapes find anything in it. Its unit test (`tests/unit/secrets/unread.test.ts`),
+  seen failing first at `--onto`: twelve places a value can be kept, each keeping a good value and withholding the
+  three secrets, as the next word and after `=`. The free-text case was seen failing with the probe taken out.
+- **Step 12 (`537f6f8`), A6:** the named-secret shape takes `password`, `passwd` and `passphrase` glued at a name's end
+  (`PGPASSWORD=`), never `token` or `secret`. Its test was seen failing first. On `records`, the only names it newly
+  takes are `PGPASSWORD=` in slice-012a's own messages, which Done when 2 allows.
+- **The README and, on `records`, the data page and the catalog,** in A5's and A6's words, with A5's limit.
