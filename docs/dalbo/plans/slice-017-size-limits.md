@@ -47,10 +47,10 @@ Each limit written once, read by everything that holds it, overridable by a repo
       size rules `pedantic` holds at today's values: a test reading `oxlint.config.ts` back, each package's values its limits;
       a file of 301 lines failing the lint, made once by hand and said in the verification record, not kept. _Why:_ an oxlint
       upgrade can't move them unseen (item 87). **Ticked:** `oxlint.config.ts` and `tests/unit/lintConfig.test.ts` (`0753499`); the 301-line file, the 51-line function and the other three rules made once by hand, under the new config and the old `.oxlintrc.json`, each refused at the same count (the verification record).
-- [ ] The folder check fails on a folder over its limit and not listed, a listed one grown, a listed one shrunk and its row not lowered (amended 2026-12-15), and a row for one back within it,
+- [x] The folder check fails on a folder over its limit and not listed, a listed one grown, a listed one shrunk and its row not lowered (amended 2026-12-15), and a row for one back within it,
       and leaves `archive/` out: unit tests of each, over paths given. On the repo's tree it's proved by `pnpm check` running
       its task with the nine rows, never by a test, since tests never run git. _Why:_ the folders over 12 can shrink and never
-      grow, and no new one goes over. **Ticked:** `tests/unit/folderSizes/` (`8d709d6`), `archive/` among the packages left out; `pnpm check`'s `sizes` at the head, "59 folders, none past its package's limit but the 9 listed".
+      grow, and no new one goes over. **Ticked:** `tests/unit/folderSizes/` (`8d709d6`), `archive/` among the packages left out; the shrink, ticked again against `check.test.ts`'s "refuses a listed folder shrunk below its row" (`6996855`), seen failing on the check before it; `pnpm check`'s `sizes` at the head, "59 folders, none past its package's limit but the 9 listed".
 - [x] A looser limit than the style guide's is refused unless `limits.approved.json` lists it with devalbo's words; a stricter
       one is free: tests, and its own task in `pnpm check`. _Why:_ an override can't quietly undo the limits. **Ticked:** `tests/unit/limitsApproved/` (`37fd9df`); `pnpm check`'s `limits` at the head, "4 packages, 0 with limits of their own".
 - [x] The style guide's section 3 rule moves to section 2's checked rules, naming the package, the checks and the lists; item
