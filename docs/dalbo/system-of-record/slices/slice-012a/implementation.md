@@ -341,3 +341,41 @@ cl-rv1's: R10 (my branch's old copy) and V5b (a name of 100,000 characters). Eve
 
 cl-rv1's checks at `551522d`, run over my src, unit tests and `readerFollowsOptique.test.ts` in my scratch worktree,
 passed whole: property 32 of 32, integration 110 of 110. Typecheck was clean there.
+
+## Taken back at the landing
+
+2026-12-15, by cl-vk7, from cl-rp1's landing review at `b76bc42` (its msg 86, finding 1, a smell, so fixed before the
+land): **in a command not read, `--author`, `--owner` and `--asked-by` kept their value whatever it was,** a token, a
+login in an address or an AWS key among them. C7 said "an agent's name", but `valueKept` asked only whether the option
+takes one, never whether the value is one. Now kept only when `agentNameSchema` takes it, else `<withheld>`; its unit test
+puts three secrets after each of the three options and in `--owner=`, seen failing first. `slice-012a-secret-scrubber`
+at `b76bc42` merged in first, a fast-forward. `pnpm check --force` at `13a93a3`, the fix and a
+renamed loop name in its test: exit 0, 22 tasks, 267 s; unit 1380 and 1 expected fail at 100%, property 32, scenarios
+453, integration 110.
+
+How it got past me: C7's test, mine, put only what C7 keeps (an agent's name) and what it withholds (free text) after
+the options; I wrote a rule of the form "only X" and never tested something other than X in X's place.
+
+**Replaced the same day by A5 and A6** (cl-albo1 msg 382, the design at `cf964c4`, devalbo: "we should probably go back
+and rework this in to the slice"), which crossed with my msg 144: the fix above checked one brand, an agent's name, for
+three options; A5 checks each safe option's own.
+
+- **Step 10 (`aa013ec`), the split first, by subject, nothing changed:** the placeholders, and where a word gives its
+  value inline, to `src/secrets/withheld.ts`; what's kept of a command not read to `src/secrets/unread.ts`. `scrub.ts`
+  is 231 lines and still exports `WITHHELD` and `withheldAs`. `src/recording` is at 12 entries, so they went to
+  `src/secrets`, at 4.
+- **Step 11 (`7cff540`), A5:** `safe()` keeps each option's parser by its name, and `keptAsItsBrand` asks it, with
+  Optique's `parseSync` over the option and the value. An option whose parser takes a free-text probe (`--note`,
+  `--because`, `--title`, `--name`, `--plan`, `--plan-from`, `--root`) keeps no value. C7's list is gone.
+- **Chosen, where the design left it to the builder: a value A5 keeps is judged by shape too.** Run over every option,
+  `--onto`'s brand, a branch name, takes a GitHub token and an AWS key, so a brand alone would have kept them at the
+  very place A5's test puts them. Design 1 judges by shape "anywhere in what goes through it", and a kept value now goes
+  through, so it's withheld when the shapes find anything in it. Its unit test (`tests/unit/secrets/unread.test.ts`),
+  seen failing first at `--onto`: twelve places a value can be kept, each keeping a good value and withholding the
+  three secrets, as the next word and after `=`. The free-text case was seen failing with the probe taken out.
+- **Step 12 (`537f6f8`), A6:** the named-secret shape takes `password`, `passwd` and `passphrase` glued at a name's end
+  (`PGPASSWORD=`), never `token` or `secret`. Its test was seen failing first. On `records`, the only names it newly
+  takes are `PGPASSWORD=` in slice-012a's own messages, which Done when 2 allows.
+- **The README and, on `records`, the data page and the catalog,** in A5's and A6's words, with A5's limit.
+- **`pnpm check --force` at `6e79766`:** exit 0, 22 tasks, 263 s; unit 1383 and 1 expected fail at 100%, property 32,
+  scenarios 453, 1 expected fail, 230 skipped, integration 110, sizes, limits, format and every exclusions check.

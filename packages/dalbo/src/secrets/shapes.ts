@@ -43,8 +43,8 @@ const TOKENS = [
   String.raw`eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*`,
 ].join("|");
 
-/** A name that says a secret follows: a word, or a part of a longer name (`AWS_SECRET_ACCESS_KEY`). */
-const NAMED = String.raw`(?<![A-Za-z0-9])(?:[A-Za-z0-9]+[_.-])*(?:(?<spaced>password|passwd|passphrase)|secret|token|api[-_]?key)(?:[_.-][A-Za-z0-9]+)*(?![A-Za-z0-9])`;
+/** A name that says a secret follows: a word, a part of a longer name (`AWS_SECRET_ACCESS_KEY`), a password glued at its end (`PGPASSWORD`, A6). */
+const NAMED = String.raw`(?<![A-Za-z0-9])(?:[A-Za-z0-9]+[_.-])*(?:[A-Za-z0-9]*(?<spaced>password|passwd|passphrase)|secret|token|api[-_]?key)(?:[_.-][A-Za-z0-9]+)*(?![A-Za-z0-9])`;
 
 /** A named secret's value: to its matching quote when it opens with one, else to a space or quote. */
 const NAMED_VALUE = String.raw`(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>[^\s"']+))`;

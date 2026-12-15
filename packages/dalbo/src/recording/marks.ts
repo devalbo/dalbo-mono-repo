@@ -1,4 +1,4 @@
-import type { Parser } from "@optique/core";
+import { type Parser, parseSync } from "@optique/core";
 import type { Usage, UsageTerm } from "@optique/core/usage";
 import { defaultBranded, type Inferred, shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
@@ -100,10 +100,15 @@ export const wordsOf = (usage: Usage): readonly TermWord[] =>
       : leaf.names.map((name) => termWordSchema.parse(name)),
   );
 
+/** Each safe option's parser, by its name: what its value is read with, so a value not read is judged by it (A5). */
+const READ_WITH = new Map<TermWord, Parser[]>();
+
 const marking =
   (mark: Mark) =>
   <P extends Parser>(parser: P): P => {
     for (const word of wordsOf(parser.usage)) {
+      if (mark === "safe" && word.startsWith("-"))
+        READ_WITH.set(word, [...(READ_WITH.get(word) ?? []), parser]);
       if (mark === "withheld" && !word.startsWith("--")) throw new Error(positionalWords(word));
       const had = MARKS.get(word);
       if (had !== undefined && had !== mark) throw new Error(conflictWords(word));
@@ -155,18 +160,24 @@ export const commandIn = (
     : { named: longest.named.length, options: longest.parser.usage, parser: longest.parser };
 };
 
-/** The options whose value is an agent's name (`AGENT`): who ran a command, and for whom. */
-const AGENT_VALUED = new Set<TermWord>();
+/** Text only a free-text brand takes: an option whose parser takes it keeps no value not read (A5). */
+const FREE_TEXT = "free text, any of it: ws://u:p@h:9/ AKIA";
 
-/** Whether an option's value is an agent's name (slice-012a, C7). */
-export const isAgentValued = (word: TermWord): boolean => AGENT_VALUED.has(word);
+const takes = (parser: Parser, option: TermWord, value: string): boolean =>
+  parseSync(parser, [option, value]).success;
+
+/**
+ * Whether a value in a command dalbo couldn't read is kept (slice-012a, A5): only when the option is
+ * marked safe and its own parser, its brand, takes it, and that brand isn't free text. Its limit: a
+ * secret that fits a brand, a lowercase password that's an agent's name, is kept.
+ */
+export const keptAsItsBrand = (option: TermWord, value: CliWord): boolean =>
+  (READ_WITH.get(option) ?? []).some(
+    (parser) => takes(parser, option, value) && !takes(parser, option, FREE_TEXT),
+  );
 
 /** Throws `OptionUnmarked` when `parser` takes a word with no mark (Design 3). */
 export const checkMarked = (command: CommandName, parser: Parser): void => {
-  for (const leaf of leavesOf(parser.usage)) {
-    if (leaf.type !== "option" || leaf.metavar !== "AGENT") continue;
-    for (const name of leaf.names) AGENT_VALUED.add(termWordSchema.parse(name));
-  }
   const unmarked = [...new Set(wordsOf(parser.usage))].filter((word) => !MARKS.has(word));
   if (unmarked.length > 0) throw new OptionUnmarked(command, unmarked);
 };

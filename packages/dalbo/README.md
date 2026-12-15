@@ -329,14 +329,17 @@ From the repo's root: `pnpm dalbo <command>`.
   read, a withheld option's value (`--relay`'s) is put by its place, and anything with a secret's
   shape, anywhere, by its kind: a relay address, a login (in an address, or `user:password@host`), a
   private key, a token (by its issuer's prefix, a JWT's form, after `Bearer`), a named secret's
-  value (`password=`, `token:`, `API_KEY=`). That's best effort: a password typed alone, as a stray
+  value (`password=`, `token:`, `API_KEY=`, and a password's name glued at a name's end, `PGPASSWORD=`). That's best effort: a password typed alone, as a stray
   word, has no shape and is kept; `npm:foo@1.2.3` and `mailto:` addresses are taken as logins. In a
   command dalbo couldn't read, only what's known safe is kept: the words naming it, each option's
   name as typed (a dash or two, a letter, then letters, digits and dashes; a key's `-----BEGIN`
-  isn't one), `--` among them, and an agent's name given to an option it marks safe (`--author`,
-  `--owner`, `--asked-by`); a withheld option's value is put by its kind (`--relay <withheld: a
-  relay address>`); every other word is `<withheld>`, a run of them one, a safe option's free text
-  (`--because`, `--note`) too. **A command past the most its row keeps** (8,000 characters, read
+  isn't one), `--` among them, and the value of an option it marks safe when that option's own
+  brand takes it and it has no secret's shape (`--owner cl-vk7`, `--onto main`, `--since
+  2026-12-14`; `--owner ws://u:p@h:9/` is `--owner <withheld>`); a withheld option's value is put by
+  its kind (`--relay <withheld: a relay address>`); every other word is `<withheld>`, a run of them
+  one, the value of an option whose brand takes any text (`--because`, `--note`, `--title`,
+  `--name`) too. Its limit: a secret that fits a brand and has no shape, a lowercase password typed
+  as `--owner`'s value, is kept. **A command past the most its row keeps** (8,000 characters, read
   from `commandFreeTextSchema`) is refused before it runs, `COMMAND_TOO_LONG`, its row kept as a
   command not read; nothing kept is ever cut: a line a scrub takes past the most is kept as one not
   read, and a block's lines as one `<withheld>`. Each of a block's lines is read as its command is,

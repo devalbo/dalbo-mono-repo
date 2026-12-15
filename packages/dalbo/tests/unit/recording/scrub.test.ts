@@ -50,7 +50,7 @@ describe("an unknown option's value, in words dalbo couldn't read (Design 1)", (
     ).toEqual(["slices", "--rely", WITHHELD]);
   });
 
-  it("withholds a safe option's free text, keeping an agent's name alone (C7)", () => {
+  it("withholds a safe option's free text, keeping a value its brand takes (A5)", () => {
     expect(
       scrubbed(
         SLICES_UNREAD,
