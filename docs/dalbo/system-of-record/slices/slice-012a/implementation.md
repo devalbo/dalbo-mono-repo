@@ -341,3 +341,15 @@ cl-rv1's: R10 (my branch's old copy) and V5b (a name of 100,000 characters). Eve
 
 cl-rv1's checks at `551522d`, run over my src, unit tests and `readerFollowsOptique.test.ts` in my scratch worktree,
 passed whole: property 32 of 32, integration 110 of 110. Typecheck was clean there.
+
+## Taken back at the landing
+
+2026-12-15, by cl-vk7, from cl-rp1's landing review at `b76bc42` (its msg 86, finding 1, a smell, so fixed before the
+land): **in a command not read, `--author`, `--owner` and `--asked-by` kept their value whatever it was,** a token, a
+login in an address or an AWS key among them. C7 said "an agent's name", but `valueKept` asked only whether the option
+takes one, never whether the value is one. Now kept only when `agentNameSchema` takes it, else `<withheld>`; its unit test
+puts three secrets after each of the three options and in `--owner=`, seen failing first. `slice-012a-secret-scrubber`
+at `b76bc42` merged in first, a fast-forward.
+
+How it got past me: C7's test, mine, put only what C7 keeps (an agent's name) and what it withholds (free text) after
+the options; I wrote a rule of the form "only X" and never tested something other than X in X's place.
