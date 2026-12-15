@@ -107,11 +107,12 @@ export const missingRefusal = (
   const json = config.stores.find((entry) => entry.type === "json")?.id;
   const inFolder = stores.filter((id) => id !== json);
   const files = inFolder.map((id) => fileOf(config, id));
-  // the JSON store's folder is under its root, not the store folder (slice-003a3, Design 1)
+  // the JSON store's folder is under its root, not the store folder (slice-003a3, Design 1), and
+  // its loss is said in the others' words (Design 6, amended 2026-12-15)
   const jsonLost =
     root === null || json === undefined || !stores.includes(json)
       ? null
-      : message`${value(`${root}/${JSON_STORE_FILES.store}`)} isn't there, and ${STORE_FILES.config} names it`;
+      : message`${JSON_STORE_FILES.store} isn't in ${value(root)}, and ${STORE_FILES.config} says it was made`;
   const folderLost =
     files.length === 0
       ? null

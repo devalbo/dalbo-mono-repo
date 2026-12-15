@@ -182,7 +182,7 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
     await store.close();
   });
 
-  it("says a torn last line through what it's given, once a read", async () => {
+  it("says a torn last line through what it's given, once a command however often it's read", async () => {
     const folder = await freshFolder();
     await mkdir(folder, { recursive: true });
     const root = join(folder, "..", "records");
@@ -195,6 +195,9 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
     await writeFile(join(root, "store", "agents", "agents.log.jsonl"), '{"type":"agen');
     const store = await facts.open(judged, JSON_CHOICE);
     expect(await store.list("agentAdded")).toEqual([]);
+    expect(await store.list("agentAdded")).toEqual([]);
+    const again = await facts.openJson(judged, JSON_CHOICE);
+    expect(await again.list("agentAdded")).toEqual([]);
     expect(said.map((words) => formatMessage(words, { quotes: false }))).toEqual([
       "dalbo: store/agents/agents.log.jsonl: its last line was torn, a write stopped partway; dropped (13 bytes)",
     ]);

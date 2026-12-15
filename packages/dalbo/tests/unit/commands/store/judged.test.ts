@@ -85,18 +85,18 @@ describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20
     );
   });
 
-  it("refuses the trio with its JSON store missing, naming its folder and facts copy", async () => {
+  it("refuses the trio with its JSON store missing, in the others' words, naming its root and facts copy", async () => {
     const { words, fake } = await said({ ...TRIO, json: "absent" });
     expect(words).toBe(
-      "dalbo: STORE_MISSING: /records/docs/dalbo/system-of-record/store isn't there, and dalbo-store.json names it\n  fill it from the others: pnpm dalbo facts copy",
+      "dalbo: STORE_MISSING: store isn't in /records/docs/dalbo/system-of-record, and dalbo-store.json says it was made\n  fill it from the others: pnpm dalbo facts copy",
     );
     expect(fake.opened).toEqual([]);
   });
 
-  it("names the JSON store's folder beside a store lost from the store folder", async () => {
+  it("names the JSON store's root beside a store lost from the store folder", async () => {
     const { words } = await said({ ...TRIO, evolu: "absent", json: "absent" });
     expect(words).toMatch(
-      /^dalbo: STORE_MISSING: dalbo-db-evolu isn't in .*, and dalbo-store.json says it was made; \/records\/docs\/dalbo\/system-of-record\/store isn't there, and dalbo-store.json names it\n/u,
+      /^dalbo: STORE_MISSING: dalbo-db-evolu isn't in .*, and dalbo-store.json says it was made; store isn't in \/records\/docs\/dalbo\/system-of-record, and dalbo-store.json says it was made\n/u,
     );
   });
 });

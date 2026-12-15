@@ -416,6 +416,10 @@ learned. Never the plan rewritten.
   part 3 throws `StoreUnreadable` and `StoreLocked`, held by its unit tests; the catalog's rows come with part 4.
 - **Part 2, the line's round trip over every kind, full and empty, in the unit tests:** each kind's rows are fixed by
   `kindRowsFilled.ts`, so no generator is needed; P1, through a store, is cl-rv1's.
+- **The amendments of 2026-12-15, built** (cl-albo1 msg 317): a torn line said once a command by `saidOnce`
+  (`jsonRead.ts`), which `factsOver` makes once a command and every JSON store it opens shares, each words said
+  once; and the JSON store's loss in the others' words, `store isn't in <root>, and dalbo-store.json says it was
+  made`, in place of part 4's `<root>/store isn't there, and dalbo-store.json names it` above.
 
 ## Closeout
 

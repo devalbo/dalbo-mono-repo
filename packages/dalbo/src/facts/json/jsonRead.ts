@@ -69,6 +69,20 @@ const checked = <S extends FactSchemas<S>>(schemas: S, row: unknown): LoggedRow 
 export const tornWords = (log: string, dropped: number): Message =>
   message`dalbo: ${log}: its last line was torn, a write stopped partway; dropped (${String(dropped)} bytes)`;
 
+/**
+ * `said`, each of its words once (Design 3, amended 2026-12-15): a torn line is said once a command,
+ * however many times the command reads the log, so one `said` is made once a command and shared.
+ */
+export const saidOnce = (said: (words: Message) => void): ((words: Message) => void) => {
+  const already = new Set<string>();
+  return (words) => {
+    const key = JSON.stringify(words);
+    if (already.has(key)) return;
+    already.add(key);
+    said(words);
+  };
+};
+
 /** One log read and checked, its torn line said; `STORE_UNREADABLE` on its first bad line. */
 const readOne = async <S extends FactSchemas<S>>(
   ops: FileOps,
@@ -94,7 +108,7 @@ const readOne = async <S extends FactSchemas<S>>(
   return { log, read, rows };
 };
 
-/** Every log under `store/` read and checked; each torn last line said once, by `said` when given. */
+/** Every log under `store/` read and checked; each torn last line said, by `said` when given. */
 export const readAll = async <S extends FactSchemas<S>>(
   ops: FileOps,
   files: JsonFiles,

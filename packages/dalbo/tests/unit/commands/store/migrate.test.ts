@@ -85,7 +85,7 @@ describe("facts migrate leaves the JSON store as it is (slice-003a3, chosen 9)",
 
   it("refuses it missing as any command does, and names only SQLite's and Evolu's runs", async () => {
     expect((await migrated({ ...TRIO, json: "absent" }, { store: "json" })).words).toMatch(
-      /^dalbo: STORE_MISSING: .*\/store isn't there/u,
+      /^dalbo: STORE_MISSING: store isn't in .*, and dalbo-store.json says it was made/u,
     );
     expect((await migrated(TRIO)).words).toMatch(
       /run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate$/u,

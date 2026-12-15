@@ -42,7 +42,7 @@ describe("a JSON store added by hand, on real files", () => {
       await run(workspace, "cl-b", "slice", "assign", "slice-001", "cl-b");
       const root = await addJson(workspace);
       expect((await run(workspace, "devalbo", "slices")).stdout).toBe(
-        `dalbo: STORE_MISSING: ${root}/store isn't there, and dalbo-store.json names it\n  fill it from the others: pnpm dalbo facts copy\n`,
+        `dalbo: STORE_MISSING: store isn't in ${root}, and dalbo-store.json says it was made\n  fill it from the others: pnpm dalbo facts copy\n`,
       );
       const copied = await run(workspace, "devalbo", "facts", "copy");
       expect(copied).toMatchObject({ code: 0 });

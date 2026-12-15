@@ -137,7 +137,7 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
     const { code, printed } = await cli(trio(JUST_ADDED), "slices");
     expect({ code, words: printed.join("\n") }).toEqual({
       code: 2,
-      words: `dalbo: STORE_MISSING: ${STORE} isn't there, and dalbo-store.json names it\n  fill it from the others: pnpm dalbo facts copy`,
+      words: `dalbo: STORE_MISSING: store isn't in ${JSON_ROOT}, and dalbo-store.json says it was made\n  fill it from the others: pnpm dalbo facts copy`,
     });
   });
 
