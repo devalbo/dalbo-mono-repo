@@ -334,9 +334,9 @@ From the repo's root: `pnpm dalbo <command>`.
   command dalbo couldn't read, only what's known safe is kept: the words naming it, each option's
   name as typed, `--` among them, and an agent's name given to an option it marks safe (`--author`,
   `--owner`, `--asked-by`); every other word is `<withheld>`, a run of them one, a safe option's
-  free text (`--because`, `--note`) too. A block's line, each of `cmd`'s, is read as its command is, by Optique, a scrubbed one too. A row waiting in the pending file is scrubbed as it's written in; one already in a store
-  isn't changed. `node packages/dalbo/bin/scrubCheck.ts
-  <export zip> [--pending <file>]… [--text <file>]…` looks for what the scrubber would take, in an
+  free text (`--because`, `--note`) too. Each of a block's lines is read as its command is, by
+  Optique, once scrubbed too. A row waiting in the pending file is scrubbed as it's written in; one
+  already in a store isn't changed. `node packages/dalbo/bin/scrubCheck.ts <export zip> [--pending <file>]… [--text <file>]…` looks for what the scrubber would take, in an
   export, pending files and text files, and prints the rows read by kind and by file, and each it
   would change, by its kind, id and field (a pending row by file, line and field; a text file's by
   file and line), never what's in it: it exits 0 when it read rows and would change none, 1 when it
