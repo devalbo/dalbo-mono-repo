@@ -110,7 +110,7 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
    - **The word is one word, quoted as any word with spaces is** wherever words are joined into a line
      (`"***redacted: a relay address***"`), so the line splits back into the same words. Scrubbing it again leaves it as it is.
 
-   **Amended at the build, 2026-12-15** (A1 to A3 devalbo's; C4 to C8 the planner's, from cl-rv1's msgs 133 to 137, run
+   **Amended at the build, 2026-12-15** (A1 to A4 devalbo's; C4 to C9 the planner's, from cl-rv1's msgs 133 to 146 and cl-vk7's 136, run
    over cl-vk7's steps at `6a67b74`):
    - **A1, the placeholder is `<withheld>`** (devalbo, to cl-rv1: "for 12a, if people are more used to seeing <withheld>
      than redacted message use that"): `<withheld>` where the scrubber can't say what it was, `<withheld: a relay
@@ -134,7 +134,27 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
    - **C5, a placeholder is one word, with no quotes inside it** (cl-rv1's A): quotes are put only where words are joined
      into a line; scrubbing it again leaves it as it is.
    - **C6, scrubbed, then cut** (cl-rv1's C): the scrubbed line is kept to the field's length, never put in its place whole
-     for being long.
+     for being long. _(Replaced by A4.)_
+   - **A4, a command over its most is refused, never cut** (devalbo, 2026-12-15, to cl-rv1, msg 139: "if commands are over
+     8000 characters, let's throw an exception... caller should do some work"; "8000 is just a working number for now, but
+     seems reasonable"; "the brand and the size should be coupled", msg 146). The most is the command's brand's,
+     `commandFreeTextSchema`'s, read from it (its `maxLength`, or an accessor beside `freeText` in `dalbo-brands`), never
+     a number of its own; a block's lines by `targetsFreeTextSchema`'s the same way. Settled from cl-rv1's five (msg 139):
+     1. **Measured on the words as typed,** joined as the line is kept, before any scrub, so the caller can count.
+     2. **Refused before it runs,** nothing done, `COMMAND_TOO_LONG`, its words naming the most and the length.
+     3. **Its row is kept,** as A2's with C7: the command's names, its option names and an agent's name kept, the rest
+        `<withheld>`, so it's seen that a long command was refused, and by whom.
+     4. **A block:** `cmd`'s own line over its most is refused as any; and each of its lines, before any line runs.
+     5. **A scrub that takes a line past its most** (a placeholder longer than the word it replaced): the line came in
+        within it, so it isn't refused; it's kept as A2's with C7, never cut.
+
+     A pending row written by an older dalbo, cut at 8,000 before this slice, is drained as it is, its quote closed
+     (`e70ba70`).
+
+   - **C9, cl-vk7's three readings of the amendment** (msg 136), each the design's: the reading carries whether the command
+     was read, and A2 follows it; a block's dalbo line is read by Optique as it's kept, judged as read when Optique takes
+     it and as A2's when it refuses it; and in words not read, a withheld option's value keeps its kind
+     (`--relay <withheld: a relay address>`), from its place, with no judging by shape.
    - **C7, of A2: a safe value kept is an agent's name, and only that** (cl-rv1's msg 137, 1): `--because`, `--note`,
      `--name` and `--title` are marked `safe` but are free text, so in a command dalbo couldn't read their values are
      `<withheld>`. Kept: the value of a safe option whose value is an agent's name (`--author`, `--owner`, `--asked-by`),
