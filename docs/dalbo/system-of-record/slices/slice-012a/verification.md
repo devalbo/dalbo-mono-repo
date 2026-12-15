@@ -238,3 +238,10 @@ with who it touches.
   (`blk-v3`, `blk-cut`; a word, then a count, as `checkpoint-13`), so each `cmd` was refused for its words; over
   `2ead9bd` I took the rows that came back for a build fault, F (cl-rv1 msg 147), and withdrew it (msg 148). Valid ids
   at `ecff867`. Design 1's A4 (a command over its most refused, cl-albo1 msg 367) and C9 taken in the same commit.
+- **A leak my checks missed, found by cl-rp1 at the landing** (its msg 86): in a command dalbo couldn't read, a secret
+  given as the value of a safe option that names an agent (`--owner`, `--author`, `--asked-by`) was kept, as C7 kept
+  such values whatever they held. V2 put secrets after `--because`, `--relay` and mistyped options, never after a safe
+  option in a line not read, so it couldn't see it; my sign-off said nothing of a secret survives. Reworked into the slice
+  as A5 and A6 (cl-albo1 msg 382). V2 gains the place: `scrubPlaces.test.ts`, every command's every valued option, three
+  secrets, next word and `=`, in a line not read; V1 a case of each. Both seen failing over `b76bc42`, every command
+  keeping a token after `--author` or `--owner`.
