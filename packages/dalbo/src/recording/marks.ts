@@ -31,8 +31,8 @@ export const conflictWords = (word: TermWord): ShownWords =>
   shownWords(`${word} is marked both safe and withheld: mark it the same wherever it's taken`);
 
 /**
- * Why an argument can't be withheld: only an option's value is put as `<withheld>` in what's kept
- * (`withheldIn`), so a withheld argument would be kept as given. None is, yet.
+ * Why an argument can't be withheld: only an option's value is put in its kind's words in what's
+ * kept (`scrubWords`, slice-012a), so a withheld argument would be kept as given. None is, yet.
  */
 export const positionalWords = (word: TermWord): ShownWords =>
   shownWords(

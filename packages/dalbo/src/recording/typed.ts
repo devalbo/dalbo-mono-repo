@@ -26,9 +26,6 @@ export { commandLineSchema, quoted, splitWords, type CommandLine } from "../cli/
 export const programSchema = z.enum(["dalbo", "git"]);
 export type Program = z.output<typeof programSchema>;
 
-/** What stood in a withheld value's place in rows written before slice-012a (slice-013a, Design 3). */
-export const WITHHELD = cliWordSchema.parse("<withheld>");
-
 /** A line kept: the program, then each word, its secrets scrubbed (slice-012a), quoted so it reads back. */
 const lineOf = (program: Program, read: ReadWords): CommandLine => {
   const judged = program === "git" ? byShapeAlone(read) : read;
