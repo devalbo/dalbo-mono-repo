@@ -127,3 +127,8 @@ withheld, as the next word and after `=`. The property test, `tests/property/scr
 `COMMANDS` itself, every command and every option that takes a value, so a new option is reached without anyone adding
 it. And the integration case, V1's A5 and A6 describe in `tests/integration/scrubbed/fields.test.ts`, through the binary.
 No case named for the verifier.
+
+**cl-rv1's sign-off again** at `a0ec962` (msg 159), with msg 385's three cases at `8624d07` (case 2 through `slice start`,
+since `slices` takes no `--onto`: cl-vk7's msg 146, my case wrong as written), merged at `5686cee`. **`pnpm check
+--force` at `5686cee`:** exit 0, 22 tasks, 4 min 29 s (21:39:33 to 21:44:03 UTC); unit 1383 and 1 expected fail, coverage
+100%; property 46; scenarios 453; integration 112 of 112; `sizes` and `limits` passing.
