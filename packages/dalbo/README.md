@@ -324,15 +324,18 @@ From the repo's root: `pnpm dalbo <command>`.
   `recorded` (`src/recording/`), which is what keeps it; every option and argument is marked
   `safe` or `withheld` where it's declared, and one not marked refuses to load.
 - **No secret kept in a command's record** (slice-012a): what's kept of the words, as typed and as
-  read, a block's lines, why it was run and a block's error, is scrubbed first. A withheld value
-  (`--relay`'s) is put as `***redacted: a relay address***`; in words dalbo couldn't read, an
-  unknown option's value as `***redacted***`, or its shape's kind; and anything with a secret's
-  shape, anywhere, as its kind's words: a relay address, a login in an address, a login with no
-  scheme, a private key, a token (by its issuer's prefix, a JWT's form, after `Bearer`), a named
-  secret's value (`password=`, `token:`, `API_KEY=`). It's best effort: a password typed alone, as
-  a stray word, has no shape and is kept; `npm:foo@1.2.3` and `mailto:` addresses are taken as
-  logins. A row read waiting in the pending file is scrubbed as it's written in; one already in a
-  store isn't changed. Rows written before keep `<withheld>`. `node packages/dalbo/bin/scrubCheck.ts
+  read, a block's lines, why it was run and a block's error, is scrubbed first, each secret put as
+  `<withheld>`, or `<withheld: a relay address>` where its kind can be said. In a command dalbo
+  read, a withheld option's value (`--relay`'s) is put by its place, and anything with a secret's
+  shape, anywhere, by its kind: a relay address, a login (in an address, or `user:password@host`),
+  a private key, a token (by its issuer's prefix, a JWT's form, after `Bearer`), a named secret's
+  value (`password=`, `token:`, `API_KEY=`). That's best effort: a password typed alone, as a stray
+  word, has no shape and is kept; `npm:foo@1.2.3` and `mailto:` addresses are taken as logins. In a
+  command dalbo couldn't read, only what's known safe is kept: the words naming it, each option's
+  name as typed, `--` among them, and the value of an option it marks safe (`--author`, `--owner`);
+  every other word is `<withheld>`, a run of them one. A block's line is read as its command is, by
+  Optique. A row waiting in the pending file is scrubbed as it's written in; one already in a store
+  isn't changed. `node packages/dalbo/bin/scrubCheck.ts
   <export zip> [--pending <file>]… [--text <file>]…` looks for what the scrubber would take, in an
   export, pending files and text files, and prints the rows read by kind and by file, and each it
   would change, by its kind, id and field (a pending row by file, line and field; a text file's by
