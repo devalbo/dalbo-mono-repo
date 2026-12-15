@@ -79,6 +79,12 @@ wanted next is in [the backlog](docs/requirements.md).
   working continuously"). Given the go-ahead, carry on into whatever is yours and not blocked, and
   say what you did; don't end on "shall I…?" about your own work. Stop for a decision or a write
   that's devalbo's, someone else's step, or a message to send.
+- **Ask dalbo about your work before you act on it** (devalbo, 2026-12-15, asked whether AGENTS.md tells clankers to use
+  dalbo's reads for their work: "yes"). What dalbo records is the record: `pnpm dalbo slices --owner <you>` for your slices,
+  their states and owners; `pnpm dalbo usage --agent <you>` for what you've run. Read it at a session's start, at each
+  step's start and at each hand-off, before a message, a plan's State line or your memory, and say what it reads. Where it's
+  wrong, give devalbo the `slice set` or `slice assign` to put it right; where it can't answer, say what you'd ask it, so the
+  command can be added (the guide's merging 1 and building 1).
 - **At a session's start, catch up before saying what's next:** the end of your last session's
   transcript (`~/.claude/projects/<project>/<session>.jsonl`, the one that names you: every
   clanker's are in that folder), `git log` on `main` and `records`, and what's uncommitted. On
