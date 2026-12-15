@@ -101,6 +101,15 @@ describe("what a command not read keeps (A2)", () => {
       WITHHELD,
     ]);
     expect(scrubbed(SLICES_UNREAD, "slices", "--", key)).toEqual(["slices", "--", WITHHELD]);
+    const armor = ["-----BEGIN", "RSA", "KEY-----", "MIIEpAIBAAKCAQEAq7Kz", "-----END"];
+    expect(scrubbed(SLICES_UNREAD, "slices", ...armor)).toEqual(["slices", WITHHELD]);
+    expect(scrubbed(SLICES_UNREAD, "slices", "-x", "—owner", "-1", "--a-2=y")).toEqual([
+      "slices",
+      "-x",
+      "—owner",
+      WITHHELD,
+      `--a-2=${WITHHELD}`,
+    ]);
   });
 });
 

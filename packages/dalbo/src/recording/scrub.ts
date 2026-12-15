@@ -127,8 +127,8 @@ const optionKept = (word: CliWord, part: Part): CliWord => {
   );
 };
 
-/** A space in a dashed word's name: no option's name has one, a key's armor given as a word does. */
-const HAS_SPACE = /\s/u;
+/** An option's name (C10): `-`, `--` or a Mac's dash, a letter, letters, digits, dashes; or `--`. */
+const OPTION_NAME = /^(?:-{1,2}|[\u2013\u2014])[A-Za-z][A-Za-z0-9-]*$|^--$/u;
 
 /** A dashed word's name: before `=` or `:` where one is given inline. */
 const nameIn = (word: CliWord): string => {
@@ -139,7 +139,8 @@ const nameIn = (word: CliWord): string => {
 /** One word of a command dalbo couldn't read, as A2 keeps it. */
 const unreadWord = ({ word, part }: ReadWord): CliWord => {
   if (part.is === "command" || isPlaceholder(word)) return word;
-  if (startsWithDash(word)) return HAS_SPACE.test(nameIn(word)) ? WITHHELD : optionKept(word, part);
+  if (startsWithDash(word))
+    return OPTION_NAME.test(nameIn(word)) ? optionKept(word, part) : WITHHELD;
   if (part.is === "value" && part.of !== null) return valueKept(part.of, word, true);
   return WITHHELD;
 };
