@@ -95,7 +95,9 @@ Past them:
     `—relay`) on a command refused for its words; a word with a secret's shape where a positional goes. In each row no
     piece of the secret is found, in any field, and `commandTyped` names the kind where it was. One more, a line long
     enough that the secret straddles the field's 8,000-character cut: no piece of it kept (Design 1, scrubbed first, then
-    cut). R10 is changed with it.
+    cut). And a `--because` of 3,990 characters with a relay address near its end: the row is written, `invokedBecause` at
+    most 4,000, no piece of the address kept, its word cut where it falls (cut at 4,000 after the scrub, the implementation
+    at `e26f3ad`, from my review's finding 1). R10 is changed with it.
   - **V3, a block:** `dalbo cmd` with a dalbo line holding a secret, a mistyped one, a git line with one in its message,
     a line with a quote left open. The `cmd` row's `commandTyped` and `resolvedToCommand`, the run's `targetsTyped`, and
     each dalbo line's own row hold no piece of any; the open-quote line is `***redacted***` whole. Only what the shape
