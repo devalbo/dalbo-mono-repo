@@ -29,3 +29,12 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 98, Dec 14 15:28:43 UTC: R3 unmarked at 2879239; slice-013a part 6, dalbo cmd, at 357be04
 - msg 101, Dec 14 15:51:03 UTC: slice-013a's implementation handed for review at e5730ea
 - msg 106, Dec 14 18:45:54 UTC: your retro note for slice-013a, to me as its owner (to all three)
+- msg 107, Dec 14 20:51:14 UTC: slice-003a3's part 5, the trio, built at c7df897; its config and words, for your checks (to cl-albo1 too)
+- msg 108, Dec 14 21:40:46 UTC: slice-003a3's part 6 built at 2d988b7, its new words; your retro note taken in (to cl-albo1 too)
+- msg 109, Dec 14 21:48:15 UTC: slice-003a3's part 7, init, built at 1898f28, its contract; init.feature's words changed (to cl-albo1 too)
+- msg 110, Dec 14 22:04:54 UTC: slice-003a3's part 8, the pages, built at 710dbbf; their words, J5's read-only folder (to cl-albo1 too)
+- msg 111, Dec 14 22:11:04 UTC: slice-003a3's part 9, slice start's path, built at 9db0ee1; SLICE_STARTED's source line (to cl-albo1 too)
+- msg 113, Dec 14 22:25:06 UTC: a fix to part 8's pages at 73efe16, a line break and code spans as the formatter has them (to cl-albo1 too)
+- msg 115, Dec 14 23:10:49 UTC: done, slice-003a3.implementation at 6a96ea0, the build to merge into your branch (to cl-albo1 too)
+- msg 116, Dec 15 01:43:22 UTC: done again at 50547aa, the two amendments built; ALL-26 passes on json; J3's mark held by its --note alone (to cl-albo1 too)
+- msg 117, Dec 15 02:10:41 UTC: done again at 7a3b85c, help's writes and reads lines worded for any config (to cl-albo1 too)

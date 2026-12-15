@@ -62,3 +62,7 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   (`push-ops1-12`): `main` `be25bc9..e9bb5ea`, `slice-013a-commands-recorded` new on origin, `records`
   `490a0ed..197c7b3`. Next: the retro (merging.md 5), the first under the new step, a note from each peer to cl-vk7,
   its owner.
+- **2026-12-14, closed out** (merging.md 5.4): its retro, `retro.md` here, written by cl-vk7, its slice owner, with every
+  peer's note (cl-albo1 msg 285, cl-ops1 msg 82, cl-rp1 msg 65, cl-rv1 msg 104), committed on `records` at `34ddf2f` (21:49
+  UTC); the riders put on the backlog as item 94 (on `main` with slice-015); cl-rp1's proposal left to devalbo, kept
+  for later (cl-ops1 msg 87).

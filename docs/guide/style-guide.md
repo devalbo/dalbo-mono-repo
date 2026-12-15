@@ -137,6 +137,11 @@ for them is slice-010's. Aim for them; the lint's limits are where it refuses.
   at a point the test can reach (a hook, a file appearing), never after a time. V9 and V15 each flaked and couldn't be
   read from the failure (item 88). Reviews hold it.
 - **Every string branded,** tests too (AGENTS.md, devalbo 2026-12-05): no check holds it yet; reviews do.
+- **Git only behind its interface** (devalbo, 2026-12-14: "make sure that if there is never a repo, dalbo can still work on
+  just a directory of documents where stuff is tracked but all done manually"): nothing but `Code`'s implementer asks git or
+  takes its being there for granted, and a new fact has a commit or a branch only where it's about one, or may leave it out.
+  Not so everywhere yet ([a folder with no repo](concepts.md#a-folder-with-no-repo)). Plan reviews ask it of each new fact
+  and port.
 - **The rest of [getting started](processes/getting-started.md)'s 2:** zod through `value(…)`, browser-ready,
   coverage, no real git in tests, no dependency unasked.
 

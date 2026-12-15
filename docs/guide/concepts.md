@@ -238,6 +238,24 @@ Nothing recorded yet joins the two, so a renamed repo's facts would look like an
 its id and the name it goes by from then on (slice-003a2a). It has no location: every clone is the whole repo, and where
 one is to be found is git's remotes to say, or a setting (devalbo, 2026-12-13: "git repos can be at multiple locations").
 
+**The repo in context, so a slice's id can stay short** (an idea, not designed, backlog item 97; devalbo, 2026-12-14: "if we can handle
+multiple repos, we might need to have a "single repo context" so that slices per repo stay distinguished with shorthand"; then
+"multiple repos is a "context management" UX type of problem especially when it comes to "referencability"... i think context management/whatever URL concept there is is going to be have to be based on comm/reference/substitution patterns"). It's a matter of context and of what can be referred to: an id is short in its context and qualified outside it, as a
+relative link is, and the form a reference takes is to come from how references are sent, written and substituted, not be
+invented first. Every fact already names its repo, so ids like `slice-012` repeat across repos and are only unique with it.
+What's in the way of several repos is how they're named, not what's stored:
+
+- **The context:** each command runs in one repo, the one whose folder it's run in (or a future setting), and a short id,
+  `slice-012`, means that repo's. Today the repo is found this way already, so one repo at a time works now.
+- **The qualified form,** for naming another repo's slice, or in anything read across repos (a message, a shared view, a
+  link): the repo then the id, `dalbo-mono-repo:slice-012`, by the repo's name or the start of its id where names collide.
+- **Rendered pages, too:** slice-003a3's JSON store renders every row it holds onto one set of pages, which is right while a
+  store's folder is one repo's; a store holding two repos' rows would share a page between their two `slice-001`s (cl-vk7 msg
+  114, found in a scratch store).
+- **To settle:** which separator, and whether a message or a reference in one repo naming another's slice is checked; which
+  commands span repos (a list of every repo's slices, a dashboard) and how they print ids; and whether the catalog (slice-016)
+  declares a slice's id as a type that takes either form.
+
 ### Attestation
 
 An agent's signed word that something holds, about one exact version of it: never "the plan is good", but this
@@ -279,14 +297,15 @@ dalbo records about the work, often about a document, appended and never changed
 
 ### Store
 
-Where facts are kept: SQLite and Evolu per machine now, a JSON store on the `records` branch
-designed. What each requires, and what makes one fit to be the system of record:
+Where facts are kept: SQLite and Evolu per machine now, and a JSON store, files kept in git under a
+root its config names (built on slice-003a3's branch, not landed; this repo's, the `records` worktree's
+`docs/dalbo/system-of-record/`, once slice-012a is on `main`). What each requires, and what makes one fit to be the system of record:
 [stores](stores.md).
 
 **A write asked as a transaction, honored by the store** (designed: slice-003a1). A command gives
 each store its facts in one write, asking all or none; each store honors it its own way and
 declares which it gives: **all or none** (SQLite, Evolu alone once every fact is checked first,
-the JSON store), or **completable** (the pair: what's missing is said, and a re-run or `facts copy`
+the JSON store), or **completable** (parity over two or three: what's missing is said, and a re-run or `facts copy`
 finishes it) (devalbo, 2026-12-12: "we might have to offer to be able to do things as batches we'd
 like transactions for, but it's up to store to decide how to honor them").
 
@@ -310,27 +329,99 @@ refused by every other command (devalbo, 2026-12-13: "on install or setup the co
 or if the config is missing, dalbo should walk the user through setting it up"). **Designed:**
 slice-003a2c; **built** today: the pair, always, unless `DALBO_STORE` says otherwise.
 
+**Parity over two stores or three** (slice-003a3, Design 5: SQLite, Evolu and the JSON store, the trio; built on its
+branch, not landed). A write goes into every one or none: the writer's lock taken, SQLite's write opened and held, the
+JSON store's made, then Evolu's, then SQLite's kept; whichever refuses, the rest are undone. One gap can't be undone,
+SQLite's last step failing after Evolu stored, and it's said with what completes it, `facts copy`. A read compares
+them all, and names each store a fact is missing from.
+
+**The JSON store** (slice-003a3, built on its branch, not landed). Its facts are lines of JSON in logs under
+`store/`: a slice's, `slices/<slice>/slice.log.jsonl` (a purpose subslice's in its slice's), runs and candidates
+by day, the agents', and any other fact by its day, `days/<yyyy-mm-dd>.log.jsonl`. A write is all or none, under
+the writer's lock: its lines are first written whole to `store/journal.jsonl`, then appended, then the journal
+removed, so a write stopped anywhere is finished or undone at the next open. A torn last line is cut and said; a
+line that isn't a fact refuses every read, `STORE_UNREADABLE`, never dropped. It writes files and makes no
+commits: committing `store/` is whoever keeps the folder's, with no dalbo running, and the journal never.
+**Its pages are rendered, never edited:** `slices.md` and each slice's `slices/<slice>/slice.md`, beside
+`store/`, rewritten by each write whose facts they show; a page that can't be written is named in
+`store/pages-stale.jsonl` until a write writes it.
+
 **The writer's lock, `dalbo-store.lock`** (designed: slice-003a2c). One lock for whatever changes a
 store, in its folder: readers never wait for it, and writers take turns (devalbo, of backlog item 43:
 "ideally, things are always readable, but it's ok to make writers take turns"). It's let go when its
 holder ends, however it ends, so a crash never leaves it held. slice-003a2c takes it to make a store,
-change its config and migrate it; every write takes it once item 43 is built (devalbo, 2026-12-13:
-"yes", to one lock for both).
+change its config and migrate it; every write takes it where there's a JSON store (slice-003a3), and every write
+anywhere once item 43 is built (devalbo, 2026-12-13: "yes", to one lock for both).
 
 **The store's config, `dalbo-store.json`** (designed: slice-003a2c, approved 2026-12-13). One file in the
 store's folder says what the folder holds: an entry a store, each with an `id`, its `type` (`sqlite`,
-`evolu`, `parity`), a `config` of that type's own fields, and the version it's at (devalbo,
+`evolu`, `json`, `parity`), a `config` of that type's own fields, and the version it's at (devalbo,
 2026-12-13: "can we create a config object inside a standard dalbo-store.json config file, which
 provides config specifics (e.g. store type and store-specific config fields)?"). `DALBO_STORE` names
-an entry by its id (devalbo: "maybe DALBO_STORE defines a store ID in the store config?"); unset, the `parity` entry if there is one, or the one store there is. A zod schema is its source, parsed each time a store is opened
+an entry by its id (devalbo: "maybe DALBO_STORE defines a store ID in the store config?"); unset, the `parity` entry if there is one, or the one store there is; built by slice-003a3, an id the config hasn't refused naming those it has. The `json` entry's `config` is its `root`, the system of record's folder, absolute, never a default; a `parity` entry names every store there is, two or three, one of each type (slice-003a3, Designs 1 and 5). A zod schema is its source, parsed each time a store is opened
 (devalbo: "file contents config should be backed by a zod schema and parsed in at run time"). It's
 how an Evolu database is told from dalbo's own SQLite file, and how Evolu, which keeps no version,
 has one. It holds no secret; what isn't in it is left alone.
+
+**Substore: what a store is for** (an idea; to be looked into by a spike). devalbo, 2026-12-14: "maybe we should have the
+concept of store types as well... we have a default "system of record" store, but there could be a "messages" substore which
+is kept differently than a "documents" store... let's not box ourselves out of that as we do this design". A repo's store
+would be one or more substores, each keeping some kinds of fact its own way: where it is, whether it's in git, how long it's
+kept, who can read it. The system of record is the default, where a kind goes when nothing says otherwise.
+
+- **Two literal types, never a generic one** (devalbo, 2026-12-14: "we should not have a generic store type but a literal type
+  call StoreType... and maybe we really want SubstorePurpose?"): **`StoreType`**, how a store is made (`sqlite`, `evolu`,
+  `json`, and `parity` over them), and **`SubstorePurpose`**, what a substore is for (`system-of-record`, the default;
+  `messages` and `documents` to begin from, the spike to settle). Each a closed list in one place, so a word that isn't on
+  it doesn't compile and is refused when read. `StoreType` is built (slice-003a3's `config.ts`, on its branch);
+  `SubstorePurpose` is a name for now. "Purpose" alone is a purpose subslice's, so it's never shortened.
+- **Not parity,** which keeps the same facts in several stores, for developing dalbo. A fact is in one substore, so "a repo has
+  one store" still holds: the substores together are it.
+- **The spike starts from what there is** (devalbo, 2026-12-14: "part of the spike will be evaluating what potential substores
+  we have already"): each thing dalbo, or we by hand, keep apart already, and whether it's a substore, with where it is, who
+  reads it, how big it gets and how long it matters. To begin from, none judged yet:
+
+  | Kept now                                   | Where                                                     | How it differs                         |
+  | ------------------------------------------ | --------------------------------------------------------- | -------------------------------------- |
+  | slices, their states and owners            | the stores                                                | the system of record itself            |
+  | commands run (`commandRan`)                | the stores, after the pending file                        | many, small, rarely read one at a time |
+  | messages                                   | a box a clanker, on `records`; slice-012 makes them facts | read once, then kept                   |
+  | sessions' transcripts                      | `sliks/*-session-*/`, on `records`                        | big, kept raw                          |
+  | documents: plans, reviews, the guide       | git, `main` and `records`                                 | edited; the facts name their blobs     |
+  | outputs kept (`--keep-output`)             | dalbo's folder, this machine                              | private to the machine, deletable      |
+  | rows waiting (the pending file)            | dalbo's folder, this machine                              | gone once written                      |
+  | Evolu's secrets, the relay's copy, backups | dalbo's folder, this machine                              | secret, or made again from the stores  |
+
+- **And then asks:** which kinds go together; whether one write can be all or none over two substores, as a message and its
+  `commandRan` would be; how a fact in one names a fact in another that may be gone; whether each has its own parity; what
+  a lost or private substore does to a read; and how the config says it.
 
 ### System of record, and the `records` branch
 
 `docs/dalbo/system-of-record/`, on `records` and on each slice's branch, archived into `main`: what
 the repo's history of its work is kept in. In full: [stores](stores.md#the-system-of-record).
+
+### A folder with no repo
+
+**Required, not built.** devalbo, 2026-12-14: "make sure that if there is never a repo, dalbo can still work on just a
+directory of documents where stuff is tracked but all done manually". A folder of documents, no git, no packages: its work
+is in slices, its decisions, reviews and messages are recorded, its documents are known by their blobs, and a person makes
+every change by hand and says so. Git is one implementer of the repo interface (backlog item 93); a plain folder is another,
+where each step is done by a person and confirmed by reading the folder.
+
+**Today it's refused,** `ROOT_NOT_FOUND`, `init` too (run by cl-albo1 on a scratch folder, 2026-12-14). What's in the way:
+
+- **Finding the folder:** dalbo looks for `pnpm-workspace.yaml`, which only a pnpm repo has. A folder `init` was run in needs
+  a mark of its own.
+- **Naming it:** its id is its first commit's start, and its name is from `package.json`, or that commit. With neither, `init`
+  gives it an id and asks its name.
+- **Facts that must name a commit or a branch:** a start's branches, a check's run, a hand-off, a review, a merge, a
+  candidate. Slices, their states and owners, messages and commands run name neither, or may leave it out.
+- **Reading an old version back:** a blob says whether a document is the one that was reviewed, but with no git the old text
+  is gone once it's edited, unless dalbo keeps a copy (the blob store, above).
+
+Each can be loosened later with every row written till then still good. So nothing needs changing now, and the rule until
+it's built is in the [style guide](style-guide.md): git only behind its interface.
 
 ## The supporting concepts
 

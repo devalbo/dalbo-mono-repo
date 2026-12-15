@@ -85,3 +85,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 99, Dec 14 16:11:34 UTC: slice-014's retro, my note
 - msg 100, Dec 14 16:11:34 UTC: slice-003a2c's retro, my note
 - msg 101, Dec 14 16:16:49 UTC: slice-013a's verification done, the build at e5730ea signed off; my branch at 4f36f97; two riding findings
+- msg 105, Dec 14 20:51:03 UTC: slice-003a3's verification handed over, J1 to J8 and W1 to W3 expected to fail; the rest waits for the build
+- msg 107, Dec 15 01:13:46 UTC: slice-003a3's checks at the reconciliation, `38ef025`, pnpm check passing; the torn line's once a mismatch; import into JSON and ALL-26's words asked
+- msg 108, Dec 15 01:56:22 UTC: slice-003a3 signed off at `bbc24aa`, one change asked (help's writes and reads lines); E1 passed, on a copy
+- msg 109, Dec 15 02:14:48 UTC: slice-003a3's sign-off stands at `1692f24`, help's two lines re-read

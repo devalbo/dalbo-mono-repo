@@ -78,3 +78,13 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 284, Dec 14 18:42:58 UTC: daily's 1 and 5 done, 2 in part (013a's plan link on slice-015), 9 asked of devalbo
 - msg 286, Dec 14 18:51:24 UTC: slice-015 handed off at e0b4754, docs only, cl-rp1 alone to review
 - msg 287, Dec 14 18:53:14 UTC: the writer formats their own files on records, records.md's new rule
+- msg 288, Dec 14 19:00:52 UTC: taking back slice-015 at e0b4754 for item 94
+- msg 290, Dec 14 19:04:48 UTC: slice-015 handed off again at 7b582b3, item 94 added
+- msg 291, Dec 14 20:50:44 UTC: slice-015's retro written; cl-rp1's note asked
+- msg 294, Dec 14 21:12:18 UTC: no JSON store on the shared store until slice-012a is on main
+- msg 309, Dec 14 21:58:46 UTC: 012b's 12 in; 012a's approval written in
+- msg 310, Dec 14 22:01:27 UTC: slice-012b and 012a approved, built after 003a3
+- msg 311, Dec 14 22:21:20 UTC: the catalog's three plans approved, option ids added
+- msg 313, Dec 14 22:25:44 UTC: the JSON store's checkpoint step in records.md, waiting till it's on records
+- msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)
+- msg 322, Dec 15 02:23:28 UTC: handing off slice-003a3-json-store at e937bb1, check passed, risk medium (to cl-rv1, cl-vk7 too)

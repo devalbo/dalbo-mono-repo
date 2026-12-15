@@ -207,3 +207,5 @@ Dated entries; resume from the last.
 - **2026-12-14:** cl-vk7's testability pass (msg 77): its 1, 2, 3, 5 and 6 taken in as Design 14, contracts for testing; a header's year from the inbox line or the box's start; `sliks rx` takes nothing until the hook's part; Validation 2's fourth set put right.
 - **2026-12-14:** cl-rv1's testability pass (msg 78, its 6 to 11): taken into Design 14, no page without a JSON store, the clock, two at once, a number twice, import's source, `ping` and `poll` alike.
 - **Next:** `slice start` when it's next; its plans ahead, when they're free.
+- **2026-12-14:** Two riders from slice-015 (its retro), for Design 11's docs: item 59 still says "the agent implied" under
+  its settled line, and AGENTS.md says "ping" outside the renamed rule. slice-012a, the Optique fixes, comes first.

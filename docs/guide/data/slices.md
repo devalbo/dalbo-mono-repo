@@ -43,7 +43,7 @@ erDiagram
     BranchName startsFromBranchName
     DocLocation docLocation "or none, its plan"
     Blob docBlob "or none, with docLocation"
-    PlanSource planDraftedIn "or none, the file it was given as"
+    PlanSource planDraftedIn "or none, the file it was given as, from the repo root, or its name alone outside it"
   }
   sliceWorkflowSet {
     SliceId sliceId

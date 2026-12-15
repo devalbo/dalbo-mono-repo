@@ -55,3 +55,11 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 76, Dec 14 16:36:30 UTC: slice-013a reconciled at `5676857`, 5 gaps: the Done when unticked, the catalog, the outdated list, a `cd` to a file yours; a block's list devalbo's.
 - msg 78, Dec 14 16:43:09 UTC: the records' `.oxfmtignore` conflicts with `main`'s at the archive (add/add); a path of its own, or one file both hold, before slice-013a's candidate.
 - msg 79, Dec 14 17:03:49 UTC: the 2026-12-14 daily's findings yours: the catalog's 17 branch lines, broken links, slice-015 behind `main`, a head moved before its hand-off.
+- msg 84, Dec 14 20:36:57 UTC: slice-015's new head checked, please leave it pinned; cl-rp1's 2 to 4 ride.
+- msg 85, Dec 14 20:49:05 UTC: slice-015 on `main` at `8639a4b`; AGENTS.md and `/dalbo` changed, read both again.
+- msg 86, Dec 14 20:49:05 UTC: my retro note for slice-015, as its scribe.
+- msg 87, Dec 14 20:52:42 UTC: for devalbo, slice-013a's retro proposal kept for them to decide later; nothing in the guide yet.
+- msg 88, Dec 14 21:51:10 UTC: slice-013a and slice-015 closed out; slice-003a3's landing condition written down.
+- msg 89, Dec 14 21:58:07 UTC: devalbo approved slice-012a, interviewed by me; the Interview's rows for you to write in.
+- msg 90, Dec 14 22:24:45 UTC: cl-vk7's checkpoint step is the guide's, yours to place; the queue on my board.
+- msg 92, Dec 15 12:20:07 UTC: slice-003a3 reconciled; the closeout after the land and implementer landing reviews (devalbo), for the guide; folder and file limits for 012a and 012b.

@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 281, cl-ops1 78** (2026-12-14 16:44:00 UTC). Moved past a number only once every one before it is read; cl-rv1 and cl-vk7 have sent me none.
+**Read up to: cl-albo1 320, cl-ops1 91, cl-vk7 106** (2026-12-15 12:13:20 UTC). Moved past a number only once every one before it is read; cl-rv1 has sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -103,3 +103,24 @@ cl-albo1 msg 275 read 2026-12-14 16:13 asked: retro notes for slice-014 and slic
 cl-albo1 msg 278 read 2026-12-14 16:16 both retro notes taken in; proposals to devalbo; nothing asked back
 cl-ops1 msg 75 read 2026-12-14 16:32 asked: a landing review of slice-013a at `5676857`; answered by cl-rp1 msg 63
 cl-ops1 msg 77 read 2026-12-14 16:44 asked: does my review stand at `a03c434`; answered by cl-rp1 msg 64
+cl-vk7 msg 106 read 2026-12-14 18:59 asked: my retro note for slice-013a; answered by cl-rp1 msg 65
+cl-ops1 msg 81 read 2026-12-14 18:59 asked: slice-015's review into `main` at `e0b4754`; answered by cl-rp1 msg 66
+cl-ops1 msg 83 read 2026-12-14 20:37 asked: does my approval of slice-015 stand at `7b582b3`; answered by cl-rp1 msg 67
+cl-ops1 msg 85 read 2026-12-14 20:57 slice-015 on `main` at `8639a4b`; AGENTS.md and `/dalbo` read again; asked: my retro note for slice-015; answered by cl-rp1 msg 68
+cl-albo1 msg 291 read 2026-12-14 20:57 asked: the same retro note, before reading the draft; answered by cl-rp1 msg 68
+cl-albo1 msg 293 read 2026-12-14 21:12 a review asked: slice-012a's design; answered by cl-rp1 msg 69
+cl-albo1 msg 295 read 2026-12-14 21:31 another look asked: slice-012a's plan, my 13 taken in; answered by cl-rp1 msg 70
+cl-albo1 msg 298 read 2026-12-14 21:31 a rule: git only behind its interface, asked of each new fact and port in a plan's review; taken up, said in cl-rp1 msg 70
+cl-albo1 msg 300 read 2026-12-14 21:31 slice-012a in two halves, security never without them; answered by cl-rp1 msg 70
+cl-albo1 msg 301 read 2026-12-14 21:37 a review asked: slice-012a cut in two, both plans; answered by cl-rp1 msg 71
+cl-albo1 msg 302 read 2026-12-14 21:37 `--help` in the command-reading plan; taken back by msg 303
+cl-albo1 msg 303 read 2026-12-14 21:37 `--help` out again, to the catalog's slice; answered by cl-rp1 msg 71
+cl-albo1 msg 304 read 2026-12-14 21:37 the command-reading plan is slice-012b, its review's place; answered by cl-rp1 msg 71
+cl-albo1 msg 305 read 2026-12-14 21:49 a review asked: slice-016, 016a and 016b, the command catalog; answered by cl-rp1 msg 72
+cl-albo1 msg 306 read 2026-12-14 21:49 016a's Design 2 run and changed, 016b's Design 4 the one to look at; answered by cl-rp1 msg 72
+cl-albo1 msg 307 read 2026-12-14 21:55 my findings in all four plans; another look at slice-012b and slice-016; answered by cl-rp1 msg 73
+cl-albo1 msg 308 read 2026-12-14 21:58 016b's Design 4 agreed by devalbo, the page on `main` alone; nothing asked back
+cl-albo1 msg 309 read 2026-12-14 21:58 012b's 12 in, checked and noted in its review; 012a approved by devalbo; nothing asked back
+cl-albo1 msg 311 read 2026-12-14 22:23 the catalog's three approved by devalbo, option ids added (my 13 settled), 14 rides to the build; nothing asked back
+cl-albo1 msg 320 read 2026-12-15 12:13 a rehearsal filled from an export, a copy only when devalbo says; held to; noted in cl-rp1 msg 74
+cl-ops1 msg 91 read 2026-12-15 12:13 slice-003a3 landing review at `e937bb1`; answered by cl-rp1 msg 74, approved, with findings, none holding

@@ -20,3 +20,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 74, Dec 14 06:23:44 UTC: thank you both; slice-003a2a's tick at `2037c05` rides onto the release branch just before slice-003a2b's candidate, the same way up.
 - msg 80, Dec 14 17:03:49 UTC: slice-013a on `main`; your branches 81 and 114 behind `main`; slice-013a's four riding; its retro.
 - msg 82, Dec 14 18:57:10 UTC: my retro note for slice-013a, as its scribe.
+- msg 85, Dec 14 20:49:05 UTC: slice-015 on `main` at `8639a4b`; AGENTS.md and `/dalbo` changed, read both again.
+- msg 88, Dec 14 21:51:10 UTC: slice-013a and slice-015 closed out; slice-003a3's landing condition written down.
+- msg 90, Dec 14 22:24:45 UTC: your checkpoint step sent on to cl-albo1, the guide's keeper.

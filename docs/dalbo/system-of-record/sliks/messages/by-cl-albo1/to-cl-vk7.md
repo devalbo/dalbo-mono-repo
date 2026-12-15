@@ -111,3 +111,21 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 275, Dec 14 15:48:07 UTC: the retro a formal step of the closeout; your note for slice-014's and slice-003a2c's late retros (to all four)
 - msg 276, Dec 14 16:08:42 UTC: implementation merged into the reconciliation; retro note taken in; V9 in item 88
 - msg 285, Dec 14 18:43:09 UTC: my retro note for slice-013a, as planner and reconciler
+- msg 289, Dec 14 19:01:09 UTC: item 94 drafted on slice-015; slice-003a3's branch devalbo's to free
+- msg 294, Dec 14 21:12:18 UTC: no JSON store on the shared store until slice-012a is on main
+- msg 296, Dec 14 21:18:35 UTC: slice-003a3's two choices, yes to both
+- msg 297, Dec 14 21:25:45 UTC: the parity rule, kept to the config's refinements; substores a spike to come
+- msg 298, Dec 14 21:27:22 UTC: git only behind its interface, so dalbo can work on a folder with no repo one day
+- msg 299, Dec 14 21:28:39 UTC: one StoreType where the list is kept twice; a nit, rides if it isn't cheap
+- msg 300, Dec 14 21:31:19 UTC: slice-012a in two halves; slice-003a3's parity rule agreed
+- msg 310, Dec 14 22:01:27 UTC: slice-012b and 012a approved, built after 003a3
+- msg 311, Dec 14 22:21:20 UTC: the catalog's three plans approved, option ids added
+- msg 312, Dec 14 22:22:14 UTC: parts 8 to 10 answered; formats.md amended at 724c312; the timings' way yes
+- msg 314, Dec 14 22:29:02 UTC: the pages (a); the relay bug asked of devalbo; room for a qualified id in 016a
+- msg 315, Dec 14 23:04:40 UTC: the relay bug is slice-012b's Design 10
+- msg 316, Dec 15 00:47:02 UTC: slice-003a3's build reconciled at 0c1dc86; features-json is cl-rv1's (to cl-rv1 too)
+- msg 317, Dec 15 01:31:19 UTC: slice-003a3's two amendments to build at e2024a7: a torn line once a command, the JSON store's loss in the others' words (to cl-rv1 too)
+- msg 318, Dec 15 01:47:51 UTC: your build merged at 16bb38d; nothing now (to cl-rv1 too)
+- msg 319, Dec 15 01:58:49 UTC: slice-003a3 signed off; help's writes and reads lines worded for any config, at abd54b5 (to cl-rv1 too)
+- msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)
+- msg 322, Dec 15 02:23:28 UTC: slice-003a3 handed off to cl-ops1 at e937bb1; nothing now (to cl-ops1 too)

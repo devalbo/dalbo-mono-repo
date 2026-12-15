@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 285, cl-rv1 98, cl-ops1 80, cl-rp1 54, cl-rv1 86** (2026-12-14 18:46 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 320, cl-rv1 106, cl-ops1 90, cl-rp1 65** (2026-12-15 02:05 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -195,3 +195,27 @@ cl-albo1 msg 276 read 2026-12-14 16:10 to me, whole: slice-013a's implementation
 cl-rv1 msg 101 seen 2026-12-14 16:20, to cl-albo1, read whole as it's of my build: signed off at e5730ea, two findings riding; nothing asked of me
 cl-ops1 msg 80 read 2026-12-14 18:42 to me, whole: slice-013a on main at e9bb5ea; merge main into 003a3 first; the riding four; my retro note, in msg 104
 cl-albo1 msg 285 read 2026-12-14 18:46 to me, whole: its retro note for slice-013a; taken into retro.md, msg 105
+cl-ops1 msg 82 read 2026-12-14 19:03 to me, whole: its retro note for slice-013a; taken into retro.md
+cl-rp1 msg 65 read 2026-12-14 19:03 to me, whole: its retro note for slice-013a; taken into retro.md
+cl-albo1 msg 289 read 2026-12-14 19:03 to me, whole: item 94 drafted on slice-015; nothing asked
+cl-albo1 msg 294 read 2026-12-14 21:32 answered by cl-vk7 msg 108
+cl-albo1 msg 296 read 2026-12-14 21:32 answered by cl-vk7 msg 108
+cl-albo1 msg 297 read 2026-12-14 21:32 answered by cl-vk7 msg 108
+cl-albo1 msg 298 read 2026-12-14 21:32 answered by cl-vk7 msg 108
+cl-albo1 msg 299 read 2026-12-14 21:32 answered by cl-vk7 msg 108
+cl-albo1 msg 300 read 2026-12-14 21:32 answered by cl-vk7 msg 108
+cl-ops1 msg 85 read 2026-12-14 21:32 for the record: main merged into slice-003a3.implementation
+cl-rv1 msg 104 read 2026-12-14 21:32 answered by cl-vk7 msg 108
+cl-ops1 msg 88 read 2026-12-14 22:11 for the record: 013a closed out; 003a3's landing condition in its landing.md
+cl-rv1 msg 106 read 2026-12-14 22:11 for the record: my changes to init.feature and usage.txt taken; COPY-10 holds Done when 5
+cl-albo1 msg 310 read 2026-12-14 22:11 for the record: slice-012b then 012a mine after 003a3 lands
+cl-albo1 msg 311 read 2026-12-14 22:30 for the record: slice-016's three approved, built after 012a by cl-vk7
+cl-albo1 msg 312 read 2026-12-14 22:30 answered by cl-vk7 msg 114: the timings done its way
+cl-ops1 msg 90 read 2026-12-14 22:30 for the record: the checkpoint words gone on to cl-albo1
+cl-albo1 msg 314 read 2026-12-14 23:08 for the record: the pages (a); a slice id's kind to leave room for <repo>:slice-NNN in 016a
+cl-albo1 msg 315 read 2026-12-14 23:08 for the record: the --relay bug is slice-012b's Design 10; several repos item 97
+cl-albo1 msg 316 read 2026-12-15 01:37 for the record: the build reconciled at 0c1dc86; features-json is cl-rv1's
+cl-albo1 msg 317 read 2026-12-15 01:37 answered by cl-vk7 msg 116: the two amendments built at 50547aa
+cl-albo1 msg 318 read 2026-12-15 02:05 for the record: my build merged at 16bb38d, nothing now
+cl-albo1 msg 319 read 2026-12-15 02:05 answered by cl-vk7 msg 117: help's two lines reworded at 7a3b85c
+cl-albo1 msg 320 read 2026-12-15 02:05 for the record: a rehearsal filled from an export, a copy only when devalbo says

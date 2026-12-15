@@ -298,8 +298,16 @@ own in the slice's folder on `records`, and the builder commits them verbatim, `
 
 A slice too small for multiple subslices: the user's call, recorded in the plan's story, with the
 verifier still writing its verification before reading the implementation. It's built with no reconciliation
-([building](building.md#exceptions)). **Open:** what counts as too
-small.
+([building](building.md#exceptions)).
+
+**What decides it is what could go wrong, not size alone** (devalbo, 2026-12-14, of slice-012a and the fixes beside it:
+"since 12a is for security, we should do that with the 2 halves... other stuff is more maintenance-y and we have regression
+coverage, so we are just trying to do that as cleanly as feasible without too much ceremony"):
+
+- **Security, however small: both halves.** What keeps a secret in, or someone out, is checked by someone who hasn't seen
+  how it's built.
+- **Maintenance the tests already cover: no halves,** built by its builder and reviewed, as cleanly as can be.
+- **Anything between** is still the user's call, asked in the interview.
 
 ## Smells
 
