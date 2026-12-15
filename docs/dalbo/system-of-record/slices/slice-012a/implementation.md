@@ -259,7 +259,24 @@ Kept as the build goes, by cl-vk7; the plan above isn't rewritten.
      it refuses is A2's. Before, every block line was judged as not read, which under A2 would have withheld a line's
      slice ids and every positional.
    - **In words not read, a withheld option's value keeps its kind,** `--relay ws://…` as `--relay <withheld: a relay
-     address>`: its place says what it is, and that's no judging by shape.
+     address>`: its place says what it is, and that's no judging by shape. **Taken back** before it was ruled: A2's words
+     say every other word is `<withheld>`, and cl-rv1's R10 reads them so; built plainly in `037a45b`.
+10. **C7 and C8** (cl-albo1 msg 366, `36d68f3`): in a command not read, a safe option's value is kept only when it's an
+    agent's name, an option whose value is `AGENT` (`--author`, `--owner`, `--asked-by`), noted as each command's options
+    are checked for marks; built in `d63d0f6`. C8 was built already (`51e4fad`).
+11. **What cl-rv1's checks at `ba6c99a` found in the build** (run in my scratch worktree, each seen failing first), fixed
+    in `037a45b` to `4fd88b1`:
+    - a key's armor given as one word, `-----BEGIN … KEY-----`, kept whole in words not read, since a word beginning with
+      a dash is kept as an option's name: a dashed word with a space in its name, which no option's name has, is now
+      `<withheld>`;
+    - a block line read once and scrubbed no longer read by Optique the second time, its placeholder no `URL`, so
+      scrubbing twice withheld more: a line is now read with what's already withheld left out;
+    - a one-word line of `cmd`'s judged by shape alone, as only a word with spaces was judged as a line;
+    - an option's value given inline with spaces, `--because=password=… named`, quoted whole, name and all, so it read
+      as a positional the second time: its value is now judged alone, its name outside the quotes.
+
+    Two of cl-rv1's checks are left failing, each on a block id `cmd` refuses (`blk-v3`, `blk-cut`; a block's id is a
+    kind and a count, `checkpoint-13`), so the run is refused before a line runs; with valid ids, all of them pass.
 
 ## Timings, measured
 

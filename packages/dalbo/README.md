@@ -332,9 +332,9 @@ From the repo's root: `pnpm dalbo <command>`.
   value (`password=`, `token:`, `API_KEY=`). That's best effort: a password typed alone, as a stray
   word, has no shape and is kept; `npm:foo@1.2.3` and `mailto:` addresses are taken as logins. In a
   command dalbo couldn't read, only what's known safe is kept: the words naming it, each option's
-  name as typed, `--` among them, and the value of an option it marks safe (`--author`, `--owner`);
-  every other word is `<withheld>`, a run of them one. A block's line is read as its command is, by
-  Optique. A row waiting in the pending file is scrubbed as it's written in; one already in a store
+  name as typed, `--` among them, and an agent's name given to an option it marks safe (`--author`,
+  `--owner`, `--asked-by`); every other word is `<withheld>`, a run of them one, a safe option's
+  free text (`--because`, `--note`) too. A block's line, each of `cmd`'s, is read as its command is, by Optique, a scrubbed one too. A row waiting in the pending file is scrubbed as it's written in; one already in a store
   isn't changed. `node packages/dalbo/bin/scrubCheck.ts
   <export zip> [--pending <file>]… [--text <file>]…` looks for what the scrubber would take, in an
   export, pending files and text files, and prints the rows read by kind and by file, and each it
