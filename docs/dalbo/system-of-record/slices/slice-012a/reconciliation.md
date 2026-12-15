@@ -99,5 +99,5 @@ at the sign-off; the export is devalbo's write.
 **Nothing went back:** no code to the builder, no check to the verifier, no wording fixed here.
 
 **What it took:** one merge each way and one full run; nothing mismatched. Every mismatch found during the build had
-already been settled into the design as it was found (A1 to A4, C4 to C11), in eleven rounds of messages between 18:37
-and 20:15 UTC.
+already been settled into the design as it was found (A1 to A4, C4 to C11), through cl-rv1's msgs 133 to 152 and cl-vk7's
+135 to 142, between 18:37 and 20:15 UTC.
