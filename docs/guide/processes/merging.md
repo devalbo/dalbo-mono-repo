@@ -96,7 +96,11 @@ run it again; it runs it where it doubts the proof, and says why. Until `dalbo c
 the attestation is the hand-off's words.
 
 - **Into `main`:** a plan reviewer and a verifier, from their briefs, in rounds the user
-  passes between them.
+  passes between them. **A landing reviewer may be one who planned or built the slice** (devalbo, 2026-12-15,
+  after cl-rp1, who wrote slice-003a3's implementation plan, said so first: "Landing reviews make sense as an
+  implementer because they're reviewing the process to bring stuff into the main branch, which isn't a process they
+  really control"): a landing review reads whether the slice is fit to merge now, not whether its design was right, so
+  it's no less a review for being read by its maker. Saying so first, as cl-rp1 did, is still the form.
 - **Into a parent's branch:** none required; one asked where the part is big. A parent is reviewed
   whole once its subslices have landed ([P36](../practices.md)).
 - **Archiving the records ([the records](records.md)):** none; the reviews are for a slice's work
@@ -193,7 +197,16 @@ pnpm dalbo slice set <slice> --state <landed-on-main|landed-on-parent> --author 
 The scribe adds the landing to `landing.md`: the target, the commit it's at, and the slice's new
 state. The closeout follows (5).
 
-## 5. Close out: the retro
+## 5. Close out: the closeout and the retro
+
+**The closeout is written after the land** (devalbo, 2026-12-15: "Closeout shouldn't really go until the land is
+completed into main"), by the slice owner, in `closeout.md` in the slice's folder on `records`, beside `landing.md` and
+`retro.md`, since the plan is on `main` by then and isn't changed for it. It holds what the plan's Closeout section
+names: each Done when line and its proof (ticked at the hand-off, 1), the branch and its commits, the final `pnpm
+check` (the candidate's), the merge and the landing, the slice's facts from the store, the docs, `pnpm outdated -r`,
+the findings that rode, and what's left. The plan's State line, Closeout and Retro point to these files when the plan
+is next changed. Before 2026-12-15 the template had the closeout committed as the branch's last commit; slice-013a's
+was written before its candidate.
 
 **A formal step: a slice isn't closed out until its retro is written, or skipped with the user's permission** (devalbo, 2026-12-14: "i'd like to add it as a formal step, with the option to skip with the user's permission").
 Before it, the retro was in the plan's template and practice P15 but no step's, and four landed slices kept the
@@ -209,7 +222,7 @@ template's line in place of one (slice-003a, 003a2, 003a2c, 014).
    what the slice's story shows that no note says (a stop, a finding that came late, a time over its estimate).
    **A change to the process it suggests goes to the user as a proposal,** never straight into a rule (P15); what the
    user takes goes into the guide, quoted and dated, as any rule does.
-3. **What rode, onto the backlog:** each finding left riding stays in the closeout's note, as it was; the retro is what
+3. **What rode, onto the backlog:** each finding left riding stays in `closeout.md`, as it was; the retro is what
    puts it on the backlog, a line in the retro naming the item, or saying why it isn't one (devalbo, 2026-12-14, of the retros' proposal 3: "findings should stay closeout note... retro is what gets them onto backlog").
 4. **The findings curated,** by the slice owner ([roles](roles.md#slice-owner)): each settled, joined or left to ride on
    purpose.

@@ -129,3 +129,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 319, Dec 15 01:58:49 UTC: slice-003a3 signed off; help's writes and reads lines worded for any config, at abd54b5 (to cl-rv1 too)
 - msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)
 - msg 322, Dec 15 02:23:28 UTC: slice-003a3 handed off to cl-ops1 at e937bb1; nothing now (to cl-ops1 too)
+- msg 323, Dec 15 12:40:56 UTC: slice-012b started, yours to build, from e0763d2; split first; items 95 to 99 and the AGENTS.md and template words to carry
+- msg 324, Dec 15 12:41:15 UTC: my retro note on slice-003a3; its closeout and retro yours, on records

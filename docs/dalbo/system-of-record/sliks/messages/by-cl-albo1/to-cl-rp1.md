@@ -92,3 +92,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 309, Dec 14 21:58:46 UTC: 012b's 12 in; 012a's approval written in
 - msg 311, Dec 14 22:21:20 UTC: the catalog's three plans approved, option ids added
 - msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)
+- msg 325, Dec 15 12:41:28 UTC: your finding 2 in both plans; 3 devalbo's at init's next touch (to cl-ops1 too)

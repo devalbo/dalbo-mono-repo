@@ -1,4 +1,4 @@
-# Backlog items to carry to `main`
+# To carry to `main`: backlog items, and words for AGENTS.md and the plan template
 
 Drafted on `records` and carried into `docs/requirements.md` on `main` with the next slice's docs, as the backlog is kept
 there (slice-016b's Design 5 does the same for commands named between slices). Each goes in as worded here, and leaves this page
@@ -27,3 +27,24 @@ when it has.
     there, though `ports.ts` says git is "never asked" under test. No test reaches it, since every test's workspace has a name;
     found by cl-rv1 running `init` in a scratch folder with no repo (its msg 107). Maintenance the tests cover once one does:
     no halves (planning.md, Exceptions). _Needs first:_ nothing; item 93's repo interface, if it comes first, holds it.
+
+## Words for AGENTS.md
+
+**In "At a session's start, catch up"**, in place of `(…, the one that names you: every clanker's are in that folder)`:
+`(…, the one that names you, and only yours: another clanker's is read only when devalbo says)`.
+
+**In "Each agent has areas of its own"**, its heading `only it writes there, and anyone reads` becomes `only it writes
+there, and what it hands over is read`, and at its end: **Read your own; ask for what's another's** (devalbo,
+2026-12-15: "all clankers should only look at their own session transcripts, unless EXPLICITLY told to look at another
+clanker's transcripts... this goes for all implicitly "owned" data; if you think something might be useful, you should
+ask"): a message box is read when devalbo has you poll, and a branch, head or file when a message names it or its writer
+says it's ready; anything else of another's (transcripts, worktree, scratch folders, a draft not handed over) only when
+devalbo says, asked first with what it's for. The guide's principles, "Read your own; ask for what's another's".
+
+## Words for `docs/dalbo/plans/TEMPLATE.md`
+
+**Its `## Closeout`**, in place of "Filled in when the slice ends, landed or not, and committed as the branch's last
+commit: …": "Written after the land, by the slice owner, in `closeout.md` in the slice's folder on `records` (devalbo,
+2026-12-15: "Closeout shouldn't really go until the land is completed into main"; merging.md 5); a slice stopped
+unlanded is closed out the same way. It holds: …" and the list as it is. **Its `## Retro`:** "Written after the
+closeout, in `retro.md` beside it (merging.md 5)."

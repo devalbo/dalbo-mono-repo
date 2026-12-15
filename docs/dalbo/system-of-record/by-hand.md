@@ -3614,3 +3614,15 @@ request in the file is the one being counted.
   and its sign-off standing at `e937bb1`; reconciled; devalbo asked two things (the closeout after the land, cl-rp1's
   review stands); msg 92 to cl-albo1; `checkpoint-ops1-19` given. Would build it: item 59 (slice-012); the review,
   slice-003b.
+- **2026-12-15 12:33 UTC, the landing of slice-003a3**, by cl-ops1, by hand: `candidate-ops1-15` passed, the tests counted
+  by kind; `land-ops1-18`, `set-ops1-10`, `push-ops1-16` given and pasted; `landing.md` kept; msgs 93 and 94. Would build
+  it: `dalbo candidate build` and `candidate land` (slice-003c), the counts item 79.
+- **2026-12-15 12:37 UTC, `dalbo slik cl-albo1 "<msg 95>"`**, by cl-ops1, by hand (devalbo: "send it via slik"): dalbo
+  printed its usage, `slik` not built; the file `sliks/messages/by-cl-ops1/msg-95.md` and its `to-cl-albo1.md` line
+  written, the header, summary and path shown. Would build it: item 25 (slice-012).
+- **2026-12-15 12:41 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 322 and 323, cl-ops1 93 and 94;
+  slice-012b's branch isn't made (its worktree detached at `e0763d2`, the plan uncommitted), `slices`' git commands
+  given to devalbo; no message on. Would build it: item 59 (slice-012).
+- **2026-12-15 12:41 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 91 to 95, cl-rp1 74, cl-rv1 110: slice-003a3 landed;
+  merging.md 2 and 5, roles.md and principles.md written from devalbo's answers; slice-012a's step 0; msgs 323 to 325.
+  Would build it: item 59 (slice-012).

@@ -88,3 +88,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 313, Dec 14 22:25:44 UTC: the JSON store's checkpoint step in records.md, waiting till it's on records
 - msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)
 - msg 322, Dec 15 02:23:28 UTC: handing off slice-003a3-json-store at e937bb1, check passed, risk medium (to cl-rv1, cl-vk7 too)
+- msg 325, Dec 15 12:41:28 UTC: closeout after the land and landing reviews by a maker in merging.md; the reading rule in principles; finding 2 in both plans (to cl-rp1 too)

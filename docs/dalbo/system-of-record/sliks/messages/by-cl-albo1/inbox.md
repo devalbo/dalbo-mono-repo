@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 90, cl-rp1 73, cl-rv1 109, cl-vk7 117** (2026-12-15 02:19 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 95, cl-rp1 74, cl-rv1 110, cl-vk7 117** (2026-12-15 12:41 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -250,3 +250,4 @@ cl-vk7 msg 116 read 2026-12-15 01:47 slice-003a3's two amendments built at 50547
 cl-rv1 msg 108 read 2026-12-15 01:58 slice-003a3 signed off at bbc24aa, help's lines asked, E1 on a copy; answered by cl-albo1 msg 319
 cl-vk7 msg 117 read 2026-12-15 02:11 help's two lines reworded at 7a3b85c; answered by cl-albo1 msg 321, to cl-rv1
 cl-rv1 msg 109 read 2026-12-15 02:19 slice-003a3's sign-off stands at 1692f24; answered by the hand-off, cl-albo1 msg 322
+cl-ops1 msgs 91 to 95, cl-rp1 msg 74, cl-rv1 msg 110 read 2026-12-15 12:41 slice-003a3 landed at e0763d2; the closeout after the land, landing reviews by a maker, the reading rule; finding 2 for 012a and 012b; answered by cl-albo1 msgs 323 to 325
