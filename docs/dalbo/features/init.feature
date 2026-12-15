@@ -1,7 +1,7 @@
 Feature: dalbo init
 
   ```text
-  usage: dalbo init [--store sqlite|evolu|parity] [--author <agent>]
+  usage: dalbo init [--store json|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
   ```
 
   **On `main`:** built by slice-003a2c. Sets a store up (slice-003a2c, Design 1): looks, says what it found,
@@ -62,7 +62,7 @@ Feature: dalbo init
     Then it prints:
       """
       dalbo: STORE_REQUIRED: which store to set up isn't given, and there's no terminal to ask in
-        say it: --store sqlite, evolu or parity
+        say it: --store json, sqlite, evolu, parity or trio
       """
     And it exits 2
     And nothing was written

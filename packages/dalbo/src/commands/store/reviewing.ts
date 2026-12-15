@@ -52,7 +52,9 @@ export const versionsOf = (
 
 /** The stores a config names, each once: the pair's two, or the one. */
 export const storesOfConfig = (config: StoreConfig): readonly RebuiltStore[] =>
-  config.stores.flatMap((entry) => (entry.type === "parity" ? [] : [entry.type]));
+  config.stores.flatMap((entry) =>
+    entry.type === "sqlite" || entry.type === "evolu" ? [entry.type] : [],
+  );
 
 /** A time as a fact keeps it, to the millisecond. */
 export const timestampOf = (ms: number): Timestamp =>
@@ -102,7 +104,7 @@ export const review = async (
   const old = await readAll(ctx, where, stores);
   if (!old.success) return old;
   const at = timestampOf(ctx.now());
-  const { repoId } = await storeWhereOf(ctx, place.root, place.kind);
+  const { repoId } = await storeWhereOf(ctx, place.root);
   const repo: ZipRepo = { id: repoId, name: place.repo };
   const by = { repo: { id: place.repoId, name: place.repo }, by: place.me, at };
   const classified = await classify(old.data, { ...by, labelsBlob: await defaultLabelsBlob() });

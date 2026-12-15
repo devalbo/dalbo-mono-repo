@@ -5,7 +5,7 @@ import { commandLine, lineBreak, type Message, message, value } from "@optique/c
 import { shownWords } from "dalbo-brands";
 import { type Context, filePathSchema } from "../adapters/ports.ts";
 import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
-import { rowWords } from "../commands/storeAccess.ts";
+import { rowWords } from "../commands/storeRefusals.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
 import { givenHashSchema } from "../facts/migrating/steps.ts";
 import { type Exported, exportFacts } from "../commands/store/export.ts";
@@ -18,6 +18,15 @@ import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
 import { safe } from "../recording/marks.ts";
 import { printWarning } from "./slicePrint.ts";
+import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
+import type { HeldStore } from "../facts/storeWhere.ts";
+
+/** Why a store doesn't take a fact with no author. */
+const NOBODYS = {
+  sqlite: "SQLite won't take it as anyone's",
+  evolu: "no Evolu database takes it",
+  json: "the JSON store won't take it as anyone's",
+} as const satisfies Record<HeldStore, string>;
 
 /**
  * A fact another author's Evolu database lacks, and who's to copy it there: the command names them,
@@ -31,7 +40,7 @@ const leftWords = ({
   missingFrom,
 }: CopyDone["left"][number]): Message =>
   by === null
-    ? message`${rowWords(type, fact, id)} isn't in ${missingFrom}, and has no author, so ${missingFrom === "evolu" ? "no Evolu database takes it" : "SQLite won't take it as anyone's"}${lineBreak()}start the stores again, as a store gone wrong is`
+    ? message`${rowWords(type, fact, id)} isn't in ${missingFrom}, and has no author, so ${NOBODYS[missingFrom]}${lineBreak()}start the stores again, as a store gone wrong is`
     : message`${rowWords(type, fact, id)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(`pnpm dalbo facts copy --author ${by}`)}`;
 
 /**
@@ -50,8 +59,12 @@ const printCopied = (ctx: Context, done: CopyDone): number => {
     ctx.print(shownWords("dalbo: nothing to copy between: the store is one"));
     return PASSED;
   }
-  if (done.filled) {
+  const { sqlite, json } = done.made;
+  if (sqlite) {
     ctx.print(shownWords("dalbo: made dalbo-db.sqlite again, filled from the others"));
+  }
+  if (json !== null) {
+    ctx.print(shownWords(`dalbo: made ${jsonFilesAt(json).store}, filled from the others`));
   }
   for (const { held, to } of done.copied) {
     ctx.print(shownWords(`dalbo: copied ${rowWords(held.type, held.fact, held.id)} to ${to}`));
@@ -59,7 +72,7 @@ const printCopied = (ctx: Context, done: CopyDone): number => {
   for (const left of done.left) {
     printWarning(ctx, leftWords(left));
   }
-  if (done.copied.length === 0 && done.left.length === 0 && !done.filled) {
+  if (done.copied.length === 0 && done.left.length === 0 && !sqlite && json === null) {
     ctx.print(shownWords("dalbo: nothing to copy"));
   }
   return PASSED;

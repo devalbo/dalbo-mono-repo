@@ -8,10 +8,10 @@ import {
   STORE_FILES,
   storeFolderSchema,
 } from "../../../../src/facts/storeWhere.ts";
-import { scratchFolder } from "../../../helpers/storeFiles.ts";
+import { SAID_NOTHING, scratchFolder } from "../../../helpers/storeFiles.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
-const facts = factsOver({ once: () => null });
+const facts = factsOver({ once: () => null }, SAID_NOTHING);
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;

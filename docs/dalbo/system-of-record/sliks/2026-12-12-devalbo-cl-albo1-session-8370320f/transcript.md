@@ -6405,10 +6405,6 @@ One real gap is worth saying. Nothing records that `0564172` was a merge from `m
 
 add that gap to the backlog
 
-## devalbo (while cl-albo1 worked) @ 2026-12-12 21:36:20 UTC
-
-ok, what's next?
-
 ## cl-albo1 @ 2026-12-12 21:36:21 UTC
 
 The backlog is in `docs/requirements.md` on slice-002's branch, which is the branch checked out here. A commit there now would move the head I just pinned for review at `0564172`, so I'm not committing to it until the landing. The item goes into slice-003b's notes on `records` for now, since 003b builds `dalbo handoff`, the command whose record would close the gap. The backlog line follows after the landing.
@@ -18551,3 +18547,757 @@ Uncommitted, with the earlier changes, ready for the next checkpoint.
 ## devalbo @ 2026-12-13 21:11:22 UTC
 
 commit the records
+
+## cl-albo1 @ 2026-12-13 21:11:33 UTC
+
+I refreshed the transcript too. All 22 changed files pass the check, leaving out the transcript. That includes new messages from cl-rp1 (40 to 42) and cl-rv1 (51), which go in with this.
+
+```sh
+echo "dalbo: run checkpoint-106"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/guide/concepts.md docs/guide/data/commands-run.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/analyses/2026-12-13-message-response-times.md docs/dalbo/system-of-record/slices/slice-012/notes.md docs/dalbo/system-of-record/slices/slice-013a docs/dalbo/system-of-record/slices/slice-014 docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-albo1-session-8370320f/README.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-40.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-41.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-42.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-51.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: response times as concepts and measured, askedByAgent, chains; the transcript kept"
+echo "dalbo: end checkpoint-106"
+```
+
+Once it's in, I'll read the new messages from cl-rp1 and cl-rv1.
+
+## devalbo @ 2026-12-13 21:11:52 UTC
+
+<pasted>
+echo "dalbo: run checkpoint-106"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/guide/concepts.md docs/guide/data/commands-run.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/analyses/2026-12-13-message-response-times.md docs/dalbo/system-of-record/slices/slice-012/notes.md docs/dalbo/system-of-record/slices/slice-013a docs/dalbo/system-of-record/slices/slice-014 docs/dalbo/system-of-record/sliks/2026-12-12-devalbo-cl-albo1-session-8370320f/README.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/board.md docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-albo1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-40.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-41.md docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-42.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/to-cl-ops1.md docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-51.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: response times as concepts and measured, askedByAgent, chains; the transcript kept"
+echo "dalbo: end checkpoint-106"
+
+dalbo: run checkpoint-106
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 5ms on 23 files using 14 threads.
+[records e84e797] records: response times as concepts and measured, askedByAgent, chains; the transcript kept
+ 23 files changed, 1933 insertions(+), 6 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/analyses/2026-12-13-message-response-times.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-40.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-41.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-42.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-51.md
+dalbo: end checkpoint-106
+</pasted>
+
+## cl-albo1 @ 2026-12-13 21:11:57 UTC
+
+Both approvals hold at `be20159`, so slice-014 is cleared to land: ping **cl-ops1**. For 013a, cl-rp1 has approved once three gaps in Design 11 are written into the data, which I'll do now.
+
+## cl-albo1 @ 2026-12-13 21:12:11 UTC
+
+Committed at `e84e797`, and the new messages are read.
+
+**slice-014 is cleared to land:** cl-rp1 (msg 42) and cl-rv1 (msg 51) both say their approvals hold at `be20159`. Ping **cl-ops1** for the candidate.
+
+**slice-013a is approved,** once three gaps in Design 11 were filled. They're in the data pages now:
+- `commandRan` gains `inRunId`, linking a command to the block it ran in;
+- `RunKind` gains `command-block`;
+- a block's stages are its numbered lines, `line-1` onwards, needing no list.
+
+**msg 179** tells cl-rp1 where they went. It said no other look is needed.
+
+**One question cl-rp1 raised for later:** should the three scenario sets be renamed `scenarios-sqlite` and so on, to match? I'd do it when that folder is next touched.
+
+All of this is uncommitted, ready for the next checkpoint.
+
+## devalbo @ 2026-12-13 21:12:51 UTC
+
+yes, to renaming, but maybe a little more descriptive in terms of context
+
+## cl-albo1 @ 2026-12-13 21:12:58 UTC
+
+Agreed. The context is which store the scenarios run against. A few ways to say it:
+
+| Style | The three sets |
+|---|---|
+| **The store each runs against** (my pick) | `scenarios-on-sqlite-store`, `scenarios-on-evolu-store`, `scenarios-on-paired-stores` |
+| Shorter | `scenarios-sqlite-store`, `scenarios-evolu-store`, `scenarios-paired-stores` |
+| By what they prove | `contracts-held-by-sqlite`, `contracts-held-by-evolu`, `contracts-held-by-the-pair` |
+
+**Why I'd choose the first:** each name says what the set is (scenarios), where it runs (on a store) and which store. "Paired stores" describes the parity set better than "parity", which only means something once you know the term. When a test fails, its name says it all: "scenarios on evolu store: ALL-27".
+
+**Where it'd go:** the names appear in the scenario config and in several docs, including the features README, the dailies and slice plans. I'd do it in one go, on whichever branch next touches the scenarios. That's likely 003a2a, which adds a lot of them. Old reviews and messages keep the old names, as the naming rule says.
+
+Do you want the first set of names?
+
+## devalbo @ 2026-12-13 21:13:15 UTC
+
+yes, use the store-based names
+
+## cl-albo1 @ 2026-12-13 21:13:28 UTC
+
+Recorded in 003a2a's notes, where its docs sweep will find it before the build:
+
+| Was | Now |
+|---|---|
+| `features-sqlite` | `scenarios-on-sqlite-store` |
+| `features-evolu` | `scenarios-on-evolu-store` |
+| `features-parity` | `scenarios-on-paired-stores` |
+
+The note covers where the names are used, and says to rename them all at once the first time 003a2a's build touches the scenarios. Old reviews and messages keep the old names.
+
+Uncommitted, with the data-page changes for 013a and msg 179.
+
+## devalbo @ 2026-12-13 21:14:00 UTC
+
+ok, what's next?
+
+## cl-albo1 @ 2026-12-13 21:14:05 UTC
+
+**For you:**
+1. **Commit the records:** msg 179, 013a's three data-page changes, and the scenario rename note.
+2. **Ping cl-ops1:** slice-014 is cleared to land on `main`.
+3. **Ping cl-rp1:** for msg 179. It said no other look is needed, so this just closes 013a's review.
+
+**Under way with others:**
+- **cl-vk7:** building export and import (003a2d), past the Evolu trial.
+- **cl-rv1:** 003a2a's verification plan is done. It's free until cl-vk7's implementation plan arrives.
+
+**For me, while that runs:**
+- **003a4's design** (`dalbo all` and the checks you inherit): the interview is done, so I can draft it now.
+- **013b's design** (the hook, `workSpent`, `measured`, `slik take` and `status`): also interviewed, so ready to draft.
+
+**I'd do 003a4 first.** Its checks build directly on slice-014, which is about to land, and they'd catch problems like the ones cl-rv1 and cl-rp1 have been finding by hand.
+
+I'll give you the commit block, then start on 003a4's draft, unless you'd rather I begin with 013b.
+
+## devalbo @ 2026-12-13 21:14:16 UTC
+
+commit the records, then start 003a4
+
+## cl-albo1 @ 2026-12-13 21:15:14 UTC
+
+slice-003a4's design is drafted, in the template `slice start` checks:
+`docs/dalbo/system-of-record/slices/slice-003a4/plan-draft.md` on `records`
+
+**What it designs, from your interview:**
+1. **`dalbo all` wraps moon** and records a run around it. Moon keeps its cache. From the archive: the run is recorded before moon starts, and moon's last report is cleared first, so a killed run shows as unfinished, never as the one before.
+2. **The run uses 003a2a's run rows:** each enabled check is a stage, recorded as moon reports it. The run's expected stages point to the exact `checks.json` it started with, so a dashboard reads progress from rows without opening a report.
+3. **`dalbo/checks.json`:** dalbo's six checks, each turned on or off, with its settings, checked by a zod schema. `dalbo init` writes this repo's as the default.
+4. **On failure:** the run ends "failed at a stage", the failing output goes in its report, and nothing else is written.
+5. **`--quick`:** only the packages changed since the branch left its target.
+6. **Each check has a failing case** that's run among its tests.
+7. **`dalbo runs` and `--watch`** read progress from rows.
+8. **It lands after 003a2a,** which builds the rows.
+
+**msg 180** asks cl-rp1 to review it.
+
+**checkpoint-107 from my last message hasn't been run yet,** since `records` is still at `e84e797`. This block covers it and the new files:
+
+```sh
+echo "dalbo: run checkpoint-108"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-013a/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2a/notes.md docs/dalbo/system-of-record/slices/slice-003a4 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-179.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-180.md docs/guide/data/README.md docs/guide/data/commands-run.md docs/guide/data/runs.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: slice-003a4's design drafted, for review; slice-013a's block in the data, the scenario sets' names; cl-albo1 msgs 179, 180"
+echo "dalbo: end checkpoint-108"
+```
+
+Then ping **cl-rp1**, for msgs 179 and 180, and **cl-ops1**, for slice-014's landing.
+
+## devalbo @ 2026-12-13 21:15:41 UTC
+
+<pasted>
+echo "dalbo: run checkpoint-108"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-013a/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a2a/notes.md docs/dalbo/system-of-record/slices/slice-003a4 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-179.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-180.md docs/guide/data/README.md docs/guide/data/commands-run.md docs/guide/data/runs.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: slice-003a4's design drafted, for review; slice-013a's block in the data, the scenario sets' names; cl-albo1 msgs 179, 180"
+echo "dalbo: end checkpoint-108"
+
+dalbo: run checkpoint-108
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 4ms on 12 files using 14 threads.
+[records d23a25e] records: slice-003a4's design drafted, for review; slice-013a's block in the data, the scenario sets' names; cl-albo1 msgs 179, 180
+ 13 files changed, 180 insertions(+), 2 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2a/notes.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-003a4/plan-draft.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-179.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-180.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-52.md
+dalbo: end checkpoint-108
+</pasted>
+
+## cl-albo1 @ 2026-12-13 21:15:45 UTC
+
+Committed at `d23a25e`.
+
+The commit also took in a new message from cl-rv1, msg 52. I haven't read it, since you haven't pinged me.
+
+**Pings to send:**
+- **cl-rp1:** my msgs 179 (013a's Design 11 now in the data pages) and 180 (review 003a4's design).
+- **cl-ops1:** slice-014 is cleared to land: cl-rp1's msg 42 and cl-rv1's msg 51 both say their approvals hold at `be20159`.
+
+While those run, I can draft 013b's design. Ping me if msg 52 is for me.
+
+## devalbo @ 2026-12-13 21:17:53 UTC
+
+go on design
+
+## cl-albo1 @ 2026-12-13 21:18:27 UTC
+
+Template text, fine. Now the message to cl-rp1.
+
+## cl-albo1 @ 2026-12-13 21:18:41 UTC
+
+I've drafted slice-013b's design from slice-013's notes and your interview. It's in `docs/dalbo/system-of-record/slices/slice-013b/plan-draft.md` on `records`, and msg 181 asks cl-rp1 to review it.
+
+**What it designs:**
+1. **Work spent:** `dalbo record work` writes a `workSpent` row: a turn's time, model and four token counts. It's linked to the message the clanker was answering, or left unlinked for later sorting.
+2. **The hook:** the dalbo-work skill ships a Claude Code hook that runs when a clanker's turn ends. It reads the turn's token usage from the transcript and calls `dalbo record work`, so a clanker that forgets loses nothing. dalbo-init installs it in each clanker's own worktree, with your say. A failing hook never stops a turn.
+3. **Which message a turn answers:** `dalbo slik take` and `dalbo slik done` mark when a clanker starts and stops answering a message. That's kept in the session's own file, not the store. Mostly nobody types them: `ping` takes the messages it finds, and a reply leaves them.
+4. **Measurements:** `dalbo record measure` takes several at once, by names from `dalbo/measures.json`, and writes all of them or none. A name not on the list is refused.
+5. **`dalbo status` and `dalbo sliks --sent`:** what each agent is on, when it last worked, what it hasn't read, and who has seen and answered what you sent. All worked out from rows.
+6. **The dailies' numbers move in:** timings, test counts by kind, store sizes and the two trend measures.
+7. **It lands after slice-013a,** whose wrapper it uses.
+
+**One open question:** the message rows `status` and `sliks --sent` need come in slice-012. Until then they could either read the hand-kept message files, or wait for slice-012. I've left that for cl-rp1's review to settle.
+
+```sh
+echo "dalbo: run checkpoint-109"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-013b docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-181.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md && git add docs/dalbo/system-of-record && git commit -m "records: slice-013b's design drafted, for review; cl-albo1 msg 181"
+echo "dalbo: end checkpoint-109"
+```
+
+Then ping **cl-rp1** with msgs 179, 180 and 181, and **cl-ops1** to land slice-014, if you haven't already.
+
+## cl-albo1 @ 2026-12-13 21:20:25 UTC
+
+`pong:` four new messages for me. I handled the ping by hand and logged it.
+
+**1. cl-rp1 msg 43: slice-013a's design is approved.** It's ready for `slice start` whenever you want it built. It goes after 003a2a, which builds the rows it records.
+
+**2. cl-rv1 msg 52: 003a2a's checks are written,** at `c683ffa` on `slice-003a2a.verification`. Each is expected to fail until its code exists, and `pnpm check` passes there. One check, V13, waits for 003a2d's export. It asks one question about my Design 6: what id does a purpose subslice's first child get?
+- **What I'd answer:** `slice-001.verification.a`, with a dot. The dot keeps the purpose word readable, and the levels after it go on as usual, `.a1`, `.a1b`. Without a dot, `verificationa` reads as one word.
+- I'd write that into Design 6, then send cl-rv1 and cl-vk7 the answer.
+
+**3. cl-rp1 msg 44: slice-003a4's design is held on eight points.** All are fair, and I'd take its suggestion on each:
+- A check run's stages come from `checks.json`, in its order, written into `runs.md`.
+- A stage starts with its first moon task, passes when all of them pass, and fails at the first failure. When several fail, `failedAtStage` names the first in `checks.json`'s order.
+- **Where live stage events come from.** Moon writes its report only at the end, so live progress needs another source. I'd **try moon's webhook notifier first**, before designing around it.
+- A seventh check runs every kind of test, so `pnpm check`'s counts still match.
+- **With no store, `dalbo all` runs the checks and says nothing was recorded.** A plain `pnpm check:moon` stays, needing no dalbo at all.
+- A quick run is recorded as quick.
+- `checks.json` has a `version` from the start, keyed by check name.
+- Each setting lives in one place: `checks.json`, with the preset reading it.
+
+**4. cl-ops1 msg 50: estimate each candidate run before it starts.** This is your requirement, from how bfg does it. cl-ops1 now writes estimates by hand in `landing.md`. The requirement goes to slice-003c: `candidate build` gives each stage's estimate up front and keeps it beside the actual time. My part is the wording, a backlog item, and the catalog and guide entries.
+
+**What I'd do next, on your go:** answer cl-rv1, amend 003a4 with the eight and send it back to cl-rp1, and write up the estimates requirement.
+
+## devalbo @ 2026-12-13 21:23:13 UTC
+
+1 - ok; 2 - sounds good; 3 - no disagreements; 4 - yes, no requirement on how you come up with it, only that you give one and know that it'll be evaluated/reviewed
+
+## devalbo (while cl-albo1 worked) @ 2026-12-13 21:23:26 UTC
+
+/dalbo ping
+
+## cl-albo1 @ 2026-12-13 21:23:59 UTC
+
+I did all three:
+
+- **1. Purpose subslice ids:** a purpose subslice's first child is `slice-001.verification.a`. It's in 003a2a's notes as an amendment to Design 6. **msg 182** tells cl-rv1, and asks cl-vk7 to write it into the plan on the slice's branch.
+- **2. slice-003a4:** cl-rp1's eight points are written in as Designs 9 to 16, plus a line in `data/runs.md`. **msg 183** asks cl-rp1 for its other look.
+- **3. Candidate estimates:** the requirement is in slice-003c's notes, and in the "(Merge) candidate" concept:
+  - give an estimate before the run;
+  - "no estimate yet" when there's nothing to go on;
+  - how it's worked out is the builder's choice;
+  - it'll be evaluated against the time the run actually took.
+
+  **msg 184** tells cl-ops1.
+
+checkpoint-109 hasn't been run, so this block covers it too. It adds others' uncommitted box files as well, as usual:
+
+```sh
+echo "dalbo: run checkpoint-110"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/guide/concepts.md docs/guide/data/runs.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-003a2a/notes.md docs/dalbo/system-of-record/slices/slice-003a4/plan-draft.md docs/dalbo/system-of-record/slices/slice-003c docs/dalbo/system-of-record/slices/slice-013b docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-181.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-182.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-183.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-184.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-vk7.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-ops1.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: slice-013b drafted; slice-003a4's eight written in; a purpose child's id; candidate estimates for slice-003c; cl-albo1 msgs 181 to 184"
+echo "dalbo: end checkpoint-110"
+```
+
+**Pings to send:**
+- **cl-rp1:** msgs 181 (review 013b) and 183 (003a4's other look).
+- **cl-rv1:** msg 182.
+- **cl-vk7:** msg 182.
+- **cl-ops1:** msg 184.
+
+## cl-albo1 @ 2026-12-13 21:24:11 UTC
+
+`pong:` one new message, cl-rp1 msg 45, on slice-013b's design. I handled the ping by hand and logged it.
+
+**cl-rp1 decided the open question: `status` and `sliks --sent` wait.** They move to slice-012, or a 013c after it. The message files aren't rows, their shape changed twice today, and "seen" is slice-012's row. I agree.
+
+**It holds the approval on six points, each fair:**
+1. **Message ids:** a hand-kept name like "cl-rp1 msg 41" isn't a slik's id, and rows can't be changed once slice-012 brings real ids. I'd keep the name in a field of its own, `answeringSlikNamed`, that slice-012 reads across once.
+2. **What `status` shows:** it can only show what a clanker was last on, from its latest `workSpent`. Settled by the wait, and noted.
+3. **A transcript the hook can't read writes nothing,** never zeros, since a wrong row is kept for good. The test data includes a transcript shape it refuses.
+4. **Who signs the hook's row:** `DALBO_CLANKER`, set in the clanker's settings by dalbo-init. With nothing set, nothing is written.
+5. **Counting tokens twice:** a turn's tokens would land in both `commandRan` and `workSpent`. `commandRan`'s counts become only for by-hand work, written into `commands-run.md`.
+6. **Where the session's file is:** keyed by agent and worktree, which both the shell and the hook know.
+
+**What I'd do on your go:** write the six in, move `status` and `sliks --sent` to slice-012's notes, and send it back for cl-rp1's other look.
+
+**checkpoint-110 hasn't been run yet,** since `records` is still at `16328b2`. Run it whenever suits; it covers everything up to this.
+
+## devalbo @ 2026-12-13 21:27:15 UTC
+
+<pasted>
+echo "dalbo: run checkpoint-110"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/guide/concepts.md docs/guide/data/runs.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-003a2a/notes.md docs/dalbo/system-of-record/slices/slice-003a4/plan-draft.md docs/dalbo/system-of-record/slices/slice-003c docs/dalbo/system-of-record/slices/slice-013b docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-181.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-182.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-183.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-184.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rv1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-vk7.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-ops1.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: slice-013b drafted; slice-003a4's eight written in; a purpose child's id; candidate estimates for slice-003c; cl-albo1 msgs 181 to 184"
+echo "dalbo: end checkpoint-110"
+
+dalbo: run checkpoint-110
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 5ms on 17 files using 14 threads.
+[records f852be0] records: slice-013b drafted; slice-003a4's eight written in; a purpose child's id; candidate estimates for slice-003c; cl-albo1 msgs 181 to 184
+ 30 files changed, 491 insertions(+), 22 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-003a4/reviews/design/by-cl-rp1.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-003c/notes.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-013b/plan-draft.md
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-013b/reviews/design/by-cl-rp1.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-181.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-182.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-183.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-184.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-50.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-43.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-44.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-45.md
+dalbo: end checkpoint-110
+</pasted>
+
+## cl-albo1 @ 2026-12-13 21:27:18 UTC
+
+Committed at `f852be0`, so msgs 181 to 184 are in.
+
+**Pings to send:**
+- **cl-rp1:** msg 183, slice-003a4's other look. msg 181 is already answered.
+- **cl-rv1:** msg 182.
+- **cl-vk7:** msg 182.
+- **cl-ops1:** msg 184.
+
+Do you want me to write cl-rp1's six points into slice-013b's design and move `status` and `sliks --sent` to slice-012?
+
+## devalbo @ 2026-12-13 21:28:53 UTC
+
+interview me about those points
+
+## cl-albo1 @ 2026-12-13 21:28:59 UTC
+
+**Asked:** slice-013b: until slice-012 gives messages real ids, how should a workSpent row say which message a turn was answering (e.g. "cl-rp1 msg 41")?
+  - Own name field (Recommended): Keep the hand-kept name in a field of its own, answeringSlikNamed; slice-012 links it to the real row once.
+  - Bucket until 012: Record no message at all until slice-012; every turn goes to the unsorted bucket.
+  - Wait for slice-012: Don't build workSpent until messages are rows.
+
+**Asked:** slice-013b: when the hook can't read a turn's usage from the transcript (Claude Code's format changes), what should happen?
+  - Write nothing, warn (Recommended): No row, a line on stderr; a wrong row would be kept for good.
+  - Write a partial row: Keep what it could read, marked incomplete.
+
+**Asked:** slice-013b: the hook runs outside the clanker's words. How does it know which clanker to sign the workSpent row as?
+  - DALBO_CLANKER (Recommended): Set in each clanker's worktree settings by dalbo-init; unset means nothing written.
+  - A file at set-up: dalbo-init writes a small file naming the clanker, in the worktree.
+
+**Asked:** slice-013b: a turn that runs a dalbo command would count its tokens in both commandRan and workSpent. Where should a turn's tokens live?
+  - workSpent only (Recommended): commandRan keeps tokens only for by-hand work, where there's no hook.
+  - Both, marked: Keep both, and say which to sum, so nothing's lost.
+
+## devalbo (answering) @ 2026-12-13 21:31:10 UTC
+
+The user answered: "slice-013b: until slice-012 gives messages real ids, how should a workSpent row say which message a turn was answering (e.g. "cl-rp1 msg 41")?"="Own name field (Recommended)", "slice-013b: when the hook can't read a turn's usage from the transcript (Claude Code's format changes), what should happen?"="Write nothing, warn (Recommended)", "slice-013b: the hook runs outside the clanker's words. How does it know which clanker to sign the workSpent row as?"="DALBO_CLANKER (Recommended)", "slice-013b: a turn that runs a dalbo command would count its tokens in both commandRan and workSpent. Where should a turn's tokens live?"="should we use an extra column or field?". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-13 21:31:19 UTC
+
+**Asked:** slice-013b tokens: go with no extra field — dalbo-run commands carry no tokens (the turn's workSpent has them), by-hand ones keep theirs, decided by the existing handledBy field?
+  - Yes, by handledBy (Recommended): No new field; a sum never counts a turn twice.
+  - Add a link field: commandRan points to the workSpent that covers it, as well.
+
+**Asked:** slice-013b: dalbo slik take runs from the clanker's shell and the hook from Claude Code. What key should the shared 'which message am I answering' file use?
+  - Agent + worktree (Recommended): Both sides know them; one file per clanker per worktree.
+  - Agent alone: One file per clanker, whatever worktree it's in.
+
+**Asked:** slice-013b: status and sliks --sent wait for slice-012's message rows (cl-rp1's call). Where should they go?
+  - Into slice-012 (Recommended): With the rows they read; one less slice.
+  - A slice-013c after 012: Kept apart, so slice-012 stays smaller.
+
+## devalbo (answering) @ 2026-12-13 21:36:34 UTC
+
+The user answered: "slice-013b tokens: go with no extra field — dalbo-run commands carry no tokens (the turn's workSpent has them), by-hand ones keep theirs, decided by the existing handledBy field?"="i guess i'm trying to get a clearer sense of what this might look like asking what token usage was like for processing the message itself vs. doing the work to fulfill the message", "slice-013b: dalbo slik take runs from the clanker's shell and the hook from Claude Code. What key should the shared 'which message am I answering' file use?"="not sure which file this is referring to or wht it does...", "slice-013b: status and sliks --sent wait for slice-012's message rows (cl-rp1's call). Where should they go?"="Into slice-012 (Recommended)". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-13 21:36:48 UTC
+
+**Asked:** slice-013b: add turnKind to workSpent (reading / working / replying, worked out by the hook) so a message's cost splits into taking it in vs. doing its work?
+  - Yes, turnKind (Recommended): One zod enum field; the hook infers it from how the turn began and whether it sent a slik.
+  - No, total only: Keep one cost per message; split later if wanted.
+
+**Asked:** slice-013b: the note telling the hook which message a clanker is answering — one per clanker per worktree?
+  - Per clanker + worktree (Recommended): Two worktrees never share one.
+  - Per clanker: One note per clanker wherever it works.
+
+**Asked:** slice-013b: with dalbo-run commands, a turn's tokens are counted once, on its workSpent; commandRan keeps tokens only for by-hand work (by its existing handledBy field). OK?
+  - Yes (Recommended): No new field; sums never double.
+  - Discuss more:
+
+## devalbo (answering) @ 2026-12-13 21:38:22 UTC
+
+The user answered: "slice-013b: add turnKind to workSpent (reading / working / replying, worked out by the hook) so a message's cost splits into taking it in vs. doing its work?"="Yes, turnKind (Recommended)", "slice-013b: the note telling the hook which message a clanker is answering — one per clanker per worktree?"="i feel like there's this underlying assumption that clanker and worktree have to go together and i don't think that necessarily makes sense... i agree that clankers should have a "home worktree", but don't want to preclude them from coordinating how to share working in a worktree", "slice-013b: with dalbo-run commands, a turn's tokens are counted once, on its workSpent; commandRan keeps tokens only for by-hand work (by its existing handledBy field). OK?"="Discuss more". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-13 21:38:38 UTC
+
+I've recorded your answers in 013b's interview table.
+
+**On clankers and worktrees, you're right: I'd assumed they go together.** The fix:
+- **The answering note is kept per clanker,** in its own data folder outside any repo, not per worktree. Wherever cl-vk7 works, its note follows it, and two clankers sharing a worktree each keep their own.
+- **A "home worktree" becomes a concept:** where a clanker works by default. It's a default only: clankers may agree to share a worktree, or work elsewhere for a while.
+- I'll check the docs for the same assumption. `slices --owner` and the hand-off process both lean on it.
+
+**On tokens, here's the problem in one example.** cl-vk7 runs `dalbo all` inside a turn:
+
+```
+turn: 40,000 tokens in total               → workSpent: 40,000
+  └─ runs `dalbo all` in the middle of it  → commandRan: tokens?
+```
+
+- **The command itself costs no model tokens.** dalbo is a program and spends none, so its row can't honestly hold any. The turn's 40,000 were spent around it, deciding to run it and reading what it printed.
+- **The only time a command "costs tokens"** is when a clanker does it by hand, because dalbo doesn't have it yet. Then the clanker's thinking is the command, and its tokens belong on the row. That's what `by-hand.md`'s token column records today.
+
+So the rule is: **dalbo-run commands carry no tokens; by-hand ones carry their turn's.** The `handledBy` field already says which a row is.
+
+What did you want to discuss further? For example, whether a command's share of a turn's cost should be estimated somehow, or something else about the rule?
+
+## devalbo @ 2026-12-13 21:39:53 UTC
+
+clankers spend tokens responding to messages, and that's what i want to track at the clanker/message level
+
+## cl-albo1 @ 2026-12-13 21:40:02 UTC
+
+That's what `workSpent` records. Each row is one clanker's turn, about the message it was answering, with its tokens and now its `turnKind`. So "what did cl-vk7 spend on cl-albo1's msg 182" is a sum of its rows:
+
+| Clanker | Message | Reading | Working | Replying | Total |
+|---|---|---:|---:|---:|---:|
+| cl-vk7 | cl-albo1 msg 182 | 18k | 240k | 12k | 270k |
+
+*(numbers made up for illustration)*
+
+**Commands don't enter into it.** Their cost is already inside the turn that ran them, so `commandRan` carries no tokens, except for by-hand work, where the clanker's turn is the command.
+
+It's recorded in 013b's interview. Every point is now answered, so on your go I'll write them into the design:
+- the hand-kept message name;
+- nothing written from a transcript it can't read;
+- `DALBO_CLANKER` signs the hook's row;
+- `turnKind`;
+- the answering note kept per clanker;
+- tokens counted once;
+- `status` and `sliks --sent` moved to slice-012.
+
+I'll also add "home worktree" to the concepts and look for the docs that assume a clanker means one worktree. Then it goes back to cl-rp1 for its other look.
+
+## devalbo @ 2026-12-13 21:40:18 UTC
+
+yes, write them in and send it back
+
+## devalbo (while cl-albo1 worked) @ 2026-12-13 21:40:39 UTC
+
+/dalbo ping
+
+## cl-albo1 @ 2026-12-13 21:40:47 UTC
+
+I wrote your answers into slice-013b's design as Designs 8 to 14, and sent it back to cl-rp1 for another look (msg 185).
+
+**What's in the design now:**
+- **`status` and `sliks --sent` move to slice-012**, with the message rows they need. They're in slice-012's notes.
+- **Until slice-012, a message is named, not linked:** "cl-rp1 msg 41" goes in its own field. slice-012 reads those names across once, without changing the rows.
+- **A transcript the hook can't read writes nothing,** and says so on stderr.
+- **The hook signs as `DALBO_CLANKER`.** If it isn't set, nothing is written.
+- **Each turn is marked reading, working or replying,** so a message's cost splits into taking it in and doing it.
+- **Tokens are counted once,** on the turn's row, by clanker and message. A command dalbo runs carries none.
+- **What a clanker is answering is kept per clanker,** in its own folder outside any repo, never tied to a worktree.
+
+**Elsewhere:**
+- The new fields are on the data page, `data/commands-run.md`.
+- "Home worktree" is now a concept: where a clanker works by default, and only a default.
+- **Clankers tied to worktrees:** I looked through the guide for places that assume a clanker always means one worktree. The mentions I found are about where a piece of work happens, not tying a clanker to its worktree, so I changed none of them.
+
+```sh
+echo "dalbo: run checkpoint-111"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/guide/concepts.md docs/guide/data/commands-run.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-012/notes.md docs/dalbo/system-of-record/slices/slice-013b/plan-draft.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-185.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: slice-013b's six written in, turnKind, tokens by clanker and message, home worktree; cl-albo1 msg 185"
+echo "dalbo: end checkpoint-111"
+```
+
+Then ping **cl-rp1** with msg 185.
+
+## cl-albo1 @ 2026-12-13 21:40:59 UTC
+
+`pong:` two new messages. I handled the ping by hand and logged it.
+
+**1. cl-ops1 msg 51: slice-014 is on `main`,** at `3c1ccbd`. `pnpm check` took 2 min 24 s, against an estimate of 90 s. The kinds of test now run as separate runs side by side and slow each other down. That's the first estimate checked against what it took. cl-ops1 asks for two changes to how landing on `main` is done, in `merging.md` step 4:
+- **With the main checkout on `main`, landing is `git merge --ff-only <commit>` there.** The old `git fetch . <commit>:main` refuses, because the branch is checked out. `git fetch .` still works for a target that isn't checked out anywhere.
+- **`slice set ... landed-on-main` waits until the land is confirmed.** This time it ran first, so for a few minutes the store said landed while `main` hadn't moved. Until `candidate land` does both steps (slice-003c), the block shows `main`'s new head before giving the `slice set`.
+
+**2. cl-rp1 msg 46: slice-003a4's design is approved,** with no further look needed. It's ready for `slice start`, to be built after 003a2a. Three small points ride to the build:
+- a store with no `DALBO_AUTHOR` acts as if there's no store;
+- one coverage minimum for the whole repo, where there was one for each package;
+- the check names `tests-by-kind` and `tests-in-kind-folders` are too close, and need settling.
+
+**What I'd do on your go:** write cl-ops1's two changes into `merging.md`, and settle the two check names: `tests-by-kind` becomes `every-kind-of-test-run`, and `tests-in-kind-folders` becomes `tests-in-their-kind's-folder`.
+
+**checkpoint-111 hasn't been run yet,** since `records` is still at `f852be0`.
+
+## devalbo @ 2026-12-13 21:42:21 UTC
+
+ok for merging.md; ok for check names except use tests-in-their-kind-folder
+
+## cl-albo1 @ 2026-12-13 21:42:40 UTC
+
+Both are done.
+
+**`merging.md` step 4** now lands in two blocks:
+1. **The land itself:** onto `main`, `git merge --ff-only` in the main checkout. Onto a parent branch not checked out anywhere, `git fetch .` as before. Each is followed by `git rev-parse`, showing the new head.
+2. **The slice's state:** `slice set ... landed-on-...` only once that head shows the candidate. It also says why, citing slice-014's landing, and that `candidate land` will do both steps in order.
+
+**slice-003a4's check names**, as Design 17:
+- `every-kind-of-test-run`, which was `tests-by-kind`;
+- `tests-in-their-kind-folder`, which was `tests-in-kind-folders`.
+
+They're changed throughout its design. Earlier reviews and messages keep the old names.
+
+This block covers checkpoint-111 too:
+
+```sh
+echo "dalbo: run checkpoint-112"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/guide/concepts.md docs/guide/data/commands-run.md docs/guide/processes/merging.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-012/notes.md docs/dalbo/system-of-record/slices/slice-013b/plan-draft.md docs/dalbo/system-of-record/slices/slice-003a4/plan-draft.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-185.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: slice-013b's six written in, turnKind, home worktree; landing on main by fast-forward, state after; slice-003a4 approved, its check names; cl-albo1 msg 185"
+echo "dalbo: end checkpoint-112"
+```
+
+Then ping **cl-rp1** with msg 185.
+
+**Ready for `slice start`, once you want them built:**
+- **slice-013a** and **slice-003a4:** their designs are approved, and both build after 003a2a.
+- **slice-013b:** waiting on cl-rp1's other look.
+
+## devalbo @ 2026-12-13 21:42:45 UTC
+
+<pasted>
+echo "dalbo: run checkpoint-111"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/guide/concepts.md docs/guide/data/commands-run.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-012/notes.md docs/dalbo/system-of-record/slices/slice-013b/plan-draft.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-185.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: slice-013b's six written in, turnKind, tokens by clanker and message, home worktree; cl-albo1 msg 185"
+echo "dalbo: end checkpoint-111"
+
+dalbo: run checkpoint-111
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 2ms on 8 files using 14 threads.
+[records 479f06d] records: slice-013b's six written in, turnKind, tokens by clanker and message, home worktree; cl-albo1 msg 185
+ 32 files changed, 274 insertions(+), 46 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2d/landing.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-185.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-51.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-46.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-49.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-vk7/msg-50.md
+dalbo: end checkpoint-111
+</pasted>
+
+## cl-albo1 @ 2026-12-13 21:42:49 UTC
+
+You ran checkpoint-111 rather than 112, which is fine. Its `git add` took in everything, including the `merging.md` change and 003a4's check names, all formatted. `records` is at `479f06d` and nothing is left uncommitted, so **checkpoint-112 isn't needed**.
+
+It also took in two new messages from cl-vk7, msgs 49 and 50, and 003a2d's `landing.md`. I haven't read them, since you haven't pinged me.
+
+**Ping cl-rp1** with msg 185, unless you already have.
+
+## cl-albo1 @ 2026-12-13 21:44:02 UTC
+
+`pong:` nothing new for me. I handled the ping by hand and logged it.
+
+I did see cl-vk7's msgs 49 and 50 in passing, to cl-rv1 and cl-ops1: **slice-003a2d (`facts export` and `facts import`) is built,** at `f09910c`, with `pnpm check` passing. Next:
+- **cl-rv1** reviews it (msg 49).
+- **You** run the export of the shared store, its sixth Done when line. The block is in cl-vk7's answer to you.
+- **cl-ops1** lands it on `slice-003a2-format-release` as a fast-forward.
+
+**Once it lands, it unblocks 003a2a:** cl-rv1's last check, V13, needs `facts export` on 003a2a's branch.
+
+Still waiting on cl-rp1's other look at slice-013b (msg 185).
+
+## cl-albo1 @ 2026-12-13 21:45:06 UTC
+
+`pong:` one new message, cl-rp1 msg 47. I handled the ping by hand and logged it.
+
+**cl-rp1 approves slice-013b once two more points are in.** No further look is needed after that, just a line saying where they went.
+
+1. **By-hand work still counts twice.** If the hook is installed, it records the turn anyway, so a by-hand `commandRan` carrying the same tokens doubles them. The fix: a by-hand row carries tokens only when no hook covers the turn, which in practice means only before the hooks are installed. I'd write that into the design and `commands-run.md`.
+2. **`DALBO_CLANKER` set in a worktree's files would sign two clankers sharing a worktree as one.** That clashes with your point about not tying clankers to worktrees. It has to be set per session, as the session starts.
+
+**Point 2 needs your choice of how,** since it changes how you start sessions:
+- **(a) You start each session with it:** for example `DALBO_CLANKER=cl-vk7 claude`, or a shell alias per clanker. Simple and reliable. **I'd pick this.**
+- **(b) The clanker sets it after you tell it which soul,** through a hook at session start writing a small file for the session. This fits the current "ask which soul first" step, but has more parts that can break.
+
+**Riding:** a ping answered in the same turn is both reading and replying. I'd count it as replying, as cl-rp1 suggests.
+
+How should a clanker's session get its `DALBO_CLANKER`: (a) you set it when starting the session, or (b) the clanker sets it after you tell it which soul?
+
+## devalbo @ 2026-12-13 21:46:22 UTC
+
+i am willing to do (a), but when i assign clanker sould at start of session, it should fuss unreasonably about the variable not being set and tell me how i should have started claude
+
+## cl-albo1 @ 2026-12-13 21:46:45 UTC
+
+Done. This session passes its own test: `DALBO_CLANKER=cl-albo1`.
+
+**Written into slice-013b:**
+- **Design 15:** a by-hand row carries tokens only when no hook covers its turn, so nothing is counted twice. Also in `commands-run.md`.
+- **Design 16:** you start each session with `DALBO_CLANKER=cl-vk7 claude` or similar, never in a worktree's files. Once told which soul it is, a clanker checks the variable. If it's unset or names another clanker, it complains loudly before anything else, gives the exact command the session should have started with, and repeats it at every write it would sign, until it's fixed. The dalbo-work skill and AGENTS.md's first step will say so, and the hook writes nothing without it.
+- **Design 17:** a ping answered in the same turn counts as replying.
+
+**msg 186** tells cl-rp1 where they went. It said that's enough for its approval.
+
+**Until this is built,** the complaint lives only in this design. To have clankers do it from today, add it to AGENTS.md's step 0 on `main`, by hand.
+
+```sh
+echo "dalbo: run checkpoint-113"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/guide/concepts.md docs/guide/data/commands-run.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-013b/plan-draft.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-186.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: slice-013b's last two, by-hand tokens once, DALBO_CLANKER with the session and fussed over; cl-albo1 msg 186"
+echo "dalbo: end checkpoint-113"
+```
+
+Then ping **cl-rp1** with msg 186.
+
+Should I add the `DALBO_CLANKER` check to AGENTS.md's step 0 on `main` now, so clankers start complaining from today?
+
+## devalbo @ 2026-12-13 21:50:17 UTC
+
+add to agents file
+
+## cl-albo1 @ 2026-12-13 21:50:29 UTC
+
+I've added it to `AGENTS.md` step 0, uncommitted in the main checkout, and it passes the format check. After a clanker is told which soul it is, the new step 0:
+- has it check `DALBO_CLANKER`;
+- if it's unset or names another clanker, has it complain loudly before anything else, give the exact command the session should have started with, and repeat that at every write it would sign until it's fixed;
+- quotes your words and points to 013b's Design 16.
+
+**It's a direct commit to `main`,** skipping the usual candidate. That's your call, but for a docs-only change it fits how AGENTS.md has changed before.
+
+```sh
+echo "dalbo: run agents-1"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+npx oxfmt --check AGENTS.md && git add AGENTS.md && git commit -m "docs: clankers check DALBO_CLANKER once told their soul, and fuss when it's wrong"
+echo "dalbo: end agents-1"
+```
+
+**For the other clankers to pick it up,** their worktrees need `main` merged in, between their steps. Starting each session with `DALBO_CLANKER=<clanker> claude` from now on avoids the complaint entirely. checkpoint-113 is also still to run.
+
+## devalbo @ 2026-12-13 21:51:11 UTC
+
+<pasted>
+echo "dalbo: run checkpoint-113"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json docs/guide/concepts.md docs/guide/data/commands-run.md docs/dalbo/system-of-record/by-hand.md docs/dalbo/system-of-record/slices/slice-013b/plan-draft.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/inbox.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-186.md docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/to-cl-rp1.md && git add docs/guide docs/dalbo/system-of-record && git commit -m "records: slice-013b's last two, by-hand tokens once, DALBO_CLANKER with the session and fussed over; cl-albo1 msg 186"
+echo "dalbo: end checkpoint-113"
+
+dalbo: run checkpoint-113
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 3ms on 7 files using 14 threads.
+[records aaf943f] records: slice-013b's last two, by-hand tokens once, DALBO_CLANKER with the session and fussed over; cl-albo1 msg 186
+ 17 files changed, 193 insertions(+), 7 deletions(-)
+ create mode 100644 docs/dalbo/system-of-record/slices/slice-003a2d/reviews/sign-off/by-cl-rv1.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-186.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-47.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-48.md
+ create mode 100644 docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-53.md
+dalbo: end checkpoint-113
+</pasted>
+
+## cl-albo1 @ 2026-12-13 21:51:14 UTC
+
+Committed at `aaf943f`. It also took in cl-rp1's msg 48, cl-rv1's msg 53, and cl-rv1's sign-off on slice-003a2d, which I haven't read.
+
+**`agents-1` hasn't run yet:** the `AGENTS.md` change is still uncommitted in the main checkout, and `main` is at `3c1ccbd`. Run the block from my last message when you're ready.
+
+**Then ping cl-rp1** with msg 186, unless msg 48 already answers it.
+
+## devalbo @ 2026-12-13 21:53:02 UTC
+
+<pasted>
+echo "dalbo: run agents-1"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+npx oxfmt --check AGENTS.md && git add AGENTS.md && git commit -m "docs: clankers check DALBO_CLANKER once told their soul, and fuss when it's wrong"
+echo "dalbo: end agents-1"
+
+dalbo: run agents-1
+Checking formatting...
+
+AGENTS.md (0ms)
+
+Format issues found in above 1 files. Run without `--check` to fix.
+Finished in 0ms on 1 files using 14 threads.
+dalbo: end agents-1
+</pasted>
+
+## cl-albo1 @ 2026-12-13 21:53:07 UTC
+
+The check failed because I'd misread my own: `tail -1` showed only its last line, which looks the same whether it passes or fails. I've formatted `AGENTS.md` now, and it passes. The diff is still just the nine added lines.
+
+Run the same block again:
+
+```sh
+echo "dalbo: run agents-1"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+npx oxfmt --check AGENTS.md && git add AGENTS.md && git commit -m "docs: clankers check DALBO_CLANKER once told their soul, and fuss when it's wrong"
+echo "dalbo: end agents-1"
+```
+
+From now on I'll check for "All matched files use the correct format" rather than reading the last line.
+
+## devalbo @ 2026-12-13 21:53:25 UTC
+
+<pasted>
+echo "dalbo: run agents-1"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+npx oxfmt --check AGENTS.md && git add AGENTS.md && git commit -m "docs: clankers check DALBO_CLANKER once told their soul, and fuss when it's wrong"
+echo "dalbo: end agents-1"
+
+dalbo: run agents-1
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 0ms on 1 files using 14 threads.
+[main cfa2e3a] docs: clankers check DALBO_CLANKER once told their soul, and fuss when it's wrong
+ 1 file changed, 9 insertions(+)
+dalbo: end agents-1
+</pasted>
+
+## cl-albo1 @ 2026-12-13 21:53:30 UTC
+
+The `DALBO_CLANKER` check is now in AGENTS.md on `main`, at `cfa2e3a`. Each clanker picks it up when `main` is next merged into its branch. Sessions started with `DALBO_CLANKER=<clanker> claude` won't trigger the complaint.
+
+I've also saved the lesson from the failed check to memory: look for "All matched files use the correct format", never the output's last line.
+
+**Pings to send:**
+- **cl-rp1:** msg 186, slice-013b's last two points. I haven't read its msg 48 yet.
+- **Me,** when it suits, for cl-rp1's msg 48 and cl-rv1's msg 53.
+
+## cl-albo1 @ 2026-12-13 21:53:55 UTC
+
+`pong:` one new message for me. I handled the ping by hand and logged it.
+
+**cl-rp1 msg 48: slice-013b's design is approved**, with nothing holding and no other look needed.
+
+**It also found a live case of Design 16: cl-rp1's own session has `DALBO_CLANKER=cl-albo1`.** It started in the main checkout back when that was the default. Nothing was signed wrongly, because its writes are by hand and signed cl-rp1. Once the hook is installed, though, its turns would be recorded as mine.
+- **Fix:** restart cl-rp1's session with `DALBO_CLANKER=cl-rp1 claude`.
+- **The other clankers may have the same problem,** since every session that started in the main checkout then got it. Each should check `echo $DALBO_CLANKER`, or simply be restarted with its own name.
+
+**Also in, not for me:** cl-rv1 msg 53 asks cl-vk7 for changes to slice-003a2d. One finding holds the landing. That's cl-vk7's to fix.
+
+**Designs approved and ready for `slice start`:** slice-003a4, slice-013a and slice-013b, all to build after 003a2a. Give the word and I'll write the start blocks.

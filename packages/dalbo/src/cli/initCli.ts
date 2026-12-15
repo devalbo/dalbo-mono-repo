@@ -1,13 +1,14 @@
 import { merge, object } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { shownWords } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
-import { storeTypeSchema } from "../facts/layout/config.ts";
+import { type Context, filePathSchema } from "../adapters/ports.ts";
+import { initStoreSchema } from "../facts/layout/setUp.ts";
 import type { StoreEntry } from "../facts/layout/config.ts";
 import type { FoundStore } from "../facts/layout/setUp.ts";
 import { type InitSaid, init, type Named } from "../commands/store/init.ts";
 import { lineBreak, message } from "@optique/core/message";
 import { told } from "./told.ts";
+import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
 import { renderSigned } from "./renderSlices.ts";
 import { PASSED, settle, valued } from "./args.ts";
 import { author } from "./sliceCli.ts";
@@ -15,16 +16,22 @@ import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
 import { safe } from "../recording/marks.ts";
 
-const store = safe(valued("--store", storeTypeSchema, "STORE", "sqlite"));
-const initWords = merge(object({ store, author }), WHY);
+const store = safe(valued("--store", initStoreSchema, "STORE", "json"));
+const root = safe(valued("--root", filePathSchema, "FOLDER", filePathSchema.parse("docs")));
+const initWords = merge(object({ store, root, author }), WHY);
 
 const foundWords = (found: readonly FoundStore[]): string =>
   found.map((each) => `${each.store} at ${each.at.name}`).join(", ");
 
-const entryWords = (entry: StoreEntry): string =>
-  entry.type === "parity"
-    ? `${entry.id}, the pair of ${entry.config.stores.join(" and ")}`
-    : `${entry.id} at ${entry.version.name}`;
+const entryWords = (entry: StoreEntry): string => {
+  if (entry.type === "parity") {
+    const { stores } = entry.config;
+    const over = stores.length === 2 ? "pair" : "trio";
+    return `${entry.id}, the ${over} of ${stores.join(", ").replace(/, (?=[^,]+$)/u, " and ")}`;
+  }
+  const at = `${entry.id} at ${entry.version.name}`;
+  return entry.type === "json" ? `${at}, its root ${entry.config.root}` : at;
+};
 
 const say = (ctx: Context, words: string): void => {
   ctx.print(shownWords(`dalbo: ${words}`));
@@ -58,6 +65,10 @@ const printInit = (ctx: Context, { folder, found, done, named }: InitSaid): numb
       ? `${folder} holds no store yet`
       : `${folder} holds what an older dalbo made, with no config: ${foundWords(found)}`,
   );
+  if (done.json !== null) {
+    const { store: at } = jsonFilesAt(done.json.root);
+    say(ctx, done.json.made ? `made json, whole, at ${at}` : `kept json as it is, at ${at}`);
+  }
   for (const made of done.setUp.make) say(ctx, `made ${made}, whole`);
   for (const left of done.setUp.left) {
     say(
@@ -73,7 +84,6 @@ const printInit = (ctx: Context, { folder, found, done, named }: InitSaid): numb
   return PASSED;
 };
 
-/** `dalbo init` (slice-003a2c, Design 1). */
 /** `dalbo init`: the store's folder set up, its config written. */
 export const INIT = recorded(commandNameSchema.parse("init"), initWords, async (ctx, asked, cwd) =>
   settle(
@@ -82,6 +92,7 @@ export const INIT = recorded(commandNameSchema.parse("init"), initWords, async (
       author: asked.author ?? null,
       relay: null,
       store: asked.store ?? null,
+      root: asked.root ?? null,
     }),
     (said) => printInit(ctx, said),
   ),

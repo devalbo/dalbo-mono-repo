@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import { fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { KINDS, type Kinds } from "../../../../src/facts/kinds/all.ts";
+import { lineOf, logOf, placedSchema, readLog } from "../../../../src/facts/json/logs.ts";
+import { emptyRawOf, fullRawOf } from "../../../helpers/kindRowsFilled.ts";
+import { rowOf } from "../../../helpers/kindRows.ts";
+
+const ID = "MtHWG-7GbtnFuy2RgEN2Fw";
+const KIND_NAMES = Object.keys(KINDS).filter((name): name is keyof Kinds =>
+  Object.hasOwn(KINDS, name),
+);
+const text = (words: string) => fileTextSchema.parse(words);
+
+/** `kind`'s row as a line holds it: its type, id and author with its fields. */
+const lined = (kind: keyof Kinds, fields: Record<string, unknown> = {}) => ({
+  type: kind,
+  id: ID,
+  author: "cl-vk7",
+  ...rowOf(kind, fields),
+});
+
+/** Where each kind's row of kindRows.ts goes (Design 2, amended): its slice, or its day. */
+const EXPECTED_LOG = (kind: keyof Kinds): string => {
+  if ("sliceId" in rowOf(kind)) return "slices/slice-003a2a/slice.log.jsonl";
+  if (kind === "agentAdded") return "agents/agents.log.jsonl";
+  if (kind.startsWith("run")) return "runs/2026-12-14.log.jsonl";
+  if (kind.startsWith("candidate")) return "candidates/2026-12-14.log.jsonl";
+  return "days/2026-12-14.log.jsonl";
+};
+
+/** The log of a slice's row, of `sliceId`. */
+const sliceLog = (sliceId: string) => logOf(placedSchema.parse(lined("sliceAdded", { sliceId })));
+
+/** The log of a row with no slice, at `atTime`. */
+const dayLog = (atTime: string) => logOf(placedSchema.parse(lined("repoNamed", { atTime })));
+
+describe("logOf, the log a row goes in (Design 2)", () => {
+  it.each(KIND_NAMES)("puts a %s by its slice, or its day", (kind) => {
+    expect(logOf(placedSchema.parse(lined(kind)))).toBe(EXPECTED_LOG(kind));
+  });
+
+  it("puts every kind somewhere, and nothing in decisions.log.jsonl (Design 2, amended)", () => {
+    const logs = new Set(KIND_NAMES.map((kind) => logOf(placedSchema.parse(lined(kind)))));
+    expect([...logs].toSorted()).toEqual([
+      "agents/agents.log.jsonl",
+      "candidates/2026-12-14.log.jsonl",
+      "days/2026-12-14.log.jsonl",
+      "runs/2026-12-14.log.jsonl",
+      "slices/slice-003a2a/slice.log.jsonl",
+    ]);
+  });
+
+  it("puts a purpose subslice's rows in its parent's folder, and a slice under one in its own", () => {
+    expect(sliceLog("slice-003a3.implementation")).toBe("slices/slice-003a3/slice.log.jsonl");
+    expect(sliceLog("slice-003a3.verification.a")).toBe(
+      "slices/slice-003a3.verification.a/slice.log.jsonl",
+    );
+    expect(sliceLog("slice-003a3a")).toBe("slices/slice-003a3a/slice.log.jsonl");
+  });
+
+  it("reads the day from the row's own time, UTC, a minute either side of midnight", () => {
+    expect(dayLog("2026-12-14T23:59:59.999Z")).toBe("days/2026-12-14.log.jsonl");
+    expect(dayLog("2026-12-15T00:00:00.000Z")).toBe("days/2026-12-15.log.jsonl");
+  });
+});
+
+describe("lineOf, a row's line, read back (Design 2)", () => {
+  it.each(KIND_NAMES)("reads a %s back the same, full and empty, under the same id", (kind) => {
+    for (const raw of [fullRawOf(kind), emptyRawOf(kind)]) {
+      const row = { type: kind, id: ID, author: "cl-vk7", ...KINDS[kind].parse(raw) };
+      const read = readLog(lineOf(row));
+      expect(read).toEqual({
+        rows: [{ line: 1, row }],
+        length: lineOf(row).length,
+        torn: null,
+        bad: null,
+      });
+    }
+  });
+
+  it("writes its keys in RFC 8785's order, one line, ended", () => {
+    const line = lineOf({ type: "repoNamed", id: ID, author: null, b: "é\n", a: 1 });
+    expect(line).toBe(`{"a":1,"author":null,"b":"é\\n","id":"${ID}","type":"repoNamed"}\n`);
+  });
+});
+
+describe("readLog, a log's text (Design 3)", () => {
+  it("reads an empty log as nothing, whole", () => {
+    expect(readLog(text(""))).toEqual({ rows: [], length: 0, torn: null, bad: null });
+  });
+
+  it("cuts a torn last line, counting its bytes, and keeps the rest", () => {
+    const read = readLog(text('{"a":1}\n{"b":"é'));
+    expect(read.rows).toEqual([{ line: 1, row: { a: 1 } }]);
+    expect(read.torn).toEqual({ keep: 8, dropped: 8 });
+    expect(read.length).toBe(8);
+    expect(readLog(text('{"b":"é')).torn).toEqual({ keep: 0, dropped: 8 });
+  });
+
+  it("names a whole line that isn't JSON by its number, never dropping it", () => {
+    const read = readLog(text('{"a":1}\n<<<<<<< HEAD\n{"b":2}\n'));
+    expect(read.rows).toEqual([{ line: 1, row: { a: 1 } }]);
+    expect(read.bad?.line).toBe(2);
+    expect(read.bad?.why).toMatch(/^not JSON: SyntaxError: /u);
+  });
+});

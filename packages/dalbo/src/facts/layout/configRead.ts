@@ -1,10 +1,10 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { RepoId } from "../storeWhere.ts";
-import { repoIdSchema } from "../storeWhere.ts";
 import type { StoreConfig } from "./config.ts";
-import { storeConfigSchema, STORE_TYPES } from "./config.ts";
+import { jsonRootOf, storeConfigSchema } from "./config.ts";
+import type { JsonRoot } from "../json/jsonFiles.ts";
+import { type RepoId, STORE_TYPES, repoIdSchema } from "../storeWhere.ts";
 
 /**
  * A config's text read, told apart three ways before the strict parse (implementation, choice 6):
@@ -143,3 +143,7 @@ export const readConfig = (text: string | null): ConfigRead => {
     ? { is: "read", config: strict.data, repoId }
     : { is: "invalid", lines: strict.error.issues.map(lineOf(data)), repoId };
 };
+
+/** The JSON store's root, as a config read names it; null with none, or with no config read. */
+export const jsonRootIn = (config: ConfigRead): JsonRoot | null =>
+  config.is === "read" ? jsonRootOf(config.config) : null;

@@ -13,7 +13,7 @@ import { startPurpose } from "../commands/slicePurpose.ts";
 import { updateSlice } from "../commands/sliceSet.ts";
 import { type Started, startSlice } from "../commands/sliceStart.ts";
 import { printStartsAgain } from "../commands/sliceStartAgain.ts";
-import { listSlices } from "../commands/sliceView.ts";
+import { listSlices } from "../commands/slicesListed.ts";
 import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relayAddress.ts";
@@ -50,7 +50,7 @@ export const USAGE: Usage = usageSchema.parse(`usage:
   DALBO_STORE=<store> dalbo facts migrate --reviewed <hash> [--author <agent>]
   dalbo facts export <zip> <reads>
   DALBO_STORE=<store> dalbo facts import <zip> <writes>
-  dalbo init [--store sqlite|evolu|parity] [--author <agent>]
+  dalbo init [--store json|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
   dalbo relay [--port 4398]
   dalbo usage [--command <name>] [--agent <agent>] [--since <when>] [--block <id>] <reads>
   dalbo cmd <id> <writes> -- <line>…

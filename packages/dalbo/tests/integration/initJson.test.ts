@@ -1,0 +1,45 @@
+import { readdir, readFile, realpath, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
+
+/** Each test spawns dalbo up to six times. */
+const SPAWNS_MS = 60_000;
+const AS = { DALBO_AUTHOR: "cl-vk7" };
+
+describe("dalbo init --store json, the real binary (slice-003a3, Design 6)", () => {
+  it(
+    "makes it at the root, takes writes, and is set up again from its files alone, as a clone is",
+    async () => {
+      const workspace = await freshWorkspace();
+      const run = (...args: readonly string[]) => dalbo(workspace, args, AS);
+      const set = ["init", "--store", "json", "--root", "records"] as const;
+      const made = await run(...set);
+      expect(made).toMatchObject({ code: 0 });
+      const store = join(await realpath(workspace), "records", "store");
+      expect(made.stdout).toContain(`dalbo: made json, whole, at ${store}\n`);
+      expect((await run("slice", "add", "--name", "first")).stdout).toMatch(
+        /slice-001 .* to json/u,
+      );
+      expect((await readdir(storeOf(workspace))).toSorted()).not.toContain("dalbo-db.sqlite");
+      await rm(storeOf(workspace), { recursive: true });
+      expect((await run(...set)).stdout).toContain(`dalbo: kept json as it is, at ${store}\n`);
+      expect((await run("slices")).stdout).toMatch(/^slice-001 .*first$/mu);
+      const log = await readFile(join(store, "slices/slice-001/slice.log.jsonl"), "utf8");
+      expect(log.trimEnd().split("\n")).toHaveLength(1);
+    },
+    SPAWNS_MS,
+  );
+
+  it(
+    "is refused, ROOT_REQUIRED, with no --root and no terminal, and writes nothing",
+    async () => {
+      const workspace = await freshWorkspace();
+      const refused = await dalbo(workspace, ["init", "--store", "json"], AS);
+      expect(refused.code).toBe(2);
+      expect(refused.stdout).toMatch(/^dalbo: ROOT_REQUIRED: .*\n.*--root <folder>$/mu);
+      await expect(readdir(storeOf(workspace))).rejects.toThrow(/ENOENT/u);
+    },
+    SPAWNS_MS,
+  );
+});

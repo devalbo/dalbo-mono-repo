@@ -1,0 +1,72 @@
+import type { Message } from "@optique/core/message";
+import { FACTS, type DalboFacts } from "../../src/facts/schema.ts";
+import type { JsonPath } from "../../src/facts/json/fileOps.ts";
+import { jsonRootSchema } from "../../src/facts/json/jsonFiles.ts";
+import { type JsonPlace, type JsonStore, openJsonStore } from "../../src/facts/json/jsonStore.ts";
+import type { LockHold } from "../../src/facts/json/lockHeld.ts";
+import type { RepoLists } from "../../src/facts/kinds/lists.ts";
+import type { Agent } from "../../src/facts/sliceSchema.ts";
+import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
+import { type MemoryLock, memoryLock, steppedClock } from "./memoryLock.ts";
+
+/** The JSON store in memory, for its tests (slice-003a3, Design 11): its files, one lock, a clock. */
+
+export const JSON_ROOT = jsonRootSchema.parse("/records/docs/dalbo/system-of-record");
+export const LOCK_FOLDER = storeFolderSchema.parse("/stores/repo");
+
+/** How a store is opened on the storage, beyond its author. */
+export interface OpenOptions {
+  readonly lists?: RepoLists;
+  /** Its file operations stop after this many, its opening's own replay among them. */
+  readonly stopAfter?: number;
+  /** The hold its writes use, never taking the lock. */
+  readonly held?: LockHold | null;
+  /** Where it's opened: the tests' root and lock folder, unless a judged store says (the fake `Facts`). */
+  readonly at?: JsonPlace;
+}
+
+/** Storage shared by every store opened on it, as one machine's disk and lock are. */
+export interface JsonStorage {
+  readonly files: Map<JsonPath, string>;
+  readonly lock: MemoryLock;
+  /** The types whose appends fail, a fault at a write's append. */
+  readonly refusing: Set<string>;
+  /** Everything said, a torn line's words. */
+  readonly said: Message[];
+  /** The last file operations a store was opened on: stop them, or read what they did. */
+  readonly last: () => MemoryFileOps;
+  /** A store opened as `author`: its operations stopping as `stopAfter` says, and writing under `held`. */
+  readonly open: (author: Agent, options?: OpenOptions) => Promise<JsonStore<DalboFacts>>;
+}
+
+export const jsonStorage = (): JsonStorage => {
+  const files = new Map<JsonPath, string>();
+  const lock = memoryLock();
+  const refusing = new Set<string>();
+  const said: Message[] = [];
+  let last = memoryFileOps(files, refusing);
+  return {
+    files,
+    lock,
+    refusing,
+    said,
+    last: () => last,
+    open: (
+      author,
+      { lists, stopAfter, held = null, at = { root: JSON_ROOT, lockFolder: LOCK_FOLDER } } = {},
+    ) => {
+      last = memoryFileOps(files, refusing);
+      if (stopAfter !== undefined) last.stopAfter(stopAfter);
+      const ports = {
+        ops: last.ops,
+        lock: lock.port,
+        clock: steppedClock(),
+        said: (words: Message) => {
+          said.push(words);
+        },
+      };
+      return openJsonStore(FACTS, at, ports, author, held, lists);
+    },
+  };
+};

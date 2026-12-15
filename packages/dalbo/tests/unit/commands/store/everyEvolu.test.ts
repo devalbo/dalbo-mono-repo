@@ -92,7 +92,7 @@ describe("an Evolu store read with every author's database, as the runner's own"
   });
 });
 
-const judged = madeStoreOf(storeFolderSchema.parse("/store"));
+const judged = madeStoreOf(storeFolderSchema.parse("/store"), null);
 const opening = () => {
   const opened: string[] = [];
   const { facts } = fakeContext().ctx;
@@ -110,6 +110,7 @@ const choice = (kind: "evolu" | "sqlite") => ({
   kind,
   author: agent("devalbo"),
   relay: relayAddressSchema.parse("ws://localhost:9/"),
+  held: null,
 });
 
 describe("everyEvoluOver", () => {

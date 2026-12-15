@@ -4,7 +4,8 @@ import { QuickPickleWorld } from "quickpickle";
 import { expect } from "vitest";
 import { existsSync } from "node:fs";
 import { type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
-import { STORE_FILES, type StoreKind, storeKindSchema } from "../../src/facts/storeWhere.ts";
+import { type Built, builtKindSchema } from "../../src/facts/layout/setUp.ts";
+import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import type { RelayAddress } from "../../src/facts/relayAddress.ts";
 import { commandSchema, readCommand } from "./featureWords.ts";
 import {
@@ -36,12 +37,12 @@ const viaRelay = relayForTests();
  * The set's store: its project's `DALBO_FEATURE_STORE` (vitest.config.ts; slice-003a1, Design 1),
  * which every scenario's commands are run with; a project without one is refused, never defaulted.
  */
-export const setStore = (): StoreKind => {
+export const setStore = (): Built => {
   const raw = process.env["DALBO_FEATURE_STORE"];
   if (raw === undefined) {
     throw new Error("the features run in a set: DALBO_FEATURE_STORE names its store");
   }
-  return storeKindSchema.parse(raw);
+  return builtKindSchema.parse(raw);
 };
 
 /** The set's words for where a write went: `{{store}}` within a doc string's line. */

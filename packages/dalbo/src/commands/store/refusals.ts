@@ -6,12 +6,13 @@ import {
   message,
   value,
 } from "@optique/core/message";
+import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
-import type { StoreConfig, StoreId } from "../../facts/layout/config.ts";
+import { jsonRootOf, type StoreConfig, type StoreId } from "../../facts/layout/config.ts";
 import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
 import { REBUILDS } from "../../facts/migrating/steps.ts";
 import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
-import { STORE_FILES } from "../../facts/storeWhere.ts";
+import { JSON_STORE_FILES, STORE_FILES } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed } from "../result.ts";
 import type { JudgedWhere } from "./judged.ts";
 
@@ -102,8 +103,22 @@ export const missingRefusal = (
   { folder, asMe }: JudgedWhere,
   newest: BackupPath | null,
 ): CommandResult<never> => {
-  const files = stores.map((id) => fileOf(config, id));
-  const lost = message`${files.join(" and ")} ${files.length === 1 ? "isn't" : "aren't"} in ${value(folder)}, and ${STORE_FILES.config} says it was made`;
+  const root = jsonRootOf(config);
+  const json = config.stores.find((entry) => entry.type === "json")?.id;
+  const inFolder = stores.filter((id) => id !== json);
+  const files = inFolder.map((id) => fileOf(config, id));
+  // the JSON store's folder is under its root, not the store folder (slice-003a3, Design 1)
+  const jsonLost =
+    root === null || json === undefined || !stores.includes(json)
+      ? null
+      : message`${value(`${root}/${JSON_STORE_FILES.store}`)} isn't there, and ${STORE_FILES.config} names it`;
+  const folderLost =
+    files.length === 0
+      ? null
+      : message`${files.join(" and ")} ${files.length === 1 ? "isn't" : "aren't"} in ${value(folder)}, and ${STORE_FILES.config} says it was made`;
+  const lost = [folderLost, jsonLost]
+    .filter((part): part is Message => part !== null)
+    .reduce((sofar, part) => message`${sofar}; ${part}`);
   const copy = commandLine(`pnpm dalbo facts copy${asMe}`);
   if (storesOf(config).every((id) => stores.includes(id))) {
     return failed("STORE_MISSING", message`${lost}${lineBreak()}${backupWords(newest)}`);
@@ -115,6 +130,16 @@ export const missingRefusal = (
       : message`${lost}${lineBreak()}fill it from the others: ${copy}`,
   );
 };
+
+/**
+ * A JSON store's line before its last that isn't a fact (slice-003a3, Design 3, amended): never
+ * dropped or repaired; put back from git, or the store moved aside and filled from the others.
+ */
+export const logUnreadable = (error: StoreUnreadable, asMe: string): CommandResult<never> =>
+  failed(
+    "STORE_UNREADABLE",
+    message`${value(error.log)}, line ${String(error.line)}: ${error.why}${lineBreak()}put the line back from git, in ${value(error.root)}: ${commandLine(`git log -p -- ${error.log}`)}${lineBreak()}or move ${value(`${error.root}/${JSON_STORE_FILES.store}`)} aside and fill it from the others: ${commandLine(`pnpm dalbo facts copy${asMe}`)}`,
+  );
 
 /** What an unreleased dalbo is told to do on the shared store (Design 4). */
 const MAIN_ADVICE = message`run main's dalbo on it, or set ${envVar("DALBO_STORE_DIR")} for a store of your own`;

@@ -48,6 +48,10 @@ export interface Rebuilt {
 
 export type OneStore = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" }>;
 
+/** An entry a migration brings up: SQLite's or Evolu's, never the JSON store's (slice-003a3, chosen 9). */
+export const isOneStore = (entry: StoreEntry): entry is OneStore =>
+  entry.type === "sqlite" || entry.type === "evolu";
+
 /** A second run's own: whose, which store, its folder's rebuild, and where it stands. */
 interface Run {
   readonly ctx: Context;
@@ -142,7 +146,7 @@ const rebuildingStore = async (
   run: Run,
   zips: { readonly oldZip: Uint8Array; readonly newZip: Uint8Array },
 ): Promise<CommandResult<Rebuilt>> => {
-  const { repoId } = await storeWhereOf(run.ctx, run.place.root, run.place.kind);
+  const { repoId } = await storeWhereOf(run.ctx, run.place.root);
   const repo = { id: repoId, name: run.place.repo };
   const before = await unchanged(run, repo, zips.oldZip);
   if (!before.success) return before;

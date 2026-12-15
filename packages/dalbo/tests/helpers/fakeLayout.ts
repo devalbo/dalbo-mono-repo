@@ -1,6 +1,5 @@
-import { shownWords } from "dalbo-brands";
-import type { ShownWords } from "dalbo-brands";
-import type { Ask, Facts } from "../../src/adapters/ports.ts";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { type Answer, answerSchema, type Ask, type Facts } from "../../src/adapters/ports.ts";
 import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
 import type { Kept } from "../../src/facts/layout/setUp.ts";
@@ -10,6 +9,9 @@ import { EvoluBringUpFailed } from "../../src/facts/layout/bringUpFailed.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { configOf, VERSION_1 } from "./storeConfigs.ts";
+import { holdLock, type LockHold, type LockPort } from "../../src/facts/json/lockHeld.ts";
+import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
+import { memoryLock, steppedClock } from "./memoryLock.ts";
 import {
   type FakeRebuild,
   fakeRebuilding,
@@ -25,6 +27,10 @@ import {
 export interface FakeLayoutOptions {
   /** What's in the store folder: set up as the pair at version 1 unless given. */
   readonly seen?: StoreSeen;
+  /** A JSON store already under the root given, as a clone of the repo has. */
+  readonly jsonThere?: true;
+  /** The root can't be written. */
+  readonly rootRefused?: true;
   /** Another dalbo holds the lock past the wait. */
   readonly locked?: true;
   /** Run inside the lock, before the second look: another `init`, say. */
@@ -54,6 +60,7 @@ export type LayoutPorts =
   | "holdingLock"
   | "make"
   | "fillSqlite"
+  | "makeJson"
   | "importing"
   | "writeConfig"
   | "backUp"
@@ -68,6 +75,8 @@ export interface FakeLayout {
   /** How many times the folder was looked at. */
   looks: number;
   readonly made: Kept[];
+  /** Each root the JSON store's folder was made under, in order. */
+  readonly jsonMade: JsonRoot[];
   /** Each backup made, and each store brought up, in order. */
   readonly migrated: string[];
   /** Each lost SQLite file filled: begun, and whether it was put in its place. */
@@ -88,6 +97,7 @@ export const SET_UP: StoreSeen = {
   config: readConfig(JSON.stringify(configOf("parity", FAKE_REPO))),
   sqlite: { migrations: VERSION_1 },
   evolu: "there",
+  json: "absent",
 };
 
 /** The person asked: answering what's given, in order; given none, there's no terminal. */
@@ -95,6 +105,10 @@ const fakeAsk = (given: readonly string[] | undefined, layout: FakeLayout): Ask 
   const answers = [...(given ?? [])];
   return {
     inTerminal: given !== undefined,
+    text: (question): Promise<Answer> => {
+      layout.asked.push({ question, choices: [] });
+      return Promise.resolve(answerSchema.parse(answers.shift()));
+    },
     choose: (question, choices) => {
       layout.asked.push({ question, choices: choices.map((choice) => choice.words) });
       const wanted = answers.shift();
@@ -112,7 +126,7 @@ const fakeFill =
   (folder) => {
     layout.filled.push("begun");
     return Promise.resolve({
-      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.filling}`)),
+      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.filling}`), null),
       done: () => {
         layout.filled.push("done");
         layout.seen = { ...layout.seen, sqlite: { migrations: VERSION_1 } };
@@ -121,13 +135,24 @@ const fakeFill =
     });
   };
 
+/** The JSON store's folder made: there from now on. */
+const fakeMakeJson =
+  (options: FakeLayoutOptions, layout: FakeLayout): Facts["makeJson"] =>
+  ({ jsonRoot }) => {
+    if (jsonRoot === null) return Promise.reject(new Error("no JSON store in the config"));
+    if (options.rootRefused === true) return Promise.reject(new Error("EACCES: permission denied"));
+    layout.jsonMade.push(jsonRoot);
+    layout.seen = { ...layout.seen, json: "there" };
+    return Promise.resolve({ root: jsonRoot, made: options.jsonThere !== true });
+  };
+
 /** A store built apart: begun, then put in place, the stores made there now the folder's; or dropped. */
 const fakeImporting =
   (layout: FakeLayout): Facts["importing"] =>
   (folder) => {
     layout.imported.push("begun");
     return Promise.resolve({
-      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.importing}`)),
+      store: madeStoreOf(storeFolderSchema.parse(`${folder}/${STORE_FILES.importing}`), null),
       done: () => {
         layout.imported.push("done");
         layout.seen = {
@@ -221,6 +246,8 @@ const fakeMake =
 /** The fake folder's part of `Facts`, its `Ask`, and what they did. */
 export const fakeLayout = (
   options: FakeLayoutOptions,
+  // the JSON store's lock, when it's given: one lock a folder, so a write that forgets its hold is refused
+  lock: LockPort = memoryLock().port,
 ): {
   readonly facts: Pick<Facts, LayoutPorts>;
   readonly ask: Ask;
@@ -230,6 +257,7 @@ export const fakeLayout = (
     seen: options.seen ?? SET_UP,
     looks: 0,
     made: [],
+    jsonMade: [],
     filled: [],
     imported: [],
     migrated: [],
@@ -246,13 +274,14 @@ export const fakeLayout = (
         layout.looks += 1;
         return Promise.resolve(layout.seen);
       },
-      holdingLock: async <R>(_folder: StoreFolder, body: () => Promise<R>) => {
+      holdingLock: async <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
         if (options.locked === true) return { held: false };
         options.underLock?.(layout);
-        return { held: true, value: await body() };
+        return { held: true, value: await holdLock(lock, steppedClock(), folder, body) };
       },
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),
+      makeJson: fakeMakeJson(options, layout),
       importing: fakeImporting(layout),
       ...fakeMigrate(options, layout),
       writeConfig: fakeWriteConfig(options, layout),
@@ -262,5 +291,10 @@ export const fakeLayout = (
   };
 };
 
-export const NOTHING: StoreSeen = { config: { is: "none" }, sqlite: "absent", evolu: "absent" };
+export const NOTHING: StoreSeen = {
+  config: { is: "none" },
+  sqlite: "absent",
+  evolu: "absent",
+  json: "absent",
+};
 export const asked = (words: string): ShownWords => shownWords(words);

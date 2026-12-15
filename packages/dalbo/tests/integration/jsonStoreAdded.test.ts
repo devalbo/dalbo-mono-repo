@@ -1,0 +1,63 @@
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import type { FilePath } from "../../src/adapters/ports.ts";
+import {
+  storeConfigSchema,
+  storeEntrySchema,
+  withStoreAdded,
+} from "../../src/facts/layout/config.ts";
+import { dalbo, relayForTests, setUpWorkspace, storeOf } from "../helpers/realDalbo.ts";
+
+/**
+ * A JSON store added to the pair by hand, as the README's words say, then `facts copy`, on real
+ * files (slice-003a3, Design 6; Done when 5). Each case spawns dalbo up to seven times.
+ */
+const SPAWNS_MS = 90_000;
+const viaRelay = relayForTests();
+
+const as = (author: string) => ({ DALBO_AUTHOR: author });
+const run = (workspace: FilePath, author: string, ...args: readonly string[]) =>
+  dalbo(workspace, [...args, ...viaRelay()], as(author));
+
+/** The edit a person makes: the entry, at the others' version, and its id in parity's list. */
+const addJson = async (workspace: FilePath): Promise<string> => {
+  const root = join(workspace, "records");
+  const file = join(storeOf(workspace), "dalbo-store.json");
+  const config = storeConfigSchema.parse(JSON.parse(await readFile(file, "utf8")));
+  const version = config.stores.flatMap((each) =>
+    each.type === "parity" ? [] : [each.version],
+  )[0];
+  const entry = storeEntrySchema.parse({ id: "json", type: "json", config: { root }, version });
+  await writeFile(file, JSON.stringify(withStoreAdded(config, entry), null, 2));
+  return root;
+};
+
+describe("a JSON store added by hand, on real files", () => {
+  it(
+    "is missing until facts copy fills it, each fact as its author's, then takes every write",
+    async () => {
+      const workspace = await setUpWorkspace();
+      await run(workspace, "devalbo", "slice", "add", "--name", "first");
+      await run(workspace, "cl-b", "slice", "assign", "slice-001", "cl-b");
+      const root = await addJson(workspace);
+      expect((await run(workspace, "devalbo", "slices")).stdout).toBe(
+        `dalbo: STORE_MISSING: ${root}/store isn't there, and dalbo-store.json names it\n  fill it from the others: pnpm dalbo facts copy\n`,
+      );
+      const copied = await run(workspace, "devalbo", "facts", "copy");
+      expect(copied).toMatchObject({ code: 0 });
+      expect(copied.stdout).toMatch(/^dalbo: made .*\/records\/store, filled from the others$/mu);
+      const log = await readFile(join(root, "store/slices/slice-001/slice.log.jsonl"), "utf8");
+      expect(log).toMatch(/"author":"devalbo".*"type":"sliceAdded"/u);
+      expect(log).toMatch(/"author":"cl-b".*"type":"sliceOwnerSet"/u);
+      expect(await readFile(join(root, "slices/slice-001/slice.md"), "utf8")).toContain(
+        "- **Owner:** cl-b\n",
+      );
+      const added = await run(workspace, "devalbo", "slice", "add", "--name", "second");
+      expect(added.stdout).toMatch(/to sqlite, evolu and json/u);
+      expect((await run(workspace, "devalbo", "slices")).stdout).toMatch(/slice-002/u);
+      expect(await readdir(join(root, "store"))).not.toContain("journal.jsonl");
+    },
+    SPAWNS_MS,
+  );
+});

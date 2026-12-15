@@ -60,7 +60,7 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
       const made = store === "parity" ? ["made sqlite", "made evolu"] : [`made ${store}`];
       expect(fake.layout.imported).toEqual(["begun", ...made, "done"]);
       expect(fake.layout.written).toEqual([
-        setUpFor([], store, fake.ctx.facts.known, {
+        setUpFor([], { store }, fake.ctx.facts.known, {
           id: repoIdSchema.parse(FAKE_REPO.id),
           name: repoSchema.parse(FAKE_REPO.name),
         }).config,
@@ -203,6 +203,13 @@ describe("facts import, refused for another repo's zip", () => {
   it("is refused by its author", async () => {
     const fake = into(await exportedOf(FACTS), { author: undefined });
     expect(await refusal(fake)).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
+  });
+
+  it("reads DALBO_STORE as the store to build, there being no config to name it (slice-003a3)", async () => {
+    const fake = into(await exportedOf(FACTS), { store: "main" });
+    expect(await refusal(fake)).toBe(
+      "dalbo: VALUE_INVALID: DALBO_STORE: main can't be read as STORE\n  give sqlite, evolu, or parity, or leave it unset for parity",
+    );
   });
 });
 

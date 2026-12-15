@@ -15,6 +15,7 @@ import {
 } from "../../../src/facts/sliceSchema.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+import type { HeldStore } from "../../../src/facts/storeWhere.ts";
 
 const fact = sliceAddedFact();
 /** Words as they are, as on a pipe; and marked with their style, to see what's styled how. */
@@ -27,7 +28,7 @@ const SAY_MARKED: Say = (said, { within = null } = {}) => {
   return shownWords(within === null ? words : `<${within}>${words}</${within}>`);
 };
 const ADDED = shownWords("slice-001 added");
-const signed = (into: "parity" | "sqlite" | "evolu", written: boolean) => ({
+const signed = (into: readonly HeldStore[], written: boolean) => ({
   fact,
   id: idOf(fact, null),
   into,
@@ -35,16 +36,19 @@ const signed = (into: "parity" | "sqlite" | "evolu", written: boolean) => ({
 });
 
 describe("renderSigned", () => {
-  it("says the stores it went to, both for parity, and when they had it already (002a2)", () => {
+  it("says the stores it went to, each one for parity, and when they had it already (002a2)", () => {
     const short = idOf(fact, null).slice(0, 8);
-    expect(renderSigned(ADDED, signed("parity", true))).toBe(
+    expect(renderSigned(ADDED, signed(["sqlite", "evolu"], true))).toBe(
       `dalbo: slice-001 added ${short} to sqlite and evolu`,
     );
-    expect(renderSigned(ADDED, signed("parity", false))).toBe(
+    expect(renderSigned(ADDED, signed(["sqlite", "evolu"], false))).toBe(
       `dalbo: slice-001 added ${short} to sqlite and evolu (already there)`,
     );
-    expect(renderSigned(ADDED, signed("sqlite", true))).toMatch(/ to sqlite$/u);
-    expect(renderSigned(ADDED, signed("evolu", false))).toMatch(/ to evolu \(already there\)$/u);
+    expect(renderSigned(ADDED, signed(["sqlite", "evolu", "json"], true))).toBe(
+      `dalbo: slice-001 added ${short} to sqlite, evolu and json`,
+    );
+    expect(renderSigned(ADDED, signed(["sqlite"], true))).toMatch(/ to sqlite$/u);
+    expect(renderSigned(ADDED, signed(["evolu"], false))).toMatch(/ to evolu \(already there\)$/u);
   });
 });
 

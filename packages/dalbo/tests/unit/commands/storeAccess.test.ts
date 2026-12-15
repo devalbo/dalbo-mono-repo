@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  rowWords,
-  serveRelay,
-  storeWhereOf,
-  withStore,
-  writeTo,
-} from "../../../src/commands/storeAccess.ts";
+import { serveRelay, storeWhereOf, withStore, writeTo } from "../../../src/commands/storeAccess.ts";
 import { succeeded } from "../../../src/commands/result.ts";
 import {
   DALBO_RELAY,
@@ -29,24 +23,22 @@ const inWorkspace = (options: Parameters<typeof fakeContext>[0] = {}) =>
 
 describe("storeWhereOf", () => {
   it("puts the stores under the home folder, by the repo's id", async () => {
-    expect(await storeWhereOf(inWorkspace().ctx, path("/repo"), "sqlite")).toEqual({
+    expect(await storeWhereOf(inWorkspace().ctx, path("/repo"))).toEqual({
       folder: "/home/me/.local/share/dalbo/0123456789ab",
       repoId: "0123456789ab",
-      kind: "sqlite",
     });
   });
 
   it("puts them under DALBO_STORE_DIR when it's set", async () => {
     const { ctx } = inWorkspace({ storeDir: "/shared" });
-    expect((await storeWhereOf(ctx, path("/repo"), "evolu")).folder).toBe("/shared/0123456789ab");
+    expect((await storeWhereOf(ctx, path("/repo"))).folder).toBe("/shared/0123456789ab");
   });
 
   it("takes TEST_DALBO_STORE_DIR as the folder itself, with no repo id", async () => {
     const { ctx } = inWorkspace({ testStoreDir: "/test-store" });
-    expect(await storeWhereOf(ctx, path("/repo"), "sqlite")).toEqual({
+    expect(await storeWhereOf(ctx, path("/repo"))).toEqual({
       folder: "/test-store",
       repoId: null,
-      kind: "sqlite",
     });
   });
 });
@@ -71,9 +63,9 @@ describe("withStore (slice-002a2, Design 1)", () => {
     // opened over the fake's stores (parityOver).
     expect(fake.opened.map(({ choice }) => choice)).toEqual([
       { kind: "sqlite", author: ME },
-      { kind: "evolu", author: ME, relay: DALBO_RELAY },
+      { kind: "evolu", author: ME, relay: DALBO_RELAY, held: null },
       { kind: "sqlite", author: ME },
-      { kind: "evolu", author: ME, relay: OTHER_RELAY },
+      { kind: "evolu", author: ME, relay: OTHER_RELAY, held: null },
     ]);
   });
 
@@ -222,15 +214,5 @@ describe("serveRelay", () => {
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });
-  });
-});
-
-describe("a row as a refusal names it (slice-003a2a, V22)", () => {
-  it("is its kind, its slice where it has one, and its id's start; never undefined", () => {
-    const id = "abcdefghijklmnopqrstuv";
-    expect(rowWords("sliceAdded", sliceAddedFact(), id)).toBe("sliceAdded slice-001 abcdefgh");
-    expect(rowWords("repoNamed", { repoId: "0123456789ab", repoName: "dalbo" }, id)).toBe(
-      "repoNamed abcdefgh",
-    );
   });
 });

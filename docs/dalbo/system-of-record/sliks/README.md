@@ -17,7 +17,10 @@ twenty times this session, then mechanized. A skein that grows
 (a session that goes on) is copied again: the new copy holds the old one as its start, and its
 README gives each copy's line count and hash.
 
-| Skein                                                                                         | What                                                                                                              |
-| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [2026-12-10-devalbo-cl-albo1-session-1c74c4c8](2026-12-10-devalbo-cl-albo1-session-1c74c4c8/) | devalbo and cl-albo1's session: slice-002's candidate, the user guide, the principles                             |
-| [2026-12-12-devalbo-cl-albo1-session-8370320f](2026-12-12-devalbo-cl-albo1-session-8370320f/) | devalbo and cl-albo1's session: slice-003a2c reconciled, the processes with roles, slice-003a2a's data redesigned |
+| Skein                                                                                         | What                                                                                                                   |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [2026-12-10-devalbo-cl-albo1-session-1c74c4c8](2026-12-10-devalbo-cl-albo1-session-1c74c4c8/) | devalbo and cl-albo1's session: slice-002's candidate, the user guide, the principles                                  |
+| [2026-12-12-devalbo-cl-albo1-session-8370320f](2026-12-12-devalbo-cl-albo1-session-8370320f/) | devalbo and cl-albo1's session: slice-003a2c reconciled, the processes with roles, slice-003a2a's data redesigned      |
+| [2026-12-12-devalbo-cl-ops1-session-3e21ab09](2026-12-12-devalbo-cl-ops1-session-3e21ab09/)   | devalbo and cl-ops1's first session: the board started, two dailies, three landings carried to `main`                  |
+| [2026-12-13-devalbo-cl-ops1-session-031fb00c](2026-12-13-devalbo-cl-ops1-session-031fb00c/)   | devalbo and cl-ops1's second session: slice-003a2d, slice-003a2 and slice-013a carried to `main`, the 2026-12-14 daily |
+| [highlights](highlights/)                                                                     | every other clanker session to 2026-12-14, day by day                                                                  |

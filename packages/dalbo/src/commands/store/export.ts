@@ -109,7 +109,7 @@ export const exportFacts = (
       );
     }
     const kinds = await kindFiles(store);
-    const { repoId } = await storeWhereOf(ctx, writer.root, writer.kind);
+    const { repoId } = await storeWhereOf(ctx, writer.root);
     const manifest = await manifestFileOf(
       kinds,
       { id: repoId, name: writer.repo },

@@ -8,6 +8,7 @@ import { runRecorded } from "../../../src/recording/run.ts";
 import { cli } from "../../helpers/cli.ts";
 import { type Fake, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
+import { TRIO_SEEN } from "../../helpers/trio.ts";
 import type { Ran } from "../../../src/recording/row.ts";
 import { cliWordSchema, usageSchema } from "../../../src/cli/words.ts";
 
@@ -98,6 +99,25 @@ describe("rows a store is still missing, and what's carried", () => {
     await cli(fake, "slice", "set", "slice-001", "--state", "building");
     expect(ranIn(fake, "sqlite").toSorted()).toEqual(["slice add done", "slice set done"]);
     expect(pendingIn(fake)).toMatchObject([{ fact: { commandName: "slice set" } }]);
+  });
+});
+
+describe("a run's rows over the trio (slice-003a3, part 5)", () => {
+  it("names the JSON store among those a row is missing, and the trio's next write carries it in", async () => {
+    const alone = workspace({ store: "sqlite", seen: TRIO_SEEN });
+    await cli(alone, "slice", "add", "--name", "one");
+    expect(pendingIn(alone)).toMatchObject([
+      { fact: { commandName: "slice add" }, missing: ["evolu", "json"] },
+    ]);
+    const trio = workspace({ seen: TRIO_SEEN });
+    trio.files.set(PENDING, alone.files.get(PENDING) ?? "");
+    expect((await cli(trio, "slice", "add", "--name", "two")).code).toBe(0);
+    const json = await trio.json.open(agentSchema.parse("cl-vk7"));
+    expect(await json.list("commandRan")).toHaveLength(2);
+    expect(ranIn(trio, "sqlite")).toEqual(["slice add done", "slice add done"]);
+    expect(ranIn(trio, "evolu")).toHaveLength(2);
+    expect(pendingIn(trio)).toEqual([]);
+    expect(trio.printed.join("\n")).toContain(" to sqlite, evolu and json");
   });
 });
 

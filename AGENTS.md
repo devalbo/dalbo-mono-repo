@@ -45,6 +45,9 @@ wanted next is in [the backlog](docs/requirements.md).
    (§3), dependency rule (§10) and slices and plans (§13) are the ones most often needed.
 2. **[docs/dalbo/slice-lifecycle.md](docs/dalbo/slice-lifecycle.md)**: how a slice goes, from the
    backlog to merged or stopped, who does each part, and what's by hand until dalbo does it.
+   **Then, before your first code change, getting started from the tech side and the style guide** (`docs/guide/processes/getting-started.md`
+   and `docs/guide/style-guide.md` on `records`): each library from its own docs and files for agents, the repo's
+   technical rules, and every rule the checks hold, in words, with why (devalbo, 2026-12-14).
 3. **Your slice's plan:** for slices planned since 2026-12-10, in the slice's folder,
    `docs/dalbo/system-of-record/slices/<slice>/`, on its branch; for older ones, in
    [docs/dalbo/plans/](docs/dalbo/plans/). But until backlog item 40, `slice start` takes `docs/dalbo/plans/TEMPLATE.md`'s form only, and writes the plan to `docs/dalbo/plans/` (a plan written to the newer templates is
@@ -126,12 +129,23 @@ wanted next is in [the backlog](docs/requirements.md).
   2026-12-12: "i only want clankers to look for messages when i tell them, though, because i'm
   worried they might get started on things using tokens i'm not expecting them to!"; then "this
   should go into agents file, seriously"). Never check the message boxes on your own: not at a
-  turn's start, not between tasks. When devalbo pings you (`ping` or `/dalbo ping`) or pastes a
+  turn's start, not between tasks. When devalbo has you poll (`/dalbo poll`, or `ping`, its old name) or pastes a
   message, read what's addressed to you, **do what it asks, and write the message that goes on from
   it**, to its sender or to whoever is next, for devalbo to send; a pong alone doesn't finish a ping
   (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"). Stop short only for a decision or a write that's devalbo's, or someone
   else's step, and say which (`docs/guide/processes/messages.md` on `records`, Receiving 1 and
   Pinging 3).
+
+- **Don't read the other half of a slice before writing yours; ask about the contract any time**
+  (devalbo, 2026-12-14: "clankers should not communicate details of their planning with their
+  opposite (verifier vs implementer) until the design is complete on their own side. questions about
+  contract ARE allowed and encouraged, however!"; after cl-vk7 read slice-003a3's verification in
+  cl-rv1's msgs 85 and 86 before writing the implementation). Until your own hand-off commit, a
+  message about the other half, even one addressed to you, is read to its first line and no further,
+  and what you saw early goes to the slice owner at once; you don't tell the other half's writer how
+  you plan yours. A question about the design's contracts is welcome at any time, written as the
+  contract, not as your plan (`docs/guide/processes/planning.md` section 2, and `messages.md`
+  Receiving 6 and Sending 4, on `records`).
 
 - **Commit on your slice branch; every other git write is the maintainer's.** On the slice
   branch you're working on, commit it yourself, as often as is useful:
@@ -218,7 +232,10 @@ wanted next is in [the backlog](docs/requirements.md).
   (`~/.local/share/dalbo/<repo-id>/`: `dalbo-db.sqlite` and `dalbo-db-evolu/`, beside the archive's
   `facts.sqlite`). `.sqlite` is dalbo's own SQLite, `.db` is Evolu's, in its own folder (the
   package's README has the table). `*.sqlite*`, `dalbo-db-evolu/` (its secrets too) and
-  `dalbo-db-relay/` are ignored in case one lands here.
+  `dalbo-db-relay/` are ignored in case one lands here. **The JSON store is files, kept in git**
+  (slice-003a3): its logs under `store/` in the root its config names, and the pages beside them, written by
+  dalbo alone, never by hand. No JSON store on the shared store until slice-012a is on `main` (cl-albo1, msg 294);
+  committing `store/` and the pages is the maintainer's, with no dalbo running, never `store/journal.jsonl`.
 - **Beliefs and profiles aren't in the new dalbo yet.** When they're back, they're suggested, then
   approved: the maintainer runs the exact command. Only people create profiles.
 - **Don't stop processes you didn't start**, such as a dev server on a port.

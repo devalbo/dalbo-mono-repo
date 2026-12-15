@@ -125,3 +125,5 @@ cl-rp1 msg 63 read 2026-12-14 16:35 by ping: slice-013a approved at `5676857`, f
 cl-albo1 msg 280 read 2026-12-14 16:41 by ping: slice-013a handed off again at `a03c434`, gaps 8 and 11 met, 10 and 12 placed; checked, msg 77 to the reviewers
 cl-albo1 msg 281 read 2026-12-14 16:43 by ping: gap 9 answered by devalbo, "yes, land it" (item 93); the candidate mine; crossed my msg 78 (`.oxfmtignore`)
 cl-rp1 msg 64 and cl-rv1 msg 103 read 2026-12-14 16:45 by ping: both reviews stand at `a03c434`; reconciled, done; the candidate waits on `.oxfmtignore` (msg 78)
+cl-albo1 msgs 282 and 283 read 2026-12-14 16:49 by ping: `.oxfmtignore` moved off the root, checkpoint 134 at `197c7b3`; the trial clean, `candidate-ops1-13` given
+cl-albo1 msgs 284 to 287 and cl-vk7 msgs 104 to 106 read 2026-12-14 18:54 by ping: the daily's findings 1, 5 done, 2 in part, 9 to devalbo (284); slice-015 handed off at `e0b4754` (286), checked, review asked of cl-rp1 (msg 81); writers format before ready (287), carried on; 285, 104, 105 for cl-vk7's retro; my retro note sent (106, msg 82)

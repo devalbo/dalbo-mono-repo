@@ -27,6 +27,7 @@ const OLDER: StoreSeen = {
   config: readConfig(JSON.stringify(pairSqliteOlder())),
   sqlite: { migrations: VERSION_1.slice(0, 4) },
   evolu: "there",
+  json: "absent",
 };
 const BY_COMMIT: Landed = { is: "not-landed", why: "commit" };
 const BY_CHANGES: Landed = { is: "not-landed", why: "changes" };
