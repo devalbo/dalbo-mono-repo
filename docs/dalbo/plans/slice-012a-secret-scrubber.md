@@ -48,7 +48,7 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
 ## Done when
 
 - [ ] Each kind of secret in Design 1 is replaced, in every field named there, in a command read, one that wasn't, and a `dalbo cmd` line: a test a kind; cl-rv1's property test, putting one at any place in a line and never finding it in the row; and a scenario reading the row of a mistyped `--relay`.
-- [ ] Nothing that isn't a secret is taken for one: dalbo's ids, hashes, branch names and paths, the shared store's rows, and every message on `records`, come through unchanged but for `--relay`'s value and the examples in slice-012a's own pages: a run of `bin/scrubCheck.ts`, its output kept.
+- [ ] Nothing that isn't a secret is taken for one: dalbo's ids, hashes, branch names and paths, the shared store's rows, and every message on `records`, come through unchanged but for `--relay`'s value and the examples in slice-012a's own pages and the words a command dalbo couldn't read doesn't keep (A2; clarified 2026-12-15 at the sign-off, cl-rv1's msg 154): a run of `bin/scrubCheck.ts`, its output kept.
 - [ ] The docs brought up to date in the same commits: the data page's `commandTyped`, its two "on its branch till it lands" of slice-013a mended with it; the README; the catalog. The catalog says it once, where it says what's recorded of a command, since no command's options or output change (2026-12-15, by the planner, at the reconciliation, row 3, C2).
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
 
