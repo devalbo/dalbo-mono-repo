@@ -10,6 +10,7 @@ import {
   type RunId,
   runIdSchema,
   stageNameSchema,
+  mostOf,
   targetsFreeTextSchema,
   timestampSchema,
   worktreeNameSchema,
@@ -18,7 +19,7 @@ import type { DalboFacts, FactOf } from "../../facts/schema.ts";
 import type { RepoId } from "../../facts/storeWhere.ts";
 import { type Conditions, conditionsOf } from "../../recording/conditions.ts";
 import { commandRow } from "../../recording/row.ts";
-import { scrubLine, scrubText } from "../../recording/scrub.ts";
+import { scrubLine, scrubText, WITHHELD } from "../../recording/scrub.ts";
 import { type CommandLine, quoted } from "../../recording/typed.ts";
 import { type CommandResult, succeeded } from "../result.ts";
 import { signAndWriteWith } from "../signing.ts";
@@ -60,14 +61,19 @@ const timeOf = (ms: number) => timestampSchema.parse(new Date(ms).toISOString())
 /** The commit where git isn't asked: under `TEST_DALBO_STORE_DIR`, as dalbo's version is. */
 const NO_COMMIT = commitSchema.parse("0".repeat(40));
 
-/** The block as its run keeps it (`targetsTyped`): its id, then each line, scrubbed (slice-012a), cut after. */
-const targetsOf = (block: Block) =>
-  targetsFreeTextSchema.parse(
-    [block.name, "--", ...block.lines.map(({ line }) => scrubLine(line))]
-      .map((word) => quoted(cliWordSchema.parse(word)))
-      .join(" ")
-      .slice(0, 8000),
+/**
+ * The block as its run keeps it (`targetsTyped`): its id, then each line, scrubbed (slice-012a), never
+ * cut (A4); lines a scrub took past the brand's most, though they came in within it, as A2 keeps
+ * positionals: one `<withheld>`.
+ */
+const targetsOf = (block: Block) => {
+  const lines = [block.name, "--", ...block.lines.map(({ line }) => scrubLine(line))]
+    .map((word) => quoted(cliWordSchema.parse(word)))
+    .join(" ");
+  return targetsFreeTextSchema.parse(
+    lines.length <= mostOf(targetsFreeTextSchema) ? lines : `${block.name} -- ${WITHHELD}`,
   );
+};
 
 /** A line's stage reached. */
 const stageRow = (

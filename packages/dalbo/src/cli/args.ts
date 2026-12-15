@@ -21,8 +21,9 @@ import type { Context, FilePath } from "../adapters/ports.ts";
 import type { CommandError, CommandResult } from "../commands/result.ts";
 import type { Declared } from "../recording/recorded.ts";
 import { runRecorded } from "../recording/run.ts";
+import { commandFreeTextSchema, mostOf } from "../facts/kinds/brands.ts";
 import { renderError } from "./renderSlices.ts";
-import { type CliWord, type Usage } from "./words.ts";
+import { type CliWord, quoted, type Usage } from "./words.ts";
 
 /** Exit codes: 0 done, 2 dalbo couldn't do what was asked. */
 export const PASSED = 0;
@@ -162,6 +163,16 @@ export const valued = <S extends z.ZodType>(
   placeholder: NoInfer<z.output<S>>,
 ) => optional(option(name, value(schema, metavar, placeholder)));
 
+/** The words as typed, joined as a row keeps them, before any scrub (slice-012a, A4). */
+const lengthTyped = (words: readonly CliWord[]): number =>
+  `dalbo ${words.map((word) => quoted(word)).join(" ")}`.length;
+
+/** A command past the most its row keeps: refused before it runs, never cut (A4). */
+const commandTooLong = (length: number): CommandError => ({
+  code: "COMMAND_TOO_LONG",
+  message: message`${text(`the command is ${counted(length)} characters, and the most is ${counted(mostOf(commandFreeTextSchema))}`)}${lineBreak()}nothing was run: give a shorter one, or put what's long in a file, and say where`,
+});
+
 /** Says why the words couldn't be read (Optique's `error`), and the usage when it's Optique's own. */
 const sayUnread = (ctx: Context, error: Message, usage: Usage): void => {
   if (isRefusal(error)) {
@@ -185,6 +196,16 @@ export const running =
     declared: readonly Named[],
   ): Handler =>
   (ctx, words, cwd) => {
+    const length = lengthTyped(words);
+    if (length > mostOf(commandFreeTextSchema)) {
+      return unread(
+        ctx,
+        cwd,
+        { words, usage },
+        (inner) => refuse(inner, commandTooLong(length)),
+        namedIn(declared, words),
+      );
+    }
     const parsed = parseSync(parser, words.slice(1));
     return parsed.success
       ? parsed.value(ctx, cwd, { words, usage })
