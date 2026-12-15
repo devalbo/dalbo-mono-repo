@@ -1,0 +1,164 @@
+import { parseSync } from "@optique/core";
+import { describe, expect, it } from "vitest";
+import { COMMANDS } from "../../src/cli/commands.ts";
+import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
+import { leavesOf } from "../../src/recording/marks.ts";
+import { type Reading, readWords, UNREAD } from "../../src/recording/reader.ts";
+import type { Declared } from "../../src/recording/recorded.ts";
+import { scrubText, scrubWords } from "../../src/recording/scrub.ts";
+import { generated, type Random } from "../helpers/seeded.ts";
+import { leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "./secrets.ts";
+
+/**
+ * slice-012a, V2, the leak property (Done when 1, "cl-rv1's property test"): a secret of each kind,
+ * from cl-rv1's own list, put at any word of a line, inside a word, as an option's value, as
+ * `--relay`'s, mistyped, and in a block's line, through `scrubWords` with slice-012b's reading of the
+ * same words; and anywhere in free text, through `scrubText`. What comes out never holds any part of
+ * it, says it was taken, and is the same scrubbed again. Seeded: a failure names its seed.
+ */
+
+const CASES = 400;
+
+const pick = <T>(random: Random, items: readonly T[]): T => {
+  const item = items[random.below(items.length)];
+  if (item === undefined) throw new Error("nothing to pick from");
+  return item;
+};
+
+const words = (given: readonly string[]): readonly CliWord[] =>
+  given.map((word) => cliWordSchema.parse(word));
+
+/** Ordinary words, none a secret's shape, to put a secret among. */
+const ORDINARY = [
+  "slices",
+  "--owner",
+  "devalbo",
+  "on",
+  "it",
+  "main",
+  "slice-012a",
+  "-",
+  "the",
+  "store",
+];
+
+/** A value for each argument a command takes, so that some lines are read. */
+const ARGUMENTS: Readonly<Record<string, string>> = {
+  SLICE: "slice-012a",
+  AGENT: "cl-rv1",
+  ZIP: "facts.zip",
+  BLOCK: "checkpoint-1",
+  LINE: "dalbo slices",
+};
+
+/** The words a command needs to be read: its name and a value for each argument. */
+const baseOf = (command: Declared): readonly string[] => [
+  ...command.name.split(" "),
+  ...leavesOf(command.options.usage).flatMap((leaf) =>
+    leaf.type === "argument" ? [ARGUMENTS[leaf.metavar] ?? "x"] : [],
+  ),
+];
+
+/** Where a secret goes in a line, and what must not be kept of it: the secret's own, or a value by place. */
+interface Placed {
+  readonly words: readonly string[];
+  readonly secrets: readonly Secret[];
+}
+
+const byPlace: Secret = {
+  kind: "a relay address",
+  words: [RELAY_BY_PLACE],
+  cores: [RELAY_BY_PLACE],
+};
+
+const spoken = (secret: Secret): string => secret.words.join(" ");
+
+/** The places a person could type a secret into a dalbo command. */
+const PLACES: readonly ((secret: Secret) => Placed)[] = [
+  (secret) => ({ words: ["--because", spoken(secret)], secrets: [secret] }),
+  (secret) => ({ words: [`--because=${spoken(secret)}`], secrets: [secret] }),
+  (secret) => ({ words: ["--because", `deploy with ${spoken(secret)} now`], secrets: [secret] }),
+  (secret) => ({ words: secret.words, secrets: [secret] }),
+  (secret) => ({ words: ["--relay", spoken(secret)], secrets: [secret] }),
+  () => ({ words: ["--relay", RELAY_BY_PLACE], secrets: [byPlace] }),
+  () => ({ words: [`--relay=${RELAY_BY_PLACE}`], secrets: [byPlace] }),
+  () => ({ words: ["--rely", RELAY_BY_PLACE], secrets: [byPlace] }),
+  () => ({ words: ["—relay", RELAY_BY_PLACE], secrets: [byPlace] }),
+  () => ({ words: ["--onwer", "--rely", RELAY_BY_PLACE], secrets: [byPlace] }),
+  (secret) => ({ words: ["--rely", spoken(secret)], secrets: [secret] }),
+  (secret) => ({ words: ["--", "--relay", spoken(secret)], secrets: [secret] }),
+];
+
+/** A command's words with a secret placed among them, and the reading slice-012b gives them. */
+const aLine = (
+  random: Random,
+  secret: Secret,
+): { given: readonly CliWord[]; reading: Reading; placed: Placed } => {
+  const placed = pick(random, PLACES)(secret);
+  if (random.below(8) === 0) {
+    const given = words(["dablo", ...placed.words, pick(random, ORDINARY)]);
+    return { given, reading: UNREAD, placed };
+  }
+  const command = pick(random, COMMANDS);
+  const base = baseOf(command);
+  const named = command.name.split(" ").length;
+  const at = named + random.below(base.length - named + 1);
+  const given = words([...base.slice(0, at), ...placed.words, ...base.slice(at)]);
+  const read = parseSync(command.options, given.slice(named)).success;
+  return { given, reading: { named, options: command.options.usage, read }, placed };
+};
+
+/** A `cmd` whose line holds a secret, as a git line or a dalbo one. */
+const aBlock = (random: Random, secret: Secret): readonly CliWord[] => {
+  const line = pick(random, [
+    `git commit -m "add ${spoken(secret)}"`,
+    `dalbo slices --because "${spoken(secret)}"`,
+    `pnpm dalbo slice set slice-012a --relay ${spoken(secret)}`,
+    `dablo slices --rely ${spoken(secret)}`,
+  ]);
+  return words(["cmd", "checkpoint-1", line]);
+};
+
+const CMD = COMMANDS.find(({ name }) => name === "cmd");
+
+const kept = (scrubbed: readonly CliWord[]): string => scrubbed.join(" ");
+
+describe("slice-012a, V2: no secret is kept (cl-rv1's property test)", () => {
+  it("in a command's words, read or not, at any place, by scrubWords", () => {
+    generated(CASES, (random) => {
+      const secret = pick(random, SECRETS);
+      const { given, reading, placed } = aLine(random, secret);
+      const once = scrubWords(given, readWords(given, reading));
+      expect(leaked(kept(once), placed.secrets), `${given.join(" ")} => ${kept(once)}`).toBeNull();
+      expect(kept(once), given.join(" ")).toContain("***redacted");
+      expect(scrubWords(once, readWords(once, reading)), kept(once)).toEqual(once);
+    });
+  });
+
+  it("in a block's line, by scrubWords", () => {
+    if (CMD === undefined) throw new Error("dalbo has no cmd");
+    const usage = CMD.options.usage;
+    generated(CASES, (random) => {
+      const secret = pick(random, SECRETS);
+      const given = aBlock(random, secret);
+      const read = parseSync(CMD.options, given.slice(1)).success;
+      const reading: Reading = { named: 1, options: usage, read };
+      const once = scrubWords(given, readWords(given, reading));
+      expect(leaked(kept(once), [secret]), `${given.join(" ")} => ${kept(once)}`).toBeNull();
+      expect(scrubWords(once, readWords(once, reading)), kept(once)).toEqual(once);
+    });
+  });
+
+  it("anywhere in free text, by scrubText", () => {
+    generated(CASES, (random) => {
+      const secret = pick(random, SECRETS);
+      const before = ORDINARY.slice(0, random.below(ORDINARY.length + 1));
+      const after = ORDINARY.slice(random.below(ORDINARY.length + 1));
+      const text = [...before, ...secret.words, ...after].join(" ");
+      const once = scrubText(text);
+      expect(leaked(once, [secret]), `${text} => ${once}`).toBeNull();
+      expect(once, text).toContain("***redacted");
+      expect(scrubText(once), once).toBe(once);
+    });
+  });
+});
