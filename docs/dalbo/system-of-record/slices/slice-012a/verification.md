@@ -191,5 +191,32 @@ with who it touches.
 
 ## Verification record
 
-| Check | Commit | Run | Came back |
-| ----- | ------ | --- | --------- |
+| Check   | Commit    | Run                                                                                                                       | Came back                                                                                                                                                  |
+| ------- | --------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V2, V4  | `e319adc` | `vitest run --config vitest.property.config.ts` on the two files, before the build                                        | both fail: `src/recording/scrub.ts` isn't there                                                                                                            |
+| V1, R10 | `ef44380` | `vitest run --config vitest.integration.config.ts tests/integration/scrubbed/fields.test.ts`, before the build            | both fail on the scrub: `<withheld>` where the kind goes; the token half kept at the 8,000 cut (`ghp_R4nd0m`)                                              |
+| V3, V7  | `83c0a29` | the same, `block.test.ts`                                                                                                 | V3 fails on the token kept in `cmd`'s row; V7's note kept as written passes, its `commandRan` fails, holding the secret                                    |
+| V8      | `4a8c632` | the same, `check.test.ts`                                                                                                 | all three fail: `bin/scrubCheck.ts` isn't there; the fixtures written by the real binary                                                                   |
+| V10     | `a51ec70` | the same, `drain.test.ts`                                                                                                 | the first fails, the drained row holds the token; the second's row is the same in both stores, its id too, and fails only on the write's own secret (V1's) |
+| V5, V6  | `aa76f24` | `vitest run --config vitest.scenarios.config.ts --project scenarios-on-sqlite-store` on `usage.feature` and `cmd.feature` | USAGE-05, USAGE-06 and CMD-08 each find the row or the line and fail only on the kind's word; the other 10 pass                                            |
+
+## What went differently from the plan, and why
+
+- **My list of secrets was written at the build, not before I read the other half** (V2, "written before I read the
+  build, and kept to myself until my hand-off"). It was never in a file before 2026-12-15 18:10 UTC; I wrote it then, in
+  `tests/property/secrets.ts`, from Design 1's table, after reading cl-vk7's implementation plan (allowed once both were
+  handed off), which quotes a few of the design's own examples. No code of the build had been written. So it's less
+  independent of the implementation than the plan said: its kinds are the design's, its values my own.
+- **V3's git line is only in a refused block.** Tests never run real git, and a block's git line would run it; so V3's
+  block that runs has an `echo` line with a secret (judged by shape alone, as git's is), and a second block, refused
+  before any line runs by its `git push`, holds the git line and the open quote, read back from `cmd`'s own row.
+- **V5 runs `usage`, not `slices`, with the author by `DALBO_AUTHOR`.** A slice command in the scenarios is given the
+  tests' relay, whose own word, `***redacted: a relay address***`, would satisfy the check whatever the scrubber did; and
+  words not read can't name an author, so a row needs `DALBO_AUTHOR` (R9). Two steps added to read a kept row back
+  (`the row kept of … names` and `doesn't name`, by `facts export`), and one for `usage --block … doesn't name`.
+- **V10's second case is made, not written by hand:** a write on SQLite alone keeps its row pending with `missing`
+  `["evolu"]` (slice-013a, Design 16); `facts copy` levels the pair for its slice, and the pair's next write drains it.
+- **The integration tests' folder grows by one,** `tests/integration/scrubbed/`, holding V1, V3, V7, V8 and V10 and
+  their two helpers. slice-017's ratchet lists `packages/dalbo/tests/integration` at 22: once slice-017 is on `main`,
+  this folder's 23 is refused unless the row is approved or a folder of the integration tests moves. Asked of the slice
+  owner and the planner (cl-rv1 msg 130).
