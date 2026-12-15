@@ -3,11 +3,11 @@
 The style guide's size limits, typed once (slice-017), from bfg-mono-repo's `@brute-force-games/limits` and its
 tooling's folder-sizes and limits-approved checks at `7ce6e0d`, cut to the three the style guide names, as `LIMITS`:
 
-| Limit           | Most | Held by                                                         |
-| --------------- | ---- | --------------------------------------------------------------- |
-| `fileLines`     | 300  | the lint, `max-lines` (`oxlint.config.ts` reads it from here)   |
-| `functionLines` | 50   | the lint, `max-lines-per-function`                              |
-| `folderEntries` | 12   | folder-sizes, `pnpm check`'s `sizes` task, a ratchet (below)    |
+| Limit           | Most | Held by                                                       |
+| --------------- | ---- | ------------------------------------------------------------- |
+| `fileLines`     | 300  | the lint, `max-lines` (`oxlint.config.ts` reads it from here) |
+| `functionLines` | 50   | the lint, `max-lines-per-function`                            |
+| `folderEntries` | 12   | folder-sizes, `pnpm check`'s `sizes` task, a ratchet (below)  |
 
 A package may set its own value for a limit in its `package.json`, with why:
 
