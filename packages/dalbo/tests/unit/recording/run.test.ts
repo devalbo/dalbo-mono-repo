@@ -80,6 +80,34 @@ describe("a read's row, pending until its author's next write", () => {
   });
 });
 
+describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, Design 4)", () => {
+  it("scrubs a pending row's line, what it resolved to and why, as it's written in", async () => {
+    const fake = workspace();
+    await cli(fake, "slices", "--because", "first");
+    expect((await cli(fake, "slices", "--rely", "hunter2")).code).toBe(2);
+    const old = (fake.files.get(PENDING) ?? "")
+      .replaceAll('"dalbo slices', '"dalbo slices --relay ws://me:pw@host')
+      .replace('"first"', '"password=hunter2"');
+    fake.files.set(PENDING, old);
+    await cli(fake, "slice", "add", "--name", "one");
+    const slices = [...fake.rows.sqlite.values()].find(
+      ({ fact }) => fact.type === "commandRan" && fact.commandName === "slices",
+    );
+    expect(slices?.fact).toMatchObject({
+      commandTyped: 'dalbo slices --relay "***redacted: a relay address***" --because first',
+      invokedBecause: "password=***redacted: a named secret***",
+    });
+    expect(JSON.stringify(slices?.fact)).not.toContain("hunter2");
+    expect(JSON.stringify(slices?.fact)).not.toContain("me:pw");
+    const refused = [...fake.rows.sqlite.values()].find(
+      ({ fact }) => fact.type === "commandRan" && fact.resolvedToCommand === null,
+    );
+    expect(refused?.fact).toMatchObject({
+      commandTyped: 'dalbo slices --relay "***redacted: a relay address***" --rely ***redacted***',
+    });
+  });
+});
+
 describe("rows a store is still missing, and what's carried", () => {
   it("on one store of the pair, keeps what the other is missing pending, till a write reaches it", async () => {
     const fake = workspace({ store: "sqlite" });

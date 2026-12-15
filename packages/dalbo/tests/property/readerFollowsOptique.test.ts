@@ -5,7 +5,7 @@ import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
 import { leavesOf, termWordSchema, type UsageLeaf } from "../../src/recording/marks.ts";
 import { type Part, readWords, takesValueIn } from "../../src/recording/reader.ts";
 import type { Declared } from "../../src/recording/recorded.ts";
-import { resolvedOf, splitWords, typedOf, WITHHELD } from "../../src/recording/typed.ts";
+import { resolvedOf, splitWords, typedOf } from "../../src/recording/typed.ts";
 import { generated, type Random } from "../helpers/seeded.ts";
 import { type TraceEntry, tracedParse } from "./optiqueTrace.ts";
 
@@ -98,6 +98,9 @@ const readParts = (command: Declared, given: readonly CliWord[]): readonly strin
   );
 };
 
+/** What the scrubber puts in a secret's place, of any kind. */
+const SCRUBBED = "***redacted";
+
 /** Whether `--relay` is given as an option, not as another's value, as the reader reads it. */
 const relayIn = (command: Declared, given: readonly CliWord[]): boolean =>
   readWords(given, { named: 0, options: command.options.usage, read: true }).some(
@@ -120,9 +123,10 @@ const holds = (command: Declared, given: readonly CliWord[]): boolean => {
     options: command.options.usage,
     read: true,
   });
-  if (relayIn(command, given) || typed.includes(WITHHELD)) {
-    // withheld values aside: `--relay`'s, and one inside a `cmd` line
-    expect(resolved, given.join(" ")).toContain(WITHHELD);
+  if (relayIn(command, given) || typed.includes(SCRUBBED)) {
+    // scrubbed values aside (slice-012a): `--relay`'s, a secret's shape the words happen to make,
+    // and one inside a `cmd` line
+    expect(resolved, given.join(" ")).toContain(SCRUBBED);
     expect(resolved).not.toContain("ws://");
     expect(typed).not.toContain("ws://");
     return true;

@@ -19,8 +19,8 @@ import type { RepoId } from "../facts/storeWhere.ts";
 import type { Conditions } from "./conditions.ts";
 import type { KeptOutput } from "./output.ts";
 import type { Reading } from "./reader.ts";
-import { scrubText } from "./scrub.ts";
-import { type CommandLine, type Program, resolvedOf, typedOf } from "./typed.ts";
+import { scrubLine, scrubText } from "./scrub.ts";
+import { type CommandLine, commandLineSchema, type Program, resolvedOf, typedOf } from "./typed.ts";
 import type { Why } from "./why.ts";
 
 /**
@@ -68,6 +68,22 @@ const kept = (line: CommandLine): CommandFreeText =>
 /** Why it was run, scrubbed first, then cut to the field's 4,000, since a secret's words can be longer than it. */
 const becauseOf = (because: BecauseFreeText | null): BecauseFreeText | null =>
   because === null ? null : becauseFreeTextSchema.parse(scrubText(because).slice(0, 4000));
+
+/**
+ * A row written the old way, waiting in the pending file in no store yet, scrubbed as it's drained
+ * (slice-012a, Design 4): its line, what it resolved to and why it was run, each cut after.
+ */
+export const scrubbedRow = (
+  fact: FactOf<DalboFacts, "commandRan">,
+): FactOf<DalboFacts, "commandRan"> => ({
+  ...fact,
+  commandTyped: kept(scrubLine(commandLineSchema.parse(fact.commandTyped))),
+  resolvedToCommand:
+    fact.resolvedToCommand === null
+      ? null
+      : kept(scrubLine(commandLineSchema.parse(fact.resolvedToCommand))),
+  invokedBecause: becauseOf(fact.invokedBecause),
+});
 
 const timeOf = (ms: number) => timestampSchema.parse(new Date(ms).toISOString());
 
