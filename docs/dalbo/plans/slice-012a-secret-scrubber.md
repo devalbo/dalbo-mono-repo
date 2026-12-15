@@ -122,6 +122,12 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      <export zip> [--pending <file>]…`, every path given, nothing looked up, so it reads no store and asks git nothing. It
      exits 0 when it read rows and would change none, 1 when it would change any, and 2 when it read no row at all or was
      given what it can't read, so an empty read never passes.
+     **Messages, and any text file, by `--text`** (2026-12-15, by the planner, from cl-vk7's msg 127): `[--text <file>…]`,
+     a third kind of path, each file judged whole by `scrubText`, by shape alone, as a message is free text, with no words
+     and no parts. Counted by file, as the rest, and a change said by file and line, never what's in it. Done when 2's run
+     gives every `by-*/msg-*.md` on `records`; the gate's run before a JSON store gives none. One tool, one count, one exit
+     rule, so not a run of its own. What Done when 2 lets change (`--relay`'s value, slice-012a's own examples) is read
+     from the run's kept output at the review; the check doesn't know it.
    - **After it, a pending row is scrubbed as it's drained** when its `missing` is null: it's in no store yet, so it has no id
      to change. A worktree whose dalbo hasn't this slice still writes rows the old way into the same pending file (cl-rp1's
      17). A row already in some stores is never changed, in place or as it drains, since it would get a new id in one
