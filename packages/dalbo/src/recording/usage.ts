@@ -59,14 +59,18 @@ const storedOf = async ({ fact, author }: PendingRow): Promise<RanStored> => {
   return { ...fields, id: await factId({ type, ...fields }, author), author };
 };
 
-/** The store's rows and the pending file's, each id once. */
+/**
+ * The store's rows and the pending file's, each id once, the store's first: a row is in the file
+ * twice when a drain left behind is taken in after its rows were put back (slice-012b, cl-rp1's 4).
+ */
 export const withPending = async (
   stored: readonly RanStored[],
   pending: readonly PendingRow[],
 ): Promise<readonly RanStored[]> => {
-  const seen = new Set(stored.map(({ id }) => id));
   const waiting = await Promise.all(pending.map((row) => storedOf(row)));
-  return [...stored, ...waiting.filter(({ id }) => !seen.has(id))];
+  const byId = new Map<RanStored["id"], RanStored>();
+  for (const row of [...stored, ...waiting]) if (!byId.has(row.id)) byId.set(row.id, row);
+  return [...byId.values()];
 };
 
 /** A command's runs: one at least, since a group is made by its first. */

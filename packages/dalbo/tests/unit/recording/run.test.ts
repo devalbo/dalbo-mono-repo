@@ -6,7 +6,7 @@ import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { repoIdSchema } from "../../../src/facts/storeWhere.ts";
 import { runRecorded } from "../../../src/recording/run.ts";
 import { cli } from "../../helpers/cli.ts";
-import { type Fake, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { type Fake, type FakeOptions, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
 import { TRIO_SEEN } from "../../helpers/trio.ts";
 import type { Ran } from "../../../src/recording/row.ts";
@@ -100,6 +100,47 @@ describe("rows a store is still missing, and what's carried", () => {
     await cli(fake, "slice", "set", "slice-001", "--state", "building");
     expect(ranIn(fake, "sqlite").toSorted()).toEqual(["slice add done", "slice set done"]);
     expect(pendingIn(fake)).toMatchObject([{ fact: { commandName: "slice set" } }]);
+  });
+});
+
+describe("a drain left behind by a run that's gone (slice-012b, Design 6)", () => {
+  const DRAIN = `${PENDING}.draining-999-left`;
+
+  /** A read by each of two authors, their rows in a drain of run 999's, as a run killed partway leaves it. */
+  const leftAt = async (options: FakeOptions = {}) => {
+    const fake = workspace(options);
+    await cli(fake, "slices");
+    await cli(fake, "slices", "--author", "cl-rv1");
+    fake.files.set(DRAIN, fake.files.get(PENDING) ?? "");
+    fake.files.delete(PENDING);
+    return fake;
+  };
+
+  it("is taken in by the next write: its author's rows written, another's put back, the drain gone", async () => {
+    const fake = await leftAt();
+    await cli(fake, "slice", "add", "--name", "one");
+    expect(ranIn(fake, "sqlite").toSorted()).toEqual(["slice add done", "slices done"]);
+    expect(pendingIn(fake)).toMatchObject([{ fact: { commandName: "slices" } }]);
+    expect([...fake.files.keys()].filter((file) => file.includes(".draining-"))).toEqual([]);
+  });
+
+  it("is left while its run still runs, as is a file that names no run", async () => {
+    const fake = await leftAt({ running: [999] });
+    fake.files.set(`${PENDING}.draining-left`, "");
+    await cli(fake, "slice", "add", "--name", "one");
+    expect(ranIn(fake, "sqlite")).toEqual(["slice add done"]);
+    expect([fake.files.has(DRAIN), fake.files.has(`${PENDING}.draining-left`)]).toEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it("is left to the run that moved it first", async () => {
+    const fake = await leftAt();
+    const files = { ...fake.ctx.files, rename: () => Promise.reject(new Error("ENOENT")) };
+    await cli({ ...fake, ctx: { ...fake.ctx, files } }, "slice", "add", "--name", "one");
+    expect(ranIn(fake, "sqlite")).toEqual(["slice add done"]);
+    expect(fake.files.has(DRAIN)).toBe(true);
   });
 });
 

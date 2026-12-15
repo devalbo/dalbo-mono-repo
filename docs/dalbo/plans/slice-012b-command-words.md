@@ -158,13 +158,14 @@ The recording's own cost, `DALBO_TIMINGS=1` before and after, within slice-013a'
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit             | Verified by                                                                                                                                                             | Came back                                                                                                              |
-| ---- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 0    | `ede8c8d`          | cl-vk7: typecheck, lint, format; unit tests with coverage                                                                                                               | 1290 and 1 expected fail, coverage 100%                                                                                |
-| 1    | `bebf888`          | cl-vk7: the same; the passthrough test fails before it (`wordsOf` gave nothing for one)                                                                                 | 1293 and 1 expected fail, coverage 100%                                                                                |
-| 2    | `a67f286`          | cl-vk7: `pnpm check --force`, exit 0, 4 min 2 s; the value rule broken by hand, every command's property case failed                                                    | unit 1301 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
-| 3    | `c37f820`          | cl-vk7: `pnpm check --force`, exit 0, 4 min; `facts`' `ZIP` put back on Optique's `argument` by hand, `facts export` and `facts import` failed the test over `COMMANDS` | unit 1316 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
-| 4    | this step's commit | cl-vk7: `pnpm check --force`, exit 0, 4 min 4 s; each of RELAY-01's three taken as a number on `main` (`z.coerce`)                                                      | unit 1325 and 1 expected fail, coverage 100%; property 26; scenarios 441, 1 expected fail, 230 skipped; integration 99 |
+| Step       | Commit             | Verified by                                                                                                                                                                         | Came back                                                                                                              |
+| ---------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 0          | `ede8c8d`          | cl-vk7: typecheck, lint, format; unit tests with coverage                                                                                                                           | 1290 and 1 expected fail, coverage 100%                                                                                |
+| 1          | `bebf888`          | cl-vk7: the same; the passthrough test fails before it (`wordsOf` gave nothing for one)                                                                                             | 1293 and 1 expected fail, coverage 100%                                                                                |
+| 2          | `a67f286`          | cl-vk7: `pnpm check --force`, exit 0, 4 min 2 s; the value rule broken by hand, every command's property case failed                                                                | unit 1301 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
+| 3          | `c37f820`          | cl-vk7: `pnpm check --force`, exit 0, 4 min; `facts`' `ZIP` put back on Optique's `argument` by hand, `facts export` and `facts import` failed the test over `COMMANDS`             | unit 1316 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
+| 4          | `a64925d`          | cl-vk7: `pnpm check --force`, exit 0, 4 min 4 s; each of RELAY-01's three taken as a number on `main` (`z.coerce`)                                                                  | unit 1325 and 1 expected fail, coverage 100%; property 26; scenarios 441, 1 expected fail, 230 skipped; integration 99 |
+| 5, a drain | this step's commit | cl-vk7: `pnpm check --force`, exit 0, 4 min 10 s; a drain never taken in, and one taken while its run still runs, each failed its test; `usage` without the fix counted a row twice | unit 1330 and 1 expected fail, coverage 100%; property 26; scenarios 441, 1 expected fail, 230 skipped; integration 99 |
 
 ## What went differently from the plan, and why
 
@@ -211,6 +212,16 @@ learned. Never the plan rewritten.
 - **Step 4, `relay` given a feature of its own,** `relay.feature`, RELAY-01 (`dalbo relay` had none). RELAY-01c, the
   port with spaces, is a scenario of its own: an Examples cell is trimmed of the spaces it would show. `stores.md` on
   `records` names it, and the port's rule, in words, since the formatter strips a code span's spaces.
+- **Step 5, `fakeContext.ts` split first** (at 300 lines, and the drain's processes go in it): the fake processes into
+  `scriptedGit.ts`, `commitFailing` into `memoryStore.ts`, beside `heldOver`, which takes it; no new file in
+  `tests/helpers/`, at 52.
+- **Step 5, a drain left behind, the ports:** `Processes` gains `pid`, this run's, as well as `running(pid)`, and `Files`
+  gains `list`, since a drain left behind is found by listing the pending file's folder; `isFolder` with them, for the
+  `cd`. A drain of a run that's gone is moved to one of the taker's own before it's read, so of two runs taking it in,
+  one does. An older dalbo's drain, `.draining-<random>`, whose random begins with eight digits and a dash, reads as
+  that pid's, and is taken in when no such process runs: a drain left behind all the same.
+- **Step 5, `usage` counted a row twice when it was in the pending file twice:** the plan says it counts it once by its
+  id (cl-rp1's 4); it did only against the store's. `withPending` now keeps each id once, the store's first.
 
 ## Closeout
 

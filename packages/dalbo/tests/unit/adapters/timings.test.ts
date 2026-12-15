@@ -13,6 +13,7 @@ import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { fakeContext, path } from "../../helpers/fakeContext.ts";
 import { idOf } from "../../helpers/idOf.ts";
+import { noProcesses } from "../../helpers/scriptedGit.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 
@@ -34,6 +35,7 @@ const JUDGED = judgedStoreOf(FOLDER, { is: "current" }, configOf("parity"));
 const GIT = toolSchema.parse("git");
 const args = (...raw: string[]) => raw.map((arg) => toolArgSchema.parse(arg));
 const answering: Processes = {
+  ...noProcesses(),
   run: () =>
     Promise.resolve({
       code: 0,
@@ -152,7 +154,10 @@ describe("dalbo's own timings of processes", () => {
     const processes = timing.processes(answering);
     await processes.run(GIT, args("rev-parse", "--show-toplevel"), path("/r"));
     await processes.run(GIT, args(), path("/r"));
-    const failing = timing.processes({ run: () => Promise.reject(new Error("no git")) });
+    const failing = timing.processes({
+      ...noProcesses(),
+      run: () => Promise.reject(new Error("no git")),
+    });
     await expect(failing.run(GIT, args("status"), path("/r"))).rejects.toThrow("no git");
     expect(timing.timings.report()).toBe(
       [

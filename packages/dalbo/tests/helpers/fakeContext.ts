@@ -43,6 +43,8 @@ export interface FakeOptions extends FakeLayoutOptions {
   /** Links in the files, each one's path to where it points: followed by `realPath`. */
   readonly links?: Readonly<Record<string, string>>;
   readonly testStoreDir?: string;
+  /** Processes still running, by pid, beside the fake's own (`FAKE_PID`); every other is gone. */
+  readonly running?: readonly number[];
   /** Successive clock readings; the last repeats. */
   readonly clock?: readonly number[];
   /** A kind of store whose writes fail, as a full disk would make them. */
@@ -233,7 +235,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   const startsAsked: SliceStartAsked[] = [];
   const folder = fakeLayout(options, json.lock.port);
   const ctx: Context = {
-    processes: noProcesses(),
+    processes: noProcesses(options.running),
     files: filesOver(files, options.readOnly, options.links, bytes),
     code: codeOver(options.code ?? {}, startsAsked),
     facts: parityOver({ ...factsOver(options, { rows, json }, opened), ...folder.facts }),

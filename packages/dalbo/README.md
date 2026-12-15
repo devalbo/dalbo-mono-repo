@@ -319,7 +319,8 @@ From the repo's root: `pnpm dalbo <command>`.
   it ended and its refusal's code, how long it took, dalbo's commit, the catalog's blob, the
   machine (`DALBO_MACHINE`). A write's row goes in its own write; a read's waits in the pending
   file (`~/.local/share/dalbo/pending/<repo id>.jsonl`), written in at its author's next write,
-  each row once. With no author, nothing is kept. Each command is declared once, through
+  each row once; a drain left by a run that's gone (`.draining-<pid>-<random>`) is taken in by the
+  next write, anyone's (slice-012b). With no author, nothing is kept. Each command is declared once, through
   `recorded` (`src/recording/`), which is what keeps it; every option and argument is marked
   `safe` or `withheld` where it's declared, a withheld value (`--relay`'s) kept as `<withheld>`,
   and one not marked refuses to load.

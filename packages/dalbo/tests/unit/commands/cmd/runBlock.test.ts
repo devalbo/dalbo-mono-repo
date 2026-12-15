@@ -22,6 +22,7 @@ const withGit = (fake: Fake, answers: readonly ProcessOutput[]) => {
   const asked: string[] = [];
   const left = [...answers];
   const processes: Context["processes"] = {
+    ...fake.ctx.processes,
     run: (tool, args, cwd) => {
       asked.push(`${tool} ${args.join(" ")} in ${cwd}`);
       return Promise.resolve(left.shift() ?? out("", 0));
