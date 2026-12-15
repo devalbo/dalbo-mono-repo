@@ -3,14 +3,14 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Before, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { filesOf } from "../../src/facts/export/zip.ts";
-import { CONFIG_FILE } from "../../src/facts/layout/config.ts";
-import { STORE_FILES } from "../../src/facts/storeWhere.ts";
-import { rowsOf, rowsOfCsv } from "../helpers/commandsRun.ts";
-import { MAINTAINER, Scenario, setStore } from "../helpers/featureWorld.ts";
-import { logsOf, rootOf } from "../helpers/jsonStoreHeld.ts";
-import { freshFolder, storeOf } from "../helpers/realDalbo.ts";
-import { makeVersionOne } from "../helpers/versionOne.ts";
+import { filesOf } from "../../../src/facts/export/zip.ts";
+import { CONFIG_FILE } from "../../../src/facts/layout/config.ts";
+import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
+import { rowsOf, rowsOfCsv } from "../../helpers/commandsRun.ts";
+import { MAINTAINER, Scenario, setStore } from "../../helpers/featureWorld.ts";
+import { logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
+import { freshFolder, storeOf } from "../../helpers/realDalbo.ts";
+import { makeVersionOne } from "../../helpers/versionOne.ts";
 
 /**
  * The steps slice-003a2c's scenarios add (cl-rv1's verification, "Steps they add"): a store version 1

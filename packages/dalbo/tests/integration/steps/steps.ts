@@ -1,4 +1,4 @@
-import { factId } from "../../src/facts/factId.ts";
+import { factId } from "../../../src/facts/factId.ts";
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
@@ -12,13 +12,13 @@ import {
 } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../src/facts/evoluStore.ts";
-import { agentSchema, sliceStateSchema } from "../../src/facts/sliceSchema.ts";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
-import { STORE_FILES } from "../../src/facts/storeWhere.ts";
-import { expanded } from "../helpers/featureTexts.ts";
-import { sliceAddedFact } from "../helpers/sliceFacts.ts";
-import { asShown } from "../helpers/featureWords.ts";
+import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
+import { agentSchema, sliceStateSchema } from "../../../src/facts/sliceSchema.ts";
+import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../../src/facts/sqliteStore.ts";
+import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
+import { expanded } from "../../helpers/featureTexts.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+import { asShown } from "../../helpers/featureWords.ts";
 import { existsSync } from "node:fs";
 import {
   MAINTAINER,
@@ -26,11 +26,11 @@ import {
   PLANS,
   Scenario,
   storeWords,
-} from "../helpers/featureWorld.ts";
-import { storeOf } from "../helpers/realDalbo.ts";
-import { logsOf } from "../helpers/jsonStoreHeld.ts";
-import { readOnly } from "../helpers/storeFaults.ts";
-import { withoutCommandsRan } from "../helpers/scenarioOutput.ts";
+} from "../../helpers/featureWorld.ts";
+import { storeOf } from "../../helpers/realDalbo.ts";
+import { logsOf } from "../../helpers/jsonStoreHeld.ts";
+import { readOnly } from "../../helpers/storeFaults.ts";
+import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
