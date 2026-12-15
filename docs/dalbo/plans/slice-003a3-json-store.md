@@ -420,6 +420,9 @@ learned. Never the plan rewritten.
   (`jsonRead.ts`), which `factsOver` makes once a command and every JSON store it opens shares, each words said
   once; and the JSON store's loss in the others' words, `store isn't in <root>, and dalbo-store.json says it was
   made`, in place of part 4's `<root>/store isn't there, and dalbo-store.json names it` above.
+- **`help`'s `writes:` and `reads:` lines worded for any config** (cl-albo1 msg 319, from cl-rv1's sign-off): `to
+  every store the config names` and `from each, refused when they differ`, in place of `to sqlite and evolu both`
+  and `from both`; the README's and `usage.txt`'s with them.
 
 ## Closeout
 

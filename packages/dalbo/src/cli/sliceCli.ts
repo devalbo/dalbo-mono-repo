@@ -56,8 +56,8 @@ export const USAGE: Usage = usageSchema.parse(`usage:
   dalbo cmd <id> <writes> -- <line>…
   dalbo help
 
-  writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
-  reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
+  writes: [--author <agent>] [--relay <ws url>]   to every store the config names
+  reads:  [--author <agent>] [--relay <ws url>]   from each, refused when they differ
   every command: [--because "<why>"] [--prompted-by <slik>] [--asked-by <agent>] [--keep-output]
   author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
   states: planned backlog building landed-on-parent landed-on-main dropped
