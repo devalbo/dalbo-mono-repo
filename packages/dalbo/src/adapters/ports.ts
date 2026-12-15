@@ -37,6 +37,10 @@ export type FileText = Inferred<typeof fileTextSchema>;
 
 /** A program to run: a name on the PATH (`git`), or a path to one. */
 export const toolSchema = defaultBranded("Tool", z.string().min(1)).schema();
+
+/** A process's id, as the system gives it. */
+export const pidSchema = defaultBranded("Pid", z.int().min(1)).schema();
+export type Pid = Inferred<typeof pidSchema>;
 export type Tool = Inferred<typeof toolSchema>;
 
 /** One argument to a program, as it gets it. */
@@ -65,6 +69,10 @@ export interface Processes {
     cwd: FilePath,
     input?: ToolInput | null,
   ) => Promise<ProcessOutput>;
+  /** This run's own process (slice-012b, Design 6: a drain's file is named for it). */
+  readonly pid: Pid;
+  /** Whether a process is still running: a drain whose run is gone is taken in by the next. */
+  readonly running: (pid: Pid) => Promise<boolean>;
 }
 
 export type { Files };

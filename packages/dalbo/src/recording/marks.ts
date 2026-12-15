@@ -42,19 +42,57 @@ export class OptionUnmarked extends Error {
   }
 }
 
+/** An option or an argument, as a usage gives it: the terms a mark is for. */
+export type UsageLeaf = Extract<UsageTerm, { readonly type: "argument" | "option" }>;
+
+/** Why a usage with a term the marks don't know is refused: what it takes couldn't be kept or withheld. */
+export const termUnknownWords = (kind: string): ShownWords =>
+  shownWords(
+    `a usage term dalbo doesn't mark: ${kind}; mark what it takes before a command takes it`,
+  );
+
+/**
+ * Each option and argument a usage takes, every branch of it, in the order declared (slice-012b,
+ * Design 2): the one walk the marks and the reader share. A command, a literal and an ellipsis
+ * take no value; a passthrough, and any kind to come, throws, so it's marked before it's taken.
+ */
+export const leavesOf = (usage: Usage): readonly UsageLeaf[] =>
+  usage.flatMap((term) => leavesIn(term));
+
+const leavesIn = (term: UsageTerm): readonly UsageLeaf[] => {
+  switch (term.type) {
+    case "argument":
+    case "option":
+      return [term];
+    case "optional":
+    case "multiple":
+    case "sequence":
+      return leavesOf(term.terms);
+    case "exclusive":
+      return term.terms.flatMap((each) => leavesOf(each));
+    case "command":
+    case "literal":
+    case "ellipsis":
+      return [];
+    case "passthrough":
+      throw new Error(termUnknownWords(term.type));
+    default:
+      return kindToCome(term);
+  }
+};
+
+/** A kind Optique adds later: refused by the typecheck here, and at load where it's taken. */
+const kindToCome = (term: never): never => {
+  throw new Error(termUnknownWords(JSON.stringify(term)));
+};
+
 /** The options' names and arguments' metavars a usage takes, every branch of it. */
 export const wordsOf = (usage: Usage): readonly TermWord[] =>
-  usage.flatMap((term) => termWords(term));
-
-const termWords = (term: UsageTerm): readonly TermWord[] => {
-  if (term.type === "argument") return [termWordSchema.parse(term.metavar)];
-  if (term.type === "option") return term.names.map((name) => termWordSchema.parse(name));
-  if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") {
-    return wordsOf(term.terms);
-  }
-  if (term.type === "exclusive") return term.terms.flatMap((each) => wordsOf(each));
-  return [];
-};
+  leavesOf(usage).flatMap((leaf) =>
+    leaf.type === "argument"
+      ? [termWordSchema.parse(leaf.metavar)]
+      : leaf.names.map((name) => termWordSchema.parse(name)),
+  );
 
 const marking =
   (mark: Mark) =>

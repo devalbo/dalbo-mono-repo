@@ -96,6 +96,7 @@ const gitLine = async (ctx: Context, words: readonly CliWord[], folder: FilePath
     {
       name: null,
       options: null,
+      read: false,
       words,
       usage: run.running.usage,
       why: null,
@@ -110,6 +111,19 @@ const gitLine = async (ctx: Context, words: readonly CliWord[], folder: FilePath
   return { code: output.code, rows: [row] };
 };
 
+/**
+ * Whether a `cd` can go there, said when it can't: a file there isn't a folder (slice-012b, item 94);
+ * asked when the block comes to it, since an earlier line may make it (`git worktree add`).
+ */
+const folderThere = async (ctx: Context, folder: FilePath): Promise<boolean> => {
+  if (await ctx.files.isFolder(folder)) return true;
+  const file = await ctx.files.exists(folder);
+  ctx.printError(
+    shownWords(file ? `dalbo: ${folder} isn't a folder` : `dalbo: no folder ${folder}`),
+  );
+  return false;
+};
+
 /** A line's step run: its exit, the folder the lines after it run in, and any rows it makes. */
 const stepRun = async (ctx: Context, step: Step, folder: FilePath, run: InRun) => {
   const none: readonly FactOf<DalboFacts>[] = [];
@@ -118,8 +132,7 @@ const stepRun = async (ctx: Context, step: Step, folder: FilePath, run: InRun) =
     return { code: 0, folder, rows: none };
   }
   if (step.kind === "cd") {
-    const there = await ctx.files.exists(step.folder);
-    if (!there) ctx.printError(shownWords(`dalbo: no folder ${step.folder}`));
+    const there = await folderThere(ctx, step.folder);
     return { code: there ? 0 : 1, folder: there ? step.folder : folder, rows: none };
   }
   if (step.kind === "git") return { ...(await gitLine(ctx, step.words, folder, run)), folder };
