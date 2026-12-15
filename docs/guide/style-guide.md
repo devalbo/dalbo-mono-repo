@@ -77,13 +77,14 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
   (`LIMITS`): **300 lines a file and 50 a function**, which the lint reads (`max-lines`, `max-lines-per-function`), and
   **12 entries a folder**, files and folders both, in a package's `src/` or `tests/`, which the `sizes` task holds. A
   package may set its own in its `package.json`'s `"limits"`, each `{ "most", "why" }`; a stricter one is free, and a
-  looser one needs a row in `limits.approved.json` with devalbo's words, held by the `limits` task. The other three size
+  looser one needs a row in `limits.approved.json` with devalbo's words, held by the `limits` task, one row a package's limit. The other three size
   rules `pedantic` holds are written in `oxlint.config.ts` at the values it held them by: `max-classes-per-file` 1,
   `max-depth` 4, `max-nested-callbacks` 10. A file near 300 is split by subject before it's added to.
 - **The folder limit is a ratchet** (devalbo, 2026-12-15: "Ratchet, as bfg (Recommended)"): `folder-sizes.approved.json`
   lists each folder that was over 12 when the check came in, at its count then, nine in `packages/dalbo`. A listed
-  folder may shrink, never grow; a folder not listed may never pass 12; and a listed one back within it fails until its
-  row is taken off. Over it, a folder is grouped into folders by subject, said in the plan. `archive/` and fixtures'
+  folder may shrink, never grow, and a shrink is kept: one below its row fails until the commit that shrank it lowers the
+  row to its count (devalbo, 2026-12-15: "Yes, in slice-017 now"); a folder not listed may never pass 12; and a listed
+  one back within it fails until its row is taken off. Each folder is listed once; a list naming one twice is refused. Over it, a folder is grouped into folders by subject, said in the plan. `archive/` and fixtures'
   packages aren't counted. Run alone: `node packages/limits/bin/folderSizes.ts`.
 - **Types, strictly:** `typescript/strict-boolean-expressions` (a condition is a boolean, never a string or number taken
   as one), `no-unsafe-argument`, `-assignment`, `-call`, `-member-access`, `-return` (nothing typed `any` passes

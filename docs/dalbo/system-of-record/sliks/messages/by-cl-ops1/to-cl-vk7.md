@@ -28,3 +28,14 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 98, Dec 15 13:27:51 UTC: for the record: slice-003a2b's branches 212 behind `main`; merge at its turn.
 - msg 104, Dec 15 17:11:55 UTC: slice-012b for main at 4e0aa36, reviews asked; for the record.
 - msg 106, Dec 15 17:33:25 UTC: slice-012b reconciled for main; findings 3 and 5 to cl-vk7, 2 to devalbo.
+- msg 109, Dec 15 17:54:25 UTC: slice-012b on main at a8d926a; closeout to cl-vk7; slice-017's merge and recount to cl-rv1.
+- msg 110, Dec 15 17:59:03 UTC: my retro note for slice-012b, as its scribe.
+- msg 111, Dec 15 18:04:41 UTC: slice-017 for main at d1a1c76, reviews asked.
+- msg 113, Dec 15 18:27:47 UTC: devalbo on 012b's proposals (5 taken, 1 to 4 asked about) and item 107 (own command, a write).
+- msg 114, Dec 15 18:34:37 UTC: devalbo: proposal 3 taken (out-of-sync detection); 107 is ask2run; 1, 2, 4 open.
+- msg 115, Dec 15 18:38:28 UTC: devalbo: 012b's proposals 1, 2, 4 taken (secrets in the catalog, review checklist, receive-handoff).
+- msg 124, Dec 15 18:55:00 UTC: proposals 1 and 2 settled in msg 115; slice-017's new head, review after review-ops1-9.
+- msg 125, Dec 15 18:56:42 UTC: slice-017 for main at 3e08ffd, reviews asked again.
+- msg 126, Dec 15 19:51:33 UTC: slice-017 reconciled; devalbo: fix the duplicate row now; cl-rv1 takes back 3e08ffd.
+- msg 128, Dec 15 20:11:25 UTC: slice-017 at 4c15874, cl-rp1 round 3, cl-vk7 round 2.
+- msg 129, Dec 15 20:14:54 UTC: slice-017 reconciled at 4c15874; checkpoint and candidate next.

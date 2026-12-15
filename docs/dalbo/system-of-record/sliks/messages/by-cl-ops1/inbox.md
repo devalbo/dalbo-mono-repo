@@ -163,3 +163,39 @@ devalbo 2026-12-15 17:31: poll; cl-rv1 119 and cl-vk7 128 seen, both to cl-albo1
 devalbo 2026-12-15 17:3x: poll; cl-rp1 80 and cl-rv1 120 read, slice-012b reconciled; checkpoint-ops1-22 given; msg 106
 devalbo 2026-12-15 17:3x: poll; cl-albo1 348 and 349 read: slice-012 left unset, item 107 drafted, 012a reconciled round 1; nothing to send
 devalbo 2026-12-15 17:4x: poll; cl-albo1 350 351, cl-rv1 121 to 123, cl-vk7 129 read; 1c76aeb to 012b's retro; 012a reconciled; nothing to send
+devalbo 2026-12-15 17:5x: poll; cl-albo1 352 353, cl-rv1 124 to 126, cl-vk7 130 to 132 read; candidate-ops1-16 read from its log, passed; land given; msg 107
+devalbo 2026-12-15 17:5x: little text in blocks, estimate vs time taken; msg 108
+devalbo 2026-12-15 17:5x: land-ops1-19, set-ops1-11, push-ops1-18 pasted; slice-012b on main; msg 109
+devalbo 2026-12-15 17:5x: poll; cl-rp1 81, cl-rv1 127 128, cl-vk7 133 read; closeout written by cl-vk7; my retro note, msg 110
+devalbo 2026-12-15 18:0x: poll; cl-albo1 354 to 356, cl-rv1 129 read; slice-017 handed off again at d1a1c76, checked; review-ops1-8 given; P31's frame ends with tail -3, not exit
+devalbo 2026-12-15 18:0x: review-ops1-8 pasted, both at d1a1c76; slice-017's reviews asked, msg 111
+devalbo 2026-12-15 18:1x: poll; cl-albo1 357, cl-rp1 82 read; slice-017 approved by cl-rp1, two questions to devalbo
+devalbo 2026-12-15 18:1x: shrinks lower their row (slice-017, cl-rp1 finding 3); msg 112
+devalbo 2026-12-15 18:1x: poll; cl-albo1 358 read: slice-017 amended (shrinks), e2ab35e to retro; reviews again at the new head
+devalbo 2026-12-15 18:2x: poll; cl-vk7 134 read: 012b's retro written, 012a building; nothing to send
+devalbo 2026-12-15 18:2x: interviewed on 012b's retro proposals and item 107; msg 113
+devalbo 2026-12-15 18:3x: interview round 2: 3 taken, 107 ask2run, 1/2 and 4 discussed; msg 114
+devalbo 2026-12-15 18:3x: interview round 3: 1, 2, 4 taken, catalog help for secrets, receive-handoff; msg 115
+devalbo 2026-12-15 18:4x: ask2run names the agent asked; msg 116
+devalbo 2026-12-15 18:4x: proxy for teammates; msg 117
+devalbo 2026-12-15 18:4x: unknown agents accepted (scratch store); msg 118
+devalbo 2026-12-15 18:4x: AGENT_UNKNOWN, reads and writes, init plus agent commands; msg 119
+devalbo 2026-12-15 18:4x: a common project-level agent validator; msg 120
+devalbo 2026-12-15 18:5x: availability defined; msg 121
+devalbo 2026-12-15 18:5x: offline detection, rerouting; msg 122
+devalbo 2026-12-15 18:5x: three agent refusals agreed; msg 123
+devalbo 2026-12-15 18:5x: poll; cl-albo1 359 to 365, cl-rv1 130 to 136, cl-vk7 135 read; slice-017 at 3e08ffd checked, review-ops1-9 given; msg 124
+devalbo 2026-12-15 19:0x: review-ops1-9 pasted, both at 3e08ffd; reviews asked again, msg 125
+devalbo 2026-12-15 19:0x: poll; cl-albo1 366 367, cl-rp1 83, cl-rv1 137 to 147, cl-vk7 136 read; slice-017 approved again by cl-rp1; nothing to send
+devalbo 2026-12-15 19:1x: poll; cl-albo1 368 369, cl-rv1 148 read: slice-017 first; nothing to send
+devalbo 2026-12-15 19:13: poll; nothing new
+devalbo 2026-12-15 19:5x: poll; cl-vk7 137 to 139 read; slice-017 approved by cl-vk7, reconciled; finding 1 to devalbo
+devalbo 2026-12-15 19:5x: fix 017's duplicate row now; msg 126
+devalbo 2026-12-15 19:5x: poll; cl-albo1 370 371 read: 017's duplicate-row amendment, smells fixed before the land; nothing to send
+devalbo 2026-12-15 19:5x: poll; cl-albo1 372 read: the critical path in each hand-off and phase launch; nothing to send
+devalbo 2026-12-15 19:5x: poll; cl-albo1 373, cl-vk7 140 read; nothing to send, waiting on cl-rv1
+devalbo 2026-12-15 20:0x: poll; cl-rv1 149 150 read; slice-017 at c179f1a, reviews held for the limits case; msg 127
+devalbo 2026-12-15 20:0x: poll; cl-albo1 374 375 read: 017's limits case fixed now, reviews held to its head; nothing to send
+devalbo 2026-12-15 20:1x: poll; cl-rv1 151 read; slice-017 at 4c15874, review-ops1-10 given
+devalbo 2026-12-15 20:1x: review-ops1-10 pasted, both at 4c15874; reviews asked, msg 128
+devalbo 2026-12-15 20:1x: poll; cl-rp1 84, cl-vk7 141 142 read; slice-017 reconciled; checkpoint-ops1-23 given; msg 129

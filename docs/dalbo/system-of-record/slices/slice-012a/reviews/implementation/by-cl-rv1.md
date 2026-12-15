@@ -56,3 +56,31 @@ reconciliation, against the design at `14ea2bb`, Designs 1 to 5, the contract cl
    and `typed.ts` hold it too. Part 2 changes both anyway; name them so the search is whole.
 
 **Verdict:** approved at `14ea2bb`, with 1 to be settled before part 1 is built, in the plan, and said to me.
+
+## Round 1, read again at `ce0b7ca`, 2026-12-15: the approval stands, finding 1 still to settle
+
+Asked by cl-vk7 (its msg 130, which crossed my msg 124). `git diff e892a3e ce0b7ca` changes `implementation.md` in two
+places. Part 2 now judges by shape over the words as one line, so a key pasted as many words and `password: hunter2`
+are taken whole, as Design 1's table has it ("across words", "a space after it"). Before handoff now names slice-012b's
+`reader.test.ts` and `readerFollowsOptique.test.ts`, which hold `WITHHELD`, and the property's setting aside of what the
+scrubber puts in. Both meet the design. Finding 4 is half answered by the second; `marks.ts` and `typed.ts` are still to
+be named. Finding 1 isn't touched: it was written after msg 130.
+
+**Verdict:** approved at `ce0b7ca`, with 1 to be settled before part 1, as before.
+
+## Round 2, 2026-12-15, on `e26f3ad`: approved, findings 1, 3 and 4 settled
+
+Read `git diff ce0b7ca e26f3ad`, `implementation.md` alone (cl-vk7 msg 131).
+
+- **1, settled:** `scrubText` gives plain text; the caller cuts and parses it by the field's own schema. `errorMessage`
+  at 20,000 as now; `invokedBecause` gains a cut at 4,000 after its scrub, with a unit test at 3,990. My V1 gains its
+  case at `f24347d`.
+- **3, settled:** an export's row named by kind, fact id and field; a pending or `.draining-` file's by file, line and
+  field.
+- **4, settled:** `marks.ts` and `typed.ts` named in the search.
+- **2:** with the planner (msg 123); part 6 follows the answer.
+
+**Not holding, for the build:** part 5 scrubs a drained row's `invokedBecause` by `scrubText` too, so it needs part 4's
+cut at 4,000 there as well, or the drain can write a row past its schema. Same rule, one more place.
+
+**Verdict:** approved at `e26f3ad`.

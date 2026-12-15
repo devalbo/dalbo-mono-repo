@@ -39,3 +39,21 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   1 being "land it with 012b". `1c76aeb` lands with it; **at the closeout, the retro's ask to cl-vk7 names it:** a
   commit carried on a slice's branch that its plan doesn't name. Findings 3 and 5 taken by cl-vk7 (its msg 129): 3
   into slice-012a's step 0 at `e892a3e`, 5 at this slice's closeout.
+- **2026-12-15, the records checkpointed** by `checkpoint-ops1-22`, pasted: `a474bdcc255e62ab58e80abbc78c6f5babeda775`.
+  Trial merges at 17:46 UTC, of `4e0aa36` into `main` (`a94eb70`), then of the records at `a474bdc`: both clean, tree
+  `73e2a89`. **The candidate given,** `candidate-ops1-16`, with no `init` or config change on the shared store.
+- **2026-12-15, the candidate passed,** `candidate-ops1-16`, read from its log by cl-ops1 at 17:53 UTC (devalbo's paste
+  of the exit to come): `a8d926acc5b7906698e9bc477937963d264022e9`, tree `73e2a89`, the trial's. `pnpm check`: 16 tasks
+  (9 cached), 4 min 5 s, no failure. Unit 1335 and 1 expected fail, coverage 100% (5157/5157); property 26; scenarios
+  441, 1 expected fail, 230 skipped; integration 99; brands 55 and vitest-preset 16, 100%; format clean. The same as
+  the hand-off's at `75b8110`. **The land given:** `land-ops1-19`, `set-ops1-11`, `push-ops1-18`.
+- **2026-12-15, landed on `main`** by `land-ops1-19`, pasted: `a94eb70..a8d926a`, a fast-forward, 127 files.
+  **Set** `landed-on-main` by `set-ops1-11`, `ZuYt38VY`, to sqlite and evolu. **Pushed** by `push-ops1-18`: `main`
+  `e0763d2..a8d926a`, `slice-012b-command-words` new on origin, `records` `65026d0..a474bdc`. Next: the closeout,
+  cl-vk7's (merging.md 5), its retro taking up `1c76aeb` (cl-albo1 msg 351); then my closed line.
+- **2026-12-15, the closeout written** by cl-vk7 (its msg 133, 17:56:44 UTC), `closeout.md`, mending `stores.md` line
+  105 (cl-rp1's finding 5). The peers' retro notes sent: cl-rp1 (msg 81), cl-rv1 (msg 127), mine (msg 110). Awaited:
+  cl-albo1's, then the retro.
+- **2026-12-15, the retro written** by cl-vk7, its owner (its msg 134, 18:20:14 UTC), `retro.md`, uncommitted: the four
+  peers' notes with its own, five proposals for devalbo, each with its backlog item. The closed line waits for the
+  retro's commit on `records`.

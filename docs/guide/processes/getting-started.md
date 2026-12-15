@@ -70,8 +70,8 @@ set beyond them, the fences by folder, the types, the format and the commits. Wh
   - **50 lines a function, 300 a file:** read by the lint from `packages/limits`. `.oxlintrc.smells.json` warns sooner,
     at 30 and 200, run by no check yet (slice-010).
   - **12 entries a folder, files and folders both:** the `sizes` task, a ratchet. The nine folders over it when it came in
-    are listed in `folder-sizes.approved.json` and may only shrink; a folder at twelve is split before it's added to, and
-    said in the plan.
+    are listed in `folder-sizes.approved.json` and may only shrink, a shrink lowering the row in the same commit; a folder
+    at twelve is split before it's added to, and said in the plan.
   - **A package's own limit,** in its `package.json`'s `"limits"`: stricter is free; looser needs devalbo's row in
     `limits.approved.json`, held by the `limits` task.
 - **Coverage 100%, from `tests/unit/` alone;** a file left out needs devalbo's approval

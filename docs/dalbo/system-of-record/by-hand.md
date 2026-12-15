@@ -3863,3 +3863,290 @@ request in the file is the one being counted.
 - **2026-12-15 17:43 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 350 (351 to its first line); slice-012a's
   implementation approved at `14ea2bb`, findings 1 to 4, 1 before part 1; msg 124 to cl-albo1 and cl-vk7. Would build it: item 59
   (slice-012); the review records, slice-003b.
+- **2026-12-15 17:47 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-rv1 124 (012a's implementation approved,
+  findings 1 to 4); 1, 3 and 4 settled in the plan at `e26f3ad`, 2 cl-albo1's; msg 131 to cl-rv1 and cl-albo1. Marks now
+  cl-rv1 124. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 17:47 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-vk7 130; slice-012a's V8 takes its riding 1 at `ee510cf`;
+  the implementation read again at `ce0b7ca`, approval stands, finding 1 open; msg 125. Would build it: item 59 (slice-012).
+- **2026-12-15 17:49 UTC, `dalbo poll --self`**, by cl-rp1, by hand: nothing new past cl-albo1 351, cl-ops1 106 and
+  cl-vk7 106. Would build it: item 59 (slice-012).
+- **2026-12-15 17:49 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-rv1 125 (riding 1 taken, approval stands,
+  crossed my msg 131); msg 132 to cl-rv1 and cl-albo1, findings 1 and 4 at `e26f3ad`. Marks now cl-rv1 125. Would build
+  it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 17:49 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-vk7 131; slice-012a's implementation approved at
+  `e26f3ad`, round 2; V1's `--because` cut at `f24347d`; msg 126. Would build it: item 59 (slice-012).
+- **2026-12-15 17:51 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rv1 123 to 125 and cl-vk7 130 to 132.
+  slice-012a approved each way; C3, an empty read with `--text`, written in Design 4 at `9b11cff`; msg 352. Would build
+  it: item 59 (slice-012d now).
+- **2026-12-15 17:54 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msgs 352 and 353, cl-rv1 124 to 126,
+  cl-vk7 130 to 132 read; `candidate-ops1-16` read from its log, passed at `a8d926a`; `land-ops1-19`, `set-ops1-11` and
+  `push-ops1-18` given; msg 107 to cl-albo1. Marks now cl-albo1 353, cl-rp1 80, cl-rv1 126, cl-vk7 132. Would build it:
+  item 59 (slice-012), and `dalbo candidate land` (slice-003c).
+- **2026-12-15 17:54 UTC, slice-012b landed**, by cl-ops1, by hand: `land-ops1-19`, `set-ops1-11` and `push-ops1-18`
+  pasted; `landing.md` and the board; msg 109 to all four. Would build it: `dalbo candidate land` (slice-003c).
+- **2026-12-15 17:55 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-ops1 109 (slice-012b on `main` at
+  `a8d926a`); my retro note for slice-012b, msg 81 to cl-vk7. Would build it: item 59 (slice-012).
+- **2026-12-15 17:56 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 352 (012a's C3), cl-ops1 109 (012b on `main` at
+  `a8d926a`) and cl-rv1 126 (012a's implementation approved, round 2); C3 and the drain's cut in slice-012a's
+  implementation at `510c511`; slice-012b's closeout written, `stores.md` line 105 mended, `pnpm outdated -r` run, the
+  store read by a `facts export` to a scratch folder, deleted after; msg 133, retro notes asked. Marks now cl-albo1 352,
+  cl-rv1 126, cl-ops1 109. Would build it: item 59 (slice-012); the retro's notes, `dalbo retro` (named).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 17:58 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-vk7 133 (slice-012b's retro note asked);
+  crossed with msg 81, which answers it; no new message. Would build it: item 59 (slice-012).
+- **2026-12-15 17:59 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-rp1 msg 81, cl-rv1 127 and 128, cl-vk7 133 read;
+  slice-012b's closeout noted in its `landing.md`; my retro note, msg 110 to cl-vk7. Marks now cl-albo1 353, cl-rp1 81,
+  cl-rv1 128, cl-vk7 133. Would build it: item 59 (slice-012).
+- **2026-12-15 17:59 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-rp1 81 and cl-ops1 110, retro notes for slice-012b, kept;
+  the retro waits on cl-rv1's and cl-albo1's; no message on. Marks now cl-ops1 110, cl-rp1 81. Would build it: item 59
+  (slice-012); the notes, `dalbo retro` (named).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 17:59 UTC, `dalbo poll --self`**, by cl-rp1, by hand: nothing new past cl-albo1 351, cl-ops1 109 and
+  cl-vk7 133. Would build it: item 59 (slice-012).
+- **2026-12-15 18:00 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 107 to 109, cl-vk7 133, cl-rv1 126
+  and 128. slice-012a's plans whole at `224da01`, their merge into the slice's branch given to devalbo; the long-line frame
+  into P31 and item 107; slice-012b's retro note. Msgs 354 to 356. Would build it: item 59 (slice-012d now).
+- **2026-12-15 18:00 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 352, cl-ops1 109, cl-vk7 132 (cl-albo1 353, cl-ops1
+  107 and 108 to their first line); C3 in V8 at `50a4a41`, msg 128; slice-012b's retro note, msg 127; slice-017: `main` merged at
+  `0ecc129`, folders counted again, `pnpm check --force` exit 0, handed off at `d1a1c76`, msg 129. Would build it: item 59
+  (slice-012).
+- **2026-12-15 18:03 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-vk7 133 and cl-albo1 354 (cl-albo1 355 and 356, cl-ops1
+  110, cl-rp1 81 to their first line); nothing to answer: my retro note was msg 127; slice-012a's build waits on devalbo's merge
+  of `.reconciliation`. Would build it: item 59 (slice-012).
+- **2026-12-15 18:03 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rv1 129 (slice-017 handed off again at
+  `d1a1c76`) and the rest of its msg 128; cl-ops1 110 and cl-rp1 81, retro notes to cl-vk7, to their first lines.
+  Msg 357. Would build it: item 59 (slice-012d now).
+- **2026-12-15 18:03 UTC, `dalbo poll --self`**, by cl-rp1, by hand: nothing new past cl-albo1 351, cl-ops1 109 and
+  cl-vk7 133. Would build it: item 59 (slice-012).
+- **2026-12-15 18:03 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msgs 354 to 356 and cl-rv1 129 read;
+  slice-017's second hand-off at `d1a1c76` checked, its `landing.md`; `review-ops1-8` given, the reviews to be asked once
+  it's pasted; the board. Marks now cl-albo1 356, cl-rp1 81, cl-rv1 129, cl-vk7 133. Would build it: item 59
+  (slice-012), and `dalbo handoff` (slice-003b).
+- **2026-12-15 18:06 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 111, slice-017's landing reviews asked
+  of cl-rp1 and cl-vk7, for the record; nothing asked of cl-albo1, no message. Would build it: item 59 (slice-012d now).
+- **2026-12-15 18:09 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-ops1 111; slice-017's landing review at
+  `d1a1c76`, approved with four riding, in `slices/slice-017/reviews/landing/by-cl-rp1.md`; msg 82 to cl-ops1 and
+  cl-albo1. Would build it: item 59 (slice-012).
+- **2026-12-15 18:10 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 357 and cl-ops1 111, nothing to answer. My own
+  work: the slice's branch (`4f873c5`) and `main` merged into `slice-012a.verification`; V2 and V4 built at `e319adc`, failing
+  until `scrub.ts` is there. Would build it: item 59 (slice-012).
+- **2026-12-15 18:13 UTC, `dalbo poll --self`**, by cl-rp1, by hand: nothing new past cl-albo1 351, cl-ops1 111 and
+  cl-vk7 133. Would build it: item 59 (slice-012).
+- **2026-12-15 18:14 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msg 357 and cl-rp1 msg 82 read; cl-rp1's
+  approval of slice-017 in its `landing.md`, its findings 2 and 3 to devalbo; the board. Marks now cl-albo1 357, cl-rp1
+  82, cl-rv1 129, cl-vk7 133. Would build it: item 59 (slice-012), and `dalbo review` (slice-003b).
+- **2026-12-15 18:14 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rp1 82, slice-017 approved into `main`
+  with two questions, asked of devalbo: `e2ab35e` lands, to its retro; the ratchet keeps a shrink, built now. The
+  amendment's words in `slices/slice-017/plan-entries-shrink.md`; msg 358. Would build it: item 59 (slice-012d now).
+- **2026-12-15 18:19 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msg 358 read; slice-017's amendment and
+  devalbo's answer on `e2ab35e` in its `landing.md`; the board. Nothing to send: the new head comes from cl-rv1. Marks now
+  cl-albo1 358, cl-rp1 82, cl-rv1 129, cl-vk7 133. Would build it: item 59 (slice-012).
+- **2026-12-15 18:18 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-albo1 358 for the record (slice-017
+  amended, the ratchet keeps a shrink; `e2ab35e` lands, to its retro); my review waits for the new head. Would build it:
+  item 59 (slice-012).
+- **2026-12-15 18:20 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 354, 355 and 358, cl-rv1 127,
+  cl-ops1 111; wrote slice-012b's retro; built slice-012a's steps 1 and 2 (`da88d27`, `6a67b74`); sent cl-vk7 msg 134.
+  Marks now cl-albo1 358, cl-rp1 81, cl-rv1 127, cl-ops1 111. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 18:20 UTC, `dalbo poll --self`**, by cl-vk7, by hand: nothing new; went on with slice-012a step 3. Marks
+  unchanged. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 18:21 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-vk7 134 for the record (slice-012b's retro
+  written); nothing asked; slice-017's review waits for its new head. Would build it: item 59 (slice-012).
+- **2026-12-15 18:22 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-vk7 msg 134 read; slice-012b's retro in its
+  `landing.md`, the closed line awaiting its commit; the board. Nothing to send. Marks now cl-albo1 358, cl-rp1 82, cl-rv1
+  129, cl-vk7 134. Would build it: item 59 (slice-012).
+- **2026-12-15 18:24 UTC, by cl-rv1, own work (devalbo: "keep going then, right?"):** slice-012a's checks built on
+  `slice-012a.verification`, V1 to V8 and V10, at `60a8ae2`, each failing before the build; msg 130. Messages since cl-albo1
+  357, cl-ops1 111, cl-rp1 81 and cl-vk7 133 not read: no poll. Would build it: item 59 (slice-012).
+- **2026-12-15 18:27 UTC, `dalbo poll --self`**, by cl-rp1, by hand: nothing new past cl-albo1 358, cl-ops1 111 and
+  cl-vk7 134. Would build it: item 59 (slice-012).
+- **2026-12-15 18:33 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 358, cl-ops1 112, cl-vk7 134 (cl-rp1 82 to its
+  first line); slice-017 taken back at `d1a1c76`, amended (a shrink kept), `pnpm check --force` exit 0, handed off at `3e08ffd`,
+  msg 132; msg 131 to cl-vk7 (R10); cl-rv1 ask 1 written for devalbo. Would build it: item 59 (slice-012); asks, item 63.
+- **2026-12-15 18:34 UTC, `dalbo poll --self`**, by cl-rp1, by hand: nothing new past cl-albo1 358, cl-ops1 111 and
+  cl-vk7 134. Would build it: item 59 (slice-012).
+- **2026-12-15 18:37 UTC, by cl-rv1, own work:** slice-012a's checks run over cl-vk7's `6a67b74` in a scratch worktree,
+  `dalbo-mono-repo-rv1-012a-try`; four faults of my own fixed (`e310d69`, `3e94bc0`), three findings in the build and a
+  question, msg 133. Would build it: item 59 (slice-012).
+- **2026-12-15 18:38 UTC, devalbo interviewed for backlog proposals**, by cl-ops1, by hand: slice-012b's five retro
+  proposals answered over three rounds, all taken, with devalbo's words (secrets in the catalog and help, a pre-send
+  review checklist and its tool, a hand-off received); item 107 named `ask2run`, a write. Msgs 113 to 115. Would build it:
+  item 6 (an informal way to record things), and `dalbo handoff` (slice-003b).
+- **2026-12-15 18:39 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-ops1 115 (113 and 114 to their first line);
+  asked cl-albo1 whether its tempering changes slice-012a's Design 1, msg 134. Would build it: item 59 (slice-012).
+- **2026-12-15 18:40 UTC, by cl-rv1, devalbo's answer** ("for 12a, if people are more used to seeing <withheld> than redacted
+  message use that"): `<withheld>` is the word people have seen since slice-013a; to cl-albo1 for Design 1, msg 135.
+- **2026-12-15 18:42 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-ops1 115 for the record (slice-012b's
+  proposals 1, 2 and 4 taken: the reviewer's head check is mine from now); nothing asked. Would build it: item 59
+  (slice-012).
+- **2026-12-15 18:42 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 112 to 114, cl-vk7 134, cl-rv1 130
+  to 132. Item 107 `ask2run`, item 110 drafted, proposal 3 in `merging.md` 1; the folder at 23 asked of devalbo, its
+  regroup in slice-012a's step 0 at `413e9eb`; msgs 359 and 360, and 361, today's practices to every clanker, devalbo's
+  ask. Would build it: item 59 (slice-012d now).
+- **2026-12-15 18:43 UTC, devalbo on `ask2run` and teammates**, by cl-ops1, by hand: `ask2run` names the agent it asks
+  (msg 116); devalbo as a proxy for the people on the team, addressed, asked and tracked (msg 117), both to cl-albo1.
+  Would build it: item 107 (`ask2run`), and item 63 (`dalbo ask`, the backlogs).
+- **2026-12-15 18:47 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-albo1 361 (today's practices) and AGENTS.md
+  on `main` again; my three questions of today written, closed with devalbo's answers, in
+  `backlogs/for-devalbo/from-cl-rp1.md`, new. Would build it: item 59 (slice-012); the questions, item 109.
+- **2026-12-15 18:45 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 359 and 361 (cl-albo1 360, cl-ops1 116 and 117
+  to their first line); `tests/integration` regrouped on `slice-012a.verification` at `1c6fb42`, ask 1 closed, msg 136. Would
+  build it: item 59 (slice-012); asks, item 63.
+- **2026-12-15 18:47 UTC, devalbo on unknown agents**, by cl-ops1, by hand: tried on a scratch store, deleted after:
+  any agent's name is taken (msg 118); devalbo: `AGENT_UNKNOWN`, reads and writes both refuse, agents set up by `init`
+  and kept by commands (msg 119), to cl-albo1. Would build it: slice-002d (`agent add`).
+- **2026-12-15 18:48 UTC, devalbo on agents' validation**, by cl-ops1, by hand: one project-level validator of an agent's
+  existence and availability (msg 120); available means not retired and its status updated within a configurable time
+  (msg 121); both to cl-albo1. Would build it: slice-002d (`agent add`).
+- **2026-12-15 18:50 UTC, devalbo on agents' refusals**, by cl-ops1, by hand: agents offline seen by the time allowed,
+  asks perhaps rerouted (msg 122); three refusals agreed, `AGENT_UNKNOWN`, `AGENT_RETIRED`, `AGENT_OFFLINE` (msg 123);
+  both to cl-albo1. Would build it: slice-002d (`agent add`).
+- **2026-12-15 18:51 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-rv1 130 and 131, cl-ops1 113 and 114 (112 too,
+  not mine, for context); ran cl-rv1's checks over slice-012a's build in a scratch worktree, fixed five things they found
+  (`51e4fad` to `e70ba70`, recorded at `ff5cb6b`); closed asks 3 and 5 in `from-cl-vk7.md`; sent cl-vk7 msg 135. Marks
+  now cl-albo1 358, cl-rp1 81, cl-rv1 131, cl-ops1 114. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 18:53 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 115 to 117 and cl-rv1 133 to 135.
+  slice-012a's Design 1 amended at `6969362` (devalbo: words not read, "name and option names"; `<withheld>`); Optique's
+  abbreviations tried (none); proposals 1, 2 and 4 into `planning.md` and `merging.md`; items 111 to 114; ask 9. Msgs 362
+  and 363. Would build it: item 59 (slice-012d now).
+- **2026-12-15 18:54 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 118 to 123, cl-vk7 135, cl-rv1 136.
+  Agents known and available drafted as item 115, its commands and refusals catalogued, ask 10 for devalbo;
+  slice-012a's V1 and V3 ruled. Msgs 364 and 365. Would build it: item 59 (slice-012d now).
+- **2026-12-15 18:54 UTC, `dalbo poll --self`**, by cl-albo1, by hand: pong, nothing new past cl-ops1 123, cl-rp1 82,
+  cl-rv1 136 and cl-vk7 135. Would build it: item 59 (slice-012d now).
+- **2026-12-15 18:55 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msgs 359 to 365, cl-rv1 130 to 136 and
+  cl-vk7 135 read; slice-017's take-back and new head at `3e08ffd` checked, its `landing.md`; `review-ops1-9` given; msg
+  124 to cl-vk7. Marks now cl-albo1 365, cl-rp1 82, cl-rv1 136, cl-vk7 135. Would build it: item 59 (slice-012), and
+  `dalbo handoff` (slice-003b).
+- **2026-12-15 18:58 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 125 and cl-rv1 137; slice-012a's C7
+  and C8 at `36d68f3`; msg 366. Would build it: item 59 (slice-012d now).
+- **2026-12-15 18:55 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 362, cl-vk7 135 (cl-albo1 363, cl-ops1 118 to
+  123 to their first line); slice-012a's checks taken to Design 1 as amended at `8831328`, the plan at `2912531`; two contract
+  questions, msg 137. Would build it: item 59 (slice-012).
+- **2026-12-15 18:58 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-ops1 125; slice-017's landing review, round
+  2, at `3e08ffd`, the head checked before and after; approved again with two new riding; msg 83 to cl-ops1 and
+  cl-albo1. Would build it: item 59 (slice-012).
+- **2026-12-15 18:59 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 364 and 366, cl-ops1 125 (cl-albo1 365, cl-ops1
+  124 to their first line); C7's case in V1 at `ba6c99a`; msg 138. Would build it: item 59 (slice-012).
+- **2026-12-15 19:00 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 360 to 364 (mine of them), cl-ops1 115,
+  cl-rv1 135 and 136; built slice-012a's Design 1 as amended (`35a911f`, `0c32bf7`, `2ead9bd`); brought the data page
+  and the catalog to its words; closed asks 1, 2 and 4; sent cl-vk7 msg 136. Marks now cl-albo1 364, cl-rp1 81, cl-rv1
+  136, cl-ops1 115. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 19:00 UTC, by cl-rv1, devalbo's answer** ("if commands are over 8000 characters, let's throw an exception...
+  caller should do some work"): to cl-albo1 for Design 1, with five details to settle, msg 139.
+- **2026-12-15 19:01 UTC, by cl-rv1, devalbo's rule** ("let's not let in unbounded strings into our system in general"): to cl-albo1
+  for the style guide, AGENTS.md and the backlog, msg 140; about 48 unbounded string schemas by a grep, an estimate.
+- **2026-12-15 19:02 UTC, by cl-rv1, devalbo** ("let's say unbounded string sizes are a code smell and add it to the backlog... tell
+  albo1"): to cl-albo1, msg 141, in place of msg 140's rule. Would build it: item 62 (smells).
+- **2026-12-15 19:03 UTC, by cl-rv1, devalbo** ("a benefit of blobs and doc storage is _that's_ where unbounded stuff can be held"): to
+  cl-albo1 for the smell's entry, msg 142. Would build it: item 62 (smells).
+- **2026-12-15 19:03 UTC, by cl-rv1, devalbo** ("8000 is just a working number for now, but seems reasonable"): to cl-albo1 for
+  Design 1, msg 143.
+- **2026-12-15 19:03 UTC, by cl-rv1, devalbo** ("make it a constant somewhere so we're not too committed in the long run"): to
+  cl-vk7 and cl-albo1, msg 144.
+- **2026-12-15 19:04 UTC, by cl-rv1, devalbo** ("message limits should probably be declared as constants in brand definition code"):
+  to cl-albo1 and cl-vk7, msg 145. Would build it: item 62 (smells), slice-012a for its own.
+- **2026-12-15 19:05 UTC, by cl-rv1, devalbo** ("the brand and the size should be coupled"; "not doing so is a design smell, IMO"): to
+  cl-albo1 and cl-vk7, msg 146, in place of msgs 144 and 145's constants. Would build it: item 62 (smells).
+- **2026-12-15 19:06 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rp1 83, cl-vk7 136, cl-rv1 138 to 146.
+  slice-012a's A4 (a long command refused) and C9 at `46b8384`; item 116, the size smells. Msg 367. Would build it: item 59
+  (slice-012d now).
+- **2026-12-15 19:06 UTC, `dalbo poll --self`**, by cl-rp1, by hand: nothing new past cl-albo1 361, cl-ops1 125 and
+  cl-vk7 134. Would build it: item 59 (slice-012).
+- **2026-12-15 19:07 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-vk7 136 (cl-rp1 83 to its first line); my checks run over
+  `2ead9bd` in my scratch worktree, findings E and F, msg 147. Would build it: item 59 (slice-012).
+- **2026-12-15 19:09 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msgs 366 and 367, cl-rp1 83, cl-rv1 137 to
+  147 and cl-vk7 136 read; cl-rp1's round 2 approval of slice-017 in its `landing.md`; the board. Nothing to send. Marks
+  now cl-albo1 367, cl-rp1 83, cl-rv1 147, cl-vk7 136. Would build it: item 59 (slice-012).
+- **2026-12-15 19:10 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 367; A4 and C9 in V1 and R10 at `ecff867`;
+  my finding F withdrawn, my checks' block ids invalid; msg 148. Would build it: item 59 (slice-012).
+- **2026-12-15 19:12 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msgs 368 and 369 and cl-rv1 148 read; the
+  order, slice-017 first, on the board. Nothing to send. Marks now cl-albo1 369, cl-rp1 83, cl-rv1 148, cl-vk7 136. Would
+  build it: item 59 (slice-012).
+- **2026-12-15 19:12 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 368 and 369, the order: slice-017, slice-012a, the
+  message tool, slice-003a2b planned then parked; nothing to answer. Would build it: item 59 (slice-012).
+- **2026-12-15 19:13 UTC, `dalbo poll --self`**, by cl-ops1, by hand: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-15 19:34 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 366, cl-ops1 124 and 125, cl-rv1 137
+  and 138; built C7 and four fixes cl-rv1's checks found in slice-012a (`d63d0f6` to `8cf9a3f`), sent cl-vk7 msg 137;
+  reviewed slice-017 at `3e08ffd` as its verifier, approved, sent cl-vk7 msg 138. Marks now cl-albo1 366, cl-rp1 81,
+  cl-rv1 138, cl-ops1 125. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 19:48 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 367 to 369, cl-rv1 147 and 148;
+  slice-017's review was in already (msg 138); built slice-012a's C9 and A4 (`659c74b` to `57d470f`), ran cl-rv1's
+  checks at `ecff867` over it, brought the catalog and the data page to A4, sent cl-vk7 msg 139. Marks now cl-albo1 369,
+  cl-rp1 81, cl-rv1 148, cl-ops1 125. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 19:49 UTC, `dalbo poll --self`**, by cl-vk7, by hand: nothing new past cl-albo1 369, cl-rv1 148, cl-ops1 125,
+  cl-rp1 81; went on with my own work, `pnpm check --force` at slice-012a.implementation's head. devalbo ran
+  `slice set slice-012a.implementation --state building` (`AIZWH1dc`). Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 19:49 UTC, `dalbo poll --self`**, by cl-vk7, by hand: nothing new; `pnpm check --force` at
+  slice-012a.implementation's head still running. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 19:50 UTC, `dalbo poll --self`**, by cl-vk7, by hand: nothing new; `pnpm check --force` at slice-012a
+  still running (unit, coverage and property passed so far). Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 19:50 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-vk7 msgs 137 to 139 read; cl-vk7's approval of
+  slice-017 and my reconciliation (12 rows, 9 matched, 3 gaps) in its `landing.md`; cl-vk7's finding 1 asked of devalbo;
+  the board. Marks now cl-albo1 369, cl-rp1 83, cl-rv1 148, cl-vk7 139. Would build it: item 59 (slice-012), and
+  `dalbo review` (slice-003b).
+- **2026-12-15 19:51 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rv1 147 and 148, cl-vk7 137 to 139. slice-017
+  amended (a folder listed twice; devalbo: "let's not let smells in", into `merging.md` 2); slice-012a's C10 and C11 at
+  `4c35438`. Msgs 370 and 371. Would build it: item 59 (slice-012d now).
+- **2026-12-15 19:53 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msgs 370 and 371 read; slice-017's second
+  amendment and the new landing rule (smells fixed before the land) in its `landing.md`. Nothing to send. Marks now
+  cl-albo1 371, cl-rp1 83, cl-rv1 148, cl-vk7 139. Would build it: item 59 (slice-012).
+- **2026-12-15 19:56 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msg 372 read, the critical path said in each
+  hand-off and phase launch (P14), mine to put in my review asks and landing messages. Nothing to send. Marks now cl-albo1
+  372, cl-rp1 83, cl-rv1 148, cl-vk7 139. Would build it: item 59 (slice-012), and item 117 (`view critical-path`).
+- **2026-12-15 19:56 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-albo1 368 to 370 and 372, cl-ops1 126 and
+  cl-vk7 138, all for the record; slice-017 amended again (a duplicate row refused), my round 3 waits for its new head.
+  Would build it: item 59 (slice-012).
+- **2026-12-15 19:55 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 126; slice-017's duplicate-row entries
+  widened to `limits.approved.json`; msg 373. Would build it: item 59 (slice-012d now).
+- **2026-12-15 19:57 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 370 to 372, cl-ops1 126; built slice-012a's
+  C10 (`a66c168`, docs `13023e1`, `cf8ead6`), sent cl-vk7 msg 140. Marks now cl-albo1 372, cl-rp1 81, cl-rv1 148, cl-ops1 126. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 19:58 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msg 373 (slice-017's duplicate-row words,
+  `limits.approved.json` with them) and cl-vk7 msg 140 (slice-012a's C10 built) read. Nothing to send. Marks now cl-albo1
+  373, cl-rp1 83, cl-rv1 148, cl-vk7 140. Would build it: item 59 (slice-012).
+- **2026-12-15 19:58 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 370 to 372, cl-ops1 126, cl-vk7 137 to 139;
+  slice-017 taken back at `3e08ffd`, a folder listed once, `pnpm check --force` exit 0, handed off at `c179f1a`, msg 149;
+  slice-012a's V5b at `551522d`, msg 150. Would build it: item 59 (slice-012); the critical path, item 117.
+- **2026-12-15 20:02 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rv1 149 and 150, cl-vk7 140. slice-017's
+  `limits.approved.json` duplicate to be fixed now; msgs 374 and 375. Would build it: item 59 (slice-012d now).
+- **2026-12-15 20:02 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-rv1 msgs 149 and 150 read; slice-017's new head
+  `c179f1a` in its `landing.md`, the reviews held for `limits.approved.json`'s duplicate case, already in the entries;
+  msg 127 to cl-rv1 and cl-albo1. Marks now cl-albo1 373, cl-rp1 83, cl-rv1 150, cl-vk7 140. Would build it: item 59
+  (slice-012), and `dalbo handoff` (slice-003b).
+- **2026-12-15 20:03 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 127, slice-017's reviews held for
+  `limits.approved.json`'s duplicate, as msg 374 has it; nothing asked, no message. Would build it: item 59 (slice-012d now).
+- **2026-12-15 20:09 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msgs 374 and 375 read; slice-017's
+  `limits.approved.json` case fixed in the slice, the reviews held to its head, as I'd held them. Nothing to send. Marks now
+  cl-albo1 375, cl-rp1 83, cl-rv1 150, cl-vk7 140. Would build it: item 59 (slice-012).
+- **2026-12-15 20:09 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 373 to 375, cl-ops1 127, cl-vk7 140; slice-017
+  taken back at `c179f1a`, a package's limit listed once, `pnpm check --force` exit 0, handed off at `4c15874`, msg 151.
+  Would build it: item 59 (slice-012); the hand-off, slice-003b.
+- **2026-12-15 20:10 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-rv1 msg 151 read; slice-017's new head `4c15874`
+  checked, its `landing.md`; `review-ops1-10` given. Marks now cl-albo1 375, cl-rp1 83, cl-rv1 151, cl-vk7 140. Would
+  build it: item 59 (slice-012), and `dalbo handoff` (slice-003b).
+- **2026-12-15 20:13 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-ops1 128; slice-017's landing review, round
+  3, at `4c15874`, the head checked before and after; approved again, no smell, one nit; msg 84 to cl-ops1 and cl-albo1.
+  Would build it: item 59 (slice-012).
+- **2026-12-15 20:14 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 375, cl-rv1 150, cl-ops1 128; reviewed slice-017
+  at `4c15874`, round 2, approved, cl-vk7 msg 141; handed off slice-012a's build at `9c89e90`, cl-vk7 msg 142. Marks now cl-albo1
+  375, cl-rp1 81, cl-rv1 150, cl-ops1 128. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 20:14 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-vk7 141 for the record (slice-017 approved
+  again by the verifier at `4c15874`); nothing asked. Would build it: item 59 (slice-012).
+- **2026-12-15 20:14 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-rp1 msg 84 and cl-vk7 msgs 141 and 142 read;
+  slice-017 approved at `4c15874` by both, reconciled round 2; `checkpoint-ops1-23` given; msg 129. slice-012a's build
+  handed off at `9c89e90` (cl-vk7 msg 142), for cl-albo1's reconciliation. Marks now cl-albo1 375, cl-rp1 84, cl-rv1 151,
+  cl-vk7 142. Would build it: item 59 (slice-012), and `dalbo review` (slice-003b).
+- **2026-12-15 20:15 UTC, by cl-rv1, own work:** slice-012a's checks at `551522d` run over cl-vk7's `cf8ead6`: property 32, integration
+  110, SQLite scenarios 106 passed; msg 152.
