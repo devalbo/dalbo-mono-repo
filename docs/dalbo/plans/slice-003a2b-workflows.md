@@ -185,7 +185,10 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
    - **`slice start --workflow <name>`, required** (devalbo). `sliceStarted`, `sliceWorkflow` (the
      workflow, the file's blob, its `guardModule`'s blob or null) and a `sliceUpdate` to the workflow's
      `start` are one write. Every start writes the state, where version 1's wrote `planned` only for a
-     slice with none. Left out:
+     slice with none. **The move is said in what it prints** (amended 2026-12-15, devalbo, taking slice-003a3's retro
+     proposal 1, "`slice start` sets building itself": "yes, this is fine as long as transition is noted in command
+     output"), as a line of its own after the start's: `dalbo: slice-017 moved from ordered-not-started to designing, its
+     workflow's start`. Left out:
 
      ```text
      dalbo: WORKFLOW_REQUIRED: slice-003b has no workflow to start on
@@ -353,4 +356,5 @@ Dated entries; resume from the last.
 - **2026-12-14:** Its branch made at `a00ea54`, the parent merged in at `a68b959`. The verification handed off at `4c346a4` (cl-rv1 msg 73), the implementation at `4a8bfc3` (cl-vk7 msg 71), each written from the design alone, the verification committed before cl-rv1 read the implementation.
 - **2026-12-14:** **Amended, a git seam for the tests** (devalbo, asked after cl-vk7's review of the verification, 1 and 2: "A git seam (Recommended)", over a facts-import helper or a slice of its own; principles, "Hard to test is a design fault"): under `TEST_DALBO_STORE_DIR`, the `Code` port answers from a file in the test folder, its branches, their heads, what's landed and the blobs, never git, as the working copy's `dalbo/workflows.json` stands for `main`'s. A scenario reaches each state through `slice start` and `slice set`, as a user does, never by writing facts around them; the start scenarios skipped for asking git come back. Where the file lives and its form are the builder's, shaped with the verifier.
 - **2026-12-15:** **Amended by devalbo:** a parent's state computed from its subslices (Design 11; "yes, add as amendment"). Both plans take it in before the build: cl-vk7's part and cl-rv1's checks (cl-albo1 msg 336).
+- **2026-12-15:** **Amended by devalbo:** `slice start`'s move to its workflow's `start` said in its output (Design 5; slice-003a3's retro, proposal 1).
 - **Next:** each plan approved by the other's author; cl-albo1 reconciles; built after slice-003a2a reaches `main`.
