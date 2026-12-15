@@ -1,10 +1,10 @@
 import type { Parser } from "@optique/core";
-import type { Usage, UsageTerm } from "@optique/core/usage";
+import type { Usage } from "@optique/core/usage";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type CliWord, cliWordSchema } from "../cli/words.ts";
 import type { CommandName } from "../facts/kinds/brands.ts";
-import { markOf, type TermWord, termWordSchema, wordsOf } from "./marks.ts";
+import { leavesOf, markOf, type TermWord, termWordSchema, wordsOf } from "./marks.ts";
 
 /** A whole command line, as a row keeps it: `dalbo` and its words, each quoted as it needs. */
 export const commandLineSchema = defaultBranded("CommandLine", z.string()).schema();
@@ -64,22 +64,15 @@ export const typedOf = (words: readonly CliWord[], program: Program = "dalbo"): 
 
 /** Each option a usage takes, in the order it's declared, and whether it takes a value. */
 const optionsOf = (usage: Usage): ReadonlyMap<TermWord, boolean> =>
-  new Map(usage.flatMap((term) => optionTerms(term)));
-
-const optionTerms = (term: UsageTerm): readonly (readonly [TermWord, boolean])[] => {
-  if (term.type === "option") {
-    return term.names.map(
-      (name) => [termWordSchema.parse(name), term.metavar !== undefined] as const,
-    );
-  }
-  if (term.type === "optional" || term.type === "multiple" || term.type === "sequence") {
-    return term.terms.flatMap((each) => optionTerms(each));
-  }
-  if (term.type === "exclusive") {
-    return term.terms.flatMap((each) => each.flatMap((one) => optionTerms(one)));
-  }
-  return [];
-};
+  new Map(
+    leavesOf(usage).flatMap((leaf) =>
+      leaf.type === "option"
+        ? leaf.names.map(
+            (name) => [termWordSchema.parse(name), leaf.metavar !== undefined] as const,
+          )
+        : [],
+    ),
+  );
 
 /** The words read as a command does: its positionals, and each option given with its value. */
 const givenIn = (words: readonly CliWord[], takesValue: ReadonlyMap<TermWord, boolean>) => {
