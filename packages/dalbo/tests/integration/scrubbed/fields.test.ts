@@ -79,9 +79,12 @@ const expectRelay = (rows: readonly RanRow[]): void => {
 const expectBecause = (rows: readonly RanRow[]): void => {
   const because = rowWith(rows, "slices", "--because");
   expectClean(because, SECRETS);
+  // A login named by its kind's first words: the table's rows say "a login in an address" and "a login
+  // with no scheme", and the word may give either (Design 1 gives only the relay address's).
   for (const kind of KINDS) {
-    expect(because?.["invokedBecause"], kind).toContain(wordOf(kind));
-    expect(typed(because), kind).toContain(wordOf(kind));
+    const named = kind === "a login" ? "***redacted: a login" : wordOf(kind);
+    expect(because?.["invokedBecause"], kind).toContain(named);
+    expect(typed(because), kind).toContain(named);
   }
 };
 

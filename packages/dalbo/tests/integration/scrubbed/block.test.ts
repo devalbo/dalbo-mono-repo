@@ -67,7 +67,11 @@ describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", (
 
       const ran = cmdRow(rows, "blk-v3 ");
       expectClean(ran, "cmd blk-v3");
-      expect(ran?.["commandTyped"]).toContain("echo deploy with ***redacted: a token*** now");
+      // The echo line by shape alone: the token's word in its place, quoted in the line as a word with
+      // spaces is (the contract's third), the rest of the line kept.
+      expect(ran?.["commandTyped"]).toMatch(
+        /echo deploy with \\?"?\*\*\*redacted: a token\*\*\*\\?"? now/u,
+      );
       expect(ran?.["commandTyped"]).toContain("--rely ***redacted***");
       for (const row of rowsOf(rows, "slices"))
         expectClean(row, `slices: ${row["commandTyped"] ?? ""}`);
