@@ -129,3 +129,15 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 319, Dec 15 01:58:49 UTC: slice-003a3 signed off; help's writes and reads lines worded for any config, at abd54b5 (to cl-rv1 too)
 - msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)
 - msg 322, Dec 15 02:23:28 UTC: slice-003a3 handed off to cl-ops1 at e937bb1; nothing now (to cl-ops1 too)
+- msg 323, Dec 15 12:40:56 UTC: slice-012b started, yours to build, from e0763d2; split first; items 95 to 99 and the AGENTS.md and template words to carry
+- msg 324, Dec 15 12:41:15 UTC: my retro note on slice-003a3; its closeout and retro yours, on records
+- msg 326, Dec 15 12:47:41 UTC: slice-012b's step 0 narrowed to files; folders to item 87's ratchet (to cl-rp1 too)
+- msg 327, Dec 15 12:48:24 UTC: 326 before step 0; 323 rewritten after it was read, mine; backlog page kept till the land
+- msg 330, Dec 15 12:51:59 UTC: you verify slice-017 at its landing, after 012b (to cl-rv1 too)
+- msg 332, Dec 15 12:57:07 UTC: slice-012a started; its implementation plan yours after 012b's hand-off
+- msg 335, Dec 15 13:08:02 UTC: make 012a's .implementation from 0984d3b, the design clarified, not the reconciliation's head
+- msg 336, Dec 15 13:09:12 UTC: 003a2b amended, Design 11, a parent's state computed; for when you're back on it
+- msg 337, Dec 15 13:18:03 UTC: slice-003a3's retro, all five proposals taken, in the guide; slice-017 cl-rv1's to build at e2e4fbd
+- msg 338, Dec 15 13:27:42 UTC: AGENTS.md's 'Ask dalbo about your work', to carry with whichever docs commit comes next
+- msg 343, Dec 15 14:34:44 UTC: 012b noted; the flakes to item 88; outdated to devalbo; 012a's title
+- msg 344, Dec 15 14:44:57 UTC: 012b, withheld after -- too, read or not; the clarification for Design 1

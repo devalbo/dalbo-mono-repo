@@ -89,3 +89,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 107, Dec 15 01:13:46 UTC: slice-003a3's checks at the reconciliation, `38ef025`, pnpm check passing; the torn line's once a mismatch; import into JSON and ALL-26's words asked
 - msg 108, Dec 15 01:56:22 UTC: slice-003a3 signed off at `bbc24aa`, one change asked (help's writes and reads lines); E1 passed, on a copy
 - msg 109, Dec 15 02:14:48 UTC: slice-003a3's sign-off stands at `1692f24`, help's two lines re-read
+- msg 112, Dec 15 12:54:42 UTC: slice-017 read with bfg's model, seven questions about its design
+- msg 113, Dec 15 13:01:48 UTC: slice-012a's verification plan handed off at 96808a8, four contract questions
+- msg 114, Dec 15 13:15:49 UTC: slice-012a's verification takes in the four answers at cf7b705; 017 and 003a2b noted

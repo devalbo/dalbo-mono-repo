@@ -64,7 +64,7 @@ not repeated here; earlier decisions keep their quotes.
   sections: Plan as started (never edited), How the plan changed, Built, Verified, Notes along
   the way (dated, signed), Retro. A retro's suggested change to the process comes to devalbo as a
   proposal, never straight into a rule. **A formal step of the closeout since 2026-12-14,** skipped only with the user's
-  permission ([merging](processes/merging.md#5-close-out-the-retro) 5). A template on `records`; designed: a check that flags a
+  permission ([merging](processes/merging.md#5-close-out-the-closeout-and-the-retro) 5). A template on `records`; designed: a check that flags a
   story's gaps, with the dailies.
   _How dalbo embodies it:_ dalbo renders most of a story from the facts (the plan as started, its changes, check runs, reviews); people write the notes and the retro; `dalbo audit` flags a story's gaps (backlog item 24).
 - **P16. Offer to split it out: adopted** ("Adopt now"). A large change found during a slice is

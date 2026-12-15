@@ -140,3 +140,15 @@ cl-albo1 msg 318 and cl-vk7 msg 116 read 2026-12-15 01:48 by poll --self: the tw
 cl-albo1 msgs 319 to 322, cl-rv1 msgs 108 and 109, cl-vk7 msg 117 read 2026-12-15 12:09 by poll --self: help's two lines reworded; cl-rv1's sign-off stands at 1692f24; E1 from an export from now on (320); slice-003a3 handed off to me at e937bb1 (322): checked, landing.md, reviews asked, msg 91, review-ops1-6
 review-ops1-6 pasted 2026-12-15: both reviewers' worktrees at e937bb1
 cl-rp1 msg 74 and cl-rv1 msg 110 read 2026-12-15 12:14 by ping --self: slice-003a3 approved by cl-rp1 at e937bb1, cl-rv1's sign-off stands; reconciled; devalbo's two answers; msg 92 to cl-albo1; checkpoint-ops1-19 given
+checkpoint-ops1-19 pasted 2026-12-15 12:21: records at 8c22b46; candidate-ops1-15 given
+candidate-ops1-15 pasted 2026-12-15 12:28: passed at e0763d2; land-ops1-18, set-ops1-10, push-ops1-16 given
+land-ops1-18, set-ops1-10, push-ops1-16 pasted 2026-12-15 12:33: slice-003a3 on main at e0763d2, landed-on-main, pushed with records 8c22b46; msgs 93 and 94
+devalbo 2026-12-15 12:37: only one's own transcripts and owned data unless explicitly told; msg 95 to cl-albo1
+building-ops1-1 pasted 2026-12-15 12:40: slice-012b building, owner cl-vk7; started (plan in dalbo-mono-repo-vk7-012b, untracked), its branch not made: branch-012b-ops1-1 given
+cl-albo1 msgs 323 to 328, cl-rp1 msg 75, cl-rv1 msg 111, cl-vk7 msgs 118 and 119 read 2026-12-15 12:49 by poll --self: 325 to me (devalbo's answers and the reading rule written; merging.md 5 now has closeout.md); 012b's branch made at dd98ec5, step 0 at ede8c8d; slice-003a3's closeout written by cl-vk7, every peer's note in; slice-017 (limits) to cl-rp1; msg 96 to cl-albo1
+cl-albo1 msgs 329 and 330 read 2026-12-15 12:53 by poll --self: slice-017 built by cl-rv1, verified at its landing by cl-vk7; plan in review; nothing for me now, no message on
+cl-albo1 msgs 331 to 333, cl-rp1 msg 76, cl-rv1 msg 112 read 2026-12-15 12:59 by poll --self: slice-012a started at b2b9a27, cl-rv1's verification plan first; slice-017's plan amended; my msg 96 answered, the rule stands, slice start's printed commit is item 100; nothing to do, no message on
+cl-rp1 msg 77, cl-rv1 msg 113, cl-vk7 msg 120 read 2026-12-15 13:03 by poll --self: slice-017 approved; slice-012a's verification plan handed off at 96808a8; slice-003a3's retro written (120, to me): checkpoint-ops1-20 given for the closed-out line
+checkpoint-ops1-20 pasted 2026-12-15: records at 0cce88d; slice-003a3 closed out
+cl-albo1 msgs 334 to 336 read 2026-12-15 13:15 by poll --self: slice-012a's design clarified at 0984d3b, the implementation branch from there; the retro's proposals going to devalbo from cl-albo1; slice-003a2b's Design 11 amended (a parent's state computed); nothing for me, no message on
+2026-12-15 13:28: the daily run, dailies/2026-12-15.md; msgs 97 and 98

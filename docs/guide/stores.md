@@ -96,9 +96,11 @@ Evolu syncs its replicas through a relay; nothing else needs one. `dalbo relay` 
 pnpm dalbo relay [--port 4398]
 ```
 
-It runs until it's stopped. A command that opens Evolu with no relay running waits up to 5 seconds
-for one, then goes on without syncing. A command can name another relay with `--relay <ws url>`.
-No contract yet.
+It runs until it's stopped. Its port is read as digits, with no leading zero, from 1 to 65535: `0x50`,
+`1e3`, `080`, or `80` with spaces around it, is refused, `VALUE_INVALID`, never taken as another number (slice-012b, Design 5).
+A command that opens Evolu with no relay running waits up to 5 seconds for one, then goes on without
+syncing. A command can name another relay with `--relay <ws url>`. Contract:
+[relay](../dalbo/features/relay.feature), on slice-012b's branch until it lands.
 
 ## When a store goes wrong
 

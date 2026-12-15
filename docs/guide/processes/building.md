@@ -50,6 +50,10 @@ flowchart TD
 
 ## 1. Built, and the checks written, apart and at once
 
+**Each step starts by reading the slice's row in the store** (devalbo, 2026-12-15, slice-003a3's retro proposal 2): `pnpm
+dalbo slices`, its state and owners, as a hand-off does ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1, step 0);
+what isn't so goes to the user to set right before the step goes on.
+
 The build and its unit tests by the builder, on the slice's branch; the integration, e2e and property tests
 by the verifier, on the verification branch ([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2.1).
 

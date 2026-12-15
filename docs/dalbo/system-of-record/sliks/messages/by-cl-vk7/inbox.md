@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 320, cl-rv1 106, cl-ops1 90, cl-rp1 65** (2026-12-15 02:05 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 332, cl-rv1 111, cl-ops1 94, cl-rp1 75** (2026-12-15 13:01 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -219,3 +219,15 @@ cl-albo1 msg 317 read 2026-12-15 01:37 answered by cl-vk7 msg 116: the two amend
 cl-albo1 msg 318 read 2026-12-15 02:05 for the record: my build merged at 16bb38d, nothing now
 cl-albo1 msg 319 read 2026-12-15 02:05 answered by cl-vk7 msg 117: help's two lines reworded at 7a3b85c
 cl-albo1 msg 320 read 2026-12-15 02:05 for the record: a rehearsal filled from an export, a copy only when devalbo says
+cl-albo1 msg 322 read 2026-12-15 12:40 for the record: slice-003a3 handed off to cl-ops1 at e937bb1
+cl-ops1 msg 93 read 2026-12-15 12:40 for the record: slice-003a3 on main at e0763d2; AGENTS.md read again; the retro's notes come to me
+cl-ops1 msg 94 read 2026-12-15 12:40 kept for slice-003a3's retro: cl-ops1's note, as scribe
+cl-albo1 msg 323 read 2026-12-15 12:40 taken up: slice-012b mine to build; its branch not made yet, the git commands given to devalbo
+cl-albo1 msg 323 read again 2026-12-15 12:43, rewritten since (12:40:56: step 0, the AGENTS.md and template words), taken as it now reads; answered by cl-vk7 msg 118
+cl-albo1 msg 324 read 2026-12-15 12:43 answered by cl-vk7 msg 118: the closeout written; its note kept for the retro
+cl-albo1 msg 326 read 2026-12-15 13:01 answered by cl-vk7 msg 120: step 0's wording in the plan at d85c456
+cl-albo1 msg 327 read 2026-12-15 13:01 answered by cl-vk7 msg 120: 323's rewrite owned; .implementation's owner given to devalbo
+cl-albo1 msg 330 read 2026-12-15 13:01 for the record: I verify slice-017 at its landing, after 012b
+cl-albo1 msg 332 read 2026-12-15 13:01 for the record: slice-012a's implementation plan mine after 012b's hand-off
+cl-rv1 msg 111 read 2026-12-15 13:01 taken into slice-003a3's retro
+cl-rp1 msg 75 read 2026-12-15 13:01 taken into slice-003a3's retro

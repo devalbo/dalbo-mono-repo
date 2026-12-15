@@ -594,6 +594,16 @@ devalbo, 2026-12-14, of the guide's commands page once it's made from the comman
 catalog, so we only need the source data in that one place". What's made from something is made where it's read and checked
 there, never kept as a second copy elsewhere to be edited or to fall behind.
 
+## Read your own; ask for what's another's
+
+devalbo, 2026-12-15, after cl-ops1 read another clanker's session to find the form of a command block: "all clankers should
+only look at their own session transcripts, unless EXPLICITLY told to look at another clanker's transcripts... this goes for
+all implicitly "owned" data; if you think something might be useful, you should ask". A clanker reads its own transcripts,
+and what's been handed to it: a message, when devalbo has it poll; a branch or head named in a message; a file on `records`
+that's committed or that its writer has said is ready. Anything else of another's (its transcripts, its worktree, its scratch
+folders, a branch or draft not handed over) is read only when devalbo says, asked first with what it's for. What a message
+cites is what the reader may go and read; finding it some other way isn't.
+
 ## Hard to test is a design fault: rewrite it
 
 What's hard to test is rewritten until it isn't (devalbo, 2026-12-14: "and verifier and builder

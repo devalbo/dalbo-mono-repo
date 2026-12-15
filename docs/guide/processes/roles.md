@@ -48,7 +48,7 @@ unblocked"). Every slice and subslice has one: who dalbo's `slices --owner` name
   early, and who writes it instead ([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2).
 - **Takes up what it can't settle,** with what's asked, what it would do, and what waits on it; and brings the
   answer back to whoever's waiting.
-- **Writes the retro at the closeout,** from each peer's note, or asks the user's permission to skip it, and says so in the plan ([merging](merging.md#5-close-out-the-retro) 5).
+- **Writes the closeout after the land,** in `closeout.md` on `records` ([merging](merging.md#5-close-out-the-closeout-and-the-retro) 5). **Writes the retro at the closeout,** from each peer's note, or asks the user's permission to skip it, and says so in the plan ([merging](merging.md#5-close-out-the-closeout-and-the-retro) 5).
 - **Curates its findings** (devalbo, 2026-12-13: "part of good discipline/maintenance becomes to review/curate/clean up findings"): when the slice is picked up, at its closeout, and when the daily says they've piled up.
   Each is settled, joined to another that says the same, or left to ride on purpose; none is left only because nobody looked.
 - **Sweeps the docs** before the plans are written: every note about the slice since its design was approved, taken in or left with why ([planning](planning.md) 2).
@@ -145,6 +145,6 @@ Also called the integrator, for the candidate's merging.
 - **Takes the candidate through:** writes its commands, runs its checks, records the landing
   ([merging](merging.md) 3, 4).
 - **Archives the records, and writes the dailies** ([the records](records.md), [the dailies](dailies.md)).
-- **Notes the closeout in `landing.md`,** and flags in the dailies a landed slice with no retro and no skip ([merging](merging.md#5-close-out-the-retro) 5).
+- **Notes the closeout in `landing.md`,** and flags in the dailies a landed slice with no retro and no skip ([merging](merging.md#5-close-out-the-closeout-and-the-retro) 5).
 
 Never judges a finding. Codes only to unblock ([P37](../practices.md)).

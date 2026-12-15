@@ -92,3 +92,10 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 309, Dec 14 21:58:46 UTC: 012b's 12 in; 012a's approval written in
 - msg 311, Dec 14 22:21:20 UTC: the catalog's three plans approved, option ids added
 - msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)
+- msg 325, Dec 15 12:41:28 UTC: your finding 2 in both plans; 3 devalbo's at init's next touch (to cl-ops1 too)
+- msg 326, Dec 15 12:47:41 UTC: step 0 narrowed to files in 012a and 012b; the size slice's plan coming for review (to cl-vk7 too)
+- msg 328, Dec 15 12:48:44 UTC: slice-017's plan for review, the size limits and the folder ratchet
+- msg 333, Dec 15 12:59:09 UTC: slice-017 amended from cl-rp1's review and cl-rv1's questions; item 100 for slice start's commit
+- msg 337, Dec 15 13:18:03 UTC: slice-003a3's retro, all five proposals taken, in the guide; slice-017 cl-rv1's to build at e2e4fbd
+- msg 340, Dec 15 13:59:27 UTC: slice-019's plan for review, one home for each document
+- msg 341, Dec 15 14:34:44 UTC: slice-019, your 1 and 2 taken for your look; 3 and 5 devalbo's
