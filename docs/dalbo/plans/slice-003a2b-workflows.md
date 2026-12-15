@@ -61,6 +61,7 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 
 - [ ] `dalbo/workflows.json` has every move formats.md left to this plan, and the `purpose` workflow (Design 2), and dalbo's parse of it, each refusal in Design 1 seen once: tests.
 - [ ] From every state but a final one, every workflow has a way to a final one: a test over the file (Design 2).
+- [ ] A parent's state computed from its subslices, in Design 11's order, shown as computed and never written: a unit test of each rule, and a scenario of `slices` (Design 11, amended 2026-12-15).
 - [ ] Every move in the file made by `slice set` or `slice start`, as Design 4 says who makes it, and every pair of states with no move refused, naming the moves there are: a test over the whole file, and a scenario of each kind.
 - [ ] A move whose command isn't built is made by `slice set`, saying the command and the guards to check by hand: a scenario (Design 4).
 - [ ] Each of version 1's states, stored, read as Design 3 says, in `slices`, `slice set` and `slice start`; a state the slice's file doesn't have said in words: tests, and a scenario for `planned`.
@@ -236,6 +237,30 @@ The answers that decide the rest are in slice-003a2's plan and formats.md's.
 10. **Not here:** the guards (slice-002c), a repo's `guardModule` run (002c), the commands the moves
     name, and who may make a move. **No dependency added or upgraded.**
 
+11. **A parent's state is computed from its subslices** (amended 2026-12-15, devalbo, of slice-002 shown `building` with
+    nothing of it in work: "it should probably be computed from subslice status... what would that look like?", then "yes,
+    add as amendment"). Moves stay recorded, each a slice's own; what follows from them is computed, never stored:
+    - **A slice with subslices** shows, in this order:
+      1. **its own state,** when it has made a move of its own past its workflow's `start`, or is in a `final` state, or
+         in `backlog`: its own hand-off, landing, drop or parking (slice-003a3 is `landed-on-main` by its own landing,
+         whatever its halves recorded);
+      2. else **`building`** when any subslice is in a state that's neither in the file's `added` nor `final`;
+      3. else **`parts-landed`** when every subslice is in a `final` state and one at least landed: ready to hand off. It's
+         a computed word, not one of the file's states, so no move goes to or from it;
+      4. else **`ordered-not-started`** when any subslice is in it, or has no state;
+      5. else **`backlog`**: every subslice parked or dropped.
+    - **A subslice of a parent in a `final` state,** with no `final` state of its own, is shown landed or dropped with its
+      parent, said so.
+    - **Shown as computed** wherever it's shown (`slices`, the pages, `status`), `building (from its parts)`, so it's never
+      read as a move someone made, and never written as a fact; `slice set --state` on a parent judges a move from its
+      own recorded state, as 4 has it.
+    - **Why:** the recorded state of a parent goes stale as its parts move, and no one sets it (slice-002 `building`,
+      slice-003 `building`, slice-012 with none, at 2026-12-15). Computed, `status` (item 101, the first view) reads it
+      right with nothing to keep. A leaf's own start already writes its workflow's `start` (5), so a leaf isn't left
+      unstarted.
+    - **In the tests:** a pure function over a parent's recorded state and its subslices' states, against the file, each
+      rule and its order a unit test; a scenario of `slices` showing a parent computed.
+
 **Brought to the redesigned data, 2026-12-14,** by cl-albo1, a clarification, no meaning changed: the data devalbo approved on 2026-12-13 (`docs/guide/data/` on `records`) renamed the rows this design names, and replaces formats.md where they differ. Read: `sliceUpdate`'s state as `sliceStateSet` (`stateName`, with `stateReason` and `atCommit`), its owner as `sliceOwnerSet`; `sliceStarted` as `sliceStartedOnBranch`; `sliceWorkflow` as `sliceWorkflowSet`; "formats.md" as the data pages, and formats.md's numbered points where the pages are silent. A command that sets a state and an owner writes both rows, all or none, as slice-003a2a builds it. The workflows file itself is this design's, as it was.
 
 **Found by slice-002c's design review, 2026-12-14** (cl-rp1, its round 1, 2 and 5; slice-002c's Designs 12 and 14), approved by devalbo with slice-002c's, 2026-12-14 ("Approve (Recommended)"):
@@ -327,4 +352,5 @@ Dated entries; resume from the last.
   - **The move back `by: "slice plan"`** (Q4): made by `slice set` until `slice plan` is built, naming it and `the-design-changed-since-approval` to check by hand, as 4 has every move whose command isn't built.
 - **2026-12-14:** Its branch made at `a00ea54`, the parent merged in at `a68b959`. The verification handed off at `4c346a4` (cl-rv1 msg 73), the implementation at `4a8bfc3` (cl-vk7 msg 71), each written from the design alone, the verification committed before cl-rv1 read the implementation.
 - **2026-12-14:** **Amended, a git seam for the tests** (devalbo, asked after cl-vk7's review of the verification, 1 and 2: "A git seam (Recommended)", over a facts-import helper or a slice of its own; principles, "Hard to test is a design fault"): under `TEST_DALBO_STORE_DIR`, the `Code` port answers from a file in the test folder, its branches, their heads, what's landed and the blobs, never git, as the working copy's `dalbo/workflows.json` stands for `main`'s. A scenario reaches each state through `slice start` and `slice set`, as a user does, never by writing facts around them; the start scenarios skipped for asking git come back. Where the file lives and its form are the builder's, shaped with the verifier.
+- **2026-12-15:** **Amended by devalbo:** a parent's state computed from its subslices (Design 11; "yes, add as amendment"). Both plans take it in before the build: cl-vk7's part and cl-rv1's checks (cl-albo1 msg 336).
 - **Next:** each plan approved by the other's author; cl-albo1 reconciles; built after slice-003a2a reaches `main`.
