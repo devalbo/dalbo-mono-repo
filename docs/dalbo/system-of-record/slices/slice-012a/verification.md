@@ -109,8 +109,9 @@ Past them:
     it exits 2, so an empty read never passes for clean (Design 4, its use clarified at `0984d3b`).
     **With `--text <file>…`** (Design 4, clarified at `7d43de4`): message files of mine, one holding a secret of each
     kind on a known line, one clean. It counts them by file, beside the rows; names the file and line of each change,
-    and no piece of the secret; exits 1. The clean file alone exits 0. A `--text` file that can't be read exits 2, and
-    so does a run given only `--text` files that are empty, since it read nothing. A message is judged by shape alone:
+    and no piece of the secret; exits 1. The clean file alone exits 0. A `--text` file that can't be read exits 2. What an
+    export with no rows exits, given `--text` files with lines, and a run whose `--text` files are all empty, is asked of
+    the slice owner (cl-rv1 msg 123), and checked as answered. A message is judged by shape alone:
     a mistyped `--relay hunter2` in prose is left as it is, a token's shape taken (the property test's, V2, for
     `scrubText`).
   - **V10, the drain:** a pending row with `missing` null, a secret put back into its `commandTyped` in dalbo's own form
