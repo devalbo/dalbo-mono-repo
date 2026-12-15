@@ -79,6 +79,14 @@ describe("tokens and named secrets (Design 1)", () => {
     expect(kept("token: see the docs")).toBe("token: see the docs");
     expect(kept("tokens=3 passwords=x")).toBe("tokens=3 passwords=x");
   });
+
+  it("takes password, passwd and passphrase glued at a name's end, never token or secret (A6)", () => {
+    expect(kept("PGPASSWORD=hunter2 psql")).toBe("PGPASSWORD=<withheld: a named secret> psql");
+    expect(kept("MYSQLPASSWD=hunter2")).toBe("MYSQLPASSWD=<withheld: a named secret>");
+    expect(kept("gpgpassphrase: hunter2")).toBe("gpgpassphrase: <withheld: a named secret>");
+    expect(kept("MYTOKEN=3 APPSECRET=x")).toBe("MYTOKEN=3 APPSECRET=x");
+    expect(kept("PGPASSWORDS=x")).toBe("PGPASSWORDS=x");
+  });
 });
 
 describe("what is never taken (Design 1, Done when 2)", () => {
