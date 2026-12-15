@@ -38,17 +38,17 @@ time"; item 118).
 
 ## Interview
 
-| When       | Asked                                                                  | Answered, in their words                                                      | Where it's written      |
-| ---------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------- |
-| 2026-12-15 | An in-memory store for the rebuild test?                               | "can we make an in-memory store for that test with a virtual file system?"    | Design 2.               |
-| 2026-12-15 | When?                                                                  | "can we do it right after 12a?"                                               | The roadmap's order.    |
-| 2026-12-15 | Timings in the tests?                                                  | "not for accuracy, but to help monitor trends and identify rough regions"     | Design 1.               |
-| 2026-12-15 | The generated secrets with it?                                         | "join it with the one we just created, maybe?"                                | Design 3.               |
-| 2026-12-15 | Property tests a pattern, in the dailies, a fresh seed a day?          | "it'd be good to have a folder pattern for property tests…"                   | Design 4.               |
-| 2026-12-15 | Who builds it?                                                         | "i'm fine with rv1/vk7 pairing"                                               | The head.               |
-| to ask     | Halves?                                                                | recommended: none, maintenance the tests cover (planning, Exceptions)        |                         |
-| to ask     | The integration files run together, if nothing shared stops them?      | recommended: yes, once the reasons for `fileParallelism: false` are read      | Design 2.               |
-| to ask     | A RAM disk as `tmpdir`, for one measuring run, made by devalbo?        | recommended: yes, once, to see whether disk counts; nothing kept of it        | Design 1.               |
+| When       | Asked                                                             | Answered, in their words                                                   | Where it's written   |
+| ---------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------- |
+| 2026-12-15 | An in-memory store for the rebuild test?                          | "can we make an in-memory store for that test with a virtual file system?" | Design 2.            |
+| 2026-12-15 | When?                                                             | "can we do it right after 12a?"                                            | The roadmap's order. |
+| 2026-12-15 | Timings in the tests?                                             | "not for accuracy, but to help monitor trends and identify rough regions"  | Design 1.            |
+| 2026-12-15 | The generated secrets with it?                                    | "join it with the one we just created, maybe?"                             | Design 3.            |
+| 2026-12-15 | Property tests a pattern, in the dailies, a fresh seed a day?     | "it'd be good to have a folder pattern for property tests…"                | Design 4.            |
+| 2026-12-15 | Who builds it?                                                    | "i'm fine with rv1/vk7 pairing"                                            | The head.            |
+| to ask     | Halves?                                                           | recommended: none, maintenance the tests cover (planning, Exceptions)      |                      |
+| to ask     | The integration files run together, if nothing shared stops them? | recommended: yes, once the reasons for `fileParallelism: false` are read   | Design 2.            |
+| to ask     | A RAM disk as `tmpdir`, for one measuring run, made by devalbo?   | recommended: yes, once, to see whether disk counts; nothing kept of it     | Design 1.            |
 
 ## Goal
 

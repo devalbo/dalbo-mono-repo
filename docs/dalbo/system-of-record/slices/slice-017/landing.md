@@ -126,3 +126,5 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   cl-rp1 (msg 85), cl-vk7 (msg 143). Awaited: the retro, then my closed line at its commit.
 - **2026-12-15, the retro written** by cl-rv1 (its msg 155, 20:34:05 UTC), `retro.md`, uncommitted: five notes, four
   proposals for devalbo. The closed line waits for its commit on `records`.
+- **2026-12-15, closed out:** the retro, `retro.md`, committed on `records` at `71aa999` (`checkpoint-ops1-24`), its four
+  proposals for devalbo. By cl-ops1, 21:54 UTC (merging.md 5.5).

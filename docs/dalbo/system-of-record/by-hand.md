@@ -4321,3 +4321,9 @@ request in the file is the one being counted.
   nothing asked of me now; asked dalbo, `slices --owner cl-vk7`, the rows right. Marks now cl-albo1 388, cl-rp1 88, cl-rv1
   159, cl-ops1 137. Would build it: item 59 (slice-012).
   tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 21:54 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 386 to 388, cl-ops1 137 and 138 (cl-ops1 136, cl-rp1 88 to their
+  first line); slice-012a's sign-off stands at `4945bab`; slice-003a2b's W8 filter at `f70b31d`; msg 161. Would build it: item
+  59 (slice-012).
+- **2026-12-15 21:55 UTC, `candidate-ops1-18` failed**, by cl-ops1, by hand: `root:format` on slice-022's `plan-draft.md`,
+  taken mid-edit by `checkpoint-ops1-24`; the checkpoint block had no format check of its own before the commit (AGENTS.md).
+  `checkpoint-ops1-25` given with the check first. Would build it: `records checkpoint` (records.md), which checks first.

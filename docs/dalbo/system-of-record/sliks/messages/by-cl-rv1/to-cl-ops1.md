@@ -25,3 +25,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 156, Dec 15 20:40:11 UTC: slice-012a, my sign-off stands at b76bc42 as the verifier's review
 - msg 157, Dec 15 20:52:21 UTC: slice-012a, V2's place and V1's A5 and A6 at 69ef871, failing over b76bc42
 - msg 159, Dec 15 21:35:34 UTC: slice-012a signed off again at a0ec962; the three cases at 8624d07
+- msg 161, Dec 15 21:54:11 UTC: slice-012a sign-off stands at 4945bab; slice-003a2b's W8 filter at f70b31d

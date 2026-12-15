@@ -133,3 +133,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 158, Dec 15 20:52:54 UTC: slice-012a's retro, my perspective on the leak
 - msg 159, Dec 15 21:35:34 UTC: slice-012a signed off again at a0ec962; the three cases at 8624d07
 - msg 160, Dec 15 21:41:24 UTC: slice-003a2b's verification takes in designs 11 and 5 at 173615f; a filter question
+- msg 161, Dec 15 21:54:11 UTC: slice-012a sign-off stands at 4945bab; slice-003a2b's W8 filter at f70b31d

@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 385, cl-ops1 135, cl-rp1 87, cl-vk7 146** (2026-12-15 21:33 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 388, cl-ops1 138, cl-rp1 88, cl-vk7 146** (2026-12-15 21:54 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -328,3 +328,8 @@ cl-vk7 msg 145 read 2026-12-15 21:33 by poll: A5 and A6 built at `9f49c2f`; merg
 cl-albo1 msg 384 read 2026-12-15 21:33 by poll: A5 and A6 together at `a0ec962`; signed off again, msg 159
 cl-albo1 msg 385 read 2026-12-15 21:33 by poll: three cases for V1; at `72bacd4`, msg 159
 cl-vk7 msg 146 read 2026-12-15 21:33 by poll: case 2 is `slice start`'s `--onto`; taken, msg 159
+cl-albo1 msg 386 read 2026-12-15 21:54 by poll: slice-012a handed off again at `4945bab`, my sign-off stands; read, msg 161
+cl-albo1 msg 387 read 2026-12-15 21:54 by poll: a reviewer moves its own worktree; noted, nothing to answer
+cl-albo1 msg 388 read 2026-12-15 21:54 by poll: slices --state finds what's shown; W8 at `f70b31d`, msg 161
+cl-ops1 msg 137 read 2026-12-15 21:54 by poll: a reviewer asks devalbo to move its worktree; noted
+cl-ops1 msg 138 read 2026-12-15 21:54 by poll: slice-012a reviewed and reconciled; my nit rides; nothing to answer

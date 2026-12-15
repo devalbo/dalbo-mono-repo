@@ -84,3 +84,13 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   before and after: no smell, nits 8 and 9 riding. cl-rv1's sign-off stands as the verifier's. **Reconciled** by cl-ops1,
   21:53 UTC ([reconciliation](reviews/landing/reconciliation.md)): 14 rows over two rounds, 10 matched, 4 gaps placed, no
   mismatch. **The checkpoint given,** `checkpoint-ops1-24`, then the candidate.
+- **2026-12-15, the records checkpointed** by `checkpoint-ops1-24`, pasted: `71aa9991a100df1e50d1ab7bfe3faf27de833212`.
+  Trial merges at 21:54 UTC, of `4945bab` into `main` (`26de0fb`), then of the records at `71aa999`: both clean, tree
+  `ab540ab`. **The candidate given,** `candidate-ops1-18`, with no `init` or config change on the shared store.
+- **2026-12-15, `candidate-ops1-18` failed,** pasted: the candidate `2f8d789`, tree `ab540ab`, as the trial's; `pnpm check`
+  stopped at 21:54:41 UTC on `root:format`: `docs/dalbo/system-of-record/slices/slice-022/plan-draft.md` unformatted,
+  the rest stopped with it. Not slice-012a's: the records' checkpoint `71aa999` took the draft mid-edit (written 21:54
+  UTC, after my format check at 21:53 and with the commit), and it's formatted in the working copy since. **Mine:** no
+  format check in a block of its own right before the checkpoint's commit, as AGENTS.md asks. A new checkpoint with that
+  check first, `checkpoint-ops1-25`, then the candidate again; the candidate worktree is left at `2f8d789`, detached, for
+  the next `switch` to replace.

@@ -217,3 +217,4 @@ devalbo 2026-12-15 21:49: poll; nothing new; review-ops1-12 not yet run
 devalbo 2026-12-15 21:5x: review-ops1-12 pasted, rp1 at 4945bab; review asked, msg 136
 devalbo 2026-12-15 21:5x: reviewers move their own heads; msg 137
 devalbo 2026-12-15 21:5x: poll; cl-albo1 387 388, cl-rp1 88 read; 012a reconciled; checkpoint-ops1-24 given; msg 138
+devalbo 2026-12-15 21:5x: candidate-ops1-18 failed on format, slice-022's draft committed mid-edit; checkpoint-ops1-25 with a check first
