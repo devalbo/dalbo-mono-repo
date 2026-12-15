@@ -152,21 +152,22 @@ const withinWord = (read: ReadWords, at: number, word: CliWord): CliWord => {
     : cliWordSchema.parse(scrubbed.map((each) => quoted(each)).join(" "));
 };
 
-/** A word in the line the shapes read: where it starts and ends there, and its text now. */
+/** A word in the line the shapes read: where it starts and ends there, its text now, and whether it's judged already. */
 interface Cell {
   readonly start: number;
   readonly end: number;
   readonly text: string;
+  readonly judged: boolean;
 }
 
 /**
  * The cells, a secret's span taken out: its first word keeps what's before it, then the words for
  * its kind, then what's after it when it ends in that word; the words inside it go, and its last
- * word keeps what's after it.
+ * word keeps what's after it. A word judged already, by its place, keeps the words it was given.
  */
 const cut = (cells: readonly Cell[], { start, end, kind }: Found): readonly Cell[] =>
   cells.flatMap((cell) => {
-    if (cell.end <= start || cell.start >= end) return [cell];
+    if (cell.judged || cell.end <= start || cell.start >= end) return [cell];
     const rest = cell.end > end ? cell.text.slice(end - cell.start) : "";
     if (cell.start <= start) {
       return [
@@ -183,13 +184,20 @@ const cut = (cells: readonly Cell[], { start, end, kind }: Found): readonly Cell
 const byShape = (read: ReadWords, out: ReadonlyMap<number, CliWord>): readonly CliWord[] => {
   let offset = 0;
   const cells = read.map(({ word }, at): Cell => {
-    const cell = { start: offset, end: offset + word.length, text: out.get(at) ?? word };
+    const placed = out.get(at);
+    const cell = {
+      start: offset,
+      end: offset + word.length,
+      text: placed ?? word,
+      judged: placed !== undefined,
+    };
     offset += word.length + 1;
     return cell;
   });
   const text = read.map(({ word }) => word).join(" ");
-  const kept = cells.filter((_, at) => out.has(at));
-  const found = secretsIn(text, [...kept, ...placeholdersIn(text)]);
+  // A word judged by its place doesn't hide a shape that starts there: `--relay -----BEGIN …` takes
+  // the key's words after it too (cl-rv1's V2, run over the build).
+  const found = secretsIn(text, placeholdersIn(text));
   return found
     .toReversed()
     .reduce<readonly Cell[]>((done, span) => cut(done, span), cells)

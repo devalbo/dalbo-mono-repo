@@ -125,6 +125,22 @@ describe("by shape, over the words as one line (Design 1)", () => {
       ),
     ).toEqual(["a", "***redacted: a private key***", "z"]);
     expect(scrubbed(UNREAD, "x=ws://a", "b")).toEqual([`x=${RELAY}`, "b"]);
+    expect(
+      scrubbed(
+        SLICES_READ,
+        "slices",
+        "--relay",
+        "-----BEGIN",
+        "RSA",
+        "PRIVATE",
+        "KEY-----",
+        "MIIE",
+        "-----END",
+        "RSA",
+        "PRIVATE",
+        "KEY-----",
+      ),
+    ).toEqual(["slices", "--relay", RELAY]);
   });
 
   it("judges words given with no parts by shape, as positionals", () => {
