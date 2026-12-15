@@ -147,9 +147,11 @@ const withinWord = (read: ReadWords, at: number, word: CliWord): CliWord => {
   const inner = splitWords(commandLineSchema.parse(word));
   if (inner === null) return cliWordSchema.parse(scrubText(word));
   const scrubbed = judged(byShapeAlone(readWords(inner, UNREAD)));
-  return scrubbed.join("\u0000") === inner.join("\u0000")
-    ? word
-    : cliWordSchema.parse(scrubbed.map((each) => quoted(each)).join(" "));
+  if (scrubbed.join("\u0000") === inner.join("\u0000")) return word;
+  // One word left, a key given whole as one word: itself, not quoted, so a second pass knows it.
+  const [alone] = scrubbed;
+  if (scrubbed.length === 1 && alone !== undefined) return alone;
+  return cliWordSchema.parse(scrubbed.map((each) => quoted(each)).join(" "));
 };
 
 /** A word in the line the shapes read: where it starts and ends there, its text now, and whether it's judged already. */

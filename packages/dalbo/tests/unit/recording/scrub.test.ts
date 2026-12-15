@@ -142,7 +142,9 @@ describe("by shape, over the words as one line (Design 1)", () => {
       ),
     ).toEqual(["slices", "--relay", RELAY]);
   });
+});
 
+describe("by shape, the words not given or given whole (Design 1)", () => {
   it("judges words given with no parts by shape, as positionals", () => {
     expect(scrubWords(words("--rely", "ghp_" + "a".repeat(36)), [])).toEqual([
       "--rely",
@@ -155,6 +157,13 @@ describe("by shape, over the words as one line (Design 1)", () => {
     knownCommand(commandNameSchema.parse("try it"), usageOf("--other"));
     expect(commandIn(words("try", "it", "x"))?.named).toBe(2);
     expect(commandIn(words("nothing"))).toBeNull();
+  });
+
+  it("gives a key given as one word back as its kind's words alone, so twice is once", () => {
+    const key = "-----BEGIN RSA PRIVATE KEY----- MIIE -----END RSA PRIVATE KEY-----";
+    const once = scrubbed(UNREAD, "facts", "--rely", key, "f.zip");
+    expect(once).toEqual(["facts", "--rely", "***redacted: a private key***", "f.zip"]);
+    expect(scrubbed(UNREAD, ...once)).toEqual(once);
   });
 
   it("takes a whole word that starts as a relay's address, its spaces too", () => {
