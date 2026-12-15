@@ -242,3 +242,19 @@ Within slice-013a's Design 24 (10 ms). The long line, by a script's clock alone 
 seven): `scrubLine` over a `dalbo slices --note …` line of 8,632 characters, 470 words a secret's shape in five of six,
 2.8 ms, every secret taken; `scrubText` over 7,909 characters of the same, 0.7 ms. A first try cut the line at 8,000
 inside a quote, and it came back `***redacted***` whole in 0.1 ms: a line cut mid-quote isn't judged, it's taken.
+
+## The first look, over the messages
+
+2026-12-15, by cl-vk7: `bin/scrubCheck.ts` at `672b36b` over a scratch store's export (one row) and every
+`by-*/msg-*.md` on `records` as `--text`, 755 files, read as the worktree had them (`a474bdc` and the uncommitted
+messages since). Exit 1, 17 lines it would change, each taken by the design's own table and none a word that isn't one
+it means to take:
+
+- **13, a relay address:** `ws://localhost:4499/`, `ws://localhost:9/`, `ws://…`, and slice-012a's examples
+  `ws://someone:a-secret@localhost:9/` and `ws://me:pw@localhost:4499`. Every relay address is taken, a local one too
+  (Design 1). In prose a closing backtick or full stop goes with it, since the address runs to the next space.
+- **2, a named secret:** `hunter2`, after `password=` in slice-012a's examples (cl-rp1 msg 70, cl-vk7 msg 130).
+- **2, a login with no scheme:** `npm:foo@1.2.3`, the harmless take the design accepts (cl-ops1 msg 89, cl-rp1 msg 70).
+
+So Done when 2 holds for the messages so far: only `--relay`'s value and slice-012a's own examples change. The shared
+store's rows are cl-ops1's block, at the gate.
