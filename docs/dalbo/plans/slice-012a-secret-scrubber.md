@@ -49,7 +49,7 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
 
 - [ ] Each kind of secret in Design 1 is replaced, in every field named there, in a command read, one that wasn't, and a `dalbo cmd` line: a test a kind; cl-rv1's property test, putting one at any place in a line and never finding it in the row; and a scenario reading the row of a mistyped `--relay`.
 - [ ] Nothing that isn't a secret is taken for one: dalbo's ids, hashes, branch names and paths, the shared store's rows, and every message on `records`, come through unchanged but for `--relay`'s value and the examples in slice-012a's own pages: a run of `bin/scrubCheck.ts`, its output kept.
-- [ ] The docs brought up to date in the same commits: the data page's `commandTyped`, its two "on its branch till it lands" of slice-013a mended with it; the README; the catalog.
+- [ ] The docs brought up to date in the same commits: the data page's `commandTyped`, its two "on its branch till it lands" of slice-013a mended with it; the README; the catalog. The catalog says it once, where it says what's recorded of a command, since no command's options or output change (2026-12-15, by the planner, at the reconciliation, row 3, C2).
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
@@ -86,6 +86,10 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
      run's `targetsTyped` among them. A git, `echo` or `cd` line goes by shape alone: dalbo has no parser for it, and a commit's
      message isn't a mistyped option. **Any other line** (`dablo slices --rely hunter2`) is judged as a dalbo command that
      wasn't read; **one that can't be split into words**, a quote left open, is `***redacted***` whole (cl-rp1's 15).
+
+   **A word two rows match is named by the first** (2026-12-15, by the planner, at the reconciliation, row 1, C1):
+   `ws://someone:a-secret@localhost:9/` is a relay address and a login in an address, and is
+   `***redacted: a relay address***`, the table's first row; the whole word goes either way.
 
    **Best effort, and said so** in the README and the data page: a password typed as a stray word, with no shape to know
    it by, is kept. And two kinds of word are taken that aren't secrets, harmlessly: `npm:foo@1.2.3` and `mailto:a@b.c`, as
