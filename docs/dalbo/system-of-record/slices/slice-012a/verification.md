@@ -9,7 +9,7 @@ to 5, approved by devalbo and cl-rp1, and `commandRan` and `runEnded` as `docs/g
 implementation plan isn't written, and I've read nothing of it. Where a check names a file, the code is `b2b9a27`'s,
 `main` at `e0763d2`. slice-012b's single reading of the words comes first and isn't on `main` yet (Design 5): checks
 here say what's seen in a row, never how the words were read. Written for `slice-012a.verification`, 2026-12-15
-(cl-albo1 msg 331).
+(cl-albo1 msg 331). My four questions (msg 113) answered in the design at `0984d3b` (cl-albo1 msg 334), and taken in here.
 
 **The docs sweep** (planning.md 2): slice-012a has no `notes.md`. Its parent's, `slices/slice-012/notes.md`, says nothing
 of secrets, scrubbing or `<withheld>`. Since the approval, only the plan's step 0 (2026-12-15) was added, and it bears on
@@ -48,7 +48,7 @@ Searched at `b2b9a27` for `withheld`, `WITHHELD`, `commandTyped`, `resolvedToCom
 | `--relay`'s value by place, whatever it looks like, read or not (Design 1, "By place")                          | R10, for a login only   | integration, V1, through the binary; unit for the cases                                      |
 | An unknown option's value, in a command that wasn't read (Design 1)                                             | none                    | integration, V1, and the scenario V5; unit for the cases (`—relay`, `=`/`:`, a dash after)   |
 | The five fields scrubbed: `commandTyped`, `resolvedToCommand`, `invokedBecause`, `targetsTyped`, `errorMessage` | R10, two fields         | integration, V1, four of them; `errorMessage` the unit tests' (below, why)                   |
-| Scrubbed before cut to the field's length (Design 1)                                                            | none                    | property, V2, a secret placed at the cut                                                     |
+| Scrubbed before cut to the field's length (Design 1)                                                            | none                    | integration, V1, a secret placed at the cut                                                  |
 | Scrubbing twice gives what once does (Design 1)                                                                 | none                    | property, V2                                                                                 |
 | A block: dalbo lines as commands, git/echo/cd by shape, other lines as unread, an open quote whole (Design 1)   | CMD-07, none of it      | integration, V3, and the scenario V6 through `usage --block`; unit for the cases             |
 | Nothing that isn't a secret taken: ids, hashes, branches, paths, `git@github.com:o/r` (Done when 2)             | none                    | property, V4; and `bin/scrubCheck.ts` over the real rows and messages, by hand (Done when 2) |
@@ -90,7 +90,9 @@ Past them:
   - **V1, every field a command fills:** with a secret in each place a person could type one, by kinds from my own list:
     `--relay`'s value on a command that's read; `--because`; a mistyped option's value (`--rely`, `--onwer --rely …`,
     `—relay`) on a command refused for its words; a word with a secret's shape where a positional goes. In each row no
-    piece of the secret is found, in any field, and `commandTyped` names the kind where it was. R10 is changed with it.
+    piece of the secret is found, in any field, and `commandTyped` names the kind where it was. One more, a line long
+    enough that the secret straddles the field's 8,000-character cut: no piece of it kept (Design 1, scrubbed first, then
+    cut). R10 is changed with it.
   - **V3, a block:** `dalbo cmd` with a dalbo line holding a secret, a mistyped one, a git line with one in its message,
     a line with a quote left open. The `cmd` row's `commandTyped` and `resolvedToCommand`, the run's `targetsTyped`, and
     each dalbo line's own row hold no piece of any; the open-quote line is `***redacted***` whole. Only what the shape
@@ -98,23 +100,25 @@ Past them:
   - **V7, only the command's record:** `slice set --note` with a secret's shape: the `sliceStateSet` note kept as
     written, the `commandRan` of the same command scrubbed (Design 2).
   - **V8, `bin/scrubCheck.ts`:** over a scratch store's export, a pending file and a `.draining-` file, with rows of
-    mine holding secrets put in by hand in dalbo's own row form. It prints the rows read by kind and by file, and the ids
-    of the rows it would change; no piece of any secret is in its output. Over a store with no rows, it says it read
-    none, so an empty read can't pass for clean. Over clean rows, it names none. Its exit codes as the contract gives
-    them (asked, msg 113).
+    mine holding secrets put in by hand in dalbo's own row form, each path given (`<export zip> --pending <file>…`). It
+    prints the rows read by kind and by file, and the ids of the rows it would change; no piece of any secret is in its
+    output; it exits 1. Over clean rows it names none and exits 0. Over an export with no rows, or a file it can't read,
+    it exits 2, so an empty read never passes for clean (Design 4, its use clarified at `0984d3b`).
   - **V10, the drain:** a pending row with `missing` null, a secret put back into its `commandTyped` in dalbo's own form
     (as a worktree without this slice would write it): after its author's next write, the row in the store holds none
     of it, its id dalbo's. A pending row already in one store of the pair, `missing` naming the other: drained into the
     other unchanged, the same in both, its id the same (Design 4).
 - **Property** (`tests/property/`, seeded, a failure naming its seed):
   - **V2, the leak property** (Done when 1, "cl-rv1's property test"): a secret of each kind, from my own list, put at
-    any word of a generated line, inside a word, as an option's value, in `--because`, in a block's line, and at the
-    field's 8,000-character cut. The row's fields never hold any piece of it. Scrubbing a scrubbed line changes nothing.
-    My list is the test's, written before I read the build, and kept to myself until my hand-off (cl-albo1 msg 300).
+    any word of a generated line, inside a word, as an option's value, as `--relay`'s, and in a block's line, through
+    `scrubWords` with slice-012b's reading of the same words; and anywhere in free text, through `scrubText`. What comes
+    out never holds any piece of it, and scrubbing it again changes nothing. My list is the test's, written before I
+    read the build, and kept to myself until my hand-off (cl-albo1 msg 300).
   - **V4, nothing else taken** (Done when 2): generated lines of dalbo's ids, run and block ids, 40-hex hashes, branch
     names, slice ids, paths and `git@github.com:o/r`, mixed with ordinary words: each comes through unchanged.
-  - Both reach the row from words, by the interface the contract names (asked, msg 113): never a module the design
-    doesn't name.
+  - Both reach the scrubbing through `scrubWords` and `scrubText`, the two functions the contract names (Design 1,
+    clarified at `0984d3b`), and never a module it doesn't. The row itself is the binary's, read back by `facts export`
+    in V1 and V3.
 - **Conformance, browser, repo:** none. The scrubber is pure and in `src/` (Design 1), so the browser rule holds of it
   as of the rest. Nothing reaches another repo.
 - **e2e:** V5 and V6 are each a person's whole objective in one view: type a command wrong, then read what was kept.
@@ -132,8 +136,8 @@ None new. `commandRan` and `runEnded` keep their fields and lengths.
 - **V5, `usage.feature`, a new tag after USAGE-04:** a mistyped `--relay` refused, its row read. `pnpm dalbo slices
   --rely ws://someone:a-secret@localhost:9/ --author devalbo` exits 2. The row of `slices` names
   `***redacted: a relay address***` and holds neither `someone` nor `a-secret`. One with the address given to an unknown
-  option and no shape (`--rely hunter2`) holds `***redacted***` in its place. The exact words as the contract gives them
-  (asked, msg 113).
+  option and no shape (`--rely hunter2`) holds `***redacted***` in its place. Each is one word, quoted in the line as any
+  word with spaces is (Design 1, clarified at `0984d3b`).
 - **V6, `cmd.feature`, a new tag after CMD-07:** a block with a mistyped `--relay` in a dalbo line, read back by
   `pnpm dalbo usage --block`: the line shown with the kind in the secret's place, and nothing of it.
 - Every scenario there now passes unchanged, in all four sets.
