@@ -377,3 +377,5 @@ three options; A5 checks each safe option's own.
   (`PGPASSWORD=`), never `token` or `secret`. Its test was seen failing first. On `records`, the only names it newly
   takes are `PGPASSWORD=` in slice-012a's own messages, which Done when 2 allows.
 - **The README and, on `records`, the data page and the catalog,** in A5's and A6's words, with A5's limit.
+- **`pnpm check --force` at `6e79766`:** exit 0, 22 tasks, 263 s; unit 1383 and 1 expected fail at 100%, property 32,
+  scenarios 453, 1 expected fail, 230 skipped, integration 110, sizes, limits, format and every exclusions check.
