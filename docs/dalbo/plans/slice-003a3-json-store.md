@@ -114,7 +114,8 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
    a write stopped partway: whole, its facts are
    appended where they're missing, by id, then it's removed; torn, it's removed and nothing of it kept,
    since no log was touched before it was whole. **A log's torn last line** (stopped mid-append) is
-   dropped on read and said, on stderr, once a read, in these words (amended 2026-12-14, cl-rp1's msg 55, 3: Design
+   dropped on read and said, on stderr, once a command however many times it reads the log (amended 2026-12-15,
+   cl-rv1's msg 107: "once a read" said one torn line four times in one `slices`), in these words (amended 2026-12-14, cl-rp1's msg 55, 3: Design
    11 promised words and gave none): `dalbo: <log, from the root>: its last line was torn, a write stopped partway;
    dropped (<n> bytes)`; under the lock, before the replay appends, the log is cut back to its last
    newline, so the replayed line never joins a torn one (cl-rp1's 2). **A line that isn't the last and isn't a valid fact** (not
@@ -150,7 +151,9 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
      not there, so missing (cl-rp1's 3: the JSON store is there when `<root>/store/` is; its version, as
      Evolu's, is the config's claim; and slice-003a2c's refinement widened, a `parity` entry naming two or
      three stores, one of each type), and refuses as slice-003a2c has it, naming `facts copy`, which fills it with every
-     fact the others hold, each with its author ("Filled when it's added"). **The `parity` entry names every store
+     fact the others hold, each with its author ("Filled when it's added"). **Its loss is said in the others' words**
+     (amended 2026-12-15, cl-rv1's msg 107, 2: ALL-26 is one scenario over every set): `store isn't in <root>, and dalbo-store.json
+     says it was made`, as `dalbo-db.sqlite isn't in <folder>` is, the root and folder given as values. **The `parity` entry names every store
      there is** (amended 2026-12-14, cl-vk7's msg 107, "yes", cl-albo1 msg 300): a store listed in the config and left
      out of `parity`'s list would take no write and never be compared, so the config is refused, naming the one left
      out (`the parity entry names every store there is: not json`). Parity is over the stores it names, any two or the
@@ -458,4 +461,6 @@ Dated entries; resume from the last.
 - **2026-12-14:** **The plans reconciled and approved:** the verification (cl-rv1) and the implementation (cl-rp1), written apart, both merged in one merge, every row matching, each approved by the other's author, and cl-vk7, the builder, "buildable" at `23f0afc`. `slice-003a3.reconciliation` merged here at `923f1de` (`docs/dalbo/system-of-record/slices/slice-003a3/reconciliation.md`).
 - **2026-12-14:** **Amended by the slice owner** (cl-albo1 msg 300, from cl-vk7's msg 107, building): the `parity` entry names every store in the config, any two or the three (Design 6).
 - **2026-12-14:** **Built:** cl-rv1's checks handed off at `ee79807`, cl-vk7's build at `6a96ea0` (its msg 115), parts 1 to 10; both merged into `slice-003a3.reconciliation`, the build at `489f0da`, no conflicts.
-- **Next:** cl-rv1, on the reconciliation's head: P1, `configReadBack` and `importRoundTrip` over `json`, and the `features-json` set with H2 (its verification's "To come, at the reconciliation"); each expected failure read failing for its own reason, then unmarked. Then the sign-off.
+- **2026-12-15:** cl-rv1's checks against the build at `38ef025` (its msg 107), merged here: every mark read and taken off but J3's torn line; P1, `configReadBack` over `json`, `features-json` and the parity set on three added; `pnpm check --force` exit 0.
+- **2026-12-15:** **Amended by the slice owner** (cl-albo1 msg 317, from cl-rv1's msg 107): a torn line said once a command (Design 3); the JSON store's loss in the others' words (Design 6). A JSON store from `facts import`'s zip isn't this slice's (backlog item 98).
+- **Next:** cl-vk7 builds the two amendments; cl-rv1 takes J3's `it.fails` and ALL-26's skip off against them; then the sign-off.
