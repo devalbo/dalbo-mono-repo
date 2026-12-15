@@ -34,7 +34,7 @@ const BY_PLACE: Secret = {
 const ALL = [TOKEN, AWS, NAMED, BY_PLACE];
 
 const RUN_LINES = [
-  "echo dalbo: run blk-v3",
+  "echo dalbo: run verify-3",
   `echo deploy with ${TOKEN.words.join(" ")} now`,
   `pnpm dalbo slices --author devalbo --because ${NAMED.words.join(" ")}`,
   `dalbo slices --author devalbo --rely ${RELAY_BY_PLACE}`,
@@ -60,13 +60,13 @@ describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", (
     "nothing of a secret in cmd's row, the run's targetsTyped or a line's own row",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      await dalbo(workspace, ["cmd", "blk-v3", "--author", "devalbo", "--", ...RUN_LINES], AS);
-      const refused = ["cmd", "blk-v3b", "--author", "devalbo", "--", ...REFUSED_LINES];
+      await dalbo(workspace, ["cmd", "verify-3", "--author", "devalbo", "--", ...RUN_LINES], AS);
+      const refused = ["cmd", "verify-4", "--author", "devalbo", "--", ...REFUSED_LINES];
       expect(await dalbo(workspace, refused, AS)).toMatchObject({ code: 2 });
       const rows = await ranIn(workspace);
 
-      const ran = cmdRow(rows, "blk-v3 ");
-      expectClean(ran, "cmd blk-v3");
+      const ran = cmdRow(rows, "verify-3 ");
+      expectClean(ran, "cmd verify-3");
       // The echo line by shape alone: the token's word in its place, quoted in the line as a word with
       // spaces is (the contract's third), the rest of the line kept.
       expect(ran?.["commandTyped"]).toMatch(/echo deploy with \\?"?<withheld: a token>\\?"? now/u);
@@ -77,8 +77,8 @@ describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", (
         expectClean(run, `targetsTyped: ${run["targetsTyped"] ?? ""}`);
       }
 
-      const stopped = cmdRow(rows, "blk-v3b");
-      expectClean(stopped, "cmd blk-v3b");
+      const stopped = cmdRow(rows, "verify-4");
+      expectClean(stopped, "cmd verify-4");
       expect(stopped?.["commandTyped"]).toContain("git push origin main");
       // The commit's message by shape alone: the AWS key taken, the rest of the line kept.
       expect(stopped?.["commandTyped"]).toContain("git commit -m");

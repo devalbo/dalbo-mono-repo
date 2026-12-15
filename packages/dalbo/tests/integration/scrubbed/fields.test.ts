@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type RanRow, ranIn, rowsOf } from "../../helpers/commandsRun.ts";
+import { commandFreeTextSchema } from "../../../src/facts/kinds/brands.ts";
 import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
 import { type Kind, leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "../../property/secrets.ts";
 
@@ -67,8 +68,8 @@ const RUNS: readonly (readonly string[])[] = [
 const expectRelay = (rows: readonly RanRow[]): void => {
   const refused = rowsOf(rows, "slices").find((row) => row["refusalCode"] === "VALUE_INVALID");
   expectClean(refused, [byPlace]);
-  // Not read: the option kept as typed, every other word withheld (Design 1, amended, A2).
-  expect(typed(refused)).toContain("--relay <withheld>");
+  // Not read: the option kept as typed, its value withheld with the kind its place says (C9).
+  expect(typed(refused)).toMatch(/--relay "?<withheld: a relay address>"?/u);
   const read = rowsOf(rows, "slices").find(
     (row) => row["refusalCode"] === "" && typed(row).includes("--relay"),
   );
@@ -126,32 +127,72 @@ describe("slice-012a, V1: every field a command fills, scrubbed (Done when 1)", 
   );
 });
 
-describe("slice-012a, V1: scrubbed first, then cut (Design 1)", () => {
+/** A command's most, read from its brand (Design 1, A4: "the brand and the size should be coupled"). */
+const MOST = commandFreeTextSchema.maxLength ?? 0;
+
+describe("slice-012a, V1: a command over its most refused, never cut (Design 1, A4)", () => {
   it(
-    "a secret straddling commandTyped's 8,000 cut, and one at --because's 4,000, neither kept",
+    "refused before it runs, COMMAND_TOO_LONG, its row as a command not read keeps it",
+    async () => {
+      expect(MOST).toBeGreaterThan(0);
+      const workspace = await setUpWorkspace("sqlite");
+      const [tokenWord = ""] = secretOf("a token").words;
+      const long = `${"a".repeat(MOST)} ${tokenWord}`;
+      const refused = await dalbo(workspace, ["slices", "--author", "devalbo", long], AS);
+      expect(refused.code).toBe(2);
+      expect(refused.stdout + refused.stderr).toContain("COMMAND_TOO_LONG");
+      const block = ["cmd", "verify-5", "--author", "devalbo", "--", `echo ${long}`];
+      const after = "pnpm dalbo slice add --name after --author devalbo";
+      expect((await dalbo(workspace, [...block, after], AS)).code).toBe(2);
+
+      const rows = await ranIn(workspace);
+      const kept = rowsOf(rows, "slices").find((row) => row["refusalCode"] === "COMMAND_TOO_LONG");
+      expectClean(kept, [secretOf("a token")]);
+      expect(typed(kept)).toContain("slices --author devalbo <withheld>");
+      expect(typed(kept).length).toBeLessThan(200);
+      // The block refused before any line ran: no slice "after".
+      expect(rows.some((row) => typed(row).includes("--name after") && row["inRunId"] !== "")).toBe(
+        false,
+      );
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("slice-012a, V1: a scrub's growth (Design 1, A4, 5)", () => {
+  it(
+    "a line within its most that a scrub takes past it, kept as one not read, never cut",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      const token = secretOf("a token");
-      const [tokenWord = ""] = token.words;
-      // A block, read: its lines long enough that the token starts 10 characters before the cut.
-      const before = 'dalbo cmd blk-cut --author devalbo -- "echo ';
-      const between = '" "echo ';
-      const filler = "a".repeat(8000 - 10 - before.length - between.length);
-      const lines = [`echo ${filler}`, `echo ${tokenWord}`];
-      await dalbo(workspace, ["cmd", "blk-cut", "--author", "devalbo", "--", ...lines], AS);
+      // 10 under the most as typed; `ws://a`, six characters, comes back as `<withheld: a relay address>`.
+      const before = 'dalbo cmd verify-6 --author devalbo -- "echo ';
+      const after = ' ws://a"';
+      const filler = "a".repeat(MOST - 10 - before.length - after.length);
+      const line = `echo ${filler} ws://a`;
+      expect(
+        (await dalbo(workspace, ["cmd", "verify-6", "--author", "devalbo", "--", line], AS)).code,
+      ).toBe(0);
+      const grown = rowWith(await ranIn(workspace), "cmd", "--author devalbo");
+      expect(grown, "the block's row").toBeDefined();
+      expect(typed(grown)).not.toContain("ws://a");
+      expect(typed(grown)).toContain("<withheld>");
+      expect(typed(grown).length).toBeLessThanOrEqual(MOST);
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("slice-012a, V1: --because near its most (Design 1)", () => {
+  it(
+    "a relay address at --because's end, near its 4,000, not kept",
+    async () => {
+      const workspace = await setUpWorkspace("sqlite");
       const relay = secretOf("a relay address");
       const tail = ` ${relay.words.join(" ")}`;
       const long = `${"b".repeat(3990 - tail.length)}${tail}`;
       expect(long).toHaveLength(3990);
       await dalbo(workspace, ["slices", "--because", long], AS);
-
-      const rows = await ranIn(workspace);
-      const cut = rowWith(rows, "cmd", "blk-cut");
-      expectClean(cut, [token]);
-      // Cut first, only the token's first 10 characters would be kept: none of them is.
-      expect(typed(cut)).not.toContain(tokenWord.slice(0, 10));
-      expect(typed(cut)).toHaveLength(8000);
-      const because = rowsOf(rows, "slices").find((row) =>
+      const because = rowsOf(await ranIn(workspace), "slices").find((row) =>
         (row["invokedBecause"] ?? "").startsWith("bbb"),
       );
       expectClean(because, [relay]);
