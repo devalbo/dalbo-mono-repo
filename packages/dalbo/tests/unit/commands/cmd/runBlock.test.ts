@@ -108,12 +108,15 @@ describe("a block stopped, or refused before it runs", () => {
 });
 
 describe("a block's other lines: cd and git's", () => {
-  it("changes the folder for the lines after a cd, and stops at one that isn't there", async () => {
+  it("changes the folder for the lines after a cd, and stops at one that isn't there, or is a file", async () => {
     const { fake, asked } = withGit(workspace(), [out("")]);
     expect((await cli(fake, "cmd", "blk-4", "cd /repo/packages", "git status")).code).toBe(0);
     expect(asked).toEqual(["git status in /repo/packages"]);
     expect((await cli(fake, "cmd", "blk-5", "cd /nowhere")).code).toBe(1);
     expect(fake.printedError).toContain("dalbo: no folder /nowhere");
+    expect((await cli(fake, "cmd", "blk-6", "cd /repo/package.json", "git status")).code).toBe(1);
+    expect(fake.printedError).toContain("dalbo: /repo/package.json isn't a folder");
+    expect(asked).toEqual(["git status in /repo/packages"]);
   });
 
   it("runs a git line, passes on what it printed, and keeps a row of git's words", async () => {
