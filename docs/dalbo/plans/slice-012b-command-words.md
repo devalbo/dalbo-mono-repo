@@ -158,11 +158,12 @@ The recording's own cost, `DALBO_TIMINGS=1` before and after, within slice-013a'
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit             | Verified by                                                                                                          | Came back                                                                                                              |
-| ---- | ------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 0    | `ede8c8d`          | cl-vk7: typecheck, lint, format; unit tests with coverage                                                            | 1290 and 1 expected fail, coverage 100%                                                                                |
-| 1    | `bebf888`          | cl-vk7: the same; the passthrough test fails before it (`wordsOf` gave nothing for one)                              | 1293 and 1 expected fail, coverage 100%                                                                                |
-| 2    | this step's commit | cl-vk7: `pnpm check --force`, exit 0, 4 min 2 s; the value rule broken by hand, every command's property case failed | unit 1301 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
+| Step | Commit             | Verified by                                                                                                                                                             | Came back                                                                                                              |
+| ---- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 0    | `ede8c8d`          | cl-vk7: typecheck, lint, format; unit tests with coverage                                                                                                               | 1290 and 1 expected fail, coverage 100%                                                                                |
+| 1    | `bebf888`          | cl-vk7: the same; the passthrough test fails before it (`wordsOf` gave nothing for one)                                                                                 | 1293 and 1 expected fail, coverage 100%                                                                                |
+| 2    | `a67f286`          | cl-vk7: `pnpm check --force`, exit 0, 4 min 2 s; the value rule broken by hand, every command's property case failed                                                    | unit 1301 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
+| 3    | this step's commit | cl-vk7: `pnpm check --force`, exit 0, 4 min; `facts`' `ZIP` put back on Optique's `argument` by hand, `facts export` and `facts import` failed the test over `COMMANDS` | unit 1316 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
 
 ## What went differently from the plan, and why
 
@@ -195,6 +196,17 @@ learned. Never the plan rewritten.
   `main`, far over the 12, and isn't this slice's to regroup.
 - **Step 2, `--` in `resolvedToCommand` only when a positional begins with a dash** (Design 1's first paragraph). Its
   example, `slice set --owner devalbo -- slice-001`, read as the order alone: options first, whenever there's a `--`.
+- **Step 3, dalbo's refusal known by the message itself:** `refusal` builds the whole message and keeps it in a
+  `WeakSet`, and `sayUnread` asks the set (`isRefusal`), not the words. Optique passes the message up unchanged, through
+  `object`, `merge` and `or`, so nothing is matched by its text. The `": "` test, and the colon dropped for `--note is
+  …`, moved into `refusal`, where the message is built.
+- **Step 3, the test over `COMMANDS` counts a refusal only where the same words with a good value parse:** given
+  alone, an option's refusal can be a required argument's missing instead. Each command has words it takes whole, and
+  each metavar a value its schema takes.
+- **Step 3, START-25's test parses the real alternatives:** `PLAN_WORDS`, the `or` of `--plan-from` and `--title`, is
+  exported and `startWords` takes it, so the test parses what `slice start` declares, rather than a copy built by
+  name as Design 4 has it; `NEITHER_WORDS` is what `runStart` prints. In `values.test.ts`, as `main.test.ts` is at 300
+  lines.
 
 ## Closeout
 

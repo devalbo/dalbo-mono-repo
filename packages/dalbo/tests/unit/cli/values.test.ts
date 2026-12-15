@@ -1,5 +1,11 @@
+import { formatMessage, parseSync } from "@optique/core";
 import { describe, expect, it } from "vitest";
-import { USAGE } from "../../../src/cli/sliceCli.ts";
+import { isRefusal } from "../../../src/cli/args.ts";
+import { COMMANDS } from "../../../src/cli/commands.ts";
+import { cliWordSchema } from "../../../src/cli/words.ts";
+import { leavesOf } from "../../../src/recording/marks.ts";
+import type { Declared } from "../../../src/recording/recorded.ts";
+import { NEITHER_WORDS, PLAN_WORDS, USAGE } from "../../../src/cli/sliceCli.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
 
@@ -59,5 +65,87 @@ describe("a value dalbo can't read", () => {
     const unknown = await cli(workspace(), "slices", "--frob");
     expect(unknown.code).toBe(2);
     expect(unknown.printed).toEqual([expect.stringMatching(/^dalbo: Unexpected option/u), USAGE]);
+  });
+});
+
+/** Values some schema refuses: empty, a space, a control character, a word no id takes, over every maximum. */
+const REFUSED = ["", " ", "\u0000x", "Not An Agent!", "n".repeat(100_001)];
+
+/** Words each command takes whole, its arguments by their metavar: what a value is refused among. */
+const BASE: Readonly<Record<string, readonly string[]>> = {
+  "slice add": ["--name", "x"],
+  "slice assign": ["slice-001", "devalbo"],
+  "slice set": ["slice-001"],
+  "slice start": ["slice-001", "--title", "the store"],
+  "facts export": ["facts.zip"],
+  "facts import": ["facts.zip"],
+  cmd: ["checkpoint-1", "dalbo slices"],
+};
+
+/** A value each metavar takes. */
+const GOOD: Readonly<Record<string, string>> = {
+  AGENT: "devalbo",
+  BLOCK: "checkpoint-1",
+  BRANCH: "main",
+  FILE: "plans/new.md",
+  FOLDER: "/tmp/records",
+  HASH: "0123456789ab",
+  LINE: "dalbo slices",
+  NAME: "short-x",
+  PATH: "docs/dalbo/plans/x.md",
+  PORT: "4398",
+  PURPOSE: "implementation",
+  SLICE: "slice-001",
+  SLIK: "0123456789abcdefghijkl",
+  STATE: "building",
+  STORE: "json",
+  TEXT: "on it",
+  TITLE: "the store",
+  URL: "ws://localhost:4398/",
+  WHEN: "2026-12-14",
+  ZIP: "facts.zip",
+};
+
+const parsedBy = (command: Declared, given: readonly string[]) =>
+  parseSync(
+    command.options,
+    given.map((word) => cliWordSchema.parse(word)),
+  );
+
+describe("every value refused is refused as VALUE_INVALID, dalbo's own (slice-012b, Design 3)", () => {
+  it.each(COMMANDS.map((command) => [command.name, command] as const))(
+    "%s: each option and argument that refuses a value says it in dalbo's words",
+    (_, command) => {
+      const base = BASE[command.name] ?? [];
+      let refused = 0;
+      for (const leaf of leavesOf(command.options.usage)) {
+        const metavar = leaf.metavar;
+        if (metavar === undefined) continue;
+        const at = base.indexOf(GOOD[metavar] ?? "");
+        const withValue = (word: string) =>
+          leaf.type === "option"
+            ? [...base.filter((each) => each !== leaf.names[0]), leaf.names[0] ?? "", word]
+            : base.map((each, index) => (index === at ? word : each));
+        if (!parsedBy(command, withValue(GOOD[metavar] ?? "x")).success) continue;
+        for (const bad of REFUSED) {
+          const parsed = parsedBy(command, withValue(bad));
+          if (!parsed.success) {
+            expect(isRefusal(parsed.error), `${command.name} ${withValue(bad).join(" ")}`).toBe(
+              true,
+            );
+            refused += 1;
+          }
+        }
+      }
+      expect(refused, command.name).toBeGreaterThan(0);
+    },
+  );
+});
+
+describe("START-25's words are the parser's own (slice-012b, Design 4)", () => {
+  it("prints, for a plan given neither, what Optique says of slice start's two alternatives", () => {
+    const parsed = parseSync(PLAN_WORDS, []);
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) expect(`dalbo: ${formatMessage(parsed.error)}`).toBe(NEITHER_WORDS);
   });
 });

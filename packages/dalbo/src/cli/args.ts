@@ -1,10 +1,17 @@
-import { formatMessage, option, optional, parseSync } from "@optique/core";
-import type { NonEmptyString, Parser, ValueParser } from "@optique/core";
+import {
+  argument as optiqueArgument,
+  formatMessage,
+  option as optiqueOption,
+  optional,
+  parseSync,
+} from "@optique/core";
+import type { ArgumentOptions, NonEmptyString, Parser, ValueParser } from "@optique/core";
 import {
   lineBreak,
   type Message,
   message,
   metavar as metavarTerm,
+  optionNames,
   text,
   valueSet,
 } from "@optique/core/message";
@@ -114,6 +121,39 @@ export const value = <S extends z.ZodType>(
   format: String,
 });
 
+/** Each refusal of a value built here: `sayUnread` knows dalbo's own by this, not by its words. */
+const REFUSALS = new WeakSet<Message>();
+
+/**
+ * A value refused, whole, in dalbo's words (slice-012b, Design 3): the option or argument, then why;
+ * after a colon, or, said of the option itself (`--note is …`), with none.
+ */
+const refusal =
+  (named: Message) =>
+  (error: Message): Message => {
+    const [first] = error;
+    const ofIt = first?.type === "text" && first.text.startsWith(OF_THE_OPTION);
+    const whole = ofIt ? [...named, ...error] : message`${named}: ${error}`;
+    REFUSALS.add(whole);
+    return whole;
+  };
+
+/** Whether Optique's refusal is one of dalbo's own: a value refused by an option or argument of dalbo's. */
+export const isRefusal = (error: Message): boolean => REFUSALS.has(error);
+
+/** An option with a value, dalbo's: a value it refuses is said whole, in dalbo's words (Design 3). */
+export const option = <T>(name: `--${string}`, parser: ValueParser<"sync", T>) =>
+  optiqueOption(name, parser, {
+    errors: { invalidValue: refusal(message`${optionNames([name])}`) },
+  });
+
+/** An argument, dalbo's: a value it refuses is said whole, in dalbo's words (Design 3). */
+export const argument = <T>(parser: ValueParser<"sync", T>, options: ArgumentOptions = {}) =>
+  optiqueArgument(parser, {
+    ...options,
+    errors: { invalidValue: refusal(message`${metavarTerm(parser.metavar)}`) },
+  });
+
 /** An option with a value, given or not: `--name <METAVAR>`. */
 export const valued = <S extends z.ZodType>(
   name: `--${string}`,
@@ -122,27 +162,11 @@ export const valued = <S extends z.ZodType>(
   placeholder: NoInfer<z.output<S>>,
 ) => optional(option(name, value(schema, metavar, placeholder)));
 
-/**
- * Whether Optique's refusal is a value parser's: the option or argument, then ": ", then the value
- * parser's words. Optique's own refusals (an option missing, unknown, twice) never begin so.
- */
-const isUnreadValue = ([first, second]: Message): boolean =>
-  (first?.type === "optionNames" || first?.type === "metavar") &&
-  second?.type === "text" &&
-  second.text === ": ";
-
 /** Says why the words couldn't be read (Optique's `error`), and the usage when it's Optique's own. */
 const sayUnread = (ctx: Context, error: Message, usage: Usage): void => {
-  if (isUnreadValue(error)) {
-    // A value it can't read is dalbo's own refusal, without the usage (Design 22); one said of the
-    // option itself loses Optique's colon.
-    const words = error.slice(2);
-    const [first] = words;
-    const ofIt = first?.type === "text" && first.text.startsWith(OF_THE_OPTION);
-    refuse(ctx, {
-      code: "VALUE_INVALID",
-      message: ofIt ? [...error.slice(0, 1), ...words] : error,
-    });
+  if (isRefusal(error)) {
+    // A value it can't read is dalbo's own refusal, without the usage (Design 22).
+    refuse(ctx, { code: "VALUE_INVALID", message: error });
     return;
   }
   ctx.print(shownWords(`dalbo: ${formatMessage(error)}`));
