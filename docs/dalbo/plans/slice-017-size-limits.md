@@ -47,7 +47,7 @@ Each limit written once, read by everything that holds it, overridable by a repo
       size rules `pedantic` holds at today's values: a test reading `oxlint.config.ts` back, each package's values its limits;
       a file of 301 lines failing the lint, made once by hand and said in the verification record, not kept. _Why:_ an oxlint
       upgrade can't move them unseen (item 87). **Ticked:** `oxlint.config.ts` and `tests/unit/lintConfig.test.ts` (`0753499`); the 301-line file, the 51-line function and the other three rules made once by hand, under the new config and the old `.oxlintrc.json`, each refused at the same count (the verification record).
-- [x] The folder check fails on a folder over its limit and not listed, a listed one grown, and a row for one back within it,
+- [ ] The folder check fails on a folder over its limit and not listed, a listed one grown, a listed one shrunk and its row not lowered (amended 2026-12-15), and a row for one back within it,
       and leaves `archive/` out: unit tests of each, over paths given. On the repo's tree it's proved by `pnpm check` running
       its task with the nine rows, never by a test, since tests never run git. _Why:_ the folders over 12 can shrink and never
       grow, and no new one goes over. **Ticked:** `tests/unit/folderSizes/` (`8d709d6`), `archive/` among the packages left out; `pnpm check`'s `sizes` at the head, "59 folders, none past its package's limit but the 9 listed".
@@ -89,8 +89,12 @@ Each limit written once, read by everything that holds it, overridable by a repo
    in, at its count then, with devalbo's words as its approval: on `main` at `e0763d2`, `packages/dalbo`'s `src/commands` 23,
    `src/commands/store` 13, `src/facts` 30, `src/facts/kinds` 14, `tests/helpers` 52, `tests/integration` 22,
    `tests/unit/commands` 24, `tests/unit/commands/store` 15 and `tests/unit/facts` 21, counted again at the build from the
-   branch's tree (cl-rp1 and cl-rv1 each counted these at `e0763d2`). A listed folder may shrink, never grow; a folder not
-   listed may never pass its limit; a listed one back within it fails until its row is taken off. Its refusals are bfg's
+   branch's tree (cl-rp1 and cl-rv1 each counted these at `e0763d2`). A listed folder may shrink, never grow, **and a shrink is kept**: a listed folder below its row's count fails until
+   the row is lowered to it, as a listed one back within its limit fails until its row is taken off; a folder not listed
+   may never pass its limit. **Amended, 2026-12-15** (devalbo, asked cl-rp1's landing finding 3, "Should a shrink lower its
+   row?": "Yes, in slice-017 now"; bfg's ratchet doesn't keep one). The refusal names the folder, its count and its row's,
+   and says to lower the row. Lowering a row tightens it, so it needs no approval words of its own: it keeps the ones it
+   had. The check never writes the list; a person or a clanker lowers the row, in the commit that shrank the folder. Its refusals are bfg's
    words, the rule named as the style guide's. A root moon task, `sizes`, runs it once over the repo; `pnpm check` names it.
    **Git behind its interface** (cl-rp1's 5): the core takes the paths listed, and `bin/` lists them through a runner, as
    bfg's `command.ts` takes its `Runner`.
@@ -218,4 +222,7 @@ The reviewers' reports, their answers, the last round, and the maintainer's answ
 - **2026-12-15:** slice-012b on `main` at `a8d926a` (cl-ops1 msg 109). `main` merged in at `0ecc129`; the nine folders
   counted again, each at its row's count, and no folder new past 12, so the list is unchanged. `pnpm check --force` there,
   exit 0. Handed off again at its new head (cl-rv1 msg 129).
-- **Next:** cl-ops1's candidate, the landing's reviews by cl-rp1 and cl-vk7.
+- **2026-12-15:** **Amended** at the landing, from cl-rp1's finding 3 (msg 82): a shrink is kept, a listed folder below
+  its row failing until the row is lowered (devalbo: "Yes, in slice-017 now"). Design 3 and Done when 3. The head
+  `d1a1c76` taken back, built, and handed off again; the landing's reviews asked again.
+- **Next:** cl-ops1's candidate, the landing's reviews by cl-rp1 and cl-vk7, asked again at the new head.
