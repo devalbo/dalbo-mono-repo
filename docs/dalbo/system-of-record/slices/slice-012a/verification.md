@@ -216,10 +216,10 @@ with who it touches.
   (`the row kept of … names` and `doesn't name`, by `facts export`), and one for `usage --block … doesn't name`.
 - **V10's second case is made, not written by hand:** a write on SQLite alone keeps its row pending with `missing`
   `["evolu"]` (slice-013a, Design 16); `facts copy` levels the pair for its slice, and the pair's next write drains it.
-- **The integration tests' folder grows by one,** `tests/integration/scrubbed/`, holding V1, V3, V7, V8 and V10 and
-  their two helpers. slice-017's ratchet lists `packages/dalbo/tests/integration` at 22: once slice-017 is on `main`,
-  this folder's 23 is refused unless the row is approved or a folder of the integration tests moves. Asked of the slice
-  owner and the planner (cl-rv1 msg 130).
+- **The integration tests' folder regrouped before it grows** (devalbo, 2026-12-15, asked my msg 130 question: "Regroup
+  first, in 012a"; the plan's step 0 at `413e9eb`): the scenarios' four steps files into `tests/integration/steps/`
+  (`1c6fb42`), the folder 22 to 19, and 20 with `scrubbed/`, which holds V1, V3, V7, V8 and V10. slice-017's row for it
+  comes down to 20 at whichever merge of `main` meets both.
 - **Four faults of my own, found by running the checks over cl-vk7's steps at `6a67b74`** (cl-rv1 msg 133): V2 and V4
   gave `scrubWords` the reader's `{word, part}` rather than each word's `Part`, as the contract has it, so V4 passed
   without testing anything and V2 failed for the wrong reason; my OpenAI key was shorter than a real one, and than the
