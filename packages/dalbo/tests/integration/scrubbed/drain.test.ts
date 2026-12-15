@@ -40,7 +40,7 @@ describe("slice-012a, V10: the drain (Design 4)", () => {
       const [drained] = rowsOf(await ranIn(workspace), "slices");
       expect(drained, "the read's row, drained").toBeDefined();
       expect(leaked(JSON.stringify(drained), [TOKEN]), JSON.stringify(drained)).toBeNull();
-      expect(drained?.["invokedBecause"]).toContain("***redacted: a token***");
+      expect(drained?.["invokedBecause"]).toContain("<withheld: a token>");
       expect(drained?.["id"]).toMatch(/^[\w-]{22}$/u);
     },
     SPAWNS_MS,

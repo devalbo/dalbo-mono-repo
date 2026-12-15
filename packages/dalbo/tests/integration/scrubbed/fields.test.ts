@@ -28,7 +28,7 @@ const KINDS: readonly Kind[] = [
   "a named secret",
 ];
 
-const wordOf = (kind: Kind): string => `***redacted: ${kind}***`;
+const wordOf = (kind: Kind): string => `<withheld: ${kind}>`;
 
 const secretOf = (kind: Kind): Secret => {
   const found = SECRETS.find((secret) => secret.kind === kind);
@@ -66,7 +66,8 @@ const RUNS: readonly (readonly string[])[] = [
 const expectRelay = (rows: readonly RanRow[]): void => {
   const refused = rowsOf(rows, "slices").find((row) => row["refusalCode"] === "VALUE_INVALID");
   expectClean(refused, [byPlace]);
-  expect(typed(refused)).toContain(wordOf("a relay address"));
+  // Not read: the option kept as typed, every other word withheld (Design 1, amended, A2).
+  expect(typed(refused)).toContain("--relay <withheld>");
   const read = rowsOf(rows, "slices").find(
     (row) => row["refusalCode"] === "" && typed(row).includes("--relay"),
   );
@@ -79,23 +80,21 @@ const expectRelay = (rows: readonly RanRow[]): void => {
 const expectBecause = (rows: readonly RanRow[]): void => {
   const because = rowWith(rows, "slices", "--because");
   expectClean(because, SECRETS);
-  // A login named by its kind's first words: the table's rows say "a login in an address" and "a login
-  // with no scheme", and the word may give either (Design 1 gives only the relay address's).
+  // Each kind by its word, a login one word for both of the table's rows (amended at `6969362`).
   for (const kind of KINDS) {
-    const named = kind === "a login" ? "***redacted: a login" : wordOf(kind);
-    expect(because?.["invokedBecause"], kind).toContain(named);
-    expect(typed(because), kind).toContain(named);
+    expect(because?.["invokedBecause"], kind).toContain(wordOf(kind));
+    expect(typed(because), kind).toContain(wordOf(kind));
   }
 };
 
-/** A mistyped option's value, with no shape: `***redacted***`, the option kept as typed. */
+/** A mistyped option's value, in a command not read: `<withheld>`, the option kept as typed (A2). */
 const expectMistyped = (rows: readonly RanRow[]): void => {
   for (const mistyped of ["--rely", "—relay"]) {
     const row = rowWith(rows, "slices", mistyped);
     expectClean(row, [byPlace]);
-    expect(typed(row), mistyped).toContain(`${mistyped} ***redacted***`);
+    expect(typed(row), mistyped).toContain(`${mistyped} <withheld>`);
   }
-  expect(typed(rowWith(rows, "slices", "--onwer"))).toContain("--onwer --rely ***redacted***");
+  expect(typed(rowWith(rows, "slices", "--onwer"))).toContain("--onwer --rely <withheld>");
 };
 
 describe("slice-012a, V1: every field a command fills, scrubbed (Done when 1)", () => {
@@ -109,21 +108,27 @@ describe("slice-012a, V1: every field a command fills, scrubbed (Done when 1)", 
       expectBecause(rows);
       expectMistyped(rows);
       const [set] = rowsOf(rows, "slice set");
+      // Refused, so not read: its names kept, the token withheld with no shape judged (A2).
       expectClean(set, [secretOf("a token")]);
-      expect(typed(set)).toContain(wordOf("a token"));
+      expect(typed(set)).toContain("slice set <withheld>");
     },
     SPAWNS_MS,
   );
+});
 
+describe("slice-012a, V1: scrubbed first, then cut (Design 1)", () => {
   it(
     "a secret straddling commandTyped's 8,000 cut, and one at --because's 4,000, neither kept",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
       const token = secretOf("a token");
       const [tokenWord = ""] = token.words;
-      // `dalbo slices --owner ` and the filler, so the token starts 10 characters before the cut.
-      const filler = "a".repeat(8000 - "dalbo slices --owner ".length - 10 - 1);
-      await dalbo(workspace, ["slices", "--owner", filler, tokenWord], AS);
+      // A block, read: its lines long enough that the token starts 10 characters before the cut.
+      const before = 'dalbo cmd blk-cut --author devalbo -- "echo ';
+      const between = '" "echo ';
+      const filler = "a".repeat(8000 - 10 - before.length - between.length);
+      const lines = [`echo ${filler}`, `echo ${tokenWord}`];
+      await dalbo(workspace, ["cmd", "blk-cut", "--author", "devalbo", "--", ...lines], AS);
       const relay = secretOf("a relay address");
       const tail = ` ${relay.words.join(" ")}`;
       const long = `${"b".repeat(3990 - tail.length)}${tail}`;
@@ -131,11 +136,11 @@ describe("slice-012a, V1: every field a command fills, scrubbed (Done when 1)", 
       await dalbo(workspace, ["slices", "--because", long], AS);
 
       const rows = await ranIn(workspace);
-      const cut = rowWith(rows, "slices", "--owner");
+      const cut = rowWith(rows, "cmd", "blk-cut");
       expectClean(cut, [token]);
       // Cut first, only the token's first 10 characters would be kept: none of them is.
       expect(typed(cut)).not.toContain(tokenWord.slice(0, 10));
-      expect(typed(cut).length).toBeLessThanOrEqual(8000);
+      expect(typed(cut)).toHaveLength(8000);
       const because = rowsOf(rows, "slices").find((row) =>
         (row["invokedBecause"] ?? "").startsWith("bbb"),
       );

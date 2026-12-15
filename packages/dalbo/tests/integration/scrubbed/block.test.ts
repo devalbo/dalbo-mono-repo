@@ -9,7 +9,7 @@ import { exportedRows } from "./exported.ts";
  * verification). V3, a block: a dalbo line with a secret, a mistyped one, an echo line with one,
  * then a refused block with a git line holding one and a line with a quote left open; nothing of
  * any kept in `cmd`'s own row, the run's `targetsTyped` or each line's row, the open-quote line
- * `***redacted***` whole, and only what the shape takes gone from the others. No git line runs:
+ * `<withheld>` whole, and only what the shape takes gone from the others. No git line runs:
  * the block with one is refused before any line does. V7: a note is kept as its writer wrote it,
  * and the same command's row is scrubbed (Design 2).
  */
@@ -69,10 +69,8 @@ describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", (
       expectClean(ran, "cmd blk-v3");
       // The echo line by shape alone: the token's word in its place, quoted in the line as a word with
       // spaces is (the contract's third), the rest of the line kept.
-      expect(ran?.["commandTyped"]).toMatch(
-        /echo deploy with \\?"?\*\*\*redacted: a token\*\*\*\\?"? now/u,
-      );
-      expect(ran?.["commandTyped"]).toContain("--rely ***redacted***");
+      expect(ran?.["commandTyped"]).toMatch(/echo deploy with \\?"?<withheld: a token>\\?"? now/u);
+      expect(ran?.["commandTyped"]).toContain("--rely <withheld>");
       for (const row of rowsOf(rows, "slices"))
         expectClean(row, `slices: ${row["commandTyped"] ?? ""}`);
       for (const run of await exportedRows(workspace, "runStarted")) {
@@ -84,8 +82,8 @@ describe("slice-012a, V3: a block's lines, each judged as its own (Design 1)", (
       expect(stopped?.["commandTyped"]).toContain("git push origin main");
       // The commit's message by shape alone: the AWS key taken, the rest of the line kept.
       expect(stopped?.["commandTyped"]).toContain("git commit -m");
-      expect(stopped?.["commandTyped"]).toContain("***redacted: a token***");
-      expect(stopped?.["commandTyped"]).toContain("***redacted***");
+      expect(stopped?.["commandTyped"]).toContain("<withheld: a token>");
+      expect(stopped?.["commandTyped"]).toContain("<withheld>");
       expect(stopped?.["commandTyped"]).not.toContain("open quote");
     },
     SPAWNS_MS,
@@ -108,7 +106,7 @@ describe("slice-012a, V7: only the command's record is scrubbed (Design 2)", () 
       expect(stateSet?.["note"]).toBe(note);
       const [ran] = rowsOf(await ranIn(workspace), "slice set");
       expect(leaked(JSON.stringify(ran), [NAMED])).toBeNull();
-      expect(ran?.["commandTyped"]).toContain("***redacted: a named secret***");
+      expect(ran?.["commandTyped"]).toContain("<withheld: a named secret>");
     },
     SPAWNS_MS,
   );

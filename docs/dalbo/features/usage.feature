@@ -64,19 +64,19 @@ Feature: dalbo usage
 
   Rule: What's kept of a mistyped command (slice-012a)
 
-    # cl-rv1's V5: Design 1, an unknown option's value in words not read, its kind when it has one.
+    # cl-rv1's V5: Design 1 as amended (A2): a command not read keeps its names and options, each value withheld.
     # usage, not slices: a slice command is given the tests' relay, whose own word would be counted.
     # The author by DALBO_AUTHOR: words not read can't name one, and a row needs one (R9).
     @USAGE-05
-    Scenario: a mistyped --relay refused, its row kept with the kind in the secret's place
+    Scenario: a mistyped --relay refused, its row kept with <withheld> in the secret's place
       When I run "DALBO_AUTHOR=devalbo pnpm dalbo usage --rely ws://someone:a-secret@localhost:9/"
       Then it exits 2
-      And the row kept of usage names --rely and ***redacted: a relay address***
+      And the row kept of usage names --rely <withheld>
       And the row kept of usage doesn't name someone and a-secret
 
     @USAGE-06
-    Scenario: a mistyped option's value with no shape, kept as ***redacted***
+    Scenario: a mistyped option's value with no shape, kept as <withheld>
       When I run "DALBO_AUTHOR=devalbo pnpm dalbo usage --rely hunter2"
       Then it exits 2
-      And the row kept of usage names --rely ***redacted***
+      And the row kept of usage names --rely <withheld>
       And the row kept of usage doesn't name hunter2

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { COMMANDS } from "../../src/cli/commands.ts";
 import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
 import { leavesOf } from "../../src/recording/marks.ts";
-import { type Part, type Reading, readWords, UNREAD } from "../../src/recording/reader.ts";
+import { type Reading, type ReadWords, readWords, UNREAD } from "../../src/recording/reader.ts";
 import type { Declared } from "../../src/recording/recorded.ts";
 import { scrubText, scrubWords } from "../../src/recording/scrub.ts";
 import { generated, type Random } from "../helpers/seeded.ts";
@@ -17,9 +17,9 @@ import { leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "./secrets.ts";
  * it, says it was taken, and is the same scrubbed again. Seeded: a failure names its seed.
  */
 
-/** Each word's part, as slice-012b's reader gives it: what `scrubWords` takes beside the words. */
-const partsOf = (words: readonly CliWord[], reading: Reading): readonly Part[] =>
-  readWords(words, reading).map(({ part }) => part);
+/** The reader's list of each word and its part: what `scrubWords` takes (cl-rv1 msg 137, 2). */
+const partsOf = (words: readonly CliWord[], reading: Reading): ReadWords =>
+  readWords(words, reading);
 
 const CASES = 400;
 
@@ -134,7 +134,7 @@ describe("slice-012a, V2: no secret is kept (cl-rv1's property test)", () => {
       const { given, reading, placed } = aLine(random, secret);
       const once = scrubWords(given, partsOf(given, reading));
       expect(leaked(kept(once), placed.secrets), `${given.join(" ")} => ${kept(once)}`).toBeNull();
-      expect(kept(once), given.join(" ")).toContain("***redacted");
+      expect(kept(once), given.join(" ")).toContain("<withheld");
       expect(scrubWords(once, partsOf(once, reading)), kept(once)).toEqual(once);
     });
   });
@@ -161,7 +161,7 @@ describe("slice-012a, V2: no secret is kept (cl-rv1's property test)", () => {
       const text = [...before, ...secret.words, ...after].join(" ");
       const once = scrubText(text);
       expect(leaked(once, [secret]), `${text} => ${once}`).toBeNull();
-      expect(once, text).toContain("***redacted");
+      expect(once, text).toContain("<withheld");
       expect(scrubText(once), once).toBe(once);
     });
   });

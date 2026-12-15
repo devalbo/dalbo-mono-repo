@@ -237,7 +237,7 @@ describe("R10: --relay withheld, in every field (Designs 10, 25; slice-012a, V1)
       expect(JSON.stringify(row)).not.toContain("a-secret");
       expect(JSON.stringify(row)).not.toContain("someone");
       expect(row?.["refusalCode"]).toBe("VALUE_INVALID");
-      expect(row?.["commandTyped"]).toContain("***redacted: a relay address***");
+      expect(row?.["commandTyped"]).toContain("--relay <withheld>");
       // Words not read resolve to no command: an empty cell in the export's CSV.
       expect(row?.["resolvedToCommand"]).toBe("");
       // An address it takes, in a command read: withheld in both (cl-rv1's review of slice-012b, 3).
@@ -247,8 +247,8 @@ describe("R10: --relay withheld, in every field (Designs 10, 25; slice-012a, V1)
         (each) => each["refusalCode"] === "",
       );
       expect(JSON.stringify(read)).not.toContain("localhost:9");
-      expect(read?.["commandTyped"]).toContain("***redacted: a relay address***");
-      expect(read?.["resolvedToCommand"]).toContain("***redacted: a relay address***");
+      expect(read?.["commandTyped"]).toContain("<withheld: a relay address>");
+      expect(read?.["resolvedToCommand"]).toContain("<withheld: a relay address>");
     },
     SPAWNS_MS,
   );
