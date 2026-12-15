@@ -82,7 +82,7 @@ const becauseOf = (because: BecauseFreeText | null): BecauseFreeText | null =>
  */
 /**
  * A kept line judged again at the drain: one cut at 8,000 inside a quote, as this dalbo cuts a long
- * line, is closed first, so it's judged as its command rather than put as `***redacted***` whole;
+ * line, is closed first, so it's judged as its command rather than put as `<withheld>` whole;
  * then cut again (cl-rv1's V1, run over the build).
  */
 const drained = (line: string): CommandFreeText => {

@@ -99,7 +99,7 @@ const readParts = (command: Declared, given: readonly CliWord[]): readonly strin
 };
 
 /** What the scrubber puts in a secret's place, of any kind. */
-const SCRUBBED = "***redacted";
+const SCRUBBED = "<withheld";
 
 /** Whether `--relay` is given as an option, not as another's value, as the reader reads it. */
 const relayIn = (command: Declared, given: readonly CliWord[]): boolean =>

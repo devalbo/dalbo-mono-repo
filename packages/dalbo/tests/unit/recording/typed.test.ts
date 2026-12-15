@@ -1,4 +1,5 @@
 import { object, option, string } from "@optique/core";
+import { COMMANDS } from "../../../src/cli/commands.ts";
 import { describe, expect, it } from "vitest";
 import { safe } from "../../../src/recording/marks.ts";
 import { FACTS_MIGRATE } from "../../../src/cli/factsCli.ts";
@@ -31,11 +32,12 @@ describe("what's kept of what was typed (slice-013a, Design 2, chosen 4 and 7)",
   });
 
   it("scrubs --relay's value, after it or in --relay= (slice-012a)", () => {
-    expect(typedOf(words("slices", "--relay", "ws://secret:4398"))).toBe(
-      `dalbo slices --relay "***redacted: a relay address***"`,
+    const slices = { named: 1, options: SLICES.options.usage, read: true };
+    expect(typedOf(words("slices", "--relay", "ws://secret:4398"), "dalbo", slices)).toBe(
+      `dalbo slices --relay "<withheld: a relay address>"`,
     );
-    expect(typedOf(words("slices", "--relay=ws://secret:4398"))).toBe(
-      `dalbo slices "--relay=***redacted: a relay address***"`,
+    expect(typedOf(words("slices", "--relay=ws://secret:4398"), "dalbo", slices)).toBe(
+      `dalbo slices "--relay=<withheld: a relay address>"`,
     );
     expect(
       typedOf(words("slices", "--author=cl-vk7"), "dalbo", {
@@ -45,13 +47,23 @@ describe("what's kept of what was typed (slice-013a, Design 2, chosen 4 and 7)",
       }),
     ).toBe("dalbo slices --author=cl-vk7");
     expect(
-      typedOf(words("cmd", "blk-1", "dalbo slices --relay ws://secret:4398", "dalbo slices")),
+      typedOf(
+        words("cmd", "blk-1", "dalbo slices --relay ws://secret:4398", "dalbo slices"),
+        "dalbo",
+        {
+          named: 1,
+          options: CMD?.options.usage ?? null,
+          read: true,
+        },
+      ),
     ).toBe(
-      'dalbo cmd blk-1 "dalbo slices --relay \\"***redacted: a relay address***\\"" "dalbo slices"',
+      'dalbo cmd blk-1 "dalbo slices --relay \\"<withheld: a relay address>\\"" "dalbo slices"',
     );
     expect(typedOf(words("status"), "git")).toBe("git status");
   });
 });
+
+const CMD = COMMANDS.find(({ name }) => name === "cmd");
 
 describe("what a command resolved to (slice-013a, chosen 4)", () => {
   it("resolves to the name, its positionals, then each option given in declared order", () => {
@@ -61,7 +73,7 @@ describe("what a command resolved to (slice-013a, chosen 4)", () => {
     );
     const relayed = words("--relay", "ws://secret:4398", "--name", "x");
     expect(resolvedOf(SLICE_ADD.name, relayed, SLICE_ADD.options)).toBe(
-      `dalbo slice add --name x --relay "***redacted: a relay address***"`,
+      `dalbo slice add --name x --relay "<withheld: a relay address>"`,
     );
     const start = words("--title", "the store", "slice-004", "--onto", "main");
     expect(resolvedOf(SLICE_START.name, start, SLICE_START.options)).toBe(

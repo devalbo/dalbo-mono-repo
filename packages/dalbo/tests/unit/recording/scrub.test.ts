@@ -7,7 +7,7 @@ import { cliWordSchema, commandLineSchema, type CliWord } from "../../../src/cli
 import { commandNameSchema } from "../../../src/facts/kinds/brands.ts";
 import { commandIn, knownCommand } from "../../../src/recording/marks.ts";
 import { readWords, type Reading, UNREAD } from "../../../src/recording/reader.ts";
-import { REDACTED, scrubLine, scrubWords } from "../../../src/recording/scrub.ts";
+import { WITHHELD, scrubLine, scrubWords } from "../../../src/recording/scrub.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
 
@@ -16,7 +16,7 @@ import { workspace } from "../../helpers/sliceCommands.ts";
  * option's value in words not read, in a block's lines, and by shape across words.
  */
 
-const RELAY = "***redacted: a relay address***";
+const RELAY = "<withheld: a relay address>";
 
 const PENDING = "/home/me/.local/share/dalbo/pending/0123456789ab.jsonl";
 
@@ -37,8 +37,11 @@ const scrubbed = (reading: Reading, ...given: readonly string[]): readonly strin
 const SLICES_UNREAD: Reading = { named: 1, options: SLICES.options.usage, read: false };
 const SLICES_READ: Reading = { ...SLICES_UNREAD, read: true };
 
-/** A usage of one option, for a command known by name. */
-const usageOf = (name: `--${string}`) => option(name, string()).usage;
+/** A parser of one option, for a command known by name. */
+const parserOf = (name: `--${string}`) => option(name, string());
+
+/** Words read, as no command: judged by place and shape. */
+const READ_NONE: Reading = { named: 0, options: null, read: true };
 
 /** A line kept, scrubbed. */
 const line = (text: string): string => scrubLine(commandLineSchema.parse(text));
@@ -48,21 +51,43 @@ describe("an unknown option's value, in words dalbo couldn't read (Design 1)", (
     expect(scrubbed(SLICES_UNREAD, "slices", "--rely", "hunter2")).toEqual([
       "slices",
       "--rely",
-      REDACTED,
+      WITHHELD,
     ]);
     expect(
       scrubbed(SLICES_UNREAD, "slices", "--rely", "ws://someone:a-secret@localhost:9/"),
-    ).toEqual(["slices", "--rely", RELAY]);
+    ).toEqual(["slices", "--rely", WITHHELD]);
   });
 
+  it("keeps the names, the option names and the safe options' values, A2's examples", () => {
+    expect(scrubbed(SLICES_UNREAD, "slices", "--onwer", "cl-vk7", "--rely", "hunter2")).toEqual([
+      "slices",
+      "--onwer",
+      WITHHELD,
+      "--rely",
+      WITHHELD,
+    ]);
+    expect(scrubbed(SLICES_UNREAD, "slices", "--owner", "cl-vk7", "--rely", "hunter2")).toEqual([
+      "slices",
+      "--owner",
+      "cl-vk7",
+      "--rely",
+      WITHHELD,
+    ]);
+    expect(
+      scrubbed(SLICES_UNREAD, "slices", "--owner=cl-vk7", "x", "y", "--", "--relay", "ws://z"),
+    ).toEqual(["slices", "--owner=cl-vk7", WITHHELD, "--", "--relay", RELAY]);
+  });
+});
+
+describe("each dashed word an option of its own, in words not read (A2)", () => {
   it("judges each dashed word as an option of its own, a Mac's dash too", () => {
     expect(scrubbed(SLICES_UNREAD, "slices", "--onwer", "--rely", "hunter2")).toEqual([
       "slices",
       "--onwer",
       "--rely",
-      REDACTED,
+      WITHHELD,
     ]);
-    expect(scrubbed(UNREAD, "—relay", "hunter2")).toEqual(["—relay", REDACTED]);
+    expect(scrubbed(UNREAD, "—relay", "hunter2")).toEqual(["—relay", WITHHELD]);
     expect(scrubbed(SLICES_UNREAD, "slices", "--rely", "--owner", "devalbo")).toEqual([
       "slices",
       "--rely",
@@ -73,8 +98,8 @@ describe("an unknown option's value, in words dalbo couldn't read (Design 1)", (
 
   it("takes a value given after = or :, and leaves an empty one", () => {
     expect(scrubbed(UNREAD, "--rely=hunter2", "--rely:x", "--rely=")).toEqual([
-      `--rely=${REDACTED}`,
-      `--rely:${REDACTED}`,
+      `--rely=${WITHHELD}`,
+      `--rely:${WITHHELD}`,
       "--rely=",
     ]);
   });
@@ -93,12 +118,16 @@ describe("what an unknown option leaves (Design 1)", () => {
   it("leaves what's already in a secret's place, so twice is once", () => {
     const once = scrubbed(SLICES_UNREAD, "slices", "--rely", "hunter2", "--relay=ws://x");
     expect(scrubbed(SLICES_UNREAD, ...once)).toEqual(once);
-    expect(scrubbed(UNREAD, "--rely", "<withheld>", `--rely=${REDACTED}`)).toEqual([
+    expect(scrubbed(UNREAD, "--rely", "<withheld>", `--rely=${WITHHELD}`)).toEqual([
       "--rely",
       "<withheld>",
-      `--rely=${REDACTED}`,
+      `--rely=${WITHHELD}`,
     ]);
     expect(scrubbed(UNREAD, "--relay=<withheld>")).toEqual(["--relay=<withheld>"]);
+    expect(scrubbed(SLICES_READ, "slices", `--relay=${RELAY}`)).toEqual([
+      "slices",
+      `--relay=${RELAY}`,
+    ]);
   });
 });
 
@@ -108,12 +137,12 @@ describe("by shape, over the words as one line (Design 1)", () => {
       "slices",
       "--note",
       "password:",
-      "***redacted: a named secret***",
+      "<withheld: a named secret>",
       "x",
     ]);
     expect(
       scrubbed(
-        UNREAD,
+        READ_NONE,
         "a",
         "-----BEGIN",
         "PRIVATE",
@@ -123,8 +152,8 @@ describe("by shape, over the words as one line (Design 1)", () => {
         "PRIVATE",
         "KEY-----z",
       ),
-    ).toEqual(["a", "***redacted: a private key***", "z"]);
-    expect(scrubbed(UNREAD, "x=ws://a", "b")).toEqual([`x=${RELAY}`, "b"]);
+    ).toEqual(["a", "<withheld: a private key>", "z"]);
+    expect(scrubbed(READ_NONE, "x=ws://a", "b")).toEqual([`x=${RELAY}`, "b"]);
     expect(
       scrubbed(
         SLICES_READ,
@@ -148,49 +177,49 @@ describe("by shape, the words not given or given whole (Design 1)", () => {
   it("judges words given with no parts by shape, as positionals", () => {
     expect(scrubWords(words("--rely", "ghp_" + "a".repeat(36)), [])).toEqual([
       "--rely",
-      "***redacted: a token***",
+      "<withheld: a token>",
     ]);
   });
 
   it("judges a line by the longest command name that fits its words", () => {
-    knownCommand(commandNameSchema.parse("try"), usageOf("--rely"));
-    knownCommand(commandNameSchema.parse("try it"), usageOf("--other"));
+    knownCommand(commandNameSchema.parse("try"), parserOf("--rely"));
+    knownCommand(commandNameSchema.parse("try it"), parserOf("--other"));
     expect(commandIn(words("try", "it", "x"))?.named).toBe(2);
     expect(commandIn(words("nothing"))).toBeNull();
   });
 
   it("gives a key given as one word back as its kind's words alone, so twice is once", () => {
     const key = "-----BEGIN RSA PRIVATE KEY----- MIIE -----END RSA PRIVATE KEY-----";
-    const once = scrubbed(UNREAD, "facts", "--rely", key, "f.zip");
-    expect(once).toEqual(["facts", "--rely", "***redacted: a private key***", "f.zip"]);
-    expect(scrubbed(UNREAD, ...once)).toEqual(once);
+    const once = scrubbed(READ_NONE, "facts", "--rely", key, "f.zip");
+    expect(once).toEqual(["facts", "--rely", "<withheld: a private key>", "f.zip"]);
+    expect(scrubbed(READ_NONE, ...once)).toEqual(once);
   });
 
   it("takes a whole word that starts as a relay's address, its spaces too", () => {
-    expect(scrubbed(UNREAD, "ws://a b c", "d")).toEqual([RELAY, "d"]);
+    expect(scrubbed(READ_NONE, "ws://a b c", "d")).toEqual([RELAY, "d"]);
   });
 });
 
 describe("a block's lines, each judged as its own (Design 1, In a block)", () => {
   it("judges a dalbo line as its command, not read", () => {
     expect(COMMANDS.length).toBeGreaterThan(0);
-    expect(line("dalbo slices --rely hunter2")).toBe(`dalbo slices --rely ${REDACTED}`);
+    expect(line("dalbo slices --rely hunter2")).toBe(`dalbo slices --rely ${WITHHELD}`);
     expect(line("pnpm dalbo slices --owner devalbo --relay ws://x")).toBe(
       `pnpm dalbo slices --owner devalbo --relay "${RELAY}"`,
     );
-    expect(line("dablo slices --rely hunter2")).toBe(`dablo slices --rely ${REDACTED}`);
+    expect(line("dablo slices --rely hunter2")).toBe(`${WITHHELD} --rely ${WITHHELD}`);
   });
 
   it("judges git, echo and cd by shape alone", () => {
     expect(line('git commit -m "--rely hunter2"')).toBe('git commit -m "--rely hunter2"');
     expect(line("git commit -m password=x")).toBe(
-      'git commit -m "password=***redacted: a named secret***"',
+      'git commit -m "password=<withheld: a named secret>"',
     );
     expect(line("echo --rely hunter2")).toBe("echo --rely hunter2");
   });
 
   it("puts a line with a quote left open as redacted, whole", () => {
-    expect(line('dalbo slices "open')).toBe(REDACTED);
+    expect(line('dalbo slices "open')).toBe(WITHHELD);
   });
 
   it("judges cmd's lines inside its own words, and any other word with spaces by place and shape", () => {
@@ -200,7 +229,7 @@ describe("a block's lines, each judged as its own (Design 1, In a block)", () =>
       "cmd",
       "blk-1",
       "--",
-      `dalbo slices --rely ${REDACTED}`,
+      `dalbo slices --rely ${WITHHELD}`,
     ]);
     expect(scrubbed(SLICES_READ, "slices", "--note", "fix -x thing --relay ws://y")).toEqual([
       "slices",
@@ -215,7 +244,7 @@ describe("a block's lines, each judged as its own (Design 1, In a block)", () =>
     expect(scrubbed(SLICES_READ, "slices", "--note", 'say "hi password=x')).toEqual([
       "slices",
       "--note",
-      'say "hi password=***redacted: a named secret***',
+      'say "hi password=<withheld: a named secret>',
     ]);
   });
 });

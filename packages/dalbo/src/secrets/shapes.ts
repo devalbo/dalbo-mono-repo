@@ -8,8 +8,7 @@
 /** Each kind of secret, as the table names it: the word put in its place says which. */
 export type SecretKind =
   | "a relay address"
-  | "a login in an address"
-  | "a login with no scheme"
+  | "a login"
   | "a private key"
   | "a token"
   | "a named secret";
@@ -57,11 +56,13 @@ const NAMED_VALUE = String.raw`(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>
 const SHAPES: readonly Shape[] = [
   { kind: "a relay address", pattern: /wss?:\/\/\S+/giu },
   {
-    kind: "a login in an address",
+    // a login in an address: any scheme with a user or password before its `@`
+    kind: "a login",
     pattern: /[a-z][a-z0-9+.-]*:\/\/[^\s/?#@]+@\S*/giu,
   },
   {
-    kind: "a login with no scheme",
+    // a login with no scheme: `user:password@host`, never git's own address
+    kind: "a login",
     pattern: new RegExp(String.raw`${WORD_START}[^\s:/@="']+:[^\s/@"']*@[^\s"']+`, "gu"),
   },
   {

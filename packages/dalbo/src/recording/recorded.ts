@@ -34,7 +34,7 @@ export const recorded = <T extends Why>(
   body: Body<T>,
 ): Declared => {
   checkMarked(name, options);
-  knownCommand(name, options.usage);
+  knownCommand(name, options);
   return {
     name,
     options,

@@ -16,10 +16,11 @@ export type Part =
   | { readonly is: "value"; readonly of: TermWord | null }
   | { readonly is: "end-of-options" };
 
-/** A word of a command line, and its part. */
+/** A word of a command line, its part, and whether Optique read its command (unsaid: it did). */
 export interface ReadWord {
   readonly word: CliWord;
   readonly part: Part;
+  readonly read?: boolean;
 }
 
 export type ReadWords = readonly ReadWord[];
@@ -109,10 +110,10 @@ export const readWords = (words: readonly CliWord[], reading: Reading): ReadWord
   let at: At = { awaiting: null, ended: false };
   for (const [index, word] of words.entries()) {
     if (index < reading.named) {
-      read.push({ word, part: { is: "command" } });
+      read.push({ word, part: { is: "command" }, read: reading.read });
     } else {
       const { part, next } = partOf(word, at, reading, takes);
-      read.push({ word, part });
+      read.push({ word, part, read: reading.read });
       at = next;
     }
   }

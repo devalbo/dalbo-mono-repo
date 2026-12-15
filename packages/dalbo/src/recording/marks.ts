@@ -133,24 +133,26 @@ export const kindOf = (word: TermWord): SecretKind | null => KINDS.get(word) ?? 
 /** The mark of an option or argument, by its name or metavar; null when it has none. */
 export const markOf = (word: TermWord): Mark | null => MARKS.get(word) ?? null;
 
-/** Each command dalbo has, by its name, with the usage of its options (slice-012a, chosen 3). */
-const NAMED = new Map<CommandName, Usage>();
+/** Each command dalbo has, by its name, with its options (slice-012a, chosen 3). */
+const NAMED = new Map<CommandName, Parser>();
 
 /** A command known by name, as it's declared: so a line kept is judged as its command's. */
-export const knownCommand = (name: CommandName, usage: Usage): void => {
-  NAMED.set(name, usage);
+export const knownCommand = (name: CommandName, options: Parser): void => {
+  NAMED.set(name, options);
 };
 
 /** The command a line's first words name, the longest name that fits; null when none does. */
 export const commandIn = (
   words: readonly CliWord[],
-): { readonly named: number; readonly options: Usage } | null => {
+): { readonly named: number; readonly options: Usage; readonly parser: Parser } | null => {
   const fits = [...NAMED]
-    .map(([name, options]) => ({ named: name.split(" "), options }))
+    .map(([name, parser]) => ({ named: name.split(" "), parser }))
     .filter(({ named }) => named.every((word, at) => words[at] === word))
     .toSorted((one, other) => other.named.length - one.named.length);
   const [longest] = fits;
-  return longest === undefined ? null : { named: longest.named.length, options: longest.options };
+  return longest === undefined
+    ? null
+    : { named: longest.named.length, options: longest.parser.usage, parser: longest.parser };
 };
 
 /** Throws `OptionUnmarked` when `parser` takes a word with no mark (Design 3). */
