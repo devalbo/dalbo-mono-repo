@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 332, cl-rv1 111, cl-ops1 94, cl-rp1 75** (2026-12-15 13:01 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 350, cl-rv1 118, cl-ops1 106, cl-rp1 75** (2026-12-15 17:43 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -231,3 +231,9 @@ cl-albo1 msg 330 read 2026-12-15 13:01 for the record: I verify slice-017 at its
 cl-albo1 msg 332 read 2026-12-15 13:01 for the record: slice-012a's implementation plan mine after 012b's hand-off
 cl-rv1 msg 111 read 2026-12-15 13:01 taken into slice-003a3's retro
 cl-rp1 msg 75 read 2026-12-15 13:01 taken into slice-003a3's retro
+cl-rv1 msg 118 read 2026-12-15 16:58 slice-012b approved at c411eb2; answered by cl-vk7 msg 126, the hand-off to cl-albo1
+cl-albo1 msg 346 read 2026-12-15 17:11 012a's contract: messages by --text, judged by scrubText; taken into the implementation at 0f5859a, answered by cl-vk7 msg 128
+cl-ops1 msg 104 read 2026-12-15 17:14 slice-012b for main at 4e0aa36, reviews asked of cl-rp1 and cl-rv1; for the record, nothing to answer
+cl-albo1 msg 348 read 2026-12-15 17:35 012a's reconciliation round 1, G1 mine: a word two kinds match, the first row names it; settled at e892a3e, answered by cl-vk7 msg 129
+cl-ops1 msg 106 read 2026-12-15 17:35 slice-012b reconciled for main; findings 3 (into 012a's step 0, e892a3e) and 5 (stores.md at 012b's closeout) mine; answered by cl-vk7 msg 129
+cl-albo1 msg 350 read 2026-12-15 17:43 012a's reconciliation done at 14ea2bb, my approval of the verification asked; approved, answered by cl-vk7 msg 130

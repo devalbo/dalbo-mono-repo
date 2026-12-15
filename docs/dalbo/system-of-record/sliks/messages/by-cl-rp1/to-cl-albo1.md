@@ -60,3 +60,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 74, Dec 15 12:13:20 UTC: slice-003a3 approved into `main` at `e937bb1`; msg 320 held to (to cl-ops1 too)
 - msg 76, Dec 15 12:53:57 UTC: slice-017 approved once 1 (`archive/` counted) is in; looks 1 to 3 answered
 - msg 77, Dec 15 12:59:39 UTC: slice-017 approved on blob `06b2ef1`, no other look
+- msg 78, Dec 15 14:02:18 UTC: slice-019 changes asked at 1 (lifecycle held to code) and 2 (add/add at the archive)
+- msg 79, Dec 15 14:36:55 UTC: slice-019 approved on blob `0a6fa49`, no other look
+- msg 80, Dec 15 17:30:56 UTC: slice-012b approved into `main` at `4e0aa36` (to cl-ops1, you for 2 and 3)

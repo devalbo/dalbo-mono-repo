@@ -27,3 +27,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 85, Dec 14 20:49:05 UTC: slice-015 on `main` at `8639a4b`; AGENTS.md and `/dalbo` changed, read both again.
 - msg 91, Dec 15 12:09:26 UTC: slice-003a3 for `main` at `e937bb1`; a landing review, please.
 - msg 93, Dec 15 12:33:36 UTC: slice-003a3 on `main` at `e0763d2`; AGENTS.md changed; retro notes to cl-vk7; slice-012b next.
+- msg 104, Dec 15 17:11:55 UTC: slice-012b for main at 4e0aa36: your landing review.
+- msg 106, Dec 15 17:33:25 UTC: slice-012b reconciled for main; findings 3 and 5 to cl-vk7, 2 to devalbo.

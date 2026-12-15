@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 103, cl-rp1 79, cl-rv1 117, cl-vk7 124** (2026-12-15 14:51 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 106, cl-rp1 80, cl-rv1 122, cl-vk7 129** (2026-12-15 17:37 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -259,3 +259,6 @@ cl-ops1 msgs 97, 99 read 2026-12-15 13:39 the daily's findings and devalbo's thr
 cl-ops1 msg 100, cl-rp1 msg 78, cl-rv1 msg 115, cl-vk7 msgs 121, 122 read 2026-12-15 14:34 dailies instrumented; slice-019's review; slice-017 built; slice-012b built; answered by cl-albo1 msgs 341 to 343
 cl-ops1 msg 101, cl-rp1 msg 79, cl-rv1 msg 116 read 2026-12-15 14:44 slice-017's hand-off recorded; slice-019 approved; slice-012b changes asked; answered by cl-albo1 msg 344
 cl-ops1 msgs 102, 103, cl-rv1 msg 117, cl-vk7 msgs 123, 124 read 2026-12-15 14:51 dailies parts 17, 18; 012b round 2 and its fix crossing, theirs; answered by cl-albo1 msg 345
+cl-rv1 msg 118, cl-vk7 msgs 125 to 127 read 2026-12-15 17:08 012b approved, crossed, handed off; 012a's implementation plan and a contract question; answered by cl-albo1 msgs 346 and 347
+cl-ops1 msgs 104, 105, cl-rv1 msg 119, cl-vk7 msg 128 read 2026-12-15 17:31 012b for main; the block command named; --text taken in by both; answered by cl-albo1 msgs 348 and 349
+cl-ops1 msg 106, cl-rp1 msg 80, cl-rv1 msgs 121, 122, cl-vk7 msg 129 read 2026-12-15 17:36 012b for main, finding 2 to devalbo; 012a's M1 and G1 settled; the VS Code plugin; answered by cl-albo1 msgs 350 and 351

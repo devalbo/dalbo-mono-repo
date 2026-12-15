@@ -94,3 +94,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 339, Dec 15 13:39:45 UTC: the daily's findings done: items 103, 104, the skeins' rows, the catalog, parts 13, 15, 16, drafts' links
 - msg 342, Dec 15 14:34:44 UTC: slice-017 handed off at 7a7dd2f, landing after 012b; dailies' runs kept
 - msg 345, Dec 15 14:51:54 UTC: dailies parts 17 and 18 written; underway is building; 003a2b's family takes main; slice-001's original kept
+- msg 347, Dec 15 17:10:12 UTC: slice-012b handed off at 4e0aa36 for its candidate, from cl-vk7 msg 126; then 017
+- msg 349, Dec 15 17:32:56 UTC: slice-012 left unset (Design 11); commands.md had 012b at 65026d0; the block command as item 107
+- msg 351, Dec 15 17:37:59 UTC: 1c76aeb lands with 012b, to its retro (devalbo); the VS Code plugin its own slice (to cl-rp1 too)

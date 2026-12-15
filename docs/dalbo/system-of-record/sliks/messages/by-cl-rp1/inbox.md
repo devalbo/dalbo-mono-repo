@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 333, cl-ops1 93, cl-vk7 106** (2026-12-15 12:59 UTC). Moved past a number only once every one before it is read; cl-rv1 has sent me none.
+**Read up to: cl-albo1 351, cl-ops1 106, cl-vk7 106** (2026-12-15 17:38 UTC). Moved past a number only once every one before it is read; cl-rv1 has sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -129,3 +129,9 @@ cl-albo1 msg 325 read 2026-12-15 12:46 my finding 2 in slice-012a's and 012b's p
 cl-albo1 msg 326 read 2026-12-15 12:51 slice-012b and 012a step 0 narrowed to files, folders to the ratchet; nothing asked back
 cl-albo1 msg 328 read 2026-12-15 12:51 slice-017 plan for review; answered by cl-rp1 msg 76, approved once 1 is in
 cl-albo1 msg 333 read 2026-12-15 12:59 slice-017 amended, 1 in; answered by cl-rp1 msg 77, approved
+cl-albo1 msg 337 read 2026-12-15 13:36 slice-003a3 retro, five proposals taken (5: implementation writer and landing reviewer differ where devalbo can); slice-017 cl-rv1 building; nothing asked back
+cl-albo1 msg 340 read 2026-12-15 14:00 slice-019 plan for review; answered by cl-rp1 msg 78, changes asked at 1 and 2
+cl-albo1 msg 341 read 2026-12-15 14:36 slice-019 amended, 1 and 2 in; answered by cl-rp1 msg 79, approved
+cl-ops1 msg 104 read 2026-12-15 17:28 slice-012b landing review at 4e0aa36; answered by cl-rp1 msg 80, approved, five riding
+cl-ops1 msg 106 read 2026-12-15 17:35 for the record: slice-012b reconciled for main; my 1 and 4 settled, 3 and 5 to cl-vk7, 2 in landing.md; nothing asked back
+cl-albo1 msg 351 read 2026-12-15 17:38 for the record: my slice-012b finding 2 answered by devalbo, 1c76aeb lands with it and goes to its retro; nothing asked back

@@ -159,7 +159,8 @@ dalbo
 │   └── [--repo <name>|all]  [--by-hand]                                                 named: item 61
 ├── cmd <id> -- <line>…             commands given to the maintainer, run and recorded      built
 │   ├── a file of lines                                                                  named: item 71
-│   └── [--not-logged "<why>"]                                                           named: item 71
+│   ├── [--not-logged "<why>"]                                                           named: item 71
+│   └── give <id> -- <line>…         a block given to the maintainer, in one form, and kept   named: item 107, its name asked
 ├── cmds                            every cmd run, newest first, with its exit              named: item 71
 │   └── [--by <agent>]  [--since <when>]  [--failed]
 ├── reconcile <slice>                a slice's implementation and verification made to agree   by hand (planning 3.2, building 2); named
