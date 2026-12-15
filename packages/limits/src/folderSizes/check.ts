@@ -28,9 +28,30 @@ const rowSchema = z.strictObject({
 });
 export type OversizedRow = Inferred<typeof rowSchema>;
 
+/**
+ * Each folder listed once (amended at the landing, devalbo: "Fix in 017 first"): the check takes one
+ * row a folder, so a second row could hide a tight one behind a loose one; the list is refused
+ * whole, naming the folder and both counts, before any folder is counted.
+ */
+const listedOnce = (rows: readonly OversizedRow[], context: z.RefinementCtx): void => {
+  const first = new Map<string, OversizedRow>();
+  for (const [at, row] of rows.entries()) {
+    const was = first.get(row.folder);
+    if (was === undefined) {
+      first.set(row.folder, row);
+    } else {
+      context.addIssue({
+        code: "custom",
+        path: [at],
+        message: `${row.folder} is listed twice, at ${String(was.entries)} and at ${String(row.entries)}: each folder once`,
+      });
+    }
+  }
+};
+
 export const listSchema = z.strictObject({
   approval: freeText("who approved the list, and when"),
-  oversized: z.array(rowSchema),
+  oversized: z.array(rowSchema).superRefine(listedOnce),
 });
 
 /** Each folder past the limit, measured against its row, and the rows left over. */

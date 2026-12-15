@@ -24,7 +24,8 @@ under a package's `src/` and `tests/`, from the files git lists (tracked, or unt
 fixtures' packages and `archive/` aren't counted. `folder-sizes.approved.json` lists each folder past 12 when the check
 came in, at its count then: a listed folder may shrink, never grow, and a shrink is kept, since one below its row fails
 until the row is lowered to it; a folder not listed may never pass its limit; and a listed one back within it fails until
-its row is taken off. The check never writes the list: the commit that shrinks a folder lowers its row.
+its row is taken off. The check never writes the list: the commit that shrinks a folder lowers its row. Each folder
+is listed once: a list with two rows for one folder is refused whole, naming it and both counts.
 
 The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
 and runs `git ls-files` (`bin/nodePorts.ts`). The package has no `node:*` in `src/`, as dalbo's core hasn't.

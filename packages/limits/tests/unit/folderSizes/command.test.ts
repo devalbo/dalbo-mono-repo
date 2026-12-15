@@ -82,21 +82,35 @@ describe("folderSizesRun, refusing its arguments", () => {
   });
 });
 
+/** Each way the list can't be used, and the line that names it. */
+const UNUSABLE_LISTS = [
+  { what: "missing", list: undefined, says: "✗ folder-sizes.approved.json: not there" },
+  { what: "not JSON", list: "{", says: "✗ folder-sizes.approved.json: not JSON" },
+  {
+    what: "without its approval",
+    list: JSON.stringify({ oversized: [] }),
+    says: "✗ folder-sizes.approved.json: not as it should be: approval",
+  },
+  {
+    what: "not an object",
+    list: "[]",
+    says: "✗ folder-sizes.approved.json: not as it should be: (top)",
+  },
+  {
+    what: "naming one folder twice (amended)",
+    list: JSON.stringify({
+      approval: "devalbo",
+      oversized: [
+        { folder: "p/src", entries: 13 },
+        { folder: "p/src", entries: 30 },
+      ],
+    }),
+    says: "✗ folder-sizes.approved.json: not as it should be: oversized.1 p/src is listed twice, at 13 and at 30: each folder once",
+  },
+];
+
 describe("folderSizesRun, refusing its files", () => {
-  it.each([
-    { what: "missing", list: undefined, says: "✗ folder-sizes.approved.json: not there" },
-    { what: "not JSON", list: "{", says: "✗ folder-sizes.approved.json: not JSON" },
-    {
-      what: "without its approval",
-      list: JSON.stringify({ oversized: [] }),
-      says: "✗ folder-sizes.approved.json: not as it should be: approval",
-    },
-    {
-      what: "not an object",
-      list: "[]",
-      says: "✗ folder-sizes.approved.json: not as it should be: (top)",
-    },
-  ])("names a list that's $what", ({ list, says }) => {
+  it.each(UNUSABLE_LISTS)("names a list that's $what", ({ list, says }) => {
     // Arrange
     const { "folder-sizes.approved.json": _, ...rest } = REPO;
     const repo = list === undefined ? rest : { ...rest, "folder-sizes.approved.json": list };
