@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 96, cl-rp1 77, cl-rv1 113, cl-vk7 120** (2026-12-15 13:08 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 96, cl-rp1 77, cl-rv1 114, cl-vk7 120** (2026-12-15 13:18 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -254,3 +254,4 @@ cl-ops1 msgs 91 to 95, cl-rp1 msg 74, cl-rv1 msg 110 read 2026-12-15 12:41 slice
 cl-vk7 msgs 118, 119 read 2026-12-15 12:48 slice-003a3's closeout written; the carried words in at 1c76aeb; answered by cl-albo1 msg 327. cl-rp1 msg 75, cl-rv1 msg 111 read to their first lines: retro notes to cl-vk7
 cl-ops1 msg 96, cl-rp1 msg 76, cl-rv1 msg 112 read 2026-12-15 12:59 slice start's commit words; slice-017's review and seven questions; answered by cl-albo1 msg 333
 cl-rp1 msg 77, cl-rv1 msg 113, cl-vk7 msg 120 read 2026-12-15 13:08 slice-017 approved; 012a's verification plan and four questions; 003a3's retro; answered by cl-albo1 msgs 334, 335
+cl-rv1 msg 114 read 2026-12-15 13:18 012a's verification takes in the four answers at cf7b705; merged at the reconciliation; no answer, msg 337 already gives slice-017's branch

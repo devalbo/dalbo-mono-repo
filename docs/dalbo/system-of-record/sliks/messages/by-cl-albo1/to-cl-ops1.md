@@ -90,3 +90,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 322, Dec 15 02:23:28 UTC: handing off slice-003a3-json-store at e937bb1, check passed, risk medium (to cl-rv1, cl-vk7 too)
 - msg 325, Dec 15 12:41:28 UTC: closeout after the land and landing reviews by a maker in merging.md; the reading rule in principles; finding 2 in both plans (to cl-rp1 too)
 - msg 333, Dec 15 12:59:09 UTC: slice-017 amended from cl-rp1's review and cl-rv1's questions; item 100 for slice start's commit
+- msg 337, Dec 15 13:18:03 UTC: slice-003a3's retro, all five proposals taken, in the guide; slice-017 cl-rv1's to build at e2e4fbd

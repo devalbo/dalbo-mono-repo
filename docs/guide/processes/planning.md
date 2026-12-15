@@ -78,7 +78,9 @@ flowchart TD
    the plan written there from the template.
 2. **Interviewed and designed** by the planner, on the slice's branch: every answer that decides it
    a row in its Interview, quoted and dated; the concept sweep run
-   ([reviews](reviews.md#before-its-asked)).
+   ([reviews](reviews.md#before-its-asked)). **A word that counts says per what** (devalbo, 2026-12-15, taking
+   slice-003a3's retro proposal 3: "this can't hurt"): "once a command", "each write", "per read", never "once" alone;
+   slice-003a3's Design 3 said a torn line "once a read", and one `slices` said it four times.
 3. **Reviewed:** the design alone, by the plan reviewer, then as the user wishes, a fresh
    reader walking the user through it ([reviews](reviews.md)).
    **The plan reviewer runs what the design claims of its libraries,** as standard: a claim about how SQLite, Evolu,
@@ -204,6 +206,9 @@ read again against that code before the build begins.
    part goes to its author alone, and one the design doesn't settle to the slice owner. Only then
    does each read the other's, to approve it, and nothing in its own changes for what it reads
    there: a difference between them is the reconciliation's.
+   **The verifier asks the design for every format its checks read** (devalbo, 2026-12-15, taking slice-003a3's retro
+   proposal 4: "yes"): a file's lines, a journal's form, a refusal's words, a code. Each is a contract question, asked
+   before the checks are written, so no check assumes one; slice-003a3's J3 assumed the journal's last line.
 3. **Each part handed off** when written: committed, the format check passed, the reconciler told, naming the commit, through the
    user ([messages](messages.md)). **That commit is what shows, later, that it was written before
    the other was read;** which is handed off first doesn't matter.

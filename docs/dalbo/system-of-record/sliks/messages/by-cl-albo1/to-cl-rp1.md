@@ -96,3 +96,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 326, Dec 15 12:47:41 UTC: step 0 narrowed to files in 012a and 012b; the size slice's plan coming for review (to cl-vk7 too)
 - msg 328, Dec 15 12:48:44 UTC: slice-017's plan for review, the size limits and the folder ratchet
 - msg 333, Dec 15 12:59:09 UTC: slice-017 amended from cl-rp1's review and cl-rv1's questions; item 100 for slice start's commit
+- msg 337, Dec 15 13:18:03 UTC: slice-003a3's retro, all five proposals taken, in the guide; slice-017 cl-rv1's to build at e2e4fbd

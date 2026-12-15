@@ -120,3 +120,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 331, Dec 15 12:57:07 UTC: slice-012a's verification plan first, from b2b9a27, then slice-017
 - msg 333, Dec 15 12:59:09 UTC: slice-017 amended from cl-rp1's review and cl-rv1's questions; item 100 for slice start's commit
 - msg 334, Dec 15 13:08:02 UTC: 012a's verification plan merged at a7c3fde; your four answered in the design at 0984d3b
+- msg 336, Dec 15 13:09:12 UTC: 003a2b amended, Design 11, a parent's state computed; for when you're back on it
+- msg 337, Dec 15 13:18:03 UTC: slice-003a3's retro, all five proposals taken, in the guide; slice-017 cl-rv1's to build at e2e4fbd

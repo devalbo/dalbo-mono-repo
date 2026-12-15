@@ -136,3 +136,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 330, Dec 15 12:51:59 UTC: you verify slice-017 at its landing, after 012b (to cl-rv1 too)
 - msg 332, Dec 15 12:57:07 UTC: slice-012a started; its implementation plan yours after 012b's hand-off
 - msg 335, Dec 15 13:08:02 UTC: make 012a's .implementation from 0984d3b, the design clarified, not the reconciliation's head
+- msg 336, Dec 15 13:09:12 UTC: 003a2b amended, Design 11, a parent's state computed; for when you're back on it
+- msg 337, Dec 15 13:18:03 UTC: slice-003a3's retro, all five proposals taken, in the guide; slice-017 cl-rv1's to build at e2e4fbd

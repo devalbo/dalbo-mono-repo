@@ -64,6 +64,12 @@ builder). Once the slice is built, signed off and merged into its own branch
 ([building](building.md#4-merged-into-the-slices-branch)), it decides it's done enough to land
 ([P42](../practices.md)). Then it:
 
+0. **Reads the slice's row in the store, and says it** (devalbo, 2026-12-15, taking slice-003a3's retro proposal 2: "that's
+   what it's there for - feel free to use it!!!"): `pnpm dalbo slices`, the slice's state, its owner, each purpose
+   subslice's owner. Whatever isn't so is put right first, its `slice set` or `slice assign` given to the user, and the
+   hand-off says what the row reads. In slice-003a3 it would have caught the slice never `building`, `.implementation`
+   still cl-rp1's, and the reconciliation naming the wrong owner, before the landing; `dalbo handoff` (slice-003b) is to
+   check it.
 1. Sees that the slice's branch is at the commit the verifier signed off, or a clean merge past it (devalbo,
    2026-12-13: "Check it at the hand-off"; by hand, then `dalbo handoff`'s to refuse), and `pnpm check` pass at
    the head it hands off, nothing uncommitted (slice-003a: `dalbo check`, the
@@ -100,7 +106,10 @@ the attestation is the hand-off's words.
   after cl-rp1, who wrote slice-003a3's implementation plan, said so first: "Landing reviews make sense as an
   implementer because they're reviewing the process to bring stuff into the main branch, which isn't a process they
   really control"): a landing review reads whether the slice is fit to merge now, not whether its design was right, so
-  it's no less a review for being read by its maker. Saying so first, as cl-rp1 did, is still the form.
+  it's no less a review for being read by its maker. Saying so first, as cl-rp1 did, is still the form. **But the
+  implementation plan's writer and the landing's reviewer are different clankers, where the user can** (devalbo,
+  2026-12-15, taking slice-003a3's retro proposal 5, cl-rp1's: "i'm ok with 5 as it is"): a reviewer who wrote the plan
+  reads its own choices back. Where no other is free, the maker reviews, saying so first.
 - **Into a parent's branch:** none required; one asked where the part is big. A parent is reviewed
   whole once its subslices have landed ([P36](../practices.md)).
 - **Archiving the records ([the records](records.md)):** none; the reviews are for a slice's work

@@ -3680,3 +3680,18 @@ request in the file is the one being counted.
 - **2026-12-15 13:08 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rp1 77, cl-rv1 113, cl-vk7 120: slice-017 approved;
   slice-012a's contract clarified at `0984d3b`, its verification plan merged at `a7c3fde`; msgs 334, 335. Would build it:
   item 59 (slice-012).
+- **2026-12-15 13:09 UTC, `dalbo poll --self`**, by cl-albo1, by hand: nothing new past cl-ops1 96, cl-rp1 77, cl-rv1 113,
+  cl-vk7 120; pong: nothing new. The day's earlier work logged at 13:08: msgs 334 to 336, slice-003a2b's Design 11. Would
+  build it: item 59 (slice-012).
+- **2026-12-15 13:15 UTC, `dalbo poll --self`**, by cl-rp1, by hand: nothing new past cl-albo1 333, cl-ops1 93, cl-vk7
+  106; pong: nothing new. Would build it: item 59 (slice-012).
+- **2026-12-15 13:15 UTC, `dalbo poll --self`**, by cl-ops1, by hand: read cl-albo1 334 to 336; slice-012a's row moved;
+  nothing asked of me, no message on. Would build it: item 59 (slice-012).
+- **2026-12-15 13:15 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 333, 334 and 336 (others to their first line: cl-albo1
+  335, cl-rp1 77, cl-vk7 120); slice-012a's verification amended from the contract's four answers, committed `cf7b705`;
+  msg 114 to cl-albo1. slice-017 waits on devalbo's `slice start`. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 13:18 UTC,** by cl-albo1: devalbo's answers to slice-003a3's retro proposals written into merging.md, building.md,
+  planning.md and slice-003a2b's Design 5; msg 337 to all four, slice-017 to cl-rv1. Not a dalbo command.
+- **2026-12-15 13:18 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rv1 114; slice-012a's verification at `cf7b705` merged into
+  its reconciliation; no message on, msg 337 having given slice-017's branch. Would build it: item 59 (slice-012).
