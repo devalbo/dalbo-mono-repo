@@ -413,12 +413,12 @@ export; slice-003a2d).
 - **Every invocation is recorded,** reads too, a usage error and a word dalbo doesn't know too, as a
   [`commandRan`](data/commands-run.md) signed by its author (item 4; slice-013a). A write's goes in its own write; a read's waits in the pending file
   (`~/.local/share/dalbo/pending/<repo id>.jsonl`) for its author's next write. With no author,
-  nothing is kept. **No secret is kept in it** (slice-012a, on its branch till it lands): the words as typed and as
+  nothing is kept. **No secret is kept in it** (slice-012a, on `main` since `fc30e9d`): the words as typed and as
   read, why, a block's lines and its error are scrubbed first, each secret put as `<withheld>`, or `<withheld: a relay
   address>` where its kind can be said; in a command read, by place and by shape, best effort; in one dalbo couldn't
   read, only its names, its option names, a safe option's value its brand takes (A5) and a withheld option's kind are kept
   ([the data page](data/commands-run.md) has what's taken). No command takes anything new for it.
-- **A command past the most its row keeps is refused, never cut** (slice-012a, A4, on its branch till it lands): its
+- **A command past the most its row keeps is refused, never cut** (slice-012a, A4, on `main` since `fc30e9d`): its
   words, joined as its row keeps them, past `commandFreeTextSchema`'s most, 8,000 characters, are refused before
   anything runs, a block's lines with it, exit 2, its row kept as a command dalbo couldn't read:
 

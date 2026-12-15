@@ -98,19 +98,17 @@ slice-002f is dropped, folded into 003a3 (devalbo, 2026-12-11: "i am ok with fol
 gotta get 12a moving on, then 17, then message tool going"; then "ok, bump 17 to top". So:
 
 1. **slice-017,** the size limits: **landed on `main` at `26de0fb`,** 2026-12-15 20:20 UTC.
-2. **slice-012a,** the secret scrubber: its build, reconciliation and landing.
+2. **slice-012a,** the secret scrubber: **landed on `main` at `fc30e9d`,** 2026-12-15, pushed.
 3. **slice-022, the rebuild's integration test split, the secrets generated, property tests a pattern** (`Beru0KT9`; items 120 to 122; devalbo, 2026-12-15: "can we do it right after 12a?"): measured,
    then its logic in memory and its power cuts on the real disk.
 4. **The message tool,** slice-012c, 012d and 012e: the hand-kept boxes, `poll` and `inbox` built.
 5. **slice-003a2b:** its planning finished (both plans taking in Design 11, reconciled and approved), then parked, set
    `backlog` with a note, until devalbo picks it up again.
 
-**The critical path now** (2026-12-15 20:50 UTC): slice-012a's landing, taken back at `b76bc42` for A5 and A6 (cl-rp1's
-landing finding 1, a secret kept after `--owner` in a command not read; devalbo: "rework this in to the slice"). Its
-steps left: cl-vk7 builds A5 and A6, cl-rv1 adds the place to V2, cl-albo1 reconciles and runs the check, devalbo's merge
-block, the hand-off again, cl-rp1's read of the change, the checkpoint, the candidate, the land. **On it:** cl-vk7 and
-cl-rv1, in parallel. **Waiting on it:** cl-albo1, devalbo, cl-rp1, cl-ops1. **In parallel:** devalbo's ask 11, the
-message tool's refreshed plan.
+**The critical path now** (2026-12-15 22:20 UTC): slice-012a landed (`fc30e9d`, pushed); next in the order is slice-022.
+Its steps: devalbo's interview (halves, files together, the RAM disk), cl-rp1's design review with cl-rv1 and cl-vk7 on
+its contracts, approved, started from `main`. **On it:** devalbo. **In parallel:** cl-vk7, slice-012a's closeout and
+retro; devalbo's ask 11, for the message tool.
 
 **Blockers now** (devalbo, 2026-12-15: track "why a slice can't start" as soon as it's known; by hand until item 105), each
 with how it's known cleared:
@@ -118,7 +116,7 @@ with how it's known cleared:
 - **slice-012a's hand-off:** its build (cl-vk7, under way since slice-012b landed at `a8d926a`, 2026-12-15) taking A4 and
   C9 (a trigger: cl-vk7 says it's in); then the reconciliation's second part, cl-rv1's checks merged (a trigger: every
   row matches).
-- **The JSON store in the shared store:** slice-012a on `main` (a slice); `scrubCheck` over an export finding nothing (a
+- **The JSON store in the shared store:** **cleared 2026-12-15,** after slice-012a landed (`fc30e9d`) and its gate found 5 rows A2 withholds, no secret; devalbo: "Accept, add JSON store" (cl-ops1 msg 143).
   trigger, exit 0); devalbo's go (a trigger).
 - **slice-017's landing:** its second amendment at the landing, a folder listed twice refused (devalbo: "Fix in 017 first"), built by cl-rv1 and handed off again (a trigger); both landing reviews read again; then the records' checkpoint, the candidate and devalbo's land.
 - **slice-012c:** slice-012a and slice-016a on `main` (slices).

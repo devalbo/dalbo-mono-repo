@@ -1,0 +1,2 @@
+{"atTime":"2026-12-09T23:41:50.990Z","author":"devalbo","id":"INxiDMJUdlUNr41IQAh88g","parentSliceId":"slice-002","repoId":"a5e9d7879587","sliceId":"slice-002f","sliceName":"json store in git, on a records branch","type":"sliceAdded"}
+{"atCommit":null,"atTime":"2026-12-11T17:39:44.732Z","author":"devalbo","id":"sQGb7MNR-rncoTiM18rQ0g","note":"folded into slice-003a: the JSON store with the format release (devalbo, 2026-12-11)","repoId":"a5e9d7879587","sliceId":"slice-002f","sliceState":"dropped","stateReason":null,"type":"sliceStateSet"}

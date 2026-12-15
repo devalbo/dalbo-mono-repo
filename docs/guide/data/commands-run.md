@@ -80,7 +80,7 @@ for that isn't built: each is what says where to sharpen next ([a use case](../u
 - **Nothing secret is written,** since a row is never changed: a login in an address, a key, a token given as an argument is left out before it's kept, and said to have been.
   **As built** (slice-013a, on `main`): each option and argument is marked `safe` or `withheld` where its command is
   declared, and one not marked refuses to load. Today only `--relay`'s is withheld.
-  **Scrubbed** (slice-012a, on its branch till it lands; Design 1 as amended at the build): `commandTyped`,
+  **Scrubbed** (slice-012a, on `main` since `fc30e9d`; Design 1 as amended at the build): `commandTyped`,
   `resolvedToCommand`, `invokedBecause`, a block's `targetsTyped` and a run's `errorMessage` are scrubbed before
   they're kept. A command whose words are past `commandTyped`'s most is refused before it runs, `COMMAND_TOO_LONG`
   (A4), so a line is never cut: one a scrub takes past the most is kept as a command dalbo couldn't read, and a

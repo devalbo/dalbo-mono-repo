@@ -164,7 +164,7 @@ cl-albo1's, with devalbo: start-003a. `ops1-cp-1` dropped (17:18): devalbo ran c
 Checkpoints are anyone's, any time (cl-albo1 msg 58); I see one happens before each candidate and
 archive, and am bothered when none has been made in 24 hours.
 
-**Last checkpoint:** `71aa999`, 2026-12-15 21:54 UTC (`checkpoint-ops1-24`, mine), not pushed yet; in slice-012a's candidate. Due by 2026-12-16 21:54 UTC.
+**Last checkpoint:** `bff0f67`, 2026-12-15 21:55 UTC (`checkpoint-ops1-25`, mine), pushed with `push-ops1-20`, archived into `main` by slice-012a's candidate (`fc30e9d`). Due by 2026-12-16 21:55 UTC.
 
 devalbo OK'd `pnpm outdated -r` (run 16:48) and the release notes (read by 17:06).
 
@@ -228,7 +228,7 @@ Read back from `pnpm dalbo slices` and `git`, 2026-12-14 05:00 UTC. The ones in 
 | slice-003a2d | landed-on-parent | -        | done, at `d86e797`; on `main` at `d3a34db`                                                                                                                                                                                                                                                |
 | slice-003a3  | -                | cl-vk7   | the JSON store; on `main` at `e0763d2`, landed-on-main, pushed (cl-ops1 msg 93); **closed out**, retro at `0cce88d`; five proposals in it for devalbo; its landing changes nothing on the shared store (cl-albo1 msg 294). After it: 012b, 012a, 016a, 016b, 012 (cl-albo1 msgs 310, 311) |
 | slice-012b   | -                | cl-vk7   | one reading of a command's words; **closed out**: landed on `main` at `a8d926a`, the retro at `efa3e8e`                                                                                                                                                                                   |
-| slice-012a   | -                | cl-vk7   | the secret scrubber, which the shared store's JSON store waits on; `building`; at `4945bab`, approved and reconciled; `candidate-ops1-18` with devalbo                                                                                                                                    |
+| slice-012a   | -                | cl-vk7   | the secret scrubber; **landed on `main`** at `fc30e9d`, pushed; the gate's five accepted; the JSON store added to the shared store (the trio, msg 143); next the closeout, cl-vk7's                                                                                                       |
 | slice-017    | -                | cl-rv1   | the size limits (item 87); **closed out**: landed on `main` at `26de0fb`, the retro at `71aa999`                                                                                                                                                                                          |
 | slice-003a4  | -                | -        | the checks' verdict; design approved by cl-rp1 (msg 46)                                                                                                                                                                                                                                   |
 | slice-013a   | landed-on-main   | cl-vk7   | closed out: landed at `e9bb5ea`, retro at `34ddf2f`                                                                                                                                                                                                                                       |

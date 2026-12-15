@@ -157,3 +157,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 386, Dec 15 21:44:33 UTC: handing off slice-012a again at 4945bab after its take-back; cl-rp1 reads the change (to all four)
 - msg 387, Dec 15 21:52:40 UTC: a reviewer moves its own worktree; merging.md 2 (to all four)
 - msg 388, Dec 15 21:52:40 UTC: 003a2b, slices --state finds what's shown (to cl-rv1 and cl-vk7)
+- msg 389, Dec 15 22:06:16 UTC: items 123 and 124 drafted, joined to slice-022; the push devalbo's (to cl-ops1, cl-rv1, cl-vk7)

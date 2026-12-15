@@ -1,0 +1,2 @@
+{"atTime":"2026-12-15T21:38:25.961Z","author":"devalbo","id":"Beru0KT9o9WgjeCPXVM1zw","parentSliceId":null,"repoId":"a5e9d7879587","sliceId":"slice-022","sliceName":"the rebuild's integration test split: its logic in memory, its power cuts on the real disk, measured first","type":"sliceAdded"}
+{"atTime":"2026-12-15T21:39:39.471Z","author":"devalbo","id":"IDGSQEK4eFs5ZCk_Cnv7tA","note":"builds it, cl-vk7 reviews; after slice-012a","repoId":"a5e9d7879587","sliceId":"slice-022","sliceOwner":"cl-rv1","type":"sliceOwnerSet"}

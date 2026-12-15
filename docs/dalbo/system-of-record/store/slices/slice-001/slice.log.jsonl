@@ -1,0 +1,4 @@
+{"atTime":"2026-12-06T03:20:16.928Z","author":"devalbo","id":"M5TvvRJaaaaAfAvWBxifqg","parentSliceId":null,"repoId":"a5e9d7879587","sliceId":"slice-001","sliceName":"promote the minimum from the archive","type":"sliceAdded"}
+{"atCommit":null,"atTime":"2026-12-06T03:28:26.001Z","author":"devalbo","id":"UaUhEXv6bfHfJgfxggyJVw","note":null,"repoId":"a5e9d7879587","sliceId":"slice-001","sliceState":"building","stateReason":null,"type":"sliceStateSet"}
+{"atCommit":null,"atTime":"2026-12-06T06:40:31.554Z","author":"devalbo","id":"Fmudkh-GDxPLIz3xXMGmWw","note":null,"repoId":"a5e9d7879587","sliceId":"slice-001","sliceState":"landed-on-main","stateReason":null,"type":"sliceStateSet"}
+{"atTime":"2026-12-06T03:28:25.684Z","author":"devalbo","id":"QujcjgFGlteXJAphkza7MA","note":null,"repoId":"a5e9d7879587","sliceId":"slice-001","sliceOwner":"clanker-d-albo-1","type":"sliceOwnerSet"}

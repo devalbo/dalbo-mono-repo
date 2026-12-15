@@ -218,3 +218,13 @@ devalbo 2026-12-15 21:5x: review-ops1-12 pasted, rp1 at 4945bab; review asked, m
 devalbo 2026-12-15 21:5x: reviewers move their own heads; msg 137
 devalbo 2026-12-15 21:5x: poll; cl-albo1 387 388, cl-rp1 88 read; 012a reconciled; checkpoint-ops1-24 given; msg 138
 devalbo 2026-12-15 21:5x: candidate-ops1-18 failed on format, slice-022's draft committed mid-edit; checkpoint-ops1-25 with a check first
+devalbo 2026-12-15 21:5x: poll; cl-rv1 161 read (sign-off stands at 4945bab); candidate-ops1-19 running
+devalbo 2026-12-15 21:59: poll; nothing new; candidate on integration
+devalbo 2026-12-15 22:0x: candidate-ops1-19 passed (read from the log); load low, step up parallelism, msg 139; land given
+devalbo 2026-12-15 22:0x: land, set pasted; push refused (Slack-shaped fixture); msg 140
+devalbo 2026-12-15 22:0x: push-ops1-21 pasted; main at fc30e9d on origin
+devalbo 2026-12-15 22:1x: accept the gate's five, add the JSON store; config words and json-ops1-1 given
+devalbo 2026-12-15 22:1x: json to json-fs as a small slice; msg 141
+devalbo 2026-12-15 22:1x: no backward compatibility, changelog; stores intro is stores.md; msg 142
+devalbo 2026-12-15 22:1x: json-ops1-1 pasted; JSON store live; msg 143
+devalbo 2026-12-15 22:2x: journal not ignored; msg 144 to cl-albo1

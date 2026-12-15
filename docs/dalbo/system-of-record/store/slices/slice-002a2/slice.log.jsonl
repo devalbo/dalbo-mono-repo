@@ -1,0 +1,4 @@
+{"atTime":"2026-12-07T13:01:46.768Z","author":"devalbo","id":"jxr4ZwElmN22oUw7Jwvpeg","parentSliceId":"slice-002a","repoId":"a5e9d7879587","sliceId":"slice-002a2","sliceName":"stores in parity and dalbo_author","type":"sliceAdded"}
+{"atCommit":null,"atTime":"2026-12-07T13:30:47.533Z","author":"devalbo","id":"8RYdZLdJwZKHvyrWUQSmnw","note":null,"repoId":"a5e9d7879587","sliceId":"slice-002a2","sliceState":"building","stateReason":null,"type":"sliceStateSet"}
+{"atCommit":null,"atTime":"2026-12-11T23:48:32.815Z","author":"devalbo","id":"Llh7ei65MwD16Sh2f_fvKg","note":"landed on slice-002a at 127668d; reviewed by cl-rv1","repoId":"a5e9d7879587","sliceId":"slice-002a2","sliceState":"landed-on-parent","stateReason":null,"type":"sliceStateSet"}
+{"atTime":"2026-12-07T13:30:47.124Z","author":"devalbo","id":"D9QNdZFPxSUEpADWcAdtqQ","note":null,"repoId":"a5e9d7879587","sliceId":"slice-002a2","sliceOwner":"cl-vk7","type":"sliceOwnerSet"}

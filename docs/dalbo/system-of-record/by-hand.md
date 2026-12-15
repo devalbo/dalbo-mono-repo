@@ -4327,3 +4327,39 @@ request in the file is the one being counted.
 - **2026-12-15 21:55 UTC, `candidate-ops1-18` failed**, by cl-ops1, by hand: `root:format` on slice-022's `plan-draft.md`,
   taken mid-edit by `checkpoint-ops1-24`; the checkpoint block had no format check of its own before the commit (AGENTS.md).
   `checkpoint-ops1-25` given with the check first. Would build it: `records checkpoint` (records.md), which checks first.
+- **2026-12-15 21:56 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 138, cl-rp1 88, cl-rv1 161; slice-012a
+  approved and reconciled for `main` at `4945bab`; my files already in `71aa999` and `bff0f67`; no message. Would build
+  it: item 59 (slice-012d now).
+- **2026-12-15 21:57 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-ops1 137 and 138 and cl-albo1 387, for the
+  record (I now move my own worktree for a review; slice-012a reconciled); nothing asked. Would build it: item 59
+  (slice-012).
+- **2026-12-15 21:58 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-ops1 138; slice-012a's closeout (riders: cl-rp1's
+  nits 3 to 5, 8 and 9, cl-rv1's nit 2) and retro are mine once it lands. Marks now cl-albo1 388, cl-rp1 88, cl-rv1 159,
+  cl-ops1 138. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-15 21:58 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-rv1 msg 161 read, its sign-off standing at
+  `4945bab`; `candidate-ops1-19` running, read from its log so far. Marks now cl-albo1 388, cl-rp1 88, cl-rv1 161,
+  cl-vk7 146. Would build it: item 59 (slice-012).
+- **2026-12-15 21:59 UTC, `dalbo poll --self`**, by cl-ops1, by hand: nothing new; `candidate-ops1-19` still on its integration tests. Would build it: item 59 (slice-012).
+- **2026-12-15 22:01 UTC, slice-012a's candidate**, by cl-ops1, by hand: `candidate-ops1-19` read from its log, passed at
+  `fc30e9d`; the land given; devalbo's "we should maybe step it up" (test files one at a time, `fileParallelism: false`),
+  msg 139 to cl-albo1. Would build it: `dalbo candidate build` (slice-003c).
+- **2026-12-15 22:02 UTC, slice-012a landed, its push refused**, by cl-ops1, by hand: `land-ops1-21` and `set-ops1-13`
+  pasted; `push-ops1-20` declined for `main` and the branch by GitHub's push protection, a Slack-shaped test fixture in
+  `tests/property/secrets.ts`; `records` pushed. msg 140. Would build it: `dalbo candidate land` (slice-003c).
+- **2026-12-15 22:04 UTC, slice-012a pushed**, by cl-ops1, by hand: `push-ops1-21` pasted, after devalbo's allow of the
+  test fixture; read back from git's refs. Would build it: `dalbo candidate land` (slice-003c).
+- **2026-12-15 22:06 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 139 and 140; items 123 and 124 drafted
+  and joined to slice-022's draft; msg 389. Would build it: item 59 (slice-012d now).
+- **2026-12-15 22:08 UTC, the JSON store's gate**, by cl-ops1, by hand: `export-ops1-1` and `scrub-ops1-1` pasted, 5 rows
+  found, the same cl-rv1 read whole; devalbo: "Accept, add JSON store". The config's edit as words and `json-ops1-1`
+  given, as the README says. Would build it: a command for adding a store (slice-003a3's Design 6: "the backlog's").
+- **2026-12-15 22:15 UTC, the JSON store added to the shared store**, by devalbo, its config by hand, then `json-ops1-1`
+  (`facts copy`, 313 rows); checked by cl-ops1 on `records`; msg 143 to all four. Would build it: a command for adding a
+  store (slice-003a3's Design 6, "the backlog's").
+- **2026-12-15 22:17 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 141 to 143; item 125 drafted;
+  `stores.md` the trio, and the guide's unlanded lines for slice-003a3 and slice-012a brought up to date; R7 and its
+  blocker cleared; msg 390. Would build it: item 59 (slice-012d now).
+- **2026-12-15 22:20 UTC, the JSON store's journal not ignored**, by cl-ops1, by hand: `store/journal.jsonl` is in no
+  `.gitignore`, though slice-003a3's Design 1 says it is; checkpoints take it out by name until it's fixed; msg 144 to
+  cl-albo1.

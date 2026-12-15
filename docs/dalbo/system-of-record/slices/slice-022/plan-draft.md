@@ -9,7 +9,7 @@ Affects: `packages/dalbo`'s tests (`tests/integration/storeRebuildHeld.test.ts`,
 task); the dailies' `run-parts.py` (cl-ops1's, part 5); the guide's concepts, "The kinds of test, and coverage". Nothing
 dalbo does or prints changes.
 
-**State: drafted by cl-albo1, 2026-12-15, from backlog items 120 to 122; for devalbo's interview and cl-rp1's review.**
+**State: drafted by cl-albo1, 2026-12-15, from backlog items 120 to 124; for devalbo's interview and cl-rp1's review.**
 
 **Waits on:** slice-012a on `main` (a slice), since this touches the tests slice-012a moved (`tests/integration/steps/`)
 and its secret tests.
@@ -97,14 +97,18 @@ fresh seed; and the tests keep their own timings, so what grows shows.
      first file appears, and as SQLite's `-wal` appears, each by watching the folder and killing then, as the style guide
      asks ("a hook, a file appearing"). For the real disk's renames and partial writes, which no fake has. `killedAfter(ms)`
      and its seven timed stops go.
-   - **The files run together,** if they can: `fileParallelism: false` came over from bfg's preset; its reasons are read
+   - **Every kind's files run together** (item 123, devalbo through cl-ops1 msg 139: "machine load is low... we should
+     maybe step it up"), integration, property and scenarios each with `maxWorkers`, once what stops them is mended
+     (`judged.test.ts`'s fixed port to port 0); a kind that can't yet listed and approved. The first of them: `fileParallelism: false` came over from bfg's preset; its reasons are read
      (ports, the pending file's path, `TEST_DALBO_NOW`, anything shared under `tmpdir`) and said. If nothing shared stops
      it, integration files run together; if something does, it's said, and the item for it named.
 3. **Secrets generated, not only placed** (item 121). For each kind of Design 1's table in slice-012a, a generator from its
    shape: a token's prefix and a body of its charset, at, below and above its length threshold (`sk-` at 31, 32, 33); a key's
    `BEGIN` and `END` lines for `RSA`, `EC`, `OPENSSH`, its body across words; a login with a URL-encoded password; a named
    secret with and without quotes, glued (A6) or separated. **Near-misses for V4:** prose with `password` or `token:`, a URL
-   with no login, `git@github.com:o/r`, an email address, generated among ordinary words: each comes through unchanged.
+   with no login, `git@github.com:o/r`, an email address, generated among ordinary words: each comes through unchanged. **No secret-shaped value written whole in a test** (item 124, after GitHub refused slice-012a's push for
+   `secrets.ts`'s made-up Slack token): every one, the generated and the hand-written, the unit tests' too, built from
+   parts as it runs, so the scrubber sees it whole and a host's scanner doesn't.
    **Several at once:** two or three secrets in a line, and one against a closing quote or backtick (cl-rv1's nit 2). **Each
    shown failing with its shape weakened,** once, by hand in the scratch worktree, said in the record, as V2's was. A
    generated secret below a threshold that the shape rightly doesn't take is a near-miss, not a leak: the generator says

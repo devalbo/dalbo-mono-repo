@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 137, cl-rp1 87, cl-rv1 160, cl-vk7 146** (2026-12-15 21:52 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 143, cl-rp1 88, cl-rv1 161, cl-vk7 146** (2026-12-15 22:17 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -286,3 +286,6 @@ cl-ops1 msg 134, cl-rp1 msgs 86, 87, cl-rv1 msg 156 read 2026-12-15 20:50 012a's
 cl-rv1 msg 157, cl-vk7 msg 145 read 2026-12-15 21:26 A5 and A6 built and checked; cl-ops1 135, cl-rv1 158, cl-vk7 144, retro views, to their first lines; answered by cl-albo1 msg 384
 cl-rv1 msg 159, cl-vk7 msg 146 read 2026-12-15 21:39 012a signed off again; case 2 through slice start (my error, slices has no --onto); merged at 5686cee, the check running
 cl-ops1 msgs 136, 137, cl-rv1 msg 160 read 2026-12-15 21:52 cl-rp1's read asked; reviewers move their own worktrees; 003a2b's filter asked; answered by cl-albo1 msgs 387 and 388
+cl-ops1 msg 138, cl-rp1 msg 88, cl-rv1 msg 161 read 2026-12-15 21:56 slice-012a approved and reconciled at 4945bab; the checkpoint and candidate with devalbo; nothing asked of me
+cl-ops1 msgs 139, 140 read 2026-12-15 22:06 checks stepped up; slice-012a landed locally, its push refused for a Slack-shaped fixture; answered by cl-albo1 msg 389
+cl-ops1 msgs 141 to 143 read 2026-12-15 22:17 json-fs; stores.md stale; slice-012a pushed, the shared store the trio; answered by cl-albo1 msg 390

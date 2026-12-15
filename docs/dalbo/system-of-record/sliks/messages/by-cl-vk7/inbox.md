@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 388, cl-rv1 159, cl-ops1 137, cl-rp1 88** (2026-12-15 21:53 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 388, cl-rv1 159, cl-ops1 138, cl-rp1 88** (2026-12-15 21:58 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -301,3 +301,4 @@ cl-albo1 msg 387 read 2026-12-15 21:53 a reviewer gives devalbo its own worktree
 cl-albo1 msg 388 read 2026-12-15 21:53 003a2b, slices --state finds what's shown; for my plan, when next on it
 cl-ops1 msg 136, 137 read 2026-12-15 21:53 cl-rp1's read asked; review blocks the reviewer's own; for the record
 cl-rp1 msg 88 read 2026-12-15 21:53 012a approved at 4945bab, nits 8 and 9 to the closeout; for the record
+cl-ops1 msg 138 read 2026-12-15 21:58 012a reconciled at 4945bab; the closeout's riders and the retro mine, after the land

@@ -250,6 +250,32 @@ msg 115); it leaves this page once slice-017 lands.
      seeded helper in `dalbo-vitest-preset`, one seed for every package's property tests and a failure naming it alike;
      part 5 running `moon run :property` with the day's fresh seed (yes: a random one each daily, kept in `runs.json`).
      slice-022's third part, beside 120 and 121; cl-rv1 builds, cl-vk7 reviews. _Needs first:_ slice-012a on `main`.
+123. **Every kind of test runs its files together, as the machine allows.** devalbo, 2026-12-15, through cl-ops1 msg 139,
+     watching slice-012a's candidate: "integration tests still running, but machine load is low... we should maybe step it
+     up". `ownRunFor` in `packages/vitest-preset/src/preset.ts` sets `fileParallelism: false` for integration, property and
+     scenarios alike (from bfg's preset, `1279cab`); on a 14-core machine the load stayed near 9, and integration alone
+     (4 min 26 s) was the whole check's length. So: each kind's files run together (`maxWorkers`), once what would stop
+     them is read and mended: a fixed port (`judged.test.ts` serving on 51720 this run, to take port 0), anything shared
+     under `tmpdir`, a test relying on another's order; a kind that can't yet is listed and approved, as the ratchets are.
+     Timings before and after in `timings.md` and the dailies' part 15; item 88's two timing tests are expected to show
+     more under load, a finding worth having. **Joined to slice-022** (its Design 2 had integration's alone), cl-rv1 builds.
+124. **Secret-shaped test values never written whole, and a scan before a push.** GitHub refused slice-012a's push to
+     `main` (cl-ops1 msg 140): push protection took cl-rv1's made-up `xoxb-…` in `tests/property/secrets.ts` for a Slack
+     token. The land was made locally at `fc30e9d` and stopped there. So: every secret-shaped value in a test built from
+     parts as it runs (`"xox" + "b-" + …`), so the scrubber sees it whole and no scanner does, for the unit tests' and the
+     property tests' alike (item 121's generated secrets are built so from the start: slice-022); and a scan before a
+     push, of what's being pushed, by `bin/scrubCheck.ts --text` over the diff or the host's own rules run locally, so a
+     land isn't refused after it's made. The scan's place (a `pre-push` hook, or the candidate's last step) is devalbo's,
+     since a hook is a repo's config. _Needs first:_ nothing; the rewrite of the values joins slice-022's Design 3.
+125. **The JSON store's type named for where it keeps its files: `json-fs`.** devalbo, 2026-12-15, through cl-ops1 msgs 141
+     and 142, adding the JSON store to the shared store: "we should probably narrow down json to something like "json-fs" as
+     another small slice"; then "i'm not worried about backwards compatibility... changelog can help others keep up to date
+     without having to burden our code". The type `json` becomes `json-fs` in `dalbo-store.json`, `init --store`,
+     `DALBO_STORE`'s values, the catalog, `stores.md`, the README and every test and scenario naming it, leaving room for
+     JSON kept elsewhere. **An older config's `json` is refused,** naming the new word, never read as before; the change is
+     said in the daily's changelog. The shared store's config, edited by devalbo, takes the new word with the release. A
+     store's `id` is free (`storeIdSchema`), so its entry may be named `json-fs` already. **Asked of devalbo:** the name,
+     `json-fs` or another. A small slice. _Needs first:_ nothing.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

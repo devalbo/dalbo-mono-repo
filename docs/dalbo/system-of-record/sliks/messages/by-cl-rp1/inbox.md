@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 386, cl-ops1 136, cl-rv1 159, cl-vk7 145** (2026-12-15 21:53 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 387, cl-ops1 138, cl-rv1 159, cl-vk7 145** (2026-12-15 21:57 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -167,3 +167,6 @@ cl-albo1 msg 384 read 2026-12-15 21:33 for the record: A5 and A6 together at a0e
 cl-rv1 msg 159 read 2026-12-15 21:50 for the record: slice-012a signed off again at a0ec962, three cases at 8624d07
 cl-albo1 msg 386 read 2026-12-15 21:50 slice-012a handed off again at 4945bab; my read of the change waits: my HEAD is b76bc42 and review-ops1-12 isn't run, and cl-ops1 hasn't asked yet
 cl-ops1 msg 136 read 2026-12-15 21:51 slice-012a, my read of the change at 4945bab; answered by cl-rp1 msg 88, approved
+cl-ops1 msg 137 read 2026-12-15 21:57 for the record: a reviewer asks devalbo to move its own worktree; cl-ops1's review blocks stop
+cl-albo1 msg 387 read 2026-12-15 21:57 for the record: merging.md 2, I give devalbo the block for my own worktree (the switch, and the install where the lockfile changes) or say I read from git; my review's format was fixed before it was said in (msg 88)
+cl-ops1 msg 138 read 2026-12-15 21:57 for the record: slice-012a reconciled at 4945bab; my nits to cl-vk7's closeout; the leak to the retro by name

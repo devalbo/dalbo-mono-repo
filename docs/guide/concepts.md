@@ -365,7 +365,7 @@ dalbo records about the work, often about a document, appended and never changed
 ### Store
 
 Where facts are kept: SQLite and Evolu per machine now, and a JSON store, files kept in git under a
-root its config names (built on slice-003a3's branch, not landed; this repo's, the `records` worktree's
+root its config names (built, slice-003a3, on `main`, and the shared store's since 2026-12-15; this repo's, the `records` worktree's
 `docs/dalbo/system-of-record/`, once slice-012a is on `main`). What each requires, and what makes one fit to be the system of record:
 [stores](stores.md).
 
@@ -402,7 +402,7 @@ JSON store's made, then Evolu's, then SQLite's kept; whichever refuses, the rest
 SQLite's last step failing after Evolu stored, and it's said with what completes it, `facts copy`. A read compares
 them all, and names each store a fact is missing from.
 
-**The JSON store** (slice-003a3, built on its branch, not landed). Its facts are lines of JSON in logs under
+**The JSON store** (slice-003a3, built, on `main`; in the shared store since 2026-12-15). Its facts are lines of JSON in logs under
 `store/`: a slice's, `slices/<slice>/slice.log.jsonl` (a purpose subslice's in its slice's), runs and candidates
 by day, the agents', and any other fact by its day, `days/<yyyy-mm-dd>.log.jsonl`. A write is all or none, under
 the writer's lock: its lines are first written whole to `store/journal.jsonl`, then appended, then the journal
