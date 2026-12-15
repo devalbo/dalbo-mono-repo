@@ -12,7 +12,7 @@ import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { CommandError, CommandResult } from "../commands/result.ts";
-import type { CommandName } from "../facts/kinds/brands.ts";
+import type { Declared } from "../recording/recorded.ts";
 import { runRecorded } from "../recording/run.ts";
 import { renderError } from "./renderSlices.ts";
 import { type CliWord, type Usage } from "./words.ts";
@@ -158,7 +158,7 @@ export const running =
   (
     parser: Parser<"sync", (ctx: Context, cwd: FilePath, call: Call) => Promise<number>>,
     usage: Usage,
-    names: readonly CommandName[],
+    declared: readonly Named[],
   ): Handler =>
   (ctx, words, cwd) => {
     const parsed = parseSync(parser, words.slice(1));
@@ -172,30 +172,43 @@ export const running =
             sayUnread(inner, parsed.error, usage);
             return UNABLE;
           },
-          namedIn(names, words),
+          namedIn(declared, words),
         );
   };
 
-/** The command `words` name, of `names`: the one its first words are; null when none is. */
-const namedIn = (names: readonly CommandName[], words: readonly CliWord[]): CommandName | null =>
-  names.find((name) => name.split(" ").every((word, at) => words[at] === word)) ?? null;
+/** A command as the reader needs it, for words Optique refused: its name and its options. */
+export type Named = Pick<Declared, "name" | "options">;
+
+/** The command `words` name, of `declared`: the one its first words are; null when none is. */
+const namedIn = (declared: readonly Named[], words: readonly CliWord[]): Named | null =>
+  declared.find(({ name }) => name.split(" ").every((word, at) => words[at] === word)) ?? null;
 
 /**
  * Words dalbo couldn't read as a command, said as `say` says them, kept as a run named by the command
  * its first words name, or by none (slice-013a, chosen 5 and 6): refused, with the code said, or none
- * for a usage error; nothing resolved, and none of the four of `WHY` read.
+ * for a usage error; nothing resolved, and none of the four of `WHY` read. The named command's
+ * options go to the reader, for what's withheld (slice-012b, Design 1).
  */
 export const unread = (
   ctx: Context,
   cwd: FilePath,
   { words, usage }: Call,
   say: (ctx: Context) => number,
-  name: CommandName | null = null,
+  named: Named | null = null,
 ): Promise<number> =>
   runRecorded(
     ctx,
     cwd,
-    { name, options: null, words, usage, why: null, program: "dalbo", inRun: ctx.inRun ?? null },
+    {
+      name: named?.name ?? null,
+      options: named?.options ?? null,
+      read: false,
+      words,
+      usage,
+      why: null,
+      program: "dalbo",
+      inRun: ctx.inRun ?? null,
+    },
     null,
     (inner) => Promise.resolve(say(inner)),
   );

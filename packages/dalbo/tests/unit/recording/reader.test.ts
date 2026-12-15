@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { FACTS_EXPORT } from "../../../src/cli/factsCli.ts";
+import { SLICE_SET, SLICES } from "../../../src/cli/sliceCli.ts";
+import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
+import { termWordSchema } from "../../../src/recording/marks.ts";
+import { type Part, type Reading, readWords, UNREAD } from "../../../src/recording/reader.ts";
+import { resolvedOf, typedOf, WITHHELD } from "../../../src/recording/typed.ts";
+
+/** Words as the shell gives them. */
+const words = (...given: readonly string[]): readonly CliWord[] =>
+  given.map((word) => cliWordSchema.parse(word));
+
+const COMMAND: Part = { is: "command" };
+const POSITIONAL: Part = { is: "positional" };
+const ENDED: Part = { is: "end-of-options" };
+const option = (known: boolean): Part => ({ is: "option", known });
+const valueOf = (name: string): Part => ({ is: "value", of: termWordSchema.parse(name) });
+
+const SET_READ: Reading = { named: 2, options: SLICE_SET.options.usage, read: true };
+const SET_UNREAD: Reading = { ...SET_READ, read: false };
+
+/** Each word's part, as the reader gives them. */
+const partsOf = (given: readonly CliWord[], reading: Reading = SET_READ) =>
+  readWords(given, reading).map(({ part }) => part);
+
+describe("the reader: each word's part (slice-012b, Design 1)", () => {
+  it("reads a command Optique read: the word after an option that takes a value is its value, whatever it is", () => {
+    const given = words("slice", "set", "slice-001", "--note", "--relay", "--owner", "devalbo");
+    expect(partsOf(given)).toEqual([
+      COMMAND,
+      COMMAND,
+      POSITIONAL,
+      option(true),
+      valueOf("--note"),
+      option(true),
+      valueOf("--owner"),
+    ]);
+  });
+
+  it("reads one Optique refused: a word with a dash is an option of its own, never another's value", () => {
+    const given = words("slice", "set", "--note", "--relay", "hunter2", "--frob", "x");
+    expect(partsOf(given, SET_UNREAD)).toEqual([
+      COMMAND,
+      COMMAND,
+      option(true),
+      option(true),
+      valueOf("--relay"),
+      option(false),
+      POSITIONAL,
+    ]);
+  });
+
+  it("takes the word after --relay as its value always, in words that name no command", () => {
+    expect(partsOf(words("frob", "--relay", "--secret"), UNREAD)).toEqual([
+      POSITIONAL,
+      option(false),
+      valueOf("--relay"),
+    ]);
+  });
+
+  it("reads --, and every word after it as a positional; a value given inline is the option's word", () => {
+    const given = words("slice", "set", "--state=building", "--", "--note", "--");
+    expect(partsOf(given)).toEqual([COMMAND, COMMAND, option(true), ENDED, POSITIONAL, POSITIONAL]);
+  });
+
+  it("takes a dash word a read command has no option for as the argument Optique took it as", () => {
+    const reading = { named: 2, options: FACTS_EXPORT.options.usage, read: true };
+    expect(partsOf(words("facts", "export", "-facts.zip"), reading)).toEqual([
+      COMMAND,
+      COMMAND,
+      POSITIONAL,
+    ]);
+  });
+});
+
+describe("what's kept, from the one reading (slice-012b, Design 1)", () => {
+  it("keeps --owner devalbo after --note --relay in a command read, and withholds nothing there", () => {
+    const given = words("slice-001", "--note", "--relay", "--owner", "devalbo");
+    expect(typedOf(words("slice", "set", ...given), "dalbo", SET_READ)).toBe(
+      "dalbo slice set slice-001 --note --relay --owner devalbo",
+    );
+    expect(resolvedOf(SLICE_SET.name, given, SLICE_SET.options)).toBe(
+      "dalbo slice set slice-001 --owner devalbo --note --relay",
+    );
+  });
+
+  it("keeps no hunter2 from slices --note --relay hunter2, refused", () => {
+    const reading = { named: 1, options: SLICES.options.usage, read: false };
+    expect(typedOf(words("slices", "--note", "--relay", "hunter2"), "dalbo", reading)).toBe(
+      `dalbo slices --note --relay ${WITHHELD}`,
+    );
+  });
+
+  it("puts the options first, then --, when a positional begins with a dash", () => {
+    const given = words("--owner", "devalbo", "--", "-slice");
+    expect(resolvedOf(SLICE_SET.name, given, SLICE_SET.options)).toBe(
+      "dalbo slice set --owner devalbo -- -slice",
+    );
+  });
+});

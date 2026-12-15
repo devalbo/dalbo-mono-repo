@@ -50,26 +50,20 @@ export const COMMANDS: readonly Declared[] = [
   HELP,
 ];
 
-const namesOf = (declared: readonly Declared[]) => declared.map(({ name }) => name);
-
 /**
  * Each command's handler, by the word that names it: a command of one word runs its own parser; a
  * group (`slice`, `facts`) reads the next word through Optique, as before, so its words are the same.
  */
 export const HANDLERS: ReadonlyMap<CliWord, Handler> = new Map(
   Object.entries({
-    slice: running(SLICE_GROUP, USAGE, namesOf([SLICE_ADD, SLICE_ASSIGN, SLICE_SET, SLICE_START])),
-    facts: running(
-      FACTS_GROUP,
-      USAGE,
-      namesOf([FACTS_COPY, FACTS_MIGRATE, FACTS_EXPORT, FACTS_IMPORT]),
-    ),
-    slices: running(SLICES.parser, USAGE, namesOf([SLICES])),
-    init: running(INIT.parser, USAGE, namesOf([INIT])),
-    relay: running(RELAY.parser, USAGE, namesOf([RELAY])),
-    usage: running(USAGE_COMMAND.parser, USAGE, namesOf([USAGE_COMMAND])),
-    cmd: running(CMD.parser, USAGE, namesOf([CMD])),
-    help: running(HELP.parser, USAGE, namesOf([HELP])),
+    slice: running(SLICE_GROUP, USAGE, [SLICE_ADD, SLICE_ASSIGN, SLICE_SET, SLICE_START]),
+    facts: running(FACTS_GROUP, USAGE, [FACTS_COPY, FACTS_MIGRATE, FACTS_EXPORT, FACTS_IMPORT]),
+    slices: running(SLICES.parser, USAGE, [SLICES]),
+    init: running(INIT.parser, USAGE, [INIT]),
+    relay: running(RELAY.parser, USAGE, [RELAY]),
+    usage: running(USAGE_COMMAND.parser, USAGE, [USAGE_COMMAND]),
+    cmd: running(CMD.parser, USAGE, [CMD]),
+    help: running(HELP.parser, USAGE, [HELP]),
   }).map(([word, handler]) => [cliWordSchema.parse(word), handler]),
 );
 

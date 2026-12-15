@@ -42,6 +42,7 @@ const factOf = (name: string | null, ending: Ending, ms: number, day = 14) => {
     {
       name: name === null ? null : commandNameSchema.parse(name),
       options: name === null ? null : object({}),
+      read: name !== null,
       words,
       usage: usageSchema.parse("usage"),
       why: null,

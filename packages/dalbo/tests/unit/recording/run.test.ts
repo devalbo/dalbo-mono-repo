@@ -21,6 +21,7 @@ import { cliWordSchema, usageSchema } from "../../../src/cli/words.ts";
 const TRY_IT: Ran = {
   name: commandNameSchema.parse("try it"),
   options: object({}),
+  read: true,
   words: ["try", "it"].map((word) => cliWordSchema.parse(word)),
   usage: usageSchema.parse("usage"),
   why: null,

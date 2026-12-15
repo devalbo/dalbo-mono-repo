@@ -96,6 +96,7 @@ const gitLine = async (ctx: Context, words: readonly CliWord[], folder: FilePath
     {
       name: null,
       options: null,
+      read: false,
       words,
       usage: run.running.usage,
       why: null,

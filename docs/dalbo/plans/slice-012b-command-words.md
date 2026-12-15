@@ -160,6 +160,9 @@ One row per step: its commit, what was run, what came back.
 
 | Step | Commit | Verified by | Came back |
 | ---- | ------ | ----------- | --------- |
+| 0 | `ede8c8d` | cl-vk7: typecheck, lint, format; unit tests with coverage | 1290 and 1 expected fail, coverage 100% |
+| 1 | `bebf888` | cl-vk7: the same; the passthrough test fails before it (`wordsOf` gave nothing for one) | 1293 and 1 expected fail, coverage 100% |
+| 2 | this step's commit | cl-vk7: `pnpm check --force`, exit 0, 4 min 2 s; the value rule broken by hand, every command's property case failed | unit 1301 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
 
 ## What went differently from the plan, and why
 
@@ -172,6 +175,26 @@ learned. Never the plan rewritten.
   `src/cli/` goes from 11 entries to 12, at the limit, not over it. The other files at their limit, `planFile.ts`
   and `init.ts`, and the folders `src/adapters/` and `src/facts/json/`, get nothing new from this slice's design;
   `Processes.running` and `Files.isFolder` (Design 6) add a method each to ports there are, and no file.
+- **Step 1, a kind to come refused by the typecheck too:** the walk names every kind Optique has today, `passthrough`
+  thrown, and its default takes `never`, so a kind Optique adds fails the typecheck here as well as the load.
+- **Step 2, the reader in a file of its own,** `src/recording/reader.ts` (11 entries there): `typed.ts` keeps the
+  lines made from it, `commandTyped` and `resolvedToCommand`, and what withholds and quotes.
+- **Step 2, whether Optique read the words is the run's,** `Ran.read`: `unread` now passes the named command's
+  options (`running` takes the commands, not their names), for the reader, and a run not read still has no
+  `resolvedToCommand`.
+- **Step 2, a word with a dash a read command has no option for is an argument:** the property test found Optique
+  taking `-facts.zip` as `facts export`'s `ZIP`. Design 1 says the reader follows Optique where it read the command,
+  and Optique refuses an unknown option, so in a command it read such a word can only be an argument. In one it
+  refused, it's an option, known or not, as Design 1 says. `typed.test.ts`'s `--not-its-x`, an unknown flag given to
+  `resolvedOf`, is gone from it: `resolvedOf` is only for words Optique read, which that one isn't.
+- **Step 2, the trace read by giving the parse a trace of the test's own:** the trace's `createInputTrace` isn't
+  exported, but a parse keeps whatever trace its context is given, an interface of `get`, `set` and `delete`. The test
+  steps the parse as `parseSync` does (`tests/property/optiqueTrace.ts`), and reads every entry. A flag and `--` have no
+  entry, so the comparison leaves them out.
+- **Step 2, the trace's helper beside its test, in `tests/property/`:** `tests/helpers/` already holds 52 entries on
+  `main`, far over the 12, and isn't this slice's to regroup.
+- **Step 2, `--` in `resolvedToCommand` only when a positional begins with a dash** (Design 1's first paragraph). Its
+  example, `slice set --owner devalbo -- slice-001`, read as the order alone: options first, whenever there's a `--`.
 
 ## Closeout
 
