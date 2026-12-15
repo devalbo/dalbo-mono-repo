@@ -108,10 +108,7 @@ const judgedRead = (read: ReadWords): readonly CliWord[] => {
   return byShape(read, out);
 };
 
-/**
- * A value's word in words not read: kept for an option the command marks safe whose value is an
- * agent's name, who ran it and for whom (C7); any other `<withheld>`, a safe free text's too.
- */
+/** A value in words not read: kept for a safe option whose value is an agent's name (C7), else withheld. */
 const valueKept = (option: TermWord, value: CliWord, known: boolean): CliWord =>
   value === "" ||
   isPlaceholder(value) ||
@@ -171,6 +168,12 @@ const isLineOfCmd = (read: ReadWords, at: number): boolean => {
 /** A word holding words: a line of `cmd`'s, judged as its own command; any other, by place and shape. */
 const withinWord = (read: ReadWords, at: number, word: CliWord): CliWord => {
   if (isLineOfCmd(read, at)) return cliWordSchema.parse(scrubLine(commandLineSchema.parse(word)));
+  // An option's value given inline: judged alone, its name left outside, so it reads as an option still.
+  const inline = startsWithDash(word) ? inlineAt(word) : -1;
+  if (inline !== -1) {
+    const value = withinWord(read, -1, cliWordSchema.parse(word.slice(inline + 1)));
+    return cliWordSchema.parse(`${word.slice(0, inline + 1)}${value}`);
+  }
   const inner = splitWords(commandLineSchema.parse(word));
   if (inner === null) return cliWordSchema.parse(scrubText(word));
   const scrubbed = judgedRead(byShapeAlone(readWords(inner, UNREAD)));
@@ -206,10 +209,7 @@ const cut = (cells: readonly Cell[], { start, end, kind }: Found): readonly Cell
     return rest === "" ? [] : [{ ...cell, text: rest }];
   });
 
-/**
- * The words not judged yet, by shape, over them as one line, so a key pasted as many words, or
- * `password: hunter2`, is taken whole.
- */
+/** The words not judged yet, by shape, over them as one line: a key pasted as many words is taken whole. */
 const byShape = (read: ReadWords, out: ReadonlyMap<number, CliWord>): readonly CliWord[] => {
   let offset = 0;
   const cells = read.map(({ word }, at): Cell => {

@@ -8,10 +8,7 @@ import { commandIn, knownCommand } from "../../../src/recording/marks.ts";
 import { readWords, type Reading, UNREAD } from "../../../src/recording/reader.ts";
 import { WITHHELD, scrubLine, scrubWords } from "../../../src/recording/scrub.ts";
 
-/**
- * A secret never kept in a command's record (slice-012a, Design 1): by place, by an unknown
- * option's value in words not read, in a block's lines, and by shape across words.
- */
+/** A secret never kept in a command's record (slice-012a, Design 1): by place, A2, a block, by shape. */
 
 const RELAY = "<withheld: a relay address>";
 
@@ -284,6 +281,9 @@ describe("a word with spaces, judged inside (Design 1, In a block)", () => {
       "--note",
       `fix -x thing --relay "${RELAY}"`,
     ]);
+    const inline = scrubbed(SLICES_READ, "slices", "--note=password=hunter2 named");
+    expect(inline).toEqual(["slices", '--note="password=<withheld: a named secret>" named']);
+    expect(scrubbed(SLICES_READ, ...inline)).toEqual(inline);
     expect(scrubbed(SLICES_READ, "slices", "--note", "a plain note")).toEqual([
       "slices",
       "--note",
