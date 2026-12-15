@@ -17,13 +17,16 @@ folder: its tests call its functions directly, so counted as unit); **integratio
 | ---------- | --------- | ---- | ----------- | --- | -------- | ---- |
 | 2026-12-13 | `985df99` | 354  | 93          | 23  | 0        | 470  |
 | 2026-12-14 | `e9bb5ea` | 1073 | 211         | 28  | 10       | 1322 |
+| 2026-12-15 | `e0763d2` | 1362 | 236         | 28  | 12       | 1638 |
 
 Unit: dalbo 299, brands 55. Integration: `bin.test.ts` 7, scenarios 86. The first count, so every
 test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tests on `main` then).
 
 2026-12-14: unit dalbo 1002 (1001 passed, 1 expected fail), brands 55, vitest-preset 16 (new on `main` since slice-014); integration 78 tests under `tests/integration/` and 133 scenarios; counted from `candidate-ops1-13`'s reports at `e9bb5ea` (`.check/numbers/<kind>-tests.json`), each scenario once by name, an outline by its name, as the first count. Since the last: 144 integration, 5 e2e and 10 property tests by name new, 26 names gone or renamed (most given a tag, `@parity` or `@fails`, or reworded); unit +719.
 
-## Integration, by name (211)
+2026-12-15: unit dalbo 1291 (1290 passed, 1 expected fail), brands 55, vitest-preset 16; integration 99 tests under `tests/integration/` and 137 scenarios; counted from `candidate-ops1-15`'s reports at `e0763d2`, as before. Since the last: 26 integration and 2 property tests by name new, no e2e; 1 name gone (`@refusals`' outline for a `DALBO_STORE` it can't read, reworded); unit +289. All from slice-003a3; slice-015 added none.
+
+## Integration, by name (236)
 
 **`docs/dalbo/features/cmd.feature`**
 
@@ -52,7 +55,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Refused, nothing written > Scenario Outline: refused: a value that isn't one of a list (@refusals)
 - Rule: Refused, nothing written > Scenario Outline: refused: a value that breaks its rule (@refusals)
 - Rule: Refused, nothing written > Scenario Outline: refused: a DALBO_AUTHOR that isn't an agent (@refusals)
-- Rule: Refused, nothing written > Scenario Outline: refused: a DALBO_STORE it can't read (@refusals)
+- Rule: Refused, nothing written > Scenario Outline: refused: a DALBO_STORE that's no id in the config (@refusals)
 - Rule: Refused, nothing written > Scenario: run outside the repo (@ALL-03)
 - Rule: Refused, nothing written > Scenario: a Node older than the repo's .nvmrc asks for (@ALL-04)
 - Rule: Refused, nothing written > Scenario: a command dalbo doesn't have (@ALL-07)
@@ -88,6 +91,8 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Copied, each fact as its own author > Scenario Outline: after a copy, every store lists the same: sqlite (@parity @COPY-06)
 - Rule: Copied, each fact as its own author > Scenario Outline: after a copy, every store lists the same: evolu (@parity @COPY-06)
 - Rule: A store lost, filled from the other > Scenario: SQLite's file lost, filled (@parity @COPY-08)
+- Rule: Three stores, each filled from the others > Scenario: a fact in SQLite alone, copied to the other two (@parity @COPY-09)
+- Rule: Three stores, each filled from the others > Scenario: the JSON store added by hand, then filled (@parity @COPY-10)
 - Rule: Nothing to copy > Scenario: the stores agree (@parity @COPY-01)
 - Rule: Left for whoever can copy it, nothing written > Scenario: another author's fact in SQLite alone (@parity @COPY-04)
 - Rule: Left for whoever can copy it, nothing written > Scenario: a fact with no author in SQLite alone (@parity @COPY-05)
@@ -116,6 +121,8 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Scenario: a new store, set up and used (@INIT-01)
 - Scenario: a store version 1 made, set up (@INIT-02)
 - Scenario: not in a terminal, no store named (@INIT-03)
+- Scenario: a JSON store, made at the root given, and used (@INIT-04 @parity)
+- Scenario: a JSON store with no root given (@INIT-05 @parity)
 
 **`docs/dalbo/features/slice-add.feature`**
 
@@ -227,6 +234,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 **`packages/dalbo/tests/integration/export.test.ts`**
 
 - facts export, on real stores (slice-003a2d, done-when 1) > gives the same zip, byte for byte, from SQLite, Evolu and the pair, two authors' rows in it
+- facts export, the JSON store among them (slice-003a3, cl-rv1's verification) > gives the same zip, byte for byte, from each of the trio's three and the trio
 - facts export of Evolu alone, never synced (slice-003a2d, cl-rv1's finding 1) > gives every author's rows from Evolu alone, though no author has synced (cl-rv1's finding 1)
 
 **`packages/dalbo/tests/integration/factsCopyFill.test.ts`**
@@ -246,6 +254,41 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 - dalbo init, the real binary (slice-003a2c, Design 1) > two at once: one store left, made whole, the other init saying its config (V9)
 - dalbo init, the real binary (slice-003a2c, Design 1) > is refused, naming --store, with no terminal to ask in, and writes nothing (S17)
+
+**`packages/dalbo/tests/integration/initJson.test.ts`**
+
+- dalbo init --store json, the real binary (slice-003a3, Design 6) > makes it at the root, takes writes, and is set up again from its files alone, as a clone is
+- dalbo init --store json, the real binary (slice-003a3, Design 6) > is refused, ROOT_REQUIRED, with no --root and no terminal, and writes nothing
+
+**`packages/dalbo/tests/integration/jsonPages.test.ts`**
+
+- the JSON store's pages, the real binary (slice-003a3, Design 7) > writes a slice's page and slices.md at each write; a page folder made read-only is said, the facts kept, and caught up after
+
+**`packages/dalbo/tests/integration/jsonStoreAdded.test.ts`**
+
+- a JSON store added by hand, on real files > is missing until facts copy fills it, each fact as its author's, then takes every write
+
+**`packages/dalbo/tests/integration/jsonStoreBroken.test.ts`**
+
+- a write stopped partway (J3) > a torn last line is dropped and said once, and the next write's line is its own
+- a journal left by a stopped write (J3) > a whole journal is replayed where its facts are missing, each once, and removed
+- a journal left by a stopped write (J3) > a torn journal, stopped mid-line, is removed, nothing of it kept
+- a journal left by a stopped write (J3) > a torn journal, stopped at a line's end, before its count, is removed, nothing of it kept
+- a real write killed (J3) > killed when its journal appears, its facts are all there after, or none
+- commands at once on one store (J7) > each ends with its facts all there, once, or refused STORE_LOCKED with none
+- a bad line before the last (J8) > not JSON: a read and a write refused, the log, line and ways out named, nothing changed
+- a bad line before the last (J8) > JSON not valid for its kind: a read and a write refused, the log, line and ways out named, nothing changed
+- a bad line before the last (J8) > a merge's markers: a read and a write refused, the log, line and ways out named, nothing changed
+
+**`packages/dalbo/tests/integration/jsonStoreHeld.test.ts`**
+
+- init makes a JSON store at its root (J1) > the logs' folder at the root, the config naming it, nothing else in the store's folder
+- init makes a JSON store at its root (J1) > refused with no --root, naming it, nothing made
+- the logs on disk (J2) > each line one fact, canonical, valid by its schema file, its id its own, in its slice's log or its day's
+- every command's row in the logs (J6) > a read's and a refused write's commandRan in the log of their own day
+- the trio (J4) > its JSON store lost is said, and filled by facts copy, every fact with its author
+- the pages, on every write (J5) > say the slice's name, state and owner; one that can't be written is said, named stale, then rewritten
+- a store moved aside and filled again (J8, the second way out) > in the trio, store/ moved aside and facts copy gives every fact back
 
 **`packages/dalbo/tests/integration/judged.test.ts`**
 
@@ -350,7 +393,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Started, its branch read from git > Scenario: the branch it started on is gone (@SLICES-12 @e2e)
 - Rule: Started, its branch read from git > Scenario: two starts of one slice (@SLICES-14 @e2e)
 
-## Property, by name (10)
+## Property, by name (12)
 
 **`packages/dalbo/tests/property/classifierAccounts.test.ts`**
 
@@ -361,12 +404,17 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - P1, a config read back as written (property) > reads every generated config back equal
 - P1, a config read back as written (property) > reads back equal each config written as init writes it, to a file
 - P1, a config read back as written (property) > refuses each with one field broken, in dalbo's words, its repo still said
+- P1, the trio's parity entry (slice-003a3, property) > refuses a parity entry that leaves a store out, naming it (slice-003a3, Design 6)
 
 **`packages/dalbo/tests/property/importRoundTrip.test.ts`**
 
 - facts import, then facts export, gives back the zip (done-when 2) > on sqlite, for every seed
 - facts import, then facts export, gives back the zip (done-when 2) > on evolu, for every seed
 - facts import, then facts export, gives back the zip (done-when 2) > on parity, for every seed
+
+**`packages/dalbo/tests/property/jsonListsBack.test.ts`**
+
+- P1, a fact kept in a JSON store lists back the same (property) > every kind, any author: the same rows under the same ids, each line canonical
 
 **`packages/dalbo/tests/property/rebuildKeepsFacts.test.ts`**
 

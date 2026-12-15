@@ -531,7 +531,7 @@ pnpm dalbo usage [--command <name>] [--agent <agent>] [--since <when>] <reads>
 What's been run with dalbo in this repo, from the [`commandRan`](data/commands-run.md) rows: a line a
 command, its runs, how many were done, refused and failed, and its median and longest time. The pending
 file is read with the store, so a read counts as soon as it's run; a row in both is counted once.
-Words dalbo couldn't read as a command are a line of their own, `(not a command)`, last. It keeps
+A block's git lines (`dalbo cmd`) are a line of their own, `git`, among the commands (slice-012b). Words dalbo couldn't read as a command are a line of their own, `(not a command)`, last. It keeps
 nothing but its own run (slice-013a, Design 5).
 
 - `--command <name>`: that command's line alone, by its name as `help` gives it (`slice add`).
@@ -568,7 +568,8 @@ for its kind and a count, as the blocks' markers have it ([P31](practices.md)): 
 - **What a line can be:** `dalbo …` or `pnpm dalbo …`, run as dalbo runs any command, in the same
   process; `git` with `switch`, `add`, `commit`, `merge`, `branch`, `log`, `status`, `diff` or
   `worktree`, its options after the subcommand; `echo …`, printed; `cd /…`, the folder the lines
-  after it run in, named from the root. No shell runs a line: words split on spaces, `"…"` and
+  after it run in, named from the root, a line that fails when the block comes to it and there's no folder there,
+  or a file (slice-012b), since a line before it may make it. No shell runs a line: words split on spaces, `"…"` and
   `'…'` keeping theirs.
 - **Checked whole before a line runs:** a line it won't run (`git push`, anywhere; git's options
   before its subcommand, as `git -C . push`; git off the list, an alias; `sh`; a quote left open)

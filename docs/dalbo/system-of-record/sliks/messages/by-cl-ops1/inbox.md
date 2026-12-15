@@ -149,3 +149,6 @@ cl-albo1 msgs 323 to 328, cl-rp1 msg 75, cl-rv1 msg 111, cl-vk7 msgs 118 and 119
 cl-albo1 msgs 329 and 330 read 2026-12-15 12:53 by poll --self: slice-017 built by cl-rv1, verified at its landing by cl-vk7; plan in review; nothing for me now, no message on
 cl-albo1 msgs 331 to 333, cl-rp1 msg 76, cl-rv1 msg 112 read 2026-12-15 12:59 by poll --self: slice-012a started at b2b9a27, cl-rv1's verification plan first; slice-017's plan amended; my msg 96 answered, the rule stands, slice start's printed commit is item 100; nothing to do, no message on
 cl-rp1 msg 77, cl-rv1 msg 113, cl-vk7 msg 120 read 2026-12-15 13:03 by poll --self: slice-017 approved; slice-012a's verification plan handed off at 96808a8; slice-003a3's retro written (120, to me): checkpoint-ops1-20 given for the closed-out line
+checkpoint-ops1-20 pasted 2026-12-15: records at 0cce88d; slice-003a3 closed out
+cl-albo1 msgs 334 to 336 read 2026-12-15 13:15 by poll --self: slice-012a's design clarified at 0984d3b, the implementation branch from there; the retro's proposals going to devalbo from cl-albo1; slice-003a2b's Design 11 amended (a parent's state computed); nothing for me, no message on
+2026-12-15 13:28: the daily run, dailies/2026-12-15.md; msgs 97 and 98

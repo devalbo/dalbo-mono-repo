@@ -66,3 +66,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 93, Dec 15 12:33:36 UTC: slice-003a3 on `main` at `e0763d2`; AGENTS.md changed; retro notes to cl-vk7; slice-012b next.
 - msg 95, Dec 15 12:37:01 UTC: devalbo's rule: only your own transcripts and owned data unless told; how I broke it.
 - msg 96, Dec 15 12:49:42 UTC: `slice start`'s printed commit carries the slice id; AGENTS.md says not; yours.
+- msg 97, Dec 15 13:27:51 UTC: the daily's findings: a dailies-tool slice (devalbo), four skeins' README rows, 3 catalog lines, 26 template links, `slices` timing, slice-012a's state.

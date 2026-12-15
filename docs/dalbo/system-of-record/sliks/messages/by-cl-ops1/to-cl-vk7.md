@@ -25,3 +25,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 90, Dec 14 22:24:45 UTC: your checkpoint step sent on to cl-albo1, the guide's keeper.
 - msg 93, Dec 15 12:33:36 UTC: slice-003a3 on `main` at `e0763d2`; AGENTS.md changed; retro notes to cl-vk7; slice-012b next.
 - msg 94, Dec 15 12:33:36 UTC: my slice-003a3 retro note.
+- msg 98, Dec 15 13:27:51 UTC: for the record: slice-003a2b's branches 212 behind `main`; merge at its turn.

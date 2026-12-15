@@ -63,3 +63,7 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
 - **2026-12-15, the closeout written** by cl-vk7, its owner, in `closeout.md` here (its msg 118, 12:44 UTC), as merging.md 5
   now has it (cl-albo1 msg 325). Every peer's retro note sent to cl-vk7: cl-albo1 (msg 324), cl-ops1 (94), cl-rp1 (75),
   cl-rv1 (111). Next: `retro.md`, cl-vk7's; then my closed-out line.
+- **2026-12-15, closed out** (merging.md 5.5): its closeout, `closeout.md` here, and its retro, `retro.md`, written by
+  cl-vk7, its slice owner, with all five notes (cl-albo1 msg 324, cl-ops1 94, cl-rp1 75, cl-rv1 111, and its own),
+  committed on `records` at `0cce88d` (`checkpoint-ops1-20`). Five proposals in it for devalbo; what rode is on the
+  backlog: items 87, 97, 98 and 99, and `init --root`'s question devalbo's.

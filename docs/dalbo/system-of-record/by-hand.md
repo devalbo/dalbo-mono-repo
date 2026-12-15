@@ -3695,3 +3695,6 @@ request in the file is the one being counted.
   planning.md and slice-003a2b's Design 5; msg 337 to all four, slice-017 to cl-rv1. Not a dalbo command.
 - **2026-12-15 13:18 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rv1 114; slice-012a's verification at `cf7b705` merged into
   its reconciliation; no message on, msg 337 having given slice-017's branch. Would build it: item 59 (slice-012).
+- **2026-12-15 13:28 UTC, `dalbo daily`**, by cl-ops1, by hand: parts 0 to 14 at `e0763d2`, `dailies/2026-12-15.md`;
+  `tests.md`'s third row; four new skeins and mine refreshed (part 14, devalbo's "you do it"); msgs 97 and 98. Would build
+  it: item 45.

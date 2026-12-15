@@ -6,6 +6,17 @@ when it has.
 
 **Not carried yet:**
 
+**Words for AGENTS.md's "Rules that catch agents out", a bullet of its own after "At a session's start, catch up":**
+
+> **Ask dalbo about your work before you act on it** (devalbo, 2026-12-15, asked whether AGENTS.md tells clankers to use
+> dalbo's reads for their work: "yes"). What dalbo records is the record: `pnpm dalbo slices --owner <you>` for your slices,
+> their states and owners; `pnpm dalbo usage --agent <you>` for what you've run. Read it at a session's start, at each
+> step's start and at each hand-off, before a message, a plan's State line or your memory, and say what it reads. Where it's
+> wrong, give devalbo the `slice set` or `slice assign` to put it right; where it can't answer, say what you'd ask it, so the
+> command can be added (the guide's merging 1 and building 1).
+
+Carried by whichever of slice-012b and slice-017 commits its docs next.
+
 100. **`slice start`'s commit in the AGENTS.md form.** It prints `git commit -m '<slice> its plan'`, a slice id in a commit
      on a slice branch, which AGENTS.md says never has one ("the branch names the slice"); it should print
      `plan: <the plan's title>`, as cl-vk7's commits after it are. Seen by cl-ops1 on slice-012b's `dd98ec5` (its msg 96).
