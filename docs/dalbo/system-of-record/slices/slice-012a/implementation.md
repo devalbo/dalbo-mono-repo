@@ -98,10 +98,14 @@ bin reads for it, so its tests give it fixtures and never a file.
 
 0. **Main merged in, slice-012b with it, and step 0's split** (plan step 0). Of the three files at the limit, this slice
    touches `sliceCli.ts` alone, by one word (`withheld(…)`'s kind), so none is split unless the merge brings one to 300;
-   whichever is, is split by subject first, in a commit of its own, said in "What went differently".
+   whichever is, is split by subject first, in a commit of its own, said in "What went differently". So is any file at
+   281 to 299 lines that a part would take past 300, and `src/cli/` and `src/adapters/`, at 12 entries, get no file
+   (cl-rp1's landing finding 3 on slice-012b, cl-ops1 msg 106).
 1. **The shapes** (Design 1's table), `src/secrets/shapes.ts`, with `scrubText` over it: a test a kind, its start and its
    end, each of the table's examples (`git@github.com:o/r` kept, `password="hunter2"` to its quote, a key across words),
-   and the two harmless takes said in the design (`npm:foo@1.2.3`, `mailto:a@b.c`). Scrubbing twice gives what once does:
+   and the two harmless takes said in the design (`npm:foo@1.2.3`, `mailto:a@b.c`). **A word two kinds match** is named
+   by the table's first row of them (C1, Design 1, from the reconciliation's G1, cl-albo1 msg 348): a test with
+   `ws://someone:a-secret@localhost:9/`, `***redacted: a relay address***`, not a login. Scrubbing twice gives what once does:
    a placeholder (`***redacted…***`, and `<withheld>` in rows already written) is never a secret.
 2. **The marks' kind, and `scrubWords` by place,** in `scrub.ts`: `withheld("a relay address")`; a withheld value as
    `***redacted: a relay address***`, as slice-012b's reader parts it, in `--relay=…`, and after a lone `--relay` taken as
