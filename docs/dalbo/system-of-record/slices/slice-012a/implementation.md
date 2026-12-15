@@ -1,0 +1,181 @@
+# slice-012a's implementation: how the design is built
+
+Template: implementation, version 5, 2026-12-14T01:04Z.
+
+Author: cl-vk7. Reviewer: cl-rv1.
+
+How the plan's Design (`docs/dalbo/plans/slice-012a-secret-scrubber.md`, 1 to 5 and the contract clarified on
+2026-12-15) is built. Written on `slice-012a.implementation`, from `0984d3b` (cl-albo1 msg 335), by cl-vk7, who builds
+it. Written from the plan alone: of the verification I've seen nothing on `slice-012a.verification`, and no message
+about it past a first line. Lands with `slice-012a-secret-scrubber`, onto `main`.
+
+**The build comes after slice-012b lands, and merges `main` first.** Design 5 relies on slice-012b's reader, so every
+file below is read at `slice-012b-command-words` `4e0aa36` (approved by cl-rv1 at `c411eb2`, my own build), not at
+`0984d3b`, whose code is `main` `e0763d2`'s. If slice-012b's merge changes what's read here, the plan is read again
+against it before step 1, and anything that moves goes to the slice owner.
+
+## Aligned with the code at hand
+
+- **Soul:** principal of `dalbo`, every part; concerned with `contracts` (the scenario of a mistyped `--relay`, cl-rv1's
+  to write), `docs` (the data page, the README) and `system-of-record` (the check's run over `records`). Held to there:
+  the scrubber pure, web APIs only, so it runs in a browser; `node:*` only in `bin/` and the adapters; every string
+  branded, no casts; coverage 100% from the unit tests; no test runs real git; a row already in a store never changed;
+  no dependency added.
+- **Capability:** nothing the build needs that I can't run. The check over the shared store's export is devalbo's to
+  run (an export of the shared store); I run it over scratch stores and fixtures.
+- **Understanding**, at `4e0aa36`:
+  - **What's kept now is withheld, not scrubbed.** `typed.ts`'s `withheldOf` puts `<withheld>` for a withheld
+    option's value, by the reader's parts, and in `--relay=…`; and, inside a word with a space, reads that word as a
+    line of words not read (`withinLine`). `commandTyped` and `resolvedToCommand` both come through it
+    (`typedOf`, `resolvedOf`); `targetsTyped` through `withheldIn` (`runBlock.ts`'s `targetsOf`).
+    `invokedBecause` (`row.ts`) and `errorMessage` (`runBlock.ts`'s `endedRow`) are kept as given.
+  - **Each field is cut where it's made:** `kept` in `row.ts` at 8,000, `targetsOf` at 8,000, `endedRow` at 20,000. The
+    scrub goes before each cut.
+  - **A mark is `safe` or `withheld`, and says nothing of what was there** (`marks.ts`). `--relay` is the one withheld
+    option (`sliceCli.ts`'s `relay`). Design 1's `***redacted: a relay address***` needs the kind, so the mark carries it.
+  - **The reader parts a word the command doesn't know as an option, `known: false`**, when its words weren't read; it
+    waits for a value only when the option is withheld. So `--onwer --rely hunter2` reads `hunter2` as a positional, and
+    the scrubber, not the reader, takes it as `--rely`'s value (Design 1). `—relay` (a joined dash) isn't an option to
+    the reader at all, a positional, and is judged by the scrubber the same way.
+  - **A block's dalbo line is read as no command where it's kept.** `withinLine` reads it with `UNREAD`, so a line's
+    options aren't known and its command isn't named. Design 1 judges it "as a command of its own": the recording needs
+    the command a line names, and `COMMANDS` is in `cli/`, which `recording/` doesn't import.
+  - **A pending row is parsed back as its fact** (`pending.ts`'s `rowOf`), with `missing` beside it; `takePending` takes an
+    author's rows for a write. Design 4's scrub as it's drained goes there, for a row whose `missing` is null.
+  - **An export is read back by `filesOf` (`facts/export/zip.ts`) and `rowsOf` (`commands/store/importRows.ts`)**, each
+    kind's CSV a fact and its author. The check reuses both: it reads no store.
+  - **Surprised by nothing in the design.** One thing it doesn't say: how "every message on `records`" (Done when 2) goes
+    through the check, whose use takes an export and pending files. Asked of the slice owner as a contract question
+    (Asked, 1); the parts don't wait on it.
+
+## Where it lives
+
+| Module                         | Holds                                                                                          | Depends on                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `src/recording/scrub.ts`       | The contract: `scrubWords`, `scrubText`, `scrubLine`, the words put in a secret's place        | `secrets/shapes.ts`, `reader.ts`, `marks.ts`    |
+| `src/secrets/shapes.ts`        | Design 1's table, a kind a row: where each starts and ends, and its word                       | nothing (web APIs)                              |
+| `src/secrets/check.ts`         | `bin/scrubCheck.ts`'s judging (Design 4): rows read by kind and file, the rows it would change | `recording/scrub.ts`, `importRows.ts`, `zip.ts` |
+| `bin/scrubCheck.ts`            | Its use and exit codes: reads the files it's named, prints the check's words, exits 0, 1 or 2  | `secrets/check.ts`, `adapters/node.ts`          |
+| `src/recording/marks.ts`       | `withheld(kind)`: a withheld option's kind of secret                                           | as now                                          |
+| `src/recording/recorded.ts`    | Each command registered by name with its options at declaration, as its marks are              | as now                                          |
+| `src/recording/typed.ts`       | `typedOf` and `resolvedOf` through `scrubWords`; `withheldOf` and `withinLine` go              | `scrub.ts`                                      |
+| `src/recording/row.ts`         | `invokedBecause` through `scrubText`                                                           | `scrub.ts`                                      |
+| `src/recording/pending.ts`     | A drained row with `missing` null scrubbed                                                     | `scrub.ts`                                      |
+| `src/commands/cmd/runBlock.ts` | `targetsTyped` through `scrubLine`, a line each; `errorMessage` through `scrubText`            | `scrub.ts`                                      |
+
+**Folders** (style guide, 12 entries; slice-017's ratchet): `src/recording/` goes from 11 to 12 with `scrub.ts`, which
+is why Design 1's table and the check's judging go in a new `src/secrets/` (2), and `src/` from 5 to 6. `bin/` 2 to 3;
+`tests/unit/` 7 to 8 with `secrets/`; `tests/unit/recording/` 6 to 7. No folder on the ratchet's list grows.
+
+## The functions
+
+```ts
+// src/secrets/shapes.ts
+export type SecretKind = "a relay address" | "a login" | "a private key" | "a token" | "a named secret";
+/** Each secret found in `text` by its shape: where it starts and ends, and its kind. Pure. */
+export const secretsIn = (text: string): readonly { start: number; end: number; kind: SecretKind }[];
+
+// src/recording/scrub.ts
+export const REDACTED: CliWord;                       // ***redacted***
+export const redactedAs: (kind: SecretKind) => CliWord; // ***redacted: a relay address***
+/** By place, then by shape: a withheld value, an unknown option's value in words not read, then each word's shapes. */
+export const scrubWords: (words: readonly CliWord[], parts: readonly Part[]) => readonly CliWord[];
+/** Free text, by shape alone: `invokedBecause` and `errorMessage`. */
+export const scrubText: <T extends string>(text: T) => T;   // branded in, the same brand out, by its schema
+/** A whole line kept (`dalbo …`, `git …`): split, judged as its program's, joined back quoted; a quote left open, REDACTED whole. */
+export const scrubLine: (line: CommandLine) => CommandLine;
+
+// src/secrets/check.ts
+export interface CheckRead { readonly byKind: …; readonly byFile: …; readonly changed: readonly { file; row; kind; field }[] }
+export const checkOf: (zip: Uint8Array, pending: readonly { file: FilePath; text: FileText }[]) => CheckRead | { refused: string };
+export const exitOf: (read: CheckRead | { refused: string }) => 0 | 1 | 2;
+```
+
+No port is needed by the scrubber: it takes words and text, and gives words and text. The check takes bytes and text the
+bin reads for it, so its tests give it fixtures and never a file.
+
+## The parts, in order
+
+0. **Main merged in, slice-012b with it, and step 0's split** (plan step 0). Of the three files at the limit, this slice
+   touches `sliceCli.ts` alone, by one word (`withheld(…)`'s kind), so none is split unless the merge brings one to 300;
+   whichever is, is split by subject first, in a commit of its own, said in "What went differently".
+1. **The shapes** (Design 1's table), `src/secrets/shapes.ts`, with `scrubText` over it: a test a kind, its start and its
+   end, each of the table's examples (`git@github.com:o/r` kept, `password="hunter2"` to its quote, a key across words),
+   and the two harmless takes said in the design (`npm:foo@1.2.3`, `mailto:a@b.c`). Scrubbing twice gives what once does:
+   a placeholder (`***redacted…***`, and `<withheld>` in rows already written) is never a secret.
+2. **The marks' kind, and `scrubWords` by place,** in `scrub.ts`: `withheld("a relay address")`; a withheld value as
+   `***redacted: a relay address***`, as slice-012b's reader parts it, in `--relay=…`, and after a lone `--relay` taken as
+   an argument after `--` (cl-albo1 msg 344's rule, kept); in words not read, each word that begins with a dash or a joined
+   one (`—`, `–`) and isn't an option the command has, judged as an option: its value after `=` or `:`, or the next word
+   unless that begins with a dash, as `***redacted***`, or its shape's word when it has one. Then each word by shape.
+   `typedOf` and `resolvedOf` go through it; `withheldOf` and `withinLine` are removed. A word with spaces is quoted as
+   any is (`quoted`), so the line splits back into the same words (the contract's third).
+3. **Lines judged as their own commands,** `scrubLine`: `recorded` registers each command's name and options as it's
+   declared, as `safe` and `withheld` register marks, so a line's command is found by its first words without `recording/`
+   importing `cli/`. A dalbo line (`dalbo`, `pnpm dalbo`) is judged by its command's options as words not read; git, `echo`
+   and `cd`, by shape alone; any other, as a dalbo command not read; one that won't split, `***redacted***` whole. A word
+   of a row's words that holds a line (`cmd`'s own) goes through it; `targetsTyped` too, a line at a time.
+4. **The free text:** `invokedBecause` and `errorMessage` through `scrubText`, before each cut.
+5. **The pending drain** (Design 4, after): a row of `takePending`'s with `missing` null has its three fields scrubbed as
+   it's taken (`commandTyped` and `resolvedToCommand` by `scrubLine`, `invokedBecause` by `scrubText`); one with
+   `missing` set is taken as it is.
+6. **The check** (Design 4, before), `src/secrets/check.ts` and `bin/scrubCheck.ts`: `node packages/dalbo/bin/scrubCheck.ts
+   <export zip> [--pending <file>]…`. It reads each file it's named and nothing else, judges `commandRan`'s three fields and
+   `runStarted`'s `targetsTyped` and `runEnded`'s `errorMessage` as the scrubber would now, and prints the rows read by
+   kind and by file, then each row it would change by file, row and field, never what's in it. Exit 0, 1 or 2, as the
+   contract says. Unit tests over fixtures built with `zipOf`; the bin, a few lines, outside the unit coverage as `bin/` is.
+7. **The docs and the timings** (below), and the check run over a scratch store's export and its pending file.
+
+Each part a commit, compiling, its unit tests at 100% coverage; `pnpm check --force` at 2, 3, 5 and 6, the parts others
+rely on. Each fix is broken by hand and its test seen to fail.
+
+**The run over the shared store** (Design 4, before) isn't a part of the build: cl-ops1 gives devalbo the block, just
+before a JSON store is added to the shared store; anything found, it isn't added, and devalbo decides.
+
+## Words, in docs
+
+- **The data page,** `docs/guide/data/commands-run.md` on `records` (cl-albo1's to keep; I write the change, devalbo
+  commits it): `commandTyped`'s `<withheld>` becomes the scrubber, each kind, best effort, its limits (a stray password,
+  Evolu's secrets, the two harmless takes); its two "on its branch till it lands" of slice-013a mended. With part 2.
+- **The package's README:** the recording's line, scrubbed not withheld, best effort; `bin/scrubCheck.ts`, its use and its
+  exit codes; the folder table's `secrets/`. With parts 2 and 6.
+- **The catalog,** `docs/guide/commands.md` on `records`: no command is added or changed in what it takes; what each keeps
+  of its line is said once, where the catalog says what's recorded. With part 2.
+- **The features:** none of mine. The scenario of a mistyped `--relay` and its row is cl-rv1's (Design 3).
+
+## Timings
+
+`DALBO_TIMINGS=1`, `main`'s dalbo beside the branch's, on scratch stores deleted after, seven runs each, the median: `slices`
+(a read, its row pending) and `slice add` (a write, the pending drained), within slice-013a's Design 24 (10 ms). The
+shapes are regular expressions over a line of at most 8,000 characters; a line of that length, a word a secret, timed by
+a unit test's clock alone, nothing asserted on time.
+
+## Before handoff
+
+- **Every test and fixture searched for `<withheld>`:** `typed.test.ts` (1), `commandsRecorded.test.ts` (4, R10's among
+  them), the README (1), the data page; each brought to `***redacted: a relay address***` in the part that changes it.
+  Rows already written keep `<withheld>`: a fixture with one stays.
+- `main` merged in; `pnpm check --force` passing at the head, its summary in the hand-off.
+- **Risk:** the shapes taking what isn't a secret, in an id, a hash, a branch name or a path. The check over a scratch
+  store's export, every scenario's rows, and the messages (Asked, 1) is the first look; the shared store's is cl-ops1's
+  block. Asked of cl-rv1 in the review: the table's ends, a word at a time.
+
+## Asked
+
+1. **Of the slice owner, a contract question:** Done when 2 has "every message on `records`" come through the scrubber
+   unchanged, by "a run of `bin/scrubCheck.ts`", and its use (Design 4, clarified) takes an export and pending files.
+   Is a message's text judged by `scrubText`, and how is it given to the check: a third kind of path (`--text <file>…`),
+   or a run of its own?
+
+## Chosen, where the design left it to the builder
+
+1. **The mark carries the kind** (`withheld("a relay address")`): the word for a value withheld by place comes from where
+   the option is declared, so a second withheld option says its own kind without the scrubber knowing it.
+2. **`src/secrets/` for the table and the check:** `recording/` would be 13 with both, and the contract names
+   `recording/scrub.ts`, so the face stays there and what's behind it moves out.
+3. **Commands registered at declaration** (part 3): the same pattern as the marks, one table filled at load, so a line
+   is judged by its command's options and `recording/` doesn't import `cli/`.
+4. **In words not read, `--` doesn't end the judging:** Optique refused them, so where `--` falls isn't known; an unknown
+   option's value after it is taken. What's lost is a mistyped line's word, never a secret.
+5. **A placeholder is never a secret,** `<withheld>` included, so scrubbing twice gives what once does, and a pending row
+   written the old way keeps what it has where nothing else is found.
