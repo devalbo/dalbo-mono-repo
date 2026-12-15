@@ -187,6 +187,29 @@ The reviewers' reports, their answers, the last round, and the maintainer's answ
 [the reviewers' briefs](../review-briefs.md) have them. A slice not reviewed on its own says so
 here, and where its work was reviewed (with its parent, say).
 
+## The split (2026-12-15)
+
+**Split by subject** (devalbo, 2026-12-15: "yes, let's split 12, especially since i think parts are in progress or done
+already", then "Three by subject (Recommended)"). This design stays the one design; each part's plan is written from it, its
+Done when lines the ones its designs carry. Already done: Design 1's rows (slice-003a2a), and the renderer Design 8 uses
+(slice-003a3, Design 7). Each part's commands go into the command catalog as slice-016a makes it, JSON entries, not
+`commands.md` lines (Design 12, read so once 016a lands).
+
+| Part           | What it lands                                                                                                 | Designs                                                 | Needs first           |
+| -------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------------- |
+| **slice-012c** | `sliks import`: the hand-written boxes and inboxes into rows, as each clanker; the boxes and inboxes rendered | 7, 8; 14's header year, import's source, a number twice | 012a, 016a            |
+| **slice-012d** | `sliks tx`, `sliks rx`, `poll` and `ping` alike; requests owed; who runs them (AGENTS.md, `/dalbo`)           | 2, 3, 4, 11 but its hook commands; 14's rest            | 012c                  |
+| **slice-012e** | `inbox` and `sliks` and their filters, `--sent` among them; `status`'s message part                           | 5, 6                                                    | 012d; item 101's view |
+| hook part      | a turn's cost, names kept by hand, `slik take` and `done`                                                     | 9, 10, 11's hook commands                               | 012d, 013b            |
+
+- **012c first,** since `sliks tx` refuses a writer whose box isn't imported (Design 2): the history is in rows before a
+  message is written by the tool.
+- **`status` is one view with two sources** (devalbo, 2026-12-15: "One status view, two sources (Recommended)"): item 101's
+  view, built from the slices' states and owners; 012e adds each agent's messages not seen and requests not answered to it,
+  in place of Design 6's own command. One `dalbo status`.
+- **Halves for each,** as the design was planned: built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1, unless
+  devalbo says otherwise when each starts.
+
 ## The story so far
 
 Dated entries; resume from the last.
@@ -209,3 +232,4 @@ Dated entries; resume from the last.
 - **Next:** `slice start` when it's next; its plans ahead, when they're free.
 - **2026-12-14:** Two riders from slice-015 (its retro), for Design 11's docs: item 59 still says "the agent implied" under
   its settled line, and AGENTS.md says "ping" outside the renamed rule. slice-012a, the Optique fixes, comes first.
+- **2026-12-15:** **Split by devalbo** into 012c (import and pages), 012d (tx, rx, poll), 012e (the reads, `status`'s message part), and the hook part, as "The split" has it; `status` one view with item 101's; added by devalbo: 012c `66JDHJOy`, 012d `4caWqBz-`, 012e `VUIyQdLW`.

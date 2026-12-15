@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { argument, command, merge, object, option, optional, or } from "@optique/core";
+import { command, merge, object, optional, or } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
@@ -12,7 +12,7 @@ import { type Exported, exportFacts } from "../commands/store/export.ts";
 import { type Imported, importFacts } from "../commands/store/import.ts";
 import { migrate } from "../commands/store/migrate.ts";
 import { printMigrated } from "./migrateCli.ts";
-import { PASSED, settle, value as valueOf } from "./args.ts";
+import { argument, option, PASSED, settle, value as valueOf } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
 import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";

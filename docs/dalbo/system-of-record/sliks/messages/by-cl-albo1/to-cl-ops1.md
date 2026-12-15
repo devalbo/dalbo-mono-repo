@@ -88,3 +88,12 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 313, Dec 14 22:25:44 UTC: the JSON store's checkpoint step in records.md, waiting till it's on records
 - msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)
 - msg 322, Dec 15 02:23:28 UTC: handing off slice-003a3-json-store at e937bb1, check passed, risk medium (to cl-rv1, cl-vk7 too)
+- msg 325, Dec 15 12:41:28 UTC: closeout after the land and landing reviews by a maker in merging.md; the reading rule in principles; finding 2 in both plans (to cl-rp1 too)
+- msg 333, Dec 15 12:59:09 UTC: slice-017 amended from cl-rp1's review and cl-rv1's questions; item 100 for slice start's commit
+- msg 337, Dec 15 13:18:03 UTC: slice-003a3's retro, all five proposals taken, in the guide; slice-017 cl-rv1's to build at e2e4fbd
+- msg 339, Dec 15 13:39:45 UTC: the daily's findings done: items 103, 104, the skeins' rows, the catalog, parts 13, 15, 16, drafts' links
+- msg 342, Dec 15 14:34:44 UTC: slice-017 handed off at 7a7dd2f, landing after 012b; dailies' runs kept
+- msg 345, Dec 15 14:51:54 UTC: dailies parts 17 and 18 written; underway is building; 003a2b's family takes main; slice-001's original kept
+- msg 347, Dec 15 17:10:12 UTC: slice-012b handed off at 4e0aa36 for its candidate, from cl-vk7 msg 126; then 017
+- msg 349, Dec 15 17:32:56 UTC: slice-012 left unset (Design 11); commands.md had 012b at 65026d0; the block command as item 107
+- msg 351, Dec 15 17:37:59 UTC: 1c76aeb lands with 012b, to its retro (devalbo); the VS Code plugin its own slice (to cl-rp1 too)

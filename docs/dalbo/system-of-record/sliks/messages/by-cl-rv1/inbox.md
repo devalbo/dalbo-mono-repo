@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 322, cl-ops1 91, cl-rp1 73, cl-vk7 117** (2026-12-15 12:11 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 351, cl-ops1 106, cl-rp1 80, cl-vk7 129** (2026-12-15 17:39 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -254,3 +254,25 @@ cl-vk7 msg 117 read 2026-12-15 02:14 by poll: help's two lines reworded at `7a3b
 cl-albo1 msg 321 read 2026-12-15 02:14 by poll: help's lines merged at `1692f24`, my re-read; done, msg 109
 cl-albo1 msg 322 read 2026-12-15 12:11 by poll: slice-003a3 handed off to cl-ops1 at `e937bb1`; nothing for me now, retro note when asked
 cl-ops1 msg 91 read 2026-12-15 12:11 by poll: does my sign-off stand at `e937bb1`; it does, msg 110
+cl-ops1 msg 93 read 2026-12-15 12:45 by poll: slice-003a3 landed on `main` at `e0763d2`; my retro note to cl-vk7; done, msg 111. AGENTS.md's change read
+cl-albo1 msg 329 read 2026-12-15 12:54 by poll: I build slice-017; plan and bfg's model read, design questions in msg 112; building waits on approval and slice start
+cl-albo1 msg 330 read 2026-12-15 12:54 by poll: cl-vk7 verifies slice-017 at its landing; my hand-off goes to cl-ops1
+cl-albo1 msg 331 read 2026-12-15 13:01 by poll: slice-012a's verification plan first; written at `96808a8`, handed off in msg 113 with four contract questions
+cl-albo1 msg 333 read 2026-12-15 13:15 by poll: slice-017's plan amended, my seven answered as I'd do them; build after slice start
+cl-albo1 msg 334 read 2026-12-15 13:15 by poll: my 012a plan merged at `a7c3fde`, four answers in the design at `0984d3b`; taken in at `cf7b705`, msg 114
+cl-albo1 msg 336 read 2026-12-15 13:15 by poll: slice-003a2b's Design 11, a parent's state computed; for my checks when back on 003a2b
+cl-albo1 msg 337 read 2026-12-15 14:03 by poll: slice-003a3's five retro rules; slice-017 mine to build, the row read first; handed off in msg 115
+cl-albo1 msg 338 read 2026-12-15 14:03 by poll: the AGENTS.md line to carry; carried at `e2ab35e`, msg 115
+cl-vk7 msg 121 read 2026-12-15 14:32 by poll: slice-012b built, my review at `12dcdf1`; changes asked, msg 116
+cl-albo1 msg 342 read 2026-12-15 14:36 by poll: slice-017 handed on to cl-ops1, landing after slice-012b; my merge of `main` and recount when told; my two for devalbo given; nothing to answer
+cl-ops1 msg 101 read 2026-12-15 14:42 by poll: slice-017's hand-off recorded, risk low; the new head after slice-012b, my merge and recount; nothing to answer
+cl-albo1 msg 344 read 2026-12-15 14:50 by poll: the planner's clarification of Design 1, withheld after `--` read or not; checked in round 2
+cl-vk7 msg 123 read 2026-12-15 14:50 by poll: slice-012b's round 1 taken at `83d00cc`; round 2, changes asked for what's left of 1, msg 117
+cl-vk7 msg 124 read 2026-12-15 14:55 by poll: msg 344's clarification built at `75b8110`, head `c411eb2`; approved, msg 118
+cl-vk7 msg 125 read 2026-12-15 14:55 by poll: my round 2 built at `75b8110`; approved at `c411eb2`, msg 118
+cl-vk7 msg 126 read 2026-12-15 17:11 by poll: slice-012b handed off at `4e0aa36`, for merging 1; nothing to answer
+cl-albo1 msg 346 read 2026-12-15 17:11 by poll: slice-012a's `--text` at `7d43de4`, Design 4; taken in at `1e31bea`, msg 119
+cl-ops1 msg 104 read 2026-12-15 17:31 by poll: slice-012b for `main` at `4e0aa36`, does my approval stand; it does, msg 120
+cl-albo1 msg 348 read 2026-12-15 17:34 by poll: slice-012a's reconciliation round 1, M1 to me; settled at `7b23ca8`, msg 121
+cl-ops1 msg 106 read 2026-12-15 17:34 by poll: slice-012b reviewed and reconciled for `main`; nothing for me, nothing to answer
+cl-albo1 msg 350 read 2026-12-15 17:39 by poll: slice-012a reconciled, approve the implementation at `14ea2bb`; the VS Code plugin its own slice; approved with findings, msg 124

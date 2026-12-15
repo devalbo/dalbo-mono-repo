@@ -5,6 +5,8 @@ import {
   type FileText,
   filePathSchema,
   fileTextSchema,
+  type Pid,
+  pidSchema,
 } from "../adapters/ports.ts";
 
 import { COMMANDS_RUN_KINDS } from "../facts/kinds/commandsRun.ts";
@@ -100,16 +102,55 @@ const rowsIn = (text: FileText): readonly PendingRow[] =>
 export const pendingRows = async (ctx: Context, file: FilePath): Promise<readonly PendingRow[]> =>
   (await ctx.files.exists(file)) ? rowsIn(await ctx.files.readText(file)) : [];
 
+/** What a drain's file is named after the pending file's: `.draining-<pid>-<random>`. */
+const DRAINING = ".draining-";
+
+/** A drain of this run's: named for its process, so one left behind by a run that's gone is seen. */
+const drainOf = (ctx: Context, file: FilePath): FilePath =>
+  filePathSchema.parse(`${file}${DRAINING}${ctx.processes.pid}-${crypto.randomUUID()}`);
+
+/** The process a drain's file is named for; null for a file that isn't a drain of `file`'s. */
+const pidOfDrain = (drain: FilePath, file: FilePath): Pid | null => {
+  const [, pid] = /^(\d+)-/u.exec(drain.slice(`${file}${DRAINING}`.length)) ?? [];
+  const parsed = pidSchema.safeParse(Number(pid));
+  return drain.startsWith(`${file}${DRAINING}`) && parsed.success ? parsed.data : null;
+};
+
 /**
- * `me`'s rows, taken for a write (chosen 10): the file renamed aside first, so two writers never
- * take the same rows; the others' rows, and `me`'s still missing a store, appended back once the
- * write is settled, and the aside removed.
+ * Drains left behind by a run that's gone (slice-012b, Design 6: cl-rp1's 12), each moved to one of
+ * this run's, so only one drain takes it in; a live run's is never touched.
+ */
+const leftBehind = async (ctx: Context, file: FilePath): Promise<readonly FilePath[]> => {
+  const folder = filePathSchema.parse(file.slice(0, Math.max(file.lastIndexOf("/"), 1)));
+  const moved = await Promise.all(
+    (await ctx.files.list(folder)).map(async (drain) => {
+      const pid = pidOfDrain(drain, file);
+      if (pid === null || (await ctx.processes.running(pid))) return [];
+      const mine = drainOf(ctx, file);
+      return ctx.files.rename(drain, mine).then(
+        () => [mine],
+        () => [],
+      );
+    }),
+  );
+  return moved.flat();
+};
+
+/**
+ * `me`'s rows, taken for a write (chosen 10): the file renamed aside first, to a drain of this run's,
+ * so two writers never take the same rows, with the drains of runs that are gone; the others' rows,
+ * and `me`'s still missing a store, appended back once the write is settled, and the drains removed.
  */
 export const takePending = async (ctx: Context, file: FilePath, me: Agent): Promise<Taken> => {
-  if (!(await ctx.files.exists(file))) return NOTHING_TAKEN;
-  const aside = filePathSchema.parse(`${file}.draining-${crypto.randomUUID()}`);
-  await ctx.files.rename(file, aside);
-  const rows = rowsIn(await ctx.files.readText(aside));
+  const drains = [...(await leftBehind(ctx, file))];
+  if (await ctx.files.exists(file)) {
+    const drain = drainOf(ctx, file);
+    await ctx.files.rename(file, drain);
+    drains.push(drain);
+  }
+  if (drains.length === 0) return NOTHING_TAKEN;
+  const texts = await Promise.all(drains.map((drain) => ctx.files.readText(drain)));
+  const rows = texts.flatMap((text) => rowsIn(text));
   const mine = rows.filter((row) => row.author === me);
   const others = rows.filter((row) => row.author !== me);
   return {
@@ -117,7 +158,7 @@ export const takePending = async (ctx: Context, file: FilePath, me: Agent): Prom
     settle: async (written, into, holds) => {
       const left = written ? mine.flatMap((row) => stillMissing(row, into, holds) ?? []) : mine;
       await keepPending(ctx, file, [...others, ...left]);
-      await ctx.files.remove(aside);
+      await Promise.all(drains.map((drain) => ctx.files.remove(drain)));
     },
   };
 };
