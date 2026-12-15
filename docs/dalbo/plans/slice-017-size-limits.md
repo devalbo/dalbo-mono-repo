@@ -40,21 +40,21 @@ Each limit written once, read by everything that holds it, overridable by a repo
 
 ## Done when
 
-- [ ] `packages/limits` exports the limits by name, typed and branded, with a package's overrides read from its
+- [x] `packages/limits` exports the limits by name, typed and branded, with a package's overrides read from its
       `package.json`: unit tests at 100%, bfg's carried across. _Why:_ one place to read them, so a number can't drift between
-      the lint and the check.
-- [ ] The lint reads `fileLines` and `functionLines` from it, a package's own value where it has one, and writes the other
+      the lint and the check. **Ticked:** `src/limits.ts` and `tests/unit/limits.test.ts` (`00b8fcc`), bfg's three cases and a fourth for a limit bfg has and this guide doesn't; 46 unit tests at 100% at the head.
+- [x] The lint reads `fileLines` and `functionLines` from it, a package's own value where it has one, and writes the other
       size rules `pedantic` holds at today's values: a test reading `oxlint.config.ts` back, each package's values its limits;
       a file of 301 lines failing the lint, made once by hand and said in the verification record, not kept. _Why:_ an oxlint
-      upgrade can't move them unseen (item 87).
-- [ ] The folder check fails on a folder over its limit and not listed, a listed one grown, and a row for one back within it,
+      upgrade can't move them unseen (item 87). **Ticked:** `oxlint.config.ts` and `tests/unit/lintConfig.test.ts` (`0753499`); the 301-line file, the 51-line function and the other three rules made once by hand, under the new config and the old `.oxlintrc.json`, each refused at the same count (the verification record).
+- [x] The folder check fails on a folder over its limit and not listed, a listed one grown, and a row for one back within it,
       and leaves `archive/` out: unit tests of each, over paths given. On the repo's tree it's proved by `pnpm check` running
       its task with the nine rows, never by a test, since tests never run git. _Why:_ the folders over 12 can shrink and never
-      grow, and no new one goes over.
-- [ ] A looser limit than the style guide's is refused unless `limits.approved.json` lists it with devalbo's words; a stricter
-      one is free: tests, and its own task in `pnpm check`. _Why:_ an override can't quietly undo the limits.
-- [ ] The style guide's section 3 rule moves to section 2's checked rules, naming the package, the checks and the lists; item
-      87 off the backlog. _Why:_ the guide says what's checked, and where.
+      grow, and no new one goes over. **Ticked:** `tests/unit/folderSizes/` (`8d709d6`), `archive/` among the packages left out; `pnpm check`'s `sizes` at the head, "59 folders, none past its package's limit but the 9 listed".
+- [x] A looser limit than the style guide's is refused unless `limits.approved.json` lists it with devalbo's words; a stricter
+      one is free: tests, and its own task in `pnpm check`. _Why:_ an override can't quietly undo the limits. **Ticked:** `tests/unit/limitsApproved/` (`37fd9df`); `pnpm check`'s `limits` at the head, "4 packages, 0 with limits of their own".
+- [x] The style guide's section 3 rule moves to section 2's checked rules, naming the package, the checks and the lists; item
+      87 off the backlog. _Why:_ the guide says what's checked, and where. **Ticked:** the style guide and getting-started on `records`, uncommitted, for the next checkpoint (section 1, the checked one: below); item 87 closed in `docs/requirements.md` (`1a71d3a`).
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
@@ -136,17 +136,60 @@ None: no dalbo command changes. Every scenario passes unchanged.
 
 `pnpm check` whole, before and after, three runs each: the new tasks' cost, one `git ls-files` and a count.
 
+**Measured** (2026-12-15, cl-rv1, `pnpm check --force`, one after another on this machine): before, at `e2e4fbd`, 359, 337
+and 286 s (16 tasks); after, at `122bfbc`, 287, 330 and 310 s (22 tasks). The whole moves more between runs than the change
+can: the two new tasks took `sizes` 702, 458 and 366 ms and `limits` 529, 163 and 237 ms, beside the others.
+
 ## Verification record
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit    | Verified by                                                                                                                                                                                                                 | Came back                                                                                                                                                                               |
+| ---- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `00b8fcc` | `vitest run --coverage`, `tsc`, `oxlint` in `packages/limits`                                                                                                                                                               | 7 tests, 100%                                                                                                                                                                           |
+| 2    | `0753499` | each package linted with `oxlint.config.ts`; by hand, a 301- and a 300-line file, a 51- and a 50-line function, depth 5 and 4, 11 and 10 callbacks, 2 and 1 classes, each under the new config and the old `.oxlintrc.json` | every package 0; each refused at the same count by both, the shorter passed by both                                                                                                     |
+| 3    | `8d709d6` | `node packages/limits/bin/folderSizes.ts` with an empty list, then with the nine rows; `moon run :sizes`                                                                                                                    | the nine of the plan, at its counts, `archive/` not among them; then passing                                                                                                            |
+| 4    | `37fd9df` | `node packages/limits/bin/limitsApproved.ts`; `moon run :limits :sizes`                                                                                                                                                     | 4 packages, passing                                                                                                                                                                     |
+| 5    | `122bfbc` | `pnpm check --force`, three times                                                                                                                                                                                           | exit 0 each, 22 tasks: unit 1290 and 1 expected fail, coverage 100% (5064/5064); `packages/limits` 46 at 100%; property 12; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was learned. Never the plan
 rewritten.
+
+By cl-rv1, building, 2026-12-15:
+
+- **No root dependency on `packages/limits`** (Design 2 said `workspace:*`). With it, moon infers that the root, layer
+  `configuration`, depends on a `library`, and refuses every root task ("Layering violation"). `oxlint.config.ts` imports
+  `./packages/limits/src/index.ts` by its path instead, and moon's `lint` task names that folder among its inputs.
+- **The sizes go in the style guide's section 1, not 2.** Section 2 is the smells, which no check runs; the checked rules
+  are section 1, "The lint", now "The lint (`oxlint.config.ts`), and the sizes". Section 3's folder bullet is gone, and in
+  its place a line that the page's numbers are kept to `LIMITS` by hand.
+- **The guide is also in `main`'s tree,** archived there from `records` at each landing (`docs/guide/style-guide.md`).
+  My question 4 said it was on `records` alone. A test could read the archived copy, but it lags `records`, so Design 5's
+  "kept by hand" stands; said to cl-albo1.
+- **What came across beside the folder check, written small** (Design 3, cl-rp1's 2):
+  - **In `src/report.ts`:** a report of `ShownWords` lines, with `passing` and `failing`, for bfg's `CheckReport`; and
+    `RepoPath` and `FolderPath`, for tooling's `filePathSchema`.
+  - **In `src/ports.ts`, for bfg's `Runner`:** `ReadText` and `ListPaths`, and `readJson`, for `parts.ts`'s with its
+    words. `bin/nodePorts.ts` is the one place git runs: `git ls-files --cached --others --exclude-standard` from the
+    root. Paths are listed from the root itself, so bfg's `--full-name` and `--show-prefix` aren't needed.
+  - **No `partSchema`:** the held folders, `src` and `tests`, are written in `sizes.ts`.
+- **A package with its limit, not a lookup:** `folderSizesOf` takes the packages, each with its folder limit, so no
+  branch is left that no test reaches.
+- **limits-approved finds packages as folder-sizes does,** from git's list (`packagesIn`), not from
+  `pnpm-workspace.yaml` (bfg's `readWorkspace`), so `archive/` is left out the same way in both. The lint's own list of
+  packages reads `pnpm-workspace.yaml`, as bfg's `workspaceLimits.ts` does.
+- **A package.json whose `"limits"` can't be read:** folder-sizes throws, as bfg's does, and limits-approved names it in a
+  line.
+- **Three slips, each put right in a commit of its own:**
+  - step 2's first commit took only `.oxlintrc.json`'s deletion, since `git add` failed on the deleted path; amended
+    before anything was built on it;
+  - `packages/limits/README.md` was committed unformatted (`ee0f7b8`);
+  - `.moon/tasks/checks.yml`'s lint inputs were committed unformatted, found by the first timing runs' `root:format`
+    (`122bfbc`).
+
+  Each time, I had read the format check's last line, "Finished", which prints either way: AGENTS.md's warning, met.
 
 ## Closeout
 
