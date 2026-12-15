@@ -104,7 +104,8 @@ Past them:
     written, the `commandRan` of the same command scrubbed (Design 2).
   - **V8, `bin/scrubCheck.ts`:** over a scratch store's export, a pending file and a `.draining-` file, with rows of
     mine holding secrets put in by hand in dalbo's own row form, each path given (`<export zip> --pending <file>…`). It
-    prints the rows read by kind and by file, and the ids of the rows it would change; no piece of any secret is in its
+    prints the rows read by kind and by file, and each row it would change, an export's by its fact's id and a pending
+    file's by file and line, since a pending row has no id (cl-vk7's review, riding 1); no piece of any secret is in its
     output; it exits 1. Over clean rows it names none and exits 0. Over an export with no rows, or a file it can't read,
     it exits 2, so an empty read never passes for clean (Design 4, its use clarified at `0984d3b`).
     **With `--text <file>…`** (Design 4, clarified at `7d43de4`): message files of mine, one holding a secret of each
