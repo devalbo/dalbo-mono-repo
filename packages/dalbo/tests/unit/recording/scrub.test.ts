@@ -58,6 +58,28 @@ describe("an unknown option's value, in words dalbo couldn't read (Design 1)", (
     ).toEqual(["slices", "--rely", WITHHELD]);
   });
 
+  it("withholds a safe option's free text, keeping an agent's name alone (C7)", () => {
+    expect(
+      scrubbed(
+        SLICES_UNREAD,
+        "slices",
+        "--author",
+        "devalbo",
+        "--because",
+        "api_key=4p1K",
+        "--rely",
+        "x",
+      ),
+    ).toEqual(["slices", "--author", "devalbo", "--because", WITHHELD, "--rely", WITHHELD]);
+    expect(scrubbed(SLICES_UNREAD, "slices", "--because=why", "--asked-by=cl-rv1")).toEqual([
+      "slices",
+      `--because=${WITHHELD}`,
+      "--asked-by=cl-rv1",
+    ]);
+  });
+});
+
+describe("what a command not read keeps (A2)", () => {
   it("keeps the names, the option names and the safe options' values, A2's examples", () => {
     expect(scrubbed(SLICES_UNREAD, "slices", "--onwer", "cl-vk7", "--rely", "hunter2")).toEqual([
       "slices",

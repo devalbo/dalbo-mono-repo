@@ -155,8 +155,18 @@ export const commandIn = (
     : { named: longest.named.length, options: longest.parser.usage, parser: longest.parser };
 };
 
+/** The options whose value is an agent's name (`AGENT`): who ran a command, and for whom. */
+const AGENT_VALUED = new Set<TermWord>();
+
+/** Whether an option's value is an agent's name (slice-012a, C7). */
+export const isAgentValued = (word: TermWord): boolean => AGENT_VALUED.has(word);
+
 /** Throws `OptionUnmarked` when `parser` takes a word with no mark (Design 3). */
 export const checkMarked = (command: CommandName, parser: Parser): void => {
+  for (const leaf of leavesOf(parser.usage)) {
+    if (leaf.type !== "option" || leaf.metavar !== "AGENT") continue;
+    for (const name of leaf.names) AGENT_VALUED.add(termWordSchema.parse(name));
+  }
   const unmarked = [...new Set(wordsOf(parser.usage))].filter((word) => !MARKS.has(word));
   if (unmarked.length > 0) throw new OptionUnmarked(command, unmarked);
 };

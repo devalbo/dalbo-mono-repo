@@ -94,7 +94,8 @@ describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, De
       ({ fact }) => fact.type === "commandRan" && fact.commandName === "slices",
     );
     expect(slices?.fact).toMatchObject({
-      commandTyped: 'dalbo slices --relay "<withheld: a relay address>" --because first',
+      // the relay refuses an address with a login, so the line isn't read: --because's text withheld (C7)
+      commandTyped: 'dalbo slices --relay "<withheld: a relay address>" --because <withheld>',
       invokedBecause: "password=<withheld: a named secret>",
     });
     expect(JSON.stringify(slices?.fact)).not.toContain("hunter2");
@@ -109,17 +110,20 @@ describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, De
 });
 
 describe("a long line at the drain (slice-012a, cl-rv1's V1)", () => {
-  it("keeps a line cut inside a quote as its command, not redacted whole", async () => {
+  it("keeps a line cut inside a quote as its command, not withheld whole", async () => {
     const fake = workspace();
-    const long = "a".repeat(7990);
-    await cli(fake, "slices", "--because", `x ${long}`);
+    await cli(fake, "slices");
+    // As an older dalbo kept a long line: cut at 8,000 inside its quote.
+    const cutLine = `dalbo slices --owner cl-vk7 "x ${"a".repeat(7960)}`;
+    fake.files.set(
+      PENDING,
+      (fake.files.get(PENDING) ?? "").replace('"dalbo slices"', JSON.stringify(cutLine)),
+    );
     await cli(fake, "slice", "add", "--name", "one");
     const slices = [...fake.rows.sqlite.values()].find(
       ({ fact }) => fact.type === "commandRan" && fact.commandName === "slices",
     );
-    const typedLine = slices?.fact.type === "commandRan" ? slices.fact.commandTyped : "";
-    expect(typedLine.startsWith('dalbo slices --because "x aaa')).toBe(true);
-    expect(typedLine.length).toBeLessThanOrEqual(8000);
+    expect(slices?.fact).toMatchObject({ commandTyped: "dalbo slices --owner cl-vk7 <withheld>" });
   });
 });
 

@@ -8,7 +8,14 @@ import {
 } from "../cli/words.ts";
 import { type Found, type SecretKind, secretsIn } from "../secrets/shapes.ts";
 import { parseSync } from "@optique/core";
-import { commandIn, kindOf, markOf, type TermWord, termWordSchema } from "./marks.ts";
+import {
+  commandIn,
+  isAgentValued,
+  kindOf,
+  markOf,
+  type TermWord,
+  termWordSchema,
+} from "./marks.ts";
 import {
   optionIn,
   type Part,
@@ -100,10 +107,13 @@ const judgedRead = (read: ReadWords): readonly CliWord[] => {
   return byShape(read, out);
 };
 
-/** A value's word in words not read: kept for an option the command marks safe, else withheld. */
+/**
+ * A value's word in words not read: kept for an option the command marks safe whose value is an
+ * agent's name, who ran it and for whom (C7); any other withheld, a safe free text's too.
+ */
 const valueKept = (option: TermWord, value: CliWord, known: boolean): CliWord => {
   if (value === "" || isPlaceholder(value)) return value;
-  if (known && markOf(option) === "safe") return value;
+  if (known && markOf(option) === "safe" && isAgentValued(option)) return value;
   const kind = kindOf(option);
   return kind === null ? WITHHELD : withheldAs(kind);
 };
