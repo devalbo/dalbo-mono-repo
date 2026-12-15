@@ -226,3 +226,36 @@ describe("slice-012a, V1: a safe value kept only as its brand takes it (A5); a g
     SPAWNS_MS,
   );
 });
+
+describe("slice-012a, V1: A5's place, a token, a brand that takes one, a good value (cl-albo1 msg 385)", () => {
+  it(
+    "--owner given a token withheld; slice start's --onto given one, taken by shape (C12); --owner cl-vk7 kept",
+    async () => {
+      const workspace = await setUpWorkspace("sqlite");
+      const [tokenWord = ""] = secretOf("a token").words;
+      await dalbo(workspace, ["slices", "--owner", tokenWord, "--rely", "x"], AS);
+      // `--onto` is slice start's own: a branch's brand takes a token, so the shape must (cl-vk7 msg 146).
+      await dalbo(
+        workspace,
+        ["slice", "start", "slice-012a", "--onto", tokenWord, "--rely", "x"],
+        AS,
+      );
+      await dalbo(workspace, ["slices", "--owner", "cl-vk7", "--rely", "x"], AS);
+      const rows = await ranIn(workspace);
+
+      const token = rowsOf(rows, "slices").find((row) => typed(row).includes("--owner <withheld>"));
+      expectClean(token, [secretOf("a token")]);
+      expect(typed(token)).toContain("slices --owner <withheld> --rely <withheld>");
+      const onto = rowWith(rows, "slice start", "--onto");
+      expectClean(onto, [secretOf("a token")]);
+      expect(typed(onto)).toMatch(/--onto "?<withheld(?:: a token)?>"? --rely <withheld>/u);
+      // The rule isn't proved by withholding everything: a value its brand takes, and no shape, is kept.
+      expect(
+        rowsOf(rows, "slices").some((row) =>
+          typed(row).includes("slices --owner cl-vk7 --rely <withheld>"),
+        ),
+      ).toBe(true);
+    },
+    SPAWNS_MS,
+  );
+});
