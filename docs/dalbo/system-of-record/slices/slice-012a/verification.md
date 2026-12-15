@@ -9,7 +9,8 @@ to 5, approved by devalbo and cl-rp1, and `commandRan` and `runEnded` as `docs/g
 implementation plan isn't written, and I've read nothing of it. Where a check names a file, the code is `b2b9a27`'s,
 `main` at `e0763d2`. slice-012b's single reading of the words comes first and isn't on `main` yet (Design 5): checks
 here say what's seen in a row, never how the words were read. Written for `slice-012a.verification`, 2026-12-15
-(cl-albo1 msg 331). My four questions (msg 113) answered in the design at `0984d3b` (cl-albo1 msg 334), and taken in here.
+(cl-albo1 msg 331). My four questions (msg 113) answered in the design at `0984d3b` (cl-albo1 msg 334), and taken in here;
+so is `--text`, the check's third kind of path, clarified at `7d43de4` (cl-albo1 msg 346).
 
 **The docs sweep** (planning.md 2): slice-012a has no `notes.md`. Its parent's, `slices/slice-012/notes.md`, says nothing
 of secrets, scrubbing or `<withheld>`. Since the approval, only the plan's step 0 (2026-12-15) was added, and it bears on
@@ -55,6 +56,7 @@ Searched at `b2b9a27` for `withheld`, `WITHHELD`, `commandTyped`, `resolvedToCom
 | The two harmless takings and the misses, said (Design 1, best effort)                                           | none                    | unit; and the README and data page read (V9)                                                 |
 | A note and a commit's message kept as written (Design 2)                                                        | R3 for `--because` only | integration, V7                                                                              |
 | `bin/scrubCheck.ts`: counts by kind and file, rows it would change, never their content (Design 4)              | none                    | integration, V8, over a scratch store's export and pending files                             |
+| `bin/scrubCheck.ts --text <file>…`: each file whole by `scrubText`, a change by file and line (Design 4)        | none                    | integration, V8, over messages of mine                                                       |
 | A pending row scrubbed as it drains when `missing` is null; one in some stores never changed (Design 4)         | R13, the drain alone    | integration, V10                                                                             |
 | `***redacted***` in place of `<withheld>` from now on; old rows as they are (Design 1)                          | R10                     | V1, R10 changed; old rows by V10's second case                                               |
 
@@ -104,6 +106,12 @@ Past them:
     prints the rows read by kind and by file, and the ids of the rows it would change; no piece of any secret is in its
     output; it exits 1. Over clean rows it names none and exits 0. Over an export with no rows, or a file it can't read,
     it exits 2, so an empty read never passes for clean (Design 4, its use clarified at `0984d3b`).
+    **With `--text <file>…`** (Design 4, clarified at `7d43de4`): message files of mine, one holding a secret of each
+    kind on a known line, one clean. It counts them by file, beside the rows; names the file and line of each change,
+    and no piece of the secret; exits 1. The clean file alone exits 0. A `--text` file that can't be read exits 2, and
+    so does a run given only `--text` files that are empty, since it read nothing. A message is judged by shape alone:
+    a mistyped `--relay hunter2` in prose is left as it is, a token's shape taken (the property test's, V2, for
+    `scrubText`).
   - **V10, the drain:** a pending row with `missing` null, a secret put back into its `commandTyped` in dalbo's own form
     (as a worktree without this slice would write it): after its author's next write, the row in the store holds none
     of it, its id dalbo's. A pending row already in one store of the pair, `missing` naming the other: drained into the
@@ -152,8 +160,8 @@ None new. `commandRan` and `runEnded` keep their fields and lengths.
 ## By hand, once
 
 - **`bin/scrubCheck.ts` over the real rows** (Done when 2): over an export of the shared store devalbo gives me, and over
-  every message on `records`. Its output kept in the verification record, what it would change named: `--relay`'s value
-  and slice-012a's own examples only. No copy of the shared store (cl-albo1 msg 320).
+  every message on `records`, each `by-*/msg-*.md` given by `--text`, in one run. Its output kept in the verification
+  record, what it would change named: `--relay`'s value and slice-012a's own examples only. No copy of the shared store (cl-albo1 msg 320).
 - **Timings:** `DALBO_TIMINGS=1` on `slices` and `slice set`, before and after, the recording's own cost within slice-013a's
   10 ms (Design 24 there).
 
