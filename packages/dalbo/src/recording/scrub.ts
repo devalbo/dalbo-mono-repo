@@ -6,17 +6,18 @@ import {
   quoted,
   splitWords,
 } from "../cli/words.ts";
-import { agentNameSchema } from "../facts/kinds/brands.ts";
-import { type Found, type SecretKind, secretsIn } from "../secrets/shapes.ts";
-import { type Parser, parseSync } from "@optique/core";
+import { type Found, secretsIn } from "../secrets/shapes.ts";
+import { judgedUnread } from "../secrets/unread.ts";
 import {
-  commandIn,
-  isAgentValued,
-  kindOf,
-  markOf,
-  type TermWord,
-  termWordSchema,
-} from "./marks.ts";
+  inlineAt,
+  isPlaceholder,
+  PLACEHOLDER,
+  placeholdersIn,
+  WITHHELD,
+  withheldAs,
+} from "../secrets/withheld.ts";
+import { type Parser, parseSync } from "@optique/core";
+import { commandIn, kindOf } from "./marks.ts";
 import {
   optionIn,
   type Part,
@@ -35,24 +36,7 @@ import {
  * only what's known safe is kept (A2). Scrubbing twice gives what once does.
  */
 
-/** What's put in place of a secret dalbo can't say the kind of (A1): what rows before hold too. */
-export const WITHHELD = cliWordSchema.parse("<withheld>");
-
-/** What's put in place of a secret of a kind dalbo can say (A1). */
-export const withheldAs = (kind: SecretKind): CliWord => cliWordSchema.parse(`<withheld: ${kind}>`);
-
-/** The words already put in a secret's place. */
-const PLACEHOLDER = /<withheld(?:: [a-z ]+)?>/gu;
-
-const isPlaceholder = (word: string): boolean =>
-  [...word.matchAll(PLACEHOLDER)].some((match) => match[0] === word);
-
-/** Where `text` holds a word already put in a secret's place. */
-const placeholdersIn = (text: string) =>
-  [...text.matchAll(PLACEHOLDER)].map((match) => ({
-    start: match.index,
-    end: match.index + match[0].length,
-  }));
+export { WITHHELD, withheldAs } from "../secrets/withheld.ts";
 
 /** Free text, by shape alone (`invokedBecause`, `errorMessage`): plain text, its caller parses it. */
 export const scrubText = (text: string): string =>
@@ -61,12 +45,6 @@ export const scrubText = (text: string): string =>
       `${scrubbed.slice(0, start)}${withheldAs(kind)}${scrubbed.slice(end)}`,
     text,
   );
-
-/** Where an option's word gives its value inline: after its name's first `=` or `:`. */
-const inlineAt = (word: CliWord): number => {
-  const at = word.slice(1).search(/[=:]/u);
-  return at === -1 ? -1 : at + 1;
-};
 
 /** A word's value put by place, or null when its place isn't a secret's. */
 const byPlace = ({ word, part }: ReadWord, before: ReadWord | undefined): CliWord | null => {
@@ -108,50 +86,6 @@ const judgedRead = (read: ReadWords): readonly CliWord[] => {
   }
   return byShape(read, out);
 };
-
-/** A value not read: an agent's name, and only that, kept (C7); a withheld option's, its kind (C9); else withheld. */
-const valueKept = (option: TermWord, value: CliWord, known: boolean): CliWord => {
-  if (value === "" || isPlaceholder(value)) return value;
-  const agent = known && markOf(option) === "safe" && isAgentValued(option);
-  if (agent && agentNameSchema.safeParse(value).success) return value;
-  const kind = known ? kindOf(option) : null;
-  return kind === null ? WITHHELD : withheldAs(kind);
-};
-
-/** An option's word in words not read: its name as typed, a value after `=` or `:` as `valueKept`. */
-const optionKept = (word: CliWord, part: Part): CliWord => {
-  const at = inlineAt(word);
-  if (at === -1) return word;
-  const option = termWordSchema.parse(word.slice(0, at));
-  const known = part.is === "option" && part.known;
-  return cliWordSchema.parse(
-    `${option}${word.charAt(at)}${valueKept(option, cliWordSchema.parse(word.slice(at + 1)), known)}`,
-  );
-};
-
-/** An option's name (C10): `-`, `--` or a Mac's dash, a letter, letters, digits, dashes; or `--`. */
-const OPTION_NAME = /^(?:-{1,2}|[\u2013\u2014])[A-Za-z][A-Za-z0-9-]*$|^--$/u;
-
-/** A dashed word's name: before `=` or `:` where one is given inline. */
-const nameIn = (word: CliWord): string => {
-  const at = inlineAt(word);
-  return at === -1 ? word : word.slice(0, at);
-};
-
-/** One word of a command dalbo couldn't read, as A2 keeps it. */
-const unreadWord = ({ word, part }: ReadWord): CliWord => {
-  if (part.is === "command" || isPlaceholder(word)) return word;
-  if (startsWithDash(word))
-    return OPTION_NAME.test(nameIn(word)) ? optionKept(word, part) : WITHHELD;
-  if (part.is === "value" && part.of !== null) return valueKept(part.of, word, true);
-  return WITHHELD;
-};
-
-/** A command not read (A2, C7, C9, C10): its names, option names, agents' names; the rest `<withheld>`, a run one. */
-const judgedUnread = (read: ReadWords): readonly CliWord[] =>
-  read
-    .map((each) => unreadWord(each))
-    .filter((word, at, all) => word !== WITHHELD || all[at - 1] !== WITHHELD);
 
 /** The words, as their command was read or not. */
 const judged = (read: ReadWords): readonly CliWord[] =>
