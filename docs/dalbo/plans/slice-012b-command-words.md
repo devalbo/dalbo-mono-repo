@@ -158,11 +158,11 @@ The recording's own cost, `DALBO_TIMINGS=1` before and after, within slice-013a'
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
-| 0 | `ede8c8d` | cl-vk7: typecheck, lint, format; unit tests with coverage | 1290 and 1 expected fail, coverage 100% |
-| 1 | `bebf888` | cl-vk7: the same; the passthrough test fails before it (`wordsOf` gave nothing for one) | 1293 and 1 expected fail, coverage 100% |
-| 2 | this step's commit | cl-vk7: `pnpm check --force`, exit 0, 4 min 2 s; the value rule broken by hand, every command's property case failed | unit 1301 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
+| Step | Commit             | Verified by                                                                                                          | Came back                                                                                                              |
+| ---- | ------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 0    | `ede8c8d`          | cl-vk7: typecheck, lint, format; unit tests with coverage                                                            | 1290 and 1 expected fail, coverage 100%                                                                                |
+| 1    | `bebf888`          | cl-vk7: the same; the passthrough test fails before it (`wordsOf` gave nothing for one)                              | 1293 and 1 expected fail, coverage 100%                                                                                |
+| 2    | this step's commit | cl-vk7: `pnpm check --force`, exit 0, 4 min 2 s; the value rule broken by hand, every command's property case failed | unit 1301 and 1 expected fail, coverage 100%; property 26; scenarios 429, 1 expected fail, 230 skipped; integration 99 |
 
 ## What went differently from the plan, and why
 
