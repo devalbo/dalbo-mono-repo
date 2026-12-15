@@ -67,6 +67,9 @@ describe("tokens and named secrets (Design 1)", () => {
       "Authorization: Bearer ***redacted: a token***",
     );
     expect(kept(`slice-${"f".repeat(40)} ghp_short`)).toBe(`slice-${"f".repeat(40)} ghp_short`);
+    // cl-rv1's V2 found a short project key kept (msg 130's checks, run over the build)
+    expect(kept("sk-proj-OpenAiK3yV4lueXyz")).toBe("***redacted: a token***");
+    expect(kept(`sk-${"g".repeat(32)} sk-learn`)).toBe("***redacted: a token*** sk-learn");
   });
 
   it("takes a named secret's value, to its quote when it opens with one", () => {

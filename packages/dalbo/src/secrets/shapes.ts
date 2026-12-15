@@ -37,7 +37,9 @@ const TOKENS = [
   String.raw`(?:AKIA|ASIA)[A-Z0-9]{16}`,
   String.raw`xox[abprs]-[A-Za-z0-9-]{10,}`,
   String.raw`sk-ant-[A-Za-z0-9_-]{10,}`,
-  String.raw`sk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{32,}`,
+  // OpenAI's: a project's, a service account's or an admin's prefix says it; a bare `sk-` only when long.
+  String.raw`sk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{10,}`,
+  String.raw`sk-[A-Za-z0-9]{32,}`,
   String.raw`npm_[A-Za-z0-9]{20,}`,
   String.raw`eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*`,
 ].join("|");
