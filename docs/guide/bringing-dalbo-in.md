@@ -7,3 +7,6 @@ came with: the guide first, typed through `/dalbo` and done by hand until dalbo 
 not in the guide becoming a slice; one maintainer carrying every message; souls; slices; peers
 reviewing; a records branch; dailies. dalbo can be bootstrapped from this guide ("in theory, we can
 bootstrap dalbo with its own user guide").
+
+A folder of documents with no repo: [bringing dalbo into a folder](bringing-dalbo-into-a-folder.md), all by hand until
+backlog item 96.

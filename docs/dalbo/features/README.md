@@ -20,8 +20,9 @@ are developed").
 | `dalbo facts migrate` | [facts-migrate.feature](facts-migrate.feature)                                      | built (slice-003a2c)                                       |
 | `dalbo facts export`  | [facts-export.feature](facts-export.feature)                                        | built (slice-003a2d)                                       |
 | `dalbo facts import`  | [facts-import.feature](facts-import.feature)                                        | built (slice-003a2d)                                       |
+| `dalbo relay`         | [relay.feature](relay.feature)                                                      | built (slice-001); its port's refusals slice-012b's        |
 
-`dalbo relay` and `dalbo help` have none yet.
+`dalbo help` has none yet.
 
 ## How a contract is kept
 

@@ -16,17 +16,20 @@ import type { FactOf, DalboFacts } from "../facts/schema.ts";
 import type { RepoId } from "../facts/storeWhere.ts";
 import type { Conditions } from "./conditions.ts";
 import type { KeptOutput } from "./output.ts";
+import type { Reading } from "./reader.ts";
 import { type CommandLine, type Program, resolvedOf, typedOf } from "./typed.ts";
 import type { Why } from "./why.ts";
 
 /**
- * A command as it was run: its name and its options' parser, or neither, for words dalbo couldn't
- * read as a command (chosen 5 and 6); the words it was given; the four of `WHY`, or none when
+ * A command as it was run: its name and its options' parser, or neither, for words that name no
+ * command (chosen 5 and 6); whether Optique read them (slice-012b, Design 1); the words it was given; the four of `WHY`, or none when
  * its words weren't read; the program, git for a block's git line; and the block it ran in.
  */
 export interface Ran {
   readonly name: CommandName | null;
   readonly options: Parser | null;
+  /** Whether Optique read its words: false for words it refused, named or not. */
+  readonly read: boolean;
   /** Every word after `dalbo`, the command's own first. */
   readonly words: readonly CliWord[];
   /** The usage `help` prints: the catalog the row names. */
@@ -48,6 +51,13 @@ export interface Times {
   readonly at: number;
 }
 
+/** How a run's words are read: its name's words, its options, and whether Optique read them. */
+const readingOf = (ran: Ran): Reading => ({
+  named: ran.name === null ? 0 : ran.name.split(" ").length,
+  options: ran.options?.usage ?? null,
+  read: ran.read,
+});
+
 /** Text kept as a row's: cut to the field's 8,000 characters, so a long line is never refused. */
 const kept = (line: CommandLine): CommandFreeText =>
   commandFreeTextSchema.parse(line.slice(0, 8000));
@@ -67,9 +77,9 @@ export const commandRow = (
   repoId,
   atTime: timeOf(times.at),
   commandName: ran.name,
-  commandTyped: kept(typedOf(ran.words, ran.program)),
+  commandTyped: kept(typedOf(ran.words, ran.program, readingOf(ran))),
   resolvedToCommand:
-    ran.name === null || ran.options === null
+    !ran.read || ran.name === null || ran.options === null
       ? null
       : kept(resolvedOf(ran.name, ran.words.slice(ran.name.split(" ").length), ran.options)),
   catalogBlob: conditions.catalogBlob,

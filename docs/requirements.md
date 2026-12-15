@@ -1435,6 +1435,29 @@ on devalbo's approval of ts-morph.
     till it has); **run**, running them. The level a store's config names, a low-trust place pinning by hand; callers
     never change with it. The user guide's principles, "Trust grows by implementations behind one interface".
 94. **slice-013a's riders.** Put on the backlog by its retro (cl-vk7, its owner, msg 105, 2026-12-14; `slices/slice-013a/retro.md` on `records`): a run killed mid-drain strands every author's pending rows in `.draining-`, not its own alone (cl-rv1); `usage` counts a block's git lines under "(not a command)", with the usage errors (cl-rv1); a `cd` to a file passes `cmd`'s check (cl-rp1's finding 5). Each a fix, small, in `src/recording/` and `src/commands/cmd/`; cl-vk7's to build as a slice of fixes whenever given. The fourth rider, what a block may do (Design 12's list), is item 93's.
+95. **Spike: substores, what a store is for.** devalbo, 2026-12-14: "maybe we should have the concept of store types as well... we
+    have a default "system of record" store, but there could be a "messages" substore which is kept differently than a
+    "documents" store... let's not box ourselves out of that as we do this design, and put the concept in a slice for a future
+    spike/investigation"; then "part of the spike will be evaluating what potential substores we have already"; and of its
+    place, "substore spike is for later". `StoreType` and `SubstorePurpose` (devalbo: "maybe we really want SubstorePurpose?").
+    The guide's concepts, "Substore". _Needs first:_ nothing; not before slice-012.
+96. **dalbo on a plain folder of documents, no repo, every change made by hand.** devalbo, 2026-12-14: "make sure that if there is
+    never a repo, dalbo can still work on just a directory of documents where stuff is tracked but all done manually". Refused
+    today, `ROOT_NOT_FOUND`. The guide's concepts, "A folder with no repo"; the style guide's "Git only behind its interface".
+    _Needs first:_ item 93, the repo interface.
+97. **Several repos, or contexts: short ids within one, qualified across, as references are.** devalbo, 2026-12-14: "if we can
+    handle multiple repos, we might need to have a "single repo context" so that slices per repo stay distinguished with
+    shorthand"; then "multiple repos is a "context management" UX type of problem especially when it comes to "referencability"... i think context management/whatever URL concept there is is going to be have to be based on comm/reference/substitution patterns"; "keep slice id/multiple repos or contexts in the backlog". A JSON store holding two repos'
+    rows shares a page between their `slice-001`s (cl-vk7 msg 114). The guide's concepts, "Repo". _Needs first:_ a second repo
+    using dalbo (bfg-mono-repo); item 27, references.
+98. **A JSON store made by `facts import`.** `facts import` takes a store's type (`DALBO_STORE`: `sqlite`, `evolu`, `parity`) and no
+    root, so a zip can't become a JSON store; one is made by `init`, then filled with `facts copy` (slice-003a3, Design 6). Found by
+    cl-rv1 at slice-003a3's reconciliation (its msg 107): IMPORT-01 to 03 are skipped in `features-json`, and `importRoundTrip`
+    isn't over `json`. _Needs first:_ slice-003a3.
+99. **Under `TEST_DALBO_STORE_DIR`, git is asked for the repo's name when `package.json` has none.** `repoOf` falls back to git
+    there, though `ports.ts` says git is "never asked" under test. No test reaches it, since every test's workspace has a name;
+    found by cl-rv1 running `init` in a scratch folder with no repo (its msg 107). Maintenance the tests cover once one does:
+    no halves (planning.md, Exceptions). _Needs first:_ nothing; item 93's repo interface, if it comes first, holds it.
 
 ## Found while drawing subslices
 

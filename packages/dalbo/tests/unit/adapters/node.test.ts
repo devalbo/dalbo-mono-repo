@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,6 +14,7 @@ import {
 } from "../../../src/adapters/node.ts";
 import {
   fileTextSchema,
+  pidSchema,
   toolArgSchema,
   toolInputSchema,
   toolSchema,
@@ -121,6 +123,28 @@ describe("nodeFiles, for the pending file (slice-013a)", () => {
     await nodeFiles.remove(aside);
     expect(await nodeFiles.exists(aside)).toBe(false);
     await expect(nodeFiles.rename(file, aside)).rejects.toThrow(/ENOENT/u);
+  });
+
+  it("lists a folder's files, whole paths, none for no folder; and says which is a folder (slice-012b)", async () => {
+    const pending = path(join(folder, "listed"));
+    await nodeFiles.appendText(path(join(pending, "a.jsonl")), fileTextSchema.parse("a\n"));
+    expect(await nodeFiles.list(pending)).toEqual([join(pending, "a.jsonl")]);
+    expect(await nodeFiles.list(path(join(folder, "none")))).toEqual([]);
+    expect(await nodeFiles.isFolder(pending)).toBe(true);
+    expect(await nodeFiles.isFolder(path(join(pending, "a.jsonl")))).toBe(false);
+    expect(await nodeFiles.isFolder(path(join(folder, "none")))).toBe(false);
+  });
+});
+
+describe("nodeProcesses, for a drain left behind (slice-012b)", () => {
+  it("says its own process runs, and one that's ended doesn't, and one not its to signal does", async () => {
+    expect(await nodeProcesses.running(nodeProcesses.pid)).toBe(true);
+    const ended = pidSchema.parse(spawnSync(process.execPath, ["-e", ""]).pid);
+    expect(await nodeProcesses.running(ended)).toBe(false);
+    vi.spyOn(process, "kill").mockImplementationOnce(() => {
+      throw Object.assign(new Error("EPERM"), { code: "EPERM" });
+    });
+    expect(await nodeProcesses.running(pidSchema.parse(1))).toBe(true);
   });
 });
 

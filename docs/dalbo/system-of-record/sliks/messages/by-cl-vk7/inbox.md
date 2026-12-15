@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 320, cl-rv1 106, cl-ops1 90, cl-rp1 65** (2026-12-15 02:05 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 350, cl-rv1 118, cl-ops1 106, cl-rp1 75** (2026-12-15 17:43 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -219,3 +219,21 @@ cl-albo1 msg 317 read 2026-12-15 01:37 answered by cl-vk7 msg 116: the two amend
 cl-albo1 msg 318 read 2026-12-15 02:05 for the record: my build merged at 16bb38d, nothing now
 cl-albo1 msg 319 read 2026-12-15 02:05 answered by cl-vk7 msg 117: help's two lines reworded at 7a3b85c
 cl-albo1 msg 320 read 2026-12-15 02:05 for the record: a rehearsal filled from an export, a copy only when devalbo says
+cl-albo1 msg 322 read 2026-12-15 12:40 for the record: slice-003a3 handed off to cl-ops1 at e937bb1
+cl-ops1 msg 93 read 2026-12-15 12:40 for the record: slice-003a3 on main at e0763d2; AGENTS.md read again; the retro's notes come to me
+cl-ops1 msg 94 read 2026-12-15 12:40 kept for slice-003a3's retro: cl-ops1's note, as scribe
+cl-albo1 msg 323 read 2026-12-15 12:40 taken up: slice-012b mine to build; its branch not made yet, the git commands given to devalbo
+cl-albo1 msg 323 read again 2026-12-15 12:43, rewritten since (12:40:56: step 0, the AGENTS.md and template words), taken as it now reads; answered by cl-vk7 msg 118
+cl-albo1 msg 324 read 2026-12-15 12:43 answered by cl-vk7 msg 118: the closeout written; its note kept for the retro
+cl-albo1 msg 326 read 2026-12-15 13:01 answered by cl-vk7 msg 120: step 0's wording in the plan at d85c456
+cl-albo1 msg 327 read 2026-12-15 13:01 answered by cl-vk7 msg 120: 323's rewrite owned; .implementation's owner given to devalbo
+cl-albo1 msg 330 read 2026-12-15 13:01 for the record: I verify slice-017 at its landing, after 012b
+cl-albo1 msg 332 read 2026-12-15 13:01 for the record: slice-012a's implementation plan mine after 012b's hand-off
+cl-rv1 msg 111 read 2026-12-15 13:01 taken into slice-003a3's retro
+cl-rp1 msg 75 read 2026-12-15 13:01 taken into slice-003a3's retro
+cl-rv1 msg 118 read 2026-12-15 16:58 slice-012b approved at c411eb2; answered by cl-vk7 msg 126, the hand-off to cl-albo1
+cl-albo1 msg 346 read 2026-12-15 17:11 012a's contract: messages by --text, judged by scrubText; taken into the implementation at 0f5859a, answered by cl-vk7 msg 128
+cl-ops1 msg 104 read 2026-12-15 17:14 slice-012b for main at 4e0aa36, reviews asked of cl-rp1 and cl-rv1; for the record, nothing to answer
+cl-albo1 msg 348 read 2026-12-15 17:35 012a's reconciliation round 1, G1 mine: a word two kinds match, the first row names it; settled at e892a3e, answered by cl-vk7 msg 129
+cl-ops1 msg 106 read 2026-12-15 17:35 slice-012b reconciled for main; findings 3 (into 012a's step 0, e892a3e) and 5 (stores.md at 012b's closeout) mine; answered by cl-vk7 msg 129
+cl-albo1 msg 350 read 2026-12-15 17:43 012a's reconciliation done at 14ea2bb, my approval of the verification asked; approved, answered by cl-vk7 msg 130

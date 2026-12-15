@@ -54,9 +54,9 @@ describe("what's kept of what was typed (slice-013a, Design 2, chosen 4 and 7)",
       'dalbo slice start slice-004 --onto main --title "the store"',
     );
     const flagged = object({ dry: safe(option("--dry-x")), at: safe(option("--at-x", string())) });
-    expect(
-      resolvedOf(FACTS_MIGRATE.name, words("--at-x=a=b", "--dry-x", "--not-its-x"), flagged),
-    ).toBe("dalbo facts migrate --dry-x --at-x a=b");
+    expect(resolvedOf(FACTS_MIGRATE.name, words("--at-x=a=b", "--dry-x"), flagged)).toBe(
+      "dalbo facts migrate --dry-x --at-x a=b",
+    );
     expect(resolvedOf(FACTS_MIGRATE.name, words("--at-x"), flagged)).toBe(
       'dalbo facts migrate --at-x ""',
     );

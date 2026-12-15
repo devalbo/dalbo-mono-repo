@@ -1,0 +1,80 @@
+dalbo: timings, in ms, 370.2 in all:
+  git rev-list ×16  302.7
+  sqlite open  1.2
+  evolu open  43.3
+  reader open ×4  23.8
+  sqlite list sliceAdded  3.0
+  evolu list sliceAdded  15.9
+  reader list sliceAdded ×4  72.5
+  sqlite list sliceStateSet  0.8
+  evolu list sliceStateSet  6.9
+  reader list sliceStateSet ×4  36.3
+  sqlite list sliceOwnerSet  1.4
+  evolu list sliceOwnerSet  5.2
+  reader list sliceOwnerSet ×4  26.2
+  sqlite list sliceStartedOnBranch  1.5
+  evolu list sliceStartedOnBranch  4.9
+  reader list sliceStartedOnBranch ×4  23.2
+  reader close ×4  1.0
+  evolu close  0.2
+  sqlite close  0.5
+  git rev-parse ×12  241.6
+  git ls-tree  17.4
+  git diff-tree ×5  101.3
+real 0.73
+user 0.79
+sys 0.33
+
+dalbo: timings, in ms, 293.6 in all:
+  git rev-list ×16  271.3
+  sqlite open  1.2
+  evolu open  33.8
+  reader open ×4  10.2
+  sqlite list sliceAdded  2.3
+  reader list sliceAdded ×4  44.0
+  evolu list sliceAdded  8.6
+  sqlite list sliceStateSet  0.8
+  evolu list sliceStateSet  5.7
+  reader list sliceStateSet ×4  30.1
+  sqlite list sliceOwnerSet  0.7
+  evolu list sliceOwnerSet  5.8
+  reader list sliceOwnerSet ×4  26.6
+  sqlite list sliceStartedOnBranch  1.0
+  evolu list sliceStartedOnBranch  4.6
+  reader list sliceStartedOnBranch ×4  21.1
+  reader close ×4  1.1
+  evolu close  0.2
+  sqlite close  0.7
+  git rev-parse ×12  190.1
+  git ls-tree  19.4
+  git diff-tree ×5  72.6
+real 0.62
+user 0.71
+sys 0.31
+
+dalbo: timings, in ms, 322.1 in all:
+  git rev-list ×16  287.3
+  sqlite open  1.0
+  evolu open  37.6
+  reader open ×4  12.8
+  sqlite list sliceAdded  4.7
+  reader list sliceAdded ×4  59.4
+  evolu list sliceAdded  13.4
+  sqlite list sliceStateSet  0.9
+  evolu list sliceStateSet  4.7
+  reader list sliceStateSet ×4  25.5
+  sqlite list sliceOwnerSet  0.7
+  evolu list sliceOwnerSet  5.8
+  reader list sliceOwnerSet ×4  26.7
+  sqlite list sliceStartedOnBranch  1.0
+  evolu list sliceStartedOnBranch  5.7
+  reader list sliceStartedOnBranch ×4  25.1
+  reader close ×4  1.2
+  evolu close  0.2
+  sqlite close  0.6
+  git rev-parse ×12  217.4
+  git ls-tree  19.8
+  git diff-tree ×5  75.6
+real 0.68
+user 0.75
+sys 0.32
