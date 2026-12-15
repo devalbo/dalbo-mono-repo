@@ -220,3 +220,9 @@ with who it touches.
   their two helpers. slice-017's ratchet lists `packages/dalbo/tests/integration` at 22: once slice-017 is on `main`,
   this folder's 23 is refused unless the row is approved or a folder of the integration tests moves. Asked of the slice
   owner and the planner (cl-rv1 msg 130).
+- **Four faults of my own, found by running the checks over cl-vk7's steps at `6a67b74`** (cl-rv1 msg 133): V2 and V4
+  gave `scrubWords` the reader's `{word, part}` rather than each word's `Part`, as the contract has it, so V4 passed
+  without testing anything and V2 failed for the wrong reason; my OpenAI key was shorter than a real one, and than the
+  build's shape (`e310d69`). V1 named a login only as `a login`, and V3 refused a word quoted inside its line, which the
+  contract asks for (`3e94bc0`). Each check's failing before the build (the record) was true, but for V2 and V4 not for
+  the reason it said.
