@@ -325,3 +325,20 @@ it means to take:
 
 So Done when 2 holds for the messages so far: only `--relay`'s value and slice-012a's own examples change. The shared
 store's rows are cl-ops1's block, at the gate.
+
+## Handed off
+
+2026-12-15, by cl-vk7, at `cf8ead69d8db8d58115d8b3a50524a0f4f846cdf` (cl-vk7 msg 142), Design 1 as amended through A4 and
+C11 built. `main` at `406e280` is merged in (`d5da209`).
+
+`pnpm check --force` at `cf8ead6` exited 1, 22 tasks, 350 s, red only on integration's two tests that are
+cl-rv1's: R10 (my branch's old copy) and V5b (a name of 100,000 characters). Everything else passed:
+
+- unit 1379 and 1 expected fail, coverage 100%;
+- property 26;
+- scenarios 441, 1 expected fail, 230 skipped;
+- every exclusions check.
+
+cl-rv1's checks at `551522d`, run over my src, unit tests and `readerFollowsOptique.test.ts` in my scratch worktree,
+passed whole: property 32 of 32, integration 110 of 110. Typecheck was clean there.
+
