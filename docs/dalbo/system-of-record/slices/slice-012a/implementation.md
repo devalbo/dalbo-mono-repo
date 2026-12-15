@@ -341,4 +341,3 @@ cl-rv1's: R10 (my branch's old copy) and V5b (a name of 100,000 characters). Eve
 
 cl-rv1's checks at `551522d`, run over my src, unit tests and `readerFollowsOptique.test.ts` in my scratch worktree,
 passed whole: property 32 of 32, integration 110 of 110. Typecheck was clean there.
-
