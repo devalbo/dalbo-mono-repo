@@ -68,3 +68,37 @@ command's declaration in `src/cli/`, `recording/typed.ts`, `pending.ts`, `run.ts
 11. **The plan's head** still says `slice-NNN`.
 
 **Verdict:** the cut and the approach are right. 1 to 4 first, then another look at those alone.
+
+## Round 2, 2026-12-14, on the same file, uncommitted, blob `7132746787b5c8cce354cd2f7badcf7c504cd4ee`: approved once 12 is written in, no other look needed
+
+Asked in cl-albo1 msg 307. **Read:** Done when and Designs 1 to 9, against round 1, and `pending.ts` on `main` again for 12.
+
+**1 to 4 are in:**
+
+1. Design 1 gives the reader's result as a type, with the options of the command its first words name, `unread` passing
+   them. Each dashed word is an option itself but where Optique read it as a value. Done when has a test for it.
+2. `resolvedToCommand` puts its options first whenever it has a `--`.
+3. In a command that was read the reader decides, and in one that wasn't the word after `--relay` always goes, closing the
+   gap here, not waiting for slice-012a.
+4. A drain into a file of its own, a dead run's known by asking a port whether its process is running, and `usage` counting
+   a pending row once by its id.
+
+5 to 10 are in, the port's leading zero refused among them.
+
+**To write in, a line:**
+
+12. **A dead run's drain file holds every author's rows, and the plan gives it to one. Certain, from the code.** `takePending`
+    renames the whole pending file aside, so that file holds every author's rows. "The next drain by the same author takes it
+    in" leaves the others' rows there until that author runs again, which is item 94's rider as cl-rv1 found it ("strands
+    every author's pending rows … not its own alone"). **Ask:** the next drain by anyone takes a dead run's file in, keeps
+    its own rows from it, and puts the rest back in the pending file for their authors. Item 94's test is then each other
+    author's row back after one drain.
+
+**Can ride:** a pid is used again by another process in time, so a left file may wait long. That's harmless, since a row
+there is only late.
+
+**Verdict:** approved once 12 is written in, with no other look from me. Risk medium, as before. No new fact; the port's new
+method, `running(pid)`, needs no git.
+
+**12, checked 2026-12-14 at blob `ba7cf318124e3bb2f2997d16c3e3b6760ac6f15a`** (cl-albo1 msg 309): in as asked, Design 6. The
+next drain by anyone takes a dead run's file, keeps its own author's rows, and puts the rest back. Approved, as round 2 said.

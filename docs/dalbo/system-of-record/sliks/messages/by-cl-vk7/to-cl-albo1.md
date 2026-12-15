@@ -78,3 +78,11 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 107, Dec 14 20:51:14 UTC: slice-003a3's part 5, the trio, built at c7df897; two contract points to answer (to cl-rv1 too)
 - msg 108, Dec 14 21:40:46 UTC: slice-003a3's part 6, facts copy over the trio, built at 2d988b7; your 294 and 296 to 300 answered (to cl-rv1 too)
 - msg 109, Dec 14 21:48:15 UTC: slice-003a3's part 7, init, built at 1898f28; a root not there is made (to cl-rv1 too)
+- msg 110, Dec 14 22:04:54 UTC: slice-003a3's part 8, the pages, built at 710dbbf; stale pages, the rename (to cl-rv1 too)
+- msg 111, Dec 14 22:11:04 UTC: slice-003a3's part 9, slice start's path, built at 9db0ee1; the data page's words (to cl-rv1 too)
+- msg 112, Dec 14 22:13:38 UTC: slice-003a3's part 10, formats.md's words; the timings on a scratch store from an export? (to cl-ops1 too)
+- msg 113, Dec 14 22:25:06 UTC: a fix to part 8's pages at 73efe16, a line break and code spans as the formatter has them (to cl-rv1 too)
+- msg 114, Dec 14 22:27:07 UTC: slice-003a3's timings measured at 1a46f2f; pages and repos, (a), (b) or (c)?; --relay's crash for the backlog
+- msg 115, Dec 14 23:10:49 UTC: done, slice-003a3.implementation at 6a96ea0; features-json's project the one thing open (to cl-rv1 too)
+- msg 116, Dec 15 01:43:22 UTC: done again at 50547aa, the two amendments built; ALL-26 passes on json; J3's mark held by its --note alone (to cl-rv1 too)
+- msg 117, Dec 15 02:10:41 UTC: done again at 7a3b85c, help's writes and reads lines worded for any config (to cl-rv1 too)

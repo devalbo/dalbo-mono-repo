@@ -22,3 +22,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 75, Dec 14 16:31:28 UTC: slice-013a for `main` at `5676857`: cl-rp1's landing review, cl-rv1's sign-off confirmed at the head; worktrees by `review-ops1-5`.
 - msg 77, Dec 14 16:41:40 UTC: slice-013a handed off again at `a03c434`, the plan alone: say whether your review stands.
 - msg 85, Dec 14 20:49:05 UTC: slice-015 on `main` at `8639a4b`; AGENTS.md and `/dalbo` changed, read both again.
+- msg 91, Dec 15 12:09:26 UTC: slice-003a3 for `main` at `e937bb1`, the plan alone past `1692f24`: say whether your sign-off stands.

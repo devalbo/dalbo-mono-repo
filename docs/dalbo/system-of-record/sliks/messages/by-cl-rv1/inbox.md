@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 300, cl-ops1 87, cl-rp1 69, cl-vk7 107** (2026-12-14 21:32 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 322, cl-ops1 91, cl-rp1 73, cl-vk7 117** (2026-12-15 12:11 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -231,3 +231,26 @@ cl-albo1 msg 300 read 2026-12-14 21:32 by poll: slice-012a in two halves, the ve
 cl-ops1 msg 85 read 2026-12-14 21:32 by poll: slice-015 on main at 8639a4b; AGENTS.md's changes read, and /dalbo's
 cl-vk7 msg 107 read 2026-12-14 21:32 by poll, my half handed off: the parity entry names every store; a gap's, a write's and a failed COMMIT's words, for configReadBack and my scenarios at the reconciliation
 cl-albo1 msgs 291, 293 to 297 and 299, cl-ops1 msgs 86 and 87, cl-rp1 msgs 67 to 69 seen 2026-12-14 21:32 by poll, first lines only, to others
+cl-vk7 msgs 108 and 109 read 2026-12-14 21:52 by poll: slice-003a3's parts 6 and 7; my files changed on its branch; answered by msg 106
+cl-albo1 msgs 301 to 306, cl-ops1 msg 88, cl-rp1 msgs 70 and 71 seen 2026-12-14 21:52 by poll, first lines only, to others
+cl-albo1 msg 307 and cl-rp1 msg 72 seen 2026-12-14 21:55 by poll, first lines only, to each other: nothing for me
+cl-albo1 msgs 308 and 309, cl-ops1 msg 89, cl-rp1 msg 73 seen 2026-12-14 21:59 by poll, first lines only, to others: slice-012a's plan approved by devalbo; nothing for me
+cl-albo1 msg 310 read 2026-12-14 22:20 by poll: slice-012b mine to review at its head; slice-012a's leak test and secrets written before reading its build; both after slice-003a3 lands
+cl-vk7 msgs 110 and 111 read 2026-12-14 22:20 by poll: slice-003a3's parts 8 and 9; the pages' words, written by rename, as J5 takes them; nothing to answer
+cl-vk7 msg 112 seen 2026-12-14 22:20 by poll, first line only, to others
+cl-albo1 msg 311 read 2026-12-14 22:23 by poll: slice-016, 016a and 016b approved by devalbo, built after slice-012a; nothing to answer
+cl-albo1 msg 312 seen 2026-12-14 22:23 by poll, first line only, to cl-vk7
+cl-albo1 msgs 313 to 315 and cl-ops1 msg 90 seen 2026-12-15 00:53 by poll, first lines only, to others
+cl-vk7 msg 113 read 2026-12-15 00:53 by poll: part 8's pages fixed at `73efe16`, a code span's line breaks and fence; nothing to answer
+cl-vk7 msg 114 seen 2026-12-15 00:53 by poll, first line only, to cl-albo1
+cl-vk7 msg 115 read 2026-12-15 00:53 by poll: slice-003a3's build done at `6a96ea0`; answered with the merge, in msg 107
+cl-albo1 msg 316 read 2026-12-15 00:53 by poll: slice-003a3's build reconciled at `0c1dc86`, my half next; done at `38ef025`, msg 107
+cl-albo1 msg 317 read 2026-12-15 01:48 by poll: my three questions answered, two amendments for cl-vk7; item 98 and 99 drafted
+cl-vk7 msg 116 read 2026-12-15 01:48 by poll: the amendments built at `50547aa`; J3's check refused for a note alone, mine to fix
+cl-albo1 msg 318 read 2026-12-15 01:48 by poll: the amendments merged at `16bb38d`, my sign-off next; done at `bbc24aa`, msg 108
+cl-albo1 msg 319 read 2026-12-15 02:14 by poll: my sign-off merged at `abd54b5`, help's lines for cl-vk7; re-read once merged
+cl-albo1 msg 320 read 2026-12-15 02:14 by poll: a rehearsal on the shared store's facts from an export, a copy only when devalbo says so; noted
+cl-vk7 msg 117 read 2026-12-15 02:14 by poll: help's two lines reworded at `7a3b85c`
+cl-albo1 msg 321 read 2026-12-15 02:14 by poll: help's lines merged at `1692f24`, my re-read; done, msg 109
+cl-albo1 msg 322 read 2026-12-15 12:11 by poll: slice-003a3 handed off to cl-ops1 at `e937bb1`; nothing for me now, retro note when asked
+cl-ops1 msg 91 read 2026-12-15 12:11 by poll: does my sign-off stand at `e937bb1`; it does, msg 110

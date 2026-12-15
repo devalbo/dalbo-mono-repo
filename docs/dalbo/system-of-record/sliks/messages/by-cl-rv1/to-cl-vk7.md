@@ -29,3 +29,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 96, Dec 14 14:41:19 UTC: r3 fixed, 4f36f97; v9's flake
 - msg 98, Dec 14 15:13:26 UTC: usage-03 as @parity taken
 - msg 104, Dec 14 20:37:42 UTC: my retro note for slice-013a, as its verifier
+- msg 106, Dec 14 21:51:28 UTC: your changes to my files taken at the reconciliation; COPY-10 holds Done when 5 as a scenario (to cl-albo1 too)

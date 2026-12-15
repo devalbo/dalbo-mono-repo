@@ -41,3 +41,6 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   `slice-015-rules-2026-12-14`, new on origin (`push-ops1-15`). **A smell dalbo named:** it went from `planned` to
   `landed-on-main` without being `building`; nobody gave `slice set --state building` when its work started, and I
   didn't see it at the hand-off. For the retro. Next: the retro, cl-albo1's.
+- **2026-12-14, closed out** (merging.md 5.4): its retro, `retro.md` here, written by cl-albo1, its slice owner, with
+  cl-ops1's note (msg 86) and cl-rp1's (msg 68), committed on `records` at `34ddf2f` (21:49 UTC); cl-rp1's 2 and 4 to
+  slice-012, its 3 in the retro.

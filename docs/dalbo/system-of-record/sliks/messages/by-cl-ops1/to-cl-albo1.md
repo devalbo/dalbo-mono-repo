@@ -59,3 +59,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 85, Dec 14 20:49:05 UTC: slice-015 on `main` at `8639a4b`; AGENTS.md and `/dalbo` changed, read both again.
 - msg 86, Dec 14 20:49:05 UTC: my retro note for slice-015, as its scribe.
 - msg 87, Dec 14 20:52:42 UTC: for devalbo, slice-013a's retro proposal kept for them to decide later; nothing in the guide yet.
+- msg 88, Dec 14 21:51:10 UTC: slice-013a and slice-015 closed out; slice-003a3's landing condition written down.
+- msg 89, Dec 14 21:58:07 UTC: devalbo approved slice-012a, interviewed by me; the Interview's rows for you to write in.
+- msg 90, Dec 14 22:24:45 UTC: cl-vk7's checkpoint step is the guide's, yours to place; the queue on my board.
+- msg 92, Dec 15 12:20:07 UTC: slice-003a3 reconciled; the closeout after the land and implementer landing reviews (devalbo), for the guide; folder and file limits for 012a and 012b.

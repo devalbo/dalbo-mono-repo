@@ -55,3 +55,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 69, Dec 14 21:16:20 UTC: slice-012a's design reviewed: not approved yet, 1 to 6 first
 - msg 70, Dec 14 21:33:12 UTC: slice-012a's plan approved once 14 to 17 are in
 - msg 71, Dec 14 21:39:23 UTC: slice-012b reviewed, 1 to 4 first; slice-012a approved once 14 to 17 and 25 are in
+- msg 72, Dec 14 21:51:14 UTC: slice-016, 016a and 016b reviewed, 1 to 5 first; the page off `records`
+- msg 73, Dec 14 21:55:55 UTC: slice-016 and 016a approved, 016b but for Design 4; slice-012b approved once 12 is in
+- msg 74, Dec 15 12:13:20 UTC: slice-003a3 approved into `main` at `e937bb1`; msg 320 held to (to cl-ops1 too)
