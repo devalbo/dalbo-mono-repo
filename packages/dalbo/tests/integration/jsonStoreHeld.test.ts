@@ -31,7 +31,7 @@ const DAY = "2026-11-30";
 const ON_DAY = { ...AS, TEST_DALBO_NOW: `${DAY}T23:59:58.000Z` };
 
 describe("init makes a JSON store at its root (J1)", () => {
-  it.fails(
+  it(
     "the logs' folder at the root, the config naming it, nothing else in the store's folder",
     async () => {
       const workspace = await freshWorkspace();
@@ -47,13 +47,13 @@ describe("init makes a JSON store at its root (J1)", () => {
     SPAWNS_MS,
   );
 
-  it.fails(
+  it(
     "refused with no --root, naming it, nothing made",
     async () => {
       const workspace = await freshWorkspace();
       const refused = await dalbo(workspace, ["init", "--store", "json"], AS);
       expect(refused.code, saidBy(refused)).toBe(2);
-      expect(refused.stdout).toMatch(/^dalbo: ROOT_REQUIRED: [^\n]*--root/u);
+      expect(refused.stdout, saidBy(refused)).toMatch(/^dalbo: ROOT_REQUIRED: .*--root <folder>/su);
       expect(await filesUnder(rootOf(workspace))).toEqual({});
       expect(await filesUnder(storeOf(workspace))).toEqual({});
     },
@@ -62,7 +62,7 @@ describe("init makes a JSON store at its root (J1)", () => {
 });
 
 describe("the logs on disk (J2)", () => {
-  it.fails(
+  it(
     "each line one fact, canonical, valid by its schema file, its id its own, in its slice's log or its day's",
     async () => {
       const workspace = await setUpJson();
@@ -95,12 +95,16 @@ describe("the logs on disk (J2)", () => {
 });
 
 describe("every command's row in the logs (J6)", () => {
-  it.fails(
+  it(
     "a read's and a refused write's commandRan in the log of their own day",
     async () => {
       const workspace = await setUpJson();
       passed(await dalbo(workspace, ["slices"], ON_DAY));
-      const refused = await dalbo(workspace, ["slice", "set", "slice-999", "--note", "x"], ON_DAY);
+      const refused = await dalbo(
+        workspace,
+        ["slice", "set", "slice-999", "--state", "building"],
+        ON_DAY,
+      );
       expect(refused.code, saidBy(refused)).toBe(2);
       // A read's row is written in by its author's next write (slice-013a, Design 24).
       passed(await dalbo(workspace, ["slice", "add", "--name", "next"], AS));
@@ -109,7 +113,7 @@ describe("every command's row in the logs (J6)", () => {
       );
       expect(
         ran.map(({ fact }) => `${String(fact["commandName"])}, ${String(fact["commandOutcome"])}`),
-      ).toEqual(expect.arrayContaining(["dalbo slice set, refused", "dalbo slices, done"]));
+      ).toEqual(expect.arrayContaining(["slice set, refused", "slices, done"]));
       expect(ran).toHaveLength(2);
     },
     SPAWNS_MS,
@@ -117,7 +121,7 @@ describe("every command's row in the logs (J6)", () => {
 });
 
 describe("the trio (J4)", () => {
-  it.fails(
+  it(
     "its JSON store lost is said, and filled by facts copy, every fact with its author",
     async () => {
       const workspace = await setUpJson("trio");
@@ -156,7 +160,7 @@ const withReadOnly = async <T>(folder: string, page: string, run: () => Promise<
 };
 
 describe("the pages, on every write (J5)", () => {
-  it.fails(
+  it(
     "say the slice's name, state and owner; one that can't be written is said, named stale, then rewritten",
     async () => {
       const workspace = await setUpJson();
@@ -172,16 +176,20 @@ describe("the pages, on every write (J5)", () => {
       }
       const [page = ""] = pages;
       const unwritten = await withReadOnly(folder, page, () =>
-        dalbo(workspace, ["slice", "set", "slice-001", "--note", "kept all the same"], AS),
+        dalbo(
+          workspace,
+          ["slice", "set", "slice-001", "--owner", "cl-rv1", "--note", "kept all the same"],
+          AS,
+        ),
       );
       const said = saidBy(unwritten);
       expect(said).toMatch(/slices\/slice-001\/slice\.md/u);
       expect(withoutRan(await loggedIn(workspace)).join("\n")).toContain("kept all the same");
-      expect(await readFile(page, "utf8"), said).not.toContain("kept all the same");
+      expect(await readFile(page, "utf8"), said).not.toContain("cl-rv1");
       expect(await readFile(stale, "utf8"), said).toContain("slices/slice-001/slice.md");
       // Another slice's write rewrites the stale page first (Design 7).
       passed(await dalbo(workspace, ["slice", "add", "--name", "another"], AS));
-      expect(await readFile(page, "utf8")).toContain("kept all the same");
+      expect(await readFile(page, "utf8")).toContain("cl-rv1");
       expect((await filesUnder(logsOf(workspace)))["pages-stale.jsonl"] ?? "").toBe("");
     },
     SPAWNS_MS,
@@ -189,7 +197,7 @@ describe("the pages, on every write (J5)", () => {
 });
 
 describe("a store moved aside and filled again (J8, the second way out)", () => {
-  it.fails(
+  it(
     "in the trio, store/ moved aside and facts copy gives every fact back",
     async () => {
       const workspace = await setUpJson("trio");

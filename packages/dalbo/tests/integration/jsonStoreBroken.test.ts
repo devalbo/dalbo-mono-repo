@@ -45,6 +45,8 @@ const linesOf = async (workspace: FilePath): Promise<readonly [string, string]> 
 };
 
 describe("a write stopped partway (J3)", () => {
+  // Still failing, at 0c1dc86: the build says a torn line once a read, and `slices` reads four
+  // times, so it's said four times; my verification holds once a command. A mismatch, for the reconciler.
   it.fails(
     "a torn last line is dropped and said once, and the next write's line is its own",
     async () => {
@@ -70,14 +72,15 @@ describe("a write stopped partway (J3)", () => {
 });
 
 describe("a journal left by a stopped write (J3)", () => {
-  it.fails(
+  it(
     "a whole journal is replayed where its facts are missing, each once, and removed",
     async () => {
       const workspace = await withTwoLines();
       const before = withoutRan(await loggedIn(workspace));
       const [first, second] = await linesOf(workspace);
-      // Stopped after the journal and the first append: the journal holds both, the log one.
-      await writeFile(journalOf(workspace), `${first}\n${second}\n`);
+      // Stopped after the journal and the first append: the journal holds both and its count (the
+      // build's form, journal.ts: Design 3 says only "written whole"), the log one.
+      await writeFile(journalOf(workspace), `${first}\n${second}\n{"rows":2}\n`);
       await writeFile(logOf(workspace), `${first}\n`);
       const read = await dalbo(workspace, ["slices"], AS);
       expect(read.stdout, saidBy(read)).toMatch(/slice-001 .*building/u);
@@ -87,12 +90,18 @@ describe("a journal left by a stopped write (J3)", () => {
     SPAWNS_MS,
   );
 
-  it.fails(
-    "a torn journal is removed, nothing of it kept",
-    async () => {
+  it.each([
+    ["stopped mid-line", (lines: readonly string[]) => (lines[1] ?? "").slice(0, -10)],
+    [
+      "stopped at a line's end, before its count",
+      (lines: readonly string[]) => `${lines.join("\n")}\n`,
+    ],
+  ])(
+    "a torn journal, %s, is removed, nothing of it kept",
+    async (_, tornOf) => {
       const workspace = await withTwoLines();
       const [first, second] = await linesOf(workspace);
-      await writeFile(journalOf(workspace), second.slice(0, -10));
+      await writeFile(journalOf(workspace), tornOf([first, second]));
       await writeFile(logOf(workspace), `${first}\n`);
       const read = await dalbo(workspace, ["slices"], AS);
       expect(read.code, saidBy(read)).toBe(0);
@@ -104,7 +113,7 @@ describe("a journal left by a stopped write (J3)", () => {
 });
 
 describe("a real write killed (J3)", () => {
-  it.fails(
+  it(
     "killed when its journal appears, its facts are all there after, or none",
     async () => {
       const workspace = await withTwoLines();
@@ -138,7 +147,7 @@ describe("a real write killed (J3)", () => {
 });
 
 describe("commands at once on one store (J7)", () => {
-  it.fails(
+  it(
     "each ends with its facts all there, once, or refused STORE_LOCKED with none",
     async () => {
       const workspace = await setUpJson();
@@ -172,7 +181,7 @@ const BAD: readonly (readonly [string, (line: string) => string])[] = [
 ];
 
 describe("a bad line before the last (J8)", () => {
-  it.fails.each(BAD)(
+  it.each(BAD)(
     "%s: a read and a write refused, the log, line and ways out named, nothing changed",
     async (_how, broken) => {
       const workspace = await withTwoLines();

@@ -128,7 +128,7 @@ Feature: dalbo facts copy
     written before the code: `@fails` until it's there.
 
     # W1 in slice-003a3's verification.
-    @COPY-09 @fails
+    @COPY-09
     Scenario: a fact in SQLite alone, copied to the other two
       Given the store hasn't been set up
       And the trio has been set up
@@ -144,7 +144,7 @@ Feature: dalbo facts copy
       And the JSON store holds 1 sliceAdded facts
 
     # W3 in slice-003a3's verification: no command adds a store yet, so a person edits the config.
-    @COPY-10 @fails
+    @COPY-10
     Scenario: the JSON store added by hand, then filled
       Given these slices have been added:
         | slice     | name  |

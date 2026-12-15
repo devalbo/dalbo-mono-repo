@@ -69,7 +69,7 @@ Feature: dalbo init
 
   # W2 in slice-003a3's verification (its Design 6), written before the code: @fails until it's
   # there. Tagged @parity to run once, as it names its own store, not the set's.
-  @INIT-04 @fails @parity
+  @INIT-04 @parity
   Scenario: a JSON store, made at the root given, and used
     Given the store hasn't been set up
     And DALBO_STORE is unset
@@ -85,7 +85,7 @@ Feature: dalbo init
       """
     And the JSON store holds 1 sliceAdded facts
 
-  @INIT-05 @fails @parity
+  @INIT-05 @parity
   Scenario: a JSON store with no root given
     Given the store hasn't been set up
     And DALBO_STORE is unset
