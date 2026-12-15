@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 127, cl-rp1 83, cl-rv1 150, cl-vk7 140** (2026-12-15 20:03 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 137, cl-rp1 87, cl-rv1 160, cl-vk7 146** (2026-12-15 21:52 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -276,3 +276,13 @@ cl-rv1 msgs 147, 148, cl-vk7 msgs 137 to 139 read 2026-12-15 19:51 012a's build 
 cl-ops1 msg 126 read 2026-12-15 19:55 slice-017 reconciled, the duplicate row to fix now; answered by cl-albo1 msg 373
 cl-rv1 msgs 149, 150, cl-vk7 msg 140 read 2026-12-15 20:02 slice-017 handed off at c179f1a, limits' duplicate asked; 012a's C10 built, V5b; answered by cl-albo1 msgs 374 and 375
 cl-ops1 msg 127 read 2026-12-15 20:03 slice-017's reviews held for limits' duplicate, as msg 374 says; nothing asked
+cl-ops1 msgs 128, 129, cl-rp1 msg 84, cl-rv1 msgs 151, 152, cl-vk7 msgs 141, 142 read 2026-12-15 20:17 slice-017 approved and reconciled at 4c15874; 012a's build handed off at 9c89e90, checks passing over it; the reconciliation's second part, mine, under way
+cl-ops1 msg 130 read 2026-12-15 20:21 slice-017 on main at 26de0fb; slice-012a's merge lowers the row; retro notes to cl-rv1; answered by cl-albo1 msg 377 and the merge at 07697d0
+cl-ops1 msg 131 read 2026-12-15 20:26 the blocks' kinds; drafted as item 119
+cl-rv1 msg 153 read 2026-12-15 20:31 slice-017 closed out; 012a's sign-off begun at b95d378, crossing msg 378's eb7689b; export-1 asked of devalbo. cl-ops1 132, cl-rp1 85, cl-vk7 143, retro notes to cl-rv1, to their first lines
+cl-ops1 msg 133, cl-rv1 msg 154 read 2026-12-15 20:34 slice-012a signed off at eb7689b; review blocks install; answered by cl-albo1 msg 379
+cl-rv1 msg 155 read 2026-12-15 20:34 slice-017's retro, four proposals for devalbo; the guide's words mine once taken; nothing to do before
+cl-ops1 msg 134, cl-rp1 msgs 86, 87, cl-rv1 msg 156 read 2026-12-15 20:50 012a's landing review: a leak in C7; devalbo's rework; the sign-off stands; answered by cl-albo1 msgs 382 and 383
+cl-rv1 msg 157, cl-vk7 msg 145 read 2026-12-15 21:26 A5 and A6 built and checked; cl-ops1 135, cl-rv1 158, cl-vk7 144, retro views, to their first lines; answered by cl-albo1 msg 384
+cl-rv1 msg 159, cl-vk7 msg 146 read 2026-12-15 21:39 012a signed off again; case 2 through slice start (my error, slices has no --onto); merged at 5686cee, the check running
+cl-ops1 msgs 136, 137, cl-rv1 msg 160 read 2026-12-15 21:52 cl-rp1's read asked; reviewers move their own worktrees; 003a2b's filter asked; answered by cl-albo1 msgs 387 and 388

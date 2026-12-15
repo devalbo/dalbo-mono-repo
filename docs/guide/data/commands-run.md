@@ -90,15 +90,20 @@ for that isn't built: each is what says where to sharpen next ([a use case](../u
   both lines and inside a line given as one word (a `dalbo cmd` block's, each line read by Optique as its own
   command), and anywhere, whatever has a secret's shape: a relay address, a login (in an address, or
   `user:password@host`), a private key (across words too), a token (by its issuer's prefix, a JWT's form, after
-  `Bearer`), a named secret's value (`password=`, `token:`, `API_KEY=`). It's best effort: a password typed as a stray
+  `Bearer`), a named secret's value (`password=`, `token:`, `API_KEY=`, and `password`, `passwd` or `passphrase` glued at a
+  name's end, `PGPASSWORD=`, A6; never `token` or `secret` glued). It's best effort: a password typed as a stray
   word has no shape and is kept; `npm:foo@1.2.3` and a `mailto:` address are taken as logins. **In a command dalbo
   couldn't read,** only what's known safe is kept ("record only what's known safe", cl-ops1's words, taken by
   devalbo): the words naming it, each option's name as typed (in an option name's form, C10: a dash or two, a letter,
-  then letters, digits and dashes; `-----BEGIN` isn't one), `--` among them, and an agent's name given to an option it
-  marks safe (`--author`, `--owner`, `--asked-by`; devalbo: "are we recording who sent it? that's going to be
-  important for analytics"); a withheld option's value is put by its kind (C9); every other word is `<withheld>`, a
-  run of them one, a safe option's free text (`--because`, `--note`) among them (C7): `slices --onwer cl-vk7 --rely
-  hunter2` is kept as `slices --onwer <withheld> --rely <withheld>`. Each of a block's lines is read as its command
+  then letters, digits and dashes; `-----BEGIN` isn't one), `--` among them, and the value of an option it marks safe
+  when that option's own brand, the parser Optique reads it with, takes it and the shapes find nothing in it (A5, in
+  place of C7; devalbo: "are we recording who sent it? that's going to be important for analytics", then "are we
+  saying we should parse these in as branded values?"): `slices --owner cl-vk7 --rely x` is kept as `slices --owner
+  cl-vk7 --rely <withheld>`, and `slices --owner ws://u:p@h:9/ --rely x` as `slices --owner <withheld> --rely
+  <withheld>`. A withheld option's value is put by its kind (C9); every other word is `<withheld>`, a run of them one,
+  the value of an option whose brand takes any text (`--because`, `--note`, `--title`, `--name`) among them:
+  `slices --onwer cl-vk7 --rely hunter2` is kept as `slices --onwer <withheld> --rely <withheld>`. **Its limit:** a
+  secret that fits its option's brand and has no shape, a lowercase password typed as `--owner`'s value, is kept. Each of a block's lines is read as its command
   is, by Optique, and judged as read where it's read. Optique takes no abbreviation, so `--rel` is never `--relay`.
   What's put in a secret's place is never taken again, so scrubbing twice is once. A row waiting in the pending file
   is scrubbed as it's written in; one already in a store isn't changed, since its id would differ between stores.

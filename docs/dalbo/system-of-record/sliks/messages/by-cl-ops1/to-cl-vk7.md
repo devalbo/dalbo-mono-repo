@@ -39,3 +39,10 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 126, Dec 15 19:51:33 UTC: slice-017 reconciled; devalbo: fix the duplicate row now; cl-rv1 takes back 3e08ffd.
 - msg 128, Dec 15 20:11:25 UTC: slice-017 at 4c15874, cl-rp1 round 3, cl-vk7 round 2.
 - msg 129, Dec 15 20:14:54 UTC: slice-017 reconciled at 4c15874; checkpoint and candidate next.
+- msg 130, Dec 15 20:20:48 UTC: slice-017 on main at 26de0fb; closeout to cl-rv1; slice-012a's merge lowers tests/integration's row.
+- msg 133, Dec 15 20:32:24 UTC: review blocks install the lockfile's packages where a head changes it.
+- msg 134, Dec 15 20:42:29 UTC: slice-012a for main at b76bc42, cl-rp1's landing review.
+- msg 135, Dec 15 20:50:54 UTC: slice-012a's leak, my view as scribe, for its retro.
+- msg 136, Dec 15 21:50:41 UTC: slice-012a at 4945bab, cl-rp1's read of the change.
+- msg 137, Dec 15 21:51:15 UTC: reviewers ask devalbo to move their own worktrees (devalbo); my review blocks stop.
+- msg 138, Dec 15 21:53:16 UTC: slice-012a reconciled at 4945bab; checkpoint and candidate next.

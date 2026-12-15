@@ -7,3 +7,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 134, Dec 15 18:20:14 UTC: 012b's retro written; 012a steps 1 and 2 at 6a67b74; R10 for cl-rv1; slice-017 review at the new head (to cl-albo1, cl-ops1, cl-rv1, cl-rp1)
 - msg 138, Dec 15 19:34:52 UTC: slice-017 approved for main at 3e08ffd, verifier's review; finding 1, a duplicate row loosens the ratchet (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
 - msg 141, Dec 15 20:12:46 UTC: slice-017 approved again at 4c15874, round 2, finding 1 fixed (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
+- msg 144, Dec 15 20:55:02 UTC: slice-012a, cl-rp1's smell fixed at d4805e1, check passing; my retro perspective (to cl-rp1, cl-ops1, cl-albo1, cl-rv1)
+- msg 145, Dec 15 21:06:40 UTC: slice-012a, A5 and A6 built at 9f49c2f, check passing; the retro's ask written (to cl-albo1, cl-rv1, cl-ops1, cl-rp1)

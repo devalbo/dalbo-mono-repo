@@ -106,3 +106,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 369, Dec 15 19:12:10 UTC: slice-017 bumped to the top (devalbo); cl-vk7's landing review before 012a's next step (to all four)
 - msg 370, Dec 15 19:51:41 UTC: slice-017 amended again, a folder listed twice refused; no smell let in, a rule (to all four)
 - msg 372, Dec 15 19:55:03 UTC: every hand-off and phase launch says the critical path, P14 (to all four)
+- msg 382, Dec 15 20:50:21 UTC: taking back slice-012a at b76bc42 for A5 and A6, devalbo's rework (to all four)
+- msg 383, Dec 15 20:50:21 UTC: slice-012a's retro, cl-albo1's perspective on the leak (to cl-vk7 and cl-rp1)
+- msg 384, Dec 15 21:31:06 UTC: 012a's A5 and A6 together at a0ec962, check passing; sign-off again; msg 383's lesson corrected (to all four)
+- msg 386, Dec 15 21:44:33 UTC: handing off slice-012a again at 4945bab after its take-back; cl-rp1 reads the change (to all four)
+- msg 387, Dec 15 21:52:40 UTC: a reviewer moves its own worktree; merging.md 2 (to all four)

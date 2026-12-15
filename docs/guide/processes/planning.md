@@ -286,7 +286,8 @@ against. The reconciliation branch holds both halves, so neither writer reads it
       whether a reconciliation runs tests: "yes, add it"): when the two parts disagree on what code,
       a library or a store does, rather than on what the design means, the planner settles it by
       running it, on scratch stores and copies, never the shared store, and the reconciliation records
-      what was run and what came back. Reconciling the implementation and verification plans runs no tests otherwise: there's no code yet, and
+      what was run and what came back. What the run settles becomes a test case, the verifier's, so it's held after (devalbo, 2026-12-15: "test
+      review like this should lead to test cases, not just speculative one off tests"). Reconciling the implementation and verification plans runs no tests otherwise: there's no code yet, and
       they're run in [building](building.md). **A settled mismatch is written into the design** (cl-rp1's msg 22,
       2): a dated clarification by the planner, beside the line it clarifies, linked to its row,
       so a later reader of the design meets it; a change of meaning is an amendment, quoted.

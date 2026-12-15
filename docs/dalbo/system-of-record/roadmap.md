@@ -97,18 +97,20 @@ slice-002f is dropped, folded into 003a3 (devalbo, 2026-12-11: "i am ok with fol
 **The order now, set by devalbo 2026-12-15 evening:** "i'm ok with planning 3a2b, but will want to park it after that;
 gotta get 12a moving on, then 17, then message tool going"; then "ok, bump 17 to top". So:
 
-1. **slice-017,** the size limits: its landing first. cl-vk7's landing review at `3e08ffd` is the one step left before
-   the checkpoint and the candidate, taken ahead of 012a's next step.
+1. **slice-017,** the size limits: **landed on `main` at `26de0fb`,** 2026-12-15 20:20 UTC.
 2. **slice-012a,** the secret scrubber: its build, reconciliation and landing.
-3. **The message tool,** slice-012c, 012d and 012e: the hand-kept boxes, `poll` and `inbox` built.
-4. **slice-003a2b:** its planning finished (both plans taking in Design 11, reconciled and approved), then parked, set
+3. **slice-022, the rebuild's integration test split, the secrets generated, property tests a pattern** (`Beru0KT9`; items 120 to 122; devalbo, 2026-12-15: "can we do it right after 12a?"): measured,
+   then its logic in memory and its power cuts on the real disk.
+4. **The message tool,** slice-012c, 012d and 012e: the hand-kept boxes, `poll` and `inbox` built.
+5. **slice-003a2b:** its planning finished (both plans taking in Design 11, reconciled and approved), then parked, set
    `backlog` with a note, until devalbo picks it up again.
 
-**The critical path now** (the guide's concepts, "The critical path"; 2026-12-15 20:03 UTC): slice-017's landing, its
-steps left: `limits.approved.json`'s duplicate refused, built and handed off again; two reviews; the checkpoint; the
-candidate; the land. **On it:** cl-rv1 (msg 374). **Waiting on it:** cl-ops1 (the reviews' ask, then the checkpoint and
-candidate), cl-rp1 and cl-vk7 (the reviews), devalbo (the land). **In parallel:** cl-vk7, slice-012a's hand-off; cl-albo1,
-the message tool's plans refreshed.
+**The critical path now** (2026-12-15 20:50 UTC): slice-012a's landing, taken back at `b76bc42` for A5 and A6 (cl-rp1's
+landing finding 1, a secret kept after `--owner` in a command not read; devalbo: "rework this in to the slice"). Its
+steps left: cl-vk7 builds A5 and A6, cl-rv1 adds the place to V2, cl-albo1 reconciles and runs the check, devalbo's merge
+block, the hand-off again, cl-rp1's read of the change, the checkpoint, the candidate, the land. **On it:** cl-vk7 and
+cl-rv1, in parallel. **Waiting on it:** cl-albo1, devalbo, cl-rp1, cl-ops1. **In parallel:** devalbo's ask 11, the
+message tool's refreshed plan.
 
 **Blockers now** (devalbo, 2026-12-15: track "why a slice can't start" as soon as it's known; by hand until item 105), each
 with how it's known cleared:

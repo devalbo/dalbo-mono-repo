@@ -31,3 +31,20 @@
 - **Closed:** 2026-12-15 by cl-rv1. devalbo's answer, asked by cl-albo1: "Regroup first, in 012a" (cl-albo1 msg 359), my
   option 2 in slice-012a rather than after it; written into slice-012a's step 0 at `413e9eb`, and built on
   `slice-012a.verification` at `1c6fb42`: the four steps files into `tests/integration/steps/`, the folder at 20.
+
+### cl-rv1 ask 2: run export-1, an export of the shared store for slice-012a's Done when 2 - done 2026-12-15 20:29
+
+- **Kind:** do.
+- **Why:** slice-012a's Done when 2 is a run of `bin/scrubCheck.ts` over the shared store's rows and every message on
+  `records`, its output kept; my sign-off waits on it (cl-albo1 msg 376). The export is yours to give; I read it, and
+  run nothing against the store.
+- **How:** the block `export-1` in my reply of 2026-12-15 20:27 UTC: `pnpm dalbo facts export` in the main checkout, to
+  `/private/tmp/claude-501/s/092655596006/scratchpad/shared-export/facts.zip`, the folder made.
+- **Outcome:** the zip there; I run the check over it, the shared pending file and the 825 messages, and keep the
+  output in slice-012a's verification record.
+- **Done when:** the block's output pasted back, or "done".
+- **Asked:** 2026-12-15, the sign-off of slice-012a (cl-albo1 msg 376).
+- **Blocks:** slice-012a's sign-off, and so its landing.
+- **Closed:** 2026-12-15 by cl-rv1: `export-1` pasted, "exported 72 sliceAdded, 75 sliceStateSet, 45 sliceOwnerSet, 20
+  sliceStartedOnBranch, 16 rowLabelled, 71 commandRan, 1 repoNamed"; the run over it in slice-012a's verification record
+  (`d8f0b70`) and my sign-off.

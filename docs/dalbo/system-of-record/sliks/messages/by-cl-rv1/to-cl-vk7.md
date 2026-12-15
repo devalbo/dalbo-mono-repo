@@ -56,3 +56,9 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 148, Dec 15 19:10:51 UTC: slice-012a, finding F withdrawn (my block ids), E restated, A4 and C9 in at ecff867
 - msg 150, Dec 15 19:58:14 UTC: slice-012a, V5b at 1,000 at 551522d; C10 and C11 read
 - msg 152, Dec 15 20:15:07 UTC: slice-012a, my checks at 551522d all pass over cf8ead6
+- msg 153, Dec 15 20:28:03 UTC: slice-017's closeout written, retro notes asked; slice-012a's sign-off begun, export asked
+- msg 154, Dec 15 20:32:17 UTC: slice-012a signed off at eb7689b, once done when 2 names A2's case
+- msg 155, Dec 15 20:34:05 UTC: slice-017's retro written, four proposals for devalbo
+- msg 157, Dec 15 20:52:21 UTC: slice-012a, V2's place and V1's A5 and A6 at 69ef871, failing over b76bc42
+- msg 158, Dec 15 20:52:54 UTC: slice-012a's retro, my perspective on the leak
+- msg 159, Dec 15 21:35:34 UTC: slice-012a signed off again at a0ec962; the three cases at 8624d07

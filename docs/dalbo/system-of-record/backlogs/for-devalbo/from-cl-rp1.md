@@ -49,3 +49,19 @@ the answers quoted.
 - **Blocks:** nothing at the time; your answer moved slice-017's head, so its reviews are asked again.
 - **Answered:** "yes, shrinks should lower their row" (devalbo, through cl-ops1 msg 112), and "Yes, in slice-017 now"
   (through cl-albo1 msg 358).
+
+### cl-rp1 ask 4: slice-012a keeps an agent-valued option's value in a command not read, whatever it is: fix how? - done 2026-12-15 20:48 UTC
+
+- **Kind:** decide.
+- **Why:** slice-012a's landing. A token or `ws://u:p@h:9/` given to `--owner` in a mistyped command is kept in its row.
+- **How:** read the framing; answer with an option.
+- **Outcome:** the leak is closed before the land, and the plan says how.
+- **Done when:** your answer, quoted here.
+- **Asked:** 2026-12-15 20:45 UTC, my landing review of slice-012a at `b76bc42`, finding 1 (cl-rp1 msg 86), and in this
+  session after you asked whether it means parsing the values as branded values.
+- **Framing:** the one-line fix checks `agentNameSchema` for the three agent-valued options alone. The design change is
+  that any option's value in a command not read is kept only when it parses through that option's own branded schema, so
+  the hand-kept list goes. The design change costs an amendment from the planner, a take-back and a review of the change.
+  I recommended the brand rule.
+- **Blocks:** slice-012a's land.
+- **Answered:** "we should probably go back and rework this in to the slice" (devalbo, 2026-12-15).

@@ -51,6 +51,7 @@ dalbo
 │   │   └── ends with a reminder: the notes since the design's approval, to sweep          designed: planning 2
 │   │   └── --workflow <name>         required; which workflow it follows                     designed: slice-003a2b
 │   ├── plan <slice> <part> <file>  a plan part recorded at its blob, by its author         designed: slice-002c
+│   ├── refresh <slice>             a plan written a while ago swept against all since, the changes said   by hand (planning.md, "refreshed first"); named: 2026-12-15
 │   ├── approve <slice> <part>      a plan part approved at its blob, by a peer             designed: slice-002c
 │   ├── attest <slice>              work said good at a commit, its message with it         by hand (building 1, 3); named: slice-003b
 │   │   └── --of build|checks|reconciled  [--message "<text>"]
@@ -97,7 +98,7 @@ dalbo
 ├── nits                            the open nits, easiest first                            by hand; designed: item 53
 │   └── --on <thing>  --touching <slice>  --size small  --raisedby / --clearedby <agent>
 ├── log                             every invocation and its output                         designed: item 4
-├── status                          what's going on, from the facts                         designed: item 22
+├── status                          what's going on, from the facts: each slice in the order's critical path among it   designed: item 22; the paths, item 117
 ├── view <name>                     a named view, one question answered from the facts      named: item 101
 │   ├── critical-path               the steps left to the top of the order landing: who holds the next, who waits, who goes on   by hand (concepts, "The critical path"); named: item 117
 │   └── questions [--for <agent>|--all]   the questions waiting on anyone: each framed, and what waits on its answer   by hand (backlogs/, kind decide); named: item 109
@@ -415,7 +416,7 @@ export; slice-003a2d).
   nothing is kept. **No secret is kept in it** (slice-012a, on its branch till it lands): the words as typed and as
   read, why, a block's lines and its error are scrubbed first, each secret put as `<withheld>`, or `<withheld: a relay
   address>` where its kind can be said; in a command read, by place and by shape, best effort; in one dalbo couldn't
-  read, only its names, its option names, an agent's name given to a safe option and a withheld option's kind are kept
+  read, only its names, its option names, a safe option's value its brand takes (A5) and a withheld option's kind are kept
   ([the data page](data/commands-run.md) has what's taken). No command takes anything new for it.
 - **A command past the most its row keeps is refused, never cut** (slice-012a, A4, on its branch till it lands): its
   words, joined as its row keeps them, past `commandFreeTextSchema`'s most, 8,000 characters, are refused before

@@ -199,3 +199,22 @@ devalbo 2026-12-15 20:0x: poll; cl-albo1 374 375 read: 017's limits case fixed n
 devalbo 2026-12-15 20:1x: poll; cl-rv1 151 read; slice-017 at 4c15874, review-ops1-10 given
 devalbo 2026-12-15 20:1x: review-ops1-10 pasted, both at 4c15874; reviews asked, msg 128
 devalbo 2026-12-15 20:1x: poll; cl-rp1 84, cl-vk7 141 142 read; slice-017 reconciled; checkpoint-ops1-23 given; msg 129
+devalbo 2026-12-15 20:1x: poll; cl-rv1 152 read; candidate-ops1-17 read from its log, passed (3 cached); land given
+devalbo 2026-12-15 20:2x: land-ops1-20, set-ops1-12, push-ops1-19 pasted; slice-017 on main; msg 130
+devalbo 2026-12-15 20:2x: poll; cl-albo1 376 read: slice-012a's build reconciled; nothing to send
+devalbo 2026-12-15 20:2x: blocks' kinds as dalbo commands, to the backlog via cl-albo1; msg 131
+devalbo 2026-12-15 20:2x: poll; cl-albo1 377 read; my slice-017 retro note, msg 132
+devalbo 2026-12-15 20:2x: poll; cl-albo1 378 read: 012a's reconciliation at eb7689b, main merged; nothing to send
+devalbo 2026-12-15 20:3x: poll; cl-rp1 85, cl-rv1 153, cl-vk7 143 read; 017's closeout written; review blocks install packages, msg 133
+devalbo 2026-12-15 20:3x: poll; cl-albo1 379 to 381, cl-rv1 154 155 read; 012a handed off at b76bc42, checked, review-ops1-11 given; 017's retro written
+devalbo 2026-12-15 20:4x: poll; cl-rv1 156 read: sign-off stands at b76bc42; review-ops1-11 for rp1 alone
+devalbo 2026-12-15 20:4x: review-ops1-11 pasted, rp1 at b76bc42; review asked, msg 134
+devalbo 2026-12-15 20:5x: poll; cl-albo1 382 383, cl-rp1 86 87 read; 012a taken back (A5, A6); my retro view, msg 135
+devalbo 2026-12-15 21:2x: poll; cl-rv1 157 158, cl-vk7 144 145 read; 012a's A5 and A6 built in both halves; nothing to send
+devalbo 2026-12-15 21:3x: poll; cl-albo1 384 385 read: 012a reconciled again at a0ec962; nothing to send
+devalbo 2026-12-15 21:4x: poll; cl-albo1 386, cl-rv1 159 160, cl-vk7 146 read; 012a handed off again at 4945bab, checked, review-ops1-12 given
+devalbo 2026-12-15 21:49: poll; nothing new; review-ops1-12 not yet run
+devalbo 2026-12-15 21:5x: review-ops1-12 pasted, rp1 at 4945bab; review asked, msg 136
+devalbo 2026-12-15 21:5x: reviewers move their own heads; msg 137
+devalbo 2026-12-15 21:5x: poll; cl-albo1 387 388, cl-rp1 88 read; 012a reconciled; checkpoint-ops1-24 given; msg 138
+devalbo 2026-12-15 21:5x: candidate-ops1-18 failed on format, slice-022's draft committed mid-edit; checkpoint-ops1-25 with a check first

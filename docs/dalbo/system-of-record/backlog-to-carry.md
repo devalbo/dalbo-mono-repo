@@ -111,7 +111,8 @@ msg 115); it leaves this page once slice-017 lands.
      reviewing is making sure you're reviewing what's intended (stuff getting out of sync can be a real problem)... so it
      should be easy for a clanker to detect if it's review isn't going to be current or necessary". The checklist: the
      branch's head now against the head the round reads; the worktree at it; the slice's row; messages since the last
-     round; the hand-off's check. One command gathers them, and says when a review would be of a head that's moved or no
+     round; the hand-off's check; and a finding in one of two parallel modules looked for in the other (cl-vk7's
+     slice-017 retro note, through cl-ops1 msg 133). One command gathers them, and says when a review would be of a head that's moved or no
      longer needed. _Needs first:_ nothing; beside items 107 (`ask2run`) and 105 (blockers).
 111. **A secret read from a file or stdin, never typed.** Slice-012b's retro, as cl-ops1 tempered proposals 1 and 2 and
      devalbo took them (cl-ops1 msg 115: "temper this all with your suggestion and best practices"): `--relay-file <path>`
@@ -177,8 +178,10 @@ msg 115); it leaves this page once slice-017 lands.
      2026-12-15: "tracking critical path is a good idea at each step/phase... making notes of that as stuff launches
      would be good color to add to a handoff/phase launch". From the order, each slice's process steps, its blockers
      (item 105) and who holds each step: a view (item 101) that names the agent on the path, those waiting on it and those
-     free to go on in parallel, `dalbo view critical-path` (devalbo: "can we make it a view as well down the road?"); and
-     the line a hand-off (P14) and a phase's launch carry. By hand meanwhile, as the
+     free to go on in parallel, `dalbo view critical-path` (devalbo: "can we make it a view as well down the road?"); **and in
+     `status`** (devalbo: "adding critical path(s) to view for status would be good"): a path for each slice in the
+     order, the first one's leading, so `status` says whom each is waiting on; and the line a hand-off (P14) and a phase's
+     launch carry. By hand meanwhile, as the
      guide's concepts, "The critical path", says. _Needs first:_ items 101 and 105; workflows' steps (slice-003a2b).
 118. **Every check run's times kept, per task and per test file, for what's grown and where.** devalbo, 2026-12-15: "are
      we keeping stats on all check run times for later analysis? i.e. this packages unit tests are taking longer or these
@@ -192,9 +195,67 @@ msg 115); it leaves this page once slice-017 lands.
      and load. **Finer than bfg's:** each moon task's own duration, status and `flaky`, from `runReport.json`'s `actions`,
      kept before it's written over; and each test file's time, from vitest's JSON reporter. Kept as facts (`measured`,
      or slice-003a's runs), with who ran it, at which commit, under what load; a view (item 101) of what's grown, by
-     package, task and file. By hand meanwhile: each hand-off's `pnpm check --force` times, the whole and each vitest
+     package, task and file. **And timings taken inside the tests** (devalbo, 2026-12-15: "it's good to get timing
+     measurements as part of these tests, not for accuracy, but to help monitor trends and identify rough regions of
+     time"): a test's own steps, a spawn, a store opened, a migration's moves, measured as it runs and kept beside its
+     result (`measured`), never asserted on, so the trend and the rough regions show over runs, not one run's number. By hand meanwhile: each hand-off's `pnpm check --force` times, the whole and each vitest
      run's, a row in `timings.md` as well as in the message. _Needs first:_ slice-003a (`dalbo check`, a run recorded);
      beside slice-003c's estimate beside the actual.
+119. **The blocks clankers give, by kind: one shared name each, and the dalbo command each becomes.** devalbo, 2026-12-15,
+     through cl-ops1 msg 131: "it'd be good to develop a shorthand/naming scheme for these more common command sets and
+     propose dalbo commands for them along with arguments so we can come to a shared definition/understanding"; then, of
+     cl-ops1's proposal, "i'm not gonna think about names, but the concept is good overall". A block's id is
+     `<kind>-<giver>-<count>`, from a fixed list of kinds, each with one meaning and one command (names placeholders):
+     `branch`, `slice start`; `building`, `slice set --state`; `merge`, `main` or the parent into a slice's branch, clean
+     only (`slice sync`, new); `review`, each reviewer's worktree at the pinned head and the ask recorded (`review ask`,
+     under slice-003b's `review`); `checkpoint`, `records checkpoint`; `candidate`, `candidate build`; `land`,
+     `candidate land` with `landed-on-main` set in one; `push`, none (devalbo's credentials; `cmd` refuses it); `daily`,
+     item 45; `export`, `facts export`. Shared by all: `--author` on every write; a full hash wherever a head is pinned,
+     refused short; one output, a `dalbo:` line a step, git quiet, the whole in a log whose path is said, a long step's
+     estimate beside its time (P31), and a line per task, since devalbo "didn't like not seeing running the commands that
+     got called by outer command". **Open for the design:** the merge's name; whether `review ask` moves worktrees itself
+     (a git write) or prints the block; whether `candidate land` sets the state. And `node packages/dalbo/bin/dalbo.ts`
+     in blocks rather than `pnpm dalbo`, which prints pnpm's install warnings first. _Needs first:_ item 107 (`ask2run`,
+     which prints a block and gives its id); slice-003b and slice-003c for `review` and `candidate`.
+120. **The rebuild's integration test, split: its logic in memory, its power cuts on the real disk, measured first.**
+     devalbo, 2026-12-15, of `storeRebuildHeld.test.ts` (96 s of the integration run's 260, 14 tests, about 7 s each):
+     "can we make an in-memory store for that test with a virtual file system?"; then "can we do it right after 12a?". Its
+     data is a small fixture in a temp folder, never the shared store, so the time is spawns, migrations and timed kills,
+     an inference to measure first (`DALBO_TIMINGS=1` on one test; a RAM disk as `tmpdir` to see whether disk IO counts).
+     Then, in layers: **in-process, in memory,** the rebuild's steps through the `Files` port's fake with a stop injected
+     after each step, every stopping point, deterministic, liberal; **a few on the real binary and disk,** a stop mid-rename
+     and mid-SQLite-write, each killed at an event the test reaches, never after a time (the style guide; item 88's flake
+     source gone). What it proves stays the same: a stop leaves the old store or the new, never half. Its tests keep their own timings as they run, each step's, for the trend, never asserted on (item 118). And
+     `fileParallelism: false` read for why it's there, so the integration files may run together. _Needs first:_
+     slice-012a on `main`. A slice of its own, next after slice-012a (devalbo): slice-022 (`Beru0KT9`, added 2026-12-15). Built by cl-rv1, whose test it is, and reviewed by cl-vk7 (devalbo: "i'm fine with rv1/vk7 pairing"). Its second part is item 121, the secrets generated; its third, item 122, property tests a pattern for every package.
+121. **The secret tests generate the secret, not only its place.** devalbo, 2026-12-15, asked how comfortable the property
+     tests for slice-012a are: cl-albo1's read, strong on where a secret sits (V2's 400 seeded placements a property,
+     `scrubPlaces` over every command and option), weak on what one looks like: about 20 secrets hand-written in
+     `tests/property/secrets.ts`, so a shape's boundary (a token's length, its characters, case, another key type, a
+     URL-encoded password, a quote beside it) is found by a reviewer, as cl-rv1's short OpenAI key was, not by the test.
+     So: secrets generated from each shape's own grammar, bodies at and around each threshold; near-misses generated for
+     V4 (prose with `password` or `token:`, URLs with no login, `git@…:o/r`, an email address); lines holding two or three
+     secrets at once and a secret against a quote (cl-rv1's nit 2); each test shown failing when its shape is weakened.
+     Property-level, liberal, timings kept as items 118 and 120 ask; **run in the dailies too** (devalbo: "and these
+     property tests can become part of the dailies"), part 5's fresh seed each day, a failing seed kept as a regression
+     case. **Joined with item 120 in slice-022** (devalbo:
+     "another post 12a, but right after slice... join it with the one we just created, maybe?"), its second part; cl-rv1
+     builds, cl-vk7 reviews. _Needs first:_ slice-012a on `main`.
+122. **Property tests a folder pattern for every package, run in the dailies with a fresh seed.** devalbo, 2026-12-15:
+     "it'd be good to have a folder pattern for property tests and then we can be in the habit of running them as part of
+     dailies for now (with fresh seeds every day, right?)". The folder is the preset's already (`tests/property/`,
+     slice-014's `OWN_FOLDERS`); what isn't shared: the `property` task is in dalbo's `moon.yml`, not
+     `.moon/tasks/checks.yml`; the seeded helper honouring `DALBO_SEED` is dalbo's `tests/helpers/seeded.ts`; and the
+     dailies' part 5 runs `packages/dalbo` alone. So: the task shared, run in any package with `tests/property/`; the
+     seeded helper in `dalbo-vitest-preset`, one seed for every package's property tests and a failure naming it alike;
+     part 5 running `moon run :property` with the day's fresh seed (yes: a random one each daily, kept in `runs.json`).
+     slice-022's third part, beside 120 and 121; cl-rv1 builds, cl-vk7 reviews. _Needs first:_ slice-012a on `main`.
+
+**Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
+(devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily
+to see if proposed ideas still seem valid after a little bit of time"): the dailies' part 19, each `named:` command at
+least 3 days old and not reviewed since, still wanted, joined to another, or dropped, each with why, the verdicts to
+devalbo as one ask. `dalbo wishes --aged` lists them." The 3 days is a first guess, the dailies' to tune.
 
 **Item 95, an amendment to its words, at its end:** "And what a checkpoint is for each store and substore, or that it
 refuses one, naming what to use instead (devalbo, 2026-12-15: "i feel like the stores would need knowledge of checkpoint

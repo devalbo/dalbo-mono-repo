@@ -754,6 +754,16 @@ real binary; **property**, `tests/property/`, laws over generated cases; the **s
 objective, slice-002e's. A package's **coverage minimum** is in its package.json, 100 here. A file it leaves out of coverage is an **exclusion**, and needs the user's approval, with why
 (`coverage-exclusions.approved.json`). **On a branch:** slice-014.
 
+**What each kind is for** (devalbo, 2026-12-15: "test coverage at the unit test level is more about making sure no area
+is untested via process design (have to explicitly exclude test areas)... integration is where the real interactions can
+get interesting"): unit coverage at 100% is a guarantee of the process, that no code goes untested unless it's left out
+by name and approved; it says little of how the parts behave together. The integration tests, through the real binary and
+real stores, are where interactions are found, and the property tests and scenarios with them. So a review of what's
+tested, a reconciler's or a verifier's, looks hardest there ([building](processes/building.md) 2, step 4). **Be liberal with them** (devalbo, 2026-12-15: "be liberal with the integration tests... part of the benefit of these
+local DB/store tests is that test time does NOT require a client/server interaction!"): a store is a folder on this
+machine, so an integration test costs its own run and nothing waits on a network; a case worth asking about is worth one.
+What's watched is the whole, its time and its count (item 118; building 2, step 4), never a single case's cost.
+
 ### Story
 
 A slice's account of itself, on its branch, in fixed sections: Plan as started (never edited),
