@@ -327,25 +327,27 @@ From the repo's root: `pnpm dalbo <command>`.
   read, a block's lines, why it was run and a block's error, is scrubbed first, each secret put as
   `<withheld>`, or `<withheld: a relay address>` where its kind can be said. In a command dalbo
   read, a withheld option's value (`--relay`'s) is put by its place, and anything with a secret's
-  shape, anywhere, by its kind: a relay address, a login (in an address, or `user:password@host`),
-  a private key, a token (by its issuer's prefix, a JWT's form, after `Bearer`), a named secret's
+  shape, anywhere, by its kind: a relay address, a login (in an address, or `user:password@host`), a
+  private key, a token (by its issuer's prefix, a JWT's form, after `Bearer`), a named secret's
   value (`password=`, `token:`, `API_KEY=`). That's best effort: a password typed alone, as a stray
   word, has no shape and is kept; `npm:foo@1.2.3` and `mailto:` addresses are taken as logins. In a
-  command dalbo couldn't read, only what's known safe is kept: the words naming it, each option's name as typed (a dash or two, a letter, then letters, digits and dashes;
-  a key's `-----BEGIN` isn't one), `--` among them, and an agent's name given to an option it marks safe (`--author`,
-  `--owner`, `--asked-by`); a withheld option's value is put by its kind
-  (`--relay <withheld: a relay address>`); every other word is `<withheld>`, a run of them one, a safe
-  option's free text (`--because`, `--note`) too. **A command past the most its row keeps** (8,000
-  characters, read from `commandFreeTextSchema`) is refused before it runs, `COMMAND_TOO_LONG`, its row
-  kept as a command not read; nothing kept is ever cut: a line a scrub takes past the most is kept as
-  one not read, and a block's lines as one `<withheld>`. Each of a block's lines is read as its command is, by
-  Optique, once scrubbed too. A row waiting in the pending file is scrubbed as it's written in; one
-  already in a store isn't changed. `node packages/dalbo/bin/scrubCheck.ts <export zip> [--pending <file>]… [--text <file>]…` looks for what the scrubber would take, in an
-  export, pending files and text files, and prints the rows read by kind and by file, and each it
-  would change, by its kind, id and field (a pending row by file, line and field; a text file's by
-  file and line), never what's in it: it exits 0 when it read rows and would change none, 1 when it
-  would change some, and 2 when it can't read what it's given, an export with no row or an empty
-  text file among them.
+  command dalbo couldn't read, only what's known safe is kept: the words naming it, each option's
+  name as typed (a dash or two, a letter, then letters, digits and dashes; a key's `-----BEGIN`
+  isn't one), `--` among them, and an agent's name given to an option it marks safe (`--author`,
+  `--owner`, `--asked-by`); a withheld option's value is put by its kind (`--relay <withheld: a
+  relay address>`); every other word is `<withheld>`, a run of them one, a safe option's free text
+  (`--because`, `--note`) too. **A command past the most its row keeps** (8,000 characters, read
+  from `commandFreeTextSchema`) is refused before it runs, `COMMAND_TOO_LONG`, its row kept as a
+  command not read; nothing kept is ever cut: a line a scrub takes past the most is kept as one not
+  read, and a block's lines as one `<withheld>`. Each of a block's lines is read as its command is,
+  by Optique, once scrubbed too. A row waiting in the pending file is scrubbed as it's written in;
+  one already in a store isn't changed. `node packages/dalbo/bin/scrubCheck.ts <export zip>
+  [--pending <file>]… [--text <file>]…` looks for what the scrubber would take, in an export,
+  pending files and text files, and prints the rows read by kind and by file, and each it would
+  change, by its kind, id and field (a pending row by file, line and field; a text file's by file
+  and line), never what's in it: it exits 0 when it read rows and would change none, 1 when it would
+  change some, and 2 when it can't read what it's given, an export with no row or an empty text file
+  among them.
 - **Why, and who asked, on every command:** `--because "<why>"`, `--prompted-by <slik>` and
   `--asked-by <agent>` are kept on the run's row and change nothing it does; `--keep-output` keeps
   what it printed as a file under dalbo's folder, its place and git blob on the row.
