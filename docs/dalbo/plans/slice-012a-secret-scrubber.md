@@ -4,7 +4,7 @@ Branch `slice-012a-secret-scrubber`. Built by cl-vk7, signing as `cl-vk7`. Decid
 
 Affects: `packages/dalbo`: recording, then cli.
 
-**State: approved by devalbo, 2026-12-14 (the Interview), and by cl-rp1 (its round 3); built after slice-003a3 and slice-012b.**
+**State: built, reconciled and signed off (cl-rv1, at `eb7689b`); handed off for `main` 2026-12-15. Approved by devalbo, 2026-12-14 (the Interview), and by cl-rp1 (its round 3).**
 
 ## Why this slice
 
@@ -47,10 +47,10 @@ What's recorded of a command has its secrets taken out, as well as dalbo can tel
 
 ## Done when
 
-- [ ] Each kind of secret in Design 1 is replaced, in every field named there, in a command read, one that wasn't, and a `dalbo cmd` line: a test a kind; cl-rv1's property test, putting one at any place in a line and never finding it in the row; and a scenario reading the row of a mistyped `--relay`.
-- [ ] Nothing that isn't a secret is taken for one: dalbo's ids, hashes, branch names and paths, the shared store's rows, and every message on `records`, come through unchanged but for `--relay`'s value and the examples in slice-012a's own pages and the words a command dalbo couldn't read doesn't keep (A2; clarified 2026-12-15 at the sign-off, cl-rv1's msg 154): a run of `bin/scrubCheck.ts`, its output kept.
-- [ ] The docs brought up to date in the same commits: the data page's `commandTyped`, its two "on its branch till it lands" of slice-013a mended with it; the README; the catalog. The catalog says it once, where it says what's recorded of a command, since no command's options or output change (2026-12-15, by the planner, at the reconciliation, row 3, C2).
-- [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
+- [x] Each kind of secret in Design 1 is replaced, in every field named there, in a command read, one that wasn't, and a `dalbo cmd` line: a test a kind; cl-rv1's property test, putting one at any place in a line and never finding it in the row; and a scenario reading the row of a mistyped `--relay`. **Ticked** at the hand-off, 2026-12-15: a unit test a kind (`tests/unit/secrets/shapes.test.ts`, `tests/unit/recording/scrub.test.ts`); V2, `tests/property/scrubLeaks.test.ts`, 32 of 32; V5 and V6, USAGE-05, USAGE-06 and CMD-08; V1 and V3, `tests/integration/scrubbed/fields.test.ts` and `block.test.ts`; all in `pnpm check --force` at `07697d0`.
+- [x] Nothing that isn't a secret is taken for one: dalbo's ids, hashes, branch names and paths, the shared store's rows, and every message on `records`, come through unchanged but for `--relay`'s value and the examples in slice-012a's own pages and the words a command dalbo couldn't read doesn't keep (A2; clarified 2026-12-15 at the sign-off, cl-rv1's msg 154): a run of `bin/scrubCheck.ts`, its output kept. **Ticked** at the hand-off, 2026-12-15: V4, `tests/property/scrubKeeps.test.ts`; and `bin/scrubCheck.ts` run by hand by cl-rv1 over devalbo's `export-1`, the shared pending file and 828 messages: exit 1, 33 changes, each allowed (28 slice-012a's or slice-012b's own examples, 5 rows A2 withholds), its output in the verification record (`d8f0b70`) and the sign-off.
+- [x] The docs brought up to date in the same commits: the data page's `commandTyped`, its two "on its branch till it lands" of slice-013a mended with it; the README; the catalog. The catalog says it once, where it says what's recorded of a command, since no command's options or output change (2026-12-15, by the planner, at the reconciliation, row 3, C2). **Ticked** at the hand-off, 2026-12-15: the README at `cf8ead6`; the data page's `commandTyped` and its two slice-013a lines mended, and the catalog (`COMMAND_TOO_LONG`, the recording's line), on `records`, uncommitted, for the checkpoint that lands with it; read against Design 1 as amended by the reconciler and by cl-rv1 (V9).
+- [x] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%. **Ticked** at the hand-off, 2026-12-15: signed off by cl-rv1 at `eb7689b` (msg 154, `slices/slice-012a/reviews/sign-off/by-cl-rv1.md`); `pnpm check --force` at `07697d0` exit 0, 22 tasks, coverage 100% (5471/5471).
 
 ## Design and contracts
 
@@ -298,5 +298,9 @@ here, and where its work was reviewed (with its parent, say).
   other's author, at `14ea2bb`: the implementation by cl-rv1 (msg 124, its findings 1, 3 and 4 settled by cl-vk7 at
   `e26f3ad`), the verification by cl-vk7 (msg 130, three riding). C3, an empty read with `--text` (Design 4), from cl-rv1's
   msg 123, after.
+- **2026-12-15:** **Built** by cl-vk7, handed off at `9c89e90`; **checked** by cl-rv1's V1 to V10; **reconciled**, the second
+  part, at `b95d378`, `main` merged after slice-017 and `tests/integration`'s row lowered to 20 (`07697d0`, `pnpm check
+  --force` passing); **signed off** by cl-rv1 at `eb7689b`, Done when 2 naming A2's case (`f6167c4`); merged into this
+  branch at `faead8f`; each Done when ticked against its proof, and **handed off** for `main` by cl-albo1.
 - **Next:** built after slice-003a3 and slice-012b, by its three purpose subslices; back to devalbo if 012b's reader changes
   what Design 5 relies on.
