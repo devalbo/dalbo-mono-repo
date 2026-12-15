@@ -60,6 +60,7 @@ const RUNS: readonly (readonly string[])[] = [
   ["slices", "--onwer", "--rely", RELAY_BY_PLACE],
   ["slices", "—relay", RELAY_BY_PLACE],
   ["slice", "set", ...secretOf("a token").words],
+  ["slices", "--author", "devalbo", "--because", "api_key=4p1K3yV4lue", "--rely", "x"],
 ];
 
 /** `--relay` by place: refused, so not read, the word after it taken whatever it is; and read. */
@@ -95,6 +96,15 @@ const expectMistyped = (rows: readonly RanRow[]): void => {
     expect(typed(row), mistyped).toContain(`${mistyped} <withheld>`);
   }
   expect(typed(rowWith(rows, "slices", "--onwer"))).toContain("--onwer --rely <withheld>");
+  // C7: not read, a safe value is kept only when it names an agent; free text is withheld.
+  const safe = rowsOf(rows, "slices").find((row) =>
+    typed(row).includes("--author devalbo --because"),
+  );
+  expectClean(safe, [
+    secretOf("a named secret"),
+    { kind: "a named secret", words: [], cores: ["4p1K3yV4lue"] },
+  ]);
+  expect(typed(safe)).toContain("--author devalbo --because <withheld> --rely <withheld>");
 };
 
 describe("slice-012a, V1: every field a command fills, scrubbed (Done when 1)", () => {
