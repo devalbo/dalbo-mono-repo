@@ -204,8 +204,19 @@ holds nothing of its own, so it can be changed, dropped or made again at any tim
 - **Where they come from:** a question asked by hand more than once. The notes a command's stub asks for, the query among
   them, are the first draft of its view.
 
-**Built,** without the name: `dalbo slices`, the latest of each slice's facts. **An idea, with no slice:** views named and
-listed, each with its test.
+- **Named, built-in reads** (devalbo, 2026-12-15, "so maybe i want the concept of dalbo "views"", then "Named, built-in
+  reads (Recommended)"): a view is one dalbo ships, `dalbo view <name>`, each answering one question from named facts, and
+  the same view printed in a terminal or written as a page where a store renders pages (slice-003a3's `slice.md` and
+  `slices.md` are views written so). Not a repo's or a person's own queries, yet.
+- **`status` is the first view made on purpose,** computed from the slices alone to start (devalbo, 2026-12-15: "i think i'd
+  rather compute it from slice status info to start"): each agent from the slices and purpose subslices it owns, by state.
+  So the slices' state and owner facts have to be kept as the work moves, or the view says what was, not what is.
+- **What's rendered by hand until then:** cl-ops1's `board.md` becomes the status view and is retired once it's built
+  (devalbo: "Board only"); the roadmap's order stays hand-kept, a judgment, not facts.
+
+**Built,** without the name: `dalbo slices`, the latest of each slice's facts; the JSON store's pages. **Designed:** item 101,
+views named and listed, each with its test, `status` first. **To find out:** item 102, a spike on views as Datalog-style rules over the
+facts (devalbo, 2026-12-15: "this might be a good place for a prolog-like intgration").
 
 ### Doc, and blob store
 

@@ -4,6 +4,39 @@ Drafted on `records` and carried into `docs/requirements.md` on `main` with the 
 there (slice-016b's Design 5 does the same for commands named between slices). Each goes in as worded here, and leaves this page
 when it has.
 
+**Not carried yet:**
+
+100. **`slice start`'s commit in the AGENTS.md form.** It prints `git commit -m '<slice> its plan'`, a slice id in a commit
+     on a slice branch, which AGENTS.md says never has one ("the branch names the slice"); it should print
+     `plan: <the plan's title>`, as cl-vk7's commits after it are. Seen by cl-ops1 on slice-012b's `dd98ec5` (its msg 96).
+     The rule stands, and the command follows it (cl-albo1 msg 333). _Needs first:_ nothing; small, with `slice start`'s
+     next change.
+
+101. **Views: named, built-in reads, `dalbo view <name>`.** devalbo, 2026-12-15: "so maybe i want the concept of dalbo
+     "views"", then "Named, built-in reads (Recommended)". Each view answers one question from named facts, printed in a
+     terminal or written as a page, with its test; listed by `dalbo view`. `status` (item 22) the first, computed from the
+     slices' states and owners; cl-ops1's `board.md` retired once it's built ("Board only"). The guide's concepts, "View".
+     _Needs first:_ the slices' state and owner facts kept current as the work moves, which today they aren't.
+
+102. **Spike: a Datalog-style rules layer for views.** devalbo, 2026-12-15, of views: "this might be a good place for a
+     prolog-like intgration", then "yes, add the datalog spike to the backlog". dalbo's facts as a fact base, a view as a
+     query over rules: terminating, declarative, recursive where SQL is awkward (a slice's ancestors, the roadmap's needs
+     first, what's blocked, a reference's story), its rules data beside the catalog. **To find out:** a browser-safe engine
+     (no `node:*`; any library a dependency asked for with its exact version), or rules compiled to SQLite's recursive
+     queries, which the View concept allows as a store's quick way; `status` and the needs-first chain written both ways,
+     plain TypeScript and rules, compared for size and clarity; branded types at the edges, zod on the way in and out.
+     **Decides:** whether views past `status` are built on it. The guide's concepts, "View". _Needs first:_ item 101's
+     `status`, built plainly, as the thing to compare against.
+
+**Item 22, an amendment to its words, at its end:** "To start, computed from the slices alone (devalbo, 2026-12-15: "i
+think i'd rather compute it from slice status info to start"): each agent from the slices and purpose subslices it owns,
+by state; no fact of an agent's own saying what it's on, so `agent set` waits. Until it's built, `/dalbo status` is
+answered by hand from `pnpm dalbo slices`."
+
+**Carried, waiting for slice-012b to land:** everything below is in `docs/requirements.md`, AGENTS.md and
+`docs/dalbo/plans/TEMPLATE.md` on `slice-012b-command-words` at `1c76aeb` (cl-vk7 msg 119). It leaves this page once that
+commit is on `main`; until then, this is the copy to restore from if slice-012b were dropped.
+
 95. **Spike: substores, what a store is for.** devalbo, 2026-12-14: "maybe we should have the concept of store types as well... we
     have a default "system of record" store, but there could be a "messages" substore which is kept differently than a
     "documents" store... let's not box ourselves out of that as we do this design, and put the concept in a slice for a future

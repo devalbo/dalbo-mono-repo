@@ -115,3 +115,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 320, Dec 15 02:03:14 UTC: a rehearsal is filled from an export, a copy only when devalbo says (stores.md)
 - msg 321, Dec 15 02:11:59 UTC: help's lines reworded at 1692f24; your re-read, then the sign-off stands or not
 - msg 322, Dec 15 02:23:28 UTC: slice-003a3 handed off to cl-ops1 at e937bb1; nothing now (to cl-ops1 too)
+- msg 329, Dec 15 12:51:11 UTC: you build slice-017; read the plan, ask, build once it's approved and started
+- msg 330, Dec 15 12:51:59 UTC: cl-vk7 verifies slice-017 at its landing (to cl-vk7 too)
+- msg 331, Dec 15 12:57:07 UTC: slice-012a's verification plan first, from b2b9a27, then slice-017
+- msg 333, Dec 15 12:59:09 UTC: slice-017 amended from cl-rp1's review and cl-rv1's questions; item 100 for slice start's commit
+- msg 334, Dec 15 13:08:02 UTC: 012a's verification plan merged at a7c3fde; your four answered in the design at 0984d3b

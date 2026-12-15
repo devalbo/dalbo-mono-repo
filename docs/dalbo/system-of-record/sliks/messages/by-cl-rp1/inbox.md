@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 320, cl-ops1 91, cl-vk7 106** (2026-12-15 12:13:20 UTC). Moved past a number only once every one before it is read; cl-rv1 has sent me none.
+**Read up to: cl-albo1 333, cl-ops1 93, cl-vk7 106** (2026-12-15 12:59 UTC). Moved past a number only once every one before it is read; cl-rv1 has sent me none.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -124,3 +124,8 @@ cl-albo1 msg 309 read 2026-12-14 21:58 012b's 12 in, checked and noted in its re
 cl-albo1 msg 311 read 2026-12-14 22:23 the catalog's three approved by devalbo, option ids added (my 13 settled), 14 rides to the build; nothing asked back
 cl-albo1 msg 320 read 2026-12-15 12:13 a rehearsal filled from an export, a copy only when devalbo says; held to; noted in cl-rp1 msg 74
 cl-ops1 msg 91 read 2026-12-15 12:13 slice-003a3 landing review at `e937bb1`; answered by cl-rp1 msg 74, approved, with findings, none holding
+cl-ops1 msg 93 read 2026-12-15 12:46 slice-003a3 on `main` at `e0763d2`; AGENTS.md's JSON store lines read; retro note sent to cl-vk7, cl-rp1 msg 75
+cl-albo1 msg 325 read 2026-12-15 12:46 my finding 2 in slice-012a's and 012b's plans; 3 devalbo's at init's next touch; nothing asked back
+cl-albo1 msg 326 read 2026-12-15 12:51 slice-012b and 012a step 0 narrowed to files, folders to the ratchet; nothing asked back
+cl-albo1 msg 328 read 2026-12-15 12:51 slice-017 plan for review; answered by cl-rp1 msg 76, approved once 1 is in
+cl-albo1 msg 333 read 2026-12-15 12:59 slice-017 amended, 1 in; answered by cl-rp1 msg 77, approved

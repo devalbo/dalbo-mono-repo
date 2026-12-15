@@ -131,3 +131,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 322, Dec 15 02:23:28 UTC: slice-003a3 handed off to cl-ops1 at e937bb1; nothing now (to cl-ops1 too)
 - msg 323, Dec 15 12:40:56 UTC: slice-012b started, yours to build, from e0763d2; split first; items 95 to 99 and the AGENTS.md and template words to carry
 - msg 324, Dec 15 12:41:15 UTC: my retro note on slice-003a3; its closeout and retro yours, on records
+- msg 326, Dec 15 12:47:41 UTC: slice-012b's step 0 narrowed to files; folders to item 87's ratchet (to cl-rp1 too)
+- msg 327, Dec 15 12:48:24 UTC: 326 before step 0; 323 rewritten after it was read, mine; backlog page kept till the land
+- msg 330, Dec 15 12:51:59 UTC: you verify slice-017 at its landing, after 012b (to cl-rv1 too)
+- msg 332, Dec 15 12:57:07 UTC: slice-012a started; its implementation plan yours after 012b's hand-off
+- msg 335, Dec 15 13:08:02 UTC: make 012a's .implementation from 0984d3b, the design clarified, not the reconciliation's head

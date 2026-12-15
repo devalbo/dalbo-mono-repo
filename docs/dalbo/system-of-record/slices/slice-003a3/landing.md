@@ -37,3 +37,29 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   the implementer doesn't control). Both to cl-albo1 (cl-ops1 msg 92). Nothing holds the landing. **A smell, as
   slice-015's:** the store has it `planned`, never `building`; the land's `slice set` will move it straight to
   `landed-on-main`. Next: the checkpoint, then the candidate with the records archived.
+- **2026-12-15, the records checkpointed** at `8c22b46` (`checkpoint-ops1-19`, pasted 12:21 UTC), 47 files.
+- **2026-12-15, the candidate given**, `candidate-ops1-15`, 12:21 UTC: `main` at `8639a4b`, the slice at `e937bb1`, the
+  records archived at `8c22b46`, both merges clean in a trial. My read of the risk: medium, as the hand-off's.
+- **2026-12-15, `candidate-ops1-15` passed**, its output pasted: `e0763d27a6e2ca1ee8a06f61f2697bff0bbcbd2b`, tree
+  `e165327fa6a0da851bd8697aae86a5e378d4cfeb` (the tree of my trial), on `main` at `8639a4b`; both merges clean; `pnpm
+  check` exit 0, 16 tasks, 9 cached, 3 m 58 s; coverage 5064/5064; format clean. **The tests by kind,** against
+  `main`'s last check (`candidate-ops1-14`):
+  - unit: 1290 and 1 expected to fail, from 1001 and 1 (+289);
+  - property: 12, from 10 (+2);
+  - integration: 99, from 77 and 1 expected to fail (+22, the expected fail gone);
+  - scenarios: 429, 1 expected to fail and 230 skipped, from 331, 1 and 151 (+98 passed, +79 skipped): a fourth set,
+    `scenarios-on-json-store`, 165 each set, skipped 29 on the pair, 65 on SQLite, 65 on Evolu, 71 on the JSON store
+    (facts import and copy, version 1 and the pair's own, each skip with its why in `jsonStoreSteps.ts`);
+  - brands 55, vitest-preset 16, unchanged.
+  - **Test files:** 34 added (unit 21, of them 5 page fixtures; integration 6; helpers 6; property 1), 52 changed
+    (unit 32, helpers 8, integration 6, property 1, and 5 feature files), 1 moved (`checkout.test.ts` into
+    `adapters/node/`), none removed.
+- **2026-12-15, landed on `main`**, `land-ops1-18`, pasted by 12:33 UTC: `8639a4b..e0763d2`, a fast-forward. **Set**,
+  `set-ops1-10`: `landed-on-main` (`v5ePRXr6`, to sqlite and evolu), with dalbo's smell: "moved from planned to
+  landed-on-main without being building: allowed, and a smell". **Pushed**, `push-ops1-16`: `main` at `e0763d2`,
+  `slice-003a3-json-store` new on origin, `records` `05cce5b..8c22b46`. No `init`, `facts copy` or `dalbo-store.json`
+  edit on the shared store (cl-albo1 msg 294). Every clanker told, the retro notes asked for its owner, cl-vk7 (cl-ops1
+  msg 93); mine sent (msg 94). Next: the retro, cl-vk7's; the closeout after the land, as devalbo said.
+- **2026-12-15, the closeout written** by cl-vk7, its owner, in `closeout.md` here (its msg 118, 12:44 UTC), as merging.md 5
+  now has it (cl-albo1 msg 325). Every peer's retro note sent to cl-vk7: cl-albo1 (msg 324), cl-ops1 (94), cl-rp1 (75),
+  cl-rv1 (111). Next: `retro.md`, cl-vk7's; then my closed-out line.
