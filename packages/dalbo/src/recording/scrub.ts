@@ -102,7 +102,8 @@ const judgedRead = (read: ReadWords): readonly CliWord[] => {
   for (const [at, { word }] of read.entries()) {
     if (out.has(at) || isPlaceholder(word)) continue;
     if (/^wss?:\/\//iu.test(word)) out.set(at, withheldAs("a relay address"));
-    else if (/\s/u.test(word.replaceAll(PLACEHOLDER, ""))) out.set(at, withinWord(read, at, word));
+    else if (isLineOfCmd(read, at) || /\s/u.test(word.replaceAll(PLACEHOLDER, "")))
+      out.set(at, withinWord(read, at, word));
   }
   return byShape(read, out);
 };
