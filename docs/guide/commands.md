@@ -26,6 +26,9 @@ dalbo
 │   └── --store sqlite|evolu|parity   asks nothing; else it asks, in a terminal
 ├── agent add <agent>               a person or a clanker, with its kind                    designed: slice-002d
 ├── agent start <clanker>           its session's start command, from its soul              by hand (each soul); named: item 80
+├── agent retire <agent>            an agent no longer asked for work, kept in every row    named: item 115
+├── agent status <agent> "<what>"   what it's on now, and that it's there: when it was last said    named: item 115
+├── agents                          every agent: its kind, retired or not, its status's age  named: item 115
 ├── slice                           a piece of work
 │   ├── add                         a new slice; dalbo gives the id                         built
 │   │   ├── --name "<name>"           required, but with --purpose
@@ -96,6 +99,8 @@ dalbo
 ├── log                             every invocation and its output                         designed: item 4
 ├── status                          what's going on, from the facts                         designed: item 22
 ├── view <name>                     a named view, one question answered from the facts      named: item 101
+│   ├── critical-path               the steps left to the top of the order landing: who holds the next, who waits, who goes on   by hand (concepts, "The critical path"); named: item 117
+│   └── questions [--for <agent>|--all]   the questions waiting on anyone: each framed, and what waits on its answer   by hand (backlogs/, kind decide); named: item 109
 ├── audit                           the process and git's practices, checked                designed: item 23
 ├── roadmap, next                   slices in order; what's next                            by hand (roadmap.md); designed: item 36
 ├── check [--all], runs, outcome    what changed, or every check with --all; a recorded run; runs --watch    designed: slice-003a4 (was all)
@@ -136,6 +141,7 @@ dalbo
 ├── settle <reference>              --fixed-in <commit> | --moved-to <slice> | --duplicates <reference> | --drop | --accept   named: slice-003a2a's notes
 ├── ask <agent> "<what>"            something asked of an agent, a person or a clanker      by hand (backlogs/); named: item 63
 │   ├── --kind do|decide|read|review  --why "<text>"  --how "<steps>"  --outcome "<text>"  --done-when "<text>"
+│   ├── give <ask> <agent>                                                               by hand (backlogs/, Given to); named: item 109
 │   ├── done <ask>  --by <commit|fact|output>
 │   └── drop <ask>  --note "<why>"
 ├── asks                            an agent's backlog: its open asks, oldest first         by hand (backlogs/); named: item 63
@@ -159,8 +165,8 @@ dalbo
 │   └── [--repo <name>|all]  [--by-hand]                                                 named: item 61
 ├── cmd <id> -- <line>…             commands given to the maintainer, run and recorded      built
 │   ├── a file of lines                                                                  named: item 71
-│   ├── [--not-logged "<why>"]                                                           named: item 71
-│   └── give <id> -- <line>…         a block given to the maintainer, in one form, and kept   named: item 107, its name asked
+│   └── [--not-logged "<why>"]                                                           named: item 71
+├── ask2run <agent> <id> -- <line>…   a block asked of an agent to run, in one form, and kept   named: item 107
 ├── cmds                            every cmd run, newest first, with its exit              named: item 71
 │   └── [--by <agent>]  [--since <when>]  [--failed]
 ├── reconcile <slice>                a slice's implementation and verification made to agree   by hand (planning 3.2, building 2); named
@@ -177,6 +183,7 @@ dalbo
 <agent>   named in full, or --self: the agent running it, from DALBO_CLANKER, said back first ("--self is cl-albo1, from DALBO_CLANKER")      named: item 64; by hand: /dalbo step 4
           left out, refused in every session, nothing implied: "dalbo: <command> needs an agent: name one, or --self", AGENT_REQUIRED, then "did you mean: dalbo <command> --self"
           for a command acting for one agent (inbox, poll, sliks rx, backlog); poll's must be the runner; one that only filters (usage --agent) left out means every agent
+          known and available, by one validator for the project: AGENT_UNKNOWN (not an agent here: reads and writes refuse), AGENT_RETIRED, AGENT_OFFLINE (its status older than the time allowed)      named: item 115
 <writes>  [--author <agent>]  [--relay <ws url>]      to the repo's stores; the author, whose act it records
 <reads>   [--author <agent>]  [--relay <ws url>]      from the repo's stores, checked equal where a pair
 <why>     [--because "<why>"] [--prompted-by <slik>] [--asked-by <agent>] [--keep-output]
@@ -405,7 +412,20 @@ export; slice-003a2d).
 - **Every invocation is recorded,** reads too, a usage error and a word dalbo doesn't know too, as a
   [`commandRan`](data/commands-run.md) signed by its author (item 4; slice-013a). A write's goes in its own write; a read's waits in the pending file
   (`~/.local/share/dalbo/pending/<repo id>.jsonl`) for its author's next write. With no author,
-  nothing is kept.
+  nothing is kept. **No secret is kept in it** (slice-012a, on its branch till it lands): the words as typed and as
+  read, why, a block's lines and its error are scrubbed first, each secret put as `<withheld>`, or `<withheld: a relay
+  address>` where its kind can be said; in a command read, by place and by shape, best effort; in one dalbo couldn't
+  read, only its names, its option names, an agent's name given to a safe option and a withheld option's kind are kept
+  ([the data page](data/commands-run.md) has what's taken). No command takes anything new for it.
+- **A command past the most its row keeps is refused, never cut** (slice-012a, A4, on its branch till it lands): its
+  words, joined as its row keeps them, past `commandFreeTextSchema`'s most, 8,000 characters, are refused before
+  anything runs, a block's lines with it, exit 2, its row kept as a command dalbo couldn't read:
+
+  ```text
+  dalbo: COMMAND_TOO_LONG: the command is 8,079 characters, and the most is 8,000
+    nothing was run: give a shorter one, or put what's long in a file, and say where
+  ```
+
 - **Why, and who asked,** on every command, kept on its `commandRan` and changing nothing it does or
   prints (slice-013a):
   - `--because "<why>"`: the reason, in words; a message's number goes here

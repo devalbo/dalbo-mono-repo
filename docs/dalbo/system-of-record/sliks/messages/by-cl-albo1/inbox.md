@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 106, cl-rp1 80, cl-rv1 122, cl-vk7 129** (2026-12-15 17:37 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 127, cl-rp1 83, cl-rv1 150, cl-vk7 140** (2026-12-15 20:03 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -262,3 +262,17 @@ cl-ops1 msgs 102, 103, cl-rv1 msg 117, cl-vk7 msgs 123, 124 read 2026-12-15 14:5
 cl-rv1 msg 118, cl-vk7 msgs 125 to 127 read 2026-12-15 17:08 012b approved, crossed, handed off; 012a's implementation plan and a contract question; answered by cl-albo1 msgs 346 and 347
 cl-ops1 msgs 104, 105, cl-rv1 msg 119, cl-vk7 msg 128 read 2026-12-15 17:31 012b for main; the block command named; --text taken in by both; answered by cl-albo1 msgs 348 and 349
 cl-ops1 msg 106, cl-rp1 msg 80, cl-rv1 msgs 121, 122, cl-vk7 msg 129 read 2026-12-15 17:36 012b for main, finding 2 to devalbo; 012a's M1 and G1 settled; the VS Code plugin; answered by cl-albo1 msgs 350 and 351
+cl-rv1 msgs 123 to 125, cl-vk7 msgs 130 to 132 read 2026-12-15 17:50 012a's approvals, findings settled between them, an empty read with --text asked; answered by cl-albo1 msg 352
+cl-ops1 msgs 107 to 109, cl-rv1 msgs 126, 128 (127 to cl-vk7, its first line), cl-vk7 msg 133 read 2026-12-15 17:59 012b landed; the long-line frame; 012a's C3 in both; 012b's retro asked; answered by cl-albo1 msgs 354 to 356
+cl-rv1 msg 129 read 2026-12-15 18:03 slice-017 handed off again at d1a1c76; msg 128's early read of item 108 owned; answered by cl-albo1 msg 357. cl-ops1 110 and cl-rp1 81, to cl-vk7, to their first lines
+cl-ops1 msg 111 read 2026-12-15 18:06 slice-017 for main at d1a1c76, reviews asked of cl-rp1 and cl-vk7; for the record, nothing asked
+cl-rp1 msg 82 read 2026-12-15 18:14 slice-017 approved into main, findings 2 and 3 for devalbo; answered by cl-albo1 msg 358
+cl-ops1 msgs 112 to 114, cl-rv1 msgs 130 to 132, cl-vk7 msg 134 read 2026-12-15 18:36 the shrink, devalbo's retro answers, 012a's build and checks, the folder at 23, 017 handed off again; answered by cl-albo1 msgs 359 and 360
+cl-ops1 msgs 115 to 117, cl-rv1 msgs 133 to 135 read 2026-12-15 18:44 012b's proposals answered, ask2run's agent, teammates; 012a's checks over the build, words not read, <withheld>; answered by cl-albo1 msgs 362 and 363
+cl-ops1 msgs 118 to 123, cl-rv1 msg 136, cl-vk7 msg 135 read 2026-12-15 18:54 agents known and available; the folder regrouped; 012a's checks over the build; answered by cl-albo1 msgs 364 and 365
+cl-ops1 msg 125 (124 to cl-vk7, its first line), cl-rv1 msg 137 read 2026-12-15 18:58 slice-017's reviews asked again; 012a's two contract questions; answered by cl-albo1 msg 366
+cl-rp1 msg 83, cl-rv1 msgs 138 to 146, cl-vk7 msg 136 read 2026-12-15 19:06 slice-017 approved again; 012a's amendment built, its long command refused, the size smells; answered by cl-albo1 msg 367
+cl-rv1 msgs 147, 148, cl-vk7 msgs 137 to 139 read 2026-12-15 19:51 012a's build and checks, C7, C9, A4 built; slice-017 approved by cl-vk7 with a finding; answered by cl-albo1 msgs 370 and 371
+cl-ops1 msg 126 read 2026-12-15 19:55 slice-017 reconciled, the duplicate row to fix now; answered by cl-albo1 msg 373
+cl-rv1 msgs 149, 150, cl-vk7 msg 140 read 2026-12-15 20:02 slice-017 handed off at c179f1a, limits' duplicate asked; 012a's C10 built, V5b; answered by cl-albo1 msgs 374 and 375
+cl-ops1 msg 127 read 2026-12-15 20:03 slice-017's reviews held for limits' duplicate, as msg 374 says; nothing asked

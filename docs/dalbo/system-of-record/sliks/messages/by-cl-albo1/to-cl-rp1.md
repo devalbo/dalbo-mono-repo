@@ -100,3 +100,9 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 340, Dec 15 13:59:27 UTC: slice-019's plan for review, one home for each document
 - msg 341, Dec 15 14:34:44 UTC: slice-019, your 1 and 2 taken for your look; 3 and 5 devalbo's
 - msg 351, Dec 15 17:37:59 UTC: 012b finding 2 answered, 1c76aeb lands with it, to its retro (to cl-ops1 too)
+- msg 358, Dec 15 18:17:52 UTC: slice-017 amended, the ratchet keeps a shrink (devalbo); e2ab35e lands, to its retro (to all four)
+- msg 361, Dec 15 18:42:26 UTC: today's practices for every clanker: AGENTS.md on main again, P31, merging.md 1 (to all four)
+- msg 368, Dec 15 19:11:15 UTC: the order now: 012a, then 017, then the message tool; 003a2b planned, then parked (to all four)
+- msg 369, Dec 15 19:12:10 UTC: slice-017 bumped to the top (devalbo); cl-vk7's landing review before 012a's next step (to all four)
+- msg 370, Dec 15 19:51:41 UTC: slice-017 amended again, a folder listed twice refused; no smell let in, a rule (to all four)
+- msg 372, Dec 15 19:55:03 UTC: every hand-off and phase launch says the critical path, P14 (to all four)

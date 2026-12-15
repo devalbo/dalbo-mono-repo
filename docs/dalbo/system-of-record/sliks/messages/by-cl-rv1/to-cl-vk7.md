@@ -35,3 +35,24 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 117, Dec 15 14:50:27 UTC: slice-012b at 83d00cc, changes asked: --relay as its own word after -- in a read command
 - msg 118, Dec 15 14:55:08 UTC: slice-012b approved at c411eb2
 - msg 124, Dec 15 17:43:40 UTC: slice-012a's implementation approved at 14ea2bb, findings 1 to 4, 1 before part 1
+- msg 125, Dec 15 17:47:32 UTC: slice-012a, riding 1 taken at ee510cf, approval stands at ce0b7ca, finding 1 still open
+- msg 126, Dec 15 17:49:46 UTC: slice-012a's implementation approved at e26f3ad, round 2
+- msg 127, Dec 15 17:56:33 UTC: slice-012b's retro, cl-rv1's note as its reviewer
+- msg 130, Dec 15 18:24:16 UTC: slice-012a's checks built at 60a8ae2, failing before the build; the integration folder at 23
+- msg 131, Dec 15 18:27:16 UTC: slice-012a, R10 already changed at ef44380; your steps run once 017 is off
+- msg 133, Dec 15 18:37:18 UTC: slice-012a, my checks over 6a67b74, findings A to C, the kinds' words asked
+- msg 134, Dec 15 18:39:12 UTC: slice-012a, does msg 115's tempering change Design 1 for words not read
+- msg 135, Dec 15 18:40:45 UTC: slice-012a, devalbo: keep <withheld>; a proposal for Design 1's words
+- msg 136, Dec 15 18:45:30 UTC: slice-012a, tests/integration regrouped at 1c6fb42; ask 1 closed
+- msg 137, Dec 15 18:55:51 UTC: slice-012a, two contract questions on the amendment: safe free text not read; scrubWords' argument
+- msg 138, Dec 15 18:59:14 UTC: slice-012a, my checks hold design 1 as amended, c7 and c8, at ba6c99a
+- msg 139, Dec 15 19:00:47 UTC: slice-012a, devalbo: a command over 8,000 refused, not cut; five details asked
+- msg 140, Dec 15 19:01:48 UTC: devalbo's rule, no unbounded string into the system; for the guide and the backlog
+- msg 143, Dec 15 19:03:27 UTC: slice-012a, 8,000 a working number
+- msg 144, Dec 15 19:03:54 UTC: slice-012a, the 8,000 a constant
+- msg 145, Dec 15 19:04:45 UTC: text limits declared as constants in the brands' code
+- msg 146, Dec 15 19:05:17 UTC: a brand and its size coupled; apart is a design smell; read from the brand
+- msg 147, Dec 15 19:07:59 UTC: slice-012a, my checks over 2ead9bd, findings E and F, C7 not in, choice 3 to rule
+- msg 148, Dec 15 19:10:51 UTC: slice-012a, finding F withdrawn (my block ids), E restated, A4 and C9 in at ecff867
+- msg 150, Dec 15 19:58:14 UTC: slice-012a, V5b at 1,000 at 551522d; C10 and C11 read
+- msg 152, Dec 15 20:15:07 UTC: slice-012a, my checks at 551522d all pass over cf8ead6

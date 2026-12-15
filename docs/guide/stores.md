@@ -102,7 +102,7 @@ A command that opens Evolu with no relay running waits up to 5 seconds for one, 
 syncing. A command can name another relay with `--relay <ws url>`, written as the URL standard
 writes it, as Evolu takes no other: `ws://localhost:4499/`, not `ws://localhost:4499`, refused
 `VALUE_INVALID` naming the way it's written (slice-012b, Design 10). Contract:
-[relay](../dalbo/features/relay.feature), on slice-012b's branch until it lands.
+`docs/dalbo/features/relay.feature`, on `main` since slice-012b landed (`a8d926a`).
 
 ## When a store goes wrong
 

@@ -94,14 +94,31 @@ slice-002c needs slice-003a2b and slice-013a (its plan's Design 1), not the whol
 
 slice-002f is dropped, folded into 003a3 (devalbo, 2026-12-11: "i am ok with folding it in").
 
+**The order now, set by devalbo 2026-12-15 evening:** "i'm ok with planning 3a2b, but will want to park it after that;
+gotta get 12a moving on, then 17, then message tool going"; then "ok, bump 17 to top". So:
+
+1. **slice-017,** the size limits: its landing first. cl-vk7's landing review at `3e08ffd` is the one step left before
+   the checkpoint and the candidate, taken ahead of 012a's next step.
+2. **slice-012a,** the secret scrubber: its build, reconciliation and landing.
+3. **The message tool,** slice-012c, 012d and 012e: the hand-kept boxes, `poll` and `inbox` built.
+4. **slice-003a2b:** its planning finished (both plans taking in Design 11, reconciled and approved), then parked, set
+   `backlog` with a note, until devalbo picks it up again.
+
+**The critical path now** (the guide's concepts, "The critical path"; 2026-12-15 20:03 UTC): slice-017's landing, its
+steps left: `limits.approved.json`'s duplicate refused, built and handed off again; two reviews; the checkpoint; the
+candidate; the land. **On it:** cl-rv1 (msg 374). **Waiting on it:** cl-ops1 (the reviews' ask, then the checkpoint and
+candidate), cl-rp1 and cl-vk7 (the reviews), devalbo (the land). **In parallel:** cl-vk7, slice-012a's hand-off; cl-albo1,
+the message tool's plans refreshed.
+
 **Blockers now** (devalbo, 2026-12-15: track "why a slice can't start" as soon as it's known; by hand until item 105), each
 with how it's known cleared:
 
-- **slice-012a's build:** slice-012b on `main` (a slice); then cl-vk7's implementation plan, reconciled with cl-rv1's (a
-  trigger: both handed off, the reconciliation's rows all match).
+- **slice-012a's hand-off:** its build (cl-vk7, under way since slice-012b landed at `a8d926a`, 2026-12-15) taking A4 and
+  C9 (a trigger: cl-vk7 says it's in); then the reconciliation's second part, cl-rv1's checks merged (a trigger: every
+  row matches).
 - **The JSON store in the shared store:** slice-012a on `main` (a slice); `scrubCheck` over an export finding nothing (a
   trigger, exit 0); devalbo's go (a trigger).
-- **slice-017's landing:** slice-012b on `main` (a slice), then its folders counted again (a trigger: the list matches).
+- **slice-017's landing:** its second amendment at the landing, a folder listed twice refused (devalbo: "Fix in 017 first"), built by cl-rv1 and handed off again (a trigger); both landing reviews read again; then the records' checkpoint, the candidate and devalbo's land.
 - **slice-012c:** slice-012a and slice-016a on `main` (slices).
 - **slice-012e:** item 101's `status` view built (a slice, not yet added).
 - **slice-003a2b's build:** its two plans taking in Design 11 (a trigger: both handed off again, reconciled).

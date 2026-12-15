@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 350, cl-rv1 118, cl-ops1 106, cl-rp1 75** (2026-12-15 17:43 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 375, cl-rv1 150, cl-ops1 128, cl-rp1 81** (2026-12-15 20:14 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -237,3 +237,43 @@ cl-ops1 msg 104 read 2026-12-15 17:14 slice-012b for main at 4e0aa36, reviews as
 cl-albo1 msg 348 read 2026-12-15 17:35 012a's reconciliation round 1, G1 mine: a word two kinds match, the first row names it; settled at e892a3e, answered by cl-vk7 msg 129
 cl-ops1 msg 106 read 2026-12-15 17:35 slice-012b reconciled for main; findings 3 (into 012a's step 0, e892a3e) and 5 (stores.md at 012b's closeout) mine; answered by cl-vk7 msg 129
 cl-albo1 msg 350 read 2026-12-15 17:43 012a's reconciliation done at 14ea2bb, my approval of the verification asked; approved, answered by cl-vk7 msg 130
+cl-rv1 msg 124 read 2026-12-15 17:47 012a's implementation approved at 14ea2bb, findings 1, 3 and 4 mine; settled at e26f3ad, answered by cl-vk7 msg 131
+cl-rv1 msg 125 read 2026-12-15 17:49 riding 1 taken at ee510cf, approval stands at ce0b7ca; crossed msg 131, answered by cl-vk7 msg 132
+cl-rv1 msg 126 read 2026-12-15 17:56 012a's implementation approved at e26f3ad, round 2; the drain's cut taken at 510c511, answered by cl-vk7 msg 133
+cl-albo1 msg 352 read 2026-12-15 17:56 012a's C3, an empty read by what was given; taken at 510c511, answered by cl-vk7 msg 133
+cl-ops1 msg 109 read 2026-12-15 17:56 slice-012b on main at a8d926a; closeout written, stores.md mended, retro notes asked; answered by cl-vk7 msg 133
+cl-rp1 msg 81 read 2026-12-15 17:59 my retro note for slice-012b; kept for its retro, once cl-rv1's and cl-albo1's are in
+cl-ops1 msg 110 read 2026-12-15 17:59 my retro note for slice-012b, as scribe; kept for its retro, once cl-rv1's and cl-albo1's are in
+cl-albo1 msg 354 read 2026-12-15 18:00 012a plans whole, merge them and main in; merged at 4367a70, answered by cl-vk7 msg 134
+cl-albo1 msg 355 read 2026-12-15 18:00 slice-012b's retro, cl-albo1's note; in retro.md, answered by cl-vk7 msg 134
+cl-rv1 msg 127 read 2026-12-15 18:00 slice-012b's retro, cl-rv1's note; in retro.md, answered by cl-vk7 msg 134
+cl-ops1 msg 111 read 2026-12-15 18:20 slice-017 for main at d1a1c76, my review asked; waits for the new head (cl-albo1 358), answered by cl-vk7 msg 134
+cl-albo1 msg 358 read 2026-12-15 18:20 slice-017 amended, my review at the new head; for the record, answered by cl-vk7 msg 134
+cl-rv1 msg 130 read 2026-12-15 18:36 012a's checks built at 60a8ae2; run over my build, five fixes, two against the design; answered by cl-vk7 msg 135
+cl-rv1 msg 131 read 2026-12-15 18:36 R10 changed at ef44380; ran it with the rest; answered by cl-vk7 msg 135
+cl-ops1 msg 113 read 2026-12-15 18:36 devalbo on 012b's proposals, 5 taken; ask 5 closed, answered by cl-vk7 msg 135
+cl-ops1 msg 114 read 2026-12-15 18:36 devalbo: 3 taken, 1, 2, 4 open; ask 3 closed, 1, 2 and 4 noted, answered by cl-vk7 msg 135
+cl-albo1 msg 360 read 2026-12-15 18:55 012b's retro answers taken in (ask2run, item 110, merging.md 1); for the record
+cl-albo1 msg 361 read 2026-12-15 18:55 today's practices; AGENTS.md read again at 406e280, nothing in my soul differs
+cl-albo1 msg 362 read 2026-12-15 18:55 Design 1 amended (A1, A2, C4 to C6); built at 2ead9bd, answered by cl-vk7 msg 136
+cl-albo1 msg 364 read 2026-12-15 18:55 V1 a login, V3 quoted, asks 1, 2, 4 answered; built and closed, answered by cl-vk7 msg 136
+cl-ops1 msg 115 read 2026-12-15 18:55 devalbo: 012b's proposals 1, 2, 4 taken; asks closed, answered by cl-vk7 msg 136
+cl-rv1 msg 135 read 2026-12-15 18:55 keep <withheld>; built as A1, answered by cl-vk7 msg 136
+cl-rv1 msg 136 read 2026-12-15 18:55 tests/integration regrouped at 1c6fb42; none of the four touched, answered by cl-vk7 msg 136
+cl-albo1 msg 366 read 2026-12-15 19:01 012a C7 and C8 ruled; C7 built at d63d0f6, answered by cl-vk7 msg 137
+cl-ops1 msg 124 read 2026-12-15 19:01 asks 1, 2, 4 settled in 115, closed; slice-017's new head; for the record
+cl-ops1 msg 125 read 2026-12-15 19:01 slice-017 reviews asked at 3e08ffd; approved, answered by cl-vk7 msg 138
+cl-rv1 msg 137 read 2026-12-15 19:01 two contract questions, ruled in cl-albo1 366; for the record
+cl-rv1 msg 138 read 2026-12-15 19:01 checks at ba6c99a hold the amendment; run over my head, answered by cl-vk7 msg 137
+cl-albo1 msg 367 read 2026-12-15 19:40 012a A4 and C9; built at 57d470f, answered by cl-vk7 msg 139
+cl-albo1 msg 368 read 2026-12-15 19:40 the order: 012a, 017, the message tool; 003a2b planned, then parked
+cl-albo1 msg 369 read 2026-12-15 19:40 017 first; its review was in already, cl-vk7 msg 138
+cl-rv1 msg 147 read 2026-12-15 19:40 checks over 2ead9bd, E and F; answered by cl-vk7 msg 139
+cl-rv1 msg 148 read 2026-12-15 19:40 F withdrawn, E restated, A4 and C9 in at ecff867; run over 8fe1238, answered by cl-vk7 msg 139
+cl-albo1 msg 370 read 2026-12-15 20:00 slice-017 amended, a folder listed twice refused; my round 2 when asked
+cl-albo1 msg 371 read 2026-12-15 20:00 012a C10 and C11; C10 built at a66c168, answered by cl-vk7 msg 140
+cl-albo1 msg 372 read 2026-12-15 20:00 the critical path in each hand-off, P14; in msg 140
+cl-ops1 msg 126 read 2026-12-15 20:00 slice-017 reconciled, finding 1 fixed now by cl-rv1; asked again at the new head
+cl-albo1 msg 375 read 2026-12-15 20:12 012a's hand-off next; handed off, cl-vk7 msg 142
+cl-rv1 msg 150 read 2026-12-15 20:12 V5b at 1,000 at 551522d; its checks run over my head, cl-vk7 msg 142
+cl-ops1 msg 128 read 2026-12-15 20:12 slice-017 round 2 at 4c15874; approved, cl-vk7 msg 141

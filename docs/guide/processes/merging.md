@@ -70,6 +70,14 @@ builder). Once the slice is built, signed off and merged into its own branch
    hand-off says what the row reads. In slice-003a3 it would have caught the slice never `building`, `.implementation`
    still cl-rp1's, and the reconciliation naming the wrong owner, before the landing; `dalbo handoff` (slice-003b) is to
    check it.
+
+   **A commit carried on the branch to land with it is named in the plan's story, when it's put there** (devalbo,
+   2026-12-15, taking slice-012b's retro proposal 3: "if it makes telling something is out of sync easier, to trigger a
+   followup/investigation, this is fine, since those arriving at the work learn that something might be out of date";
+   after `1c76aeb` on slice-012b and `e2ab35e` on slice-017 each reached its landing unnamed): words for `main` that ride
+   with a slice, say. Carrying isn't forbidden; a commit the plan doesn't name is what the hand-off reads as out of sync,
+   and follows up.
+
 1. Sees that the slice's branch is at the commit the verifier signed off, or a clean merge past it (devalbo,
    2026-12-13: "Check it at the hand-off"; by hand, then `dalbo handoff`'s to refuse), and `pnpm check` pass at
    the head it hands off, nothing uncommitted (slice-003a: `dalbo check`, the
@@ -116,6 +124,14 @@ the attestation is the hand-off's words.
   (devalbo, 2026-12-10, asked whether the reviewers read the records branch before it merges into
   `main`: "true... merging into main verbage is historically for code/slice work").
 
+**A review reads what's intended** (devalbo, 2026-12-15, taking slice-012b's retro proposal 4 as cl-ops1 reframed it,
+msg 115: "yes, that sounds good"; first, "part of reviewing is making sure you're reviewing what's intended (stuff getting
+out of sync can be a real problem)"): every review asked names the full pinned head; the reviewer checks, before it
+reads and again before it sends, that its worktree's `HEAD` is that commit and that `landing.md` has no newer hand-off
+or take-back, and if either fails, stops and says so. Item 110's tool does both at once; `dalbo handoff` (slice-003b)
+lets a review refuse a stale head; and the one who receives a hand-off acknowledges it, gathering what the reviews will
+use (item 113).
+
 The scribe gives the user the command block that puts each reviewer's worktree at the pinned
 head ([P31](../practices.md)), and the reviewer's brief. Each review is written in
 `slices/<slice>/reviews/<part>/by-<reviewer>.md` from `templates/reviews/review.md`, its verdict
@@ -123,7 +139,10 @@ naming the head: by the reviewer, or by the scribe copying the reviewer's messag
 approval holds for that head only; a new hand-off asks again, unless the reviewer says nothing it
 read changed. Changes asked send the branch back to building. The scribe never judges a finding:
 the user answers each, with a fix, an amendment or a follow-up; a nit rides to the next touch
-([P29](../practices.md)).
+([P29](../practices.md)). **But a smell isn't let in** (devalbo, 2026-12-15, of cl-vk7's finding on slice-017, a folder listed twice
+loosening the ratchet: "that seems like a smell anyway... let's not let smells in"): a finding that is a
+[smell](../concepts.md#smell-and-its-types), friction to come in what lands, is fixed before the land, as an amendment,
+never left to ride or sent to the backlog. A nit, a wording or a style that costs nothing later, still rides.
 
 **Reconciled, the scribe running point** (cl-ops1's proposal, msg 19, from the first, slice-002's
 third interim landing; devalbo, 2026-12-12: "how about you act as reconciler now then?"). Once the

@@ -24,7 +24,7 @@
 - **Closed:** 2026-12-12 by cl-albo1: "i approve formats.md", at `bfeee85`; quoted into formats.md
   and slice-003a's plan at `fdf61e8`.
 
-### cl-albo1 ask 3: start slice-003a1 - open
+### cl-albo1 ask 3: start slice-003a1 - closed
 
 - **Why:** 003a1's plan is drafted; it can't be reviewed by cl-rp1 or picked up by cl-vk7 until
   it's on its branch.
@@ -35,8 +35,10 @@
 - **Outcome:** slice-003a1 started, its branch made where ops1 says.
 - **Done when:** `pnpm dalbo slices` shows slice-003a1 started and its branch made.
 - **Asked:** 2026-12-12 17:27.
+- **Closed:** 2026-12-15 by cl-albo1, found open: slice-003a1 was started and has since landed on its parent
+  (`pnpm dalbo slices`: `landed-on-parent`). Left open three days by my not closing it.
 
-### cl-albo1 ask 4: decide the messaging slice - open
+### cl-albo1 ask 4: decide the messaging slice - closed
 
 - **Why:** `slik`, `inbox` and `ping`, files only (items 25, 59), would end most hand-carrying;
   small, needing no format release.
@@ -49,8 +51,9 @@
 - **Outcome:** a slice for them, or the items left in the backlog.
 - **Done when:** your answer; on yes, the slice's id in `pnpm dalbo slices`.
 - **Asked:** 2026-12-12 17:56.
+- **Closed:** 2026-12-15 by cl-albo1, found open: yes, slice-012, the message tool, since split into 012a to 012e.
 
-### cl-albo1 ask 5: by-hand.md's pending lines, with ops1 - open
+### cl-albo1 ask 5: by-hand.md's pending lines, with ops1 - closed
 
 - **With:** cl-ops1.
 - **Why:** `by-hand.md` has ops1's ping entry and my slik lines for msgs 65 and 66, uncommitted;
@@ -63,6 +66,8 @@
 - **Outcome:** by-hand.md committed; or split.
 - **Done when:** by-hand.md not in `git status`.
 - **Asked:** 2026-12-12 17:57.
+- **Closed:** 2026-12-15 by cl-albo1, found open: together, kept as `by-hand.md`, and every checkpoint takes it whole
+  (devalbo, 2026-12-12, through cl-ops1's msg 21: "Any checkpoint takes it"; records.md, Checkpoints 2).
 
 ### cl-albo1 ask 6: rename the message boxes by-<agent> (P40) - done 2026-12-12 18:08, `7a24ee9`
 
@@ -77,7 +82,7 @@
 - **Done when:** the block's output pasted back, its `git diff --cached --stat` only renames.
 - **Asked:** 2026-12-12 18:07.
 
-### cl-albo1 ask 7: each clanker's name set in its home worktree as DALBO_CLANKER - open
+### cl-albo1 ask 7: each clanker's name set in its home worktree as DALBO_CLANKER - dropped
 
 - **Why:** a command with its agent left out (`/dalbo ping`) means the session's own clanker, the
   session clanker (the guide's concepts, "Session clanker, and author"). From the soul alone it rests on
@@ -92,3 +97,71 @@
 - **Outcome:** `DALBO_CLANKER` set in every clanker's sessions, from its home.
 - **Done when:** in a new session, `echo $DALBO_CLANKER` gives the clanker's name.
 - **Asked:** 2026-12-12 18:25, renamed from `DALBO_AUTHOR`, then `DALBO_AGENT`, the same hour (devalbo: "how about DALBO_CLANKER").
+- **Dropped:** 2026-12-15 by cl-albo1, found open: devalbo sets `DALBO_CLANKER` when starting each session
+  (`DALBO_CLANKER=cl-vk7 claude`), never in a worktree's files, so clankers sharing a worktree are each themselves
+  (slice-013b, Design 16; AGENTS.md, step 0).
+
+### cl-albo1 ask 8: the block command's name, and whether giving a block is a write - closed
+
+- **Kind:** decide.
+- **Framing:** you asked for one form for the blocks clankers give you, made by dalbo, and a record of what's given: "the
+  inverse of dalbo command tracking" (through cl-ops1's msg 105). It's drafted as backlog item 107 and catalogued as `cmd
+  give <id> -- <line>…`. Two things are open:
+  1. **Its name.** `block` is taken (`rowBlocked`). The choices: `cmd give`, under `cmd`, which runs and keeps a block
+     (recommended: a block is given, then run, under one command); `give`, a command of its own; or another word.
+     `ask give` (item 109) also uses "give", for handing a question on; they sit under different commands.
+  2. **Is giving a block a write?** If it is, you run it, as every write, and a clanker can't give you a block without
+     first giving you the block that gives it. If it isn't, it's dalbo's own record of a command, as `commandRan` is,
+     and the clanker runs it itself (recommended: giving changes nothing but the record of what was given).
+- **Blocks:** item 107's design; nothing else waits on it.
+- **How:** answer each: the name, and write or not.
+- **Outcome:** item 107 and the catalog say both.
+- **Done when:** your answer, quoted into item 107.
+- **Asked:** 2026-12-15 17:32 UTC, in cl-albo1's msg 349 and item 107's draft; written here 18:21.
+- **Closed:** 2026-12-15 by cl-albo1: answered in cl-ops1's interview (msgs 113, 114): "not give, but it should be its
+  own command", "let's do ask2run for now"; and "a write, but any agent could run it, in theory... right now, devalbo is
+  running it because human in the loop is the trust building model". Quoted into item 107.
+
+### cl-albo1 ask 9: teammates through you: who adds one, whose words their answer is, and may they run a write - open
+
+- **Kind:** decide.
+- **Framing:** you want to be "a proxy for other users on my team, so they can be addressed/requested and those can be
+  tracked" (through cl-ops1's msg 117). Drafted as backlog item 114: a teammate is an agent, a person, with a backlog of
+  their own; a clanker asks them through you; you carry it and bring the answer back. Three things the design needs
+  from you:
+  1. **Who adds a teammate?** You, as AGENTS.md has it ("Only people create profiles"), recommended: a person is added
+     by a person who knows them. Or the teammate, once they have a session of their own.
+  2. **Whose words is their answer?** Theirs, quoted, with you recorded as its carrier, recommended: the record says who
+     decided, and PROV has the word for you (`prov:actedOnBehalfOf`). Or yours, since you're the one who typed it.
+  3. **May a teammate run a write** (`ask2run`'s block, say)? Only you for now, recommended: "human in the loop is the
+     trust building model" (your words on item 107), and a teammate's trust is still to be built. Or each teammate, as
+     you are.
+- **Blocks:** item 114's design; nothing building waits on it.
+- **How:** answer 1 to 3.
+- **Outcome:** item 114 says each, quoted.
+- **Done when:** your answers, quoted into item 114.
+- **Asked:** 2026-12-15, from cl-ops1's msg 117; written here 18:52 UTC.
+
+### cl-albo1 ask 10: agents known and available: four things item 115 needs from you - open
+
+- **Kind:** decide.
+- **Framing:** you've said a command naming an unknown agent is refused, `AGENT_UNKNOWN`, reads and writes both; agents
+  are set up by `init` and kept by commands; one validator answers for the project; an agent is unavailable when retired
+  or its status is older than a configurable time; and the three refusals `AGENT_UNKNOWN`, `AGENT_RETIRED`,
+  `AGENT_OFFLINE` (through cl-ops1's msgs 118 to 123). Drafted as backlog item 115, the agent commands in the catalog.
+  Four things it still needs:
+  1. **Which commands refuse a retired or offline agent?** Recommended: those that give it work (`ask`, `ask2run`,
+     `slice assign`, `--owner` set, a review asked); never a read of past rows, a filter, or `--author` on its own
+     act, so an offline clanker can still record what it did. Or every command, as unknown does.
+  2. **The time allowed's default?** Recommended: 24 hours, the same span after which a checkpoint is overdue, with a
+     clanker's status said at each poll. Or shorter, if offline should show within a session.
+  3. **The names already in the shared store's rows:** recommended, added once by a block you run (`agent add` each,
+     from `slices`' owners and the rows' authors), before the refusal goes live, so no old row reads as unknown. Or by
+     `init` run again over the store.
+  4. **Rerouting** an offline agent's open asks: recommended, suggested only, by `status` or `view questions`, and
+     made by you as a write that keeps who was asked first and why it moved. Or made by dalbo.
+- **Blocks:** item 115's design; nothing building waits on it.
+- **How:** answer 1 to 4.
+- **Outcome:** item 115 says each, quoted.
+- **Done when:** your answers, quoted into item 115.
+- **Asked:** 2026-12-15, from cl-ops1's msgs 118 to 123; written here 18:54 UTC.

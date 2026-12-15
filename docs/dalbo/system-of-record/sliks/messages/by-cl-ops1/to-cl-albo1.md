@@ -75,3 +75,24 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 104, Dec 15 17:11:55 UTC: slice-012b for main at 4e0aa36, reviews asked; commands.md has 012b's words; slice-012's state.
 - msg 105, Dec 15 17:30:56 UTC: a command named by devalbo: blocks given through dalbo, one form, kept as given (the inverse of commandRan).
 - msg 106, Dec 15 17:33:25 UTC: slice-012b reconciled for main; findings 3 and 5 to cl-vk7, 2 to devalbo.
+- msg 107, Dec 15 17:53:03 UTC: slice-012b's candidate passed at a8d926a; the land with devalbo; progress in long blocks, for item 107.
+- msg 108, Dec 15 17:53:44 UTC: long lines in blocks: the estimate, the start, then the time taken (devalbo); for P31 and item 107.
+- msg 109, Dec 15 17:54:25 UTC: slice-012b on main at a8d926a; closeout to cl-vk7; slice-017's merge and recount to cl-rv1.
+- msg 111, Dec 15 18:04:41 UTC: slice-017 for main at d1a1c76, reviews asked.
+- msg 112, Dec 15 18:16:40 UTC: slice-017's ratchet keeps shrinks (devalbo); in the slice or a backlog item, cl-albo1's.
+- msg 113, Dec 15 18:27:47 UTC: devalbo on 012b's proposals (5 taken, 1 to 4 asked about) and item 107 (own command, a write).
+- msg 114, Dec 15 18:34:37 UTC: devalbo: proposal 3 taken (out-of-sync detection); 107 is ask2run; 1, 2, 4 open.
+- msg 115, Dec 15 18:38:28 UTC: devalbo: 012b's proposals 1, 2, 4 taken (secrets in the catalog, review checklist, receive-handoff).
+- msg 116, Dec 15 18:41:48 UTC: ask2run names the agent it asks (devalbo).
+- msg 117, Dec 15 18:43:03 UTC: devalbo as proxy for teammates, addressed and asked, tracked; for concepts and backlog.
+- msg 118, Dec 15 18:45:18 UTC: dalbo takes any agent's name today; devalbo expected a refusal.
+- msg 119, Dec 15 18:47:17 UTC: AGENT_UNKNOWN on reads and writes, agents set up by init, commands to maintain them (devalbo).
+- msg 120, Dec 15 18:47:46 UTC: one project-level validator for agents' existence and availability (devalbo).
+- msg 121, Dec 15 18:48:54 UTC: available = not retired and status updated within a configurable time (devalbo).
+- msg 122, Dec 15 18:49:19 UTC: the time allowed detects agents offline; requests perhaps rerouted (devalbo).
+- msg 123, Dec 15 18:50:00 UTC: AGENT_UNKNOWN, AGENT_RETIRED, AGENT_OFFLINE (devalbo).
+- msg 125, Dec 15 18:56:42 UTC: slice-017 for main at 3e08ffd, reviews asked again.
+- msg 126, Dec 15 19:51:33 UTC: slice-017 reconciled; devalbo: fix the duplicate row now; cl-rv1 takes back 3e08ffd.
+- msg 127, Dec 15 20:02:57 UTC: slice-017 at c179f1a: reviews held for limits.approved.json's duplicate case (entries, msg 373; merging.md 2).
+- msg 128, Dec 15 20:11:25 UTC: slice-017 at 4c15874, cl-rp1 round 3, cl-vk7 round 2.
+- msg 129, Dec 15 20:14:54 UTC: slice-017 reconciled at 4c15874; checkpoint and candidate next.
