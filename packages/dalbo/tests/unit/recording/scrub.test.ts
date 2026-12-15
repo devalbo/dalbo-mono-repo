@@ -29,7 +29,7 @@ const scrubbed = (reading: Reading, ...given: readonly string[]): readonly strin
   const read = readWords(words(...given), reading);
   return scrubWords(
     read.map(({ word }) => word),
-    read.map(({ part }) => part),
+    read,
   );
 };
 

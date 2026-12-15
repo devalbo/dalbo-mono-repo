@@ -31,7 +31,7 @@ const lineOf = (program: Program, read: ReadWords): CommandLine => {
   const judged = program === "git" ? byShapeAlone(read) : read;
   const scrubbed = scrubWords(
     judged.map(({ word }) => word),
-    judged.map(({ part }) => part),
+    judged,
   );
   return commandLineSchema.parse([program, ...scrubbed.map((word) => quoted(word))].join(" "));
 };

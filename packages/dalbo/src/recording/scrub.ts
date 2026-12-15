@@ -198,10 +198,14 @@ const byShape = (read: ReadWords, out: ReadonlyMap<number, CliWord>): readonly C
 
 /**
  * `scrubWords` (Design 1, the contract clarified): a command line's words, and slice-012b's reading
- * of them, each word's part, in; the words out, each secret in its place's words.
+ * of them (`readWords`'), each word's part, in; the words out, each secret in its place's words. A
+ * word the reading doesn't reach is judged as a positional, by shape.
  */
-export const scrubWords = (words: readonly CliWord[], parts: readonly Part[]): readonly CliWord[] =>
-  judged(words.map((word, at) => ({ word, part: parts[at] ?? { is: "positional" } })));
+export const scrubWords = (
+  words: readonly CliWord[],
+  reading: readonly { readonly part: Part }[],
+): readonly CliWord[] =>
+  judged(words.map((word, at) => ({ word, part: reading[at]?.part ?? { is: "positional" } })));
 
 /** The program words a kept line begins with, and whether dalbo judges the rest as its command. */
 const programOf = (
