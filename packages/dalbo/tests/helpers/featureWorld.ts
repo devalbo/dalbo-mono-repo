@@ -22,7 +22,7 @@ import { type Counts, storeCounts } from "./storeCounts.ts";
 
 /**
  * The features' world (docs/dalbo/features/): a scenario's workspace and store, the commands it
- * runs on the real binary, and its stores counted. The steps (tests/integration/steps.ts) act on it.
+ * runs on the real binary, and its stores counted. The steps (tests/integration/steps/) act on it.
  */
 
 export const PLANS = join("docs", "dalbo", "plans");

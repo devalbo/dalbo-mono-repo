@@ -2,10 +2,10 @@ import { existsSync } from "node:fs";
 import { Before, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { FACT_TYPES } from "../../src/commands/factsCopy.ts";
-import { MAINTAINER, type Scenario, setStore } from "../helpers/featureWorld.ts";
-import { changed } from "../helpers/heldStores.ts";
-import { loggedIn, logsOf, rootOf } from "../helpers/jsonStoreHeld.ts";
+import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
+import { MAINTAINER, type Scenario, setStore } from "../../helpers/featureWorld.ts";
+import { changed } from "../../helpers/heldStores.ts";
+import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
 
 /**
  * The steps slice-003a3's scenarios add (cl-rv1's verification, W1 to W3): the JSON store at its

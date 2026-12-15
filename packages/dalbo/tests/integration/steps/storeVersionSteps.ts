@@ -3,12 +3,14 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Before, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { CONFIG_FILE } from "../../src/facts/layout/config.ts";
-import { STORE_FILES } from "../../src/facts/storeWhere.ts";
-import { MAINTAINER, Scenario, setStore } from "../helpers/featureWorld.ts";
-import { logsOf, rootOf } from "../helpers/jsonStoreHeld.ts";
-import { storeOf } from "../helpers/realDalbo.ts";
-import { makeVersionOne } from "../helpers/versionOne.ts";
+import { filesOf } from "../../../src/facts/export/zip.ts";
+import { CONFIG_FILE } from "../../../src/facts/layout/config.ts";
+import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
+import { rowsOf, rowsOfCsv } from "../../helpers/commandsRun.ts";
+import { MAINTAINER, Scenario, setStore } from "../../helpers/featureWorld.ts";
+import { logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
+import { freshFolder, storeOf } from "../../helpers/realDalbo.ts";
+import { makeVersionOne } from "../../helpers/versionOne.ts";
 
 /**
  * The steps slice-003a2c's scenarios add (cl-rv1's verification, "Steps they add"): a store version 1
@@ -117,6 +119,52 @@ Then(
   async (world: Scenario, id: string, names: string) => {
     const { stdout } = await world.run(`pnpm dalbo usage --block ${id} --author ${MAINTAINER}`);
     for (const name of names.split(/, | and /u)) expect(stdout).toContain(name);
+  },
+);
+
+/**
+ * What's kept of `command`, each of its rows as one line, read back through `facts export` once the
+ * maintainer's next write has written its reads in (slice-012a, cl-rv1's V5).
+ */
+const keptOf = async (world: Scenario, command: string): Promise<string> => {
+  await world.run(`pnpm dalbo slice add --name kept-in --author ${MAINTAINER}`);
+  const zip = join(await freshFolder(), "kept.zip");
+  const exported = await world.run(`pnpm dalbo facts export ${zip} --author ${MAINTAINER}`);
+  expect(exported.code, exported.stderr).toBe(0);
+  const read = filesOf(new Uint8Array(await readFile(zip)));
+  if (read.is === "refused") throw new Error(read.why);
+  const csv = read.files.find(({ name }) => name === "commandRan.csv");
+  const rows = rowsOfCsv(new TextDecoder().decode(csv?.bytes));
+  return rowsOf(rows, command)
+    .map((row) => JSON.stringify(row))
+    .join("\n");
+};
+
+// What a command's row keeps, by name: a secret's kind in its place, never the secret (slice-012a, V5).
+Then(
+  /^the row kept of (.+?) names (.+)$/u,
+  async (world: Scenario, command: string, names: string) => {
+    const kept = await keptOf(world, command);
+    for (const name of names.split(/, | and /u)) expect(kept).toContain(name.replaceAll('"', ""));
+  },
+);
+
+Then(
+  /^the row kept of (.+?) doesn't name (.+)$/u,
+  async (world: Scenario, command: string, names: string) => {
+    const kept = await keptOf(world, command);
+    for (const name of names.split(/, | and /u)) {
+      expect(kept).not.toContain(name.replaceAll('"', ""));
+    }
+  },
+);
+
+// What a block's view leaves out, by name: a secret in one of its lines (slice-012a, V6).
+Then(
+  /^dalbo usage --block (\S+) doesn't name (.+)$/u,
+  async (world: Scenario, id: string, names: string) => {
+    const { stdout } = await world.run(`pnpm dalbo usage --block ${id} --author ${MAINTAINER}`);
+    for (const name of names.split(/, | and /u)) expect(stdout).not.toContain(name);
   },
 );
 
