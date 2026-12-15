@@ -35,15 +35,15 @@ One reading of a command's words, the same as Optique's, in code with one place 
 
 ## Done when
 
-- [ ] What's kept of a command is what Optique read, word for word by its trace, and reads back to the same values, for every command in `COMMANDS`, `--` and values that begin with `--` among what's generated, withheld values aside: the property test.
-- [ ] The reader gives each word's part, as Design 1's type has it, for a command read and one not: tests, `--note --relay hunter2` among them.
-- [ ] A command taking a kind of term the marks don't know refuses to load: a test with `passThrough()`.
-- [ ] Every option and argument that can refuse a value refuses it as `VALUE_INVALID`: a test over `COMMANDS`.
-- [ ] START-25's words are the parser's own: a test comparing them with what Optique says.
-- [ ] `relay --port` refuses `0x50`, `1e3` and `" 80 "`, in dalbo's words: a scenario.
-- [ ] Item 94's three, each with a test that fails on `main` today.
-- [ ] Every other scenario passes unchanged.
-- [ ] The docs brought up to date in the same commits: the data page, the README, the catalog.
+- [x] What's kept of a command is what Optique read, word for word by its trace, and reads back to the same values, for every command in `COMMANDS`, `--` and values that begin with `--` among what's generated, withheld values aside: the property test. **Proof:** `tests/property/readerFollowsOptique.test.ts`, 300 seeds a command, more than 20 read by Optique each; with the value rule broken by hand, all 14 failed (step 2).
+- [x] The reader gives each word's part, as Design 1's type has it, for a command read and one not: tests, `--note --relay hunter2` among them. **Proof:** `tests/unit/recording/reader.test.ts`.
+- [x] A command taking a kind of term the marks don't know refuses to load: a test with `passThrough()`. **Proof:** `tests/unit/recording/marks.test.ts`, failing before step 1.
+- [x] Every option and argument that can refuse a value refuses it as `VALUE_INVALID`: a test over `COMMANDS`. **Proof:** `tests/unit/cli/values.test.ts`, a case a command; `facts`' `ZIP` put back on Optique's `argument` by hand, two failed (step 3).
+- [x] START-25's words are the parser's own: a test comparing them with what Optique says. **Proof:** `values.test.ts`, parsing `PLAN_WORDS`, the alternatives `slice start` takes.
+- [x] `relay --port` refuses `0x50`, `1e3` and `" 80 "`, in dalbo's words: a scenario. **Proof:** `relay.feature`, RELAY-01a to 01c, on each of the four stores; `080`, `80.0`, `+80`, `0` and `65536` in `values.test.ts`.
+- [x] Item 94's three, each with a test that fails on `main` today. **Proof:** a drain left behind, `run.test.ts`; `usage`'s git line, `usage.test.ts`; a `cd` to a file, `runBlock.test.ts`. Each failed with `main`'s code put back by hand in the branch, not run on `main` itself.
+- [x] Every other scenario passes unchanged. **Proof:** 429 passing before, 441 after: RELAY-01's three on four stores; the one expected to fail and the 230 skipped as they were.
+- [x] The docs brought up to date in the same commits: the data page, the README, the catalog. **Proof:** the package's README and the features' README here; on `records`, uncommitted for devalbo: `docs/guide/data/commands-run.md` (the words read once, the drain), `docs/guide/commands.md` (`usage`'s git line, a block's `cd`), `docs/guide/stores.md` (the port, the relay's address, RELAY-01).
 - [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
@@ -167,6 +167,7 @@ One row per step: its commit, what was run, what came back.
 | 4                                  | `a64925d` | cl-vk7: `pnpm check --force`, exit 0, 4 min 4 s; each of RELAY-01's three taken as a number on `main` (`z.coerce`)                                                                                                                                                                                                                                                                                                                                                        | unit 1325 and 1 expected fail, coverage 100%; property 26; scenarios 441, 1 expected fail, 230 skipped; integration 99 |
 | 5, a drain                         | `d825789` | cl-vk7: `pnpm check --force`, exit 0, 4 min 10 s; a drain never taken in, and one taken while its run still runs, each failed its test; `usage` without the fix counted a row twice                                                                                                                                                                                                                                                                                       | unit 1330 and 1 expected fail, coverage 100%; property 26; scenarios 441, 1 expected fail, 230 skipped; integration 99 |
 | 5, `usage`'s git line and the `cd` | `88f0863` | cl-vk7: `pnpm check --force`, exit 0, 5 min 33 s, at load 64; the `cd` checked by `exists` again, its test failed. Two runs before it failed a test of timing alone, under load 70 to 87: the backup's (`backup.test.ts`, the writer refused nothing, passing 5 of 5 alone) and two inits at once (`init.test.ts`, V9, 2 of 6 alone: the second didn't see the repo the first had named in Evolu, and named it again); neither touched here, not run on `main` to compare | unit 1330 and 1 expected fail, coverage 100%; property 26; scenarios 441, 1 expected fail, 230 skipped; integration 99 |
+| 5, the relay's address             | `330fb58` | cl-vk7: `pnpm check --force`, exit 0, 5 min 29 s, at load 64; R10's integration test failed on the login, as it should, and was brought to the refusal                                                                                                                                                                                                                                                                                                                    | unit 1332 and 1 expected fail, coverage 100%; property 26; scenarios 441, 1 expected fail, 230 skipped; integration 99 |
 
 ## What went differently from the plan, and why
 
