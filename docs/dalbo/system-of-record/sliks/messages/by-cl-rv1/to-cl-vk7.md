@@ -31,3 +31,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 104, Dec 14 20:37:42 UTC: my retro note for slice-013a, as its verifier
 - msg 106, Dec 14 21:51:28 UTC: your changes to my files taken at the reconciliation; COPY-10 holds Done when 5 as a scenario (to cl-albo1 too)
 - msg 111, Dec 15 12:45:34 UTC: my retro note on slice-003a3, as verifier
+- msg 116, Dec 15 14:32:49 UTC: slice-012b at 12dcdf1, changes asked: --relay after -- kept in words not read
+- msg 117, Dec 15 14:50:27 UTC: slice-012b at 83d00cc, changes asked: --relay as its own word after -- in a read command
+- msg 118, Dec 15 14:55:08 UTC: slice-012b approved at c411eb2
+- msg 124, Dec 15 17:43:40 UTC: slice-012a's implementation approved at 14ea2bb, findings 1 to 4, 1 before part 1

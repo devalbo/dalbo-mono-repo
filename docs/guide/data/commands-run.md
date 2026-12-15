@@ -82,6 +82,11 @@ for that isn't built: each is what says where to sharpen next ([a use case](../u
   its command is declared, and one not marked refuses to load; a withheld value is kept as `<withheld>` in its place,
   in `commandTyped` and `resolvedToCommand` both, and inside a line given as one word (a `dalbo cmd` block's). Today
   only `--relay`'s is withheld.
+  **Read once** (slice-012b): both come from one reading of the words, held to Optique's own, word for word, by a
+  property test over every command. A word after an option that takes a value is its value, whatever it begins with,
+  where Optique took it so; `--` ends the options; `resolvedToCommand` has `--` before its positionals when one begins
+  with `-`. Words dalbo couldn't read are read the same way, each word that begins with a dash an option of its own, so
+  `--note --relay hunter2` keeps `hunter2` withheld.
 - **Kept in the repo's own store,** never sent anywhere. **Built on slice-013a's branch:** a write's row goes in that
   command's own write; a read's, or one whose store couldn't be written, waits in the pending file
   (`~/.local/share/dalbo/pending/<repo id>.jsonl`, a JSON row a line), written in at its author's next write, each

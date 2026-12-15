@@ -106,8 +106,9 @@ with how it's known cleared:
 - **slice-012e:** item 101's `status` view built (a slice, not yet added).
 - **slice-003a2b's build:** its two plans taking in Design 11 (a trigger: both handed off again, reconciled).
 - **slice-018, slice-019:** not designed or not reviewed (to monitor: a plan approved).
+- **slice-021:** needs item 101's views, which have no slice yet (to monitor: that slice added and landed).
 
-**Not ordered yet:** slice-020, why a slice can't start, its blockers (item 105, added 2026-12-15); slice-019, one home for each document, reached by reference (added 2026-12-15, a first plan drafted); slice-018, the dailies' sessions part as a tool (item 103, added 2026-12-15, not designed); slice-004 (the BBN notes into the principles), slice-005 (spike: Linked Data
+**Not ordered yet:** slice-021, a VS Code plugin showing `status` and the named views in an editor tab, for any project's setup (item 108, added 2026-12-15, `l7eP2Rnz`; needs item 101's views first); slice-020, why a slice can't start, its blockers (item 105, added 2026-12-15); slice-019, one home for each document, reached by reference (added 2026-12-15, a first plan drafted); slice-018, the dailies' sessions part as a tool (item 103, added 2026-12-15, not designed); slice-004 (the BBN notes into the principles), slice-005 (spike: Linked Data
 and content addressing), slice-006 (observations), slice-007 (spike: a slice mapped to issues in other trackers, item 47), slice-009 and slice-010 (the hook's kind check, the linters as a baseline: in the backlog's "Up next", with slice-004 and slice-005, claimable in parallel), and the backlog's numbered items. They have no
 "needs first" recorded; item 36 is what would record it. Three backlog items wait on `records` to be carried to `main` with the next slice's docs (`backlog-to-carry.md`): 95, a spike
 on **substores**, for later; 96, **dalbo on a plain folder** with no repo; 97, **several repos or contexts**, short ids and

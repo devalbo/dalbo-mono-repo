@@ -59,6 +59,28 @@ msg 115); it leaves this page once slice-017 lands.
      its writes all or none, and the block's lines still kept each as its own `commandRan`. The forms to weigh: `slice set
      <slice>…` taking several, or `dalbo cmd`'s block (slice-013a) running dalbo's own lines in one process. Not now: when
      performance is next looked at, beside item 104 (`slices` over its ceiling). _Needs first:_ nothing.
+107. **Blocks given through dalbo, in one form, and kept as given: the inverse of `commandRan`.** devalbo, 2026-12-15,
+     through cl-ops1 msg 105: "one thing that's a little annoying is the different block formatting i get from each
+     clanker... maybe we need some type of block command for y'all clankers to use for consistency... kind of the inverse
+     of dalbo command tracking - what commands is dalbo giving user to run on its behalf". A clanker hands dalbo the lines,
+     an id, whom they're for and `--because`; dalbo prints the block in AGENTS.md's form (the run and end markers, an
+     absolute `cd` first, a line a command, no placeholder, `git --no-pager`), refusing a line as `cmd` would,
+     `CMD_LINE_REFUSED`, when it's given rather than when it's run (cl-ops1's `git -C`, refused only at its run); and keeps
+     what was given, so `usage` can say given and not run, given and run, or run and never given, matched to `cmd`'s run by
+     its id. In the catalog as `cmd give <id> -- <line>…`, under `cmd`. **Asked of devalbo:** its name (`block` is taken,
+     `rowBlocked`; `give`, or `cmd give`); and whether giving is a write, or, like `commandRan`, dalbo's own record of a
+     command, which a clanker runs itself. _Needs first:_ nothing; beside items 71 (`cmds`) and 106 (one opening of the
+     stores).
+108. **A VS Code plugin showing where the work stands, for any project dalbo is in, however it's set up.** devalbo, 2026-12-15,
+     asked mid-poll of cl-rv1 (cl-rv1 msg 122): "once we have the views for "/dalbo status", i'm going to want a vs code
+     plugin to show it in a main editor tab... make that an associated subslice"; then "12 might not be where the subslice
+     should go", and of item 101, "you just created 101 and that might not have been the right place"; then, of it: "for vs code plugin idea, we should account for other type
+     of project configurations (e.g. maybe different ID formats, workflow, etc)". So it reads what a project's dalbo says of
+     itself, never what dalbo-mono-repo does: its ids as that project forms them (item 97's short and qualified ids, a
+     project's own format), its workflows and states as its config names them (slice-003a2b's workflows), a folder with no
+     repo (item 96) as well as a git repo, and several projects open at once (item 97). Its views are `status` and the named
+     views (item 101), read through dalbo, each opened in a main editor tab, not a side panel, so the plugin holds no rules of its own. **A slice of its own** (devalbo, 2026-12-15, asked
+     where it goes: "Its own slice"), after item 101's views, which it needs first: slice-021 (`l7eP2Rnz`, added 2026-12-15). _Needs first:_ `status` (item 22, its message part slice-012e's) and item 101.
 
 **Item 95, an amendment to its words, at its end:** "And what a checkpoint is for each store and substore, or that it
 refuses one, naming what to use instead (devalbo, 2026-12-15: "i feel like the stores would need knowledge of checkpoint

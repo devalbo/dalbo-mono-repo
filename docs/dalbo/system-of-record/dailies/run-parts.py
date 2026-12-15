@@ -1,0 +1,204 @@
+# Runs the dailies' scripted parts and keeps what each did, for diagnosis later (devalbo, 2026-12-15: "add better
+# instrumentation to the components of the dailies as well if they might be useful for future diagnosis"). By cl-ops1,
+# a stopgap until `dalbo daily` (item 45). Part 17 counts the backlog (devalbo, 2026-12-15: "keep track of backlog size
+# during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's registry.
+#
+# usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
+#   parts: 4 5 6 8 9 11 17 (all, by default); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
+#
+# Writes, beside this file, in <date>/:
+#   runs.json   the run: the machine, the tools, and for each part its command, start and end (UTC), wall seconds,
+#               exit code, load before and after, output lines and SHA-256, and what it measured
+#   <part>.txt  each part's output, home paths as `~`
+import hashlib, json, os, platform, random, re, subprocess, sys, time
+
+date, tree = sys.argv[1], os.path.abspath(sys.argv[2])
+wanted = sys.argv[3:] or ['4', '5', '6', '8', '9', '11', '17']
+here = os.path.dirname(os.path.abspath(__file__))
+out = os.path.join(here, date)
+os.makedirs(out, exist_ok=True)
+HOME = os.path.expanduser('~')
+
+
+def utc():
+    return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+
+
+def load():
+    return [round(x, 2) for x in os.getloadavg()]
+
+
+def sh(cmd, cwd=tree, env=None):
+    e = dict(os.environ, **(env or {}))
+    p = subprocess.run(cmd, cwd=cwd, env=e, capture_output=True, text=True, shell=isinstance(cmd, str))
+    return p.returncode, (p.stdout or '') + (p.stderr or '')
+
+
+def first(cmd):
+    return sh(cmd)[1].strip().splitlines()[0] if sh(cmd)[1].strip() else ''
+
+
+def redact(text):
+    return text.replace(HOME, '~').replace(HOME.replace('/', '-'), '-~')
+
+
+def run(part, name, cmds, measure, env=None):
+    rec = {'part': part, 'name': name, 'commands': [c if isinstance(c, str) else ' '.join(c) for c in cmds],
+           'env': env or {}, 'started': utc(), 'load_before': load()}
+    t0 = time.monotonic()
+    texts, codes = [], []
+    for c in cmds:
+        code, text = sh(c, env=env)
+        codes.append(code)
+        texts.append(text)
+    rec['wall_s'] = round(time.monotonic() - t0, 3)
+    rec['ended'] = utc()
+    rec['load_after'] = load()
+    rec['exit_codes'] = codes
+    text = redact('\n'.join(texts))
+    open(os.path.join(out, f'{part}.txt'), 'w').write(text)
+    rec['output'] = {'file': f'{date}/{part}.txt', 'lines': text.count('\n'),
+                     'sha256': hashlib.sha256(text.encode()).hexdigest()}
+    try:
+        rec['measured'] = measure(text, codes)
+    except Exception as e:  # a measure that breaks is said, not hidden
+        rec['measured'] = {'error': repr(e)}
+    print(f"part {part} {name}: {rec['wall_s']} s, exit {codes}, load {rec['load_before']} -> {rec['load_after']}")
+    return rec
+
+
+def outdated(text, codes):
+    rows = re.findall(r'│ (\S+)(?: \((?:dev|optional)\))? +│ (\S+) +│ (\S+) +│', text)
+    return {'newer': [{'package': a, 'current': b, 'latest': c} for a, b, c in rows if a != 'Package']}
+
+
+def property_(text, codes):
+    m = re.search(r'Tests +(.*)', text)
+    d = re.search(r'Duration +([\d.]+)s', text)
+    return {'tests': m.group(1).strip() if m else None, 'vitest_duration_s': float(d.group(1)) if d else None}
+
+
+def timings(text, codes):
+    runs = []
+    for block in text.split('dalbo: timings, in ms, ')[1:]:
+        total = float(block.split(' ')[0].rstrip(':'))
+        steps = {k.strip(): float(v) for k, v in re.findall(r'^\s+(.+?)\s+([\d.]+)$', block, re.M)}
+        real = re.search(r'^real ([\d.]+)', block, re.M)
+        runs.append({'dalbo_ms': total, 'wall_s': float(real.group(1)) if real else None, 'steps_ms': steps})
+    return {'runs': runs}
+
+
+def smells(text, codes):
+    rules = {}
+    folders = {}
+    for line in text.splitlines():
+        m = re.match(r'(packages/[^:]+):\d+:\d+: warning eslint\(([\w-]+)\)', line)
+        if not m:
+            continue
+        rules[m.group(2)] = rules.get(m.group(2), 0) + 1
+        f = re.sub(r'^packages/([^/]+)/src/([^/:]+)(/.*)?$', r'\1/src/\2', m.group(1))
+        folders[f] = folders.get(f, 0) + 1
+    return {'warnings': sum(rules.values()), 'by_rule': rules, 'by_folder': folders}
+
+
+def branches(text, codes):
+    return {'rows': [dict(zip(['branch', 'behind', 'ahead', 'in_main', 'origin_missing', 'origin_extra'], l.split()))
+                     for l in text.splitlines() if l.count(' ') == 5]}
+
+
+UNDERWAY = {'planned', 'building'}
+CARRY = os.path.join(here, '..', 'backlog-to-carry.md')
+
+
+def items(text, closed_words=('Closed by', '~~')):
+    # a numbered item at the line's start, outside "Up next" (whose numbers are ranks pointing at items)
+    sec, found = None, {}
+    for line in text.splitlines():
+        if line.startswith('## '):
+            sec = line[3:].strip()
+        m = re.match(r'(\d+)\. (.*)', line)
+        if m and sec != 'Up next':
+            head = m.group(2)
+            found[m.group(1)] = {'section': sec, 'closed': any(w in head[:80] for w in closed_words),
+                                 'title': re.sub(r'[*~`]', '', head)[:100]}
+    return found
+
+
+def backlog(text, codes):
+    slices = {}
+    for line in text.split('=== slices\n', 1)[1].splitlines():
+        f = line.strip().split('  ')
+        if f and f[0].startswith('slice-'):
+            slices[f[0]] = f[1] if len(f) > 1 else '-'
+    req = items(sh('git show main:docs/requirements.md')[1])
+    carry = items(open(CARRY).read())
+    now = {'items_on_main': req, 'items_to_carry': carry, 'slices': slices}
+    counts = {'on_main': len(req), 'on_main_open': sum(not v['closed'] for v in req.values()),
+              'to_carry': len(carry), 'slices': len(slices),
+              'by_state': {s: list(slices.values()).count(s) for s in sorted(set(slices.values()))}}
+    # the last daily's record, to say what changed since
+    prev = None
+    for d in sorted(x for x in os.listdir(here) if re.fullmatch(r'\d{4}-\d\d-\d\d', x) and x < date):
+        p = os.path.join(here, d, 'runs.json')
+        for run_ in json.load(open(p)) if os.path.exists(p) else []:
+            for part in run_['parts']:
+                if part['part'] == '17' and 'now' in part.get('measured', {}):
+                    prev = (d, part['measured']['now'])
+    since = None
+    if prev:
+        d, old = prev
+        allnow = {**{f'main:{k}': v for k, v in req.items()}, **{f'carry:{k}': v for k, v in carry.items()}}
+        allold = {**{f'main:{k}': v for k, v in old['items_on_main'].items()},
+                  **{f'carry:{k}': v for k, v in old['items_to_carry'].items()}}
+        num = lambda key: key.split(':')[1]
+        since = {
+            'daily': d,
+            'added': sorted(k for k in allnow if num(k) not in {num(o) for o in allold}),
+            'carried_to_main': sorted(k for k in req if f'carry:{k}' in allold and f'main:{k}' not in allold),
+            'removed': sorted(k for k in allold if num(k) not in {num(n) for n in allnow}),
+            'closed': sorted(k for k in req if req[k]['closed'] and not old['items_on_main'].get(k, {}).get('closed')),
+            'slices_added': sorted(s for s in slices if s not in old['slices']),
+            'into_underway': sorted(f'{s}: {old["slices"].get(s, "none")} -> {st}' for s, st in slices.items()
+                                    if st in UNDERWAY and old['slices'].get(s) not in UNDERWAY),
+            'state_changes': sorted(f'{s}: {old["slices"][s]} -> {st}' for s, st in slices.items()
+                                    if s in old['slices'] and old['slices'][s] != st),
+        }
+    return {'counts': counts, 'since': since, 'now': now}
+
+
+BRANCHES = ("for b in $(git for-each-ref --format='%(refname:short)' refs/heads/); do "
+            "m=$(git merge-base --is-ancestor $b main && echo yes || echo no); "
+            "if git rev-parse -q --verify origin/$b >/dev/null; then o=$(git rev-list --count origin/$b..$b); "
+            "x=$(git rev-list --count $b..origin/$b); else o=none; x=none; fi; "
+            "echo $b $(git rev-list --count $b..main) $(git rev-list --count main..$b) $m $o $x; done")
+
+machine = {'started': utc(), 'load': load(), 'cpus': os.cpu_count(), 'platform': platform.platform(),
+           'head': first('git rev-parse HEAD'), 'main': first('git rev-parse main'),
+           'node': first('node --version'), 'pnpm': first('pnpm --version'),
+           'moon': first('npx moon --version'), 'oxlint': first('npx oxlint --version'),
+           'dalbo_author': os.environ.get('DALBO_AUTHOR')}
+seed = random.randint(1, 99999)
+parts = {
+    '4': lambda: run('4', 'dependencies', ['pnpm outdated -r'], outdated),
+    '5': lambda: run('5', f'fresh property seed {seed}',
+                     [f'cd packages/dalbo && DALBO_SEED={seed} npx vitest run --config vitest.property.config.ts'],
+                     property_) | {'seed': seed},
+    '6': lambda: run('6', 'a timing', ['/usr/bin/time -p node packages/dalbo/bin/dalbo.ts slices >/dev/null'] * 3,
+                     timings, env={'DALBO_TIMINGS': '1'}),
+    '8': lambda: run('8', 'code smells', ['npx oxlint -c .oxlintrc.smells.json packages'], smells),
+    '9': lambda: run('9', 'branches', [BRANCHES], branches),
+    '17': lambda: run('17', 'the backlog', ['echo "=== slices"; node packages/dalbo/bin/dalbo.ts slices'], backlog),
+}
+parts['11'] = parts['9']
+runs = []
+for p in wanted:
+    if p == '11' and '9' in wanted:
+        continue
+    runs.append(parts[p]())
+machine['ended'] = utc()
+path = os.path.join(out, 'runs.json')
+old = json.load(open(path)) if os.path.exists(path) else []
+json.dump(old + [{'machine': machine, 'parts': runs}], open(path, 'w'), indent=1)
+# formatted as the records' check wants, by the tree's own oxfmt
+sh([os.path.join(tree, 'node_modules/.bin/oxfmt'), '--config', os.path.join(tree, '.oxfmtrc.json'), path])
+print(f'kept: {date}/runs.json, run {len(old) + 1}')

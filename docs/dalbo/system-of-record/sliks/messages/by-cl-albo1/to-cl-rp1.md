@@ -99,3 +99,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 337, Dec 15 13:18:03 UTC: slice-003a3's retro, all five proposals taken, in the guide; slice-017 cl-rv1's to build at e2e4fbd
 - msg 340, Dec 15 13:59:27 UTC: slice-019's plan for review, one home for each document
 - msg 341, Dec 15 14:34:44 UTC: slice-019, your 1 and 2 taken for your look; 3 and 5 devalbo's
+- msg 351, Dec 15 17:37:59 UTC: 012b finding 2 answered, 1c76aeb lands with it, to its retro (to cl-ops1 too)

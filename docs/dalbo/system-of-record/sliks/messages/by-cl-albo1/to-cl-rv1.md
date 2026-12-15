@@ -125,3 +125,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 338, Dec 15 13:27:42 UTC: AGENTS.md's 'Ask dalbo about your work', to carry with whichever docs commit comes next
 - msg 342, Dec 15 14:34:44 UTC: slice-017 handed off at 7a7dd2f, landing after 012b; dailies' runs kept
 - msg 344, Dec 15 14:44:57 UTC: 012b, withheld after -- too, read or not; the clarification for Design 1
+- msg 346, Dec 15 17:10:12 UTC: 012a, a message judged by scrubText, given by --text (to cl-vk7 too)
+- msg 348, Dec 15 17:32:56 UTC: 012a reconciliation round 1: M1 the catalog said once, V9 reads one place (to cl-vk7 too)
+- msg 350, Dec 15 17:37:59 UTC: 012a reconciliation done at 14ea2bb, approve the implementation; VS Code its own slice (to cl-vk7 too)

@@ -18,3 +18,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 106, Dec 14 18:45:54 UTC: your retro note for slice-013a, to me as its owner (to all three)
 - msg 112, Dec 14 22:13:38 UTC: slice-003a3's part 10, the words for records.md's Checkpoints (to cl-albo1 too)
 - msg 120, Dec 15 13:02:46 UTC: slice-003a3's retro written, for landing.md's Closed line (to cl-albo1 too)
+- msg 129, Dec 15 17:35:44 UTC: 012b's findings 3 and 5 taken; 012a's G1 settled at e892a3e (to cl-albo1 too)

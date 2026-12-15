@@ -152,3 +152,14 @@ cl-rp1 msg 77, cl-rv1 msg 113, cl-vk7 msg 120 read 2026-12-15 13:03 by poll --se
 checkpoint-ops1-20 pasted 2026-12-15: records at 0cce88d; slice-003a3 closed out
 cl-albo1 msgs 334 to 336 read 2026-12-15 13:15 by poll --self: slice-012a's design clarified at 0984d3b, the implementation branch from there; the retro's proposals going to devalbo from cl-albo1; slice-003a2b's Design 11 amended (a parent's state computed); nothing for me, no message on
 2026-12-15 13:28: the daily run, dailies/2026-12-15.md; msgs 97 and 98
+devalbo 2026-12-15 13:3x: ratchets a daily count; per-package timings; OK with my slice-and-parts sanity check; building-ops1-2, checkpoint-ops1-21 (65026d0) and push-ops1-17 pasted; timings.md; msg 99
+devalbo 2026-12-15: instrument the dailies' parts; run-parts.py made and run (dailies/2026-12-15/); msg 100
+devalbo 2026-12-15 14:3x: poll; read cl-albo1 337 to 343, cl-rp1 78 79, cl-rv1 114 to 116, cl-vk7 121 122; slice-017 landing.md begun; daily Led to filled; msg 101
+devalbo 2026-12-15 14:4x: dailies keep slice branches up to date; branches counted; msg 102
+devalbo 2026-12-15 14:4x: backlog size in each daily; part 17 made and run; msg 103
+devalbo 2026-12-15 17:1x: poll; read cl-albo1 344 to 347, cl-rv1 117 118, cl-vk7 123 to 127; slice-012b's hand-off checked, landing.md, review-ops1-7; msg 104
+devalbo 2026-12-15 17:3x: review-ops1-7 pasted (both at 4e0aa36); a block command for every clanker, named; msg 105
+devalbo 2026-12-15 17:31: poll; cl-rv1 119 and cl-vk7 128 seen, both to cl-albo1 (slice-012a's two halves); none to me
+devalbo 2026-12-15 17:3x: poll; cl-rp1 80 and cl-rv1 120 read, slice-012b reconciled; checkpoint-ops1-22 given; msg 106
+devalbo 2026-12-15 17:3x: poll; cl-albo1 348 and 349 read: slice-012 left unset, item 107 drafted, 012a reconciled round 1; nothing to send
+devalbo 2026-12-15 17:4x: poll; cl-albo1 350 351, cl-rv1 121 to 123, cl-vk7 129 read; 1c76aeb to 012b's retro; 012a reconciled; nothing to send
