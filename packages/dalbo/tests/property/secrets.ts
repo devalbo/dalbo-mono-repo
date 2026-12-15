@@ -48,7 +48,7 @@ export const SECRETS: readonly Secret[] = [
   one("a token", "AKIAIOSFODNN7EXAMPLQ", "IOSFODNN7EXAMPLQ"),
   one("a token", "xoxb-1234567890-abcdefSlackTok", "abcdefSlackTok"),
   one("a token", "sk-ant-api03-AnthropicK3yV4lue", "AnthropicK3yV4lue"),
-  one("a token", "sk-proj-OpenAiK3yV4lueXyz", "OpenAiK3yV4lueXyz"),
+  one("a token", "sk-proj-OpenAiK3yV4lueXyzAbCdEfGhIjKlMnOpQrStUv", "OpenAiK3yV4lueXyz"),
   one("a token", "npm_NpmT0k3nV4lueAbCdEfGhIjKlMnOpQrStUvW", "NpmT0k3nV4lue"),
   one(
     "a token",

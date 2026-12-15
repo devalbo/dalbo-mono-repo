@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
-import { readWords, UNREAD } from "../../src/recording/reader.ts";
+import { type Part, type Reading, readWords, UNREAD } from "../../src/recording/reader.ts";
 import { scrubText, scrubWords } from "../../src/recording/scrub.ts";
 import { generated, type Random } from "../helpers/seeded.ts";
 
@@ -11,6 +11,10 @@ import { generated, type Random } from "../helpers/seeded.ts";
  * `scrubWords` and `scrubText` unchanged. No word begins with a dash: in words not read, one is an
  * unknown option, and its value is taken by design. Seeded: a failure names its seed.
  */
+
+/** Each word's part, as slice-012b's reader gives it: what `scrubWords` takes beside the words. */
+const partsOf = (words: readonly CliWord[], reading: Reading): readonly Part[] =>
+  readWords(words, reading).map(({ part }) => part);
 
 const CASES = 400;
 
@@ -59,7 +63,7 @@ describe("slice-012a, V4: nothing that isn't a secret is taken", () => {
   it("a line of dalbo's ids, hashes, branches and paths, read as no command, by scrubWords", () => {
     generated(CASES, (random) => {
       const given = aLine(random);
-      expect(scrubWords(given, readWords(given, UNREAD)), given.join(" ")).toEqual(given);
+      expect(scrubWords(given, partsOf(given, UNREAD)), given.join(" ")).toEqual(given);
     });
   });
 
@@ -73,7 +77,7 @@ describe("slice-012a, V4: nothing that isn't a secret is taken", () => {
   it("each of them alone, both ways", () => {
     for (const word of KEPT) {
       const given = [cliWordSchema.parse(word)];
-      expect(scrubWords(given, readWords(given, UNREAD)), word).toEqual(given);
+      expect(scrubWords(given, partsOf(given, UNREAD)), word).toEqual(given);
       expect(scrubText(word), word).toBe(word);
     }
   });
