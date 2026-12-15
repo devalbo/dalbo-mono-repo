@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { succeeded } from "../../../src/commands/result.ts";
-import { asMeOf, authorOf, storeKindOf } from "../../../src/commands/storeChoice.ts";
+import { asMeOf, authorOf, builtKindOf } from "../../../src/commands/storeChoice.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { plainResult } from "../../helpers/plainError.ts";
@@ -44,15 +44,15 @@ describe("the author (slice-002a2, Design 2)", () => {
   });
 });
 
-describe("the store the commands open (slice-002a2, Design 1)", () => {
+describe("the store import builds (slice-002a2, Design 1; slice-003a3, part 4)", () => {
   it("is parity unless DALBO_STORE says sqlite or evolu", () => {
-    expect(storeKindOf(inWorkspace().ctx)).toEqual(succeeded("parity"));
-    expect(storeKindOf(inWorkspace({ store: "sqlite" }).ctx)).toEqual(succeeded("sqlite"));
-    expect(storeKindOf(inWorkspace({ store: "evolu" }).ctx)).toEqual(succeeded("evolu"));
+    expect(builtKindOf(inWorkspace().ctx)).toEqual(succeeded("parity"));
+    expect(builtKindOf(inWorkspace({ store: "sqlite" }).ctx)).toEqual(succeeded("sqlite"));
+    expect(builtKindOf(inWorkspace({ store: "evolu" }).ctx)).toEqual(succeeded("evolu"));
   });
 
   it("refuses a DALBO_STORE it can't read, naming the three", () => {
-    expect(plainResult(storeKindOf(inWorkspace({ store: "postgres" }).ctx))).toEqual({
+    expect(plainResult(builtKindOf(inWorkspace({ store: "postgres" }).ctx))).toEqual({
       success: false,
       error: {
         code: "VALUE_INVALID",

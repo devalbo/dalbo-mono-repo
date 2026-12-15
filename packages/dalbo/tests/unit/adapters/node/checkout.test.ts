@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { checkoutCommit } from "../../../src/adapters/checkout.ts";
-import { path } from "../../helpers/fakeContext.ts";
+import { checkoutCommit } from "../../../../src/adapters/node/checkout.ts";
+import { path } from "../../../helpers/fakeContext.ts";
 
 /**
  * dalbo's own commit, read from a checkout's `.git` files (slice-013a, chosen 16): laid out by hand

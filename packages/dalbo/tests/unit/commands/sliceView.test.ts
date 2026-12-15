@@ -2,7 +2,7 @@ import { fakeContext, workspaceFiles, seedBoth } from "../../helpers/fakeContext
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
-import { listSlices } from "../../../src/commands/sliceView.ts";
+import { listSlices } from "../../../src/commands/slicesListed.ts";
 import type { BranchStart } from "../../../src/adapters/ports.ts";
 import {
   blobSchema,

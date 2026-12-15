@@ -13,7 +13,7 @@ import { startPurpose } from "../commands/slicePurpose.ts";
 import { updateSlice } from "../commands/sliceSet.ts";
 import { type Started, startSlice } from "../commands/sliceStart.ts";
 import { printStartsAgain } from "../commands/sliceStartAgain.ts";
-import { listSlices } from "../commands/sliceView.ts";
+import { listSlices } from "../commands/slicesListed.ts";
 import { RELAY_PORT, serveRelay, type WriteArgs } from "../commands/storeAccess.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
 import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relayAddress.ts";
@@ -50,14 +50,14 @@ export const USAGE: Usage = usageSchema.parse(`usage:
   DALBO_STORE=<store> dalbo facts migrate --reviewed <hash> [--author <agent>]
   dalbo facts export <zip> <reads>
   DALBO_STORE=<store> dalbo facts import <zip> <writes>
-  dalbo init [--store sqlite|evolu|parity] [--author <agent>]
+  dalbo init [--store json|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
   dalbo relay [--port 4398]
   dalbo usage [--command <name>] [--agent <agent>] [--since <when>] [--block <id>] <reads>
   dalbo cmd <id> <writes> -- <line>…
   dalbo help
 
-  writes: [--author <agent>] [--relay <ws url>]   to sqlite and evolu both
-  reads:  [--author <agent>] [--relay <ws url>]   from both, refused when they differ
+  writes: [--author <agent>] [--relay <ws url>]   to every store the config names
+  reads:  [--author <agent>] [--relay <ws url>]   from each, refused when they differ
   every command: [--because "<why>"] [--prompted-by <slik>] [--asked-by <agent>] [--keep-output]
   author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
   states: planned backlog building landed-on-parent landed-on-main dropped

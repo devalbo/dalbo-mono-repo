@@ -5,7 +5,7 @@ import { purposeSubsliceOf } from "../../../src/commands/sliceIds.ts";
 import { type PurposeStartAsked, startPurpose } from "../../../src/commands/slicePurpose.ts";
 import { branchNameSchema, commitSchema, sliceNameSchema } from "../../../src/facts/sliceSchema.ts";
 import { filePathSchema } from "../../../src/adapters/ports.ts";
-import { listSlices } from "../../../src/commands/sliceView.ts";
+import { listSlices } from "../../../src/commands/slicesListed.ts";
 import { planTitleSchema, shortNameSchema } from "../../../src/commands/planFile.ts";
 import { ALL, asked, DEVALBO, id, IN_REPO, READ, WRITE } from "../../helpers/sliceCommands.ts";
 import { sliceStartedOnBranchFact } from "../../helpers/sliceFacts.ts";

@@ -12,6 +12,7 @@ import type { JudgedStore } from "../../src/facts/layout/version.ts";
 import { judgedStoreOf } from "../../src/facts/layout/version.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
+import { configOf } from "./storeConfigs.ts";
 
 /** A folder of its own for a test, inside one of its own, deleted by `done`. */
 export const scratchFolder = (): { readonly folder: string; readonly done: () => void } => {
@@ -120,5 +121,8 @@ export const lockHolder = (folder: StoreFolder): Promise<Helper> =>
 export const judgedAt = async (folder: StoreFolder): Promise<JudgedStore> => {
   await mkdir(folder, { recursive: true });
   makeSqliteStore(DALBO_SQLITE, sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)));
-  return judgedStoreOf(folder, { is: "current" });
+  return judgedStoreOf(folder, { is: "current" }, configOf("parity"));
 };
+
+/** Where a store's words go when a test doesn't look at them: nowhere. */
+export const SAID_NOTHING = (): void => undefined;

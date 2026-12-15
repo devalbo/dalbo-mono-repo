@@ -50,16 +50,18 @@ describe("dalbo init on nothing (V46)", () => {
     },
   );
 
-  it("asks in a terminal, picking none, the pair said to be for developing dalbo", async () => {
+  it("asks in a terminal, the JSON store first, the pair and the trio said to be for developing dalbo", async () => {
     const fake = fakeOn(NOTHING, { answers: ["evolu"] });
     expect((await cli(fake, "init")).code).toBe(0);
     expect(fake.layout.asked).toEqual([
       {
         question: "which store should this repo keep?",
         choices: [
+          "json: files of JSON lines in the repo's system of record, kept in git (recommended)",
           "sqlite: one SQLite file",
           "evolu: Evolu's databases, one an author",
-          "parity: both, kept equal, for developing dalbo",
+          "parity: sqlite and evolu, kept equal, for developing dalbo",
+          "trio: all three, kept equal, for developing dalbo",
         ],
       },
     ]);

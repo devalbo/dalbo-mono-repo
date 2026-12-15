@@ -2,13 +2,12 @@ import { lineBreak, message, optionName, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { join, resolve } from "node:path";
 import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
-import type { Again } from "./sliceStartChecks.ts";
+import { type Again, sourceOf } from "./sliceStartChecks.ts";
 import {
   type BranchName,
   type Commit,
   type PlanPath,
   type PlanSource,
-  planSourceSchema,
   type SliceId,
 } from "../facts/sliceSchema.ts";
 import {
@@ -51,7 +50,7 @@ const HOW_TO = /^How to use this template:[\s\S]*?\r?\n\r?\n/mu;
 
 const draftOf = async (
   ctx: Context,
-  from: FilePath,
+  { root, from }: { readonly root: FilePath; readonly from: FilePath },
   template: { readonly file: FilePath; readonly text: PlanText },
   asked: StartAsked,
 ): Promise<CommandResult<{ readonly text: PlanText; readonly source: PlanSource }>> => {
@@ -69,7 +68,7 @@ const draftOf = async (
               .replace(HOW_TO, "")
               .replaceAll("<date>", new Date(ctx.now()).toISOString().slice(0, 10)),
           ),
-          source: planSourceSchema.parse(template.file),
+          source: sourceOf(root, template.file),
         });
   }
   const file = filePathSchema.parse(resolve(from, planFrom));
@@ -81,7 +80,7 @@ const draftOf = async (
   }
   return succeeded({
     text: planTextSchema.parse(await ctx.files.readText(file)),
-    source: planSourceSchema.parse(file),
+    source: sourceOf(root, file),
   });
 };
 
@@ -94,7 +93,7 @@ export const planFor = async (
 ): Promise<CommandResult<SlicePlan>> => {
   const file = filePathSchema.parse(join(root, TEMPLATE));
   const template = { file, text: planTextSchema.parse(await ctx.files.readText(file)) };
-  const draft = await draftOf(ctx, from, template, asked);
+  const draft = await draftOf(ctx, { root, from }, template, asked);
   if (!draft.success) {
     return draft;
   }

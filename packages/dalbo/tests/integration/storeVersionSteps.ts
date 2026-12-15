@@ -6,6 +6,7 @@ import { expect } from "vitest";
 import { CONFIG_FILE } from "../../src/facts/layout/config.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { MAINTAINER, Scenario, setStore } from "../helpers/featureWorld.ts";
+import { logsOf, rootOf } from "../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../helpers/realDalbo.ts";
 import { makeVersionOne } from "../helpers/versionOne.ts";
 
@@ -24,9 +25,10 @@ Before((world: Scenario) => {
   return Promise.resolve();
 });
 
-/** The scenario's store folder emptied, whatever its set-up made of it. */
+/** The scenario's store folder emptied, whatever its set-up made of it, and the JSON store's root. */
 const emptied = async (world: Scenario): Promise<void> => {
   await rm(storeOf(world.folder), { recursive: true, force: true });
+  await rm(rootOf(world.folder), { recursive: true, force: true });
 };
 
 // A folder no dalbo has set up: nothing in it (Design 1, `not-set-up` with nothing found).
@@ -37,11 +39,23 @@ Given("the store hasn't been set up", async (world: Scenario) => {
 // A store version 1 made: the set's stores, with no config (Design 3).
 Given("the store is version 1's", async (world: Scenario) => {
   await emptied(world);
-  await makeVersionOne(storeOf(world.folder), setStore(), world.relay);
+  const store = setStore();
+  // Version 1 was SQLite and Evolu, made before the JSON store was (slice-003a3): none to make.
+  if (store === "json") {
+    world.context.skip();
+    return;
+  }
+  world.aboutThePair();
+  await makeVersionOne(storeOf(world.folder), store, world.relay);
 });
 
-// Lost, as by a person's `rm`: the set's first store, SQLite's file or Evolu's folder.
+// Lost, as by a person's `rm`: the set's first store, SQLite's file or Evolu's folder, or the JSON
+// store's logs, its `store/` at the root (slice-003a3).
 Given("the set's store has been lost", async (world: Scenario) => {
+  if (setStore() === "json") {
+    await rm(logsOf(world.folder), { recursive: true, force: true });
+    return;
+  }
   const lost = setStore() === "evolu" ? STORE_FILES.evolu : STORE_FILES.sqlite;
   await rm(join(storeOf(world.folder), lost), { recursive: true, force: true });
 });
@@ -61,12 +75,12 @@ Given("SQLite's file isn't a database", async (world: Scenario) => {
 
 // Set up as a person would, `init` told the set's store, so nothing is asked (Design 1).
 Given("the store has been set up", async (world: Scenario) => {
-  await world.setUp(`pnpm dalbo init --store ${setStore()} --author ${MAINTAINER}`);
+  await world.setUp(`pnpm dalbo init ${world.initStore()} --author ${MAINTAINER}`);
 });
 
 // The command a scenario is about, `init` told the set's store (`--store sqlite`, and so on).
 When("I run init for the set's store", async (world: Scenario) => {
-  await world.runAsAsked(`pnpm dalbo init --store ${setStore()} --author ${MAINTAINER}`);
+  await world.runAsAsked(`pnpm dalbo init ${world.initStore()} --author ${MAINTAINER}`);
 });
 
 // The set's store rebuilt (slice-003a2a): the first run, then the second for each store it names,
@@ -164,10 +178,13 @@ Given("SQLite's file has been lost", async (world: Scenario) => {
 });
 
 // A config edited by hand: its first store's file, or folder, renamed (Design 1, the schema's
-// refusals). SQLite's entry names a file and Evolu's a folder, so whichever the set's first is.
+// refusals). SQLite's entry names a file, Evolu's a folder, and the JSON store's an absolute root
+// (slice-003a3), so whichever the set's first is.
 Given(/^the config's first store is named "(.+)"$/u, async (world: Scenario, name: string) => {
   await configChanged(world, (config) => {
-    const type = setStore() === "evolu" ? "evolu" : "sqlite";
-    entryField(config, type, "config", type === "evolu" ? { folder: name } : { file: name });
+    const set = setStore();
+    const type = set === "parity" ? "sqlite" : set;
+    const named = { sqlite: { file: name }, evolu: { folder: name }, json: { root: name } };
+    entryField(config, type, "config", named[type]);
   });
 });

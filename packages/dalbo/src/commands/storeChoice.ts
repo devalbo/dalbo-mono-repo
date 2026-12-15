@@ -11,7 +11,7 @@ import {
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
 import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
-import { STORE_KINDS, type StoreKind, storeKindSchema } from "../facts/storeWhere.ts";
+import { BUILT_KINDS, type Built, builtKindSchema } from "../facts/layout/setUp.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 
 /**
@@ -48,20 +48,21 @@ export const asMeOf = (given: Agent | null): ShownWords =>
   shownWords(given === null ? "" : ` --author ${given}`);
 
 /**
- * Which store the commands open: `DALBO_STORE`, `parity` (`DevParityStore`, both stores) unless
- * it's set; `sqlite` or `evolu` alone for tests and diagnosis (slice-002a2, Design 1; devalbo: "yes,
- * DALBO_STORE env var is fine"). A value it can't read is refused, naming the three.
+ * Which store `facts import` builds, in a folder with no config to name one by its id: `DALBO_STORE`
+ * as a type, `parity` (both stores) unless it's set (slice-002a2, Design 1; devalbo: "yes,
+ * DALBO_STORE env var is fine"). Every other command reads it as an id of the config's (`entryFor`;
+ * slice-003a3, part 4). A value it can't read is refused, naming the three.
  */
-export const storeKindOf = (ctx: Context): CommandResult<StoreKind> => {
+export const builtKindOf = (ctx: Context): CommandResult<Built> => {
   const set = ctx.env.store;
   if (set === null) {
     return succeeded("parity");
   }
-  const read = storeKindSchema.safeParse(set);
+  const read = builtKindSchema.safeParse(set);
   return read.success
     ? succeeded(read.data)
     : failed(
         "VALUE_INVALID",
-        message`${envVar("DALBO_STORE")}: ${set} can't be read as ${metavar("STORE")}${lineBreak()}give ${valueSet([...STORE_KINDS], { fallback: "", locale: "en", type: "disjunction" })}, or leave it unset for parity`,
+        message`${envVar("DALBO_STORE")}: ${set} can't be read as ${metavar("STORE")}${lineBreak()}give ${valueSet([...BUILT_KINDS], { fallback: "", locale: "en", type: "disjunction" })}, or leave it unset for parity`,
       );
 };

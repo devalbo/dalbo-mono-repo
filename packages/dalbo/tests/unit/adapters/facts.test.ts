@@ -1,4 +1,5 @@
-import { mkdtemp } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { formatMessage, type Message } from "@optique/core/message";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -8,7 +9,11 @@ import { type RelayAddress, relayAddressSchema } from "../../../src/facts/relayA
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
-import { judgedAt } from "../../helpers/storeFiles.ts";
+import { judgedAt, SAID_NOTHING } from "../../helpers/storeFiles.ts";
+import { fakeContext } from "../../helpers/fakeContext.ts";
+import { configOf } from "../../helpers/storeConfigs.ts";
+import { type StoreConfig, storeConfigSchema } from "../../../src/facts/layout/config.ts";
+import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { makeVersionOne } from "../../helpers/versionOne.ts";
 
 type Signal = "SIGINT" | "SIGTERM";
@@ -41,11 +46,15 @@ describe("untilStopped", () => {
 
 describe("factsOver", () => {
   it("opens SQLite as dalbo-db.sqlite in the folder, making the folder", async () => {
-    const store = await factsOver(stopper()).open(await judgedAt(await freshFolder()), {
-      kind: "sqlite",
-      author: agentSchema.parse("agent-a"),
-      relay: relayAddressSchema.parse("ws://localhost:9/"),
-    });
+    const store = await factsOver(stopper(), SAID_NOTHING).open(
+      await judgedAt(await freshFolder()),
+      {
+        kind: "sqlite",
+        author: agentSchema.parse("agent-a"),
+        relay: relayAddressSchema.parse("ws://localhost:9/"),
+        held: null,
+      },
+    );
     expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
     await store.close();
   });
@@ -53,7 +62,7 @@ describe("factsOver", () => {
   it("opens Evolu as an author, on the relay it serves", async () => {
     const folder = await freshFolder();
     const { once, emit } = stopper();
-    const facts = factsOver({ once });
+    const facts = factsOver({ once }, SAID_NOTHING);
     const address = await new Promise<RelayAddress>((resolve) => {
       void facts.serveRelay(folder, 0, resolve);
     });
@@ -61,6 +70,7 @@ describe("factsOver", () => {
       kind: "evolu",
       author: agentSchema.parse("agent-a"),
       relay: address,
+      held: null,
     });
     expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
     await store.close();
@@ -71,10 +81,11 @@ describe("factsOver", () => {
 describe("factsOver, under parityOver (slice-002a2)", () => {
   it("opens parity over both, through parityOver, its facts in each (slice-002a2)", async () => {
     const folder = await freshFolder();
-    const facts = parityOver(factsOver(stopper()));
+    const facts = parityOver(factsOver(stopper(), SAID_NOTHING));
     const choice = {
       author: agentSchema.parse("agent-a"),
       relay: relayAddressSchema.parse("ws://localhost:9/"),
+      held: null,
     };
     const parity = await facts.open(await judgedAt(folder), { kind: "parity", ...choice });
     expect(await parity.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
@@ -89,8 +100,114 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
     expect(await reader.list("sliceAdded")).toHaveLength(1);
     await reader.close();
     await expect(
-      factsOver(stopper()).open(await judgedAt(folder), { kind: "parity", ...choice }),
+      factsOver(stopper(), SAID_NOTHING).open(await judgedAt(folder), {
+        kind: "parity",
+        ...choice,
+      }),
     ).rejects.toThrow("parity is opened over the stores, by parityOver");
+  });
+});
+
+describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
+  it.each([["sqlite"], ["evolu"]] as const)(
+    "opens %s and the JSON store, as the config names them, and no third",
+    async (beside) => {
+      const { ctx, opened } = fakeContext();
+      const trio = configOf("trio");
+      const stores = [
+        ...trio.stores.filter(({ type }) => type === beside || type === "json"),
+        { id: "parity", type: "parity", config: { stores: [beside, "json"] } },
+      ];
+      const config = storeConfigSchema.parse({ ...trio, stores });
+      const judged = judgedStoreOf(await freshFolder(), { is: "current" }, config);
+      const pair = await ctx.facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+      expect(await pair.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+      expect(opened.map(({ choice }) => choice.kind)).toEqual(["json", beside]);
+    },
+  );
+});
+
+/** The trio's config, its JSON store's root `root`. */
+const trioAt = (root: string): StoreConfig => {
+  const config = configOf("trio");
+  return storeConfigSchema.parse({
+    ...config,
+    stores: config.stores.map((entry) =>
+      entry.type === "json" ? { ...entry, config: { root } } : entry,
+    ),
+  });
+};
+const JSON_CHOICE = {
+  kind: "json",
+  author: agentSchema.parse("agent-a"),
+  relay: relayAddressSchema.parse("ws://localhost:9/"),
+  held: null,
+} as const;
+
+describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => {
+  it("opens the three on this machine, a fact in each, under the folder's lock", async () => {
+    const folder = await freshFolder();
+    await judgedAt(folder);
+    const judged = judgedStoreOf(
+      folder,
+      { is: "current" },
+      trioAt(join(folder, "..", "records-trio")),
+    );
+    const facts = parityOver(factsOver(stopper(), SAID_NOTHING));
+    const trio = await facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
+    expect(await trio.exclusive(() => trio.write([sliceAddedFact()]))).toMatchObject({
+      written: 1,
+    });
+    expect(await trio.list("sliceAdded")).toHaveLength(1);
+    await trio.close();
+    for (const kind of ["sqlite", "evolu", "json"] as const) {
+      const one = await facts.open(judged, { ...JSON_CHOICE, kind });
+      expect(await one.list("sliceAdded")).toHaveLength(1);
+      await one.close();
+    }
+  });
+});
+
+describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
+  it("opens it at the root its judged config names, its lock the store folder's", async () => {
+    const folder = await freshFolder();
+    await mkdir(folder, { recursive: true });
+    const root = join(folder, "..", "records");
+    const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
+    const store = await factsOver(stopper(), SAID_NOTHING).open(judged, JSON_CHOICE);
+    const fact = sliceAddedFact();
+    expect(await store.write([fact])).toMatchObject({ written: 1 });
+    const log = join(root, "store", "slices", fact.sliceId, "slice.log.jsonl");
+    expect(await readFile(log, "utf8")).toContain(`"sliceId":"${fact.sliceId}"`);
+    await store.close();
+  });
+
+  it("says a torn last line through what it's given, once a command however often it's read", async () => {
+    const folder = await freshFolder();
+    await mkdir(folder, { recursive: true });
+    const root = join(folder, "..", "records");
+    const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
+    const said: Message[] = [];
+    const facts = factsOver(stopper(), (words) => {
+      said.push(words);
+    });
+    await mkdir(join(root, "store", "agents"), { recursive: true });
+    await writeFile(join(root, "store", "agents", "agents.log.jsonl"), '{"type":"agen');
+    const store = await facts.open(judged, JSON_CHOICE);
+    expect(await store.list("agentAdded")).toEqual([]);
+    expect(await store.list("agentAdded")).toEqual([]);
+    const again = await facts.openJson(judged, JSON_CHOICE);
+    expect(await again.list("agentAdded")).toEqual([]);
+    expect(said.map((words) => formatMessage(words, { quotes: false }))).toEqual([
+      "dalbo: store/agents/agents.log.jsonl: its last line was torn, a write stopped partway; dropped (13 bytes)",
+    ]);
+  });
+
+  it("refuses it where the judged config names no JSON store", async () => {
+    const judged = judgedStoreOf(await freshFolder(), { is: "current" }, configOf("parity"));
+    await expect(factsOver(stopper(), SAID_NOTHING).open(judged, JSON_CHOICE)).rejects.toThrow(
+      "the JSON store is opened only at a root its judged config names",
+    );
   });
 });
 
@@ -98,7 +215,7 @@ describe("factsOver, for facts migrate's rebuild (slice-003a2a)", () => {
   it("reads a version-1 store by its kind, each from its own file in the folder", async () => {
     const folder = await freshFolder();
     await makeVersionOne(folder, "parity", relayAddressSchema.parse("ws://localhost:9/"));
-    const facts = factsOver(stopper());
+    const facts = factsOver(stopper(), SAID_NOTHING);
     for (const store of ["sqlite", "evolu"] as const) {
       const old = await facts.readOld(folder, store);
       expect(old.slice.map(({ slice }) => slice).toSorted()).toEqual(["slice-001", "slice-002"]);

@@ -10,6 +10,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Paint, Say, Style } from "../adapters/ports.ts";
 import type { CommandError } from "../commands/result.ts";
 import type { Signed } from "../commands/signing.ts";
+import { storesSaid } from "../commands/storeRefusals.ts";
 import { depthOf } from "../commands/sliceIds.ts";
 import type { SliceView } from "../commands/sliceView.ts";
 import { told } from "./told.ts";
@@ -21,17 +22,10 @@ import { told } from "./told.ts";
 export const renderError = (error: CommandError, say: Say): ShownWords =>
   told(say, error.message, { lead: `dalbo: ${error.code}: `, base: "" });
 
-/** The stores a fact went to, as a write's line says them: `parity` is both. */
-const STORES_SAID = {
-  parity: "sqlite and evolu",
-  sqlite: "sqlite",
-  evolu: "evolu",
-} as const satisfies Record<Signed["into"], string>;
-
 /** A write: `dalbo: slice-001 added 3m9drLmV to sqlite and evolu`, and where it was already. */
 export const renderSigned = (what: ShownWords, signed: Signed): ShownWords =>
   shownWords(
-    `dalbo: ${what} ${signed.id.slice(0, 8)} to ${STORES_SAID[signed.into]}${signed.written ? "" : " (already there)"}`,
+    `dalbo: ${what} ${signed.id.slice(0, 8)} to ${storesSaid(signed.into)}${signed.written ? "" : " (already there)"}`,
   );
 
 /**

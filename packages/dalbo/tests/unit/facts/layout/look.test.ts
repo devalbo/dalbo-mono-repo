@@ -3,7 +3,11 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { lookAt } from "../../../../src/facts/layout/look.ts";
 import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
-import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import {
+  JSON_STORE_FILES,
+  STORE_FILES,
+  storeFolderSchema,
+} from "../../../../src/facts/storeWhere.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { scratchFolder, snapshot, sqliteIn, storeWithList } from "../../../helpers/storeFiles.ts";
 
@@ -25,6 +29,7 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
+      json: "absent",
     });
     mkdirSync(at(STORE_FILES.relay));
     writeFileSync(at(STORE_FILES.lock), "");
@@ -32,6 +37,7 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
+      json: "absent",
     });
   });
 
@@ -44,6 +50,7 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "read", config: configOf("parity"), repoId: "a5e9d7879587" },
       sqlite: { migrations: VERSION_1.slice(0, 3) },
       evolu: "there",
+      json: "absent",
     });
     expect(snapshot(place.folder)).toEqual(before);
   });
@@ -55,11 +62,29 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "invalid", lines: ["the file: isn't JSON"], repoId: null },
       sqlite: { unreadable: "file is not a database" },
       evolu: "absent",
+      json: "absent",
     });
   });
 
   it("throws what isn't a config's absence, as a folder where the config should be", async () => {
     mkdirSync(at(STORE_FILES.config));
     await expect(lookAt(folder)).rejects.toThrow(/EISDIR/u);
+  });
+});
+
+describe("the JSON store's folder, looked at (slice-003a3, part 4)", () => {
+  it("looks for the JSON store's store/ at the root its entry names (slice-003a3, part 4)", async () => {
+    const root = at("records");
+    const config = configOf("trio");
+    const trio = {
+      ...config,
+      stores: config.stores.map((entry) =>
+        entry.type === "json" ? { ...entry, config: { root } } : entry,
+      ),
+    };
+    writeFileSync(at(STORE_FILES.config), JSON.stringify(trio));
+    expect((await lookAt(folder)).json).toBe("absent");
+    mkdirSync(join(root, JSON_STORE_FILES.store), { recursive: true });
+    expect((await lookAt(folder)).json).toBe("there");
   });
 });

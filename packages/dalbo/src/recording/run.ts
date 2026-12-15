@@ -1,17 +1,17 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context, FilePath } from "../adapters/ports.ts";
-import type { HeldStore, Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
+import type { Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
 import { findRoot } from "../commands/repoRoot.ts";
 import type { ErrorCode } from "../commands/result.ts";
 import { authorOf } from "../commands/storeChoice.ts";
 import type { FactOf, DalboFacts } from "../facts/schema.ts";
 import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
-import { type RepoId, repoIdSchema } from "../facts/storeWhere.ts";
 import { conditionsOf } from "./conditions.ts";
 import { keepOutput } from "./output.ts";
 import { keepPending, pendingFileOf, takePending } from "./pending.ts";
 import { commandRow, type Ending, type Ran } from "./row.ts";
+import { type HeldStore, type RepoId, repoIdSchema } from "../facts/storeWhere.ts";
 
 /**
  * A command's run, recorded (slice-013a, Designs 2, 7, 9, 18 and 24, amended): its `commandRan`

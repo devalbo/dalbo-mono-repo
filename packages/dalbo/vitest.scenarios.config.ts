@@ -14,6 +14,7 @@ import type { TestProjectInlineConfiguration } from "vitest/config";
 const SET_NAMES = {
   sqlite: "scenarios-on-sqlite-store",
   evolu: "scenarios-on-evolu-store",
+  json: "scenarios-on-json-store",
   parity: "scenarios-on-paired-stores",
 } as const;
 
@@ -26,6 +27,7 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
       "tests/integration/steps.ts",
       "tests/integration/storeSteps.ts",
       "tests/integration/storeVersionSteps.ts",
+      "tests/integration/jsonStoreSteps.ts",
     ],
     env: { DALBO_FEATURE_STORE: kind },
     testTimeout: 120_000,
@@ -35,5 +37,5 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
 export default settingsOf(import.meta.dirname, {
   reporters: ["default", "json"],
   outputFile: { json: testReportOf("scenarios") },
-  projects: [featureSet("sqlite"), featureSet("evolu"), featureSet("parity")],
+  projects: [featureSet("sqlite"), featureSet("evolu"), featureSet("json"), featureSet("parity")],
 });

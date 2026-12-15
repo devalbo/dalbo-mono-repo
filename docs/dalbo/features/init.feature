@@ -1,7 +1,7 @@
 Feature: dalbo init
 
   ```text
-  usage: dalbo init [--store sqlite|evolu|parity] [--author <agent>]
+  usage: dalbo init [--store json|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
   ```
 
   **On `main`:** built by slice-003a2c. Sets a store up (slice-003a2c, Design 1): looks, says what it found,
@@ -62,7 +62,34 @@ Feature: dalbo init
     Then it prints:
       """
       dalbo: STORE_REQUIRED: which store to set up isn't given, and there's no terminal to ask in
-        say it: --store sqlite, evolu or parity
+        say it: --store json, sqlite, evolu, parity or trio
       """
+    And it exits 2
+    And nothing was written
+
+  # W2 in slice-003a3's verification (its Design 6), written before the code. Tagged @parity to run
+  # once, as it names its own store, not the set's.
+  @INIT-04 @parity
+  Scenario: a JSON store, made at the root given, and used
+    Given the store hasn't been set up
+    And DALBO_STORE is unset
+    When I run init for a JSON store at its root
+    Then it exits 0
+    When I run:
+      """
+      pnpm dalbo slice add --name "first" --author devalbo
+      """
+    Then it prints:
+      """
+      dalbo: slice-001 added … to json
+      """
+    And the JSON store holds 1 sliceAdded facts
+
+  @INIT-05 @parity
+  Scenario: a JSON store with no root given
+    Given the store hasn't been set up
+    And DALBO_STORE is unset
+    When I run "pnpm dalbo init --store json --author devalbo"
+    Then what it prints names ROOT_REQUIRED and --root
     And it exits 2
     And nothing was written

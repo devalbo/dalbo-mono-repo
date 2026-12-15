@@ -35,6 +35,11 @@ const sqlite = {
 };
 const evolu = { id: "evolu", type: "evolu", config: { folder: "dalbo-db-evolu" }, version: newest };
 const parity = { id: "parity", type: "parity", config: { stores: ["sqlite", "evolu"] } };
+const json = { id: "json", type: "json", config: { root: "/records/docs/dalbo/system-of-record" } };
+const trio = { ...parity, config: { stores: ["sqlite", "evolu", "json"] } };
+
+/** The stores a test's config holds: one, the pair, or the trio (slice-003a3, Design 5). */
+export type Held = "sqlite" | "evolu" | "json" | "parity" | "trio";
 
 const THIS_REPO = { id: "a5e9d7879587", name: "dalbo-mono-repo" };
 
@@ -44,7 +49,7 @@ const THIS_REPO = { id: "a5e9d7879587", name: "dalbo-mono-repo" };
  * dalbo's is `VERSION_2`'s.
  */
 export const configOf = (
-  stores: "sqlite" | "evolu" | "parity",
+  stores: Held,
   repo: { readonly id: string; readonly name: string } | null = THIS_REPO,
   version: Migration | undefined = newest,
 ): StoreConfig =>
@@ -54,7 +59,9 @@ export const configOf = (
     stores: {
       sqlite: [{ ...sqlite, version }],
       evolu: [{ ...evolu, version }],
+      json: [{ ...json, version }],
       parity: [{ ...sqlite, version }, { ...evolu, version }, parity],
+      trio: [{ ...sqlite, version }, { ...evolu, version }, { ...json, version }, trio],
     }[stores],
     relay: { folder: "dalbo-db-relay" },
   });
@@ -63,9 +70,7 @@ const isRecord = (value: unknown): value is Record<PropertyKey, unknown> =>
   typeof value === "object" && value !== null;
 
 /** The same, as plain data, to break a field of for a test. */
-export const rawConfigOf = (
-  stores: "sqlite" | "evolu" | "parity",
-): Record<PropertyKey, unknown> => {
+export const rawConfigOf = (stores: Held): Record<PropertyKey, unknown> => {
   const raw: unknown = JSON.parse(JSON.stringify(configOf(stores)));
   if (!isRecord(raw)) throw new Error("a config is an object");
   return raw;
@@ -76,7 +81,7 @@ export const LEFT_OUT = Symbol("left out");
 
 /** A config with one field changed or left out, by its path: `["stores", 0, "id"]`. */
 export const changed = (
-  stores: "sqlite" | "evolu" | "parity",
+  stores: Held,
   path: readonly (string | number)[],
   value: unknown,
 ): Record<PropertyKey, unknown> => {

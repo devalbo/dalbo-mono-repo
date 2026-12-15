@@ -47,15 +47,20 @@ are developed").
   binary with a workspace and store of its own, never real git. A unit test that holds an entry too
   is named in a comment above it. From `packages/dalbo`, `npx vitest run --config vitest.scenarios.config.ts`
   runs them all, and `-t @START-07` one.
-- **Every scenario runs in each store's set** (slice-003a1, Design 1): three vitest projects,
-  `scenarios-on-sqlite-store`, `scenarios-on-evolu-store` and `scenarios-on-paired-stores` (named
-  `features-sqlite`, `features-evolu` and `features-parity` until slice-003a2a), each running dalbo with that
-  `DALBO_STORE`, so a failure names its store. Each feature's Background says so, `Given the store
-  is the set's`, which sets the scenario's store up with `dalbo init --store` and the set's store
-  (slice-003a2c); a write's line says `to {{store}}` (`sqlite`, `evolu`, or `sqlite and evolu`); `the
-  stores hold N` counts the set's stores, and any other none; and after each scenario the store's
-  folder holds only the set's stores, with their config and lock, so a set whose store didn't reach
-  dalbo fails. `nothing was written` compares the stores' facts when they're current, and the folder's
+- **Every scenario runs in each store's set** (slice-003a1, Design 1): four vitest projects,
+  `scenarios-on-sqlite-store`, `scenarios-on-evolu-store`, `scenarios-on-json-store` (slice-003a3) and
+  `scenarios-on-paired-stores` (named `features-sqlite`, `features-evolu` and `features-parity` until
+  slice-003a2a), each running dalbo with that `DALBO_STORE`, so a failure names its store. Each feature's
+  Background says so, `Given the store is the set's`, which sets the scenario's store up with `dalbo
+  init --store` and the set's store (slice-003a2c): the JSON store at `records/` in the scenario's
+  folder, and in the parity set the trio, SQLite, Evolu and the JSON store, but the pair for a
+  scenario about it (`@parity`) or one starting from version 1, which was the pair's (slice-003a3). A
+  write's line says `to {{store}}` (`sqlite`, `evolu`, `json`, or `sqlite, evolu and json`); `the
+  stores hold N` counts the scenario's stores, and any other none; and after each scenario the store's
+  folder, and the JSON store's root, hold none of the set's others, so a set whose store didn't reach
+  dalbo fails. In the JSON set, a scenario that starts from version 1 is skipped, as the JSON store
+  has none, and so are `facts import`'s and ALL-26, until the questions on them are settled
+  (`jsonStoreSteps.ts`). `nothing was written` compares the stores' facts when they're current, and the folder's
   files, by name, size and content, when they aren't, since opening one would change it (slice-003a2c,
   G1). `Given
   DALBO_STORE is unset` runs dalbo's own default instead (ALL-19).

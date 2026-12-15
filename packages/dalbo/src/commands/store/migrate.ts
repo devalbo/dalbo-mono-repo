@@ -4,7 +4,7 @@ import { unreleasedOn } from "./released.ts";
 import { whyOf } from "../../facts/storeWriteError.ts";
 import type { Context, FilePath } from "../../adapters/ports.ts";
 import type { BackupOf, BackupPath, Backups } from "../../facts/layout/backup.ts";
-import type { MigrationName, StoreConfig } from "../../facts/layout/config.ts";
+import type { MigrationName, StoreConfig, StoreEntry } from "../../facts/layout/config.ts";
 import { EvoluBringUpFailed } from "../../facts/layout/bringUpFailed.ts";
 import { judge, type StoreSeen, storesIn } from "../../facts/layout/version.ts";
 import { type GivenHash, REBUILDS } from "../../facts/migrating/steps.ts";
@@ -21,13 +21,13 @@ import {
   refused,
 } from "./judged.ts";
 import { partway } from "./rebuildRefusals.ts";
-import { type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
+import { isOneStore, type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
 import { review, type Reviewed } from "./reviewing.ts";
 
 /** What `facts migrate` did, for the CLI to say (Design 2). */
 export interface MigrateSaid {
   readonly folder: StoreFolder;
-  readonly store: "sqlite" | "evolu";
+  readonly store: "sqlite" | "evolu" | "json";
   readonly done:
     | { readonly is: "current" }
     | Reviewed
@@ -66,7 +66,7 @@ const oneAtATime = (
 ): CommandResult<never> => {
   const reviewed = hash === null ? "" : ` --reviewed ${hash}`;
   const runs = config.stores
-    .filter((entry) => entry.type !== "parity")
+    .filter((entry) => isOneStore(entry))
     .map((entry) => `DALBO_STORE=${entry.id} pnpm dalbo facts migrate${reviewed}${asMe}`);
   return failed(
     "STORE_REQUIRED",
@@ -169,6 +169,20 @@ const inPlace = async (
 };
 
 /**
+ * The JSON store's entry, named alone: a migration leaves it as it is (slice-003a3, chosen 9), so
+ * it's current, or refused as any command refuses it.
+ */
+const jsonLeft = (
+  { ctx, where, seen, set }: Under,
+  json: Extract<StoreEntry, { readonly type: "json" }>,
+): Promise<CommandResult<MigrateSaid>> => {
+  const version = judge(seen, ctx.facts.known, where.repo, [json.id]);
+  return version.is === "current"
+    ? Promise.resolve(succeeded({ folder: where.folder, store: "json", done: { is: "current" } }))
+    : refused(ctx, version, set, where);
+};
+
+/**
  * No `--reviewed`: the first run when every store is to be rebuilt, or one is rebuilt already from
  * the review there, which it refuses; else the in-place way, which refuses a store lost or
  * unreadable as any command does. A store current beside one to rebuild, with no review, is never
@@ -177,7 +191,7 @@ const inPlace = async (
 const firstRun = async (under: Under): Promise<CommandResult<MigrateSaid>> => {
   const { ctx, place, where, seen, set, entry } = under;
   const each = set.stores.flatMap((one) =>
-    one.type === "parity" ? [] : [judge(seen, ctx.facts.known, where.repo, [one.id])],
+    isOneStore(one) ? [judge(seen, ctx.facts.known, where.repo, [one.id])] : [],
   );
   const steps = await ctx.facts.rebuilding(where.folder).steps();
   const halfway = steps !== null && steps.rebuilt.length > 0;
@@ -188,6 +202,7 @@ const firstRun = async (under: Under): Promise<CommandResult<MigrateSaid>> => {
     const [store = "sqlite"] = made.data.stores;
     return succeeded({ folder: where.folder, store, done: made.data });
   }
+  if (entry.type === "json") return jsonLeft(under, entry);
   return entry.type === "parity" ? oneAtATime(set, where.asMe, null) : inPlace(under, entry);
 };
 
@@ -195,6 +210,7 @@ const firstRun = async (under: Under): Promise<CommandResult<MigrateSaid>> => {
 const secondRun = async (under: Under, hash: GivenHash): Promise<CommandResult<MigrateSaid>> => {
   const { ctx, place, where, seen, set, entry } = under;
   if (entry.type === "parity") return oneAtATime(set, where.asMe, hash);
+  if (entry.type === "json") return jsonLeft(under, entry);
   const steps = await ctx.facts.rebuilding(where.folder).steps();
   const version = judge(seen, ctx.facts.known, where.repo, [entry.id]);
   if (steps?.moving?.store !== entry.type && !rebuildsBy(version)) return inPlace(under, entry);

@@ -44,6 +44,25 @@ describe("ask, over readline (choice 11)", () => {
     await expect(asked(["4"])).rejects.toThrow("no choice was made before the input ended");
   });
 
+  it("takes any words typed as a text, trimmed, asking again for an empty line", async () => {
+    const [input, output] = [new PassThrough(), new PassThrough()];
+    let shown = "";
+    output.on("data", (chunk: Buffer) => {
+      shown += chunk.toString();
+    });
+    const answer = askOver(input, output).text(shownWords("which folder?"));
+    input.end("\n  docs/record \n");
+    expect(await answer).toBe("docs/record");
+    expect(shown).toBe("which folder? which folder? ");
+  });
+
+  it("is refused when the input ends with no text given", async () => {
+    const input = new PassThrough();
+    const answer = askOver(input, new PassThrough()).text(shownWords("which folder?"));
+    input.end("\n");
+    await expect(answer).rejects.toThrow("no answer was given before the input ended");
+  });
+
   it("says there's a terminal to ask in only when both ends are one", () => {
     expect(askOver(terminal(), terminal()).inTerminal).toBe(true);
     expect(askOver(terminal(), new PassThrough()).inTerminal).toBe(false);

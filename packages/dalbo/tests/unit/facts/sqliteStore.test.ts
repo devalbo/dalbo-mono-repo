@@ -225,7 +225,7 @@ describe("the sqlite store's refusal, in SQLite's words (cl-rv1's sign-off, find
     expect(refused).toBeInstanceOf(StoreWriteError);
     expect(refused).toMatchObject({
       store: "sqlite",
-      heldBy: null,
+      heldBy: [],
       message: "sqlite didn't take them (refused by the test)",
     });
     await store.close();
@@ -242,7 +242,7 @@ describe("the sqlite store's COMMIT failing (slice-003a1, CommitFailed)", () => 
     expect(refused).toBeInstanceOf(StoreWriteError);
     expect(refused).toMatchObject({
       store: "sqlite",
-      heldBy: null,
+      heldBy: [],
       message: "sqlite didn't take them (FOREIGN KEY constraint failed)",
     });
     expect(await store.list("sliceAdded")).toEqual([]);

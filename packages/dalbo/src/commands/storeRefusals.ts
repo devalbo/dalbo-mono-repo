@@ -1,0 +1,94 @@
+import { lineBreak, message } from "@optique/core/message";
+import type { ShownWords } from "dalbo-brands";
+import { z } from "zod";
+import { JournalLeft } from "../facts/json/jsonWrite.ts";
+import type { ParityGap, StoreParityError } from "../facts/parity/gaps.ts";
+import { StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
+import { type CommandResult, failed } from "./result.ts";
+import type { Writer } from "./storeAccess.ts";
+import type { HeldStore } from "../facts/storeWhere.ts";
+
+/** What a command says when its stores differ, or one didn't take its write, and what to do. */
+
+/** Stores as a sentence names them: `sqlite`, `sqlite and evolu`, `sqlite, evolu and json`. */
+export const storesSaid = (stores: readonly HeldStore[]): string =>
+  stores.join(", ").replace(/, (?=\w+$)/u, " and ");
+
+/**
+ * A row as a refusal names it: its kind, its slice where it has one, and its id's start
+ * (slice-003a2a, V22: a row with no slice is named by its kind and id, never `undefined`).
+ */
+export const rowWords = (type: string, fact: object, id: string): string => {
+  const ofSlice = OF_A_SLICE.safeParse(fact);
+  return ofSlice.success
+    ? `${type} ${ofSlice.data.sliceId} ${id.slice(0, 8)}`
+    : `${type} ${id.slice(0, 8)}`;
+};
+
+/** A row that names a slice. */
+const OF_A_SLICE = z.looseObject({ sliceId: z.string() });
+
+/** A gap said as its row (`rowWords`) and where it's missing, or whose each store says it is. */
+const gapWords = ({ type, id, fact, missingFrom, heldAs }: ParityGap): string =>
+  heldAs === undefined
+    ? `${rowWords(type, fact, id)} isn't in ${missingFrom}`
+    : `${rowWords(type, fact, id)} is ${heldAs.map(({ store, author }) => `${author ?? "no one"}'s in ${store}`).join(" and ")}`;
+
+/**
+ * Who copies a gap closed: anyone, into SQLite or the JSON store; into Evolu, only the fact's
+ * author, since `facts copy` writes no other author's database (Design 5). A fact with no author is
+ * the runner's to try, and `facts copy` says what then.
+ */
+const copierOf = (writer: Writer, { author, missingFrom }: ParityGap): string =>
+  missingFrom !== "evolu" || author === null || author === writer.me
+    ? `pnpm dalbo facts copy${writer.asMe}`
+    : `pnpm dalbo facts copy --author ${author}`;
+
+/**
+ * The stores differ: each fact one holds and another doesn't, then what to do: copy them over,
+ * each by whoever can (slice-002a2, Designs 1 and 5; cl-rv1's validation, 2026-12-11: the copy
+ * once named only, so another author's gap sent the runner round in a circle).
+ */
+export const parityRefusal = (error: StoreParityError, writer: Writer): CommandResult<never> =>
+  failed(
+    "STORE_PARITY",
+    error.gaps.some((gap) => gap.missingFrom === "neither")
+      ? message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}a fact under two authors is a store gone wrong: start the stores again`
+      : message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}copy what each is missing: ${[...new Set(error.gaps.map((gap) => copierOf(writer, gap)))].join(", then ")}`,
+  );
+
+/** What to do about a write other stores hold all the same, or may (slice-003a3, chosen 1). */
+const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): string =>
+  store === "sqlite"
+    ? `${storesSaid(heldBy)} took them, so copying them to sqlite completes the write: pnpm dalbo facts copy${asMe}`
+    : `the JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again: pnpm dalbo facts copy${asMe}`;
+
+/**
+ * A write refused, said with what to do (slice-003a1, implementation, chosen 3): held by the other
+ * stores, SQLite's COMMIT having failed after they stored, copying them to SQLite completes the
+ * write, so running it again would make another; the JSON store's undo failed, it may hold them, so
+ * the same; anything else wasn't written, undone in every store when one refused, so it's run again
+ * (Design 5). For `writeTo`, and for a COMMIT failing at the end of `exclusive`, after the body
+ * (`signAndWriteWith`).
+ */
+export const refusalOf = (error: unknown, asMe: ShownWords): CommandResult<never> => {
+  // Held by another store, or perhaps the JSON store alone: written in part, for a command that
+  // goes on after its facts to say so.
+  const partly = (advice: string): CommandResult<never> => ({
+    success: false,
+    error: {
+      code: "STORE_WRITE_FAILED",
+      message: message`${whyOf(error)}${lineBreak()}${advice}`,
+      partly: true,
+    },
+  });
+  if (error instanceof StoreWriteError && error.heldBy.length > 0) {
+    return partly(completing(error, asMe));
+  }
+  return error instanceof JournalLeft
+    ? partly(`look for them before running it again: pnpm dalbo slices${asMe}`)
+    : failed(
+        "STORE_WRITE_FAILED",
+        message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,
+      );
+};

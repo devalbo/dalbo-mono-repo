@@ -232,7 +232,10 @@ wanted next is in [the backlog](docs/requirements.md).
   (`~/.local/share/dalbo/<repo-id>/`: `dalbo-db.sqlite` and `dalbo-db-evolu/`, beside the archive's
   `facts.sqlite`). `.sqlite` is dalbo's own SQLite, `.db` is Evolu's, in its own folder (the
   package's README has the table). `*.sqlite*`, `dalbo-db-evolu/` (its secrets too) and
-  `dalbo-db-relay/` are ignored in case one lands here.
+  `dalbo-db-relay/` are ignored in case one lands here. **The JSON store is files, kept in git**
+  (slice-003a3): its logs under `store/` in the root its config names, and the pages beside them, written by
+  dalbo alone, never by hand. No JSON store on the shared store until slice-012a is on `main` (cl-albo1, msg 294);
+  committing `store/` and the pages is the maintainer's, with no dalbo running, never `store/journal.jsonl`.
 - **Beliefs and profiles aren't in the new dalbo yet.** When they're back, they're suggested, then
   approved: the maintainer runs the exact command. Only people create profiles.
 - **Don't stop processes you didn't start**, such as a dev server on a port.
