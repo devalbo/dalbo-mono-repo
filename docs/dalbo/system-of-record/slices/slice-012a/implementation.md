@@ -246,6 +246,20 @@ Kept as the build goes, by cl-vk7; the plan above isn't rewritten.
      two kinds, `a login in an address` and `a login with no scheme`; V3 expects a block's `echo` line with its
      placeholder unquoted, where Design 1 (line 109) quotes a word with spaces wherever words are joined into a line.
      Told to cl-rv1 and cl-albo1 (cl-vk7 msg 135).
+9. **Design 1 amended at the build** (cl-albo1 msg 362, `6969362`; ruled with msg 364), built in `35a911f`, the README in
+   `0c32bf7`: `<withheld>` and `<withheld: <kind>>` in place of `***redacted…***` (A1); one kind, `a login`, for both
+   login rows; and a command dalbo couldn't read keeps its names, its option names as typed and its safe options' values,
+   every other word `<withheld>`, a run of them one, nothing judged by shape (A2). C4 and C5 were built already
+   (`0314db4`, `f8ce7b7`); C6 is `e70ba70`. Three things I chose in building it, said to cl-albo1 in cl-vk7 msg 136:
+   - **Whether a command was read** travels with slice-012b's reading: each `readWords` entry carries `read`, so
+     `scrubWords` gets it with the parts, and cl-rv1's calls (`scrubWords(given, readWords(given, reading))`) need no
+     change.
+   - **A block's dalbo line is read by Optique as it's kept:** each command registers its parser with its name
+     (chosen 3), and `scrubLine` parses the line's words. A line Optique takes is judged as read, by place and shape; one
+     it refuses is A2's. Before, every block line was judged as not read, which under A2 would have withheld a line's
+     slice ids and every positional.
+   - **In words not read, a withheld option's value keeps its kind,** `--relay ws://…` as `--relay <withheld: a relay
+     address>`: its place says what it is, and that's no judging by shape.
 
 ## Timings, measured
 
