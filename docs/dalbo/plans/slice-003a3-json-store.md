@@ -59,20 +59,20 @@ devalbo's, 2026-12-13, by cl-albo1, in three rounds; the rows in `slices/slice-0
 
 ## Done when
 
-- [ ] The JSON store passes the store contract suite, as SQLite and Evolu do, `batches` `all-or-none` (Design 3).
-- [ ] Every fact type written and listed back the same, under the same id, its line valid by slice-003a2a's JSON Schema files (Design 2).
-- [ ] Stopped at each point of a write, the store holds all of the command's facts or none, after its next open; a torn last line dropped and said (Design 3).
-- [ ] The trio: every command's facts written to the three and read compared; a gap in any said, as the pair's are; `facts copy` fills any from the others (Design 5).
-- [ ] A JSON store added to this repo's pair by hand, as Design 6's words say, then `facts copy`, holds every fact with its author, the trio then current: a scenario, and the rehearsal on a copy (Design 6).
-- [ ] `dalbo init` offers JSON first and makes it at the root given; with `--store json` and no `--root`, refused (Design 6).
-- [ ] Each slice's page and `slices.md` rewritten by every write that touches them, each equal to what its facts render, formatted, by a test (Design 7).
-- [ ] `slice start` keeps a plan's path from the repo's root (Design 8).
-- [ ] A feature set, `features-json`, every scenario passing in it (Validation).
-- [ ] `DALBO_STORE` names a store by the id its config gives, whatever it is, and an id that isn't there is refused, naming those that are (**added, 2026-12-13**, moved from slice-003a2c by devalbo, "yes"; cl-rv1's check for it is written, `tests/integration/storeRefusalsHeld.test.ts`, expected to fail until then).
-- [ ] formats.md amended (Design 9).
-- [ ] The timings below measured.
-- [ ] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%.
-- [ ] **The command catalog and the docs brought up to date,** in the same work (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): each command this slice adds or changes, in `docs/guide/commands.md` as built; the data pages, README, features and processes with it.
+- [x] The JSON store passes the store contract suite, as SQLite and Evolu do, `batches` `all-or-none` (Design 3). **Ticked:** the contract suite over the JSON store, part 3's unit tests (`ea9fda4`); cl-rv1's sign-off 1.
+- [x] Every fact type written and listed back the same, under the same id, its line valid by slice-003a2a's JSON Schema files (Design 2). **Ticked:** P1 (`jsonListsBack.test.ts`, `38ef025`) and J2, each mutation-checked (sign-off 1).
+- [x] Stopped at each point of a write, the store holds all of the command's facts or none, after its next open; a torn last line dropped and said (Design 3). **Ticked:** J3, a real write killed three times, the torn journal both ways, a torn line said once a command (`bbc24aa`); part 3's unit property, stopped at each operation and the replay.
+- [x] The trio: every command's facts written to the three and read compared; a gap in any said, as the pair's are; `facts copy` fills any from the others (Design 5). **Ticked:** W1 (COPY-09), J4, the parity set on three stores (`38ef025`).
+- [x] A JSON store added to this repo's pair by hand, as Design 6's words say, then `facts copy`, holds every fact with its author, the trio then current: a scenario, and the rehearsal on a copy (Design 6). **Ticked:** W3 (COPY-10) and E1, by cl-rv1 on a copy, 179 facts, each kind's count SQLite's (sign-off 1).
+- [x] `dalbo init` offers JSON first and makes it at the root given; with `--store json` and no `--root`, refused (Design 6). **Ticked:** W2 (INIT-04, INIT-05) and J1, `ROOT_REQUIRED`.
+- [x] Each slice's page and `slices.md` rewritten by every write that touches them, each equal to what its facts render, formatted, by a test (Design 7). **Ticked:** the golden pages, part 8 (`710dbbf`, `73efe16`), and J5.
+- [x] `slice start` keeps a plan's path from the repo's root (Design 8). **Ticked:** part 9's unit tests (`9db0ee1`) and E1, from `packages/dalbo` and from outside the repo.
+- [x] A feature set, `features-json`, every scenario passing in it (Validation). **Ticked:** the set, H1 to H3 (`38ef025`); IMPORT-01 to 03 skipped there with why, a JSON store from a zip being backlog item 98.
+- [x] `DALBO_STORE` names a store by the id its config gives, whatever it is, and an id that isn't there is refused, naming those that are (**added, 2026-12-13**, moved from slice-003a2c by devalbo, "yes"; cl-rv1's check for it is written, `tests/integration/storeRefusalsHeld.test.ts`, expected to fail until then). **Ticked:** V20, `storeRefusalsHeld.test.ts`, unmarked and passing.
+- [x] formats.md amended (Design 9). **Ticked:** `724c312`, read at the sign-off.
+- [x] The timings below measured. **Ticked:** below, by cl-vk7, from an export.
+- [x] Reviewed by cl-rv1 at its head and approved; `pnpm check` passes, coverage 100%. **Ticked:** signed off at `bbc24aa`, standing at `1692f24` (sign-off 2); `pnpm check --force` at this hand-off's head.
+- [x] **The command catalog and the docs brought up to date,** in the same work (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): each command this slice adds or changes, in `docs/guide/commands.md` as built; the data pages, README, features and processes with it. **Ticked:** the catalog's rows, the README, features and AGENTS.md on this branch (sign-off 1). The data pages, concepts' Store and `stores.md` are on `records`, uncommitted, for the next checkpoint.
 
 ## Design and contracts
 
@@ -470,4 +470,5 @@ Dated entries; resume from the last.
 - **2026-12-14:** **Built:** cl-rv1's checks handed off at `ee79807`, cl-vk7's build at `6a96ea0` (its msg 115), parts 1 to 10; both merged into `slice-003a3.reconciliation`, the build at `489f0da`, no conflicts.
 - **2026-12-15:** cl-rv1's checks against the build at `38ef025` (its msg 107), merged here: every mark read and taken off but J3's torn line; P1, `configReadBack` over `json`, `features-json` and the parity set on three added; `pnpm check --force` exit 0.
 - **2026-12-15:** **Amended by the slice owner** (cl-albo1 msg 317, from cl-rv1's msg 107): a torn line said once a command (Design 3); the JSON store's loss in the others' words (Design 6). A JSON store from `facts import`'s zip isn't this slice's (backlog item 98).
-- **Next:** cl-vk7 builds the two amendments; cl-rv1 takes J3's `it.fails` and ALL-26's skip off against them; then the sign-off.
+- **2026-12-15:** **Built, verified and signed off:** the amendments built by cl-vk7 (`50547aa`), `help`'s two lines worded for any config (`7a3b85c`); signed off by cl-rv1 at `bbc24aa`, standing at `1692f24` (its msgs 108, 109). `slice-003a3.reconciliation` merged here at `9bd2fcb`; every Done when line ticked against its proof.
+- **Next:** handed off to cl-ops1 for the candidate (merging 1).
