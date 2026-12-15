@@ -270,7 +270,7 @@ const parsed = (parser: Parser, words: readonly CliWord[]): boolean =>
     words.filter(
       (word, at) =>
         !isPlaceholder(word) &&
-        !isPlaceholder(word.slice(inlineAt(word) + 1)) &&
+        !(startsWithDash(word) && isPlaceholder(word.slice(inlineAt(word) + 1))) &&
         !(startsWithDash(word) && inlineAt(word) === -1 && isPlaceholder(words[at + 1] ?? "")),
     ),
   ).success;

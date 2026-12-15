@@ -244,6 +244,9 @@ describe("a block's lines, each judged as its own (Design 1, In a block)", () =>
     expect(line(once)).toBe(once);
     const inline = line("dalbo slice set slice-012a --relay=ws://localhost:4000/");
     expect(line(inline)).toBe(inline);
+    const named = line("dalbo slices --because token:abc123");
+    expect(named).toBe('dalbo slices --because "token:<withheld: a named secret>"');
+    expect(line(named)).toBe(named);
   });
 
   it("judges git, echo and cd by shape alone", () => {
