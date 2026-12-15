@@ -1,7 +1,12 @@
 import { globSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { limitOverrides, overridesOf, packageFolderSchema, sharedLimitRules } from "dalbo-limits";
-import type { PackageLimits } from "dalbo-limits";
+import {
+  limitOverrides,
+  overridesOf,
+  packageFolderSchema,
+  sharedLimitRules,
+} from "./packages/limits/src/index.ts";
+import type { PackageLimits } from "./packages/limits/src/index.ts";
 import { defineConfig } from "oxlint";
 import type { DummyRuleMap } from "oxlint";
 
@@ -11,6 +16,8 @@ import type { DummyRuleMap } from "oxlint";
  * held them unwritten before (backlog item 87): a file's and a function's lines, each package by
  * its own where its package.json gives one, and the three other size rules pedantic holds at
  * today's values, so an oxlint upgrade can't move them unseen. oxlint 1.96.0 finds this file itself.
+ * packages/limits is imported by its path, not as a dependency of the root, which moon's layers
+ * keep from depending on a library.
  */
 
 /** A package glob in pnpm-workspace.yaml's `packages:` list. */

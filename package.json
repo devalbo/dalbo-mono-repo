@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dalbo": "node packages/dalbo/bin/dalbo.ts",
-    "check": "moon run :typecheck :lint :coverage :integration :property :scenarios :exclusions :format",
+    "check": "moon run :typecheck :lint :coverage :integration :property :scenarios :exclusions :format :sizes",
     "check:times": "node archive/dalbo/bin/dalbo.ts times",
     "check:exceptions": "node archive/dalbo/bin/dalbo.ts exceptions",
     "format": "oxfmt --ignore-path .gitignore --ignore-path .oxfmtignore",
@@ -16,7 +16,6 @@
     "@moonrepo/cli": "2.6.8",
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
-    "dalbo-limits": "workspace:*",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
