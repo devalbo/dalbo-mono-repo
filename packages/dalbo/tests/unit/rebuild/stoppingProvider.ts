@@ -16,7 +16,20 @@ export class StoppingProvider extends MemoryProvider {
     this.#stopAt = n;
   }
 
+  #quiet = false;
+
+  /** Runs `body` with nothing counted or stopped: what stands for SQLite's own writing (Design 2). */
+  uncounted<T>(body: () => T): T {
+    this.#quiet = true;
+    try {
+      return body();
+    } finally {
+      this.#quiet = false;
+    }
+  }
+
   #counted(call: string, path: string): void {
+    if (this.#quiet) return;
     this.writes.push(`${call} ${path.split("/").slice(-2).join("/")}`);
     if (this.writes.length === this.#stopAt) {
       this.#stopAt = null;
