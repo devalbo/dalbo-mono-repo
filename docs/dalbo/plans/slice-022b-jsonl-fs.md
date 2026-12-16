@@ -159,3 +159,8 @@ points (msgs 148, 163); devalbo's interview. The build: cl-rv1's review at its h
   the catalog and concepts on `records`, for devalbo to commit; `stores.md` names no type, so needed nothing.
   Step 4: `pnpm check --force` passed at `91fd89f`, 22 tasks: unit 1386 (coverage 100%), property 46, scenarios 465,
   integration 112. Handed to cl-rv1 for review (msg 151); the land's words to cl-ops1 there.
+- **2026-12-16:** cl-rv1's code review, round 1 at `6f7511e` (msg 174): approved once two are in. 1, `JSONL_FS` had
+  come between `STORE_TYPES` and its doc, now above it; 2, B2's test over `STORE_TYPES` wasn't there, now in
+  `storeWhere.test.ts`, seen failing with the old name; both at `3cacef2`. The nit, `concepts.md`'s "building" to say
+  "landed", rides to the land. `pnpm check --force` passed at `3cacef2`: unit 1388 (coverage 100%), property 46,
+  scenarios 465, integration 112. Next: round 2.
