@@ -3,6 +3,7 @@ import type { FactId } from "../schema.ts";
 import type { Classified, OldRows } from "./classify.ts";
 import type { RebuiltStore, ReviewHash } from "./steps.ts";
 import { V1_TYPES } from "./oldFiles.ts";
+import { suggested } from "../../catalog/said.ts";
 
 /**
  * `review.md` (slice-003a2a, implementation 5): what a person reads between the two runs. Each old
@@ -112,7 +113,7 @@ export const reviewText = (old: OldRows, classified: Done, of: ReviewOf): string
     "",
     ...of.stores.map(
       (store) =>
-        `    DALBO_STORE=${store} pnpm dalbo facts migrate --reviewed ${of.hash}${of.asMe}`,
+        `    DALBO_STORE=${store} ${suggested("facts migrate", [["reviewed", of.hash]], of.asMe)}`,
     ),
     "",
   ].join("\n");

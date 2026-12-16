@@ -1,4 +1,4 @@
-import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
+import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import { agentNameSchema, noteFreeTextSchema } from "../facts/kinds/brands.ts";
 import {
@@ -19,6 +19,7 @@ import { type SliceFacts, sliceFactsOf } from "./sliceView.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { DalboFacts } from "../facts/schema.ts";
 import type { WriteArgs } from "./storeAccess.ts";
+import { NAME_ASKED, optionNamed, suggested } from "../catalog/said.ts";
 
 /** This repo's slice rows in the store: both stores, agreeing, under `DevParityStore`. */
 export const factsIn = (store: FactStore<DalboFacts>, repoId: RepoId): Promise<SliceFacts> =>
@@ -83,7 +84,7 @@ const purposePlaced = (
   if (parent === null) {
     return failed(
       "VALUE_INVALID",
-      message`${optionName("--purpose")} takes ${optionName("--parent")}: a purpose subslice is one part of a slice's work${lineBreak()}give ${optionName("--parent")} with the slice it's for`,
+      message`${optionNamed("purpose")} takes ${optionNamed("parent")}: a purpose subslice is one part of a slice's work${lineBreak()}give ${optionNamed("parent")} with the slice it's for`,
     );
   }
   if (!addedIds(facts).has(parent)) {
@@ -96,13 +97,13 @@ const purposePlaced = (
   if (child === null) {
     return failed(
       "SLICE_INVALID",
-      message`${value(parent)} is under a purpose already, and its parts are that purpose's too${lineBreak()}leave out ${optionName("--purpose")}: ${commandLine(`pnpm dalbo slice add --name "<name>" --parent ${parent}`)}`,
+      message`${value(parent)} is under a purpose already, and its parts are that purpose's too${lineBreak()}leave out ${optionNamed("purpose")}: ${commandLine(suggested("slice add", [NAME_ASKED, ["parent", parent]]))}`,
     );
   }
   return knownIds(facts).has(child)
     ? failed(
         "SLICE_INVALID",
-        message`${value(parent)} has its ${value(purpose)} subslice already, ${value(child)}${lineBreak()}split its work into parts under it: ${commandLine(`pnpm dalbo slice add --name "<name>" --parent ${child}`)}`,
+        message`${value(parent)} has its ${value(purpose)} subslice already, ${value(child)}${lineBreak()}split its work into parts under it: ${commandLine(suggested("slice add", [NAME_ASKED, ["parent", child]]))}`,
       )
     : succeeded({ id: child, name: name ?? purposeNameOf(facts, parent, purpose) });
 };
@@ -121,7 +122,7 @@ const placedFor = (facts: SliceFacts, asked: SliceAsked): CommandResult<Placed> 
   if (name === null) {
     return failed(
       "VALUE_INVALID",
-      message`no name for the slice${lineBreak()}give ${optionName("--name")}; only a purpose subslice, added with ${optionName("--purpose")}, is named from its parent`,
+      message`no name for the slice${lineBreak()}give ${optionNamed("name")}; only a purpose subslice, added with ${optionNamed("purpose")}, is named from its parent`,
     );
   }
   const known = knownIds(facts);
@@ -131,14 +132,14 @@ const placedFor = (facts: SliceFacts, asked: SliceAsked): CommandResult<Placed> 
   if (!addedIds(facts).has(parent)) {
     return failed(
       "SLICE_NOT_FOUND",
-      message`no slice ${value(parent)} to be the parent${lineBreak()}add it first, or leave out ${optionName("--parent")} for a slice at the top`,
+      message`no slice ${value(parent)} to be the parent${lineBreak()}add it first, or leave out ${optionNamed("parent")} for a slice at the top`,
     );
   }
   const child = nextChildId(parent, known);
   return child === null
     ? failed(
         "SLICE_INVALID",
-        message`${value(parent)} has all its children already${lineBreak()}add it at the top, or under another slice with ${optionName("--parent")}`,
+        message`${value(parent)} has all its children already${lineBreak()}add it at the top, or under another slice with ${optionNamed("parent")}`,
       )
     : succeeded({ id: child, name });
 };
@@ -150,7 +151,7 @@ const placedFor = (facts: SliceFacts, asked: SliceAsked): CommandResult<Placed> 
 const planTakenOut = (plan: PlanPath): CommandResult<never> =>
   failed(
     "VALUE_INVALID",
-    message`${optionName("--plan")} is taken out: a slice's plan, ${value(plan)}, is recorded by its start${lineBreak()}add it without ${optionName("--plan")}, then start it: ${commandLine(`pnpm dalbo slice start <slice> --plan-from ${plan}`)}`,
+    message`${optionNamed("plan")} is taken out: a slice's plan, ${value(plan)}, is recorded by its start${lineBreak()}add it without ${optionNamed("plan")}, then start it: ${commandLine(suggested("slice start", ["<slice>", ["plan-from", plan]]))}`,
   );
 
 /** What `dalbo slice add` wrote: the fact, and the slice's new id. */
@@ -225,6 +226,6 @@ export const assignSlice = (
         })
       : failed(
           "SLICE_NOT_FOUND",
-          message`no slice ${value(asked.slice)}${lineBreak()}add it before assigning it: ${commandLine(`pnpm dalbo slice add --name "<name>"${asMe}`)}`,
+          message`no slice ${value(asked.slice)}${lineBreak()}add it before assigning it: ${commandLine(suggested("slice add", [NAME_ASKED], asMe))}`,
         ),
   );

@@ -5,44 +5,24 @@ import type { z } from "zod";
 import { argument, option, value } from "../cli/args.ts";
 import { type CommandName, commandNameSchema } from "../facts/kinds/brands.ts";
 import { safe, withheld } from "../recording/marks.ts";
-import { BUILT, CATALOG, CatalogInvalid } from "./catalog.ts";
+import { CATALOG, CatalogInvalid } from "./catalog.ts";
+import {
+  ARGUMENTS,
+  type ArgumentId,
+  type CommandId,
+  commandIn,
+  entryIn,
+  type OptionId,
+  optionIn,
+} from "./ids.ts";
 import { OPTIONS } from "./options.ts";
-import type { Catalog, CatalogCommand, CatalogOption } from "./schema.ts";
+import type { Catalog } from "./schema.ts";
 
 /**
  * Each parser's words, help and mark from the catalog's entry (slice-016a, Designs 2 and 3, R12):
  * the code names an entry by its id, typed by the catalog's data, and gives what types the body,
  * the value's schema and its placeholder, and whether it may be left out.
  */
-
-type OptionId = (typeof OPTIONS)[number]["id"];
-type CommandId = (typeof BUILT)[number]["id"];
-
-/** Every built command's arguments, as the data has them. */
-type BuiltArgument = Extract<(typeof BUILT)[number], { arguments: unknown }>["arguments"][number];
-const ARGUMENTS = BUILT.flatMap((each): readonly BuiltArgument[] =>
-  "arguments" in each ? each.arguments : [],
-);
-type ArgumentId = BuiltArgument["id"];
-
-/** The entry `id` among `entries`: thrown when there's none, which the ids' types rule out. */
-export const entryIn = <E extends { readonly id: string }>(
-  entries: readonly E[],
-  id: string,
-  what: string,
-): E => {
-  const entry = entries.find((each) => each.id === id);
-  if (entry === undefined) throw new CatalogInvalid(`the catalog has no ${what} ${id}`);
-  return entry;
-};
-
-/** `catalog`'s option `id`. */
-export const optionIn = (catalog: Catalog, id: string): CatalogOption =>
-  entryIn(catalog.options, id, "option");
-
-/** `catalog`'s command `id`. */
-export const commandIn = (catalog: Catalog, id: string): CatalogCommand =>
-  entryIn(catalog.commands, id, "command");
 
 /** `parser` marked as `catalog` marks its option `id`: safe, or withheld with its kind of secret. */
 export const markedIn =

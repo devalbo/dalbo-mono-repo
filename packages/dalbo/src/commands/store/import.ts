@@ -17,6 +17,7 @@ import { kindFiles, type Listing } from "./export.ts";
 import { rowsOf, type ZipRows } from "./importRows.ts";
 import { lockedRefusal } from "./judged.ts";
 import { slowRefused } from "./refusals.ts";
+import { suggested } from "../../catalog/said.ts";
 
 /**
  * `dalbo facts import <zip>` (slice-003a2d, Designs 3 to 5): a new store built from an export, in a
@@ -79,7 +80,7 @@ const zipOf = async (ctx: Context, zip: FilePath): Promise<CommandResult<ZipRead
   if (at !== ctx.facts.known.at(-1)?.name) {
     return failed(
       "IMPORT_OLDER",
-      message`${value(zip)} was exported by an older dalbo, at ${at}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${commandLine("pnpm dalbo facts migrate")}`,
+      message`${value(zip)} was exported by an older dalbo, at ${at}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${commandLine(suggested("facts migrate"))}`,
     );
   }
   const read = rowsOf(checked.files);

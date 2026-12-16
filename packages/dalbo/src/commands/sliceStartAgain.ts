@@ -4,6 +4,7 @@ import { told } from "../cli/told.ts";
 import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
 import { findRoot } from "./repoRoot.ts";
 import type { SliceView } from "./sliceView.ts";
+import { suggested } from "../catalog/said.ts";
 
 /**
  * The git commands again, for each slice `slices` found started with its branch not made, or made
@@ -34,7 +35,7 @@ export const printStartsAgain = async (
       const ontoCommit = await ctx.code.whereWorkStarts(root, onto);
       if (ontoCommit === null) {
         // Said in words, as onto-missing is, not thrown (cl-rp1's finding 4 on slice-002a).
-        const gone = message`${value(view.slice)}'s branch ${value(branch)} can't be made: there's no branch ${value(onto)} now, which it starts on${lineBreak()}bring ${value(onto)} back, then ${commandLine("pnpm dalbo slices")} gives the git commands`;
+        const gone = message`${value(view.slice)}'s branch ${value(branch)} can't be made: there's no branch ${value(onto)} now, which it starts on${lineBreak()}bring ${value(onto)} back, then ${commandLine(suggested("slices"))} gives the git commands`;
         ctx.print(told(ctx.say, gone, { lead: "dalbo: ", base: "", within: "trouble" }));
         continue;
       }

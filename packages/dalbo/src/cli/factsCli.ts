@@ -20,6 +20,7 @@ import { printWarning } from "./slicePrint.ts";
 import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
+import { suggested } from "../catalog/said.ts";
 
 /** Why a store doesn't take a fact with no author. */
 const NOBODYS = {
@@ -41,7 +42,7 @@ const leftWords = ({
 }: CopyDone["left"][number]): Message =>
   by === null
     ? message`${rowWords(type, fact, id)} isn't in ${missingFrom}, and has no author, so ${NOBODYS[missingFrom]}${lineBreak()}start the stores again, as a store gone wrong is`
-    : message`${rowWords(type, fact, id)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(`pnpm dalbo facts copy --author ${by}`)}`;
+    : message`${rowWords(type, fact, id)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(suggested("facts copy", [["author", by]]))}`;
 
 /**
  * Rows counted by kind, naming only the kinds with rows (slice-003a2a, implementation 6: there are

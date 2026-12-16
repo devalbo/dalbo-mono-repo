@@ -24,6 +24,7 @@ import { partway } from "./rebuildRefusals.ts";
 import { isOneStore, type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
 import { review, type Reviewed } from "./reviewing.ts";
 import { JSONL_FS } from "../../facts/storeWhere.ts";
+import { suggested } from "../../catalog/said.ts";
 
 /** What `facts migrate` did, for the CLI to say (Design 2). */
 export interface MigrateSaid {
@@ -65,10 +66,10 @@ const oneAtATime = (
   asMe: string,
   hash: GivenHash | null,
 ): CommandResult<never> => {
-  const reviewed = hash === null ? "" : ` --reviewed ${hash}`;
+  const reviewed = hash === null ? [] : [["reviewed", hash] as const];
   const runs = config.stores
     .filter((entry) => isOneStore(entry))
-    .map((entry) => `DALBO_STORE=${entry.id} pnpm dalbo facts migrate${reviewed}${asMe}`);
+    .map((entry) => `DALBO_STORE=${entry.id} ${suggested("facts migrate", reviewed, asMe)}`);
   return failed(
     "STORE_REQUIRED",
     message`facts migrate brings one store up a run, and this folder's config has a pair${lineBreak()}run it for each: ${commandLine(runs.join(", then "))}`,

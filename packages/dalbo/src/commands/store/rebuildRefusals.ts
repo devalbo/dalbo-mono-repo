@@ -5,6 +5,7 @@ import type { RebuiltStore, Steps } from "../../facts/migrating/steps.ts";
 import type { StoreFolder } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import type { Differing } from "./rebuildZips.ts";
+import { suggested } from "../../catalog/said.ts";
 
 /**
  * What `facts migrate`'s two runs refuse (slice-003a2a, implementation 5, chosen 5's table): each
@@ -13,10 +14,10 @@ import type { Differing } from "./rebuildZips.ts";
 
 /** The second run's command for `store`, as a person runs it. */
 export const reviewedCommand = (store: RebuiltStore, hash: string, asMe: string): string =>
-  `DALBO_STORE=${store} pnpm dalbo facts migrate --reviewed ${hash}${asMe}`;
+  `DALBO_STORE=${store} ${suggested("facts migrate", [["reviewed", hash]], asMe)}`;
 
 /** The first run's command. */
-const reviewCommand = (asMe: string) => commandLine(`pnpm dalbo facts migrate${asMe}`);
+const reviewCommand = (asMe: string) => commandLine(suggested("facts migrate", [], asMe));
 
 /** Between a store's two moves: every command refused until its second run is run again (M4). */
 export const partway = (
@@ -64,7 +65,7 @@ export const storesDiffer = (
 ): CommandResult<never> =>
   failed(
     "MIGRATE_STORES_DIFFER",
-    message`${String(first)} and ${String(second)} don't hold the same rows: ${String(onlyFirst)} only in ${String(first)}, ${String(onlySecond)} only in ${String(second)}${lineBreak()}bring them level with the dalbo that wrote them, at ${String(at)}: ${commandLine(`pnpm dalbo facts copy${asMe}`)}`,
+    message`${String(first)} and ${String(second)} don't hold the same rows: ${String(onlyFirst)} only in ${String(first)}, ${String(onlySecond)} only in ${String(second)}${lineBreak()}bring them level with the dalbo that wrote them, at ${String(at)}: ${commandLine(suggested("facts copy", [], asMe))}`,
   );
 
 /** A row the classifier can't make: nothing is made, so no store's `keep` refuses one partway. */

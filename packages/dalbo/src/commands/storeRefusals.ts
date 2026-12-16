@@ -7,6 +7,7 @@ import { StoreWriteError, whyOf } from "../facts/storeWriteError.ts";
 import { type CommandResult, failed } from "./result.ts";
 import type { Writer } from "./storeAccess.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
+import { suggested } from "../catalog/said.ts";
 
 /** What a command says when its stores differ, or one didn't take its write, and what to do. */
 
@@ -41,8 +42,8 @@ const gapWords = ({ type, id, fact, missingFrom, heldAs }: ParityGap): string =>
  */
 const copierOf = (writer: Writer, { author, missingFrom }: ParityGap): string =>
   missingFrom !== "evolu" || author === null || author === writer.me
-    ? `pnpm dalbo facts copy${writer.asMe}`
-    : `pnpm dalbo facts copy --author ${author}`;
+    ? suggested("facts copy", [], writer.asMe)
+    : suggested("facts copy", [["author", author]]);
 
 /**
  * The stores differ: each fact one holds and another doesn't, then what to do: copy them over,
@@ -60,8 +61,8 @@ export const parityRefusal = (error: StoreParityError, writer: Writer): CommandR
 /** What to do about a write other stores hold all the same, or may (slice-003a3, chosen 1). */
 const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): string =>
   store === "sqlite"
-    ? `${storesSaid(heldBy)} took them, so copying them to sqlite completes the write: pnpm dalbo facts copy${asMe}`
-    : `the JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again: pnpm dalbo facts copy${asMe}`;
+    ? `${storesSaid(heldBy)} took them, so copying them to sqlite completes the write: ${suggested("facts copy", [], asMe)}`
+    : `the JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again: ${suggested("facts copy", [], asMe)}`;
 
 /**
  * A write refused, said with what to do (slice-003a1, implementation, chosen 3): held by the other
@@ -86,7 +87,7 @@ export const refusalOf = (error: unknown, asMe: ShownWords): CommandResult<never
     return partly(completing(error, asMe));
   }
   return error instanceof JournalLeft
-    ? partly(`look for them before running it again: pnpm dalbo slices${asMe}`)
+    ? partly(`look for them before running it again: ${suggested("slices", [], asMe)}`)
     : failed(
         "STORE_WRITE_FAILED",
         message`${whyOf(error)}${lineBreak()}they weren't written: run it again`,

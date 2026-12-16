@@ -1,6 +1,6 @@
 import { merge, object, optional, or } from "@optique/core";
 import { WHY } from "../recording/why.ts";
-import { lineBreak, message, optionName, value as valueOf } from "@optique/core/message";
+import { lineBreak, message, value as valueOf } from "@optique/core/message";
 import type { InferValue } from "@optique/core/parser";
 import { shownWords } from "dalbo-brands";
 import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
@@ -33,6 +33,7 @@ import { PASSED, refuse, settle, UNABLE } from "./args.ts";
 import { USAGE } from "./words.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
 import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
+import { optionNamed } from "../catalog/said.ts";
 
 /** Values Optique stands in while it reads: any of each type does. */
 const SLICE = sliceIdSchema.parse("slice-001");
@@ -112,14 +113,14 @@ const agentOf = (bare: Agent | null, byOwner: Agent | null): CommandResult<Agent
   if (bare !== null && byOwner !== null) {
     return failed(
       "AGENT_INVALID",
-      message`the agent is given twice, as ${valueOf(bare)} and as ${optionName("--owner")} ${valueOf(byOwner)}${lineBreak()}give it once`,
+      message`the agent is given twice, as ${valueOf(bare)} and as ${optionNamed("owner")} ${valueOf(byOwner)}${lineBreak()}give it once`,
     );
   }
   const agent = bare ?? byOwner;
   return agent === null
     ? failed(
         "AGENT_INVALID",
-        message`no agent to assign${lineBreak()}give it after the slice, or as ${optionName("--owner")}`,
+        message`no agent to assign${lineBreak()}give it after the slice, or as ${optionNamed("owner")}`,
       )
     : succeeded(agent);
 };

@@ -13,6 +13,7 @@ import { WHY } from "../recording/why.ts";
 import { PASSED, refuse, settle } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
 import { USAGE } from "./words.ts";
+import { suggested } from "../catalog/said.ts";
 
 /**
  * The commands about what's been run (slice-013a, Designs 5, 6 and 21): `dalbo usage`, a line a
@@ -54,7 +55,7 @@ const cmdWords = merge(
   object({
     block: argumentOf("block", blockNameSchema, BLOCK),
     lines: multiple(
-      argumentOf("line", commandLineSchema, commandLineSchema.parse("pnpm dalbo slices")),
+      argumentOf("line", commandLineSchema, commandLineSchema.parse(suggested("slices"))),
       { min: 1 },
     ),
     author,

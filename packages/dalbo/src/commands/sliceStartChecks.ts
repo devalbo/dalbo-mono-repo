@@ -1,11 +1,4 @@
-import {
-  commandLine,
-  lineBreak,
-  type Message,
-  message,
-  optionName,
-  value,
-} from "@optique/core/message";
+import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
 import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
@@ -24,6 +17,7 @@ import {
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { parentOf } from "./sliceIds.ts";
 import { ENDED, type SliceFacts, stateOf } from "./sliceView.ts";
+import { optionNamed, suggested } from "../catalog/said.ts";
 
 /**
  * A start run again (slice-003a1, Design 5; backlog item 56): what a held start, the first one
@@ -57,7 +51,7 @@ export const parentEnded = (
   // landed one is final.
   const todo =
     state === "dropped"
-      ? message`started all the same; if its work isn't over: ${commandLine(`pnpm dalbo slice set ${parent} --state planned${asMe}`)}`
+      ? message`started all the same; if its work isn't over: ${commandLine(suggested("slice set", [parent, ["state", "planned"]], asMe))}`
       : message`started all the same: its work has landed, and a landed slice stays so`;
   return message`${value(parent)}, which ${value(slice)} is part of, is ${value(state)}${lineBreak()}${todo}`;
 };
@@ -123,7 +117,7 @@ const FIELDS = [
 const startedAlready = <T>(held: HeldStart, why: Message): CommandResult<T> =>
   failed(
     "SLICE_STARTED",
-    message`${value(held.sliceId)} started already, at ${value(held.atTime)}, with ${value(held.docLocation ?? "no plan")} on ${value(held.sliceBranchName)}${lineBreak()}${why}${lineBreak()}a slice starts once: ${commandLine("pnpm dalbo slices")} says how its branch stands`,
+    message`${value(held.sliceId)} started already, at ${value(held.atTime)}, with ${value(held.docLocation ?? "no plan")} on ${value(held.sliceBranchName)}${lineBreak()}${why}${lineBreak()}a slice starts once: ${commandLine(suggested("slices"))} says how its branch stands`,
   );
 
 /** The first of author and the fields that differs, held and given; or null, all agreeing. */
@@ -182,13 +176,13 @@ export const firstStart = async (
   if ((await ctx.code.whereWorkStarts(root, branch)) !== null) {
     return failed(
       "BRANCH_EXISTS",
-      message`branch ${value(branch)} is there already${lineBreak()}give ${optionName("--short")} for another branch`,
+      message`branch ${value(branch)} is there already${lineBreak()}give ${optionNamed("short")} for another branch`,
     );
   }
   return (await ctx.files.exists(filePathSchema.parse(join(root, planPath))))
     ? failed(
         "PLAN_EXISTS",
-        message`${value(planPath)} is in the working copy already, where slice start writes the plan${lineBreak()}move it aside, or give ${optionName("--short")} for another branch and plan`,
+        message`${value(planPath)} is in the working copy already, where slice start writes the plan${lineBreak()}move it aside, or give ${optionNamed("short")} for another branch and plan`,
       )
     : succeeded(null);
 };

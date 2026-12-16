@@ -14,6 +14,7 @@ import { storesSaid } from "../commands/storeRefusals.ts";
 import { depthOf } from "../commands/sliceIds.ts";
 import type { SliceView } from "../commands/sliceView.ts";
 import { told } from "./told.ts";
+import { suggested } from "../catalog/said.ts";
 
 /**
  * A refusal: `dalbo: <CODE>: ` and its message, what to do on the lines after it, indented, so
@@ -55,7 +56,7 @@ const branchNote = (view: SliceView, asMe: ShownWords): Message | null => {
   }
   if (seen.kind === "merged") {
     const state = parent === null ? "landed-on-main" : "landed-on-parent";
-    return message`merged into ${value(onto)}${lineBreak()}set its state to ${value(state)}: ${commandLine(`pnpm dalbo slice set ${slice} --state ${state}${asMe}`)}`;
+    return message`merged into ${value(onto)}${lineBreak()}set its state to ${value(state)}: ${commandLine(suggested("slice set", [slice, ["state", state]], asMe))}`;
   }
   if (seen.kind === "onto-missing") {
     return message`started on ${value(onto)}, but there's no branch ${value(onto)} now, so the first commit on ${value(branch)} can't be told${lineBreak()}bring ${value(onto)} back`;

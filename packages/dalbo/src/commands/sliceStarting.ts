@@ -16,6 +16,7 @@ import type { Signing, SomeFacts } from "./signing.ts";
 import { addedIds } from "./sliceAdd.ts";
 import type { Again, HeldStart } from "./sliceStartChecks.ts";
 import { firstStartOf, type SliceFacts, stateOf } from "./sliceView.ts";
+import { NAME_ASKED, suggested } from "../catalog/said.ts";
 
 /**
  * What every start shares, a plan's (`sliceStart.ts`) and a purpose subslice's, with none
@@ -42,7 +43,7 @@ export const startable = (
   if (!addedIds(facts).has(slice)) {
     return failed(
       "SLICE_NOT_FOUND",
-      message`no slice ${value(slice)}${lineBreak()}add it before starting it: ${commandLine(`pnpm dalbo slice add --name "<name>"${asMe}`)}`,
+      message`no slice ${value(slice)}${lineBreak()}add it before starting it: ${commandLine(suggested("slice add", [NAME_ASKED], asMe))}`,
     );
   }
   const started = startOf(facts, slice);

@@ -5,8 +5,8 @@ import { type Context, filePathSchema } from "../adapters/ports.ts";
 import { initStoreSchema } from "../facts/layout/setUp.ts";
 import type { StoreEntry } from "../facts/layout/config.ts";
 import type { FoundStore } from "../facts/layout/setUp.ts";
-import { type InitSaid, init, type Named } from "../commands/store/init.ts";
-import { lineBreak, message } from "@optique/core/message";
+import { type InitSaid, init, type Named } from "../commands/store/init/init.ts";
+import { lineBreak, message, text } from "@optique/core/message";
 import { told } from "./told.ts";
 import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
 import { renderSigned } from "./renderSlices.ts";
@@ -15,6 +15,7 @@ import { author } from "./sliceCli.ts";
 import { recorded } from "../recording/recorded.ts";
 import { nameOf, valuedOf } from "../catalog/parsers.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
+import { commandWords } from "../catalog/said.ts";
 
 const store = valuedOf("store", initStoreSchema, "STORE", JSONL_FS);
 const root = valuedOf("root", filePathSchema, "FOLDER", filePathSchema.parse("docs"));
@@ -46,7 +47,7 @@ const printNamed = (ctx: Context, named: Named): void => {
     ctx.print(renderSigned(shownWords(`repo named ${named.signed.fact.repoName}:`), named.signed));
   }
   if (named.is === "refused") {
-    const why = message`the repo's name isn't written: ${named.error.code}: ${named.error.message}${lineBreak()}run dalbo init again once the store takes writes`;
+    const why = message`the repo's name isn't written: ${named.error.code}: ${named.error.message}${lineBreak()}run ${text(`dalbo ${commandWords("init")}`)} again once the store takes writes`;
     ctx.print(told(ctx.say, why, { lead: "dalbo: ", base: "", within: "trouble" }));
   }
 };
