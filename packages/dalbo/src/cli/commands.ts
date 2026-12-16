@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import { nodeFits } from "../commands/nodeVersion.ts";
-import { commandNameSchema } from "../facts/kinds/brands.ts";
+import { nameOf } from "../catalog/parsers.ts";
 import { type Declared, recorded } from "../recording/recorded.ts";
 import { WHY } from "../recording/why.ts";
 import { type Handler, PASSED, refuse, running, UNABLE, unread } from "./args.ts";
@@ -20,7 +20,7 @@ import {
 } from "./sliceCli.ts";
 
 /** `dalbo help`: the usage, kept as any command is (slice-013a, Design 1: reads too). */
-export const HELP = recorded(commandNameSchema.parse("help"), WHY, (ctx) => {
+export const HELP = recorded(nameOf("help"), WHY, (ctx) => {
   ctx.print(shownWords(USAGE));
   return Promise.resolve(PASSED);
 });

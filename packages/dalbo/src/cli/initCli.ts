@@ -10,15 +10,14 @@ import { lineBreak, message } from "@optique/core/message";
 import { told } from "./told.ts";
 import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
 import { renderSigned } from "./renderSlices.ts";
-import { PASSED, settle, valued } from "./args.ts";
+import { PASSED, settle } from "./args.ts";
 import { author } from "./sliceCli.ts";
-import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
-import { safe } from "../recording/marks.ts";
+import { nameOf, valuedOf } from "../catalog/parsers.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
 
-const store = safe(valued("--store", initStoreSchema, "STORE", JSONL_FS));
-const root = safe(valued("--root", filePathSchema, "FOLDER", filePathSchema.parse("docs")));
+const store = valuedOf("store", initStoreSchema, "STORE", JSONL_FS);
+const root = valuedOf("root", filePathSchema, "FOLDER", filePathSchema.parse("docs"));
 const initWords = merge(object({ store, root, author }), WHY);
 
 const foundWords = (found: readonly FoundStore[]): string =>
@@ -89,7 +88,7 @@ const printInit = (ctx: Context, { folder, found, done, named }: InitSaid): numb
 };
 
 /** `dalbo init`: the store's folder set up, its config written. */
-export const INIT = recorded(commandNameSchema.parse("init"), initWords, async (ctx, asked, cwd) =>
+export const INIT = recorded(nameOf("init"), initWords, async (ctx, asked, cwd) =>
   settle(
     ctx,
     await init(ctx, cwd, {

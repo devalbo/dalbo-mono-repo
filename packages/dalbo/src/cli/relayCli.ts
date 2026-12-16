@@ -2,11 +2,10 @@ import { merge, object } from "@optique/core";
 import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { RELAY_PORT, serveRelay } from "../commands/storeAccess.ts";
-import { commandNameSchema } from "../facts/kinds/brands.ts";
-import { safe } from "../recording/marks.ts";
+import { nameOf, valuedOf } from "../catalog/parsers.ts";
 import { recorded } from "../recording/recorded.ts";
 import { WHY } from "../recording/why.ts";
-import { PASSED, settle, valued } from "./args.ts";
+import { PASSED, settle } from "./args.ts";
 
 /** `dalbo relay`, a command of its own, beside the slice commands (slice-012b, step 0). */
 
@@ -21,18 +20,15 @@ export const portSchema = z
   .transform(Number)
   .pipe(z.number().max(65_535, PORT_RANGE));
 
-const relayWords = object({ port: safe(valued("--port", portSchema, "PORT", RELAY_PORT)) });
+const relayWords = object({ port: valuedOf("port", portSchema, "PORT", RELAY_PORT) });
 
 /** `dalbo relay`: a relay the stores sync through, until stopped. */
-export const RELAY = recorded(
-  commandNameSchema.parse("relay"),
-  merge(relayWords, WHY),
-  async (ctx, asked, cwd) =>
-    settle(
-      ctx,
-      await serveRelay(ctx, cwd, asked.port ?? RELAY_PORT, (address) => {
-        ctx.print(shownWords(`dalbo: relay at ${address}, until stopped`));
-      }),
-      () => PASSED,
-    ),
+export const RELAY = recorded(nameOf("relay"), merge(relayWords, WHY), async (ctx, asked, cwd) =>
+  settle(
+    ctx,
+    await serveRelay(ctx, cwd, asked.port ?? RELAY_PORT, (address) => {
+      ctx.print(shownWords(`dalbo: relay at ${address}, until stopped`));
+    }),
+    () => PASSED,
+  ),
 );

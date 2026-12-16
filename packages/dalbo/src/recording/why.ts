@@ -1,7 +1,6 @@
-import { flag, type InferValue, object, withDefault } from "@optique/core";
-import { option, value } from "../cli/args.ts";
+import { type InferValue, object, withDefault } from "@optique/core";
+import { flagOf, optionOf } from "../catalog/parsers.ts";
 import { agentNameSchema, becauseFreeTextSchema, slikIdSchema } from "../facts/kinds/brands.ts";
-import { safe } from "./marks.ts";
 
 /**
  * What every command takes beside its own options (slice-013a, Designs 2, 4 and 13; implementation,
@@ -12,28 +11,18 @@ import { safe } from "./marks.ts";
  */
 export const WHY = object({
   because: withDefault(
-    safe(
-      option(
-        "--because",
-        value(becauseFreeTextSchema, "TEXT", becauseFreeTextSchema.parse("a reason")),
-      ),
-    ),
+    optionOf("because", becauseFreeTextSchema, "TEXT", becauseFreeTextSchema.parse("a reason")),
     null,
   ),
   promptedBy: withDefault(
-    safe(
-      option(
-        "--prompted-by",
-        value(slikIdSchema, "SLIK", slikIdSchema.parse("0000000000000000000000")),
-      ),
-    ),
+    optionOf("prompted-by", slikIdSchema, "SLIK", slikIdSchema.parse("0000000000000000000000")),
     null,
   ),
   askedBy: withDefault(
-    safe(option("--asked-by", value(agentNameSchema, "AGENT", agentNameSchema.parse("devalbo")))),
+    optionOf("asked-by", agentNameSchema, "AGENT", agentNameSchema.parse("devalbo")),
     null,
   ),
-  keepOutput: withDefault(safe(flag("--keep-output")), false),
+  keepOutput: withDefault(flagOf("keep-output"), false),
 });
 
 /** The four as read: each given, or null (`keepOutput` false) when it wasn't. */

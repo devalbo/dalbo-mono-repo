@@ -1,4 +1,4 @@
-import { command, merge, object, optional, or } from "@optique/core";
+import { merge, object, optional, or } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { lineBreak, message, optionName, value as valueOf } from "@optique/core/message";
 import type { InferValue } from "@optique/core/parser";
@@ -27,10 +27,9 @@ import {
   sliceNameSchema,
   sliceStateSchema,
 } from "../facts/sliceSchema.ts";
-import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
-import { safe, withheld } from "../recording/marks.ts";
-import { argument, option, PASSED, refuse, settle, UNABLE, value, valued } from "./args.ts";
+import { argumentOf, commandOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";
+import { PASSED, refuse, settle, UNABLE } from "./args.ts";
 import { USAGE } from "./words.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
 import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
@@ -39,14 +38,12 @@ import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
 const SLICE = sliceIdSchema.parse("slice-001");
 const AGENT = agentSchema.parse("devalbo");
 
-const sliceArg = safe(argument(value(sliceIdSchema, "SLICE", SLICE)));
-export const author = safe(valued("--author", agentSchema, "AGENT", AGENT));
-export const relay = withheld("a relay address")(
-  valued("--relay", relayAddressSchema, "URL", DALBO_RELAY),
-);
-const state = safe(valued("--state", sliceStateSchema, "STATE", "planned"));
-const owner = safe(valued("--owner", agentSchema, "AGENT", AGENT));
-const note = safe(valued("--note", noteSchema, "TEXT", noteSchema.parse("-")));
+const sliceArg = argumentOf("slice", sliceIdSchema, SLICE);
+export const author = valuedOf("author", agentSchema, "AGENT", AGENT);
+export const relay = valuedOf("relay", relayAddressSchema, "URL", DALBO_RELAY);
+const state = valuedOf("state", sliceStateSchema, "STATE", "planned");
+const owner = valuedOf("owner", agentSchema, "AGENT", AGENT);
+const note = valuedOf("note", noteSchema, "TEXT", noteSchema.parse("-"));
 
 /** `slice assign`'s words besides its agent. */
 export const writeOf = (words: {
@@ -58,10 +55,10 @@ export const writeOf = (words: {
 });
 
 const addWords = object({
-  name: safe(valued("--name", sliceNameSchema, "NAME", sliceNameSchema.parse("-"))),
-  parent: safe(valued("--parent", sliceIdSchema, "SLICE", SLICE)),
-  purpose: safe(valued("--purpose", purposeSchema, "PURPOSE", "verification")),
-  plan: safe(valued("--plan", planPathSchema, "PATH", planPathSchema.parse("-"))),
+  name: valuedOf("name", sliceNameSchema, "NAME", sliceNameSchema.parse("-")),
+  parent: valuedOf("parent", sliceIdSchema, "SLICE", SLICE),
+  purpose: valuedOf("purpose", purposeSchema, "PURPOSE", "verification"),
+  plan: valuedOf("plan", planPathSchema, "PATH", planPathSchema.parse("-")),
   author,
   relay,
 });
@@ -73,7 +70,7 @@ const assignWords = object({
   note,
   author,
   relay,
-  agent: safe(optional(argument(value(agentSchema, "AGENT", AGENT)))),
+  agent: optional(argumentOf("agent", agentSchema, AGENT)),
   owner,
 });
 
@@ -82,10 +79,10 @@ const setWords = object({ slice: sliceArg, state, owner, note, author, relay });
 /** `slice start`'s plan: a file or a title, one of the two. */
 export const PLAN_WORDS = or(
   object({
-    planFrom: safe(option("--plan-from", value(filePathSchema, "FILE", filePathSchema.parse("-")))),
+    planFrom: optionOf("plan-from", filePathSchema, "FILE", filePathSchema.parse("-")),
   }),
   object({
-    title: safe(option("--title", value(planTitleSchema, "TITLE", planTitleSchema.parse("-")))),
+    title: optionOf("title", planTitleSchema, "TITLE", planTitleSchema.parse("-")),
   }),
 );
 
@@ -101,8 +98,8 @@ export const NEITHER_WORDS = shownWords("dalbo: No matching option found.");
 const startWords = merge(
   object({
     slice: sliceArg,
-    short: safe(valued("--short", shortNameSchema, "NAME", shortNameSchema.parse("x"))),
-    onto: safe(valued("--onto", branchNameSchema, "BRANCH", branchNameSchema.parse("main"))),
+    short: valuedOf("short", shortNameSchema, "NAME", shortNameSchema.parse("x")),
+    onto: valuedOf("onto", branchNameSchema, "BRANCH", branchNameSchema.parse("main")),
     author,
     relay,
   }),
@@ -162,7 +159,7 @@ const runStart = async (ctx: Context, asked: StartWords, cwd: FilePath): Promise
 
 /** `dalbo slice add`: a slice, or a purpose subslice of one (slice-003a2a, Design 6). */
 export const SLICE_ADD = recorded(
-  commandNameSchema.parse("slice add"),
+  nameOf("slice add"),
   merge(addWords, WHY),
   async (ctx, asked, cwd) => {
     const given = {
@@ -180,7 +177,7 @@ export const SLICE_ADD = recorded(
 
 /** `dalbo slice assign`: a slice's owner. */
 export const SLICE_ASSIGN = recorded(
-  commandNameSchema.parse("slice assign"),
+  nameOf("slice assign"),
   merge(assignWords, WHY),
   async (ctx, asked, cwd) => {
     const { slice } = asked;
@@ -201,7 +198,7 @@ export const SLICE_ASSIGN = recorded(
 
 /** `dalbo slice set`: a slice's state or owner, and a note on them. */
 export const SLICE_SET = recorded(
-  commandNameSchema.parse("slice set"),
+  nameOf("slice set"),
   merge(setWords, WHY),
   async (ctx, asked, cwd) => {
     const { slice } = asked;
@@ -218,11 +215,7 @@ export const SLICE_SET = recorded(
 );
 
 /** `dalbo slice start`: a slice's branch and plan, or a purpose subslice's branch. */
-export const SLICE_START = recorded(
-  commandNameSchema.parse("slice start"),
-  merge(startWords, WHY),
-  runStart,
-);
+export const SLICE_START = recorded(nameOf("slice start"), merge(startWords, WHY), runStart);
 
 const slicesWords = object({
   state,
@@ -233,7 +226,7 @@ const slicesWords = object({
 
 /** `dalbo slices`: every slice, filtered. */
 export const SLICES = recorded(
-  commandNameSchema.parse("slices"),
+  nameOf("slices"),
   merge(slicesWords, WHY),
   async (ctx, asked, cwd) => {
     const read = writeOf(asked);
@@ -250,8 +243,8 @@ export const SLICES = recorded(
 
 /** The `slice` commands, read as one: Optique picks the one named, its words as they were. */
 export const SLICE_GROUP = or(
-  command("add", SLICE_ADD.parser),
-  command("assign", SLICE_ASSIGN.parser),
-  command("set", SLICE_SET.parser),
-  command("start", SLICE_START.parser),
+  commandOf("slice add", SLICE_ADD.parser),
+  commandOf("slice assign", SLICE_ASSIGN.parser),
+  commandOf("slice set", SLICE_SET.parser),
+  commandOf("slice start", SLICE_START.parser),
 );

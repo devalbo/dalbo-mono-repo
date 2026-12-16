@@ -2,7 +2,6 @@ import {
   argument as optiqueArgument,
   formatMessage,
   option as optiqueOption,
-  optional,
   parseSync,
 } from "@optique/core";
 import type { ArgumentOptions, NonEmptyString, Parser, ValueParser } from "@optique/core";
@@ -142,9 +141,17 @@ const refusal =
 /** Whether Optique's refusal is one of dalbo's own: a value refused by an option or argument of dalbo's. */
 export const isRefusal = (error: Message): boolean => REFUSALS.has(error);
 
-/** An option with a value, dalbo's: a value it refuses is said whole, in dalbo's words (Design 3). */
-export const option = <T>(name: `--${string}`, parser: ValueParser<"sync", T>) =>
+/**
+ * An option with a value, dalbo's: a value it refuses is said whole, in dalbo's words (Design 3);
+ * its help, the catalog's line (slice-016a, Design 2).
+ */
+export const option = <T>(
+  name: `--${string}`,
+  parser: ValueParser<"sync", T>,
+  description: Message,
+) =>
   optiqueOption(name, parser, {
+    description,
     errors: { invalidValue: refusal(message`${optionNames([name])}`) },
   });
 
@@ -154,14 +161,6 @@ export const argument = <T>(parser: ValueParser<"sync", T>, options: ArgumentOpt
     ...options,
     errors: { invalidValue: refusal(message`${metavarTerm(parser.metavar)}`) },
   });
-
-/** An option with a value, given or not: `--name <METAVAR>`. */
-export const valued = <S extends z.ZodType>(
-  name: `--${string}`,
-  schema: S,
-  metavar: NonEmptyString,
-  placeholder: NoInfer<z.output<S>>,
-) => optional(option(name, value(schema, metavar, placeholder)));
 
 /** The words as typed, joined as a row keeps them, before any scrub (slice-012a, A4). */
 const lengthTyped = (words: readonly CliWord[]): number =>
